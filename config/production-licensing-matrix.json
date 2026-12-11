@@ -1,0 +1,2666 @@
+{
+	"schemaVersion": 1,
+	"groundedAt": "2026-09-13",
+	"policyDocument": "docs/policies/licensing.md",
+	"lockfile": {
+		"path": "package-lock.json",
+		"lockfileVersion": 3,
+		"productionClosureRule": "packages[node_modules/**].dev !== true, excluding linked workspaces declared in root devDependencies"
+	},
+	"distributionSurfaces": [
+		{
+			"id": "web-pages-bundle",
+			"description": "Vite application JavaScript, CSS, fonts, workers, and repository-owned WebAssembly deployed to Cloudflare Pages, including eight exact reviewed FLAC, Opus, Vorbis, WavPack, mpg123, LAME, TwoLAME, and WMA codec payloads imported by the browser codec composition. Dedicated workers use the separate pinned libsndfile WASM and loader for audio import and export.",
+			"artifactStatus": "distributed",
+			"noticeDeliveryStatus": "blocked",
+			"evidence": ["vite.config.mjs", "src/common/editor/browser-dedicated-audio-codec.ts", "public/_headers"]
+		},
+		{
+			"id": "web-handbook-bundle",
+			"description": "The static Astro handbook and its fonts published on the product documentation routes by the Handbook Worker.",
+			"artifactStatus": "distributed",
+			"noticeDeliveryStatus": "implemented",
+			"evidence": ["wrangler.handbook.jsonc", ".github/workflows/handbook.yml", "handbook/public/licenses/roboto-condensed.txt"]
+		},
+		{
+			"id": "web-runtime-assets",
+			"description": "Versioned optional non-codec assets fetched from assets.soundscaper.org rather than bundled into Pages. The checked-in FFmpeg WebAssembly publication manifests and audit scripts are retained legacy tooling only; the production browser does not import, package, publish, or fetch that runtime.",
+			"artifactStatus": "distributed",
+			"noticeDeliveryStatus": "blocked",
+			"evidence": ["config/ffmpeg-runtime-manifest.json", "scripts/lib/ffmpeg-runtime-manifest.mjs"]
+		},
+		{
+			"id": "electron-renderer",
+			"description": "The desktop-specific Vite application copied into each Electron product; its composition excludes the Web FFmpeg wrapper and core runtime.",
+			"artifactStatus": "distributed",
+			"noticeDeliveryStatus": "implemented",
+			"evidence": ["scripts/desktop-prepare.mjs", "scripts/lib/desktop-renderer-codec-audit.mjs", "config/electron/electron-builder.config.cjs"]
+		},
+		{
+			"id": "electron-runtime-assets",
+			"description": "Separately admitted runtime assets staged beside the Electron renderer, including exact reviewed libFLAC, libopus/libogg, libvorbis/libogg, WavPack, mpg123, LAME, TwoLAME, AC-3, WMA, and OpenCORE AMR with VisualOn AMR-WB WebAssembly audio providers. Their runtime manifest authenticates each WASM file and its complete transitive JavaScript module closure before fresh supervised utility-process execution. Desktop targets whose assistance manifest row is built also stage the exact manifest-authenticated sherpa-onnx 2.0.1 local-assistance Node and native runtime. Application-supplied FFmpeg/libav, FFmpeg WebAssembly, and unqualified bundled WebM/AV1 payloads are excluded. Electron's separately inventoried alternate framework libffmpeg remains part of the Electron shell.",
+			"artifactStatus": "distributed",
+			"noticeDeliveryStatus": "implemented",
+			"evidence": ["config/assistance-native-runtime-manifest.json", "desktop/assistance-native-runtime-payload.mjs", "scripts/lib/desktop-codec-policy.mjs", "scripts/lib/desktop-bundled-audio-runtime.mjs", "scripts/lib/desktop-bundled-audio-codec-runtime-closure.mjs", "scripts/lib/desktop-bundled-codec-notices.mjs", "desktop/bundled-audio-codec-runtime-payload.mjs", "scripts/desktop-prepare.mjs", "scripts/desktop-before-pack.mjs", "scripts/desktop-after-pack.mjs", "tests/assistance-native-runtime-payload.test.js", "tests/desktop-audio-codec-runtime-staging.test.js", "tests/desktop-bundled-audio-codec-runtime-payload.test.js", "tests/desktop-bundled-codec-notices.test.js", "config/electron/electron-builder.config.cjs"]
+		},
+		{
+			"id": "electron-shell",
+			"description": "Electron, embedded Chromium and Node.js, Electron's exact alternate framework libffmpeg intended upstream to omit proprietary codec support, and the repository-owned main/preload process code. The framework library is not a Soundscaper codec-provider tier or patent-clearance evidence.",
+			"artifactStatus": "distributed",
+			"noticeDeliveryStatus": "implemented",
+			"evidence": ["config/electron/electron-builder.config.cjs", "config/electron-alternate-ffmpeg-manifest.json", "scripts/lib/electron-alternate-ffmpeg.mjs", "desktop/main.mjs"]
+		},
+		{
+			"id": "desktop-release-assets",
+			"description": "Public desktop packages, notices, checksums, and source archives required for content actually redistributed. Each package contains ten exact reviewed compressed-audio WebAssembly providers, the exact verified Electron alternate framework libffmpeg for its target, and the target-supported manifest-authenticated sherpa-onnx 2.0.1 local-assistance Node and native runtime. Release assembly emits one preferred corresponding-source ZIP for those ten providers before SHA256SUMS: it fail-closed validates their exact shipped WASM identities, source manifests, upstream archives, Soundscaper wrappers, in-tree WavPack snapshot, build scripts and transitive helpers, configuration, relink instructions, and license texts, and records every included source byte in a deterministic internal receipt. This desktop source delivery does not enable any future reactivation of the retained legacy FFmpeg WebAssembly publication tooling. macOS ARM64 and Windows x64/ARM64 Soundscaper packages additionally require a target-native, canary-tested repository-owned operating-system codec addon whose exact manifest, payload, target, byte length, and SHA-256 are authenticated through staging and packaging; Linux has no OS codec payload and macOS x64 is unsupported. User-installed external FFmpeg remains outside this artifact closure and is not copied into the release set.",
+			"artifactStatus": "build-only",
+			"noticeDeliveryStatus": "implemented",
+			"evidence": ["config/assistance-native-runtime-manifest.json", "desktop/assistance-native-runtime-payload.mjs", "config/electron-alternate-ffmpeg-manifest.json", "config/desktop-bundled-codec-corresponding-source.json", "docs/reference/bundled-codec-corresponding-source.md", "src/common/editor/flac/source-manifest.json", "src/common/editor/opus/source-manifest.json", "src/common/editor/vorbis/source-manifest.json", "src/common/editor/wavpack/source-manifest.json", "src/common/editor/mpg123/source-manifest.json", "src/common/editor/lame/source-manifest.json", "src/common/editor/twolame/source-manifest.json", "scripts/lib/desktop-codec-policy.mjs", "scripts/lib/desktop-bundled-audio-runtime.mjs", "scripts/lib/desktop-bundled-codec-notices.mjs", "scripts/lib/desktop-bundled-codec-corresponding-source.mjs", "scripts/lib/bundled-codec-source-input.mjs", "scripts/lib/electron-alternate-ffmpeg.mjs", "scripts/desktop-release-assets.mjs", "tests/assistance-native-runtime-payload.test.js", "tests/desktop-release-package-inventory.test.js", "tests/desktop-audio-codec-runtime-staging.test.js", "tests/desktop-bundled-codec-notices.test.js", "tests/desktop-bundled-codec-corresponding-source.test.js", "THIRD_PARTY_LICENSES.md"]
+		}
+	],
+	"npmProductionClosure": [
+		{
+			"lockPath": "node_modules/@echogarden/pffft-wasm",
+			"name": "@echogarden/pffft-wasm",
+			"version": "0.4.2",
+			"license": "BSD-3-Clause",
+			"direct": true,
+			"role": "application-runtime",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer"],
+			"noticeMarker": "`@echogarden/pffft-wasm` 0.4.2",
+			"evidence": ["package-lock.json", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"lockPath": "node_modules/@fontsource-variable/inter",
+			"name": "@fontsource-variable/inter",
+			"version": "5.3.0",
+			"license": "OFL-1.1",
+			"direct": true,
+			"role": "font-runtime",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer"],
+			"noticeMarker": "`@fontsource-variable/inter` 5.3.0",
+			"evidence": ["package-lock.json", "THIRD_PARTY_LICENSES.md", "src/common/editor/ui/editor-fonts.css"]
+		},
+		{
+			"lockPath": "node_modules/@fontsource-variable/jost",
+			"name": "@fontsource-variable/jost",
+			"version": "5.3.0",
+			"license": "OFL-1.1",
+			"direct": true,
+			"role": "font-runtime",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer"],
+			"noticeMarker": "`@fontsource-variable/jost` 5.3.0",
+			"evidence": ["package-lock.json", "THIRD_PARTY_LICENSES.md", "LICENSES/jost-variable.txt", "src/common/site/fonts.css"]
+		},
+		{
+			"lockPath": "node_modules/@fontsource-variable/roboto-condensed",
+			"name": "@fontsource-variable/roboto-condensed",
+			"version": "5.3.0",
+			"license": "OFL-1.1",
+			"direct": false,
+			"role": "font-runtime",
+			"artifactSurfaces": ["web-handbook-bundle"],
+			"noticeMarker": "`@fontsource-variable/roboto-condensed` 5.3.0",
+			"evidence": ["package-lock.json", "THIRD_PARTY_LICENSES.md", "handbook/src/styles/custom.css", "handbook/public/licenses/roboto-condensed.txt"]
+		},
+		{
+			"lockPath": "node_modules/@fontsource/inter",
+			"name": "@fontsource/inter",
+			"version": "5.3.0",
+			"license": "OFL-1.1",
+			"direct": true,
+			"role": "font-runtime",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer"],
+			"noticeMarker": "`@fontsource/inter` 5.3.0",
+			"evidence": ["package-lock.json", "THIRD_PARTY_LICENSES.md", "src/common/editor/ui/editor-fonts.css"]
+		},
+		{
+			"lockPath": "node_modules/@fontsource/jetbrains-mono",
+			"name": "@fontsource/jetbrains-mono",
+			"version": "5.3.0",
+			"license": "OFL-1.1",
+			"direct": true,
+			"role": "font-runtime",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer"],
+			"noticeMarker": "`@fontsource/jetbrains-mono` 5.3.0",
+			"evidence": ["package-lock.json", "THIRD_PARTY_LICENSES.md", "src/common/editor/ui/skins/skins.css"]
+		},
+		{
+			"lockPath": "node_modules/@fontsource/nunito-sans",
+			"name": "@fontsource/nunito-sans",
+			"version": "5.3.0",
+			"license": "OFL-1.1",
+			"direct": true,
+			"role": "font-runtime",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer"],
+			"noticeMarker": "`@fontsource/nunito-sans` 5.3.0",
+			"evidence": ["package-lock.json", "THIRD_PARTY_LICENSES.md", "src/common/editor/ui/skins/skins.css"]
+		},
+		{
+			"lockPath": "node_modules/@hono/node-server",
+			"name": "@hono/node-server",
+			"version": "2.1.6",
+			"license": "MIT",
+			"direct": false,
+			"role": "desktop-mcp-server-runtime",
+			"artifactSurfaces": ["electron-shell"],
+			"noticeMarker": "`@hono/node-server` 2.1.6",
+			"evidence": ["package-lock.json", "THIRD_PARTY_LICENSES.md", "desktop/mcp-service.ts"]
+		},
+		{
+			"lockPath": "node_modules/@modelcontextprotocol/core",
+			"name": "@modelcontextprotocol/core",
+			"version": "2.4.0",
+			"license": "Apache-2.0",
+			"direct": false,
+			"role": "desktop-mcp-server-runtime",
+			"artifactSurfaces": ["electron-shell"],
+			"noticeMarker": "`@modelcontextprotocol/core` 2.4.0",
+			"evidence": ["package-lock.json", "THIRD_PARTY_LICENSES.md", "desktop/mcp-service.ts"]
+		},
+		{
+			"lockPath": "node_modules/@modelcontextprotocol/node",
+			"name": "@modelcontextprotocol/node",
+			"version": "2.1.2",
+			"license": "Apache-2.0",
+			"direct": true,
+			"role": "desktop-mcp-server-runtime",
+			"artifactSurfaces": ["electron-shell"],
+			"noticeMarker": "`@modelcontextprotocol/node` 2.1.2",
+			"evidence": ["package-lock.json", "THIRD_PARTY_LICENSES.md", "desktop/mcp-service.ts"]
+		},
+		{
+			"lockPath": "node_modules/@modelcontextprotocol/server",
+			"name": "@modelcontextprotocol/server",
+			"version": "2.4.0",
+			"license": "Apache-2.0",
+			"direct": true,
+			"role": "desktop-mcp-server-runtime",
+			"artifactSurfaces": ["electron-shell"],
+			"noticeMarker": "`@modelcontextprotocol/server` 2.4.0",
+			"evidence": ["package-lock.json", "THIRD_PARTY_LICENSES.md", "desktop/mcp-service.ts"]
+		},
+		{
+			"lockPath": "node_modules/@noble/hashes",
+			"name": "@noble/hashes",
+			"version": "2.4.0",
+			"license": "MIT",
+			"direct": true,
+			"role": "application-runtime",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer", "electron-shell"],
+			"noticeMarker": "`@noble/hashes` 2.4.0",
+			"evidence": ["package-lock.json", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"lockPath": "node_modules/@sqlite.org/sqlite-wasm",
+			"name": "@sqlite.org/sqlite-wasm",
+			"version": "3.54.1-build1",
+			"license": "Apache-2.0",
+			"direct": true,
+			"role": "application-runtime",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer"],
+			"noticeMarker": "`@sqlite.org/sqlite-wasm` 3.54.1-build1",
+			"evidence": ["package-lock.json", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"lockPath": "node_modules/@types/dom-mediacapture-transform",
+			"name": "@types/dom-mediacapture-transform",
+			"version": "0.1.12",
+			"license": "MIT",
+			"direct": false,
+			"role": "transitive-types-only",
+			"artifactSurfaces": [],
+			"noticeMarker": "`@types/dom-mediacapture-transform` 0.1.12",
+			"evidence": ["package-lock.json", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"lockPath": "node_modules/@types/dom-webcodecs",
+			"name": "@types/dom-webcodecs",
+			"version": "0.1.13",
+			"license": "MIT",
+			"direct": false,
+			"role": "transitive-types-only",
+			"artifactSurfaces": [],
+			"noticeMarker": "`@types/dom-webcodecs` 0.1.13",
+			"evidence": ["package-lock.json", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"lockPath": "node_modules/@webgpu/types",
+			"name": "@webgpu/types",
+			"version": "0.1.21",
+			"license": "BSD-3-Clause",
+			"direct": false,
+			"role": "transitive-types-only",
+			"artifactSurfaces": [],
+			"noticeMarker": "`@webgpu/types` 0.1.21",
+			"evidence": ["package-lock.json", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"lockPath": "node_modules/@zip.js/zip.js",
+			"name": "@zip.js/zip.js",
+			"version": "2.24.0",
+			"license": "BSD-3-Clause",
+			"direct": true,
+			"role": "application-runtime",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer"],
+			"noticeMarker": "`@zip.js/zip.js` 2.24.0",
+			"evidence": ["package-lock.json", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"lockPath": "node_modules/canvaskit-wasm",
+			"name": "canvaskit-wasm",
+			"version": "0.42.0",
+			"license": "BSD-3-Clause",
+			"direct": true,
+			"role": "motion-rasterization-runtime",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer"],
+			"noticeMarker": "`canvaskit-wasm` 0.42.0",
+			"evidence": ["package-lock.json", "THIRD_PARTY_LICENSES.md", "LICENSES/canvaskit-wasm.txt", "config/motionscaper-raster-runtime.json", "scripts/audit-motionscaper-raster-runtime.mjs"]
+		},
+		{
+			"lockPath": "node_modules/fflate",
+			"name": "fflate",
+			"version": "0.8.3",
+			"license": "MIT",
+			"direct": true,
+			"role": "application-runtime",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer"],
+			"noticeMarker": "`fflate` 0.8.3",
+			"evidence": ["package-lock.json", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"lockPath": "node_modules/hono",
+			"name": "hono",
+			"version": "4.13.17",
+			"license": "MIT",
+			"direct": false,
+			"role": "desktop-mcp-server-runtime",
+			"artifactSurfaces": ["electron-shell"],
+			"noticeMarker": "`hono` 4.13.17",
+			"evidence": ["package-lock.json", "THIRD_PARTY_LICENSES.md", "desktop/mcp-service.ts"]
+		},
+		{
+			"lockPath": "node_modules/js-synthesizer",
+			"name": "js-synthesizer",
+			"version": "1.13.0",
+			"license": "BSD-3-Clause",
+			"direct": true,
+			"role": "application-runtime",
+			"artifactSurfaces": [
+				"web-pages-bundle",
+				"electron-renderer"
+			],
+			"noticeMarker": "`js-synthesizer` 1.13.0",
+			"evidence": [
+				"package-lock.json",
+				"config/midi-synth-runtime.json",
+				"THIRD_PARTY_LICENSES.md"
+			]
+		},
+		{
+			"lockPath": "node_modules/libadlmidi-js",
+			"name": "libadlmidi-js",
+			"version": "2.2.0",
+			"license": "LGPL-3.0",
+			"direct": true,
+			"role": "application-runtime",
+			"artifactSurfaces": [
+				"web-pages-bundle",
+				"electron-renderer"
+			],
+			"noticeMarker": "`libadlmidi-js` 2.2.0",
+			"evidence": [
+				"package-lock.json",
+				"config/midi-synth-runtime.json",
+				"THIRD_PARTY_LICENSES.md"
+			]
+		},
+		{
+			"lockPath": "node_modules/mediabunny",
+			"name": "mediabunny",
+			"version": "1.65.2",
+			"license": "MPL-2.0",
+			"direct": true,
+			"role": "browser-media-container-runtime",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer"],
+			"noticeMarker": "`mediabunny` 1.65.2",
+			"evidence": ["package-lock.json", "THIRD_PARTY_LICENSES.md", "src/common/editor/browser-webcodecs-aac.ts", "src/common/editor/video-mediabunny-muxer.ts"]
+		},
+		{
+			"lockPath": "node_modules/midi-file",
+			"name": "midi-file",
+			"version": "1.2.4",
+			"license": "MIT",
+			"direct": true,
+			"role": "application-runtime",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer"],
+			"noticeMarker": "`midi-file` 1.2.4",
+			"evidence": ["package-lock.json", "THIRD_PARTY_LICENSES.md", "LICENSES/midi-file/LICENSE.md", "patches/npm/midi-file+1.2.4.patch"]
+		},
+		{
+			"lockPath": "node_modules/react",
+			"name": "react",
+			"version": "19.2.9",
+			"license": "MIT",
+			"direct": true,
+			"role": "application-runtime",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer"],
+			"noticeMarker": "`react` 19.2.9",
+			"evidence": ["package-lock.json", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"lockPath": "node_modules/react-dom",
+			"name": "react-dom",
+			"version": "19.2.9",
+			"license": "MIT",
+			"direct": true,
+			"role": "application-runtime",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer"],
+			"noticeMarker": "`react-dom` 19.2.9",
+			"evidence": ["package-lock.json", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"lockPath": "node_modules/scheduler",
+			"name": "scheduler",
+			"version": "0.27.0",
+			"license": "MIT",
+			"direct": false,
+			"role": "transitive-application-runtime",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer"],
+			"noticeMarker": "`scheduler` 0.27.0",
+			"evidence": ["package-lock.json", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"lockPath": "node_modules/sherpa-onnx-darwin-arm64",
+			"name": "sherpa-onnx-darwin-arm64",
+			"version": "2.0.1",
+			"license": "Apache-2.0",
+			"direct": false,
+			"role": "optional-native-assistance-runtime-platform-binary",
+			"artifactSurfaces": ["electron-runtime-assets", "desktop-release-assets"],
+			"noticeMarker": "`sherpa-onnx-darwin-arm64` 2.0.1",
+			"evidence": ["package-lock.json", "THIRD_PARTY_LICENSES.md", "docs/architecture/local-assistance.md"]
+		},
+		{
+			"lockPath": "node_modules/sherpa-onnx-darwin-x64",
+			"name": "sherpa-onnx-darwin-x64",
+			"version": "2.0.1",
+			"license": "Apache-2.0",
+			"direct": false,
+			"role": "optional-native-assistance-runtime-platform-binary",
+			"artifactSurfaces": [],
+			"noticeMarker": "`sherpa-onnx-darwin-x64` 2.0.1",
+			"evidence": ["package-lock.json", "THIRD_PARTY_LICENSES.md", "docs/architecture/local-assistance.md"]
+		},
+		{
+			"lockPath": "node_modules/sherpa-onnx-linux-arm64",
+			"name": "sherpa-onnx-linux-arm64",
+			"version": "2.0.1",
+			"license": "Apache-2.0",
+			"direct": false,
+			"role": "optional-native-assistance-runtime-platform-binary",
+			"artifactSurfaces": ["electron-runtime-assets", "desktop-release-assets"],
+			"noticeMarker": "`sherpa-onnx-linux-arm64` 2.0.1",
+			"evidence": ["package-lock.json", "THIRD_PARTY_LICENSES.md", "docs/architecture/local-assistance.md"]
+		},
+		{
+			"lockPath": "node_modules/sherpa-onnx-linux-x64",
+			"name": "sherpa-onnx-linux-x64",
+			"version": "2.0.1",
+			"license": "Apache-2.0",
+			"direct": false,
+			"role": "optional-native-assistance-runtime-platform-binary",
+			"artifactSurfaces": ["electron-runtime-assets", "desktop-release-assets"],
+			"noticeMarker": "`sherpa-onnx-linux-x64` 2.0.1",
+			"evidence": ["package-lock.json", "THIRD_PARTY_LICENSES.md", "docs/architecture/local-assistance.md"]
+		},
+		{
+			"lockPath": "node_modules/sherpa-onnx-node",
+			"name": "sherpa-onnx-node",
+			"version": "2.0.1",
+			"license": "Apache-2.0",
+			"direct": false,
+			"role": "optional-native-assistance-runtime",
+			"artifactSurfaces": ["electron-runtime-assets", "desktop-release-assets"],
+			"noticeMarker": "`sherpa-onnx-node` 2.0.1",
+			"evidence": ["package-lock.json", "THIRD_PARTY_LICENSES.md", "docs/architecture/local-assistance.md"]
+		},
+		{
+			"lockPath": "node_modules/sherpa-onnx-win-arm64",
+			"name": "sherpa-onnx-win-arm64",
+			"version": "2.0.1",
+			"license": "Apache-2.0",
+			"direct": false,
+			"role": "optional-native-assistance-runtime-platform-binary",
+			"artifactSurfaces": [
+				"electron-runtime-assets",
+				"desktop-release-assets"
+			],
+			"noticeMarker": "`sherpa-onnx-win-arm64` 2.0.1",
+			"evidence": [
+				"package-lock.json",
+				"THIRD_PARTY_LICENSES.md",
+				"docs/architecture/local-assistance.md"
+			]
+		},
+		{
+			"lockPath": "node_modules/sherpa-onnx-win-ia32",
+			"name": "sherpa-onnx-win-ia32",
+			"version": "2.0.1",
+			"license": "Apache-2.0",
+			"direct": false,
+			"role": "optional-native-assistance-runtime-platform-binary",
+			"artifactSurfaces": [],
+			"noticeMarker": "`sherpa-onnx-win-ia32` 2.0.1",
+			"evidence": ["package-lock.json", "THIRD_PARTY_LICENSES.md", "docs/architecture/local-assistance.md"]
+		},
+		{
+			"lockPath": "node_modules/sherpa-onnx-win-x64",
+			"name": "sherpa-onnx-win-x64",
+			"version": "2.0.1",
+			"license": "Apache-2.0",
+			"direct": false,
+			"role": "optional-native-assistance-runtime-platform-binary",
+			"artifactSurfaces": ["electron-runtime-assets", "desktop-release-assets"],
+			"noticeMarker": "`sherpa-onnx-win-x64` 2.0.1",
+			"evidence": ["package-lock.json", "THIRD_PARTY_LICENSES.md", "docs/architecture/local-assistance.md"]
+		},
+		{
+			"lockPath": "node_modules/zod",
+			"name": "zod",
+			"version": "4.6.7",
+			"license": "MIT",
+			"direct": true,
+			"role": "desktop-mcp-server-runtime",
+			"artifactSurfaces": ["electron-shell"],
+			"noticeMarker": "`zod` 4.6.7",
+			"evidence": ["package-lock.json", "THIRD_PARTY_LICENSES.md", "desktop/mcp-service.ts"]
+		}
+	],
+	"shippedDevelopmentDependencies": [
+		{
+			"name": "electron",
+			"lockPath": "node_modules/electron",
+			"version": "45.2.3",
+			"license": "MIT",
+			"declaredVersion": "45.2.3",
+			"role": "packaged-desktop-runtime",
+			"artifactSurfaces": ["electron-shell"],
+			"noticeMarker": "Electron 45.2.3",
+			"evidence": ["package-lock.json", "config/electron/electron-builder.config.cjs", "THIRD_PARTY_LICENSES.md"]
+		}
+	],
+	"runtimeProvenance": [
+		{
+			"id": "audacity-derived-javascript",
+			"status": "documented",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer"],
+			"evidence": ["THIRD_PARTY_LICENSES.md", "src/common/editor/audacity-effects/index.js", "src/common/editor/audacity-waveform-renderer.js"]
+		},
+		{
+			"id": "audacity-3-aup3-export-profile",
+			"status": "documented",
+			"description": "The audio-only AUP3 writer derives its SQLite schema, binary-XML field boundary, project version, sample-block layout, track view state, tempo-stretch timing conversion, and real-time effect capability projection from official Audacity 3.7.9 commit 86d74c770974b25188ca2f23bcce47c1181bd08a. Its maintained audit verifies deterministic browser output and reopen behavior without claiming execution of Audacity's native loader.",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer"],
+			"evidence": ["THIRD_PARTY_LICENSES.md", "src/common/editor/aup3-profile.ts", "src/common/editor/aup3-effect-profile.ts", "src/common/editor/aup3-database.ts", "scripts/audit-aup3-interop.mjs", "tests/aup3-profile-database.test.ts", "tests/aup3-effect-profile.test.ts", "tests/aup3-interop-audit.test.ts"]
+		},
+		{
+			"id": "audacity-translation-packs",
+			"status": "documented",
+			"description": "Audacity's reviewed translation strings are committed per-locale JSON catalogs converted from Audacity's upstream Qt TS catalogs, carrying inline provenance, and bundled into the renderer alongside the machine catalogs.",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer"],
+			"evidence": ["THIRD_PARTY_LICENSES.md", "src/common/i18n/translations/NOTICE.md", "scripts/lib/audacity-committed-layer.mjs"]
+		},
+		{
+			"id": "staffpad-wasm",
+			"status": "documented",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer"],
+			"evidence": ["src/common/editor/staffpad/source-manifest.json", "src/common/editor/staffpad/NOTICE.md", "scripts/audit-staffpad-wasm.mjs", "scripts/lib/wasm-binary-inspection.mjs"]
+		},
+		{
+			"id": "nyquist-wasm-and-plugins",
+			"status": "documented",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer"],
+			"evidence": ["src/common/editor/nyquist/source-manifest.json", "src/common/editor/nyquist/plugins/source-manifest.json", "src/common/editor/nyquist/NOTICE.md"]
+		},
+		{
+			"id": "ebu-libear-wasm",
+			"status": "documented",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer"],
+			"evidence": ["src/common/editor/ear/source-manifest.json", "src/common/editor/ear/NOTICE.md", "src/common/editor/ear/THIRD_PARTY_NOTICES.txt", "scripts/build-ear-wasm.mjs", "scripts/audit-ear-wasm.mjs", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"id": "parametric-eq-wasm",
+			"status": "documented",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer"],
+			"evidence": ["src/common/editor/parametric-eq/source-manifest.json", "src/common/editor/parametric-eq/NOTICE.md", "scripts/audit-parametric-eq-wasm.mjs", "scripts/lib/wasm-binary-inspection.mjs"]
+		},
+		{
+			"id": "libsndfile-1-2-2-browser-wasm",
+			"status": "documented",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer"],
+			"upstream": "libsndfile 1.2.2 with the upstream WAV cue-label fix backported",
+			"license": "LGPL-2.1-or-later",
+			"byteLength": 473375,
+			"sha256": "da6cf6830e1fa2924123e412d59ff9e9d42412680f83a0db2c0affc5e98289cd",
+			"providerRole": "renderer-audio-import-and-export",
+			"evidence": ["src/common/editor/sndfile/source-manifest.json", "src/common/editor/sndfile/NOTICE.md", "scripts/audit-sndfile-wasm.mjs", "scripts/lib/sndfile-wasm-corresponding-source.mjs"]
+		},
+		{
+			"id": "flac-1-5-0-desktop-wasm",
+			"status": "documented",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer", "electron-runtime-assets", "desktop-release-assets"],
+			"provenanceKind": "pinned-in-tree-wasm-and-desktop-bundled-codec-provider",
+			"upstream": "libFLAC 1.5.0 commit 1507800de4b70e21be71f38caa0d9079d0bc6e45",
+			"license": "BSD-3-Clause",
+			"byteLength": 154763,
+			"sha256": "6246c5d6979f25b733e399383004a6a861478802c376d59885a7b2c7130a1584",
+			"providerRole": "soundscaper-bundled-flac-signed-24-bit-encode-decode",
+			"targets": ["linux-x64", "linux-arm64", "mac-arm64", "win-x64", "win-arm64"],
+			"verification": "Exact reviewed memory-only libFLAC slice with bounded parsing and startup canary. No patent-clearance or non-infringement claim is made.",
+			"evidence": ["src/common/editor/flac/source-manifest.json", "src/common/editor/flac/NOTICE.md", "scripts/audit-flac-wasm.mjs", "scripts/lib/wasm-binary-inspection.mjs", "scripts/lib/desktop-bundled-flac-runtime.mjs", "desktop/bundled-flac-audio-codec-runtime.ts", "desktop/bundled-flac-stream.ts", "tests/desktop-bundled-flac-audio-codec-runtime.test.ts", "tests/desktop-bundled-flac-wasm.test.js", "tests/desktop-audio-codec-runtime-staging.test.js", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"id": "opus-1-6-1-ogg-1-3-6-desktop-wasm",
+			"status": "documented",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer", "electron-runtime-assets", "desktop-release-assets"],
+			"provenanceKind": "pinned-in-tree-wasm-and-desktop-bundled-codec-provider",
+			"upstream": "libopus 1.6.1 commit 22244de5a79bd1d6d623c32e72bf1954b56235be with libogg 1.3.6 commit be05b13e98b048f0b5a0f5fa8ce514d56db5f822",
+			"license": "BSD-3-Clause",
+			"byteLength": 388526,
+			"sha256": "cc5577fa2a6c74781b7eb57bd754f7d9b50b2355a83d85b0f0cfe96415607dce",
+			"providerRole": "soundscaper-bundled-ogg-opus-48khz-mono-stereo-encode-decode",
+			"targets": ["linux-x64", "linux-arm64", "mac-arm64", "win-x64", "win-arm64"],
+			"verification": "Exact reviewed memory-only libopus/libogg slice with bounded Ogg parsing and startup canary. No patent-clearance or non-infringement claim is made.",
+			"evidence": ["src/common/editor/opus/source-manifest.json", "src/common/editor/opus/NOTICE.md", "scripts/audit-opus-wasm.mjs", "scripts/lib/wasm-binary-inspection.mjs", "scripts/lib/desktop-bundled-opus-runtime.mjs", "desktop/bundled-opus-audio-codec-runtime.ts", "desktop/bundled-opus-stream.ts", "tests/desktop-bundled-opus-audio-codec-runtime.test.ts", "tests/desktop-bundled-opus-stream.test.ts", "tests/desktop-bundled-opus-wasm.test.js", "tests/desktop-audio-codec-runtime-staging.test.js", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"id": "libsamplerate-0-2-2-sample-rate-wasm",
+			"status": "documented",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer"],
+			"upstream": "libsamplerate 0.2.2",
+			"license": "BSD-2-Clause",
+			"byteLength": 34308,
+			"sha256": "3afd83ea315cd58dcf2bde0d137ddc37180776a5176b27571218edcfe1bf2db9",
+			"providerRole": "clip-track-and-video-delivery-sample-rate-conversion",
+			"evidence": ["src/common/editor/sample-rate/native/source-manifest.json", "LICENSES/libsamplerate/COPYING", "scripts/audit-sample-rate-wasm.mjs", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"id": "libebur128-1-2-6-k-weighting-wasm",
+			"status": "documented",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer"],
+			"upstream": "libebur128 1.2.6",
+			"license": "MIT AND BSD-3-Clause",
+			"byteLength": 15529,
+			"sha256": "f3042f4790073f01f6dbe702824dc3f1bcfc620ce004a50e39378a24bfe7a4af",
+			"providerRole": "ebu-r128-k-weighting-filter",
+			"evidence": ["src/common/editor/ebu-r128/native/source-manifest.json", "LICENSES/libebur128/COPYING", "LICENSES/libebur128/queue.txt", "scripts/audit-ebu-weighting-wasm.mjs", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"id": "libltc-1-3-2-timecode-wasm",
+			"status": "documented",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer"],
+			"upstream": "libltc 1.3.2",
+			"license": "LGPL-3.0-or-later",
+			"byteLength": 7232,
+			"sha256": "13ac5ed11c04499f5227927b48cb2210f8424c0ae26ded5235976a91a34802f1",
+			"providerRole": "linear-timecode-frame-packing-and-audio-decode",
+			"evidence": ["src/common/editor/ltc/native/source-manifest.json", "LICENSES/libltc/libltc-1.3.2-source.zip", "scripts/audit-ltc-wasm.mjs", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"id": "libogg-1-3-6-export-metadata-wasm",
+			"status": "documented",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer"],
+			"upstream": "libogg 1.3.6",
+			"license": "BSD-3-Clause",
+			"byteLength": 15178,
+			"sha256": "7e183027fd8b75ef955ab2609f9b72c644050fbdd39bcb6e07fa8b94cd98aa57",
+			"providerRole": "ogg-comment-pagination-and-page-validation",
+			"evidence": ["src/common/editor/ogg/native/source-manifest.json", "src/common/editor/opus/licenses/OGG.txt", "scripts/audit-ogg-metadata-wasm.mjs", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"id": "vorbis-1-3-7-ogg-1-3-6-desktop-wasm",
+			"status": "documented",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer", "electron-runtime-assets", "desktop-release-assets"],
+			"provenanceKind": "pinned-in-tree-wasm-and-desktop-bundled-codec-provider",
+			"upstream": "libvorbis 1.3.7 commit 0657aee69dec8508a0011f47f3b69d7538e9d262 with libogg 1.3.6 commit be05b13e98b048f0b5a0f5fa8ce514d56db5f822",
+			"license": "BSD-3-Clause",
+			"byteLength": 526926,
+			"sha256": "cfa42717394ce29f8af676fb0ad7bff632306f75e536211eb85b7cc5aaf09aa0",
+			"providerRole": "soundscaper-bundled-ogg-vorbis-mono-stereo-encode-decode",
+			"targets": ["linux-x64", "linux-arm64", "mac-arm64", "win-x64", "win-arm64"],
+			"verification": "Exact reviewed memory-only libvorbis/libogg slice with bounded Ogg parsing and startup canary. No patent-clearance or non-infringement claim is made.",
+			"evidence": ["src/common/editor/vorbis/source-manifest.json", "src/common/editor/vorbis/NOTICE.md", "scripts/audit-vorbis-wasm.mjs", "scripts/lib/wasm-binary-inspection.mjs", "scripts/lib/desktop-bundled-vorbis-runtime.mjs", "desktop/bundled-vorbis-audio-codec-runtime.ts", "desktop/bundled-vorbis-stream.ts", "tests/desktop-bundled-vorbis-audio-codec-runtime.test.ts", "tests/desktop-bundled-vorbis-stream.test.ts", "tests/desktop-bundled-vorbis-wasm.test.js", "tests/desktop-audio-codec-runtime-staging.test.js", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"id": "mpg123-1-33-7-desktop-wasm",
+			"status": "documented",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer", "electron-runtime-assets", "desktop-release-assets"],
+			"provenanceKind": "pinned-in-tree-wasm-and-desktop-bundled-codec-provider",
+			"upstream": "mpg123 1.33.7 authenticated release archive",
+			"license": "LGPL-2.1-only",
+			"byteLength": 173764,
+			"sha256": "1aa30e6e25a9503be94ce3720ce6c4af649b2412c191a6f800f36dd619270bc2",
+			"providerRole": "soundscaper-bundled-mpeg1-layer2-layer3-feed-decoder",
+			"targets": ["linux-x64", "linux-arm64", "mac-arm64", "win-x64", "win-arm64"],
+			"verification": "Exact reviewed feed-only MPEG-1 Layer II/III decoder slice with bounded stream authority and startup canary. No patent-clearance or non-infringement claim is made.",
+			"evidence": ["src/common/editor/mpg123/source-manifest.json", "src/common/editor/mpg123/NOTICE.md", "scripts/audit-mpg123-wasm.mjs", "scripts/lib/wasm-binary-inspection.mjs", "scripts/lib/desktop-bundled-mpg123-runtime.mjs", "desktop/bundled-mpg123-audio-codec-runtime.ts", "desktop/bundled-mpeg-audio-stream.ts", "tests/desktop-bundled-mpg123-audio-codec-runtime.test.ts", "tests/desktop-bundled-mpg123-wasm.test.js", "tests/desktop-audio-codec-runtime-staging.test.js", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"id": "lame-4-0-desktop-wasm",
+			"status": "documented",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer", "electron-runtime-assets", "desktop-release-assets"],
+			"provenanceKind": "pinned-in-tree-wasm-and-desktop-bundled-codec-provider",
+			"upstream": "LAME 4.0 release archive",
+			"license": "LGPL-2.0-or-later",
+			"byteLength": 214198,
+			"sha256": "e8ca1786d95a56ead1fc2294be98ea68d31eed5837abd79d2a3322a0af946c6f",
+			"providerRole": "soundscaper-bundled-mpeg1-layer3-cbr-encoder",
+			"targets": ["linux-x64", "linux-arm64", "mac-arm64", "win-x64", "win-arm64"],
+			"verification": "Exact reviewed encoder-only MPEG-1 Layer III slice in constant, average, variable, and preset bit-rate modes, with output parsing, gapless-tag validation, and startup canary. No patent-clearance or non-infringement claim is made.",
+			"evidence": ["src/common/editor/lame/source-manifest.json", "src/common/editor/lame/NOTICE.md", "scripts/audit-lame-wasm.mjs", "scripts/lib/wasm-binary-inspection.mjs", "scripts/lib/desktop-bundled-lame-runtime.mjs", "desktop/bundled-lame-audio-codec-runtime.ts", "desktop/bundled-mpeg-audio-stream.ts", "tests/desktop-bundled-lame-audio-codec-runtime.test.ts", "tests/desktop-bundled-lame-wasm.test.js", "tests/desktop-audio-codec-runtime-staging.test.js", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"id": "ffmpeg-9-0-3-ac3-desktop-wasm",
+			"status": "documented",
+			"artifactSurfaces": ["electron-runtime-assets", "desktop-release-assets"],
+			"provenanceKind": "pinned-in-tree-wasm-and-desktop-bundled-codec-provider",
+			"upstream": "FFmpeg 9.0.3 authenticated release archive",
+			"license": "LGPL-2.1-or-later",
+			"byteLength": 573184,
+			"sha256": "0d6ec8008c0b59a09fa75226562713e707950ec60cda16bf78055ec0d5b8adb1",
+			"providerRole": "soundscaper-bundled-baseline-ac3-encode-decode",
+			"targets": ["linux-x64", "linux-arm64", "mac-arm64", "win-x64", "win-arm64"],
+			"verification": "Exact AC-3-only libavcodec and libavutil WASM with authenticated source, bounded PCM and syncframes, no container libraries or CLI, and an isolated encode/decode canary.",
+			"evidence": ["src/common/editor/ac3/source-manifest.json", "src/common/editor/ac3/NOTICE.md", "scripts/audit-ac3-wasm.mjs", "desktop/bundled-ac3-audio-codec-runtime.ts", "tests/desktop-bundled-ac3-audio-codec-runtime.test.ts", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"id": "amr-opencore-visualon-desktop-wasm",
+			"status": "documented",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer", "electron-runtime-assets", "desktop-release-assets"],
+			"provenanceKind": "pinned-in-tree-wasm-and-desktop-bundled-codec-provider",
+			"upstream": "OpenCORE AMR 0.1.6 and VisualOn AMR-WB 0.1.3",
+			"license": "Apache-2.0",
+			"byteLength": 368992,
+			"sha256": "fddd1182ebd5c6eb21fc453d6bca44f189dec9979c340d0b92c8e1a4f76b2a78",
+			"providerRole": "soundscaper-bundled-amr-nb-amr-wb-encode-decode",
+			"targets": ["linux-x64", "linux-arm64", "mac-arm64", "win-x64", "win-arm64"],
+			"verification": "Exact pinned RFC 4867 mono AMR-NB and AMR-WB build with desktop encode/decode and web worker export canaries.",
+			"evidence": ["src/common/editor/amr/source-manifest.json", "src/common/editor/amr/NOTICE.md", "scripts/audit-amr-wasm.mjs", "desktop/bundled-amr-audio-codec-runtime.ts", "src/common/editor/amr/amr-browser-encode.ts", "tests/desktop-bundled-amr-audio-codec-runtime.test.ts", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"id": "twolame-0-4-0-desktop-wasm",
+			"status": "documented",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer", "electron-runtime-assets", "desktop-release-assets"],
+			"provenanceKind": "pinned-in-tree-wasm-and-desktop-bundled-codec-provider",
+			"upstream": "TwoLAME 0.4.0 commit bec4069996479aa1aa9d9e7fa32c33135b3a2047",
+			"license": "LGPL-2.1-or-later",
+			"byteLength": 148312,
+			"sha256": "8b89b6a12eab302c92960865c6b1c7d33df86d6d8760c8549a8ee38a99ef2b30",
+			"providerRole": "soundscaper-bundled-mpeg1-layer2-cbr-encoder",
+			"targets": ["linux-x64", "linux-arm64", "mac-arm64", "win-x64", "win-arm64"],
+			"verification": "Exact reviewed encoder-only MPEG-1 Layer II CBR slice with output parsing and startup canary. No patent-clearance or non-infringement claim is made.",
+			"evidence": ["src/common/editor/twolame/source-manifest.json", "src/common/editor/twolame/NOTICE.md", "scripts/audit-twolame-wasm.mjs", "scripts/lib/wasm-binary-inspection.mjs", "scripts/lib/desktop-bundled-twolame-runtime.mjs", "desktop/bundled-twolame-audio-codec-runtime.ts", "desktop/bundled-mpeg-audio-stream.ts", "tests/desktop-bundled-twolame-audio-codec-runtime.test.ts", "tests/desktop-bundled-twolame-wasm.test.js", "tests/desktop-audio-codec-runtime-staging.test.js", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"id": "wma-ffmpeg-9-0-3-wasm",
+			"status": "documented",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer", "electron-runtime-assets", "desktop-release-assets"],
+			"provenanceKind": "pinned-in-tree-wasm-and-desktop-bundled-codec-provider",
+			"upstream": "Signed FFmpeg 9.0.3 release archive",
+			"license": "LGPL-2.1-or-later",
+			"byteLength": 784956,
+			"sha256": "130164aaff5da4bbc064d9795daee4b808b9c0cfe07896d3fd3e56a225181b1c",
+			"providerRole": "bundled-asf-wma-encode-decode",
+			"targets": ["linux-x64", "linux-arm64", "mac-arm64", "win-x64", "win-arm64"],
+			"verification": "Exact ASF WMA Standard, Lossless and Voice decode and WMA Standard v2 encode. The desktop source ZIP and versioned web source archive bind the upstream source and local wrapper to the shipped bytes.",
+			"evidence": ["src/common/editor/wma/source-manifest.json", "src/common/editor/wma/NOTICE.md", "scripts/audit-wma-wasm.mjs", "scripts/lib/desktop-bundled-wma-runtime.mjs", "desktop/bundled-wma-audio-codec-runtime.ts", "tests/audio-editor-wma-codec.test.ts", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"id": "wavpack-wasm",
+			"status": "documented",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer", "electron-runtime-assets", "desktop-release-assets"],
+			"provenanceKind": "pinned-in-tree-wasm-and-desktop-bundled-codec-provider",
+			"upstream": "WavPack 5.9.0 commit 5803634a030e2a11dba602ba057b89cc34486c67",
+			"license": "BSD-3-Clause",
+			"byteLength": 148868,
+			"sha256": "5197fb8fd8e6cbef210acad11eb2a9dd8395a519b5fd64ba14a1b4978041b0c5",
+			"providerRole": "soundscaper-bundled-wavpack-float32-encode-decode",
+			"compressionLevel": 2,
+			"targets": ["linux-x64", "linux-arm64", "mac-arm64", "win-x64", "win-arm64"],
+			"verification": "Exact reviewed float32 WavPack encode/decode slice with strict bounded parsing, startup canary, and a narrow stock WavPack 5.9.0 decoder witness. No patent-clearance or non-infringement claim is made.",
+			"evidence": ["src/common/editor/wavpack/source-manifest.json", "src/common/editor/wavpack/NOTICE.md", "src/common/editor/desktop-wavpack-codec-profile.ts", "src/common/editor/controller/export/internal/desktop-audio-export-capability.ts", "scripts/audit-wavpack-wasm.mjs", "scripts/lib/wasm-binary-inspection.mjs", "scripts/lib/desktop-bundled-wavpack-runtime.mjs", "desktop/bundled-wavpack-audio-codec-runtime.ts", "desktop/bundled-wavpack-stream.ts", "desktop/desktop-audio-codec-registration.mjs", "tests/audio-editor-wavpack.test.js", "tests/audio-editor-desktop-export-capability.test.ts", "tests/audio-editor-desktop-export-codec-model.test.ts", "tests/audio-editor-desktop-export-dialog-capability.test.js", "tests/desktop-bundled-wavpack-audio-codec-runtime.test.ts", "tests/desktop-audio-codec-runtime-staging.test.js", "docs/architecture/desktop-codec-providers.md", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"id": "recycle-rex-import-wasm",
+			"status": "documented",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer"],
+			"provenanceKind": "pinned-in-tree-read-only-wasm-import-worker",
+			"upstream": "VelociLoops commit f77609ec70b7bb6db362ba97030bd9703539fa01",
+			"license": "Unlicense",
+			"evidence": ["src/common/editor/rex/source-manifest.json", "src/common/editor/rex/NOTICE.md", "LICENSES/VelociLoops-Unlicense.txt", "scripts/build-rex-wasm.mjs", "tests/audio-editor-rex-import.test.ts", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"id": "reviewed-effect-utility-gain-wasm",
+			"status": "documented",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer"],
+			"provenanceKind": "repository-owned-inline-conformance-bytes",
+			"license": "AGPL-3.0-only",
+			"evidence": ["package.json", "LICENSE", "src/common/editor/reviewed-effects/utility-gain-package.ts", "tests/audio-editor-reviewed-effects.test.ts"]
+		},
+		{
+			"id": "ffmpeg-core-wasm",
+			"status": "blocked",
+			"artifactSurfaces": [],
+			"provenanceKind": "retained-legacy-publication-audit-tooling-not-browser-runtime",
+			"verification": "The development-only packages and publication records are retained to reproduce and audit historical evidence. They are outside the production browser dependency closure and no application artifact publishes, packages, imports, or fetches this runtime.",
+			"evidence": ["config/ffmpeg-runtime-manifest.json", "THIRD_PARTY_LICENSES.md", "desktop/ffmpeg-corresponding-source.json", "scripts/lib/ffmpeg-runtime-manifest.mjs", "scripts/publish-runtime-assets.mjs", "tests/ffmpeg-runtime-manifest.test.js"]
+		},
+		{
+			"id": "electron-runtime",
+			"status": "documented",
+			"artifactSurfaces": ["electron-shell"],
+			"evidence": ["THIRD_PARTY_LICENSES.md", "config/electron/electron-builder.config.cjs"]
+		},
+		{
+			"id": "electron-alternate-ffmpeg-framework-43-7-7",
+			"status": "documented",
+			"artifactSurfaces": ["electron-shell", "desktop-release-assets"],
+			"provenanceKind": "electron-upstream-alternate-framework-library-verified-after-pack",
+			"upstreamIntent": "Electron's matching alternate release asset is intended upstream to omit proprietary codec support.",
+			"providerRole": "electron-chromium-framework-internal-not-soundscaper-codec-provider",
+			"verification": "Exact target, file type, byte length, and SHA-256 are verified. No complete codec inventory, behavior, absence-of-patent-exposure, or patent-clearance claim is made.",
+			"targets": ["linux-x64", "linux-arm64", "mac-arm64", "win-x64", "win-arm64"],
+			"evidence": ["config/electron/electron-builder.config.cjs", "config/electron-alternate-ffmpeg-manifest.json", "scripts/lib/electron-alternate-ffmpeg.mjs", "scripts/desktop-after-pack.mjs", "tests/desktop-electron-alternate-ffmpeg.test.js", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"id": "boost-multiprecision-1-92-0-build-source",
+			"status": "documented",
+			"artifactSurfaces": [],
+			"provenanceKind": "build-only-pinned-header-closure",
+			"license": "BSL-1.0",
+			"evidence": ["config/boost-multiprecision-source-manifest.json", "scripts/lib/boost-header-closure.mjs", "THIRD_PARTY_LICENSES.md", "tests/boost-multiprecision-source-manifest.test.js"]
+		},
+		{
+			"id": "framescaper-wmv-ffmpeg-9-0-3-wasm",
+			"status": "documented",
+			"artifactSurfaces": ["web-pages-bundle", "electron-renderer", "desktop-release-assets"],
+			"provenanceKind": "pinned-framescaper-renderer-wasm-and-exact-source-archive",
+			"upstream": "Signed FFmpeg 9.0.3 source and libvpx 1.16.0",
+			"license": "LGPL-2.1-or-later AND BSD-3-Clause",
+			"byteLength": 4988290,
+			"sha256": "1fd4fc1b31095da62df4e6ff196b73b223511bb8865d0fda0eb66e323396585e",
+			"verification": "The renderer payload contains the closed legacy video import and export profiles plus VP9 and Opus for editing copies. Framescaper renderer stages verify the shipped artifact and deliver both exact upstream archives, local wrapper, licenses and rebuild recipe at the payload digest route.",
+			"evidence": ["src/common/editor/wmv/source-manifest.json", "src/common/editor/wmv/NOTICE.md", "scripts/audit-wmv-wasm.mjs", "scripts/lib/wmv-corresponding-source.mjs", "scripts/stage-web-codec-corresponding-source.mjs", "tests/framescaper-wmv-codec.test.ts", "THIRD_PARTY_LICENSES.md", "tests/framescaper-legacy-video-wasm.test.ts"]
+		},
+		{
+			"id": "framescaper-media-host-ffmpeg-9-0-1-source-candidate",
+			"status": "documented",
+			"artifactSurfaces": [],
+			"provenanceKind": "ci-generated-target-build-results",
+			"license": "GPL-2.0-or-later",
+			"evidence": ["native/framescaper-media-host/source-manifest.json", "native/framescaper-media-host/THIRD_PARTY_NOTICES.md", "config/framescaper-media-host-payload-manifest.json", ".github/workflows/framescaper-media-host-native-build.yml", "scripts/audit-framescaper-media-host.mjs", "scripts/lib/framescaper-media-host-build-result.mjs", "tests/framescaper-media-host-source-manifest.test.js", "tests/framescaper-media-host-build-result.test.js", "tests/framescaper-native-host-build-recipes.test.js", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"id": "framescaper-openfx-1-5-1-source-candidate",
+			"status": "documented",
+			"artifactSurfaces": [],
+			"provenanceKind": "ci-generated-target-build-results",
+			"license": "BSD-3-Clause",
+			"evidence": ["native/framescaper-openfx-host/source-manifest.json", "native/framescaper-openfx-host/THIRD_PARTY_NOTICES.md", "config/framescaper-openfx-host-payload-manifest.json", ".github/workflows/framescaper-openfx-native-build.yml", "scripts/audit-framescaper-openfx-host.mjs", "scripts/lib/framescaper-openfx-host-build-result.mjs", "tests/framescaper-openfx-host-source-manifest.test.js", "tests/framescaper-openfx-host-build-result.test.js", "tests/framescaper-native-host-build-recipes.test.js", "THIRD_PARTY_LICENSES.md"]
+		}
+	],
+	"ffmpeg": {
+		"package": "@ffmpeg/core",
+		"version": "0.12.10",
+		"dependencyScope": "development-only-legacy-publication-audit-tooling",
+		"artifactSurfaces": [],
+		"runtimeManifest": "config/ffmpeg-runtime-manifest.json",
+		"correspondingSourceManifest": "desktop/ffmpeg-corresponding-source.json",
+		"enabledExternalLibraries": [
+			"x264",
+			"x265",
+			"libvpx",
+			"libmp3lame",
+			"libtheora",
+			"libvorbis",
+			"libopus",
+			"zlib",
+			"libwebp",
+			"freetype",
+			"fribidi",
+			"libass",
+			"zimg"
+		],
+		"configurationEvidence": "THIRD_PARTY_LICENSES.md#retained-legacy-ffmpeg-webassembly-publication-and-audit-tooling"
+	},
+	"desktopCodecPolicy": {
+		"scope": "soundscaper-general-codec-provider-layer-excluding-electron-framework-internals-and-the-exact-authenticated-framescaper-media-host",
+		"artifactSurfaces": ["electron-renderer", "electron-runtime-assets", "electron-shell", "desktop-release-assets"],
+		"bundledFfmpeg": false,
+		"bundledLibav": false,
+		"bundledFfmpegWasm": false,
+		"electronFrameworkFfmpeg": {
+			"status": "distributed-verified-framework-exception",
+			"electronVersion": "45.2.3",
+			"profile": "electron-alternate-without-proprietary-codecs",
+			"upstreamIntent": "omit-proprietary-codec-support",
+			"providerTier": false,
+			"manifest": "config/electron-alternate-ffmpeg-manifest.json",
+			"targets": ["linux-x64", "linux-arm64", "mac-arm64", "win-x64", "win-arm64"],
+			"verification": "exact-bytes-only-no-codec-or-patent-clearance"
+		},
+		"providerOrder": ["bundled-reviewed-codecs", "os", "external-user-install"],
+		"standaloneAac": {
+			"status": "distributed-target-native",
+			"version": "2.0.3",
+			"license": "FDK-AAC",
+			"frontendLicense": "MIT",
+			"sourceSha256": "e25671cd96b10bad896aa42ab91a695a9e573395262baed4e4a2ff178d6a3a78",
+			"targets": ["linux-x64", "linux-arm64", "mac-arm64", "win-x64", "win-arm64"],
+			"encodeOrder": ["os", "standalone-fdk-aac", "external-user-install"],
+			"decodeOrder": ["standalone-fdk-aac", "external-user-install"],
+			"correspondingSource": "licenses/fdk-aac/",
+			"evidence": ["native/fdk-aac-tool/README.md", "scripts/lib/desktop-fdk-aac-staging.mjs"]
+		},
+		"bundledProviders": {
+			"flac": {
+				"status": "admitted",
+				"version": "1.5.0",
+				"license": "BSD-3-Clause",
+				"directions": ["encode", "decode"],
+				"container": "flac",
+				"codec": "flac",
+				"profile": "signed-24-bit-pcm",
+				"byteLength": 154763,
+				"sha256": "6246c5d6979f25b733e399383004a6a861478802c376d59885a7b2c7130a1584",
+				"targets": ["linux-x64", "linux-arm64", "mac-arm64", "win-x64", "win-arm64"],
+				"startupAdmission": ["exact-byte-length", "sha256", "encode-parse-decode-canary"],
+				"verification": "exact-reviewed-slice-no-patent-clearance"
+			},
+			"opus": {
+				"status": "admitted",
+				"version": "libopus-1.6.1+libogg-1.3.6",
+				"license": "BSD-3-Clause",
+				"directions": ["encode", "decode"],
+				"container": "ogg",
+				"codec": "opus",
+				"profile": "48khz-mono-stereo-f32",
+				"byteLength": 388526,
+				"sha256": "cc5577fa2a6c74781b7eb57bd754f7d9b50b2355a83d85b0f0cfe96415607dce",
+				"targets": ["linux-x64", "linux-arm64", "mac-arm64", "win-x64", "win-arm64"],
+				"startupAdmission": ["exact-byte-length", "sha256", "encode-parse-decode-canary"],
+				"verification": "exact-reviewed-slice-no-patent-clearance"
+			},
+			"vorbis": {
+				"status": "admitted",
+				"version": "libvorbis-1.3.7+libogg-1.3.6",
+				"license": "BSD-3-Clause",
+				"directions": ["encode", "decode"],
+				"container": "ogg",
+				"codec": "vorbis",
+				"profile": "8-192khz-mono-stereo-f32",
+				"byteLength": 526926,
+				"sha256": "cfa42717394ce29f8af676fb0ad7bff632306f75e536211eb85b7cc5aaf09aa0",
+				"targets": ["linux-x64", "linux-arm64", "mac-arm64", "win-x64", "win-arm64"],
+				"startupAdmission": ["exact-byte-length", "sha256", "encode-parse-decode-canary"],
+				"verification": "exact-reviewed-slice-no-patent-clearance"
+			},
+			"wavpack": {
+				"status": "admitted",
+				"version": "5.9.0",
+				"license": "BSD-3-Clause",
+				"directions": ["encode", "decode"],
+				"container": "wavpack",
+				"codec": "wavpack",
+				"sampleFormat": "f32",
+				"compressionLevel": 2,
+				"byteLength": 148868,
+				"sha256": "5197fb8fd8e6cbef210acad11eb2a9dd8395a519b5fd64ba14a1b4978041b0c5",
+				"targets": ["linux-x64", "linux-arm64", "mac-arm64", "win-x64", "win-arm64"],
+				"startupAdmission": ["exact-byte-length", "sha256", "encode-parse-decode-canary"],
+				"streamValidation": "strict-bounded-reviewed-float32-profile",
+				"interoperability": "narrow-stock-wvunpack-5-9-0-witness",
+				"verification": "exact-reviewed-slice-no-patent-clearance"
+			},
+			"mpg123": {
+				"status": "admitted",
+				"version": "1.33.7",
+				"license": "LGPL-2.1-only",
+				"directions": ["decode"],
+				"containers": ["mp2", "mp3"],
+				"codecs": ["mp2", "mp3"],
+				"profile": "mpeg1-layer2-layer3-32-44.1-48khz-mono-stereo-feed-f32",
+				"byteLength": 173764,
+				"sha256": "1aa30e6e25a9503be94ce3720ce6c4af649b2412c191a6f800f36dd619270bc2",
+				"targets": ["linux-x64", "linux-arm64", "mac-arm64", "win-x64", "win-arm64"],
+				"startupAdmission": ["exact-byte-length", "sha256", "decode-canary-per-layer"],
+				"verification": "exact-reviewed-slice-no-patent-clearance"
+			},
+			"lame": {
+				"status": "admitted",
+				"version": "4.0",
+				"license": "LGPL-2.0-or-later",
+				"directions": ["encode"],
+				"container": "mp3",
+				"codec": "mp3",
+				"profile": "mpeg1-layer3-cbr-32-44.1-48khz-mono-stereo-reviewed-bitrates",
+				"byteLength": 214198,
+				"sha256": "e8ca1786d95a56ead1fc2294be98ea68d31eed5837abd79d2a3322a0af946c6f",
+				"targets": ["linux-x64", "linux-arm64", "mac-arm64", "win-x64", "win-arm64"],
+				"startupAdmission": ["exact-byte-length", "sha256", "encode-parse-gapless-canary"],
+				"verification": "exact-reviewed-slice-no-patent-clearance"
+			},
+			"ac3": {
+				"status": "admitted",
+				"version": "9.0.3",
+				"license": "LGPL-2.1-or-later",
+				"directions": ["decode", "encode"],
+				"container": "ac3",
+				"codec": "ac3",
+				"profile": "a52-bsid8-32-44.1-48khz-f32",
+				"byteLength": 573184,
+				"sha256": "0d6ec8008c0b59a09fa75226562713e707950ec60cda16bf78055ec0d5b8adb1",
+				"targets": ["linux-x64", "linux-arm64", "mac-arm64", "win-x64", "win-arm64"],
+				"startupAdmission": ["exact-byte-length", "sha256", "encode-decode-canary"],
+				"verification": "exact-reviewed-slice-no-patent-clearance"
+			},
+			"amr": {
+				"status": "admitted",
+				"version": "opencore-amr-0.1.6+vo-amrwbenc-0.1.3",
+				"license": "Apache-2.0",
+				"directions": ["decode", "encode"],
+				"container": "amr",
+				"codec": "amr-nb-and-amr-wb",
+				"profile": "rfc4867-single-channel-8000-16000hz",
+				"byteLength": 368992,
+				"sha256": "fddd1182ebd5c6eb21fc453d6bca44f189dec9979c340d0b92c8e1a4f76b2a78",
+				"targets": ["linux-x64", "linux-arm64", "mac-arm64", "win-x64", "win-arm64"],
+				"startupAdmission": ["exact-byte-length", "sha256", "encode-decode-canary"],
+				"verification": "exact-reviewed-slice-no-patent-clearance"
+			},
+			"twolame": {
+				"status": "admitted",
+				"version": "0.4.0",
+				"license": "LGPL-2.1-or-later",
+				"directions": ["encode"],
+				"container": "mp2",
+				"codec": "mp2",
+				"profile": "mpeg1-layer2-cbr-32-44.1-48khz-mono-stereo-reviewed-bitrates",
+				"byteLength": 148312,
+				"sha256": "8b89b6a12eab302c92960865c6b1c7d33df86d6d8760c8549a8ee38a99ef2b30",
+				"targets": ["linux-x64", "linux-arm64", "mac-arm64", "win-x64", "win-arm64"],
+				"startupAdmission": ["exact-byte-length", "sha256", "encode-parse-canary"],
+				"verification": "exact-reviewed-slice-no-patent-clearance"
+			},
+			"wma": {
+				"status": "admitted",
+				"version": "ffmpeg-9.0.3-wma",
+				"license": "LGPL-2.1-or-later",
+				"directions": ["encode", "decode"],
+				"container": "asf",
+				"codecs": ["wmav1", "wmav2", "wmalossless", "wmavoice"],
+				"profile": "unprotected-single-stream-wma-decode-and-standard-v2-cbr-encode",
+				"byteLength": 784956,
+				"sha256": "130164aaff5da4bbc064d9795daee4b808b9c0cfe07896d3fd3e56a225181b1c",
+				"targets": ["linux-x64", "linux-arm64", "mac-arm64", "win-x64", "win-arm64"],
+				"startupAdmission": ["exact-byte-length", "sha256", "encode-parse-decode-canary"],
+				"verification": "exact-reviewed-slice-no-patent-clearance"
+			}
+		},
+		"bundledExecution": {
+			"process": "fresh-one-shot-electron-utility-process-per-canary-preflight-and-execute",
+			"authenticatedClosure": "complete-transitive-javascript-module-closure-and-exact-wasm-bytes",
+			"maximumActiveJobs": 4,
+			"startupCanaryBatchSize": 4,
+			"requestScratch": "private-main-owned-sibling-input-output-files",
+			"defaultDurationMs": 30000,
+			"maximumDurationMs": 300000,
+			"canaryDurationMs": 5000,
+			"cancellation": "kill-utility-process-and-await-exit-or-kill-deadline",
+			"residualLimit": "whole-buffer-copies-wasm-memory-rss-and-cpu-are-not-one-aggregate-reservation"
+		},
+		"nativeSndfile": {
+			"version": "1.2.2",
+			"license": "LGPL-2.1-or-later",
+			"correspondingSource": "licenses/sndfile/",
+			"evidence": ["native/sndfile-tool/NOTICE", "scripts/lib/desktop-sndfile-staging.mjs"]
+		},
+		"firstPartyPcm": {
+			"status": "existing-application-code",
+			"containers": ["wav", "bwf", "bw64", "aiff"],
+			"libsndfile": "native-helper-for-pcm-import-and-plain-offline-export"
+		},
+		"operatingSystemProvider": {
+			"sourceStatus": "implemented-isolated-target-native-build-exact-source-inspection-output-validation-and-live-canaries",
+			"payloadManifest": "runtime/native/soundscaper-os-audio-codec/<target>/os-audio-codec-native-payload-manifest.json",
+			"payloadStatus": "target-native-ci-build-required-mac-arm64-win-x64-win-arm64",
+			"buildTargets": ["mac-arm64", "win-x64", "win-arm64"],
+			"buildChecks": ["pinned-electron-45.2.3-headers", "repository-source-closure", "build-plan", "target-toolchain", "native-ctest-canaries", "payload-byte-length-and-sha256"],
+			"packageChecks": ["canonical-build-result", "exact-two-file-target-subtree", "manifest-payload-summary-equality", "before-pack-verification", "after-pack-verification", "content-manifest-closure", "startup-reauthentication"],
+			"codeSeal": { "mac-arm64": "ad-hoc-execution-check-before-hash", "win-x64": "not-applicable", "win-arm64": "not-applicable" },
+			"windows": {
+				"implementation": "windows-media-foundation",
+				"targets": ["win-x64", "win-arm64"],
+				"canaryTuples": ["mp3-decode-48khz-stereo", "aac-lc-m4a-decode-48khz-stereo", "aac-lc-m4a-encode-48khz-stereo-160kbps", "mp3-encode-48khz-stereo-192kbps"]
+			},
+			"macos": {
+				"implementation": "apple-audiotoolbox-extended-audio-file",
+				"targets": ["mac-arm64"],
+				"canaryTuples": ["mp3-decode-48khz-stereo", "aac-lc-m4a-decode-48khz-stereo", "aac-lc-m4a-encode-48khz-stereo-160kbps"],
+				"mp3Encode": "unsupported"
+			},
+			"linux": "no-uniform-operating-system-codec-tier"
+		},
+		"externalFfmpegProvider": {
+			"status": "implemented-last-resort-user-installed-executable",
+			"versionRange": ">=4.4.0 <10.0.0",
+			"pairing": "matching-ffmpeg-ffprobe-version-and-fingerprint-required",
+			"preferences": "edit-preferences-general-location-status-browse-clear-rescan-install",
+			"installers": ["winget-exact-BtbN.FFmpeg.GPL.8.1", "existing-homebrew-brew-install-ffmpeg", "nsis-unchecked-opt-in-winget-bootstrap", "pkg-unchecked-opt-in-homebrew-bootstrap", "deb-recommends-ffmpeg"],
+			"installerConsent": "per-user-per-product-one-time-marker-consumed-before-first-launch-probe",
+			"redistributed": false,
+			"audioRequestLimits": { "inputBytes": 33554432, "outputBytes": 134217728 },
+			"video": {
+				"status": "implemented-exact-keyed-rgba-delivery-only",
+				"formats": {
+					"mp4": "keyed-rgba-h264-main-selected-execution-verified-encoder-aac",
+					"webm": "keyed-rgba-vp9-libvpx-vp9-opus-libopus"
+				},
+				"compatibilityCanary": "live-16x16-one-frame-rgba-plus-48khz-stereo-audio-check-per-exact-format-with-finite-container-validation-and-exact-ffprobe-two-track-codec-geometry-inspection",
+				"compatibilityInspection": "exact-verified-ffprobe-two-stream-indices-0-and-1-16x16-yuv420p-48khz-stereo-five-second-64kib-private-environment-tree-terminated",
+				"h264EncoderSelection": {
+					"authority": "main-only-closed-enum-not-renderer-supplied",
+					"macos": ["h264_videotoolbox", "libx264"],
+					"windows": ["h264_mf", "libx264"],
+					"linux": ["libx264"],
+					"admission": "advertised-token-and-exact-pair-execution-canary-required-before-selection",
+					"fallback": "failed-native-canary-may-select-independently-verified-libx264-identity-change-is-terminal",
+					"identity": "both-executable-hashes-rechecked-before-and-after-candidate-canaries-and-real-execution",
+					"videoToolbox": "allow-operating-system-software-fallback",
+					"mediaFoundation": "default-operating-system-transform-selection"
+				},
+				"rendererAuthority": "owner-scoped-pathless-sessions-main-owned-fixed-arguments-private-pipes-and-scratch",
+				"privateInputs": ["fd3-rgba", "fd4-optional-float-wav"],
+				"maximumSessions": 2,
+				"maximumSessionsPerOwner": 1,
+				"maximumIpcChunkBytes": 1048576,
+				"maximumOutputBytes": 536870912,
+				"maximumContractOutputBytes": 2147483648,
+				"defaultDurationMs": 300000,
+				"maximumDurationMs": 1800000,
+				"defaultIdleMs": 30000,
+				"maximumIdleMs": 60000,
+				"defaultLogBytes": 65536,
+				"maximumLogBytes": 1048576,
+				"publicationValidation": "bounded-range-read-finite-container-and-sha256-evidence-before-publication",
+				"cleanup": "cancel-owner-revocation-and-shutdown-terminate-drain-and-remove-private-state"
+			},
+			"securityLimitations": ["hash-before-path-spawn-toctou", "no-os-rss-or-cpu-sandbox", "protocol-allowlist-does-not-constrain-malicious-selected-executable", "selected-executable-retains-user-account-network-authority"]
+		},
+		"videoProvider": {
+			"bundled": {
+				"status": "disabled",
+				"webm": "no-libwebm-or-libvpx-payload-fail-closed"
+			},
+			"operatingSystem": {
+				"status": "disabled",
+				"windows": "no-direct-or-separately-shipped-media-foundation-video-provider",
+				"macos": "no-direct-or-separately-shipped-videotoolbox-or-avfoundation-video-provider"
+			},
+			"external": {
+				"status": "implemented-exact-keyed-rgba-delivery-only",
+				"mp4": "H264/AAC-via-user-installed-FFmpeg",
+				"webm": "VP9/Opus-via-user-installed-FFmpeg-not-AV1"
+			},
+			"av1": "no-dav1d-svt-av1-libaom-payload-or-execution-path-fail-closed",
+			"candidateResearch": ["dav1d", "svt-av1", "libaom"]
+		},
+		"executionStatus": {
+			"bundledCompressedCodecs": "eight-reviewed-audio-wasm-payloads-verified",
+			"bundledExecutionModel": "authenticated-whole-buffer-one-shot-supervised-electron-utility-process-per-phase-max-four",
+			"operatingSystemCodecs": "target-native-ci-built-canary-tested-and-package-authenticated-on-mac-arm64-win-x64-win-arm64-linux-unavailable",
+			"externalFfmpeg": "audio-and-keyed-RGBA-H264/AAC MP4-and-VP9/Opus WebM-user-installed-cli-4.4-through-9.x-no-redistribution",
+			"webmAv1": "external-vp9-opus-webm-verified-bundled-and-separately-shipped-os-video-and-all-av1-disabled",
+			"receiptTiming": "null-no-timing-claim"
+		},
+		"patentPosition": "No patent clearance or non-infringement representation is made for any codec, provider, use, or territory.",
+		"evidence": [
+			"scripts/lib/desktop-codec-policy.mjs",
+			"scripts/lib/desktop-renderer-codec-audit.mjs",
+			"scripts/desktop-prepare.mjs",
+			"scripts/desktop-before-pack.mjs",
+			"scripts/desktop-after-pack.mjs",
+			"scripts/desktop-release-assets.mjs",
+			"native/os-audio-codec-host/CMakeLists.txt",
+			"native/os-audio-codec-host/src/node_api_bridge.cpp",
+			"desktop/os-audio-codec-native-payload.mjs",
+			"scripts/build-os-audio-codec-host.mjs",
+			"scripts/ci-build-os-audio-codec-host.mjs",
+			"scripts/lib/os-audio-codec-host-build.mjs",
+			"scripts/lib/os-audio-codec-host-ci.mjs",
+			"scripts/lib/os-audio-codec-native-payload.mjs",
+			"scripts/lib/desktop-os-audio-codec-native-staging.mjs",
+			"scripts/lib/desktop-os-audio-codec-native-package-verification.mjs",
+			"scripts/lib/desktop-package-os-audio-codec-closure.mjs",
+			"config/electron/electron-builder.config.cjs",
+			"config/electron-alternate-ffmpeg-manifest.json",
+			"scripts/lib/electron-alternate-ffmpeg.mjs",
+			"tests/desktop-electron-alternate-ffmpeg.test.js",
+			"src/common/editor/flac/source-manifest.json",
+			"src/common/editor/opus/source-manifest.json",
+			"src/common/editor/vorbis/source-manifest.json",
+			"src/common/editor/wavpack/source-manifest.json",
+			"src/common/editor/mpg123/source-manifest.json",
+			"src/common/editor/lame/source-manifest.json",
+			"src/common/editor/twolame/source-manifest.json",
+			"src/common/editor/wavpack/NOTICE.md",
+			"src/common/editor/desktop-wavpack-codec-profile.ts",
+			"src/common/editor/controller/export/internal/desktop-audio-export-capability.ts",
+			"scripts/audit-flac-wasm.mjs",
+			"scripts/audit-opus-wasm.mjs",
+			"scripts/audit-vorbis-wasm.mjs",
+			"scripts/audit-wavpack-wasm.mjs",
+			"scripts/audit-mpg123-wasm.mjs",
+			"scripts/audit-lame-wasm.mjs",
+			"scripts/audit-twolame-wasm.mjs",
+			"scripts/lib/wasm-binary-inspection.mjs",
+			"scripts/lib/desktop-bundled-audio-runtime.mjs",
+			"scripts/lib/desktop-bundled-audio-codec-runtime-closure.mjs",
+			"scripts/lib/desktop-bundled-codec-notices.mjs",
+			"desktop/bundled-audio-codec-runtime-payload.mjs",
+			"desktop/bundled-audio-codec-electron-spawn.mjs",
+			"desktop/bundled-audio-codec-helper-configuration.ts",
+			"desktop/bundled-audio-codec-helper-process.ts",
+			"desktop/bundled-audio-codec-operation-runner.ts",
+			"desktop/one-shot-message-child-supervision.ts",
+			"desktop/private-scratch-directory.ts",
+			"desktop/authenticated-bundled-audio-codec-runtime-loader.ts",
+			"desktop/bundled-audio-codec-runtime-support.ts",
+			"desktop/direct-bundled-audio-codec-wasm.ts",
+			"desktop/bundled-audio-codec-isolated-runtime.ts",
+			"desktop/bundled-audio-codec-provider-catalog.ts",
+			"desktop/bundled-flac-audio-codec-runtime.ts",
+			"desktop/bundled-opus-audio-codec-runtime.ts",
+			"desktop/bundled-vorbis-audio-codec-runtime.ts",
+			"desktop/bundled-wavpack-audio-codec-runtime.ts",
+			"desktop/bundled-wavpack-stream.ts",
+			"desktop/bundled-mpg123-audio-codec-runtime.ts",
+			"desktop/bundled-lame-audio-codec-runtime.ts",
+			"desktop/bundled-twolame-audio-codec-runtime.ts",
+			"desktop/os-audio-codec-runtime.ts",
+			"desktop/os-audio-codec-canary-adapter.ts",
+			"config/soundscaper-professional-native-payload-manifest.json",
+			"tests/desktop-bundled-wavpack-audio-codec-runtime.test.ts",
+			"tests/desktop-audio-codec-runtime-staging.test.js",
+			"tests/desktop-bundled-audio-codec-runtime-payload.test.js",
+			"tests/desktop-bundled-audio-codec-helper-process.test.ts",
+			"tests/desktop-bundled-audio-codec-operation-runner.test.ts",
+			"tests/desktop-bundled-audio-codec-runtime-kernel.test.ts",
+			"tests/desktop-one-shot-message-child-supervision.test.ts",
+			"tests/desktop-private-scratch-directory.test.ts",
+			"tests/desktop-bundled-audio-codec-isolated-runtime.test.ts",
+			"tests/desktop-bundled-audio-codec-electron-spawn.test.js",
+			"tests/desktop-bundled-codec-notices.test.js",
+			"tests/audio-editor-desktop-export-capability.test.ts",
+			"tests/audio-editor-desktop-export-codec-model.test.ts",
+			"tests/audio-editor-desktop-export-dialog-capability.test.js",
+			"desktop/desktop-audio-codec-registration.mjs",
+			"desktop/external-ffmpeg-registration.mjs",
+			"desktop/external-ffmpeg-installer.ts",
+			"desktop/external-ffmpeg-audio-operation-runner.ts",
+			"desktop/desktop-video-codec-operation-contract.ts",
+			"desktop/desktop-video-h264-encoder.ts",
+			"desktop/external-ffmpeg-video-process.ts",
+			"desktop/external-ffmpeg-video-operation-service.ts",
+			"desktop/external-ffmpeg-video-verification.ts",
+			"desktop/external-ffmpeg-video-canary-inspection.ts",
+			"desktop/external-ffmpeg-video-verified-capabilities.ts",
+			"desktop/desktop-video-codec-main-ipc.ts",
+			"desktop/desktop-video-codec-registration.mjs",
+			"desktop/desktop-codec-main-integration.mjs",
+			"src/common/editor/desktop-video-codec-runtime.ts",
+			"src/common/editor/platform-video-delivery-encoder.ts",
+			"src/common/editor/editor-codec-runtime.desktop.ts",
+			"tests/external-ffmpeg-video-verification.test.ts",
+			"tests/external-ffmpeg-video-native-encoder.test.ts",
+			"tests/audio-editor-platform-video-delivery-encoder.test.ts",
+			"tests/external-ffmpeg-video-canary-inspection.test.ts",
+			"tests/external-ffmpeg-video-operation-service.test.ts",
+			"tests/desktop-video-codec-main-ipc.test.ts",
+			"tests/desktop-video-codec-registration.test.js",
+			"tests/desktop-codec-main-integration.test.js",
+			"tests/audio-editor-desktop-video-codec-runtime.test.ts",
+			"THIRD_PARTY_LICENSES.md"
+		]
+	},
+	"vendoredHeaders": [
+		{
+			"id": "pipewire-public-headers",
+			"upstream": "PipeWire 1.0.5",
+			"license": "MIT",
+			"vendoredPath": "vendor/pipewire-headers",
+			"linked": false,
+			"redistributed": false,
+			"rationale": "The SPA format builders the native audio backend needs are static inline functions in the headers, so dlopen cannot reach them. Only headers are checked in; the library is resolved at runtime and never shipped.",
+			"evidence": [
+				"vendor/pipewire-headers/UPSTREAM",
+				"vendor/pipewire-headers/COPYING",
+				"THIRD_PARTY_LICENSES.md",
+				"native/soundscaper-helper-addon/src/pipewire_session.c"
+			]
+		}
+	],
+	"distributionChecks": [
+		{
+			"id": "dependency-notice-version-audit",
+			"status": "implemented",
+			"evidence": ["scripts/check-third-party-notices.mjs", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"id": "desktop-notice-delivery",
+			"status": "implemented",
+			"evidence": ["config/electron/electron-builder.config.cjs", "scripts/lib/desktop-bundled-codec-notices.mjs", "scripts/desktop-after-pack.mjs", "scripts/desktop-release-assets.mjs", "tests/desktop-bundled-codec-notices.test.js", "tests/desktop-packaged-ffmpeg-runtime.test.js"]
+		},
+		{
+			"id": "desktop-bundled-codec-corresponding-source",
+			"status": "implemented",
+			"scope": "ten-exact-reviewed-bundled-desktop-audio-codec-wasm-modules",
+			"verification": "A preferred deterministic corresponding-source ZIP is emitted and checksummed with every desktop release. It contains exact verified upstream source archives, the complete in-tree WavPack snapshot, Soundscaper wrappers, build scripts and transitive helpers, source configuration, relink/replacement instructions, and licenses for the ten exact shipped module identities. It does not authorize any future reactivation of the retained legacy FFmpeg WebAssembly publication tooling, Electron framework internals, OS providers, external FFmpeg, patent clearance, or non-infringement.",
+			"evidence": ["config/desktop-bundled-codec-corresponding-source.json", "docs/reference/bundled-codec-corresponding-source.md", "scripts/lib/desktop-bundled-codec-corresponding-source.mjs", "scripts/lib/bundled-codec-source-input.mjs", "scripts/desktop-release-assets.mjs", "tests/desktop-bundled-codec-corresponding-source.test.js"]
+		},
+		{
+			"id": "legacy-audio-ffmpeg-9-0-3-wasm",
+			"status": "implemented",
+			"scope": "exact-legacy-audio-standalone-codec-payload",
+			"verification": "The browser and desktop renderer stage the corresponding-source ZIP at the exact WASM digest route with signed FFmpeg source, wrapper, patch, build recipe, and license notices. The restricted module authenticates its bytes and accepts only its bounded audio codec and container profiles.",
+			"evidence": ["src/common/editor/legacy-audio/source-manifest.json", "src/common/editor/legacy-audio/NOTICE.md", "scripts/audit-legacy-audio-wasm.mjs", "scripts/lib/legacy-audio-corresponding-source.mjs", "tests/audio-editor-legacy-audio-codec.test.ts", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"id": "musepack-wasm-corresponding-source",
+			"status": "implemented",
+			"scope": "exact-musepack-r475-webassembly-payload",
+			"verification": "The web and desktop renderers stage the corresponding-source ZIP at the payload digest route. It carries the verified upstream archive, adapters, patch, build recipe and license notices.",
+			"evidence": ["src/common/editor/musepack/source-manifest.json", "src/common/editor/musepack/NOTICE.md", "scripts/audit-musepack-wasm.mjs", "scripts/lib/musepack-corresponding-source.mjs", "tests/audio-editor-musepack.test.ts", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"id": "monkeys-audio-encoder-wasm",
+			"status": "implemented",
+			"scope": "exact-maclib-13-51-encoder-webassembly-payload",
+			"verification": "The browser and desktop renderer verify the encoder payload digest and stage the SDK, RSA MD5 and toolchain notices beside a source manifest at the exact WASM digest route.",
+			"evidence": ["src/common/editor/ape/source-manifest.json", "src/common/editor/ape/NOTICE.md", "scripts/audit-ape-encoder-wasm.mjs", "scripts/lib/ape-codec-source.mjs", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"id": "wma-web-corresponding-source",
+			"status": "implemented",
+			"scope": "exact-ffmpeg-9.0.3-wma-only-webassembly-payload",
+			"verification": "The web deployment stages a corresponding-source ZIP at the exact WASM digest route with the signed FFmpeg source, WMA wrapper, source manifest, build recipe and license notices. The general-purpose FFmpeg Web runtime remains outside this admission.",
+			"evidence": ["src/common/editor/wma/source-manifest.json", "src/common/editor/wma/NOTICE.md", "scripts/audit-wma-wasm.mjs", "scripts/stage-web-codec-corresponding-source.mjs", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"id": "libsndfile-web-corresponding-source",
+			"status": "implemented",
+			"scope": "exact-libsndfile-webassembly-codec",
+			"verification": "Pages and desktop renderer staging include the verified upstream archive, frontend source, backport, rebuild recipe and licenses at the WASM digest route linked from About.",
+			"evidence": ["src/common/editor/sndfile/source-manifest.json", "src/common/editor/sndfile/NOTICE.md", "scripts/lib/sndfile-wasm-corresponding-source.mjs", "scripts/desktop-prepare.mjs", "src/common/editor/ui/dialogs/AboutDialog.tsx"]
+		},
+		{
+			"id": "web-bundled-codec-corresponding-source",
+			"status": "blocked",
+			"scope": "seven-exact-reviewed-web-pages-audio-codec-wasm-modules",
+			"blocker": "No versioned web route or web artifact currently delivers the preferred corresponding source and relink or replacement instructions for the LGPL-covered mpg123, LAME, and TwoLAME payloads shipped in the Pages bundle.",
+			"evidence": ["src/common/editor/browser-dedicated-audio-codec.ts", "config/desktop-bundled-codec-corresponding-source.json", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"id": "ffmpeg-runtime-manifest-integrity",
+			"status": "implemented",
+			"scope": "retained-legacy-publication-audit-tooling-not-production-browser-runtime",
+			"evidence": [".gitattributes", "THIRD_PARTY_LICENSES.md", "config/ffmpeg-runtime-manifest.json", "config/production-security-matrix.json", "desktop/ffmpeg-corresponding-source.json", "docs/policies/licensing.md", "docs/policies/security.md", "r2-cors.json", "scripts/lib/ffmpeg-runtime-manifest.mjs", "scripts/lib/ffmpeg-runtime-publisher.mjs", "scripts/publish-runtime-assets.mjs", "scripts/audit-ffmpeg-runtime.mjs", "tests/ffmpeg-runtime-manifest.test.js"]
+		},
+		{
+			"id": "web-notice-delivery",
+			"status": "blocked",
+			"blocker": "No versioned web route or web artifact currently delivers THIRD_PARTY_LICENSES.md with the deployed application and optional runtimes.",
+			"evidence": ["THIRD_PARTY_LICENSES.md", "public/_headers", "src/common/site/BrandSidebar.jsx"]
+		},
+		{
+			"id": "ffmpeg-enabled-library-corresponding-source",
+			"status": "blocked",
+			"blocker": "Any future reactivation of the retained legacy publication tooling remains blocked because its manifest identifies FFmpeg and ffmpeg.wasm archives but does not inventory and pin complete corresponding source for every enabled library in the binary.",
+			"evidence": ["desktop/ffmpeg-corresponding-source.json", "THIRD_PARTY_LICENSES.md", "scripts/publish-runtime-assets.mjs"]
+		},
+		{
+			"id": "ffmpeg-enabled-codec-patent-review",
+			"status": "blocked",
+			"blocker": "Any future publication of the retained legacy core remains blocked because no distribution-specific, jurisdiction-specific patent review is recorded for its enabled codec set.",
+			"evidence": ["THIRD_PARTY_LICENSES.md"]
+		}
+	],
+	"futureDistributionGates": [
+		{
+			"id": "web-effect-packages",
+			"status": "disabled",
+			"scope": "externally-authored-or-non-repository-owned-packages",
+			"blocker": "The current Utility Gain conformance package is repository-owned application code in the closed release catalog; it does not admit an externally authored or non-repository-owned package or satisfy that package's inventory, source, notice, and review duties.",
+			"enableRequires": ["package-and-transitive-license-inventory", "immutable-source-and-artifact-pins", "web-notice-delivery", "sandbox-and-effect-abi-review"],
+			"evidence": ["roadmap.md#4-parallel-production-surfaces", "docs/policies/licensing.md", "src/common/editor/reviewed-effects/catalog.ts", "src/common/editor/reviewed-effects/utility-gain-package.ts", "tests/audio-editor-reviewed-effects.test.ts"]
+		},
+		{
+			"id": "native-plugins",
+			"status": "enabled",
+			"enableRequires": ["per-format-and-platform-license-review", "redistribution-and-user-installation-policy", "sandbox-and-crash-isolation-review", "notice-and-source-delivery"],
+			"evidence": ["roadmap.md#5-electron-native-services-and-extensibility", "docs/policies/licensing.md"]
+		},
+		{
+			"id": "native-audio",
+			"status": "enabled",
+			"scope": "soundscaper-native-audio-stack-and-os-backends",
+			"enableRequires": ["authenticated-source-closure", "per-backend-license-and-trademark-review", "notice-and-corresponding-source-delivery", "five-target-build-self-test-and-packaging"],
+			"evidence": ["config/milestone-5-native-source-acquisitions.json", "docs/architecture/native-services.md", "docs/policies/licensing.md", "native/soundscaper-helper-addon/source-manifest.json"]
+		},
+		{
+			"id": "native-codecs",
+			"status": "disabled",
+			"scope": "additional-bundled-video-codec-execution",
+			"blocker": "Stable bundled-video distribution remains deliberately disabled. The repository-owned Framescaper media host is a separate test tier with authenticated static x264, x265 Main10, libvpx, libopus, and zlib sources; its five-target CI producer performs exact-source construction, binary inspection, runtime self-test, result authentication, and package staging. Successful test artifacts do not make that host a stable Soundscaper provider. Existing compressed-audio WebAssembly providers, target-native operating-system audio providers, and live-checked user-installed FFmpeg routes remain independently governed and do not admit a bundled-video release.",
+			"enableRequires": ["codec-license-inventory", "corresponding-source-where-required", "jurisdiction-specific-patent-review", "package-notice-delivery", "supported-target-payload-build-self-test-and-package-verification"],
+			"evidence": ["roadmap.md#5-electron-native-services-and-extensibility", "docs/policies/licensing.md", "docs/architecture/desktop-codec-providers.md", "desktop/desktop-audio-codec-registration.mjs", "desktop/bundled-audio-codec-runtime.ts", "desktop/bundled-audio-codec-helper-process.ts", "desktop/bundled-audio-codec-operation-runner.ts", "desktop/bundled-audio-codec-runtime-payload.mjs", "desktop/os-audio-codec-runtime.ts", "desktop/os-audio-codec-native-payload.mjs", "desktop/external-ffmpeg-video-operation-service.ts", "desktop/external-ffmpeg-video-verification.ts", "desktop/external-ffmpeg-video-canary-inspection.ts", "desktop/desktop-video-codec-main-ipc.ts", "src/common/editor/desktop-video-codec-runtime.ts", "native/os-audio-codec-host/CMakeLists.txt", "scripts/lib/os-audio-codec-host-ci.mjs", "scripts/lib/desktop-os-audio-codec-native-staging.mjs", "scripts/lib/desktop-os-audio-codec-native-package-verification.mjs", "native/framescaper-media-host/build/ffmpeg-9.0.1-external-sources.json", "native/framescaper-media-host/tests/codec_closure_canary.cpp", ".github/workflows/framescaper-media-host-native-build.yml", "tests/desktop-audio-codec-runtime-staging.test.js", "tests/desktop-bundled-audio-codec-operation-runner.test.ts", "tests/desktop-packaged-os-audio-codec-native.test.js", "tests/external-ffmpeg-video-verification.test.ts", "tests/external-ffmpeg-video-canary-inspection.test.ts", "tests/desktop-video-codec-main-ipc.test.ts", "tests/production-security-desktop-codec-policy.test.js"]
+		},
+		{
+			"id": "local-models",
+			"status": "enabled",
+			"enableRequires": ["weights-and-code-license-review", "training-data-provenance-record", "model-card-and-use-restrictions", "versioned-download-notices-and-hashes"],
+			"evidence": ["roadmap.md#7-optional-local-assistance", "docs/policies/licensing.md", "docs/reference/local-model-provenance.md", "config/milestone-7-model-supply-candidates.json", "config/milestone-7-model-parity-fixtures.json", "THIRD_PARTY_LICENSES.md", "scripts/lib/local-model-evidence.mjs", "tests/production-licensing-model-evidence.test.js"]
+		}
+	],
+	"nativeFormatPolicies": [
+		{
+			"id": "plugin-format-soundscaper-fixture",
+			"kind": "plugin-format",
+			"upstreamLicensing": "None. The fixture format, its ABI header and every fixture binary are this project's own work under AGPL-3.0-only.",
+			"agplCompatibilityDirection": "No third-party code is combined, so no compatibility question arises.",
+			"redistribution": "The fixture binaries are test evidence built from checked-in sources and are never offered to users as installable effects.",
+			"status": "implemented",
+			"blocker": null,
+			"evidence": [
+				"native/soundscaper-fixture-plugins/src/fixture_plugin.c",
+				"native/soundscaper-helper-addon/src/fixture_plugin_abi.h",
+				"tests/native-fixture-plugin-format.test.js",
+				"tests/desktop-native-helper-scan-job.test.js"
+			]
+		},
+		{
+			"id": "native-audio-stack",
+			"kind": "native-audio-stack",
+			"upstreamLicensing": "JUCE 9.0.1 is selected under AGPL-3.0-only; the repository-owned N-API adapter remains AGPL-3.0-only.",
+			"agplCompatibilityDirection": "The selected JUCE AGPL arm and repository adapter combine into the AGPL-3.0-only application without using the commercial arm.",
+			"redistribution": "No JUCE-derived native payload ships until exact corresponding source, notices, target builds, self-tests, and package-content checks pass.",
+			"status": "implemented",
+			"blocker": null,
+			"evidence": ["config/milestone-5-native-source-acquisitions.json", "docs/architecture/native-services.md", "native/soundscaper-helper-addon/source-manifest.json", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"id": "audio-backend-coreaudio",
+			"kind": "audio-backend",
+			"upstreamLicensing": "CoreAudio is an operating-system API supplied by the selected macOS SDK; JUCE adapter source is selected under AGPL-3.0-only.",
+			"agplCompatibilityDirection": "System-framework linkage is used and the JUCE adapter is combined under its AGPL arm.",
+			"redistribution": "No Apple SDK is redistributed; the application payload and applicable source/notices require target-specific audit and an ad-hoc execution seal.",
+			"status": "implemented",
+			"blocker": null,
+			"evidence": ["config/milestone-5-native-source-acquisitions.json", "docs/architecture/native-services.md", "native/soundscaper-helper-addon/src/audio_backends.c"]
+		},
+		{
+			"id": "audio-backend-wasapi",
+			"kind": "audio-backend",
+			"upstreamLicensing": "WASAPI is an operating-system API supplied by Windows SDK 10.0.26100; JUCE adapter source is selected under AGPL-3.0-only.",
+			"agplCompatibilityDirection": "System-API linkage is used and the JUCE adapter is combined under its AGPL arm.",
+			"redistribution": "No Windows SDK is redistributed; x64 and ARM64 application payloads and notices require target-specific audit.",
+			"status": "implemented",
+			"blocker": null,
+			"evidence": ["config/milestone-5-native-source-acquisitions.json", "docs/architecture/native-services.md", "native/soundscaper-helper-addon/src/audio_backends.c"]
+		},
+		{
+			"id": "audio-backend-asio",
+			"kind": "audio-backend",
+			"upstreamLicensing": "ASIO SDK 2.3.4 is selected under GPL-3.0-only; its alternative proprietary license is not selected.",
+			"agplCompatibilityDirection": "The selected GPLv3 SDK code combines one-way into the AGPL-3.0-only application via GPLv3 section 13.",
+			"redistribution": "No ASIO-derived payload or ASIO trademark/logo claim ships before corresponding source, notices, trademark review, target build self-tests, and package-content checks pass.",
+			"status": "implemented",
+			"blocker": null,
+			"evidence": ["config/milestone-5-native-source-acquisitions.json", "docs/architecture/native-services.md", "native/soundscaper-helper-addon/src/audio_backends.c", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"id": "audio-backend-pipewire",
+			"kind": "audio-backend",
+			"upstreamLicensing": "Vendored PipeWire 1.0.5 public headers are MIT; libpipewire is resolved from the user's system with dlopen and is not linked or redistributed.",
+			"agplCompatibilityDirection": "The permissive public headers combine into the AGPL-3.0-only adapter; the system library stays outside the distributed work.",
+			"redistribution": "Only the pinned public header subset and its MIT notice are carried; no PipeWire library is redistributed.",
+			"status": "implemented",
+			"blocker": null,
+			"evidence": ["config/milestone-5-native-source-acquisitions.json", "docs/architecture/native-services.md", "native/soundscaper-helper-addon/src/pipewire_session.c", "vendor/pipewire-headers/UPSTREAM", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"id": "audio-backend-alsa",
+			"kind": "audio-backend",
+			"upstreamLicensing": "ALSA is a Linux system ABI; the native adapter resolves the user's installed system library and redistributes no ALSA library or headers.",
+			"agplCompatibilityDirection": "Runtime system-library linkage is used; repository adapter code remains AGPL-3.0-only.",
+			"redistribution": "No ALSA library is redistributed; Linux application payloads still require target-specific source, notice, and package-content audit.",
+			"status": "implemented",
+			"blocker": null,
+			"evidence": ["config/milestone-5-native-source-acquisitions.json", "docs/architecture/native-services.md", "native/soundscaper-helper-addon/src/audio_backends.c"]
+		},
+		{
+			"id": "plugin-format-vst2",
+			"kind": "plugin-format",
+			"upstreamLicensing": "GPL-3.0-or-later at the pinned FST 0.177.0 revision; independently reverse-engineered VST2-compatible headers, without the proprietary Steinberg VST2 SDK.",
+			"agplCompatibilityDirection": "The GPLv3 FST headers combine with this AGPL-3.0-only work under GPLv3 section 13; the FST copyright and license notices remain intact.",
+			"redistribution": "Builds retain the pinned FST archive, source authentication, and installed GPL notice. User-installed third-party plug-in binaries are never redistributed. Source identity and copyright licenses do not establish trademark or patent permissions.",
+			"status": "implemented",
+			"blocker": null,
+			"evidence": [
+				"config/milestone-5-native-source-acquisitions.json",
+				"config/soundscaper-professional-native-notices.json",
+				"native/soundscaper-professional-host/CMakeLists.txt",
+				"docs/architecture/native-services.md"
+			]
+		},
+		{
+			"id": "plugin-format-vst3",
+			"kind": "plugin-format",
+			"upstreamLicensing": "The native host uses MIT at the pinned VST3 SDK 3.8.0_build_66 revision. The separately bundled Linux x64 yabridge bridge uses GPL-3.0-or-later and selects the GPL Version 3 alternative of its pinned older VST3 SDK.",
+			"agplCompatibilityDirection": "The permissive MIT SDK code combines into this AGPL-3.0-only work trivially.",
+			"redistribution": "The native SDK source retains its MIT notice. The Linux x64 bridge carries its GPL notice, pinned source identities and complete corresponding-source archive with dependency notices; config/yabridge-native-payload.json and scripts/build-yabridge.mjs own its exact source and build recipe. Wine and user-installed third-party plug-in binaries are never redistributed by this project. Soundscaper bundles source-built Surge XT 1.3.4 and Dexed 1.1.0 MIDI instruments under GPL-3.0-or-later, combined with this AGPL work under GPLv3 section 13. Their complete preferred-source archives, retained dependency and factory-data notices, build profiles and authenticated package inventories are owned by config/milestone-5-native-source-acquisitions.json, config/soundscaper-professional-native-notices.json and scripts/lib/bundled-midi-instrument-build.ts.",
+			"status": "implemented",
+			"blocker": null,
+			"evidence": ["config/milestone-5-native-source-acquisitions.json", "docs/policies/licensing.md", "roadmap.md#5-electron-native-services-and-extensibility"]
+		},
+		{
+			"id": "plugin-format-clap",
+			"kind": "plugin-format",
+			"upstreamLicensing": "MIT",
+			"agplCompatibilityDirection": "Permissive SDK code combines into this AGPL-3.0-only work trivially.",
+			"redistribution": "The SDK headers may ship with notices; user-installed third-party plug-in binaries are never redistributed by this project.",
+			"status": "implemented",
+			"blocker": null,
+			"evidence": ["docs/policies/licensing.md", "roadmap.md#5-electron-native-services-and-extensibility"]
+		},
+		{
+			"id": "plugin-format-audio-units",
+			"kind": "plugin-format",
+			"upstreamLicensing": "Operating-system API on macOS; no redistributed SDK",
+			"agplCompatibilityDirection": "System-API linkage is used, not combined source; no license flows into the work.",
+			"redistribution": "Nothing is redistributed; hosting binds to the platform framework at runtime on macOS only.",
+			"status": "implemented",
+			"blocker": null,
+			"evidence": ["docs/policies/licensing.md", "roadmap.md#5-electron-native-services-and-extensibility"]
+		},
+		{
+			"id": "plugin-format-ladspa",
+			"kind": "plugin-format",
+			"upstreamLicensing": "LGPL-2.1-or-later at the pinned LADSPA SDK 1.17 source",
+			"agplCompatibilityDirection": "The LGPL-2.1-or-later LADSPA header combines compatibly with the JUCE host and this AGPL-3.0-only work.",
+			"redistribution": "The pinned SDK header and its LGPL-2.1-or-later notice may ship with the applicable source duties; the implemented format is Linux-only, and user-installed third-party plug-in binaries are never redistributed by this project.",
+			"status": "implemented",
+			"blocker": null,
+			"evidence": ["config/milestone-5-native-source-acquisitions.json", "docs/policies/licensing.md", "native/soundscaper-professional-host/src/ladspa_plugin_metadata.cpp", "tests/soundscaper-professional-native-build.test.js"]
+		},
+		{
+			"id": "plugin-format-lv2",
+			"kind": "plugin-format",
+			"upstreamLicensing": "ISC",
+			"agplCompatibilityDirection": "Permissive SDK code combines into this AGPL-3.0-only work trivially.",
+			"redistribution": "The SDK headers may ship with notices; user-installed third-party plug-in binaries are never redistributed by this project.",
+			"status": "implemented",
+			"blocker": null,
+			"evidence": ["docs/policies/licensing.md", "roadmap.md#5-electron-native-services-and-extensibility"]
+		},
+		{
+			"id": "plugin-format-vamp",
+			"kind": "plugin-format",
+			"upstreamLicensing": "BSD-3-Clause at the pinned Vamp Plugin SDK 2.10.0 source",
+			"agplCompatibilityDirection": "The permissive BSD-3-Clause SDK code combines into this AGPL-3.0-only work trivially.",
+			"redistribution": "The pinned SDK source may ship with its BSD-3-Clause copyright and conditions; the implemented analyzer host is cross-platform, and user-installed third-party analyzer binaries are never redistributed by this project.",
+			"status": "implemented",
+			"blocker": null,
+			"evidence": ["config/milestone-5-native-source-acquisitions.json", "docs/policies/licensing.md", "desktop/vamp-analyzer-contract.ts", "native/soundscaper-professional-host/src/vamp_analyzer_adapter.cpp", "tests/desktop-vamp-analyzer-contract.test.ts"]
+		},
+		{
+			"id": "plugin-format-ofx",
+			"kind": "plugin-format",
+			"upstreamLicensing": "BSD-3-Clause",
+			"agplCompatibilityDirection": "Permissive SDK code combines into this AGPL-3.0-only work trivially.",
+			"redistribution": "The SDK headers may ship with notices; user-installed third-party effect binaries are never redistributed by this project.",
+			"status": "implemented",
+			"blocker": null,
+			"evidence": ["docs/policies/licensing.md", "roadmap.md#5-electron-native-services-and-extensibility", "native/framescaper-openfx-host/source-manifest.json", "native/framescaper-openfx-host/THIRD_PARTY_NOTICES.md", "config/framescaper-openfx-host-payload-manifest.json", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"id": "codec-native-ffmpeg-current-set",
+			"kind": "codec-capability",
+			"upstreamLicensing": "The former browser FFmpeg GPL build with thirteen enabled external libraries remains only as development-time legacy publication and audit material; it is outside the production closure and browser artifact surfaces. The separate native build pins FFmpeg 9.0.1 in GPL mode with authenticated static x264, x265 Main10, libvpx, libopus, and zlib sources and is enabled for testing only.",
+			"agplCompatibilityDirection": "Each GPL-2.0-or-later build combines into this AGPL-3.0-only work compatibly; the native 9.0.1 source and recipe are a separate blocked provenance record and do not replace or upgrade the browser runtime.",
+			"redistribution": "An exact target-built Framescaper media host may enter a test package; general-purpose FFmpeg programs, WebAssembly, archives, and loose libav payloads remain forbidden. Each desktop package also contains Electron's exact verified alternate framework libffmpeg, intended upstream to omit proprietary codec support; it is Chromium infrastructure, not this provider row. User-installed external FFmpeg is executed in place and is not copied into an artifact. Any future bundled media host must carry corresponding source and notices and pass target self-tests and package-content verification.",
+			"status": "blocked",
+			"blocker": "The stable distribution policy deliberately excludes a redistributed native FFmpeg media host. Authenticated source, notices, a closed component recipe, target-native five-target CI production, binary inspection, runtime self-test, and package staging are enabled for build and testing.",
+			"testActivation": "enabled",
+			"evidence": ["docs/policies/licensing.md", "config/ffmpeg-runtime-manifest.json", "desktop/ffmpeg-corresponding-source.json", "native/framescaper-media-host/source-manifest.json", "native/framescaper-media-host/THIRD_PARTY_NOTICES.md", "native/framescaper-media-host/build/ffmpeg-9.0.1-external-sources.json", "native/framescaper-media-host/tests/codec_closure_canary.cpp", ".github/workflows/framescaper-media-host-native-build.yml", "config/framescaper-media-host-payload-manifest.json", "config/electron-alternate-ffmpeg-manifest.json", "scripts/lib/desktop-codec-policy.mjs", "scripts/lib/electron-alternate-ffmpeg.mjs", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"id": "codec-hardware-acceleration",
+			"kind": "codec-capability",
+			"upstreamLicensing": "Platform encoder/decoder services (NVENC, Quick Sync, VideoToolbox, VAAPI) reached through their platform interfaces",
+			"agplCompatibilityDirection": "System-service linkage is used, not combined source; no license flows into the work.",
+			"redistribution": "Nothing is redistributed. Machine-complete hardware paths are enabled for testing; distributed routes remain unavailable until each concrete provider and codec tuple has implementation, source/notice coverage where applicable, and target verification.",
+			"status": "blocked",
+			"blocker": "No hardware codec route is part of the distributed package inventory; machine-complete paths remain enabled for testing.",
+			"testActivation": "enabled",
+			"evidence": ["docs/policies/licensing.md", "roadmap.md#5-electron-native-services-and-extensibility"]
+		},
+		{
+			"id": "codec-decode-h264-mp4",
+			"kind": "codec-capability",
+			"operation": "decode",
+			"codec": "h264",
+			"container": "mp4",
+			"profile": "decode-h264",
+			"execution": "software",
+			"upstreamLicensing": "FFmpeg H.264 decoder in the pinned GPL-2.0-or-later native build recipe; AVC patent licensing is separate from copyright licensing.",
+			"agplCompatibilityDirection": "The decoder and MP4 demuxer combine into this AGPL-3.0-only work under the pinned FFmpeg GPL posture.",
+			"redistribution": "No H.264-in-MP4 decoder binary ships until corresponding source, notices, and distribution-specific AVC patent review are recorded.",
+			"status": "blocked",
+			"blocker": "H.264 decode and MP4 demux are enabled for authenticated build and testing, and the five-target producer owns binary verification; stable redistribution remains disabled by the recorded AVC patent-distribution posture.",
+			"testActivation": "enabled",
+			"evidence": ["docs/policies/licensing.md", "docs/architecture/native-services.md", "native/framescaper-media-host/build/ffmpeg-9.0.1-configure.json", "native/framescaper-media-host/tests/codec_closure_canary.cpp", ".github/workflows/framescaper-media-host-native-build.yml", "config/framescaper-media-host-payload-manifest.json"]
+		},
+		{
+			"id": "codec-decode-h264-mov",
+			"kind": "codec-capability",
+			"operation": "decode",
+			"codec": "h264",
+			"container": "mov",
+			"profile": "decode-h264",
+			"execution": "software",
+			"upstreamLicensing": "FFmpeg H.264 decoder and MOV demuxer in the pinned GPL-2.0-or-later native build recipe; AVC patent licensing is separate from copyright licensing.",
+			"agplCompatibilityDirection": "The decoder and demuxer combine into this AGPL-3.0-only work under the pinned FFmpeg GPL posture.",
+			"redistribution": "No H.264-in-MOV decoder binary ships until corresponding source, notices, and distribution-specific AVC patent review are recorded.",
+			"status": "blocked",
+			"blocker": "H.264 decode and MOV demux are enabled for authenticated build and testing, and the five-target producer owns binary verification; stable redistribution remains disabled by the recorded AVC patent-distribution posture.",
+			"testActivation": "enabled",
+			"evidence": ["docs/policies/licensing.md", "docs/architecture/native-services.md", "native/framescaper-media-host/build/ffmpeg-9.0.1-configure.json", "native/framescaper-media-host/tests/codec_closure_canary.cpp", ".github/workflows/framescaper-media-host-native-build.yml", "config/framescaper-media-host-payload-manifest.json"]
+		},
+		{
+			"id": "codec-decode-hevc-mp4",
+			"kind": "codec-capability",
+			"operation": "decode",
+			"codec": "hevc",
+			"container": "mp4",
+			"profile": "decode-hevc",
+			"execution": "software",
+			"upstreamLicensing": "FFmpeg HEVC decoder in the pinned GPL-2.0-or-later native build recipe; HEVC patent-pool terms are separate from copyright licensing.",
+			"agplCompatibilityDirection": "The decoder and MP4 demuxer combine into this AGPL-3.0-only work under the pinned FFmpeg GPL posture.",
+			"redistribution": "No HEVC-in-MP4 decoder binary ships until corresponding source, notices, and per-pool, per-jurisdiction patent review are recorded.",
+			"status": "blocked",
+			"blocker": "HEVC decode and MP4 demux are enabled for authenticated build and testing, and the five-target producer owns binary verification; stable redistribution remains disabled by the recorded HEVC patent-pool posture.",
+			"testActivation": "enabled",
+			"evidence": ["docs/policies/licensing.md", "docs/architecture/native-services.md", "native/framescaper-media-host/build/ffmpeg-9.0.1-configure.json", "native/framescaper-media-host/tests/codec_closure_canary.cpp", ".github/workflows/framescaper-media-host-native-build.yml", "config/framescaper-media-host-payload-manifest.json"]
+		},
+		{
+			"id": "codec-decode-hevc-mov",
+			"kind": "codec-capability",
+			"operation": "decode",
+			"codec": "hevc",
+			"container": "mov",
+			"profile": "decode-hevc",
+			"execution": "software",
+			"upstreamLicensing": "FFmpeg HEVC decoder and MOV demuxer in the pinned GPL-2.0-or-later native build recipe; HEVC patent-pool terms are separate from copyright licensing.",
+			"agplCompatibilityDirection": "The decoder and demuxer combine into this AGPL-3.0-only work under the pinned FFmpeg GPL posture.",
+			"redistribution": "No HEVC-in-MOV decoder binary ships until corresponding source, notices, and per-pool, per-jurisdiction patent review are recorded.",
+			"status": "blocked",
+			"blocker": "HEVC decode and MOV demux are enabled for authenticated build and testing, and the five-target producer owns binary verification; stable redistribution remains disabled by the recorded HEVC patent-pool posture.",
+			"testActivation": "enabled",
+			"evidence": ["docs/policies/licensing.md", "docs/architecture/native-services.md", "native/framescaper-media-host/build/ffmpeg-9.0.1-configure.json", "native/framescaper-media-host/tests/codec_closure_canary.cpp", ".github/workflows/framescaper-media-host-native-build.yml", "config/framescaper-media-host-payload-manifest.json"]
+		},
+		{
+			"id": "codec-decode-vp9-webm",
+			"kind": "codec-capability",
+			"operation": "decode",
+			"codec": "vp9",
+			"container": "webm",
+			"profile": "decode-vp9",
+			"execution": "software",
+			"upstreamLicensing": "FFmpeg VP9 decoder and Matroska/WebM demuxer in the pinned GPL-2.0-or-later native build recipe.",
+			"agplCompatibilityDirection": "The decoder and demuxer combine into this AGPL-3.0-only work under the pinned FFmpeg GPL posture.",
+			"redistribution": "No VP9-in-WebM decoder binary ships until corresponding source, notices, patent review, and payload evidence are recorded.",
+			"status": "blocked",
+			"blocker": "VP9 decode and WebM demux are enabled for authenticated build and testing, and the five-target producer owns binary verification; stable redistribution remains disabled by the recorded patent-distribution posture.",
+			"testActivation": "enabled",
+			"evidence": ["docs/policies/licensing.md", "docs/architecture/native-services.md", "native/framescaper-media-host/build/ffmpeg-9.0.1-configure.json", "native/framescaper-media-host/tests/codec_closure_canary.cpp", ".github/workflows/framescaper-media-host-native-build.yml", "config/framescaper-media-host-payload-manifest.json"]
+		},
+		{
+			"id": "codec-decode-av1-mp4",
+			"kind": "codec-capability",
+			"operation": "decode",
+			"codec": "av1",
+			"container": "mp4",
+			"profile": "decode-av1",
+			"execution": "software",
+			"upstreamLicensing": "FFmpeg AV1 decoder in the pinned GPL-2.0-or-later native build recipe; the Alliance for Open Media patent licence is reviewed separately.",
+			"agplCompatibilityDirection": "The decoder and MP4 demuxer combine into this AGPL-3.0-only work under the pinned FFmpeg GPL posture.",
+			"redistribution": "No AV1-in-MP4 decoder binary ships until corresponding source, notices, patent-licence review, and payload evidence are recorded.",
+			"status": "blocked",
+			"blocker": "AV1 decode and MP4 demux are enabled for authenticated build and testing, and the five-target producer owns binary verification; stable redistribution remains disabled by the recorded AV1 patent-licence posture.",
+			"testActivation": "enabled",
+			"evidence": ["docs/policies/licensing.md", "docs/architecture/native-services.md", "native/framescaper-media-host/build/ffmpeg-9.0.1-configure.json", "native/framescaper-media-host/tests/codec_closure_canary.cpp", ".github/workflows/framescaper-media-host-native-build.yml", "config/framescaper-media-host-payload-manifest.json"]
+		},
+		{
+			"id": "codec-decode-av1-webm",
+			"kind": "codec-capability",
+			"operation": "decode",
+			"codec": "av1",
+			"container": "webm",
+			"profile": "decode-av1",
+			"execution": "software",
+			"upstreamLicensing": "FFmpeg AV1 decoder and Matroska/WebM demuxer in the pinned GPL-2.0-or-later native build recipe; the Alliance for Open Media patent licence is reviewed separately.",
+			"agplCompatibilityDirection": "The decoder and demuxer combine into this AGPL-3.0-only work under the pinned FFmpeg GPL posture.",
+			"redistribution": "No AV1-in-WebM decoder binary ships until corresponding source, notices, patent-licence review, and payload evidence are recorded.",
+			"status": "blocked",
+			"blocker": "AV1 decode and WebM demux are enabled for authenticated build and testing, and the five-target producer owns binary verification; stable redistribution remains disabled by the recorded AV1 patent-licence posture.",
+			"testActivation": "enabled",
+			"evidence": ["docs/policies/licensing.md", "docs/architecture/native-services.md", "native/framescaper-media-host/build/ffmpeg-9.0.1-configure.json", "native/framescaper-media-host/tests/codec_closure_canary.cpp", ".github/workflows/framescaper-media-host-native-build.yml", "config/framescaper-media-host-payload-manifest.json"]
+		},
+		{
+			"id": "codec-decode-prores-mov",
+			"kind": "codec-capability",
+			"operation": "decode",
+			"codec": "prores",
+			"container": "mov",
+			"profile": "decode-prores",
+			"execution": "software",
+			"upstreamLicensing": "FFmpeg ProRes decoder and MOV demuxer in the pinned GPL-2.0-or-later native build recipe.",
+			"agplCompatibilityDirection": "The decoder and demuxer combine into this AGPL-3.0-only work under the pinned FFmpeg GPL posture.",
+			"redistribution": "No ProRes-in-MOV decoder binary ships until corresponding source, notices, format review, and payload evidence are recorded.",
+			"status": "blocked",
+			"blocker": "ProRes decode and MOV demux are enabled for authenticated build and testing, and the five-target producer owns binary verification; stable redistribution remains disabled by the recorded format and interoperability posture.",
+			"testActivation": "enabled",
+			"evidence": ["docs/policies/licensing.md", "docs/architecture/native-services.md", "native/framescaper-media-host/build/ffmpeg-9.0.1-configure.json", "native/framescaper-media-host/tests/codec_closure_canary.cpp", ".github/workflows/framescaper-media-host-native-build.yml", "config/framescaper-media-host-payload-manifest.json"]
+		},
+		{
+			"id": "codec-decode-dnxhr-mxf",
+			"kind": "codec-capability",
+			"operation": "decode",
+			"codec": "dnxhr",
+			"container": "mxf",
+			"profile": "decode-dnxhr",
+			"execution": "software",
+			"upstreamLicensing": "FFmpeg DNxHR decoder and SMPTE MXF demuxer in the pinned GPL-2.0-or-later native build recipe.",
+			"agplCompatibilityDirection": "The decoder and demuxer combine into this AGPL-3.0-only work under the pinned FFmpeg GPL posture.",
+			"redistribution": "No DNxHR-in-MXF decoder binary ships until corresponding source, notices, format and patent review, and payload evidence are recorded.",
+			"status": "blocked",
+			"blocker": "DNxHR decode and MXF demux are enabled for authenticated build and testing, and the five-target producer owns binary verification; stable redistribution remains disabled by the recorded format and patent posture.",
+			"testActivation": "enabled",
+			"evidence": ["docs/policies/licensing.md", "docs/architecture/native-services.md", "native/framescaper-media-host/build/ffmpeg-9.0.1-configure.json", "native/framescaper-media-host/tests/codec_closure_canary.cpp", ".github/workflows/framescaper-media-host-native-build.yml", "config/framescaper-media-host-payload-manifest.json"]
+		},
+		{
+			"id": "codec-decode-png-image-sequence",
+			"kind": "codec-capability",
+			"operation": "decode",
+			"codec": "png",
+			"container": "image-sequence",
+			"profile": "decode-png-sequence",
+			"execution": "software",
+			"upstreamLicensing": "FFmpeg internal PNG decoder in the pinned GPL-2.0-or-later native build recipe.",
+			"agplCompatibilityDirection": "The decoder combines into this AGPL-3.0-only work under the pinned FFmpeg GPL posture.",
+			"redistribution": "The built-in PNG decoder is enabled in build and test payloads. Distribution remains unavailable until corresponding source, notices, interoperability checks, and target verification are present.",
+			"status": "blocked",
+			"blocker": "PNG decode and image-sequence demux are enabled for authenticated build and testing, and the five-target producer owns binary verification; stable redistribution remains disabled by the recorded sequence-interoperability posture.",
+			"testActivation": "enabled",
+			"evidence": ["docs/policies/licensing.md", "docs/architecture/native-services.md", "native/framescaper-media-host/build/ffmpeg-9.0.1-configure.json", "native/framescaper-media-host/tests/codec_closure_canary.cpp", ".github/workflows/framescaper-media-host-native-build.yml", "config/framescaper-media-host-payload-manifest.json"]
+		},
+		{
+			"id": "codec-decode-tiff-image-sequence",
+			"kind": "codec-capability",
+			"operation": "decode",
+			"codec": "tiff",
+			"container": "image-sequence",
+			"profile": "decode-tiff-sequence",
+			"execution": "software",
+			"upstreamLicensing": "FFmpeg internal TIFF decoder in the pinned GPL-2.0-or-later native build recipe.",
+			"agplCompatibilityDirection": "The decoder combines into this AGPL-3.0-only work under the pinned FFmpeg GPL posture.",
+			"redistribution": "The built-in TIFF decoder is enabled in build and test payloads. Distribution remains unavailable until corresponding source, notices, interoperability checks, and target verification are present.",
+			"status": "blocked",
+			"blocker": "TIFF decode and image-sequence demux are enabled for authenticated build and testing, and the five-target producer owns binary verification; stable redistribution remains disabled by the recorded sequence-interoperability posture.",
+			"testActivation": "enabled",
+			"evidence": ["docs/policies/licensing.md", "docs/architecture/native-services.md", "native/framescaper-media-host/build/ffmpeg-9.0.1-configure.json", "native/framescaper-media-host/tests/codec_closure_canary.cpp", ".github/workflows/framescaper-media-host-native-build.yml", "config/framescaper-media-host-payload-manifest.json"]
+		},
+		{
+			"id": "codec-decode-openexr-image-sequence",
+			"kind": "codec-capability",
+			"operation": "decode",
+			"codec": "openexr",
+			"container": "image-sequence",
+			"profile": "decode-openexr-sequence",
+			"execution": "software",
+			"upstreamLicensing": "FFmpeg internal EXR decoder in the pinned GPL-2.0-or-later native build recipe; any future libOpenEXR linkage carries BSD-3-Clause terms.",
+			"agplCompatibilityDirection": "The internal decoder combines under FFmpeg's GPL posture; permissive OpenEXR code would combine into this AGPL-3.0-only work.",
+			"redistribution": "The built-in OpenEXR decoder is enabled in build and test payloads. Distribution remains unavailable until corresponding source, notices, interoperability checks, and target verification are present.",
+			"status": "blocked",
+			"blocker": "The internal EXR decoder and image-sequence demux are enabled for authenticated build and testing without libOpenEXR, and the five-target producer owns binary verification; stable redistribution remains disabled by the recorded HDR-interoperability posture.",
+			"testActivation": "enabled",
+			"evidence": ["docs/policies/licensing.md", "docs/architecture/native-services.md", "native/framescaper-media-host/build/ffmpeg-9.0.1-configure.json", "native/framescaper-media-host/tests/codec_closure_canary.cpp", ".github/workflows/framescaper-media-host-native-build.yml", "config/framescaper-media-host-payload-manifest.json", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"id": "codec-encode-h264-mp4",
+			"kind": "codec-capability",
+			"operation": "encode",
+			"codec": "h264",
+			"container": "mp4",
+			"profile": "encode-mp4-h264",
+			"execution": "software",
+			"upstreamLicensing": "The native profile uses authenticated libx264 under GPL-2.0-or-later through the pinned FFmpeg GPL build; AVC patent licensing is separate.",
+			"agplCompatibilityDirection": "libx264 and FFmpeg GPL code combine into this AGPL-3.0-only work compatibly.",
+			"redistribution": "No native H.264-in-MP4 encoder ships until libx264 source/notices and distribution-specific AVC patent review are recorded.",
+			"status": "blocked",
+			"blocker": "libx264 encode and MP4 mux are enabled for authenticated build and testing, and the five-target producer owns source, notice, and binary verification; stable redistribution remains disabled by the recorded AVC patent-distribution posture.",
+			"testActivation": "enabled",
+			"evidence": ["docs/policies/licensing.md", "docs/architecture/native-services.md", "native/framescaper-media-host/build/ffmpeg-9.0.1-configure.json", "native/framescaper-media-host/tests/codec_closure_canary.cpp", ".github/workflows/framescaper-media-host-native-build.yml", "config/framescaper-media-host-payload-manifest.json"]
+		},
+		{
+			"id": "codec-encode-vp8-webm",
+			"kind": "codec-capability",
+			"operation": "encode",
+			"codec": "vp8",
+			"container": "webm",
+			"profile": "encode-webm-vp8",
+			"execution": "software",
+			"upstreamLicensing": "The native profile uses authenticated libvpx VP8 under BSD-3-Clause through the pinned FFmpeg GPL build.",
+			"agplCompatibilityDirection": "Permissive libvpx code combines into the FFmpeg GPL build and this AGPL-3.0-only work compatibly.",
+			"redistribution": "No native VP8-in-WebM encoder ships until libvpx source/notices, patent review, and payload evidence are recorded.",
+			"status": "blocked",
+			"blocker": "libvpx VP8 encode and WebM mux are enabled for authenticated build and testing, and the five-target producer owns source, notice, and binary verification; stable redistribution remains disabled by the recorded patent-distribution posture.",
+			"testActivation": "enabled",
+			"evidence": ["docs/policies/licensing.md", "docs/architecture/native-services.md", "native/framescaper-media-host/build/ffmpeg-9.0.1-configure.json", "native/framescaper-media-host/tests/codec_closure_canary.cpp", ".github/workflows/framescaper-media-host-native-build.yml", "config/framescaper-media-host-payload-manifest.json"]
+		},
+		{
+			"id": "codec-encode-vp9-webm",
+			"kind": "codec-capability",
+			"operation": "encode",
+			"codec": "vp9",
+			"container": "webm",
+			"profile": "encode-webm-vp9",
+			"execution": "software",
+			"upstreamLicensing": "The native profile uses authenticated libvpx-vp9 under BSD-3-Clause through the pinned FFmpeg GPL build.",
+			"agplCompatibilityDirection": "Permissive libvpx code combines into the FFmpeg GPL build and this AGPL-3.0-only work compatibly.",
+			"redistribution": "No native VP9-in-WebM encoder ships until libvpx source/notices, patent review, and payload evidence are recorded.",
+			"status": "blocked",
+			"blocker": "libvpx-vp9 encode and WebM mux are enabled for authenticated build and testing, and the five-target producer owns source, notice, and binary verification; stable redistribution remains disabled by the recorded patent-distribution posture.",
+			"testActivation": "enabled",
+			"evidence": ["docs/policies/licensing.md", "docs/architecture/native-services.md", "native/framescaper-media-host/build/ffmpeg-9.0.1-configure.json", "native/framescaper-media-host/tests/codec_closure_canary.cpp", ".github/workflows/framescaper-media-host-native-build.yml", "config/framescaper-media-host-payload-manifest.json"]
+		},
+		{
+			"id": "codec-encode-av1-webm",
+			"kind": "codec-capability",
+			"operation": "encode",
+			"codec": "av1",
+			"container": "webm",
+			"profile": "encode-webm-av1",
+			"execution": "software",
+			"upstreamLicensing": "The native profile uses authenticated SVT-AV1 4.2.0 under BSD-3-Clause-Clear and the Alliance for Open Media Patent License 1.0 through the pinned FFmpeg GPL build.",
+			"agplCompatibilityDirection": "The SVT-AV1 BSD-3-Clause-Clear code combines into the FFmpeg GPL build and this AGPL-3.0-only work compatibly.",
+			"redistribution": "No native AV1-in-WebM encoder ships until SVT-AV1 source/notices, patent review, and payload evidence are recorded.",
+			"status": "blocked",
+			"blocker": "libsvtav1 encode and WebM mux are enabled for authenticated build and testing, and the five-target producer owns source, notice, and binary verification; stable redistribution remains disabled by the recorded patent-distribution posture.",
+			"testActivation": "enabled",
+			"evidence": ["docs/policies/licensing.md", "docs/architecture/native-services.md", "native/framescaper-media-host/build/ffmpeg-9.0.1-configure.json", "native/framescaper-media-host/tests/codec_closure_canary.cpp", ".github/workflows/framescaper-media-host-native-build.yml", "config/framescaper-media-host-payload-manifest.json"]
+		},
+		{
+			"id": "codec-encode-hevc-mp4-main10-hdr10",
+			"kind": "codec-capability",
+			"operation": "encode",
+			"codec": "hevc",
+			"container": "mp4",
+			"profile": "encode-hevc-main10-hdr10",
+			"execution": "software",
+			"upstreamLicensing": "The native profile uses authenticated x265 Main10 under GPL-2.0-or-later through the pinned FFmpeg GPL build; HEVC patent-pool terms are separate.",
+			"agplCompatibilityDirection": "x265 and FFmpeg GPL code combine into this AGPL-3.0-only work compatibly.",
+			"redistribution": "No HDR10 HEVC-in-MP4 encoder ships until an implementation, corresponding source, notices, metadata interoperability, and per-pool patent review are recorded.",
+			"status": "blocked",
+			"blocker": "x265 Main10 encode and MP4 mux are enabled for authenticated build and testing, an actual 10-bit Main10 encode is a runtime canary, and the five-target producer owns source, notice, and binary verification; stable redistribution remains disabled by the recorded HEVC patent-pool and HDR10-metadata posture.",
+			"testActivation": "enabled",
+			"evidence": ["docs/policies/licensing.md", "docs/architecture/native-services.md", "native/framescaper-media-host/build/ffmpeg-9.0.1-configure.json", "native/framescaper-media-host/tests/codec_closure_canary.cpp", ".github/workflows/framescaper-media-host-native-build.yml", "config/framescaper-media-host-payload-manifest.json"]
+		},
+		{
+			"id": "codec-encode-hevc-mp4-main10-sdr",
+			"kind": "codec-capability",
+			"operation": "encode",
+			"codec": "hevc",
+			"container": "mp4",
+			"profile": "encode-hevc-main10-sdr",
+			"execution": "software",
+			"upstreamLicensing": "The native profile uses authenticated x265 Main10 under GPL-2.0-or-later through the pinned FFmpeg GPL build; HEVC patent-pool terms are separate.",
+			"agplCompatibilityDirection": "x265 and FFmpeg GPL code combine into this AGPL-3.0-only work compatibly.",
+			"redistribution": "No 10-bit SDR HEVC-in-MP4 encoder ships until an implementation, corresponding source, notices, color interoperability, and per-pool patent review are recorded.",
+			"status": "blocked",
+			"blocker": "x265 Main10 encode and MP4 mux are enabled for authenticated build and testing, an actual 10-bit Main10 encode is a runtime canary, and the five-target producer owns source, notice, and binary verification; stable redistribution remains disabled by the recorded HEVC patent-pool and color-interoperability posture.",
+			"testActivation": "enabled",
+			"evidence": ["docs/policies/licensing.md", "docs/architecture/native-services.md", "native/framescaper-media-host/build/ffmpeg-9.0.1-configure.json", "native/framescaper-media-host/tests/codec_closure_canary.cpp", ".github/workflows/framescaper-media-host-native-build.yml", "config/framescaper-media-host-payload-manifest.json"]
+		},
+		{
+			"id": "codec-encode-prores-mov-proxy",
+			"kind": "codec-capability",
+			"operation": "encode",
+			"codec": "prores",
+			"container": "mov",
+			"profile": "encode-mov-prores-proxy",
+			"execution": "software",
+			"upstreamLicensing": "FFmpeg prores_ks encoder and MOV muxer in the pinned GPL-2.0-or-later native build recipe.",
+			"agplCompatibilityDirection": "The encoder and muxer combine into this AGPL-3.0-only work under the pinned FFmpeg GPL posture.",
+			"redistribution": "No ProRes Proxy MOV encoder binary ships until corresponding source, notices, format review, and payload evidence are recorded.",
+			"status": "blocked",
+			"blocker": "ProRes Proxy encode and MOV mux are enabled for authenticated build and testing, and the five-target producer owns binary verification; stable redistribution remains disabled by the recorded format and interoperability posture.",
+			"testActivation": "enabled",
+			"evidence": ["docs/policies/licensing.md", "docs/architecture/native-services.md", "native/framescaper-media-host/build/ffmpeg-9.0.1-configure.json", "native/framescaper-media-host/tests/codec_closure_canary.cpp", ".github/workflows/framescaper-media-host-native-build.yml", "config/framescaper-media-host-payload-manifest.json"]
+		},
+		{
+			"id": "codec-encode-prores-mov-422-hq",
+			"kind": "codec-capability",
+			"operation": "encode",
+			"codec": "prores",
+			"container": "mov",
+			"profile": "encode-mov-prores-422-hq",
+			"execution": "software",
+			"upstreamLicensing": "FFmpeg prores_ks encoder and MOV muxer in the pinned GPL-2.0-or-later native build recipe.",
+			"agplCompatibilityDirection": "The encoder and muxer combine into this AGPL-3.0-only work under the pinned FFmpeg GPL posture.",
+			"redistribution": "No ProRes 422 HQ MOV encoder binary ships until corresponding source, notices, format review, and payload evidence are recorded.",
+			"status": "blocked",
+			"blocker": "ProRes 422 HQ encode and MOV mux are enabled for authenticated build and testing, and the five-target producer owns binary verification; stable redistribution remains disabled by the recorded format and interoperability posture.",
+			"testActivation": "enabled",
+			"evidence": ["docs/policies/licensing.md", "docs/architecture/native-services.md", "native/framescaper-media-host/build/ffmpeg-9.0.1-configure.json", "native/framescaper-media-host/tests/codec_closure_canary.cpp", ".github/workflows/framescaper-media-host-native-build.yml", "config/framescaper-media-host-payload-manifest.json"]
+		},
+		{
+			"id": "codec-encode-prores-mov-4444",
+			"kind": "codec-capability",
+			"operation": "encode",
+			"codec": "prores",
+			"container": "mov",
+			"profile": "encode-mov-prores-4444",
+			"execution": "software",
+			"upstreamLicensing": "FFmpeg prores_ks encoder and MOV muxer in the pinned GPL-2.0-or-later native build recipe.",
+			"agplCompatibilityDirection": "The encoder and muxer combine into this AGPL-3.0-only work under the pinned FFmpeg GPL posture.",
+			"redistribution": "No ProRes 4444 MOV encoder binary ships until corresponding source, notices, alpha interoperability, format review, and payload evidence are recorded.",
+			"status": "blocked",
+			"blocker": "ProRes 4444 encode and MOV mux are enabled for authenticated build and testing, and the five-target producer owns binary verification; stable redistribution remains disabled by the recorded format and alpha-interoperability posture.",
+			"testActivation": "enabled",
+			"evidence": ["docs/policies/licensing.md", "docs/architecture/native-services.md", "native/framescaper-media-host/build/ffmpeg-9.0.1-configure.json", "native/framescaper-media-host/tests/codec_closure_canary.cpp", ".github/workflows/framescaper-media-host-native-build.yml", "config/framescaper-media-host-payload-manifest.json"]
+		},
+		{
+			"id": "codec-encode-dnxhr-mxf-hqx",
+			"kind": "codec-capability",
+			"operation": "encode",
+			"codec": "dnxhr",
+			"container": "mxf",
+			"profile": "encode-mxf-dnxhr-hqx",
+			"execution": "software",
+			"upstreamLicensing": "FFmpeg dnxhd encoder for DNxHR HQX and SMPTE MXF muxer in the pinned GPL-2.0-or-later native build recipe.",
+			"agplCompatibilityDirection": "The encoder and muxer combine into this AGPL-3.0-only work under the pinned FFmpeg GPL posture.",
+			"redistribution": "No DNxHR HQX MXF encoder binary ships until corresponding source, notices, format and patent review, and payload evidence are recorded.",
+			"status": "blocked",
+			"blocker": "DNxHR HQX encode and MXF mux are enabled for authenticated build and testing, and the five-target producer owns binary verification; stable redistribution remains disabled by the recorded format, patent, and interoperability posture.",
+			"testActivation": "enabled",
+			"evidence": ["docs/policies/licensing.md", "docs/architecture/native-services.md", "native/framescaper-media-host/build/ffmpeg-9.0.1-configure.json", "native/framescaper-media-host/tests/codec_closure_canary.cpp", ".github/workflows/framescaper-media-host-native-build.yml", "config/framescaper-media-host-payload-manifest.json"]
+		},
+		{
+			"id": "codec-encode-ffv1-matroska",
+			"kind": "codec-capability",
+			"operation": "encode",
+			"codec": "ffv1",
+			"container": "matroska",
+			"profile": "encode-matroska-ffv1",
+			"execution": "software",
+			"upstreamLicensing": "FFmpeg FFV1 encoder and Matroska muxer in the pinned GPL-2.0-or-later native build recipe; the FFV1 specification is standardized by the IETF.",
+			"agplCompatibilityDirection": "The encoder and muxer combine into this AGPL-3.0-only work under the pinned FFmpeg GPL posture.",
+			"redistribution": "No FFV1-in-Matroska encoder binary ships until corresponding source, notices, lossless interoperability, and payload evidence are recorded.",
+			"status": "blocked",
+			"blocker": "FFV1 encode and Matroska mux are enabled for authenticated build and testing, and the five-target producer owns binary verification; stable redistribution remains disabled by the recorded lossless-interoperability posture.",
+			"testActivation": "enabled",
+			"evidence": ["docs/policies/licensing.md", "docs/architecture/native-services.md", "native/framescaper-media-host/build/ffmpeg-9.0.1-configure.json", "native/framescaper-media-host/tests/codec_closure_canary.cpp", ".github/workflows/framescaper-media-host-native-build.yml", "config/framescaper-media-host-payload-manifest.json"]
+		},
+		{
+			"id": "codec-encode-png-image-sequence",
+			"kind": "codec-capability",
+			"operation": "encode",
+			"codec": "png",
+			"container": "image-sequence",
+			"profile": "encode-png-sequence",
+			"execution": "software",
+			"upstreamLicensing": "FFmpeg internal PNG encoder in the pinned GPL-2.0-or-later native build recipe.",
+			"agplCompatibilityDirection": "The encoder combines into this AGPL-3.0-only work under the pinned FFmpeg GPL posture.",
+			"redistribution": "The built-in PNG encoder and image2 muxer are enabled in build and test payloads. Distribution remains unavailable until corresponding source, notices, alpha interoperability checks, and target verification are present.",
+			"status": "blocked",
+			"blocker": "PNG encode and image-sequence mux are enabled for authenticated build and testing, and the five-target producer owns binary verification; stable redistribution remains disabled by the recorded alpha-interoperability posture.",
+			"testActivation": "enabled",
+			"evidence": ["docs/policies/licensing.md", "docs/architecture/native-services.md", "native/framescaper-media-host/build/ffmpeg-9.0.1-configure.json", "native/framescaper-media-host/tests/codec_closure_canary.cpp", ".github/workflows/framescaper-media-host-native-build.yml", "config/framescaper-media-host-payload-manifest.json"]
+		},
+		{
+			"id": "codec-encode-tiff-image-sequence",
+			"kind": "codec-capability",
+			"operation": "encode",
+			"codec": "tiff",
+			"container": "image-sequence",
+			"profile": "encode-tiff-sequence",
+			"execution": "software",
+			"upstreamLicensing": "FFmpeg internal TIFF encoder in the pinned GPL-2.0-or-later native build recipe.",
+			"agplCompatibilityDirection": "The encoder combines into this AGPL-3.0-only work under the pinned FFmpeg GPL posture.",
+			"redistribution": "The built-in TIFF encoder and image2 muxer are enabled in build and test payloads. Distribution remains unavailable until corresponding source, notices, alpha interoperability checks, and target verification are present.",
+			"status": "blocked",
+			"blocker": "TIFF encode and image-sequence mux are enabled for authenticated build and testing, and the five-target producer owns binary verification; stable redistribution remains disabled by the recorded alpha-interoperability posture.",
+			"testActivation": "enabled",
+			"evidence": ["docs/policies/licensing.md", "docs/architecture/native-services.md", "native/framescaper-media-host/build/ffmpeg-9.0.1-configure.json", "native/framescaper-media-host/tests/codec_closure_canary.cpp", ".github/workflows/framescaper-media-host-native-build.yml", "config/framescaper-media-host-payload-manifest.json"]
+		},
+		{
+			"id": "codec-encode-openexr-image-sequence",
+			"kind": "codec-capability",
+			"operation": "encode",
+			"codec": "openexr",
+			"container": "image-sequence",
+			"profile": "encode-openexr-sequence",
+			"execution": "software",
+			"upstreamLicensing": "FFmpeg internal EXR encoder in the pinned GPL-2.0-or-later native build recipe; any future libOpenEXR linkage carries BSD-3-Clause terms.",
+			"agplCompatibilityDirection": "The internal encoder combines under FFmpeg's GPL posture; permissive OpenEXR code would combine into this AGPL-3.0-only work.",
+			"redistribution": "The built-in OpenEXR encoder and image2 muxer are enabled in build and test payloads. Distribution remains unavailable until corresponding source, notices, alpha/HDR interoperability checks, and target verification are present.",
+			"status": "blocked",
+			"blocker": "The internal EXR encoder and image-sequence mux are enabled for authenticated build and testing without libOpenEXR, and the five-target producer owns binary verification; stable redistribution remains disabled by the recorded alpha/HDR-interoperability posture.",
+			"testActivation": "enabled",
+			"evidence": ["docs/policies/licensing.md", "docs/architecture/native-services.md", "native/framescaper-media-host/build/ffmpeg-9.0.1-configure.json", "native/framescaper-media-host/tests/codec_closure_canary.cpp", ".github/workflows/framescaper-media-host-native-build.yml", "config/framescaper-media-host-payload-manifest.json", "THIRD_PARTY_LICENSES.md"]
+		}
+	],
+	"localModelEvidence": [
+		{
+			"id": "voicefixer",
+			"purpose": "Optional speech declipping and restoration through Enhance Dialogue.",
+			"runtimeFormat": "onnx",
+			"codeLicense": "MIT AND Apache-2.0",
+			"weightsLicense": "CC-BY-4.0",
+			"attributionRequired": true,
+			"distributionStatus": "permitted",
+			"blockedBy": [],
+			"requirements": {
+				"weights-and-code-license-review": {
+					"status": "recorded",
+					"summary": "Haohe Liu releases the original checkpoints on Zenodo record 5600188 under CC-BY-4.0 and VoiceFixer code under MIT. The selected ONNX model card declares MIT for its exports; this product additionally preserves the original CC-BY-4.0 attribution and modification obligations for the underlying weights. The converter code is Apache-2.0. Complete license texts, source links and conversion attribution are retained."
+				},
+				"training-data-provenance-record": {
+					"status": "recorded",
+					"summary": "VoiceFixer publications and the upstream training repository describe synthetic degradation of clean speech, including noise, reverberation, clipping and bandwidth reduction. The selected converter supplies model identities and reported real-speech parity but no independent training-corpus audit; per-recording rights and full training reproducibility remain unverified."
+				},
+				"model-card-and-use-restrictions": {
+					"status": "recorded",
+					"summary": "The retained card targets general speech restoration, explicitly including clipping, and describes generative resynthesis over a fixed five-second window. No non-commercial restriction is present in the original CC-BY-4.0 checkpoint grant. Reconstructed details are estimates; the product makes no music-restoration claim."
+				},
+				"versioned-download-notices-and-hashes": {
+					"status": "recorded",
+					"summary": "The exact upstream analysis/vocoder graphs and mel filters are identity-mirrored at an immutable versioned product URL. Public HEAD, byte-range, CORS and full SHA-256 readback are retained in evidence/local-model-publication/voicefixer.json. Offline notices and the inspected graph are pinned in config/voicefixer-model-source.json."
+				}
+			},
+			"provenanceSources": [
+				"https://zenodo.org/records/5600188",
+				"https://github.com/haoheliu/voicefixer/tree/aae2253c85f97a87b844b6832384de249c23ab37",
+				"https://github.com/TigreGotico/audiosronnx/tree/e31e2207dbaf452f9696d056d3931b64cfe36a13",
+				"https://huggingface.co/TigreGotico/audiosronnx-voicefixer/tree/aa259fa578b9d5f4c76fda3cd967f73542b0e15b"
+			],
+			"evidence": [
+				"config/voicefixer-model-source.json",
+				"evidence/voicefixer-model-inspection.json",
+				"LICENSES/local-models/voicefixer-LICENSE.txt",
+				"LICENSES/local-models/voicefixer-weights-CC-BY-4.0.txt",
+				"LICENSES/local-models/voicefixer-ONNX-MODEL-CARD.md",
+				"LICENSES/local-models/voicefixer-converter-LICENSE.txt",
+				"docs/features/speech-declipping.md",
+				"THIRD_PARTY_LICENSES.md",
+				"evidence/local-model-publication/voicefixer.json"
+			]
+		},
+		{
+			"id": "basic-pitch",
+			"purpose": "Optional polyphonic audio-to-MIDI note transcription.",
+			"runtimeFormat": "onnx",
+			"codeLicense": "Apache-2.0",
+			"weightsLicense": "Apache-2.0",
+			"attributionRequired": false,
+			"distributionStatus": "permitted",
+			"blockedBy": [],
+			"requirements": {
+				"weights-and-code-license-review": {
+					"status": "recorded",
+					"summary": "Spotify distributes the exact ONNX checkpoint with its Basic Pitch repository under Apache-2.0. No separate restrictive checkpoint grant is stated; the complete pinned README, NOTICE and license are retained without edits."
+				},
+				"training-data-provenance-record": {
+					"status": "recorded",
+					"summary": "The upstream paper and constants identify MAESTRO, GuitarSet, MedleyDB-Pitch, iKala and Slakh as training sources. Dataset licensing is separate from the released checkpoint grant; the available upstream provenance is retained without asserting rights to redistribute those recordings."
+				},
+				"model-card-and-use-restrictions": {
+					"status": "recorded",
+					"summary": "The upstream README describes polyphonic, instrument-agnostic transcription and recommends one instrument at a time. The owned note decoder outputs discrete pitches and estimated velocities; pitch bends and multi-instrument assignment are not enabled. No additional non-commercial restriction is stated."
+				},
+				"versioned-download-notices-and-hashes": {
+					"status": "recorded",
+					"summary": "The exact upstream model is identity-mirrored at an immutable versioned product URL. Public HEAD, byte-range, CORS and full SHA-256 readback are retained in evidence/local-model-publication/basic-pitch.json. Offline notices and the inspected graph are pinned in config/basic-pitch-model-source.json."
+				}
+			},
+			"provenanceSources": [
+				"https://github.com/spotify/basic-pitch/tree/fa5997af0a8210982619003269994a1be25eddf3",
+				"https://arxiv.org/abs/2203.09893"
+			],
+			"evidence": [
+				"config/basic-pitch-model-source.json",
+				"evidence/basic-pitch-model-inspection.json",
+				"LICENSES/local-models/basic-pitch-LICENSE.txt",
+				"LICENSES/local-models/basic-pitch-NOTICE.txt",
+				"LICENSES/local-models/basic-pitch-README.md",
+				"THIRD_PARTY_LICENSES.md",
+				"evidence/local-model-publication/basic-pitch.json"
+			]
+		},
+		{
+			"id": "gtcrn",
+			"purpose": "Lightweight speech noise reduction through the Sherpa streaming denoiser.",
+			"runtimeFormat": "onnx",
+			"codeLicense": "MIT",
+			"weightsLicense": "MIT",
+			"attributionRequired": false,
+			"distributionStatus": "permitted",
+			"blockedBy": [],
+			"requirements": {
+				"weights-and-code-license-review": {
+					"status": "recorded",
+					"summary": "The official repository distributes the streaming ONNX checkpoint under its MIT license; no separate restrictive checkpoint terms are stated. The retained README and license record the reviewed scope."
+				},
+				"training-data-provenance-record": {
+					"status": "recorded",
+					"summary": "The upstream README names DNS3 and VCTK-DEMAND as the checkpoint training datasets."
+				},
+				"model-card-and-use-restrictions": {
+					"status": "recorded",
+					"summary": "No additional use restriction is stated beyond MIT. Enhancement and speaker isolation can remove wanted audio and require user review."
+				},
+				"versioned-download-notices-and-hashes": {
+					"status": "recorded",
+					"summary": "The exact ONNX artifacts are pinned by size and SHA-256, structurally inspected, and identity-mirrored to immutable product asset keys. Public HEAD, Range, CORS and complete hash readback are recorded in evidence/local-model-publication/sherpa-enhancement.json. Offline notices retain the first-party grants."
+				}
+			},
+			"provenanceSources": [
+				"https://github.com/Xiaobin-Rong/gtcrn",
+				"https://github.com/k2-fsa/sherpa-onnx/releases/download/speech-enhancement-models/"
+			],
+			"evidence": [
+				"LICENSES/local-models/sherpa-enhancement",
+				"evidence/sherpa-enhancement-models.json",
+				"evidence/local-model-publication/sherpa-enhancement.json",
+				"THIRD_PARTY_LICENSES.md"
+			]
+		},
+		{
+			"id": "dpdfnet2-48khz",
+			"purpose": "Full-band 48 kHz speech enhancement through the Sherpa DPDFNet2 denoiser.",
+			"runtimeFormat": "onnx",
+			"codeLicense": "Apache-2.0",
+			"weightsLicense": "Apache-2.0",
+			"attributionRequired": false,
+			"distributionStatus": "permitted",
+			"blockedBy": [],
+			"requirements": {
+				"weights-and-code-license-review": {
+					"status": "recorded",
+					"summary": "The upstream model and code declare Apache-2.0. Retained first-party license/model-card evidence and source URLs accompany the unmodified Sherpa-compatible ONNX bytes."
+				},
+				"training-data-provenance-record": {
+					"status": "recorded",
+					"summary": "The upstream repository describes speech enhancement training and links its evaluation data; a complete per-recording training inventory is not published."
+				},
+				"model-card-and-use-restrictions": {
+					"status": "recorded",
+					"summary": "No additional use restriction is stated beyond Apache-2.0. Enhancement and speaker isolation can remove wanted audio and require user review."
+				},
+				"versioned-download-notices-and-hashes": {
+					"status": "recorded",
+					"summary": "The exact ONNX artifacts are pinned by size and SHA-256, structurally inspected, and identity-mirrored to immutable product asset keys. Public HEAD, Range, CORS and complete hash readback are recorded in evidence/local-model-publication/sherpa-enhancement.json. Offline notices retain the first-party grants."
+				}
+			},
+			"provenanceSources": [
+				"https://github.com/ceva-ip/DPDFNet",
+				"https://github.com/k2-fsa/sherpa-onnx/releases/download/speech-enhancement-models/"
+			],
+			"evidence": [
+				"LICENSES/local-models/sherpa-enhancement",
+				"evidence/sherpa-enhancement-models.json",
+				"evidence/local-model-publication/sherpa-enhancement.json",
+				"THIRD_PARTY_LICENSES.md"
+			]
+		},
+		{
+			"id": "voxlock",
+			"purpose": "Keep the main speaker while suppressing competing voices using one shared enrollment sample.",
+			"runtimeFormat": "onnx",
+			"codeLicense": "Apache-2.0",
+			"weightsLicense": "Apache-2.0",
+			"attributionRequired": false,
+			"distributionStatus": "permitted",
+			"blockedBy": [],
+			"requirements": {
+				"weights-and-code-license-review": {
+					"status": "recorded",
+					"summary": "The upstream model and code declare Apache-2.0. Retained first-party license/model-card evidence and source URLs accompany the unmodified Sherpa-compatible ONNX bytes."
+				},
+				"training-data-provenance-record": {
+					"status": "recorded",
+					"summary": "The retained model card names LibriSpeech and AMI, and identifies the Wespeaker VoxCeleb ECAPA-TDNN512 base model. This records upstream disclosure, not an independent training-data audit."
+				},
+				"model-card-and-use-restrictions": {
+					"status": "recorded",
+					"summary": "No additional use restriction is stated beyond Apache-2.0. Enhancement and speaker isolation can remove wanted audio and require user review."
+				},
+				"versioned-download-notices-and-hashes": {
+					"status": "recorded",
+					"summary": "The exact ONNX artifacts are pinned by size and SHA-256, structurally inspected, and identity-mirrored to immutable product asset keys. Public HEAD, Range, CORS and complete hash readback are recorded in evidence/local-model-publication/sherpa-enhancement.json. Offline notices retain the first-party grants."
+				}
+			},
+			"provenanceSources": [
+				"https://huggingface.co/arbazsiddiqui/voxlock",
+				"https://github.com/arbazsiddiqui/voxlock/releases/download/sherpa-onnx-models/"
+			],
+			"evidence": [
+				"LICENSES/local-models/sherpa-enhancement",
+				"evidence/sherpa-enhancement-models.json",
+				"evidence/local-model-publication/sherpa-enhancement.json",
+				"THIRD_PARTY_LICENSES.md"
+			]
+		},
+		{
+			"id": "silero-vad-v6",
+			"purpose": "Voice activity detection and silence segmentation for every speech pipeline stage.",
+			"runtimeFormat": "onnx",
+			"codeLicense": "MIT",
+			"weightsLicense": "MIT",
+			"attributionRequired": false,
+			"distributionStatus": "permitted",
+			"blockedBy": [],
+			"requirements": {
+				"weights-and-code-license-review": { "status": "recorded", "summary": "Upstream repository and the ONNX weights it ships are MIT at the pinned commit. The similarly named silero-models repository is a separate project under different terms and is not a source here." },
+				"training-data-provenance-record": { "status": "recorded", "summary": "Upstream states the detector is trained on a large multi-domain speech corpus and does not publish a full dataset inventory; that absence is the recorded provenance." },
+				"model-card-and-use-restrictions": { "status": "recorded", "summary": "Model card states no use restriction beyond the MIT terms." },
+				"versioned-download-notices-and-hashes": { "status": "recorded", "summary": "Mirrored to the product store at a versioned key and verified byte for byte against the pinned digest after publication. The notice ships offline with the desktop application, which stages THIRD_PARTY_LICENSES.md into the package and reverifies its bytes at pack time; assistance runs only there." }
+			},
+			"provenanceSources": ["https://github.com/snakers4/silero-vad"],
+			"evidence": ["docs/architecture/local-assistance.md", "docs/reference/local-model-provenance.md"]
+		},
+		{
+			"id": "parakeet-tdt-0.6b-v2",
+			"purpose": "English speech recognition with native word and segment timestamps.",
+			"runtimeFormat": "onnx",
+			"codeLicense": "Apache-2.0",
+			"weightsLicense": "CC-BY-4.0",
+			"attributionRequired": true,
+			"distributionStatus": "permitted",
+			"blockedBy": [],
+			"requirements": {
+				"weights-and-code-license-review": { "status": "recorded", "summary": "NeMo framework code is Apache-2.0 and the published weights are CC-BY-4.0, which permits redistribution and commercial use with attribution." },
+				"training-data-provenance-record": { "status": "recorded", "summary": "The model card names the public speech corpora used for training; the card is retained as the provenance record." },
+				"model-card-and-use-restrictions": { "status": "recorded", "summary": "Model card states no restriction beyond CC-BY-4.0 attribution, which the notice slice must satisfy." },
+				"versioned-download-notices-and-hashes": { "status": "recorded", "summary": "Mirrored to the product store at a versioned key and verified byte for byte against the pinned digest by reading it back from the public URL after publication. The notice ships offline with the desktop application, which stages THIRD_PARTY_LICENSES.md into the package and reverifies its bytes at pack time; assistance runs only there." }	},
+			"provenanceSources": ["https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2"],
+			"evidence": ["docs/architecture/local-assistance.md", "docs/reference/local-model-provenance.md"]
+		},
+		{
+			"id": "parakeet-tdt-0.6b-v3",
+			"purpose": "Speech recognition across 25 European languages with word timestamps.",
+			"runtimeFormat": "onnx",
+			"codeLicense": "Apache-2.0",
+			"weightsLicense": "CC-BY-4.0",
+			"attributionRequired": true,
+			"distributionStatus": "permitted",
+			"blockedBy": [],
+			"requirements": {
+				"weights-and-code-license-review": { "status": "recorded", "summary": "Same Apache-2.0 code and CC-BY-4.0 weights terms as the English v2 model." },
+				"training-data-provenance-record": { "status": "recorded", "summary": "The model card names the multilingual speech corpora used for training and is retained as the provenance record." },
+				"model-card-and-use-restrictions": { "status": "recorded", "summary": "Model card states no restriction beyond CC-BY-4.0 attribution. Filler retention is not claimed by the card and is measured per model in 7A-1 rather than assumed here." },
+				"versioned-download-notices-and-hashes": { "status": "recorded", "summary": "Mirrored to the product store at a versioned key and verified byte for byte against the pinned digest by reading it back from the public URL after publication. The notice ships offline with the desktop application, which stages THIRD_PARTY_LICENSES.md into the package and reverifies its bytes at pack time; assistance runs only there." }	},
+			"provenanceSources": ["https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3"],
+			"evidence": ["docs/architecture/local-assistance.md", "docs/reference/local-model-provenance.md"]
+		},
+		{
+			"id": "whisper-large-v3-turbo-ggml",
+			"purpose": "Long-tail multilingual speech recognition fallback covering roughly 99 languages.",
+			"runtimeFormat": "ggml",
+			"codeLicense": "MIT",
+			"weightsLicense": "MIT",
+			"attributionRequired": false,
+			"distributionStatus": "permitted",
+			"blockedBy": [],
+			"requirements": {
+				"weights-and-code-license-review": { "status": "recorded", "summary": "OpenAI released the Whisper weights under MIT and the whisper.cpp GGML conversions are MIT; both are redistributable." },
+				"training-data-provenance-record": { "status": "recorded", "summary": "Upstream describes weakly supervised web audio at large scale without publishing a dataset manifest; that description is the recorded provenance." },
+				"model-card-and-use-restrictions": { "status": "recorded", "summary": "Model card carries usage guidance rather than a licence restriction, and warns against high-stakes decision use without evaluation." },
+				"versioned-download-notices-and-hashes": { "status": "recorded", "summary": "Mirrored to the product store at a versioned key and verified byte for byte against the pinned digest by reading it back from the public URL after publication. The notice ships offline with the desktop application, which stages THIRD_PARTY_LICENSES.md into the package and reverifies its bytes at pack time; assistance runs only there." }			},
+			"provenanceSources": ["https://huggingface.co/ggerganov/whisper.cpp", "https://huggingface.co/openai/whisper-large-v3-turbo"],
+			"evidence": ["docs/architecture/local-assistance.md", "docs/reference/local-model-provenance.md"]
+		},
+		{
+			"id": "pyannote-segmentation-3.0",
+			"purpose": "Speaker segmentation feeding the diarization pipeline.",
+			"runtimeFormat": "onnx",
+			"codeLicense": "MIT",
+			"weightsLicense": "MIT",
+			"attributionRequired": false,
+			"distributionStatus": "permitted",
+			"blockedBy": [],
+			"requirements": {
+				"weights-and-code-license-review": { "status": "recorded", "summary": "Upstream weights are MIT, which permits mirroring. The upstream repository is access-gated, so the artifact must be taken from the redistributed ONNX conversion and never from the gated URL." },
+				"training-data-provenance-record": { "status": "recorded", "summary": "The model card names the public conversational corpora used for training and is retained as the provenance record." },
+				"model-card-and-use-restrictions": { "status": "recorded", "summary": "MIT terms carry no use restriction; the upstream access gate is a distribution obstacle answered by mirroring, not by an exception." },
+				"versioned-download-notices-and-hashes": { "status": "recorded", "summary": "Mirrored to the product store at a versioned key and verified byte for byte against the pinned digest by reading it back from the public URL after publication. The notice ships offline with the desktop application, which stages THIRD_PARTY_LICENSES.md into the package and reverifies its bytes at pack time; assistance runs only there." }			},
+			"provenanceSources": ["https://huggingface.co/pyannote/segmentation-3.0"],
+			"evidence": ["docs/architecture/local-assistance.md", "docs/reference/local-model-provenance.md"]
+		},
+		{
+			"id": "speech-3d-speaker-eres2net",
+			"purpose": "Speaker embeddings for diarization clustering.",
+			"runtimeFormat": "onnx",
+			"codeLicense": "Apache-2.0",
+			"weightsLicense": "Apache-2.0",
+			"attributionRequired": false,
+			"distributionStatus": "permitted",
+			"blockedBy": [],
+			"requirements": {
+				"weights-and-code-license-review": { "status": "recorded", "summary": "The 3D-Speaker project publishes both code and pretrained embeddings under Apache-2.0." },
+				"training-data-provenance-record": { "status": "recorded", "summary": "The model card names the public speaker-verification corpora used for training and is retained as the provenance record." },
+				"model-card-and-use-restrictions": { "status": "recorded", "summary": "Apache-2.0 terms carry no additional use restriction." },
+				"versioned-download-notices-and-hashes": { "status": "recorded", "summary": "Mirrored to the product store at a versioned key and verified byte for byte against the pinned digest by reading it back from the public URL after publication. The notice ships offline with the desktop application, which stages THIRD_PARTY_LICENSES.md into the package and reverifies its bytes at pack time; assistance runs only there." }			},
+			"provenanceSources": ["https://github.com/modelscope/3D-Speaker"],
+			"evidence": ["docs/architecture/local-assistance.md", "docs/reference/local-model-provenance.md"]
+		},
+		{
+			"id": "deepfilternet3",
+			"purpose": "Full-band speech denoise rendered as a derived source.",
+			"runtimeFormat": "onnx",
+			"codeLicense": "MIT OR Apache-2.0",
+			"weightsLicense": "MIT OR Apache-2.0",
+			"attributionRequired": false,
+			"distributionStatus": "permitted",
+			"blockedBy": [],
+			"requirements": {
+				"weights-and-code-license-review": { "status": "recorded", "summary": "Upstream dual-licenses code and models under MIT or Apache-2.0 at the licensee option." },
+				"training-data-provenance-record": { "status": "recorded", "summary": "The project documents training on public speech and noise challenge corpora; that documentation is the recorded provenance." },
+				"model-card-and-use-restrictions": { "status": "recorded", "summary": "Neither offered licence adds a use restriction." },
+				"versioned-download-notices-and-hashes": { "status": "recorded", "summary": "Mirrored to the product store at a versioned key and verified byte for byte against the pinned digest by reading it back from the public URL after publication. The notice ships offline with the desktop application, which stages THIRD_PARTY_LICENSES.md into the package and reverifies its bytes at pack time; assistance runs only there." }			},
+			"provenanceSources": ["https://github.com/Rikorose/DeepFilterNet"],
+			"evidence": ["docs/architecture/local-assistance.md", "docs/reference/local-model-provenance.md"]
+		},
+		{
+			"id": "spleeter",
+			"purpose": "Stem separation offered as the default separation model.",
+			"runtimeFormat": "onnx",
+			"codeLicense": "MIT",
+			"weightsLicense": "MIT",
+			"attributionRequired": false,
+			"distributionStatus": "blocked",
+			"blockedBy": ["weights-and-code-license-review"],
+			"requirements": {
+				"weights-and-code-license-review": { "status": "unresolved", "summary": "The repository is MIT and ships its pretrained models from its own releases, while upstream question deezer/spleeter#898 records ambiguity over whether that licence covers the weights. The offered catalog retires this model instead of treating that unresolved scope as future publication work." },
+				"training-data-provenance-record": { "status": "recorded", "summary": "Upstream describes training on an internal music corpus it does not publish; that absence is the recorded provenance." },
+				"model-card-and-use-restrictions": { "status": "recorded", "summary": "No use restriction is stated beyond the repository licence. The unresolved weight-licence scope remains explicit in the separate licence-review requirement." },
+				"versioned-download-notices-and-hashes": { "status": "recorded", "summary": "No artifact is intentionally produced because the model is retired from the offered catalog; no payload is owed while its weight rights remain unresolved." }
+			},
+			"provenanceSources": ["https://github.com/deezer/spleeter", "https://github.com/deezer/spleeter/issues/898"],
+			"evidence": ["docs/architecture/local-assistance.md", "docs/reference/local-model-provenance.md"]
+		},
+		{
+			"id": "demucs-v4-htdemucs",
+			"purpose": "Higher-quality stem separation held back from the launch set.",
+			"runtimeFormat": "onnx",
+			"codeLicense": "MIT",
+			"weightsLicense": "Unstated by upstream",
+			"attributionRequired": false,
+			"distributionStatus": "blocked",
+			"blockedBy": ["weights-and-code-license-review"],
+			"requirements": {
+				"weights-and-code-license-review": { "status": "unresolved", "summary": "Upstream code is MIT but the pretrained weights were never given explicit terms, and the repository was archived in January 2025. The offered catalog retires this model instead of treating that missing grant as future publication work." },
+				"training-data-provenance-record": { "status": "recorded", "summary": "Upstream names a public music separation corpus plus additional unpublished data for the fine-tuned variants; that description is the recorded provenance." },
+				"model-card-and-use-restrictions": { "status": "recorded", "summary": "No model-card use restriction is published. The missing weight terms and the owner's risk acceptance remain explicit in the licence-review requirement." },
+				"versioned-download-notices-and-hashes": { "status": "recorded", "summary": "No artifact is intentionally produced because the model is retired from the offered catalog; no payload is owed while its weight rights remain unresolved." }
+			},
+			"provenanceSources": ["https://github.com/facebookresearch/demucs"],
+			"evidence": ["docs/architecture/local-assistance.md", "docs/reference/local-model-provenance.md"]
+		},
+		{
+			"id": "yunet-face-detection-2026may",
+			"purpose": "Face detection feeding per-shot subject boxes for reframe proposals.",
+			"runtimeFormat": "onnx",
+			"codeLicense": "MIT",
+			"weightsLicense": "MIT",
+			"attributionRequired": false,
+			"distributionStatus": "permitted",
+			"blockedBy": [],
+			"requirements": {
+				"weights-and-code-license-review": { "status": "recorded", "summary": "The model directory in opencv_zoo carries its own MIT licence naming the detector's author, and that per-model file governs the weights rather than the repository-wide Apache-2.0 that covers the zoo's own harness code. Both are redistributable and the narrower per-model grant is the one recorded here." },
+				"training-data-provenance-record": { "status": "recorded", "summary": "Upstream documents training on a public face detection benchmark and publishes its evaluation on that benchmark; no further dataset inventory is published, and that is the recorded provenance." },
+				"model-card-and-use-restrictions": { "status": "recorded", "summary": "The model documentation states no use restriction beyond the MIT terms. The product uses this detector for detection only; no face recognition, identification, or clustering is built on it, which is a product non-goal recorded in the milestone-7 plan rather than a licence condition." },
+				"versioned-download-notices-and-hashes": { "status": "recorded", "summary": "Mirrored to the product store at a versioned key and verified byte for byte against the pinned digest by reading it back from the public URL after publication. The notice ships offline with the desktop application, which stages THIRD_PARTY_LICENSES.md into the package and reverifies its bytes at pack time; assistance runs only there." }
+			},
+			"provenanceSources": ["https://github.com/opencv/opencv_zoo"],
+			"evidence": ["docs/architecture/local-assistance.md", "docs/reference/local-model-provenance.md"]
+		},
+		{
+			"id": "dfine-nano-coco",
+			"purpose": "Person and object detection supplying the non-face subject boxes for reframe proposals.",
+			"runtimeFormat": "onnx",
+			"codeLicense": "Apache-2.0",
+			"weightsLicense": "Apache-2.0",
+			"attributionRequired": false,
+			"distributionStatus": "permitted",
+			"blockedBy": [],
+			"requirements": {
+				"weights-and-code-license-review": { "status": "recorded", "summary": "The detector's own repository is Apache-2.0, the checkpoint conversion published for the transformers library restates Apache-2.0, and the ONNX export declares that conversion as its base model in machine-readable metadata. The chain from the licensed weights to the exact bytes mirrored here is therefore complete and auditable, which is the distinction that separates this export from an anonymous re-upload." },
+				"training-data-provenance-record": { "status": "recorded", "summary": "Upstream trains on a published general-purpose object detection corpus and names it; the export ships the eighty class labels of that corpus, which is the recorded provenance." },
+				"model-card-and-use-restrictions": { "status": "recorded", "summary": "Apache-2.0 terms carry no additional use restriction, and the model card states none." },
+				"versioned-download-notices-and-hashes": { "status": "recorded", "summary": "Mirrored to the product store at a versioned key and verified byte for byte against the pinned digest by reading it back from the public URL after publication. The notice ships offline with the desktop application, which stages THIRD_PARTY_LICENSES.md into the package and reverifies its bytes at pack time; assistance runs only there." }
+			},
+			"provenanceSources": ["https://github.com/Peterande/D-FINE", "https://huggingface.co/ustc-community/dfine-nano-coco", "https://huggingface.co/onnx-community/dfine_n_coco-ONNX"],
+			"evidence": ["docs/architecture/local-assistance.md", "docs/reference/local-model-provenance.md"]
+		},
+		{
+			"id": "siglip2-base-patch16-224",
+			"purpose": "Frame embeddings and text-query embeddings for semantic tagging and visual search.",
+			"runtimeFormat": "onnx",
+			"codeLicense": "Apache-2.0",
+			"weightsLicense": "Apache-2.0",
+			"attributionRequired": false,
+			"distributionStatus": "permitted",
+			"blockedBy": [],
+			"requirements": {
+				"weights-and-code-license-review": { "status": "recorded", "summary": "The originating model repository declares Apache-2.0 for the weights. The ONNX export republishes them without restating a licence of its own, but it declares the originating repository as its base model and its configuration names that same repository, so the export is a derivative work distributed under the upstream grant, which Apache-2.0 permits. The absence of a restated licence on the export is recorded here rather than treated as an absence of terms." },
+				"training-data-provenance-record": { "status": "recorded", "summary": "Upstream names the large public web image-text corpus the family is trained on and publishes the accompanying papers; that documentation is the recorded provenance." },
+				"model-card-and-use-restrictions": { "status": "recorded", "summary": "Apache-2.0 terms carry no additional use restriction. The vision and text towers are separate graphs sharing one 768-dimension embedding space, so the text tower can be omitted by a user who wants tagging without free-text search." },
+				"versioned-download-notices-and-hashes": { "status": "recorded", "summary": "Mirrored to the product store at a versioned key and verified byte for byte against the pinned digest by reading it back from the public URL after publication. The notice ships offline with the desktop application, which stages THIRD_PARTY_LICENSES.md into the package and reverifies its bytes at pack time; assistance runs only there." }
+			},
+			"provenanceSources": ["https://huggingface.co/google/siglip2-base-patch16-224", "https://huggingface.co/onnx-community/siglip2-base-patch16-224-ONNX"],
+			"evidence": ["docs/architecture/local-assistance.md", "docs/reference/local-model-provenance.md"]
+		},
+		{
+			"id": "nomic-embed-text-v1.5",
+			"purpose": "Transcript and caption embeddings backing semantic search over spoken content.",
+			"runtimeFormat": "onnx",
+			"codeLicense": "Apache-2.0",
+			"weightsLicense": "Apache-2.0",
+			"attributionRequired": false,
+			"distributionStatus": "permitted",
+			"blockedBy": [],
+			"requirements": {
+				"weights-and-code-license-review": { "status": "recorded", "summary": "The model's own repository declares Apache-2.0 and publishes the ONNX export alongside the original weights, so the mirrored bytes come from the licence holder directly rather than from a third-party conversion." },
+				"training-data-provenance-record": { "status": "recorded", "summary": "Upstream publishes the training corpus composition and the accompanying paper; that documentation is the recorded provenance." },
+				"model-card-and-use-restrictions": { "status": "recorded", "summary": "Apache-2.0 terms carry no additional use restriction. The model requires task prefixes on its inputs and mean pooling over the token states, which the runtime supplies; neither is a licence condition." },
+				"versioned-download-notices-and-hashes": { "status": "recorded", "summary": "Mirrored to the product store at a versioned key and verified byte for byte against the pinned digest by reading it back from the public URL after publication. The notice ships offline with the desktop application, which stages THIRD_PARTY_LICENSES.md into the package and reverifies its bytes at pack time; assistance runs only there." }
+			},
+			"provenanceSources": ["https://huggingface.co/nomic-ai/nomic-embed-text-v1.5"],
+			"evidence": ["docs/architecture/local-assistance.md", "docs/reference/local-model-provenance.md"]
+		},
+		{
+			"id": "ppocr-v4-mobile",
+			"purpose": "On-screen text recognition over shot keyframes, making overlays and interface text searchable.",
+			"runtimeFormat": "onnx",
+			"codeLicense": "Apache-2.0",
+			"weightsLicense": "Apache-2.0",
+			"attributionRequired": false,
+			"distributionStatus": "permitted",
+			"blockedBy": [],
+			"requirements": {
+				"weights-and-code-license-review": { "status": "recorded", "summary": "The originating recognition toolkit is Apache-2.0 and the ONNX conversions are republished under Apache-2.0 by the maintainer of the runtime that consumes them. The character dictionary is taken from the originating toolkit at a pinned revision under the same licence, so every shipped file traces to one Apache-2.0 project." },
+				"training-data-provenance-record": { "status": "recorded", "summary": "Upstream describes training on a mixture of public and synthetic text corpora without publishing a full inventory; that description is the recorded provenance." },
+				"model-card-and-use-restrictions": { "status": "recorded", "summary": "Apache-2.0 terms carry no additional use restriction. The recogniser emits 6625 classes, which the pinned dictionary's 6623 entries plus a blank and a space symbol account for exactly; a dictionary that did not match this width would decode to silent nonsense, so the pairing is part of the recorded evidence." },
+				"versioned-download-notices-and-hashes": { "status": "recorded", "summary": "Mirrored to the product store at a versioned key and verified byte for byte against the pinned digest by reading it back from the public URL after publication. The notice ships offline with the desktop application, which stages THIRD_PARTY_LICENSES.md into the package and reverifies its bytes at pack time; assistance runs only there." }
+			},
+			"provenanceSources": ["https://github.com/PaddlePaddle/PaddleOCR", "https://huggingface.co/SWHL/RapidOCR"],
+			"evidence": ["docs/architecture/local-assistance.md", "docs/reference/local-model-provenance.md"]
+		},
+		{
+			"id": "u2netp-saliency",
+			"purpose": "Saliency fallback that proposes a crop when no subject is detected in a shot.",
+			"runtimeFormat": "onnx",
+			"codeLicense": "Apache-2.0",
+			"weightsLicense": "Apache-2.0",
+			"attributionRequired": false,
+			"distributionStatus": "permitted",
+			"blockedBy": [],
+			"requirements": {
+				"weights-and-code-license-review": { "status": "recorded", "summary": "The originating saliency repository is Apache-2.0 and states no separate terms for its weights. The ONNX conversion is redistributed by a widely used MIT-licensed background-removal tool that credits the originating work; the conversion adds no terms of its own, so the Apache-2.0 grant governs the mirrored bytes. That the converter is not the weights' author is recorded here rather than glossed over." },
+				"training-data-provenance-record": { "status": "recorded", "summary": "Upstream names the public salient-object-detection datasets it trains and evaluates on in its paper; that documentation is the recorded provenance." },
+				"model-card-and-use-restrictions": { "status": "recorded", "summary": "Apache-2.0 terms carry no additional use restriction. This model is only consulted when detection finds no subject, and a centre crop remains the final fallback, so its absence degrades proposal quality without removing the feature." },
+				"versioned-download-notices-and-hashes": { "status": "recorded", "summary": "Mirrored to the product store at a versioned key and verified byte for byte against the pinned digest by reading it back from the public URL after publication. The notice ships offline with the desktop application, which stages THIRD_PARTY_LICENSES.md into the package and reverifies its bytes at pack time; assistance runs only there." }
+			},
+			"provenanceSources": ["https://github.com/xuebinqin/U-2-Net", "https://github.com/danielgatis/rembg"],
+			"evidence": ["docs/architecture/local-assistance.md", "docs/reference/local-model-provenance.md"]
+		},
+		{
+			"id": "wav2vec2-base-960h",
+			"purpose": "English word alignment after an English Whisper transcription.",
+			"runtimeFormat": "onnx",
+			"codeLicense": "Apache-2.0",
+			"weightsLicense": "Apache-2.0",
+			"attributionRequired": false,
+			"distributionStatus": "permitted",
+			"blockedBy": [],
+			"requirements": {
+				"weights-and-code-license-review": { "status": "recorded", "summary": "The pinned facebook/wav2vec2-base-960h repository declares Apache-2.0 for the model and weights." },
+				"training-data-provenance-record": { "status": "recorded", "summary": "The model card identifies LibriSpeech 960 hours as the English fine-tuning corpus and the wav2vec2 family documentation as the pretraining authority." },
+				"model-card-and-use-restrictions": { "status": "recorded", "summary": "The model card states no additional use restriction beyond Apache-2.0. Soundscaper restricts this artifact to English alignment as a product contract, not a licence condition." },
+				"versioned-download-notices-and-hashes": { "status": "recorded", "summary": "Version 1.0.0 artifacts and their exact hashes are listed in THIRD_PARTY_LICENSES.md. Public HEAD, byte-range, CORS, and full SHA-256 readback are retained in evidence/local-model-publication/wav2vec2-base-960h.json. The release catalog binds this complete evidence row and those download identities by SHA-256." }
+			},
+			"provenanceSources": ["https://huggingface.co/facebook/wav2vec2-base-960h"],
+			"evidence": ["docs/policies/licensing-checklist.md", "docs/architecture/local-assistance.md", "config/milestone-7-model-supply-candidates.json"]
+		},
+		{
+			"id": "tiger-dnr",
+			"purpose": "Dialog, music, and effects source separation.",
+			"runtimeFormat": "onnx",
+			"codeLicense": "MIT",
+			"weightsLicense": "Apache-2.0",
+			"attributionRequired": false,
+			"distributionStatus": "permitted",
+			"blockedBy": [],
+			"requirements": {
+				"weights-and-code-license-review": { "status": "recorded", "summary": "The pinned TIGER source repository is MIT and the author-published TIGER-DnR weight repository declares Apache-2.0." },
+				"training-data-provenance-record": { "status": "recorded", "summary": "The upstream repository, model card, and paper document DnR separation evaluation and the related EchoSet data; no complete per-file training manifest is published, and that limitation is accepted as recorded provenance." },
+				"model-card-and-use-restrictions": { "status": "recorded", "summary": "The MIT and Apache-2.0 terms add no use restriction, and the model card states none." },
+				"versioned-download-notices-and-hashes": { "status": "recorded", "summary": "Version 1.0.0 artifacts and their exact hashes are listed in THIRD_PARTY_LICENSES.md. Public HEAD, byte-range, CORS, and full SHA-256 readback are retained in evidence/local-model-publication/tiger-dnr.json. The release catalog binds this complete evidence row and those download identities by SHA-256." }
+			},
+			"provenanceSources": ["https://github.com/JusperLee/TIGER", "https://huggingface.co/JusperLee/TIGER-DnR"],
+			"evidence": ["docs/policies/licensing-checklist.md", "docs/architecture/local-assistance.md", "config/milestone-7-model-supply-candidates.json"]
+		},
+		{
+			"id": "panns-cnn10",
+			"purpose": "AudioSet reaction and sound-event tagging.",
+			"runtimeFormat": "onnx",
+			"codeLicense": "MIT",
+			"weightsLicense": "MIT",
+			"attributionRequired": false,
+			"distributionStatus": "permitted",
+			"blockedBy": [],
+			"requirements": {
+				"weights-and-code-license-review": { "status": "recorded", "summary": "The source repository carries MIT terms and publishes the pinned pretrained Cnn10 checkpoint through its documented Zenodo record without separate checkpoint terms. That absence of separate checkpoint terms remains explicit in this record." },
+				"training-data-provenance-record": { "status": "recorded", "summary": "Upstream states that PANNs is trained on AudioSet and documents the 527-class label map. Availability drift in the underlying YouTube-derived corpus is part of the recorded provenance." },
+				"model-card-and-use-restrictions": { "status": "recorded", "summary": "Upstream publishes no additional model-card use restriction beyond the MIT repository posture; no separate checkpoint terms are published." },
+				"versioned-download-notices-and-hashes": { "status": "recorded", "summary": "Version 1.0.0 artifacts and their exact hashes are listed in THIRD_PARTY_LICENSES.md. Public HEAD, byte-range, CORS, and full SHA-256 readback are retained in evidence/local-model-publication/panns-cnn10.json. The release catalog binds this complete evidence row and those download identities by SHA-256." }
+			},
+			"provenanceSources": ["https://github.com/qiuqiangkong/audioset_tagging_cnn", "https://zenodo.org/records/3987831"],
+			"evidence": ["docs/policies/licensing-checklist.md", "docs/architecture/local-assistance.md", "config/milestone-7-model-supply-candidates.json"]
+		},
+		{
+			"id": "beat-this-small0",
+			"purpose": "Baseline beat and downbeat tracking.",
+			"runtimeFormat": "onnx",
+			"codeLicense": "MIT",
+			"weightsLicense": "MIT",
+			"attributionRequired": false,
+			"distributionStatus": "permitted",
+			"blockedBy": [],
+			"requirements": {
+				"weights-and-code-license-review": { "status": "recorded", "summary": "The upstream Beat This repository explicitly releases both code and published model weights under MIT." },
+				"training-data-provenance-record": { "status": "recorded", "summary": "The upstream documentation identifies the training datasets and warns that some training files are fully copyrighted or carry limited Creative Commons terms. That warning remains part of the recorded provenance for the released weights." },
+				"model-card-and-use-restrictions": { "status": "recorded", "summary": "The released model carries MIT terms with no additional use restriction; upstream's training-file warning is retained as provenance rather than converted into a weight-use restriction." },
+				"versioned-download-notices-and-hashes": { "status": "recorded", "summary": "Version 1.1.0 artifacts and their exact hashes are listed in THIRD_PARTY_LICENSES.md. Public HEAD, byte-range, CORS, and full SHA-256 readback are retained in evidence/local-model-publication/beat-this-small0.json. The release catalog binds this complete evidence row and those download identities by SHA-256." }
+			},
+			"provenanceSources": ["https://github.com/CPJKU/beat_this"],
+			"evidence": ["docs/policies/licensing-checklist.md", "docs/architecture/local-assistance.md", "config/milestone-7-model-supply-candidates.json"]
+		},
+		{
+			"id": "beat-this-final0",
+			"purpose": "Optional-quality beat and downbeat tracking.",
+			"runtimeFormat": "onnx",
+			"codeLicense": "MIT",
+			"weightsLicense": "MIT",
+			"attributionRequired": false,
+			"distributionStatus": "permitted",
+			"blockedBy": [],
+			"requirements": {
+				"weights-and-code-license-review": { "status": "recorded", "summary": "The upstream Beat This repository explicitly releases both code and published model weights under MIT." },
+				"training-data-provenance-record": { "status": "recorded", "summary": "The upstream documentation identifies the training datasets and warns that some training files are fully copyrighted or carry limited Creative Commons terms. That warning remains part of the recorded provenance for the released weights." },
+				"model-card-and-use-restrictions": { "status": "recorded", "summary": "The released model carries MIT terms with no additional use restriction; upstream's training-file warning is retained as provenance rather than converted into a weight-use restriction." },
+				"versioned-download-notices-and-hashes": { "status": "recorded", "summary": "Version 1.1.0 artifacts and their exact hashes are listed in THIRD_PARTY_LICENSES.md. Public HEAD, byte-range, CORS, and full SHA-256 readback are retained in evidence/local-model-publication/beat-this-final0.json. The release catalog binds this complete evidence row and those download identities by SHA-256." }
+			},
+			"provenanceSources": ["https://github.com/CPJKU/beat_this"],
+			"evidence": ["docs/policies/licensing-checklist.md", "docs/architecture/local-assistance.md", "config/milestone-7-model-supply-candidates.json"]
+		},
+		{
+			"id": "qwen3-4b-q4-k-m",
+			"purpose": "Optional bounded editorial text over already selected highlight candidates.",
+			"runtimeFormat": "gguf",
+			"codeLicense": "Apache-2.0",
+			"weightsLicense": "Apache-2.0",
+			"attributionRequired": false,
+			"distributionStatus": "permitted",
+			"blockedBy": [],
+			"requirements": {
+				"weights-and-code-license-review": { "status": "recorded", "summary": "The exact Qwen3-4B-GGUF repository and pinned Q4_K_M weights carry Apache-2.0." },
+				"training-data-provenance-record": { "status": "recorded", "summary": "The model card and Qwen3 technical report describe the training stages and data categories without publishing a complete corpus inventory; that limitation is accepted as the recorded provenance." },
+				"model-card-and-use-restrictions": { "status": "recorded", "summary": "The repository carries Apache-2.0 and states no additional model-use restriction. Soundscaper's constrained local editorial role is a product boundary, not a licence condition." },
+				"versioned-download-notices-and-hashes": { "status": "recorded", "summary": "Version 1.0.0 artifacts and their exact hashes are listed in THIRD_PARTY_LICENSES.md. Public HEAD, byte-range, CORS, and full SHA-256 readback are retained in evidence/local-model-publication/qwen3-4b-q4-k-m.json. The release catalog binds this complete evidence row and those download identities by SHA-256." }
+			},
+			"provenanceSources": ["https://huggingface.co/Qwen/Qwen3-4B-GGUF"],
+			"evidence": ["docs/policies/licensing-checklist.md", "docs/architecture/local-assistance.md", "config/milestone-7-model-supply-candidates.json"]
+		},
+		{
+			"id": "transnetv2",
+			"purpose": "Accurate shot-boundary detection, held back from the launch set behind the ffmpeg scene-score mode.",
+			"runtimeFormat": "onnx",
+			"codeLicense": "MIT",
+			"weightsLicense": "MIT",
+			"attributionRequired": false,
+			"distributionStatus": "permitted",
+			"blockedBy": [],
+			"requirements": {
+				"weights-and-code-license-review": { "status": "recorded", "summary": "The originating repository is MIT and publishes its TensorFlow and PyTorch weights. No author-published ONNX build exists, and a third-party CoreML redistribution states conflicting terms. Only a repository-owned ONNX conversion directly from the pinned MIT upstream is accepted; no third-party conversion bytes are accepted." },
+				"training-data-provenance-record": { "status": "recorded", "summary": "Upstream names the public shot-transition corpora it trains and evaluates on in its paper; that documentation is the recorded provenance." },
+				"model-card-and-use-restrictions": { "status": "recorded", "summary": "The MIT terms carry no use restriction; the open item is which converted bytes may be shipped, not what they may be used for." },
+				"versioned-download-notices-and-hashes": { "status": "recorded", "summary": "Version 1.0.0 artifacts and their exact hashes are listed in THIRD_PARTY_LICENSES.md. Public HEAD, byte-range, CORS, and full SHA-256 readback are retained in evidence/local-model-publication/transnetv2.json. The release catalog binds this complete evidence row and those download identities by SHA-256." }
+			},
+			"provenanceSources": ["https://github.com/soCzech/TransNetV2"],
+			"evidence": ["docs/architecture/local-assistance.md", "docs/reference/local-model-provenance.md"]
+		},
+		{
+			"id": "dereverb-room",
+			"purpose": "Room reverberation removal for recorded speech and vocals, selected by the de-reverb bake-off.",
+			"runtimeFormat": "onnx",
+			"codeLicense": "MIT",
+			"weightsLicense": "GPL-3.0",
+			"attributionRequired": false,
+			"distributionStatus": "permitted",
+			"blockedBy": [],
+			"requirements": {
+				"weights-and-code-license-review": { "status": "recorded", "summary": "The anvuew dereverb_room model card at revision 0b85f5b80b7f779b2dfe80f33a1b35b38af9376d declares gpl-3.0 through Hugging Face's supported license metadata. That upstream GPL-3.0 declaration is the recorded weight license; the pinned card and complete GNU GPL version 3 text are retained in LICENSES/local-models. The MSS_ONNX_TensorRT converter at 43d939e7671d8ff6cf1922f98c2f2e4b56908e47 is MIT, with its complete copyright and permission notice retained. THIRD_PARTY_LICENSES.md identifies the original checkpoint, YAML, converter revision and repository conversion recipe, records the ONNX modification, and describes source delivery and preservation of GPL terms." },
+				"training-data-provenance-record": { "status": "recorded", "summary": "The pinned upstream model card says the reverb training examples use convolutional room responses generated with pyroomacoustics. The dry source corpus and any base-checkpoint lineage are unknown: upstream does not identify them. This record preserves those limits of the available provenance; it does not claim complete training-data provenance or an additional approval." },
+				"model-card-and-use-restrictions": { "status": "recorded", "summary": "The model card states no use restriction; GPL-3.0 imposes distribution conditions, not use restrictions, and is compatible with this AGPL-3.0-only product as a separately downloaded asset." },
+				"versioned-download-notices-and-hashes": { "status": "recorded", "summary": "Version 1.0.0 artifacts and their exact hashes are listed in THIRD_PARTY_LICENSES.md. Public HEAD, byte-range, CORS, and full SHA-256 readback are retained in evidence/local-model-publication/dereverb-room.json. The release catalog binds this complete evidence row and those download identities by SHA-256." }
+			},
+			"provenanceSources": ["https://huggingface.co/anvuew/dereverb_room/tree/0b85f5b80b7f779b2dfe80f33a1b35b38af9376d", "https://huggingface.co/docs/hub/repositories-licenses", "https://github.com/ZFTurbo/MSS_ONNX_TensorRT/tree/43d939e7671d8ff6cf1922f98c2f2e4b56908e47", "https://www.gnu.org/licenses/gpl-3.0.html"],
+			"evidence": ["docs/research/dereverberation/overview.md", "docs/research/dereverberation/bakeoff.md", "config/milestone-7-model-supply-candidates.json", "LICENSES/local-models/README.md", "LICENSES/local-models/dereverb-room-MODEL-CARD.md", "LICENSES/local-models/GPL-3.0.txt", "LICENSES/local-models/dereverb-room-converter-LICENSE.txt", "THIRD_PARTY_LICENSES.md"]
+		},
+		{
+			"id": "kokoro-82m-v1.0",
+			"purpose": "Offline text-to-speech synthesis using the pinned Kokoro v1.0 ONNX graph and 54 voice-style files.",
+			"runtimeFormat": "onnx",
+			"codeLicense": "Apache-2.0",
+			"weightsLicense": "Apache-2.0",
+			"attributionRequired": false,
+			"distributionStatus": "permitted",
+			"blockedBy": [],
+			"requirements": {
+				"weights-and-code-license-review": { "status": "recorded", "summary": "The pinned ONNX Community model card declares Apache-2.0 for its model files and identifies hexgrad/Kokoro-82M as the base model. Hexgrad's pinned model card declares Apache-2.0 for the original weights. Kokoro and Misaki 0.9.4 are Apache-2.0. Their separately built, target-specific frozen G2P closure includes phonemizer-fork and eSpeak NG under GPL-3.0, num2words under LGPL terms, and other dependencies recorded in the shipped Python license inventory. The lock, build provenance, retained notices, and exact package manifest identify and authenticate that desktop runtime separately from the model downloads." },
+				"training-data-provenance-record": { "status": "recorded", "summary": "The pinned originating model card describes a few hundred hours of permissive or non-copyrighted audio and IPA phoneme labels, including public-domain, permissively licensed, and some synthetic audio. It names Koniwa tnc under CC BY 3.0 and SIWIS under CC BY 4.0; the card does not publish a complete dataset inventory. The retained offline notice preserves those attributions and this provenance limit." },
+				"model-card-and-use-restrictions": { "status": "recorded", "summary": "Both retained pinned model cards declare Apache-2.0 and state no separate use restriction. The originating card describes the model architecture, training sources, and voice inventory; the ONNX card describes the selected fp32 graph's interface. The desktop notice identifies the upstream model and ONNX conversion, preserves source and attribution links, and does not claim endorsement." },
+				"versioned-download-notices-and-hashes": { "status": "recorded", "summary": "All 56 exact upstream artifacts and their SHA-256 digests are listed in THIRD_PARTY_LICENSES.md and mirrored at immutable versioned product URLs. The publisher completed public HEAD, byte-range, CORS, and full SHA-256 readback for each artifact; the retained receipt is evidence/local-model-publication/kokoro-82m-v1.0.json. The release catalog binds this complete evidence row and every download identity by SHA-256." }
+			},
+			"provenanceSources": ["https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/tree/1939ad2a8e416c0acfeecc08a694d14ef25f2231", "https://huggingface.co/hexgrad/Kokoro-82M/tree/f3ff3571791e39611d31c381e3a41a3af07b4987", "https://github.com/hexgrad/kokoro/tree/dfb907a02bba8152ca444717ca5d78747ccb4bec", "https://github.com/hexgrad/misaki/tree/fba1236595f2d2bf21d414ba6e57d25256afada3"],
+			"evidence": ["config/assistance-kokoro-model-source-candidate.json", "config/assistance-kokoro-g2p-build-candidate.json", "scripts/kokoro-g2p/uv.lock", "scripts/kokoro-g2p/build.mjs", "scripts/kokoro-g2p/notices/sources.json", "evidence/local-model-publication/kokoro-82m-v1.0.json", "LICENSES/local-models/README.md", "LICENSES/local-models/Apache-2.0.txt", "LICENSES/local-models/kokoro-82m-v1.0-ONNX-MODEL-CARD.md", "LICENSES/local-models/kokoro-82m-v1.0-UPSTREAM-MODEL-CARD.md", "THIRD_PARTY_LICENSES.md"]
+		}
+	],
+	"refusedLocalModels": [
+		{
+			"id": "crisperwhisper",
+			"license": "CC-BY-NC-4.0 or paid commercial licence",
+			"reason": "Verbatim transcription with filler-word timings is exactly the 7A-2 use case, but the weights forbid commercial use. Parakeet timing plus a filler lexicon replaces it."
+		},
+		{
+			"id": "mms-300m-1130-forced-aligner",
+			"license": "CC-BY-NC-4.0",
+			"reason": "The common forced aligner and every ONNX re-export inherit non-commercial terms from the upstream multilingual speech project. English realignment uses wav2vec2-base-960h instead."
+		},
+		{
+			"id": "nvidia-sortformer-diarization",
+			"license": "CC-BY-NC-4.0",
+			"reason": "End-to-end diarization with non-commercial weights; ONNX conversions inherit the restriction. The segmentation and embedding pipeline replaces it."
+		},
+		{
+			"id": "nvidia-canary-1b",
+			"license": "CC-BY-NC-4.0",
+			"reason": "The original Canary release is non-commercial. The later flash and v2 refreshes are CC-BY-4.0 but add nothing over Parakeet for these products."
+		},
+		{
+			"id": "madmom-models",
+			"license": "CC-BY-NC-SA-4.0",
+			"reason": "The madmom code is permissive but its trained models are non-commercial, which contaminates anything loading them. Beat This provides MIT beat and downbeat weights."
+		},
+		{
+			"id": "beatnet",
+			"license": "Unstated, and depends on madmom inference",
+			"reason": "Weight terms are not stated and offline inference depends on the non-commercial madmom models."
+		},
+		{
+			"id": "open-unmix-umxhq",
+			"license": "CC-BY-NC-SA-4.0",
+			"reason": "Separation weights are non-commercial despite permissive code."
+		},
+		{
+			"id": "ten-vad",
+			"license": "Apache-2.0 with additional conditions",
+			"reason": "The additional conditions forbid deployment that competes with the vendor and restrict onward redistribution, so it is not redistributable here. Silero VAD replaces it."
+		},
+		{
+			"id": "essentia-models",
+			"license": "CC-BY-NC weights",
+			"reason": "The pretrained models are non-commercial. The AGPL code alone would be compatible with this product, but the weights are not redistributable."
+		},
+		{
+			"id": "bs-roformer-community-checkpoints",
+			"license": "Unstated, varies per checkpoint",
+			"reason": "No community checkpoint carries per-file terms and training-data provenance is undocumented, so no record can be completed. The anvuew dereverb_room checkpoint, whose repository does declare GPL-3.0 card metadata, is tracked separately as dereverb-room."
+		},
+		{
+			"id": "beats-audioset-checkpoints",
+			"license": "Unstated in practice",
+			"reason": "Checkpoints are published only through shared-drive links with no stable source, and the hosting repository has a history of per-model licence exceptions. PANNs CNN14 covers the same tagging need."
+		},
+		{
+			"id": "uvr-deecho-dereverb",
+			"license": "No license grant",
+			"reason": "No weights licence grant exists from any source: the UVR repository has no LICENSE file despite README prose claiming MIT, no first-party model card exists on any mirror, and the model's author (FoxJoy) is uncredited in UVR's own credits. The dereverb-room record covers the need instead."
+		}
+	]
+}

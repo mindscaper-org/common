@@ -1,0 +1,121 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+
+import assert from 'node:assert/strict';
+import { register } from 'node:module';
+import test from 'node:test';
+
+import type { SoundscaperPersistentDeliveryRendererBridge } from
+	'../src/common/editor/controller/export/internal/delivery/soundscaper-persistent-delivery-ui-service.ts';
+import { createAudioEditorFileService } from '../src/common/editor/file-service.js';
+import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+
+const assetLoader = `
+	export async function resolve(specifier, context, nextResolve) {
+		if (specifier === '@ffmpeg/core?url' || specifier === '@ffmpeg/core/wasm?url') {
+			return { url: 'data:text/javascript,export default "mock-ffmpeg-asset"', shortCircuit: true };
+		}
+		return nextResolve(specifier, context);
+	}
+`;
+
+register(`data:text/javascript,${encodeURIComponent(assetLoader)}`, import.meta.url);
+
+const { createSoundscaperAudioEditorController } = await import('../src/soundscaper/editor-controller.ts');
+const { createSoundscaperEditorProjectEnvironment } = await import(
+	'../src/soundscaper/editor-project-environment.ts'
+);
+
+test('Soundscaper closes edit authority before awaiting product disposal', async () => {
+	const environment = await createEnvironment();
+	const controller = createSoundscaperAudioEditorController(environment);
+	try {
+		await controller.ready;
+		let nested: Promise<void> | undefined;
+		const unsubscribe = controller.subscribe(() => {
+			if (controller.getSnapshot().phase === 'disposing') nested = controller.dispose();
+		});
+		const pending = controller.dispose();
+		assert.equal(nested, pending);
+		unsubscribe();
+		assert.equal(controller.getSnapshot().phase, 'disposing');
+		assert.throws(() => controller.actions.project.create(), { code: 'DISPOSED' });
+		assert.throws(() => controller.actions.audioAutomation.setMode('read'), { code: 'DISPOSED' });
+		assert.throws(() => controller.actions.audioFreeze.freeze('track'), { code: 'DISPOSED' });
+		await pending;
+	} finally {
+		await controller.dispose().catch(() => undefined);
+		await environment.close();
+	}
+});
+
+test('explicit early disposal fencing also closes product actions', async () => {
+	const environment = await createEnvironment();
+	const controller = createSoundscaperAudioEditorController(environment);
+	try {
+		await controller.ready;
+		controller.beginDisposal();
+		assert.equal(controller.getSnapshot().phase, 'disposing');
+		assert.throws(() => controller.actions.audioAutomation.setMode('read'), { code: 'DISPOSED' });
+		assert.throws(() => controller.actions.audioFreeze.freeze('track'), { code: 'DISPOSED' });
+	} finally {
+		await controller.dispose().catch(() => undefined);
+		await environment.close();
+	}
+});
+
+test('desktop queue reads remain available after its native mutation authority closes', async context => {
+	const environment = await createEnvironment();
+	context.after(() => environment.close());
+	const mutations: string[] = [];
+	let paused = false;
+	const unexpected = async (): Promise<never> => { throw new Error('No delivery was requested.'); };
+	const bridge: SoundscaperPersistentDeliveryRendererBridge = {
+		selectDestination: unexpected, reauthorizeDestination: unexpected, enqueueBatch: unexpected,
+		reorder: unexpected, cancel: unexpected, retry: unexpected,
+		currentProjectIdentity: async () => null,
+		list: async () => ({ paused, entries: [], nextCursor: null }),
+		events: async ({ afterSequence }) => ({ events: [], nextSequence: afterSequence, hasMore: false }),
+		pause: async () => { mutations.push('pause'); paused = true; },
+		resume: async () => { mutations.push('resume'); paused = false; },
+	};
+	const fileService = createAudioEditorFileService({ bridge: { persistentDelivery: bridge } });
+	const prior = Object.getOwnPropertyDescriptor(globalThis, 'window');
+	const window = Object.assign(new EventTarget(), {
+		postMessage() { throw new Error('An empty queue cannot claim a worker port.'); },
+	});
+	Object.defineProperty(globalThis, 'window', {
+		configurable: true, value: window,
+	});
+	context.after(() => {
+		if (prior) Object.defineProperty(globalThis, 'window', prior);
+		else Reflect.deleteProperty(globalThis, 'window');
+	});
+	const controller = createSoundscaperAudioEditorController(environment, { fileService });
+	try {
+		await controller.ready;
+		const queue = controller.actions.export.queue;
+		await queue.pause();
+		assert.deepEqual(queue.list(), { paused: true, entries: [] });
+		controller.beginDisposal();
+		assert.deepEqual(queue.list(), { paused: true, entries: [] });
+		assert.throws(() => queue.resume(), { code: 'DISPOSED' });
+		await controller.dispose();
+		assert.deepEqual(mutations, ['pause']);
+	} finally {
+		await controller.dispose().catch(() => undefined);
+	}
+});
+
+function createEnvironment() {
+	return createSoundscaperEditorProjectEnvironment({
+		storeOptions: {
+			indexedDB: createInstrumentedIndexedDB(),
+			preferOpfs: false,
+			storageManager: {
+				estimate: async () => ({ usage: 0, quota: 1024 * 1024 * 1024 }),
+				persisted: async () => true,
+				persist: async () => true,
+			} as unknown as StorageManager,
+		},
+	});
+}

@@ -1,0 +1,314 @@
+{
+	"schemaVersion": 1,
+	"addonVersion": "1.1.0",
+	"napiVersion": 8,
+	"payloadName": "soundscaper_helper.node",
+	"license": "AGPL-3.0-only",
+	"description": "The only native code milestone 5A loads. It runs exclusively inside a supervised Electron utility process and depends on nothing beyond Node-API and the C standard library, so one payload per target keeps working across Electron upgrades.",
+	"toolchain": {
+		"language": "c11",
+		"sourceDateEpoch": 1755302400,
+		"includeDirectories": [
+			"/usr/include/node",
+			"vendor/pipewire-headers/pipewire-0.3",
+			"vendor/pipewire-headers/spa-0.2"
+		],
+		"compileFlags": [
+			"-std=c11",
+			"-O2",
+			"-fPIC",
+			"-fvisibility=hidden",
+			"-fno-ident",
+			"-fno-strict-aliasing",
+			"-D_POSIX_C_SOURCE=200809L"
+		],
+		"linkFlags": [
+			"-shared",
+			"-Wl,--build-id=none",
+			"-lm",
+			"-ldl"
+		],
+		"vendoredHeaders": {
+			"root": "vendor/pipewire-headers",
+			"upstream": "PipeWire 1.0.5",
+			"license": "MIT",
+			"reason": "The SPA format builders are static inline functions in the headers, so dlopen alone cannot reach them. Only headers are vendored; the library is never linked and never redistributed.",
+			"closure": {
+				"algorithm": "soundscaper-native-helper-vendored-header-closure-sha256-v1",
+				"fileCount": 197,
+				"byteLength": 807213,
+				"sha256": "70354238cd0f64204751b7ef34b53a200413c27e5bcb86d8bbabf9029bcc3567"
+			}
+		}
+	},
+	"sourceFiles": [
+		{
+			"path": "addon.c",
+			"byteLength": 25149,
+			"sha256": "97df358baf9cdabcbb65dba43521a23380deedddf4981436c96897d9f3956842"
+		},
+		{
+			"path": "addon_napi.c",
+			"byteLength": 3646,
+			"sha256": "0cb67e03474cc5653b97b423c41700417e068f727e26880184d349d6e3141bf7"
+		},
+		{
+			"path": "addon_napi.h",
+			"byteLength": 1153,
+			"sha256": "903cea49a1c4a4d77108189e586099382e109db11d6f80db8276a2d9959a77bc"
+		},
+		{
+			"path": "addon_napi_runtime.c",
+			"byteLength": 4325,
+			"sha256": "fd16d60d5d49facca91118fd469cb66416d592efe43c1971f74831fecd487eeb"
+		},
+		{
+			"path": "addon_napi_runtime.h",
+			"byteLength": 5146,
+			"sha256": "db5f7312d42d384f7798f08ddaa041d04b56eae109b5c649bae500a43af9da4b"
+		},
+		{
+			"path": "addon_plugin.c",
+			"byteLength": 12808,
+			"sha256": "913e8c3e0c8956e1103f1d3c37253231aeae624fe4529549dc0cadaff1a48db2"
+		},
+		{
+			"path": "addon_plugin.h",
+			"byteLength": 655,
+			"sha256": "0de608288bf87f6a854bf484207618c4a6af2a44205edd8bd5f9b47fd5e3a9a4"
+		},
+		{
+			"path": "audio_backends.c",
+			"byteLength": 7546,
+			"sha256": "ba299e586e4402089d51cd02bfd29de53114b76e3079153a16584094b58dd0a7"
+		},
+		{
+			"path": "audio_backends.h",
+			"byteLength": 2755,
+			"sha256": "bb75e7b799f25035bd3470972fe39a60fccfe0cb6cde5ffae8161636be27e3e3"
+		},
+		{
+			"path": "audio_device.c",
+			"byteLength": 6478,
+			"sha256": "de572bc112304a3ce080070a0794a93351b2971c4a003ee5c5d1f5462e72cd6f"
+		},
+		{
+			"path": "audio_device.h",
+			"byteLength": 3919,
+			"sha256": "9d435cb8fdef7410fcd7465c077eeb2c166940db86a04851839c20b613983b87"
+		},
+		{
+			"path": "audio_ring.c",
+			"byteLength": 2741,
+			"sha256": "39b1382131d9825301d5c393acf40484e3d7b3585340c3eb3b264e781d63ae89"
+		},
+		{
+			"path": "audio_ring.h",
+			"byteLength": 2383,
+			"sha256": "c47b783ed80689667b058cf3a9ee3a7a8a7f5d0e85f10f8dfc467269244f6809"
+		},
+		{
+			"path": "audio_session.c",
+			"byteLength": 14276,
+			"sha256": "49ae57541c5ce6d40eb52c987c47d85594994e131590b099cea87ffcfff2913d"
+		},
+		{
+			"path": "audio_session.h",
+			"byteLength": 3565,
+			"sha256": "b84c71a27043eadc6aa4d6893c3eef16dfa303bc74fd05d69f4cbbb5be65e538"
+		},
+		{
+			"path": "fixture_plugin_abi.h",
+			"byteLength": 3386,
+			"sha256": "3ef91efd2277e0f7eb44b5befce5eff3b810a026887ee2541a1a3688ec4f4bd9"
+		},
+		{
+			"path": "pipewire_api.h",
+			"byteLength": 3129,
+			"sha256": "076dab6aa2e63c6c3bc3e17bf009694176ff346cb008ffce68c1f0d7c3762cd2"
+		},
+		{
+			"path": "pipewire_session.c",
+			"byteLength": 21743,
+			"sha256": "9430902a7867886d5e779834561a1251ff2233d821640af3682917fe0d409eec"
+		},
+		{
+			"path": "pipewire_session.h",
+			"byteLength": 2960,
+			"sha256": "6e31bac4fa86cfba11ed33687d5190945746772144a32b082c3051937c8782f4"
+		},
+		{
+			"path": "plugin_host.c",
+			"byteLength": 7038,
+			"sha256": "8af965ddc3adfb31779c949ae74a105d9c97fbc9cead411fa7e55e584a4a1bab"
+		},
+		{
+			"path": "plugin_host.h",
+			"byteLength": 2630,
+			"sha256": "2e63d9a3e8fe912fe84c72ab9459c33634c637cc7b39d190be435dd2321a0784"
+		},
+		{
+			"path": "plugin_scan.c",
+			"byteLength": 10947,
+			"sha256": "15083298f9f7c53c5e6379ab3d72036f211483d0000f66a6070edd44731de3eb"
+		},
+		{
+			"path": "plugin_scan.h",
+			"byteLength": 3158,
+			"sha256": "ebbd83079aa6a73319c70c4408e27f0f4329bf0a9383c869a413a162bb7d11fb"
+		},
+		{
+			"path": "synthetic_engine.c",
+			"byteLength": 6748,
+			"sha256": "f0c490671d94a27e33d5da04a1ce5a13c85cb09751b7b39a0aef6d3cb79dd924"
+		},
+		{
+			"path": "synthetic_engine.h",
+			"byteLength": 3370,
+			"sha256": "2841342f70d4b4c945bb06a5363c1b33f86f4eeb56710eda7c546b2fc534fefc"
+		}
+	],
+	"sharedSourceFiles": [
+		{
+			"path": "native/common/windows_utf8_path.h",
+			"byteLength": 2694,
+			"sha256": "4a9e362303b8a091036bacb9ace98e4de7a1ffbf59876925ee04008f2a2bee68"
+		}
+	],
+	"targets": {
+		"linux-x64": {
+			"status": "built",
+			"blockedBy": null,
+			"toolchainIdentity": "GNU 13.3.0 (Unix Makefiles; Linux x86_64)",
+			"payload": {
+				"name": "soundscaper_helper.node",
+				"byteLength": 89672,
+				"sha256": "0349ff52116f95f6c8fffd69914a7599aa18aca20702f1cfb76468e11e02fbe8"
+			},
+			"buildResult": null
+		},
+		"linux-arm64": {
+			"status": "ci-generated",
+			"blockedBy": null,
+			"toolchainIdentity": null,
+			"payload": null,
+			"buildResult": null
+		},
+		"mac-arm64": {
+			"status": "ci-generated",
+			"blockedBy": null,
+			"toolchainIdentity": null,
+			"payload": null,
+			"buildResult": null
+		},
+		"win-x64": {
+			"status": "ci-generated",
+			"blockedBy": null,
+			"toolchainIdentity": null,
+			"payload": null,
+			"buildResult": null
+		},
+		"win-arm64": {
+			"status": "ci-generated",
+			"blockedBy": null,
+			"toolchainIdentity": null,
+			"payload": null,
+			"buildResult": null
+		}
+	},
+	"fixturePlugins": {
+		"root": "native/soundscaper-fixture-plugins",
+		"suffix": ".scapefx",
+		"description": "Benign format fixtures the scanner and host machinery is proven against while authenticated real plug-in payloads are absent in this checkout.",
+		"sourceFiles": [
+			{
+				"path": "fixture_plugin.c",
+				"byteLength": 6034,
+				"sha256": "1ae88acaf1afca77b87481200a2971439472cf74ff3a65ed1771f027d309f02d"
+			}
+		],
+		"targets": {
+			"linux-x64": {
+				"status": "built",
+				"files": [
+					{
+						"name": "clean-effect.scapefx",
+						"byteLength": 15960,
+						"sha256": "0b80c1d04df49b5bc713eeca3edd4f4a1ec5778b6b0f4d4e2bf780d6b9303395"
+					},
+					{
+						"name": "gain-effect.scapefx",
+						"byteLength": 15960,
+						"sha256": "550360d47bdcf141ea2805ce0ab38a5b74b8952dbfbdda68ac18e962f15af10c"
+					},
+					{
+						"name": "impulse-effect.scapefx",
+						"byteLength": 15912,
+						"sha256": "bdbf5c5e1bdb619ae720cfc8f39504ab38fd78650c4bc05e2115993647a9d6a8"
+					},
+					{
+						"name": "instrument.scapefx",
+						"byteLength": 15960,
+						"sha256": "fb6af6126450712ba78a18b8b6b9d1abc6e40b793a673da488cd8d95f1d9fcd8"
+					},
+					{
+						"name": "duplicate-identity.scapefx",
+						"byteLength": 15960,
+						"sha256": "3731945512d9bc96e2e628be0ae4a3fe38c33c75c7369aa0078e396425754ac7"
+					},
+					{
+						"name": "crash-on-scan.scapefx",
+						"byteLength": 15424,
+						"sha256": "01ee1c12148951928854b5007f8303e92cd7926c3b5d42837081b526765c5a92"
+					},
+					{
+						"name": "hang-on-scan.scapefx",
+						"byteLength": 15496,
+						"sha256": "d900bc55969241c09dbb67a89148c9b29c56e91f6e9e26395347e00ac53c82eb"
+					},
+					{
+						"name": "crash-on-process.scapefx",
+						"byteLength": 16056,
+						"sha256": "50be44c9121a842e8f14fbfa18ad09ee0b0e78c6e8551cfd7a0b004ab6cad323"
+					},
+					{
+						"name": "oversize-state.scapefx",
+						"byteLength": 15960,
+						"sha256": "fffe6339b5094d5d0bc82acd50e33d5035ee11ef0453b5f690f4977313602182"
+					},
+					{
+						"name": "unstable-latency.scapefx",
+						"byteLength": 15960,
+						"sha256": "65c1f1e142aeb078233f5684310c26b1e601c056873eacfbd33dbdd81731fc0b"
+					},
+					{
+						"name": "not-a-module.scapefx",
+						"byteLength": 49,
+						"sha256": "e65ec414e0fc40bc40f513f0e1a96a6ee08b95c0a8c8a0a00996f4fe2ec97c3e"
+					},
+					{
+						"name": "no-entry-point.scapefx",
+						"byteLength": 15056,
+						"sha256": "9fa51de77774a066c75d88e6765ab525ee02662ac344c83d86ccb59f826e5707"
+					}
+				]
+			},
+			"linux-arm64": {
+				"status": "ci-generated",
+				"files": []
+			},
+			"mac-arm64": {
+				"status": "ci-generated",
+				"files": []
+			},
+			"win-x64": {
+				"status": "ci-generated",
+				"files": []
+			},
+			"win-arm64": {
+				"status": "ci-generated",
+				"files": []
+			}
+		}
+	}
+}
