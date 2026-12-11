@@ -35,7 +35,6 @@ export function parseEdlTimeline(text: string, requestedRate?: Rational): Timeli
 		if (/^\s*\d+\s/u.test(line)) {
 			const match = line.trim().match(/^(\d+)\s+(\S+)\s+(\S+)\s+(C|D|W\d+)(?:\s+\d+)?\s+(\d{2}:\d{2}:\d{2}[:;]\d{2})\s+(\d{2}:\d{2}:\d{2}[:;]\d{2})\s+(\d{2}:\d{2}:\d{2}[:;]\d{2})\s+(\d{2}:\d{2}:\d{2}[:;]\d{2})$/u);
 			if (!match) throw new TypeError('Malformed CMX3600 event record.');
-			if (events.length >= TIMELINE_INTERCHANGE_MAXIMUM_ITEMS) throw new RangeError('EDL event limit exceeded.');
 			const frame = (value: string) => sequenceTimecodeToFrameCount(parseSequenceTimecode(value, rate, dropFrame), rate, dropFrame);
 			const sourceIn = frame(match[5]!), sourceOut = frame(match[6]!);
 			const recordIn = frame(match[7]!), recordOut = frame(match[8]!);
@@ -46,6 +45,7 @@ export function parseEdlTimeline(text: string, requestedRate?: Rational): Timeli
 			if (match[3]!.includes('V')) kinds.push('video');
 			if (match[3]!.includes('A')) kinds.push('audio');
 			if (!kinds.length) throw new TypeError('An EDL event has an unsupported track selector.');
+			if (events.length + kinds.length > TIMELINE_INTERCHANGE_MAXIMUM_ITEMS) throw new RangeError('EDL event limit exceeded.');
 			previous = [];
 			for (const kind of kinds) {
 				const event: Event = { id: `${match[1]}-${kind}-${events.length}`, reel: match[2]!, kind, sourceIn, sourceOut, recordIn, recordOut, name: match[2]!, path: match[2]! };
