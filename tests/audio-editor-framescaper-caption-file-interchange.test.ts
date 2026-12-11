@@ -61,3 +61,29 @@ test('caption export uses the common save convention with exact format names and
 		mimeType: 'application/ttml+xml;charset=utf-8', text: '<tt/>',
 	}]);
 });
+
+test('a caption picker resolving after abort passes the selected descriptor to its cleanup scope', async () => {
+	const abort = new AbortController();
+	const failure = new DOMException('Caption import retired.', 'AbortError');
+	const descriptor = { id: 'late-selection' };
+	let released = false;
+	const selection = openFramescaperCaptionSidecarFile({
+		signal: abort.signal,
+		fileService: {
+			isDesktop: true,
+			chooseFiles: () => {
+				abort.abort(failure);
+				return [descriptor];
+			},
+			async withReadDescriptors(descriptors, { signal }) {
+				try {
+					assert.deepEqual(descriptors, [descriptor]);
+					assert.equal(signal, abort.signal);
+					throw failure;
+				} finally { released = true; }
+			},
+		},
+	});
+	await assert.rejects(selection, (error: unknown) => error === failure);
+	assert.equal(released, true);
+});

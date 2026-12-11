@@ -57,9 +57,11 @@ export async function openFramescaperCaptionSidecarFile(input: Readonly<{
 			throw new Error('Desktop caption file selection is unavailable.');
 		}
 		const descriptors = await service.chooseFiles({ purpose: 'labels', multiple: false });
-		throwIfAborted(input.signal);
 		const descriptor = descriptors[0];
-		if (descriptor === undefined) return null;
+		if (descriptor === undefined) {
+			throwIfAborted(input.signal);
+			return null;
+		}
 		return withFramescaperSidecarFile(service, descriptor, input.signal, async (file) =>
 			await openFramescaperCaptionSidecarFile({ file, ...(input.signal ? { signal: input.signal } : {}) }));
 	}
