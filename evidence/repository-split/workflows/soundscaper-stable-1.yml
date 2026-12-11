@@ -1,0 +1,616 @@
+name: Soundscaper stable release
+
+on:
+  push:
+    tags:
+      - 'Soundscaper.[0-9]*'
+
+permissions: {}
+concurrency: { group: soundscaper-stable-1, cancel-in-progress: false }
+
+jobs:
+  source:
+    name: Check the tagged source
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm install --global npm@12.0.1
+      - name: Verify the declared Soundscaper stable tag
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: >-
+          node --input-type=module -e
+          "import { verifyCheckedInSoundscaperRelease }
+          from './scripts/prepare-soundscaper-release.mjs';
+          const release = await verifyCheckedInSoundscaperRelease({
+          repositoryRoot: process.cwd(), tag: process.env.RELEASE_TAG });
+          if (release.channel !== 'stable') throw new Error('The tag does not match the Soundscaper stable release');"
+      - run: npm ci
+      - name: Resolve the interchange download cache identity
+        id: interchange-cache-key
+        run: node scripts/provision-interchange-conformance.mjs --cache-key >> "$GITHUB_OUTPUT"
+
+      - name: Restore verified interchange download inputs
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .wrangler/test-download-cache/interchange
+          key: >-
+            interchange-downloads-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.interchange-cache-key.outputs.key }}-${{ hashFiles('scripts/provision-interchange-conformance.mjs', 'scripts/lib/interchange-download-cache.mjs') }}
+
+      - name: Provision interchange conformance readers
+        run: npm run provision:interchange-conformance
+      - name: Run the canonical non-browser gate
+        run: npm run check:static
+        env: { NODE_OPTIONS: --max-old-space-size=8192 }
+      - name: Stage and preflight the checked Soundscaper Pages site
+        run: |
+          node scripts/stage-web-codec-corresponding-source.mjs
+          node scripts/check-cloudflare-assets.mjs
+          node scripts/preflight-pages-deploy.mjs
+        env: { SCAPE_PRODUCT: soundscaper }
+      - name: Build and verify the Framescaper browser-test site
+        run: npm run build:browser:framescaper
+      - name: Build and verify the Lightscaper browser-test site
+        run: npm run build:browser:lightscaper
+      - name: Build and verify the Motionscaper browser-test site
+        run: npm run build:browser:motionscaper
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: soundscaper-stable-1-site
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: soundscaper-stable-1-framescaper-browser-site
+          path: .wrangler/browser-products/framescaper/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: soundscaper-stable-1-lightscaper-browser-site
+          path: .wrangler/browser-products/lightscaper/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: soundscaper-stable-1-framescaper-browser-source-maps
+          path: .wrangler/browser-products/framescaper-source-maps/
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Prepare one fresh desktop test runtime for consuming suites
+        uses: ./.github/actions/prepare-desktop-runtime-test-fixture
+        with:
+          coverage-prefix: soundscaper-stable-coverage-
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: soundscaper-stable-1-motionscaper-browser-site
+          path: .wrangler/browser-products/motionscaper/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  tests:
+    name: Node tests / ${{ matrix.shard }}
+    needs: source
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: common-1
+          - shard: common-2
+          - shard: framescaper
+          - shard: soundscaper
+          - shard: lightscaper
+          - shard: motionscaper
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
+        with: { node-version-file: .nvmrc, package-manager-cache: false }
+      - run: npm install --global npm@12.0.1
+      - name: Restore or install verified dependencies
+        uses: ./.github/actions/verified-node-dependencies
+        with:
+          scope: ubuntu-24.04
+      - name: Install virtual display for the native-helper Electron proof
+        timeout-minutes: 10
+        run: bash scripts/ci-apt-install.sh xvfb
+
+      - name: Install Lightscaper native association test prerequisites
+        if: matrix.shard == 'lightscaper' || startsWith(matrix.shard, 'common-')
+        timeout-minutes: 10
+        run: bash scripts/ci-apt-install.sh libglib2.0-dev pkg-config shared-mime-info
+      - name: Resolve the selected test prerequisites
+        id: test-prerequisites
+        run: node scripts/ci-test-prerequisites.mjs --node-module-shard=${{ matrix.shard }} >> "$GITHUB_OUTPUT"
+
+      - name: Provision the pinned AMR-WB+ decoder
+        if: steps.test-prerequisites.outputs.wbplus == 'true'
+        run: |
+          decoder="$(npm run --silent fetch:amr-wbplus)"
+          printf 'SCAPE_TEST_WBPLUS_RUST=%s\n' "$decoder" >> "$GITHUB_ENV"
+
+      - name: Install headless Chromium for the WebGL pixelation regression
+        if: steps.test-prerequisites.outputs.chromium == 'true'
+        run: node node_modules/playwright-core/cli.js install --with-deps --only-shell chromium
+
+      - name: Resolve the interchange download cache identity
+        if: steps.test-prerequisites.outputs.interchange == 'true'
+        id: interchange-cache-key
+        run: node scripts/provision-interchange-conformance.mjs --cache-key >> "$GITHUB_OUTPUT"
+
+      - name: Restore verified interchange download inputs
+        if: steps.test-prerequisites.outputs.interchange == 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .wrangler/test-download-cache/interchange
+          key: >-
+            interchange-downloads-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.interchange-cache-key.outputs.key }}-${{ hashFiles('scripts/provision-interchange-conformance.mjs', 'scripts/lib/interchange-download-cache.mjs') }}
+
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Restore authenticated Boost test headers
+        if: steps.test-prerequisites.outputs.boost == 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .wrangler/test-download-cache/boost
+          key: >-
+            boost-test-headers-v1-${{ hashFiles('config/boost-multiprecision-source-manifest.json', 'native/framescaper-media-host/source-manifest.json', 'scripts/lib/framescaper-boost-ci.mjs', 'scripts/lib/framescaper-boost-ci-cache.mjs') }}
+
+      - if: steps.test-prerequisites.outputs.interchange == 'true'
+        run: npm run provision:interchange-conformance
+      - if: steps.test-prerequisites.outputs.boost == 'true'
+        run: node scripts/ci-provision-framescaper-boost.mjs
+      - if: matrix.shard == 'lightscaper'
+        run: node scripts/provision-lightscaper-raw-fixtures.mjs
+      - name: Download the fresh desktop test runtime
+        if: steps.test-prerequisites.outputs.desktop_runtime == 'true'
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: node-desktop-runtime-fixture-${{ github.sha }}
+          path: .wrangler/node-desktop-runtime-fixture
+
+      - name: Run the ${{ matrix.shard }} shard
+        run: xvfb-run --auto-servernum npm run test:shard -- --module-shard=${{ matrix.shard }} --require-linux-native --desktop-runtime-fixture=.wrangler/node-desktop-runtime-fixture
+        env: { NODE_OPTIONS: --max-old-space-size=8192 }
+      - run: npm run coverage:compact -- coverage/shards/${{ matrix.shard }}.json
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: soundscaper-stable-coverage-${{ matrix.shard }}
+          path: coverage/shards/${{ matrix.shard }}.json
+          if-no-files-found: error
+          retention-days: 1
+
+  coverage:
+    name: Union coverage
+    needs: tests
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm install --global npm@12.0.1
+      - run: npm ci
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          pattern: soundscaper-stable-coverage-*
+          path: coverage/shards
+          merge-multiple: true
+      - run: npm run coverage:check
+
+  browser:
+    name: Browser workflows
+    needs: source
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
+        with: { node-version-file: .nvmrc, package-manager-cache: false }
+      - run: npm install --global npm@12.0.1
+      - name: Restore or install verified dependencies
+        uses: ./.github/actions/verified-node-dependencies
+        with:
+          scope: ubuntu-24.04
+      - name: Set up the interchange reference Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.12'
+
+      - name: Resolve the interchange download cache identity
+        id: interchange-cache-key
+        run: node scripts/provision-interchange-conformance.mjs --cache-key >> "$GITHUB_OUTPUT"
+
+      - name: Restore verified interchange download inputs
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .wrangler/test-download-cache/interchange
+          key: >-
+            interchange-downloads-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.interchange-cache-key.outputs.key }}-${{ hashFiles('scripts/provision-interchange-conformance.mjs', 'scripts/lib/interchange-download-cache.mjs') }}
+
+      - name: Provision interchange conformance readers
+        run: npm run provision:interchange-conformance
+
+      - name: Provision pinned Lightscaper RAW fixtures
+        timeout-minutes: 2
+        run: node scripts/provision-lightscaper-raw-fixtures.mjs
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with: { name: soundscaper-stable-1-site, path: dist }
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: soundscaper-stable-1-framescaper-browser-site
+          path: .wrangler/browser-products/framescaper
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: soundscaper-stable-1-lightscaper-browser-site
+          path: .wrangler/browser-products/lightscaper
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: soundscaper-stable-1-motionscaper-browser-site
+          path: .wrangler/browser-products/motionscaper
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: soundscaper-stable-1-framescaper-browser-source-maps
+          path: .wrangler/browser-products/framescaper-source-maps
+      - run: npm run test:browser:built
+
+  professional-source:
+    name: Verify professional-native sources
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm install --global npm@12.0.1
+      - run: npm ci
+      - name: Provision and verify pinned native sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          npm run provision:milestone-5-native-sources -- --soundscaper-professional \
+            --root "$RUNNER_TEMP/soundscaper-professional-native-source-cache"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: soundscaper-stable-native-source-cache
+          path: |
+            ${{ runner.temp }}/soundscaper-professional-native-source-cache/*/*.tar.gz
+            ${{ runner.temp }}/soundscaper-professional-native-source-cache/*/*.zip
+          compression-level: 0
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  native-build:
+    name: Build and self-test professional-native targets
+    needs: professional-source
+    permissions:
+      contents: read
+    uses: ./.github/workflows/soundscaper-professional-native-build.yml
+    with:
+      source-cache-artifact: soundscaper-stable-native-source-cache
+
+  package:
+    name: Package / ${{ matrix.target.target }}
+    needs: [native-build, professional-source]
+    permissions:
+      contents: read
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - target: win-x64
+            runner: windows-2025
+            platform: win
+            arch: x64
+            node_arch: x64
+          - target: win-arm64
+            runner: windows-11-arm
+            platform: win
+            arch: arm64
+            node_arch: arm64
+          - target: mac-arm64
+            runner: macos-15
+            platform: mac
+            arch: arm64
+            node_arch: arm64
+          - target: linux-x64
+            runner: ubuntu-22.04
+            platform: linux
+            arch: x64
+            node_arch: x64
+          - target: linux-arm64
+            runner: ubuntu-24.04-arm
+            platform: linux
+            arch: arm64
+            node_arch: arm64
+    runs-on: ${{ matrix.target.runner }}
+    env:
+      SCAPE_PRODUCT: soundscaper
+      SCAPE_MAC_SIGNING: ${{ vars.MAC_SIGNING_ENABLED == 'true' && github.ref_type == 'tag' && 'true' || 'false' }}
+      SCAPE_WIN_SIGNING: ${{ github.ref_type == 'tag' && vars.WINDOWS_SIGNING_MODE || 'none' }}
+      CSC_NAME: ${{ vars.MAC_SIGNING_IDENTITY }}
+      CSC_INSTALLER_NAME: ${{ vars.MAC_INSTALLER_SIGNING_IDENTITY }}
+      APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+      APPLE_ID: ${{ github.ref_type == 'tag' && matrix.target.platform == 'mac' && vars.MAC_SIGNING_ENABLED == 'true' && secrets.APPLE_ID || '' }}
+      APPLE_APP_SPECIFIC_PASSWORD: ${{ github.ref_type == 'tag' && matrix.target.platform == 'mac' && vars.MAC_SIGNING_ENABLED == 'true' && secrets.APPLE_APP_SPECIFIC_PASSWORD || '' }}
+      WIN_CSC_LINK: ${{ github.ref_type == 'tag' && matrix.target.platform == 'win' && vars.WINDOWS_SIGNING_MODE == 'certificate' && secrets.WIN_CSC_LINK || '' }}
+      WIN_CSC_KEY_PASSWORD: ${{ github.ref_type == 'tag' && matrix.target.platform == 'win' && vars.WINDOWS_SIGNING_MODE == 'certificate' && secrets.WIN_CSC_KEY_PASSWORD || '' }}
+      WINDOWS_PUBLISHER_NAME: ${{ vars.WINDOWS_PUBLISHER_NAME }}
+      AZURE_TENANT_ID: ${{ github.ref_type == 'tag' && matrix.target.platform == 'win' && vars.WINDOWS_SIGNING_MODE == 'azure' && secrets.AZURE_TENANT_ID || '' }}
+      AZURE_CLIENT_ID: ${{ github.ref_type == 'tag' && matrix.target.platform == 'win' && vars.WINDOWS_SIGNING_MODE == 'azure' && secrets.AZURE_CLIENT_ID || '' }}
+      AZURE_CLIENT_SECRET: ${{ github.ref_type == 'tag' && matrix.target.platform == 'win' && vars.WINDOWS_SIGNING_MODE == 'azure' && secrets.AZURE_CLIENT_SECRET || '' }}
+      AZURE_SIGNING_ENDPOINT: ${{ vars.AZURE_SIGNING_ENDPOINT }}
+      AZURE_SIGNING_ACCOUNT: ${{ vars.AZURE_SIGNING_ACCOUNT }}
+      AZURE_SIGNING_PROFILE: ${{ vars.AZURE_SIGNING_PROFILE }}
+      CSC_IDENTITY_AUTO_DISCOVERY: ${{ vars.MAC_SIGNING_ENABLED == 'true' && 'true' || 'false' }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
+        with:
+          node-version-file: .nvmrc
+          architecture: ${{ matrix.target.node_arch }}
+          package-manager-cache: false
+
+      - name: Set up native tooling
+        uses: ./.github/actions/setup-native-tooling
+      - run: npm install --global npm@12.0.1
+      - name: Restore or install verified dependencies
+        uses: ./.github/actions/verified-node-dependencies
+        with:
+          scope: desktop-native
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: soundscaper-stable-native-source-cache
+          path: ${{ runner.temp }}/soundscaper-professional-native-source-cache
+
+      - name: Restore and authenticate transferred native sources
+        shell: bash
+        run: >-
+          node scripts/provision-milestone-5-native-sources.mjs --restore-archives --soundscaper-professional
+          --root "$RUNNER_TEMP/soundscaper-professional-native-source-cache"
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: soundscaper-professional-native-build-result-${{ matrix.target.target }}
+          path: ${{ runner.temp }}/soundscaper-professional-native-build-result
+      - name: Stage and revalidate the matching native build result
+        shell: bash
+        run: >-
+          node scripts/stage-soundscaper-professional-native-build-result.mjs
+          --result="$RUNNER_TEMP/soundscaper-professional-native-build-result"
+          --root="$GITHUB_WORKSPACE"
+      - name: Import the Developer ID signing certificate
+        if: runner.os == 'macOS' && env.SCAPE_MAC_SIGNING == 'true'
+        run: node scripts/desktop-signing-keychain.mjs setup
+        env:
+          MAC_CERTIFICATE_P12: ${{ secrets.MAC_CERTIFICATE_P12 }}
+          MAC_CERTIFICATE_PASSWORD: ${{ secrets.MAC_CERTIFICATE_PASSWORD }}
+          MAC_INSTALLER_CERTIFICATE_P12: ${{ secrets.MAC_INSTALLER_CERTIFICATE_P12 }}
+          MAC_INSTALLER_CERTIFICATE_PASSWORD: ${{ secrets.MAC_INSTALLER_CERTIFICATE_PASSWORD }}
+
+      - name: Install local-model build tools
+        if: runner.os == 'Linux'
+        timeout-minutes: 10
+        run: bash scripts/ci-apt-install.sh build-essential cmake pkg-config python3
+
+      - name: Build the target-native OS codec host
+        if: matrix.target.platform != 'linux'
+        run: >-
+          node scripts/ci-build-os-audio-codec-host.mjs
+          --desktop-platform=${{ matrix.target.platform }}
+          --desktop-arch=${{ matrix.target.arch }}
+          --runner-os=${{ runner.os }}
+          --runner-arch=${{ runner.arch }}
+      - name: Set up the locked Kokoro G2P builder
+        uses: astral-sh/setup-uv@eb1897b8dc4b5d5bfe39a428a8f2304605e0983c # v7.0.0
+        with:
+          version: 0.12.5
+      - name: Stage the verified application
+        run: node scripts/desktop-prepare.mjs
+        env:
+          SOUNDSCAPER_DESKTOP_TARGET_PLATFORM: ${{ matrix.target.platform }}
+          SOUNDSCAPER_DESKTOP_TARGET_ARCH: ${{ matrix.target.arch }}
+          SOUNDSCAPER_SOURCE_REVISION: ${{ github.sha }}
+          SOUNDSCAPER_REQUIRE_OS_AUDIO_CODEC_NATIVE: 'true'
+          SOUNDSCAPER_M5_NATIVE_SOURCE_ROOT: ${{ runner.temp }}/soundscaper-professional-native-source-cache
+      - name: Verify published optional AI runtimes
+        run: node scripts/publish-assistance-runtime-assets.mjs --verify
+      - name: Build release packages
+        run: >-
+          bash scripts/ci-electron-builder.sh --config config/electron/electron-builder.config.cjs
+          --${{ matrix.target.platform }} --${{ matrix.target.arch }} --publish never
+      - name: Install virtual display for Linux package smoke
+        if: runner.os == 'Linux'
+        timeout-minutes: 10
+        run: bash scripts/ci-apt-install.sh xvfb
+      - name: Configure Chromium sandbox for Linux package smoke
+        if: runner.os == 'Linux'
+        shell: bash
+        env: { TARGET_ARCH: "${{ matrix.target.arch }}" }
+        run: |
+          set -euo pipefail
+          if [[ "$TARGET_ARCH" == x64 ]]; then sandbox_path="release/desktop/linux-unpacked/chrome-sandbox";
+          else sandbox_path="release/desktop/linux-arm64-unpacked/chrome-sandbox"; fi
+          sudo chown root:root -- "$sandbox_path"
+          sudo chmod 4755 -- "$sandbox_path"
+      - name: Smoke the package
+        run: npm run desktop:smoke
+        env:
+          SOUNDSCAPER_SMOKE_ARCH: ${{ matrix.target.arch }}
+          SOUNDSCAPER_SMOKE_XVFB: ${{ runner.os == 'Linux' && 'true' || 'false' }}
+      - name: Retain the runtime manifest
+        shell: bash
+        run: >-
+          cp .desktop-build/stage-manifest.json
+          "release/desktop/runtime-manifest-soundscaper-${{ matrix.target.target }}.json"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: soundscaper-stable-package-${{ matrix.target.target }}
+          path: |
+            release/desktop/*.AppImage
+            release/desktop/*.deb
+            release/desktop/*.dmg
+            release/desktop/*.pkg
+            release/desktop/*.exe
+            release/desktop/*.zip
+            release/desktop/runtime-manifest-soundscaper-${{ matrix.target.target }}.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+
+      - name: Remove the temporary signing keychain
+        if: always() && runner.os == 'macOS' && env.SCAPE_MAC_SIGNING == 'true'
+        run: node scripts/desktop-signing-keychain.mjs cleanup
+
+  assemble:
+    name: Assemble the release
+    needs: [source, coverage, browser, package]
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm install --global npm@12.0.1
+      - run: npm ci
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: soundscaper-stable-native-source-cache
+          path: ${{ runner.temp }}/soundscaper-professional-native-source-cache
+
+      - name: Restore and authenticate transferred native sources
+        shell: bash
+        run: >-
+          node scripts/provision-milestone-5-native-sources.mjs --restore-archives --soundscaper-professional
+          --root "$RUNNER_TEMP/soundscaper-professional-native-source-cache"
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          pattern: soundscaper-stable-package-*
+          path: release/desktop
+          merge-multiple: true
+      - name: Require ten packages and five runtime manifests, then gather notices and source
+        run: npm run desktop:release-assets -- --product soundscaper
+        env:
+          SOUNDSCAPER_M5_NATIVE_SOURCE_ROOT: ${{ runner.temp }}/soundscaper-professional-native-source-cache
+      - name: Verify assembled notices and checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f release/desktop/THIRD_PARTY_LICENSES.md
+          test -f release/desktop/Soundscaper-AGPL-3.0.txt
+          test -f release/desktop/SHA256SUMS
+          test -f release/desktop/sources.zip
+          (cd release/desktop && sha256sum --check SHA256SUMS)
+      - name: Retain runtime manifests and compliance receipts in CI
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: soundscaper-stable-1-build-evidence
+          path: release/desktop-ci/*.json
+          if-no-files-found: error
+          retention-days: 90
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: soundscaper-stable-1-release
+          path: release/desktop/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 90
+
+  draft-release:
+    name: Create release draft
+    needs: assemble
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with: { name: soundscaper-stable-1-release, path: release/desktop }
+      - name: Create the draft
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+        run: >-
+          gh release create "$GITHUB_REF_NAME" release/desktop/*
+          --draft --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
+
+  deploy-web:
+    name: Deploy the web release
+    needs: [source, draft-release]
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm install --global npm@12.0.1
+      - run: npm ci
+      - name: Download the built Soundscaper site
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with: { name: soundscaper-stable-1-site, path: dist }
+      - name: Deploy Soundscaper Stable 1 to Pages
+        run: npx wrangler pages deploy dist --project-name=soundscaper --branch=main | tee pages-deployment.log
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SCAPE_PRODUCT: soundscaper
+      - name: Verify the live Soundscaper deployment
+        run: npm run verify:pages
+        env:
+          SCAPE_PRODUCT: soundscaper
+          SCAPE_DEPLOY_EXPECTED_OFFLINE_SHELL: dist/offline-shell.json
+          SCAPE_DEPLOY_IDENTITY_EVIDENCE: pages-deployment-identity.json
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: soundscaper-stable-1-pages-deployment
+          path: |
+            pages-deployment.log
+            pages-deployment-identity.json
+          if-no-files-found: error
+          retention-days: 90
+
+  publish-release:
+    name: Publish Soundscaper stable release
+    needs: deploy-web
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with: { name: soundscaper-stable-1-pages-deployment }
+      - name: Publish the release
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+        run: |
+          gh release upload "$GITHUB_REF_NAME" pages-deployment.log pages-deployment-identity.json
+          gh release edit "$GITHUB_REF_NAME" --draft=false --latest

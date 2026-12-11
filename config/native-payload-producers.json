@@ -36,7 +36,7 @@
 				"config/soundscaper-professional-native-payload-manifest.json"
 			],
 			"workflowPath": ".github/workflows/soundscaper-professional-native-build.yml",
-			"dispatchWorkflowPath": ".github/workflows/soundscaper-professional-native-build-run.yml",
+			"dispatchWorkflowPath": "evidence/repository-split/workflows/soundscaper-professional-native-build-run.yml",
 			"buildCommand": "scripts/build-soundscaper-professional-native.mjs",
 			"stageCommand": "scripts/stage-soundscaper-professional-native-build-result.mjs",
 			"sourceCommands": [
@@ -57,8 +57,8 @@
 				"native/framescaper-media-host/source-manifest.json",
 				"config/framescaper-media-host-payload-manifest.json"
 			],
-			"workflowPath": ".github/workflows/framescaper-media-host-native-build.yml",
-			"dispatchWorkflowPath": ".github/workflows/framescaper-media-host-native-build.yml",
+			"workflowPath": "evidence/repository-split/workflows/framescaper-media-host-native-build.yml",
+			"dispatchWorkflowPath": "evidence/repository-split/workflows/framescaper-media-host-native-build.yml",
 			"buildCommand": "scripts/build-framescaper-media-host.mjs",
 			"stageCommand": "scripts/stage-framescaper-media-host-build-result.mjs",
 			"sourceCommands": [
@@ -81,8 +81,8 @@
 				"native/framescaper-openfx-host/source-manifest.json",
 				"config/framescaper-openfx-host-payload-manifest.json"
 			],
-			"workflowPath": ".github/workflows/framescaper-openfx-native-build.yml",
-			"dispatchWorkflowPath": ".github/workflows/framescaper-openfx-native-build.yml",
+			"workflowPath": "evidence/repository-split/workflows/framescaper-openfx-native-build.yml",
+			"dispatchWorkflowPath": "evidence/repository-split/workflows/framescaper-openfx-native-build.yml",
 			"buildCommand": "scripts/build-framescaper-openfx-host.mjs",
 			"stageCommand": "scripts/stage-framescaper-openfx-host-build-result.mjs",
 			"sourceCommands": [
