@@ -106,15 +106,15 @@ export function createFramescaperCaptureSessionService<Stream = unknown, Track =
 	async function requestPreview(roles: readonly CaptureSourceRole[]): Promise<void> {
 		assertActive();
 		const sourceToken = await displaySelection.renewToken(roles);
+		assertActive();
+		const gesture = machine.issueDirectGesture();
+		const requestGeneration = machine.requestPreview(gesture, roles);
 		const previous = previewLease;
 		const previousResources = previewResources;
 		clearSourceEndWatchers();
 		previewLease = null;
 		previewResources = null;
 		const previousDisposal = disposeCapturePreviewOwnership(previous, previousResources);
-		const gesture = machine.issueDirectGesture();
-		const requestGeneration = machine.requestPreview(gesture, roles);
-		options.authorizeUserAction?.(gesture.generation);
 		const previewRequest = {
 			signal: new AbortController().signal,
 			userActionGeneration: gesture.generation,
@@ -126,14 +126,14 @@ export function createFramescaperCaptureSessionService<Stream = unknown, Track =
 		let openedLease: CapturePreviewLease<Stream, Track> | null = null;
 		let openedResources: FramescaperCapturePreviewResources | null = null;
 		try {
+			options.authorizeUserAction?.(gesture.generation);
 			opening = options.displaySelection
 				? Promise.resolve(options.displaySelection.authorize({
 					generation: gesture.generation, roles, sourceToken,
 				})).then(() => options.sourcePort.openPreview(previewRequest))
 				: Promise.resolve(options.sourcePort.openPreview(previewRequest));
 			notify();
-			await previousDisposal;
-			openedLease = await opening;
+			[, openedLease] = await Promise.all([previousDisposal, opening]);
 			openedResources = await createFramescaperCapturePreviewResources(openedLease.sources, {
 				createPreviewSurface: options.createPreviewSurface,
 				createLevelMonitor: options.createLevelMonitor,
@@ -150,7 +150,7 @@ export function createFramescaperCaptureSessionService<Stream = unknown, Track =
 		} catch (error) {
 			await previousDisposal.catch(() => undefined);
 			if (!openedLease && opening) {
-				await opening.then((lease) => Promise.resolve(lease.dispose()).catch(() => undefined),
+				await opening.then((lease) => disposeCapturePreviewOwnership(lease, null).catch(() => undefined),
 					() => undefined);
 			}
 			else await disposeCapturePreviewOwnership(openedLease, openedResources).catch(() => undefined);
@@ -450,10 +450,8 @@ export function createFramescaperCaptureSessionService<Stream = unknown, Track =
 		await recorderStarts.waitForPendingStart();
 		await clockJournal.settled().catch(() => undefined);
 		const activeRecorders = recorders;
-		const stopResults = activeRecorders.map(({ recorder }) => {
-			try { return Promise.resolve(recorder.stop()); }
-			catch (error) { return Promise.reject(error); }
-		});
+		const stopResults = Promise.allSettled(activeRecorders.map(({ recorder }) =>
+			Promise.resolve().then(() => recorder.stop())));
 		const lease = previewLease;
 		const resources = previewResources;
 		previewLease = null;
@@ -461,8 +459,8 @@ export function createFramescaperCaptureSessionService<Stream = unknown, Track =
 		clearDeviceInventory();
 		await disposeCapturePreviewOwnership(lease, resources).catch(() => undefined);
 		clearSourceEndWatchers();
-		const settled = await Promise.allSettled(stopResults);
-		await Promise.allSettled(activeRecorders.map(({ recorder }) => Promise.resolve(recorder.dispose())));
+		const settled = await stopResults;
+		await Promise.allSettled(activeRecorders.map(({ recorder }) => Promise.resolve().then(() => recorder.dispose())));
 		recorders = Object.freeze([]);
 		return settled.flatMap((result) => result.status === 'rejected' ? [result.reason] : []);
 	}
