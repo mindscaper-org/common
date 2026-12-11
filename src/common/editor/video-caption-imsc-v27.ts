@@ -28,7 +28,7 @@ import {
 	type VideoCaptionTrackNormalizerV1,
 	type VideoCaptionExportResultV1,
 } from './video-caption-interchange-contract-v27.ts';
-import { parseImscTime } from './video-caption-imsc-time.ts';
+import { imscTimeToFrame, parseImscTime, type ImscExactTime } from './video-caption-imsc-time.ts';
 import { imscPercentage } from './video-caption-imsc-percentage.ts';
 const TT = 'http://www.w3.org/ns/ttml';
 const TTP = 'http://www.w3.org/ns/ttml#parameter';
@@ -70,10 +70,35 @@ interface SpeakerBuilder {
 type FrameKind = 'tt' | 'head' | 'metadata' | 'title' | 'agent' | 'name'
 	| 'styling' | 'style' | 'layout' | 'region' | 'body' | 'div' | 'p' | 'span' | 'br';
 
+const IMSC_ELEMENT_KINDS: Readonly<Record<string, FrameKind | undefined>> = Object.freeze({
+	[`${TT}|tt`]: 'tt', [`${TT}|head`]: 'head', [`${TT}|metadata`]: 'metadata',
+	[`${TTM}|title`]: 'title', [`${TTM}|agent`]: 'agent', [`${TTM}|name`]: 'name',
+	[`${TT}|styling`]: 'styling', [`${TT}|style`]: 'style', [`${TT}|layout`]: 'layout',
+	[`${TT}|region`]: 'region', [`${TT}|body`]: 'body', [`${TT}|div`]: 'div',
+	[`${TT}|p`]: 'p', [`${TT}|span`]: 'span', [`${TT}|br`]: 'br',
+});
+
+const IMSC_ELEMENT_PARENTS: Readonly<Record<FrameKind, readonly (FrameKind | null)[]>> = Object.freeze({
+	tt: [null], head: ['tt'], metadata: ['head'], title: ['metadata'], agent: ['metadata'],
+	name: ['agent'], styling: ['head'], style: ['styling'], layout: ['head'], region: ['layout'],
+	body: ['tt'], div: ['body'], p: ['div'], span: ['p'], br: ['p', 'span'],
+});
+
+const IMSC_ELEMENT_ATTRIBUTES: Readonly<Record<FrameKind, readonly string[]>> = Object.freeze({
+	tt: [key(TTP, 'contentProfiles'), key(TTP, 'profile'), key(TTP, 'timeBase'), key(TTP, 'tickRate'), key(XML, 'id'), key(XML, 'lang'), key(XML, 'space')],
+	head: [], metadata: [], title: [], styling: [], layout: [], body: [], div: [], name: [], br: [],
+	agent: [key(XML, 'id'), key('', 'type')],
+	style: [key(XML, 'id'), key(TTS, 'fontFamily'), key(TTS, 'fontSize'), key(TTS, 'color'), key(TTS, 'backgroundColor'), key(TTS, 'fontWeight'), key(TTS, 'fontStyle'), key(TTS, 'textDecoration'), key(TTS, 'textAlign')],
+	region: [key(XML, 'id'), key(TTS, 'origin'), key(TTS, 'extent'), key(TTS, 'displayAlign')],
+	p: [key(XML, 'id'), key('', 'begin'), key('', 'end'), key('', 'style'), key('', 'region'), key(TTM, 'agent'), key(XML, 'space')],
+	span: [key('', 'begin'), key('', 'end'), key(XML, 'space')],
+});
+
 interface XmlFrame {
 	readonly kind: FrameKind;
 	text: string;
 	cue?: CueBuilder;
+	cueStart?: ImscExactTime;
 	wordTiming?: Readonly<{ startFrame: number; endFrame: number }>;
 	speaker?: SpeakerBuilder;
 	nameSeen?: boolean;
@@ -90,7 +115,6 @@ interface ParseState {
 	readonly stack: XmlFrame[];
 	readonly singletonElements: Set<FrameKind>;
 	readonly xmlIds: Set<string>;
-	readonly cueBeginTimes: Map<string, string>;
 	elements: number;
 	tickRate: number;
 	trackId: string;
@@ -117,7 +141,6 @@ export function importImscCaptionTrackV1(
 		stack: [],
 		singletonElements: new Set(),
 		xmlIds: new Set(),
-		cueBeginTimes: new Map(),
 		elements: 0,
 		tickRate: 0,
 		trackId: options.trackId,
@@ -228,14 +251,16 @@ function openImscElement(tag: SaxesTagNS, state: ParseState): void {
 	else if (kind === 'agent') frame.speaker = readSpeaker(tag);
 	else if (kind === 'p') {
 		if (state.cues.length >= state.limits.maximumCues) throw interchangeError('IMSC exceeds its cue-count limit.', 'CUE_LIMIT', { maximum: state.limits.maximumCues, observed: state.cues.length + 1 });
-		frame.cue = readCue(tag, state);
-		state.cueBeginTimes.set(frame.cue.id, requiredAttribute(tag, '', 'begin', 'caption cue begin'));
+		const { timing, start } = readTiming(tag, state, 'caption cue');
+		frame.cue = readCue(tag, timing);
+		frame.cueStart = start;
 	} else if (kind === 'span') {
-		const cue = state.stack.at(-1)?.cue;
-		if (!cue) throw interchangeError('IMSC word spans must be direct cue children.', 'INVALID_XML');
+		const owner = state.stack.at(-1);
+		const cue = owner?.cue;
+		if (!cue || !owner.cueStart) throw interchangeError('IMSC word spans must be direct cue children.', 'INVALID_XML');
 		frame.wordTiming = readTiming(
-			tag, state, 'caption word', state.cueBeginTimes.get(cue.id), `${cue.id}.words.${cue.words.length}`,
-		);
+			tag, state, 'caption word', owner.cueStart, `${cue.id}.words.${cue.words.length}`,
+		).timing;
 	}
 	state.stack.push(frame);
 }
@@ -352,8 +377,7 @@ function readSpeaker(tag: SaxesTagNS): SpeakerBuilder {
 	return { schemaVersion: 1, id: requiredAttribute(tag, XML, 'id', 'IMSC speaker ID'), name: '' };
 }
 
-function readCue(tag: SaxesTagNS, state: ParseState): CueBuilder {
-	const timing = readTiming(tag, state, 'caption cue');
+function readCue(tag: SaxesTagNS, timing: Readonly<{ startFrame: number; endFrame: number }>): CueBuilder {
 	return {
 		schemaVersion: 1,
 		id: requiredAttribute(tag, XML, 'id', 'IMSC cue ID'),
@@ -370,21 +394,19 @@ function readTiming(
 	tag: SaxesTagNS,
 	state: ParseState,
 	name: string,
-	baseValue?: string,
+	base?: ImscExactTime,
 	ownerId?: string,
-): Readonly<{ startFrame: number; endFrame: number }> {
+) {
 	const startValue = requiredAttribute(tag, '', 'begin', `${name} begin`);
 	const endValue = requiredAttribute(tag, '', 'end', `${name} end`);
-	const start = parseImscTime(startValue, state.tickRate, state.options.sampleRate, baseValue);
-	const end = parseImscTime(endValue, state.tickRate, state.options.sampleRate, baseValue);
-	const startFrame = start.frame;
-	const endFrame = end.frame;
-	if (!Number.isSafeInteger(startFrame) || !Number.isSafeInteger(endFrame)) throw interchangeError(`${name} exceeds the safe sample-frame range.`, 'INVALID_TIMING');
+	const start = parseImscTime(startValue, state.tickRate);
+	const startFrame = imscTimeToFrame(start, state.options.sampleRate, base);
+	const endFrame = imscTimeToFrame(parseImscTime(endValue, state.tickRate), state.options.sampleRate, base);
 	const id = ownerId ?? attribute(tag, XML, 'id') ?? `${state.cues.length}`;
-	if (!start.exact) state.losses.push(imscTimingLoss(id, 'startFrame', startValue, startFrame));
-	if (!end.exact) state.losses.push(imscTimingLoss(id, 'endFrame', endValue, endFrame));
-	if (endFrame <= startFrame) throw interchangeError(`${name} must end after it starts.`, 'INVALID_TIMING');
-	return Object.freeze({ startFrame, endFrame });
+	if (!startFrame.exact) state.losses.push(imscTimingLoss(id, 'startFrame', startValue, startFrame.frame));
+	if (!endFrame.exact) state.losses.push(imscTimingLoss(id, 'endFrame', endValue, endFrame.frame));
+	if (endFrame.frame <= startFrame.frame) throw interchangeError(`${name} must end after it starts.`, 'INVALID_TIMING');
+	return { timing: { startFrame: startFrame.frame, endFrame: endFrame.frame }, start };
 }
 
 function exportStyle(style: VideoCaptionStyleV1, identities: ImscXmlIdentitiesV1): string {
@@ -430,25 +452,13 @@ function exportCueText(cue: VideoCaptionCueV1, losses: VideoCaptionInterchangeLo
 }
 
 function imscKind(tag: SaxesTagNS): FrameKind {
-	const key = `${tag.uri}|${tag.local}`;
-	const kind = ({
-		[`${TT}|tt`]: 'tt', [`${TT}|head`]: 'head', [`${TT}|metadata`]: 'metadata',
-		[`${TTM}|title`]: 'title', [`${TTM}|agent`]: 'agent', [`${TTM}|name`]: 'name',
-		[`${TT}|styling`]: 'styling', [`${TT}|style`]: 'style', [`${TT}|layout`]: 'layout',
-		[`${TT}|region`]: 'region', [`${TT}|body`]: 'body', [`${TT}|div`]: 'div',
-		[`${TT}|p`]: 'p', [`${TT}|span`]: 'span', [`${TT}|br`]: 'br',
-	} as Record<string, FrameKind>)[key];
+	const kind = IMSC_ELEMENT_KINDS[key(tag.uri, tag.local)];
 	if (!kind) throw activeContent(`Element ${tag.name} is outside the passive IMSC subset.`);
 	return kind;
 }
 
 function assertHierarchy(kind: FrameKind, parent: FrameKind | null): void {
-	const parents: Readonly<Record<FrameKind, readonly (FrameKind | null)[]>> = Object.freeze({
-		tt: [null], head: ['tt'], metadata: ['head'], title: ['metadata'], agent: ['metadata'],
-		name: ['agent'], styling: ['head'], style: ['styling'], layout: ['head'], region: ['layout'],
-		body: ['tt'], div: ['body'], p: ['div'], span: ['p'], br: ['p', 'span'],
-	});
-	if (!parents[kind].includes(parent)) throw activeContent(`IMSC ${kind} is not allowed inside ${parent ?? 'the document'}.`);
+	if (!IMSC_ELEMENT_PARENTS[kind].includes(parent)) throw activeContent(`IMSC ${kind} is not allowed inside ${parent ?? 'the document'}.`);
 }
 
 function isSingletonElement(kind: FrameKind): boolean {
@@ -457,21 +467,12 @@ function isSingletonElement(kind: FrameKind): boolean {
 }
 
 function validateAttributes(tag: SaxesTagNS, kind: FrameKind): void {
-	const allowed: Readonly<Record<FrameKind, readonly string[]>> = Object.freeze({
-		tt: [key(TTP, 'contentProfiles'), key(TTP, 'profile'), key(TTP, 'timeBase'), key(TTP, 'tickRate'), key(XML, 'id'), key(XML, 'lang'), key(XML, 'space')],
-		head: [], metadata: [], title: [], styling: [], layout: [], body: [], div: [], name: [], br: [],
-		agent: [key(XML, 'id'), key('', 'type')],
-		style: [key(XML, 'id'), key(TTS, 'fontFamily'), key(TTS, 'fontSize'), key(TTS, 'color'), key(TTS, 'backgroundColor'), key(TTS, 'fontWeight'), key(TTS, 'fontStyle'), key(TTS, 'textDecoration'), key(TTS, 'textAlign')],
-		region: [key(XML, 'id'), key(TTS, 'origin'), key(TTS, 'extent'), key(TTS, 'displayAlign')],
-		p: [key(XML, 'id'), key('', 'begin'), key('', 'end'), key('', 'style'), key('', 'region'), key(TTM, 'agent'), key(XML, 'space')],
-		span: [key('', 'begin'), key('', 'end'), key(XML, 'space')],
-	});
 	for (const candidate of Object.values(tag.attributes)) {
 		if (candidate.uri === XMLNS) {
 			if (!PASSIVE_NAMESPACES.has(candidate.value)) throw activeContent(`Namespace ${candidate.value} is outside the passive IMSC subset.`);
 			continue;
 		}
-		if (!allowed[kind].includes(key(candidate.uri, candidate.local))) {
+		if (!IMSC_ELEMENT_ATTRIBUTES[kind].includes(key(candidate.uri, candidate.local))) {
 			throw activeContent(`Attribute ${candidate.name} is outside the passive IMSC subset.`);
 		}
 	}
