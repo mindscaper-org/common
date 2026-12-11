@@ -112,7 +112,7 @@ test('Pages artifact binding refuses redirects, encoded bodies, and non-exact by
 
 test('Stable 1 binds the downloaded site artifact before policy verification and release publication', async () => {
 	const [workflow, verifier] = await Promise.all([
-		readFile('.github/workflows/soundscaper-stable-1.yml', 'utf8'),
+		readFile('evidence/repository-split/workflows/soundscaper-stable-1.yml', 'utf8'),
 		readFile('scripts/verify-pages-deploy.mjs', 'utf8'),
 	]);
 	assert.match(verifier, /verifyPublishedPagesArtifactIdentity/u);

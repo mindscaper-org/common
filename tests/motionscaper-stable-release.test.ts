@@ -6,8 +6,8 @@ import { fullQualityMatrices } from './helpers/full-quality-matrices.ts';
 import { extractJob } from './helpers/workflow-jobs.js';
 
 test('Motion stable waits for the separate Quality runs for its tag and builds its own production site', async () => {
-	const workflow = await readFile(new URL('../.github/workflows/motionscaper-stable.yml', import.meta.url), 'utf8');
-	const quality = await readFile(new URL('../.github/workflows/quality.yml', import.meta.url), 'utf8');
+	const workflow = await readFile(new URL('../evidence/repository-split/workflows/motionscaper-stable.yml', import.meta.url), 'utf8');
+	const quality = await readFile(new URL('../evidence/repository-split/workflows/quality.yml', import.meta.url), 'utf8');
 	const suites = await readFile(new URL('../.github/workflows/quality-suites.yml', import.meta.url), 'utf8');
 	assert.match(workflow, /'motionscaper-v\*'/u); assert.match(workflow, /'!motionscaper-v\*-\*'/u);
 	assert.match(extractJob(workflow, 'admit'), /verify-motionscaper-release.ts[\s\S]*--expected-channel=stable[\s\S]*--source-revision/u);
@@ -35,7 +35,7 @@ test('Motion stable waits for the separate Quality runs for its tag and builds i
 });
 
 test('Motion stable retains one source-bound production browser artifact and verifies exact live bytes before publication', async () => {
-	const workflow = await readFile(new URL('../.github/workflows/motionscaper-stable.yml', import.meta.url), 'utf8');
+	const workflow = await readFile(new URL('../evidence/repository-split/workflows/motionscaper-stable.yml', import.meta.url), 'utf8');
 	const web = extractJob(workflow, 'web'); const deploy = extractJob(workflow, 'deploy-web');
 	assert.match(web, /SCAPE_PRODUCT: motionscaper/u); assert.match(web, /MOTIONSCAPER_SITE: https:\/\/motionscaper.org/u);
 	assert.match(web, /MOTIONSCAPER_PAGES_COLD_START/u); assert.doesNotMatch(web, /SCAPE_PAGES_COLD_START: ['"]?1/u);

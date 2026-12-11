@@ -31,7 +31,10 @@ test('a direct push publishes its matrix and must meet the real product coverage
 	const products = ['lightscaper', 'motionscaper', 'soundscaper', 'framescaper'];
 	write('config/module-policy.json', JSON.stringify({ schemaVersion: 1, modules: products.map(id => ({
 		id, sourcePrefixes: [`src/${id}/`], nodeTests: [`tests/${id}.test.js`], products: [id],
-	})) }));
+	})), browserTests: [{ files: ['tests/browser/audio-editor-*.spec.js'], modules: ['soundscaper'],
+		products: ['soundscaper', 'framescaper'] }] }));
+	write('tests/browser/audio-editor-audio.spec.js', "export const route = '/embed/en/';");
+	write('tests/browser/audio-editor-peer.spec.js', "export const route = '/framescaper/embed/en/';");
 	copyFileSync(join(source, 'config/coverage-gates.json'), join(root, 'config/coverage-gates.json'));
 	mkdirSync(join(root, 'scripts'));
 	copyFileSync(join(source, 'scripts/check-shard-coverage.mjs'), join(root, 'scripts/check-shard-coverage.mjs'));
@@ -91,6 +94,7 @@ test('a direct push publishes its matrix and must meet the real product coverage
 	assert.deepEqual([...planQualityWorkflow(root, base, {}).keys()], ['lightscaper', 'motionscaper']);
 	const soundscaper = repositoryProductPlan(root, 'soundscaper');
 	assert.deepEqual(soundscaper.nodeTests, ['tests/soundscaper.test.js']);
+	assert.deepEqual(soundscaper.browserTests, ['tests/browser/audio-editor-audio.spec.js']);
 	assert.deepEqual(qualityExecution(soundscaper).sites, ['soundscaper']);
 	assert.equal(soundscaper.productGate, true);
 	assert.equal(qualityExecution(soundscaper).dualOrigin, false);

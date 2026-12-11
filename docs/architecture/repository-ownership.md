@@ -39,3 +39,9 @@ publishing Soundscaper. Framescaper app and handbook publication use the
 `FRAMESCAPER_ENABLE_DEPLOY` repository variable and require Cloudflare secrets in
 Framescaper. Model, asset, and release workflows use the credentials configured
 in the repository that runs them.
+
+The workflow files under `evidence/repository-split/workflows/` are the public
+pre-split definitions at the source revision above. The native producer register
+and production evidence can refer to these files when the live workflow is in a
+different repository. The active workflow lives under `.github/workflows/` in
+its owning repository.

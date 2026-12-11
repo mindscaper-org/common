@@ -5,7 +5,7 @@ import test from 'node:test';
 import { extractJob } from './helpers/workflow-jobs.js';
 
 test('Motion candidate tags use desktop quality and Node gates without entering inherited publishers', async () => {
-	const workflow = await readFile(new URL('../.github/workflows/desktop-preview.yml', import.meta.url), 'utf8');
+	const workflow = await readFile(new URL('../evidence/repository-split/workflows/desktop-preview.yml', import.meta.url), 'utf8');
 	for (const stage of ['alpha', 'beta', 'rc']) assert.ok(workflow.includes(`'motionscaper-v*-${stage}.*'`));
 	assert.match(extractJob(workflow, 'build'), /const product = release\?\.productId \?\?/u);
 	assert.match(extractJob(workflow, 'quality'), /release-products: \$\{\{ needs\.build\.outputs\.release-products \}\}/u);

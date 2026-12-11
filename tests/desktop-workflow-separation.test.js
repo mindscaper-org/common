@@ -59,8 +59,8 @@ test('desktop distribution and automated test artifacts have separate workflow e
 	const testedHeader = tested.slice(0, tested.indexOf('\njobs:\n'));
 
 	assert.match(previewHeader, /^name: Desktop preview and nightly$/mu);
-	assert.match(previewHeader, /schedule:\s+(?:#.*\n\s+)*- cron:/u);
-	assert.match(previewHeader, /push:\s+tags:/u);
+	assert.doesNotMatch(previewHeader, /schedule:/u);
+	assert.doesNotMatch(previewHeader, /push:/u);
 	assert.match(previewHeader, /workflow_dispatch:/u);
 	assert.doesNotMatch(previewHeader, /workflow_run:|artifact_variant:|nightly_tests_targets:/u);
 	const tests = extractJob(preview, 'tests');

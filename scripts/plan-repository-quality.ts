@@ -1,10 +1,20 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { PRODUCT_IDS } from '../src/common/product-identities.js';
 import { prepareRepositoryModulePlans, type RepositoryModulePlan } from './lib/check-module-repository.ts';
 import { distributeQualityPlan } from './lib/quality-distributed-plan.ts';
+
+function usesPeerBrowserSite(root: string, file: string): boolean {
+	if (/^tests\/browser\/(?:framescaper|lightscaper|motionscaper)-/u.test(file)) return true;
+	const source = readFileSync(resolve(root, file), 'utf8');
+	// Older audio-editor specs use product-prefixed routes. The Playwright
+	// fixture resolves those routes to a separate product's origin.
+	return /["'`]\/(?:framescaper|lightscaper|motionscaper)(?:\/|["'`])/u.test(source)
+		|| /(?:browserProductSiteForBuild|browserProductBaseUrl)\(\s*["'](?:framescaper|lightscaper|motionscaper)["']/u.test(source)
+		|| /\b(?:FRAMESCAPER|LIGHTSCAPER|MOTIONSCAPER)_ORIGIN\b/u.test(source);
+}
 
 export function repositoryProductPlan(root: string, product: string): RepositoryModulePlan {
 	if (!PRODUCT_IDS.includes(product)) throw new Error(`Unknown repository product: ${product}`);
@@ -20,7 +30,7 @@ export function repositoryProductPlan(root: string, product: string): Repository
 		productGate: true,
 		...(product === 'soundscaper' ? {
 			products: [product],
-			browserTests: plan.browserTests.filter(file => !/^tests\/browser\/(?:framescaper|lightscaper|motionscaper)-/u.test(file)),
+			browserTests: plan.browserTests.filter(file => !usesPeerBrowserSite(root, file)),
 		} : {}),
 	};
 }

@@ -71,11 +71,11 @@ test('helper-backed nightly and AI asset jobs use native Node and tools', () => 
 
 test('Windows media and OpenFX activate native compiler hosts without replacing native Ninja', () => {
 	for (const name of ['framescaper-media-host-native-build.yml', 'framescaper-openfx-native-build.yml']) {
-		const source = readFileSync(resolve(root, '.github/workflows', name), 'utf8');
+		const source = readFileSync(resolve(root, 'evidence/repository-split/workflows', name), 'utf8');
 		assert.match(source, /-host_arch=\$env:FRAMESCAPER_VS_ARCH/u);
 		assert.doesNotMatch(source, /choco install[^\n]*\bninja\b/u);
 	}
-	const media = readFileSync(resolve(root, '.github/workflows/framescaper-media-host-native-build.yml'), 'utf8');
+	const media = readFileSync(resolve(root, 'evidence/repository-split/workflows/framescaper-media-host-native-build.yml'), 'utf8');
 	assert.match(media, /windows-media-tools: 'true'/u);
 	const workflow = record(load(media));
 	const steps = Object.values(record(workflow.jobs))

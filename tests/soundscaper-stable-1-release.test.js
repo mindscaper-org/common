@@ -7,7 +7,7 @@ import test from 'node:test';
 const ROOT = new URL('../', import.meta.url);
 
 test('the stable tag runs ordinary checks, packages every target, deploys, and publishes', async () => {
-	const workflow = await readFile(new URL('.github/workflows/soundscaper-stable-1.yml', ROOT), 'utf8');
+	const workflow = await readFile(new URL('evidence/repository-split/workflows/soundscaper-stable-1.yml', ROOT), 'utf8');
 	assert.match(workflow, /tags:\s*\n\s*- 'Soundscaper\.\[0-9\]\*'/u);
 	assert.match(workflow, /verifyCheckedInSoundscaperRelease/u);
 	assert.match(workflow, /RELEASE_TAG:\s*\$\{\{ github\.ref_name \}\}/u);
@@ -46,7 +46,7 @@ test('the stable tag runs ordinary checks, packages every target, deploys, and p
 });
 
 test('release workflow dependencies keep publishing behind checks and deployment', async () => {
-	const workflow = await readFile(new URL('.github/workflows/soundscaper-stable-1.yml', ROOT), 'utf8');
+	const workflow = await readFile(new URL('evidence/repository-split/workflows/soundscaper-stable-1.yml', ROOT), 'utf8');
 	const assembly = workflowJob(workflow, 'assemble');
 	assert.match(assembly, /needs: \[source, coverage, browser, package\]/u);
 	assert.match(workflowJob(workflow, 'draft-release'), /needs: assemble/u);

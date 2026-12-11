@@ -89,7 +89,7 @@ test('regular quality checks run the GPU CMake preflight on both Windows archite
 
 test('dispatchable native-build workflow produces results without promotion controls', async () => {
 	const source = await readFile(new URL(
-		'.github/workflows/soundscaper-professional-native-build-run.yml', ROOT,
+		'evidence/repository-split/workflows/soundscaper-professional-native-build-run.yml', ROOT,
 	), 'utf8');
 	assert.match(source, /workflow_dispatch:/u);
 	assert.match(source, /soundscaper-professional-native-build\.yml/u);

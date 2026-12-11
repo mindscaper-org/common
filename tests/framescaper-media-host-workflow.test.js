@@ -12,7 +12,7 @@ const ROOT = new URL('../', import.meta.url);
 
 test('the media-host producer builds, uploads, downloads, and stages all five native targets', async () => {
 	const workflow = await readFile(new URL(
-		'.github/workflows/framescaper-media-host-native-build.yml', ROOT,
+		'evidence/repository-split/workflows/framescaper-media-host-native-build.yml', ROOT,
 	), 'utf8');
 	for (const target of ['linux-x64', 'linux-arm64', 'mac-arm64', 'win-x64', 'win-arm64']) {
 		assert.match(workflow, new RegExp(`target: ${target}\\b`, 'u'));
@@ -35,7 +35,7 @@ const { load } = createRequire(import.meta.url)('js-yaml');
 const TARGETS = ['linux-x64', 'linux-arm64', 'mac-arm64', 'win-x64', 'win-arm64'];
 
 async function linkedCarrierStep() {
-	const { jobs } = load(await readFile(new URL('.github/workflows/framescaper-media-host-native-build.yml', ROOT), 'utf8'));
+	const { jobs } = load(await readFile(new URL('evidence/repository-split/workflows/framescaper-media-host-native-build.yml', ROOT), 'utf8'));
 	assert.deepEqual(jobs.build.strategy.matrix.include.map(({ target }) => target), TARGETS);
 	const steps = jobs.build.steps;
 	const proof = steps.find(step => step.name === 'Verify linked WebM carrier timing and alpha');

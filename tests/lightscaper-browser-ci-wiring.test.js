@@ -47,7 +47,7 @@ test('other ordinary browser build callers include Lightscaper before site prepa
 			assert.ok(source.indexOf('npm run build:browser:lightscaper') < source.indexOf('npm run prepare:browser:products'));
 		}
 	}
-	const stable = await workflow('soundscaper-stable-1.yml');
+	const stable = await readFile(new URL('../evidence/repository-split/workflows/soundscaper-stable-1.yml', import.meta.url), 'utf8');
 	assert.match(stable, /npm run build:browser:lightscaper/u);
 	assert.equal([...stable.matchAll(/name: soundscaper-stable-1-lightscaper-browser-site/gu)].length, 2);
 	assert.match(stable, /name: soundscaper-stable-1-lightscaper-browser-site\n\s+path: \.wrangler\/browser-products\/lightscaper\/\n\s+include-hidden-files: true/u);

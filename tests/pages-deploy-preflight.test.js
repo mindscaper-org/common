@@ -47,7 +47,7 @@ test('Pages CLI separates predecessor preflight from intended post-deploy verifi
 		'Deploy the product site',
 		'Verify the product deployment',
 	];
-	const qualifiedDeploy = await readFile('.github/workflows/quality-deploy.yml', 'utf8');
+	const qualifiedDeploy = await readFile('evidence/repository-split/workflows/quality-deploy.yml', 'utf8');
 	assert.match(qualifiedDeploy, /Publish the Framescaper receiver[\s\S]*product: framescaper[\s\S]*Publish the qualified product[\s\S]*'soundscaper'/u);
 	let preceding = -1;
 	for (const step of orderedSteps) {

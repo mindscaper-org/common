@@ -9,7 +9,7 @@ const repositoryRoot = resolve(import.meta.dirname, '..');
 
 test('OpenFX target-native CI builds and staging-verifies all five package targets', () => {
 	const workflow = readFileSync(resolve(repositoryRoot,
-		'.github/workflows/framescaper-openfx-native-build.yml'), 'utf8');
+		'evidence/repository-split/workflows/framescaper-openfx-native-build.yml'), 'utf8');
 	for (const [target, runner] of [
 		['linux-x64', 'ubuntu-24.04'],
 		['linux-arm64', 'ubuntu-24.04-arm'],

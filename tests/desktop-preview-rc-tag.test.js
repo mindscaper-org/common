@@ -29,13 +29,13 @@ test('product-owned previews exclude the Soundscaper stable tag and any release-
 		assert.equal(releaseLines.products[product].candidate.tagPrefix, prefix);
 	}
 	assert.equal(releaseLines.products.soundscaper.stable.tagPrefix, 'Soundscaper');
-	const workflow = await readFile(new URL('../.github/workflows/desktop-preview.yml', import.meta.url), 'utf8');
+	const workflow = await readFile(new URL('../evidence/repository-split/workflows/desktop-preview.yml', import.meta.url), 'utf8');
 	for (const product of ['Soundscaper', 'Framescaper']) for (const channel of ['alpha', 'beta', 'rc']) {
 		assert.ok(workflow.includes(`'${product}-${channel}.*'`));
 	}
 	assert.doesNotMatch(workflow, /- 'v\*'/u);
 	assert.match(workflow, /resolveProductReleaseTag\(tag/u);
 	assert.doesNotMatch(workflow, /release admission|qualification|stable-1:admission/iu);
-	const stable = await readFile(new URL('../.github/workflows/soundscaper-stable-1.yml', import.meta.url), 'utf8');
+	const stable = await readFile(new URL('../evidence/repository-split/workflows/soundscaper-stable-1.yml', import.meta.url), 'utf8');
 	assert.match(stable, /tags:\s*\n\s*- 'Soundscaper\.\[0-9\]\*'/u);
 });

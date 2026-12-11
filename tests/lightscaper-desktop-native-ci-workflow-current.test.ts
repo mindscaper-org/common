@@ -99,11 +99,10 @@ void test('manual non-tag nightly feature dispatch admits only the separate inte
 	const on = record(value.on), jobs = record(value.jobs), photo = record(jobs['lightscaper-internal-desktop']);
 	// This exact GitHub condition admits main and manual branch runs, while
 	// excluding every tag and automatic non-main event. The other graph stays main-only.
-	assert.equal(photo.if, "(github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch') && github.ref_type != 'tag'");
+	assert.equal(photo.if, "github.ref_type != 'tag'");
 	assert.equal(photo.uses, './' + workflowPath);
 	assert.deepEqual(Object.keys(photo).sort(), ['if', 'uses']);
-	assert.deepEqual(Object.keys(on).sort(), ['push', 'workflow_dispatch']);
-	assert.deepEqual(on.push, { branches: ['main'], 'paths-ignore': ['handbook/**', 'docs/**', 'tests/browser/handbook/**'] });
+	assert.deepEqual(Object.keys(on), ['workflow_dispatch']);
 	assert.deepEqual(value.permissions, { contents: 'read', packages: 'read' });
 	assert.deepEqual(Object.keys(jobs).sort(), ['browser-sites', 'lightscaper-internal-desktop', 'motionscaper-native-build', 'nightly-test-targets', 'package-with-tests', 'professional-native-build', 'professional-native-source']);
 	assert.equal(record(jobs['nightly-test-targets']).if, "github.ref == 'refs/heads/main'");

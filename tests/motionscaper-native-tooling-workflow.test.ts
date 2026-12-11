@@ -14,7 +14,8 @@ function record(value: unknown): Record<string, unknown> {
 }
 
 function workflowJob(file: string, id: string): Record<string, unknown> {
-	const source = readFileSync(new URL(`../.github/workflows/${file}`, import.meta.url), 'utf8');
+	const directory = file === 'framescaper-media-host-native-build.yml' ? 'evidence/repository-split/workflows' : '.github/workflows';
+	const source = readFileSync(new URL(`../${directory}/${file}`, import.meta.url), 'utf8');
 	return record(record(record(load(source)).jobs)[id]);
 }
 
