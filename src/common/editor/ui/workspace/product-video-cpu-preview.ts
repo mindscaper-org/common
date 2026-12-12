@@ -41,7 +41,7 @@ export function renderProductVideoCpuPreview(options: Options): void {
 	if (!areVideoPreviewMediaLayersReadyForExactRender(options.mediaLayers)) return;
 	const render = session.renderExact.bind(session);
 	void options.coordinator.run({
-		render: () => render({ timelineSample: options.timelineSample, mediaLayers: options.mediaLayers }), isCurrent: options.isCurrent,
+		render: signal => render({ timelineSample: options.timelineSample, mediaLayers: options.mediaLayers, signal }), isCurrent: options.isCurrent,
 		publish(result) {
 			if (!result.cpuFrame) { fallback(report); return; }
 			presentProductVideoCpuFrame(canvas, result.cpuFrame);
