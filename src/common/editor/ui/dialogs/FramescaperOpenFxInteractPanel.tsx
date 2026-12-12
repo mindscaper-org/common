@@ -57,6 +57,7 @@ export default function FramescaperOpenFxInteractPanel({ bridge, runtime, copy }
 	const generationRef = useRef(0);
 	const mountedRef = useRef(true);
 	const serialRef = useRef<Promise<void>>(Promise.resolve());
+	const latestDraftRef = useRef<object | null>(null);
 	const authoritiesRef = useRef(new Map<string, FramescaperOpenFxInteractInstanceNativeMedia>());
 
 	const installModel = useCallback((value: FramescaperOpenFxInteractAuthoringModelNativeMedia): void => {
@@ -97,8 +98,15 @@ export default function FramescaperOpenFxInteractPanel({ bridge, runtime, copy }
 		const selectedId = instance.effect.instanceId;
 		const selectedTarget = target;
 		const generation = generationRef.current;
+		// Every request replays the full event prefix. A newer draft or terminal
+		// replay supersedes queued draft work, while each terminal still commits.
+		const draft = commitMutations ? null : {};
+		latestDraftRef.current = draft;
+		const isCurrent = () => mountedRef.current && generation === generationRef.current
+			&& (draft === null || latestDraftRef.current === draft);
 		if (!replayFullRef.current) setStatus({ key: 'ofxInteractWorking' });
 		serialRef.current = serialRef.current.catch(() => undefined).then(async () => {
+			if (draft !== null && !isCurrent()) return;
 			try {
 				const authority = authoritiesRef.current.get(selectedId);
 				if (!authority) throw new Error('The authored OpenFX Interact instance is stale.');
@@ -117,12 +125,12 @@ export default function FramescaperOpenFxInteractPanel({ bridge, runtime, copy }
 						if (mountedRef.current) setModel(refreshed);
 					}
 				}
-				if (!mountedRef.current || generation !== generationRef.current) return;
+				if (!isCurrent()) return;
 				if (result.surfaceDisposition === 'drawn') paint(canvasRef.current, result.rgba);
 				setStatus({ key: replayFullRef.current ? 'ofxInteractSequenceExhausted'
 					: result.redrawRequested ? 'ofxInteractRedrawn' : 'ofxInteractReady' });
 			} catch (error) {
-				if (mountedRef.current && generation === generationRef.current) setStatus(feedbackFailure(error));
+				if (isCurrent()) setStatus(feedbackFailure(error));
 			}
 		});
 	}, [bridge, instance, runtime, target, setStatus]);

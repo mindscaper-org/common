@@ -11,6 +11,7 @@ import type { FramescaperOpenFxInteractInstanceNativeMedia } from '../src/frames
 import type { FramescaperNativeServicesBridge } from '../src/common/editor/ui/framescaper-native-services-bridge.ts';
 import { resolveFramescaperNativeServicesCopy } from '../src/common/editor/ui/framescaper-native-services-copy.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { deferred } from './helpers/async-test-control.ts';
 
 for (const motions of [0, 300]) for (const heldModifiers of [false, true]) test(`a normal OpenFX drag with ${motions} moves saves after releases${heldModifiers ? ' with held modifiers' : ''}`, async () => {
 	const dom = installReactTestDom();
@@ -79,6 +80,73 @@ for (const motions of [0, 300]) for (const heldModifiers of [false, true]) test(
 		dom.restore();
 	}
 });
+
+test('one busy OpenFX Interact draw collapses queued draft replays without changing the saved gesture', async context => {
+	const drawing = deferred<void>();
+	const release = deferred<void>();
+	const mounted = await mountInteract(async request => {
+		if (request.events.length === 1) { drawing.resolve(); await release.promise; }
+	});
+	try {
+		const canvas = mounted.dom.one('[data-framescaper-openfx-interact-canvas="64x64"]');
+		const props = reactProps(canvas);
+		const pointer = (x: number) => ({ currentTarget: canvas, pointerId: 1, clientX: x, clientY: 40,
+			button: 0, altKey: false, ctrlKey: false, metaKey: false, shiftKey: false });
+		await act(async () => { props.onFocus(); });
+		await drawing.promise;
+		await act(async () => {
+			props.onPointerDown(pointer(20));
+			for (let index = 0; index < 160; index++) props.onPointerMove(pointer(20 + index));
+			props.onPointerUp(pointer(180));
+			props.onBlur();
+			release.resolve();
+			await new Promise<void>(resolve => { setImmediate(resolve); });
+		});
+		assert.equal(mounted.commits.length, 1);
+		const completed = mounted.commits[0]!;
+		assert.equal(completed.events.length, 164);
+		assert.deepEqual(completed.events.map(event => event.sequence), Array.from({ length: 164 }, (_, index) => index));
+		assert.deepEqual(completed.events.at(-1), { kind: 'focus', focused: false, sequence: 163 });
+		context.diagnostic(`${mounted.requests.length} native requests, ${mounted.requests.reduce((sum, request) => sum + request.events.length, 0)} replayed events`);
+		assert.equal(mounted.requests.length, 3);
+		assert.deepEqual(mounted.requests.map(request => request.events.length), [0, 1, 164]);
+	} finally { release.resolve(); await mounted.close(); }
+});
+
+async function mountInteract(waitForRequest: (request: FramescaperOpenFxInteractRequestV1) => Promise<void>) {
+	const dom = installReactTestDom();
+	const root = createRoot(dom.container as unknown as Element);
+	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
+	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const copy = resolveFramescaperNativeServicesCopy();
+	const instance = authoredInstance();
+	const requests: FramescaperOpenFxInteractRequestV1[] = [];
+	const commits: FramescaperOpenFxInteractRequestV1[] = [];
+	const bridge: FramescaperNativeServicesBridge = {
+		snapshot: async () => ({ snapshotVersion: 1, runtimeAvailable: true, nativeMediaEnabled: true, queue: [], roots: [], watchRules: [] }),
+		control: async () => { throw new Error('not used'); }, reorder: async () => [], remove: async () => false,
+		async runOpenFxInteract(request) {
+			requests.push(request);
+			await waitForRequest(request);
+			return { protocolVersion: 1, project: request.project, instanceId: request.effect.instanceId,
+				effectStateSha256: request.effectStateSha256, width: 64, height: 64, rowBytes: 256,
+				target: request.target, parameterName: request.parameterName,
+				acceptedSequences: request.events.map(({ sequence }) => sequence), redrawRequested: true,
+				surfaceDisposition: 'retained', parameterMutations: [], rgba: new Uint8Array(64 * 64 * 4) };
+		},
+	};
+	const panel = <FramescaperOpenFxInteractPanel bridge={bridge} copy={copy} runtime={{
+		model: async () => ({ plugins: [], targets: [] }), author: async () => undefined,
+		interactModel: async () => ({ instances: [instance] }),
+		commitInteract: async request => { commits.push(request); return instance; },
+	}} />;
+	await act(async () => root.render(panel));
+	return { dom, requests, commits, async close() {
+		try { await act(async () => root.unmount()); }
+		finally { actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct; dom.restore(); }
+	} };
+}
 
 function authoredInstance(): FramescaperOpenFxInteractInstanceNativeMedia {
 	const sha = '11'.repeat(32);
