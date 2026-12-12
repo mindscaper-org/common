@@ -49,6 +49,7 @@ export async function createTemporaryFileSink(name: string, copy: TemporaryExpor
 	const chunks: Uint8Array[] = [];
 	let queue = Promise.resolve();
 	let closed = false;
+	let closeCompletion: Promise<boolean> | null = null;
 	let scheduledByteLength = 0;
 	try {
 		directory = await openTemporaryExportDirectory();
@@ -98,15 +99,18 @@ export async function createTemporaryFileSink(name: string, copy: TemporaryExpor
 		async close(mimeType): Promise<Blob> {
 			if (closed) throw createLocalizedError(Error, copy, 'temporaryExportClosed');
 			closed = true;
-			await queue;
-			if (writable && handle) {
-				await writable.close();
-				const file = await handle.getFile();
-				const { registerFileBackedExport } = await import('../file-backed-audio-export.ts');
-				return registerFileBackedExport(file.type === mimeType ? file : file.slice(0, file.size, mimeType));
-			}
-			try { return new Blob(chunks as BlobPart[], { type: mimeType }); }
-			finally { chunks.length = 0; }
+			const output = queue.then(async () => {
+				if (writable && handle) {
+					await writable.close();
+					const file = await handle.getFile();
+					const { registerFileBackedExport } = await import('../file-backed-audio-export.ts');
+					return registerFileBackedExport(file.type === mimeType ? file : file.slice(0, file.size, mimeType));
+				}
+				try { return new Blob(chunks as BlobPart[], { type: mimeType }); }
+				finally { chunks.length = 0; }
+			});
+			closeCompletion = output.then(() => true, () => false);
+			return output;
 		},
 		async remove(): Promise<void> {
 			try {
@@ -119,9 +123,10 @@ export async function createTemporaryFileSink(name: string, copy: TemporaryExpor
 			closed = true;
 			queue = queue.catch(() => undefined);
 			await queue;
+			const finalized = await closeCompletion;
 			chunks.length = 0;
 			try {
-				await writable?.abort?.();
+				if (!finalized) await writable?.abort?.();
 			} catch {
 				// The writer may already be closed.
 			}

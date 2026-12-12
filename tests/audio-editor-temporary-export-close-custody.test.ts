@@ -1,0 +1,53 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createStreamingZipArchive } from '../src/common/editor/controller/export/temporary-export.ts';
+import { deferred, remainsPending } from './helpers/async-test-control.ts';
+
+test('cancelling a finishing ZIP keeps its temporary file owned until the OPFS writer closes', async t => {
+	const enteredClose = deferred<void>();
+	const finishClose = deferred<void>();
+	const cleanup = { removes: 0, present: false, writerOpen: false, prematureRemoves: 0 };
+	const handle = {
+		createWritable() {
+			cleanup.writerOpen = true;
+			return {
+				async write() {},
+				async close() { enteredClose.resolve(); await finishClose.promise; cleanup.writerOpen = false; },
+				async abort() { if (cleanup.writerOpen) throw new DOMException('Writer closing.', 'InvalidStateError'); },
+			};
+		},
+		getFile: async () => new Blob([Uint8Array.of(1)]),
+	};
+	const directory = {
+		getFileHandle() { cleanup.present = true; return handle; },
+		async removeEntry() {
+			cleanup.removes += 1;
+			if (cleanup.writerOpen) {
+				cleanup.prematureRemoves += 1;
+				throw new DOMException('The writer still owns this file.', 'NoModificationAllowedError');
+			}
+			cleanup.present = false;
+		},
+	};
+	const old = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+	Object.defineProperty(globalThis, 'navigator', { configurable: true,
+		value: { storage: { getDirectory: async () => ({ getDirectoryHandle: async () => directory }) } } });
+	t.after(() => {
+		if (old) Object.defineProperty(globalThis, 'navigator', old);
+		else Reflect.deleteProperty(globalThis, 'navigator');
+	});
+	const archive = await createStreamingZipArchive('stems.zip', 0, {
+		stemArchiveClosed: 'archive closed', temporaryExportClosed: 'export closed', largeStemsStorageRequired: 'file staging required',
+	});
+	await archive.add('voice.wav', Uint8Array.of(7, 8));
+	const finished = assert.rejects(archive.finish(), /archive closed/u);
+	await enteredClose.promise;
+	const cancelling = archive.abort();
+	const waitedForClose = await remainsPending(cancelling);
+	finishClose.resolve();
+	await Promise.all([finished, cancelling]);
+	assert.deepEqual({ waitedForClose, ...cleanup },
+		{ waitedForClose: true, removes: 1, present: false, writerOpen: false, prematureRemoves: 0 });
+});
