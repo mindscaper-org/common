@@ -21,6 +21,11 @@ interface DecodedVideo {
 }
 
 const CACHE_LIMIT = 64;
+const IMMUTABLE_DISPLAY_FACTS = new WeakMap<object, {
+	readonly characteristics: unknown;
+	readonly frameRate: unknown;
+	readonly serialized: string;
+}>();
 
 export type VideoPreviewDisplaySizeCache = Map<string, { width: number; height: number } | null>;
 
@@ -51,7 +56,7 @@ function resolveCachedDisplaySize(
 	// placement still address the canonical source's display coordinates.
 	const width = useSourceGeometry ? Number(value.width) : decodedWidth;
 	const height = useSourceGeometry ? Number(value.height) : decodedHeight;
-	const facts = JSON.stringify([value.characteristics ?? null, value.frameRate ?? null]);
+	const facts = displayFacts(value);
 	const key = `${String(value.id)}:${width}x${height}:${facts}`;
 	const cached = cache.get(key);
 	if (cached !== undefined) return cached;
@@ -59,4 +64,29 @@ function resolveCachedDisplaySize(
 	if (cache.size >= CACHE_LIMIT) cache.clear();
 	cache.set(key, size);
 	return size;
+}
+
+/** Freeze-admitted probe facts can skip serialization on the frame clock. */
+function displayFacts(source: Readonly<Record<string, unknown>>): string {
+	const characteristics = source.characteristics ?? null;
+	const frameRate = source.frameRate ?? null;
+	const cached = IMMUTABLE_DISPLAY_FACTS.get(source);
+	if (cached && cached.characteristics === characteristics && cached.frameRate === frameRate) return cached.serialized;
+	const serialized = JSON.stringify([characteristics, frameRate]);
+	if (immutableJson(characteristics) && immutableJson(frameRate)) {
+		IMMUTABLE_DISPLAY_FACTS.set(source, { characteristics, frameRate, serialized });
+	} else if (cached) IMMUTABLE_DISPLAY_FACTS.delete(source);
+	return serialized;
+}
+
+function immutableJson(value: unknown, seen = new Set<object>()): boolean {
+	if (value === null || typeof value !== 'object') return typeof value !== 'function';
+	if (!Object.isFrozen(value) || 'toJSON' in value) return false;
+	const prototype: unknown = Object.getPrototypeOf(value);
+	if (Array.isArray(value) ? prototype !== Array.prototype : prototype !== Object.prototype && prototype !== null) return false;
+	if (seen.has(value)) return true;
+	seen.add(value);
+	return Object.values(Object.getOwnPropertyDescriptors(value)).every(descriptor => (
+		'value' in descriptor && immutableJson(descriptor.value, seen)
+	));
 }
