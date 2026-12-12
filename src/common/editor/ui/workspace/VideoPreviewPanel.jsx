@@ -36,6 +36,7 @@ import {
 	shouldHideVideoPreviewIdentityFallback,
 } from './video-preview-fallback.ts';
 import { publishEvaluatedVideoPreviewFrame } from './video-preview-external-display.ts';
+import { redrawOnVideoPreviewExternalDisplayOpen } from './video-preview-external-display-redraw.ts';
 import { dispatchExactProductVideoPreview } from './video-preview-exact-frame-dispatch.ts';
 import { useVideoPreviewRenderLifetime } from './use-video-preview-render-lifetime.ts';
 import { areVideoPreviewMediaLayersReadyForExactRender, shouldRenderExactProductVideoPreview } from './video-preview-exact-render-policy.ts';
@@ -337,6 +338,7 @@ export default function VideoPreviewPanel({ controller, snapshot, copy, run }) {
 		animationFrameRef.current = requestAnimationFrame(() => { animationFrameRef.current = 0; renderPreviewFrameRef.current(); });
 	}, []);
 	requestProductVisualFrameRef.current = requestPreviewFrame;
+	useEffect(() => redrawOnVideoPreviewExternalDisplayOpen(requestPreviewFrame), [requestPreviewFrame]);
 	const registerVideoElement = useCallback((clipId, element) => {
 		const previousElement = videoElementsRef.current.get(clipId);
 		if (compositorRef.current && previousElement && previousElement !== element) {

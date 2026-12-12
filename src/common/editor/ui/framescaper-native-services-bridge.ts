@@ -9,6 +9,7 @@
  * this boundary.
  */
 
+import { requestVideoPreviewForExternalDisplay } from './workspace/video-preview-external-display-redraw.ts';
 import { shareNativeServiceSnapshot } from './native-service-snapshot-sharing.ts';
 import {
 	assertNativeMediaCapabilitySnapshotV1,
@@ -218,7 +219,16 @@ export function createFramescaperNativeServicesStore(
 	let generation = 0;
 	let displayTarget = {};
 	let displayChanges = 0;
+	let publishedDisplayTarget: object | null = null;
 	const listeners = new Set<() => void>();
+	const externalDisplayTarget = () => displayChanges === 0 && snapshot?.activeExternalDisplayId ? displayTarget : null;
+	const notifyDisplayTarget = () => {
+		const target = externalDisplayTarget();
+		if (target === publishedDisplayTarget) return;
+		publishedDisplayTarget = target;
+		if (target !== null && typeof bridge.presentExternalDisplay === 'function'
+			&& bridge === resolveFramescaperNativeServicesBridge()) requestVideoPreviewForExternalDisplay();
+	};
 	const refresh = async (): Promise<FramescaperNativeServicesRendererSnapshot> => {
 		const issued = ++generation;
 		const [servicesValue, capabilityValue, preferencesValue, displaysValue] = await Promise.all([
@@ -256,6 +266,7 @@ export function createFramescaperNativeServicesStore(
 		if (snapshot?.activeExternalDisplayId !== shared.activeExternalDisplayId) displayTarget = {};
 		snapshot = shared;
 		refreshedAt = clock();
+		notifyDisplayTarget();
 		if (changed) for (const listener of listeners) listener();
 		return shared;
 	};
@@ -267,7 +278,7 @@ export function createFramescaperNativeServicesStore(
 	return Object.freeze({
 		...lifecycle,
 		getSnapshot: () => snapshot,
-		externalDisplayTarget: () => displayChanges === 0 && snapshot?.activeExternalDisplayId ? displayTarget : null,
+		externalDisplayTarget,
 		subscribe: (listener: () => void) => {
 			listeners.add(listener);
 			return () => { listeners.delete(listener); };
@@ -329,9 +340,10 @@ export function createFramescaperNativeServicesStore(
 			const request = Object.freeze({ displayId: optionalDisplayId(displayId) });
 			displayTarget = {};
 			displayChanges += 1;
+			notifyDisplayTarget();
 			return refreshAfter(async () => {
 				normalizeExternalDisplays(await setter.call(bridge, request));
-			}).finally(() => { displayChanges -= 1; });
+			}).finally(() => { displayChanges -= 1; notifyDisplayTarget(); });
 		},
 	});
 }
