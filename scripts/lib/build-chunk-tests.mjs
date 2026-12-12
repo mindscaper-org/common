@@ -325,6 +325,7 @@ const framescaperProjectFoundationModules = Object.freeze([
 	'editor-project-timeline-image-foundation',
 	'editor-project-timeline-image-validation',
 	'editor-project-timeline-image',
+	'editor-project-transition-duration',
 	'editor-project-unified-render-core',
 	'editor-project-unified-render-authority',
 	'editor-project-unified-render-visual',
@@ -339,6 +340,7 @@ const framescaperProjectFoundationModules = Object.freeze([
 	'editor-project-visual',
 	'editor-project',
 	'editor-video-proxy-action-runtime',
+	'nested-finishing-ownership',
 	'timeline-image-picture-carrier',
 ]);
 export const FRAMESCAPER_PROJECT_FOUNDATION_CHUNK_TEST = new RegExp(

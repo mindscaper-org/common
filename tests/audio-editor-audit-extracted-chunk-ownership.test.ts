@@ -22,3 +22,12 @@ test('native project timing and render-plan construction retain their project fo
 		assert.equal(chunkGroupForModulePath(`src/framescaper/${name}.ts`), 'framescaper-project-foundations');
 	}
 });
+
+test('nested finishing shares its ownership and transition timing with the project runtime', () => {
+	const foundations = chunkGroupForModulePath('src/framescaper/editor-project-finishing-runtime.ts');
+	assert.equal(foundations, 'framescaper-project-foundations');
+	assert.deepEqual([
+		chunkGroupForModulePath('src/framescaper/editor-project-transition-duration.ts'),
+		chunkGroupForModulePath('src/framescaper/nested-finishing-ownership.ts'),
+	], [foundations, foundations]);
+});
