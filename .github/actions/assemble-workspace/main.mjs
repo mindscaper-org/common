@@ -30,8 +30,14 @@ function fetchPin(directory, name, revision, sources) {
 	const local = sources && join(sources, name);
 	if (local && existsSync(local)) addAlternate(directory, join(gitDirectory(local), 'objects'));
 	if (originalCommitExists(directory, revision)) return;
-	originalGit(directory, ['fetch', '--depth=1', '--no-tags', '--no-recurse-submodules',
+	// Each owner may have a different shallow boundary. Keep fetch negotiation
+	// in that owner's repository and share only its verified object database.
+	const pinRepository = join(directory, 'workspace-pins', name, revision);
+	mkdirSync(pinRepository, { recursive: true });
+	git(pinRepository, ['init', '--bare', '--quiet']);
+	originalGit(pinRepository, ['fetch', '--depth=1', '--no-tags', '--no-recurse-submodules',
 		`https://github.com/mindscaper-org/${name}.git`, revision]);
+	addAlternate(directory, join(pinRepository, 'objects'));
 	if (!originalCommitExists(directory, revision)) throw new Error(`${name} did not provide its pinned commit ${revision}.`);
 }
 

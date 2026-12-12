@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
+import { pathToFileURL } from 'node:url';
 
 import { assembleWorkspace } from '../.github/actions/assemble-workspace/main.mjs';
 
@@ -85,4 +86,25 @@ test('assembles in place for CI while preserving a complete corresponding-source
 	const archive = execFileSync('git', ['-C', root, 'archive', '--format=tar', head]);
 	assert.ok(archive.includes(Buffer.from('src/lightscaper/contract.ts')));
 	assert.ok(archive.includes(Buffer.from("export const owner = 'common';")));
+});
+
+test('fetches each public pin from an independent shallow object database', context => {
+	const { root, sources, revision } = fixture(context);
+	const output = join(sources, 'fetched');
+	const program = `import { assembleWorkspace } from ${JSON.stringify(new URL('../.github/actions/assemble-workspace/main.mjs', import.meta.url).href)};
+		assembleWorkspace({ root: process.argv[1], output: process.argv[2] });`;
+	const env = { ...process.env, GIT_CONFIG_COUNT: '2',
+		GIT_CONFIG_KEY_0: `url.${pathToFileURL(`${sources}/`).href}.insteadOf`,
+		GIT_CONFIG_VALUE_0: 'https://github.com/mindscaper-org/',
+		GIT_CONFIG_KEY_1: 'protocol.file.allow', GIT_CONFIG_VALUE_1: 'always' };
+	for (const name of ['common', 'Framescaper', 'Lightscaper', 'Motionscaper']) {
+		git(sources, 'clone', '--quiet', '--bare', name, `${name}.git`);
+	}
+	execFileSync(process.execPath, ['--input-type=module', '-e', program, root, output], { env });
+	for (const name of ['common', 'Framescaper', 'Lightscaper', 'Motionscaper']) {
+		const pin = git(join(sources, name), 'rev-parse', 'HEAD');
+		assert.equal(readFileSync(join(output, '.git/workspace-pins', name, pin, 'shallow'), 'utf8').trim(), pin);
+	}
+	assert.equal(git(output, 'rev-parse', 'HEAD'), revision);
+	assert.equal(git(output, 'status', '--porcelain'), '');
 });
