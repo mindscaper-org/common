@@ -25,14 +25,16 @@ import {
 	type VideoClipCompositionNumericParameterId,
 } from '../video-clip-composition.ts';
 import {
-	normalizeVideoKeyframeCurves,
+	normalizeVideoKeyframeCurvesV2,
 	type VideoKeyframeCurves,
 	type VideoKeyframeTarget,
-} from '../video-keyframe-curves.ts';
+} from '../video-keyframe-curves-v2.ts';
+import { snapshotVideoKeyframeEffectContext } from '../video-keyframe-effect-context.ts';
+import type { VideoEffectLeafV2 } from '../video-effect-leaf-v2.ts';
 import { isFramescaperVideoKeyframeProjectSchema } from '../project-schema-version.ts';
 import { resolveSelectedTimelineVideoAuthority } from '../selected-timeline-video-authority.ts';
 import { mapVideoKeyframeVisiblePosition } from '../video-keyframe-time-domain.ts';
-import { normalizeVideoEffects, videoEffectDefinition } from '../video-effects.js';
+import { normalizeVideoEffectsV2, videoEffectDefinitionV2 } from '../video-effects-v2.ts';
 import {
 	canonicalVideoKeyframeUiString as canonicalString,
 	nonNegativeVideoKeyframeUiInteger as nonNegativeSafeInteger,
@@ -48,27 +50,6 @@ import {
 type MutableRecord = Record<string, unknown>;
 type BlockReason = 'unsupported' | 'no-video-clip' | 'read-only' | 'busy' | 'locked';
 
-interface VideoEffectParameterDescriptor {
-	readonly label: string;
-	readonly labelKey: string;
-	readonly min: number;
-	readonly max: number;
-	readonly step: number;
-	readonly integer: boolean;
-}
-
-interface VideoEffectDefinition {
-	readonly label: string;
-	readonly params: Readonly<Record<string, VideoEffectParameterDescriptor>>;
-}
-
-interface NormalizedVideoEffect {
-	readonly id: string;
-	readonly type: string;
-	readonly enabled: boolean;
-	readonly params: Readonly<Record<string, number>>;
-}
-
 export interface VideoKeyframeDialogModelInput {
 	readonly productId: string; readonly capability: boolean; readonly project: unknown;
 	readonly snapshot: AudioEditorEditBlockingSnapshot & Readonly<{
@@ -82,7 +63,7 @@ export interface VideoKeyframeDialogModel {
 	readonly sequenceStartFrame: number;
 	readonly sequenceFrameCount: number;
 	readonly composition: VideoClipComposition | null;
-	readonly videoEffects: readonly NormalizedVideoEffect[];
+	readonly videoEffects: readonly VideoEffectLeafV2[];
 	readonly keyframes: VideoKeyframeCurves | null;
 	readonly operationsBlocked: boolean;
 	readonly blockReason: BlockReason | null;
@@ -208,18 +189,23 @@ export function listVideoKeyframeTargetChoices(
 			});
 		});
 	const effectChoices = model.videoEffects.flatMap((effect) => {
-		const definition = videoEffectDefinition(effect.type) as VideoEffectDefinition;
-		return Object.entries(definition.params).map(([parameterId, descriptor]) => Object.freeze({
-			key: videoKeyframeTargetKey({ kind: 'video-effect', effectId: effect.id, parameterId }),
-			target: Object.freeze({ kind: 'video-effect' as const, effectId: effect.id, parameterId }),
-			labelKey: descriptor.labelKey,
-			fallbackLabel: `${definition.label} — ${descriptor.label}`,
-			minimum: descriptor.min,
-			maximum: descriptor.max,
-			step: descriptor.step,
-			integer: descriptor.integer,
-			baseValue: requiredNumber(effect.params[parameterId], `video effect ${effect.id}.${parameterId}`),
-		}));
+		const definition = videoEffectDefinitionV2(effect.type);
+		return Object.entries(definition.params).flatMap(([parameterId, descriptor]) => {
+			const baseValue = effect.params[parameterId];
+			const { min, max, step, integer = false } = descriptor;
+			if (typeof baseValue !== 'number' || min === undefined || max === undefined || step === undefined) return [];
+			return [Object.freeze({
+				key: videoKeyframeTargetKey({ kind: 'video-effect', effectId: effect.id, parameterId }),
+				target: Object.freeze({ kind: 'video-effect' as const, effectId: effect.id, parameterId }),
+				labelKey: descriptor.labelKey,
+				fallbackLabel: `${definition.label} — ${descriptor.label}`,
+				minimum: min,
+				maximum: max,
+				step,
+				integer,
+				baseValue,
+			})];
+		});
 	});
 	return Object.freeze([...compositionChoices, ...effectChoices]);
 }
@@ -351,7 +337,7 @@ export function createVideoKeyframeSetCommand(
 	keyframesValue: unknown,
 ) {
 	const model = editableModel(modelValue);
-	const keyframes = normalizeVideoKeyframeCurves(keyframesValue, normalizationContext(model));
+	const keyframes = normalizeVideoKeyframeCurvesV2(keyframesValue, normalizationContext(model));
 	return createSetVideoKeyframesCommand(model.clipId, model.keyframes, keyframes);
 }
 
@@ -381,14 +367,11 @@ function selectedVideo(project: DataRecord, selectedClipId: unknown): Readonly<E
 	const sequenceStartFrame = nonNegativeSafeInteger(requiredDataProperty(clip, 'sequenceStartFrame', `video clip ${clipId}`), 'sequenceStartFrame');
 	const sequenceFrameCount = positiveSafeInteger(requiredDataProperty(clip, 'sequenceFrameCount', `video clip ${clipId}`), 'sequenceFrameCount');
 	const composition = normalizeVideoClipComposition(requiredDataProperty(clip, 'videoComposition', `video clip ${clipId}`));
-	const videoEffects = Object.freeze((normalizeVideoEffects(
-		requiredDataProperty(clip, 'videoEffects', `video clip ${clipId}`),
-		`video clip ${clipId}.videoEffects`,
-	) as NormalizedVideoEffect[]).map((effect) => Object.freeze({
-		id: effect.id, type: effect.type, enabled: effect.enabled,
-		params: Object.freeze({ ...effect.params }),
-	})));
-	const keyframes = normalizeVideoKeyframeCurves(
+	const effectsName = `video clip ${clipId}.videoEffects`;
+	const videoEffects = normalizeVideoEffectsV2(snapshotVideoKeyframeEffectContext(
+		requiredDataProperty(clip, 'videoEffects', `video clip ${clipId}`), effectsName, videoEffectDefinitionV2,
+	), effectsName);
+	const keyframes = normalizeVideoKeyframeCurvesV2(
 		requiredDataProperty(clip, 'videoKeyframes', `video clip ${clipId}`),
 		{ duration: rational(sequenceFrameCount), composition, videoEffects },
 		`video clip ${clipId}.videoKeyframes`,
@@ -413,7 +396,7 @@ function replaceCurve(model: EditableModel, index: number, curve: MutableRecord)
 }
 
 function normalizeCandidate(model: EditableModel, curves: readonly unknown[]): VideoKeyframeCurves {
-	return normalizeVideoKeyframeCurves({
+	return normalizeVideoKeyframeCurvesV2({
 		schemaVersion: 1,
 		timeDomain: model.keyframes.timeDomain,
 		curves,

@@ -69,6 +69,29 @@ test('the dialog model admits one writable selected-route timeline video and exp
 	}
 });
 
+test('a point-curves effect keeps rotation and numeric effect keyframes editable', () => {
+	const value = project();
+	value.clips[0]!.videoEffects!.push(createVideoEffect('point-curves-v1', {
+		id: 'grade', params: { master: [{ x: 0, y: 1 }, { x: 1, y: 0 }] },
+	}));
+	const model = createVideoKeyframeDialogModel({
+		productId: 'framescaper', capability: true, project: value,
+		snapshot: { selectedClipId: 'video' },
+	});
+	assert.equal(model.operationsBlocked, false);
+	assert.equal(model.videoEffects[1]?.id, 'grade');
+	const choices = listVideoKeyframeTargetChoices(model);
+	const rotation = choices.find(({ key }) => key === '["composition","transform.rotationDegrees"]');
+	assert.ok(rotation);
+	assert.ok(choices.some(({ key }) => key === '["video-effect","pixels","blockSize"]'));
+	assert.equal(choices.some(({ target }) => target.kind === 'video-effect' && target.effectId === 'grade'), false);
+	const authored = createVideoKeyframeCurve(model, {
+		target: rotation.target, start: { position: 0, value: 0 }, end: { position: 20, value: 90 },
+		segment: { kind: 'linear' },
+	});
+	assert.deepEqual(createVideoKeyframeSetCommand(model, authored).keyframes, authored);
+});
+
 test('curve creation and point edits map visible-local rationals into the stable authored domain', () => {
 	const model = createVideoKeyframeDialogModel({
 		productId: 'framescaper', capability: true, project: project({

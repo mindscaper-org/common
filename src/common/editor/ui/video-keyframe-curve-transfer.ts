@@ -8,10 +8,10 @@ import {
 } from '../../foundation/closed-domain-value.ts';
 import { compileInterpolationCurve, type CompiledInterpolationCurve } from '../interpolation-curve.ts';
 import {
-	normalizeVideoKeyframeCurves,
+	normalizeVideoKeyframeCurvesV2,
 	type VideoKeyframeCurves,
 	type VideoKeyframeTarget,
-} from '../video-keyframe-curves.ts';
+} from '../video-keyframe-curves-v2.ts';
 import type { VideoKeyframeDialogModel } from './video-keyframe-dialog-model.ts';
 
 export const VIDEO_KEYFRAME_CURVE_TRANSFER_SCHEMA_VERSION = 1 as const;
@@ -89,7 +89,7 @@ export function applyVideoKeyframeCurveTransfer(
 		.filter((entry) => targetKey(entry.target) !== key)
 		.map(({ target: current, curve }) => ({ target: targetWire(current), curve: curveWire(curve) }));
 	curves.push({ target, curve: curveWire(transfer.curve) });
-	return normalizeVideoKeyframeCurves({
+	return normalizeVideoKeyframeCurvesV2({
 		schemaVersion: 1,
 		timeDomain: model.keyframes.timeDomain,
 		curves,

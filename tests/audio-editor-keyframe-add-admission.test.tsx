@@ -10,6 +10,7 @@ import { createVideoKeyframeCurve, createVideoKeyframeDialogModel, createVideoKe
 import { createFramescaperProject } from '../src/framescaper/editor-project.ts';
 import { applyFramescaperProjectCommand } from '../src/framescaper/editor-project-commands.ts';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
+import { createVideoEffectV2 } from '../src/common/editor/video-effects-v2.ts';
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { deferred } from './helpers/async-test-control.ts';
@@ -18,12 +19,17 @@ import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 type Parameter = 'opacity' | 'transform.scaleX';
 const targetKey = (parameterId: Parameter) => videoKeyframeTargetKey({ kind: 'composition', parameterId });
 
-async function fixture(seeded = true) {
+async function fixture(seeded = true, videoEffects?: readonly unknown[]) {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT, priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
 	globals.IS_REACT_ACT_ENVIRONMENT = true; Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	let project = createFramescaperProject(PROFILE, framescaperV20Options());
+	const options = framescaperV20Options();
+	let project = createFramescaperProject(PROFILE, videoEffects ? { ...options,
+		clips: (options.clips as readonly Readonly<Record<string, unknown>>[]).map(clip => (
+			clip.id === 'video-clip' ? { ...clip, videoEffects } : clip
+		)),
+	} : options);
 	const original = project;
 	const model = () => createVideoKeyframeDialogModel({ productId: 'framescaper', capability: true, project,
 		snapshot: { selectedClipId: 'video-clip' } });
@@ -84,6 +90,47 @@ test('an unauthored target adds a real curve and then becomes ineligible for dup
 		assert.equal(reactProps(f.target()).value, targetKey('opacity'), 'Paste keeps the deliberately selected destination');
 		assert.equal(f.button('Add curve').hasAttribute('disabled'), true);
 	} finally { await f.dispose(); }
+});
+
+test('a current clip with a Cube LUT can add and transfer ordinary keyframes in the mounted dialog', async () => {
+	const lut = { storageKey: `lut-sha256:${'ab'.repeat(32)}`, sha256: 'ab'.repeat(32), byteLength: 84,
+		size: 2, domainMin: [0, 0, 0], domainMax: [1, 1, 1] };
+	const videoEffects = [createVideoEffectV2('pixelate', { id: 'pixels' }),
+		createVideoEffectV2('cube-lut-profile-v1', { id: 'cube', params: { lut } })];
+	const f = await fixture(false, videoEffects);
+	try {
+		assert.equal(f.model().operationsBlocked, false);
+		const options = f.target().querySelectorAll('option').map(option => String(reactProps(option).value));
+		assert.ok(options.includes(targetKey('transform.scaleX')));
+		assert.ok(options.includes('["video-effect","pixels","blockSize"]'));
+		assert.equal(options.includes('["video-effect","cube","lut"]'), false);
+		await f.select('transform.scaleX');
+		await f.field('start-value', '1'); await f.field('end-value', '.5'); await f.submit();
+		await f.click('Prepare preset');
+		await f.select('opacity'); await f.click('Apply preset');
+		assert.equal(f.commands.length, 2);
+		assert.deepEqual(f.model().keyframes?.curves.map(({ target, curve }) => ({
+			target: videoKeyframeTargetKey(target), values: curve.anchors.map(({ value }) => value),
+		})), [
+			{ target: targetKey('opacity'), values: [1, 0.5] },
+			{ target: targetKey('transform.scaleX'), values: [1, 0.5] },
+		]);
+		assert.deepEqual(f.model().videoEffects, videoEffects);
+	} finally { await f.dispose(); }
+});
+
+test('keyframe selection rejects accessor-backed legacy effect fields without reading them', () => {
+	const original = createFramescaperProject(PROFILE, framescaperV20Options());
+	const effect = { id: 'pixels', type: 'pixelate', enabled: true, params: {} };
+	let reads = 0;
+	Object.defineProperty(effect.params, 'blockSize', { enumerable: true, get: () => { reads++; return 16; } });
+	const project = { ...original, clips: original.clips.map(clip => (
+		clip.id === 'video-clip' ? { ...clip, videoEffects: [effect] } : clip
+	)) };
+	const model = createVideoKeyframeDialogModel({ productId: 'framescaper', capability: true, project,
+		snapshot: { selectedClipId: 'video-clip' } });
+	assert.equal(reads, 0);
+	assert.equal(model.blockReason, 'no-video-clip');
 });
 
 test('removal and authoritative restoration reconcile Add eligibility without disabling editing', async () => {
