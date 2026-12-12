@@ -39,16 +39,18 @@ export function sequenceFrameAtSample(
 ): number {
 	const position = nonNegativeSafeInteger(sample, 'sample');
 	let frame = Math.max(0, sampleFrameToVideoFrame(position, rate, sampleRate, 'enclosingStart'));
-	for (let correction = 0; correction < 2 && frame > 0; correction += 1) {
-		if (sequenceFrameBoundarySample(frame, rate, sampleRate) <= position) break;
+	let start = sequenceFrameBoundarySample(frame, rate, sampleRate);
+	for (let correction = 0; correction < 2 && frame > 0 && start > position; correction += 1) {
 		frame -= 1;
+		start = sequenceFrameBoundarySample(frame, rate, sampleRate);
 	}
-	for (let correction = 0; correction < 2; correction += 1) {
-		if (sequenceFrameBoundarySample(frame + 1, rate, sampleRate) > position) break;
+	let end = sequenceFrameBoundarySample(frame + 1, rate, sampleRate);
+	for (let correction = 0; correction < 2 && end <= position; correction += 1) {
 		frame += 1;
+		start = end;
+		end = sequenceFrameBoundarySample(frame + 1, rate, sampleRate);
 	}
-	if (sequenceFrameBoundarySample(frame, rate, sampleRate) > position
-		|| sequenceFrameBoundarySample(frame + 1, rate, sampleRate) <= position) {
+	if (start > position || end <= position) {
 		throw new RangeError('A sample could not be resolved onto the sequence frame grid.');
 	}
 	return frame;
