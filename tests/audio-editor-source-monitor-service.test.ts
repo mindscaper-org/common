@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { EditorControllerLifetime } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createSourceMonitorService } from '../src/common/editor/controller/clip-video/internal/source-monitor-service.ts';
 import { acquireVideoTimingIndex, registerVideoTimingIndex, unregisterVideoTimingIndex } from '../src/common/editor/video-source-time.ts';
 import { createVideoTimingAssetPublication, validateVideoTimingAssetBytes } from '../src/common/editor/video-timing-asset.ts';
@@ -268,6 +268,27 @@ test('a source that leaves the document leaves the monitor empty', () => {
 	});
 	assert.equal(harnessed.service.view().sourceId, null);
 	assert.equal(harnessed.service.points('take-1', 1), null);
+});
+
+test('reactivating the same project retires previously opened media and marks', () => {
+	const { project } = harness();
+	const projectGeneration = new EditorProjectGeneration();
+	projectGeneration.activate('monitor-project');
+	const service = createSourceMonitorService({
+		lifetime: new EditorControllerLifetime(), getProject: project,
+		publishProjectState() {}, projectGeneration,
+	});
+	const opened = service.open('take-1', { positionFrame: 25, markIn: 20, markOut: 30 });
+	assert.deepEqual(service.points('take-1', 1), { sourceIn: 20, sourceOut: 30 });
+
+	projectGeneration.activate('monitor-project');
+	assert.equal(service.view().sourceId, null);
+	assert.equal(service.points('take-1', 1), null);
+	assert.equal(service.seekMediaTime(1).sourceId, null);
+	const reopened = service.open('take-1');
+	assert.ok(reopened.openRevision > opened.openRevision);
+	assert.equal(reopened.positionFrame, 0);
+	assert.deepEqual(marks(reopened), { markIn: null, markOut: null });
 });
 
 test('a mutable source inventory remains live when a caller does not opt into immutable generations', () => {

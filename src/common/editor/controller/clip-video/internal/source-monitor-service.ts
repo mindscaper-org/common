@@ -16,7 +16,7 @@ import {
 import { normalizeSourceFrameRate } from '../../../sequence-timecode.ts';
 import type { RationalRate } from '../../../timeline-time.ts';
 import { videoTimingRegistryToken } from '../../../video-source-time.ts';
-import type { EditorControllerLifetime } from '../../shared/lifecycle.ts';
+import { isCurrentAssertion, type EditorControllerLifetime, type EditorProjectGeneration, type EditorProjectToken } from '../../shared/lifecycle.ts';
 
 /**
  * The source monitor: one video source open on its own frame grid.
@@ -34,6 +34,7 @@ type DataRecord = Readonly<Record<string, unknown>>;
 
 export interface SourceMonitorServiceDependencies {
 	readonly lifetime: Pick<EditorControllerLifetime, 'assertActive'>;
+	readonly projectGeneration?: Pick<EditorProjectGeneration, 'capture' | 'assertCurrent'>;
 	/** The command projection: the same document every edit resolves against. */
 	getProject(): DataRecord;
 	readonly immutableProjectGenerations?: boolean;
@@ -103,6 +104,7 @@ export function createSourceMonitorService(
 	let binItemId: string | null = null;
 	let sourceId: string | null = null;
 	let projectId: unknown;
+	let projectToken: EditorProjectToken | null = null;
 	let positionFrame = 0;
 	let openRevision = 0;
 	let marks: SourceMonitorMarks = SOURCE_MONITOR_NO_MARKS;
@@ -150,16 +152,26 @@ export function createSourceMonitorService(
 		return present ? itemId : null;
 	}
 
+	function clearOpenSource(): void {
+		binItemId = null;
+		sourceId = null;
+		projectId = undefined;
+		projectToken = null;
+		positionFrame = 0;
+		binding = null;
+		binBinding = null;
+		clockBinding = null;
+		marks = SOURCE_MONITOR_NO_MARKS;
+	}
+
 	/** The open source as the document currently describes it, or null. */
 	function open(): OpenSource | null {
 		if (sourceId === null) return null;
 		const project = dependencies.getProject();
-		if (projectId !== project.id) {
-			binItemId = null; sourceId = null; positionFrame = 0;
-			binding = null;
-			binBinding = null;
-			clockBinding = null;
-			marks = SOURCE_MONITOR_NO_MARKS;
+		const generation = dependencies.projectGeneration;
+		const token = projectToken;
+		if (projectId !== project.id || (generation && token && !isCurrentAssertion(() => generation.assertCurrent(token)))) {
+			clearOpenSource();
 			return null;
 		}
 		const source = findVideoSource(project, sourceId);
@@ -214,6 +226,7 @@ export function createSourceMonitorService(
 		if (!Number.isSafeInteger(count) || count <= 0) {
 			throw new RangeError(`Video source ${nextSourceId} has no frames to monitor.`);
 		}
+		projectToken = dependencies.projectGeneration?.capture(typeof project.id === 'string' ? project.id : null) ?? null;
 		projectId = project.id;
 		binItemId = nextBinItemId;
 		sourceId = nextSourceId;
@@ -252,13 +265,7 @@ export function createSourceMonitorService(
 
 		close(): SourceMonitorView {
 			dependencies.lifetime.assertActive();
-			binItemId = null;
-			sourceId = null;
-			positionFrame = 0;
-			binding = null;
-			binBinding = null;
-			clockBinding = null;
-			marks = SOURCE_MONITOR_NO_MARKS;
+			clearOpenSource();
 			return published();
 		},
 

@@ -86,6 +86,7 @@ export function createClipVideoComposition(dependencies: ClipVideoCompositionDep
 	});
 	const sourceMonitor = createSourceMonitorService({
 		lifetime,
+		projectGeneration: dependencies.projectGeneration,
 		getProject: dependencies.getCommandProject,
 		immutableProjectGenerations: true,
 		publishProjectState: dependencies.publishProjectState,
