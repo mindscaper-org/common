@@ -355,3 +355,36 @@ test('closing forgets the position and the marks', () => {
 function marks(view: { markIn: number | null; markOut: number | null }) {
 	return { markIn: view.markIn, markOut: view.markOut };
 }
+
+test('source monitor scrubbing reuses the timecode origin for the same immutable source', () => {
+	let reads = 0;
+	const camera = {
+		id: 'camera', kind: 'video', frameRate: RATE, sourceFrameCount: COUNT,
+		get characteristics() {
+			reads += 1;
+			return { startTimecode: { negative: false, hours: 10, minutes: 0, seconds: 0, frames: 0, dropFrame: false } };
+		},
+	};
+	const { service, project, setProject } = harness({ sources: [camera] }, true);
+	assert.equal(service.openSource('camera').timecodeLabel, '10:00:00:00');
+	reads = 0;
+	for (let frame = 0; frame < 64; frame += 1) service.seek(frame);
+	assert.equal(service.view().timecodeLabel, '10:00:02:13');
+	assert.equal(reads, 0);
+
+	const replacement = {
+		...camera,
+		characteristics: { startTimecode: { negative: false, hours: 11, minutes: 0, seconds: 0, frames: 0, dropFrame: false } },
+	};
+	setProject({ ...project(), sources: [replacement] });
+	assert.equal(service.view().timecodeLabel, '11:00:02:13');
+});
+
+test('mutable source monitor callers observe changes to the camera timecode origin', () => {
+	const characteristics = { startTimecode: { negative: false, hours: 10, minutes: 0, seconds: 0, frames: 0, dropFrame: false } };
+	const camera = { id: 'camera', kind: 'video', frameRate: RATE, sourceFrameCount: COUNT, characteristics };
+	const { service } = harness({ sources: [camera] });
+	assert.equal(service.openSource('camera').timecodeLabel, '10:00:00:00');
+	characteristics.startTimecode.hours = 11;
+	assert.equal(service.view().timecodeLabel, '11:00:00:00');
+});

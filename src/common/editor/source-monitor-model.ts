@@ -181,10 +181,12 @@ function sourceFrameAtMediaSeconds(
 	return clampSourceFrame(Math.floor(Math.max(0, seconds) * num / den), sourceFrameCount);
 }
 
-/** Bind both conversions to the same admitted timing for one immutable source. */
+/** Bind media time conversions and the timecode origin for one source. */
 export function bindSourceMonitorClock(rate: RationalRate, sourceFrameCount: number, sourceValue: unknown) {
 	const timing = monitorTimingView(sourceValue);
+	const origin = sourceValue == null ? null : sourceMonitorTimecodeOrigin(record(sourceValue, 'source'), rate);
 	return {
+		timecodeLabelAtFrame: (frame: number) => sourceFrameTimecodeLabel(rate, origin, Math.max(0, Math.trunc(frame))),
 		mediaSecondsAtFrame: (frame: number) => mediaSecondsAtSourceFrame(frame, rate, sourceFrameCount, timing),
 		frameAtMediaSeconds: (seconds: number) => {
 			if (!Number.isFinite(seconds)) throw new RangeError('A media position must be a finite number.');
@@ -209,10 +211,11 @@ function boundarySeconds(timing: VideoSourceTimingView, frame: number): number {
 export function sourceMonitorTimecodeLabel(sourceValue: unknown, frame: number): string {
 	const source = record(sourceValue, 'source');
 	const rate = frameRate(source.frameRate);
-	const characteristics = normalizeVideoSourceCharacteristicsForConsumer(
-		source.characteristics ?? null, { rate },
-	);
-	return sourceFrameTimecodeLabel(rate, characteristics.startTimecode, Math.max(0, Math.trunc(frame)));
+	return sourceFrameTimecodeLabel(rate, sourceMonitorTimecodeOrigin(source, rate), Math.max(0, Math.trunc(frame)));
+}
+
+function sourceMonitorTimecodeOrigin(source: DataRecord, rate: RationalRate) {
+	return normalizeVideoSourceCharacteristicsForConsumer(source.characteristics ?? null, { rate }).startTimecode;
 }
 
 /**

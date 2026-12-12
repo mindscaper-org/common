@@ -8,7 +8,6 @@ import {
 	markSourceOut,
 	normalizeSourceMonitorMarks,
 	resolveSourceMonitorPoints,
-	sourceMonitorTimecodeLabel,
 	stepSourceFrame,
 	type SourceMonitorMarks,
 	type SourceMonitorPoints,
@@ -203,7 +202,7 @@ export function createSourceMonitorService(
 			positionFrame: position,
 			markIn: stated.markIn,
 			markOut: stated.markOut,
-			timecodeLabel: sourceMonitorTimecodeLabel(opened.source, position),
+			timecodeLabel: clock.timecodeLabelAtFrame(position),
 			mediaSeconds: clock.mediaSecondsAtFrame(position),
 		});
 	}
