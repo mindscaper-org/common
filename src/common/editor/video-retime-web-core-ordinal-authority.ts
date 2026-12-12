@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { readSequencePictureCadence, type SequencePictureCadenceVersion } from './sequence-picture-cadence.ts';
 import {
 	createVideoRetimeExactOrdinalAuthority,
 	type VideoRetimeExactOrdinalAuthority,
@@ -17,6 +18,7 @@ export interface VideoRetimeWebCoreOrdinalAuthorityRequest {
 	readonly timingBySourceId: ReadonlyMap<string, BoundVideoSourceTimingView>;
 	readonly startFrame?: number;
 	readonly endFrame?: number;
+	readonly pictureCadence?: SequencePictureCadenceVersion;
 	readonly outputRate: RationalInput;
 }
 
@@ -86,12 +88,14 @@ export function createVideoRetimeWebCoreOrdinalAuthority(
 		data(clip, 'sourceId', 'web-core video-retime clip'), 'clip.sourceId',
 	)));
 	const timing = exactTiming(request.timingBySourceId, sourceIds);
+	const pictureCadence = readSequencePictureCadence(request.pictureCadence);
 	const intent = createVideoRetimeExportIntentV6({
 		sampleStart: startFrame,
 		sampleDuration: endFrame - startFrame,
 		sampleRate,
 		sequenceBinding: Object.freeze({ id: primarySequenceId, rate: sequenceRate }),
 		outputRate,
+		...(pictureCadence === undefined ? {} : { pictureCadence }),
 		topology: Object.freeze(topology),
 		canonicalClips: Object.freeze(canonicalClips),
 	}, timing);
@@ -126,7 +130,7 @@ function exactTiming(
 function requestRecord(value: unknown): VideoRetimeWebCoreOrdinalAuthorityRequest {
 	const record_ = record(value, 'web-core video-retime authority request');
 	const required = ['project', 'timingBySourceId', 'outputRate'];
-	const allowed = new Set([...required, 'startFrame', 'endFrame']);
+	const allowed = new Set([...required, 'startFrame', 'endFrame', 'pictureCadence']);
 	const keys = Reflect.ownKeys(record_);
 	if (required.some((key) => !keys.includes(key))
 		|| keys.some((key) => typeof key !== 'string' || !allowed.has(key))) {

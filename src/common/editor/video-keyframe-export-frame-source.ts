@@ -1,6 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import {
+	createKeyframePictureClock,
+	mapKeyframePictureLocalSequencePosition,
+	readSequencePictureCadence,
+	resolveKeyframePictureFrameCount,
+	type SequencePictureCadenceVersion,
+} from './sequence-picture-cadence.ts';
+import {
 	resolveActiveVideoLayers,
 	videoTimelineDurationFrames,
 } from './video-timeline.js';
@@ -52,6 +59,7 @@ export interface VideoKeyframeExportFrameRequest {
 	}>;
 	readonly startFrame?: number;
 	readonly endFrame?: number;
+	readonly pictureCadence?: SequencePictureCadenceVersion;
 	readonly provider?: VideoKeyframeRenderStateProvider;
 	readonly resolvePresentationDescriptor?: VideoKeyframeExportPresentationResolver;
 }
@@ -88,11 +96,17 @@ export interface VideoExactPictureExportFrameRequest {
 	readonly sampleRate: number;
 	readonly startFrame: number;
 	readonly endFrame: number;
+	readonly pictureCadence?: SequencePictureCadenceVersion;
 	readonly canvas: VideoKeyframeExportFrameRequest['canvas'];
 }
 
 const VIDEO_KEYFRAME_EXPORT_FRAME_OWNERS = new WeakMap<object, VideoKeyframeExportFrameSource>();
 const VIDEO_KEYFRAME_EXPORT_FRAME_SOURCES = new WeakSet<object>();
+const VIDEO_KEYFRAME_EXPORT_PICTURE_CADENCES = new WeakMap<object, SequencePictureCadenceVersion>();
+
+export function videoKeyframeExportSourcePictureCadence(source: VideoKeyframeExportFrameSource): SequencePictureCadenceVersion | undefined {
+	return VIDEO_KEYFRAME_EXPORT_PICTURE_CADENCES.get(source);
+}
 
 /** Refuse a forged source before any decoder, renderer, or encoder work begins. */
 export function assertVideoKeyframeExportFrameSource(
@@ -127,7 +141,7 @@ export function createVideoKeyframeExportFrameSource(
 ): VideoKeyframeExportFrameSource {
 	const requestRecord = closedRecord(request, new Set([
 		'project', 'canvas', 'startFrame', 'endFrame', 'provider',
-		'resolvePresentationDescriptor',
+		'resolvePresentationDescriptor', 'pictureCadence',
 	]), 'video keyframe export request');
 	const project = plainRecord(
 		dataProperty(requestRecord, 'project', 'video keyframe export request'),
@@ -153,11 +167,9 @@ export function createVideoKeyframeExportFrameSource(
 		'endFrame',
 	);
 	if (endFrame <= startFrame) throw new RangeError('Video keyframe export range must be positive.');
-	const durationFrames = endFrame - startFrame;
-	const frameCount = resolveVideoKeyframeExportFrameCount(
-		durationFrames, sampleRate, canvas.frameRate,
-	);
-	assertFramePositionDomain(startFrame, frameCount, sampleRate, canvas.frameRate);
+	const pictureCadence = readSequencePictureCadence(optionalDataProperty(requestRecord, 'pictureCadence', undefined, 'video keyframe export request'));
+	const cadence = createKeyframePictureClock(startFrame, endFrame, sampleRate, canvas.frameRate, pictureCadence);
+	const { frameCount } = cadence;
 	const provider = optionalDataProperty(
 		requestRecord, 'provider', undefined, 'video keyframe export request',
 	) as VideoKeyframeRenderStateProvider | undefined ?? createVideoKeyframeRenderStateProvider();
@@ -175,8 +187,7 @@ export function createVideoKeyframeExportFrameSource(
 		frame(indexValue: number): VideoKeyframeExportFrame {
 			const index = nonNegativeSafeInteger(indexValue, 'frame index');
 			if (index >= frameCount) throw new RangeError('Video keyframe export frame index is outside the range.');
-			const offset = exactFrameOffset(index, sampleRate, canvas.frameRate);
-			const timelinePosition = exactSum(startFrame, offset);
+			const timelinePosition = cadence.positionAt(index);
 			const timelineSample = timelinePosition.num / timelinePosition.den;
 			const layers = resolveActiveVideoLayers(snapshot, timelineSample, {
 				renderCanvas: canvas,
@@ -186,6 +197,7 @@ export function createVideoKeyframeExportFrameSource(
 						stateRequest,
 						timelinePosition,
 						index,
+						cadence.sequenceFrameAt(index),
 						resolvePresentationDescriptor,
 					)
 				),
@@ -196,6 +208,7 @@ export function createVideoKeyframeExportFrameSource(
 		},
 	});
 	VIDEO_KEYFRAME_EXPORT_FRAME_SOURCES.add(source);
+	if (pictureCadence !== undefined) VIDEO_KEYFRAME_EXPORT_PICTURE_CADENCES.set(source, pictureCadence);
 	return source;
 }
 
@@ -204,7 +217,7 @@ export function createVideoExactPictureExportFrameSource(
 	requestValue: VideoExactPictureExportFrameRequest,
 ): VideoKeyframeExportFrameSource {
 	const request = closedRecord(requestValue, new Set([
-		'sampleRate', 'startFrame', 'endFrame', 'canvas',
+		'sampleRate', 'startFrame', 'endFrame', 'canvas', 'pictureCadence',
 	]), 'exact picture export request');
 	const sampleRate = positiveSafeInteger(
 		dataProperty(request, 'sampleRate', 'exact picture export request'), 'sampleRate',
@@ -217,17 +230,15 @@ export function createVideoExactPictureExportFrameSource(
 	);
 	if (endFrame <= startFrame) throw new RangeError('Exact picture export range must be positive.');
 	const canvas = normalizeCanvas(dataProperty(request, 'canvas', 'exact picture export request'));
-	const frameCount = resolveVideoKeyframeExportFrameCount(
-		endFrame - startFrame, sampleRate, canvas.frameRate,
-	);
-	assertFramePositionDomain(startFrame, frameCount, sampleRate, canvas.frameRate);
+	const pictureCadence = readSequencePictureCadence(optionalDataProperty(request, 'pictureCadence', undefined, 'exact picture export request'));
+	const cadence = createKeyframePictureClock(startFrame, endFrame, sampleRate, canvas.frameRate, pictureCadence);
+	const { frameCount } = cadence;
 	const source: VideoKeyframeExportFrameSource = Object.freeze({
 		frameCount, startFrame, endFrame, sampleRate, canvas,
 		frame(indexValue: number): VideoKeyframeExportFrame {
 			const index = nonNegativeSafeInteger(indexValue, 'frame index');
 			if (index >= frameCount) throw new RangeError('Exact picture export frame is outside the range.');
-			const offset = exactFrameOffset(index, sampleRate, canvas.frameRate);
-			const timelinePosition = exactSum(startFrame, offset);
+			const timelinePosition = cadence.positionAt(index);
 			const frame = Object.freeze({
 				index,
 				timelineSample: timelinePosition.num / timelinePosition.den,
@@ -239,6 +250,7 @@ export function createVideoExactPictureExportFrameSource(
 		},
 	});
 	VIDEO_KEYFRAME_EXPORT_FRAME_SOURCES.add(source);
+	if (pictureCadence !== undefined) VIDEO_KEYFRAME_EXPORT_PICTURE_CADENCES.set(source, pictureCadence);
 	return source;
 }
 
@@ -247,6 +259,7 @@ function resolveVideoKeyframeExportState(
 	request: VideoKeyframePreviewStateRequest,
 	timelinePosition: Readonly<{ num: number; den: number }>,
 	outputOrdinal: number,
+	sequenceFrame: number | undefined,
 	resolvePresentationDescriptor: VideoKeyframeExportPresentationResolver | undefined,
 ) {
 	const clip = request.clip as Readonly<Record<string, unknown>>;
@@ -265,9 +278,11 @@ function resolveVideoKeyframeExportState(
 		dataProperty(clip, 'sequenceFrameCount', 'video keyframe export clip'),
 		'video keyframe export clip.sequenceFrameCount',
 	);
-	const localSequencePosition = mapLocalSequencePosition(
-		timelinePosition, timelineStartFrame, durationFrames, sequenceFrameCount,
-	);
+	const localSequencePosition = sequenceFrame === undefined
+		? mapKeyframePictureLocalSequencePosition(timelinePosition, timelineStartFrame, durationFrames, sequenceFrameCount)
+		: Object.freeze({ num: sequenceFrame - nonNegativeSafeInteger(
+			dataProperty(clip, 'sequenceStartFrame', 'video keyframe export clip'), 'video keyframe export clip.sequenceStartFrame',
+		), den: 1 });
 	const source = request.source === undefined
 		? undefined
 		: plainRecord(request.source, 'video keyframe export source');
@@ -297,27 +312,6 @@ function resolveVideoKeyframeExportState(
 	return presentationDescriptor === undefined
 		? state
 		: Object.freeze({ ...state, presentationDescriptor });
-}
-
-function mapLocalSequencePosition(
-	timeline: Readonly<{ num: number; den: number }>,
-	startFrame: number,
-	durationFrames: number,
-	sequenceFrameCount: number,
-) {
-	const localNumerator = BigInt(timeline.num) - (BigInt(startFrame) * BigInt(timeline.den));
-	const maximum = BigInt(durationFrames) * BigInt(timeline.den);
-	if (localNumerator < 0n || localNumerator > maximum) {
-		throw new RangeError('The video keyframe export position is outside the visible clip range.');
-	}
-	const numerator = localNumerator * BigInt(sequenceFrameCount);
-	const denominator = BigInt(timeline.den) * BigInt(durationFrames);
-	const factor = greatestCommonDivisor(numerator, denominator);
-	return safeRational(
-		numerator / factor,
-		denominator / factor,
-		'video keyframe export local sequence position',
-	);
 }
 
 function normalizeCanvas(value: unknown): VideoKeyframeExportCanvas {
@@ -354,46 +348,15 @@ export function resolveVideoKeyframeExportFrameCount(
 	durationFramesValue: number,
 	sampleRateValue: number,
 	frameRateValue: RationalInput,
+	pictureCadence?: Readonly<{ startFrame: number; marker: unknown }>,
 ): number {
 	const durationFrames = positiveSafeInteger(durationFramesValue, 'durationFrames');
 	const sampleRate = positiveSafeInteger(sampleRateValue, 'sampleRate');
 	const frameRate = positiveRational(frameRateValue, 'frameRate');
-	return safeCeilProduct(durationFrames, frameRate.num, sampleRate, frameRate.den);
-}
-
-function safeCeilProduct(left: number, right: number, ...divisors: number[]): number {
-	const numerator = BigInt(left) * BigInt(right);
-	const divisor = divisors.reduce((product, value) => product * BigInt(value), 1n);
-	const result = (numerator + divisor - 1n) / divisor;
-	if (result < 1n || result > BigInt(Number.MAX_SAFE_INTEGER)) {
-		throw new RangeError('Video keyframe export frame count exceeds the safe integer domain.');
-	}
-	return Number(result);
-}
-
-function exactFrameOffset(
-	index: number,
-	sampleRate: number,
-	frameRate: Rational,
-): Readonly<{ num: number; den: number }> {
-	const numerator = BigInt(index) * BigInt(sampleRate) * BigInt(frameRate.den);
-	const divisor = BigInt(frameRate.num);
-	const factor = greatestCommonDivisor(numerator, divisor);
-	return safeRational(numerator / factor, divisor / factor, 'video keyframe export position');
-}
-
-function assertFramePositionDomain(
-	startFrame: number,
-	frameCount: number,
-	sampleRate: number,
-	frameRate: Rational,
-): void {
-	const commonDenominator = BigInt(frameRate.num);
-	const maximumUnreducedNumerator = (BigInt(startFrame) * commonDenominator)
-		+ (BigInt(frameCount - 1) * BigInt(sampleRate) * BigInt(frameRate.den));
-	if (maximumUnreducedNumerator > BigInt(Number.MAX_SAFE_INTEGER)) {
-		throw new RangeError('Video keyframe export timeline positions exceed the safe rational domain.');
-	}
+	return resolveKeyframePictureFrameCount({
+		sampleStart: pictureCadence?.startFrame ?? 0, sampleDuration: durationFrames,
+		sampleRate, sequenceRate: frameRate, outputRate: frameRate,
+	}, pictureCadence?.marker);
 }
 
 function positiveRational(value: unknown, name: string): Rational {
@@ -419,33 +382,6 @@ function positiveRational(value: unknown, name: string): Rational {
 		}
 	}
 	return result;
-}
-
-function exactSum(
-	integer: number,
-	rational: Readonly<{ num: number; den: number }>,
-): Readonly<{ num: number; den: number }> {
-	return safeRational(
-		(BigInt(integer) * BigInt(rational.den)) + BigInt(rational.num),
-		BigInt(rational.den),
-		'video keyframe export timeline position',
-	);
-}
-
-function safeRational(numerator: bigint, denominator: bigint, name: string) {
-	if (numerator < 0n || denominator < 1n
-		|| numerator > BigInt(Number.MAX_SAFE_INTEGER)
-		|| denominator > BigInt(Number.MAX_SAFE_INTEGER)) {
-		throw new RangeError(`${name} exceeds the safe rational domain.`);
-	}
-	return Object.freeze({ num: Number(numerator), den: Number(denominator) });
-}
-
-function greatestCommonDivisor(left: bigint, right: bigint): bigint {
-	let a = left < 0n ? -left : left;
-	let b = right < 0n ? -right : right;
-	while (b !== 0n) [a, b] = [b, a % b];
-	return a === 0n ? 1n : a;
 }
 
 function plainRecord(value: unknown, name: string): Readonly<Record<string, unknown>> {

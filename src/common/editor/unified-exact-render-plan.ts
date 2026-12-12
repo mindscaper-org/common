@@ -2,6 +2,7 @@
 
 /** Closed authority for dormant V9–V12 plans and the selected V13 finishing branch. */
 
+import type { SequencePictureCadenceVersion } from './sequence-picture-cadence.ts';
 import {
 	canonicalizeNativeMediaPlan,
 	fingerprintNativeMediaPlan,
@@ -92,6 +93,7 @@ export interface UnifiedExactRenderPlan extends Readonly<Record<string, unknown>
 		readonly pixelFormat: string;
 	}>;
 	readonly timebase: Readonly<{
+		readonly pictureCadence?: SequencePictureCadenceVersion;
 		readonly sampleStart: number;
 		readonly sampleDuration: number;
 		readonly sampleRate: number;

@@ -20,6 +20,7 @@ import type {
 import { normalizeVideoDeliveryQuality, type VideoDeliveryQuality } from './video-delivery-quality.ts';
 import {
 	assertVideoKeyframeExportFrameSource,
+	videoKeyframeExportSourcePictureCadence,
 	type VideoKeyframeExportFrame,
 	type VideoKeyframeExportFrameSource,
 } from './video-keyframe-export-frame-source.ts';
@@ -270,6 +271,7 @@ export function operationOptions(
 	workload: VideoKeyframeEncoderWorkload,
 	audioInputBytes: number | null,
 ): VideoKeyframeEncoderOperationOptions {
+	const pictureCadence = videoKeyframeExportSourcePictureCadence(request.frameSource);
 	return Object.freeze({
 		...(request.signal ? { signal: request.signal } : {}),
 		...(request.assertCurrent ? { assertCurrent: request.assertCurrent } : {}),
@@ -285,6 +287,7 @@ export function operationOptions(
 					frameCount: workload.frameCount,
 					sampleRate: request.frameSource.sampleRate,
 					durationFrames: request.frameSource.endFrame - request.frameSource.startFrame,
+					...(pictureCadence === undefined ? {} : { pictureCadence, sampleStart: request.frameSource.startFrame }),
 					videoInputBytes: workload.totalRgbaBytes,
 					audioInputBytes,
 					ringCapacityBytes: workload.ringCapacityBytes,

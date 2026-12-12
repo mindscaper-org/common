@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { requireSequencePictureCadence, type SequencePictureCadence, type SequencePictureCadenceVersion } from './sequence-picture-cadence.ts';
 import { sequenceFrameAtSample } from './sequence-frame-navigation.ts';
 import type { RationalRate } from './timeline-time.ts';
 
@@ -11,6 +12,7 @@ export interface VideoRetimeOutputCadenceInput {
 	readonly sampleRate: number;
 	readonly sequenceRate: RationalRate;
 	readonly outputRate?: RationalRate;
+	readonly pictureCadence?: SequencePictureCadenceVersion;
 }
 
 export interface VideoRetimeOutputTime {
@@ -32,6 +34,7 @@ export interface VideoRetimeOutputCadence {
 	readonly sequenceRate: RationalRate;
 	readonly outputRate: RationalRate;
 	readonly outputFrameCount: number;
+	readonly sequenceGrid?: SequencePictureCadence;
 	readonly frameAt: (index: number) => VideoRetimeOutputFrame;
 	readonly localCellAt: (
 		index: number,
@@ -63,7 +66,11 @@ export function createVideoRetimeOutputCadence(
 		: sequenceRate;
 	const countNumerator = BigInt(sampleDuration) * BigInt(outputRate.num);
 	const countDenominator = BigInt(sampleRate) * BigInt(outputRate.den);
-	const outputFrameCountBig = ceilingRatio(countNumerator, countDenominator);
+	const sequenceGrid = requireSequencePictureCadence(
+		{ sampleStart, sampleDuration, sampleRate, sequenceRate, outputRate }, input.pictureCadence,
+	);
+	const outputFrameCountBig = sequenceGrid === null
+		? ceilingRatio(countNumerator, countDenominator) : BigInt(sequenceGrid.frameCount);
 	if (outputFrameCountBig < 1n || outputFrameCountBig > BigInt(MAXIMUM_OUTPUT_FRAMES)) {
 		throw new RangeError(`Video retime output frame count must be between 1 and ${String(MAXIMUM_OUTPUT_FRAMES)}.`);
 	}
@@ -78,7 +85,8 @@ export function createVideoRetimeOutputCadence(
 		const relativePts = exactTime(indexBig * BigInt(outputRate.den), BigInt(outputRate.num));
 		const sampleOffset = indexBig * BigInt(sampleRate) * BigInt(outputRate.den)
 			/ BigInt(outputRate.num);
-		const absoluteSampleBig = BigInt(sampleStart) + sampleOffset;
+		const absoluteSampleBig = sequenceGrid === null
+			? BigInt(sampleStart) + sampleOffset : BigInt(sequenceGrid.sampleAt(index));
 		if (absoluteSampleBig < BigInt(sampleStart) || absoluteSampleBig >= BigInt(sampleEnd)
 			|| absoluteSampleBig > BigInt(Number.MAX_SAFE_INTEGER)) {
 			throw new RangeError('A video retime output frame resolved outside its global sample range.');
@@ -88,7 +96,8 @@ export function createVideoRetimeOutputCadence(
 			outputFrame: index,
 			relativePts,
 			absoluteSample,
-			sequenceFrame: sequenceFrameAtSample(absoluteSample, sequenceRate, sampleRate),
+			sequenceFrame: sequenceGrid === null
+				? sequenceFrameAtSample(absoluteSample, sequenceRate, sampleRate) : sequenceGrid.firstFrame + index,
 		});
 		cachedIndex = index;
 		cachedFrame = frame;
@@ -122,6 +131,7 @@ export function createVideoRetimeOutputCadence(
 		sequenceRate,
 		outputRate,
 		outputFrameCount,
+		...(sequenceGrid === null ? {} : { sequenceGrid }),
 		frameAt,
 		localCellAt,
 	});
@@ -132,7 +142,7 @@ function inputRecord(value: unknown): Record<string, unknown> {
 		value,
 		'video retime output cadence input',
 		['sampleStart', 'sampleDuration', 'sampleRate', 'sequenceRate'],
-		['outputRate'],
+		['outputRate', 'pictureCadence'],
 	);
 	return input;
 }

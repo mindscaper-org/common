@@ -13,6 +13,7 @@
  * `unified-exact-render-plan.ts` holds the plan's declared shape and public assertions.
  */
 
+import { pictureFrameCount, readSequencePictureCadence } from './sequence-picture-cadence.ts';
 import {
 	readClosedDomainArray,
 	readClosedDomainRecord,
@@ -28,7 +29,6 @@ import {
 	requireSelectedRenderGeneration as requireSelectedGeneration,
 } from './unified-exact-render-generation.ts';
 import {
-	exactRenderCeilingRatio as ceilingRatio,
 	exactRenderField as field,
 	exactRenderInteger as integer,
 	exactRenderNullableText as nullableText,
@@ -168,10 +168,7 @@ function normalizePlanCore(
 			{ container: format.container, deliveryProfile: required(deliveryProfile), includeAudio: output.includeAudio },
 		)
 		: null;
-	const expectedCount = ceilingRatio(
-		BigInt(timebase.sampleDuration) * BigInt(output.frameRate.num),
-		BigInt(timebase.sampleRate) * BigInt(output.frameRate.den),
-	);
+	const expectedCount = pictureFrameCount({ ...timebase, outputRate: output.frameRate }, timebase.pictureCadence);
 	if (expectedCount !== BigInt(output.frameCount)) {
 		throw new RangeError('Unified render output frameCount is not exact.');
 	}
@@ -186,6 +183,7 @@ function normalizePlanCore(
 		sampleRate: timebase.sampleRate,
 		sequenceId: timebase.sequenceId,
 		sequenceRate: timebase.sequenceRate,
+		...(timebase.pictureCadence === undefined ? {} : { pictureCadence: timebase.pictureCadence }),
 		outputRate: output.frameRate,
 		outputFrameCount: output.frameCount,
 	});
@@ -408,7 +406,8 @@ function normalizeCodecs(value: unknown): UnifiedExactRenderPlan['codecs'] {
 }
 
 function normalizeTimebase(value: unknown): UnifiedExactRenderPlan['timebase'] {
-	const record = readClosedDomainRecord(value, 'unified render timebase', TIMEBASE_FIELDS);
+	const record = readClosedDomainRecord(value, 'unified render timebase', [...TIMEBASE_FIELDS, 'pictureCadence'], TIMEBASE_FIELDS);
+	const pictureCadence = readSequencePictureCadence(Object.hasOwn(record, 'pictureCadence') ? field(record, 'pictureCadence', 'unified render timebase') : undefined);
 	const sampleStart = integer(field(record, 'sampleStart', 'unified render timebase'), 'sampleStart', 0);
 	const sampleDuration = integer(field(record, 'sampleDuration', 'unified render timebase'), 'sampleDuration', 1);
 	if (!Number.isSafeInteger(sampleStart + sampleDuration)) throw new RangeError('Unified render sample range overflows.');
@@ -418,6 +417,7 @@ function normalizeTimebase(value: unknown): UnifiedExactRenderPlan['timebase'] {
 		sampleRate: integer(field(record, 'sampleRate', 'unified render timebase'), 'sampleRate', 1),
 		sequenceId: stableId(field(record, 'sequenceId', 'unified render timebase'), 'sequenceId'),
 		sequenceRate: rational(field(record, 'sequenceRate', 'unified render timebase'), 'sequenceRate'),
+		...(pictureCadence === undefined ? {} : { pictureCadence }),
 	});
 }
 

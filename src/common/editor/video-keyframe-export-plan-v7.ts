@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { readSequencePictureCadence, type SequencePictureCadenceVersion } from './sequence-picture-cadence.ts';
 import { getVideoExportFormat, isVideoExportFormatId, type VideoExportExtension, type VideoExportFormatId, type VideoExportMimeType } from './video-export-formats.ts';
 import { assertCineFormExportGeometry } from './cineform-profile.ts';
 import { assertBundledVideoFrameCount, assertBundledVideoGeometry, isBundledVideoDelivery } from './wmv/bundled-video-delivery.ts';
@@ -54,6 +55,7 @@ export type VideoKeyframeExportPlanFormatV7 = VideoExportFormatId;
 
 export interface VideoKeyframeExportPlanV7 extends Readonly<Record<string, unknown>> {
 	readonly version: 7;
+	readonly pictureCadence?: SequencePictureCadenceVersion;
 	readonly strategy: 'framescaper-keyframed-rgba-v1';
 	readonly format: VideoKeyframeExportPlanFormatV7;
 	readonly container: VideoExportExtension | 'asf';
@@ -100,6 +102,7 @@ export type VideoKeyframeExportPlanInputV7 =
 	}>;
 
 export interface VideoKeyframeExportPlanV7Request {
+	readonly pictureCadence?: SequencePictureCadenceVersion;
 	readonly format: VideoKeyframeExportPlanFormatV7;
 	readonly sampleRate: number;
 	readonly range: Readonly<{
@@ -134,7 +137,7 @@ const PLAN_FIELDS = [
 ] as const;
 const REQUEST_FIELDS = [
 	'format', 'sampleRate', 'range', 'canvas', 'activeClipIds', 'activeSourceIds',
-	'sources', 'includeAudio', 'quality', 'audioLayout', 'audioFileName', 'bundledAudioCodec',
+	'sources', 'includeAudio', 'quality', 'audioLayout', 'audioFileName', 'bundledAudioCodec', 'pictureCadence',
 ] as const;
 const RANGE_FIELDS = ['startFrame', 'endFrame', 'durationFrames'] as const;
 const RATIONAL_FIELDS = ['num', 'den'] as const;
@@ -154,7 +157,7 @@ const AUDIO_INPUT_FIELDS = [
  * without audio, and an unstated quality is the tier every keyed export already
  * encoded at — the plan still states it outright once built.
  */
-const OPTIONAL_REQUEST_FIELDS: ReadonlySet<string> = new Set(['quality', 'audioLayout', 'audioFileName', 'bundledAudioCodec']);
+const OPTIONAL_REQUEST_FIELDS: ReadonlySet<string> = new Set(['quality', 'audioLayout', 'audioFileName', 'bundledAudioCodec', 'pictureCadence']);
 const SOURCE_MAXIMUM = 4_096;
 const CLIP_MAXIMUM = 100_000;
 
@@ -220,8 +223,9 @@ export function createVideoKeyframeExportPlanV7(
 			channelLayout: audioLayout,
 		}));
 	}
+	const pictureCadence = readSequencePictureCadence(optionalData(request, 'pictureCadence', undefined, 'video keyframe export plan request'));
 	const outputFrameCount = resolveVideoKeyframeExportFrameCount(
-		range.durationFrames, sampleRate, canvas.frameRate,
+		range.durationFrames, sampleRate, canvas.frameRate, { startFrame: range.startFrame, marker: pictureCadence },
 	);
 	assertEncoderDomain(canvas.width, canvas.height, outputFrameCount);
 	if (isBundledVideoDelivery(format)) {
@@ -253,6 +257,7 @@ export function createVideoKeyframeExportPlanV7(
 		activeClipIds,
 		activeSourceIds,
 		inputs,
+		...(pictureCadence === undefined ? {} : { pictureCadence }),
 	});
 	assertVideoKeyframeExportPlanV7(plan);
 	return plan;
@@ -262,7 +267,8 @@ export function createVideoKeyframeExportPlanV7(
 export function assertVideoKeyframeExportPlanV7(
 	value: unknown,
 ): asserts value is VideoKeyframeExportPlanV7 {
-	const plan = closedRecord(value, PLAN_FIELDS, 'video keyframe export plan V7', true);
+	const hasPictureCadence = typeof value === 'object' && value !== null && Object.hasOwn(value, 'pictureCadence');
+	const plan = closedRecord(value, hasPictureCadence ? [...PLAN_FIELDS, 'pictureCadence'] : PLAN_FIELDS, 'video keyframe export plan V7', true);
 	if (data(plan, 'version', 'video keyframe export plan V7') !== VIDEO_KEYFRAME_EXPORT_PLAN_VERSION
 		|| data(plan, 'strategy', 'video keyframe export plan V7') !== 'framescaper-keyframed-rgba-v1') {
 		throw new TypeError('Video keyframe export plan V7 has a non-canonical authority marker.');
@@ -294,7 +300,7 @@ export function assertVideoKeyframeExportPlanV7(
 		data(plan, 'outputFrameCount', 'video keyframe export plan V7'), 'outputFrameCount',
 	);
 	if (outputFrameCount !== resolveVideoKeyframeExportFrameCount(
-		range.durationFrames, sampleRate, canvas.frameRate,
+		range.durationFrames, sampleRate, canvas.frameRate, { startFrame: range.startFrame, marker: optionalData(plan, 'pictureCadence', undefined, 'video keyframe export plan V7') },
 	)) throw new RangeError('Video keyframe export plan V7 frame count is not exact.');
 	assertEncoderDomain(canvas.width, canvas.height, outputFrameCount);
 	if (isBundledVideoDelivery(format)) {

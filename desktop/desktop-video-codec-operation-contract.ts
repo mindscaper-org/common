@@ -2,6 +2,7 @@
 
 /** Closed renderer/main contract for one main-owned external-FFmpeg video session. */
 
+import { readSequencePictureCadence, type SequencePictureCadenceVersion } from '../src/common/editor/sequence-picture-cadence.ts';
 import {
 	admitVideoKeyframeEncoderWorkload,
 	type VideoKeyframeEncoderWorkload,
@@ -32,6 +33,8 @@ export interface DesktopVideoCodecOperationPlan {
 	readonly frameCount: number;
 	readonly sampleRate: number;
 	readonly durationFrames: number;
+	readonly pictureCadence?: SequencePictureCadenceVersion;
+	readonly sampleStart?: number;
 	readonly videoInputBytes: number;
 	readonly audioInputBytes: number | null;
 	readonly ringCapacityBytes: number;
@@ -61,7 +64,7 @@ export interface DesktopExternalFfmpegVideoCapabilities {
 
 const PLAN_FIELDS = new Set([
 	'schemaVersion', 'format', 'quality', 'width', 'height', 'frameRate', 'frameCount',
-	'sampleRate', 'durationFrames', 'videoInputBytes', 'audioInputBytes',
+	'sampleRate', 'durationFrames', 'videoInputBytes', 'audioInputBytes', 'pictureCadence', 'sampleStart',
 	'ringCapacityBytes', 'audioRingCapacityBytes', 'maximumOutputBytes',
 ]);
 const RATE_FIELDS = new Set(['num', 'den']);
@@ -95,6 +98,11 @@ export function normalizeDesktopVideoCodecOperationPlan(
 	const frameCount = positiveInteger(data(record, 'frameCount'), 'frame count');
 	const sampleRate = positiveInteger(data(record, 'sampleRate'), 'sample rate');
 	const durationFrames = positiveInteger(data(record, 'durationFrames'), 'duration frames');
+	const pictureCadence = readSequencePictureCadence(Object.hasOwn(record, 'pictureCadence') ? data(record, 'pictureCadence') : undefined);
+	const sampleStart = Object.hasOwn(record, 'sampleStart')
+		? boundedInteger(data(record, 'sampleStart'), 0, Number.MAX_SAFE_INTEGER - durationFrames, 'sample start') : undefined;
+	if ((pictureCadence === undefined) !== (sampleStart === undefined)) throw new RangeError('Desktop video cadence and sample start must be present together.');
+	const cadence = pictureCadence === undefined ? {} : { pictureCadence, sampleStart: sampleStart! };
 	const videoInputBytes = positiveInteger(data(record, 'videoInputBytes'), 'video input bytes');
 	const audioInputBytes = nullablePositiveInteger(data(record, 'audioInputBytes'), 'audio input bytes');
 	const ringCapacityBytes = positiveInteger(data(record, 'ringCapacityBytes'), 'ring capacity');
@@ -111,7 +119,7 @@ export function normalizeDesktopVideoCodecOperationPlan(
 	const admitted = admittedWorkload({
 		format, quality, width, height, frameRate, frameCount, sampleRate, durationFrames,
 		videoInputBytes, audioInputBytes, ringCapacityBytes, audioRingCapacityBytes,
-		maximumOutputBytes,
+		maximumOutputBytes, ...cadence,
 	});
 	if (admitted.width !== width || admitted.height !== height
 		|| admitted.frameRate.num !== frameRate.num || admitted.frameRate.den !== frameRate.den
@@ -124,7 +132,7 @@ export function normalizeDesktopVideoCodecOperationPlan(
 	return Object.freeze({
 		schemaVersion: 1, format, quality, width, height, frameRate, frameCount,
 		sampleRate, durationFrames, videoInputBytes, audioInputBytes, ringCapacityBytes,
-		audioRingCapacityBytes, maximumOutputBytes,
+		audioRingCapacityBytes, maximumOutputBytes, ...cadence,
 	});
 }
 
@@ -203,8 +211,9 @@ export function createDesktopExternalFfmpegVideoCapabilities(
 function admittedWorkload(plan: Omit<DesktopVideoCodecOperationPlan, 'schemaVersion'>): VideoKeyframeEncoderWorkload {
 	const frameSource = createVideoExactPictureExportFrameSource({
 		sampleRate: plan.sampleRate,
-		startFrame: 0,
-		endFrame: plan.durationFrames,
+		startFrame: plan.sampleStart ?? 0,
+		endFrame: (plan.sampleStart ?? 0) + plan.durationFrames,
+		...(plan.pictureCadence === undefined ? {} : { pictureCadence: plan.pictureCadence }),
 		canvas: Object.freeze({
 			width: plan.width,
 			height: plan.height,

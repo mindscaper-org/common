@@ -152,3 +152,15 @@ test('CineForm delivery binds a CFHD 10-bit 4:2:2 MOV with PCM and private pipes
 	assert.ok(ffmpegArguments.includes('pipe:4'));
 	assert.equal(ffmpegArguments.at(-1), '/private/output.mov');
 });
+
+test('desktop FFmpeg re-admits the aligned selected cadence from its absolute sample range', () => {
+	const aligned = {
+		...PLAN, frameRate: { num: 30_000, den: 1001 }, frameCount: 1, videoInputBytes: 16,
+		sampleStart: 3203, durationFrames: 1602, pictureCadence: 'sequence-grid-v1',
+	};
+	const plan = normalizeDesktopVideoCodecOperationPlan(aligned);
+	assert.deepEqual(plan, aligned);
+	assert.equal(createDesktopExternalFfmpegVideoWorkload(plan, { outputPath: '/private/aligned.mp4' }).workload.frameCount, 1);
+	assert.throws(() => normalizeDesktopVideoCodecOperationPlan({ ...aligned, sampleStart: 3204 }), /aligned endpoints/u);
+	assert.throws(() => normalizeDesktopVideoCodecOperationPlan({ ...aligned, frameCount: 2, videoInputBytes: 32 }), /admitted form/u);
+});

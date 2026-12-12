@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
+import { readSequencePictureCadence, type SequencePictureCadenceVersion } from '../sequence-picture-cadence.ts';
 import { normalizeVideoRgbaOutput, type VideoRgbaOutput } from '../video-planar-pixels.ts';
 
 import type { VideoExportFormatId } from '../video-export-formats.ts';
@@ -78,6 +79,7 @@ export interface VideoKeyframeOfflineVideoExportRequest {
 	readonly sources: readonly VideoKeyframeOfflineVideoSourceInput[];
 	readonly canvas: VideoKeyframeExportFrameRequest['canvas'];
 	readonly startFrame?: number;
+	readonly pictureCadence?: SequencePictureCadenceVersion;
 	readonly endFrame?: number;
 	readonly format: VideoExportFormatId;
 	readonly quality?: VideoDeliveryQuality;
@@ -119,6 +121,7 @@ export interface VideoKeyframeOfflineVideoExportDependencies {
 }
 
 interface NormalizedRequest {
+	readonly pictureCadence?: SequencePictureCadenceVersion;
 	readonly generatedSources?: VideoExportGeneratedSources;
 	readonly project: Readonly<Record<string, unknown>>;
 	readonly timingBySourceId: ReadonlyMap<string, BoundVideoSourceTimingView>;
@@ -142,7 +145,7 @@ interface NormalizedRequest {
 }
 
 const REQUEST_FIELDS = [
-	'project', 'timingBySourceId', 'sources', 'canvas', 'startFrame', 'endFrame',
+	'project', 'timingBySourceId', 'sources', 'canvas', 'startFrame', 'endFrame', 'pictureCadence',
 	'format', 'quality', 'webCodecs', 'editorFfmpeg', 'audioMix', 'ringCapacityBytes', 'audioRingCapacityBytes',
 	'maximumAudioBytes', 'maximumWidth', 'maximumHeight',
 	'maximumFrameCount', 'maximumTotalRgbaBytes', 'maximumOutputBytes',
@@ -242,6 +245,7 @@ async function executeOfflineVideo<Result>(
 		...(request.startFrame === undefined ? {} : { startFrame: request.startFrame }),
 		...(request.endFrame === undefined ? {} : { endFrame: request.endFrame }),
 		outputRate: request.canvas.frameRate,
+		...(request.pictureCadence === undefined ? {} : { pictureCadence: request.pictureCadence }),
 	});
 	const authority = createVideoKeyframeExportPresentationAuthority({
 		project: sourcePlan.project,
@@ -254,6 +258,7 @@ async function executeOfflineVideo<Result>(
 		...(request.startFrame === undefined ? {} : { startFrame: request.startFrame }),
 		...(request.endFrame === undefined ? {} : { endFrame: request.endFrame }),
 		resolvePresentationDescriptor: authority.resolvePresentationDescriptor,
+		...(request.pictureCadence === undefined ? {} : { pictureCadence: request.pictureCadence }),
 	});
 	if (frameSource.frameCount !== exactOrdinalAuthority.outputFrameCount) {
 		throw new RangeError('The browser video frame source disagrees with its exact ordinal authority.');
@@ -323,6 +328,7 @@ function normalizeRequest(value: unknown, rawFrames = false): NormalizedRequest 
 			request.sourceTimeoutMs, MAXIMUM_SOURCE_TIMEOUT_MS, 'offline video export sourceTimeoutMs',
 		);
 	const project = snapshotProject(request.project);
+	const pictureCadence = readSequencePictureCadence(request.pictureCadence);
 	const generatedSources = snapshotVideoExportGeneratedSources(request.generatedSources);
 	const timingBySourceId = snapshotTiming(request.timingBySourceId);
 	const sourceValues = denseArray(request.sources, 'offline video export sources', MAXIMUM_SOURCE_COUNT);
@@ -359,6 +365,7 @@ function normalizeRequest(value: unknown, rawFrames = false): NormalizedRequest 
 		canvas: snapshotCanvas(request.canvas),
 		...(startFrame === undefined ? {} : { startFrame }),
 		...(endFrame === undefined ? {} : { endFrame }),
+		...(pictureCadence === undefined ? {} : { pictureCadence }),
 		format: request.format,
 		quality: normalizeVideoDeliveryQuality(request.quality, 'offline video export quality'),
 		...(editorFfmpeg ? { editorFfmpeg } : {}),

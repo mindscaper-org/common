@@ -9,6 +9,9 @@
 
 #include <cstdint>
 #include <limits>
+#include <optional>
+#include <stdexcept>
+#include <string_view>
 #include <utility>
 
 namespace scape::native_common {
@@ -45,6 +48,8 @@ namespace scape::native_common {
 		inverse = !inverse;
 	}
 }
+
+inline constexpr std::string_view sequence_picture_cadence_v1 = "sequence-grid-v1";
 
 #if defined(SCAPE_NATIVE_COMMON_HAS_EXACT_CADENCE)
 
@@ -95,6 +100,41 @@ using boost::multiprecision::cpp_int;
 		return {exact_cadence_status::overflow, 0};
 	}
 	return {exact_cadence_status::ok, frame.convert_to<std::uint64_t>()};
+}
+
+struct sequence_picture_grid final {
+	std::uint64_t first_frame;
+	std::uint64_t frame_count;
+};
+
+[[nodiscard]] inline std::uint64_t sequence_picture_sample(
+	const std::uint64_t frame, const std::uint64_t rate_num,
+	const std::uint64_t rate_den, const std::uint64_t sample_rate
+) {
+	using detail::cpp_int;
+	const auto sample = detail::round_nonnegative_ratio(cpp_int(frame) * rate_den * sample_rate, cpp_int(rate_num));
+	if (sample > std::numeric_limits<std::uint64_t>::max()) throw std::range_error("Sequence picture sample overflows.");
+	return sample.convert_to<std::uint64_t>();
+}
+
+[[nodiscard]] inline std::optional<sequence_picture_grid> matching_sequence_picture_grid(
+	const std::uint64_t start, const std::uint64_t duration, const std::uint64_t sample_rate,
+	const std::pair<std::int64_t, std::int64_t>& sequence_rate,
+	const std::pair<std::int64_t, std::int64_t>& output_rate
+) {
+	using detail::cpp_int;
+	const auto [num, den] = sequence_rate;
+	if (num <= 0 || den <= 0 || sample_rate == 0 || duration == 0 || sequence_rate != output_rate
+		|| start > std::numeric_limits<std::uint64_t>::max() - duration) return std::nullopt;
+	const cpp_int samples_numerator = cpp_int(sample_rate) * den;
+	if (samples_numerator < num || samples_numerator % num == 0) return std::nullopt;
+	const auto end = start + duration;
+	const auto first = sequence_frame_at_sample(start, num, den, sample_rate);
+	const auto last = sequence_frame_at_sample(end, num, den, sample_rate);
+	if (first.status != exact_cadence_status::ok || last.status != exact_cadence_status::ok || first.frame >= last.frame
+		|| sequence_picture_sample(first.frame, num, den, sample_rate) != start
+		|| sequence_picture_sample(last.frame, num, den, sample_rate) != end) return std::nullopt;
+	return sequence_picture_grid{first.frame, last.frame - first.frame};
 }
 
 #endif

@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import type { SequencePictureCadenceVersion } from './sequence-picture-cadence.ts';
 import { sequenceFrameBoundarySample } from './sequence-frame-navigation.ts';
 import { canonicalizeNativeMediaSummaryValue } from './native-media-plan-canonical-form.ts';
 import {
@@ -29,6 +30,7 @@ import {
 } from './video-source-timing-view.ts';
 
 interface UnifiedRetimePlanContext {
+	readonly pictureCadence?: SequencePictureCadenceVersion;
 	readonly sampleStart: number;
 	readonly sampleDuration: number;
 	readonly sampleRate: number;
@@ -104,6 +106,7 @@ function assertRetimeAuthority(
 		sampleRate: context.sampleRate,
 		sequenceRate: context.sequenceRate,
 		outputRate: context.outputRate,
+		...(context.pictureCadence === undefined ? {} : { pictureCadence: context.pictureCadence }),
 	});
 	const clipStartSample = sequenceFrameBoundarySample(
 		clip.sequenceStartFrame, context.sequenceRate, context.sampleRate,
@@ -163,7 +166,7 @@ function assertIntentEnvelope(
 		|| intent.sampleRate !== context.sampleRate || intent.sequenceBinding.id !== context.sequenceId
 		|| !sameRate(intent.sequenceBinding.rate, context.sequenceRate)
 		|| !sameRate(intent.outputRate, context.outputRate)
-		|| intent.outputFrameCount !== context.outputFrameCount) {
+		|| intent.pictureCadence !== context.pictureCadence || intent.outputFrameCount !== context.outputFrameCount) {
 		throw new RangeError('Unified clip exact intent disagrees with the plan time authority.');
 	}
 	for (const row of intent.intersections) {

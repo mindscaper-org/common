@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { readSequencePictureCadence, type SequencePictureCadenceVersion } from './sequence-picture-cadence.ts';
 import type { RationalRate } from './timeline-time.ts';
 import type { VideoRetimeOutputCadence } from './video-retime-output-cadence.ts';
 import {
@@ -19,6 +20,7 @@ export interface VideoRetimeExportIntentInputV6 {
 	readonly sampleRate: number;
 	readonly sequenceBinding: Readonly<{ id: string; rate: RationalRate }>;
 	readonly outputRate?: RationalRate;
+	readonly pictureCadence?: SequencePictureCadenceVersion;
 	readonly topology: readonly Readonly<{
 		startSample: number;
 		endSample: number;
@@ -51,6 +53,7 @@ export interface CapturedVideoRetimeExportInput {
 	readonly sampleRate: number;
 	readonly sequenceBinding: Readonly<{ id: string; rate: RationalRate }>;
 	readonly outputRate?: RationalRate;
+	readonly pictureCadence?: SequencePictureCadenceVersion;
 	readonly topology: readonly VideoRetimeExportTopologyInterval[];
 	readonly canonicalClips: readonly unknown[];
 	readonly topologyRecordCount: number;
@@ -59,7 +62,7 @@ export interface CapturedVideoRetimeExportInput {
 export function captureVideoRetimeExportInput(value: unknown): CapturedVideoRetimeExportInput {
 	const raw = closedRecord(value, 'video retime export input', [
 		'sampleStart', 'sampleDuration', 'sampleRate', 'sequenceBinding', 'topology', 'canonicalClips',
-	], ['outputRate']);
+	], ['outputRate', 'pictureCadence']);
 	const sampleStart = nonNegativeSafeInteger(raw.sampleStart, 'video retime export sampleStart');
 	const sampleDuration = positiveSafeInteger(raw.sampleDuration, 'video retime export sampleDuration');
 	const sampleEnd = videoRetimeExportSafeAdd(sampleStart, sampleDuration, 'video retime export sample range');
@@ -72,6 +75,7 @@ export function captureVideoRetimeExportInput(value: unknown): CapturedVideoReti
 	const outputRate = Object.hasOwn(raw, 'outputRate')
 		? rationalRate(raw.outputRate, 'video retime export outputRate')
 		: undefined;
+	const pictureCadence = readSequencePictureCadence(raw.pictureCadence);
 	let topologyRecordCount = 0;
 	const chargeTopology = (): void => {
 		topologyRecordCount += 1;
@@ -121,6 +125,7 @@ export function captureVideoRetimeExportInput(value: unknown): CapturedVideoReti
 	return Object.freeze({
 		sampleStart, sampleDuration, sampleEnd, sampleRate, sequenceBinding,
 		...(outputRate ? { outputRate } : {}),
+		...(pictureCadence === undefined ? {} : { pictureCadence }),
 		topology: Object.freeze(topology),
 		canonicalClips: denseArray(
 			raw.canonicalClips,
@@ -135,6 +140,7 @@ export function videoRetimeExportOutputBoundary(
 	sample: number,
 	cadence: VideoRetimeOutputCadence,
 ): number {
+	if (cadence.sequenceGrid !== undefined) return cadence.sequenceGrid.boundaryAt(sample);
 	if (sample <= cadence.sampleStart) return 0;
 	const end = videoRetimeExportSafeAdd(
 		cadence.sampleStart,

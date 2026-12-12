@@ -78,6 +78,7 @@ export function createVideoExportOfflineRequest(
 		}),
 		startFrame: plan.range.startFrame,
 		endFrame: plan.range.endFrame,
+		...(plan.pictureCadence === undefined ? {} : { pictureCadence: plan.pictureCadence }),
 		format: plan.format,
 		quality: plan.quality,
 		...(Object.hasOwn(backend, 'webCodecs') ? { webCodecs: backend.webCodecs } : {}),

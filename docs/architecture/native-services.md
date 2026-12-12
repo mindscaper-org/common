@@ -519,6 +519,15 @@ range and encoding quality during carrier regeneration. The native queue rejects
 edits with nested sequence placements before requesting a destination. Numbered
 image-sequence delivery defaults to the programme frame rate and preserves alpha.
 
+New exact picture deliveries use an explicitly marked sequence-grid cadence
+when the output rate matches the sequence rate and the sample range has both
+endpoints on that sequence's fractional sample grid. Each selected sequence
+frame owns one picture. Output presentation timestamps still follow the
+chosen rational frame rate, and audio keeps its exact sample range. Off-grid
+ranges, rate conversions, and saved jobs without the cadence marker use their
+established output clock. Carrier regeneration preserves the saved cadence
+marker and plan fingerprint.
+
 Durable roots keep their paths private to main and require identity,
 containment, and revocation checks at startup and use. Watch services treat
 filesystem notifications as hints and bounded reconciliation as authoritative;

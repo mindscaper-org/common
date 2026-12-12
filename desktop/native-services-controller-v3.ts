@@ -264,6 +264,7 @@ export class FramescaperNativeServicesControllerV3 {
 		}
 		return Object.freeze({ quality: envelope.plan.output.quality, sampleDuration: envelope.plan.timebase.sampleDuration,
 			planFingerprint: record.planFingerprint,
+			...(envelope.plan.timebase.pictureCadence === undefined ? {} : { pictureCadence: envelope.plan.timebase.pictureCadence }),
 			projectRevision: record.projectRevision, rootGrantId: record.rootGrantId });
 	}
 

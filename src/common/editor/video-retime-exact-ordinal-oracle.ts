@@ -7,6 +7,7 @@
  * no output-sized schedule or floating-point repair exists.
  */
 
+import { readSequencePictureCadence } from './sequence-picture-cadence.ts';
 import type {
 	VideoRetimeExportIntentV6,
 	VideoRetimeExportIntersectionV6,
@@ -63,11 +64,7 @@ export interface VideoRetimeExactOrdinalOracle {
 export function normalizeVideoRetimeExportIntentV6Wire(
 	value: unknown,
 ): VideoRetimeExportIntentV6 {
-	const captured = captureIntent(value);
-	if (captured.intent.outputFrameCount !== captured.cadence.outputFrameCount) {
-		throw new RangeError('Video retime intent output count disagrees with its exact cadence.');
-	}
-	return captured.intent;
+	return captureIntent(value).intent;
 }
 
 type Exact = Readonly<{ readonly numerator: bigint; readonly denominator: bigint }>;
@@ -93,6 +90,7 @@ type CapturedWallClockRow = Readonly<{
 	readonly sourceInFrame: number; readonly sourceOutFrame: number;
 	readonly startSample: number; readonly endSample: number;
 	readonly startOutputFrame: number; readonly endOutputFrame: number;
+	readonly sourceStartTime: Exact; readonly sourceEndTime: Exact;
 	readonly clippedSourceStartTime: Exact; readonly clippedSourceEndTime: Exact;
 }>;
 type CapturedRow = CapturedCurveRow | CapturedWallClockRow;
@@ -131,7 +129,7 @@ export function createVideoRetimeExactOrdinalOracle(
 	intentValue: unknown,
 	timingBySourceId: ReadonlyMap<string, BoundVideoSourceTimingView>,
 ): VideoRetimeExactOrdinalOracle {
-	const { intent, cadence, rows } = captureIntent(intentValue);
+	const { cadence, rows } = captureIntent(intentValue);
 	const timing = captureTiming(timingBySourceId, rows);
 	let cachedOrdinal: number | null = null;
 	let cachedFrame: VideoRetimeExactOutputOrdinal | null = null;
@@ -159,9 +157,6 @@ export function createVideoRetimeExactOrdinalOracle(
 		return result;
 	};
 
-	if (intent.outputFrameCount !== cadence.outputFrameCount) {
-		throw new RangeError('Video retime intent output count disagrees with its exact cadence.');
-	}
 	return Object.freeze({ outputFrameCount: cadence.outputFrameCount, frameAt });
 }
 
@@ -216,23 +211,14 @@ function wallClockPicture(
 	if (absoluteSample < row.startSample || absoluteSample >= row.endSample) {
 		throw new RangeError('A wall-clock intersection does not own its requested output sample.');
 	}
-	const progress = exact(
-		BigInt(absoluteSample - row.startSample),
-		BigInt(row.endSample - row.startSample),
-	);
-	const sourceTime = add(
-		row.clippedSourceStartTime,
-		multiply(subtract(row.clippedSourceEndTime, row.clippedSourceStartTime), progress),
-	);
+	const outerCell = required(cadence.localCellAt(outputOrdinal, row.sequenceStartFrame, row.outerFrameCount));
+	const sourceTime = cadence.sequenceGrid === undefined
+		? interpolateTime(row.clippedSourceStartTime, row.clippedSourceEndTime, absoluteSample - row.startSample, row.endSample - row.startSample)
+		: interpolateTime(row.sourceStartTime, row.sourceEndTime, outerCell, row.outerFrameCount);
 	const sourceOrdinal = exactPictureOrdinalAtTime(timing, sourceTime);
 	if (sourceOrdinal < row.sourceInFrame || sourceOrdinal >= row.sourceOutFrame) {
 		throw new RangeError('A wall-clock picture escaped its source binding.');
 	}
-	const outerCell = required(cadence.localCellAt(
-		outputOrdinal,
-		row.sequenceStartFrame,
-		row.outerFrameCount,
-	));
 	const drawableSourceStartTime = exactTime(videoSourceFrameTime(timing, integer(sourceOrdinal)));
 	const drawableSourceEndTime = exactTime(videoSourceFrameTime(timing, integer(sourceOrdinal + 1)));
 	const intervalProgress = divide(
@@ -295,12 +281,20 @@ function evaluateCurve(row: CapturedCurveRow, outerCell: number): Exact {
 	return add(row.sourceStart, delta);
 }
 
+function interpolateTime(start: Exact, end: Exact, position: number, duration: number): Exact {
+	return add(start, multiply(subtract(end, start), exact(BigInt(position), BigInt(duration))));
+}
+
 function captureIntent(value: unknown): Readonly<{
 	readonly intent: VideoRetimeExportIntentV6;
 	readonly cadence: VideoRetimeOutputCadence;
 	readonly rows: readonly CapturedRow[];
 }> {
-	const intent = closedRecord(value, INTENT_KEYS, 'video retime export intent');
+	const keys = Object.hasOwn(plainRecord(value, 'video retime export intent'), 'pictureCadence')
+		? [...INTENT_KEYS, 'pictureCadence'] : INTENT_KEYS;
+	const intent = closedRecord(value, keys, 'video retime export intent');
+	const pictureCadence = readSequencePictureCadence(Object.hasOwn(intent, 'pictureCadence')
+		? ownData(intent, 'pictureCadence', 'video retime export intent') : undefined);
 	if (intent.kind !== 'video-retime-export-intent' || intent.version !== 6) {
 		throw new RangeError('Video retime export intent kind or version is unsupported.');
 	}
@@ -314,7 +308,11 @@ function captureIntent(value: unknown): Readonly<{
 	const outputFrameCount = positiveInteger(intent.outputFrameCount, 'intent.outputFrameCount');
 	const cadence = createVideoRetimeOutputCadence({
 		sampleStart, sampleDuration, sampleRate, sequenceRate, outputRate,
+		...(pictureCadence === undefined ? {} : { pictureCadence }),
 	});
+	if (outputFrameCount !== cadence.outputFrameCount) {
+		throw new RangeError('Video retime intent output count disagrees with its exact cadence.');
+	}
 	const intersections = denseArray(intent.intersections, 'intent.intersections', MAXIMUM_INTERSECTIONS);
 	const rows = Object.freeze(intersections.map((row, index) => captureRow(row, index, outputFrameCount)));
 	const limits = closedRecord(intent.limits, LIMIT_KEYS, 'intent.limits');
@@ -378,12 +376,12 @@ function captureWallClockRow(value: Record<string, unknown>, index: number, coun
 	const clipStartSample = nonNegativeInteger(row.clipStartSample, 'wall-clock clipStartSample');
 	const clipEndSample = positiveInteger(row.clipEndSample, 'wall-clock clipEndSample');
 	if (clipEndSample <= clipStartSample) throw new RangeError('Wall-clock clip sample range is empty.');
-	decimal(row.sourceStartTime, 'wall-clock sourceStartTime');
-	decimal(row.sourceEndTime, 'wall-clock sourceEndTime');
 	return Object.freeze({
 		...captureBase(row, index, count),
 		mapping: 'uniform-wall-clock',
 		raw: row as unknown as VideoRetimeExportIntersectionV6,
+		sourceStartTime: decimal(row.sourceStartTime, 'sourceStartTime'),
+		sourceEndTime: decimal(row.sourceEndTime, 'sourceEndTime'),
 		clippedSourceStartTime: decimal(row.clippedSourceStartTime, 'clippedSourceStartTime'),
 		clippedSourceEndTime: decimal(row.clippedSourceEndTime, 'clippedSourceEndTime'),
 	});

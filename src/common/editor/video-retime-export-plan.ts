@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import type { SequencePictureCadenceVersion } from './sequence-picture-cadence.ts';
 import { sequenceFrameBoundarySample } from './sequence-frame-navigation.ts';
 import type { RationalRate } from './timeline-time.ts';
 import {
@@ -99,6 +100,7 @@ export interface VideoRetimeExportIntentV6 {
 	readonly sampleRate: number;
 	readonly sequenceBinding: Readonly<{ id: string; rate: RationalRate }>;
 	readonly outputRate: RationalRate;
+	readonly pictureCadence?: SequencePictureCadenceVersion;
 	readonly outputFrameCount: number;
 	readonly intersections: readonly VideoRetimeExportIntersectionV6[];
 	readonly limits: Readonly<{
@@ -139,6 +141,7 @@ export function createVideoRetimeExportIntentV6(
 		sampleRate: input.sampleRate,
 		sequenceRate: input.sequenceBinding.rate,
 		...(input.outputRate ? { outputRate: input.outputRate } : {}),
+		...(input.pictureCadence === undefined ? {} : { pictureCadence: input.pictureCadence }),
 	});
 	const zeroCountEnvelopeBytes = intentEnvelopeBytes(input, cadence);
 	if (zeroCountEnvelopeBytes > VIDEO_RETIME_EXPORT_MAXIMUM_JSON_BYTES) {
@@ -246,6 +249,7 @@ export function createVideoRetimeExportIntentV6(
 			serializedIntersectionCount: intersections.length,
 			decimalByteCount,
 		}),
+		...(input.pictureCadence === undefined ? {} : { pictureCadence: input.pictureCadence }),
 	});
 	const exactBytes = videoRetimeCanonicalJsonByteLength(intent);
 	const incrementallyChargedBytes = fixedEnvelopeBytes + dynamicCountByteDelta({
@@ -495,6 +499,7 @@ function intentEnvelopeBytes(
 		kind: 'video-retime-export-intent', version: 6,
 		sampleStart: input.sampleStart, sampleDuration: input.sampleDuration, sampleRate: input.sampleRate,
 		sequenceBinding: input.sequenceBinding, outputRate: cadence.outputRate,
+		...(input.pictureCadence === undefined ? {} : { pictureCadence: input.pictureCadence }),
 		outputFrameCount: cadence.outputFrameCount, intersections: [],
 		limits: {
 			topologyRecordCount: input.topologyRecordCount,

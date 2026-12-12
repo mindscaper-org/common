@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import type { SequencePictureCadenceVersion } from './sequence-picture-cadence.ts';
 import {
 	readClosedDomainArray,
 	readClosedDomainField,
@@ -102,6 +103,7 @@ export interface UnifiedExactRenderTransitionNode {
 }
 
 export interface UnifiedExactRenderTemporalContext {
+	readonly pictureCadence?: SequencePictureCadenceVersion;
 	readonly sampleStart: number;
 	readonly sampleDuration: number;
 	readonly sampleRate: number;
