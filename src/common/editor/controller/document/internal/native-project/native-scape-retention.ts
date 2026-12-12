@@ -23,6 +23,8 @@ export async function retainNativeScapeArchive(
 		createSink?: () => Promise<RetentionSink>;
 	}>,
 ): Promise<NativeRetainedScapeArchive> {
+	const assertActive = () => { request.signal.throwIfAborted(); request.assertCurrent(); };
+	assertActive();
 	if (input instanceof Blob) return { projectId: request.projectId, archive: input, manifest: request.manifest };
 	const createSink = request.createSink ?? (async () => {
 		const { createTemporaryFileSink } = await import('../../../../storage/temporary-export-sink.ts');
@@ -38,25 +40,23 @@ export async function retainNativeScapeArchive(
 		if (projectCopySourceId) await runtime.fileService?.releaseOriginalFile?.(projectCopySourceId);
 	};
 	try {
+		assertActive();
 		if (isDesktopScapeArchiveByteSource(input)) projectCopySourceId = await runtime.fileService?.protectProjectCopySource?.(input);
+		assertActive();
 		if (!sink.persistent) await confirmFileSizeWarning(input.size, SCAPE_WEB_CORE_BLOB_MAXIMUM_BYTES, 'Scape archive retention', {
 			signal: request.signal, assertCurrent: request.assertCurrent, confirmFileSizeWarning: runtime.confirmFileSizeWarning,
 		});
-		request.signal.throwIfAborted();
-		request.assertCurrent();
+		assertActive();
 		let offset = 0;
 		while (offset < input.size) {
-			request.signal.throwIfAborted();
-			request.assertCurrent();
+			assertActive();
 			const bytes = await input.read({ offset, length: Math.min(input.maximumReadBytes, input.size - offset), signal: request.signal });
-			request.signal.throwIfAborted();
-			request.assertCurrent();
+			assertActive();
 			await sink.write(bytes);
 			offset += bytes.byteLength;
 		}
 		const archive = await sink.close(runtime.scapeMimeType);
-		request.signal.throwIfAborted();
-		request.assertCurrent();
+		assertActive();
 		if (offset !== input.size || archive.size !== input.size) {
 			throw new Error('The retained archive does not match the original byte count.');
 		}

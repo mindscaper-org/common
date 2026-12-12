@@ -69,7 +69,6 @@ export function createNativeProjectService(runtime: NativeProjectServiceRuntime)
 	let client = runtime.initialAup4Client ?? null;
 	let environment: Aup4Environment | null = null;
 	let initialization: Promise<Aup4Environment> | null = null;
-	let clientDisposed = false;
 	const futureScapeArchives = new Map<string, NativeRetainedScapeArchive>();
 	const {
 		assertNotDisposed, assertOwnership, beginImport, beginProjectTask, beginSave,
@@ -139,10 +138,7 @@ export function createNativeProjectService(runtime: NativeProjectServiceRuntime)
 			if (failures.length) throw new AggregateError(failures, 'Retained project archive cleanup failed.');
 		}
 		finally {
-			if (activeClient && !clientDisposed) {
-				clientDisposed = true;
-				await Promise.resolve(activeClient.dispose?.());
-			}
+			await activeClient?.dispose?.();
 		}
 	}
 
@@ -224,11 +220,15 @@ export function createNativeProjectService(runtime: NativeProjectServiceRuntime)
 					preserveScapeOpenRequest: true,
 					transient: imported.readOnly,
 				});
+				if (retained) {
+					assertNotDisposed();
+					runtime.lifetime.assertActive();
+					futureScapeArchives.set(imported.project.id, retained);
+				}
 			} catch (error) {
 				await retained?.cleanup?.();
 				throw error;
 			}
-			if (retained) futureScapeArchives.set(imported.project.id, retained);
 			await retireClosedScapeArchives();
 			if (imported.publicationCommitted !== true) {
 				signal.throwIfAborted();
