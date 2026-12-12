@@ -143,7 +143,10 @@ export function parseAafDocument(bytes: Uint8Array): TimelineInterchangeDocument
 		const rate = slotRate(slot);
 		const timecode = segment.classCode === 0x14 ? segment : segment.classCode === 0x0f ? file.refs(segment, 0x1001).find(item => item.classCode === 0x14) : undefined;
 		if (timecode) {
-			sequenceRate = rate; startFrameCount = nonNegative(file.integer(timecode, 0x1501), 'timecode start'); dropFrame = file.integer(timecode, 0x1503) !== 0; continue;
+			sequenceRate = rate;
+			startFrameCount = file.integer(timecode, 0x1501);
+			dropFrame = file.integer(timecode, 0x1503) !== 0;
+			continue;
 		}
 		if (!soundKinds.has(kind(segment))) { issue('track-kind-omitted', 'Only AAF audio tracks are imported.', 'omitted', { kind: kind(segment) }); continue; }
 		const clips: TimelineInterchangeClip[] = [];

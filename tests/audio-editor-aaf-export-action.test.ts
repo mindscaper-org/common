@@ -6,7 +6,10 @@ import { createExportActionGroup } from '../src/common/editor/controller/export/
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createAudioSource, createAudioClip, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { parseAafDocument } from '../src/common/editor/aaf-import.ts';
+import { buildTimelineInterchangeProject } from '../src/common/editor/timeline-interchange-project.ts';
 import { inspectWavBlobPcm } from '../src/common/editor/wav-import.js';
+import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
+import { createFramescaperProject } from '../src/framescaper/editor-project.ts';
 
 function fixture() {
 	const source = createAudioSource({ id: 'voice', storageKey: 'pcm-voice', name: 'Voice.wav', sampleRate: 48_000, frameCount: 48_000, channelCount: 1 });
@@ -32,6 +35,31 @@ test('Export Other AAF embeds readable PCM and publishes its report through the 
 	assert.ok(document.media[0]!.blob);
 	const audio = await inspectWavBlobPcm(document.media[0]!.blob);
 	assert.equal(audio.frameCount, 48_000); assert.equal(audio.channelCount, 1);
+});
+
+test('a Framescaper AAF with negative drop-frame sequence timecode reopens at the same origin', async () => {
+	const base = fixture();
+	const startTimecode = { negative: true, hours: 1, minutes: 0, seconds: 0, frames: 0 };
+	const rate = { num: 30_000, den: 1_001 };
+	const project = createFramescaperProject(PROFILE, {
+		id: base.id, title: base.title, sampleRate: base.sampleRate, sources: base.sources, clips: base.clips, tracks: base.tracks,
+		primarySequenceId: 'programme', sequences: [{ id: 'programme', name: 'Programme', trackIds: ['a'],
+			rate, startTimecode, dropFrame: true }],
+	});
+	const actions = createExportActionGroup({ getProject: () => project, state: {}, persistSetting: () => undefined, handleExportAction: () => undefined,
+		store: { loadMediaAsset: async () => null, async *readSourceChunks() { yield [new Float32Array(48_000)]; } },
+	});
+	const exported = await actions.exportAaf();
+	assert.ok(exported);
+	const document = parseAafDocument(exported.bytes);
+	assert.equal(document.startFrameCount, -107_892);
+	assert.deepEqual(document.rate, rate);
+	assert.equal(document.dropFrame, true);
+	assert.deepEqual(document.tracks[0]?.clips[0]?.start, { num: 1, den: 2 });
+	let id = 0;
+	const { project: imported } = buildTimelineInterchangeProject(document, { createStableId: prefix => `${prefix}-${++id}` });
+	assert.ok(Array.isArray(imported.sequences));
+	assert.deepEqual(imported.sequences[0]?.startTimecode, startTimecode);
 });
 
 test('AAF staging excludes inaudible sources under the same solo projection as the writer', async () => {
