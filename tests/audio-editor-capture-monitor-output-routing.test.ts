@@ -175,16 +175,43 @@ test('the existing listening volume remains upstream of the context-local speake
 	await lease.dispose();
 });
 
-test('unmonitored source-rate capture subscribes to no output changes', async () => {
+test('unmonitored source-rate capture leaves the speaker route alone', async () => {
 	const shared = sharedContext();
 	const owned = ownedContext();
 	const lease = await acquireFramescaperCaptureAudioContext(shared, 44_100, () => owned, { monitoring: false });
-	assert.equal(owned.sinkId, 'speakers-a');
 	assert.equal(shared.listeners.size, 0);
 	assert.equal(owned.outputs.length, 0);
 	shared.select('speakers-b');
-	assert.deepEqual(owned.calls, ['speakers-a']);
+	assert.deepEqual(owned.calls, []);
 	await lease.dispose();
+});
+
+test('unmonitored microphone capture starts while the selected speaker route is held', async () => {
+	const shared = sharedContext();
+	const speaker = deferred();
+	const owned = ownedContext(() => speaker.promise);
+	const chunks: number[][] = [];
+	let request: FramescaperWorkletRecordingControllerOptions | undefined;
+	let started = false;
+	const recording = createFramescaperBrowserAudioRecorder({
+		role: 'microphone', context: shared, createAudioContext: () => owned,
+		track: { getSettings: () => ({ sampleRate: 44_100, channelCount: 1 }) }, stream: {},
+		monitoring: false, MediaStreamTrackProcessor: null,
+		recordingControllerFactory: options => {
+			request = options;
+			return { start() { started = true; }, pause() {}, resume() {}, async stop() {}, async detach() {} };
+		},
+		onChunk: chunk => { chunks.push(Array.from(chunk.channels[0] ?? [])); },
+	}).then(async recorder => { await recorder.start(); return recorder; });
+	await settle();
+	const observed = { started, speakerRequests: [...owned.calls] };
+	speaker.resolve();
+	const recorder = await recording;
+	assert.ok(request);
+	await request.onChunk({ frameStart: 0, frames: 2, channels: [Float32Array.of(.25, .5)] });
+	await recorder.dispose();
+	assert.deepEqual({ ...observed, chunks, closed: owned.closeCount },
+		{ started: true, speakerRequests: [], chunks: [[.25, .5]], closed: 1 });
 });
 
 test('capture without monitoring still starts when its output device disappears', async () => {

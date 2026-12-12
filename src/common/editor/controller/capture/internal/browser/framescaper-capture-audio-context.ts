@@ -39,22 +39,20 @@ export async function acquireFramescaperCaptureAudioContext(
 	let disposal: Promise<void> | null = null;
 	let releaseOutput = () => {};
 	const dispose = (): Promise<void> => disposal ??= closeOwnedContext(releaseOutput, context);
-	const requireOutput = options.monitoring !== false;
-	const settleRouting = async (routing: ReturnType<typeof followCaptureOutput>): Promise<void> => {
-		try { await routing.settle(); }
-		catch (error) { if (requireOutput) throw error; }
-	};
 	try {
 		if (context.sampleRate !== sampleRate) {
 			throw new Error('Capture AudioWorklet context must retain the source track sample rate.');
 		}
-		const output = requireOutput && shared.addEventListener && shared.removeEventListener
-			? createMonitorOutput(context) : null;
+		if (options.monitoring === false) {
+			await context.resume();
+			return { context, dispose };
+		}
+		const output = shared.addEventListener && shared.removeEventListener ? createMonitorOutput(context) : null;
 		const routing = followCaptureOutput(shared, context, output, options.onWarning);
 		releaseOutput = routing.dispose;
-		await settleRouting(routing);
+		await routing.settle();
 		await context.resume();
-		await settleRouting(routing);
+		await routing.settle();
 		routing.activate();
 		return { context, ...(output ? { monitorDestination: output.node } : {}), dispose };
 	} catch (error) {
