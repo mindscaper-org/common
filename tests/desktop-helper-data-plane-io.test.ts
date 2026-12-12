@@ -3,13 +3,13 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { EventEmitter, once } from 'node:events';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, open, readFile, rm, writeFile, type FileHandle } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { MessageChannel } from 'node:worker_threads';
 
-import type { HelperDataPlaneBinding } from '../desktop/helper-data-plane.ts';
+import { HELPER_DATA_CHUNK_MAXIMUM_BYTES, type HelperDataPlaneBinding } from '../desktop/helper-data-plane.ts';
 import {
 	HelperDataPlaneInputSender,
 	type HelperDataPlaneInputReservation,
@@ -17,6 +17,7 @@ import {
 import {
 	receiveHelperDataPlaneFile,
 	receiveHelperDataPlaneInputStream,
+	receiveHelperDataPlaneReservedFile,
 	sendHelperDataPlaneFile,
 	type HelperDataPlaneIoPort,
 } from '../desktop/helper-data-plane-io.ts';
@@ -168,6 +169,75 @@ test('a closed peer settles an incomplete data-plane receive', async () => {
 	}
 });
 
+test('a closed peer interrupts a held native input write', async () => {
+	const { port1, port2 } = new MessageChannel();
+	const sender = new HelperDataPlaneInputSender(LIVE_INPUT);
+	const entered = deferred<void>();
+	const write = deferred<void>();
+	const abort = new AbortController();
+	let aborted = 0;
+	const closed = once(port2, 'close');
+	const received = receiveHelperDataPlaneInputStream({
+		reservation: LIVE_INPUT, port: port2, signal: abort.signal,
+		sink: {
+			write() { entered.resolve(); return write.promise; },
+			complete() {},
+			abort() { aborted += 1; write.resolve(); },
+		},
+	});
+	const settled = Promise.allSettled([received]);
+	try {
+		port1.postMessage(sender.createChunk(Uint8Array.of(7)));
+		await entered.promise;
+		port1.close();
+		await closed;
+		assert.equal(await remainsPending(settled), false);
+		await assert.rejects(received, /closed/iu);
+		assert.equal(aborted, 1);
+	} finally {
+		abort.abort();
+		port1.close();
+		await settled;
+	}
+});
+
+test('peer closure preserves an authenticated trailer while the native sink completes', async () => {
+	const { port1, port2 } = new MessageChannel();
+	const sender = new HelperDataPlaneInputSender(LIVE_INPUT);
+	const entered = deferred<void>();
+	const finish = deferred<void>();
+	let aborted = 0;
+	const closed = once(port2, 'close');
+	const received = receiveHelperDataPlaneInputStream({
+		reservation: LIVE_INPUT, port: port2,
+		sink: {
+			write() {},
+			complete() { entered.resolve(); return finish.promise; },
+			abort() { aborted += 1; },
+		},
+	});
+	const settled = Promise.allSettled([received]);
+	try {
+		const acknowledged = once(port1, 'message');
+		port1.postMessage(sender.createChunk(Uint8Array.of(7)));
+		const [acknowledgement] = await acknowledged as [unknown];
+		sender.acceptAck(acknowledgement);
+		const trailer = sender.complete();
+		port1.postMessage(trailer);
+		port1.close();
+		await closed;
+		assert.equal(await remainsPending(settled), true);
+		await entered.promise;
+		finish.resolve();
+		assert.equal((await received).sha256, trailer.sha256);
+		assert.equal(aborted, 0);
+	} finally {
+		port1.close();
+		finish.resolve();
+		await settled;
+	}
+});
+
 test('a data-plane receiver preserves a completion sent immediately before peer close', async (context) => {
 	const directory = await mkdtemp(join(tmpdir(), 'framescaper-plane-close-'));
 	context.after(() => rm(directory, { recursive: true, force: true }));
@@ -243,6 +313,139 @@ test('local cancellation joins one native sink abort and preserves the cancellat
 		await settled;
 	}
 });
+
+for (const mode of ['exact', 'reserved'] as const) {
+	test(`a cancelled ${mode} file receive removes its spool after sync`, async (context) => {
+		const directory = await mkdtemp(join(tmpdir(), 'framescaper-plane-sync-cancel-'));
+		context.after(() => rm(directory, { recursive: true, force: true }));
+		const source = join(directory, 'source.bin');
+		const destination = join(directory, 'destination.bin');
+		const bytes = Buffer.of(7);
+		await writeFile(source, bytes);
+		const prototype = await fileHandlePrototype(source);
+		const sync = prototype.sync;
+		const entered = deferred<void>();
+		const release = deferred<void>();
+		context.mock.method(prototype, 'sync', async function (this: FileHandle) {
+			entered.resolve();
+			await release.promise;
+			await sync.call(this);
+		});
+		const [host, helper] = portPair();
+		const abort = new AbortController();
+		const transfer = binding('helper-to-host', bytes);
+		const request = { port: helper, path: destination, signal: abort.signal };
+		const received = mode === 'exact' ? receiveHelperDataPlaneFile({ ...request, binding: transfer })
+			: receiveHelperDataPlaneReservedFile({ ...request, reservation: {
+				dataPlaneVersion: 1, transport: 'message-port', streamId: transfer.streamId,
+				direction: 'helper-to-host', exactByteLength: 1, maximumByteLength: 1,
+				maximumChunkBytes: transfer.maximumChunkBytes, maximumInFlightChunks: transfer.maximumInFlightChunks,
+			} });
+		const settled = Promise.allSettled([received]);
+		try {
+			host.postMessage({ dataPlaneVersion: 1, type: 'chunk', streamId: transfer.streamId,
+				sequence: 0, offset: 0, bytes: Uint8Array.from(bytes) });
+			host.postMessage({ ...completion(transfer), dataPlaneVersion: 1, type: 'complete' });
+			await entered.promise;
+			abort.abort();
+			release.resolve();
+			await assert.rejects(received, { name: 'AbortError' });
+			await assert.rejects(readFile(destination), { code: 'ENOENT' });
+		} finally {
+			release.resolve();
+			await settled;
+		}
+	});
+}
+
+test('sending a short exact file sizes its scratch buffer to the file', async (context) => {
+	const directory = await mkdtemp(join(tmpdir(), 'framescaper-plane-send-buffer-'));
+	context.after(() => rm(directory, { recursive: true, force: true }));
+	const source = join(directory, 'source.bin');
+	const bytes = Buffer.of(7);
+	await writeFile(source, bytes);
+	const [host, helper] = acknowledgingPorts();
+	const allocate = Buffer.allocUnsafe;
+	const sizes: number[] = [];
+	context.mock.method(Buffer, 'allocUnsafe', (size: number) => {
+		sizes.push(size);
+		return allocate(size);
+	});
+	const transfer = binding('host-to-helper', bytes, HELPER_DATA_CHUNK_MAXIMUM_BYTES);
+	assert.deepEqual(await sendHelperDataPlaneFile({ binding: transfer, port: host, path: source }), completion(transfer));
+	assert.equal(Math.max(...sizes), bytes.byteLength);
+	assert.equal(typeOf(helper.messages[0]), 'ack');
+});
+
+test('a file sender posts only cancellation when a held read returns after abort', async (context) => {
+	const directory = await mkdtemp(join(tmpdir(), 'framescaper-plane-send-abort-'));
+	context.after(() => rm(directory, { recursive: true, force: true }));
+	const source = join(directory, 'source.bin');
+	await writeFile(source, BYTES);
+	const prototype = await fileHandlePrototype(source);
+	const read: PositionalRead = prototype.read;
+	const entered = deferred<void>();
+	const release = deferred<void>();
+	context.mock.method(prototype, 'read', async function (this: FileHandle, buffer: Uint8Array,
+		offset: number, length: number, position: number) {
+		entered.resolve();
+		await release.promise;
+		return read.call(this, buffer, offset, length, position);
+	});
+	const [host] = portPair();
+	const abort = new AbortController();
+	const sent = sendHelperDataPlaneFile({ binding: binding('host-to-helper'), port: host, path: source, signal: abort.signal });
+	await entered.promise;
+	abort.abort();
+	release.resolve();
+	await assert.rejects(sent, { name: 'AbortError' });
+	assert.deepEqual(host.messages.map(typeOf), ['cancel']);
+});
+
+test('a file sender fills its chunk across short reads and rejects genuine truncation', async (context) => {
+	const directory = await mkdtemp(join(tmpdir(), 'framescaper-plane-short-read-'));
+	context.after(() => rm(directory, { recursive: true, force: true }));
+	const source = join(directory, 'source.bin');
+	const bytes = Buffer.of(1, 2, 3, 4);
+	await writeFile(source, bytes);
+	const prototype = await fileHandlePrototype(source);
+	const read: PositionalRead = prototype.read;
+	let truncated = false;
+	context.mock.method(prototype, 'read', function (this: FileHandle, buffer: Uint8Array,
+		offset: number, length: number, position: number) {
+		const admitted = position === 0 ? 2 : truncated ? 0 : length;
+		return read.call(this, buffer, offset, admitted, position);
+	});
+	const transfer = binding('host-to-helper', bytes, bytes.byteLength);
+	const [host] = acknowledgingPorts();
+	assert.deepEqual(await sendHelperDataPlaneFile({ binding: transfer, port: host, path: source }), completion(transfer));
+	assert.deepEqual(host.messages.map(typeOf), ['chunk', 'complete']);
+	truncated = true;
+	const [truncatedHost] = portPair();
+	await assert.rejects(sendHelperDataPlaneFile({ binding: transfer, port: truncatedHost, path: source }), /ended before/iu);
+	assert.deepEqual(truncatedHost.messages.map(typeOf), ['cancel']);
+});
+
+type PositionalRead = (this: FileHandle, buffer: Uint8Array, offset: number, length: number, position: number)
+	=> Promise<{ bytesRead: number }>;
+
+async function fileHandlePrototype(path: string): Promise<Pick<FileHandle, 'read' | 'sync'>> {
+	const handle = await open(path, 'r');
+	const prototype = Object.getPrototypeOf(handle) as Pick<FileHandle, 'read' | 'sync'>;
+	await handle.close();
+	return prototype;
+}
+
+function acknowledgingPorts() {
+	const [host, helper] = portPair();
+	helper.on('message', ({ data }: { data: unknown }) => {
+		if (typeOf(data) !== 'chunk') return;
+		const chunk = data as { streamId: string; sequence: number; offset: number; bytes: Uint8Array };
+		helper.postMessage({ dataPlaneVersion: 1, type: 'ack', streamId: chunk.streamId,
+			sequence: chunk.sequence, receivedBytes: chunk.offset + chunk.bytes.byteLength });
+	});
+	return [host, helper] as const;
+}
 
 function binding(
 	direction: HelperDataPlaneBinding['direction'],

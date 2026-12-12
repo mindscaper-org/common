@@ -5,7 +5,6 @@
 import { open, rm } from 'node:fs/promises';
 
 import {
-	HELPER_DATA_CHUNK_MAXIMUM_BYTES,
 	HELPER_DATA_IN_FLIGHT_CHUNKS_MAXIMUM,
 	HELPER_DATA_PLANE_VERSION,
 	HelperDataPlaneReceiver,
@@ -93,6 +92,7 @@ export async function receiveHelperDataPlaneFile(
 				if (write.bytesWritten !== message.bytes.byteLength) {
 					throw new Error('A helper data-plane spool write was incomplete.');
 				}
+				request.signal?.throwIfAborted();
 				request.port.postMessage(acknowledgement);
 				continue;
 			}
@@ -103,6 +103,7 @@ export async function receiveHelperDataPlaneFile(
 			await handle.sync();
 			await handle.close();
 			handle = null;
+			request.signal?.throwIfAborted();
 			completed = true;
 			return completion;
 		}
@@ -144,13 +145,16 @@ export async function receiveHelperDataPlaneInputStream(request: Readonly<{
 		catch (error) { peer.abort(error); return; }
 		peer.abort(abortError('The live helper input sender cancelled its stream.'));
 	});
+	// The sender must receive the chunk ACK before sending its trailer. A peer
+	// close during a write cannot be an orderly completion of that chunk.
+	const writeSignal = AbortSignal.any([signal, inbox.closed]);
 	try {
 		for (;;) {
 			const message = await inbox.next(signal);
 			if (message.type === 'chunk') {
 				const admitted = receiver.acceptChunk(message);
-				await awaitNativeSink(() => request.sink.write(admitted.message.bytes), signal);
-				signal.throwIfAborted();
+				await awaitNativeSink(() => request.sink.write(admitted.message.bytes), writeSignal);
+				writeSignal.throwIfAborted();
 				request.port.postMessage(admitted.ack);
 				continue;
 			}
@@ -191,6 +195,7 @@ async function awaitNativeSink(
 	});
 	const writing = Promise.resolve().then(() => { signal.throwIfAborted(); return operation(); });
 	try { await Promise.race([writing, aborted]); }
+	catch (error) { signal.throwIfAborted(); throw error; }
 	finally { removeAbort(); }
 }
 
@@ -222,6 +227,7 @@ export async function receiveHelperDataPlaneReservedFile(
 				if (write.bytesWritten !== message.bytes.byteLength) {
 					throw new Error('A reserved helper output spool write was incomplete.');
 				}
+				request.signal?.throwIfAborted();
 				request.port.postMessage(acknowledgement);
 				continue;
 			}
@@ -232,6 +238,7 @@ export async function receiveHelperDataPlaneReservedFile(
 			await handle.sync();
 			await handle.close();
 			handle = null;
+			request.signal?.throwIfAborted();
 			completed = true;
 			return completion;
 		}
@@ -271,18 +278,19 @@ export async function sendHelperDataPlaneFile(
 			throw new Error('A helper data-plane source does not match its exact bound byte length.');
 		}
 		const sender = new HelperDataPlaneSender(binding);
-		const maximumChunkBytes = Math.min(
-			binding.maximumChunkBytes,
-			HELPER_DATA_CHUNK_MAXIMUM_BYTES,
-		);
-		const buffer = Buffer.allocUnsafe(Math.max(1, maximumChunkBytes));
+		const buffer = Buffer.allocUnsafe(Math.min(binding.byteLength, binding.maximumChunkBytes));
 		let offset = 0;
 		while (offset < binding.byteLength) {
 			request.signal?.throwIfAborted();
 			const length = Math.min(buffer.byteLength, binding.byteLength - offset);
-			const read = await handle.read(buffer, 0, length, offset);
-			if (read.bytesRead !== length) {
-				throw new Error('A helper data-plane source ended before its exact byte length.');
+			let filled = 0;
+			while (filled < length) {
+				const { bytesRead } = await handle.read(buffer, filled, length - filled, offset + filled);
+				request.signal?.throwIfAborted();
+				if (bytesRead === 0) {
+					throw new Error('A helper data-plane source ended before its exact byte length.');
+				}
+				filled += bytesRead;
 			}
 			const message = sender.createChunk(new Uint8Array(buffer.buffer, buffer.byteOffset, length));
 			// Electron reserves the transfer list for MessagePorts, so file chunks use structured clone.
@@ -295,6 +303,7 @@ export async function sendHelperDataPlaneFile(
 			sender.acceptAck(acknowledgement);
 			offset += length;
 		}
+		request.signal?.throwIfAborted();
 		const complete = sender.complete();
 		request.port.postMessage(complete);
 		return Object.freeze({
@@ -342,6 +351,7 @@ export async function sendHelperDataPlaneReservedFile(
 
 class PortInbox {
 	readonly #port: HelperDataPlaneIoPort;
+	readonly #closed = new AbortController();
 	readonly #listener: (event: unknown) => void;
 	readonly #closeListener: () => void;
 	readonly #cancel?: (message: HelperDataPlaneCancelMessage) => void;
@@ -376,12 +386,15 @@ class PortInbox {
 		this.#closeListener = () => {
 			// A sender may close right after posting its trailer. Drain already received messages.
 			this.#failure ??= new Error('The helper data-plane peer closed its port.');
+			this.#closed.abort(this.#failure);
 			this.#rejectWaiters(this.#failure);
 		};
 		port.on('message', this.#listener);
 		port.on('close', this.#closeListener);
 		port.start?.();
 	}
+
+	get closed(): AbortSignal { return this.#closed.signal; }
 
 	next(signal?: AbortSignal): Promise<HelperDataPlaneMessage> {
 		if (this.#disposed) return Promise.reject(this.#failure ?? new Error('The helper data-plane port is closed.'));
