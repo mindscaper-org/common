@@ -83,6 +83,7 @@ export function createProjectBinPreviewService(
 	let previewStartFrame = 0;
 	let previewEndFrame = 0;
 	let previewClipIds: readonly string[] = [];
+	let pendingStart: object | null = null;
 
 	return Object.freeze({
 		playPauseProjectBinClip,
@@ -101,14 +102,21 @@ export function createProjectBinPreviewService(
 		const videoClip = itemClips.find((candidate) => candidate.kind === 'video') ?? null;
 		const audioClip = itemClips.find((candidate) => candidate.kind !== 'video') ?? (videoClip ? null : clip);
 		const active = dependencies.getPreview();
-		if (dependencies.previewBlocked?.() && !(active?.clipId === clipId && active.state === 'playing')) {
-			throw new DOMException('Project Bin playback is blocked while the editor is busy.', 'AbortError');
-		}
+		if (!(active?.clipId === clipId && active.state === 'playing')) assertPreviewAvailable();
 		if (active?.clipId === clipId) return toggleActivePreview(active, Boolean(videoClip) && !active.audioSourceId, project);
 
-		await stopProjectBinPreview();
 		const projectToken = dependencies.captureProject();
+		const start = {};
+		pendingStart = start;
+		try {
+			await retirePreview();
+			if (pendingStart !== start) throw new DOMException('Project Bin playback was retired before starting.', 'AbortError');
+		} finally {
+			if (pendingStart === start) pendingStart = null;
+		}
+		dependencies.lifetime.assertActive();
 		dependencies.assertProject(projectToken);
+		assertPreviewAvailable();
 		dependencies.retireTimelinePlayback();
 		if (videoClip && !audioClip) {
 			playbackRequested = true;
@@ -163,6 +171,7 @@ export function createProjectBinPreviewService(
 			await dependencies.prepareTimePitchCaches?.({ ...project, clips: [...project.clips, ...projectBinClips(project)] },
 				task.signal, { clipIds: previewClipIds });
 			assertCurrent(task, projectToken);
+			assertPreviewAvailable();
 			await previewEngine.play();
 			assertCurrent(task, projectToken);
 			if (videoClip) {
@@ -207,6 +216,7 @@ export function createProjectBinPreviewService(
 			await dependencies.prepareTimePitchCaches?.({ ...project, clips: [...project.clips, ...projectBinClips(project)] },
 				task.signal, { clipIds: previewClipIds });
 			assertCurrent(task, projectToken);
+			assertPreviewAvailable();
 			previewEngine?.setPlayRange?.({ startFrame: previewStartFrame, endFrame: previewEndFrame });
 			if (active.state === 'stopped') previewEngine?.seek?.(previewStartFrame);
 			await previewEngine?.play();
@@ -230,7 +240,12 @@ export function createProjectBinPreviewService(
 		if (expected && dependencies.getPreview() === expected) await stopProjectBinPreview();
 	}
 
-	async function stopProjectBinPreview(
+	function stopProjectBinPreview(options?: Readonly<{ dispose?: boolean }>): Promise<boolean> {
+		pendingStart = null;
+		return retirePreview(options);
+	}
+
+	async function retirePreview(
 		{ dispose = false }: Readonly<{ dispose?: boolean }> = {},
 	): Promise<boolean> {
 		playbackRequested = false;
@@ -272,5 +287,11 @@ export function createProjectBinPreviewService(
 	function assertCurrent(task: EditorTaskScope, projectToken: EditorProjectToken): void {
 		task.assertCurrent();
 		dependencies.assertProject(projectToken);
+	}
+
+	function assertPreviewAvailable(): void {
+		if (dependencies.previewBlocked?.()) {
+			throw new DOMException('Project Bin playback is blocked while the editor is busy.', 'AbortError');
+		}
 	}
 }

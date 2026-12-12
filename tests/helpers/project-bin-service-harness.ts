@@ -27,6 +27,7 @@ interface HarnessOptions {
 	readonly previewEngine?: ReturnType<typeof createPreviewEngine>;
 	readonly createPreviewEngine?: ProjectBinServiceDependencies['createPreviewEngine'];
 	readonly editingBlocked?: () => boolean;
+	readonly previewBlocked?: () => boolean;
 	readonly getPositionFrames?: ProjectBinServiceDependencies['getPositionFrames'];
 	readonly playbackState?: string;
 	readonly visualMediaUrl?: string | null;
@@ -101,6 +102,7 @@ export function createHarness(initialProject: ProjectBinProject, options: Harnes
 		getPreview: () => preview,
 		setPreview: (value) => { preview = value; },
 		editingBlocked: options.editingBlocked ?? (() => false),
+		previewBlocked: options.previewBlocked,
 		commit: (command, selection) => { commits.push({ command, selection }); },
 		updateSelection: (command) => {
 			selectionCommands.push(command);
