@@ -19,7 +19,7 @@
  */
 
 import { resolveVideoBurnInFontChoice } from './video-burn-in-font-subsets.ts';
-import { fitBurnInTexts } from './video-caption-line-wrap.ts';
+import { fitBurnInTexts, type VideoBurnInTextLayout } from './video-caption-line-wrap.ts';
 
 /**
  * The bottom band captions stay out of, as a fraction of canvas height.
@@ -111,6 +111,10 @@ interface SourceCue {
 	readonly title: string;
 }
 
+export interface VideoBurnInLayoutOptions {
+	readonly stackOverlappingCues?: boolean;
+}
+
 /**
  * The burn-in stage for one delivery, or null when nothing is burned in.
  *
@@ -126,6 +130,7 @@ export function resolveVideoBurnInStage(
 	cues: readonly SourceCue[],
 	canvas: BurnInCanvas,
 	sampleRate: number,
+	options: VideoBurnInLayoutOptions = {},
 ): VideoBurnInStage | null {
 	if (!Number.isSafeInteger(sampleRate) || sampleRate < 1) {
 		throw new RangeError('A burn-in stage needs the project sample rate its cues are counted in.');
@@ -161,13 +166,15 @@ export function resolveVideoBurnInStage(
 	);
 
 	const bottomMarginPx = Math.round(height * VIDEO_BURN_IN_TITLE_SAFE_FRACTION);
+	const fitsStack = options.stackOverlappingCues === true
+		? createCaptionStackFit(drawn, height - bottomMarginPx) : undefined;
 	const layout = fitBurnInTexts(drawn.map(cue => burnInText(cue.title)), safeWidth,
-		height - 2 * bottomMarginPx, VIDEO_BURN_IN_MINIMUM_FONT_SIZE, preferredFontSize);
+		height - 2 * bottomMarginPx, VIDEO_BURN_IN_MINIMUM_FONT_SIZE, preferredFontSize, fitsStack);
 	const { fontSizePx, lineSpacingPx } = layout;
 	return Object.freeze({
 		fontSizePx,
 		bottomMarginPx,
-		boxBorderPx: Math.max(2, Math.round(fontSizePx * 0.25)),
+		boxBorderPx: videoBurnInBoxBorder(fontSizePx),
 		lineSpacingPx,
 		cues: Object.freeze(drawn.map((cue, index) => {
 			const text = layout.texts[index]!;
@@ -182,6 +189,39 @@ export function resolveVideoBurnInStage(
 			});
 		})),
 	});
+}
+
+export function videoBurnInCueBoxHeight(
+	lineCount: number, style: Pick<VideoBurnInStage, 'fontSizePx' | 'lineSpacingPx' | 'boxBorderPx'>,
+): number {
+	return lineCount * (style.fontSizePx + style.lineSpacingPx) + 2 * style.boxBorderPx;
+}
+
+function createCaptionStackFit(cues: readonly SourceCue[], textBottom: number) {
+	const events = cues.flatMap(({ startFrame, endFrame }, index) => [
+		{ frame: startFrame, index, direction: 1 }, { frame: endFrame, index, direction: -1 },
+	]).sort((a, b) => a.frame - b.frame || a.direction - b.direction);
+	return ({ texts, fontSizePx, lineSpacingPx }: VideoBurnInTextLayout): boolean => {
+		const boxBorderPx = videoBurnInBoxBorder(fontSizePx);
+		const style = { fontSizePx, lineSpacingPx, boxBorderPx };
+		const heights = texts.map(text => videoBurnInCueBoxHeight(text.split('\n').length, style));
+		// The raster lifts the text above the bottom margin and lets its box extend into that margin.
+		const maximumHeight = textBottom + boxBorderPx;
+		let height = 0;
+		for (const { index, direction } of events) {
+			height += direction * heights[index]!;
+			if (height <= maximumHeight) continue;
+			if (fontSizePx === VIDEO_BURN_IN_MINIMUM_FONT_SIZE) {
+				throw new RangeError('Overlapping captions are too tall for the video canvas at its minimum font size.');
+			}
+			return false;
+		}
+		return true;
+	};
+}
+
+function videoBurnInBoxBorder(fontSizePx: number): number {
+	return Math.max(2, Math.round(fontSizePx * 0.25));
 }
 
 /** Whether any two burned cues are on screen at once, which the report says out loud. */

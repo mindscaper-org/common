@@ -85,11 +85,18 @@ function wrapPreparedText(
 	}).join('\n');
 }
 
+export interface VideoBurnInTextLayout {
+	readonly fontSizePx: number;
+	readonly lineSpacingPx: number;
+	readonly texts: readonly string[];
+}
+
 /** Keep every wrapped line inside the title-safe height while retaining the readable floor. */
 export function fitBurnInTexts(
 	texts: readonly string[], maximumWidth: number, maximumHeight: number,
 	minimumFontSize: number, preferredFontSize: number,
-): Readonly<{ fontSizePx: number; lineSpacingPx: number; texts: readonly string[] }> {
+	fitsStack?: (layout: VideoBurnInTextLayout) => boolean,
+): VideoBurnInTextLayout {
 	const prepared = prepareTexts(texts);
 	const layout = (fontSizePx: number) => {
 		const lineSpacingPx = Math.round(fontSizePx * 0.25);
@@ -103,7 +110,8 @@ export function fitBurnInTexts(
 			return lines * lineHeight + (lines - 1) * lineSpacingPx
 				+ 2 * Math.max(2, Math.round(fontSizePx * 0.25)) <= maximumHeight;
 		});
-		return { fontSizePx, lineSpacingPx, texts: wrapped, fits };
+		const result = { fontSizePx, lineSpacingPx, texts: wrapped };
+		return { ...result, fits: fits && (fitsStack?.(result) ?? true) };
 	};
 	const preferred = layout(preferredFontSize);
 	if (preferred.fits) return preferred;
