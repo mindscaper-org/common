@@ -137,7 +137,7 @@ function SequenceTimingEditor({ project, view, disabled, controller, copy, run }
 			<EditorControlLabel>{copy.sequenceStartTimecode}</EditorControlLabel>
 			<input
 				type="text"
-				inputMode="numeric"
+				inputMode="text"
 				spellCheck="false"
 				key={startLabel}
 				defaultValue={startLabel}

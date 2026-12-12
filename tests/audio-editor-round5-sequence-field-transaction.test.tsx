@@ -48,6 +48,19 @@ test('sequence fields retain composition and invalid timecode admission', async 
 	} finally { await fixture.cleanup(); }
 });
 
+test('the start timecode field exposes a keyboard with separators and the sign', async () => {
+	const fixture = await mountSequenceFields();
+	try {
+		const input = fixture.field('timecode');
+		assert.equal(input.getAttribute('inputMode') ?? input.getAttribute('inputmode'), 'text');
+		await fixture.change(input, '-00:00:00:12');
+		await fixture.key(input, 'Enter');
+		assert.deepEqual(fixture.updates, [
+			{ startTimecode: { negative: true, hours: 0, minutes: 0, seconds: 0, frames: 12 } },
+		]);
+	} finally { await fixture.cleanup(); }
+});
+
 test('an equivalent start timecode canonicalizes the input without publishing an edit', async () => {
 	const fixture = await mountSequenceFields();
 	try {
