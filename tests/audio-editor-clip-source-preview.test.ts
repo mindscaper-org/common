@@ -6,10 +6,13 @@ import { createClipSourcePreviewProject, type ClipSourcePreviewProject } from '.
 import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import type { EngineProject } from '../src/common/editor/engine/types.ts';
 import { createEffect } from '../src/common/editor/effects.js';
+import { deferred } from './helpers/async-test-control.ts';
 
-function fixture(prepare: () => Promise<unknown> = async () => undefined, disposeEngine: () => Promise<void> = async () => undefined) {
+function fixture(prepare: () => Promise<unknown> = async () => undefined, disposeEngine: () => Promise<void> = async () => undefined, waitForOutput: () => Promise<void> = async () => undefined) {
 	const events: string[] = [];
 	let loaded: EngineProject | null = null;
+	let engineState = 'stopped';
+	let playGeneration = 0;
 	let stateListener: (state: string) => void = () => undefined;
 	let positionListener: (position: number) => void = () => undefined;
 	let timelineListener: (state: string) => void = () => undefined;
@@ -17,12 +20,19 @@ function fixture(prepare: () => Promise<unknown> = async () => undefined, dispos
 		sources: [{ id: 'source', kind: 'audio', sampleRate: 48_000, frameCount: 400, channelCount: 1 }],
 		clips: [{ id: 'clip', kind: 'audio', anchor: 'sample', timelineStartFrame: 1000, durationFrames: 100, sourceId: 'source', sourceStartFrame: 100, sourceDurationFrames: 200, pitchCents: 100, gain: 0.5, fadeInFrames: 10, fadeOutFrames: 20 }],
 	};
+	const updateState = (state: string) => { engineState = state; stateListener(state); };
 	const engine = {
 		loadProject: (next: EngineProject) => { loaded = next; events.push('load'); },
-		play: async () => { events.push('play'); stateListener('playing'); },
-		pause: () => { events.push('pause'); stateListener('paused'); },
-		stop: () => { events.push('stop'); stateListener('stopped'); },
-		seek: (frame: number) => { events.push(`seek:${String(frame)}`); positionListener(frame); return frame; },
+		getState: () => ({ state: engineState }),
+		play: async () => {
+			events.push('play');
+			const generation = ++playGeneration;
+			await waitForOutput();
+			if (playGeneration === generation) updateState('playing');
+		},
+		pause: () => { playGeneration += 1; events.push('pause'); updateState('paused'); },
+		stop: () => { playGeneration += 1; events.push('stop'); updateState('stopped'); },
+		seek: (frame: number) => { playGeneration += 1; events.push(`seek:${String(frame)}`); positionListener(frame); return frame; },
 		setLoop: (enabled: boolean) => { events.push(`loop:${String(enabled)}`); },
 		setPlayRange: () => undefined,
 		setSourceResolver: () => undefined,
@@ -150,6 +160,24 @@ test('Stop cancels source preparation while preserving source transport focus', 
 	await service.dispose();
 });
 
+
+test('seeking during Source Clip output readiness leaves an exact stopped cursor and permits Play', async t => {
+	const entered = deferred<void>();
+	const ready = deferred<void>();
+	const { service } = fixture(undefined, undefined, () => { entered.resolve(); return ready.promise; });
+	t.after(async () => { await service.dispose(); });
+	const playback = service.playPause('clip');
+	await entered.promise;
+	const preparationState = service.snapshot().state;
+	service.seek(136);
+	ready.resolve();
+	await playback;
+	assert.deepEqual({ preparationState, state: service.snapshot().state, frame: service.snapshot().positionFrame },
+		{ preparationState: 'loading', state: 'stopped', frame: 136 });
+	await service.playPause('clip');
+	assert.equal(service.snapshot().state, 'playing');
+	assert.equal(service.snapshot().positionFrame, 136);
+});
 
 test('repeated focus preserves playing state and refreshes edited source duration', async () => {
 	const { service, project, events } = fixture();

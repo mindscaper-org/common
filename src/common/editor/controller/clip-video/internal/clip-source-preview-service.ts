@@ -22,6 +22,7 @@ export interface ClipSourcePreviewSnapshot {
 export interface ClipSourcePreviewEngine {
 	loadProject(project: EngineProject, buffers: EngineSourceBufferInput, options: EngineLoadProjectOptions): unknown;
 	play(): Promise<unknown>;
+	getState?(): Readonly<{ state: string }>;
 	pause(): void;
 	stop(): void;
 	seek(frame: number): number;
@@ -170,9 +171,11 @@ export function createClipSourcePreviewService(dependencies: ClipSourcePreviewDe
 			const start = playRange?.startFrame ?? 0;
 			const end = playRange?.endFrame ?? snapshot.durationFrames;
 			engine.seek(originFrame + (savedPosition < start || savedPosition >= end ? start : savedPosition));
-			update({ state: 'playing' });
 			await engine.play();
-			if (isCurrent()) dependencies.assertProject(token);
+			if (!isCurrent()) return;
+			dependencies.assertProject(token);
+			const actual = engine.getState?.().state ?? 'playing';
+			update({ state: actual === 'playing' ? 'playing' : actual === 'paused' ? 'paused' : 'stopped' });
 		} catch (error) {
 			if (!isCurrent()) return;
 			engine?.pause();
