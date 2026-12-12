@@ -7,6 +7,7 @@ import { timelineImportIssue, timelineInterchangeMediaName, TIMELINE_INTERCHANGE
 import { fcpxmlChildWindows, fcpxmlVisibleMediaRange, type FcpxmlImportRanges, type FcpxmlImportWindows } from './fcpxml-import-ranges.ts';
 import { nativeInterchangePictureOrder } from './interchange-painter-order.ts';
 import { fcpxmlAudioComponentState, type FcpxmlAudioComponentState } from './fcpxml-import-audio-components.ts';
+import { isAudioEditorProjectSampleRate } from './project-sample-rate.ts';
 
 const ZERO = Object.freeze({ num: 0, den: 1 });
 const AUDIO_LAYOUT_CHANNELS = new Map([['mono', 1], ['stereo', 2], ['surround', 6]]);
@@ -95,10 +96,14 @@ export function parseFcpxmlTimeline(text: string): TimelineInterchangeDocument {
 						// Bare managed references have no filename, so keep the asset's authored name.
 						const bareReference = path === basename && !basename.includes('.');
 						const name = (!basename || bareReference) ? asset.attributes.name || basename : basename;
+						const assetSampleRate = Number(asset.attributes.audioRate);
+						const assetChannels = Number(asset.attributes.audioChannels);
 						media.set(mediaId, { id: mediaId, path, name, kind,
 							aliases: asset.attributes.name ? [asset.attributes.name] : [],
 							...(sourceFormat?.attributes.frameDuration ? { rate: divideRationals(1, xmlTime(sourceFormat.attributes.frameDuration)) } : kind === 'video' ? { rate } : {}),
 							...(asset.attributes.duration ? { duration: xmlTime(asset.attributes.duration) } : {}),
+							...(kind === 'audio' && isAudioEditorProjectSampleRate(assetSampleRate) ? { sampleRate: assetSampleRate } : {}),
+							...(kind === 'audio' && Number.isSafeInteger(assetChannels) && assetChannels > 0 ? { channelCount: assetChannels } : {}),
 							...(sourceFormat?.attributes.width ? { width: Number(sourceFormat.attributes.width) } : {}),
 							...(sourceFormat?.attributes.height ? { height: Number(sourceFormat.attributes.height) } : {}) });
 					}

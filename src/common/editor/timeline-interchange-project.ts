@@ -65,7 +65,7 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 		const sourceId = options.stagedSourceIds?.get(item.id) ?? (info?.id ? String(info.id) : options.createStableId('source'));
 		if (info && info.kind !== undefined && info.kind !== item.kind) throw new TypeError('Decoded interchange media has a different kind.');
 		const extent = item.duration ?? sourceExtent.get(item.id) ?? { num: 1, den: 1 };
-		const sourceRate = Number(info?.sampleRate ?? sampleRate);
+		const sourceRate = Number(info?.sampleRate ?? item.sampleRate ?? sampleRate);
 		const frameRate = typeof info?.frameRate === 'number' ? rationalFromDouble(info.frameRate)
 			: info?.frameRate as Rational | undefined ?? item.rate ?? document.rate;
 		const observedDuration = typeof info?.durationSeconds === 'number' && info.durationSeconds > 0
@@ -77,7 +77,7 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 				? { mimeType: 'video/mp4', width: item.width ?? 1, height: item.height ?? 1, frameRate,
 					sampleFrameCount: Math.max(1, ticks(observedDuration ?? extent, { num: sourceRate, den: 1 }, 'enclosingEnd')),
 					sourceFrameCount: Math.max(1, ticks(observedDuration ?? extent, frameRate, 'enclosingEnd')) }
-				: { mimeType: 'audio/wav', frameCount: Math.max(1, ticks(extent, { num: sourceRate, den: 1 }, 'enclosingEnd')), channelCount: item.channelIndices?.length ?? 2, sampleFormat: 'float32' }),
+				: { mimeType: 'audio/wav', frameCount: Math.max(1, ticks(extent, { num: sourceRate, den: 1 }, 'enclosingEnd')), channelCount: item.channelIndices?.length ?? item.channelCount ?? 2, sampleFormat: 'float32' }),
 			...info, id: sourceId, ...(item.kind === 'video' ? { frameRate } : {}),
 		};
 		if (!info) {

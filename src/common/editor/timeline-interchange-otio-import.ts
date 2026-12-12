@@ -102,10 +102,12 @@ export function parseOtioTimeline(text: string): TimelineInterchangeDocument {
 		trimmed = true;
 		return trimSegment(result, sourceStart, duration);
 	};
-	const segment = walk(record(root.tracks), 'video', 'Track', 0);
+	const stack = record(root.tracks);
+	const segment = walk(stack, 'video', 'Track', 0);
 	const metadataRate = record(metadata.sequenceRate);
+	const timelineRate = start.rate || record(record(stack.source_range).duration).rate;
 	const rate = metadataRate.num && metadataRate.den ? normalizeRational({ num: Number(metadataRate.num), den: Number(metadataRate.den) })
-		: start.rate ? rateFromDouble(Number(start.rate)) : firstVideoRate ?? { num: 30, den: 1 };
+		: timelineRate ? rateFromDouble(Number(timelineRate)) : firstVideoRate ?? { num: 30, den: 1 };
 	if (rate.num <= 0) throw new RangeError('OTIO sequence rate must be positive.');
 	const origin = start.rate ? multiplyRationals(time(start), rate) : ZERO;
 	const startFrameCount = roundRational(origin.num, origin.den, 'point');

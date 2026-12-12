@@ -68,6 +68,8 @@ export interface TimelineInterchangeMedia {
 	readonly duration?: Rational;
 	readonly width?: number;
 	readonly height?: number;
+	readonly sampleRate?: number;
+	readonly channelCount?: number;
 	readonly blob?: Blob;
 	/** Original filenames retained when the interchange URL is a managed key. */
 	readonly aliases?: readonly string[];
