@@ -123,9 +123,13 @@ export async function applyCaptureSourceSettings(
 		|| typeof (track as { readonly applyConstraints?: unknown }).applyConstraints !== 'function') {
 		throw new Error('This capture source does not expose configurable settings.');
 	}
-	const sourceTrack = track as { applyConstraints(value: Readonly<Record<string, unknown>>): PromiseLike<void> | void };
+	const sourceTrack = track as {
+		readonly readyState?: string;
+		applyConstraints(value: Readonly<Record<string, unknown>>): PromiseLike<void> | void;
+	};
 	const operation = (sourceSettingWrites.get(sourceTrack) ?? Promise.resolve())
 		.catch(() => undefined).then(async () => {
+			if (sourceTrack.readyState === 'ended') throw new DOMException('The capture source ended before its settings could be applied.', 'AbortError');
 			await sourceTrack.applyConstraints(Object.freeze({
 				...currentCaptureTrackRecord(sourceTrack, 'getConstraints', {}), ...constraints,
 			}));

@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { applyCaptureSourceSettings } from '../src/common/editor/controller/capture/internal/framescaper-capture-preview-resources.ts';
+import { deferred } from './helpers/async-test-control.ts';
 
 test('editing a capture source format preserves its previously authored native constraints', async () => {
 	let constraints: Readonly<Record<string, unknown>> = {
@@ -73,4 +74,28 @@ test('a rejected native setting does not block the next ordinary format choice',
 	const resolution = applyCaptureSourceSettings(track, { width: 1280, height: 720 });
 	await Promise.all([rejected, resolution]);
 	assert.deepEqual(constraints, { frameRate: { exact: 60 }, width: { exact: 1280 }, height: { exact: 720 } });
+});
+
+test('releasing a preview stops the next queued settings write to its ended track', async () => {
+	const started = deferred<void>();
+	const firstWrite = deferred<void>();
+	const applied: unknown[] = [];
+	const track = {
+		readyState: 'live',
+		stop() { this.readyState = 'ended'; },
+		async applyConstraints(value: unknown) {
+			applied.push(value);
+			started.resolve();
+			await firstWrite.promise;
+		},
+	};
+	const frameRate = applyCaptureSourceSettings(track, { frameRate: 24 });
+	await started.promise;
+	const resolution = applyCaptureSourceSettings(track, { width: 1280, height: 720 });
+	const rejected = assert.rejects(resolution, { name: 'AbortError' });
+	track.stop();
+	firstWrite.resolve();
+	await frameRate;
+	await rejected;
+	assert.deepEqual(applied, [{ frameRate: { exact: 24 } }]);
 });
