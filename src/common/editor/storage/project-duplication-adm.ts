@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import type { ProjectDocument } from './project-repository.ts';
+import type { ProjectDocument } from './project-document-types.ts';
 
 /** Carry an ADM eligibility fence into a copy's independent revision history. */
 export function duplicatedAdmRevision(source: ProjectDocument): Readonly<{ revision: number; metadata?: unknown }> {
