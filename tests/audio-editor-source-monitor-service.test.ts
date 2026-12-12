@@ -5,6 +5,8 @@ import test from 'node:test';
 
 import { EditorControllerLifetime } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createSourceMonitorService } from '../src/common/editor/controller/clip-video/internal/source-monitor-service.ts';
+import { acquireVideoTimingIndex, registerVideoTimingIndex, unregisterVideoTimingIndex } from '../src/common/editor/video-source-time.ts';
+import { createVideoTimingAssetPublication, validateVideoTimingAssetBytes } from '../src/common/editor/video-timing-asset.ts';
 
 const RATE = Object.freeze({ num: 25, den: 1 });
 const COUNT = 250;
@@ -184,6 +186,40 @@ test('clock updates inside a held source frame leave the editor snapshot alone',
 		}
 	}
 	assert.equal(publishedCount(), 3, 'only opening the source and crossing a frame boundary publish editor state');
+});
+
+test('immutable source monitoring reuses verified variable timing for display and scrubbing', () => {
+	const id = 'vfr-monitor-source';
+	const contentSha256 = 'a'.repeat(64);
+	const timing = createVideoTimingAssetPublication(contentSha256, {
+		timescale: 1_000, presentationTicks: [0n, 40n, 160n], finalFrameDurationTicks: 30n,
+	});
+	const index = validateVideoTimingAssetBytes(timing.reference, timing.bytes);
+	let referenceReads = 0;
+	const source = {
+		id, kind: 'video', frameRate: RATE, sourceFrameCount: 3, contentSha256,
+		timingDecision: { mode: 'exact', rate: RATE },
+		get timingAsset() { referenceReads += 1; return timing.reference; },
+	};
+	const { service } = harness({ sources: [source] }, true);
+	const lease = acquireVideoTimingIndex(source, index);
+	try {
+		service.openSource(id);
+		referenceReads = 0;
+		for (let pass = 0; pass < 100; pass += 1) {
+			assert.equal(service.seekMediaTime(0.1).positionFrame, 1);
+			assert.equal(service.seek(2).mediaSeconds, 0.1675);
+		}
+		assert.equal(referenceReads, 0);
+
+		assert.equal(lease.release(), true);
+		assert.throws(() => service.view(), /no verified timing view/u);
+		registerVideoTimingIndex(source, index);
+		assert.equal(service.seekMediaTime(0.1).positionFrame, 1);
+	} finally {
+		lease.release();
+		unregisterVideoTimingIndex(source);
+	}
 });
 
 test('marking uses the playhead and reports the pair the media can hold', () => {

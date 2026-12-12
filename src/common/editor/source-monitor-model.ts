@@ -136,11 +136,17 @@ export function resolveSourceMonitorPoints(
 
 /** Seek near the start of the requested source picture's presentation interval. */
 export function sourceFrameToMediaSeconds(frame: number, rate: RationalRate, sourceValue?: unknown): number {
-	const { num, den } = frameRate(rate);
+	const normalizedRate = frameRate(rate);
 	const timing = monitorTimingView(sourceValue);
+	const sourceFrameCount = timing ? Number(record(sourceValue, 'source').sourceFrameCount) : 0;
+	return mediaSecondsAtSourceFrame(frame, normalizedRate, sourceFrameCount, timing);
+}
+
+function mediaSecondsAtSourceFrame(
+	frame: number, { num, den }: RationalRate, sourceFrameCount: number, timing: VideoSourceTimingView | null,
+): number {
 	if (timing) {
-		const source = record(sourceValue, 'source');
-		const position = clampSourceFrame(frame, Number(source.sourceFrameCount));
+		const position = clampSourceFrame(frame, sourceFrameCount);
 		return browserVideoFrameSeekSeconds(boundarySeconds(timing, position), boundarySeconds(timing, position + 1));
 	}
 	const position = Math.max(0, Math.trunc(frame));
@@ -154,9 +160,14 @@ export function mediaSecondsToSourceFrame(
 	sourceFrameCount: number,
 	sourceValue?: unknown,
 ): number {
-	const { num, den } = frameRate(rate);
+	const normalizedRate = frameRate(rate);
 	if (!Number.isFinite(seconds)) throw new RangeError('A media position must be a finite number.');
-	const timing = monitorTimingView(sourceValue);
+	return sourceFrameAtMediaSeconds(seconds, normalizedRate, sourceFrameCount, monitorTimingView(sourceValue));
+}
+
+function sourceFrameAtMediaSeconds(
+	seconds: number, { num, den }: RationalRate, sourceFrameCount: number, timing: VideoSourceTimingView | null,
+): number {
 	if (timing) {
 		let lower = 0;
 		let upper = positiveSafeInteger(sourceFrameCount, 'sourceFrameCount');
@@ -168,6 +179,18 @@ export function mediaSecondsToSourceFrame(
 		return lower;
 	}
 	return clampSourceFrame(Math.floor(Math.max(0, seconds) * num / den), sourceFrameCount);
+}
+
+/** Bind both conversions to the same admitted timing for one immutable source. */
+export function bindSourceMonitorClock(rate: RationalRate, sourceFrameCount: number, sourceValue: unknown) {
+	const timing = monitorTimingView(sourceValue);
+	return {
+		mediaSecondsAtFrame: (frame: number) => mediaSecondsAtSourceFrame(frame, rate, sourceFrameCount, timing),
+		frameAtMediaSeconds: (seconds: number) => {
+			if (!Number.isFinite(seconds)) throw new RangeError('A media position must be a finite number.');
+			return sourceFrameAtMediaSeconds(seconds, rate, sourceFrameCount, timing);
+		},
+	};
 }
 
 function monitorTimingView(sourceValue: unknown): VideoSourceTimingView | null {

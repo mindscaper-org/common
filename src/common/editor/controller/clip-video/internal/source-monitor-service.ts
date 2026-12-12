@@ -2,13 +2,12 @@
 
 import {
 	SOURCE_MONITOR_NO_MARKS,
+	bindSourceMonitorClock,
 	clampSourceFrame,
 	markSourceIn,
 	markSourceOut,
-	mediaSecondsToSourceFrame,
 	normalizeSourceMonitorMarks,
 	resolveSourceMonitorPoints,
-	sourceFrameToMediaSeconds,
 	sourceMonitorTimecodeLabel,
 	stepSourceFrame,
 	type SourceMonitorMarks,
@@ -16,6 +15,7 @@ import {
 } from '../../../source-monitor-model.ts';
 import { normalizeSourceFrameRate } from '../../../sequence-timecode.ts';
 import type { RationalRate } from '../../../timeline-time.ts';
+import { videoTimingRegistryToken } from '../../../video-source-time.ts';
 import type { EditorControllerLifetime } from '../../shared/lifecycle.ts';
 
 /**
@@ -108,6 +108,22 @@ export function createSourceMonitorService(
 	let marks: SourceMonitorMarks = SOURCE_MONITOR_NO_MARKS;
 	let binding: Readonly<{ sources: readonly unknown[]; id: string; source: DataRecord | null }> | null = null;
 	let binBinding: Readonly<{ clips: readonly unknown[]; itemId: string; sourceId: string; present: boolean }> | null = null;
+	let clockBinding: Readonly<{
+		source: DataRecord;
+		registryToken: Readonly<object>;
+		rate: RationalRate;
+		clock: ReturnType<typeof bindSourceMonitorClock>;
+	}> | null = null;
+
+	function sourceClock({ source, sourceFrameCount }: OpenSource) {
+		const registryToken = videoTimingRegistryToken();
+		if (clockBinding?.source === source && clockBinding.registryToken === registryToken) return clockBinding;
+		const rate = normalizeSourceFrameRate(source.frameRate);
+		const clock = bindSourceMonitorClock(rate, sourceFrameCount, source);
+		const resolved = { source, registryToken, rate, clock };
+		if (dependencies.immutableProjectGenerations) clockBinding = resolved;
+		return resolved;
+	}
 
 	function findVideoSource(project: DataRecord, id: string): DataRecord | null {
 		const inventory = project.sources;
@@ -142,6 +158,7 @@ export function createSourceMonitorService(
 			binItemId = null; sourceId = null; positionFrame = 0;
 			binding = null;
 			binBinding = null;
+			clockBinding = null;
 			marks = SOURCE_MONITOR_NO_MARKS;
 			return null;
 		}
@@ -159,7 +176,7 @@ export function createSourceMonitorService(
 
 	function currentView(opened = open()): SourceMonitorView {
 		if (!opened) return EMPTY_VIEW;
-		const rate = normalizeSourceFrameRate(opened.source.frameRate);
+		const { rate, clock } = sourceClock(opened);
 		const position = clampSourceFrame(positionFrame, opened.sourceFrameCount);
 		// The view reports only marks the media can still hold, on the same rule
 		// the edit reads them by.
@@ -175,7 +192,7 @@ export function createSourceMonitorService(
 			markIn: stated.markIn,
 			markOut: stated.markOut,
 			timecodeLabel: sourceMonitorTimecodeLabel(opened.source, position),
-			mediaSeconds: sourceFrameToMediaSeconds(position, rate, opened.source),
+			mediaSeconds: clock.mediaSecondsAtFrame(position),
 		});
 	}
 
@@ -241,6 +258,7 @@ export function createSourceMonitorService(
 			positionFrame = 0;
 			binding = null;
 			binBinding = null;
+			clockBinding = null;
 			marks = SOURCE_MONITOR_NO_MARKS;
 			return published();
 		},
@@ -249,7 +267,7 @@ export function createSourceMonitorService(
 			positionFrame = clampSourceFrame(frame, opened.sourceFrameCount);
 		}),
 		seekMediaTime: (seconds: number) => mutate((opened) => {
-			const frame = mediaSecondsToSourceFrame(seconds, normalizeSourceFrameRate(opened.source.frameRate), opened.sourceFrameCount, opened.source);
+			const frame = sourceClock(opened).clock.frameAtMediaSeconds(seconds);
 			if (frame === positionFrame) return false;
 			positionFrame = frame;
 		}),
