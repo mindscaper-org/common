@@ -9,18 +9,21 @@ import {
 } from '../framescaper-capture-session-manifest.ts';
 import {
 	FramescaperCaptureSessionCreationRepository,
+	hasFramescaperCaptureCreationKind,
+	normalizeFramescaperCaptureSessionCreation,
+	type FramescaperCaptureSessionCreationV1,
+} from './framescaper-capture-session-creation-repository.ts';
+import {
 	framescaperCaptureManifestKey as manifestKey,
 	framescaperCaptureManifestGlobalPrefix,
 	framescaperCaptureManifestProjectPrefix as projectPrefix,
-	hasFramescaperCaptureCreationKind,
-	normalizeFramescaperCaptureSessionCreation,
 	type FramescaperCaptureManifestKeyValuePort,
-	type FramescaperCaptureSessionCreationV1,
-} from './framescaper-capture-session-creation-repository.ts';
+} from './framescaper-capture-manifest-storage-contract.ts';
+
+export type { FramescaperCaptureManifestKeyValuePort } from './framescaper-capture-manifest-storage-contract.ts';
 
 export type {
 	FramescaperCaptureCreationStreamV1,
-	FramescaperCaptureManifestKeyValuePort,
 	FramescaperCaptureSessionCreationV1,
 	FramescaperEncodedCaptureCreationStreamV1,
 	FramescaperRawPcmCaptureCreationStreamV1,

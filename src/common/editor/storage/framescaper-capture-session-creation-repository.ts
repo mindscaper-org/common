@@ -16,8 +16,18 @@ import {
 	captureSpoolExactSum as exactSum,
 	captureSpoolStableId as stableId,
 } from './capture-spool-validation.ts';
+import {
+	framescaperCaptureManifestKey,
+	type FramescaperCaptureManifestKeyValuePort,
+} from './framescaper-capture-manifest-storage-contract.ts';
 
-const MANIFEST_KEY_PREFIX = 'framescaper-capture-session-manifest-v1:';
+export {
+	framescaperCaptureManifestGlobalPrefix,
+	framescaperCaptureManifestKey,
+	framescaperCaptureManifestProjectPrefix,
+	type FramescaperCaptureManifestKeyValuePort,
+} from './framescaper-capture-manifest-storage-contract.ts';
+
 const PUBLICATION_FENCE_KEY_PREFIX = 'framescaper-capture-session-creation-fence-v1:';
 const MAXIMUM_CAPTURE_CREATIONS = 4_096;
 export const FRAMESCAPER_CAPTURE_CREATION_LEASE_MILLISECONDS = 60_000;
@@ -60,31 +70,6 @@ export interface FramescaperCaptureSessionCreationV1 {
 	readonly streams: readonly FramescaperCaptureCreationStreamV1[];
 	readonly createdAt: number;
 	readonly leaseExpiresAt: number;
-}
-
-interface CaptureManifestKeyValueRecord {
-	readonly key: string;
-	readonly value: unknown;
-}
-
-type ManifestKeyValueInventory = readonly Readonly<CaptureManifestKeyValueRecord>[];
-
-export interface FramescaperCaptureManifestKeyValuePort {
-	get(key: string): PromiseLike<unknown> | unknown;
-	putIfAbsent(key: string, value: unknown): PromiseLike<boolean> | boolean;
-	putIfAbsentWhenCurrent?(
-		fenceKey: string, expectedFence: unknown, key: string, value: unknown,
-	): PromiseLike<boolean> | boolean;
-	putIfAbsentAndUpdate?(
-		key: string, value: unknown, inventoryKey: string,
-		expectedInventory: unknown | undefined, nextInventory: unknown,
-	): PromiseLike<boolean> | boolean;
-	replaceIfCurrent(key: string, expected: unknown, replacement: unknown): PromiseLike<boolean> | boolean;
-	deleteIfCurrent(key: string, expected: unknown): PromiseLike<boolean> | boolean;
-	listByPrefix(prefix: string): PromiseLike<ManifestKeyValueInventory> | ManifestKeyValueInventory;
-	listByPrefixGroups?(
-		prefix: string, groupForKey: (key: string) => string | null,
-	): PromiseLike<ManifestKeyValueInventory> | ManifestKeyValueInventory;
 }
 
 /** Owns the global retry journal and the same-key publication fence for each partial creation. */
@@ -372,18 +357,6 @@ export function normalizeFramescaperCaptureSessionCreation(
 export function hasFramescaperCaptureCreationKind(value: unknown): boolean {
 	return Boolean(value && typeof value === 'object'
 		&& Object.getOwnPropertyDescriptor(value, 'kind')?.value === 'framescaper-capture-session-creation');
-}
-
-export function framescaperCaptureManifestKey(projectId: string, sessionId: string): string {
-	return `${framescaperCaptureManifestProjectPrefix(projectId)}${encodeURIComponent(sessionId)}`;
-}
-
-export function framescaperCaptureManifestGlobalPrefix(): string {
-	return MANIFEST_KEY_PREFIX;
-}
-
-export function framescaperCaptureManifestProjectPrefix(projectId: string): string {
-	return `${MANIFEST_KEY_PREFIX}${encodeURIComponent(projectId)}:`;
 }
 
 function assertCreationTransition(

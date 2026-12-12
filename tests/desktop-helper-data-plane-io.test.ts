@@ -2,20 +2,32 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { EventEmitter } from 'node:events';
+import { EventEmitter, once } from 'node:events';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { MessageChannel } from 'node:worker_threads';
 
 import type { HelperDataPlaneBinding } from '../desktop/helper-data-plane.ts';
 import {
+	HelperDataPlaneInputSender,
+	type HelperDataPlaneInputReservation,
+} from '../desktop/helper-data-plane-input-reservation.ts';
+import {
 	receiveHelperDataPlaneFile,
+	receiveHelperDataPlaneInputStream,
 	sendHelperDataPlaneFile,
 	type HelperDataPlaneIoPort,
 } from '../desktop/helper-data-plane-io.ts';
+import { deferred, remainsPending } from './helpers/async-test-control.ts';
 
 const BYTES = Buffer.from('bounded canonical plan bytes');
+const LIVE_INPUT: HelperDataPlaneInputReservation = Object.freeze({
+	dataPlaneVersion: 1, transport: 'message-port', streamId: 'ab'.repeat(20),
+	direction: 'host-to-helper', authentication: 'trailer-sha256-v1',
+	byteLength: 1, maximumChunkBytes: 1, maximumInFlightChunks: 1,
+});
 
 test('data-plane file IO preserves exact bytes with sequence, digest, and acknowledgement backpressure', async () => {
 	const directory = await mkdtemp(join(tmpdir(), 'framescaper-plane-'));
@@ -133,6 +145,102 @@ test('abort propagates a typed cancellation and closes both stream ends', async 
 		)), true);
 	} finally {
 		await rm(directory, { recursive: true, force: true });
+	}
+});
+
+test('a closed peer settles an incomplete data-plane receive', async () => {
+	const { port1, port2 } = new MessageChannel();
+	const abort = new AbortController();
+	const closed = once(port2, 'close');
+	const received = receiveHelperDataPlaneInputStream({
+		reservation: LIVE_INPUT, port: port2, signal: abort.signal,
+		sink: { write() {}, complete() {}, abort() {} },
+	});
+	const settled = Promise.allSettled([received]);
+	try {
+		port1.close();
+		await closed;
+		assert.equal(await remainsPending(settled), false);
+		await assert.rejects(received, /closed/iu);
+	} finally {
+		abort.abort();
+		await settled;
+	}
+});
+
+test('a data-plane receiver preserves a completion sent immediately before peer close', async (context) => {
+	const directory = await mkdtemp(join(tmpdir(), 'framescaper-plane-close-'));
+	context.after(() => rm(directory, { recursive: true, force: true }));
+	const { port1, port2 } = new MessageChannel();
+	const destination = join(directory, 'empty.bin');
+	const transfer = binding('host-to-helper', Buffer.alloc(0));
+	const received = receiveHelperDataPlaneFile({ binding: transfer, port: port2, path: destination });
+	port1.postMessage({ ...completion(transfer), dataPlaneVersion: 1, type: 'complete' });
+	port1.close();
+	assert.deepEqual(await received, completion(transfer));
+	assert.equal((await readFile(destination)).byteLength, 0);
+});
+
+test('a peer cancel interrupts a held native input write before acknowledging it', async () => {
+	const [host, helper] = portPair();
+	const sender = new HelperDataPlaneInputSender(LIVE_INPUT);
+	const entered = deferred<void>();
+	const write = deferred<void>();
+	let aborted = 0;
+	const received = receiveHelperDataPlaneInputStream({
+		reservation: LIVE_INPUT, port: helper,
+		sink: {
+			write() { entered.resolve(); return write.promise; },
+			complete() {},
+			abort() { aborted += 1; write.resolve(); },
+		},
+	});
+	const settled = Promise.allSettled([received]);
+	try {
+		host.postMessage(sender.createChunk(Uint8Array.of(7)));
+		await entered.promise;
+		host.postMessage(sender.cancel('host-abort'));
+		assert.equal(await remainsPending(settled), false);
+		await assert.rejects(received, /sender cancelled/iu);
+		assert.equal(aborted, 1);
+		assert.equal(helper.messages.some((message) => typeOf(message) === 'ack'), false);
+	} finally {
+		write.resolve();
+		await settled;
+	}
+});
+
+test('local cancellation joins one native sink abort and preserves the cancellation error', async () => {
+	const [host, helper] = portPair();
+	const sender = new HelperDataPlaneInputSender(LIVE_INPUT);
+	const entered = deferred<void>();
+	const write = deferred<void>();
+	const cleanupEntered = deferred<void>();
+	const cleanup = deferred<void>();
+	const abort = new AbortController();
+	let aborted = 0;
+	const received = receiveHelperDataPlaneInputStream({
+		reservation: LIVE_INPUT, port: helper, signal: abort.signal,
+		sink: {
+			write() { entered.resolve(); return write.promise; },
+			complete() {},
+			async abort() { aborted += 1; cleanupEntered.resolve(); await cleanup.promise; },
+		},
+	});
+	const settled = Promise.allSettled([received]);
+	try {
+		host.postMessage(sender.createChunk(Uint8Array.of(7)));
+		await entered.promise;
+		abort.abort();
+		await cleanupEntered.promise;
+		assert.equal(await remainsPending(settled), true);
+		cleanup.reject(new Error('sink cleanup failed'));
+		await assert.rejects(received, { name: 'AbortError' });
+		assert.equal(aborted, 1);
+	} finally {
+		cleanup.resolve();
+		write.resolve();
+		await settled;
 	}
 });
 
