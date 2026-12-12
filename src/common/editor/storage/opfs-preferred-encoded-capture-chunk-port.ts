@@ -48,7 +48,7 @@ interface OpfsCaptureChunkReference {
 export interface OpfsPreferredEncodedCaptureChunkPortOptions {
 	readonly values: CaptureChunkKeyValuePort;
 	readonly opfs: Pick<OpfsRepository,
-		'directory' | 'writeBlob' | 'loadBinaryRecord' | 'deletePath' | 'deletePathExact'
+		'directory' | 'writeBlob' | 'loadBinaryRecord' | 'deletePathExact'
 	>;
 	readonly fallback: CaptureChunkFallbackPort;
 }
@@ -92,9 +92,22 @@ export class OpfsPreferredEncodedCaptureChunkPort {
 			path: written.path,
 			metadata: Object.freeze(structuredClone(metadata)),
 		});
-		if (await this.#values.putIfAbsent(referenceKey(reference.token, reference.index), reference)) return;
-		await this.#opfs.deletePath(reference.path);
-		throw new Error('Encoded capture OPFS chunk ownership already exists.');
+		let failure: unknown;
+		try {
+			if (await this.#values.putIfAbsent(referenceKey(reference.token, reference.index), reference)) return;
+			failure = new Error('Encoded capture OPFS chunk ownership already exists.');
+		} catch (error) {
+			const current = await this.#reference(reference.token, reference.index).catch((readError: unknown) => {
+				throw new AggregateError([error, readError], 'Encoded capture OPFS chunk ownership could not be reconciled.', { cause: error });
+			});
+			if (current?.path === reference.path && current.sourceId === reference.sourceId) return;
+			failure = error;
+		}
+		try { await this.#opfs.deletePathExact(reference.path); }
+		catch (error) {
+			throw new AggregateError([failure, error], 'Encoded capture OPFS chunk publication and cleanup both failed.', { cause: error });
+		}
+		throw failure;
 	}
 
 	async *chunks(tokenValue: string): AsyncGenerator<MediaAssetChunkRead> {
