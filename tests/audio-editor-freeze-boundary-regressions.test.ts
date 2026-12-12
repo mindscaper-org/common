@@ -79,6 +79,45 @@ test('a freeze that was preparing native state cannot capture another open proje
 	assert.equal(await state.store.getSourceMetadata('new-source'), null);
 });
 
+test('locking a track while its freeze renders retires the pending change', async context => {
+	const started = deferred<void>(), release = deferred<void>();
+	const state = await fixture(context, projectFixture(), { createRenderEngine: () => ({
+		loadProject() {},
+		async renderTrack(_trackId, options) {
+			started.resolve();
+			await release.promise;
+			return { channels: [new Float32Array(Number(options?.outputFrames)).fill(.25)] };
+		},
+		async dispose() {},
+	}) });
+	const completion = assert.rejects(state.binding.actions.freeze('voice'), { name: 'AbortError' });
+	await started.promise;
+	try {
+		state.current = applySoundscaperProjectCommand(state.current, { type: 'track/update', trackId: 'voice', changes: { locked: true } });
+	} finally { release.resolve(); }
+	await completion;
+	assert.equal(state.current.tracks[0]?.locked, true);
+	assert.equal(state.current.tracks[0]?.audioFreeze, undefined);
+	assert.equal(await state.store.getSourceMetadata('new-source'), null);
+});
+
+test('concurrent freeze disposal waits for the same in-flight cleanup', async context => {
+	const started = deferred<void>(), release = deferred<void>();
+	const state = await fixture(context, projectFixture(), { async prepareProject() { started.resolve(); await release.promise; } });
+	const freezing = assert.rejects(state.binding.actions.freeze('voice'), { name: 'AbortError' });
+	await started.promise;
+	const firstDisposal = state.binding.dispose();
+	let secondFinished = false;
+	const secondDisposal = state.binding.dispose().then(() => { secondFinished = true; });
+	try {
+		await Promise.resolve();
+		assert.equal(secondFinished, false);
+	} finally {
+		release.resolve();
+		await Promise.all([freezing, firstDisposal, secondDisposal]);
+	}
+});
+
 test('changing an immutable storage binding with no declared digest invalidates the in-flight freeze ticket', () => {
 	let current = projectFixture();
 	const controller = { get project() { return current; } };
