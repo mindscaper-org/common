@@ -2,6 +2,7 @@
 
 import { readOmfBento, type OmfBentoFile } from './omf-bento.ts';
 import { addRationals, compareRationals, divideRationals, multiplyRationals, subtractRationals, type Rational } from './timeline-time.ts';
+import { waveSummaryChannelCount } from './wav-format-summary.ts';
 import { timelineImportIssue, type TimelineInterchangeDocument, type TimelineInterchangeMedia, type TimelineInterchangeTrack, type TimelineInterchangeClip } from './timeline-interchange-types.ts';
 import type { DeliveryReportItem } from './delivery-report.ts';
 
@@ -86,8 +87,11 @@ export function parseOmfDocument(bytes: Uint8Array): TimelineInterchangeDocument
 			if (descriptorKind !== 'WAVD' && descriptorKind !== 'AIFD') issues.push(timelineImportIssue('omf', 'media-descriptor-unverified', 'An unfamiliar media descriptor may require relinking.', 'converted', { descriptorKind }));
 			const sourceRate = rational(file, descriptor, 'OMFI:MDFL:SampleRate', targetRate);
 			const duration = divideRationals(nonNegative(file.integer(descriptor, 'OMFI:MDFL:Length'), 'source length'), sourceRate);
+			const channels = descriptorKind === 'WAVD' ? waveSummaryChannelCount(file.value(descriptor, 'OMFI:WAVD:Summary')) : undefined;
 			const name = mobName || path.split(/[\\/]/u).at(-1) || `Audio${body?.extension ?? '.wav'}`;
 			media.set(id, { id, name, path: path || name, kind: 'audio', rate: sourceRate, duration, ...(channelIndices ? { channelIndices } : {}),
+				...(sourceRate.den === 1 ? { sampleRate: sourceRate.num } : {}),
+				...(channels !== undefined && channels > 0 && channels <= 64 ? { channelCount: channels } : {}),
 				...(body ? { blob: new Blob([new Uint8Array(body.bytes)], { type: body.mime }) } : {}) });
 		}
 		return { mediaId: id, start, name: mobName };

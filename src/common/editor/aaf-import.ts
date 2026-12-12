@@ -3,7 +3,8 @@
 import { aafOperationCurve, aafDissolveCurves, aafApplyClipGain, aafPanAutomation, aafMissingOperation } from './aaf-import-automation.ts';
 import { readAafCompound } from './aaf-compound-reader.ts';
 import { AafObjectTable, aafHex, aafText, type AafObject } from './aaf-object-table.ts';
-import { aafWaveSummary, aafWaveSummaryChannels } from './aaf-wave.ts';
+import { aafWaveSummary } from './aaf-wave.ts';
+import { waveSummaryChannelCount } from './wav-format-summary.ts';
 import { addRationals, compareRationals, divideRationals, subtractRationals, type Rational } from './timeline-time.ts';
 import { timelineImportIssue, timelineInterchangeMediaName, type TimelineInterchangeDocument, type TimelineInterchangeMedia, type TimelineInterchangeTrack, type TimelineInterchangeClip } from './timeline-interchange-types.ts';
 import type { DeliveryReportItem } from './delivery-report.ts';
@@ -108,7 +109,7 @@ export function parseAafDocument(bytes: Uint8Array): TimelineInterchangeDocument
 			const aliases = [...new Set(alternates.map(value => timelineInterchangeMediaName(value)).filter(name => name && name !== primaryName))];
 			const sourceRate = file.rate(descriptor, descriptor.properties.has(0x3d03) ? 0x3d03 : 0x3001), frames = nonNegative(file.integer(descriptor, 0x3002), 'source length');
 			const sampleRate = sourceRate.num / sourceRate.den;
-			const channels = descriptor.classCode === 0x2c ? aafWaveSummaryChannels(descriptor.properties.get(0x3801)?.data) : file.integer(descriptor, 0x3d07);
+			const channels = descriptor.classCode === 0x2c ? waveSummaryChannelCount(descriptor.properties.get(0x3801)?.data) : file.integer(descriptor, 0x3d07);
 			const body = embedded.get(uid(mob, 0x4401));
 			let blob: Blob | undefined;
 			if (body) {
@@ -190,9 +191,16 @@ export function parseAafDocument(bytes: Uint8Array): TimelineInterchangeDocument
 				}
 			} else if (object.classCode === 0x11 && length(object) > 0) {
 				const resolved = source(object, rate, { num: 0, den: 1 }, duration, 0);
-				if (resolved) clips.push({ id: `aaf-clip-${visits}`, name: clipName(object) || resolved.name || 'Audio', mediaId: resolved.mediaId, start, duration, sourceStart: resolved.start });
-				else issue('source-span-omitted', 'A source segment cannot be represented as a single audio cut.');
-				if (file.integer(object, 0x1202) || file.integer(object, 0x1204)) issue('fades-omitted', 'AAF source-clip fades are omitted.');
+				if (resolved) {
+					const fades: { fadeIn?: Rational; fadeOut?: Rational } = {};
+					for (const [edge, lengthPid, typePid] of [['fadeIn', 0x1202, 0x1203], ['fadeOut', 0x1204, 0x1205]] as const) {
+						const units = file.integer(object, lengthPid), type = file.integer(object, typePid, -1);
+						if (units === 0 || type === 0) continue;
+						if (type === 1 && units > 0 && units <= length(object)) fades[edge] = divideRationals(units, rate);
+						else issue('fades-omitted', 'An AAF source-clip fade has an unsupported shape or extent.');
+					}
+					clips.push({ id: `aaf-clip-${visits}`, name: clipName(object) || resolved.name || 'Audio', mediaId: resolved.mediaId, start, duration, sourceStart: resolved.start, ...fades });
+				} else issue('source-span-omitted', 'A source segment cannot be represented as a single audio cut.');
 			} else if (operation) {
 				const inputs = file.refs(object, 0x0b02);
 				if (inputs.length !== 1) issue('effect-inputs-omitted', 'An audio gain or pan operation requires exactly one input.');

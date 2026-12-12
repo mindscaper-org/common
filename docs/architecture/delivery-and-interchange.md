@@ -287,7 +287,8 @@ mobs, mono/stereo WAV essence, gaps and source offsets. Export Other embeds
 describe linked WAV sources. Overlapping clips become separate tracks. Import
 reads embedded WAV/AIFF or retains linked references, and reports unsupported
 components. Mono file slots retain their saved physical channel selection when
-several cuts reference one interleaved recording. The profile does not carry
+several cuts reference one interleaved recording. For offline WAVE audio, the
+descriptor supplies the native sample rate and channel count. The profile does not carry
 picture or editable MIDI authoring.
 
 AAF uses standard AAF 1.2 objects in a bounded Compound File Binary container.
@@ -315,7 +316,8 @@ MIME types remain omitted. Normal AAF export remains the audio profile below.
 
 AAF import reads standard mono/stereo gain operations, top-level mono pan and
 one-/two-parameter mono audio dissolves. Constant and linear control points
-retain their semantics; gain operations and crossfades multiply clip envelopes
+retain their semantics. Linear amplitude SourceClip fades use each clip's
+containing slot edit clock. Gain operations and crossfades multiply clip envelopes
 with bounded product error. Track pan becomes an automation lane. Unsupported
 interpolators are reported as linear conversions, and nested pan remains an
 omission. Vendor operations retain their identity and parameter records in
