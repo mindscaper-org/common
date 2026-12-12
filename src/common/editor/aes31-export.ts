@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
-import { assertAdlClock, formatAdlTime, type AdlClock } from './aes31-time.ts';
+import { adlFrameBoundarySample, assertAdlClock, formatAdlTime, type AdlClock } from './aes31-time.ts';
 import { adlInteger } from './aes31-edml.ts';
 import { createDeliveryReport, addDeliveryReportItem, sealDeliveryReport, type DeliveryReport } from './delivery-report.ts';
 import { createInterchangeVisibility } from './interchange-track-visibility.ts';
@@ -8,7 +8,6 @@ import { interchangeAnnotationOmission, interchangeCaptionTrackOmission, interch
 import { resolveSequenceTimingView } from './sequence-timing-model.ts';
 import { portableFileStem } from './portable-file-stem.ts';
 import { readMidiClip, readMidiTrack } from './midi-model.ts';
-import { roundRational } from './timeline-time.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 export interface AdlExportMedia {
@@ -32,7 +31,7 @@ export function createAdlExport(request: Readonly<{ project: Data; sequenceId?: 
 	const timing = records(project.sequences).length ? resolveSequenceTimingView(project, request.sequenceId) : null;
 	const clock: AdlClock = { sampleRate, rate: timing?.rate ?? { num: 25, den: 1 }, dropFrame: timing?.dropFrame ?? false };
 	assertAdlClock(clock);
-	const origin = timing ? roundRational(BigInt(timing.startFrameCount) * BigInt(sampleRate) * BigInt(clock.rate.den), BigInt(clock.rate.num), 'point') : 0;
+	const origin = adlFrameBoundarySample(timing?.startFrameCount ?? 0, clock);
 	const draft = createDeliveryReport({ format: 'adl', container: 'AES31-3 EDML with BWF media', sampleRate });
 	const report = (code: string, message: string, disposition: 'preserved' | 'omitted' | 'converted' | 'missing' = 'omitted') => {
 		addDeliveryReportItem(draft, { code: `adl.${code}`, disposition, message });

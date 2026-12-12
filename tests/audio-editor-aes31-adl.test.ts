@@ -77,3 +77,21 @@ test('ADL reports modern master processing and graph routing losses', () => {
 		mixer: { groups: [{ id: 'bus' }], sends: [], edges: [{ kind: 'assignment', level: .5 }] } } });
 	assert.ok(result.report.items.some(item => item.code === 'adl.mix-processing-omitted'));
 });
+
+test('ADL delivery places an authored fractional-rate sequence origin exactly at its frame', () => {
+	const result = createAdlExport({ project: {
+		title: 'Drop frame', sampleRate: 48_000, primarySequenceId: 'main',
+		sequences: [{ id: 'main', name: 'Main', rate: { num: 30_000, den: 1_001 }, dropFrame: true,
+			startTimecode: { negative: false, hours: 0, minutes: 0, seconds: 0, frames: 1 } }],
+		sources: [{ id: 's', kind: 'audio', name: 'Voice.wav', sampleRate: 48_000, frameCount: 96_000, channelCount: 1 }],
+		tracks: [{ id: 'track', type: 'audio', clipIds: ['clip'] }],
+		clips: [{ id: 'clip', kind: 'audio', sourceId: 's', timelineStartFrame: 7, durationFrames: 48_003, sourceStartFrame: 17 }],
+	} });
+	assert.match(result.text, /^\(SEQ_DEST_START\) 00:00:00,01\/0000$/mu);
+	const reopened = parseAdlDocument(result.text);
+	assert.equal(reopened.startFrameCount, 1);
+	assert.ok(!reopened.issues.some(({ code }) => code === 'adl.sequence-origin-converted'));
+	const clip = reopened.tracks[0]?.clips[0];
+	assert.deepEqual(clip?.start, { num: 7, den: 48_000 });
+	assert.deepEqual(clip?.duration, { num: 48_003, den: 48_000 });
+});
