@@ -23,7 +23,7 @@ import {
 } from './scape-export-plan.ts';
 import { assertScapeImportStore, beginScapeImportTransaction, ScapeImportTransaction } from './scape-import-transaction.ts';
 import { preflightScapeImportCapacity } from './scape-import-capacity.ts';
-import { indexScapeProjectAssets, indexScapeProjectTimingAssets } from './scape-project-assets.ts';
+import { indexScapeProjectAssets, indexScapeProjectTimingAssets, indexScapeTimingReferences } from './scape-project-assets.ts';
 import {
 	admitPublishedScapeProject, loadScapeProjectDocument,
 	resolveScapeCurrentProjectSchemaFamily,
@@ -46,7 +46,6 @@ export { SCAPE_FORMAT, SCAPE_FORMAT_VERSION, SCAPE_MIME_TYPE };
 import {
 	assertOwnedScapeMediaWriter,
 	captureScapeTimingWriter,
-	indexScapeTimingReferences,
 	joinScapeTimingChunks,
 } from './scape-project-timing-assets.ts';
 import { importExternalScapeAsset } from './scape-external-media.ts';
