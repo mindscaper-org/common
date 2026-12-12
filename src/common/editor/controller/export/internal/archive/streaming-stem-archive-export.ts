@@ -77,15 +77,19 @@ export async function streamStemArchiveExport({
 				end: (index + 1) / plan.outputs.length,
 			});
 			try {
+				throwIfAborted(abortSignal);
 				findings.push(...await conformExport(
 					outputPlan, encoded, index / plan.outputs.length, (index + 1) / plan.outputs.length,
 				));
+				throwIfAborted(abortSignal);
 				await archive.add(output.fileName, encoded.blob || encoded.bytes, abortSignal);
 			} finally {
 				await encoded.cleanup?.();
 			}
+			throwIfAborted(abortSignal);
 			reportProgress((index + 1) / plan.outputs.length);
 		}
+		throwIfAborted(abortSignal);
 		const result = await archive.finish() as Pick<StreamingStemArchiveExport, 'blob' | 'cleanup'>;
 		// Admission can still be cancelled before the caller owns the finished file.
 		finishedCleanup = result.cleanup;

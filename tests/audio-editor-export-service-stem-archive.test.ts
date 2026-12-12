@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { createEditorExportService } from '../src/common/editor/controller/export/internal/export-service.ts';
+import { streamStemArchiveExport } from '../src/common/editor/controller/export/internal/archive/streaming-stem-archive-export.ts';
 import { createFixture, defaultPlan } from './helpers/export-service-fixture.ts';
+import { deferred } from './helpers/async-test-control.ts';
 
 // The two deliveries that stream many rendered outputs into one archive, which
 // is the whole of src/common/editor/controller/export/internal/archive/streaming-stem-archive-export.ts:
@@ -65,6 +67,44 @@ test('stem exports archive each output, report progress, and abort failed archiv
 	assert.equal(await createEditorExportService(failed.runtime).handleExportAction('export'), undefined);
 	assert.equal(failed.calls.includes('archive-abort'), true);
 	assert.match((failed.errors[0] as Error).message, /archive add failed/u);
+});
+
+for (const retireAt of ['render', 'conformance', 'cleanup'] as const) test(`cancelled stem export stops after ${retireAt}`, async () => {
+	const controller = new AbortController();
+	const entered = deferred<void>();
+	const resume = deferred<void>();
+	const events: string[] = [];
+	async function stage(name: string) {
+		events.push(name);
+		if (name === retireAt) { entered.resolve(); await resume.promise; }
+	}
+	const exporting = streamStemArchiveExport({
+		abortSignal: controller.signal, admitOutputBytes: 64, copy: {},
+		plan: { mode: 'stems', outputs: [{ fileName: 'stem.wav', trackId: 'track' }], archive: { fileName: 'stems.zip' } },
+		exportProject: {}, exportRenderSources: {}, settings: {}, stemProject: () => ({}),
+		throwIfAborted: (signal: AbortSignal) => { signal.throwIfAborted(); },
+		reportProgress: () => { events.push('progress'); },
+		conformExport: async () => { await stage('conformance'); return []; },
+		renderAndEncode: async () => { await stage('render'); return { bytes: Uint8Array.of(1), cleanup: () => stage('cleanup') }; },
+		createStreamingStemArchive: async () => ({
+			add: () => stage('add'), abort: () => stage('abort'),
+			async finish() {
+				await stage('finish');
+				return { blob: new Blob([Uint8Array.of(1)]), cleanup: () => stage('archive cleanup') };
+			},
+		}),
+	});
+	const rejected = assert.rejects(exporting, { name: 'AbortError' });
+	await entered.promise;
+	controller.abort();
+	resume.resolve();
+	await rejected;
+	const expected = {
+		render: ['render', 'cleanup', 'abort'],
+		conformance: ['render', 'conformance', 'cleanup', 'abort'],
+		cleanup: ['render', 'conformance', 'add', 'cleanup', 'abort'],
+	};
+	assert.deepEqual(events, expected[retireAt]);
 });
 
 test('chapter exports render the whole mix once per label span into one archive', async () => {
