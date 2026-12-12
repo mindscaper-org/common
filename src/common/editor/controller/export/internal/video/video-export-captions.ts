@@ -27,6 +27,7 @@ export async function deliverCaptionSidecar(
 	sampleRate: number,
 	videoFileName: string,
 	fileService: RuntimeValue,
+	signal: AbortSignal,
 ): Promise<void> {
 	const format = plan.captions?.sidecarFormat;
 	if (!format) return;
@@ -43,7 +44,7 @@ export async function deliverCaptionSidecar(
 		text,
 		labelCount: cues.length,
 		trackIds: Object.freeze([String(plan.captions.trackId)]),
-	} as never, null, fileService as never);
+	} as never, null, fileService as never, signal);
 }
 
 /**

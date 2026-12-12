@@ -7,6 +7,7 @@ import { createVideoSource, createLabelTrack } from '../src/common/editor/projec
 import { createVideoExportPlan } from '../src/common/editor/video-export.js';
 import { createEditorVideoExportAction } from '../src/common/editor/controller/export/internal/video/video-export-service.ts';
 import { createFixture } from './helpers/export-service-fixture.ts';
+import { deferred } from './helpers/async-test-control.ts';
 
 function project(title = 'caption') {
 	const source = createVideoSource({ id: 'video-source', name: 'camera.mp4', storageKey: 'media/camera.mp4',
@@ -29,7 +30,7 @@ test('MI06: video caption sidecar follows the filename selected for the movie', 
 	assert.deepEqual(names, ['Final.srt']);
 });
 
-function sidecarFixture(save?: () => unknown) {
+function sidecarFixture(save?: (request: Readonly<Record<string, unknown>>) => unknown) {
 	const fixture = createFixture();
 	const initial = project();
 	const names: unknown[] = [];
@@ -40,7 +41,7 @@ function sidecarFixture(save?: () => unknown) {
 				mp4: { available: true, provider: 'external-ffmpeg' }, webm: { available: true, provider: 'external-ffmpeg' },
 			} }),
 			createDownload: async () => ({ url: 'blob:movie', fileName: 'Final.mp4', method: 'memory' }),
-			saveFile: (request: Readonly<Record<string, unknown>>) => { names.push(request.suggestedName); return save?.() ?? { cancelled: false }; },
+			saveFile: (request: Readonly<Record<string, unknown>>) => { names.push(request.suggestedName); return save?.(request) ?? { cancelled: false }; },
 		},
 	};
 	const exportVideo = createEditorVideoExportAction(runtime, async () => { throw new Error('No audio to render'); });
@@ -68,4 +69,28 @@ test('MI08: a caption sidecar write failure retains the already published movie'
 	assert.equal(fixture.state.outputUrl, 'blob:movie');
 	assert.deepEqual(fixture.errors, [failure]);
 	assert.equal(fixture.statuses.some(([status]) => status === 'Done'), false);
+});
+
+test('cancelling a video delivery during its caption chooser prevents the sidecar write', async () => {
+	const choosing = deferred<void>();
+	const chosen = deferred<void>();
+	const writes: string[] = [];
+	const { fixture, exportVideo } = sidecarFixture(async (request) => {
+		choosing.resolve();
+		await chosen.promise;
+		if (request.signal instanceof AbortSignal) request.signal.throwIfAborted();
+		writes.push(String(request.suggestedName));
+		return { cancelled: false };
+	});
+	const delivery = exportVideo({ captions: { trackId: 'labels', mux: false, sidecar: 'srt' } });
+	try {
+		await Promise.race([choosing.promise, delivery.then(() => assert.fail('Caption saving did not start.'))]);
+		assert.ok(fixture.state.exportAbort);
+		fixture.state.exportAbort.abort();
+	} finally {
+		chosen.resolve();
+		await delivery;
+	}
+	assert.deepEqual(writes, []);
+	assert.deepEqual(fixture.errors, []);
 });

@@ -414,7 +414,7 @@ export function createEditorVideoExportAction(
 				try { assertVideoExportCurrent(); } catch { return result; }
 				let sidecarFailure = await retirePreviousExportOutput(state);
 				try { assertVideoExportCurrent(); } catch { return result; }
-				try { await deliverCaptionSidecar(plan, exportProject, projectSampleRate(), String(published.fileName || fileName), fileService); }
+				try { await deliverCaptionSidecar(plan, exportProject, projectSampleRate(), String(published.fileName || fileName), fileService, abort.signal); }
 				catch (error) { sidecarFailure = { error: sidecarFailure ? new AggregateError([sidecarFailure.error, error], 'Video companion output and previous output cleanup failed.') : error }; }
 				try { assertVideoExportCurrent(); } catch { return result; }
 				state.exportOutput = result;
@@ -442,7 +442,7 @@ export function createEditorVideoExportAction(
 			pendingCleanup = publishedCleanup;
 			let sidecarFailure = await retirePreviousExportOutput(state);
 			assertVideoExportCurrent();
-			try { await deliverCaptionSidecar(plan, exportProject, projectSampleRate(), String(published.fileName || fileName), fileService); }
+			try { await deliverCaptionSidecar(plan, exportProject, projectSampleRate(), String(published.fileName || fileName), fileService, abort.signal); }
 			catch (error) { sidecarFailure = { error: sidecarFailure ? new AggregateError([sidecarFailure.error, error], 'Video companion output and previous output cleanup failed.') : error }; }
 			assertVideoExportCurrent();
 			state.outputCleanup = publishedCleanup;
