@@ -2,11 +2,11 @@
 
 import type { UnifiedExactRenderClipNode, UnifiedExactRenderNode, UnifiedExactRenderPlan } from './unified-exact-render-plan.ts';
 
-/** Finishing/visual kernels consume scalar placement and finishing authority.
- * They do not normalize or execute the generation-owned picture effect stack.
- * Public generation wrappers authenticate that complete stack before entering
- * this fixed internal core; no V2 picture is cast into a V1 picture schema. */
-export type ExactConsumerClipCore = Omit<UnifiedExactRenderClipNode, 'pictureState'>;
+/** Public generation wrappers authenticate the complete picture effect stack.
+ * The visual kernel reads its member IDs to resolve adjustment ownership. */
+export type ExactConsumerClipCore = Omit<UnifiedExactRenderClipNode, 'pictureState'> & Readonly<{
+	readonly pictureState: Readonly<{ readonly videoEffects: readonly Readonly<{ readonly id: string }>[] }>;
+}>;
 export type ExactConsumerNodeCore = Exclude<UnifiedExactRenderNode, { kind: 'clip' }> | ExactConsumerClipCore;
 export interface ExactConsumerPlanCore extends Pick<UnifiedExactRenderPlan,
 	'strategy' | 'project' | 'format' | 'codecs' | 'timebase' | 'output' | 'tracks' | 'sources'> {

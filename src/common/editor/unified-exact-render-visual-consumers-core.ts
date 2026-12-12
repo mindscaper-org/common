@@ -255,6 +255,7 @@ function resolveAdjustments(
 	consumed: Set<string>,
 ): UnifiedExactRenderActiveAdjustmentV13[] {
 	const result: UnifiedExactRenderActiveAdjustmentV13[] = [];
+	let activeEffects: ReadonlySet<string> | undefined;
 	for (const node of index.visuals) {
 		if (node.modelKind !== 'adjustment-layer' || !('sequenceStartFrame' in node.authoredState)
 			|| !rangeContains(node.authoredState, position)) continue;
@@ -264,11 +265,13 @@ function resolveAdjustments(
 		if (targetTrackIds.length === 0) continue;
 		requested.add(node.nodeId);
 		const presentation = presentationState(index, node);
+		const effectIds = node.authoredState.effectIds;
+		const members = effectIds.length > 0 ? (activeEffects ??= activeAdjustmentMemberEffects(index.plan, position)) : null;
 		result.push(Object.freeze({
 			nodeId: node.nodeId,
 			modelId: node.modelId,
 			targetTrackIds: Object.freeze(targetTrackIds),
-			effectIds: node.authoredState.effectIds,
+			effectIds: members ? Object.freeze(effectIds.filter(id => members.has(id))) : effectIds,
 			opacity: presentation.opacity,
 			blendMode: presentation.blendMode,
 			masks: presentation.masks,
@@ -277,6 +280,16 @@ function resolveAdjustments(
 		for (const mask of presentation.masks) consumed.add(maskNodeId(index, mask.id, requested));
 	}
 	return result.sort((left, right) => compareText(left.modelId, right.modelId));
+}
+
+/** Adjustment member IDs follow the exact spans of their owning clip occurrences. */
+function activeAdjustmentMemberEffects(plan: ExactConsumerPlanCore, position: Rational): ReadonlySet<string> {
+	const result = new Set<string>();
+	for (const node of plan.nodes) {
+		if (node.kind !== 'clip' || !rangeContains(node, position)) continue;
+		for (const effect of node.pictureState.videoEffects) result.add(effect.id);
+	}
+	return result;
 }
 
 function activeVideoSourceIds(index: ConsumerIndex, position: Rational): Set<string> {
