@@ -22,9 +22,10 @@ export function parseSoundcraftDocument(text: string): TimelineInterchangeDocume
 		const source = dawRecord(value), id = sourceId(source.id);
 		if (sources.has(id)) throw new SyntaxError('Duplicate SoundCraft source ID.');
 		const path = dawText(source.path);
-		const sourceRate = dawInteger(source.sample_rate, 'SoundCraft source sample rate', 1);
+		const sampleRate = dawInteger(source.sample_rate, 'SoundCraft source sample rate', 1);
+		const channelCount = source.channels === undefined ? undefined : dawInteger(source.channels, 'SoundCraft source channels', 1);
 		sources.set(id, { id, path, name: timelineInterchangeMediaName(path, dawText(source.name)), kind: 'audio',
-			duration: divideRationals(dawInteger(source.frames, 'SoundCraft source frames', 1), sourceRate) });
+			sampleRate, channelCount, duration: divideRationals(dawInteger(source.frames, 'SoundCraft source frames', 1), sampleRate) });
 	}
 	const used = new Set<string>(), trackIds = new Set<string>();
 	const tracks: TimelineInterchangeTrack[] = [];
@@ -90,7 +91,8 @@ export function parseSoundcraftDocument(text: string): TimelineInterchangeDocume
 		if (value && (!Array.isArray(value) || value.length)) omit(`${key}-omitted`, `SoundCraft ${key} authoring is not imported.`);
 	}
 	const { rate, dropFrame } = soundcraftRate(root.frame_rate);
-	const origin = multiplyRationals(seconds(root.timecode_start ?? 0), rate);
+	const originSamples = dawInteger(root.timecode_start ?? 0, 'SoundCraft timecode origin', Number.MIN_SAFE_INTEGER);
+	const origin = multiplyRationals(divideRationals(originSamples, sampleRate), rate);
 	const startFrameCount = roundRational(origin.num, origin.den, 'point');
 	return { format: 'soundcraft', title: dawText(root.name), sampleRate, rate, dropFrame, startFrameCount, tracks, ...soundcraftAuxiliaryStrips(root, issues), ...soundcraftMetadata(root, issues),
 		media: [...sources.values()].filter(source => used.has(source.id)), issues };

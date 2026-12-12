@@ -32,6 +32,28 @@ for (const modern of [false, true]) test(`Ardour ${modern ? 'superclock' : 'samp
 	assert.ok(result.plan.report.items.some(item => item.code === 'ardour.media-missing'));
 });
 
+for (const [format, num, den, dropFrame] of [
+	['timecode_25', 25, 1, false], ['timecode_24976', 25000, 1001, false], ['timecode_2997drop', 30000, 1001, true],
+] as const) test(`Ardour preserves its ${format} session timecode standard without moving edits`, () => {
+	const xml = ardourSession(true).replace('<Sources>', `<Config><Option name="timecode-format" value="${format}"/>
+		<Option name="slave-timecode-offset" value="-02:00:00:00"/>
+		<Option name="timecode-generator-offset" value="01:00:00:00"/></Config><Sources>`);
+	const result = project('voice.ardour', xml);
+	assert.deepEqual(result.project.sequences[0]?.rate, { num, den });
+	assert.equal(result.project.sequences[0]?.dropFrame, dropFrame);
+	assert.equal(result.document.startFrameCount, 0, 'external synchronization offsets do not set timeline zero');
+	assert.equal(result.project.clips[0]?.timelineStartFrame, 24000);
+	assert.ok(!result.plan.report.items.some(item => item.code === 'ardour.sequence-clock-converted'));
+});
+
+test('Ardour reports conversion of the unsupported true-30 fps drop-frame standard', () => {
+	const result = project('voice.ardour', ardourSession(true).replace('<Sources>',
+		'<Config><Option name="timecode-format" value="timecode_30drop"/></Config><Sources>'));
+	assert.deepEqual(result.project.sequences[0]?.rate, { num: 30, den: 1 });
+	assert.equal(result.project.sequences[0]?.dropFrame, false);
+	assert.ok(result.plan.report.items.some(item => item.code === 'ardour.sequence-clock-converted'));
+});
+
 test('SoundCraft v1 retains active playlist, sample offsets, mix controls and fade lengths', () => {
 	const result = project('voice.SCRAFT', JSON.stringify(soundcraftSession()));
 	assert.equal(result.project.clips.length, 1);
@@ -47,6 +69,28 @@ test('SoundCraft v1 retains active playlist, sample offsets, mix controls and fa
 	assert.equal(result.project.tracks[0]!.solo, true);
 	assert.deepEqual(result.document.rate, { num: 25, den: 1 });
 	assert.ok(result.plan.report.items.some(item => item.code === 'soundcraft.fade-curve-converted'));
+});
+
+test('SoundCraft keeps offline audio on its declared native sample clock and channel layout', () => {
+	const session = soundcraftSession();
+	Object.assign(session.sources[0]!, { frames: 44100, sample_rate: 44100 });
+	const result = project('voice.scraft', JSON.stringify(session));
+	const source = result.project.sources[0]!;
+	assert.deepEqual([source.sampleRate, source.frameCount, source.channelCount], [44100, 44100, 1]);
+	const clip = result.project.clips[0]!;
+	assert.deepEqual([clip.timelineStartFrame, clip.durationFrames, clip.sourceStartFrame, clip.sourceDurationFrames],
+		[24000, 24000, 11025, 22050]);
+	assert.ok(result.plan.report.items.some(item => item.code === 'soundcraft.media-missing'));
+});
+
+test('SoundCraft accepts a signed drop-frame timecode origin without moving audio edits', () => {
+	const session = { ...soundcraftSession(), frame_rate: 'Fps29_97Drop', timecode_start: -2_882_880 };
+	const result = project('voice.scraft', JSON.stringify(session));
+	assert.equal(result.document.startFrameCount, -1_800);
+	assert.equal(result.document.dropFrame, true);
+	assert.deepEqual(result.project.sequences[0]?.startTimecode,
+		{ negative: true, hours: 0, minutes: 1, seconds: 0, frames: 2 });
+	assert.equal(result.project.clips[0]?.timelineStartFrame, 24000);
 });
 
 test('SoundCraft rejects unknown versions, unsafe samples, duplicate sources and invalid active playlists', () => {
