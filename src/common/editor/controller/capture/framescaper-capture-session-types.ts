@@ -140,7 +140,7 @@ export interface FramescaperCaptureDisplaySource {
 
 export interface FramescaperCaptureDisplaySelectionPort {
 	readonly mode: 'source-list' | 'system-picker' | 'owned-source';
-	listSources?(): PromiseLike<readonly Readonly<FramescaperCaptureDisplaySource>[]>
+	listSources?(signal?: AbortSignal): PromiseLike<readonly Readonly<FramescaperCaptureDisplaySource>[]>
 		| readonly Readonly<FramescaperCaptureDisplaySource>[];
 	authorize(request: Readonly<{
 		readonly generation: number;

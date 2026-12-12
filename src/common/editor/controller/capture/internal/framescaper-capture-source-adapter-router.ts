@@ -60,10 +60,10 @@ export function createFramescaperCaptureSourceAdapterRouter<Stream = unknown, Tr
 	});
 	const displaySelection: FramescaperCaptureDisplaySelectionPort = Object.freeze({
 		get mode() { return active.displaySelection?.mode ?? 'source-list'; },
-		listSources() {
+		listSources(signal?: AbortSignal) {
 			const operation = active.displaySelection?.listSources;
 			if (!operation) throw new Error('Capture source listing is unavailable for the active adapter.');
-			return operation.call(active.displaySelection);
+			return operation.call(active.displaySelection, signal);
 		},
 		authorize(request: Parameters<FramescaperCaptureDisplaySelectionPort['authorize']>[0]) {
 			const operation = active.displaySelection?.authorize;
