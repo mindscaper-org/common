@@ -30,7 +30,7 @@ test('legacy project import uses the injected archive runtime and adapts its pro
 
 test('disposing Project Bin aborts a replacement held at original admission', async () => {
 	const fixture = createFixture();
-	const entered = deferred<void>(), held = deferred<null>();
+	const entered = deferred<void>(), held = deferred<void>();
 	const project = projectFixture({ id: 'current', projectBinClips: [clipFixture({ id: 'bin', binItemId: 'target' })] });
 	const dependencies = compositionDependencies(fixture, {
 		decodeLegacyAupProject: async () => { throw new Error('Unexpected archive decode.'); },
@@ -52,7 +52,7 @@ test('disposing Project Bin aborts a replacement held at original admission', as
 		assert.ok((await outcome) instanceof DOMException);
 		assert.deepEqual(fixture.commands, []);
 	} finally {
-		held.resolve(null);
+		held.resolve();
 		await Promise.allSettled([outcome, disposal]);
 	}
 });
