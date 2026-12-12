@@ -149,11 +149,8 @@ export function createFramescaperCaptureSessionService<Stream = unknown, Track =
 			await refreshDeviceInventory(openedLease);
 		} catch (error) {
 			await previousDisposal.catch(() => undefined);
-			if (!openedLease && opening) {
-				await opening.then((lease) => disposeCapturePreviewOwnership(lease, null).catch(() => undefined),
-					() => undefined);
-			}
-			else await disposeCapturePreviewOwnership(openedLease, openedResources).catch(() => undefined);
+			const failedLease = openedLease ?? await opening?.catch(() => null) ?? null;
+			await disposeCapturePreviewOwnership(failedLease, openedResources).catch(() => undefined);
 			if (previewLease === openedLease) previewLease = null;
 			if (previewResources === openedResources) previewResources = null;
 			clearDeviceInventory();
@@ -295,6 +292,7 @@ export function createFramescaperCaptureSessionService<Stream = unknown, Track =
 				});
 				created.push(Object.freeze({ source, identity, recorder }));
 				recorders = Object.freeze([...created]);
+				if (signal.aborted) return;
 			}
 			captureGeneration += 1;
 			const destination = machine.snapshot.destination!;

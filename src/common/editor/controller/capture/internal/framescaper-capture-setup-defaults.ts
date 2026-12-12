@@ -48,8 +48,8 @@ export function normalizeFramescaperCaptureSetupDefaults(
 		|| !Object.hasOwn(record, 'countdownMs')) {
 		throw new TypeError('Capture setup defaults have an invalid closed shape.');
 	}
-	const countdownMs = Number(record.countdownMs);
-	if (![0, 3_000, 5_000, 10_000].includes(countdownMs)) {
+	const countdownMs = record.countdownMs;
+	if (typeof countdownMs !== 'number' || ![0, 3_000, 5_000, 10_000].includes(countdownMs)) {
 		throw new RangeError('Capture setup countdown is unsupported.');
 	}
 	return Object.freeze({
