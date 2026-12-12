@@ -89,11 +89,6 @@
       "count": 1
     }
   },
-  "desktop/native-services-publication.ts": {
-    "preserve-caught-error": {
-      "count": 2
-    }
-  },
   "desktop/plugin-consent.ts": {
     "no-control-regex": {
       "count": 1
