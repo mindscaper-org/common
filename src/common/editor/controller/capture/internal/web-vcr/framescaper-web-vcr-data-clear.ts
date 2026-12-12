@@ -18,10 +18,10 @@ export interface FramescaperWebVcrDataClearOptions {
 export async function clearFramescaperWebVcrBrowserData(
 	options: Readonly<FramescaperWebVcrDataClearOptions>,
 ): Promise<void> {
-	await options.releasePreview();
 	let destructive = false;
 	let replacementAccepted = false;
 	try {
+		await options.releasePreview();
 		const nonce = await options.requestConfirmation();
 		destructive = true;
 		options.invalidateGuest();
