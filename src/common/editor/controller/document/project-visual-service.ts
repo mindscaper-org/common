@@ -2,6 +2,7 @@
 
 import { isAudioMediaKind } from '../../audio-media-kind.ts';
 import { hasProjectBinMediaAuthority } from '../../project-schema-version.ts';
+import { isMissingMediaAssetError } from '../../storage/media-asset-load-repository.ts';
 import { createProjectVisualFrequencyReaders } from './internal/project-visual-frequency-readers.ts';
 import { createVideoVisualMediaSynchronizer, videoVisualMediaIdentity } from './internal/video-visual-media-sync.ts';
 import { createVideoVisualDerivativePublisher, loadStoredVideoVisualDerivatives, requireVisualBlob, retainVideoVisualDerivatives } from './internal/video-visual-derivatives.ts';
@@ -205,8 +206,14 @@ export function createProjectVisualService(
 				|| !(productMedia.body instanceof Blob))) {
 				throw new TypeError('A product video-preview media resolver returned an invalid result.');
 			}
-			let mediaBlob = productMedia?.body
-				?? await dependencies.store.loadMediaAsset(sourceId, options);
+			let mediaBlob: unknown = productMedia?.body ?? null;
+			if (mediaBlob === null) {
+				try {
+					mediaBlob = await dependencies.store.loadMediaAsset(sourceId, options);
+				} catch (error) {
+					if (!isMissingMediaAssetError(error)) throw error;
+				}
+			}
 			const ownedOriginal = !productMedia && mediaBlob instanceof Blob ? mediaBlob : null;
 			throwIfAborted(options.signal);
 			if (!isActivationCurrent(source.id, operation, project, projectToken)) {
