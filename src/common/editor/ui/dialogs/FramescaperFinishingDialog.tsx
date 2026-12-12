@@ -89,9 +89,11 @@ export default function FramescaperFinishingDialog({
 	const [profiledNoiseReduction, setProfiledNoiseReduction] = useState(false);
 	const [noiseProfileText, setNoiseProfileText] = useState('');
 	const captionFileRef = useRef<HTMLInputElement | null>(null);
+	const captionReadAbortRef = useRef<AbortController | null>(null);
 	const captionLifetimeRef = useRef(true);
 	const finishingProjectId = record(project).id;
-	const operationScope = `${editorProjectEditSessionKey(controller, finishingProjectId)}:${surface}`;
+	const projectSession = editorProjectEditSessionKey(controller, finishingProjectId);
+	const operationScope = `${projectSession}:${surface}`;
 	const operationOwnerRef = useRef({ scope: operationScope, operation: null as object | null });
 	if (operationOwnerRef.current.scope !== operationScope) {
 		operationOwnerRef.current = { scope: operationScope, operation: null };
@@ -133,6 +135,7 @@ export default function FramescaperFinishingDialog({
 	}, [motionTarget?.stackId, motionTarget?.sourceId, motionTarget?.startFrame, motionTarget?.endFrame]);
 	useEffect(() => () => { motionAbortRef.current?.abort(); }, [finishingProjectId, surface]);
 	useEffect(() => () => { cubeLutAbortRef.current?.abort(); }, [finishingProjectId, surface]);
+	useEffect(() => () => { captionReadAbortRef.current?.abort(); }, [operationScope]);
 	useEffect(() => {
 		captionLifetimeRef.current = true;
 		return () => { captionLifetimeRef.current = false; };
@@ -155,7 +158,8 @@ export default function FramescaperFinishingDialog({
 		const invocation = {};
 		owner.operation = invocation;
 		return () => captionLifetimeRef.current && operationOwnerRef.current === owner
-			&& owner.operation === invocation;
+			&& owner.operation === invocation
+			&& (!editingCaptions || editorProjectEditSessionKey(controller, finishingProjectId) === projectSession);
 	};
 	const perform = (operation: (current: () => boolean) => unknown, success: PresentationFeedback | (() => PresentationFeedback), readOperation = false): void => {
 		if (readOperation ? exportBlocked : blocked) return;
@@ -164,7 +168,7 @@ export default function FramescaperFinishingDialog({
 		setStatus('');
 		setError('');
 		if (editingCaptions) setCaptionLosses([]);
-		void runAwaitedAudioEditorOperation(run, () => operation(current))
+		void runAwaitedAudioEditorOperation(run, () => current() ? operation(current) : undefined)
 			.then(() => { if (current()) setStatus(typeof success === 'function' ? success() : success); })
 			.catch((operationError: unknown) => {
 				if (current()) setError(feedbackFailure(operationError));
@@ -211,8 +215,12 @@ export default function FramescaperFinishingDialog({
 			return;
 		}
 		perform(async (current) => {
+			const abort = new AbortController();
+			captionReadAbortRef.current = abort;
 			const opened = await openFramescaperCaptionSidecarFile({
-				...(file ? { file } : {}), fileService,
+				...(file ? { file } : {}), fileService, signal: abort.signal,
+			}).finally(() => {
+				if (captionReadAbortRef.current === abort) captionReadAbortRef.current = null;
 			});
 			if (!current()) return;
 			if (opened === null) {
