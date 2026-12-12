@@ -191,7 +191,7 @@ function DeviceSelection({ source, capture, copy, disabled, onSelect }: Readonly
 	const hasSelected = devices.some(({ id }) => id === selected);
 	return <label className="kw-framescaper-capture__select kw-framescaper-capture__device">
 		<EditorControlLabel>{label}</EditorControlLabel>
-		<select aria-label={label} value={selected} disabled={disabled}
+		<select aria-label={label} value={hasSelected ? selected : ''} disabled={disabled}
 			onChange={(event) => onSelect(source.role as 'camera' | 'microphone', event.currentTarget.value)}>
 			{!hasSelected && <option value="" disabled>
 				{String(copy.captureDevicePlaceholder).replace('{source}', sourceLabel.toLocaleLowerCase())}
