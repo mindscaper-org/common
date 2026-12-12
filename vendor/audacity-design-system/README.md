@@ -222,6 +222,7 @@ application overrides and source patches against the pin and upstream master.
     formats. Frame clocks count frames before splitting fields and account for audio-sample
     quantization at frame boundaries. NTSC drop-frame omits labels rather than media frames.
     Free entry accepts unpadded frame labels and still rejects frame ordinals that do not exist.
+    The frame field keeps enough editable digits for the nominal sequence rate.
     Format definitions and arithmetic live in `time-code-formats.ts` and `time-code-frames.ts`;
     configurable frame-rate labels reflect the supplied rate. Format submenus stay inside
     the viewport, and the host toolbar yields arrow keys to open menus. Covered by

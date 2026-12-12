@@ -10,8 +10,8 @@ import { TimeCode, timeCodeFormatOptionsForDomain, type TimeCodeFormat } from
 import { timeCodeFrameFormat, timeCodeFrameSeconds, timeCodeLabelledFrameCount } from
 	'../vendor/audacity-design-system/components/src/TimeCode/time-code-frames.ts';
 
-function digits(value: number, format: TimeCodeFormat): string {
-	const markup = renderToStaticMarkup(<TimeCode value={value} format={format} />);
+function digits(value: number, format: TimeCodeFormat, frameRate = 24): string {
+	const markup = renderToStaticMarkup(<TimeCode value={value} format={format} frameRate={frameRate} />);
 	return [...markup.matchAll(/class="timecode-digit[^"]*"[^>]*>(\d)<\/span>/gu)]
 		.map((match) => match[1]).join('');
 }
@@ -62,6 +62,13 @@ test('PAL, NTSC and NTSC drop-frame clocks count their own frames', () => {
 	assert.equal(digits(1_800 * 1_001 / 30_000, 'hh:mm:ss+ntsc-drop-frames'), '00010002');
 	assert.equal(digits(17_982 * 1_001 / 30_000, 'hh:mm:ss+ntsc-drop-frames'), '00100000');
 	assert.equal(digits(107_892 * 1_001 / 30_000, 'hh:mm:ss+ntsc-drop-frames'), '01000000');
+});
+
+test('120 fps timecode exposes the hundreds digit throughout each second', () => {
+	assert.equal(digits(0, 'hh:mm:ss+frames', 120), '000000000');
+	assert.equal(digits(99 / 120, 'hh:mm:ss+frames', 120), '000000099');
+	assert.equal(digits(100 / 120, 'hh:mm:ss+frames', 120), '000000100');
+	assert.equal(digits(1, 'hh:mm:ss+frames', 120), '000001000');
 });
 
 test('NTSC displays recover a chosen frame rounded to its nearest project sample', () => {

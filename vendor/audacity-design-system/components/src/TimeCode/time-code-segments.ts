@@ -161,6 +161,7 @@ function formatHHMMSSFrames(seconds: number, frameRate: number): TimeCodeSegment
   const minutes = Math.floor((seconds % 3600) / 60);
   const secs = Math.floor(seconds % 60);
   const frames = Number.isInteger(frameRate) ? totalFrames % frameRate : Math.floor((seconds % 1) * frameRate);
+  const frameDigits = Math.max(2, String(frameRate - 1).length);
 
   return [
     { value: pad(hours, 2), type: 'unit', maxLength: 2, max: 99, editable: true },
@@ -169,7 +170,7 @@ function formatHHMMSSFrames(seconds: number, frameRate: number): TimeCodeSegment
     { value: 'm', type: 'label', unitType: 'minutes' },
     { value: pad(secs, 2), type: 'unit', maxLength: 2, max: 59, editable: true },
     { value: 's', type: 'label', unitType: 'seconds' },
-    { value: pad(frames, 2), type: 'unit', maxLength: 2, max: frameRate - 1, editable: true },
+    { value: pad(frames, frameDigits), type: 'unit', maxLength: frameDigits, max: frameRate - 1, editable: true },
     { value: 'frames', type: 'label', unitType: 'frames' },
   ];
 }
