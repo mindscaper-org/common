@@ -11,6 +11,8 @@ export interface FramescaperVideoProxyPressureEntry {
 
 /** Per-element decode counters carried between reports, so deltas can be taken. */
 export type FramescaperVideoProxyPressureCounters = Map<string, {
+	sourceId: string;
+	url: string;
 	total: number;
 	dropped: number;
 }>;
@@ -46,16 +48,19 @@ export function reportFramescaperVideoProxyPreviewPressure(
 	const seen = new Set<string>();
 	for (const entry of entries) {
 		const current = bySource.get(entry.sourceId) ?? { total: 0, dropped: 0 };
-		const quality = elements.get(entry.clipId)?.getVideoPlaybackQuality?.();
+		const element = elements.get(entry.clipId);
+		const url = element?.currentSrc || element?.src || '';
+		const quality = element?.getVideoPlaybackQuality?.();
 		const total = Math.max(0, Number(quality?.totalVideoFrames) || 0);
 		const dropped = Math.max(0, Number(quality?.droppedVideoFrames) || 0);
 		const previous = counters?.get(entry.clipId);
-		// A counter that moved backwards means the element took a new resource, so
-		// the reading starts again rather than going negative.
-		const totalDelta = previous && total >= previous.total ? total - previous.total : total;
-		const droppedDelta = previous && dropped >= previous.dropped
-			? dropped - previous.dropped : dropped;
-		counters?.set(entry.clipId, { total, dropped });
+		// The same element can decode another URL before its totals overtake the
+		// old resource. Both counters must belong to this decode interval.
+		const prior = previous?.url === url && previous.sourceId === entry.sourceId
+			&& previous.total <= total && previous.dropped <= dropped ? previous : null;
+		const totalDelta = total - (prior?.total ?? 0);
+		const droppedDelta = dropped - (prior?.dropped ?? 0);
+		counters?.set(entry.clipId, { sourceId: entry.sourceId, url, total, dropped });
 		seen.add(entry.clipId);
 		current.total += totalDelta;
 		current.dropped += droppedDelta;
