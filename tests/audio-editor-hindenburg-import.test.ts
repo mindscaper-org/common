@@ -59,6 +59,13 @@ test('44.1 kHz clocks round once to the project grid and session Time does not t
 	assert.equal(project.clips[0]!.durationFrames, 22050);
 });
 
+test('offline NHSX sources keep the AudioPool channel count and the original cut', () => {
+	const { plan, project } = imported(hindenburgSession().replace('Duration="01.000"', 'Duration="01.000" Channels="1"'));
+	assert.equal(project.sources[0]?.channelCount, 1);
+	assert.equal(project.clips[0]?.sourceStartFrame, 12_000);
+	assert.ok(plan.report.items.some(({ code }) => code === 'hindenburg.media-missing'));
+});
+
 test('legacy track Gain and boolean spellings preserve mute and solo without losing clips', () => {
 	const xml = hindenburgSession().replace('Volume=', 'Gain=').replace('Pan="0.5"', 'Muted="True" Solo="1"')
 		.replace('Ref="1" Name=', 'Ref="1" Muted="true" Name=');
