@@ -257,8 +257,9 @@ resources, rational times, format, and default roles.
 EDL, OTIO and FCPXML imports share File > Open, the ordinary Import chooser,
 and drop routing. They retain cut placement, source trims and sequence clocks;
 OTIO also accepts nested tracks/stacks and FCPXML accepts asset clips and
-connected lanes. Unsupported effects, time maps, transitions and event/library
-authoring appear in the import report. FCPXML contained items respect their
+connected lanes. FCPXML import restores the sequence sample rate and its mono,
+stereo, or surround programme output. Unsupported effects, time maps,
+transitions and event/library authoring appear in the import report. FCPXML contained items respect their
 parent's visible range; connected items retain overhangs while respecting any
 containing ancestor, following Apple's [timing attributes](https://developer.apple.com/documentation/professional-video-applications/timing-attributes).
 Split audio edits retain their separate source start, timeline start and duration

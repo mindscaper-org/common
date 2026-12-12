@@ -9,6 +9,7 @@ import { nativeInterchangePictureOrder } from './interchange-painter-order.ts';
 import { fcpxmlAudioComponentState, type FcpxmlAudioComponentState } from './fcpxml-import-audio-components.ts';
 
 const ZERO = Object.freeze({ num: 0, den: 1 });
+const AUDIO_LAYOUT_CHANNELS = new Map([['mono', 1], ['stereo', 2], ['surround', 6]]);
 const TIMED_ELEMENTS = new Set(['asset-clip', 'clip', 'video', 'audio', 'gap', 'ref-clip', 'sync-clip', 'mc-clip', 'title', 'transition']);
 
 export function parseFcpxmlTimeline(text: string): TimelineInterchangeDocument {
@@ -34,6 +35,7 @@ export function parseFcpxmlTimeline(text: string): TimelineInterchangeDocument {
 	const start = multiplyRationals(origin, rate);
 	const startFrameCount = roundRational(start.num, start.den, 'point');
 	const sampleRate = sequence.attributes.audioRate ? audioRate(sequence.attributes.audioRate) : 48000;
+	const masterChannels = AUDIO_LAYOUT_CHANNELS.get(sequence.attributes.audioLayout ?? 'stereo') ?? 2;
 	const media = new Map<string, TimelineInterchangeMedia>();
 	const tracks = new Map<string, { id: string; name: string; kind: 'audio' | 'video'; clips: TimelineInterchangeClip[] }>();
 	let visited = 0;
@@ -130,7 +132,7 @@ export function parseFcpxmlTimeline(text: string): TimelineInterchangeDocument {
 		if (compareRationals(sequenceEnd, retainedEnd) > 0) issues.push(timelineImportIssue('fcpxml', 'sequence-tail-omitted',
 			'FCPXML trailing timeline space after the last retained clip was omitted.', 'omitted', { sequenceEnd, retainedEnd }));
 	}
-	return { format: 'fcpxml', title: project?.attributes.name ?? 'FCPXML timeline', sampleRate, rate,
+	return { format: 'fcpxml', title: project?.attributes.name ?? 'FCPXML timeline', sampleRate, masterChannels, rate,
 		dropFrame: sequence.attributes.tcFormat === 'DF', startFrameCount,
 		tracks: nativeInterchangePictureOrder([...tracks.values()], (a, b) => Number(b.id.split(':')[1]) - Number(a.id.split(':')[1])) as TimelineInterchangeTrack[], media: [...media.values()], issues };
 }

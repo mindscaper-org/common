@@ -80,6 +80,7 @@ export interface TimelineInterchangeDocument {
 	readonly format: TimelineInterchangeFormat;
 	readonly title: string;
 	readonly sampleRate: number;
+	readonly masterChannels?: number;
 	readonly rate: Rational;
 	readonly dropFrame: boolean;
 	readonly startFrameCount: number;

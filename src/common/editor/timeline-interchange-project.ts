@@ -42,7 +42,8 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 	document = midi.document;
 	options = { ...options, media: midi.media };
 	const title = document.title || options.fileName?.replace(/\.[^.]+$/u, '') || 'Imported timeline';
-	const draft = createDeliveryReport({ format: document.format, container: document.format.toUpperCase(), sampleRate });
+	const draft = createDeliveryReport({ format: document.format, container: document.format.toUpperCase(),
+		sampleRate, channelCount: document.masterChannels });
 	for (const issue of document.issues) addDeliveryReportItem(draft, issue);
 	const sources: Record<string, unknown>[] = [], clips: Record<string, unknown>[] = [], tracks: Record<string, unknown>[] = [];
 	const bindings: { mediaId: string; sourceId: string }[] = [];
@@ -126,6 +127,7 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 	for (const issue of production.issues) addDeliveryReportItem(draft, issue);
 	const project: Record<string, unknown> = {
 		id: options.createStableId('project'), title, sampleRate, metadata: { title }, sources, clips, tracks,
+		...(document.masterChannels === undefined ? {} : { masterChannels: document.masterChannels }),
 		master: { ...interchangeTrackControls({ ...document.master, id: 'master', name: 'Master', kind: 'audio', clips: [] }, document.format, draft), effects: document.master?.effects ?? [] },
 		...(document.tempoMap ? { tempoMap: document.tempoMap } : {}),
 		...(document.signatureMap ? { signatureMap: document.signatureMap } : {}),

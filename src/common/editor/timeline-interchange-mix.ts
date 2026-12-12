@@ -18,7 +18,10 @@ export function timelineInterchangeMix(document: TimelineInterchangeDocument, tr
 		id: busIds.get(bus.id)!, name: bus.name, color: 'auto', gain: bounded(bus.gain ?? 1, 0, 4), pan: bounded(bus.pan ?? 0, -1, 1),
 		mute: folderIds.has(bus.id) ? false : bus.mute ?? false, solo: folderIds.has(bus.id) ? false : bus.solo ?? false, collapsed: false, effectsActive: true, effects: bus.effects ?? [], channelCount: bus.channelCount ?? 2,
 	}));
-	const base = createDefaultMixerGraphV21(tracks.filter(track => track.type === 'audio').map(track => ({ id: String(track.id), channelCount: trackWidths.get(String(track.id)) ?? 2 })));
+	const masterChannels = document.masterChannels ?? 2;
+	const audioTracks = tracks.filter(track => track.type === 'audio')
+		.map(track => ({ id: String(track.id), channelCount: trackWidths.get(String(track.id)) ?? 2 }));
+	const base = createDefaultMixerGraphV21(audioTracks, masterChannels);
 	const edges: MixerEdgeV21[] = [...base.edges.filter(edge => edge.source.kind === 'master')];
 	const widths = new Map([...trackWidths, ...groups.map(bus => [bus.id, bus.channelCount] as const)]);
 	const lanes = new Map<string, AutomationLaneV21>();
@@ -31,14 +34,14 @@ export function timelineInterchangeMix(document: TimelineInterchangeDocument, tr
 			if (strip.output === null) issues.push(timelineImportIssue(document.format, 'disconnected-output-converted', 'An unassigned output is represented by a silent main assignment.', 'converted'));
 			edges.push({ id: createId('assignment'), kind: 'assignment', source: owner,
 				destination: target ? { kind: 'mixer-node', id: target } : { kind: 'master' }, position: 'post-fader', level: connected ? 1 : 0,
-				enabled: true, channelMap: defaultMixerChannelMapV21(widths.get(owner.id) ?? 2, target ? widths.get(target)! : 2) });
+				enabled: true, channelMap: defaultMixerChannelMapV21(widths.get(owner.id) ?? 2, target ? widths.get(target)! : masterChannels) });
 		}
 		for (const send of strip.sends ?? []) {
 			const target = busIds.get(send.target);
 			if (!target) { issues.push(timelineImportIssue(document.format, 'send-target-missing', 'An unresolved send target is omitted.', 'missing', { target: send.target })); continue; }
 			const id = createId('send'); edgeIds.set(send.id, id);
 			edges.push({ id, kind: 'send', source: owner, destination: { kind: 'mixer-node', id: target }, position: send.position,
-				level: bounded(send.level, 0, 4), enabled: send.enabled, channelMap: defaultMixerChannelMapV21(owner.kind === 'master' ? 2 : widths.get(owner.id) ?? 2, widths.get(target)!) });
+				level: bounded(send.level, 0, 4), enabled: send.enabled, channelMap: defaultMixerChannelMapV21(owner.kind === 'master' ? masterChannels : widths.get(owner.id) ?? 2, widths.get(target)!) });
 		}
 		for (const curve of strip.automation ?? []) {
 			let address: ParameterAddress;
