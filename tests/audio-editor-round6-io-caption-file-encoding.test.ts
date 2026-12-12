@@ -30,9 +30,9 @@ test('desktop SubRip descriptors use the same legacy encoding admission', async 
 	assert.equal(opened?.text, TEXT);
 });
 
-test('WebVTT and IMSC file picks retain their strict UTF-8 admission', async () => {
+test('WebVTT and XML file picks refuse undeclared legacy encoding', async () => {
 	for (const extension of ['vtt', 'ttml']) {
 		const file = new File([Buffer.from('Élodie', 'latin1')], `dialogue.${extension}`);
-		await assert.rejects(openFramescaperCaptionSidecarFile({ file }), /strict UTF-8/u);
+		await assert.rejects(openFramescaperCaptionSidecarFile({ file }), extension === 'vtt' ? /strict UTF-8/u : /encoding/u);
 	}
 });

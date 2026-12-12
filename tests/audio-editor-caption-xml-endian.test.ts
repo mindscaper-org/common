@@ -44,6 +44,21 @@ for (const order of ['utf16le', 'utf16be'] as const) test(`unmarked ${order} sti
 	await assert.rejects(openFramescaperCaptionSidecarFile({ file: new File([bytes.slice(0, -1)], 'truncated.ttml') }));
 });
 
+for (const order of ['utf16le', 'utf16be'] as const) test(`marked ${order} respects its byte order and generic UTF-16 declarations`, async () => {
+	const valid = document('UTF-16');
+	const file = new File([encoded(valid, order, true)], 'dialogue.ttml');
+	assert.equal((await openFramescaperCaptionSidecarFile({ file }))?.text, valid);
+	for (const label of ['UTF-8', order === 'utf16be' ? 'UTF-16LE' : 'UTF-16BE']) {
+		const contradictory = new File([encoded(document(label), order, true)], 'invalid.ttml');
+		await assert.rejects(openFramescaperCaptionSidecarFile({ file: contradictory }), /encoding/u);
+	}
+});
+
+test('a UTF-8 BOM cannot introduce a legacy-encoded XML document', async () => {
+	const file = new File([encoded(document('windows-1252'), 'utf8', true)], 'invalid.ttml');
+	await assert.rejects(openFramescaperCaptionSidecarFile({ file }), /encoding/u);
+});
+
 test('UTF-16 detection does not relax the owning IMSC DTD, entity, or processing-instruction refusals', async () => {
 	for (const injected of ['<!DOCTYPE tt>', '<!DOCTYPE tt [<!ENTITY injected "text">]>', '<?unsafe payload?>']) {
 		const source = document('UTF-16BE').replace('?><tt', `?>${injected}<tt`);

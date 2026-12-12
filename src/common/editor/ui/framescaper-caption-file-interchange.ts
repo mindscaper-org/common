@@ -78,7 +78,8 @@ export async function openFramescaperCaptionSidecarFile(input: Readonly<{
 		text = format === 'imsc1.1' ? decodeCaptionXmlFile(bytes) : decodeLabelInputText(bytes, format === 'srt');
 	} catch (error) {
 		throwIfAborted(input.signal);
-		throw new TypeError('The caption sidecar must be strict UTF-8.', { cause: error });
+		throw new TypeError(format === 'imsc1.1' ? 'The XML caption sidecar has an invalid text encoding.'
+			: 'The caption sidecar must be strict UTF-8.', { cause: error });
 	}
 	throwIfAborted(input.signal);
 	return Object.freeze({ format, fileName, text });
