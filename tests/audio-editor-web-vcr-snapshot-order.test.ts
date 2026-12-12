@@ -11,7 +11,18 @@ const snapshot = (
 	generation: number,
 	sessionId: string | null,
 	phase: 'ready' | 'recording' | 'closed' = sessionId === null ? 'closed' : 'ready',
-) => Object.freeze({ generation, sessionId, phase });
+): Parameters<ReturnType<typeof createFramescaperWebVcrSnapshotOrder>['accept']>[0] => Object.freeze({
+	generation,
+	sessionId,
+	phase,
+	navigation: Object.freeze({
+		generation: phase === 'closed' ? 0 : 1,
+		url: 'about:blank',
+		canGoBack: false,
+		canGoForward: false,
+		isLoading: false,
+	}),
+});
 
 test('snapshot order rejects delayed generations and same-generation foreign sessions', () => {
 	const order = createFramescaperWebVcrSnapshotOrder();
