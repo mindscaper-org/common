@@ -65,7 +65,7 @@ test('every CodeQL language initializes from the verified local bundle tied to t
 		strategy: { matrix: { language: string[] } };
 		steps: { id?: string; uses?: string; run?: string; with?: Record<string, string> }[];
 	} } } };
-	const workflow = load(await readFile(new URL('../.github/workflows/codeql.yml', import.meta.url), 'utf8'));
+	const workflow = load(await readFile(new URL('../.github/workflows/codeql-scan.yml', import.meta.url), 'utf8'));
 	const { steps, strategy } = workflow.jobs.analyze;
 	assert.deepEqual(strategy.matrix.language, ['actions', 'c-cpp', 'javascript-typescript', 'python']);
 	const prepare = steps.findIndex(step => step.id === 'codeql-tools');

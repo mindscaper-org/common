@@ -21,7 +21,7 @@ jobs:
   lightscaper-internal-desktop:
     if: github.event_name == 'workflow_dispatch' && github.ref_type != 'tag'
     needs: quality
-    uses: ./.github/workflows/lightscaper-desktop-native-internal.yml
+    uses: mindscaper-org/Lightscaper/.github/workflows/lightscaper-desktop-native-internal.yml@fd63260dda44c79c540e8ec887dcfab813933ace
 
   # Match Quality's four independent static lanes. Each lane walks its own
   # complete check set; the aggregate retains the downstream quality contract.
@@ -465,7 +465,7 @@ jobs:
     needs: professional-native-source
     permissions:
       contents: read
-    uses: ./.github/workflows/soundscaper-professional-native-build.yml
+    uses: mindscaper-org/Soundscaper/.github/workflows/soundscaper-professional-native-build.yml@ab68c8a640cf3599058e2e9127f0ef9bd7357832
     with:
       source-cache-artifact: desktop-professional-native-source-cache
 
@@ -1189,5 +1189,5 @@ jobs:
     name: Prepare Motion candidate packages and corresponding source
     if: startsWith(github.ref, 'refs/tags/motionscaper-v')
     needs: [quality, tests]
-    uses: ./.github/workflows/motionscaper-desktop-preview.yml
+    uses: mindscaper-org/Motionscaper/.github/workflows/motionscaper-desktop-preview.yml@7b31f1b121e7fa8d2788d4f2b3a7a62857d7df4e
     secrets: inherit
