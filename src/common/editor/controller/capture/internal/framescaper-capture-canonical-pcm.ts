@@ -26,13 +26,16 @@ export async function inspectFramescaperCapturePcmTimeline(
 	spools: RawPcmTimelinePort,
 	spool: RawPcmSpoolRecord,
 	stream: FramescaperCaptureStreamManifestV1,
+	signal: AbortSignal | null,
 ): Promise<Readonly<FramescaperCapturePcmTimeline>> {
+	throwIfAborted(signal);
 	if (stream.storage.kind !== 'raw-pcm') throw new Error('Capture PCM timeline storage kind changed.');
 	let chunkCount = 0;
 	let capturedFrameCount = 0;
 	let insertedSilenceFrames = 0;
 	let previousEndMicroseconds: number | null = null;
 	for await (const chunk of spools.chunks(spool)) {
+		throwIfAborted(signal);
 		assertChunkTiming(chunk, chunkCount, spool.sampleRate, previousEndMicroseconds);
 		const timing = chunk.timing!;
 		if (chunkCount === 0) {
@@ -50,6 +53,7 @@ export async function inspectFramescaperCapturePcmTimeline(
 			'Capture PCM presentation end',
 		);
 	}
+	throwIfAborted(signal);
 	if (chunkCount !== spool.chunkCount || capturedFrameCount !== spool.frameCount
 		|| previousEndMicroseconds !== stream.timing.lastPresentationEndMicroseconds) {
 		throw new Error('Capture PCM timing does not describe its exact acknowledged prefix.');

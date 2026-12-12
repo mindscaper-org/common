@@ -189,6 +189,7 @@ export function createFramescaperCapturePublicationService(
 				command: plan.command,
 				publicationMode,
 			});
+			throwIfAborted(signal);
 		} catch (error) {
 			await rollbackOwned(owned, error);
 			throw error;
@@ -196,7 +197,6 @@ export function createFramescaperCapturePublicationService(
 
 		let committed: FramescaperCaptureAtomicCommitResult;
 		try {
-			throwIfAborted(signal);
 			committed = normalizeCommitResult(await dependencies.commitAtomic(plan.command, fence));
 		} catch (error) {
 			throw await retainRetryable(dependencies, request.sessionId, fence, owned, error);
