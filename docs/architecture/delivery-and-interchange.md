@@ -244,8 +244,11 @@ CMX3600 EDL exports cuts on one selected video or audible audio sequence track,
 reel mapping, and timecode; it does not flatten unsupported tracks heuristically.
 The default is the first visible video track, then the first contributing audio
 track. Source-file, exact-rate, and sequence-origin comments preserve relinking
-and initial gaps when the EDL is reopened here. External lists without rate
-metadata use a reported default of 30 fps NDF or 30000/1001 DF.
+and initial gaps when the EDL is reopened here. The `SCAPE SOURCE OFFSET`
+comment carries the exact media-relative trim in rational seconds when source
+labels include a camera clock origin or round a trim onto the sequence grid.
+Other readers can ignore the comment and use the standard tape label. External
+lists without rate metadata use a reported default of 30 fps NDF or 30000/1001 DF.
 OTIO exports audio/video tracks with gaps, item ranges, sequence/VFR metadata,
 and nested stacks where admitted; it does not invent effects, transitions, or
 embedded media. FCPXML exports a spine with connected lanes, stable-identity

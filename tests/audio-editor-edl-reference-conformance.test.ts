@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { createEdlExport } from '../src/common/editor/edl-export.ts';
 import { createProjectEdlExport } from '../src/common/editor/edl-project-adapter.ts';
 import { readWithReference, referenceItems } from './helpers/interchange-reference.ts';
 
@@ -94,6 +95,15 @@ test('the reference reader recovers the reel names we wrote', () => {
 	const text = readWithReference(result.text, 'cmx_3600', { rate: 25 }, '.edl');
 	assert.ok(text.length > 0, 'the reader produced a timeline');
 	assert.match(result.text, /TAPE042/u);
+});
+
+test('the reference reader retains tape labels when local source trim travels in a comment', () => {
+	const result = createEdlExport({ title: 'Camera reel', rate: { num: 25, den: 1 }, events: [{
+		reel: 'Camera', trackKind: 'V', sourceInFrames: 90_025, sourceOutFrames: 90_050,
+		recordInFrames: 0, recordOutFrames: 25, sourceOffset: { num: 1, den: 1 },
+	}] });
+	const items = referenceItems(readWithReference(result.text, 'cmx_3600', { rate: 25 }, '.edl'));
+	assert.deepEqual(items.map(item => [item.startValue, item.durationValue]), [[90_025, 25]]);
 });
 
 test('a list whose events we omitted is still a list the reference reader accepts', () => {

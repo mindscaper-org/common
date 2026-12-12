@@ -16,6 +16,7 @@ interface Event {
 	name: string;
 	path: string;
 	sourceFile?: string;
+	sourceOffset?: Rational;
 }
 
 export function parseEdlTimeline(text: string, requestedRate?: Rational): TimelineInterchangeDocument {
@@ -55,8 +56,14 @@ export function parseEdlTimeline(text: string, requestedRate?: Rational): Timeli
 		} else if (previous.length) {
 			const clipName = line.match(/^\*\s*FROM CLIP NAME:\s*(.+?)\s*$/iu);
 			const sourceFile = line.match(/^\*\s*(?:SOURCE FILE|FROM FILE):\s*(.+?)\s*$/iu);
+			const sourceOffset = line.match(/^\*\s*SCAPE SOURCE OFFSET:\s*(\d+)\/(\d+)\s*$/iu);
 			if (clipName) for (const event of previous) { event.name = clipName[1]!; event.path = clipName[1]!; }
 			if (sourceFile) for (const event of previous) event.sourceFile = sourceFile[1]!;
+			if (sourceOffset) {
+				const offset = normalizeRational({ num: Number(sourceOffset[1]), den: Number(sourceOffset[2]) },
+					{ maximumDenominator: Number.MAX_SAFE_INTEGER });
+				for (const event of previous) event.sourceOffset = offset;
+			}
 			if (/^M2\s/u.test(line)) issues.push(timelineImportIssue('edl', 'motion-omitted', 'EDL M2 motion records are omitted.'));
 		}
 	}
@@ -74,7 +81,9 @@ export function parseEdlTimeline(text: string, requestedRate?: Rational): Timeli
 			if (event.reel === 'BL') continue;
 			const path = event.sourceFile ?? event.path, mediaId = `${kind}:${path}`;
 			if (!media.has(mediaId)) media.set(mediaId, { id: mediaId, path, name: event.name, kind, rate });
-			clips.push({ id: event.id, name: event.name, mediaId, start: seconds(event.recordIn - startFrameCount), duration: seconds(event.recordOut - event.recordIn), sourceStart: seconds(event.sourceIn) });
+			clips.push({ id: event.id, name: event.name, mediaId, start: seconds(event.recordIn - startFrameCount),
+				duration: seconds(event.recordOut - event.recordIn), sourceStart: event.sourceOffset ?? seconds(event.sourceIn),
+				...(event.sourceOffset ? { sourceStartClock: 'media' as const } : {}) });
 		}
 		if (clips.length) tracks.push({ id: kind, name: kind === 'video' ? 'Video' : 'Audio', kind, clips });
 	}

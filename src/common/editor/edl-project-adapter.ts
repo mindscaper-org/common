@@ -187,9 +187,9 @@ export function createProjectEdlExport(request: EdlProjectExportRequest): EdlExp
 			reel: String(suppliedReel ?? source?.name ?? clip.sourceId ?? ''),
 			reelIdentity: suppliedReel === undefined ? sourceId : `explicit:${suppliedReel}`,
 			trackKind: selected.type === 'video' ? 'V' as const : 'A' as const,
-			sourceInFrames: sourceIn,
+			...sourceIn,
 			// Derived, so the cut's two sides can never disagree by a rounded frame.
-			sourceOutFrames: sourceIn + recordFrames,
+			sourceOutFrames: sourceIn.sourceInFrames + recordFrames,
 			recordInFrames: recordIn + sequence.startFrameCount,
 			recordOutFrames: recordOut + sequence.startFrameCount,
 			clipName: String(clip.title ?? source?.name ?? ''),

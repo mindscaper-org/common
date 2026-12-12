@@ -32,6 +32,8 @@ export interface TimelineInterchangeClip {
 	readonly start: Rational;
 	readonly duration: Rational;
 	readonly sourceStart: Rational;
+	/** An EDL offset explicitly measured from media start. Other EDL starts are tape labels. */
+	readonly sourceStartClock?: 'media';
 	readonly gain?: number;
 	readonly muted?: boolean;
 	readonly fadeIn?: Rational;

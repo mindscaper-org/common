@@ -17,6 +17,7 @@ import {
 } from './delivery-report.ts';
 import { portableFileStem } from './portable-file-stem.ts';
 import { allocateEdlReelNames, type EdlReelName } from './edl-reel-names.ts';
+import { normalizeRational, type Rational } from './timeline-time.ts';
 
 /**
  * CMX3600 EDL export.
@@ -54,6 +55,8 @@ export interface EdlEvent {
 	readonly clipName?: string;
 	/** Media filename retained separately from the authored clip title. */
 	readonly sourceFile?: string;
+	/** Exact media-relative seconds when source labels use a camera origin or round the native trim. */
+	readonly sourceOffset?: Rational;
 	/** Anything other than 1 cannot be expressed as a cut and is reported. */
 	readonly speedRatio?: number;
 	/** Present when the edit carried a transition the EDL cannot express. */
@@ -146,6 +149,11 @@ function createEdlExportInput(request: EdlExportRequest): EdlExportResult {
 		if (clipName) lines.push(`* FROM CLIP NAME: ${clipName}`);
 		const sourceFile = sanitizeTitle(String(event?.sourceFile ?? '')).trim();
 		if (sourceFile) lines.push(`* SOURCE FILE: ${sourceFile}`);
+		if (event?.sourceOffset !== undefined) {
+			const offset = normalizeRational(event.sourceOffset, { maximumDenominator: Number.MAX_SAFE_INTEGER });
+			if (offset.num < 0) throw new RangeError('EDL source offset must be non-negative.');
+			lines.push(`* SCAPE SOURCE OFFSET: ${offset.num}/${offset.den}`);
+		}
 
 		if (event?.transition) {
 			addDeliveryReportItem(draft, {

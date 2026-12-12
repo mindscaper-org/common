@@ -144,7 +144,9 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 
 function buildClip(authored: TimelineInterchangeClip, source: Readonly<Record<string, unknown>>, document: TimelineInterchangeDocument,
 	sampleRate: number, id: string, timingViews: WeakMap<Readonly<Record<string, unknown>>, VideoSourceTimingView>): Record<string, unknown> | null {
-	if (source.kind === 'video' && document.format === 'edl') authored = rebaseEdlCameraOrigin(authored, source);
+	if (source.kind === 'video' && document.format === 'edl' && authored.sourceStartClock !== 'media') {
+		authored = rebaseEdlCameraOrigin(authored, source);
+	}
 	if (authored.sourceStart.num < 0) return null;
 	const end = addRationals(authored.start, authored.duration);
 	if (source.kind === 'video') {
