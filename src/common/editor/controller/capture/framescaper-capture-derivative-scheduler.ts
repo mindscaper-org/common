@@ -120,7 +120,7 @@ export function createFramescaperCaptureDerivativeScheduler(
 	return schedule;
 
 	async function schedule(request: FramescaperCaptureDerivativeRequest): Promise<void> {
-		const sourceIds = captureSourceIds(request);
+		const committedSources = committedCaptureSources(request);
 		const failures: unknown[] = [];
 		let project: FramescaperCaptureDerivativeProject | null = null;
 		try {
@@ -132,12 +132,14 @@ export function createFramescaperCaptureDerivativeScheduler(
 			failures.push(derivativeError(`origin project ${request.projectId} lookup`, error));
 		}
 		if (project) {
-			for (const sourceId of sourceIds) {
-				const source = ownedProjectSource(project, sourceId, failures);
+			for (const committed of committedSources) {
+				const source = ownedProjectSource(project, committed, failures);
 				if (!source) continue;
 				if (source.kind === 'audio') await generateAudioDerivative(options, source, failures);
 				else {
 					await generateVideoDerivatives(options, source, failures);
+					try { await options.activateVideoSource?.(source); }
+					catch (error) { failures.push(derivativeError(`${source.id} video activation`, error)); }
 					await scheduleVideoProxy(options, request, project, source, failures);
 				}
 			}
@@ -225,13 +227,6 @@ async function generateVideoDerivatives(
 		}
 	} finally {
 		await disposeExtractor(source, extractor, failures);
-	}
-	if (options.activateVideoSource) {
-		try {
-			await options.activateVideoSource(source);
-		} catch (error) {
-			failures.push(derivativeError(`${source.id} video activation`, error));
-		}
 	}
 }
 
@@ -344,7 +339,7 @@ function normalizeExtractor(
 	return value;
 }
 
-function captureSourceIds(request: FramescaperCaptureDerivativeRequest): readonly string[] {
+function committedCaptureSources(request: FramescaperCaptureDerivativeRequest): readonly FramescaperCaptureDerivativeSource[] {
 	if (!request || typeof request !== 'object') {
 		throw new TypeError('A capture derivative request is required.');
 	}
@@ -365,7 +360,19 @@ function captureSourceIds(request: FramescaperCaptureDerivativeRequest): readonl
 		|| planned.some((sourceId, index) => sourceId !== sourceIds[index])) {
 		throw new Error('Capture derivative source ownership does not match its publication plan.');
 	}
-	return Object.freeze(sourceIds);
+	const byId = new Map<string, FramescaperCaptureDerivativeSource>();
+	for (const command of request.plan.command.commands) {
+		if (command.type !== 'source/add') continue;
+		const source = command.source;
+		if (!isRecord(source) || !isCapturedSource(source) || byId.has(source.id)) {
+			throw new Error('Capture derivative publication sources are invalid or ambiguous.');
+		}
+		byId.set(source.id, source);
+	}
+	if (byId.size !== sourceIds.length || sourceIds.some((sourceId) => !byId.has(sourceId))) {
+		throw new Error('Capture derivative publication sources do not match the capture plan.');
+	}
+	return Object.freeze(sourceIds.map((sourceId) => byId.get(sourceId)!));
 }
 
 function normalizeOriginProject(
@@ -382,9 +389,10 @@ function normalizeOriginProject(
 
 function ownedProjectSource(
 	project: FramescaperCaptureDerivativeProject,
-	sourceId: string,
+	committed: FramescaperCaptureDerivativeSource,
 	failures: unknown[],
 ): FramescaperCaptureDerivativeSource | null {
+	const sourceId = committed.id;
 	const matches = project.sources.filter((source): source is Record<string, unknown> => isRecord(source) && source.id === sourceId);
 	if (matches.length !== 1) {
 		failures.push(derivativeError(
@@ -398,6 +406,15 @@ function ownedProjectSource(
 		failures.push(derivativeError(
 			`${sourceId} source kind`,
 			new TypeError(`Committed capture source ${sourceId} has invalid source metadata.`),
+		));
+		return null;
+	}
+	if (source.kind !== committed.kind
+		|| (source.storageKey ?? source.id) !== (committed.storageKey ?? committed.id)
+		|| (source.kind === 'video' && source.contentSha256 !== committed.contentSha256)) {
+		failures.push(derivativeError(
+			`${sourceId} project ownership`,
+			new ReferenceError(`Committed capture source ${sourceId} was replaced before derivatives ran.`),
 		));
 		return null;
 	}

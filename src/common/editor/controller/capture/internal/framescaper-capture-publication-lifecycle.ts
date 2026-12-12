@@ -10,6 +10,7 @@ import {
 	type FramescaperCaptureSessionManifestV1,
 } from '../../../framescaper-capture-session-manifest.ts';
 import type { FramescaperCaptureSessionManifestRepository } from '../../../storage/framescaper-capture-session-manifest-repository.ts';
+import { sameManifestEvidence } from './framescaper-capture-durable-manifest.ts';
 import type { FramescaperCaptureRecoveryProvenance } from './framescaper-capture-publication-plan.ts';
 
 type ManifestLifecyclePort = Pick<FramescaperCaptureSessionManifestRepository, 'load' | 'replace'>;
@@ -117,7 +118,7 @@ export function createFramescaperCapturePublicationLifecycle(
 	}
 }
 
-/** Stable evidence digest: lifecycle state and verdict changes cannot alter source provenance. */
+/** Preserve the existing source provenance digest. Lifecycle admission also checks stream timing. */
 export function digestFramescaperCaptureManifestEvidence(
 	manifestValue: FramescaperCaptureSessionManifestV1,
 ): string {
@@ -153,8 +154,7 @@ function assertEvidenceIdentity(
 	expected: FramescaperCaptureSessionManifestV1,
 	current: FramescaperCaptureSessionManifestV1,
 ): void {
-	if (digestFramescaperCaptureManifestEvidence(expected)
-		!== digestFramescaperCaptureManifestEvidence(current)) {
+	if (!sameManifestEvidence(expected, current)) {
 		throw new Error('Capture manifest evidence changed before publication.');
 	}
 }
