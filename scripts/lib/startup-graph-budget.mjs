@@ -107,7 +107,8 @@ export function assertProductionStartupGraphs(bundle, product, options = {}) {
 		throw new Error(`Startup graph budget could not find the src/main.jsx entry chunk: ${JSON.stringify(candidates)}.`);
 	}
 
-	const initial = collectStartupGraph(bundle, [entry.fileName]);
+	const measureAsset = createStartupAssetMeasurements(bundle);
+	const initial = collectStartupGraphWithMeasurements(bundle, [entry.fileName], measureAsset);
 	assertBudget('static entry', initial, STARTUP_GRAPH_BUDGETS.initial);
 	assertStaticEntryOwnership(initial);
 
@@ -120,7 +121,7 @@ export function assertProductionStartupGraphs(bundle, product, options = {}) {
 		const bootstrap = Object.values(bundle).find((output) => output.type === 'chunk'
 			&& chunkOwnsModule(output, bootstrapPath));
 		if (!bootstrap) continue;
-		const graph = collectStartupGraph(bundle, [entry.fileName, bootstrap.fileName]);
+		const graph = collectStartupGraphWithMeasurements(bundle, [entry.fileName, bootstrap.fileName], measureAsset);
 		assertBudget(`${candidate} product-ready`, graph, STARTUP_GRAPH_BUDGETS[candidate]);
 		assertProductGraphOwnership(candidate, graph);
 		graphs[candidate] = graph;
@@ -311,6 +312,10 @@ export function assertProductGraphOwnership(product, graph) {
  * @param {readonly string[]} roots
  */
 export function collectStartupGraph(bundle, roots) {
+	return collectStartupGraphWithMeasurements(bundle, roots, createStartupAssetMeasurements(bundle));
+}
+
+function collectStartupGraphWithMeasurements(bundle, roots, measureAsset) {
 	const javascript = new Set();
 	const css = new Set();
 	const moduleIds = new Set();
@@ -331,9 +336,9 @@ export function collectStartupGraph(bundle, roots) {
 	let rawBytes = 0;
 	let brotliBytes = 0;
 	for (const fileName of [...javascript, ...css]) {
-		const bytes = outputBytes(bundle[fileName], fileName);
-		rawBytes += bytes.byteLength;
-		brotliBytes += brotliCompressSync(bytes).byteLength;
+		const size = measureAsset(fileName);
+		rawBytes += size.rawBytes;
+		brotliBytes += size.brotliBytes;
 	}
 	return Object.freeze({
 		javascript,
@@ -356,7 +361,7 @@ export function startupGraphAssetInventory(bundle, product, graph) {
 			.sort()
 			.map((fileName) => Object.freeze({
 				path: `/${fileName}`,
-				rawBytes: outputBytes(bundle[fileName], fileName).byteLength,
+				rawBytes: startupAssetByteLength(outputSource(bundle[fileName], fileName)),
 			}))),
 	});
 }
@@ -443,11 +448,25 @@ function assertStaticEntryOwnership(graph) {
 	if (forbiddenModule) throw new Error(`static entry startup graph owns forbidden editor module ${forbiddenModule}.`);
 }
 
-function outputBytes(output, fileName) {
+function outputSource(output, fileName) {
 	if (!output) throw new Error(`Startup graph references a missing output asset: ${fileName}.`);
-	if (output.type === 'chunk') return Buffer.from(output.code);
-	if (typeof output.source === 'string') return Buffer.from(output.source);
-	return Buffer.from(output.source.buffer, output.source.byteOffset, output.source.byteLength);
+	return output.type === 'chunk' ? output.code : output.source;
+}
+
+function startupAssetByteLength(source) {
+	return typeof source === 'string' ? Buffer.byteLength(source) : source.byteLength;
+}
+
+function createStartupAssetMeasurements(bundle) {
+	const measurements = new Map();
+	return fileName => {
+		let size = measurements.get(fileName);
+		if (size) return size;
+		const source = outputSource(bundle[fileName], fileName);
+		size = { rawBytes: startupAssetByteLength(source), brotliBytes: brotliCompressSync(source).byteLength };
+		measurements.set(fileName, size);
+		return size;
+	};
 }
 
 function normalizedModuleId(moduleId) {
