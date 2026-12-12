@@ -22,7 +22,6 @@ export function videoTimingHeaderCache(blob: Blob): VideoTimingHeaderCache | nul
 		|| ['slice', 'arrayBuffer', 'size'].some(key => Object.hasOwn(blob, key)))) return null;
 	let cache = caches.get(blob);
 	if (!cache) { cache = new VideoTimingHeaderCache(); caches.set(blob, cache); }
-	touch(cache);
 	return cache;
 }
 
@@ -43,15 +42,21 @@ class VideoTimingHeaderCache {
 	read(offset: number, length: number): Uint8Array | null {
 		if (length > PAGE_BYTES) return null;
 		touch(this);
-		const output = new Uint8Array(length);
-		for (let position = offset; position < offset + length;) {
-			const start = Math.floor(position / PAGE_BYTES) * PAGE_BYTES;
-			const page = this.#pages.get(start);
-			if (!page || position - start >= page.byteLength) return null;
-			const count = Math.min(offset + length - position, page.byteLength - (position - start));
-			output.set(page.subarray(position - start, position - start + count), position - offset);
-			position += count;
+		if (length === 0) return new Uint8Array(0);
+		const start = Math.floor(offset / PAGE_BYTES) * PAGE_BYTES;
+		const first = this.#pages.get(start);
+		if (!first) return null;
+		const localStart = offset - start;
+		const localEnd = localStart + length;
+		if (localEnd <= PAGE_BYTES) {
+			return localEnd <= first.byteLength ? first.slice(localStart, localEnd) : null;
 		}
+		const second = this.#pages.get(start + PAGE_BYTES);
+		const tail = localEnd - PAGE_BYTES;
+		if (first.byteLength !== PAGE_BYTES || !second || second.byteLength < tail) return null;
+		const output = new Uint8Array(length);
+		output.set(first.subarray(localStart));
+		output.set(second.subarray(0, tail), PAGE_BYTES - localStart);
 		return output;
 	}
 	remember(offset: number, length: number, windowOffset: number, bytes: Uint8Array): void {
@@ -59,8 +64,11 @@ class VideoTimingHeaderCache {
 		touch(this);
 		for (let start = Math.floor(offset / PAGE_BYTES) * PAGE_BYTES; start < offset + length; start += PAGE_BYTES) {
 			if (start < windowOffset) continue;
-			const page = bytes.slice(start - windowOffset, start - windowOffset + PAGE_BYTES);
-			if (!page.byteLength) continue;
+			const localStart = start - windowOffset;
+			const available = Math.min(PAGE_BYTES, bytes.byteLength - localStart);
+			if (available <= 0) continue;
+			const previous = this.#pages.get(start);
+			const page = previous && previous.byteLength >= available ? previous : bytes.slice(localStart, localStart + available);
 			this.#pages.delete(start);
 			this.#pages.set(start, page);
 		}
