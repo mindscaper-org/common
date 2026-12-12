@@ -202,11 +202,15 @@ export default function SourceMonitorPanel({ controller, snapshot, copy, run, bl
 						stop();
 						setFailedMedia(mediaIdentity);
 					}}
-					onEnded={() => run(() => {
-						if (playingRef.current) endedNaturally.current = true;
-						capturePlayback();
-						stop();
-					})}
+					onEnded={({ currentTarget }) => {
+						if (!playingRef.current || currentTarget !== videoRef.current
+							|| currentTarget.getAttribute('src') !== mediaUrl || !currentTarget.ended) return;
+						run(() => {
+							endedNaturally.current = true;
+							capturePlayback();
+							stop();
+						});
+					}}
 				/>
 				: <p className="kw-audio-editor__panel-empty" role="status">{pending ? copy.loading : copy.videoPreviewUnavailable}</p>}
 		</div>

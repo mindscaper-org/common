@@ -34,7 +34,8 @@ export function resolveRegisteredVideoRetimePreview(
 
 /** Keep exact retime preview frame-addressed while preserving legacy continuous playback. */
 export function synchronizeVideoPreviewMedia(
-	video: VideoPreviewMediaSeekSource & Pick<HTMLVideoElement, 'playbackRate' | 'pause' | 'play'>,
+	video: VideoPreviewMediaSeekSource & Pick<HTMLVideoElement, 'playbackRate' | 'pause' | 'play'>
+		& Partial<Pick<HTMLVideoElement, 'paused' | 'ended'>>,
 	entry: Readonly<{
 		readonly source?: unknown;
 		readonly clip?: unknown;
@@ -58,16 +59,13 @@ export function synchronizeVideoPreviewMedia(
 	} catch {
 		// Metadata can still be loading; media readiness callbacks retry the seek.
 	}
-	if (exact) {
-		video.pause();
-		return;
-	}
-	video.playbackRate = Math.max(
+	if (!exact) video.playbackRate = Math.max(
 		0.0625,
 		Math.min(16, (Number(entry.playbackRate) || 1) * transportPlaybackRate),
 	);
-	if (transportState === 'playing') void video.play().catch(() => undefined);
-	else video.pause();
+	if (!exact && transportState === 'playing') {
+		if (video.paused !== false || video.ended === true) void video.play().catch(() => undefined);
+	} else if (video.paused !== true) video.pause();
 }
 
 function record(value: unknown): Readonly<Record<string, unknown>> | null {

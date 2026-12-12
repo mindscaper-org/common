@@ -53,7 +53,8 @@ test('source playback publishes its live clock before mark, step, and ending, pr
 		assert.deepEqual(calls.splice(0), ['seek:0.4', 'step:11']);
 		await act(async () => { reactProps(dom.one('[data-source-monitor-action="play"]')).onClick(); });
 		Reflect.set(video, 'currentTime', 0.96);
-		await act(async () => { reactProps(video).onEnded(); });
+		Reflect.set(video, 'ended', true);
+		await act(async () => { reactProps(video).onEnded({ currentTarget: video }); });
 		assert.deepEqual(calls, ['seek:0.96']);
 		assert.equal(frame, 24);
 	} finally {

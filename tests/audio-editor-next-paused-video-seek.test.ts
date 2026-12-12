@@ -73,6 +73,22 @@ test('paused Programme keeps its integer sample at the authored picture boundary
 	} finally { unregisterVideoTimingIndex(source); }
 });
 
+test('continuous and paused programme ticks do not repeat already-applied media transport', () => {
+	const video = { ...media(), paused: true,
+		async play() { this.paused = false; this.plays++; }, pause() { this.paused = true; this.pauses++; } };
+	for (let frame = 0; frame < 120; frame++) {
+		video.currentTime = frame / 30;
+		synchronizeVideoPreviewMedia(video, { sourceTimeSeconds: frame / 30 }, 1, 'playing');
+	}
+	assert.equal(video.paused, false);
+	for (let frame = 0; frame < 120; frame++) {
+		synchronizeVideoPreviewMedia(video, { sourceTimeSeconds: frame / 30, exactPresentation: true }, 1, 'playing');
+	}
+	assert.equal(video.paused, true);
+	assert.equal(video.currentTime, 119 / 30);
+	assert.deepEqual([video.plays, video.pauses], [1, 1]);
+});
+
 function media() {
 	return { currentTime: 0, playbackRate: 1, pauses: 0, plays: 0,
 		pause() { this.pauses += 1; }, async play() { this.plays += 1; } };

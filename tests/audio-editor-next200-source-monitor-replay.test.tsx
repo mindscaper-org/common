@@ -15,7 +15,7 @@ for (const frames of [1, 22]) test(`natural source end preserves the native repl
 	try {
 		await act(async () => { reactProps(f.play()).onClick(); });
 		Reflect.set(f.video, 'currentTime', frames / 25); Reflect.set(f.video, 'ended', true);
-		await act(async () => { reactProps(f.video).onEnded(); });
+		await act(async () => { reactProps(f.video).onEnded({ currentTarget: f.video }); });
 		assert.equal(f.monitor.view().positionFrame, frames - 1);
 		assert.equal(Reflect.get(f.video, 'currentTime'), frames / 25, 'natural end must retain the native replay boundary');
 		assert.equal(reactProps(f.play())['aria-pressed'], false);
@@ -57,12 +57,36 @@ test('an interrupted Play rejection leaves the newer Source Monitor playback run
 	} finally { await f.close(); }
 });
 
+test('an ended notification from a retired monitor resource leaves replacement playback running', async () => {
+	const f = await fixture(22);
+	try {
+		await act(async () => { reactProps(f.play()).onClick(); });
+		const oldEnded = reactProps(f.video).onEnded;
+		await f.replaceMedia('verified-proxy.mp4');
+		const replacement = f.currentVideo();
+		Reflect.set(replacement, 'ended', false);
+		await act(async () => { reactProps(f.play()).onClick(); });
+		assert.equal(reactProps(f.play())['aria-pressed'], true);
+		Reflect.set(f.video, 'ended', true);
+		await act(async () => { oldEnded({ currentTarget: f.video }); });
+		assert.equal(reactProps(f.play())['aria-pressed'], true);
+		Reflect.set(replacement, 'ended', false);
+		await act(async () => { reactProps(replacement).onEnded({ currentTarget: replacement }); });
+		assert.equal(reactProps(f.play())['aria-pressed'], true);
+		Reflect.set(replacement, 'currentTime', 22 / 25); Reflect.set(replacement, 'ended', true);
+		await act(async () => { reactProps(replacement).onEnded({ currentTarget: replacement }); });
+		assert.equal(f.monitor.view().positionFrame, 21);
+		assert.equal(reactProps(f.play())['aria-pressed'], false);
+	} finally { await f.close(); }
+});
+
 async function fixture(frames: number, frameRate = 25) {
 	const dom = installReactTestDom();
 	const global = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previous = global.IS_REACT_ACT_ENVIRONMENT; global.IS_REACT_ACT_ENVIRONMENT = true;
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
+	let mediaUrl = 'source.mp4';
 	let render = (): void => undefined;
 	const monitor = createSourceMonitorService({ lifetime: { assertActive() {} },
 		getProject: () => ({ id: 'source-replay', sources: [{ id: 'camera', kind: 'video', name: 'Camera',
@@ -71,11 +95,17 @@ async function fixture(frames: number, frameRate = 25) {
 	});
 	monitor.openSource('camera');
 	render = () => root.render(<SourceMonitorPanel
-		controller={{ ...stoppedSourceMonitorTelemetry, actions: { video: { sourceMonitor: monitor, getSourceVisualData: () => ({ mediaUrl: 'source.mp4' }) } } }}
+		controller={{ ...stoppedSourceMonitorTelemetry, actions: { video: { sourceMonitor: monitor, getSourceVisualData: () => ({ mediaUrl }) } } }}
 		snapshot={{ readOnly: false }} copy={{}} blocked={false} run={(operation: () => unknown) => operation()} />);
 	await act(async () => { render(); });
 	const video = dom.one('video');
 	Reflect.set(video, 'play', () => Promise.resolve()); Reflect.set(video, 'pause', () => undefined);
-	return { video, monitor, play: () => dom.one('[data-source-monitor-action="play"]'),
+	return { video, monitor, currentVideo: () => dom.one('video'),
+		async replaceMedia(url: string) {
+			mediaUrl = url;
+			await act(async () => { render(); });
+			const replacement = dom.one('video');
+			Reflect.set(replacement, 'play', () => Promise.resolve()); Reflect.set(replacement, 'pause', () => undefined);
+		}, play: () => dom.one('[data-source-monitor-action="play"]'),
 		async close() { await act(async () => { root.unmount(); }); dom.restore(); global.IS_REACT_ACT_ENVIRONMENT = previous; } };
 }
