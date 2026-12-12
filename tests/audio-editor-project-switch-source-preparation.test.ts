@@ -5,7 +5,7 @@ import { createCurrentAudioEditorProject, type AudioEditorProjectCurrent } from 
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorControllerLifetime, EditorDisposedError, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import type {
 	ProjectLifecycleHistory,
 	ProjectLifecycleLock,
@@ -67,6 +67,17 @@ test('a collision after long-fallback preparation leaves prior playback source s
 	assert.deepEqual(fixture.chunkSourcePublications, []);
 	assert.equal(fixture.preparedProviderDisposals(), 1);
 	assert.equal(fixture.priorProviderDisposals(), 0);
+});
+
+test('disposing during fallback provider handoff retires the prepared source once', async () => {
+	const fixture = createFixture({ disposeAfterProviderPreparation: true });
+
+	await assert.rejects(fixture.service.switchProject(fixture.incoming, { skipFlush: true }), EditorDisposedError);
+
+	assert.ok(fixture.events.includes('source:provider:prepared'));
+	assert.equal(fixture.preparedProviderDisposals(), 1);
+	assert.equal(fixture.events.includes('activation:begin'), false);
+	assert.equal(fixture.events.includes('engine:load'), false);
 });
 
 test('successful activation applies staged inputs before publishing them after reservation and currentness', async () => {
@@ -182,6 +193,7 @@ test('project activation loads a manifest-only video fallback before applying it
 
 function createFixture(options: Readonly<{
 	collideDuringPreparation?: boolean;
+	disposeAfterProviderPreparation?: boolean;
 	failCurrentnessAt?: number;
 	incoming?: TestProject;
 	priorProviderDisposalFailure?: Error;
@@ -244,6 +256,7 @@ function createFixture(options: Readonly<{
 		createStoredChunkProviderCandidate: (source) => {
 			if (source.id !== FALLBACK_SOURCE_ID) return null;
 			events.push('source:provider:prepared');
+			if (options.disposeAfterProviderPreparation) queueMicrotask(() => { lifetime.beginDisposal(); });
 			return preparedProvider;
 		},
 		engine: {

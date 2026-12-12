@@ -1,6 +1,8 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+
 import { setLocalizedStatus } from '../../../../i18n/presentation-message.ts';
 import { percentagePresentationMessage } from '../../../../i18n/presentation-progress.ts';
-/* SPDX-License-Identifier: AGPL-3.0-only */
+import { isCurrentAssertion } from '../../shared/lifecycle.ts';
 
 /** The runtime a legacy Audacity project import reads. */
 export interface LegacyAudacityImportRuntime {
@@ -52,6 +54,7 @@ export function createLegacyAudacityProjectImport(runtime: LegacyAudacityImportR
 			assertProjectCurrent();
 		};
 		function updateProgress(progress: RuntimeValue): void {
+			if (!isCurrentAssertion(assertImportProjectCurrent)) return;
 			const rawValue = typeof progress === 'number' ? progress : Number(progress?.progress ?? progress?.value);
 			if (!Number.isFinite(rawValue)) return;
 			const ratio = rawValue <= 1 ? rawValue : rawValue / 100;

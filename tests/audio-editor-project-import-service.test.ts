@@ -12,6 +12,8 @@ import {
 	type ProjectImportServiceRuntimeLoader,
 } from '../src/common/editor/controller/import/internal/project-import-service.ts';
 import { BrowserFileStorageError, WebFileLoadLimitError } from '../src/common/editor/web-file-limit-failure.ts';
+import { createFixture, file } from './audio-editor-project-import-service-fixture.ts';
+import { deferred, waitForEvent } from './helpers/async-test-control.ts';
 
 function createRuntime(): ProjectImportRuntime {
 	const callable = () => undefined;
@@ -24,6 +26,44 @@ function createRuntime(): ProjectImportRuntime {
 		},
 	}) as ProjectImportRuntime;
 }
+
+for (const legacy of [false, true]) test(`a retired ${legacy ? 'legacy project' : 'media'} batch leaves the new project status and remaining files alone`, async () => {
+	const fixture = createFixture();
+	const decoding = deferred<void>();
+	if (legacy) fixture.options.legacyDecodeGate = decoding.promise;
+	else fixture.options.decodeGate = decoding.promise;
+	const service = createProjectImportService(fixture.runtime);
+	const first = legacy ? file('held.aup', 'application/octet-stream') : file('held.mp3', 'audio/mpeg');
+	const importing = service.importFiles([first, file('next.mp4', 'video/mp4')]);
+	await waitForEvent(fixture.calls, legacy ? 'legacy-decode-started' : 'decode-started');
+	fixture.setProject({ id: 'replacement', tracks: [], sources: [] });
+	fixture.runtime.setStatus('New project ready');
+	decoding.resolve();
+	const result = await importing;
+
+	assert.deepEqual(fixture.statuses.at(-1), ['New project ready', undefined]);
+	assert.deepEqual(fixture.calls.filter(call => call.startsWith('error:')), []);
+	assert.deepEqual(fixture.placements, []);
+	assert.deepEqual(fixture.commands, []);
+	assert.equal(fixture.runtime.state.importing, false);
+	assert.deepEqual(result, { cancelled: true });
+});
+
+test('a late Audacity decoder progress update cannot replace the new project status', async () => {
+	const fixture = createFixture();
+	const decoding = deferred<void>();
+	fixture.options.legacyDecodeGate = decoding.promise;
+	fixture.options.legacyProgressAfterGate = 0.75;
+	const importing = createProjectImportService(fixture.runtime).importFile(file('session.aup', 'application/octet-stream'));
+	await waitForEvent(fixture.calls, 'legacy-decode-started');
+	fixture.setProject({ id: 'replacement', tracks: [], sources: [] });
+	fixture.runtime.setStatus('New project ready');
+	decoding.resolve();
+	await assert.rejects(importing, /project changed during Audacity project import/iu);
+
+	assert.deepEqual(fixture.statuses.at(-1), ['New project ready', undefined]);
+	assert.deepEqual(fixture.commands, []);
+});
 
 test('project import options resolve automatic destinations deterministically', () => {
 	const service = createProjectImportService(createRuntime());

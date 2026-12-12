@@ -145,13 +145,14 @@ export function createProjectSwitchService<
 			: playbackProjects.projectForPlayback(activationProject);
 		let playbackProjection = playbackAdmission;
 		const preparedFallbackSources = playbackAdmission.requiredAudioSourceIds.length
-			? await guard(runtime.prepareRequiredProjectSources(activationProject, {
+			? await runtime.prepareRequiredProjectSources(activationProject, {
 				requiredAudioSourceIds: playbackAdmission.requiredAudioSourceIds,
 				signal: runtime.lifetime.signal,
-			}))
+			})
 			: null;
 		let activation: ReturnType<typeof runtime.session.beginProjectActivation>;
 		try {
+			runtime.lifetime.assertActive(token);
 			fallbackAdmission.assertCurrent(activationProject);
 			activation = runtime.session.beginProjectActivation(projectId, existingCapture
 				? { expectedHistoryToken: existingCapture.token }

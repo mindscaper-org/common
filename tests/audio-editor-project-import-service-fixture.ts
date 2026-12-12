@@ -69,6 +69,7 @@ export function createFixture() {
 		peakFails: false,
 		decodeGate: null as Promise<void> | null,
 		legacyDecodeGate: null as Promise<void> | null,
+		legacyProgressAfterGate: null as number | null,
 		peakGate: null as Promise<void> | null,
 		activateFails: false,
 		activationGate: null as Promise<void> | null,
@@ -201,6 +202,7 @@ export function createFixture() {
 			decodeOptions.onProgress({ progress: -0.5 });
 			calls.push('legacy-decode-started');
 			if (options.legacyDecodeGate) await options.legacyDecodeGate;
+			if (options.legacyProgressAfterGate !== null) decodeOptions.onProgress({ progress: options.legacyProgressAfterGate });
 			return decodedStructure();
 		},
 		editingBlocked: () => options.blocked,

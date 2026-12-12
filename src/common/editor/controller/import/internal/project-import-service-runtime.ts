@@ -5,6 +5,7 @@ import { isDesktopMainAudioCodecRuntime } from '../../../desktop-main-audio-code
 import { publishedCopyFor } from '../../shared/presentation-localization.ts'; import { inspectWavContainerSignature, inspectWavForImport } from './wav-import-routing.ts'; import { createLocalizedError, setLocalizedStatus } from '../../../../i18n/presentation-message.ts'; import { publishImportCompletionStatus, publishImportFailureStatus, type LocalizedImportFailure, type LocalizedImportNotice } from './import-status-localization.ts';
 import { loadImportAdmissionExecution } from './import-admission-loader.ts'; import { attachExternalMedia } from '../../../desktop-external-media.ts'; import { createDesktopOriginalImportRecorder } from '../../../desktop-overwrite-original.ts';
 import { claimImportBusyState } from '../../shared/import-busy-state.ts';
+import { isCurrentAssertion } from '../../shared/lifecycle.ts';
 import { admitAudioImportChannelCount } from './audio-import-channel-admission.ts';
 import { nativeSurroundOpusAdmission, assertNativeSurroundOpusGeometry } from './native-surround-opus-admission.ts';
 import { nativeContainerAudioAdmission, assertNativeContainerAudioGeometry, normalizeNativeContainerAudio, isNativeContainerAudioView } from './native-container-audio-admission.ts';
@@ -120,6 +121,7 @@ export function createProjectImportServiceRuntime(runtime: ProjectImportRuntime)
 		const progressTask = taskProgress?.begin?.('import', copy[progressKey], 0, { key: progressKey }) ?? null;
 		progressTask?.setCancellation?.(cancellation.abort);
 		const importing = claimImportBusyState(state);
+		const ownsProject = () => !assertRequestedProjectCurrent || isCurrentAssertion(assertRequestedProjectCurrent);
 		publishDocumentSnapshot();
 		setLocalizedStatus(setStatus, copy, "importing");
 		let failures = 0; let successes = 0; const failureDetails: LocalizedImportFailure[] = [];
@@ -149,8 +151,10 @@ export function createProjectImportServiceRuntime(runtime: ProjectImportRuntime)
 				if (result.consumedDataFiles) consumedLegacyFiles = new Set(result.consumedDataFiles);
 				successes += 1;
 			} catch (error) {
-				failures += 1; if (failureDetails.length < 3) failureDetails.push({ fileName: String(legacyProject.name), error });
-				handleError(error); webFileLimitFailures.collect(error);
+				if (ownsProject() || error instanceof AggregateError) {
+					failures += 1; if (failureDetails.length < 3) failureDetails.push({ fileName: String(legacyProject.name), error });
+					handleError(error); webFileLimitFailures.collect(error);
+				}
 			}
 			importQueue = importOptions.legacyCompanionsOnly ? [] : files.filter((file: RuntimeValue) => file !== legacyProject && !isLegacyAupFile(file)
 				&& !(consumedLegacyFiles ? consumedLegacyFiles.has(file) : isLegacyBlockFile(file)));
@@ -158,7 +162,7 @@ export function createProjectImportServiceRuntime(runtime: ProjectImportRuntime)
 		}
 		let audioFileIndex = importOptions.fileIndexOffset ?? 0;
 		for (const [index, file] of importQueue.entries()) {
-			if (cancellation.signal.aborted) break;
+			if (cancellation.signal.aborted || !ownsProject()) break;
 			setImportFileProgress(progressTask, copy.importing, index, importQueue.length, legacyEnd);
 			try {
 				const result = await importFile(file, importFilePlacement(requireProject(), importOptions, audioFileIndex),
@@ -167,13 +171,14 @@ export function createProjectImportServiceRuntime(runtime: ProjectImportRuntime)
 				successes += 1;
 				audioFileIndex += 1;
 			} catch (error) {
-				if (cancellation.signal.aborted && !(error instanceof AggregateError)) break;
+				if ((cancellation.signal.aborted || !ownsProject()) && !(error instanceof AggregateError)) break;
 				failures += 1; if (failureDetails.length < 3) failureDetails.push({ fileName: String(file.name), error });
 				handleError(error); webFileLimitFailures.collect(error);
 			}
 			progressTask?.update(1);
 		}
 		try {
+			if (!ownsProject()) return Object.freeze({ cancelled: true as const });
 			if (!importing.isCurrent()) return;
 			if (cancellation.signal.aborted && !failures) setStatus('');
 			else if (!failures) publishImportCompletionStatus(setStatus, copy, notices);
@@ -234,10 +239,6 @@ export function createProjectImportServiceRuntime(runtime: ProjectImportRuntime)
 			});
 		}
 		throw refusal;
-	}
-
-	function freezeImportOptions(value: RuntimeValue, timelineStartExplicit: boolean) {
-		return freezeProjectImportOptions(value, timelineStartExplicit);
 	}
 
 	function normalizeImportTimelineStartFrame(value: RuntimeValue) {
@@ -534,7 +535,7 @@ export function createProjectImportServiceRuntime(runtime: ProjectImportRuntime)
 
 	function prepareWavImportMetadata(descriptor: RuntimeValue, importOptions: RuntimeValue) {
 		return prepareImportedWavMetadata({ descriptor, importOptions, project: getProject(),
-			projectSampleRate: projectSampleRate(), copy, freezeImportOptions });
+			projectSampleRate: projectSampleRate(), copy, freezeImportOptions: freezeProjectImportOptions });
 	}
 	const importFile = createDesktopOriginalImportRecorder({ state, getProject, publishDocumentSnapshot, codecRuntime: ffmpeg }, importMediaFile);
 	const importReplacementFile = createProjectReplacementFileImporter({ copy, isLegacyAupFile, importMediaFile });
