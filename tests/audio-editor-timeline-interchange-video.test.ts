@@ -87,3 +87,34 @@ test('unavailable exact video timing retains an offline reference without publis
 	assert.equal(value.store.assets.size, 0);
 	assert.equal(value.finalizers.length, 0);
 });
+
+void test('many imported edits from one VFR source share its validated timing view', async () => {
+	const value = await fixture();
+	const source = await stageTimelineInterchangeVideo(value.request, value.ports);
+	assert.ok(source && typeof source.timingAsset === 'object' && source.timingAsset !== null);
+	try {
+		let validations = 0;
+		const media = new Map([['media', { ...source, timingAsset: new Proxy(source.timingAsset, {
+			get(target, key, receiver) { validations++; return Reflect.get(target, key, receiver) as unknown; },
+		}) }]]);
+		const verify = (count: number) => {
+			validations = 0;
+			const clips = Array.from({ length: count }, (_, index) => ({ id: `cut-${index}`, name: 'Cut', mediaId: 'media',
+				start: { num: index, den: 1 }, sourceStart: { num: 1, den: 10 }, duration: { num: 1, den: 10 } }));
+			const document: TimelineInterchangeDocument = { format: 'otio', title: 'Camera', sampleRate: 48_000,
+				rate: { num: 25, den: 1 }, dropFrame: false, startFrameCount: 0, issues: [], media: [value.request.reference],
+				tracks: [{ id: 'video', name: 'Video', kind: 'video', clips }] };
+			let next = 0;
+			const plan = buildTimelineInterchangeProject(document, { createStableId: prefix => `${prefix}-${++next}`, media });
+			assert.ok(Array.isArray(plan.project.clips));
+			assert.deepEqual(plan.project.clips.map((clip: unknown) => {
+				assert.ok(clip && typeof clip === 'object');
+				return Reflect.get(clip, 'sourceInFrame') as unknown;
+			}), Array.from({ length: count }, () => 2));
+			return validations;
+		};
+		const validationsOnce = verify(1);
+		assert.ok(validationsOnce > 0);
+		assert.equal(verify(20), validationsOnce);
+	} finally { for (const finalize of value.finalizers) await finalize(false); }
+});
