@@ -233,6 +233,7 @@ export async function createSequentialZip32Archive<Output>(
 					throw new Error('ZIP stream emitted byte length does not match its ZIP32 layout.');
 				}
 				const output = await sink.close();
+				if (state !== 'finishing' || failure) throw failure ?? new Error(closedMessage);
 				state = 'finished';
 				return Object.freeze({ output, byteLength: emittedByteLength, layout });
 			} catch (error) {

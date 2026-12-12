@@ -289,6 +289,26 @@ test('aborting ZIP32 finalization aborts promptly and never publishes the sink',
 	assert.equal(closeCount, 0);
 });
 
+test('aborting ZIP32 while its sink closes suppresses the late finalized output', async () => {
+	const closing = deferred<void>();
+	const closed = deferred<void>();
+	const sink = new MemorySink();
+	const close = sink.close.bind(sink);
+	sink.close = async () => { closing.resolve(); await closed.promise; return close(); };
+	const archive = await createSequentialZip32Archive(sink);
+	await archive.add('entry.raw', Uint8Array.of(1));
+	const finishing = archive.finish();
+	const rejected = assert.rejects(finishing, /ZIP32 stream is closed/u);
+	await closing.promise;
+	await archive.abort();
+	assert.equal(sink.abortCount, 1);
+	closed.resolve();
+	await rejected;
+	await assert.rejects(archive.finish(), /ZIP32 stream is closed/u);
+	assert.equal(sink.closeCount, 1);
+	assert.equal(sink.abortCount, 1);
+});
+
 test('sequential ZIP32 abort is idempotent and surfaces a sink abort failure', async () => {
 	let abortCount = 0;
 	const archive = await createSequentialZip32Archive({
