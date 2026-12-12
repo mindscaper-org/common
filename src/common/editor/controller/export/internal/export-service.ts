@@ -424,8 +424,8 @@ export function createEditorExportService(runtime: ExportServiceRuntime) {
 				return published;
 			}
 			const publishedCleanup = async () => {
-				await published.cleanup?.();
-				await outputCleanup?.();
+				try { await published.cleanup?.(); }
+				finally { await outputCleanup?.(); }
 			};
 			pendingCleanup = publishedCleanup;
 			const priorFailure = await retirePreviousExportOutput(state);
