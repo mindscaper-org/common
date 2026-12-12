@@ -1,12 +1,21 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { parseReaperChunks, reaperChildren, reaperValues } from './reaper-chunks.ts';
-import { reaperNumber, reaperTime, reaperReport, reportReaperProcessing } from './reaper-import-values.ts';
+import { reaperNumber, reaperTime, reaperReport, reportReaperProcessing, type ReaperReport } from './reaper-import-values.ts';
 import { reaperItem } from './reaper-import-item.ts';
 import { normalizeProjectSampleRate } from './project-sample-rate.ts';
-import { addRationals, compareRationals, secondsToSampleFrame } from './timeline-time.ts';
+import { addRationals, compareRationals, multiplyRationals, roundRational, secondsToSampleFrame, type Rational } from './timeline-time.ts';
 import { rationalFromDouble } from './dawproject-format.ts';
 import type { TimelineInterchangeDocument, TimelineInterchangeMedia, TimelineInterchangeTrack } from './timeline-interchange-types.ts';
+
+const DEFAULT_RATE: Rational = { num: 30, den: 1 };
+
+// TIMEMODE stores the FPS preset, nominal frame count, and decimal/drop flag.
+const RATES: ReadonlyMap<string, Rational> = new Map([
+	['0:24:2', { num: 24000, den: 1001 }], ['1:24:0', { num: 24, den: 1 }], ['2:25:0', { num: 25, den: 1 }],
+	['3:30:1', { num: 30000, den: 1001 }], ['4:30:2', { num: 30000, den: 1001 }], ['5:30:0', DEFAULT_RATE],
+	['6:75:0', { num: 75, den: 1 }], ['7:48:0', { num: 48, den: 1 }], ['8:50:0', { num: 50, den: 1 }], ['9:60:0', { num: 60, den: 1 }],
+]);
 
 /** Import the audio edit of a native RPP; foreign processing never executes. */
 export function parseReaperDocument(text: string): TimelineInterchangeDocument {
@@ -59,13 +68,32 @@ export function parseReaperDocument(text: string): TimelineInterchangeDocument {
 		}
 		return [{ frame: secondsToSampleFrame(reaperTime(entry.values[1], true), sampleRate), name: entry.values[2] ?? '' }];
 	});
-	if (values('PROJOFFS') || values('TIMEMODE')) report('timecode-converted', 'REAPER display offsets and ruler settings are omitted.', 'converted');
-	report('sequence-clock-converted', 'Audio edits use the project sample grid; the sequence display uses 30 fps and a zero timecode origin.', 'converted');
+	const clock = reaperSequenceClock(values('TIMEMODE'), values('PROJOFFS')?.[0], report);
 	report('pan-law-converted', 'Track and master pan use the editor pan law; REAPER stereo pan modes and pan laws may sound different.', 'converted');
-	return { format: 'reaper', title: '', sampleRate, rate: { num: 30, den: 1 }, dropFrame: false, startFrameCount: 0,
+	return { format: 'reaper', title: '', sampleRate, ...clock,
 		tracks, media: [...media.values()], issues, markers,
 		tempoMap: { mode: 'musical', events: [{ beat: { num: 0, den: 1 }, bpm: rationalFromDouble(bpm) }] },
 		signatureMap: { events: [{ id: 'reaper-signature', bar: 0, numerator, denominator }] },
 		master: { gain: reaperNumber(values('MASTER_VOLUME')?.[0], 1), pan: reaperNumber(values('MASTER_VOLUME')?.[1]),
 			mute: (reaperNumber(values('MASTERMUTESOLO')?.[0]) & 1) !== 0 } };
+}
+
+function reaperSequenceClock(timeMode: readonly string[] | undefined, displayedStartSeconds: string | undefined, report: ReaperReport):
+	Pick<TimelineInterchangeDocument, 'rate' | 'dropFrame' | 'startFrameCount'> {
+	const [, preset, , nominal, flags] = timeMode ?? [];
+	const rate = RATES.get(`${preset}:${nominal}:${flags}`);
+	if (!rate) {
+		report('sequence-clock-converted', 'The sequence display uses 30 fps and a zero timecode origin because this project has no supported clock declaration.', 'converted');
+		return { rate: DEFAULT_RATE, dropFrame: false, startFrameCount: 0 };
+	}
+	let startFrameCount = 0;
+	try {
+		const offset = rationalFromDouble(reaperNumber(displayedStartSeconds));
+		const frames = multiplyRationals(offset, rate);
+		startFrameCount = roundRational(frames.num, frames.den, 'point');
+		if (frames.den !== 1) report('timecode-converted', 'The REAPER sequence origin is rounded to a whole timecode frame.', 'converted');
+	} catch {
+		report('timecode-converted', 'The REAPER project start time could not be represented as a timecode frame, so the sequence starts at zero.', 'converted');
+	}
+	return { rate, dropFrame: preset === '3', startFrameCount };
 }

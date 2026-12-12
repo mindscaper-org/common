@@ -30,8 +30,11 @@ consumed controls, ambiguous active takes and invalid ranges are refused.
 
 Audio clocks map to the project sample grid. A positive stored sample rate is
 used even when REAPER delegates playback to hardware; an absent or zero stored
-rate uses a reported 48 kHz default. Sequence display uses a reported 30 fps
-clock with a zero timecode origin. A non-unit project playback rate is refused.
+rate uses a reported 48 kHz default. Complete saved timecode settings supply
+the sequence frame rate, drop-frame policy and project start time. A start
+between timecode frames rounds to the nearest label with a report. Older or
+unrecognized clock declarations use a reported 30 fps clock with a zero
+origin. A non-unit project playback rate is refused.
 
 Plain file-backed audio sources are accepted. Explicit mono take selections
 materialize one of source channels 1 through 64. Source sections, reversed or
