@@ -66,7 +66,8 @@ export function parseOtioTimeline(text: string): TimelineInterchangeDocument {
 					...(available.duration ? { duration: time(record(available.duration)) } : {}) };
 				media.set(key, entry);
 			}
-			if (kind === 'video' && !firstVideoRate && record(range.duration).rate) firstVideoRate = rateFromDouble(Number(record(range.duration).rate));
+			const clipRate = record(range.duration ?? available.duration).rate;
+			if (kind === 'video' && !firstVideoRate && clipRate) firstVideoRate = rateFromDouble(Number(clipRate));
 			const clip: TimelineInterchangeClip = { id: `clip-${index}`, name: String(node.name ?? ''), mediaId: entry.id, start: ZERO, duration: clipDuration, sourceStart: relativeSourceStart };
 			return { tracks: [{ id: `track-${index}`, kind, name, clips: [clip], mute: node.enabled === false }], duration: clipDuration };
 		}
@@ -111,7 +112,15 @@ export function parseOtioTimeline(text: string): TimelineInterchangeDocument {
 	const sampleRate = metadata.sampleRate === undefined ? 48000 : Number(metadata.sampleRate);
 	if (!Number.isSafeInteger(sampleRate) || sampleRate < 1) throw new RangeError('OTIO sample rate must be positive.');
 	const sources = [...media.values()];
-	const retained = trimmed ? new Set(segment.tracks.flatMap(track => track.clips.map(clip => clip.mediaId))) : null;
+	const retained = trimmed ? new Set<string>() : null;
+	let retainedEnd = ZERO;
+	for (const { clips } of segment.tracks) for (const clip of clips) {
+		retained?.add(clip.mediaId);
+		const clipEnd = addRationals(clip.start, clip.duration);
+		if (compareRationals(clipEnd, retainedEnd) > 0) retainedEnd = clipEnd;
+	}
+	if (compareRationals(segment.duration, retainedEnd) > 0) issues.push(timelineImportIssue('otio', 'sequence-tail-omitted',
+		'OTIO trailing timeline space after the last retained clip was omitted.', 'omitted', { sequenceEnd: segment.duration, retainedEnd }));
 	return { format: 'otio', title: String(root.name ?? 'OTIO timeline'), sampleRate, rate, dropFrame: Boolean(metadata.dropFrame), startFrameCount,
 		tracks: nativeInterchangePictureOrder(segment.tracks), media: retained ? sources.filter(source => retained.has(source.id)) : sources, issues };
 }
