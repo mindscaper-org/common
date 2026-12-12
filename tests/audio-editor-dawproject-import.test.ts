@@ -146,6 +146,21 @@ function codes(plan: ReturnType<typeof buildDawprojectProject>): string[] {
 	return plan.report.items.map((item) => item.code);
 }
 
+test('a warped DAWproject clip clipped at programme zero starts at the authored warp position', () => {
+	const plan = importBeatTimeline(`<Clip time="-2" duration="4" contentTimeUnit="seconds" name="Pickup">
+		<Warps timeUnit="seconds" contentTimeUnit="seconds">
+			<Audio timeUnit="seconds" channels="1" duration="3" sampleRate="44100"><File path="audio/a.wav"/></Audio>
+			<Warp time="0" contentTime="0"/><Warp time="1" contentTime="0.5"/><Warp time="2" contentTime="2"/>
+		</Warps>
+	</Clip>`);
+	const clip = createCurrentAudioEditorProject(plan.project).clips[0]!;
+	assert.deepEqual([clip.timelineStartFrame, clip.durationFrames, clip.sourceStartFrame, clip.sourceDurationFrames],
+		[0, 44100, 22050, 66150]);
+	assert.equal(clip.speedRatio, 1.5);
+	assert.ok(codes(plan).includes('dawproject.clip-head-trimmed'));
+	assert.ok(!codes(plan).includes('dawproject.warp-points-converted'), 'the cut retained one linear warp segment');
+});
+
 test('the parser types the structure and keeps the arrangement as elements', () => {
 	const document = parseDawprojectDocument(BITWIG_XML, METADATA_XML);
 	assert.equal(document.version, '1.0');

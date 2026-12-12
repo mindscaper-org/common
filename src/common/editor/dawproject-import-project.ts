@@ -297,8 +297,10 @@ function createClip(event: DawprojectAudioEvent, info: DawprojectDecodedMediaInf
 		// The clip begins before the timeline does; its head is trimmed away.
 		const trimmed = -startFrame / sampleRate;
 		const speed = timelineSeconds > 0 ? span / timelineSeconds : 1;
-		sourceOffset += trimmed * speed;
-		span -= trimmed * speed;
+		const retainedOffset = event.sourceAtProgrammeOriginSeconds;
+		const lostSpan = retainedOffset === undefined ? trimmed * speed : retainedOffset - sourceOffset;
+		span -= lostSpan;
+		sourceOffset = retainedOffset ?? sourceOffset + lostSpan;
 		startFrame = 0;
 		addDeliveryReportItem(draft, {
 			code: 'dawproject.clip-head-trimmed', disposition: 'converted', severity: 'warning',

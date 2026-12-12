@@ -61,6 +61,7 @@ export interface DawprojectAudioEvent {
 	readonly mediaName?: string | null;
 	readonly sourceOffsetSeconds: number;
 	readonly contentSpanSeconds: number;
+	readonly sourceAtProgrammeOriginSeconds?: number;
 	/** Absolute programme frame where this content becomes silent, if earlier than its container. */
 	readonly contentStopFrame?: number | null;
 	readonly fadeInFrames: number;
@@ -392,12 +393,14 @@ function visitWarps(
 	const localEnd = localTimeOf(warpScope, end, resolver);
 	const contentStart = contentSeconds(warpValue(warps, localStart));
 	const contentEnd = contentSeconds(warpValue(warps, localEnd));
+	const retainedStart = window.start < 0 && end > 0 ? localTimeOf(warpScope, 0, resolver) : localStart;
 	const epsilon = 1e-9;
-	const interior = warps.filter((warp) => warp.time > localStart + epsilon && warp.time < localEnd - epsilon).length;
+	const interior = warps.some((warp) => warp.time > retainedStart + epsilon && warp.time < localEnd - epsilon);
 	visitAudio(content, { ...scope, window: { start: window.start, end } }, clip, state, resolver, {
 		sourceOffsetSeconds: contentStart,
 		contentSpanSeconds: contentEnd - contentStart,
-		warpPoints: interior > 0 ? warps.length : 2,
+		...(retainedStart !== localStart ? { sourceAtProgrammeOriginSeconds: contentSeconds(warpValue(warps, retainedStart)) } : {}),
+		warpPoints: interior ? warps.length : 2,
 		contentInBeats: contentUnit === 'beats',
 	});
 }
@@ -408,7 +411,7 @@ function visitAudio(
 	clip: ClipInfo | null,
 	state: WalkState,
 	resolver: DawprojectTimeResolver,
-	warped: Readonly<{ sourceOffsetSeconds: number; contentSpanSeconds: number; warpPoints: number; contentInBeats: boolean }> | null,
+	warped: Pick<DawprojectAudioEvent, 'sourceOffsetSeconds' | 'contentSpanSeconds' | 'sourceAtProgrammeOriginSeconds' | 'warpPoints' | 'contentInBeats'> | null,
 ): void {
 	if (!clip || !scope.window) {
 		state.unsupportedContent += 1;
@@ -450,6 +453,7 @@ function visitAudio(
 		mediaName: attribute(element, 'name'),
 		sourceOffsetSeconds,
 		contentSpanSeconds,
+		...(warped?.sourceAtProgrammeOriginSeconds === undefined ? {} : { sourceAtProgrammeOriginSeconds: warped.sourceAtProgrammeOriginSeconds }),
 		contentStopFrame: clip.contentStopFrame,
 		fadeInFrames: clip.fadeInFrames,
 		fadeOutFrames: clip.fadeOutFrames,
