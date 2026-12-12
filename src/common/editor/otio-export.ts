@@ -12,6 +12,8 @@ import { type SequenceRationalRate } from './sequence-timecode.ts';
 import { sequenceFrameAtSample } from './sequence-frame-navigation.ts';
 import { interchangeSourceInTime } from './interchange-source-in-point.ts';
 import { interchangeSourceExtent } from './interchange-source-extent.ts';
+import { interchangeCameraTimecode } from './interchange-source-timecode.ts';
+import { shiftSourceTime, type ExactSourceTime } from './video-source-timing-view.ts';
 import {
 	interchangeClipTimeEffect,
 	reportInterchangeAnnotationOmission,
@@ -323,7 +325,11 @@ function buildClip(
 ): Record<string, unknown> {
 	const sourceId = String(clip.sourceId ?? '');
 	const source = context.sourceById.get(sourceId);
-	const sourceStart = sourceStartInTimebase(clip, source, walk, context);
+	const extent = interchangeSourceExtent(source);
+	const cameraTimecode = extent ? interchangeCameraTimecode(source) : null;
+	const sourceStart = cameraTimecode
+		? nativeSourceStart(clip, source, context.sequenceRate, context.sampleRate, cameraTimecode.time)
+		: sourceStartInTimebase(clip, source, walk, context);
 
 	if (clip.transition != null && String(clip.transition)) {
 		// The EDL profile reports this; a project exported to OTIO instead must
@@ -356,7 +362,6 @@ function buildClip(
 	}
 
 	const target = source ? String(source.storageKey ?? source.id ?? sourceId) : '';
-	const extent = interchangeSourceExtent(source);
 	if (!source) {
 		addDeliveryReportItem(context.draft, {
 			code: 'otio.media-reference-missing',
@@ -385,7 +390,7 @@ function buildClip(
 			? {
 				OTIO_SCHEMA: 'ExternalReference.1',
 				target_url: target,
-				...(extent ? { available_range: timeRange(0, extent.frameCount, extent.rate.num / extent.rate.den) } : {}),
+				...(extent ? { available_range: timeRange(cameraTimecode?.frame ?? 0, extent.frameCount, extent.rate.num / extent.rate.den) } : {}),
 				metadata: { [OTIO_METADATA_NAMESPACE]: { sourceId, sourceName: String(source.name ?? ''), addressing: 'managed-storage-key' } },
 			}
 			: { OTIO_SCHEMA: 'MissingReference.1', name: sourceId, metadata: {} },
@@ -445,9 +450,10 @@ function sourceStartInTimebase(
 
 function nativeSourceStart(
 	clip: Readonly<Record<string, unknown>>, source: Readonly<Record<string, unknown>> | undefined,
-	rate: SequenceRationalRate, sampleRate: number,
+	rate: SequenceRationalRate, sampleRate: number, origin?: ExactSourceTime,
 ): number {
-	const time = interchangeSourceInTime(clip, source, sampleRate);
+	const trim = interchangeSourceInTime(clip, source, sampleRate);
+	const time = origin ? shiftSourceTime(trim, origin) : trim;
 	return Number(time.numerator * BigInt(rate.num)) / Number(time.denominator * BigInt(rate.den));
 }
 

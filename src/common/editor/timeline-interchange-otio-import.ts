@@ -59,9 +59,13 @@ export function parseOtioTimeline(text: string): TimelineInterchangeDocument {
 				for (let suffix = 2; mediaIds.has(id); suffix++) id = `${preferredId}-${suffix}`;
 				mediaIds.add(id);
 				const sourceRate = record(available.duration).rate ?? record(range.duration).rate;
-				entry = { id, path, name: timelineInterchangeMediaName(path, String(reference.name ?? node.name ?? '')), kind,
+				const sourceMetadata = record(record(reference.metadata)[NAMESPACE]);
+				const authoredName = String(sourceMetadata.sourceName ?? '');
+				const name = sourceMetadata.addressing === 'managed-storage-key' && authoredName
+					? authoredName : timelineInterchangeMediaName(path, String(reference.name ?? node.name ?? ''));
+				entry = { id, path, name, kind,
 					...(kind === 'audio' && (midi || /\.midi?(?:$|[?#])/iu.test(path)) ? { midi: true as const } : {}),
-					aliases: [String(record(record(reference.metadata)[NAMESPACE]).sourceName ?? reference.name ?? '')].filter(Boolean),
+					aliases: [String(sourceMetadata.sourceName ?? reference.name ?? '')].filter(Boolean),
 					...(sourceRate ? { rate: rateFromDouble(Number(sourceRate)) } : {}),
 					...(available.duration ? { duration: time(record(available.duration)) } : {}) };
 				media.set(key, entry);

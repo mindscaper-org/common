@@ -13,6 +13,8 @@ import { sequenceFrameAtSample } from './sequence-frame-navigation.ts';
 import { roundRational } from './timeline-time.ts';
 import { interchangeSourceInTime } from './interchange-source-in-point.ts';
 import { interchangeSourceExtent } from './interchange-source-extent.ts';
+import { interchangeCameraTimecode, type InterchangeCameraTimecode } from './interchange-source-timecode.ts';
+import { shiftSourceTime } from './video-source-timing-view.ts';
 import {
 	interchangeClipTimeEffect,
 	reportInterchangeAnnotationOmission,
@@ -68,6 +70,7 @@ type Draft = Parameters<typeof addDeliveryReportItem>[0];
 interface AssetResource {
 	readonly id: string;
 	readonly duration: string | null;
+	readonly cameraTimecode: InterchangeCameraTimecode | null;
 	readonly name: string;
 	readonly src: string;
 	readonly hasVideo: boolean;
@@ -113,23 +116,25 @@ export function createFcpxmlExport(request: FcpxmlExportRequest): FcpxmlExportRe
 		sourceFormats.set(attributes, { id, attributes });
 		return id;
 	};
-	const assetIdFor = (sourceId: string): string | null => {
+	const assetFor = (sourceId: string): AssetResource | null => {
 		const source = sourceById.get(sourceId);
 		if (!source) return null;
 		const existing = assets.get(sourceId);
-		if (existing) return existing.id;
+		if (existing) return existing;
 		const id = `r${assets.size + 2}`;
 		const extent = interchangeSourceExtent(source);
-		assets.set(sourceId, {
+		const asset = {
 			id,
 			duration: extent ? frameTime(extent.frameCount, extent.rate) : null,
+			cameraTimecode: source.kind === 'video' ? interchangeCameraTimecode(source) : null,
 			name: String(source.name ?? sourceId),
 			src: String(source.storageKey ?? source.id ?? sourceId),
 			hasVideo: source.kind === 'video',
 			hasAudio: source.kind === 'audio' || source.hasAudio === true,
 			formatId: formatIdFor(source),
-		});
-		return id;
+		};
+		assets.set(sourceId, asset);
+		return asset;
 	};
 
 	const spine: string[] = [];
@@ -196,7 +201,7 @@ export function createFcpxmlExport(request: FcpxmlExportRequest): FcpxmlExportRe
 			));
 		for (const clip of ordered) {
 			const emitted = buildClip(clip, {
-				rate, sampleRate, type, assetIdFor, sourceById, draft, laneFor, startFrames,
+				rate, sampleRate, type, assetFor, sourceById, draft, laneFor, startFrames,
 			});
 			if (!emitted) continue;
 			spine.push(emitted.xml);
@@ -215,6 +220,7 @@ export function createFcpxmlExport(request: FcpxmlExportRequest): FcpxmlExportRe
 		...[...assets.values()].flatMap((asset) => [
 			`\t\t<asset id="${asset.id}" name="${escapeXml(asset.name)}"`
 			+ ` hasVideo="${asset.hasVideo ? 1 : 0}" hasAudio="${asset.hasAudio ? 1 : 0}"`
+			+ `${asset.cameraTimecode ? ` start="${fcpxmlRationalTime(asset.cameraTimecode.time.numerator, asset.cameraTimecode.time.denominator)}"` : ''}`
 			+ `${asset.duration ? ` duration="${asset.duration}"` : ''}`
 			+ `${asset.formatId ? ` format="${asset.formatId}"` : ''}>`,
 			`\t\t\t<media-rep kind="original-media" src="${escapeXml(asset.src)}"/>`,
@@ -295,7 +301,7 @@ function buildClip(clip: Readonly<Record<string, unknown>>, context: {
 	rate: SequenceRationalRate;
 	sampleRate: number;
 	type: string;
-	assetIdFor: (sourceId: string) => string | null;
+	assetFor: (sourceId: string) => AssetResource | null;
 	sourceById: ReadonlyMap<string, Readonly<Record<string, unknown>>>;
 	draft: Draft;
 	laneFor: (startFrames: number, endFrames: number) => number;
@@ -319,8 +325,8 @@ function buildClip(clip: Readonly<Record<string, unknown>>, context: {
 		return null;
 	}
 	const sourceId = String(clip.sourceId ?? '');
-	const ref = context.assetIdFor(sourceId);
-	if (!ref) {
+	const asset = context.assetFor(sourceId);
+	if (!asset) {
 		addDeliveryReportItem(context.draft, {
 			code: 'fcpxml.media-reference-missing',
 			disposition: 'missing',
@@ -354,11 +360,12 @@ function buildClip(clip: Readonly<Record<string, unknown>>, context: {
 				: 'The profile emits no timeMap; the clip carries its rendered duration.',
 		});
 	}
-	const sourceStart = interchangeSourceInTime(
+	const trim = interchangeSourceInTime(
 		clip,
 		context.sourceById.get(sourceId),
 		context.sampleRate,
 	);
+	const sourceStart = asset.cameraTimecode ? shiftSourceTime(trim, asset.cameraTimecode.time) : trim;
 	// `asset-clip` declares audioRole and videoRole; a bare `role` attribute is
 	// not in the DTD at all. One default per track kind; no vocabulary invented.
 	const role = context.type === 'video' ? 'videoRole="video"' : 'audioRole="dialogue"';
@@ -368,13 +375,14 @@ function buildClip(clip: Readonly<Record<string, unknown>>, context: {
 			+ BigInt(context.startFrames) * BigInt(context.rate.den) * BigInt(timeRate.num),
 		BigInt(timeRate.num) * BigInt(context.rate.num),
 	);
-	const xml = `\t\t\t\t\t\t<asset-clip ref="${ref}" name="${escapeXml(String(clip.title ?? clip.id ?? ''))}"`
+	const xml = `\t\t\t\t\t\t<asset-clip ref="${asset.id}" name="${escapeXml(String(clip.title ?? clip.id ?? ''))}"`
 		// Picture and audio are authored as independent timeline leaves. FCPXML
 		// defaults to every source component, which would restore embedded audio.
 		+ ` srcEnable="${context.type}"`
 		+ (lane === 0 ? '' : ` lane="${lane}"`)
 		+ ` offset="${offset}"`
 		+ ` start="${fcpxmlRationalTime(sourceStart.numerator, sourceStart.denominator)}"`
+		+ (asset.cameraTimecode ? ` tcFormat="${asset.cameraTimecode.dropFrame ? 'DF' : 'NDF'}"` : '')
 		+ ` duration="${frameTime(endFrames - offsetFrames, timeRate)}"`
 		+ ` ${role}/>`;
 	const sequenceEnd = audio ? roundRational(BigInt(endFrames) * BigInt(context.rate.num),
