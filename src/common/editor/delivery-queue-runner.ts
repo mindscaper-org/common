@@ -47,6 +47,8 @@ export interface DeliveryQueueRunnerRuntime {
 	) => Promise<unknown>;
 	readonly onChange?: (queue: DeliveryQueue) => void;
 	readonly isAbortError?: (error: unknown) => boolean;
+	/** Executors with final publication receipts decide the result of an active cancellation. */
+	readonly awaitCancellationOutcome?: boolean;
 }
 
 function defaultIsAbortError(error: unknown): boolean {
@@ -86,7 +88,7 @@ export function createDeliveryQueueRunner(runtime: DeliveryQueueRunnerRuntime) {
 				}
 			} catch (error) {
 				if (currentEntry(entry.jobId)?.state === 'running') {
-					publish(isAbortError(error)
+					publish((runtime.awaitCancellationOutcome && abort.signal.aborted) || isAbortError(error)
 						? cancelDeliveryJob(queue, entry.jobId)
 						: failDeliveryJob(queue, entry.jobId, failureCode(error)));
 				}
@@ -148,7 +150,9 @@ export function createDeliveryQueueRunner(runtime: DeliveryQueueRunnerRuntime) {
 			void run();
 		},
 		cancel(jobId: string): void {
-			publish(cancelDeliveryJob(queue, jobId));
+			if (!runtime.awaitCancellationOutcome || activeJobId !== jobId || currentEntry(jobId)?.state !== 'running') {
+				publish(cancelDeliveryJob(queue, jobId));
+			}
 			if (activeJobId === jobId) activeAbort?.abort();
 		},
 		retry(jobId: string): void {

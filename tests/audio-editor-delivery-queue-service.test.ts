@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { createDeliveryQueueService } from '../src/common/editor/controller/export/internal/delivery/delivery-queue-service.ts';
+import { deferred } from './helpers/async-test-control.ts';
 
 /**
  * What the export path returns when it published something. The stand-in has to
@@ -99,6 +100,27 @@ test('cancelling a finished member is refused rather than silently ignored', asy
 		/already completed/u,
 		'a delivery that already happened cannot be un-delivered',
 	);
+});
+
+test('a late cancellation keeps the receipt when the queued file already committed', async () => {
+	const publishing = deferred<void>();
+	const published = deferred<Readonly<Record<string, unknown>>>();
+	const { service, calls } = harness(async () => { publishing.resolve(); return published.promise; });
+	const member = { memberId: 'batch-audio', label: 'Programme', presetId: 'wav',
+		target: { kind: 'project' as const }, mode: 'mix' as const, settings: { format: 'wav' } };
+	service.enqueueBatch({ batchId: 'batch-audio', members: [member] });
+	await publishing.promise;
+	service.cancel(member.memberId);
+	assert.throws(() => service.retry(member.memberId), /nothing to retry/u);
+	published.resolve({ fileName: 'Programme.wav', method: 'desktop', size: 2_048 });
+	await service.settled();
+
+	assert.equal(service.list().entries[0]?.state, 'completed');
+	const report = service.batchReport('batch-audio');
+	assert.equal(report.items[0]?.data.fileName, 'Programme.wav');
+	assert.equal(report.items[0]?.data.state, 'delivered');
+	assert.deepEqual(calls.map(([action]) => action), ['start', 'cancel']);
+	assert.throws(() => service.retry(member.memberId), /nothing to retry/u);
 });
 
 test('queue state is published so the snapshot never has to poll', async () => {

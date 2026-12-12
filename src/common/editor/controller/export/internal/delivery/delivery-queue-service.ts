@@ -81,6 +81,7 @@ export function createDeliveryQueueService(runtime: DeliveryQueueServiceRuntime)
 	const results = new Map<string, { fileName: string | null; report: DeliveryReport | null }>();
 
 	const runner = createDeliveryQueueRunner({
+		awaitCancellationOutcome: true,
 		runJob: async (entry) => {
 			if (runtime.getProject && projectIdByJob.get(entry.jobId) !== runtime.getProject()?.id) {
 				throw Object.assign(new Error('Reopen the original project before retrying this delivery.'),
