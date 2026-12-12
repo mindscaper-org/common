@@ -41,11 +41,14 @@ export function createFramescaperVideoProxyDialogModel(
 	));
 	const missing = new Set(input.missingSourceIds.filter((value) => typeof value === 'string'));
 	const binClips = records(record(project.projectBin)?.clips);
+	const binClipBySourceId = new Map<string, string | null>();
+	for (const clip of binClips) {
+		const { kind, id, sourceId } = clip;
+		if (kind !== 'video' || typeof id !== 'string' || typeof sourceId !== 'string') continue;
+		binClipBySourceId.set(sourceId, binClipBySourceId.has(sourceId) ? null : id);
+	}
 	const modelSources = sources.map((source): Readonly<FramescaperVideoProxyDialogSource> => {
 		const attachment = record(source.proxyAttachment);
-		const binMatches = binClips.filter((clip) => (
-			clip.kind === 'video' && clip.sourceId === source.id && typeof clip.id === 'string'
-		));
 		return Object.freeze({
 			id: String(source.id),
 			name: typeof source.name === 'string' && source.name ? source.name : String(source.id),
@@ -54,7 +57,7 @@ export function createFramescaperVideoProxyDialogModel(
 				|| attachment?.originalAuthorityKind === 'linked'
 				? attachment.originalAuthorityKind : null,
 			originalAvailable: !missing.has(String(source.id)),
-			projectBinClipId: binMatches.length === 1 ? String(binMatches[0]!.id) : null,
+			projectBinClipId: binClipBySourceId.get(String(source.id)) ?? null,
 		});
 	});
 	const selectedClip = records(project.clips).find((clip) => clip.id === input.selectedClipId)
