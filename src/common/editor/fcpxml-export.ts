@@ -12,6 +12,7 @@ import { type SequenceRationalRate } from './sequence-timecode.ts';
 import { sequenceFrameAtSample } from './sequence-frame-navigation.ts';
 import { roundRational } from './timeline-time.ts';
 import { interchangeSourceInTime } from './interchange-source-in-point.ts';
+import { interchangeSourceExtent } from './interchange-source-extent.ts';
 import {
 	interchangeClipTimeEffect,
 	reportInterchangeAnnotationOmission,
@@ -66,7 +67,7 @@ type Draft = Parameters<typeof addDeliveryReportItem>[0];
 
 interface AssetResource {
 	readonly id: string;
-	readonly sourceId: string;
+	readonly duration: string | null;
 	readonly name: string;
 	readonly src: string;
 	readonly hasVideo: boolean;
@@ -118,9 +119,10 @@ export function createFcpxmlExport(request: FcpxmlExportRequest): FcpxmlExportRe
 		const existing = assets.get(sourceId);
 		if (existing) return existing.id;
 		const id = `r${assets.size + 2}`;
+		const extent = interchangeSourceExtent(source);
 		assets.set(sourceId, {
 			id,
-			sourceId,
+			duration: extent ? frameTime(extent.frameCount, extent.rate) : null,
 			name: String(source.name ?? sourceId),
 			src: String(source.storageKey ?? source.id ?? sourceId),
 			hasVideo: source.kind === 'video',
@@ -213,6 +215,7 @@ export function createFcpxmlExport(request: FcpxmlExportRequest): FcpxmlExportRe
 		...[...assets.values()].flatMap((asset) => [
 			`\t\t<asset id="${asset.id}" name="${escapeXml(asset.name)}"`
 			+ ` hasVideo="${asset.hasVideo ? 1 : 0}" hasAudio="${asset.hasAudio ? 1 : 0}"`
+			+ `${asset.duration ? ` duration="${asset.duration}"` : ''}`
 			+ `${asset.formatId ? ` format="${asset.formatId}"` : ''}>`,
 			`\t\t\t<media-rep kind="original-media" src="${escapeXml(asset.src)}"/>`,
 			'\t\t</asset>',

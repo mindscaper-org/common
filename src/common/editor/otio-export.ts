@@ -11,6 +11,7 @@ import {
 import { type SequenceRationalRate } from './sequence-timecode.ts';
 import { sequenceFrameAtSample } from './sequence-frame-navigation.ts';
 import { interchangeSourceInTime } from './interchange-source-in-point.ts';
+import { interchangeSourceExtent } from './interchange-source-extent.ts';
 import {
 	interchangeClipTimeEffect,
 	reportInterchangeAnnotationOmission,
@@ -355,6 +356,7 @@ function buildClip(
 	}
 
 	const target = source ? String(source.storageKey ?? source.id ?? sourceId) : '';
+	const extent = interchangeSourceExtent(source);
 	if (!source) {
 		addDeliveryReportItem(context.draft, {
 			code: 'otio.media-reference-missing',
@@ -383,6 +385,7 @@ function buildClip(
 			? {
 				OTIO_SCHEMA: 'ExternalReference.1',
 				target_url: target,
+				...(extent ? { available_range: timeRange(0, extent.frameCount, extent.rate.num / extent.rate.den) } : {}),
 				metadata: { [OTIO_METADATA_NAMESPACE]: { sourceId, sourceName: String(source.name ?? ''), addressing: 'managed-storage-key' } },
 			}
 			: { OTIO_SCHEMA: 'MissingReference.1', name: sourceId, metadata: {} },
