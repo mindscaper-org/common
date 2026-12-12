@@ -9,10 +9,12 @@ import {
 	type LabelServiceDependencies,
 } from '../src/common/editor/controller/edit/internal/label-service.ts';
 import {
+	EDITOR_PROJECT_TASK_SCOPE,
 	EditorControllerLifetime,
 	EditorProjectGeneration,
 } from '../src/common/editor/controller/shared/lifecycle.ts';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
+import { remainsPending } from './helpers/async-test-control.ts';
 
 interface Deferred<Value> {
 	readonly promise: Promise<Value>;
@@ -199,6 +201,43 @@ test('project switching suppresses a late label import commit and clears owned b
 	assert.equal(fixture.commits.length, 0);
 	assert.equal(fixture.state.importing, false);
 	assert.equal(fixture.statuses.some(({ message }) => message.startsWith('Imported')), false);
+});
+
+for (const cue of [false, true]) test(`switching projects releases a stalled ${cue ? 'CUE' : 'label'} import`, async () => {
+	const reading = deferred<ArrayBuffer>();
+	const fixture = createFixture();
+	const service = createLabelService(fixture.dependencies);
+	const file = { name: cue ? 'chapters.cue' : 'chapters.txt', arrayBuffer: () => reading.promise };
+	const loading = cue ? service.importCueFile(file, 'markers') : service.importLabelFile(file);
+	const rejected = assert.rejects(loading, { name: 'AbortError' });
+	assert.equal(fixture.state.importing, true);
+	fixture.lifetime.cancelScope(EDITOR_PROJECT_TASK_SCOPE);
+	fixture.replaceProject('project-b');
+	const waitingAfterSwitch = await remainsPending(loading);
+	const busyAfterSwitch = fixture.state.importing;
+	reading.resolve(new TextEncoder().encode('0\t1\tLate').buffer);
+	await rejected;
+
+	assert.equal(waitingAfterSwitch, false);
+	assert.equal(busyAfterSwitch, false);
+	assert.deepEqual(fixture.commits, []);
+});
+
+test('opening a CUE file deliberately hands the import to its new project', async () => {
+	const fixture = createFixture();
+	const service = createLabelService(fixture.dependencies);
+	const result = await service.importCueFile({
+		name: 'new-project.cue',
+		text: async () => 'TRACK 01 AUDIO\n TITLE "Intro"\n INDEX 01 00:00:00',
+	}, 'markers', async () => {
+		fixture.lifetime.cancelScope(EDITOR_PROJECT_TASK_SCOPE);
+		fixture.replaceProject('project-b');
+		return 'project-b';
+	});
+
+	assert.equal(result?.count, 1);
+	assert.equal(fixture.commits.length, 1);
+	assert.equal(fixture.state.importing, false);
 });
 
 test('label export defaults to the selected label track and awaits its saver', async () => {

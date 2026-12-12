@@ -8,6 +8,7 @@ import type { AudioEditorCommand } from '../../../commands/protocol.ts';
 import { resolveRuntimeProjectProjection } from '../../../runtime-clip-projection.ts';
 import type { HoldTempoMap } from '../../../timeline-time.ts';
 import { claimImportBusyState } from '../../shared/import-busy-state.ts';
+import { raceAbortableRead } from '../../../../foundation/abort-race.ts';
 import {
 	parseAudioEditorCueSheet,
 	type CueImportDestination,
@@ -22,6 +23,7 @@ import {
 	stripExtension,
 } from '../../shared/app-helpers.ts';
 import {
+	EDITOR_PROJECT_TASK_SCOPE,
 	EditorProjectChangedError,
 	type EditorControllerLifetime,
 	type EditorProjectGeneration,
@@ -156,12 +158,12 @@ export function createLabelService(dependencies: LabelServiceDependencies): Read
 	): Promise<LabelImportResult | null> {
 		dependencies.lifetime.assertActive();
 		if (!file || (!options.openProject && dependencies.editingBlocked())) return null;
-		const ownership = captureOwnership('labels:import');
+		const ownership = captureOwnership('labels:import', options.openProject ? null : EDITOR_PROJECT_TASK_SCOPE);
 		const importing = claimImportBusyState(dependencies.state);
 		dependencies.publish();
 		setLocalizedStatus(dependencies.setStatus, dependencies.copy, "labelsImporting");
 		try {
-			const data = await readLabelFile(file);
+			const data = await raceAbortableRead(() => readLabelFile(file), ownership.task.signal);
 			assertOwnership(ownership);
 			const parsed = parseAudioEditorLabels(data, {
 				filename: file.name,
@@ -203,12 +205,12 @@ export function createLabelService(dependencies: LabelServiceDependencies): Read
 			throw new RangeError('CUE import destination must be markers or labels.');
 		}
 		if (!file || (!openProject && dependencies.editingBlocked())) return null;
-		const ownership = captureOwnership('cue:import');
+		const ownership = captureOwnership('cue:import', openProject ? null : EDITOR_PROJECT_TASK_SCOPE);
 		const importing = claimImportBusyState(dependencies.state);
 		dependencies.publish();
 		setLocalizedStatus(dependencies.setStatus, dependencies.copy, "labelsImporting");
 		try {
-			const data = await readLabelFile(file);
+			const data = await raceAbortableRead(() => readLabelFile(file), ownership.task.signal);
 			assertOwnership(ownership);
 			const parsed = parseAudioEditorCueSheet(data, {
 				sampleRate: openProject ? normalizeProjectSampleRate(undefined) : ownership.project.sampleRate, legacyTextEncoding: 'windows-1252',
@@ -305,14 +307,14 @@ export function createLabelService(dependencies: LabelServiceDependencies): Read
 		}
 	}
 
-	function captureOwnership(name: string): Readonly<{
+	function captureOwnership(name: string, scope: string | null = null): Readonly<{
 		project: LabelProjectDocument;
 		projectToken: EditorProjectToken;
 		task: EditorTaskScope;
 	}> {
 		const project = dependencies.getProject();
 		const projectToken = dependencies.projectGeneration.capture(project.id);
-		const task = dependencies.lifetime.startTask(name);
+		const task = dependencies.lifetime.startTask(name, { scope });
 		return Object.freeze({ project, projectToken, task });
 	}
 
