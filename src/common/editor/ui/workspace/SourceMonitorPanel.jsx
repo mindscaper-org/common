@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { productVideoVisualPreviewRuntimeFor } from './product-video-visual-preview-runtime.ts';
 import ProductGeneratedSourceCanvas from './ProductGeneratedSourceCanvas.tsx';
 import { sourceMonitorIdentityIsCurrent } from './source-monitor-identity.ts';
@@ -27,13 +27,17 @@ export default function SourceMonitorPanel({ controller, snapshot, copy, run, bl
 	const playRequest = useRef(0);
 	const [playing, setPlaying] = useState(false);
 	const [decodedSize, setDecodedSize] = useState(null);
+	const [failedMedia, setFailedMedia] = useState(null);
 	const monitor = controller.actions.video.sourceMonitor;
 	const view = monitor.view();
 	const visual = view.sourceId ? controller.actions.video.getSourceVisualData(view.sourceId, { sourceMonitor: true }) : null;
-	const { mediaUrl, pending } = useSourceMonitorMedia(visual);
+	const { mediaUrl: resolvedMediaUrl, pending } = useSourceMonitorMedia(visual);
 	const generatedRuntime = productVideoVisualPreviewRuntimeFor(controller)?.generatedSources;
 	const generated = view.sourceId && generatedRuntime?.ownsSource(snapshot.project, view.sourceId) ? generatedRuntime : null;
 	const projectSession = editorProjectEditSessionKey(controller, snapshot.project?.id);
+	const mediaIdentity = useMemo(() => JSON.stringify([projectSession, view.sourceId, view.openRevision, resolvedMediaUrl]),
+		[projectSession, view.sourceId, view.openRevision, resolvedMediaUrl]);
+	const mediaUrl = failedMedia === mediaIdentity ? null : resolvedMediaUrl;
 	const generatedProject = generated ? snapshot.project : null;
 	const disabled = blocked || snapshot.readOnly;
 	const programActions = useAudioEditorTelemetrySelector(controller,
@@ -191,6 +195,13 @@ export default function SourceMonitorPanel({ controller, snapshot, copy, run, bl
 					onLoadedMetadata={(event) => { readDecodedSize(event); seekPausedPicture(event.currentTarget); }}
 					onResize={readDecodedSize}
 					onTimeUpdate={capturePlayback}
+					onError={({ currentTarget }) => {
+						if (currentTarget !== videoRef.current || currentTarget.getAttribute('src') !== mediaUrl) return;
+						const current = monitor.view();
+						if (current.sourceId !== view.sourceId || current.openRevision !== view.openRevision) return;
+						stop();
+						setFailedMedia(mediaIdentity);
+					}}
 					onEnded={() => run(() => {
 						if (playingRef.current) endedNaturally.current = true;
 						capturePlayback();
