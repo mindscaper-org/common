@@ -114,13 +114,15 @@ function SelectedVisualAuthoringDialog(props: Props) {
 		model.adjustmentBrightness, model.adjustmentLayerId, model.selectedMaskId,
 	]);
 	const runtime = framescaperSelectedVisualAuthoringRuntimeFor(props.controller as object);
-	const blocked = pending || props.editingBlocked || props.readOnly || runtime === null;
+	const clipEditingBlocked = (props.surface === 'video-adjustment-layer' || props.surface === 'video-mask-matte')
+		&& !model.selectedClipEditable;
+	const blocked = pending || props.editingBlocked || props.readOnly || runtime === null || clipEditingBlocked;
 	const authoringRef = useRef<HTMLDivElement | null>(null);
 	const operationOwner = useMemo(() => ({ controller: props.controller, projectId: model.fence.projectId,
 		clipId: model.selectedClipId, surface: model.surface }), [props.controller, model.fence.projectId, model.selectedClipId, model.surface]);
 	const captureRemovalFocus = useAuthoringPresetRemovalFocus(authoringRef, operationOwner, pending, blocked);
 	const perform = (operation: string): void => {
-		if (blocked || !runtime || (props.surface === 'video-adjustment-layer' && !model.selectedClipEditable)) return;
+		if (blocked || !runtime) return;
 		const request = requestFor(operation, model, {
 			pairId, durationFrames, brightness, adjustmentLayerId,
 			maskId, shape, maskWidth, maskHeight, startX, startY, endX, endY, centerX, centerY, radiusX, radiusY, innerFraction, lower, upper, falloff,
@@ -251,7 +253,7 @@ function DissolveFields({ text, model, frameRate, sampleRate, blocked, values, s
 
 function AdjustmentFields({ text, model, blocked, values, setters, onPerform }: Parameters<typeof AuthoringFields>[0]) {
 	if (model.selectedClipKind !== 'video') return <p role="alert">{text.selectVideo}</p>;
-	return <fieldset disabled={blocked || !model.selectedClipEditable}>
+	return <fieldset disabled={blocked}>
 		<legend>{text.selectedVideo}</legend>
 		<label><EditorControlLabel>{text.brightness}</EditorControlLabel><input data-framescaper-authoring-brightness type="number"
 			min="-1" max="1" step="0.05" value={values.brightness}
@@ -388,7 +390,7 @@ function FreezeFields({ text, model, frameRate, sampleRate, blocked, values, set
 function requestFor(operation: string, model: Model, values: Values) {
 	const base = { fence: model.fence, operation, clipId: model.selectedClipId ?? undefined };
 	if (model.surface === 'video-transition' || model.surface === 'video-transition-dissolve') {
-		return { ...base, pairId: values.pairId, durationFrames: values.durationFrames };
+		return { ...base, pairId: values.pairId, ...(operation === 'apply' ? { durationFrames: values.durationFrames } : {}) };
 	}
 	if (model.surface === 'video-adjustment-layer') return { ...base,
 		adjustmentLayerId: values.adjustmentLayerId, brightness: numericDraft(values.brightness) };
