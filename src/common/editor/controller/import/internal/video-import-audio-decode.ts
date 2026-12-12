@@ -145,7 +145,7 @@ export async function decodeImportedVideoAudio(
 			// only for shared timing; the container sink explicitly selects primary.
 			if (!nativeWholeFile) throw new VideoAudioWholeFileLimitError();
 			if (decodeFile.size > 32 * 1024 * 1024) throw new RangeError('Use bounded container audio decoding.');
-			const encoded = await decodeFile.arrayBuffer();
+			const encoded = await raceAbortableRead(() => decodeFile.arrayBuffer(), options.signal);
 			if (!selectedAudioTrack && audioTrackCount <= 1) declaredAudioSampleRate = options.inspectEncodedSampleRate(encoded);
 			const decodedAudio = await decodeNativeVideoAudio(options, encoded, hybridAacWorkload?.sampleRate);
 			throwIfAborted(options.signal);

@@ -108,6 +108,31 @@ test('cancelling a stalled native decode stops before fallback', { timeout: 3_00
 	assert.deepEqual(calls, ['inspect', 'native']);
 });
 
+test('cancelling a held native input read settles before the file read and starts no decoders', async () => {
+	const { options, calls } = fixture(true);
+	const started = deferred<void>();
+	const read = deferred<ArrayBuffer>();
+	const abort = new AbortController();
+	const file = new class extends Blob {
+		override arrayBuffer(): Promise<ArrayBuffer> {
+			started.resolve();
+			return read.promise;
+		}
+	}([new Uint8Array(4)]);
+	const importing = decodeImportedVideoAudio({ ...options, file, signal: abort.signal });
+	const rejected = assert.rejects(importing, { name: 'AbortError' });
+	try {
+		await started.promise;
+		abort.abort();
+		assert.equal(await remainsPending(rejected), false);
+		assert.deepEqual(calls, []);
+	} finally {
+		read.resolve(new ArrayBuffer(4));
+		await rejected;
+	}
+	assert.deepEqual(calls, []);
+});
+
 test('an already cancelled silent import does not report success', async () => {
 	const { options, calls } = fixture(false);
 	await assert.rejects(decodeImportedVideoAudio({ ...options, signal: AbortSignal.abort() }), { name: 'AbortError' });

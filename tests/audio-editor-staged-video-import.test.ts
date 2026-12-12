@@ -84,6 +84,34 @@ test('undo during deferred video activation releases only that activation visual
 	assert.equal(fixture.protectedSourceIds.size, 0);
 });
 
+for (const phase of ['storage preflight', 'timing probe'] as const) {
+	test(`changing project during ${phase} prevents video extractor creation`, async () => {
+		const fixture = createFixture();
+		const started = deferred<void>(), held = deferred<void>();
+		let probes = 0, extractors = 0;
+		const wait = async () => { started.resolve(); await held.promise; };
+		if (phase === 'storage preflight') fixture.runtime.preflightStorage = wait;
+		Object.assign(fixture.runtime, { helperTimingProbe: { id: 'admission-fence', async probe() {
+			probes += 1;
+			if (phase === 'timing probe') await wait();
+			return { timescale: 1_000, presentationTicks: [0n, 40n], finalFrameDurationTicks: 40n, nominalRate: { num: 25, den: 1 } };
+		} } });
+		const extractor = fixture.runtime.createAudioEditorVideoFrameExtractor;
+		fixture.runtime.createAudioEditorVideoFrameExtractor = (...args) => { extractors += 1; return extractor(...args); };
+		const file = new File([Uint8Array.of(1, 2, 3)], 'exact.mp4', { type: 'video/mp4' });
+		const importing = createImportVideoFile(fixture.runtime)(file);
+		const rejected = assert.rejects(importing, /project changed during video import/iu);
+		await started.promise;
+		// An unrelated project generation may reuse the same public document ID.
+		fixture.setProject({ ...fixture.getProject() });
+		held.resolve();
+		await rejected;
+		assert.equal(probes, phase === 'timing probe' ? 1 : 0);
+		assert.equal(extractors, 0);
+		assert.equal(fixture.commits.length, 0);
+	});
+}
+
 test('a project switch during linked binding cannot publish clips into the replacement', async () => {
 	const fixture = createFixture();
 	const started = deferred<void>(), held = deferred<void>();
@@ -104,6 +132,80 @@ test('a project switch during linked binding cannot publish clips into the repla
 	assert.equal(fixture.unlinkedBindings.length, 1);
 	assert.deepEqual(fixture.deletedSources, ['source-1']);
 });
+
+test('cancelling while the timing writer opens prevents new timing bytes and retires the original publication', async () => {
+	const fixture = createFixture();
+	Object.assign(fixture.runtime, { helperTimingProbe: { id: 'exact-timing-cancellation', async probe() {
+		return { timescale: 1_000, presentationTicks: [0n, 40n], finalFrameDurationTicks: 40n, nominalRate: { num: 25, den: 1 } };
+	} } });
+	const started = deferred<void>(), held = deferred<void>();
+	const begin = fixture.runtime.store.beginMediaAssetWrite;
+	let timingWrites = 0;
+	fixture.runtime.store.beginMediaAssetWrite = async (...args) => {
+		const writer = await begin(...args);
+		if (args[1].kind !== 'video-timing') return writer;
+		started.resolve();
+		await held.promise;
+		return { ...writer, get bytesWritten() { return writer.bytesWritten; }, async write(...chunks) {
+			timingWrites += 1;
+			await writer.write(...chunks);
+		} };
+	};
+	const file = new File([Uint8Array.of(1, 2, 3)], 'exact.mp4', { type: 'video/mp4' });
+	const cancellation = new AbortController();
+	const importing = createImportVideoFile(fixture.runtime)(file, {
+		destination: 'timeline', trackId: null, timelineStartFrame: 0, signal: cancellation.signal,
+	});
+	const rejected = assert.rejects(importing, { name: 'AbortError' });
+	await started.promise;
+	cancellation.abort();
+	held.resolve();
+	await rejected;
+	assert.equal(timingWrites, 0);
+	assert.equal(fixture.commits.length, 0);
+	assert.deepEqual(fixture.deletedMedia, ['video-source-1']);
+});
+
+for (const phase of ['audio preflight', 'writer open', 'chunk write'] as const) {
+	test(`cancelling during ${phase} prevents further imported PCM writes or publication`, async () => {
+		const fixture = createFixture();
+		const started = deferred<void>(), held = deferred<void>();
+		const wait = async () => { started.resolve(); await held.promise; };
+		let preflights = 0, writers = 0, writes = 0;
+		const originalPreflight = fixture.runtime.preflightStorage;
+		fixture.runtime.preflightStorage = async (...args) => {
+			preflights += 1;
+			if (preflights === 2 && phase === 'audio preflight') await wait();
+			await originalPreflight(...args);
+		};
+		const begin = fixture.runtime.store.beginSourceWrite;
+		fixture.runtime.store.beginSourceWrite = async (...args) => {
+			writers += 1;
+			const writer = await begin(...args);
+			if (phase === 'writer open') await wait();
+			return { ...writer, async write(...channels) {
+				writes += 1;
+				if (writes === 1 && phase === 'chunk write') await wait();
+				await writer.write(...channels);
+			} };
+		};
+		const cancellation = new AbortController();
+		const importing = createImportVideoFile(fixture.runtime)(videoFile(), {
+			destination: 'timeline', trackId: null, timelineStartFrame: 0, signal: cancellation.signal,
+		});
+		const rejected = assert.rejects(importing, { name: 'AbortError' });
+		await started.promise;
+		cancellation.abort();
+		held.resolve();
+		await rejected;
+		assert.equal(writers, phase === 'audio preflight' ? 0 : 1);
+		assert.equal(writes, phase === 'chunk write' ? 1 : 0);
+		assert.equal(fixture.calls.includes('writer-commit'), false);
+		assert.equal(fixture.calls.includes('writer-abort'), phase !== 'audio preflight');
+		assert.equal(fixture.sourceBuffers.size, 0);
+		assert.equal(fixture.commits.length, 0);
+	});
+}
 
 test('only disposable filmstrip captures opt in to nearby keyframes', async () => {
 	const fixture = createFixture();

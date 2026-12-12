@@ -22,6 +22,7 @@ import { createImportedAudioContentIdentityWriter, rollbackImportedAudioContentI
 	type ImportedAudioContentIdentity } from '../imported-audio-content-identity.ts';
 import { decodeImportedVideoAudio } from './video-import-audio-decode.ts';
 import { digestImportedVideoFile, publishImportedVideo } from './source-import-video-publication.ts';
+import type { EditorProjectToken } from '../../shared/lifecycle.ts';
 import type {
 	ImportVideoFile, ImportVideoFrameExtractor, ImportVideoOptions, ImportVideoRuntime,
 	ImportVideoProject, ImportVideoSource, PreparedVideoImport,
@@ -41,6 +42,17 @@ export function createImportVideoFile(runtime: ImportVideoRuntime): ImportVideoF
 		projectSampleRate, revokeVideoVisual, sourceBuffers, sourcePeaks,
 		store, stripExtension, warnEnvelope, writeBuffer,
 	} = runtime;
+
+	function requireImportProject(token: EditorProjectToken, projectId: string, signal?: AbortSignal): ImportVideoProject {
+		throwIfImportAborted(signal);
+		try { assertProject(token); } catch (error) {
+			throw new Error('The project changed during video import.', { cause: error });
+		}
+		const project = getProject();
+		if (project?.id !== projectId) throw new Error('The project changed during video import.');
+		return project;
+	}
+
 	async function importVideoFile(file: Parameters<ImportVideoFile>[0], importOptions: Readonly<ImportVideoOptions> = normalizeImportOptions()) {
 		const linkedVideoLocator = linkedVideoLocatorReferenceFromImportOptions(importOptions);
 		const { locatorId: linkedVideoLocatorId = null, locatorRevision: linkedVideoLocatorRevision = null } = linkedVideoLocator ?? {};
@@ -57,13 +69,16 @@ export function createImportVideoFile(runtime: ImportVideoRuntime): ImportVideoF
 			if (!startingProject) throw new Error('Video import requires an open project.');
 			const startingProjectToken = captureProject();
 			const startingProjectId = startingProject.id;
+			const requirePreparationProject = () => requireImportProject(startingProjectToken, startingProjectId, importOptions.signal);
 			const startingVideoTrackCount = startingProject.tracks
 				.filter((track) => track.type === 'video').length;
 			if (file instanceof Blob && await hasDeclaredLeadingVideoEdit(file, importOptions.signal)) {
 				throw createLocalizedError(RangeError, copy, 'videoImportLeadingPictureEdit', undefined,
 					{ fallback: OPERATION_STATUS_COPY_BY_LOCALE.en.videoImportLeadingPictureEdit });
 			}
+			requirePreparationProject();
 			await preflightStorage(Math.max(file.size * 2, 16 * 1024 * 1024), 'import');
+			requirePreparationProject();
 			let canonicalVideoFile: Blob = file;
 			const sampleRate = projectSampleRate();
 			const ffmpegTimingProbe = createFfmpegVideoTimingProbe(ffmpeg);
@@ -81,6 +96,7 @@ export function createImportVideoFile(runtime: ImportVideoRuntime): ImportVideoF
 			let conformedAtIngest = false;
 			if (timingProbe.decision === 'conform-cfr-at-ingest'
 				&& canonicalVideoFile instanceof Blob) {
+				requirePreparationProject();
 				if (typeof ffmpeg?.conformVideoToCfr !== 'function') {
 					throw new Error('Exact video timing could not be established and CFR conformance is unavailable.');
 				}
@@ -91,6 +107,7 @@ export function createImportVideoFile(runtime: ImportVideoRuntime): ImportVideoF
 					rate: timingProbe.rate,
 					signal: importOptions.signal,
 				});
+				requirePreparationProject();
 				const conformedProbe = createFfmpegVideoTimingProbe(ffmpeg);
 				timingProbe = await probeVideoTiming(canonicalVideoFile, {
 					probes: [conformedProbe, createContainerVideoTimingProbe()]
@@ -103,6 +120,7 @@ export function createImportVideoFile(runtime: ImportVideoRuntime): ImportVideoF
 				}
 				conformedAtIngest = true;
 			}
+			requirePreparationProject();
 			extractor = await createAudioEditorVideoFrameExtractor(canonicalVideoFile, {
 				signal: importOptions.signal,
 				...(timingProbe.decision === 'timing-asset' ? { timing: timingProbe.timing } : {}),
@@ -134,17 +152,7 @@ export function createImportVideoFile(runtime: ImportVideoRuntime): ImportVideoF
 			binItemId, trackName, sourceName, timingProbe, canonicalVideoFile, conformedAtIngest,
 		} = prepared;
 		const videoMimeType = importedVideoMimeType(canonicalVideoFile.type, conformedAtIngest ? '' : sourceName);
-		const requireImportProjectCurrent = (): ImportVideoProject => {
-			throwIfImportAborted(importOptions.signal);
-			try { assertProject(startingProjectToken); } catch (error) {
-				throw new Error('The project changed during video import.', { cause: error });
-			}
-			const project = getProject();
-			if (project?.id !== startingProjectId) {
-				throw new Error('The project changed during video import.');
-			}
-			return project;
-		};
+		const requireImportProjectCurrent = () => requireImportProject(startingProjectToken, startingProjectId, importOptions.signal);
 		let audioSourceId: string | null = null;
 		let audioClipId = null;
 		let canonicalAudio = null;
@@ -197,7 +205,8 @@ export function createImportVideoFile(runtime: ImportVideoRuntime): ImportVideoF
 					publications.media = published.publication;
 				} else sourceContentSha256 = await digestImportedVideoFile(canonicalVideoFile, importOptions.signal);
 				if (timingProbe.decision === 'timing-asset') {
-					const published = await publishVideoTimingAsset(store, sourceContentSha256, timingProbe.timing);
+					requireImportProjectCurrent();
+					const published = await publishVideoTimingAsset(store, sourceContentSha256, timingProbe.timing, { signal: importOptions.signal });
 					timingAsset = published.reference;
 					publications.timing = published.publication;
 					publications.timingIndex = published.index;
@@ -251,6 +260,7 @@ export function createImportVideoFile(runtime: ImportVideoRuntime): ImportVideoF
 					canonicalAudio.length * canonicalAudio.numberOfChannels * Float32Array.BYTES_PER_ELEMENT,
 					'import',
 				);
+				requireImportProjectCurrent();
 				audioSourceId = createStableId('source');
 				audioClipId = createStableId('clip');
 				const writer = createImportedAudioContentIdentityWriter(await store.beginSourceWrite(audioSourceId, {
@@ -261,11 +271,15 @@ export function createImportVideoFile(runtime: ImportVideoRuntime): ImportVideoF
 					chunkFrames: SOURCE_CHUNK_FRAMES,
 				}), SOURCE_CHUNK_FRAMES);
 				try {
-					await writeBuffer(writer, canonicalAudio);
+					await writeBuffer({ write(channels) {
+						requireImportProjectCurrent();
+						return writer.write(channels, { signal: importOptions.signal });
+					} }, canonicalAudio);
+					requireImportProjectCurrent();
 					await writer.commit({
 						sampleRate: canonicalAudio.sampleRate,
 						channelCount: canonicalAudio.numberOfChannels,
-					});
+					}, { signal: importOptions.signal });
 					audioContentIdentity = writer.contentIdentity(canonicalAudio.length);
 					audioPersisted = true;
 				} catch (error) {
