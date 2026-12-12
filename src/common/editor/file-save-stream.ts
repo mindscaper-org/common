@@ -209,9 +209,13 @@ function createPreparedDirectSave(options: Readonly<{
 	let finalPrefixPatched = false;
 
 	const onAbort = () => {
-		abortReason = options.signal?.reason;
-		void requestAbort(abortReason).catch(() => undefined);
+		void requestAbort(options.signal?.reason).catch(() => undefined);
 	};
+
+	function assertNotAborted(): void {
+		if (abortRequested) throw abortReason;
+		throwIfAborted(options.signal);
+	}
 
 	async function createWritable(
 		value: number,
@@ -237,8 +241,7 @@ function createPreparedDirectSave(options: Readonly<{
 		throwIfAborted(options.signal);
 		backend = await options.open(maximumBytes, sizeMode, writableOptions);
 		try {
-			if (abortRequested) throw abortReason;
-			throwIfAborted(options.signal);
+			assertNotAborted();
 		} catch (error) {
 			await requestAbort(error);
 			throw error;
@@ -279,7 +282,7 @@ function createPreparedDirectSave(options: Readonly<{
 			}
 			finalPrefixAttempted = true;
 			await backend.patchFinalPrefix(bytes);
-			throwIfAborted(options.signal);
+			assertNotAborted();
 			finalPrefixPatched = true;
 		} catch (error) {
 			await abortAfterFailure(error);
@@ -297,11 +300,11 @@ function createPreparedDirectSave(options: Readonly<{
 				throw new RangeError('The direct save exceeds its admitted maximum.');
 			}
 			for (let cursor = 0; cursor < bytes.byteLength; cursor += backend.maximumChunkBytes) {
-				throwIfAborted(options.signal);
+				assertNotAborted();
 				const chunk = bytes.subarray(cursor, cursor + backend.maximumChunkBytes);
 				await backend.write(chunk, byteLength);
 				byteLength += chunk.byteLength;
-				throwIfAborted(options.signal);
+				assertNotAborted();
 			}
 		} catch (error) {
 			await abortAfterFailure(error);

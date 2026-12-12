@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { createFileSystemPreparedSave } from '../src/common/editor/file-save-stream.ts';
+import { createDesktopPreparedSave, createFileSystemPreparedSave } from '../src/common/editor/file-save-stream.ts';
 import { createAudioEditorFileService } from '../src/common/editor/file-service.js';
 import { portableFileStem } from '../src/common/editor/portable-file-stem.ts';
 
@@ -61,6 +61,35 @@ test('cancelling while a streamed export opens aborts its acquired writer', asyn
 	opening.resolve();
 	await assert.rejects(writable, /cancelled/u);
 	assert.equal(aborts, 1);
+});
+
+test('cancelling a direct desktop save stops a split write after its in-flight acknowledgement', async () => {
+	const writing = deferred(), written = deferred();
+	const cancelled = new DOMException('Cancel export', 'AbortError');
+	const events: string[] = [];
+	const save = createDesktopPreparedSave({
+		fileName: 'mix.wav', target: { id: 'output' },
+		bridge: {
+			async beginWrite() { return { writeId: 'staged', chunkSize: 2 }; },
+			async writeChunk({ offset, bytes }) {
+				events.push(`write:${offset}`);
+				if (offset === 0) { writing.resolve(); await written.promise; }
+				return { nextOffset: offset + bytes.byteLength };
+			},
+			async abortWrite() { events.push('abort'); },
+			async finishWrite() { events.push('publish'); return { byteLength: 4 }; },
+		},
+	});
+	const writer = (await save.createWritable(4, 'exact')).getWriter();
+	const pending = writer.write(Uint8Array.of(1, 2, 3, 4));
+	const cancelledWrite = pending.then(() => null, (error: unknown) => error);
+	await writing.promise;
+	try { await save.abort(cancelled); }
+	finally { written.resolve(); }
+	const error = await cancelledWrite;
+	assert.deepEqual(events, ['write:0', 'abort']);
+	assert.equal(error, cancelled);
+	await assert.rejects(save.commit(), /not ready/u);
 });
 
 test('download preparation honors cancellation before allocating an object URL', async () => {
