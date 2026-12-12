@@ -113,8 +113,7 @@ export function parseArdourDocument(text: string): TimelineInterchangeDocument {
 	}
 	if (playlists.length > selectedPlaylists.size) omit('alternate-playlists-omitted', 'Only active audio and MIDI playlists are imported.');
 	for (const name of ['RouteGroups']) if (childElement(root, name)?.children.length) omit(`${name.toLowerCase()}-omitted`, `Ardour ${name} authoring is not imported.`);
-	issues.push(timelineImportIssue('ardour', 'sequence-clock-converted', 'Audio sample placement is retained; the sequence clock uses 30 fps with a zero timecode origin.', 'converted'));
-	return { format: 'ardour', title, sampleRate, rate: { num: 30, den: 1 }, dropFrame: false, startFrameCount: 0,
+	return { format: 'ardour', title, sampleRate, ...ardourSequenceClock(root, issues),
 		tracks, buses, master, ...ardourMetadata(root, sampleRate, issues), media: [...media.values()], issues };
 }
 
@@ -158,4 +157,27 @@ function hasOverlaps(clips: readonly TimelineInterchangeClip[]): boolean {
 		end = addRationals(clip.start, clip.duration);
 	}
 	return false;
+}
+
+const DEFAULT_RATE: Rational = { num: 30, den: 1 };
+const ARDOUR_TIMECODE_RATES: ReadonlyMap<string, Rational> = new Map([
+	['timecode_23976', { num: 24000, den: 1001 }], ['timecode_24', { num: 24, den: 1 }],
+	['timecode_24976', { num: 25000, den: 1001 }], ['timecode_25', { num: 25, den: 1 }],
+	['timecode_2997', { num: 30000, den: 1001 }], ['timecode_2997drop', { num: 30000, den: 1001 }],
+	['timecode_30', DEFAULT_RATE], ['timecode_5994', { num: 60000, den: 1001 }], ['timecode_60', { num: 60, den: 1 }],
+]);
+
+function ardourSequenceClock(root: XmlElement, issues: TimelineInterchangeDocument['issues'][number][]):
+	Pick<TimelineInterchangeDocument, 'rate' | 'dropFrame' | 'startFrameCount'> {
+	const config = childElement(root, 'Config');
+	const options = new Map(config ? childElements(config, 'Option').map(({ attributes }) => [attributes.name, attributes.value]) : []);
+	const format = options.get('timecode-format');
+	const rate = format === undefined ? undefined : ARDOUR_TIMECODE_RATES.get(format);
+	if (!rate) issues.push(timelineImportIssue('ardour', 'sequence-clock-converted',
+		'The sequence clock uses 30 fps with a zero timecode origin because this session has no supported timecode standard.', 'converted'));
+	else if (Number(options.get('video-pullup') ?? 0) !== 0 || Number(options.get('timecode-offset') ?? 0) !== 0) {
+		issues.push(timelineImportIssue('ardour', 'sequence-clock-converted',
+			'The sequence keeps the saved timecode standard with a zero origin. Video pull-up and the internal clock offset are omitted.', 'converted'));
+	}
+	return { rate: rate ?? DEFAULT_RATE, dropFrame: format === 'timecode_2997drop', startFrameCount: 0 };
 }
