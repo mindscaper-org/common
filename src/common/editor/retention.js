@@ -217,15 +217,24 @@ export function collectFramescaperProjectAssetStorageKeys(
 	return target;
 }
 
-/** Resolve durable logical references to the keys used by source/media stores. */
+/**
+ * Resolve durable logical references to the keys used by source/media stores.
+ * @param {{ includeFramescaperAssets?: boolean, includeUnplacedSources?: boolean, excludedSourceIds?: ReadonlySet<string> }} [options]
+ */
 export function collectProjectStorageKeys(
 	project,
 	target = new Set(),
-	{ includeFramescaperAssets = true } = {},
+	options = {},
 ) {
+	const { includeFramescaperAssets = true, includeUnplacedSources = false, excludedSourceIds } = options;
 	const sources = Array.isArray(project?.sources) ? project.sources : [];
 	const sourceById = new Map(sources.map((source) => [source?.id, source]));
-	for (const sourceId of collectProjectSourceIds(project)) {
+	const sourceIds = collectProjectSourceIds(project);
+	if (includeUnplacedSources) {
+		for (const id of sourceById.keys()) if (typeof id === 'string' && id) sourceIds.add(id);
+	}
+	for (const sourceId of sourceIds) {
+		if (excludedSourceIds?.has(sourceId)) continue;
 		const source = sourceById.get(sourceId);
 		const storageKey = source?.storageKey;
 		target.add(typeof storageKey === 'string' && storageKey ? storageKey : sourceId);
