@@ -224,7 +224,7 @@ export function createProjectBinLinkedVideoRelinkService(
 				throw new Error('The Project Bin video is not currently bound to a linked original.');
 			}
 			const changedContent = file.size !== oldBinding.byteLength
-				|| await dependencies.digestContent(file, { signal: activeTask.signal }) !== oldBinding.sha256;
+				|| await raceAbortableRead(() => dependencies.digestContent(file, { signal: activeTask.signal }), activeTask.signal) !== oldBinding.sha256;
 			assertCurrent(dependencies, activeTask, projectToken);
 			assertWritable(dependencies);
 			if (changedContent) {

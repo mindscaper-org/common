@@ -14,6 +14,7 @@ import {
 	replacementBinding,
 	videoFile,
 } from './helpers/project-bin-video-relink-harness.ts';
+import { remainsPending } from './helpers/async-test-control.ts';
 
 
 test('relink fences stale playback, preview, and visual before publishing a missing compound video', async () => {
@@ -226,6 +227,30 @@ test('dispose waits for cancelled candidate cleanup to settle', async () => {
 	await disposal;
 	await assert.rejects(pending, (error) => error instanceof DOMException && error.name === 'AbortError');
 	assert.deepEqual(fixture.releases, [FIRST_LOCATOR]);
+});
+
+test('dispose retires an unbound relink candidate while its digest read is held', async () => {
+	const readStarted = deferred<void>(), read = deferred<string>();
+	const selected = new class extends File {
+		override text(): Promise<string> {
+			readStarted.resolve();
+			return read.promise;
+		}
+	}(['same video'], 'moved.mp4');
+	const fixture = createHarness();
+	const pending = fixture.service.relinkLinkedVideo('bin-video', selected, FIRST_LOCATOR);
+	const rejected = assert.rejects(pending, { name: 'AbortError' });
+	await readStarted.promise;
+	const disposal = fixture.service.dispose();
+	try {
+		assert.equal(await remainsPending(disposal), false);
+		assert.deepEqual(fixture.order, ['binding', 'release']);
+		assert.deepEqual(fixture.releases, [FIRST_LOCATOR]);
+	} finally {
+		read.resolve('same video');
+		await Promise.all([disposal, rejected]);
+	}
+	assert.deepEqual(fixture.order, ['binding', 'release']);
 });
 
 test('activation failure retains the committed candidate binding and the missing state', async () => {
