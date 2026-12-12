@@ -103,11 +103,18 @@ export function useProductVideoVisualPreviewSession(options: Readonly<{
 		const create = runtime?.create;
 		const request = Object.freeze({ project: options.project, width: options.width, height: options.height,
 			...(options.fit === undefined ? {} : { fit: options.fit }) });
-		void lifetime.replace(authoringPaused || !runtime || !options.project || !create ? null : (signal) => (
-			Reflect.apply(create, runtime, [{ ...request, signal }]) as Promise<ProductVideoVisualPreviewSession | null>
-		)).then((session) => {
+		let factoryFailed = false;
+		void lifetime.replace(authoringPaused || !runtime || !options.project || !create ? null : async (signal) => {
+			try {
+				return await (Reflect.apply(create, runtime, [{ ...request, signal }]) as Promise<ProductVideoVisualPreviewSession | null>);
+			} catch (error) {
+				if (signal.aborted) throw error;
+				factoryFailed = true;
+				return null;
+			}
+		}).then((session) => {
 			if (!live) return;
-			if (session === null) updateFrame(null);
+			if (session === null) updateFrame(null, factoryFailed ? clearError : null);
 			options.afterReplace?.();
 		}).catch(() => {
 			if (!live) return;
