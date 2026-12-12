@@ -5,6 +5,7 @@ import { desktopDownloadEnvironmentForHeaders } from '../../src/common/editor/de
 import { fetchDesktopReleases, selectLatestDesktopRc } from '../../src/common/site/desktop-releases.ts';
 import { downloadCopyForLocale, downloadLocaleForPath } from '../../src/common/site/download-localization.ts';
 import { renderDownloadPage } from '../../src/common/site/download-page.ts';
+import { soundscaperNotFoundResponse } from '../../src/common/site/not-found-page.ts';
 
 /** Shared by the default page and /download/[locale] Pages route. */
 export function onRequest(context: Readonly<{ request: Request }>): Promise<Response> {
@@ -18,6 +19,7 @@ export async function handleDownloadPageRequest(request: Request, fetchImpl: typ
 	const url = new URL(request.url);
 	const productId = desktopDownloadProductForHostname(url.hostname);
 	const descriptor = downloadLocaleForPath(url.pathname);
+	if (productId === 'soundscaper' && descriptor === null) return soundscaperNotFoundResponse(request.method);
 	if (productId === null || descriptor === null) return new Response(null, { status: 404 });
 	let release = null;
 	let unavailable = false;

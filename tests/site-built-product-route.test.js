@@ -9,15 +9,13 @@ test('a bundle built without the product define serves Soundscaper', () => {
 	assert.equal(BUILT_PRODUCT_ID, 'soundscaper');
 });
 
-test('the Soundscaper build never revives Framescaper from its retired path prefix', () => {
-	// Cloudflare emits the finite redirects for these paths. If a stale shell or
-	// a development fallback reaches this parser anyway, the build remains the
-	// only product authority and cannot mount the retired product locally.
+test('Soundscaper admits its published editor paths and their directory aliases', () => {
 	assert.deepEqual(resolveWebRoute('/en/', 'soundscaper'), { productId: 'soundscaper', locale: 'en', embedded: false });
 	assert.deepEqual(resolveWebRoute('/de/', 'soundscaper'), { productId: 'soundscaper', locale: 'de', embedded: false });
 	assert.deepEqual(resolveWebRoute('/embed/de/', 'soundscaper'), { productId: 'soundscaper', locale: 'de', embedded: true });
-	assert.equal(resolveWebRoute('/framescaper/en/', 'soundscaper').productId, 'soundscaper');
-	assert.equal(resolveWebRoute('/framescaper/embed/de/', 'soundscaper').productId, 'soundscaper');
+	assert.deepEqual(resolveWebRoute('/embed/de', 'soundscaper'), { productId: 'soundscaper', locale: 'de', embedded: true });
+	assert.deepEqual(resolveWebRoute('/pt-BR/index.html', 'soundscaper'), { productId: 'soundscaper', locale: 'pt-BR', embedded: false });
+	assert.deepEqual(resolveWebRoute('/%64e/', 'soundscaper'), { productId: 'soundscaper', locale: 'de', embedded: false });
 	assert.deepEqual(resolveWebRoute('/', 'soundscaper'), { productId: 'soundscaper', locale: 'en', embedded: false });
 });
 
@@ -64,15 +62,16 @@ test('a failed desktop locale query still opens the editor with the bundled lang
 	assert.deepEqual(route, { productId: 'soundscaper', locale: 'en', direction: 'ltr', embedded: true, desktop: true });
 });
 
-test('the web route resolves through the built product', async () => {
-	const route = await resolveApplicationRoute({ location: { pathname: '/framescaper/embed/de/' } });
-	assert.deepEqual(route, {
-		productId: 'soundscaper',
-		locale: 'en',
-		direction: 'ltr',
-		embedded: false,
-		desktop: false,
-	});
+test('a Soundscaper shell rejects paths it does not serve', async () => {
+	for (const pathname of [
+		'/framescaper/en/', '/framescaper/embed/de/', '/missing', '/en/missing/',
+		'/embed/en/missing/', '/embed/', '/kl/', '/sv/', '/privacy/fr/',
+		'/embed/privacy/de/', '/privacy/de/missing/', '/download/', '/docs/',
+		'/assets/missing.js', '/%invalid/',
+	]) {
+		assert.equal(resolveWebRoute(pathname, 'soundscaper'), null, pathname);
+		assert.equal(await resolveApplicationRoute({ location: { pathname } }), null, pathname);
+	}
 });
 
 test('the application route carries the privacy dialog-only route without an editor surface', async () => {
@@ -114,22 +113,4 @@ test('a Framescaper bundle resolves its own product without a path segment', asy
 	} finally {
 		delete globalThis.__SCAPE_PRODUCT__;
 	}
-});
-
-test('a locale no build serves falls back to English without losing the route', async () => {
-	// The committed locale list is what the static routes are generated from, so
-	// a path naming anything else reached this build by hand or by a stale link.
-	const route = await resolveApplicationRoute({ location: { pathname: '/kl/' } });
-	assert.deepEqual(route, {
-		productId: 'soundscaper',
-		locale: 'en',
-		direction: 'ltr',
-		embedded: false,
-		desktop: false,
-	});
-});
-
-test('an upstream locale without an editor catalog cannot label the English editor as translated', async () => {
-	const route = await resolveApplicationRoute({ location: { pathname: '/sv/' } });
-	assert.equal(route.locale, 'en');
 });

@@ -8,6 +8,8 @@ import { bundledCatalogForLocale as bundledCopyForLocale } from '../src/common/i
 import { ROUTE_LOCALES } from '../src/common/i18n/locales.js';
 import { translationCatalogLocale } from '../src/common/i18n/translation-catalog.js';
 import { productProfile } from '../src/common/products.js';
+import { renderNotFoundDocument } from '../src/common/site/not-found-page.ts';
+import { PRIVACY_POLICY_LOCALES } from '../src/common/site/privacy-policy-path.ts';
 import { privacyPolicyContent, privacyPolicyPath } from '../src/common/site/privacy-policy.js';
 import {
 	renderTransferDocument,
@@ -64,7 +66,7 @@ for (const plan of routing.plans) {
 	}
 }
 await writeFile(resolve(outputRoot, 'index.html'), rootDocument(template, rootPlan), 'utf8');
-for (const locale of ['en', 'de']) {
+for (const locale of PRIVACY_POLICY_LOCALES) {
 	const output = resolve(outputRoot, `.${privacyPolicyPath(locale)}index.html`);
 	await mkdir(dirname(output), { recursive: true });
 	const descriptor = ROUTE_LOCALES.find((candidate) => candidate.locale === locale);
@@ -89,7 +91,7 @@ await writeFile(
 	renderProductRedirects(routing, ROUTE_LOCALES.map(({ locale }) => locale)),
 	'utf8',
 );
-await writeFile(resolve(outputRoot, '404.html'), notFoundDocument(), 'utf8');
+await writeFile(resolve(outputRoot, '404.html'), renderNotFoundDocument(routing.productId), 'utf8');
 await writeFile(resolve(outputRoot, 'robots.txt'), robotsDocument(routing), 'utf8');
 if (routing.productId === 'lightscaper' || routing.productId === 'motionscaper') {
 	await rm(resolve(outputRoot, '_routes.json'), { force: true });
@@ -334,10 +336,4 @@ function escapeHtml(value) {
 		.replaceAll('"', '&quot;')
 		.replaceAll('<', '&lt;')
 		.replaceAll('>', '&gt;');
-}
-
-function notFoundDocument() {
-	return '<!doctype html>\n<html lang="en" dir="ltr"><head><meta charset="UTF-8" />'
-		+ '<meta name="robots" content="noindex, nofollow" /><title>Not found</title></head>'
-		+ '<body><main><h1>Not found</h1><p>This route is no longer available.</p></main></body></html>\n';
 }

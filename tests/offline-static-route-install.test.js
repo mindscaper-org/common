@@ -48,7 +48,11 @@ test('static web routes receive product-specific install manifests and Apple tou
 		/^\/docs\/de\/framescaper\/video-export\/ https:\/\/framescaper\.org\/docs\/de\/video-export\/ 301$/mu,
 	);
 	assert.doesNotMatch(redirects, /service-worker|manifest|offline-icons|logo/u);
-	assert.match(await readFile(join(outputRoot, '404.html'), 'utf8'), /<meta name="robots" content="noindex, nofollow" \/>/u);
+	const notFound = await readFile(join(outputRoot, '404.html'), 'utf8');
+	assert.match(notFound, /<meta name="robots" content="noindex, nofollow" \/>/u);
+	assert.match(notFound, /<h1>Page not found<\/h1>/u);
+	assert.match(notFound, /<a href="\/en\/">Open Soundscaper<\/a>/u);
+	assert.doesNotMatch(notFound, /<script\b/u);
 });
 
 test('a Framescaper build serves its own origin root and never the transitional prefix', async (context) => {

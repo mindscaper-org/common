@@ -415,7 +415,6 @@ test('allowlisted navigation failures use only the matching verified English fal
 		fetchImpl: async (url) => shellResponse(url),
 	});
 	const failures = [
-		async () => new Response(null, { status: 404 }),
 		async () => new Response(null, { status: 500 }),
 		async () => response('short'),
 		async () => response('frenxh shell'),
@@ -485,8 +484,8 @@ test('tampered standard and embedded navigation fallbacks fail closed while offl
 	await cache.put(configuration.fallbacks.embedded, response('EMBEDDED SHELL'));
 
 	for (const [url, fallbackPath] of [
-		['https://soundscaper.org/de/project', configuration.fallbacks.standard],
-		['https://soundscaper.org/embed/de/project', configuration.fallbacks.embedded],
+		['https://soundscaper.org/en', configuration.fallbacks.standard],
+		['https://soundscaper.org/embed/en', configuration.fallbacks.embedded],
 	]) {
 		await assert.rejects(
 			() => handleOfflineShellFetch({
@@ -525,7 +524,7 @@ test('a Framescaper worker at its own origin root claims every navigation the or
 });
 
 test('a root worker leaves navigations inside a foreign product scope to that product', async () => {
-	const configuration = shellConfiguration('8', [], { foreignScopes: ['/framescaper/'] });
+	const configuration = shellConfiguration('8', [asset('/framescaper/en/', 'peer shell')], { foreignScopes: ['/framescaper/'] });
 	const cacheStorage = new MemoryCacheStorage();
 	await installOfflineShell({ configuration, cacheStorage, fetchImpl: async (url) => shellResponse(url) });
 	const offline = async () => { throw new TypeError('offline'); };
@@ -547,7 +546,7 @@ test('a root worker leaves navigations inside a foreign product scope to that pr
 		configuration,
 		cacheStorage,
 		fetchImpl: offline,
-		request: { method: 'GET', mode: 'navigate', url: 'https://soundscaper.org/framescaperish/en/' },
+		request: { method: 'GET', mode: 'navigate', url: 'https://soundscaper.org/en' },
 		origin: 'https://soundscaper.org',
 	});
 	assert.equal(await claimed.text(), 'root shell');
