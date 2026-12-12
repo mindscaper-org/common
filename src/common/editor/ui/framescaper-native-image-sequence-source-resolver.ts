@@ -12,9 +12,12 @@ import type {
 	VideoKeyframeOfflineSourceResolver,
 } from '../video-keyframe-offline-rgba-source.ts';
 
-const HEADER_BYTES = 59;
-const FRAME_HEADER_BYTES = 32;
-const MAXIMUM_READ_BYTES = 16 * 1024 * 1024;
+import {
+	nativeImageSequenceDecodeByteLength,
+	readFramescaperNativeImageSequenceFrame,
+	throwIfNativeImageSequenceAborted as throwIfAborted,
+} from './framescaper-native-image-sequence-frame-reader.ts';
+
 const MAXIMUM_SOURCE_COUNT = 4_096;
 const MAXIMUM_CLIP_REFERENCES = 100_000;
 const OPAQUE_ID = /^[a-f0-9]{40}$/u;
@@ -46,7 +49,7 @@ export interface FramescaperNativeImageSequenceSourceResolverOptions {
 		| 'readImageSequenceDecode' | 'releaseImageSequenceDecode'>>;
 	readonly createCanvas?: () => HTMLCanvasElement;
 	readonly writeRgba?: (
-		canvas: HTMLCanvasElement, bytes: Uint8ClampedArray, width: number, height: number,
+		canvas: HTMLCanvasElement, bytes: Uint8ClampedArray<ArrayBuffer>, width: number, height: number,
 	) => void;
 	readonly mintRequestId?: () => string;
 }
@@ -63,6 +66,7 @@ interface AssetSnapshot extends Omit<FramescaperNativeImageSequenceSourceAsset, 
 
 interface SourceState {
 	readonly asset: AssetSnapshot;
+	readonly presentations: Set<Promise<void>>;
 	claim: FramescaperNativeImageSequenceDecodeClaim | null;
 	pending: Promise<FramescaperNativeImageSequenceDecodeClaim> | null;
 	requestId: string | null;
@@ -78,7 +82,7 @@ interface Occurrence {
 	readonly lifetime: AbortController;
 	presentation: VideoKeyframeOfflineSourcePresentation;
 	ordinal: number | null;
-	presenting: boolean;
+	presenting: Promise<void> | null;
 	retired: boolean;
 }
 
@@ -99,15 +103,21 @@ export function createFramescaperNativeImageSequenceSourceResolver(
 		const signal = exactSignal(requestValue);
 		throwIfAborted(signal);
 		const binding = bindEntry(entryValue, options.assets);
+		let source = sources.get(binding.asset.sourceId);
+		while (source?.release) {
+			await source.release;
+			throwIfAborted(signal);
+			if (disposed) throw abortError('Native image-sequence source resolution was disposed.');
+			source = sources.get(binding.asset.sourceId);
+		}
 		const current = occurrences.get(binding.key);
 		if (current) {
 			assertOccurrenceCurrent(current);
 			return current.presentation;
 		}
-		let source = sources.get(binding.asset.sourceId);
 		if (!source) {
 			source = {
-				asset: binding.asset, claim: null, pending: null,
+				asset: binding.asset, presentations: new Set(), claim: null, pending: null,
 				requestId: null, references: 0, release: null,
 			};
 			sources.set(binding.asset.sourceId, source);
@@ -115,6 +125,10 @@ export function createFramescaperNativeImageSequenceSourceResolver(
 		const claim = await ensureClaim(source, signal);
 		throwIfAborted(signal);
 		if (disposed) throw abortError('Native image-sequence source resolution was disposed.');
+		if (source.release) {
+			await source.release;
+			return resolveSource(binding.entry, { signal });
+		}
 		let canvas: HTMLCanvasElement;
 		try { canvas = options.createCanvas(); }
 		catch (error) {
@@ -133,7 +147,7 @@ export function createFramescaperNativeImageSequenceSourceResolver(
 			key: binding.key, asset: binding.asset, source, canvas,
 			lifetime: new AbortController(),
 			presentation: null as unknown as VideoKeyframeOfflineSourcePresentation,
-			ordinal: null, presenting: false, retired: false,
+			ordinal: null, presenting: null, retired: false,
 		};
 		occurrence.presentation = presentationFor(occurrence);
 		source.references += 1;
@@ -144,7 +158,6 @@ export function createFramescaperNativeImageSequenceSourceResolver(
 	async function ensureClaim(source: SourceState, signal: AbortSignal) {
 		if (source.claim) return source.claim;
 		if (source.pending) return source.pending;
-		if (source.release) await source.release;
 		const requestId = options.mintRequestId();
 		if (!OPAQUE_ID.test(requestId)) throw new TypeError('The native image-sequence decode request ID is invalid.');
 		source.requestId = requestId;
@@ -212,7 +225,10 @@ export function createFramescaperNativeImageSequenceSourceResolver(
 				}
 				const requestSignal = exactSignal(requestValue);
 				const scope = abortSignals([requestSignal, lifetime.signal, occurrence.lifetime.signal]);
-				occurrence.presenting = true;
+				let finish = () => {};
+				const completing = new Promise<void>(resolve => { finish = resolve; });
+				occurrence.presenting = completing;
+				occurrence.source.presentations.add(completing);
 				try {
 					throwIfAborted(scope.signal);
 					const descriptor = occurrence.asset.presentationForEntry(binding.entry);
@@ -220,14 +236,16 @@ export function createFramescaperNativeImageSequenceSourceResolver(
 					if (occurrence.ordinal === ordinal) return;
 					const claim = occurrence.source.claim;
 					if (!claim) throw new Error('The native image-sequence claim is no longer installed.');
-					const rgba = await readFrame(claim, ordinal, options.bridge, scope.signal);
+					const rgba = await readFramescaperNativeImageSequenceFrame(claim, ordinal, options.bridge, scope.signal);
 					throwIfAborted(scope.signal);
 					assertOccurrenceCurrent(occurrence);
 					options.writeRgba(occurrence.canvas, rgba, claim.width, claim.height);
 					occurrence.ordinal = ordinal;
 				} finally {
-					occurrence.presenting = false;
 					scope.dispose();
+					occurrence.presenting = null;
+					occurrence.source.presentations.delete(completing);
+					finish();
 				}
 			},
 			dispose: () => retireOccurrence(occurrence),
@@ -243,18 +261,20 @@ export function createFramescaperNativeImageSequenceSourceResolver(
 			occurrences.delete(occurrence.key);
 			occurrence.source.references -= 1;
 		}
+		await occurrence.presenting;
 		if (occurrence.source.references === 0) await releaseSource(occurrence.source);
 	}
 
 	async function releaseSource(source: SourceState): Promise<void> {
 		if (source.release) return source.release;
-		const release = (async () => {
+		const release = Promise.resolve().then(async () => {
 			if (source.pending) await source.pending.catch(() => undefined);
+			if (source.presentations.size) await Promise.all(source.presentations);
 			const claim = source.claim;
 			if (claim) await options.bridge.releaseImageSequenceDecode({ claimId: claim.claimId });
 			source.claim = null;
 			sources.delete(source.asset.sourceId);
-		})();
+		});
 		source.release = release.finally(() => { source.release = null; });
 		return source.release;
 	}
@@ -293,48 +313,6 @@ export function createFramescaperNativeImageSequenceSourceResolver(
 	}
 
 	return Object.freeze({ sourceIds: new Set(options.assets.keys()), resolveSource, dispose });
-}
-
-async function readFrame(
-	claim: FramescaperNativeImageSequenceDecodeClaim,
-	ordinal: number,
-	bridge: FramescaperNativeImageSequenceSourceResolverOptions['bridge'],
-	signal: AbortSignal,
-): Promise<Uint8ClampedArray> {
-	const frameBytes = safeProduct(claim.width, claim.height, 4);
-	const headerOffset = safeAdd(HEADER_BYTES,
-		safeProduct(ordinal, safeAdd(FRAME_HEADER_BYTES, frameBytes)));
-	const header = await readExactRange(bridge, claim.claimId, headerOffset, FRAME_HEADER_BYTES, signal);
-	const frame = new DataView(header.buffer, header.byteOffset, header.byteLength);
-	if (safeBigInt(frame.getBigUint64(0, true), 'frame ordinal') !== ordinal
-		|| safeSignedBigInt(frame.getBigInt64(8, true), 'frame timestamp') !== ordinal
-		|| safeSignedBigInt(frame.getBigInt64(16, true), 'frame duration') !== 1
-		|| safeBigInt(frame.getBigUint64(24, true), 'frame byte length') !== frameBytes) {
-		throw new Error('The native image-sequence frame header changed exact ordinal, time, or extent.');
-	}
-	const frameOffset = safeAdd(headerOffset, FRAME_HEADER_BYTES);
-	const output = new Uint8ClampedArray(frameBytes);
-	for (let copied = 0; copied < frameBytes;) {
-		throwIfAborted(signal);
-		const length = Math.min(MAXIMUM_READ_BYTES, frameBytes - copied);
-		const value = await readExactRange(bridge, claim.claimId, safeAdd(frameOffset, copied), length, signal);
-		output.set(value, copied);
-		copied += length;
-	}
-	return output;
-}
-
-async function readExactRange(
-	bridge: FramescaperNativeImageSequenceSourceResolverOptions['bridge'],
-	claimId: string, offset: number, length: number, signal: AbortSignal,
-): Promise<Uint8Array> {
-	throwIfAborted(signal);
-	const value = await bridge.readImageSequenceDecode({ claimId, offset, length });
-	if (!(value instanceof Uint8Array) || value.byteLength !== length) {
-		throw new Error('The native image-sequence frame range was short or not binary.');
-	}
-	throwIfAborted(signal);
-	return value;
 }
 
 function exactDescriptorOrdinal(descriptor: VideoRetimeFrameDescriptor, asset: AssetSnapshot): number {
@@ -397,9 +375,7 @@ function snapshotOptions(value: FramescaperNativeImageSequenceSourceResolverOpti
 	const writeRgba = value.writeRgba ?? ((canvas, bytes, width, height) => {
 		const context = canvas.getContext('2d', { alpha: true });
 		if (!context) throw new Error('Native image-sequence 2D canvas support is unavailable.');
-		const pixels = new Uint8ClampedArray(new ArrayBuffer(bytes.byteLength));
-		pixels.set(bytes);
-		context.putImageData(new ImageData(pixels, width, height), 0, 0);
+		context.putImageData(new ImageData(bytes, width, height), 0, 0);
 	});
 	const mintRequestId = value.mintRequestId ?? (() => {
 		const bytes = new Uint8Array(20);
@@ -441,8 +417,7 @@ function exactClaim(value: unknown, asset: AssetSnapshot): FramescaperNativeImag
 		throw new TypeError('Native image-sequence decode claim contains unsupported authority.');
 	}
 	const rate = record(data(claim, 'frameRate', 'decode claim'), 'decode claim rate');
-	const expectedBytes = safeAdd(HEADER_BYTES, safeProduct(asset.frameCount,
-		safeAdd(FRAME_HEADER_BYTES, safeProduct(asset.decodedWidth, asset.decodedHeight, 4))));
+	const expectedBytes = nativeImageSequenceDecodeByteLength(asset.frameCount, asset.decodedWidth, asset.decodedHeight);
 	if (!OPAQUE_ID.test(String(data(claim, 'claimId', 'decode claim')))
 		|| data(claim, 'sourceId', 'decode claim') !== asset.sourceId
 		|| data(claim, 'byteLength', 'decode claim') !== expectedBytes
@@ -506,9 +481,6 @@ function exactSignal(value: unknown): AbortSignal {
 	if (!(signal instanceof AbortSignal)) throw new TypeError('Native image-sequence source request requires an AbortSignal.');
 	return signal;
 }
-function throwIfAborted(signal: AbortSignal): void {
-	if (signal.aborted) throw signal.reason ?? abortError('Operation was cancelled.');
-}
 function abortError(message: string): DOMException { return new DOMException(message, 'AbortError'); }
 function positiveRate(value: unknown): value is Readonly<{ num: number; den: number }> {
 	return Boolean(value && typeof value === 'object'
@@ -525,27 +497,4 @@ function data(value: object, key: string, name: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
 	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) throw new TypeError(`${name}.${key} is not own data.`);
 	return descriptor.value;
-}
-function safeAdd(left: number, right: number): number {
-	if (!Number.isSafeInteger(left) || !Number.isSafeInteger(right) || left < 0 || right < 0
-		|| left > Number.MAX_SAFE_INTEGER - right) throw new RangeError('Native image-sequence byte accounting overflowed.');
-	return left + right;
-}
-function safeProduct(...values: number[]): number {
-	return values.reduce((total, value) => {
-		if (!Number.isSafeInteger(value) || value < 0 || (value && total > Number.MAX_SAFE_INTEGER / value)) {
-			throw new RangeError('Native image-sequence byte accounting overflowed.');
-		}
-		return total * value;
-	}, 1);
-}
-function safeBigInt(value: bigint, label: string): number {
-	if (value > BigInt(Number.MAX_SAFE_INTEGER)) throw new RangeError(`Native image-sequence ${label} is too large.`);
-	return Number(value);
-}
-function safeSignedBigInt(value: bigint, label: string): number {
-	if (value < BigInt(Number.MIN_SAFE_INTEGER) || value > BigInt(Number.MAX_SAFE_INTEGER)) {
-		throw new RangeError(`Native image-sequence ${label} is too large.`);
-	}
-	return Number(value);
 }
