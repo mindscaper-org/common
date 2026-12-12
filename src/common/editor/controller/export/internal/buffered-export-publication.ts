@@ -13,6 +13,10 @@ interface BufferedExportFileService {
 	saveFile(request: Readonly<Record<string, unknown>>): Promise<BufferedExportPublication>;
 }
 
+export function isCommittedBufferedSave(publication: BufferedExportPublication): boolean {
+	return !publication.cancelled && (publication.method === 'desktop' || publication.method === 'file-system-access');
+}
+
 /** A queued delivery has no export dialog to start its prepared download. */
 export function publishBufferedExport<FileService extends BufferedExportFileService>(
 	fileService: FileService,

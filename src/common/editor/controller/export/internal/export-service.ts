@@ -6,7 +6,7 @@ import { inheritTrackFolderMediaStateProjectionV12 } from '../../../track-folder
 import { createExportRenderProject, exportReplacementTrackIds } from '../export-render-project.ts';
 import { createSpatialExportRenderProject } from './spatial-render-project.ts';
 import { sd2ExportTransportSettings, sd2PublishedMix } from './direct/direct-sd2-export.ts';
-import { publishBufferedExport } from './buffered-export-publication.ts';
+import { isCommittedBufferedSave, publishBufferedExport } from './buffered-export-publication.ts';
 import { isOriginalOverwriteSettings } from './overwrite-original-action.ts';
 import { originalOverwriteChannelMapping } from './original-overwrite-channel-mapping.ts';
 import { retirePreviousExportOutput, reportExportOutputFailure } from './retire-export-output.ts';
@@ -176,7 +176,7 @@ export function createEditorExportService(runtime: ExportServiceRuntime) {
 			state, lifetime, projectGeneration, projectId: canonicalProject.id,
 			throwIfAborted, abortError, toggleExport,
 		});
-		const { generation, abort, assertCurrent: assertExportCurrent } = exportOperation;
+		const { abort, assertCurrent: assertExportCurrent } = exportOperation;
 		const progressTask = taskProgress?.begin?.('export', copy.rendering, 0, { key: 'rendering' }) || NO_TASK_PROGRESS;
 		setAudioExportCancellation(progressTask, () => { void handleExportAction('cancel', null, null, executionOwner); });
 		let exportProject = createExportRenderProject(deliveredProject, exportReplacementTrackIds(delivery));
@@ -412,13 +412,7 @@ export function createEditorExportService(runtime: ExportServiceRuntime) {
 				mimeType: blob.type || 'application/octet-stream',
 				blob, target: requestedSettings?.saveTarget,
 			}, requestedSettings?.saveToFile);
-			if (abort.signal.aborted || generation !== state.exportGeneration || state.disposed) {
-				await published.cleanup?.();
-				await outputCleanup?.();
-				pendingCleanup = null;
-				throw abortError();
-			}
-			if (published.cancelled) {
+			if (published.cancelled && isCurrentAssertion(assertExportCurrent)) {
 				await outputCleanup?.();
 				pendingCleanup = null;
 				return published;
@@ -428,18 +422,21 @@ export function createEditorExportService(runtime: ExportServiceRuntime) {
 				finally { await outputCleanup?.(); }
 			};
 			pendingCleanup = publishedCleanup;
-			const priorFailure = await retirePreviousExportOutput(state);
+			const priorFailure = isCurrentAssertion(assertExportCurrent) ? await retirePreviousExportOutput(state) : null;
+			const result = Object.freeze({
+				url: published.url || null, fileName: published.fileName || fileName,
+				mimeType: blob.type || 'application/octet-stream', size: blob.size, method: published.method,
+			});
+			if (isCommittedBufferedSave(published) && !isCurrentAssertion(assertExportCurrent)) {
+				pendingCleanup = null;
+				await publishedCleanup().catch(() => undefined);
+				return result;
+			}
 			assertExportCurrent();
 			state.outputCleanup = publishedCleanup;
 			pendingCleanup = null;
-			state.outputUrl = published.url || null;
-			state.exportOutput = Object.freeze({
-				url: state.outputUrl,
-				fileName: published.fileName || fileName,
-				mimeType: blob.type || 'application/octet-stream',
-				size: blob.size,
-				method: published.method,
-			});
+			state.outputUrl = result.url;
+			state.exportOutput = result;
 			if (!reportExportOutputFailure(priorFailure, handleError)) setLocalizedStatus(setStatus, copy, "done", undefined, 'success');
 			publishDocumentSnapshot();
 			return state.exportOutput;
