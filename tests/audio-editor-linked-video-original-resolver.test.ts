@@ -71,6 +71,7 @@ test('linked video resolver checks project source identity before privileged loc
 		['mimeType', 'video/webm'],
 		['width', 640],
 		['videoCodec', 'vp9'],
+		['contentSha256', '1'.repeat(64)],
 	] as const) {
 		await assert.rejects(
 			resolver.resolve('project-linked-video', { ...source, [field]: value }),
@@ -80,6 +81,15 @@ test('linked video resolver checks project source identity before privileged loc
 	}
 	assert.equal(await resolver.resolve('other-project', source), null);
 	assert.equal(reads, 1);
+});
+
+test('linked video binding requires the exact digest already declared by the project source', async () => {
+	const { resolver, repository } = fixtureResolverParts({
+		load: () => ({ blob: new Blob(['video']), locatorRevision: 'snapshot_0000000000000001' }),
+	});
+	const source = { ...videoSource(), contentSha256: '1'.repeat(64) };
+	await assert.rejects(resolver.bind('project-linked-video', source, 'locator_0000000000000001'), /project source/u);
+	assert.equal(await repository.get('project-linked-video', source.id), null);
 });
 
 test('linked video resolver fails closed for missing, replaced, or corrupt locator snapshots', async () => {
