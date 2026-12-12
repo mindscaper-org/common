@@ -205,7 +205,9 @@ test('a failed file readback rolls back the authenticated output and preserves a
 		await assert.rejects(publishVerifiedNativeMediaOutput({
 			plan, currentPlanFingerprint: PLAN, finalized: true, declaredByteLength: 8,
 			declaredSha256: createHash('sha256').update('finished').digest('hex'),
-		}, port), (error) => replace ? error instanceof AggregateError && error.errors.includes(failure) : error === failure);
+		}, port), (error) => replace
+			? error instanceof AggregateError && error.cause === failure && error.errors[0] === failure
+			: error === failure);
 		if (replace) assert.equal(await readFile(destination, 'utf8'), 'finished');
 		else await assert.rejects(lstat(destination), { code: 'ENOENT' });
 	}

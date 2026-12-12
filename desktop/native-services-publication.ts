@@ -137,15 +137,8 @@ export async function publishVerifiedNativeMediaOutput(
 		commitFile?.(published);
 		return result('published', plan, published);
 	} catch (error) {
-		try {
-			await port.removePublishedOutput(plan.relativeDestination, temporary);
-		} catch (cleanupError) {
-			throw new AggregateError(
-				[error, cleanupError], 'Native media publication failed and its exact output could not be removed.',
-				{ cause: error },
-			);
-		}
-		throw error;
+		return rollbackPromotedOutput(error, 'Native media publication failed and its exact output could not be removed.',
+			() => port.removePublishedOutput(plan.relativeDestination, temporary));
 	}
 }
 
@@ -242,15 +235,18 @@ async function publishVerifiedOutputTree(
 		await fence?.afterPublication();
 		return result('published', plan, published);
 	} catch (error) {
-		try { await remove(plan.relativeDestination, temporary); }
-		catch (cleanupError) {
-			throw new AggregateError(
-				[error, cleanupError], 'Native media tree publication failed and its exact output could not be removed.',
-				{ cause: error },
-			);
-		}
-		throw error;
+		return rollbackPromotedOutput(error, 'Native media tree publication failed and its exact output could not be removed.',
+			() => remove(plan.relativeDestination, temporary));
 	}
+}
+
+async function rollbackPromotedOutput(
+	error: unknown, message: string, remove: () => PromiseLike<void> | void,
+): Promise<never> {
+	let failure: Readonly<{ cause: unknown }> | null = null;
+	try { await remove(); } catch (cleanupError) { failure = { cause: cleanupError }; }
+	if (failure) throw new AggregateError([error, failure.cause], message, { cause: error });
+	throw error;
 }
 
 function expectedOutputTree(
