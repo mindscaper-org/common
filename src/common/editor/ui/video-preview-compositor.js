@@ -52,6 +52,7 @@ import {
 } from './video-preview-render-target.js';
 import { resolveVideoPreviewCompositorSize } from './video-preview-compositor-size.js';
 import { compositeVideoPreviewAdjustedLayer } from './video-preview-layer-effects.js';
+import { bindVideoPreviewEntryBlend } from './video-preview-entry-blend.ts';
 import { applyVideoPreviewEntryEffects } from './video-preview-entry-effects.js';
 import { bindVideoPreviewEffectParameters } from './video-preview-effect-parameters.ts';
 import { bindImageGeometryVideoUniformsV1 } from './video-preview-image-geometry-v1.ts';
@@ -334,8 +335,8 @@ export class VideoPreviewCompositor {
 		gl.disable(gl.BLEND);
 		// Opaque black unless the delivery states a background of its own, which is
 		// what shows through a `contain` fit's bars.
-		const background = videoDeliveryColorChannels(options.backgroundColor)
-			?? { red: 0, green: 0, blue: 0, alpha: 1 };
+		const background = options.copyCompositedOutput ? { red: 0, green: 0, blue: 0, alpha: 0 }
+			: videoDeliveryColorChannels(options.backgroundColor) ?? { red: 0, green: 0, blue: 0, alpha: 1 };
 		this.clearTarget(
 			this.targets.composition, background.red, background.green, background.blue, background.alpha,
 		);
@@ -409,12 +410,7 @@ export class VideoPreviewCompositor {
 				});
 				const passes = this.passesForEffects(entry.effects || EMPTY_EFFECTS, previewScale);
 				if (!passes.length) {
-					gl.enable(gl.BLEND);
-					gl.blendEquation(gl.FUNC_ADD);
-					gl.blendFuncSeparate(
-						gl.SRC_ALPHA, direct ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE,
-						gl.ONE, direct ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE,
-					);
+					bindVideoPreviewEntryBlend(gl, direct, options.copyCompositedOutput);
 					this.draw(
 						videoTexture,
 						layerTarget,
@@ -435,12 +431,7 @@ export class VideoPreviewCompositor {
 					this, videoTexture, passes, contentViewport,
 					cacheFrameVersion, entry.clipId ?? video,
 				);
-				gl.enable(gl.BLEND);
-				gl.blendEquation(gl.FUNC_ADD);
-				gl.blendFuncSeparate(
-					gl.SRC_ALPHA, direct ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE,
-					gl.ONE, direct ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE,
-				);
+				bindVideoPreviewEntryBlend(gl, direct);
 				const effectedQuad = geometry == null ? null : videoPreviewRenderQuad(geometry, {
 					canvasWidth: referenceWidth,
 					canvasHeight: referenceHeight,

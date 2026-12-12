@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { resolveVideoExportCanvas } from '../../video-export.js';
+import { isVideoDeliveryColor, videoDeliveryColorChannels } from '../../video-delivery-color.ts';
 import {
 	FRAMESCAPER_PROJECT_SCHEMA_FAMILY,
 	isCurrentProjectSchemaIdentity,
@@ -116,8 +117,11 @@ export default function VideoPreviewPanel({ controller, snapshot, copy, run }) {
 	const deliveryCanvas = snapshot.videoDeliveryPreviewCanvas;
 	const referenceCanvas = useMemo(() => {
 		if (!project) return { width: 1_280, height: 720 };
+		const requestedColor = deliveryCanvas?.backgroundColor;
+		const options = requestedColor == null || isVideoDeliveryColor(requestedColor)
+			? deliveryCanvas : { ...deliveryCanvas, backgroundColor: undefined };
 		try {
-			return resolveVideoExportCanvas(project, deliveryCanvas ?? {});
+			return resolveVideoExportCanvas(project, options ?? {});
 		} catch {
 			try {
 				return resolveVideoExportCanvas(project);
@@ -126,6 +130,10 @@ export default function VideoPreviewPanel({ controller, snapshot, copy, run }) {
 			}
 		}
 	}, [deliveryCanvas, project]);
+	const backgroundChannels = videoDeliveryColorChannels(referenceCanvas.backgroundColor);
+	const backgroundColor = referenceCanvas.backgroundColor !== '#000000' && backgroundChannels
+		? referenceCanvas.backgroundColor : undefined;
+	const hasTranslucentBackground = backgroundChannels?.alpha < 1;
 	const {
 		sessionRef: visualSessionRef,
 		state: visualPreviewState,
@@ -138,6 +146,7 @@ export default function VideoPreviewPanel({ controller, snapshot, copy, run }) {
 		width: referenceCanvas.width,
 		height: referenceCanvas.height,
 		fit: referenceCanvas.fit,
+		backgroundColor,
 		requestFrame: () => { requestProductVisualFrameRef.current(); },
 		beforeReplace: beforeSessionReplace,
 		afterReplace: afterSessionReplace,
@@ -274,8 +283,9 @@ export default function VideoPreviewPanel({ controller, snapshot, copy, run }) {
 			updateOpenFxIssue([], true);
 		};
 		const publishProductFrame = (productFrame, composedLayers, hasSession, renderedEffectIds,
-			openFxDispositions = [], reportsOpenFxDegradation = false) => {
+			openFxDispositions = [], reportsOpenFxDegradation = false, includesOutputBackground = false) => {
 			composedLayersRef.current = composedLayers;
+			renderOptionsRef.current.copyCompositedOutput = hasTranslucentBackground && includesOutputBackground;
 			if (hasSession) updateVisualPreviewFrame(productFrame);
 			let report;
 			try {
@@ -322,7 +332,7 @@ export default function VideoPreviewPanel({ controller, snapshot, copy, run }) {
 					coordinator: exactRenders, session: visualSession, timelineSample: timelineFrame, mediaLayers: compositorLayersRef.current,
 					isCurrent: () => lifetime.mayRender() && visualSessionRef.current === visualSession && compositorRef.current === compositor,
 					publish: (result) => publishProductFrame(result.frame, result.layers, true, result.renderedEffectIds,
-						result.openFxDispositions, result.reportsOpenFxDegradation),
+						result.openFxDispositions, result.reportsOpenFxDegradation, result.includesOutputBackground),
 					onError: failProductFrame,
 				}).catch(failProductFrame);
 				return;
@@ -331,7 +341,7 @@ export default function VideoPreviewPanel({ controller, snapshot, copy, run }) {
 				compositorLayersRef.current, productFrame,
 			), Boolean(visualSession));
 		} catch (error) { failProductFrame(error); }
-	}, [canonicalProject, copy.videoPreviewUnavailable, controller, project, updateCompositorState, updateOpenFxIssue, updateRenderIssue, updateVisualPreviewFrame,
+	}, [canonicalProject, copy.videoPreviewUnavailable, controller, hasTranslucentBackground, project, updateCompositorState, updateOpenFxIssue, updateRenderIssue, updateVisualPreviewFrame,
 		videoEffectBypass, visualSessionRef]);
 	const requestPreviewFrame = useCallback(() => {
 		if (animationFrameRef.current) return;
@@ -418,10 +428,12 @@ export default function VideoPreviewPanel({ controller, snapshot, copy, run }) {
 		);
 		renderOptionsRef.current.referenceWidth = referenceCanvas.width;
 		renderOptionsRef.current.referenceHeight = referenceCanvas.height;
+		renderOptionsRef.current.backgroundColor = backgroundColor;
 		renderOptionsRef.current.previewResolution = snapshot.preferences?.view?.videoPreviewResolution;
 		renderPreviewFrameRef.current = renderPreviewFrame;
 		requestPreviewFrame();
 	}, [
+		backgroundColor,
 		compositorTimeline,
 		positionFrame,
 		referenceCanvas.height,

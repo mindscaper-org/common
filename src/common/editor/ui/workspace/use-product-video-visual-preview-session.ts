@@ -32,6 +32,7 @@ export function useProductVideoVisualPreviewSession(options: Readonly<{
 	readonly width: number;
 	readonly height: number;
 	readonly fit?: VideoCanvasFit;
+	readonly backgroundColor?: string;
 	readonly requestFrame: () => void;
 	readonly beforeReplace?: () => Promise<void>;
 	readonly afterReplace?: () => void;
@@ -102,7 +103,8 @@ export function useProductVideoVisualPreviewSession(options: Readonly<{
 		signatureRef.current = JSON.stringify(pending); setState(pending);
 		const create = runtime?.create;
 		const request = Object.freeze({ project: options.project, width: options.width, height: options.height,
-			...(options.fit === undefined ? {} : { fit: options.fit }) });
+			...(options.fit === undefined ? {} : { fit: options.fit }),
+			...(options.backgroundColor === undefined ? {} : { backgroundColor: options.backgroundColor }) });
 		let factoryFailed = false;
 		void lifetime.replace(authoringPaused || !runtime || !options.project || !create ? null : async (signal) => {
 			try {
@@ -124,7 +126,7 @@ export function useProductVideoVisualPreviewSession(options: Readonly<{
 			live = false; sessionRef.current = null;
 			void lifetime.close().catch(() => undefined);
 		};
-	}, [authoringEpoch, authoringPaused, options.afterReplace, options.beforeReplace, options.failureMessage, options.fit, options.height, options.project, options.width, ownerRetirement, runtime, updateFrame]);
+	}, [authoringEpoch, authoringPaused, options.afterReplace, options.backgroundColor, options.beforeReplace, options.failureMessage, options.fit, options.height, options.project, options.width, ownerRetirement, runtime, updateFrame]);
 	return Object.freeze({ sessionRef, state, updateFrame, resolveTransitionWeight, retireAndJoin });
 }
 
