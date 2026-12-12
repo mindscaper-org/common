@@ -126,7 +126,11 @@ export class VideoPreviewCompositor {
 				this.onContextLost?.();
 			}
 		};
-		this.initializeResources();
+		try { this.initializeResources(); }
+		catch (error) {
+			this.dispose({ loseContext: false });
+			throw error;
+		}
 		canvas.addEventListener('webglcontextlost', this.handleContextLost);
 		canvas.addEventListener('webglcontextrestored', this.handleContextRestored);
 	}
@@ -521,12 +525,12 @@ export class VideoPreviewCompositor {
 		deleteVideoPreviewRenderTargets(this.gl, this.targets);
 		this.effectResultCache.clear();
 		for (const video of this.videoTextures?.keys() || []) this.releaseVideo(video);
-		this.videoTextures.clear();
-		this.gl.deleteBuffer(this.positionBuffer);
-		this.programs.forEach((program) => this.gl.deleteProgram(program));
+		this.videoTextures?.clear();
+		if (this.positionBuffer) this.gl.deleteBuffer(this.positionBuffer);
+		this.programs?.forEach((program) => this.gl.deleteProgram(program));
 		disposeVideoPreviewCompositionBlendRuntime(this.gl, this.compositionBlend);
 		disposeVideoGlobalDevelopGpu(this.gl);
-		this.gl.deleteShader(this.vertexShader);
+		if (this.vertexShader) this.gl.deleteShader(this.vertexShader);
 		if (loseContext && !this.gl.isContextLost()) this.gl.getExtension?.('WEBGL_lose_context')?.loseContext?.();
 	}
 }

@@ -48,10 +48,10 @@ export function uploadVideoTexture(gl, videoTextures, video, generation, reusePr
 	const resized = record.width !== video.videoWidth || record.height !== video.videoHeight
 		|| record.copiedPresentation !== copyPresentation;
 	if (record.frameIdentity && !record.frameIdentity.needsUpload() && !resized) return record.texture;
-	const drawable = copyPresentation ? drawVideoPresentation(gl, video) : video.drawable || video;
-	gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-	gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
 	try {
+		const drawable = copyPresentation ? drawVideoPresentation(gl, video) : video.drawable || video;
+		gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+		gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
 		if (resized) {
 			gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, drawable);
 			record.width = video.videoWidth;
@@ -62,6 +62,9 @@ export function uploadVideoTexture(gl, videoTextures, video, generation, reusePr
 		} else gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, drawable);
 		record.frameVersion += 1;
 		record.frameIdentity?.markUploaded();
+	} catch (error) {
+		if (record.frameVersion === 0) releaseVideoTexture(gl, videoTextures, video);
+		throw error;
 	} finally {
 		gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
 	}
