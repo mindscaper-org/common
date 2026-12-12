@@ -136,18 +136,19 @@ export function synchronizeVideoPreviewCompositorLayers(
 			targetEntry.clipId = clip.clipId;
 			targetEntry.sourceId = clip.sourceId || clip.source?.id || null;
 			targetEntry.video = videoElements.get(clip.clipId) || null;
-			applyVideoPreviewDisplaySize(displaySizes, clip.source, targetEntry, targetEntry.video);
+			const keyframeState = keyframeStates.get(clip) || null;
+			const renderDescription = keyframeState?.renderDescription || clip.renderDescription;
+			applyVideoPreviewDisplaySize(displaySizes, clip.source, targetEntry, targetEntry.video,
+				clipState.usesProxy && renderDescription != null);
 			const rotation = clip.source?.characteristics?.rotationDegrees;
 			targetEntry.copyVideoPresentation = FIREFOX_VIDEO_TEXTURE_ROTATION && !clipState.usesProxy
 				&& (rotation === 90 || rotation === 180 || rotation === 270);
-			const keyframeState = keyframeStates.get(clip) || null;
 			targetEntry.effects = videoEffectBypass.effectsFor(
 				clip.clipId,
 				keyframeState?.videoEffects
 					|| clip.clip?.videoEffects
 					|| EMPTY_VIDEO_EFFECT_STACK,
 			);
-			const renderDescription = keyframeState?.renderDescription || clip.renderDescription;
 			targetEntry.opacity = keyframeState
 				? keyframeState.renderDescription.opacityStart
 				: clip.opacityStart + (clip.opacityEnd - clip.opacityStart) * intervalProgress;

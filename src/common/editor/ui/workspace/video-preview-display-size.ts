@@ -30,8 +30,9 @@ export function applyVideoPreviewDisplaySize(
 	source: unknown,
 	entry: VideoPreviewDisplaySizeEntry,
 	video: DecodedVideo | null | undefined,
+	useSourceGeometry = false,
 ): void {
-	const size = resolveCachedDisplaySize(cache, source, video);
+	const size = resolveCachedDisplaySize(cache, source, video, useSourceGeometry);
 	entry.displayWidth = size?.width ?? 0;
 	entry.displayHeight = size?.height ?? 0;
 }
@@ -40,11 +41,16 @@ function resolveCachedDisplaySize(
 	cache: VideoPreviewDisplaySizeCache,
 	source: unknown,
 	video: DecodedVideo | null | undefined,
+	useSourceGeometry: boolean,
 ): { width: number; height: number } | null {
-	const width = Number(video?.videoWidth);
-	const height = Number(video?.videoHeight);
-	if (!source || typeof source !== 'object' || !width || !height) return null;
+	const decodedWidth = Number(video?.videoWidth);
+	const decodedHeight = Number(video?.videoHeight);
+	if (!source || typeof source !== 'object' || !decodedWidth || !decodedHeight) return null;
 	const value = source as Record<string, unknown>;
+	// An editorial proxy changes the texture resolution, while its crop and
+	// placement still address the canonical source's display coordinates.
+	const width = useSourceGeometry ? Number(value.width) : decodedWidth;
+	const height = useSourceGeometry ? Number(value.height) : decodedHeight;
 	const facts = JSON.stringify([value.characteristics ?? null, value.frameRate ?? null]);
 	const key = `${String(value.id)}:${width}x${height}:${facts}`;
 	const cached = cache.get(key);
