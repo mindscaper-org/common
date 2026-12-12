@@ -134,6 +134,7 @@ export function createFramescaperBrowserVideoRecorder<Recorder extends Framescap
 	function pause(): boolean {
 		if (state !== 'recording') return false;
 		recorder.pause();
+		clock.pause();
 		state = 'paused';
 		return true;
 	}
@@ -205,7 +206,10 @@ export function createFramescaperBrowserVideoRecorder<Recorder extends Framescap
 			pressureReported = true;
 			try {
 				if (recorder.state === 'recording') recorder.pause();
-				if (state === 'recording') state = 'paused';
+				if (state === 'recording') {
+					clock.pause();
+					state = 'paused';
+				}
 				void Promise.resolve(options.onBackpressure?.(pendingEvents)).catch(fail);
 			} catch (error) {
 				fail(error);

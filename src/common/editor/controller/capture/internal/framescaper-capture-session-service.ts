@@ -349,23 +349,18 @@ export function createFramescaperCaptureSessionService<Stream = unknown, Track =
 			await Promise.resolve(startPromise).catch(() => undefined);
 			await pauseActions.settled();
 			if (machine.snapshot.phase === 'recovery') return;
-			if (!durableSession) {
-				await releaseCaptureResources();
-				machine.completeFinalization();
-				releaseOrigin('stopped');
-				clearSettledSession();
-				notify();
-				return;
-			}
-			clock?.stop(now());
+			if (durableSession) clock?.stop(now());
 			const recorderFailures = await releaseCaptureResources();
-			if (recorderFailures.length) throw new AggregateError(recorderFailures, 'Capture recorders failed to stop.');
-			durableSession = await options.durable.seal(durableSession);
-			await options.finalize({
-				session: durableSession,
-				metrics: metrics?.snapshot ?? Object.freeze([]),
-				provenance: 'live',
-			});
+			if (durableSession) {
+				if (recorderFailures.length) throw new AggregateError(recorderFailures, 'Capture recorders failed to stop.');
+				if (!recorderStarts.hasDurablePacket) await options.durable.discard(durableSession);
+				else {
+					durableSession = await options.durable.seal(durableSession);
+					await options.finalize({
+						session: durableSession, metrics: metrics?.snapshot ?? Object.freeze([]), provenance: 'live',
+					});
+				}
+			}
 			machine.completeFinalization();
 			releaseOrigin('stopped');
 			clearSettledSession();

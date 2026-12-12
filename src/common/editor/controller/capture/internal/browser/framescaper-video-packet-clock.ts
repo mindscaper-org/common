@@ -3,22 +3,26 @@
 /** BlobEvent zero belongs to the first event, after its first chunk was captured. */
 export function createFramescaperVideoPacketClock(timesliceMs: number, receiptTime: () => number) {
 	let originUs = 0, startedAtMs = 0, previousEndUs = 0, excludedPauseUs = 0;
+	let pausedAtMs: number | null = null;
 	let relativeOriginUs: number | null = null;
 	return Object.freeze({
 		start(value: number): void {
 			originUs = integer(value, 'Capture video presentation origin');
 			startedAtMs = receipt();
 		},
+		pause(): void { pausedAtMs = receipt(); },
 		resume(value: number): void {
 			excludedPauseUs = sum(excludedPauseUs, integer(value, 'Capture video excluded pause duration'));
+			pausedAtMs = null;
 		},
 		next(timecode: number | undefined) {
 			const receiptTimeMs = receipt();
 			let reportedEndUs: number;
 			if (typeof timecode === 'number' && Number.isFinite(timecode) && timecode >= 0) {
 				const nativeUs = microseconds(timecode);
+				const activeReceiptMs = pausedAtMs ?? receiptTimeMs;
 				if (relativeOriginUs === null) relativeOriginUs = nativeUs === 0
-					? Math.max(1, microseconds(Math.max(0, receiptTimeMs - startedAtMs))) : 0;
+					? Math.max(1, microseconds(Math.max(0, activeReceiptMs - startedAtMs))) : 0;
 				reportedEndUs = sum(nativeUs, relativeOriginUs);
 			} else reportedEndUs = sum(sum(previousEndUs, excludedPauseUs), timesliceMs * 1000);
 			const activeEndUs = Math.max(0, reportedEndUs - excludedPauseUs);
