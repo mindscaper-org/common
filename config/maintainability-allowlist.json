@@ -176,7 +176,7 @@
 		"tests/framescaper-session-clipboard-v11-core.test.ts": 571,
 		"tests/local-model-mirror.test.js": 553,
 		"tests/offline-file-handler-launch.test.ts": 570,
-		"tests/offline-service-worker.test.js": 554,
+		"tests/offline-service-worker.test.js": 553,
 		"tests/project-transfer-bundle.test.ts": 598,
 		"tests/project-transfer-conversion-report-custody.test.ts": 598,
 		"tests/project-transfer-handshake.test.ts": 600,

@@ -28,6 +28,7 @@ import { enforceStartupGraphBudgets } from './scripts/lib/startup-graph-budget.m
 import { createTranslationCatalogBundlePlugin } from './scripts/lib/translation-catalog-bundle.mjs';
 import { translationCatalogPreloadDependencies } from './scripts/lib/build-chunk-translation-catalogs.mjs';
 import { localDownloadPagePlugin } from './scripts/lib/vite-download-page.ts';
+import { localSoundscaperDocumentsPlugin } from './scripts/lib/vite-soundscaper-documents.ts';
 import layerAudacityDesignSystemCss, {
 	getLayeredDesignSystemFiles,
 	isDesignSystemCssFile,
@@ -119,6 +120,7 @@ export default defineConfig({
 	publicDir: productId === 'soundscaper' && desktopCodecComposition ? false : 'public',
 	plugins: [
 		...(!desktopCodecComposition && productId !== 'lightscaper' && productId !== 'motionscaper' ? [localDownloadPagePlugin(productId)] : []),
+		...(!desktopCodecComposition && productId === 'soundscaper' ? [localSoundscaperDocumentsPlugin()] : []),
 		productSubstitutionPlugin({
 			productId, desktopCodecComposition, repositoryRoot: import.meta.dirname,
 		}),

@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { directoryDocumentPath } from '../../src/common/site/directory-document-path.js';
+
 export const MAXIMUM_INSTALL_ASSET_BYTES = offlineShellInstallByteLimit();
 
 export function offlineShellFunctionSources() {
@@ -25,6 +27,7 @@ export function offlineShellFunctionSources() {
 		activateOfflineShell,
 		pathWithinShellScope,
 		pathIsProjectTransferDocument,
+		directoryDocumentPath,
 		offlineNavigationFallbackPaths,
 		matchOfflineNavigationFallback,
 		cacheVerifiedAssetOnUse,
@@ -369,6 +372,12 @@ function pathIsProjectTransferDocument(pathname) {
 }
 
 function offlineNavigationFallbackPaths(pathname, configuration, shellPaths) {
+	if (configuration.productId === 'soundscaper') {
+		const documentPath = directoryDocumentPath(pathname);
+		if (documentPath === null || pathIsProjectTransferDocument(documentPath)
+			|| !pathWithinShellScope(documentPath, configuration) || !shellPaths.has(documentPath)) return [];
+		pathname = documentPath;
+	}
 	const scope = configuration.scope;
 	const path = String(pathname);
 	let segments = (path.startsWith(scope) ? path.slice(scope.length) : '').split('/').filter(Boolean);
@@ -396,7 +405,7 @@ async function matchOfflineNavigationFallback(cache, pathname, configuration, de
 	return null;
 }
 
-async function cacheVerifiedAssetOnUse({ cache, descriptor, fetchImpl, cryptoImpl }) {
+async function cacheVerifiedAssetOnUse({ cache, descriptor, fetchImpl, cryptoImpl, allowNotFound }) {
 	const cached = await cache.match(descriptor.url, { ignoreSearch: true });
 	if (cached) {
 		try {
@@ -410,6 +419,7 @@ async function cacheVerifiedAssetOnUse({ cache, descriptor, fetchImpl, cryptoImp
 		credentials: 'same-origin',
 		redirect: 'error',
 	});
+	if (allowNotFound && response.status === 404) return response;
 	const verified = await verifiedShellResponse(response, descriptor, cryptoImpl);
 	try {
 		await cache.put(descriptor.url, verified.clone());
@@ -437,7 +447,8 @@ export async function handleApplicationShellFetch({
 	const cache = await cacheStorage.open(shellCacheName(configuration.productId, configuration.releaseId));
 	if (descriptor) {
 		try {
-			return await cacheVerifiedAssetOnUse({ cache, descriptor, fetchImpl, cryptoImpl });
+			const allowNotFound = configuration.productId === 'soundscaper' && request.mode === 'navigate';
+			return await cacheVerifiedAssetOnUse({ cache, descriptor, fetchImpl, cryptoImpl, allowNotFound });
 		} catch (error) {
 			if (request.mode === 'navigate') {
 				const fallback = await matchOfflineNavigationFallback(

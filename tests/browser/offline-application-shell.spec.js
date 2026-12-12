@@ -73,6 +73,18 @@ test('offline-shell-upgrade replaces a prior shell, isolates products, and keeps
 	}
 });
 
+test('a missing URL shows a 404 with a link back to Soundscaper when the worker is active', async ({ browserName, page }) => {
+	test.skip(browserName === 'webkit', 'Playwright WebKit cannot reliably reload a service-worker page.');
+	await bindSoundscaperAndWaitForWorker(page);
+	const response = await page.goto('/en/missing-page/?source=old-link');
+	expect(response?.status()).toBe(404);
+	await expect(page).toHaveURL(/\/en\/missing-page\/\?source=old-link$/u);
+	await expect(page.getByRole('heading', { name: 'Page not found', exact: true })).toBeVisible();
+	await page.getByRole('link', { name: 'Open Soundscaper', exact: true }).click();
+	await expect(page).toHaveURL(/\/en\/$/u);
+	await expect(page.getByRole('menubar', { name: 'Application menu', exact: true })).toBeVisible();
+});
+
 test('allowlisted optional assets are verified once and reused offline', async ({ browserName, context, page }) => {
 	test.skip(browserName === 'webkit', 'Playwright WebKit cannot reliably reload a service-worker page in offline emulation.');
 	await bindSoundscaperAndWaitForWorker(page);
