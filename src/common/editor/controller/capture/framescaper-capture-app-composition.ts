@@ -128,7 +128,7 @@ export interface FramescaperCaptureAppCompositionOptions {
 	readonly projectPublication?: FramescaperCaptureProjectPublicationPort | null;
 	readonly recoveryProjectIds?: () => PromiseLike<readonly string[]> | readonly string[];
 	readonly captureSpoolLockAvailable?: () => boolean;
-	readonly prepareRecoveryOrigin?: (projectId: string) => PromiseLike<void> | void;
+	readonly prepareRecoveryOrigin?: (projectId: string, signal: AbortSignal) => PromiseLike<void> | void;
 	readonly startAdmission?: Pick<FramescaperCaptureStartAdmissionPort, 'begin'> | null;
 	captureOrigin(): ReturnType<Parameters<typeof createFramescaperCaptureSessionService>[0]['captureOrigin']>;
 	capturePublicationContext(
@@ -304,8 +304,8 @@ export function createFramescaperCaptureAppComposition(
 	let initializePromise: Promise<void> | null = null;
 	let disposePromise: Promise<void> | null = null;
 	const initialize = () => initializePromise ??= Promise.resolve().then(async () => {
-		await service.initialize();
-		await webVcr!.initialize();
+		if (!disposePromise) await service.initialize();
+		if (!disposePromise) await webVcr!.initialize();
 	}).catch(async (error: unknown) => {
 		initializationFailure = error;
 		try { options.onWarning?.(error); } catch { /* Warning sinks cannot own editor readiness. */ }

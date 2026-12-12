@@ -12,10 +12,13 @@ export async function findFramescaperCaptureRecovery(
 	durable: Pick<FramescaperCaptureDurablePort, 'findRecovery' | 'findRecoveryProjects'>,
 	currentProjectId: string | null,
 	projectInventory?: (() => PromiseLike<readonly string[]> | readonly string[]) | null,
+	signal?: AbortSignal,
 ): Promise<FramescaperCaptureDurableSession | null> {
+	signal?.throwIfAborted();
 	const projectIds = new Set(currentProjectId === null ? [] : [projectId(currentProjectId)]);
 	if (projectInventory) {
 		const inventory = await projectInventory();
+		signal?.throwIfAborted();
 		if (!Array.isArray(inventory) || inventory.length > MAXIMUM_RECOVERY_PROJECTS) {
 			throw new RangeError('Framescaper capture recovery project inventory is invalid.');
 		}
@@ -26,6 +29,7 @@ export async function findFramescaperCaptureRecovery(
 	}
 	let recovery: FramescaperCaptureDurableSession | null = null;
 	for (const id of projectIds) {
+		signal?.throwIfAborted();
 		const candidate = await durable.findRecovery(id);
 		if (!candidate) continue;
 		if (recovery) {

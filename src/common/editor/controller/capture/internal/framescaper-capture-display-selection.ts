@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { FRAMESCAPER_CAPTURE_COPY_BY_LOCALE } from '../../../../i18n/framescaper-capture-copy.js';
+import { createLocalizedError } from '../../../../i18n/presentation-message.ts';
 import type { CaptureSourceRole } from '../../../framescaper-capture-domain.ts';
 import { normalizeCaptureDisplaySources } from './framescaper-capture-preview-resources.ts';
 import type {
@@ -14,7 +16,7 @@ export function createFramescaperCaptureDisplaySelection(
 	let sources: readonly Readonly<FramescaperCaptureDisplaySource>[] = Object.freeze([]);
 	let selectedToken: string | null = null;
 	let pending: AbortController | null = null;
-	let remembered: Readonly<Omit<FramescaperCaptureDisplaySource, 'token'>> | null = null;
+	let inventoryConsumed = false;
 	return Object.freeze({
 		get mode() { return port?.mode ?? null; },
 		get snapshot() {
@@ -22,33 +24,24 @@ export function createFramescaperCaptureDisplaySelection(
 		},
 		async renewToken(roles: readonly CaptureSourceRole[]): Promise<string | null> {
 			if (!roles.includes('display') || port?.mode !== 'source-list') return null;
-			if (selectedToken === null && remembered !== null && port.listSources) {
-				await refreshInventory(() => {
-					const matches = sources.filter(({ name, kind }) =>
-						name === remembered?.name && kind === remembered.kind);
-					selectedToken = matches.length === 1 ? matches[0]!.token : null;
-				});
-			}
+			if (inventoryConsumed && port.listSources) await refreshInventory();
 			return requiredToken();
 		},
 		async list(): Promise<void> {
 			if (port?.mode !== 'source-list' || !port.listSources) {
 				throw new Error('Capture display source listing is unavailable.');
 			}
-			await refreshInventory(() => {
-				selectedToken = null;
-				remembered = null;
-			});
+			await refreshInventory();
 		},
 		select(sourceToken: string): void {
 			const source = sources.find(({ token }) => token === sourceToken);
 			if (!source) throw new Error('The selected display source is not in the current inventory.');
 			selectedToken = sourceToken;
-			remembered = Object.freeze({ name: source.name, kind: source.kind });
 			onChange();
 		},
 		consume(sourceToken: string | null): void {
 			if (sourceToken === null) return;
+			inventoryConsumed = true;
 			sources = Object.freeze([]);
 			selectedToken = null;
 		},
@@ -56,11 +49,11 @@ export function createFramescaperCaptureDisplaySelection(
 			pending?.abort();
 			sources = Object.freeze([]);
 			selectedToken = null;
-			remembered = null;
+			inventoryConsumed = false;
 		},
 	});
 
-	async function refreshInventory(updateSelection: () => void): Promise<void> {
+	async function refreshInventory(): Promise<void> {
 		const operation = new AbortController();
 		pending?.abort();
 		pending = operation;
@@ -69,7 +62,8 @@ export function createFramescaperCaptureDisplaySelection(
 			const listed = await port.listSources(operation.signal);
 			operation.signal.throwIfAborted();
 			sources = normalizeCaptureDisplaySources(listed);
-			updateSelection();
+			selectedToken = null;
+			inventoryConsumed = false;
 			onChange();
 		} catch (error) {
 			operation.signal.throwIfAborted();
@@ -81,7 +75,7 @@ export function createFramescaperCaptureDisplaySelection(
 
 	function requiredToken(): string {
 		if (selectedToken === null || !sources.some(({ token }) => token === selectedToken)) {
-			throw new Error('Choose a display source before opening its preview.');
+			throw createLocalizedError(Error, FRAMESCAPER_CAPTURE_COPY_BY_LOCALE.en, 'captureDisplaySourceRequired');
 		}
 		return selectedToken;
 	}

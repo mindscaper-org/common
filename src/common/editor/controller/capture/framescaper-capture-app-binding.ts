@@ -163,7 +163,7 @@ export function createFramescaperCaptureAppBinding(
 			options, projects, manifest,
 		),
 		recoveryProjectIds: async () => projectIds(await options.store.listProjects()),
-		prepareRecoveryOrigin: (projectId) => ensureFramescaperCaptureRecoveryOrigin(options, projects, projectId),
+		prepareRecoveryOrigin: (projectId, signal) => ensureFramescaperCaptureRecoveryOrigin(options, projects, projectId, signal),
 		...passThroughOptions(options),
 		getAudioContext: options.getAudioContext,
 		...(options.isDesktop
@@ -180,10 +180,13 @@ export async function ensureFramescaperCaptureRecoveryOrigin(
 	>,
 	projects: FramescaperCaptureAppProjectRepository,
 	projectIdValue: string,
+	signal?: AbortSignal,
 ): Promise<void> {
+	signal?.throwIfAborted();
 	const projectId = stableId(projectIdValue, 'Framescaper capture recovery project ID');
 	if (options.sessionController.getSnapshot().tabs.some((tab) => tab.projectId === projectId)) return;
 	const stored = await projects.load(projectId);
+	signal?.throwIfAborted();
 	if (!stored) throw new Error('Framescaper capture recovery origin project is unavailable.');
 	const project = routeProject(stored);
 	if (project.id !== projectId) throw new Error('Framescaper capture recovery origin identity changed.');

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { createCaptureRuntimeAvailability, type CaptureFailure, type CaptureRuntimeAvailability, type CaptureSourceRole } from '../../../framescaper-capture-domain.ts';
+import type { CaptureFailure, CaptureRuntimeAvailability, CaptureSourceRole } from '../../../framescaper-capture-domain.ts';
 import type { CapturePreviewLease, CapturePreviewSource } from '../../../platform/capture-source-port.ts';
 import type { FramescaperCaptureOriginAuthority } from '../framescaper-capture-origin-guard.ts';
 import { createFramescaperCaptureActiveTimeClock } from './framescaper-capture-active-time-clock.ts';
@@ -8,7 +8,7 @@ import { createFramescaperCaptureDisplaySelection } from './framescaper-capture-
 import { createFramescaperCaptureClockJournal } from './framescaper-capture-clock-journal.ts';
 import { createFramescaperCapturePacketAdmission } from './framescaper-capture-packet-admission.ts';
 import { createFramescaperCaptureMetrics } from './framescaper-capture-metrics.ts';
-import { findFramescaperCaptureRecovery } from './framescaper-capture-recovery-admission.ts';
+import { readFramescaperCaptureStartup } from './framescaper-capture-session-startup.ts';
 import { configureCapturePreviewSource, settleCaptureSourceSettings, capturePreviewSourceSnapshots, createFramescaperCapturePreviewResources,
 	disposeCapturePreviewOwnership, selectedCaptureDevices,
 	type FramescaperCapturePreviewResources } from './framescaper-capture-preview-resources.ts';
@@ -48,6 +48,7 @@ export function createFramescaperCaptureSessionService<Stream = unknown, Track =
 	let startPromise: Promise<void> | null = null; let stopPromise: Promise<void> | null = null;
 	let recoveryPromise: Promise<void> | null = null;
 	let initializePromise: Promise<void> | null = null; let disposePromise: Promise<void> | null = null;
+	const startupAbort = new AbortController();
 	const pendingOperations = new Set<Promise<unknown>>();
 	let monitoring = false; let inputGain = 1;
 	let captureGeneration = 0; let disposed = false;
@@ -83,32 +84,27 @@ export function createFramescaperCaptureSessionService<Stream = unknown, Track =
 	function initialize(): Promise<void> {
 		if (initializePromise) return initializePromise;
 		assertActive();
-		initializePromise = trackOperation((async () => {
-			const controller = new AbortController();
-			let availability = options.enabled
-				? await options.sourcePort.probe({ signal: controller.signal, embedded: options.embedded })
-				: createCaptureRuntimeAvailability({
-					status: 'unavailable', reason: 'unsupported-platform', detail: null,
-				});
-			availability = createCaptureRuntimeAvailability(
-				await options.completeRuntimeProbe?.(availability) ?? availability,
+		initializePromise = trackAction(async () => {
+			const startup = await readFramescaperCaptureStartup(
+				options, () => safeCaptureOrigin()?.projectFence.projectId ?? null, startupAbort.signal,
 			);
-			const recovery = await findFramescaperCaptureRecovery(
-				options.durable, safeCaptureOrigin()?.projectFence.projectId ?? null, options.recoveryProjectIds,
-			);
-			if (recovery) await options.prepareRecoveryOrigin?.(recovery.projectFence.projectId);
-			machine.setRuntimeAvailability(availability);
-			if (recovery) restoreRecovery(recovery);
+			if (!startup || startupAbort.signal.aborted) return;
+			machine.setRuntimeAvailability(startup.availability);
+			if (startup.recovery) restoreRecovery(startup.recovery);
 			notify();
-		})());
+		});
 		return initializePromise;
 	}
-	async function requestPreview(roles: readonly CaptureSourceRole[]): Promise<void> {
+	async function requestPreview(
+		roles: readonly CaptureSourceRole[],
+		device?: Readonly<{ role: 'camera' | 'microphone'; deviceId: string }>,
+	): Promise<void> {
 		assertActive();
 		const sourceToken = await displaySelection.renewToken(roles);
 		assertActive();
 		const gesture = machine.issueDirectGesture();
 		const requestGeneration = machine.requestPreview(gesture, roles);
+		if (device) selectedDeviceIds = Object.freeze({ ...selectedDeviceIds, [device.role]: device.deviceId });
 		const previous = previewLease;
 		const previousResources = previewResources;
 		clearSourceEndWatchers();
@@ -182,8 +178,7 @@ export function createFramescaperCaptureSessionService<Stream = unknown, Track =
 		if (!devices.some((device) => device.kind === role && device.id === deviceId)) {
 			throw new Error('The selected capture device is not in the permission-returned inventory.');
 		}
-		selectedDeviceIds = Object.freeze({ ...selectedDeviceIds, [role]: deviceId });
-		await requestPreview(machine.snapshot.requestedRoles);
+		await requestPreview(machine.snapshot.requestedRoles, { role, deviceId });
 	}
 	async function refreshDeviceInventory(owner: CapturePreviewLease<Stream, Track>): Promise<void> {
 		try {
@@ -487,8 +482,10 @@ export function createFramescaperCaptureSessionService<Stream = unknown, Track =
 	function dispose(): Promise<void> {
 		if (disposePromise) return disposePromise;
 		disposed = true;
-		countdownAbort?.abort(new DOMException('Capture controller disposed.', 'AbortError'));
 		disposePromise = disposeSession();
+		const reason = new DOMException('Capture controller disposed.', 'AbortError');
+		startupAbort.abort(reason);
+		countdownAbort?.abort(reason);
 		return disposePromise;
 	}
 
