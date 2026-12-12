@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { parseTimelineInterchange } from '../src/common/editor/timeline-interchange-import.ts';
+import { buildTimelineInterchangeProject } from '../src/common/editor/timeline-interchange-project.ts';
 
 function timeline(resources: string, story: string): string {
 	return `<?xml version="1.0" encoding="UTF-8"?>
@@ -46,4 +47,22 @@ test('an FCPXML connected audio item with no offset uses the primary clip’s ze
 	assert.deepEqual(audio?.start, { num: 3, den: 1 });
 	assert.deepEqual(audio?.sourceStart, { num: 1, den: 1 });
 	assert.deepEqual(document.tracks.find(({ kind }) => kind === 'video')?.clips[0]?.start, { num: 3, den: 1 });
+});
+
+test('FCPXML offline media gets coded raster size from a predefined source format name', () => {
+	const text = timeline(`<format id="r1" frameDuration="1/25s"/>
+		<format id="r2" name="FFVideoFormat3840x2160p2997"/>
+		<asset id="r3" name="Camera.mov" format="r2" hasVideo="1" duration="1001/100s">
+			<media-rep kind="original-media" src="file:///camera/Camera.mov"/>
+		</asset>`, '<asset-clip ref="r3" offset="0s" start="0s" duration="2s"/>');
+	for (const [xml, expected] of [
+		[text, [3840, 2160]], [text.replace('3840x2160p2997', '720p25'), [1280, 720]],
+		[text.replace('name="FFVideoFormat3840x2160p2997"', 'name="FFVideoFormat3840x2160p2997" width="1920" height="1080"'), [1920, 1080]],
+	] as const) {
+		const document = parseTimelineInterchange('Offline.fcpxml', xml);
+		let next = 0;
+		const built = buildTimelineInterchangeProject(document, { createStableId: prefix => `${prefix}-${++next}` });
+		const [source] = built.project.sources as readonly Record<string, unknown>[];
+		assert.deepEqual([source?.width, source?.height], expected);
+	}
 });

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { Rational } from './timeline-time.ts';
+import { VIDEO_SOURCE_MAXIMUM_CODED_DIMENSION } from './video-source-characteristics.ts';
 
 const PROGRESSIVE_RATES: ReadonlyMap<string, Rational> = new Map([
 	['2398', { num: 24_000, den: 1_001 }], ['24', { num: 24, den: 1 }], ['25', { num: 25, den: 1 }],
@@ -8,12 +9,22 @@ const PROGRESSIVE_RATES: ReadonlyMap<string, Rational> = new Map([
 	['5994', { num: 60_000, den: 1_001 }], ['60', { num: 60, den: 1 }],
 ]);
 
+interface FcpxmlPredefinedFormat {
+	readonly rate: Rational;
+	readonly width?: number;
+	readonly height?: number;
+}
+
 /** Apple’s predefined interlaced names specify field cadence. */
-export function fcpxmlPredefinedFormatRate(name: string | undefined): Rational | undefined {
-	const match = /^FFVideoFormat(?:DV)?(?:720|1080|\d+x\d+)([pi])(\d+)(?:_16x9)?$/u.exec(name ?? '');
+export function fcpxmlPredefinedFormat(name: string | undefined): FcpxmlPredefinedFormat | undefined {
+	const match = /^FFVideoFormat(?:DV)?(?:(720|1080)|(\d+)x(\d+))([pi])(\d+)(?:_16x9)?$/u.exec(name ?? '');
 	if (!match) return undefined;
-	const code = match[2]!;
-	const frameCode = match[1] === 'p' ? code : code === '50' ? '25' : code === '5994' ? '2997' : '';
+	const [, shortHeight, codedWidth, codedHeight, scan, code] = match;
+	const frameCode = scan === 'p' ? code! : code === '50' ? '25' : code === '5994' ? '2997' : '';
 	const rate = PROGRESSIVE_RATES.get(frameCode);
-	return rate ? Object.freeze({ ...rate }) : undefined;
+	if (!rate) return undefined;
+	const width = shortHeight === '720' ? 1280 : shortHeight === '1080' ? 1920 : Number(codedWidth);
+	const height = Number(shortHeight ?? codedHeight);
+	const validRaster = [width, height].every(value => Number.isSafeInteger(value) && value > 0 && value <= VIDEO_SOURCE_MAXIMUM_CODED_DIMENSION);
+	return { rate: Object.freeze({ ...rate }), ...(validRaster ? { width, height } : {}) };
 }

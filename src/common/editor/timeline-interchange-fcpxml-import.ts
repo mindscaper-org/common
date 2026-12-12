@@ -9,7 +9,7 @@ import { nativeInterchangePictureOrder } from './interchange-painter-order.ts';
 import { fcpxmlAudioChannelSelection, fcpxmlAudioComponentState, type FcpxmlAudioComponentState } from './fcpxml-import-audio-components.ts';
 import { isAudioEditorProjectSampleRate } from './project-sample-rate.ts';
 import { interchangeSourceStartTimecode } from './interchange-source-timecode.ts';
-import { fcpxmlPredefinedFormatRate } from './fcpxml-predefined-format.ts';
+import { fcpxmlPredefinedFormat } from './fcpxml-predefined-format.ts';
 import { VIDEO_SOURCE_MAXIMUM_ASPECT_TERM } from './video-source-characteristics.ts';
 
 const ZERO = Object.freeze({ num: 0, den: 1 });
@@ -33,7 +33,7 @@ export function parseFcpxmlTimeline(text: string): TimelineInterchangeDocument {
 	if (!sequence) throw new TypeError('The FCPXML document has no project sequence.');
 	if (projects.length > 1) issues.push(timelineImportIssue('fcpxml', 'additional-projects-omitted', 'Only the first FCPXML project sequence is imported.'));
 	const format = resources.get(sequence.attributes.format ?? '');
-	const rate = fcpxmlFormatRate(format);
+	const { rate } = fcpxmlFormat(format);
 	if (!rate) throw new TypeError('FCPXML sequence format requires a frame duration or a predefined name.');
 	const origin = xmlTime(sequence.attributes.tcStart ?? '0s');
 	const start = multiplyRationals(origin, rate);
@@ -96,7 +96,8 @@ export function parseFcpxmlTimeline(text: string): TimelineInterchangeDocument {
 					const mediaId = selectedChannels ? `audio-channels:${node.attributes.ref}:${selectedChannels.join(',')}` : `${kind}:${node.attributes.ref}`;
 					if (!media.has(mediaId)) {
 						const sourceFormat = resources.get(asset.attributes.format ?? '');
-						const sourceRate = fcpxmlFormatRate(sourceFormat) ?? (kind === 'video' ? rate : undefined);
+						const { rate: formatRate, width, height } = fcpxmlFormat(sourceFormat);
+						const sourceRate = formatRate ?? (kind === 'video' ? rate : undefined);
 						const pixelAspectRatio = kind === 'video' ? fcpxmlPixelAspectRatio(sourceFormat) : undefined;
 						const timecodeFormat = node.attributes.tcFormat;
 						const startTimecode = kind === 'video' && asset.attributes.start !== undefined && sourceRate
@@ -118,8 +119,7 @@ export function parseFcpxmlTimeline(text: string): TimelineInterchangeDocument {
 							...(asset.attributes.duration ? { duration: xmlTime(asset.attributes.duration) } : {}),
 							...(kind === 'audio' && isAudioEditorProjectSampleRate(assetSampleRate) ? { sampleRate: assetSampleRate } : {}),
 							...(kind === 'audio' && Number.isSafeInteger(assetChannels) && assetChannels > 0 ? { channelCount: assetChannels } : {}),
-							...(sourceFormat?.attributes.width ? { width: Number(sourceFormat.attributes.width) } : {}),
-							...(sourceFormat?.attributes.height ? { height: Number(sourceFormat.attributes.height) } : {}) });
+							...(width !== undefined ? { width } : {}), ...(height !== undefined ? { height } : {}) });
 					}
 					const trackKey = `${kind}:${lane}`;
 					let track = tracks.get(trackKey);
@@ -170,9 +170,14 @@ function assetClipKinds(node: XmlElement, asset: XmlElement, lane: string): ('vi
 
 function laterTime(first: Rational, second: Rational): Rational { return compareRationals(first, second) >= 0 ? first : second; }
 
-function fcpxmlFormatRate(format: XmlElement | undefined): Rational | undefined {
-	const duration = format?.attributes.frameDuration;
-	return duration ? divideRationals(1, xmlTime(duration)) : fcpxmlPredefinedFormatRate(format?.attributes.name);
+function fcpxmlFormat(format: XmlElement | undefined) {
+	const { name, frameDuration, width, height } = format?.attributes ?? {};
+	const preset = fcpxmlPredefinedFormat(name);
+	return {
+		rate: frameDuration ? divideRationals(1, xmlTime(frameDuration)) : preset?.rate,
+		width: width ? Number(width) : preset?.width,
+		height: height ? Number(height) : preset?.height,
+	};
 }
 
 function fcpxmlPixelAspectRatio(format: XmlElement | undefined): Rational | undefined {
