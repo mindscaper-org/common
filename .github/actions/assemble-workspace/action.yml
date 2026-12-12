@@ -1,0 +1,9 @@
+name: Assemble the pinned Mindscaper source workspace
+runs:
+  using: composite
+  steps:
+    - name: Assemble pinned source and Git inputs
+      shell: bash
+      run: node "$SCAPE_ASSEMBLY_ACTION/main.mjs" --ci
+      env:
+        SCAPE_ASSEMBLY_ACTION: ${{ github.action_path }}
