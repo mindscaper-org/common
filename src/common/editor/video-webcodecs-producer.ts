@@ -188,6 +188,7 @@ export async function produceVideoWebCodecsStream(
 ): Promise<VideoWebCodecsProduceResult> {
 	const rgbaColorSpace = captureVideoWebCodecsRgbaColorSpace(request);
 	const forwardingRequest = Object.freeze({ ...request, ...(rgbaColorSpace === undefined ? {} : { rgbaColorSpace }) });
+	assertReady(forwardingRequest, null);
 	const { frameSource } = request;
 	const { width, height, frameRate } = frameSource.canvas;
 	const writer = createVideoElementaryStreamWriter({
@@ -222,6 +223,7 @@ export async function produceVideoWebCodecsChunks(
 	request: VideoWebCodecsChunkProduceRequest,
 ): Promise<VideoWebCodecsProduceResult> {
 	const rgbaColorSpace = captureVideoWebCodecsRgbaColorSpace(request);
+	assertReady(request, null);
 	const colorSpace = rgbaColorSpace === undefined ? undefined : Object.freeze({
 		primaries: 'bt709', transfer: rgbaColorSpace === 'srgb' ? 'iec61966-2-1' : 'bt709',
 		matrix: 'bt709', fullRange: false,
@@ -254,13 +256,16 @@ export async function produceVideoWebCodecsChunks(
 	const normalizeAvc = request.videoCodec === 'h264' && request.h264Format === 'avc'
 		? createVideoAvcColorNormalizer(width, height) : undefined;
 	const drain = async () => {
-		while (pending.length > 0) {
+		if (pending.length === 0) return;
+		assertReady(request, failure);
+		do {
 			const emitted = pending.shift()!;
 			const next = normalizeAvc ? normalizeAvc(emitted.chunk, emitted.metadata) : emitted;
 			chunkCount += 1;
 			byteLength += next.chunk.byteLength;
 			await request.writeChunk(next.chunk, next.metadata);
-		}
+			assertReady(request, failure);
+		} while (pending.length > 0);
 	};
 
 	try {
@@ -303,6 +308,7 @@ export async function produceVideoWebCodecsChunks(
 				await drain();
 			}
 		}
+		assertReady(request, failure);
 		await raceAbortablePromise(encoder.flush(), request.signal, () => abortError());
 		assertReady(request, failure);
 		await drain();

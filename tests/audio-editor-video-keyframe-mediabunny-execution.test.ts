@@ -3,6 +3,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { createFileSizeWarningConfirmation } from '../src/common/editor/controller/shared/file-size-warning-confirmation.ts';
+import { confirmFileSizeWarning } from '../src/common/editor/controller/shared/file-size-warning.ts';
 import { admitVideoKeyframeAudioInput } from '../src/common/editor/video-keyframe-audio-input.ts';
 import { admitVideoKeyframeEncoderWorkload } from '../src/common/editor/video-keyframe-encoder-stream.ts';
 import {
@@ -13,7 +15,8 @@ import {
 	executeVideoKeyframeMediabunnyEncoder,
 	type VideoKeyframeMediabunnyExecutionDependencies,
 } from '../src/common/editor/video-keyframe-mediabunny-execution.ts';
-import type { VideoMediabunnyMuxRequest } from '../src/common/editor/video-mediabunny-muxer.ts';
+import type { VideoMediabunnyMuxRequest, VideoMediabunnyMuxResult } from '../src/common/editor/video-mediabunny-muxer.ts';
+import { deferred, remainsPending, settle, waitFor } from './helpers/async-test-control.ts';
 
 test('direct execution produces complete H.264/AAC MP4 and VP9/Opus WebM profiles', async () => {
 	for (const profile of [
@@ -169,6 +172,97 @@ test('an abort actively cancels a muxer whose finalization has not settled', {
 
 	await assert.rejects(operation, (error: Error) => error.name === 'AbortError');
 	assert.equal(harness.canceled, 1);
+});
+
+test('a late finalization after cancellation wipes the unpublished container bytes', async () => {
+	const frameSource = createVideoExactPictureExportFrameSource({ sampleRate: 48_000, startFrame: 0, endFrame: 48_000,
+		canvas: { width: 4, height: 2, frameRate: 1 } });
+	const workload = admitVideoKeyframeEncoderWorkload({ frameSource, format: 'webm', videoEncoder: 'webcodecs',
+		inputPath: '/video.ivf', outputPath: '/output.webm' });
+	const controller = new AbortController();
+	const reason = new DOMException('The delivery was cancelled.', 'AbortError');
+	const harness = executionHarness();
+	const entered = deferred<void>();
+	const held = deferred<VideoMediabunnyMuxResult>();
+	const bytes = Uint8Array.of(1, 2, 3, 4);
+	const operation = executeVideoKeyframeMediabunnyEncoder({ workload, frameSource, signal: controller.signal,
+		producer: { width: 4, height: 2, byteLength: 32, produce() {}, dispose() {} },
+		webCodecs: { codec: 'vp09.00.10.08', bitrate: 100_000, encoderClass: class {}, videoFrameClass: class {} },
+	}, { ...harness.dependencies, async createMuxer(request) {
+		const muxer = await harness.dependencies.createMuxer(request);
+		return { ...muxer, finalize() { entered.resolve(); return held.promise; } };
+	} });
+	const rejected = assert.rejects(operation, error => error === reason);
+	try {
+		await entered.promise;
+		controller.abort(reason);
+		assert.equal(await remainsPending(operation), false);
+		await rejected;
+		assert.equal(harness.canceled, 1);
+	} finally {
+		held.resolve({ bytes, videoChunkCount: 1, videoByteLength: 3,
+			audioChunkCount: 0, audioFrameCount: 0, decoderConfigObserved: true });
+	}
+	await settle();
+	assert.deepEqual(bytes, new Uint8Array(4));
+});
+
+test('a failed audio writer retires the waiting video size prompt and settles the failed export', async () => {
+	const frameSource = createVideoExactPictureExportFrameSource({ sampleRate: 48_000, startFrame: 0, endFrame: 48_000,
+		canvas: { width: 4, height: 2, frameRate: 1 } });
+	const workload = admitVideoKeyframeEncoderWorkload({ frameSource, format: 'mp4', videoEncoder: 'webcodecs',
+		inputPath: '/video.h264', audioInputPath: '/audio.wav', outputPath: '/output.mp4' });
+	const audioSource = await admitVideoKeyframeAudioInput(floatWav(48_000, 2, 48_000));
+	const warning = createFileSizeWarningConfirmation();
+	const entered = deferred<void>();
+	const unsubscribe = warning.subscribe(() => { if (warning.getSnapshot()) entered.resolve(); });
+	const primary = new Error('The audio writer failed.');
+	const harness = executionHarness();
+	const operation = executeVideoKeyframeMediabunnyEncoder({ workload, frameSource, audioSource, audioBitrate: 192_000,
+		signal: new AbortController().signal, maximumOutputBytes: 2, confirmFileSizeWarning: warning.confirm,
+		producer: { width: 4, height: 2, byteLength: 32, produce() {}, dispose() {} },
+		webCodecs: { codec: 'avc1.4d001f', bitrate: 100_000, encoderClass: class {}, videoFrameClass: class {} },
+	}, { ...harness.dependencies, async createMuxer(request) {
+		const muxer = await harness.dependencies.createMuxer(request);
+		return { ...muxer, async addAudioPcm() { await entered.promise; throw primary; } };
+	} });
+	const rejected = assert.rejects(operation, error => error === primary);
+	try {
+		await waitFor(() => harness.canceled === 1, 'retirement after the audio writer failed');
+		assert.equal(await remainsPending(operation), false);
+		assert.equal(warning.getSnapshot(), null);
+	} finally {
+		unsubscribe();
+		warning.dispose();
+		await rejected;
+	}
+});
+
+test('a size warning accepted during muxing remains accepted at delivery on the caller signal', async () => {
+	const frameSource = createVideoExactPictureExportFrameSource({ sampleRate: 48_000, startFrame: 0, endFrame: 48_000,
+		canvas: { width: 4, height: 2, frameRate: 1 } });
+	const workload = admitVideoKeyframeEncoderWorkload({ frameSource, format: 'webm', videoEncoder: 'webcodecs',
+		inputPath: '/video.ivf', outputPath: '/output.webm' });
+	const signal = new AbortController().signal;
+	const warning = createFileSizeWarningConfirmation();
+	const operation = executeVideoKeyframeMediabunnyEncoder({ workload, frameSource, signal,
+		maximumOutputBytes: 2, confirmFileSizeWarning: warning.confirm,
+		producer: { width: 4, height: 2, byteLength: 32, produce() {}, dispose() {} },
+		webCodecs: { codec: 'vp09.00.10.08', bitrate: 100_000, encoderClass: class {}, videoFrameClass: class {} },
+	}, executionHarness().dependencies);
+	void operation.catch(() => undefined);
+	try {
+		await waitFor(() => warning.getSnapshot() !== null, 'the mux size prompt');
+		assert.equal(warning.settle(warning.getSnapshot(), true), true);
+		const delivered = await operation;
+		assert.deepEqual(delivered.bytes, Uint8Array.of(1, 2, 3, 4));
+		const repeated = confirmFileSizeWarning(delivered.byteLength, 2, 'Video export', {
+			signal, confirmFileSizeWarning: warning.confirm,
+		});
+		void repeated.catch(() => undefined);
+		assert.equal(warning.getSnapshot(), null, 'delivery must not ask again for the same operation and policy');
+		assert.equal(await repeated, delivered.byteLength);
+	} finally { warning.dispose(); }
 });
 
 test('encoded video requires a size warning decision before container finalization', async () => {

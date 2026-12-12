@@ -17,6 +17,7 @@ export interface FileSizeWarningConfirmation {
 interface PendingDecision {
 	readonly prompt: Readonly<FileSizeWarningPrompt>;
 	readonly signal: AbortSignal | null;
+	readonly approvalScope: AbortSignal | null;
 	readonly abort: () => void;
 	readonly resolve: (accepted: boolean) => void;
 	readonly reject: (reason: unknown) => void;
@@ -41,12 +42,13 @@ export function createFileSizeWarningConfirmation(): FileSizeWarningConfirmation
 	const confirm: ConfirmFileSizeWarning = (warning, options = {}) => {
 		if (disposed) return Promise.reject(abortError());
 		if (options.signal?.aborted) return Promise.reject(options.signal.reason ?? abortError());
-		if (options.signal && approvedPolicies.get(options.signal)?.has(policyKey(warning))) return Promise.resolve(true);
+		const signal = options.signal ?? null;
+		const approvalScope = options.approvalScope ?? signal;
+		if (approvalScope && approvedPolicies.get(approvalScope)?.has(policyKey(warning))) return Promise.resolve(true);
 		const prompt = Object.freeze({ ...warning, requestId: ++sequence });
 		return new Promise<boolean>((resolve, reject) => {
-			const signal = options.signal ?? null;
 			const record: PendingDecision = {
-				prompt, signal, resolve, reject,
+				prompt, signal, approvalScope, resolve, reject,
 				abort: () => { if (remove(record)) reject(signal?.reason ?? abortError()); },
 			};
 			queue.push(record);
@@ -60,9 +62,9 @@ export function createFileSizeWarningConfirmation(): FileSizeWarningConfirmation
 		if (!record || record.prompt !== prompt) return false;
 		if (typeof accepted !== 'boolean') throw new TypeError('File size warning decision must be boolean.');
 		if (!remove(record)) return false;
-		if (accepted && record.signal) {
-			let policies = approvedPolicies.get(record.signal);
-			if (!policies) { policies = new Set(); approvedPolicies.set(record.signal, policies); }
+		if (accepted && record.approvalScope) {
+			let policies = approvedPolicies.get(record.approvalScope);
+			if (!policies) { policies = new Set(); approvedPolicies.set(record.approvalScope, policies); }
 			policies.add(policyKey(record.prompt));
 		}
 		record.resolve(accepted);

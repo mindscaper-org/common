@@ -8,6 +8,8 @@ export interface FileSizeWarning {
 
 export interface FileSizeWarningRequestOptions {
 	readonly signal?: AbortSignal | null;
+	/** Let a child operation cancel its prompt while sharing the parent operation's acceptance. */
+	readonly approvalScope?: AbortSignal | null;
 }
 
 export type FileSizeWarningConfirmation = (
@@ -49,7 +51,10 @@ export async function confirmFileSizeWarning(
 	if (byteLength <= thresholdBytes) return thresholdBytes;
 	const warning = Object.freeze({ label, byteLength, thresholdBytes });
 	if (!options.confirmFileSizeWarning) throw new FileSizeWarningRequiredError(warning);
-	const accepted = await options.confirmFileSizeWarning(warning, { signal: options.signal });
+	const accepted = await options.confirmFileSizeWarning(warning, {
+		signal: options.signal,
+		...(options.approvalScope === undefined ? {} : { approvalScope: options.approvalScope }),
+	});
 	assertReady(options);
 	if (accepted !== true) {
 		const error = new Error('The large-file operation was canceled.');

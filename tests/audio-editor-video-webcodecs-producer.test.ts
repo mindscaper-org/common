@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { deferred } from './helpers/async-test-control.ts';
+import { deferred, remainsPending } from './helpers/async-test-control.ts';
 
 import {
 	frameTimestamp,
@@ -171,6 +171,37 @@ test('an abort interrupts a pending encoder flush and closes the encoder', {
 	assert.equal(harness.closed, true);
 });
 
+test('cancellation during the final native packet drain joins its writer and leaves later packets unpublished', async () => {
+	const controller = new AbortController();
+	const harness = createHarness({ frameCount: 2, deferOutputUntilFlush: true });
+	const entered = deferred<void>();
+	const release = deferred<void>();
+	let writes = 0;
+	const pending = produceVideoWebCodecsStream({ ...harness.request, signal: controller.signal,
+		async write() {
+			writes++;
+			if (writes === 1) { entered.resolve(); await release.promise; }
+		},
+	});
+	const rejected = assert.rejects(pending, { name: 'AbortError' });
+	try {
+		await entered.promise;
+		controller.abort();
+		assert.equal(harness.closed, true);
+		assert.equal(await remainsPending(pending), true);
+	} finally { release.resolve(); }
+	await rejected;
+	assert.equal(writes, 1);
+	assert.equal(harness.emittedChunks.length, 2);
+});
+
+test('pre-cancelled WebCodecs produces no IVF header and constructs no encoder', async () => {
+	const harness = createHarness({ frameCount: 1, videoCodec: 'vp9' });
+	await assert.rejects(produceVideoWebCodecsStream({ ...harness.request, signal: AbortSignal.abort() }), { name: 'AbortError' });
+	assert.equal(harness.written.length, 0);
+	assert.equal(harness.encoderConstructions, 0);
+});
+
 test('the delivery tier becomes a bitrate the same way it becomes a CRF', () => {
 	const canvas = { width: 1_280, height: 720, frameRate: { num: 30, den: 1 } };
 
@@ -195,6 +226,7 @@ function createHarness(options: {
 		onFrame?: (index: number) => void;
 		hangFlush?: boolean;
 		onFlush?: () => void;
+	deferOutputUntilFlush?: boolean;
 		metadata?: EncodedVideoChunkMetadata;
 	}) {
 	const renderedFrames: number[] = [];
@@ -246,6 +278,7 @@ function createHarness(options: {
 			const index = keyFrameFlags.length - 1;
 			if (options.failAtFrame === index) { onError?.(new Error('the encoder gave up')); return; }
 			queued.push(index);
+			if (options.deferOutputUntilFlush) return;
 			// Without the hold, chunks come straight back as most software
 			// encoders deliver them; with it, the queue is left to grow.
 			if (!options.holdQueue) this.#emit();

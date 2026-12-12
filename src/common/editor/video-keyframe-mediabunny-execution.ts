@@ -25,6 +25,7 @@ import {
 	produceVideoWebCodecsChunks,
 	type VideoWebCodecsChunkProduceRequest,
 } from './video-webcodecs-producer.ts';
+import { wipeVideoWebCodecsOwnedFrame } from './video-webcodecs-i420-frame.ts';
 
 const PCM_SAMPLE_BYTES = Float32Array.BYTES_PER_ELEMENT;
 const WAV_HEADER_BYTES = 12;
@@ -122,7 +123,14 @@ export async function executeVideoKeyframeMediabunnyEncoder(
 	if (request.signal?.aborted) relayAbort();
 	else request.signal?.addEventListener('abort', relayAbort, { once: true });
 	const operationSignal = operationController.signal;
+	const warningOptions: FileSizeWarningOptions = {
+		signal: operationSignal,
+		approvalScope: request.approvalScope ?? request.signal,
+		confirmFileSizeWarning: request.confirmFileSizeWarning,
+		assertCurrent: request.assertCurrent,
+	};
 	let activeTasks: readonly Promise<unknown>[] = [];
+	let ownedOutput: Uint8Array<ArrayBuffer> | undefined;
 	let encodedVideoBytes = 0;
 	try {
 		assertReady(request);
@@ -158,7 +166,7 @@ export async function executeVideoKeyframeMediabunnyEncoder(
 						throw new TypeError('Browser-native video produced an invalid encoded chunk length.');
 					}
 					if (chunk.byteLength > maximumOutputBytes - encodedVideoBytes) {
-						await confirmFileSizeWarning(encodedVideoBytes + chunk.byteLength, maximumOutputBytes, 'Video export', request);
+						await confirmFileSizeWarning(encodedVideoBytes + chunk.byteLength, maximumOutputBytes, 'Video export', warningOptions);
 						maximumOutputBytes = Number.MAX_SAFE_INTEGER;
 					}
 					encodedVideoBytes += chunk.byteLength;
@@ -176,7 +184,13 @@ export async function executeVideoKeyframeMediabunnyEncoder(
 		activeTasks = [videoTask, audioTask];
 		const [video] = await Promise.all([videoTask, audioTask]);
 		assertReady(request);
-		const muxed = await raceAbortablePromise(activeMuxer.finalize(), operationSignal, abortReason);
+		const finalization = activeMuxer.finalize().then(result => {
+			// Once finalization starts, the muxer can still produce its private bytes after cancellation.
+			if (operationSignal.aborted) wipeVideoWebCodecsOwnedFrame(result.bytes);
+			else ownedOutput = result.bytes;
+			return result;
+		});
+		const muxed = await raceAbortablePromise(finalization, operationSignal, abortReason);
 		assertReady(request);
 		if (video.frameCount !== workload.frameCount
 			|| video.chunkCount !== muxed.videoChunkCount
@@ -184,8 +198,7 @@ export async function executeVideoKeyframeMediabunnyEncoder(
 			throw new Error('Mediabunny video accounting disagrees with the WebCodecs producer.');
 		}
 		if (muxed.bytes.byteLength > maximumOutputBytes) {
-			try { await confirmFileSizeWarning(muxed.bytes.byteLength, maximumOutputBytes, 'Video export', request); }
-			catch (error) { muxed.bytes.fill(0); throw error; }
+			await confirmFileSizeWarning(muxed.bytes.byteLength, maximumOutputBytes, 'Video export', warningOptions);
 		}
 		return Object.freeze({
 			bytes: muxed.bytes,
@@ -208,6 +221,7 @@ export async function executeVideoKeyframeMediabunnyEncoder(
 		});
 	} catch (error) {
 		if (!operationController.signal.aborted) operationController.abort(error);
+		wipeVideoWebCodecsOwnedFrame(ownedOutput);
 		let cancellationFailure: unknown;
 		try { await cancelMuxer(); } catch (cancelError) { cancellationFailure = cancelError; }
 		await Promise.allSettled(activeTasks);
