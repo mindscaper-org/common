@@ -102,8 +102,12 @@ export function createProjectBinPreviewService(
 		const videoClip = itemClips.find((candidate) => candidate.kind === 'video') ?? null;
 		const audioClip = itemClips.find((candidate) => candidate.kind !== 'video') ?? (videoClip ? null : clip);
 		const active = dependencies.getPreview();
-		if (!(active?.clipId === clipId && active.state === 'playing')) assertPreviewAvailable();
-		if (active?.clipId === clipId) return toggleActivePreview(active, Boolean(videoClip) && !active.audioSourceId, project);
+		const videoOnly = Boolean(videoClip) && !active?.audioSourceId;
+		if (active?.clipId === clipId && active.state === 'playing') return toggleActivePreview(active, videoOnly, project);
+		assertPreviewAvailable();
+		if (videoClip) requirePreviewSource(project, videoClip.sourceId);
+		const source = audioClip && requirePreviewSource(project, audioClip.sourceId);
+		if (active?.clipId === clipId) return toggleActivePreview(active, videoOnly, project);
 
 		const projectToken = dependencies.captureProject();
 		const start = {};
@@ -134,11 +138,7 @@ export function createProjectBinPreviewService(
 			return preview;
 		}
 
-		if (!audioClip) throw createLocalizedError(Error, dependencies.copy, 'audioClipNotFound');
-		const source = findProjectBinSource(project, audioClip.sourceId);
-		if (!source || dependencies.isSourceMissing(source.id)) {
-			throw createLocalizedError(Error, dependencies.copy, 'localSourcesMissing');
-		}
+		if (!audioClip || !source) throw createLocalizedError(Error, dependencies.copy, 'audioClipNotFound');
 		const task = dependencies.lifetime.startTask(PROJECT_BIN_PREVIEW_TASK, { scope: EDITOR_PROJECT_TASK_SCOPE });
 		let startingPreview: ProjectBinPreview | null = null;
 		try {
@@ -255,9 +255,16 @@ export function createProjectBinPreviewService(
 		if (changed && !dependencies.lifetime.inactive) dependencies.publish();
 		const engineToStop = previewEngine;
 		if (!engineToStop) return changed;
-		if (dispose) previewEngine = null;
-		engineToStop.stop?.();
-		if (dispose) await engineToStop.dispose?.();
+		if (!dispose) {
+			engineToStop.stop?.();
+			return changed;
+		}
+		previewEngine = null;
+		const failures: unknown[] = [];
+		try { engineToStop.stop?.(); } catch (error) { failures.push(error); }
+		try { await engineToStop.dispose?.(); } catch (error) { failures.push(error); }
+		if (failures.length === 1) throw failures[0];
+		if (failures.length > 1) throw new AggregateError(failures, 'Project Bin preview teardown failed.');
 		return changed;
 	}
 
@@ -287,6 +294,14 @@ export function createProjectBinPreviewService(
 	function assertCurrent(task: EditorTaskScope, projectToken: EditorProjectToken): void {
 		task.assertCurrent();
 		dependencies.assertProject(projectToken);
+	}
+
+	function requirePreviewSource(project: ProjectBinProject, sourceId: string) {
+		const source = findProjectBinSource(project, sourceId);
+		if (!source || dependencies.isSourceMissing(sourceId)) {
+			throw createLocalizedError(Error, dependencies.copy, 'localSourcesMissing');
+		}
+		return source;
 	}
 
 	function assertPreviewAvailable(): void {

@@ -100,6 +100,24 @@ test('project-bin metadata and instance actions use one semantic source inventor
 	assert.equal(blocked.service.removeProjectBinSource('bin'), null);
 });
 
+test('selecting many Project Bin instances reads each owning track once in selection order', () => {
+	let trackReads = 0;
+	const instances = Array.from({ length: 240 }, (_, index) => clipFixture({
+		id: `instance-${index}`, sourceId: 'original', timelineStartFrame: index * 1_100,
+	}));
+	const idsForTrack = [instances.filter((_, index) => index % 2 !== 0), instances.filter((_, index) => index % 2 === 0)];
+	const tracks = idsForTrack.map((placements, index) => ({
+		id: `track-${index}`, type: 'audio' as const, name: `Track ${index}`,
+		get clipIds() { trackReads += 1; return placements.map(({ id }) => id); },
+	}));
+	const base = projectFixture({ clips: instances, projectBinClips: [clipFixture({ id: 'bin', sourceId: 'original', binItemId: 'item' })] });
+	const harness = createHarness({ ...base, tracks });
+	assert.deepEqual(harness.service.selectProjectBinInstances('bin'), instances.map(({ id }) => id));
+	assert.equal(harness.selectedTrackId, 'track-1');
+	assert.deepEqual(harness.selectionCommands[0]?.trackIds, ['track-1', 'track-0']);
+	assert.equal(trackReads, 2);
+});
+
 test('replacement staging restores the active document and applies compatible media atomically', async () => {
 	const originalClip = clipFixture({
 		id: 'bin',
@@ -160,6 +178,60 @@ test('replacement staging restores the active document and applies compatible me
 		'source/add', 'project-bin/replace-media',
 	]);
 	assert.deepEqual([...protectedSourceIds], []);
+});
+
+test('replacement shortfall reuses its source pair across many timeline instances', async () => {
+	let unrelatedSourceReads = 0;
+	const unrelatedSources = Array.from({ length: 1_200 }, (_, index) => ({
+		get id() { unrelatedSourceReads += 1; return `unrelated-${index}`; },
+		kind: 'audio' as const, sampleRate: 48_000, frameCount: 1_000,
+	}));
+	const instances = Array.from({ length: 120 }, (_, index) => clipFixture({
+		id: `instance-${index}`, sourceId: 'original', timelineStartFrame: index * 1_100,
+	}));
+	const base = projectFixture({
+		clips: instances, projectBinClips: [clipFixture({ id: 'bin', sourceId: 'original', binItemId: 'item' })],
+		sources: [...unrelatedSources, { id: 'original', kind: 'audio', sampleRate: 48_000, frameCount: 1_000 }],
+	});
+	const imported = projectFixture({
+		id: base.id,
+		clips: base.clips,
+		projectBinClips: [...(base.projectBin?.clips ?? []), clipFixture({ id: 'candidate', sourceId: 'shorter', binItemId: 'new' })],
+		sources: [...base.sources, { id: 'shorter', kind: 'audio', sampleRate: 48_000, frameCount: 500 }],
+	});
+	const harness = createHarness(base, {
+		importProjectBinFile: async () => { harness.replaceImportedDocument(imported); return { clipId: 'candidate' }; },
+	});
+	const prepared = await harness.service.prepareProjectBinReplacement('bin', { name: 'shorter.wav' });
+	assert.ok(prepared);
+	assert.equal(prepared.requiresChoice, true);
+	assert.deepEqual(prepared.shortenedClipIds, [...instances.map(({ id }) => id), 'bin']);
+	assert.equal(unrelatedSourceReads, 2 * unrelatedSources.length);
+	await harness.service.cancelProjectBinReplacement(prepared.token);
+});
+
+test('a late publication error keeps the replacement data adopted by the document', async () => {
+	const target = clipFixture({ id: 'bin', sourceId: 'original', binItemId: 'item' });
+	const base = projectFixture({ projectBinClips: [target] });
+	const candidate = clipFixture({ id: 'candidate', sourceId: 'replacement', binItemId: 'new' });
+	const imported = projectFixture({ id: base.id, projectBinClips: [target, candidate] });
+	const applied = { ...imported, projectBin: { clips: [{ ...target, sourceId: 'replacement' }] } };
+	const publicationFailure = new Error('The publication listener failed after committing.');
+	const protectedSourceIds = new Set<string>();
+	const harness = createHarness(base, {
+		protectedSourceIds,
+		importProjectBinFile: async () => { harness.replaceImportedDocument(imported); return { clipId: candidate.id }; },
+		commit: () => { harness.replaceImportedDocument(applied); throw publicationFailure; },
+	});
+
+	const staged = await harness.service.prepareProjectBinReplacement('bin', { name: 'replacement.wav' });
+	assert.ok(staged);
+	assert.throws(() => harness.service.applyProjectBinReplacement(staged.token), publicationFailure);
+	await harness.service.cancelAllProjectBinReplacements();
+	assert.equal(harness.project, applied);
+	assert.deepEqual(harness.deletedSources, []);
+	assert.equal(protectedSourceIds.size, 0);
+	assert.equal(await harness.service.cancelProjectBinReplacement(staged.token), false);
 });
 
 test('late replacement completion cannot restore or publish into a switched project', async () => {
@@ -406,6 +478,25 @@ test('video and resumed audio previews follow explicit pause, resume, stop, and 
 	await assert.rejects(missing.service.playPauseProjectBinClip('unknown'), /Audio clip not found/);
 });
 
+for (const missingKind of ['video', 'audio'] as const) {
+	test(`an unavailable ${missingKind} preview leaves the current audition playing`, async () => {
+		const current = clipFixture({ id: 'existing', sourceId: 'live', binItemId: 'live-item' });
+		const unavailable = clipFixture({
+			id: 'unavailable', sourceId: 'missing', kind: missingKind, binItemId: 'missing-item',
+		});
+		const harness = createHarness(projectFixture({ projectBinClips: [current, unavailable] }));
+		await harness.service.playPauseProjectBinClip(current.id);
+		const previous = harness.preview;
+		const stoppingBeforeRefusal = harness.playbackStopCount;
+		harness.missingSourceIds.add('missing');
+
+		await assert.rejects(harness.service.playPauseProjectBinClip(unavailable.id), /Local sources missing/);
+		assert.equal(harness.preview, previous);
+		assert.equal(harness.preview?.state, 'playing');
+		assert.equal(harness.playbackStopCount, stoppingBeforeRefusal);
+	});
+}
+
 test('preview playback rejects late completion after disposal without a late publication', async () => {
 	let resolvePlay!: () => void;
 	const play = new Promise<void>((resolve) => { resolvePlay = resolve; });
@@ -427,6 +518,29 @@ test('preview playback rejects late completion after disposal without a late pub
 	assert.equal(harness.preview, null);
 	assert.equal(previewEngine.disposeCalls, 1);
 });
+
+for (const disposalFails of [false, true]) {
+	test(`preview disposal joins a failed stop, disposal failure=${disposalFails}`, async () => {
+		const engine = createPreviewEngine(Promise.resolve());
+		const harness = createHarness(projectFixture({
+			projectBinClips: [clipFixture({ id: 'preview', binItemId: 'item' })],
+		}), { previewEngine: engine });
+		await harness.service.playPauseProjectBinClip('preview');
+		const stopError = new Error('Preview stop failed.'), disposalError = new Error('Engine disposal failed.');
+		const disposeEngine = engine.dispose;
+		engine.stop = () => { throw stopError; };
+		engine.dispose = async () => {
+			await disposeEngine?.();
+			if (disposalFails) throw disposalError;
+		};
+		const disposal = harness.service.stopProjectBinPreview({ dispose: true });
+		await assert.rejects(disposal, (error: unknown) => disposalFails
+			? error instanceof AggregateError && error.errors[0] === stopError && error.errors[1] === disposalError
+			: error === stopError);
+		assert.equal(engine.disposeCalls, 1);
+		assert.equal(harness.preview, null);
+	});
+}
 
 test('a retired preview engine cannot overwrite its replacement with a late state event', async () => {
 	const firstEngine = createPreviewEngine(Promise.resolve()), secondEngine = createPreviewEngine(Promise.resolve());

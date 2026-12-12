@@ -105,6 +105,7 @@ export function createProjectBinReplacementService(
 	dependencies: ProjectBinReplacementDependencies,
 ): Readonly<ProjectBinReplacementService> {
 	const stages = new Map<string, ReplacementStage>();
+	const preparingStages = new Set<Promise<void>>();
 	const retiringStages = new Set<Promise<void>>();
 	const assertCurrent = (task: EditorTaskScope, projectToken: EditorProjectToken): void => {
 		task.assertCurrent();
@@ -118,7 +119,17 @@ export function createProjectBinReplacementService(
 		cancelAllProjectBinReplacements,
 	});
 
-	async function prepareProjectBinReplacement(
+	function prepareProjectBinReplacement(clipId: string, file: unknown): Promise<ProjectBinReplacementPreparation | null> {
+		let settle!: () => void;
+		const settlement = new Promise<void>((resolve) => { settle = resolve; });
+		preparingStages.add(settlement);
+		return performPreparation(clipId, file).finally(() => {
+			preparingStages.delete(settlement);
+			settle();
+		});
+	}
+
+	async function performPreparation(
 		clipId: string,
 		file: unknown,
 	): Promise<ProjectBinReplacementPreparation | null> {
@@ -213,19 +224,17 @@ export function createProjectBinReplacementService(
 				oldSourceId: clip.sourceId,
 				newSourceId: requireImportedKind(importedByKind, projectBinMediaKind(clip)).sourceId,
 			}));
-			const newSourceByOldId = new Map(replacements.map((entry) => [
-				entry.oldSourceId,
-				findProjectBinSource(importedProject, entry.newSourceId),
+			const importedById = new Map(importedSources.map((source) => [source.id, source]));
+			const replacementSources = new Map(replacements.map(({ oldSourceId, newSourceId }) => [
+				oldSourceId, { oldSource: findProjectBinSource(baseProject, oldSourceId), newSource: importedById.get(newSourceId) },
 			]));
-			const sourceIds = new Set(replacements.map((entry) => entry.oldSourceId));
-			const affectedClips = [...baseProject.clips, ...projectBinClips(baseProject)]
-				.filter((clip) => sourceIds.has(clip.sourceId));
-			const shortenedClipIds = affectedClips.filter((clip) => {
-				const oldSource = findProjectBinSource(baseProject, clip.sourceId);
-				const newSource = newSourceByOldId.get(clip.sourceId);
-				if (!oldSource || !newSource) return true;
-				return projectBinReplacementShortensClip(baseProject, clip, oldSource, newSource);
+			const shortenedClipIds = [...baseProject.clips, ...projectBinClips(baseProject)].filter((clip) => {
+				const sourcePair = replacementSources.get(clip.sourceId);
+				if (!sourcePair) return false;
+				const { oldSource, newSource } = sourcePair;
+				return !oldSource || !newSource || projectBinReplacementShortensClip(baseProject, clip, oldSource, newSource);
 			}).map((clip) => clip.id);
+			const shortenedIds = new Set(shortenedClipIds);
 			assertCurrent(task, projectToken);
 			const token = dependencies.createId('project-bin-replacement');
 			stages.set(token, Object.freeze({
@@ -240,7 +249,7 @@ export function createProjectBinReplacementService(
 			protectionTransferred = true;
 			return Object.freeze({
 				token,
-				requiresChoice: shortenedClipIds.some((id) => baseProject.clips.some((clip) => clip.id === id)),
+				requiresChoice: baseProject.clips.some((clip) => shortenedIds.has(clip.id)),
 				shortenedClipIds: Object.freeze(shortenedClipIds),
 			});
 		} finally {
@@ -308,7 +317,11 @@ export function createProjectBinReplacementService(
 		];
 		try { dependencies.commit({ type: 'batch', commands }); }
 		catch (error) {
-			void cancelProjectBinReplacement(token).catch(() => undefined);
+			// A publication listener can fail after commit has already adopted the media.
+			try {
+				const retained = new Set(dependencies.getProject().sources.map(({ id }) => id));
+				void cancelProjectBinReplacement(token, retained).catch(() => undefined);
+			} catch { /* Leave retirement to the owning session if its document is unavailable. */ }
 			throw error;
 		}
 		stages.delete(token);
@@ -316,11 +329,12 @@ export function createProjectBinReplacementService(
 		return stage.clipId;
 	}
 
-	async function cancelProjectBinReplacement(token: string): Promise<boolean> {
+	async function cancelProjectBinReplacement(token: string, retained?: ReadonlySet<string>): Promise<boolean> {
 		const stage = stages.get(token);
 		if (!stage) return false;
 		stages.delete(token);
-		const retirement = discardImportedReplacement(stage.sources, stage.releaseProtection);
+		const unretained = retained ? stage.sources.filter(({ id }) => !retained.has(id)) : stage.sources;
+		const retirement = discardImportedReplacement(unretained, stage.releaseProtection);
 		retiringStages.add(retirement);
 		try { await retirement; }
 		finally { retiringStages.delete(retirement); }
@@ -330,7 +344,7 @@ export function createProjectBinReplacementService(
 	async function cancelAllProjectBinReplacements(): Promise<void> {
 		dependencies.lifetime.cancelTask(PROJECT_BIN_REPLACEMENT_TASK);
 		for (const token of [...stages.keys()]) await cancelProjectBinReplacement(token);
-		await Promise.all(retiringStages);
+		await Promise.all([...preparingStages, ...retiringStages]);
 	}
 
 	async function discardImportedReplacement(

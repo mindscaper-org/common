@@ -25,7 +25,6 @@ import {
 } from './project-bin-replacement-service.ts';
 import {
 	findProjectBinClip,
-	findProjectBinClipTrack,
 	findProjectBinSource,
 	findProjectBinTrack,
 	projectBinClips,
@@ -345,8 +344,14 @@ export function createProjectBinService(
 		const project = dependencies.getProject();
 		const clipIds = collectRelatedClipIds(project, projectBinInstanceIds(clipId, project));
 		if (!clipIds.length) return Object.freeze([]);
+		const unassigned = new Set(clipIds);
+		const trackByClipId = new Map<string, string>();
+		for (const track of project.tracks) {
+			for (const id of track.clipIds ?? []) if (unassigned.delete(id)) trackByClipId.set(id, track.id);
+			if (!unassigned.size) break;
+		}
 		const trackIds = [...new Set(clipIds
-			.map((id) => findProjectBinClipTrack(project, id)?.id)
+			.map((id) => trackByClipId.get(id))
 			.filter((id): id is string => Boolean(id)))];
 		dependencies.setSelectedClipId(clipIds[0] ?? null);
 		dependencies.setSelectedTrackId(trackIds[0] ?? null);

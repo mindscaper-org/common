@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { createVideoSource } from '../src/common/editor/project-media-factory.ts';
 import { clipFixture, createHarness, projectFixture } from './helpers/project-bin-service-harness.ts';
+import { remainsPending } from './helpers/async-test-control.ts';
 
 test('video replacement keeps the imported source current until required activation settles', async () => {
 	const activation = deferred(), started = deferred();
@@ -68,15 +69,22 @@ test('required replacement activation failure restores the original and retires 
 
 test('cancelling required activation cannot publish a staged replacement', async () => {
 	const started = deferred();
+	const cleanupStarted = deferred(), releaseCleanup = deferred();
 	const harness = replacementHarness((_sourceId, { signal }) => new Promise<void>((_resolve, reject) => {
 		started.resolve();
 		signal.addEventListener('abort', () => { reject(signal.reason); }, { once: true });
-	}));
+	}), { revokeVideoVisual: async () => { cleanupStarted.resolve(); await releaseCleanup.promise; } });
 	const preparing = harness.service.prepareProjectBinReplacement('bin', { name: 'replacement.mp4' });
 	const rejected = assert.rejects(preparing, { name: 'AbortError' });
 	await started.promise;
-	await harness.service.cancelAllProjectBinReplacements();
-	await rejected;
+	const cancelling = harness.service.cancelAllProjectBinReplacements();
+	try {
+		await cleanupStarted.promise;
+		assert.ok(await remainsPending(cancelling), 'Project Bin teardown must join active replacement cleanup.');
+	} finally {
+		releaseCleanup.resolve();
+		await Promise.all([cancelling, rejected]);
+	}
 	assert.equal(harness.project, harness.base);
 	assert.equal(harness.importing, false);
 	assert.deepEqual(harness.deletedMedia, ['new-video']);

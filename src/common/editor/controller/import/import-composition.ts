@@ -238,9 +238,7 @@ export function createImportComposition(dependencies: ImportCompositionDependenc
 		claimImporting: () => claimImportBusyState(state),
 		importProjectBinFile: async (file, { signal }) => {
 			throwIfAborted(signal);
-			const result = await projectImport.importFile(file, projectImport.normalizeImportOptions({ destination: 'project-bin' }));
-			throwIfAborted(signal);
-			return result;
+			return projectImport.importFile(file, projectImport.normalizeImportOptions({ destination: 'project-bin', signal }));
 		},
 		awaitVideoSourceActivation: derivatives.awaitActivation,
 		activateStoredSource: dependencies.activateStoredSource,

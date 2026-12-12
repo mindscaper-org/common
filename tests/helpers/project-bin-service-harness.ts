@@ -17,6 +17,7 @@ import type {
 } from '../../src/common/editor/controller/import/project-bin-types.ts';
 
 interface HarnessOptions {
+	readonly commit?: ProjectBinServiceDependencies['commit'];
 	readonly replacementSaves?: ProjectBinServiceDependencies['replacementSaves'];
 	readonly importProjectBinFile?: ProjectBinServiceDependencies['importProjectBinFile'];
 	readonly awaitVideoSourceActivation?: (sourceId: string, options: Readonly<{ signal: AbortSignal }>) => Promise<void>;
@@ -103,7 +104,7 @@ export function createHarness(initialProject: ProjectBinProject, options: Harnes
 		setPreview: (value) => { preview = value; },
 		editingBlocked: options.editingBlocked ?? (() => false),
 		previewBlocked: options.previewBlocked,
-		commit: (command, selection) => { commits.push({ command, selection }); },
+		commit: (command, selection) => { commits.push({ command, selection }); return options.commit?.(command, selection); },
 		updateSelection: (command) => {
 			selectionCommands.push(command);
 			if (options.applySelection) {
