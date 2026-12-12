@@ -102,6 +102,7 @@ export interface FramescaperCaptureDurablePort {
 	seal(session: FramescaperCaptureDurableSession): Promise<FramescaperCaptureDurableSession>;
 	discard(session: FramescaperCaptureDurableSession): Promise<void>;
 	findRecovery(projectId: string): Promise<FramescaperCaptureDurableSession | null>;
+	findRecoveryProjects?(projectIds: readonly string[]): Promise<FramescaperCaptureDurableSession | null>;
 }
 
 export interface FramescaperCaptureFinalizeRequest {
@@ -140,7 +141,7 @@ export interface FramescaperCaptureDisplaySource {
 
 export interface FramescaperCaptureDisplaySelectionPort {
 	readonly mode: 'source-list' | 'system-picker' | 'owned-source';
-	listSources?(): PromiseLike<readonly Readonly<FramescaperCaptureDisplaySource>[]>
+	listSources?(signal?: AbortSignal): PromiseLike<readonly Readonly<FramescaperCaptureDisplaySource>[]>
 		| readonly Readonly<FramescaperCaptureDisplaySource>[];
 	authorize(request: Readonly<{
 		readonly generation: number;

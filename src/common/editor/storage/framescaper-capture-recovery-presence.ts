@@ -7,7 +7,7 @@ import type { FramescaperCaptureSessionManifestRepository } from
 export type FramescaperCaptureRecoveryPresencePort = Pick<
 	FramescaperCaptureSessionManifestRepository,
 	'listCreations' | 'listProject'
->;
+> & Partial<Pick<FramescaperCaptureSessionManifestRepository, 'listProjects'>>;
 
 const MAXIMUM_PRESENCE_PROJECTS = 4_096;
 
@@ -40,6 +40,7 @@ export async function framescaperCaptureRecoveryPresent(
 		}
 		projectIds.add(candidate);
 	}
+	if (manifests.listProjects) return (await manifests.listProjects([...projectIds])).length > 0;
 	for (const projectId of projectIds) {
 		if ((await manifests.listProject(projectId)).length > 0) return true;
 	}

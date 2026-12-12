@@ -171,6 +171,29 @@ test('a position no video clip covers has no source reading', () => {
 	assert.equal(resolveSourceTimecodeAtSample({ sampleRate: 0 }, 0), null);
 });
 
+test('the source readout skips a hidden picture track when it covers the playhead', () => {
+	const stacked = {
+		...project(),
+		tracks: [
+			{ id: 'hidden', type: 'video', hidden: true, clipIds: ['video-clip'] },
+			{ id: 'foreground', type: 'video', clipIds: ['foreground-clip'] },
+		],
+		clips: [...project().clips, ...project({}, { id: 'foreground-clip', sourceInFrame: 200 }).clips],
+	};
+	const reading = resolveSourceTimecodeAtSample(stacked, 48_000 * 12 / 25);
+	assert.ok(reading);
+	assert.equal(reading.clipId, 'foreground-clip');
+	assert.equal(reading.sourceFrame, 202);
+});
+
+test('the source readout respects the runtime source extent of a rate-stretched clip', () => {
+	const stretched = project({}, {
+		sequenceStartFrame: 0, sequenceFrameCount: undefined, sequenceEndFrame: 100,
+		sourceInFrame: undefined, sourceFrameCount: undefined, sourceStartFrame: 100, sourceDurationFrames: 50,
+	});
+	assert.equal(resolveSourceTimecodeAtSample(stretched, 48_000 * 80 / 25)?.sourceFrame, 140);
+});
+
 test('a runtime projection resolves the same reading as the persisted document', () => {
 	const projected = project();
 	projected.clips = [{

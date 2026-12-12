@@ -83,15 +83,32 @@ function createDesktopCaptureSelection(
 	let currentGeneration: number | null = null;
 	const port = Object.freeze({
 		get mode() { return mode; },
-		async listSources() {
+		async listSources(signal?: AbortSignal) {
 			if (mode !== 'source-list') throw new Error('Desktop source listing is unavailable.');
+			signal?.throwIfAborted();
 			const requestedGeneration = ++generation;
-			const listed = await bridge.listSources(requestedGeneration);
-			if (requestedGeneration !== generation) throw new DOMException('Desktop source inventory was superseded.', 'AbortError');
-			if (listed.generation !== requestedGeneration) throw new Error('Desktop source inventory generation changed.');
-			inventoryGeneration = requestedGeneration;
-			currentGeneration = requestedGeneration;
-			return listed.sources;
+			async function retireInventory(): Promise<void> {
+				if (inventoryGeneration === requestedGeneration) inventoryGeneration = null;
+				if (currentGeneration === requestedGeneration) currentGeneration = null;
+				try { await bridge.teardown(requestedGeneration); }
+				catch { /* The canceled inventory no longer owns renderer selection. */ }
+			}
+			try {
+				const listed = await bridge.listSources(requestedGeneration);
+				signal?.throwIfAborted();
+				if (requestedGeneration !== generation) throw new DOMException('Desktop source inventory was superseded.', 'AbortError');
+				if (listed.generation !== requestedGeneration) throw new Error('Desktop source inventory generation changed.');
+				inventoryGeneration = requestedGeneration;
+				currentGeneration = requestedGeneration;
+				signal?.addEventListener('abort', () => { void retireInventory(); }, { once: true });
+				return listed.sources;
+			} catch (error) {
+				if (signal?.aborted) {
+					await retireInventory();
+					signal.throwIfAborted();
+				}
+				throw error;
+			}
 		},
 		async authorize(request: Parameters<FramescaperCaptureDisplaySelectionPort['authorize']>[0]) {
 			if (request.roles.includes('system-audio') && !systemAudio) {

@@ -9,6 +9,7 @@ import type {
 	FramescaperCaptureDurablePort,
 	FramescaperCaptureDurableSession,
 } from '../framescaper-capture-session-types.ts';
+import { acquireCaptureSessionLifetime } from '../../../storage/capture-spool-operation-lock.ts';
 
 export interface FramescaperCaptureDurablePortBinding {
 	readonly port: FramescaperCaptureDurablePort;
@@ -31,6 +32,8 @@ export function createFramescaperCaptureDurablePortBinding(
 		throw new TypeError('Framescaper capture durable-port dependencies are invalid.');
 	}
 	const owned = new WeakMap<FramescaperCaptureDurableSession, CoordinatorSession>();
+	const live = new WeakMap<FramescaperCaptureDurableSession, () => Promise<void>>();
+	const scanProjects = options.coordinator.recoveryInventories?.bind(options.coordinator);
 
 	function wrap(session: CoordinatorSession): FramescaperCaptureDurableSession {
 		const { manifest } = session;
@@ -66,6 +69,49 @@ export function createFramescaperCaptureDurablePortBinding(
 		await coordinatorSession(session).retireCommitted();
 	}
 
+	async function settle(
+		session: FramescaperCaptureDurableSession,
+		operation: (ownedSession: CoordinatorSession) => Promise<unknown>,
+	): Promise<void> {
+		try { await operation(coordinatorSession(session)); }
+		finally {
+			const release = live.get(session);
+			live.delete(session);
+			await release?.();
+		}
+	}
+
+	async function admitRecovery(
+		entries: readonly FramescaperCaptureRecoveryInventoryEntry[],
+	): Promise<FramescaperCaptureDurableSession | null> {
+		let selected: { session: CoordinatorSession; release: () => Promise<void> } | null = null;
+		try {
+			for (const entry of entries.filter(recoverableInventoryEntry)) {
+				const { sessionId, projectFence: { projectId } } = entry.manifest;
+				const release = await acquireCaptureSessionLifetime({ projectId, sessionId });
+				if (!release) continue;
+				try {
+					if (entry.storageStatus !== 'exact') {
+						throw new Error(`Framescaper capture recovery storage is ${entry.storageStatus}.`);
+					}
+					const session = await options.coordinator.load(projectId, sessionId);
+					if (!session) throw new Error('Framescaper capture recovery disappeared during admission.');
+					const { state, streams } = session.manifest;
+					if ((state === 'capturing' || state === 'sealed') && !streams.some(({ storage }) =>
+						storage.kind === 'encoded-media' ? storage.packetCount > 0 : storage.frameCount > 0)) {
+						await session.delete();
+						continue;
+					}
+					if (selected) throw new Error('More than one Framescaper capture recovery session requires maintenance.');
+					selected = { session, release };
+				} finally { if (selected?.release !== release) await release(); }
+			}
+			if (!selected) return null;
+			if (selected.session.manifest.state === 'capturing') await selected.session.seal();
+			return wrap(selected.session);
+		} finally { await selected?.release(); }
+	}
+
 	const port: FramescaperCaptureDurablePort = {
 		async prepare(request) {
 			const streams = request.streams.map((stream) => {
@@ -92,14 +138,25 @@ export function createFramescaperCaptureDurablePortBinding(
 						chunkFrames: stream.format.chunkFrames,
 					});
 			});
-			return wrap(await options.coordinator.create({
-				sessionId: request.sessionId,
-				generation: request.generation,
-				projectFence: request.projectFence,
-				origin: request.origin,
-				monotonicOriginMicroseconds: request.monotonicOriginMicroseconds,
-				streams: Object.freeze(streams),
-			}));
+			const release = await acquireCaptureSessionLifetime({
+				projectId: request.projectFence.projectId, sessionId: request.sessionId,
+			});
+			if (!release) throw new Error('Framescaper capture already has a live owner.');
+			try {
+				const session = wrap(await options.coordinator.create({
+					sessionId: request.sessionId,
+					generation: request.generation,
+					projectFence: request.projectFence,
+					origin: request.origin,
+					monotonicOriginMicroseconds: request.monotonicOriginMicroseconds,
+					streams: Object.freeze(streams),
+				}));
+				live.set(session, release);
+				return session;
+			} catch (error) {
+				await release();
+				throw error;
+			}
 		},
 		async append(session, packet) {
 			await coordinatorSession(session).append(packet);
@@ -110,28 +167,20 @@ export function createFramescaperCaptureDurablePortBinding(
 			return session;
 		},
 		async seal(session) {
-			await coordinatorSession(session).seal();
+			await settle(session, (ownedSession) => ownedSession.seal());
 			return session;
 		},
 		async discard(session) {
-			await coordinatorSession(session).delete();
+			await settle(session, (ownedSession) => ownedSession.delete());
 		},
 		async findRecovery(projectId) {
-			const inventory = (await options.coordinator.recoveryInventory(projectId))
-				.filter(recoverableInventoryEntry);
-			if (!inventory.length) return null;
-			if (inventory.length > 1) {
-				throw new Error('More than one Framescaper capture recovery session requires maintenance.');
-			}
-			const entry = inventory[0]!;
-			if (entry.storageStatus !== 'exact') {
-				throw new Error(`Framescaper capture recovery storage is ${entry.storageStatus}.`);
-			}
-			const session = await options.coordinator.load(projectId, entry.manifest.sessionId);
-			if (!session) throw new Error('Framescaper capture recovery disappeared during admission.');
-			if (session.manifest.state === 'capturing') await session.seal();
-			return wrap(session);
+			return admitRecovery(await options.coordinator.recoveryInventory(projectId));
 		},
+		...(scanProjects ? {
+			async findRecoveryProjects(projectIds: readonly string[]) {
+				return admitRecovery(await scanProjects(projectIds));
+			},
+		} : {}),
 	};
 	Object.freeze(port);
 

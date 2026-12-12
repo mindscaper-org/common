@@ -62,6 +62,13 @@ export interface FramescaperCaptureSessionCreationV1 {
 	readonly leaseExpiresAt: number;
 }
 
+interface CaptureManifestKeyValueRecord {
+	readonly key: string;
+	readonly value: unknown;
+}
+
+type ManifestKeyValueInventory = readonly Readonly<CaptureManifestKeyValueRecord>[];
+
 export interface FramescaperCaptureManifestKeyValuePort {
 	get(key: string): PromiseLike<unknown> | unknown;
 	putIfAbsent(key: string, value: unknown): PromiseLike<boolean> | boolean;
@@ -74,9 +81,10 @@ export interface FramescaperCaptureManifestKeyValuePort {
 	): PromiseLike<boolean> | boolean;
 	replaceIfCurrent(key: string, expected: unknown, replacement: unknown): PromiseLike<boolean> | boolean;
 	deleteIfCurrent(key: string, expected: unknown): PromiseLike<boolean> | boolean;
-	listByPrefix(prefix: string): PromiseLike<readonly Readonly<{
-		readonly key: string; readonly value: unknown;
-	}>[]> | readonly Readonly<{ readonly key: string; readonly value: unknown }>[];
+	listByPrefix(prefix: string): PromiseLike<ManifestKeyValueInventory> | ManifestKeyValueInventory;
+	listByPrefixGroups?(
+		prefix: string, groupForKey: (key: string) => string | null,
+	): PromiseLike<ManifestKeyValueInventory> | ManifestKeyValueInventory;
 }
 
 /** Owns the global retry journal and the same-key publication fence for each partial creation. */
@@ -368,6 +376,10 @@ export function hasFramescaperCaptureCreationKind(value: unknown): boolean {
 
 export function framescaperCaptureManifestKey(projectId: string, sessionId: string): string {
 	return `${framescaperCaptureManifestProjectPrefix(projectId)}${encodeURIComponent(sessionId)}`;
+}
+
+export function framescaperCaptureManifestGlobalPrefix(): string {
+	return MANIFEST_KEY_PREFIX;
 }
 
 export function framescaperCaptureManifestProjectPrefix(projectId: string): string {

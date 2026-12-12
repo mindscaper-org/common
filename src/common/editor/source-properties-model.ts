@@ -13,6 +13,8 @@ import {
 import { normalizeVideoSourceCharacteristicsForConsumer } from './video-source-characteristics-consumer.ts';
 import { indexedUnretimedVideoFrameAtSample } from './video-source-time.ts';
 import { sequenceFrameAtSample } from './sequence-frame-navigation.ts';
+import { projectTrackFolderMediaStateV12 } from './track-folder-media-runtime.ts';
+import { createVisibleVideoTrackPredicate } from './video-track-visibility.js';
 import {
 	formatSequenceTimecode,
 	normalizeSourceFrameRate,
@@ -154,18 +156,14 @@ export function sourceFrameTimecodeLabel(
 	);
 }
 
-/**
- * Read the source timecode under the playhead. The reading belongs to the first
- * video clip in document order whose sequence range contains the position, so a
- * stack of layers resolves the same way on every surface.
- */
+/** Read the source timecode of the foreground video under the playhead. */
 export function resolveSourceTimecodeAtSample(
 	projectValue: unknown,
 	sample: number,
 	sequenceId?: string,
 	bridgeValue?: VideoRetimeProgramOrdinalBridge,
 ): SourceTimecodeReading | null {
-	const project = record(projectValue, 'project');
+	const project = projectTrackFolderMediaStateV12(record(projectValue, 'project'));
 	const sampleRate = Number(project.sampleRate);
 	if (!Number.isSafeInteger(sampleRate) || sampleRate <= 0) return null;
 	const sequences = Array.isArray(project.sequences) ? project.sequences : [];
@@ -178,56 +176,82 @@ export function resolveSourceTimecodeAtSample(
 		normalizeSourceFrameRate(sequence.rate),
 		sampleRate,
 	);
-	const clips = Array.isArray(project.clips) ? project.clips : [];
+	const selection = resolveProgramVideoClipAtFrame(project, sequence, frame);
+	if (!selection) return null;
+	const { clip, start, end } = selection;
 	const sources = Array.isArray(project.sources) ? project.sources : [];
-	for (const value of clips) {
-		if (!isRecord(value) || value.kind !== 'video') continue;
-		if (String(value.sequenceId ?? '') !== targetId) continue;
-		// Persisted clips carry a sequence frame count; the runtime projection
-		// carries the resolved end frame instead. Either shape resolves here.
-		const start = Number(value.sequenceStartFrame);
-		const end = Number(value.sequenceEndFrame ?? Number(value.sequenceStartFrame) + Number(value.sequenceFrameCount));
-		if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end)) continue;
-		if (frame < start || frame >= end) continue;
-		const source = findVideoSource(sources, value.sourceId);
-		if (!source) continue;
-		const rate = normalizeSourceFrameRate(source.frameRate);
-		const characteristics = normalizeVideoSourceCharacteristicsForConsumer(
-			source.characteristics ?? null,
-			{ rate },
-		);
-		const origin = characteristics.startTimecode;
-		const sourceIn = Number(value.sourceInFrame ?? value.sourceStartFrame ?? 0);
-		let retimedSourceFrame: number | null;
-		try {
-			if (value.retimeMap != null && !bridgeValue) {
-				throw new VideoRetimeProgramOrdinalUnavailableError();
-			}
-			retimedSourceFrame = bridgeValue
-				? resolveVideoRetimeProgramOrdinal(bridgeValue, {
-					project,
-					clip: value,
-					source,
-					timelineSample,
-				})
-				: null;
-		} catch (error: unknown) {
-			if (!(error instanceof VideoRetimeProgramOrdinalUnavailableError)) throw error;
-			return null;
+	const source = findVideoSource(sources, clip.sourceId);
+	if (!source) return null;
+	const rate = normalizeSourceFrameRate(source.frameRate);
+	const characteristics = normalizeVideoSourceCharacteristicsForConsumer(source.characteristics ?? null, { rate });
+	const origin = characteristics.startTimecode;
+	const sourceIn = Number(clip.sourceInFrame ?? clip.sourceStartFrame ?? 0);
+	let retimedSourceFrame: number | null;
+	try {
+		if (clip.retimeMap != null && !bridgeValue) {
+			throw new VideoRetimeProgramOrdinalUnavailableError();
 		}
-		const sourceFrame = retimedSourceFrame
-			?? indexedUnretimedVideoFrameAtSample(project, value, source, timelineSample)
-			?? proportionalSourceFrame(sourceIn, Number(value.sourceFrameCount), start, end - start, frame);
-		return Object.freeze({
-			sourceId: String(source.id ?? ''),
-			sourceName: String(source.name ?? ''),
-			clipId: String(value.id ?? ''),
-			sourceFrame,
-			label: sourceFrameTimecodeLabel(rate, origin, sourceFrame),
-			originReported: origin !== null,
-		});
+		retimedSourceFrame = bridgeValue
+			? resolveVideoRetimeProgramOrdinal(bridgeValue, { project, clip, source, timelineSample })
+			: null;
+	} catch (error: unknown) {
+		if (!(error instanceof VideoRetimeProgramOrdinalUnavailableError)) throw error;
+		return null;
 	}
-	return null;
+	const sourceFrame = retimedSourceFrame
+		?? indexedUnretimedVideoFrameAtSample(project, clip, source, timelineSample)
+		?? proportionalSourceFrame(sourceIn, Number(clip.sourceFrameCount ?? clip.sourceDurationFrames), start, end - start, frame);
+	return Object.freeze({
+		sourceId: String(source.id ?? ''),
+		sourceName: String(source.name ?? ''),
+		clipId: String(clip.id ?? ''),
+		sourceFrame,
+		label: sourceFrameTimecodeLabel(rate, origin, sourceFrame),
+		originReported: origin !== null,
+	});
+}
+
+interface ProgramVideoClip {
+	readonly clip: DataRecord;
+	readonly trackId: string | null;
+	readonly start: number;
+	readonly end: number;
+}
+
+/** Select picture in foreground-first track order, with an explicit edit target taking precedence. */
+export function resolveProgramVideoClipAtFrame(
+	project: DataRecord,
+	sequence: DataRecord,
+	frame: number,
+	targetTrackId?: string | null,
+): ProgramVideoClip | null {
+	const members = Array.isArray(sequence.trackIds) ? new Set(sequence.trackIds.map(String)) : null;
+	const tracks = Array.isArray(project.tracks) ? project.tracks.filter(isRecord)
+		.filter(track => members === null || members.has(String(track.id))) : null;
+	const isVisible = createVisibleVideoTrackPredicate(tracks);
+	const byClipId = new Map<string, Readonly<{ id: string; priority: number }>>();
+	for (const [index, track] of (tracks ?? []).entries()) {
+		const id = String(track.id);
+		const targeted = id === targetTrackId;
+		if (track.type !== 'video' || (!targeted && !isVisible(track))) continue;
+		const candidate = { id, priority: targeted ? -1 : index };
+		for (const clipId of Array.isArray(track.clipIds) ? track.clipIds : []) byClipId.set(String(clipId), candidate);
+	}
+	let selected: ProgramVideoClip | null = null;
+	let priority = Number.POSITIVE_INFINITY;
+	const sequenceId = String(sequence.id);
+	for (const clip of Array.isArray(project.clips) ? project.clips : []) {
+		if (!isRecord(clip) || clip.kind !== 'video' || String(clip.sequenceId ?? sequenceId) !== sequenceId) continue;
+		const track = byClipId.get(String(clip.id));
+		if (tracks !== null && (!track || track.priority >= priority)) continue;
+		const start = Number(clip.sequenceStartFrame);
+		const end = Number(clip.sequenceEndFrame ?? start + Number(clip.sequenceFrameCount));
+		if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || frame < start || frame >= end) continue;
+		selected = { clip, trackId: track?.id ?? null, start, end };
+		if (!track || track.priority === -1) return selected;
+		priority = track.priority;
+	}
+	return selected;
 }
 
 /**

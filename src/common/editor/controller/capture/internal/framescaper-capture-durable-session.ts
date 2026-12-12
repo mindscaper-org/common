@@ -11,8 +11,11 @@ import {
 } from '../../../framescaper-capture-session-manifest.ts';
 import type { FramescaperCaptureSessionManifestRepository } from '../../../storage/framescaper-capture-session-manifest-repository.ts';
 import { withCaptureSessionOperationLock } from '../../../storage/capture-spool-operation-lock.ts';
+import {
+	readFramescaperCaptureRecoveryInventory, type FramescaperCaptureRecoveryInventoryEntry,
+} from './framescaper-capture-durable-recovery-inventory.ts';
 import { discardedFramescaperCaptureManifest } from './framescaper-capture-discard-transition.ts';
-import { packetTiming, sameManifest, sameManifestEvidence, timestamp } from './framescaper-capture-durable-manifest.ts';
+import { packetTiming, removeCaptureManifest, sameManifest, sameManifestEvidence, timestamp } from './framescaper-capture-durable-manifest.ts';
 import {
 	acknowledgeCaptureAppend,
 	assertEncodedCapturePacket,
@@ -46,7 +49,7 @@ export type {
 
 type ManifestPort = Pick<FramescaperCaptureSessionManifestRepository,
 	'create' | 'load' | 'listProject' | 'replace' | 'remove'
-> & Partial<CaptureCreationManifestPort>;
+> & Partial<CaptureCreationManifestPort & Pick<FramescaperCaptureSessionManifestRepository, 'listProjects'>>;
 
 export interface CreateFramescaperCaptureDurableSessionRequest {
 	readonly sessionId: string;
@@ -57,11 +60,7 @@ export interface CreateFramescaperCaptureDurableSessionRequest {
 	readonly streams: readonly FramescaperCaptureStreamRegistration[];
 }
 
-export interface FramescaperCaptureRecoveryInventoryEntry {
-	readonly manifest: FramescaperCaptureSessionManifestV1;
-	readonly storageStatus: 'exact' | 'missing' | 'changed';
-	readonly affectedStreamIds: readonly string[];
-}
+export type { FramescaperCaptureRecoveryInventoryEntry } from './framescaper-capture-durable-recovery-inventory.ts';
 
 export interface FramescaperCaptureDurableSession {
 	readonly manifest: FramescaperCaptureSessionManifestV1;
@@ -80,6 +79,7 @@ export interface FramescaperCaptureDurableSessionCoordinator {
 	create(request: CreateFramescaperCaptureDurableSessionRequest): Promise<FramescaperCaptureDurableSession>;
 	load(projectId: string, sessionId: string): Promise<FramescaperCaptureDurableSession | null>;
 	recoveryInventory(projectId: string): Promise<readonly FramescaperCaptureRecoveryInventoryEntry[]>;
+	recoveryInventories?(projectIds: readonly string[]): Promise<readonly FramescaperCaptureRecoveryInventoryEntry[]>;
 }
 
 interface CoordinatorOptions extends DurableCaptureStoragePorts {
@@ -187,41 +187,28 @@ export function createFramescaperCaptureDurableSessionCoordinator(
 
 	async function retireSettledSessions(projectId: string): Promise<void> {
 		for (const manifest of await options.manifests.listProject(projectId)) {
-			if (manifest.state === 'committed' || manifest.state === 'discarded') {
-				await retireSettledManifest(manifest);
-			}
+			await retireSettledManifest(manifest);
 		}
 	}
 
 	async function retireSettledManifest(manifest: FramescaperCaptureSessionManifestV1): Promise<void> {
+		if (manifest.state !== 'committed' && manifest.state !== 'discarded') return;
 		const session = await loadInternal(manifest.projectFence.projectId, manifest.sessionId);
 		if (!session || !sameManifest(session.manifest, manifest)) return;
 		if (session.manifest.state === 'committed') await session.retireCommitted();
 		else if (session.manifest.state === 'discarded') await session.delete();
 	}
 
-	async function recoveryInventory(
-		projectId: string,
-	): Promise<readonly FramescaperCaptureRecoveryInventoryEntry[]> {
+	async function recoveryInventories(projectIds: readonly string[]): Promise<readonly FramescaperCaptureRecoveryInventoryEntry[]> {
 		await maintainCreations();
-		const entries: FramescaperCaptureRecoveryInventoryEntry[] = [];
-		for (const listed of await options.manifests.listProject(projectId)) {
-			const snapshot = await inspectAuthoritativeSession(projectId, listed.sessionId);
-			if (!snapshot) continue;
-			if (snapshot.manifest.state === 'committed' || snapshot.manifest.state === 'discarded') {
-				await retireSettledManifest(snapshot.manifest);
-				continue;
-			}
-			entries.push(Object.freeze({
-				manifest: snapshot.manifest,
-				storageStatus: snapshot.inspection.storageStatus,
-				affectedStreamIds: snapshot.inspection.affectedStreamIds,
-			}));
-		}
-		return Object.freeze(entries);
+		return readFramescaperCaptureRecoveryInventory(
+			options.manifests, projectIds, inspectAuthoritativeSession, retireSettledManifest,
+		);
 	}
 
-	return Object.freeze({ create, load, recoveryInventory });
+	return Object.freeze({ create, load, recoveryInventories,
+		recoveryInventory: (projectId: string) => recoveryInventories([projectId]),
+	});
 }
 
 class DurableSession implements FramescaperCaptureDurableSession {
@@ -337,8 +324,7 @@ class DurableSession implements FramescaperCaptureDurableSession {
 				}
 				this.#spools.delete(stream.streamId);
 			}
-			try { await this.#repositories.manifests.remove(current); }
-			catch (error) { if (await this.#loadManifest()) throw error; }
+			await removeCaptureManifest(this.#repositories.manifests, current);
 			this.#deleted = true;
 		}, false);
 	}
@@ -368,7 +354,7 @@ class DurableSession implements FramescaperCaptureDurableSession {
 				}
 				this.#spools.delete(stream.streamId);
 			}
-			await this.#repositories.manifests.remove(this.#manifest);
+			await removeCaptureManifest(this.#repositories.manifests, this.#manifest);
 			this.#deleted = true;
 		});
 	}

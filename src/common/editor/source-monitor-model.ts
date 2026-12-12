@@ -1,9 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { createVisibleVideoTrackPredicate } from './video-track-visibility.js';
 import { projectTrackFolderMediaStateV12 } from './track-folder-media-runtime.ts';
 import { sequenceFrameAtSample } from './sequence-frame-navigation.ts';
-import { proportionalSourceFrame, sourceFrameTimecodeLabel } from './source-properties-model.ts';
+import { proportionalSourceFrame, resolveProgramVideoClipAtFrame, sourceFrameTimecodeLabel } from './source-properties-model.ts';
 import { normalizeVideoSourceCharacteristicsForConsumer } from './video-source-characteristics-consumer.ts';
 import { browserVideoFrameSeekSeconds } from './video-drawable-interval.ts';
 import { videoFrameToSampleFrame, type RationalRate } from './timeline-time.ts';
@@ -43,7 +42,7 @@ export interface ProgramFrameRequest {
 	/** The program playhead, in project samples. */
 	readonly sample: number;
 	readonly sequenceId?: string | null;
-	/** The targeted video lane, preferred over document order when it holds a clip. */
+	/** The targeted video lane, preferred when it holds a clip. */
 	readonly videoTrackId?: string | null;
 }
 
@@ -198,9 +197,8 @@ export function sourceMonitorTimecodeLabel(sourceValue: unknown, frame: number):
  * source, and the clip's own range.
  *
  * A targeted video lane wins when it holds a clip under the playhead, because
- * an edit that lifts and places has to agree with itself about the lane. With
- * nothing targeted this takes document order, which is the rule the source
- * timecode readout already applies, so both surfaces name the same frame.
+ * an edit that lifts and places has to agree about the lane. Without a target,
+ * match-frame and the source timecode readout use the foreground video.
  */
 export function resolveProgramFrame(
 	projectValue: unknown,
@@ -215,40 +213,13 @@ export function resolveProgramFrame(
 	const rate = frameRate(sequence.rate);
 	const timelineSample = Math.max(0, safeInteger(request.sample, 'program sample'));
 	const frame = sequenceFrameAtSample(timelineSample, rate, sampleRate);
-	const trackIdByClipId = new Map<string, string>();
-	const memberIds = new Set(Array.isArray(sequence.trackIds) ? sequence.trackIds.map(String) : []);
-	const tracks = arrayOf(project.tracks).filter(track => memberIds.size === 0 || memberIds.has(String(track.id)));
-	const visible = createVisibleVideoTrackPredicate(tracks);
-	const visibleTrackIds = new Set(tracks.filter(visible).map(track => String(track.id)));
-	for (const track of tracks) {
-		if (track.type !== 'video') continue;
-		for (const clipId of Array.isArray(track.clipIds) ? track.clipIds : []) {
-			trackIdByClipId.set(String(clipId), String(track.id));
-		}
-	}
-	const targetedTrackId = request.videoTrackId == null ? null : String(request.videoTrackId);
-	let matched: DataRecord | null = null;
-	for (const clip of arrayOf(project.clips)) {
-		if (clip.kind !== 'video' || String(clip.sequenceId ?? sequenceId) !== sequenceId) continue;
-		const start = Number(clip.sequenceStartFrame);
-		const count = Number(clip.sequenceFrameCount);
-		if (!Number.isSafeInteger(start) || !Number.isSafeInteger(count)) continue;
-		if (frame < start || frame >= start + count) continue;
-		const trackId = trackIdByClipId.get(String(clip.id)) ?? null;
-		if (targetedTrackId !== null && trackId === targetedTrackId) {
-			matched = clip;
-			break;
-		}
-		if (trackId !== null && visibleTrackIds.has(trackId)) matched ??= clip;
-	}
-	if (!matched) return null;
-	const trackId = trackIdByClipId.get(String(matched.id));
-	if (trackId === undefined) return null;
-	const sequenceStartFrame = Number(matched.sequenceStartFrame);
-	const sequenceFrameCount = Number(matched.sequenceFrameCount);
-	const sourceIn = Number(matched.sourceInFrame ?? 0);
+	const selection = resolveProgramVideoClipAtFrame(project, sequence, frame, request.videoTrackId);
+	if (!selection?.trackId) return null;
+	const { clip: matched, trackId, start: sequenceStartFrame, end: sequenceEndFrame } = selection;
+	const sequenceFrameCount = sequenceEndFrame - sequenceStartFrame;
+	const sourceIn = Number(matched.sourceInFrame ?? matched.sourceStartFrame ?? 0);
 	const source = arrayOf(project.sources).find((candidate) => (
-		candidate.kind === 'video' && String(candidate.id) === String(matched?.sourceId)
+		candidate.kind === 'video' && String(candidate.id) === String(matched.sourceId)
 	));
 	const retimed = matched.retimeMap != null;
 	if (retimed && (!source || !bridgeValue)) {
@@ -262,7 +233,7 @@ export function resolveProgramFrame(
 			timelineSample,
 		})
 		: null;
-	const sourceFrameCount = Number(matched.sourceFrameCount ?? sequenceFrameCount);
+	const sourceFrameCount = Number(matched.sourceFrameCount ?? matched.sourceDurationFrames ?? sequenceFrameCount);
 	return Object.freeze({
 		clipId: String(matched.id),
 		trackId,
@@ -279,7 +250,7 @@ export function resolveProgramFrame(
 		sequenceStartFrame,
 		sequenceFrameCount,
 		startFrame: videoFrameToSampleFrame(sequenceStartFrame, rate, sampleRate, 'point'),
-		endFrame: videoFrameToSampleFrame(sequenceStartFrame + sequenceFrameCount, rate, sampleRate, 'point'),
+		endFrame: videoFrameToSampleFrame(sequenceEndFrame, rate, sampleRate, 'point'),
 	});
 }
 

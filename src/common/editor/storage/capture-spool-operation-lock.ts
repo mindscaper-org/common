@@ -18,6 +18,7 @@ interface CaptureSessionLockIdentity {
 }
 
 const localQueues = new Map<string, Promise<void>>();
+const localLifetimes = new Map<string, () => Promise<void>>();
 
 export function captureSpoolCrossContextLockAvailable(): boolean {
 	return typeof globalThis.navigator?.locks?.request === 'function' || isNodeTestRuntime();
@@ -40,6 +41,31 @@ export async function withCaptureSessionOperationLock<Result>(
 	operation: () => Promise<Result>,
 ): Promise<Result> {
 	return withCrossContextLock(sessionLockName(identity), operation);
+}
+
+/** Exclusively owns a live session without holding its per-operation storage lock. */
+export async function acquireCaptureSessionLifetime(
+	identity: CaptureSessionLockIdentity,
+): Promise<(() => Promise<void>) | null> {
+	const name = `${sessionLockName(identity)}:lifetime`;
+	const locks = globalThis.navigator?.locks;
+	if (!locks || typeof locks.request !== 'function') {
+		if (!isNodeTestRuntime()) throw new Error('Capture session ownership requires cross-context Web Locks support.');
+		if (localLifetimes.has(name)) return null;
+		const release = async () => { if (localLifetimes.get(name) === release) localLifetimes.delete(name); };
+		localLifetimes.set(name, release);
+		return release;
+	}
+	let release!: () => void;
+	const released = new Promise<void>((resolve) => { release = resolve; });
+	let announce!: (value: boolean) => void;
+	const acquired = new Promise<boolean>((resolve) => { announce = resolve; });
+	const finished = locks.request(name, { mode: 'exclusive', ifAvailable: true }, (lock) => {
+		announce(lock !== null);
+		return lock ? released : undefined;
+	});
+	if (!await Promise.race([acquired, finished.then(() => false)])) return null;
+	return async () => { release(); await finished; };
 }
 
 async function withCrossContextLock<Result>(

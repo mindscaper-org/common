@@ -40,6 +40,36 @@ test('startup graph collection follows static imports and deduplicates CSS', () 
 	assert.deepEqual([...graph.moduleIds].sort(), ['/workspace/src/common/site/App.jsx', '/workspace/src/main.jsx']);
 });
 
+test('production budgets measure shared startup assets once per bundle inspection', () => {
+	const bundle = fixtureBundle();
+	addProductBootstrap(bundle, 'framescaper');
+	let reads = 0;
+	let code = bundle['assets/shared.js'].code;
+	Object.defineProperty(bundle['assets/shared.js'], 'code', { get() { reads += 1; return code; } });
+	const first = assertProductionStartupGraphs(bundle, 'framescaper');
+	assert.equal(reads, 1);
+	code += '\n// second output';
+	const second = assertProductionStartupGraphs(bundle, 'framescaper');
+	assert.equal(reads, 2);
+	assert.equal(second.framescaper.rawBytes - first.framescaper.rawBytes, '\n// second output'.length);
+});
+
+test('raw startup inventory records asset sizes without encoding each asset into a new buffer', context => {
+	const bundle = fixtureBundle();
+	const code = 'const button = "🚀";';
+	bundle['assets/index.js'].code = code;
+	const graph = collectStartupGraph(bundle, ['assets/index.js']);
+	let allocations = 0;
+	const from = Buffer.from;
+	context.mock.method(Buffer, 'from', (...args) => {
+		if (args[0] === code) allocations += 1;
+		return from(...args);
+	});
+	const inventory = startupGraphAssetInventory(bundle, 'framescaper', graph);
+	assert.equal(inventory.assets.find(({ path }) => path === '/assets/index.js').rawBytes, Buffer.byteLength(code));
+	assert.equal(allocations, 0);
+});
+
 test('the embedded inventory matches the exact budgeted asset closure', () => {
 	const bundle = fixtureBundle();
 	const graph = collectStartupGraph(bundle, ['assets/index.js']);

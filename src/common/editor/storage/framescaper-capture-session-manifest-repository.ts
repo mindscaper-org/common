@@ -10,6 +10,7 @@ import {
 import {
 	FramescaperCaptureSessionCreationRepository,
 	framescaperCaptureManifestKey as manifestKey,
+	framescaperCaptureManifestGlobalPrefix,
 	framescaperCaptureManifestProjectPrefix as projectPrefix,
 	hasFramescaperCaptureCreationKind,
 	normalizeFramescaperCaptureSessionCreation,
@@ -53,20 +54,38 @@ export class FramescaperCaptureSessionManifestRepository {
 
 	async listProject(projectIdValue: string): Promise<readonly FramescaperCaptureSessionManifestV1[]> {
 		const projectId = stableId(projectIdValue, 'Framescaper capture projectId');
-		const prefix = projectPrefix(projectId);
-		const manifests = (await this.#values.listByPrefix(prefix)).flatMap(({ key, value }) => {
-			if (hasFramescaperCaptureCreationKind(value)) {
-				normalizeFramescaperCaptureSessionCreation(value);
-				return [];
-			}
-			const manifest = normalizeFramescaperCaptureSessionManifest(value);
-			if (manifest.projectFence.projectId !== projectId
-				|| key !== manifestKey(projectId, manifest.sessionId)) {
-				throw new Error('Framescaper capture inventory contains foreign project ownership.');
-			}
-			return [manifest];
+		const records = await this.#values.listByPrefix(projectPrefix(projectId));
+		const manifests = records.flatMap(({ key, value }) => {
+			const manifest = inventoryManifest(key, value, projectId);
+			return manifest ? [manifest] : [];
 		});
-		return Object.freeze(manifests.sort((left, right) => compareCodeUnits(left.sessionId, right.sessionId)));
+		return sortInventory(manifests);
+	}
+
+	async listProjects(projectIds: readonly string[]): Promise<readonly FramescaperCaptureSessionManifestV1[]> {
+		if (projectIds.length === 0) return Object.freeze([]);
+		if (!this.#values.listByPrefixGroups || projectIds.length === 1) {
+			const manifests: FramescaperCaptureSessionManifestV1[] = [];
+			for (const projectId of projectIds) manifests.push(...await this.listProject(projectId));
+			return Object.freeze(manifests);
+		}
+		const keys = new Map(projectIds.map((value) => {
+			const projectId = stableId(value, 'Framescaper capture projectId');
+			return [projectPrefix(projectId), { projectId, manifests: [] as FramescaperCaptureSessionManifestV1[] }] as const;
+		}));
+		const globalPrefix = framescaperCaptureManifestGlobalPrefix();
+		const keyGroup = (key: string) => key.slice(0, key.indexOf(':', globalPrefix.length) + 1);
+		const records = await this.#values.listByPrefixGroups(globalPrefix, (key) => {
+			const group = keyGroup(key);
+			return keys.has(group) ? group : null;
+		});
+		for (const { key, value } of records) {
+			const group = keys.get(keyGroup(key));
+			if (!group) throw new Error('Framescaper capture inventory contains an unlisted project.');
+			const manifest = inventoryManifest(key, value, group.projectId);
+			if (manifest) group.manifests.push(manifest);
+		}
+		return Object.freeze([...keys.values()].flatMap(({ manifests }) => sortInventory(manifests)));
 	}
 
 	async create(value: unknown): Promise<FramescaperCaptureSessionManifestV1> {
@@ -145,6 +164,22 @@ export class FramescaperCaptureSessionManifestRepository {
 	async removeCreation(expectedValue: unknown): Promise<void> {
 		await this.#creations.removeCreation(expectedValue);
 	}
+}
+
+function inventoryManifest(key: string, value: unknown, projectId: string): FramescaperCaptureSessionManifestV1 | null {
+	if (hasFramescaperCaptureCreationKind(value)) {
+		normalizeFramescaperCaptureSessionCreation(value);
+		return null;
+	}
+	const manifest = normalizeFramescaperCaptureSessionManifest(value);
+	if (manifest.projectFence.projectId !== projectId || key !== manifestKey(projectId, manifest.sessionId)) {
+		throw new Error('Framescaper capture inventory contains foreign project ownership.');
+	}
+	return manifest;
+}
+
+function sortInventory(manifests: FramescaperCaptureSessionManifestV1[]): readonly FramescaperCaptureSessionManifestV1[] {
+	return Object.freeze(manifests.sort((left, right) => compareCodeUnits(left.sessionId, right.sessionId)));
 }
 
 function assertForwardTransition(
