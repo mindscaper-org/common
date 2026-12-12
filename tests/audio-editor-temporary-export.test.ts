@@ -215,6 +215,28 @@ test('temporary memory sinks copy all buffer view types and reject writes after 
 	});
 });
 
+test('a finalized in-memory export drops the staging chunks while keeping its Blob readable', async (context) => {
+	const RealBlob = globalThis.Blob;
+	let stagedParts: BlobPart[] | undefined;
+	context.mock.method(globalThis, 'Blob', class extends RealBlob {
+		constructor(parts?: BlobPart[], options?: BlobPropertyBag) {
+			super(parts, options);
+			stagedParts = parts;
+		}
+	});
+
+	await withNavigator({}, async () => {
+		const sink = await createTemporaryFileSink('fallback.wav', copy);
+		assert.equal(sink.persistent, false);
+		await sink.write(Uint8Array.of(1, 2));
+		await sink.write(Uint8Array.of(3, 4));
+		const result = await sink.close('audio/wav');
+		assert.deepEqual(new Uint8Array(await result.arrayBuffer()), Uint8Array.of(1, 2, 3, 4));
+		assert.deepEqual(stagedParts, []);
+		await sink.remove();
+	});
+});
+
 test('temporary persistent sinks serialize writes, close handles, and tolerate cleanup races', async () => {
 	const events: string[] = [];
 	const writable = {

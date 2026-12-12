@@ -105,7 +105,8 @@ export async function createTemporaryFileSink(name: string, copy: TemporaryExpor
 				const { registerFileBackedExport } = await import('../file-backed-audio-export.ts');
 				return registerFileBackedExport(file.type === mimeType ? file : file.slice(0, file.size, mimeType));
 			}
-			return new Blob(chunks as BlobPart[], { type: mimeType });
+			try { return new Blob(chunks as BlobPart[], { type: mimeType }); }
+			finally { chunks.length = 0; }
 		},
 		async remove(): Promise<void> {
 			try {
@@ -118,6 +119,7 @@ export async function createTemporaryFileSink(name: string, copy: TemporaryExpor
 			closed = true;
 			queue = queue.catch(() => undefined);
 			await queue;
+			chunks.length = 0;
 			try {
 				await writable?.abort?.();
 			} catch {
