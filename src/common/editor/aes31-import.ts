@@ -6,7 +6,7 @@ import { timelineInterchangeMediaName, timelineImportIssue, type TimelineInterch
 import type { DeliveryReportItem } from './delivery-report.ts';
 import { subtractRationals, type Rational } from './timeline-time.ts';
 
-interface AdlSource { readonly path: string; readonly origin: Rational; readonly duration?: Rational; readonly name: string }
+interface AdlSource { readonly path: string; readonly origin: Rational; readonly duration?: Rational; readonly name: string; readonly alias: string }
 
 export function parseAdlDocument(text: string): TimelineInterchangeDocument {
 	const sections = readAdlSections(text.replace(/^\uFEFF/u, ''));
@@ -26,9 +26,10 @@ export function parseAdlDocument(text: string): TimelineInterchangeDocument {
 		if (sources.has(id)) throw new SyntaxError('Duplicate ADL source index.');
 		const values = fields.find(field => field.key === 'F')?.values;
 		if (!values || values.length !== 6) throw new SyntaxError('ADL requires file source entries.');
-		const path = values[0]!.replace(/^URL:/iu, '');
+		const path = values[0]!.replace(/^URL:/iu, '').replace(/^file:([^/\\]+)$/iu, '$1');
 		const name = timelineInterchangeMediaName(path.replace(/^file:/iu, ''), values[4] || 'Audio.wav');
-		sources.set(id, { path, name, origin: sourceTime(values[2]!, clock),
+		const alias = values[4] === '_' ? '' : values[4]!;
+		sources.set(id, { path, name, alias, origin: sourceTime(values[2]!, clock),
 			...(values[3] !== '_' ? { duration: sourceTime(values[3]!, clock) } : {}) });
 	}
 	const media = new Map<string, TimelineInterchangeMedia>();
@@ -51,6 +52,7 @@ export function parseAdlDocument(text: string): TimelineInterchangeDocument {
 		if (start < 0 || end <= start || sourceStart.num < 0) throw new RangeError('Invalid ADL edit range.');
 		const mediaId = `${sourceId}:${values[2]}`;
 		if (!media.has(mediaId)) media.set(mediaId, { id: mediaId, name: source.name, path: source.path, kind: 'audio',
+			...(source.alias && source.alias !== source.name ? { aliases: [source.alias] } : {}),
 			channelIndices: channels, ...(source.duration ? { duration: source.duration } : {}) });
 		const trackId = `channels-${values[3]}`;
 		const track = tracks.get(trackId) ?? { id: trackId, name: `Channels ${values[3]}`, kind: 'audio' as const, clips: [] };

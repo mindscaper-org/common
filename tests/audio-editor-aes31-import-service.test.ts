@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { createNativeProjectService } from '../src/common/editor/controller/document/native-project-service.ts';
 import { createFixture } from './helpers/native-project-service-fixture.ts';
+import { createAdlExport } from '../src/common/editor/aes31-export.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
 import type { AudioClipLeaf } from '../src/common/editor/project-media-types.ts';
 import { validateCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
@@ -70,4 +71,28 @@ test('ADL channel selection also applies to streamed decoded companion audio', a
 	});
 	const result = await createNativeProjectService(fixture.runtime).openInterchange(new File([text], 'Voice.adl'), { mediaFiles: [new File(['encoded'], 'voice.wav')] });
 	assert.ok(result); assert.equal(frames, 96_000); assert.equal(disposed, true);
+});
+
+test('ADL prefers the authored path and also relinks an explicitly named original', async () => {
+	const sourceName = 'Boom take #07.wav';
+	const exported = createAdlExport({ project: { title: 'Dialogue selects', sampleRate: 48_000,
+		sources: [{ id: 's', kind: 'audio', name: sourceName, sampleRate: 48_000, frameCount: 96_000, channelCount: 2 }],
+		tracks: [{ id: 'track', type: 'audio', clipIds: ['clip'] }],
+		clips: [{ id: 'clip', kind: 'audio', sourceId: 's', timelineStartFrame: 7, durationFrames: 48_003, sourceStartFrame: 17 }],
+	} });
+	const path = exported.media[0]?.path;
+	assert.equal(path, 'audio-0001.wav');
+	const original = new File([companion()], sourceName);
+	const staged = new File([companion()], path);
+	for (const mediaFiles of [[original], [original, staged]]) {
+		const preferred = mediaFiles.at(-1)!;
+		const fixture = createFixture({ createStableId: ids() });
+		const result = await createNativeProjectService(fixture.runtime).openInterchange(
+			new File([exported.text], 'Voice.adl'), { mediaFiles },
+		);
+		assert.ok(result);
+		assert.deepEqual(result.companionFiles, [preferred]);
+		assert.equal(result.project.sources[0]?.name, preferred.name);
+		assert.ok(!result.report.items.some(({ code }) => code === 'adl.media-missing'));
+	}
 });
