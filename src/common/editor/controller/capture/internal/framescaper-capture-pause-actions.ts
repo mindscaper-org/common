@@ -11,6 +11,7 @@ interface PauseDependencies {
 	session(): FramescaperCaptureDurableSession | null;
 	setSession(session: FramescaperCaptureDurableSession): void;
 	recorders(): readonly FramescaperCaptureRecorder[];
+	pendingStart?(): Promise<void> | null;
 	readonly clockJournal?: FramescaperCaptureClockJournal;
 	readonly durable: Pick<FramescaperCaptureDurablePort, 'recordPauseSpan'>;
 	now(): number;
@@ -25,6 +26,13 @@ export function createFramescaperCapturePauseActions(dependencies: PauseDependen
 	const journal = dependencies.clockJournal ?? createFramescaperCaptureClockJournal(dependencies.durable, dependencies.setSession);
 	async function transition(action: 'pause' | 'resume'): Promise<void> {
 		dependencies.assertActive();
+		if (action === 'pause' && dependencies.machine.snapshot.phase === 'recording') {
+			const starting = dependencies.pendingStart?.();
+			if (starting) {
+				await starting;
+				if (dependencies.machine.snapshot.phase !== 'recording') return;
+			}
+		}
 		dependencies.machine[action]();
 		try {
 			const clock = dependencies.clock();

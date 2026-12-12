@@ -252,9 +252,11 @@ export function createFramescaperCaptureSessionService<Stream = unknown, Track =
 		});
 		machine.beginCountdown();
 		countdownAbort = new AbortController();
-		startPromise = trackOperation(beginRecording(captured, countdownAbort.signal));
+		const operation = trackOperation(beginRecording(captured, countdownAbort.signal));
+		startPromise = operation;
+		void operation.finally(() => { if (startPromise === operation) startPromise = null; }).catch(() => undefined);
 		notify();
-		return startPromise;
+		return operation;
 	}
 	async function beginRecording(
 		captured: ReturnType<typeof requiredCaptureOrigin>,
@@ -326,7 +328,7 @@ export function createFramescaperCaptureSessionService<Stream = unknown, Track =
 	const pauseActions = createFramescaperCapturePauseActions({ assertActive, machine,
 		clock: () => clock, session: () => durableSession, setSession: session => { durableSession = session; },
 		recorders: () => recorders.map(({ recorder }) => recorder), durable: options.durable, clockJournal, now, notify,
-		recover: error => recoverActive(error, 'encoder-failed') });
+		pendingStart: () => startPromise, recover: error => recoverActive(error, 'encoder-failed') });
 	function stop(): Promise<void> {
 		assertActive();
 		if (stopPromise) return stopPromise;
@@ -398,9 +400,11 @@ export function createFramescaperCaptureSessionService<Stream = unknown, Track =
 	async function failBeforeDurability(error: unknown): Promise<void> {
 		if (machine.snapshot.phase === 'countdown') machine.stop();
 		await releaseCaptureResources();
+		if (durableSession) await options.durable.discard(durableSession).catch(() => undefined);
 		if (machine.snapshot.phase === 'finalizing') machine.completeFinalization();
 		machine.fail(captureSessionFailure(error, 'encoder-failed'));
 		releaseOrigin('stopped');
+		clearSettledSession();
 		notify();
 	}
 	const recoveryActions = createFramescaperCaptureRecoveryActions({
