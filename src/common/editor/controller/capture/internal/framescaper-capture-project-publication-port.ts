@@ -15,6 +15,7 @@ import type {
 	FramescaperCaptureFenceAssertionContext,
 } from './framescaper-capture-publication-service.ts';
 import type { FramescaperCaptureProjectWriteLease } from '../framescaper-capture-project-write-authority.ts';
+import { readFramescaperCaptureReconciliationSources } from './framescaper-capture-publication-reconciliation.ts';
 
 const TEXT_ENCODER = new TextEncoder();
 const NO_PUBLICATION_FAILURE = Symbol('no Framescaper capture publication failure');
@@ -137,10 +138,16 @@ export function createFramescaperCaptureProjectPublicationPort<
 			throw new Error('Framescaper capture origin project is no longer durable.');
 		}
 		if (context.phase === 'before-assets') {
+			const durableIsBase = sameProject(durable, base);
+			if (durableIsBase && sameProject(captured.history.present, base)) {
+				return Object.freeze({ status: 'base-current' as const });
+			}
+			const sources = readFramescaperCaptureReconciliationSources(
+				durableIsBase ? captured.history.present : durable, context.sessionId,
+			);
 			return Object.freeze({
-				status: sameProject(captured.history.present, base) && sameProject(durable, base)
-					? 'base-current' as const
-					: 'reconcile-only' as const,
+				status: 'reconcile-only' as const,
+				...(sources.length ? { sources } : {}),
 			});
 		}
 		const targetHistory = deriveTargetHistory(options.projectRuntime, base, context.command);

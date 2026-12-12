@@ -11,6 +11,9 @@ import {
 	type FramescaperCapturePublicationPlanRequest,
 	type FramescaperFinalizedCaptureStream,
 } from './framescaper-capture-publication-plan.ts';
+import {
+	reconcileFramescaperCapturePublicationPlan, type FramescaperCaptureReconciliationSource,
+} from './framescaper-capture-publication-reconciliation.ts';
 
 export interface FramescaperCaptureAssetStream extends Omit<
 	FramescaperFinalizedCaptureStream,
@@ -29,9 +32,11 @@ export interface FramescaperOwnedCaptureAssetPublication {
 
 export type FramescaperCaptureAssetPublicationMode = 'publish' | 'reconcile-only';
 
-export type FramescaperCaptureFenceAssertion = void | Readonly<{
-	readonly status: 'base-current' | 'reconcile-only';
+type CaptureFenceEvidence = Readonly<{ readonly status: 'base-current' }> | Readonly<{
+	readonly status: 'reconcile-only';
+	readonly sources?: readonly FramescaperCaptureReconciliationSource[];
 }>;
+export type FramescaperCaptureFenceAssertion = void | CaptureFenceEvidence;
 
 export type FramescaperCaptureFenceAssertionContext =
 	| Readonly<{
@@ -169,14 +174,17 @@ export function createFramescaperCapturePublicationService(
 				owned.push(publication);
 			}
 			throwIfAborted(signal);
-			plan = planFramescaperCapturePublication({
+			const planRequest = {
 				...request,
 				streams: streams.map((stream, index) => ({
 					...stream,
 					timelineDurationFrames: resolvedTimelineDuration(stream, owned[index]!),
 					source: owned[index]!.source,
 				})),
-			});
+			};
+			plan = planFramescaperCapturePublication(assertion.status === 'reconcile-only' && assertion.sources
+				? reconcileFramescaperCapturePublicationPlan(planRequest, assertion.sources)
+				: planRequest);
 			await dependencies.prepareCommit?.(plan, {
 				sessionId: request.sessionId,
 				projectFence: fence,
@@ -210,15 +218,17 @@ export function createFramescaperCapturePublicationService(
 	}
 }
 
-function normalizeFenceAssertion(value: FramescaperCaptureFenceAssertion): Readonly<{
-	readonly status: 'base-current' | 'reconcile-only';
-}> {
+function normalizeFenceAssertion(value: FramescaperCaptureFenceAssertion): CaptureFenceEvidence {
 	if (value === undefined) return Object.freeze({ status: 'base-current' });
 	if (!value || typeof value !== 'object' || Array.isArray(value)
 		|| (value.status !== 'base-current' && value.status !== 'reconcile-only')) {
 		throw new TypeError('Capture project fence assertion returned an invalid status.');
 	}
-	return Object.freeze({ status: value.status });
+	if (value.status === 'reconcile-only' && value.sources !== undefined
+		&& (!Array.isArray(value.sources) || value.sources.length < 1 || value.sources.length > 4)) {
+		throw new TypeError('Capture project fence returned invalid reconciliation sources.');
+	}
+	return Object.freeze({ ...value });
 }
 
 async function retainRetryable(
