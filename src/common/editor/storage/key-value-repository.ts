@@ -339,6 +339,7 @@ export class KeyValueRepository {
 		const counts = new Map<string, number>();
 		let scanned = 0;
 		function selectKey(key: string): boolean {
+			assertInventoryBound(++scanned);
 			const group = groupForKey(key);
 			if (group === null) return false;
 			const count = (counts.get(group) ?? 0) + 1;
@@ -347,7 +348,6 @@ export class KeyValueRepository {
 			return true;
 		}
 		function collect(value: unknown): void {
-			assertInventoryBound(++scanned);
 			const match = prefixRecord(value, prefix, selectKey);
 			if (match) matches.push(match);
 		}
@@ -355,11 +355,13 @@ export class KeyValueRepository {
 			for (const value of this.#port.memory[this.#storeName].values()) collect(value);
 			return Object.freeze(matches);
 		}
+		const upperBound = keyValuePrefixUpperBound(prefix);
 		let afterPrimaryKey: IDBValidKey | undefined;
 		while (true) {
+			const query = keyValuePrefixRange(prefix, upperBound, afterPrimaryKey);
 			const page = await transact(database, this.#storeName, 'readonly', (stores) => (
 				readCursorPage<Readonly<{ primaryKey: IDBValidKey; value: unknown }>>(stores[this.#storeName], {
-					afterPrimaryKey,
+					query, afterPrimaryKey: query ? undefined : afterPrimaryKey,
 					limit: KEY_VALUE_INVENTORY_PAGE_SIZE,
 					project: (value, primaryKey) => Object.freeze({ primaryKey, value }),
 				})
@@ -374,32 +376,26 @@ export class KeyValueRepository {
 	async deleteByPrefix(prefix: string): Promise<number> {
 		if (typeof prefix !== 'string' || !prefix.length) throw new TypeError('A key/value prefix is required.');
 		const database = await this.#port.database();
+		let deleted = 0;
 		if (!database) {
-			let scanned = 0;
-			let deleted = 0;
-			for (const key of [...this.#port.memory[this.#storeName].keys()].sort()) {
-				scanned += 1;
-				assertInventoryBound(scanned);
+			const entries = this.#port.memory[this.#storeName];
+			for (const key of entries.keys()) {
 				if (!key.startsWith(prefix)) continue;
-				if (this.#port.memory[this.#storeName].delete(key)) deleted += 1;
+				assertInventoryBound(deleted + 1);
+				if (entries.delete(key)) deleted += 1;
 			}
 			return deleted;
 		}
+		const upperBound = keyValuePrefixUpperBound(prefix);
 		let afterPrimaryKey: string | undefined;
-		let scanned = 0;
-		let deleted = 0;
 		while (true) {
+			const query = keyValuePrefixRange(prefix, upperBound, afterPrimaryKey);
+			const limit = KEY_VALUE_INVENTORY_PAGE_SIZE - (query || afterPrimaryKey === undefined ? 0 : 2);
 			const page = await transact(database, this.#storeName, 'readwrite', (stores) => (
-				deletePrefixCursorPage(
-					stores[this.#storeName],
-					prefix,
-					afterPrimaryKey,
-					KEY_VALUE_INVENTORY_PAGE_SIZE - (afterPrimaryKey === undefined ? 0 : 2),
-				)
+				deletePrefixCursorPage(stores[this.#storeName], prefix, query, afterPrimaryKey, limit)
 			));
-			scanned += page.scanned;
 			deleted += page.deleted;
-			assertInventoryBound(scanned);
+			assertInventoryBound(deleted);
 			if (page.done || !page.lastPrimaryKey) return deleted;
 			afterPrimaryKey = page.lastPrimaryKey;
 		}
@@ -417,24 +413,24 @@ export class KeyValueRepository {
 function deletePrefixCursorPage(
 	store: IDBObjectStore,
 	prefix: string,
+	query: IDBKeyRange | undefined,
 	afterPrimaryKey: string | undefined,
 	limit: number,
 ): Promise<Readonly<{
 	deleted: number;
 	done: boolean;
 	lastPrimaryKey: string | null;
-	scanned: number;
 }>> {
 	return new Promise((resolve, reject) => {
 		let deleted = 0;
-		let scanned = 0;
+		let visited = 0;
 		let lastPrimaryKey: string | null = null;
-		const cursorRequest = store.openCursor();
+		const cursorRequest = query ? store.openCursor(query) : store.openCursor();
 		cursorRequest.onerror = () => reject(cursorRequest.error || new Error('Could not purge key/value records.'));
 		cursorRequest.onsuccess = () => {
 			const cursor = cursorRequest.result;
 			if (!cursor) {
-				resolve(Object.freeze({ deleted, done: true, lastPrimaryKey, scanned }));
+				resolve(Object.freeze({ deleted, done: true, lastPrimaryKey }));
 				return;
 			}
 			if (typeof cursor.primaryKey !== 'string') {
@@ -449,19 +445,41 @@ function deletePrefixCursorPage(
 				cursor.continue();
 				return;
 			}
-			scanned += 1;
+			visited += 1;
 			lastPrimaryKey = cursor.primaryKey;
 			if (cursor.primaryKey.startsWith(prefix)) {
 				store.delete(cursor.primaryKey);
 				deleted += 1;
 			}
-			if (scanned >= limit) {
-				resolve(Object.freeze({ deleted, done: false, lastPrimaryKey, scanned }));
+			if (visited >= limit) {
+				resolve(Object.freeze({ deleted, done: false, lastPrimaryKey }));
 				return;
 			}
 			cursor.continue();
 		};
 	});
+}
+
+/** The next UTF-16 namespace excludes every key that shares this prefix. */
+function keyValuePrefixUpperBound(prefix: string): string | undefined {
+	for (let index = prefix.length - 1; index >= 0; index -= 1) {
+		const unit = prefix.charCodeAt(index);
+		if (unit < 0xffff) return `${prefix.slice(0, index)}${String.fromCharCode(unit + 1)}`;
+	}
+	return undefined;
+}
+
+function keyValuePrefixRange(
+	prefix: string,
+	upperBound: string | undefined,
+	afterPrimaryKey: IDBValidKey | undefined,
+): IDBKeyRange | undefined {
+	const keyRange = globalThis.IDBKeyRange;
+	if (!keyRange) return undefined;
+	const lowerBound = afterPrimaryKey ?? prefix;
+	const lowerOpen = afterPrimaryKey !== undefined;
+	return upperBound === undefined ? keyRange.lowerBound(lowerBound, lowerOpen)
+		: keyRange.bound(lowerBound, upperBound, lowerOpen, true);
 }
 
 function prefixRecord(
