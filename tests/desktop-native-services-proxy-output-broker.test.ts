@@ -2,17 +2,27 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, open, rm, writeFile, type FileHandle } from 'node:fs/promises';
+import { lstat, mkdir, mkdtemp, open, rename, rm, writeFile, type FileHandle } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 
 import { framescaperNativeMediaV14ProxyOutputCeiling } from '../desktop/native-media-v14-helper-adapter.ts';
+import { acquireFramescaperNativeServicesWriterLease } from '../desktop/native-services-database.ts';
+import {
+	initializeFramescaperNativeServicesDatabaseV3,
+	initializeFramescaperNativeServicesDatabaseV4,
+} from '../desktop/native-services-database-v3.ts';
+import { createFramescaperNativeServicesNodePorts } from '../desktop/native-services-node-ports.ts';
 import {
 	FRAMESCAPER_NATIVE_PROXY_OUTPUT_MAXIMUM_OPEN_CLAIMS,
 	FramescaperNativeProxyOutputBroker,
 } from '../desktop/native-services-proxy-output-broker.ts';
-import type { FramescaperNativeRootGrant } from '../desktop/native-services-root-repository.ts';
+import { publishVerifiedNativeMediaOutput } from '../desktop/native-services-publication.ts';
+import { FramescaperNativeQueueRepository } from '../desktop/native-services-queue-repository-v3.ts';
+import { FramescaperNativeRootRepository, type FramescaperNativeRootGrant } from '../desktop/native-services-root-repository.ts';
+import { createNativeMediaPublicationPlan } from '../src/common/editor/native-media-atomic-publication.ts';
 import { createNativeQueueRecordV3, type NativeQueueRecordV3 } from '../src/common/editor/native-queue-record-v3.ts';
 import { createFramescaperNativeRenderPlanAuthorityNativeMedia } from '../src/framescaper/editor-native-render-plan-authority.ts';
 import { createFramescaperProjectUnifiedExactRenderPlanNativeMedia } from '../src/framescaper/editor-project-unified-render-plan-native-media.ts';
@@ -58,6 +68,90 @@ test('completed native proxy output is reopened, authenticated, range-read, and 
 	} finally {
 		await rm(directory, { recursive: true, force: true });
 	}
+});
+
+test('completed proxy receipts survive database reopen without adopting legacy files or replacements', async (context) => {
+	const directory = await mkdtemp(join(tmpdir(), 'framescaper-proxy-restart-'));
+	context.after(() => rm(directory, { recursive: true, force: true }));
+	const databasePath = join(directory, 'native.sqlite');
+	const ports = createFramescaperNativeServicesNodePorts({
+		scratchRoot: directory, selectDirectory: async () => directory, now: () => 1,
+		mintOpaqueId: () => 'cd'.repeat(16),
+	});
+	const selection = await ports.selectRoot();
+	assert.ok(selection);
+	const root = { ...selection, revokedAtMs: null };
+	const bytes = Uint8Array.of(12, 34, 56);
+	const running = record(root, 'preview.mov');
+	const legacy = { ...running, jobId: 'aa'.repeat(20), relativeDestination: 'legacy.mov' };
+	const path = join(directory, running.relativeDestination);
+	await writeFile(join(directory, legacy.relativeDestination), bytes);
+	const receipt = { planFingerprint: running.planFingerprint, byteLength: bytes.byteLength, sha256: digest(bytes) };
+	let database = new DatabaseSync(databasePath);
+	context.after(() => { if (database.isOpen) database.close(); });
+	assert.equal(initializeFramescaperNativeServicesDatabaseV3(database), 3);
+	const lease = acquireFramescaperNativeServicesWriterLease(database, {
+		leaseId: '12'.repeat(16), instanceId: '34'.repeat(16), processId: 1, nowMs: 1,
+	});
+	let queue = new FramescaperNativeQueueRepository(database);
+	let roots = new FramescaperNativeRootRepository(database);
+	roots.authorize(root, lease, 1);
+	queue.enqueue(legacy, lease, 1);
+	queue.control(legacy.jobId, { kind: 'complete' }, lease, 2);
+	queue.enqueue(running, lease, 2);
+	assert.equal(initializeFramescaperNativeServicesDatabaseV4(database), 4);
+	const openBroker = () => new FramescaperNativeProxyOutputBroker({
+		queueRecord: (jobId) => queue.read(jobId),
+		rootGrant: (grantId) => roots.read(grantId),
+		mintClaimId: () => 'ef'.repeat(20),
+		durableReceipts: {
+			read: (jobId) => queue.readProxyOutput(jobId),
+			complete: (published) => queue.completeProxyOutput(published, lease, 3),
+		},
+	});
+	const original = openBroker();
+	context.after(async () => { await original.dispose(); });
+	const plan = createNativeMediaPublicationPlan({
+		jobId: running.jobId, planFingerprint: running.planFingerprint,
+		relativeDestination: running.relativeDestination,
+	});
+	const publish = async () => {
+		await writeFile(join(directory, plan.temporaryRelativePath), bytes);
+		return publishVerifiedNativeMediaOutput({
+			plan, currentPlanFingerprint: receipt.planFingerprint, finalized: true,
+			declaredByteLength: receipt.byteLength, declaredSha256: receipt.sha256,
+		}, ports.publicationPortFor(root), undefined,
+		(output) => original.recordPublished(running, root, receipt, output.identity));
+	};
+	database.exec(`
+		CREATE TEMP TRIGGER fail_completion BEFORE UPDATE OF state ON render_queue_jobs
+		WHEN NEW.state = 'completed' BEGIN SELECT RAISE(ABORT, 'completion did not commit'); END;
+	`);
+	await assert.rejects(publish(), /completion did not commit/u);
+	assert.equal(queue.read(running.jobId)?.state, 'running');
+	assert.equal(queue.readProxyOutput(running.jobId), null);
+	await assert.rejects(lstat(path), { code: 'ENOENT' });
+	database.exec('DROP TRIGGER fail_completion');
+	await publish();
+	assert.equal(queue.read(running.jobId)?.state, 'completed');
+	await original.dispose();
+	database.close();
+	database = new DatabaseSync(databasePath);
+	assert.equal(initializeFramescaperNativeServicesDatabaseV4(database), 4);
+	queue = new FramescaperNativeQueueRepository(database);
+	roots = new FramescaperNativeRootRepository(database);
+	const restarted = openBroker();
+	context.after(async () => { await restarted.dispose(); });
+	const owner = {};
+	const claim = await restarted.claim(owner, { jobId: running.jobId });
+	assert.deepEqual(await restarted.read(owner, { claimId: claim.claimId, offset: 0, length: 3 }), bytes);
+	assert.equal(await restarted.release(owner, { claimId: claim.claimId }), true);
+	await assert.rejects(restarted.claim(owner, { jobId: legacy.jobId }), /not available for an exact claim/iu);
+	await rename(path, join(directory, 'former.mov'));
+	await writeFile(path, bytes);
+	await assert.rejects(restarted.claim(owner, { jobId: running.jobId }), /changed authenticated identity/iu);
+	assert.equal(queue.remove(running.jobId, lease, 4), true);
+	assert.equal(queue.readProxyOutput(running.jobId), null);
 });
 
 test('proxy claims deduplicate an owner/job and reserve a bounded concurrent global capacity', async () => {

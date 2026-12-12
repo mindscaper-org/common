@@ -72,7 +72,7 @@ test('the main-owned runtime composes one fenced database and truthful controlle
 	});
 	await runtime.ready;
 
-	assert.equal(runtime.databaseVersion, 3);
+	assert.equal(runtime.databaseVersion, 4);
 	assert.equal(runtime.controller.snapshot().runtimeAvailable, false);
 	assert.equal(runtime.controller.snapshot().nativeMediaEnabled, false);
 	mediaEnabled = true;

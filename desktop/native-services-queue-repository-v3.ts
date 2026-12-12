@@ -28,8 +28,10 @@ import {
 } from './native-services-database.ts';
 import {
 	admitFramescaperNativeRootSelection,
+	FramescaperNativeRootRepository,
 	type FramescaperNativeRootSelection,
 } from './native-services-root-repository.ts';
+import type { FramescaperNativeDurableProxyOutput } from './native-services-proxy-output-broker.ts';
 
 const MAXIMUM_QUEUE_ROWS = 100_000;
 
@@ -83,6 +85,55 @@ export class FramescaperNativeQueueRepository {
 			'SELECT * FROM render_queue_jobs WHERE job_id = ?',
 		).get(jobIdValue(jobId)) as Record<string, unknown> | undefined;
 		return row ? decodeRecord(row) : null;
+	}
+
+	readProxyOutput(jobId: string): FramescaperNativeDurableProxyOutput | null {
+		const row = this.#database.prepare(
+			'SELECT * FROM native_proxy_output_receipts WHERE job_id = ?',
+		).get(jobIdValue(jobId));
+		if (!row) return null;
+		return Object.freeze({
+			jobId: row.job_id as string, attempt: row.attempt as number,
+			planFingerprint: row.plan_fingerprint as string, sha256: row.sha256 as string,
+			rootGrantId: row.root_grant_id as string, rootPath: row.root_path as string,
+			volumeIdentity: row.volume_identity as string, directoryIdentity: row.directory_identity as string,
+			relativeDestination: row.relative_destination as string, byteLength: row.byte_length as number,
+			identity: Object.freeze({ dev: BigInt(row.file_device as string), ino: BigInt(row.file_inode as string) }),
+		});
+	}
+
+	/** Advertise a proxy only when its receipt and terminal state can commit together. */
+	completeProxyOutput(
+		receipt: FramescaperNativeDurableProxyOutput,
+		lease: FramescaperNativeServicesLease,
+		atMs: number,
+	): void {
+		withFramescaperNativeServicesWriterMutation(this.#database, lease, atMs, () => {
+			const current = this.#require(receipt.jobId);
+			if (current.taskKind !== 'proxy-generation' || current.state !== 'running'
+				|| current.attempt !== receipt.attempt || current.planFingerprint !== receipt.planFingerprint
+				|| current.rootGrantId !== receipt.rootGrantId || current.relativeDestination !== receipt.relativeDestination) {
+				throw new Error('The native proxy queue authority changed before receipt commit.');
+			}
+			const root = new FramescaperNativeRootRepository(this.#database).requireActive(receipt.rootGrantId);
+			if (root.rootPath !== receipt.rootPath || root.volumeIdentity !== receipt.volumeIdentity
+				|| root.directoryIdentity !== receipt.directoryIdentity) {
+				throw new Error('The native proxy root identity changed before receipt commit.');
+			}
+			this.#database.prepare(`
+				INSERT INTO native_proxy_output_receipts (
+					job_id, attempt, plan_fingerprint, root_grant_id, root_path, volume_identity,
+					directory_identity, relative_destination, byte_length, sha256, file_device, file_inode
+				) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+			`).run(
+				receipt.jobId, receipt.attempt, receipt.planFingerprint, receipt.rootGrantId,
+				receipt.rootPath, receipt.volumeIdentity, receipt.directoryIdentity, receipt.relativeDestination,
+				receipt.byteLength, receipt.sha256, String(receipt.identity.dev), String(receipt.identity.ino),
+			);
+			const completed = applyNativeQueueTransition(current, { kind: 'complete' }, atMs).record;
+			assertNativeQueueRecordV3(completed);
+			updateRecord(this.#database, completed, current.updatedAtMs);
+		});
 	}
 
 	list(): readonly NativeQueueRecordV3[] {

@@ -23,6 +23,48 @@ import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
 
 const GRANT_ID = 'f'.repeat(32);
 
+test('repeating queue cancellation joins the executing attempt’s carrier cleanup', async () => {
+	const { database, lease, queue, roots, record } = queueFixture();
+	const executing = deferred<void>();
+	const finishExecution = deferred<void>();
+	const cleaning = deferred<void>();
+	const finishCleanup = deferred<void>();
+	const outcomes: string[] = [];
+	let inactiveRemovals = 0;
+	let now = 1;
+	const dispatcher = new FramescaperNativeMediaQueueDispatcherV3({
+		queue, roots, lease: () => lease, now: () => ++now,
+		available: () => true, nativeMediaEnabled: () => true, capacity: availableCapacity,
+		prepare: async () => ({
+			execute: () => { executing.resolve(); return finishExecution.promise; },
+			publish: async () => { throw new Error('Cancelled output must not publish'); },
+			cleanup: (outcome) => { outcomes.push(outcome); cleaning.resolve(); return finishCleanup.promise; },
+		}),
+		removeInactiveCarrier: async () => { inactiveRemovals += 1; },
+	});
+	try {
+		const dispatch = dispatcher.dispatch([record]);
+		await executing.promise;
+		const first = queue.control(record.jobId, { kind: 'cancel' }, lease, ++now);
+		await dispatcher.control(first.record, 'cancel');
+		finishExecution.resolve();
+		await cleaning.promise;
+		const repeat = queue.control(record.jobId, { kind: 'cancel' }, lease, ++now);
+		assert.equal(repeat.idempotent, true);
+		const repeated = dispatcher.control(repeat.record, 'cancel');
+		assert.equal(await remainsPending(repeated), true);
+		assert.equal(inactiveRemovals, 0);
+		finishCleanup.resolve();
+		await Promise.all([dispatch, repeated]);
+		assert.deepEqual(outcomes, ['cancelled']);
+	} finally {
+		finishExecution.resolve();
+		finishCleanup.resolve();
+		await dispatcher.dispose();
+		database.close();
+	}
+});
+
 test('a resumed job waits for its previous attempt without blocking unrelated work', async () => {
 	const { database, lease, queue, roots, record } = queueFixture();
 	const unrelated = { ...record, jobId: 'cd'.repeat(20), position: 1, relativeDestination: 'other.mov' };

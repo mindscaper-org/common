@@ -12,6 +12,7 @@ import { createNativeMediaPlanEnvelopeWithDeferredTimingReferencesV2 } from '../
 import type { NativeQueueRecordV3 } from '../src/common/editor/native-queue-record-v3.ts';
 import { HELPER_DATA_PLANE_MAXIMUM_BYTES } from './helper-data-plane.ts';
 import { framescaperNativeMediaV14ProxyOutputCeiling } from './native-media-v14-helper-adapter.ts';
+import type { FramescaperNativePublishedFileIdentity } from './native-services-publication.ts';
 import type { FramescaperNativeRootGrant } from './native-services-root-repository.ts';
 
 const JOB_ID = /^[a-f0-9]{40}$/u;
@@ -35,6 +36,11 @@ interface PublishedProxyOutput {
 	readonly sha256: string;
 }
 
+export interface FramescaperNativeDurableProxyOutput extends PublishedProxyOutput {
+	readonly attempt: number;
+	readonly identity: FramescaperNativePublishedFileIdentity;
+}
+
 interface OpenProxyOutputClaim extends PublishedProxyOutput {
 	readonly claimId: string;
 	readonly owner: object;
@@ -53,6 +59,10 @@ export interface FramescaperNativeProxyOutputBrokerOptions {
 	readonly queueRecord: (jobId: string) => NativeQueueRecordV3 | null;
 	readonly rootGrant: (grantId: string) => FramescaperNativeRootGrant | null;
 	readonly mintClaimId: () => string;
+	readonly durableReceipts?: {
+		readonly read: (jobId: string) => FramescaperNativeDurableProxyOutput | null;
+		readonly complete: (receipt: FramescaperNativeDurableProxyOutput) => void;
+	};
 }
 
 export class FramescaperNativeProxyOutputBroker {
@@ -76,16 +86,8 @@ export class FramescaperNativeProxyOutputBroker {
 		record: NativeQueueRecordV3,
 		root: FramescaperNativeRootGrant,
 		receipt: Readonly<{ readonly planFingerprint: string; readonly byteLength: number; readonly sha256: string }>,
+		identity?: FramescaperNativePublishedFileIdentity,
 	): void {
-		this.#assertOpen();
-		this.#prunePublished();
-		if (!this.#published.has(record.jobId) && this.#published.size >= MAXIMUM_PUBLISHED_RECEIPTS) {
-			// The queue has the same hard row ceiling. Reclaim deleted rows at the
-			// capacity boundary without evicting a valid completed receipt.
-			this.#pruneCursor = null;
-			this.#prunePublished(MAXIMUM_PUBLISHED_RECEIPTS);
-			if (this.#published.size >= MAXIMUM_PUBLISHED_RECEIPTS) throw new RangeError('Native proxy receipt capacity is exhausted.');
-		}
 		if (record.taskKind !== 'proxy-generation' || record.state !== 'running'
 			|| root.grantId !== record.rootGrantId || root.revokedAtMs !== null
 			|| receipt.planFingerprint !== record.planFingerprint
@@ -100,6 +102,20 @@ export class FramescaperNativeProxyOutputBroker {
 			relativeDestination: assertNativeMediaRelativeDestination(record.relativeDestination),
 			byteLength: receipt.byteLength, sha256: receipt.sha256,
 		});
+		if (this.#options.durableReceipts) {
+			if (identity === undefined) throw new Error('A durable native proxy receipt requires authenticated file identity.');
+			this.#options.durableReceipts.complete({ ...published, attempt: record.attempt, identity });
+			return;
+		}
+		this.#assertOpen();
+		this.#prunePublished();
+		if (!this.#published.has(record.jobId) && this.#published.size >= MAXIMUM_PUBLISHED_RECEIPTS) {
+			// The queue has the same hard row ceiling. Reclaim deleted rows at the
+			// capacity boundary without evicting a valid completed receipt.
+			this.#pruneCursor = null;
+			this.#prunePublished(MAXIMUM_PUBLISHED_RECEIPTS);
+			if (this.#published.size >= MAXIMUM_PUBLISHED_RECEIPTS) throw new RangeError('Native proxy receipt capacity is exhausted.');
+		}
 		const existing = this.#published.get(record.jobId);
 		if (existing && JSON.stringify(existing) !== JSON.stringify(published)) {
 			throw new Error('A native proxy queue job produced a different authenticated output receipt.');
@@ -128,9 +144,11 @@ export class FramescaperNativeProxyOutputBroker {
 		const active = Object.freeze({ owner, jobId, abort, completion, settle });
 		this.#active.add(active);
 		try {
-			const published = this.#published.get(jobId);
+			const durable = this.#options.durableReceipts?.read(jobId);
+			const published = this.#options.durableReceipts ? durable : this.#published.get(jobId);
 			const record = this.#options.queueRecord(jobId);
 			if (!published || record?.taskKind !== 'proxy-generation'
+				|| (durable && record.attempt !== durable.attempt)
 				|| record.planFingerprint !== published.planFingerprint
 				|| record.rootGrantId !== published.rootGrantId
 				|| record.relativeDestination !== published.relativeDestination) {
@@ -145,16 +163,17 @@ export class FramescaperNativeProxyOutputBroker {
 				throw new Error('The native proxy output root is no longer authorized.');
 			}
 			const path = inside(published.rootPath, published.relativeDestination);
-			const before = await lstat(path);
+			const before = await lstat(path, { bigint: true });
 			abort.signal.throwIfAborted();
-			if (!before.isFile() || before.isSymbolicLink() || before.size !== published.byteLength) {
+			if (!before.isFile() || before.isSymbolicLink() || before.size !== BigInt(published.byteLength)) {
 				throw new Error('The completed native proxy output changed type or byte length.');
 			}
 			const handle = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW);
 			try {
-				const after = await handle.stat();
-				if (!after.isFile() || after.size !== published.byteLength
+				const after = await handle.stat({ bigint: true });
+				if (!after.isFile() || after.size !== before.size
 					|| after.dev !== before.dev || after.ino !== before.ino
+					|| (durable && (after.dev !== durable.identity.dev || after.ino !== durable.identity.ino))
 					|| await digestHandle(handle, published.byteLength, abort.signal) !== published.sha256) {
 					throw new Error('The completed native proxy output changed authenticated identity.');
 				}

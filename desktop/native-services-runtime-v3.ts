@@ -24,7 +24,7 @@ import {
 import type { FramescaperNativePublicationPort, NativeImageSequenceCheckpointFrameV1 } from './native-services-publication.ts';
 import type { FramescaperNativeCheckpointStore } from './native-services-checkpoint-recovery-core.ts';
 import {
-	initializeFramescaperNativeServicesDatabaseV3,
+	initializeFramescaperNativeServicesDatabaseV4,
 } from './native-services-database-v3.ts';
 import {
 	FramescaperNativeServicesLeaseCoordinator,
@@ -155,7 +155,7 @@ export function startFramescaperNativeServicesRuntimeV3(
 	const database = openLocalDesktopDatabase(options.databasePath);
 	let lease: FramescaperNativeServicesLeaseCoordinator | null = null;
 	try {
-		const databaseVersion = initializeFramescaperNativeServicesDatabaseV3(database);
+		const databaseVersion = initializeFramescaperNativeServicesDatabaseV4(database);
 		const queue = new FramescaperNativeQueueRepository(database);
 		const roots = new FramescaperNativeRootRepository(database);
 		const watch = new FramescaperNativeWatchRepository(database);

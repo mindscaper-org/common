@@ -40,6 +40,7 @@ import {
 	publishVerifiedNativeMediaOutput,
 	type FramescaperNativePublicationFence,
 	type FramescaperNativePublicationPort,
+	type FramescaperNativePublishedFileIdentity,
 } from './native-services-publication.ts';
 import {
 	prepareFramescaperNativeProjectBodyCustody,
@@ -101,6 +102,7 @@ export interface FramescaperNativeProjectMediaAuthorityOptions {
 		record: NativeQueueRecordV3,
 		root: FramescaperNativeRootGrant,
 		receipt: Readonly<{ readonly planFingerprint: string; readonly byteLength: number; readonly sha256: string }>,
+		identity: FramescaperNativePublishedFileIdentity | undefined,
 	) => void;
 }
 
@@ -302,9 +304,7 @@ export class FramescaperNativeProjectMediaAuthority {
 					native: { execute: (attempt) => this.#executeNative(
 						attempt, loaded, derivedInputs, destination, onProgress,
 					) },
-					web: { execute: (attempt) => this.#executeWeb(
-						attempt, loaded, derivedInputs, destination, onProgress,
-					) },
+					web: { execute: () => this.#executeWeb() },
 				}),
 			publish: async (result: unknown) => {
 				const execution = v14ExecutionResult(result, record.planFingerprint);
@@ -316,8 +316,8 @@ export class FramescaperNativeProjectMediaAuthority {
 					declaredByteLength: execution.receipt.byteLength,
 					declaredSha256: execution.receipt.sha256,
 					...('tree' in execution.receipt ? { tree: execution.receipt.tree } : {}),
-				}, this.#options.publicationPortFor(root), this.#options.publicationFenceFor(record, root));
-				if (proxy) this.#options.recordProxyOutput!(record, root, execution.receipt);
+				}, this.#options.publicationPortFor(root), this.#options.publicationFenceFor(record, root),
+				proxy ? (output) => this.#options.recordProxyOutput!(record, root, execution.receipt, output.identity) : undefined);
 			},
 			cleanup: async (outcome: 'succeeded' | 'paused' | 'cancelled' | 'failed') => {
 				clearLoadedBodies(loaded);
@@ -397,11 +397,7 @@ export class FramescaperNativeProjectMediaAuthority {
 		));
 	}
 
-	#executeWeb(attempt: NativeMediaV14ExecutionAttempt, loaded: LoadedBodies,
-		derivedInputs: FramescaperNativeMediaV14RuntimeRequest['derivedInputs'],
-		destination: FramescaperNativeMediaV14RuntimeRequest['destination'],
-		onProgress: (value: number | null) => void): Promise<unknown> {
-		void attempt; void loaded; void derivedInputs; void destination; void onProgress;
+	#executeWeb(): Promise<never> {
 		return Promise.reject(Object.assign(new Error(
 			'Native V14 execution requires the existing renderer-owned Web Core export route.',
 		), { code: 'web-core-required' as const }));

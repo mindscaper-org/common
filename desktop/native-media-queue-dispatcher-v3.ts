@@ -108,7 +108,9 @@ export class FramescaperNativeMediaQueueDispatcherV3 {
 	async control(record: NativeQueueRecordV3, action: 'pause' | 'resume' | 'cancel' | 'retry'): Promise<void> {
 		if (action === 'pause' || action === 'cancel') {
 			const active = this.#activeAbort.get(record.jobId);
-			if (active) { active.abort(); return; }
+			if (active && !active.signal.aborted) { active.abort(); return; }
+			const attempt = this.#active.get(record.jobId);
+			if (attempt) { await attempt.operation; return; }
 			if (recordRequiresCarrier(record)) {
 				if (!this.#options.removeInactiveCarrier) {
 					throw new Error('An inactive live carrier cannot be settled without main-owned custody.');
@@ -210,7 +212,9 @@ export class FramescaperNativeMediaQueueDispatcherV3 {
 			}
 			abort.signal.throwIfAborted();
 			await currentPrepared.publish(result);
-			this.#options.queue.control(record.jobId, { kind: 'complete' }, this.#options.lease(), this.#options.now());
+			if (record.taskKind !== 'proxy-generation' || this.#options.queue.read(record.jobId)?.state !== 'completed') {
+				this.#options.queue.control(record.jobId, { kind: 'complete' }, this.#options.lease(), this.#options.now());
+			}
 			outcome = 'succeeded';
 		} catch (error) {
 			const current = this.#options.queue.read(record.jobId);

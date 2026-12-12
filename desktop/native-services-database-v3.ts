@@ -17,6 +17,7 @@ import {
 } from './native-services-database.ts';
 
 export const FRAMESCAPER_NATIVE_SERVICES_DATABASE_V3_VERSION = 3 as const;
+export const FRAMESCAPER_NATIVE_SERVICES_DATABASE_V4_VERSION = 4 as const;
 
 const TASKS = Object.freeze(['encoded-export', 'image-sequence-export', 'proxy-generation']);
 const RECOVERY = Object.freeze(['atomic-restart', 'verified-frame-checkpoint']);
@@ -26,6 +27,59 @@ const STATES = Object.freeze([
 ]);
 const CUSTODY_PLAN_VERSIONS = Object.freeze([6, 7, 8, 9, 10, 11, 12, 13]);
 const PLAN_VERSIONS = Object.freeze([...CUSTODY_PLAN_VERSIONS, 14]);
+
+/** Storage revision 4 persists proxy publication receipts for the selected V3 services. */
+export function initializeFramescaperNativeServicesDatabaseV4(database: DatabaseSync): 4 {
+	const applicationId = pragma(database, 'application_id');
+	const initial = pragma(database, 'user_version');
+	if (applicationId !== FRAMESCAPER_NATIVE_SERVICES_APPLICATION_ID && (applicationId !== 0 || initial !== 0)) {
+		throw new Error('The Framescaper native services database belongs to another application.');
+	}
+	if (initial > FRAMESCAPER_NATIVE_SERVICES_DATABASE_V4_VERSION) {
+		throw new Error('The Framescaper native services database was written by a newer build.');
+	}
+	if (initial < FRAMESCAPER_NATIVE_SERVICES_DATABASE_V3_VERSION) {
+		initializeFramescaperNativeServicesDatabaseV3(database);
+	} else {
+		configureDesktopDatabaseJournal(database);
+	}
+	if (initial < FRAMESCAPER_NATIVE_SERVICES_DATABASE_V4_VERSION) {
+		database.exec('BEGIN IMMEDIATE');
+		try {
+			const current = pragma(database, 'user_version');
+			if (current === FRAMESCAPER_NATIVE_SERVICES_DATABASE_V3_VERSION) {
+				applyFramescaperNativeServicesDatabaseVersionFour(database);
+				database.exec(`PRAGMA user_version = ${String(FRAMESCAPER_NATIVE_SERVICES_DATABASE_V4_VERSION)}`);
+			} else if (current !== FRAMESCAPER_NATIVE_SERVICES_DATABASE_V4_VERSION) {
+				throw new Error('The native services database schema changed before its receipt migration.');
+			}
+			database.exec('COMMIT');
+		} catch (error) {
+			database.exec('ROLLBACK');
+			throw error;
+		}
+	}
+	return FRAMESCAPER_NATIVE_SERVICES_DATABASE_V4_VERSION;
+}
+
+function applyFramescaperNativeServicesDatabaseVersionFour(database: DatabaseSync): void {
+	database.exec(`
+		CREATE TABLE native_proxy_output_receipts (
+			job_id TEXT PRIMARY KEY REFERENCES render_queue_jobs(job_id) ON DELETE CASCADE,
+			attempt INTEGER NOT NULL CHECK (attempt > 0),
+			plan_fingerprint TEXT NOT NULL CHECK (length(plan_fingerprint) = 64),
+			root_grant_id TEXT NOT NULL,
+			root_path TEXT NOT NULL,
+			volume_identity TEXT NOT NULL,
+			directory_identity TEXT NOT NULL,
+			relative_destination TEXT NOT NULL,
+			byte_length INTEGER NOT NULL CHECK (byte_length > 0),
+			sha256 TEXT NOT NULL CHECK (length(sha256) = 64),
+			file_device TEXT NOT NULL CHECK (length(file_device) BETWEEN 1 AND 20),
+			file_inode TEXT NOT NULL CHECK (length(file_inode) BETWEEN 1 AND 20)
+		) STRICT;
+	`);
+}
 
 /** Open the selected services generation while leaving the dormant V2 initializer immutable. */
 export function initializeFramescaperNativeServicesDatabaseV3(database: DatabaseSync): 3 {

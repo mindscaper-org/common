@@ -502,6 +502,12 @@ relative destinations, reservations, recovery class, state, and audit metadata;
 they contain no raw paths or media bytes. A single-writer lease prevents a
 second process from dispatching work.
 
+Database schema 4 records a proxy publication receipt in the same writer
+transaction as the completed job transition. The receipt binds the job
+attempt, plan fingerprint, destination root and file identity, byte length,
+and SHA-256. A restarted broker revalidates those facts before allowing a
+claim. Older completed jobs without a receipt remain unavailable for claims.
+
 The queue supports reorder, pause, resume, cancel, retry, and structured
 progress. Recovery revalidates project revision, sources, plan, roots, payload,
 scratch, and authorization before dispatch. Encoded outputs use atomic restart;
