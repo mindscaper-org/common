@@ -14,6 +14,8 @@ import { encodeWav } from '../src/common/editor/wav.js';
 import { createFramescaperProject } from '../src/framescaper/editor-project.ts';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
 import { createFramescaperProjectFeatureCompatibilityService } from '../src/framescaper/editor-project-feature-requirements.ts';
+import { deferred } from './helpers/async-test-control.ts';
+import type { NativeSesxReadDescriptor } from '../src/common/editor/controller/document/native-project-types.ts';
 
 function ids() { let next = 0; return (prefix: string) => `${prefix}-${++next}`; }
 function session(text = reaperSession()) { return new File([text], 'Podcast.RPP', { type: 'text/plain' }); }
@@ -124,4 +126,42 @@ test('RPP read failures retire session grants and oversized text is rejected bef
 		}), oversized ? /RPP.*32 MiB.*text/u : /RPP read failed/u);
 		assert.deepEqual(released, [...(oversized ? [`read:${id}`] : []), `session:${id}`]);
 	}
+});
+
+test('a late native RPP companion grant is released when the originating project retires', async () => {
+	const file = session();
+	const sessionId = 'a'.repeat(64), mediaId = 'b'.repeat(64);
+	const nativeAudio = audio();
+	const descriptor: NativeSesxReadDescriptor = {
+		id: mediaId, name: nativeAudio.name, size: nativeAudio.size, mimeType: 'audio/wav', lastModified: 0,
+		readProfile: 'linked-audio-range-v1', url: 'framescaper-app://bundle/_desktop/read/voice',
+	};
+	const resolving = deferred<void>(), resolved = deferred<void>();
+	const released: string[] = [];
+	const fixture = createFixture({ createStableId: ids() });
+	const fileService = {
+		...fixture.runtime.fileService,
+		async resolveSesxMedia() {
+			resolving.resolve();
+			await resolved.promise;
+			return { status: 'found' as const, descriptor };
+		},
+		withReadDescriptors: async () => assert.fail('A retired companion must not start reading.'),
+		async releaseRead(id: string) { released.push(id); },
+		async releaseSesxSession(id: string) { released.push(id); return true; },
+	};
+	registerDesktopReadCapability(file, sessionId);
+	const opening = createNativeProjectService({ ...fixture.runtime, fileService }).openInterchange(file);
+	const outcome = opening.then(() => null, (error: unknown) => error);
+	try {
+		await Promise.race([resolving.promise, outcome.then(() => assert.fail('Companion media resolution did not start.'))]);
+		fixture.replaceProject('other-cut');
+	} finally { resolved.resolve(); await outcome; }
+
+	const error = await outcome;
+	assert.ok(error instanceof Error);
+	assert.equal(error.name, 'AbortError');
+	assert.deepEqual(released, [mediaId, sessionId]);
+	assert.equal(fixture.state.importing, false);
+	assert.deepEqual(fixture.switched, []);
 });

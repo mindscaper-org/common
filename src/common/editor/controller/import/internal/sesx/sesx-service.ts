@@ -16,6 +16,7 @@ import { AUDIO_EDITOR_PCM_CHUNK_FRAMES } from '../../../../pcm-chunks.js';
 import { inspectWavBlobPcm } from '../../../../wav-import.js';
 import { createWavBlobPcmChunkReader, type WavBlobPcmChunkReader, type WavPcmDescriptor } from '../../../../wav-pcm-chunk-reader.ts';
 import { stageDawprojectCompressedSource } from '../dawproject/dawproject-import-compressed.ts';
+import { readResolvedSessionMedia } from '../resolved-session-media-read.ts';
 import type { SourceProvenanceV1 } from '../../../../source-provenance.ts';
 import type { PreparedStreamedAudioImport } from '../../../../browser-streamed-audio-import.ts';
 import type { DawprojectServiceHelpers } from '../dawproject/dawproject-service.ts';
@@ -75,7 +76,7 @@ export function createSesxService(runtime: NativeProjectServiceRuntime, helpers:
 				const sourceProvenance = new Map<string, SourceProvenanceV1>();
 				await resolveReferences(sessionReadId, references, resolveMedia, chooseFolder, assertReady,
 					async (reference, descriptor, index) => {
-					await withRead([descriptor], { signal }, async (blobs) => {
+					await readResolvedSessionMedia(files, descriptor, assertReady, () => withRead([descriptor], { signal }, async (blobs) => {
 						const blob = blobs[0];
 						if (!blob) throw new Error(`SESX media ${reference.name} was not opened.`);
 						if (blob.size === 0) { media.set(reference.id, null); return; }
@@ -124,7 +125,7 @@ export function createSesxService(runtime: NativeProjectServiceRuntime, helpers:
 							media.set(reference.id, info);
 							stagedSourceIds.set(reference.id, sourceId);
 						} finally { prepared?.dispose(); }
-					});
+					}));
 					assertReady();
 					helpers.updateNativeProjectProgress(
 						{ value: (index + 1) / references.length }, runtime.copy.importing,

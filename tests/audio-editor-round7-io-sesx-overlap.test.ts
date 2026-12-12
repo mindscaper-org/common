@@ -9,6 +9,8 @@ import { parseSesxDocument } from '../src/common/editor/sesx-import.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
 import { createEnvelopeValueEvaluator } from '../src/common/editor/automation.js';
 import { createFixture } from './helpers/native-project-service-fixture.ts';
+import { deferred } from './helpers/async-test-control.ts';
+import type { NativeSesxReadDescriptor } from '../src/common/editor/controller/document/native-project-types.ts';
 
 const SESSION = '<sesx><session sampleRate="48000" audioChannelType="mono"><tracks>'
 	+ '<audioTrack id="1"><trackParameters><name>Dialogue</name></trackParameters><trackAudioParameters audioChannelType="mono"/>'
@@ -60,6 +62,53 @@ test('desktop File Open preserves ordinary Audition overlap order through PCM st
 	const result = await createNativeProjectService(fixture.runtime).openSesx(file);
 	assert.ok(result);
 	assert.deepEqual(bounds(result.project), EXPECTED);
+});
+
+for (const selectedFolder of [false, true]) test(`retired SESX media resolution in the ${selectedFolder ? 'selected' : 'session'} folder releases the unread grant`, async () => {
+	const audio = new Blob([encodeWav([new Float32Array(4800)], { sampleRate: 48_000, float: true }) as Uint8Array<ArrayBuffer>]);
+	const sessionId = 'a'.repeat(64), mediaId = 'b'.repeat(64);
+	const descriptor: NativeSesxReadDescriptor = {
+		id: mediaId, name: 'bed.wav', size: audio.size, lastModified: 0, mimeType: 'audio/wav',
+		readProfile: 'linked-audio-range-v1', url: 'framescaper-app://bundle/_desktop/read/bed',
+	};
+	const resolving = deferred<void>(), resolved = deferred<void>();
+	const released: string[] = [];
+	let reads = 0;
+	const fixture = createFixture({ createStableId: ids() });
+	const fileService = {
+		...fixture.runtime.fileService,
+		isDesktop: true,
+		async resolveSesxMedia(request: { readonly mediaRootId?: string }) {
+			if (selectedFolder && request.mediaRootId === undefined) return { status: 'missing' as const };
+			resolving.resolve();
+			await resolved.promise;
+			return { status: 'found' as const, descriptor };
+		},
+		chooseSesxMediaFolder: async () => ({ status: 'selected' as const, mediaRootId: 'other-media-root' }),
+		async withReadDescriptors<Result>(_files: readonly NativeSesxReadDescriptor[], _options: object,
+			consume: (files: readonly Blob[]) => PromiseLike<Result> | Result) {
+			reads++;
+			return consume([audio]);
+		},
+		async releaseRead(id: string) { released.push(id); },
+		async releaseSesxSession(id: string) { released.push(id); return true; },
+	};
+	const input = new File([SESSION], 'Interview.sesx');
+	registerDesktopReadCapability(input, sessionId);
+	const opening = createNativeProjectService({ ...fixture.runtime, fileService }).openSesx(input);
+	const outcome = opening.then(() => null, (error: unknown) => error);
+	try {
+		await Promise.race([resolving.promise, outcome.then(() => assert.fail('Session media resolution did not start.'))]);
+		fixture.replaceProject('other-cut');
+	} finally { resolved.resolve(); await outcome; }
+
+	const error = await outcome;
+	assert.ok(error instanceof Error);
+	assert.equal(error.name, 'AbortError');
+	assert.equal(reads, 0);
+	assert.deepEqual(released, [mediaId, sessionId]);
+	assert.equal(fixture.state.importing, false);
+	assert.deepEqual(fixture.switched, []);
 });
 
 test('Bring Clip to Front uses stored zOrder even when XML clip order is unchanged', () => {
