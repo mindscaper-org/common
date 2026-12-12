@@ -24,7 +24,7 @@ concurrency:
 jobs:
   lightscaper-internal-desktop:
     if: github.ref_type != 'tag'
-    uses: mindscaper-org/Lightscaper/.github/workflows/lightscaper-desktop-native-internal.yml@fd63260dda44c79c540e8ec887dcfab813933ace
+    uses: mindscaper-org/Lightscaper/.github/workflows/lightscaper-desktop-native-internal.yml@bac3e7552b94d6d44aba5e0d589e8b41002250a5
 
   nightly-test-targets:
     if: github.ref == 'refs/heads/main'
@@ -57,7 +57,7 @@ jobs:
 
   motionscaper-native-build:
     needs: nightly-test-targets
-    uses: mindscaper-org/Motionscaper/.github/workflows/motionscaper-media-host-native-build.yml@7b31f1b121e7fa8d2788d4f2b3a7a62857d7df4e
+    uses: mindscaper-org/Motionscaper/.github/workflows/motionscaper-media-host-native-build.yml@d660d1fb880005dcd740592ed52d6b4621627d27
 
   browser-sites:
     name: Build verified nightly browser sites
@@ -145,7 +145,7 @@ jobs:
   professional-native-build:
     name: Build authenticated native helpers for nightly Electron tests
     needs: professional-native-source
-    uses: mindscaper-org/Soundscaper/.github/workflows/soundscaper-professional-native-build.yml@ab68c8a640cf3599058e2e9127f0ef9bd7357832
+    uses: mindscaper-org/Soundscaper/.github/workflows/soundscaper-professional-native-build.yml@906500103f02d9aea3099d0ed75d401fc189e05c
     with:
       source-cache-artifact: nightly-professional-native-source-cache
 
