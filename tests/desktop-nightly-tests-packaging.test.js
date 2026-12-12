@@ -236,7 +236,7 @@ test('desktop test artifacts validate packaged runtimes without rerunning the sh
 	assert.equal(sourceRoot, '${{ runner.temp }}/nightly-professional-native-source-cache');
 	assert.equal(steps[packageProducts].env.SOUNDSCAPER_M5_NATIVE_SOURCE_ROOT, sourceRoot);
 	assert.match(testGuard, /needs\.motionscaper-native-build\.result == 'success'/u);
-	assert.match(workflow, /motionscaper-native-build:\s+needs: nightly-test-targets\s+uses: \.\/\.github\/workflows\/motionscaper-media-host-native-build\.yml/u);
+	assert.match(workflow, /motionscaper-native-build:\s+needs: nightly-test-targets\s+uses: (?:\.\/|mindscaper-org\/Motionscaper\/)\.github\/workflows\/motionscaper-media-host-native-build\.yml(?:@[a-f0-9]{40})?/u);
 	// The package still names the selected commit while reusing an older runtime handoff.
 	const sourceRevision = String.raw`\$\{\{ github\.sha \}\}`;
 	assert.doesNotMatch(workflow, /^ {2}verify-assistance-runtime-handoff:|npm run desktop:publish:assistance-runtimes|R2_MODELS_/mu);

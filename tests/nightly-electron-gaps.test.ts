@@ -46,7 +46,7 @@ test('nightly collects real packaged Web VCR capture alongside persistent delive
 test('nightly packaging stages the same-revision authenticated native helper before building its products', async () => {
 	const workflow = await readFile(resolve(root, '.github/workflows/desktop-nightly-tests.yml'), 'utf8');
 	const packaging = workflow.slice(workflow.indexOf('\n  package-with-tests:'));
-	assert.match(workflow, /uses: \.\/\.github\/workflows\/soundscaper-professional-native-build\.yml/u);
+	assert.match(workflow, /uses: (?:\.\/|mindscaper-org\/Soundscaper\/)\.github\/workflows\/soundscaper-professional-native-build\.yml(?:@[a-f0-9]{40})?/u);
 	assert.match(packaging, /needs:.*professional-native-build/u);
 	assert.match(packaging, /name: soundscaper-professional-native-build-result-\$\{\{ matrix\.target\.platform \}\}-\$\{\{ matrix\.target\.arch \}\}/u);
 	const stage = packaging.indexOf('node scripts/stage-soundscaper-professional-native-build-result.mjs');

@@ -19,7 +19,7 @@ Each checkout has `.scape-workspace.json` with the exact source commits of the
 other repositories. The product checkouts also reference the pinned common
 commit as a submodule so the assembly tool is available locally.
 
-From a product checkout, run:
+These commands assemble and install a product workspace.
 
 ```sh
 git submodule update --init --depth 1 .scape/common
@@ -28,7 +28,7 @@ cd .scape/workspace
 npm ci
 ```
 
-From a `common` checkout, run:
+Use this command sequence from a `common` checkout.
 
 ```sh
 node .github/actions/assemble-workspace/main.mjs
