@@ -235,7 +235,7 @@ export function createFramescaperCaptureAppComposition(
 		devices.adapter,
 		...(webAdapter ? [webAdapter.adapter] : []),
 	]);
-	const durable = createDurableBinding(options.store, options.createId ?? defaultId);
+	const durable = createDurableBinding(options, options.createId ?? defaultId);
 	const videoProbe = options.videoProbe === undefined
 		? createFramescaperCaptureVideoProbe(options)
 		: options.videoProbe;
@@ -399,15 +399,15 @@ export function createFramescaperCapturePublicationIdFactory(sessionId: string):
 }
 
 function createDurableBinding(
-	store: FramescaperCaptureAppStore | null | undefined,
+	{ store, onWarning }: Pick<FramescaperCaptureAppCompositionOptions, 'store' | 'onWarning'>,
 	createId: (prefix: string) => string,
 ): FramescaperCaptureDurablePortBinding | null {
 	if (!hasCaptureRepositories(store)) return null;
 	return createFramescaperCaptureDurablePortBinding({
 		coordinator: createFramescaperCaptureDurableSessionCoordinator({
 			manifests: store.framescaperCaptureManifestRepository,
-			encodedSpools: store.encodedCaptureSpoolRepository,
-			rawPcmSpools: store.rawPcmSpoolRepository,
+			encodedSpools: store.encodedCaptureSpoolRepository, rawPcmSpools: store.rawPcmSpoolRepository,
+			onCleanupWarning: onWarning,
 		}),
 		createId,
 	});

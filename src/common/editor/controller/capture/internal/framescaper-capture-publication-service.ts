@@ -185,16 +185,17 @@ export function createFramescaperCapturePublicationService(
 			plan = planFramescaperCapturePublication(assertion.status === 'reconcile-only' && assertion.sources
 				? reconcileFramescaperCapturePublicationPlan(planRequest, assertion.sources)
 				: planRequest);
-			await dependencies.prepareCommit?.(plan, {
-				sessionId: request.sessionId,
-				projectFence: fence,
-				signal,
-				publicationMode,
-			});
 			await dependencies.assertProjectFence(fence, {
 				phase: 'before-commit',
 				sessionId: request.sessionId,
 				command: plan.command,
+				publicationMode,
+			});
+			throwIfAborted(signal);
+			await dependencies.prepareCommit?.(plan, {
+				sessionId: request.sessionId,
+				projectFence: fence,
+				signal,
 				publicationMode,
 			});
 			throwIfAborted(signal);

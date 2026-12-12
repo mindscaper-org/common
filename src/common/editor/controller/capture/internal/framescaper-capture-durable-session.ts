@@ -86,6 +86,7 @@ interface CoordinatorOptions extends DurableCaptureStoragePorts {
 	readonly manifests: ManifestPort;
 	readonly now?: () => number;
 	readonly createId?: () => string;
+	readonly onCleanupWarning?: (error: unknown) => void;
 }
 
 export function createFramescaperCaptureDurableSessionCoordinator(
@@ -186,9 +187,8 @@ export function createFramescaperCaptureDurableSessionCoordinator(
 	}
 
 	async function retireSettledSessions(projectId: string): Promise<void> {
-		for (const manifest of await options.manifests.listProject(projectId)) {
-			await retireSettledManifest(manifest);
-		}
+		const manifests = await options.manifests.listProject(projectId);
+		for (const manifest of manifests) await retireSettledManifest(manifest);
 	}
 
 	async function retireSettledManifest(manifest: FramescaperCaptureSessionManifestV1): Promise<void> {
@@ -202,7 +202,7 @@ export function createFramescaperCaptureDurableSessionCoordinator(
 	async function recoveryInventories(projectIds: readonly string[]): Promise<readonly FramescaperCaptureRecoveryInventoryEntry[]> {
 		await maintainCreations();
 		return readFramescaperCaptureRecoveryInventory(
-			options.manifests, projectIds, inspectAuthoritativeSession, retireSettledManifest,
+			options.manifests, projectIds, inspectAuthoritativeSession, retireSettledManifest, options.onCleanupWarning,
 		);
 	}
 

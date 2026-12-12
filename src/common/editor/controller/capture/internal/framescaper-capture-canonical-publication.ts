@@ -84,10 +84,7 @@ export function createFramescaperCaptureCanonicalPublicationService(
 		request.signal?.throwIfAborted();
 		const requestedManifest = normalizeFramescaperCaptureSessionManifest(request.manifest);
 		assertPublishableManifest(requestedManifest);
-		const validateImport = requiresValidatedImport(requestedManifest, request.recoveryProvenance);
-		const manifest = validateImport
-			? requestedManifest
-			: await lifecycle.begin(requestedManifest, request.recoveryProvenance);
+		const manifest = await lifecycle.begin(requestedManifest, request.recoveryProvenance, { deferRecoveryDecision: true });
 		let publicationManifest = manifest;
 		const streams = bindFinalizedStreams(manifest, request.streams);
 		const streamManifests = new Map(manifest.streams.map((stream) => [stream.streamId, stream]));
@@ -104,9 +101,11 @@ export function createFramescaperCaptureCanonicalPublicationService(
 				context.signal,
 				context.publicationMode,
 			),
-			...(validateImport ? {
+			...(manifest.state === 'sealed' ? {
 				prepareCommit: async () => {
-					publicationManifest = await lifecycle.beginValidatedImport(manifest);
+					publicationManifest = requiresValidatedImport(manifest, request.recoveryProvenance)
+						? await lifecycle.beginValidatedImport(manifest)
+						: await lifecycle.begin(manifest, request.recoveryProvenance);
 				},
 			} : {}),
 		});

@@ -19,6 +19,7 @@ export interface FramescaperCapturePublicationLifecycle {
 	begin(
 		manifest: FramescaperCaptureSessionManifestV1,
 		provenance: FramescaperCaptureRecoveryProvenance,
+		options?: Readonly<{ readonly deferRecoveryDecision?: boolean }>,
 	): Promise<FramescaperCaptureSessionManifestV1>;
 	beginValidatedImport(
 		manifest: FramescaperCaptureSessionManifestV1,
@@ -40,6 +41,7 @@ export function createFramescaperCapturePublicationLifecycle(
 	async function begin(
 		manifestValue: FramescaperCaptureSessionManifestV1,
 		provenance: FramescaperCaptureRecoveryProvenance,
+		admission?: Readonly<{ readonly deferRecoveryDecision?: boolean }>,
 	): Promise<FramescaperCaptureSessionManifestV1> {
 		const requested = normalizeFramescaperCaptureSessionManifest(manifestValue);
 		const current = await currentManifest(manifests, requested);
@@ -54,6 +56,7 @@ export function createFramescaperCapturePublicationLifecycle(
 		}
 		assertNoInvalidStreams(current);
 		const decision = recoveryDecision(provenance);
+		if (decision !== null && admission?.deferRecoveryDecision) return current;
 		const updatedAt = forwardTimestamp(current, now());
 		const next = decision === null
 			? normalizeFramescaperCaptureSessionManifest({

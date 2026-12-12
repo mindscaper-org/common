@@ -24,13 +24,25 @@ export async function readFramescaperCaptureRecoveryInventory(
 	projectIds: readonly string[],
 	inspect: (projectId: string, sessionId: string) => Promise<InspectedSession | null>,
 	retire: (manifest: Manifest) => Promise<void>,
+	onCleanupWarning?: (error: unknown) => void,
 ): Promise<readonly FramescaperCaptureRecoveryInventoryEntry[]> {
+	async function retryTerminalCleanup(manifest: Manifest): Promise<void> {
+		try { await retire(manifest); }
+		catch (error) {
+			// The terminal manifest remains available for a later cleanup attempt.
+			try { onCleanupWarning?.(error); } catch { /* Reporting cannot interrupt recovery admission. */ }
+		}
+	}
 	const entries: FramescaperCaptureRecoveryInventoryEntry[] = [];
 	for (const listed of await listManifests(manifests, projectIds)) {
+		if (isTerminal(listed)) {
+			await retryTerminalCleanup(listed);
+			continue;
+		}
 		const snapshot = await inspect(listed.projectFence.projectId, listed.sessionId);
 		if (!snapshot) continue;
-		if (snapshot.manifest.state === 'committed' || snapshot.manifest.state === 'discarded') {
-			await retire(snapshot.manifest);
+		if (isTerminal(snapshot.manifest)) {
+			await retryTerminalCleanup(snapshot.manifest);
 			continue;
 		}
 		entries.push(Object.freeze({
@@ -40,6 +52,10 @@ export async function readFramescaperCaptureRecoveryInventory(
 		}));
 	}
 	return Object.freeze(entries);
+}
+
+function isTerminal(manifest: Manifest): boolean {
+	return manifest.state === 'committed' || manifest.state === 'discarded';
 }
 
 async function listManifests(manifests: InventoryPort, projectIds: readonly string[]): Promise<readonly Manifest[]> {
