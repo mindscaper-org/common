@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { raceAbortableRead } from '../../../../foundation/abort-race.ts';
 import type { CaptureFailure, CaptureRuntimeAvailability, CaptureSourceRole } from '../../../framescaper-capture-domain.ts';
 import type { CapturePreviewLease, CapturePreviewSource } from '../../../platform/capture-source-port.ts';
 import type { FramescaperCaptureOriginAuthority } from '../framescaper-capture-origin-guard.ts';
@@ -48,7 +49,7 @@ export function createFramescaperCaptureSessionService<Stream = unknown, Track =
 	let startPromise: Promise<void> | null = null; let stopPromise: Promise<void> | null = null;
 	let recoveryPromise: Promise<void> | null = null;
 	let initializePromise: Promise<void> | null = null; let disposePromise: Promise<void> | null = null;
-	const startupAbort = new AbortController();
+	const lifetimeAbort = new AbortController();
 	const pendingOperations = new Set<Promise<unknown>>();
 	let monitoring = false; let inputGain = 1;
 	let captureGeneration = 0; let disposed = false;
@@ -86,9 +87,9 @@ export function createFramescaperCaptureSessionService<Stream = unknown, Track =
 		assertActive();
 		initializePromise = trackAction(async () => {
 			const startup = await readFramescaperCaptureStartup(
-				options, () => safeCaptureOrigin()?.projectFence.projectId ?? null, startupAbort.signal,
+				options, () => safeCaptureOrigin()?.projectFence.projectId ?? null, lifetimeAbort.signal,
 			);
-			if (!startup || startupAbort.signal.aborted) return;
+			if (!startup || lifetimeAbort.signal.aborted) return;
 			machine.setRuntimeAvailability(startup.availability);
 			if (startup.recovery) restoreRecovery(startup.recovery);
 			notify();
@@ -181,17 +182,15 @@ export function createFramescaperCaptureSessionService<Stream = unknown, Track =
 		await requestPreview(machine.snapshot.requestedRoles, { role, deviceId });
 	}
 	async function refreshDeviceInventory(owner: CapturePreviewLease<Stream, Track>): Promise<void> {
+		const { signal } = lifetimeAbort;
 		try {
-			const inventory = await options.sourcePort.enumerate({
-				signal: new AbortController().signal,
-				permissionGranted: true,
-			});
-			if (previewLease !== owner || machine.snapshot.phase !== 'previewing') return;
+			const inventory = await raceAbortableRead(() => options.sourcePort.enumerate({ signal, permissionGranted: true }), signal);
+			if (signal.aborted || previewLease !== owner || machine.snapshot.phase !== 'previewing') return;
 			devices = Object.freeze(inventory.devices.map((device) => Object.freeze({ ...device })));
 			selectedDeviceIds = selectedCaptureDevices(owner.sources, selectedDeviceIds);
 			notify();
 		} catch {
-			if (previewLease !== owner || machine.snapshot.phase !== 'previewing') return;
+			if (signal.aborted || previewLease !== owner || machine.snapshot.phase !== 'previewing') return;
 			devices = Object.freeze([]);
 			notify();
 		}
@@ -485,7 +484,7 @@ export function createFramescaperCaptureSessionService<Stream = unknown, Track =
 		disposed = true;
 		disposePromise = disposeSession();
 		const reason = new DOMException('Capture controller disposed.', 'AbortError');
-		startupAbort.abort(reason);
+		lifetimeAbort.abort(reason);
 		countdownAbort?.abort(reason);
 		return disposePromise;
 	}
