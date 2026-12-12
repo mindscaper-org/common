@@ -158,6 +158,7 @@ export default function ProjectBinPanel({ controller, snapshot, copy: providedCo
 		await openDesktopWorkspaceFiles({
 			getProjectId: () => controller.getSnapshot().project?.id ?? null,
 		getProjectSessionKey: () => editorProjectEditSessionKey(controller, controller.getSnapshot().project?.id),
+			subscribeProject: listener => controller.subscribe?.(listener),
 			fileService,
 			importFiles,
 		}, 'audio-video', true);

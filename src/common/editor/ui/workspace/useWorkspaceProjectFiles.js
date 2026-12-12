@@ -42,6 +42,7 @@ export function useWorkspaceProjectFiles({ controller, fileService, requestScape
 	const openDesktopFiles = useCallback((purpose, multiple = false, importOptions = {}) => openDesktopWorkspaceFiles({
 		getProjectId: () => controller.getSnapshot().project?.id ?? null,
 		getProjectSessionKey: currentProjectSession,
+		subscribeProject: listener => controller.subscribe?.(listener),
 		fileService, importFiles: importRoutedFiles, openProjectDescriptor: descriptor => openDesktopProjectDescriptor(descriptor, admitFileChoice, importOptions.recoverScape === true),
 	}, purpose, multiple, importOptions), [admitFileChoice, controller, currentProjectSession, fileService, importRoutedFiles, openDesktopProjectDescriptor]);
 	return { recentScapeFiles, openScapeReference, openChosenProjectFile, openDesktopFiles, importRoutedFiles, openDesktopProjectDescriptor };

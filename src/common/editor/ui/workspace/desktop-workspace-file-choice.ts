@@ -3,11 +3,12 @@
 interface WorkspaceFileChoiceRuntime {
 	getProjectId(): string | null;
 	getProjectSessionKey?(): string;
+	subscribeProject?(listener: () => void): (() => void) | undefined;
 	readonly fileService: Readonly<{
 		chooseFiles(request: Readonly<{ purpose: string; multiple: boolean }>): PromiseLike<readonly unknown[]>;
 		withReadDescriptors(
 			descriptors: readonly unknown[],
-			request: Readonly<Record<string, never>>,
+			request: Readonly<{ signal?: AbortSignal }>,
 			consume: (files: readonly File[]) => Promise<number>,
 		): PromiseLike<number>;
 	}>;
@@ -31,11 +32,22 @@ export async function openDesktopWorkspaceFiles(
 		for (const descriptor of descriptors) await openProject(descriptor);
 		return descriptors.length;
 	}
-	return runtime.fileService.withReadDescriptors(descriptors, {}, async files => {
-		// Enter the read owner even after a project switch so it retires the
-		// selected capabilities; only their publication loses admission.
-		if (projectSessionKey() !== sessionKey) return 0;
-		if (files.length) await runtime.importFiles(files, importOptions);
-		return files.length;
-	});
+	const readOwner = new AbortController();
+	const retired = new DOMException('The project changed before the desktop files could be read.', 'AbortError');
+	const retireIfStale = () => { if (projectSessionKey() !== sessionKey) readOwner.abort(retired); };
+	let unsubscribe = runtime.subscribeProject?.(retireIfStale);
+	const stopWatching = () => { const stop = unsubscribe; unsubscribe = undefined; stop?.(); };
+	try {
+		retireIfStale();
+		return await runtime.fileService.withReadDescriptors(descriptors, { signal: readOwner.signal }, async files => {
+			retireIfStale();
+			stopWatching();
+			readOwner.signal.throwIfAborted();
+			if (files.length) await runtime.importFiles(files, importOptions);
+			return files.length;
+		});
+	} catch (error) {
+		if (error === retired) return 0;
+		throw error;
+	} finally { stopWatching(); }
 }

@@ -11,7 +11,7 @@ import { encodeWav } from '../src/common/editor/wav.js';
 import { nativeSidecarFixture } from './helpers/framescaper-native-sidecar-fixture.ts';
 import { framescaperLifetimeController } from './helpers/framescaper-lifetime-controller-fixture.tsx';
 import { assertPcmSamplesEqual } from './helpers/assert-pcm-samples.ts';
-import { deferred } from './helpers/async-test-control.ts';
+import { deferred, remainsPending } from './helpers/async-test-control.ts';
 
 for (const sameId of [false, true]) for (const changeAt of ['unchanged', 'choice', 'read'] as const) test(`desktop media choice retains its original session (${changeAt}; sameId=${sameId})`, async context => {
 	let projectId = 'original';
@@ -29,10 +29,9 @@ for (const sameId of [false, true]) for (const changeAt of ['unchanged', 'choice
 		getProjectSessionKey: () => JSON.stringify([projectId, generation]),
 		fileService: {
 			chooseFiles: () => choice,
-			async withReadDescriptors(descriptors, _request, consume) {
+			async withReadDescriptors(descriptors, request, consume) {
 				assert.deepEqual(descriptors, [{ id: 'native-choice' }]);
-				reads += 1;
-				try { await read; return await consume([file]); }
+				try { request.signal?.throwIfAborted(); reads += 1; await read; return await consume([file]); }
 				finally { releases += 1; }
 			},
 		},
@@ -41,7 +40,7 @@ for (const sameId of [false, true]) for (const changeAt of ['unchanged', 'choice
 	if (changeAt === 'choice') { generation++; projectId = sameId ? 'original' : 'replacement'; }
 	completeChoice([{ id: 'native-choice' }]);
 	await Promise.resolve();
-	assert.equal(reads, 1);
+	assert.equal(reads, changeAt === 'choice' ? 0 : 1);
 	if (changeAt === 'read') { generation++; projectId = sameId ? 'original' : 'replacement'; }
 	completeRead();
 	assert.equal(await operation, changeAt === 'unchanged' ? 1 : 0);
@@ -63,6 +62,54 @@ test('desktop File Open deliberately activates each selected project in order', 
 		importFiles: () => assert.fail('File Open does not import media.'),
 	}, 'project', true);
 	assert.equal(count, 2); assert.deepEqual(opened, ['first', 'second']);
+});
+
+for (const retireAt of ['chooser', 'reading'] as const) test(`workspace media releases a retired desktop selection at ${retireAt}`, async () => {
+	const descriptor = { id: 'media-read', readProfile: 'materialized-v1', url: 'soundscaper-app://read/media-read',
+		name: 'dialogue.wav', mimeType: 'audio/wav', size: 1, originalFile: { id: 'a'.repeat(48), name: 'dialogue.wav' } };
+	const chosen = deferred<readonly [typeof descriptor]>();
+	const reading = deferred<void>();
+	const cancelled: unknown[] = [], readReleases: string[] = [], originalReleases: string[] = [];
+	const listeners = new Set<() => void>();
+	let projectId = 'outgoing';
+	let fetches = 0;
+	let finishBody: () => void = () => undefined;
+	const body = new ReadableStream<Uint8Array>({
+		start(controller) { finishBody = () => { controller.enqueue(Uint8Array.of(1)); controller.close(); }; },
+		pull() { reading.resolve(); },
+		cancel(reason) { cancelled.push(reason); },
+	}, { highWaterMark: 0 });
+	const fileService = createAudioEditorFileService({
+		bridge: { chooseFiles: () => chosen.promise,
+			releaseRead: async (id: string) => { readReleases.push(id); },
+			releaseOriginalFile: async (id: string) => { originalReleases.push(id); } },
+		fetch: async () => {
+			fetches += 1;
+			return new Response(retireAt === 'reading' ? body : Uint8Array.of(1), { headers: { 'Content-Length': '1' } });
+		},
+	});
+	const opening = openDesktopWorkspaceFiles({
+		getProjectId: () => projectId,
+		subscribeProject: listener => { listeners.add(listener); return () => { listeners.delete(listener); }; },
+		fileService,
+		importFiles: () => assert.fail('A retired chooser must never import files.'),
+	}, 'media', true);
+	if (retireAt === 'reading') {
+		chosen.resolve([descriptor]);
+		await reading.promise;
+	}
+	projectId = 'incoming';
+	for (const listener of listeners) listener();
+	if (retireAt === 'chooser') chosen.resolve([descriptor]);
+	const stillReading = retireAt === 'reading' && await remainsPending(opening);
+	if (stillReading && !cancelled.length) finishBody();
+	assert.equal(await opening, 0);
+	assert.equal(stillReading, false);
+	assert.equal(fetches, retireAt === 'reading' ? 1 : 0);
+	assert.equal(cancelled.length, retireAt === 'reading' ? 1 : 0);
+	assert.equal(listeners.size, 0);
+	assert.deepEqual(readReleases, [descriptor.id]);
+	assert.deepEqual(originalReleases, [descriptor.originalFile.id]);
 });
 
 async function actualWorkspaceLifetime(context: test.TestContext): Promise<void> {
