@@ -23,7 +23,7 @@ const TRIM_MEDIA_SDK = /^assets\/esm-[a-z\d_-]+\.js$/iu;
 const TRIM_MEDIA_SDK_WORKER = /^assets\/worker-[a-z\d_-]+\.js$/iu;
 
 /** Prove that application FFmpeg is confined to the browser's dynamic trim-media lease. */
-export function auditBrowserBundleCodecComposition({ root }) {
+export function auditBrowserBundleCodecComposition({ root, includeFileSizes = false }) {
 	if (typeof root !== 'string' || root.trim() === '') {
 		throw new TypeError('A browser bundle root is required.');
 	}
@@ -43,7 +43,12 @@ export function auditBrowserBundleCodecComposition({ root }) {
 			throw new Error(`The browser bundle retains an application-supplied FFmpeg seam: ${name}.`);
 		}
 	}
-	return Object.freeze({ status: 'browser-codec-composition', inspectedFileCount: files.length });
+	const result = { status: 'browser-codec-composition', inspectedFileCount: files.length };
+	if (includeFileSizes) {
+		const fileSizes = Object.freeze(files.map(({ name, size }) => Object.freeze({ name, size })));
+		return Object.freeze({ ...result, fileSizes });
+	}
+	return Object.freeze(result);
 
 	function visit(directory) {
 		const entries = readdirSync(directory, { withFileTypes: true })
@@ -63,7 +68,7 @@ export function auditBrowserBundleCodecComposition({ root }) {
 			const source = INSPECTED_EXTENSIONS.has(extname(name).toLowerCase())
 				? readFileSync(path, 'utf8')
 				: '';
-			files.push(Object.freeze({ name, source }));
+			files.push(Object.freeze({ name, source, size: entryMetadata.size }));
 		}
 	}
 }

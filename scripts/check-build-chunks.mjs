@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 
-import { readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -59,11 +58,11 @@ export function findFontInventoryProblems(
 }
 
 export function checkBuildChunks(directory = buildDirectory) {
-	const codecComposition = auditBrowserBundleCodecComposition({ root: directory });
-	const records = collectFiles(directory)
-		.map((path) => ({
-			path: relative(root, path).split(sep).join('/'),
-			size: statSync(path).size,
+	const codecComposition = auditBrowserBundleCodecComposition({ root: directory, includeFileSizes: true });
+	const records = codecComposition.fileSizes
+		.map(({ name, size }) => ({
+			path: relative(root, join(directory, name)).split(sep).join('/'),
+			size,
 		}))
 		.sort((left, right) => right.size - left.size || left.path.localeCompare(right.path));
 	const javaScriptRecords = records.filter(({ path }) => javaScriptChunkPattern.test(path));
@@ -83,14 +82,6 @@ export function checkBuildChunks(directory = buildDirectory) {
 		`Checked ${javaScriptRecords.length} built JavaScript chunks; largest is ${javaScriptRecords[0].path} at ${javaScriptRecords[0].size.toLocaleString('en-US')} bytes.`,
 	);
 	console.log(`Audited ${codecComposition.inspectedFileCount} browser bundle files for application-supplied FFmpeg.`);
-}
-
-function collectFiles(directory) {
-	return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-		const path = join(directory, entry.name);
-		if (entry.isDirectory()) return collectFiles(path);
-		return entry.isFile() ? [path] : [];
-	});
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) checkBuildChunks();

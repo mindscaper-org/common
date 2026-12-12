@@ -1,12 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import fs from 'node:fs';
+import { mkdir, mkdtemp, rm, truncate, writeFile } from 'node:fs/promises';
+import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import test from 'node:test';
 
-import { checkBuildChunks } from '../scripts/check-build-chunks.mjs';
+import { MAX_JAVASCRIPT_CHUNK_BYTES, checkBuildChunks } from '../scripts/check-build-chunks.mjs';
 import { auditBrowserBundleCodecComposition } from '../scripts/lib/browser-bundle-codec-audit.mjs';
 
 test('browser bundle audit rejects every application-supplied FFmpeg seam', async (context) => {
@@ -111,4 +113,35 @@ test('the production build gate runs the browser codec audit', async (context) =
 		() => checkBuildChunks(root),
 		/browser bundle retains an application-supplied FFmpeg seam/iu,
 	);
+});
+
+test('the production gate uses one filesystem inventory for the codec and byte limits', async (context) => {
+	const root = await mkdtemp(join(tmpdir(), 'soundscaper-browser-codecs-'));
+	context.after(() => rm(root, { recursive: true, force: true }));
+	const assets = join(root, 'assets');
+	const entry = join(assets, 'editor.js');
+	const font = join(assets, 'caption.woff2');
+	await mkdir(assets);
+	await writeFile(entry, 'export const value = 1;');
+	await truncate(entry, MAX_JAVASCRIPT_CHUNK_BYTES + 1);
+	await writeFile(font, 'font');
+
+	const directories = context.mock.method(fs, 'readdirSync');
+	const metadata = context.mock.method(fs, 'lstatSync');
+	const repeats = context.mock.method(fs, 'statSync');
+	syncBuiltinESMExports();
+	context.after(() => {
+		directories.mock.restore();
+		metadata.mock.restore();
+		repeats.mock.restore();
+		syncBuiltinESMExports();
+	});
+
+	assert.throws(() => checkBuildChunks(root), /editor\.js: 500,001 bytes/u);
+	const inventoryCalls = (calls) => calls.map(({ arguments: [path] }) => path)
+		.filter((path) => typeof path === 'string' && (path === root || path.startsWith(`${root}${sep}`)))
+		.map((path) => relative(root, path)).sort();
+	assert.deepEqual(inventoryCalls(directories.mock.calls), ['', 'assets']);
+	assert.deepEqual(inventoryCalls(metadata.mock.calls), ['', 'assets', relative(root, font), relative(root, entry)]);
+	assert.deepEqual(inventoryCalls(repeats.mock.calls), []);
 });
