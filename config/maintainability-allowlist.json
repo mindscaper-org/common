@@ -64,7 +64,6 @@
 		"src/common/editor/staffpad/native/StaffPad/TimeAndPitch.cpp": 559,
 		"src/common/editor/storage.js": 567,
 		"src/common/editor/storage/encoded-capture-spool-repository.ts": 579,
-		"src/common/editor/storage/framescaper-capture-session-creation-repository.ts": 551,
 		"src/common/editor/storage/linked-original-lifecycle-coordinator.ts": 552,
 		"src/common/editor/storage/linked-original-store-service.ts": 600,
 		"src/common/editor/storage/media-asset-write-repository.ts": 577,
