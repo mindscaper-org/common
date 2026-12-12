@@ -12,12 +12,14 @@ export function createFramescaperCaptureClockJournal(
 	function resume(clock: FramescaperCaptureActiveTimeClock, session: FramescaperCaptureDurableSession, atMs: number) {
 		const snapshot = clock.resume(atMs);
 		const span = snapshot.pauseSpans.at(-1)!;
-		pending = span.durationMs > 0 ? durable.recordPauseSpan(session, {
-			startMicroseconds: Math.round((span.startedAtMs - snapshot.startedAtMs) * 1000),
-			endMicroseconds: Math.round((span.endedAtMs - snapshot.startedAtMs) * 1000),
-		}).then(next => { setSession(next); }) : Promise.resolve();
+		const startMicroseconds = Math.round((span.startedAtMs - snapshot.startedAtMs) * 1000);
+		const endMicroseconds = Math.round((span.endedAtMs - snapshot.startedAtMs) * 1000);
+		const excludedPauseUs = endMicroseconds - startMicroseconds;
+		pending = excludedPauseUs > 0
+			? durable.recordPauseSpan(session, { startMicroseconds, endMicroseconds }).then(next => { setSession(next); })
+			: Promise.resolve();
 		void pending.catch(() => undefined);
-		return { settled: pending, activeTimeUs: snapshot.activeTimeUs, excludedPauseUs: Math.round(span.durationMs * 1000) };
+		return { settled: pending, activeTimeUs: snapshot.activeTimeUs, excludedPauseUs };
 	}
 	return Object.freeze({ resume, settled: () => pending,
 		async start(clock: FramescaperCaptureActiveTimeClock, session: FramescaperCaptureDurableSession, atMs: number,

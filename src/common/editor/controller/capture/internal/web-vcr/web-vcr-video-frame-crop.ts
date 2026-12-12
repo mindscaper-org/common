@@ -70,10 +70,7 @@ export function createWebVcrCroppedVideoTrack(options: Readonly<{
 	readonly runtime: WebVcrVideoFrameCropRuntime;
 	onError(error: unknown): void;
 }>): Readonly<WebVcrCroppedVideoTrack> {
-	const processor = new options.runtime.MediaStreamTrackProcessor({ track: options.source });
-	const generator = new options.runtime.MediaStreamTrackGenerator({ kind: 'video' });
-	const reader = processor.readable.getReader();
-	const writer = generator.writable.getWriter();
+	const { reader, generator, writer } = openCropPipeline(options.runtime, options.source);
 	const controller = new AbortController();
 	let disposePromise: Promise<void> | null = null;
 	let resolveFirst!: (value: Readonly<{
@@ -86,6 +83,7 @@ export function createWebVcrCroppedVideoTrack(options: Readonly<{
 		readonly outputSize: Readonly<WebVcrDimensions>;
 	}>>((resolve, reject) => { resolveFirst = resolve; rejectFirst = reject; });
 	let firstSize: Readonly<WebVcrDimensions> | null = null;
+	let pixelCrop: ReturnType<typeof mapWebVcrCropToEvenFramePixels>['pixelCrop'] | null = null;
 	let firstSettled = false;
 	const pump = pumpFrames().catch((error: unknown) => {
 		if (!firstSettled) { firstSettled = true; rejectFirst(error); }
@@ -111,26 +109,27 @@ export function createWebVcrCroppedVideoTrack(options: Readonly<{
 			if (!frame) throw new Error('Web VCR crop processor returned an empty frame.');
 			let output: WebVcrOutputVideoFrame | null = null;
 			try {
-				const inputSize = Object.freeze({ width: frame.codedWidth, height: frame.codedHeight });
-				if (!firstSize) firstSize = inputSize;
-				else if (firstSize.width !== inputSize.width || firstSize.height !== inputSize.height) {
+				controller.signal.throwIfAborted();
+				firstSize ??= Object.freeze({ width: frame.codedWidth, height: frame.codedHeight });
+				if (firstSize.width !== frame.codedWidth || firstSize.height !== frame.codedHeight) {
 					throw new Error('Web VCR capture surface dimensions changed during recording.');
 				}
-				const frozen = mapWebVcrCropToEvenFramePixels(options.crop, firstSize);
+				pixelCrop ??= mapWebVcrCropToEvenFramePixels(options.crop, firstSize).pixelCrop;
 				output = new options.runtime.VideoFrame(frame, {
-					visibleRect: frozen.pixelCrop,
-					displayWidth: frozen.pixelCrop.width,
-					displayHeight: frozen.pixelCrop.height,
+					visibleRect: pixelCrop,
+					displayWidth: pixelCrop.width,
+					displayHeight: pixelCrop.height,
 					timestamp: frame.timestamp,
 					...(frame.duration === null || frame.duration === undefined ? {} : { duration: frame.duration }),
 				});
 				await writer.write(output);
+				controller.signal.throwIfAborted();
 				if (!firstSettled) {
 					firstSettled = true;
 					resolveFirst(Object.freeze({
 						inputSize: firstSize,
 						outputSize: Object.freeze({
-							width: frozen.pixelCrop.width, height: frozen.pixelCrop.height,
+							width: pixelCrop.width, height: pixelCrop.height,
 						}),
 					}));
 				}
@@ -139,19 +138,42 @@ export function createWebVcrCroppedVideoTrack(options: Readonly<{
 				try { frame.close(); } catch { /* A revoked processor may already close the frame. */ }
 			}
 		}
+		controller.signal.throwIfAborted();
 		await writer.close();
 		if (!firstSettled) throw new Error('Web VCR video ended before the first captured frame.');
+		throw new Error('Web VCR video ended unexpectedly.');
 	}
 
 	async function disposePipeline(reason: unknown): Promise<void> {
 		controller.abort(reason);
 		await Promise.allSettled([
-			Promise.resolve(reader.cancel(reason)),
-			Promise.resolve(writer.abort(reason)),
+			Promise.resolve().then(() => reader.cancel(reason)),
+			Promise.resolve().then(() => writer.abort(reason)),
 		]);
 		await pump;
-		try { generator.stop(); } catch { /* Generator teardown is idempotent. */ }
+		stopGenerator(generator);
 		try { reader.releaseLock(); } catch { /* The stream may already be detached. */ }
 		try { writer.releaseLock(); } catch { /* The stream may already be detached. */ }
 	}
+}
+
+function openCropPipeline(runtime: WebVcrVideoFrameCropRuntime, source: BrowserCaptureTrack) {
+	const processor = new runtime.MediaStreamTrackProcessor({ track: source });
+	const reader = processor.readable.getReader();
+	let generator: WebVcrTrackGenerator | null = null;
+	try {
+		generator = new runtime.MediaStreamTrackGenerator({ kind: 'video' });
+		const writer = generator.writable.getWriter();
+		return { reader, generator, writer };
+	} catch (error) {
+		stopGenerator(generator);
+		void Promise.resolve().then(() => reader.cancel(error)).catch(() => undefined).finally(() => {
+			try { reader.releaseLock(); } catch { /* The stream may already be detached. */ }
+		});
+		throw error;
+	}
+}
+
+function stopGenerator(generator: WebVcrTrackGenerator | null): void {
+	try { generator?.stop(); } catch { /* Generator teardown is idempotent. */ }
 }

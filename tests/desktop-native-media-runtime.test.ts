@@ -41,9 +41,13 @@ test('an authenticated payload self-tests before a default two-worker pool accep
 	const fixture = await runtimeFixture();
 	try {
 		let spawns = 0;
+		let payloadReads = 0;
 		const runtime = await startFramescaperNativeMediaRuntime({
 			location: fixture.location,
-			payloadPorts: fixture.payloadPorts,
+			payloadPorts: { ...fixture.payloadPorts, readFile: async (path) => {
+				payloadReads += 1;
+				return fixture.payloadPorts.readFile(path);
+			} },
 			runHostSelfTest: async () => SELF_TEST,
 			runSelectedV20RenderSelfTest: async () => SELECTED_V20_RENDER_SELF_TEST,
 			runSelectedV28V14RenderSelfTest: async () => SELECTED_V28_V14_RENDER_SELF_TEST,
@@ -59,12 +63,14 @@ test('an authenticated payload self-tests before a default two-worker pool accep
 		);
 		assert.deepEqual(runtime.selectedV28V14RenderSelfTestResult(), SELECTED_V28_V14_RENDER_SELF_TEST);
 		assert.equal(spawns, 2, 'every default-pool worker negotiates its isolated self-test before availability');
+		const readyReads = payloadReads;
 		assert.deepEqual(await runtime.runJob({
 			kind: 'probe-video-source',
 			grant: {
 				mediaPath: '/media/source.mov', mediaBytes: 10, identity: { dev: 1, ino: 2 },
 			},
 		}), { probed: true });
+		assert.equal(payloadReads, readyReads, 'the first command reuses the authenticated process without rereading its payload');
 		assert.equal(spawns, 2, 'work reuses the already verified supervised utility process');
 		assert.equal(runtime.dispose(), true);
 		assert.equal(runtime.dispose(), false);

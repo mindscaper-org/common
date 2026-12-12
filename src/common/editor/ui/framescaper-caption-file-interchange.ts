@@ -57,9 +57,11 @@ export async function openFramescaperCaptionSidecarFile(input: Readonly<{
 			throw new Error('Desktop caption file selection is unavailable.');
 		}
 		const descriptors = await service.chooseFiles({ purpose: 'labels', multiple: false });
-		throwIfAborted(input.signal);
 		const descriptor = descriptors[0];
-		if (descriptor === undefined) return null;
+		if (descriptor === undefined) {
+			throwIfAborted(input.signal);
+			return null;
+		}
 		return withFramescaperSidecarFile(service, descriptor, input.signal, async (file) =>
 			await openFramescaperCaptionSidecarFile({ file, ...(input.signal ? { signal: input.signal } : {}) }));
 	}
@@ -76,7 +78,8 @@ export async function openFramescaperCaptionSidecarFile(input: Readonly<{
 		text = format === 'imsc1.1' ? decodeCaptionXmlFile(bytes) : decodeLabelInputText(bytes, format === 'srt');
 	} catch (error) {
 		throwIfAborted(input.signal);
-		throw new TypeError('The caption sidecar must be strict UTF-8.', { cause: error });
+		throw new TypeError(format === 'imsc1.1' ? 'The XML caption sidecar has an invalid text encoding.'
+			: 'The caption sidecar must be strict UTF-8.', { cause: error });
 	}
 	throwIfAborted(input.signal);
 	return Object.freeze({ format, fileName, text });

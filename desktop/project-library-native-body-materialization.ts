@@ -121,6 +121,7 @@ export async function materializeProjectLibraryNativeBody(
 	if (signal !== undefined && !(signal instanceof AbortSignal)) {
 		throw new TypeError('Native body materialization received an invalid cancellation signal.');
 	}
+	throwIfAborted(signal);
 	const before = await lstat(source);
 	if (!before.isFile() || before.isSymbolicLink() || before.size !== identity.byteLength) {
 		throw new Error('The managed project body changed type or length.');
@@ -132,6 +133,7 @@ export async function materializeProjectLibraryNativeBody(
 		const opened = await input.stat();
 		if (!opened.isFile() || opened.dev !== before.dev || opened.ino !== before.ino
 			|| opened.size !== identity.byteLength) throw new Error('The managed project body changed identity.');
+		throwIfAborted(signal);
 		output = await open(destination, 'wx', 0o600);
 		const hash = createHash('sha256');
 		for (let offset = 0; offset < identity.byteLength;) {
@@ -151,11 +153,14 @@ export async function materializeProjectLibraryNativeBody(
 		throwIfAborted(signal);
 		if (hash.digest('hex') !== identity.sha256) throw new Error('The managed project body changed digest.');
 		await output.sync();
+		throwIfAborted(signal);
 		return Object.freeze({ byteLength: identity.byteLength, sha256: identity.sha256 });
 	} catch (error) {
-		await output?.close().catch(() => undefined);
-		output = null;
-		await unlink(destination).catch(() => undefined);
+		if (output !== null) {
+			await output.close().catch(() => undefined);
+			output = null;
+			await unlink(destination).catch(() => undefined);
+		}
 		throw error;
 	} finally {
 		chunk.fill(0);

@@ -13,16 +13,13 @@ export async function findFramescaperCaptureRecovery(
 	currentProjectId: string | null,
 	projectInventory?: (() => PromiseLike<readonly string[]> | readonly string[]) | null,
 ): Promise<FramescaperCaptureDurableSession | null> {
-	const projectIds = currentProjectId === null ? [] : [projectId(currentProjectId)];
+	const projectIds = new Set(currentProjectId === null ? [] : [projectId(currentProjectId)]);
 	if (projectInventory) {
 		const inventory = await projectInventory();
 		if (!Array.isArray(inventory) || inventory.length > MAXIMUM_RECOVERY_PROJECTS) {
 			throw new RangeError('Framescaper capture recovery project inventory is invalid.');
 		}
-		for (const value of inventory) {
-			const id = projectId(value);
-			if (!projectIds.includes(id)) projectIds.push(id);
-		}
+		for (const value of inventory) projectIds.add(projectId(value));
 	}
 	let recovery: FramescaperCaptureDurableSession | null = null;
 	for (const id of projectIds) {

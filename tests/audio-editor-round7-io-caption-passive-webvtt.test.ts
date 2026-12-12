@@ -34,3 +34,10 @@ test('the Caption Tracks file importer accepts WebVTT space and tab timing separ
 	assert.equal(imported.track.cues[0]?.startFrame, 4800);
 	assert.equal(imported.track.cues[0]?.endFrame, 24000);
 });
+
+test('the Caption Tracks importer refuses segment timestamp maps that would require rebasing', () => {
+	const mapped = 'WEBVTT\nX-TIMESTAMP-MAP=LOCAL:00:00:00.000,MPEGTS:900000\n\n00:00.100 --> 00:00.500\nHello there.\n';
+	assert.throws(() => importVideoCaptionTrackV1(mapped, OPTIONS), {
+		code: 'UNSUPPORTED_CONSTRUCT', message: /X-TIMESTAMP-MAP/u,
+	});
+});

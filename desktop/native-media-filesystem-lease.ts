@@ -47,9 +47,44 @@ export interface NativeMediaDirectoryLease {
 	close(): Promise<void>;
 }
 
+export function nativeMediaHardLinksUnsupported(error: unknown): boolean {
+	return Boolean(error && typeof error === 'object' && 'code' in error
+		&& ['EPERM', 'ENOTSUP', 'EOPNOTSUPP', 'EXDEV'].includes(String(error.code)));
+}
+
 export async function acquireNativeMediaFileLease(
 	request: NativeMediaFileAuthentication,
 ): Promise<NativeMediaFileLease> {
+	const { handle, opened } = await openRequestedFile(request);
+	try {
+		const sha256 = await digestStableHandle(handle, opened, request.signal);
+		if (request.sha256 !== undefined && sha256 !== request.sha256) throw invalidFile();
+		assertStableFile(opened, await lstat(request.path));
+		return new HeldFileLease(request.path, handle, opened, sha256);
+	} catch (error) {
+		await handle.close().catch(() => undefined);
+		throw error;
+	}
+}
+
+/** Hash the same bytes and handle used to read a bounded native control file. */
+export async function readAuthenticatedNativeMediaFile(
+	request: NativeMediaFileAuthentication,
+): Promise<Readonly<{ bytes: Buffer; authenticated: Readonly<NativeMediaAuthenticatedFile> }>> {
+	const { handle, opened } = await openRequestedFile(request);
+	try {
+		const bytes = Buffer.allocUnsafe(opened.size);
+		const sha256 = await digestStableHandle(handle, opened, request.signal, bytes);
+		if (request.sha256 !== undefined && sha256 !== request.sha256) throw invalidFile();
+		assertStableFile(opened, await lstat(request.path));
+		const authenticated = Object.freeze({ byteLength: bytes.byteLength, sha256, identity: identityOf(opened) });
+		return Object.freeze({ bytes, authenticated });
+	} finally { await handle.close(); }
+}
+
+async function openRequestedFile(
+	request: NativeMediaFileAuthentication,
+): Promise<Readonly<{ handle: FileHandle; opened: Stats }>> {
 	assertFileBound(request);
 	request.signal?.throwIfAborted();
 	const before = await lstat(request.path);
@@ -59,10 +94,7 @@ export async function acquireNativeMediaFileLease(
 		const opened = await handle.stat();
 		assertSameFile(before, opened);
 		assertRequestedFile(opened, request);
-		const sha256 = await digestStableHandle(handle, opened, request.signal);
-		if (request.sha256 !== undefined && sha256 !== request.sha256) throw invalidFile();
-		assertSameFile(opened, await lstat(request.path));
-		return new HeldFileLease(request.path, handle, opened, sha256);
+		return { handle, opened };
 	} catch (error) {
 		await handle.close().catch(() => undefined);
 		throw error;
@@ -182,17 +214,22 @@ class HeldDirectoryLease implements NativeMediaDirectoryLease {
 	}
 }
 
-async function digestStableHandle(handle: FileHandle, expected: Stats, signal?: AbortSignal): Promise<string> {
+async function digestStableHandle(
+	handle: FileHandle, expected: Stats, signal?: AbortSignal, destination?: Buffer,
+): Promise<string> {
 	const before = await handle.stat();
 	assertStableFile(expected, before);
 	const hash = createHash('sha256');
-	const buffer = Buffer.allocUnsafe(16 * 1024 * 1024);
+	const chunkSize = Math.min(16 * 1024 * 1024, expected.size);
+	const buffer = destination ?? Buffer.allocUnsafe(chunkSize);
 	let offset = 0;
-	for (;;) {
+	while (offset < expected.size) {
 		signal?.throwIfAborted();
-		const read = await handle.read(buffer, 0, buffer.byteLength, offset);
-		if (read.bytesRead === 0) break;
-		hash.update(buffer.subarray(0, read.bytesRead));
+		const length = Math.min(chunkSize, expected.size - offset);
+		const start = destination === undefined ? 0 : offset;
+		const read = await handle.read(buffer, start, length, offset);
+		if (read.bytesRead === 0) throw invalidFile();
+		hash.update(buffer.subarray(start, start + read.bytesRead));
 		offset += read.bytesRead;
 	}
 	const after = await handle.stat();

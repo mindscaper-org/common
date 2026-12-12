@@ -39,3 +39,22 @@ for (const length of ['short', 'two-chunks'] as const) test(`a ${length} camera 
 	assert.equal(metrics.snapshot[0]?.currentDriftUs.value, 0);
 	await recorder.dispose();
 });
+
+test('a first BlobEvent flushed at stop does not count the time spent paused', async () => {
+	let now = 0;
+	const packets: CaptureEncodedVideoPacket[] = [];
+	const recorder = createFramescaperBrowserVideoRecorder({
+		MediaRecorder: NativeTimecodeRecorder, stream: {}, sessionId: 'session', streamId: 'camera',
+		role: 'camera', selectedMimeType: 'video/webm', receiptTime: () => now,
+		onPacket: packet => { packets.push(packet); },
+	});
+
+	recorder.start();
+	now = 200;
+	assert.equal(recorder.pause(), true);
+	now = 5_000;
+	const stopped = recorder.stop();
+	recorder.mediaRecorder.emit(0);
+	await stopped;
+	assert.deepEqual(packets.map(({ durationUs, receiptTimeMs }) => [durationUs, receiptTimeMs]), [[200_000, 5_000]]);
+});

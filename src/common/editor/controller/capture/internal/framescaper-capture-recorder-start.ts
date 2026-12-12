@@ -30,10 +30,10 @@ export function createFramescaperCaptureRecorderStartFence(): FramescaperCapture
 			isActive: () => boolean,
 		) {
 			for (const { recorder } of recorders) {
-				if (!isActive()) {
-					throw new DOMException('Capture recorder startup was interrupted.', 'AbortError');
-				}
-				const operation = Promise.resolve().then(() => recorder.start(activeTimeUs));
+				const operation = Promise.resolve().then(() => {
+					if (!isActive()) throw new DOMException('Capture recorder startup was interrupted.', 'AbortError');
+					return recorder.start(activeTimeUs);
+				});
 				pending = operation;
 				try { await operation; }
 				finally { if (pending === operation) pending = null; }

@@ -62,14 +62,13 @@ export async function digestImageSequencePath(
 	try {
 		const value = await handle.stat();
 		if (!value.isFile()) throw new Error('The durable image-sequence asset is not regular.');
+		const bytes = Buffer.allocUnsafe(Math.min(NATIVE_MEDIA_IMAGE_SEQUENCE_PACK_MAXIMUM_CHUNK_BYTES, value.size));
 		while (offset < value.size) {
-			const bytes = new Uint8Array(Math.min(
-				NATIVE_MEDIA_IMAGE_SEQUENCE_PACK_MAXIMUM_CHUNK_BYTES, value.size - offset,
-			));
-			const result = await handle.read(bytes, 0, bytes.byteLength, offset);
-			if (result.bytesRead !== bytes.byteLength) throw new Error('The durable image-sequence read was short.');
-			digest.update(bytes);
-			offset += bytes.byteLength;
+			const length = Math.min(bytes.byteLength, value.size - offset);
+			const { bytesRead } = await handle.read(bytes, 0, length, offset);
+			if (bytesRead === 0) throw new Error('The durable image-sequence read was short.');
+			digest.update(bytes.subarray(0, bytesRead));
+			offset += bytesRead;
 		}
 		return Object.freeze({ digest: digest.digest('hex'), length: value.size });
 	} finally { await handle.close(); }
@@ -81,8 +80,12 @@ export async function readImageSequenceRange(
 	length: number,
 ): Promise<Uint8Array> {
 	const bytes = new Uint8Array(length);
-	const result = await handle.read(bytes, 0, length, offset);
-	if (result.bytesRead !== length) throw new Error('The durable source-pack range read was short.');
+	let read = 0;
+	while (read < length) {
+		const { bytesRead } = await handle.read(bytes, read, length - read, offset + read);
+		if (bytesRead === 0) throw new Error('The image-sequence range read was short.');
+		read += bytesRead;
+	}
 	return bytes;
 }
 

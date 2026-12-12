@@ -38,7 +38,8 @@ export function createFramescaperCaptureActiveTimeClock(
 	let lastObservedAtMs = normalizedStart;
 	let currentPauseStartedAtMs: number | null = initiallyPaused ? normalizedStart : null;
 	let stoppedAtMs: number | null = null;
-	const pauseSpans: CapturePauseSpan[] = [];
+	let pauseSpans: readonly Readonly<CapturePauseSpan>[] = Object.freeze([]);
+	let completedPausedTimeMs = 0;
 
 	function observe(value: number, action: string): number {
 		const observedAtMs = finiteNonNegativeTime(value, `Capture clock ${action} time`);
@@ -55,15 +56,11 @@ export function createFramescaperCaptureActiveTimeClock(
 
 	function createSnapshot(requestedAtMs: number): Readonly<CaptureActiveTimeSnapshot> {
 		const effectiveObservedAtMs = stoppedAtMs ?? requestedAtMs;
-		const completePausedTimeMs = pauseSpans.reduce(
-			(total, span) => total + span.durationMs,
-			0,
-		);
 		const openPausedTimeMs = currentPauseStartedAtMs === null
 			? 0
 			: effectiveObservedAtMs - currentPauseStartedAtMs;
 		const wallTimeMs = effectiveObservedAtMs - normalizedStart;
-		const pausedTimeMs = completePausedTimeMs + openPausedTimeMs;
+		const pausedTimeMs = completedPausedTimeMs + openPausedTimeMs;
 		const activeTimeMs = wallTimeMs - pausedTimeMs;
 		const activeTimeUs = millisecondsToSafeMicroseconds(activeTimeMs);
 		return Object.freeze({
@@ -75,15 +72,17 @@ export function createFramescaperCaptureActiveTimeClock(
 			activeTimeMs,
 			activeTimeUs,
 			paused: currentPauseStartedAtMs !== null,
-			pauseSpans: Object.freeze(pauseSpans.map((span) => Object.freeze({ ...span }))),
+			pauseSpans,
 		});
 	}
 
 	function activeTimeUsAt(receivedAtMs: number): number {
 		const received = finiteNonNegativeTime(receivedAtMs, 'Capture receipt time');
 		const at = Math.max(normalizedStart, Math.min(received, stoppedAtMs ?? received));
-		const pausedMs = pauseSpans.reduce((total, span) => total + Math.max(0, Math.min(at, span.endedAtMs) - span.startedAtMs), 0)
-			+ (currentPauseStartedAtMs === null ? 0 : Math.max(0, at - currentPauseStartedAtMs));
+		const completedMs = at >= (pauseSpans.at(-1)?.endedAtMs ?? normalizedStart)
+			? completedPausedTimeMs
+			: pauseSpans.reduce((total, span) => total + Math.max(0, Math.min(at, span.endedAtMs) - span.startedAtMs), 0);
+		const pausedMs = completedMs + (currentPauseStartedAtMs === null ? 0 : Math.max(0, at - currentPauseStartedAtMs));
 		return millisecondsToSafeMicroseconds(at - normalizedStart - pausedMs);
 	}
 
@@ -103,12 +102,7 @@ export function createFramescaperCaptureActiveTimeClock(
 		assertRunning();
 		if (currentPauseStartedAtMs === null) throw new Error('Capture clock is not paused.');
 		const normalizedResume = observe(resumedAtMs, 'resume');
-		pauseSpans.push(Object.freeze({
-			startedAtMs: currentPauseStartedAtMs,
-			endedAtMs: normalizedResume,
-			durationMs: normalizedResume - currentPauseStartedAtMs,
-		}));
-		currentPauseStartedAtMs = null;
+		closePause(currentPauseStartedAtMs, normalizedResume);
 		return createSnapshot(normalizedResume);
 	}
 
@@ -116,15 +110,17 @@ export function createFramescaperCaptureActiveTimeClock(
 		assertRunning();
 		const normalizedStop = observe(value, 'stop');
 		if (currentPauseStartedAtMs !== null) {
-			pauseSpans.push(Object.freeze({
-				startedAtMs: currentPauseStartedAtMs,
-				endedAtMs: normalizedStop,
-				durationMs: normalizedStop - currentPauseStartedAtMs,
-			}));
-			currentPauseStartedAtMs = null;
+			closePause(currentPauseStartedAtMs, normalizedStop);
 		}
 		stoppedAtMs = normalizedStop;
 		return createSnapshot(normalizedStop);
+	}
+
+	function closePause(startedAtMs: number, endedAtMs: number): void {
+		const durationMs = endedAtMs - startedAtMs;
+		pauseSpans = Object.freeze([...pauseSpans, Object.freeze({ startedAtMs, endedAtMs, durationMs })]);
+		completedPausedTimeMs += durationMs;
+		currentPauseStartedAtMs = null;
 	}
 
 	return Object.freeze({ snapshot, activeTimeUsAt, pause, resume, stop });

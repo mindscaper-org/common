@@ -32,3 +32,13 @@ test('normal Title right edge restores an earlier trim and clamps at its authore
 	assert.equal(minimum.sequenceFrameCount, 1);
 	assert.equal(minimum.sourceFrameCount, 1);
 });
+
+test('a left trim on a conformed title preserves its right edge at source EOF', () => {
+	const conformed = normalizeVideoGeneratorClipV1({ ...original, sequenceFrameCount: 3, sourceFrameCount: 2 });
+	const trimmed = prepareTimelineGeneratorTrim(clock, conformed, { frameCount: 2 }, { timelineStartFrame: 1_600 });
+
+	assert.equal(trimmed.sequenceStartFrame, 1);
+	assert.equal(trimmed.sequenceFrameCount, 2);
+	assert.equal(trimmed.sourceInFrame, 1);
+	assert.equal(trimmed.sourceFrameCount, 1);
+});

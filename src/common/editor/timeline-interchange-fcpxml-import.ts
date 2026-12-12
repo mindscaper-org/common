@@ -37,7 +37,7 @@ export function parseFcpxmlTimeline(text: string): TimelineInterchangeDocument {
 	const media = new Map<string, TimelineInterchangeMedia>();
 	const tracks = new Map<string, { id: string; name: string; kind: 'audio' | 'video'; clips: TimelineInterchangeClip[] }>();
 	let visited = 0;
-	let lastSpineGapEnd: Rational = ZERO;
+	let lastSpineItemEnd: Rational = ZERO;
 	const walk = (container: XmlElement, parentSourceStart: Rational, depth: number, inheritedLane: string, parentRanges: FcpxmlImportRanges, ancestorWindows: FcpxmlImportWindows, inheritedAudio: FcpxmlAudioComponentState = null): void => {
 		if (depth > TIMELINE_INTERCHANGE_MAXIMUM_DEPTH) throw new RangeError('FCPXML nesting depth limit exceeded.');
 		let cursor = parentSourceStart;
@@ -68,18 +68,16 @@ export function parseFcpxmlTimeline(text: string): TimelineInterchangeDocument {
 			const lane = node.attributes.lane ?? inheritedLane;
 			const windows = fcpxmlChildWindows(ancestorWindows, parentRanges, !node.attributes.lane || node.attributes.lane === '0');
 			if (!node.attributes.lane || node.attributes.lane === '0') cursor = addRationals(offset, duration);
-			if (depth === 0 && node.name === 'gap') lastSpineGapEnd = laterTime(lastSpineGapEnd, addRationals(timelineStart, duration));
+			if (depth === 0) lastSpineItemEnd = laterTime(lastSpineItemEnd, addRationals(timelineStart, duration));
 			if (node.attributes.enabled === '0') {
 				issues.push(timelineImportIssue('fcpxml', 'disabled-clip-omitted', 'A disabled FCPXML item is omitted; its duration remains a gap.'));
 				continue;
 			}
 			if (node.name === 'asset-clip' || node.name === 'audio' || node.name === 'video') {
 				if (!asset || asset.name !== 'asset') throw new ReferenceError('FCPXML clip references a missing asset resource.');
-				const kinds: ('audio' | 'video')[] = [];
-				const enabled = node.attributes.srcEnable ?? 'all';
-				if (node.name !== 'audio' && enabled !== 'audio' && asset.attributes.hasVideo !== '0' && (asset.attributes.hasVideo === '1' || node.name === 'video')) kinds.push('video');
-				if (node.name !== 'video' && enabled !== 'video' && asset.attributes.hasAudio !== '0' && (asset.attributes.hasAudio === '1' || node.name === 'audio')) kinds.push('audio');
-				if (!kinds.length) kinds.push(Number(lane) < 0 ? 'audio' : 'video');
+				const kinds = assetClipKinds(node, asset, lane);
+				if (!kinds.length) issues.push(timelineImportIssue('fcpxml', 'source-stream-omitted',
+					'The FCPXML item selects a source stream that the asset does not contain.'));
 				const assetStart = xmlTime(asset.attributes.start ?? '0s');
 				for (const kind of kinds) {
 					if (kind === 'audio' && audioState === 'omitted') continue;
@@ -121,7 +119,7 @@ export function parseFcpxmlTimeline(text: string): TimelineInterchangeDocument {
 	if (!spine) throw new TypeError('FCPXML sequence has no spine.');
 	const sequenceWindow = { start: ZERO, ...(sequence.attributes.duration ? { end: xmlTime(sequence.attributes.duration) } : {}) };
 	walk(spine, origin, 0, '0', { audio: { start: ZERO }, video: { start: ZERO } }, { audio: sequenceWindow, video: sequenceWindow });
-	const sequenceEnd = sequenceWindow.end ?? lastSpineGapEnd;
+	const sequenceEnd = sequenceWindow.end ?? lastSpineItemEnd;
 	if (sequenceEnd.num > 0) {
 		let retainedEnd = ZERO as Rational;
 		for (const track of tracks.values()) for (const clip of track.clips) retainedEnd = laterTime(retainedEnd, addRationals(clip.start, clip.duration));
@@ -131,6 +129,18 @@ export function parseFcpxmlTimeline(text: string): TimelineInterchangeDocument {
 	return { format: 'fcpxml', title: project?.attributes.name ?? 'FCPXML timeline', sampleRate, rate,
 		dropFrame: sequence.attributes.tcFormat === 'DF', startFrameCount,
 		tracks: nativeInterchangePictureOrder([...tracks.values()], (a, b) => Number(b.id.split(':')[1]) - Number(a.id.split(':')[1])) as TimelineInterchangeTrack[], media: [...media.values()], issues };
+}
+
+function assetClipKinds(node: XmlElement, asset: XmlElement, lane: string): ('video' | 'audio')[] {
+	const selected = node.name === 'asset-clip' ? node.attributes.srcEnable ?? 'all' : node.name;
+	const { hasVideo, hasAudio } = asset.attributes;
+	if (selected === 'video') return hasVideo === '0' ? [] : ['video'];
+	if (selected === 'audio') return hasAudio === '0' ? [] : ['audio'];
+	const known: ('video' | 'audio')[] = [];
+	if (hasVideo === '1') known.push('video');
+	if (hasAudio === '1') known.push('audio');
+	if (known.length || (hasVideo === '0' && hasAudio === '0')) return known;
+	return hasVideo === '0' || (hasAudio !== '0' && Number(lane) < 0) ? ['audio'] : ['video'];
 }
 
 function laterTime(first: Rational, second: Rational): Rational { return compareRationals(first, second) >= 0 ? first : second; }

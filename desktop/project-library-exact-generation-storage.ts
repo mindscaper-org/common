@@ -2,7 +2,7 @@
 
 import { randomBytes } from 'node:crypto';
 import { lstatSync, readFileSync, unlinkSync } from 'node:fs';
-import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, open, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import { setImmediate } from 'node:timers/promises';
@@ -22,7 +22,7 @@ import type { FramescaperDesktopProjectLibraryExactGenerationConfiguration } fro
 import { assertDesktopExpectedProjectDocument, DesktopProjectWriteFenceConflict } from './project-library-write-fence.ts';
 import { withProjectLibraryImmediateTransaction } from './project-library-immediate-transaction.ts';
 import {
-	concatenateFramescaperDesktopProjectLibraryChunks as concatenate,
+	digestFramescaperDesktopProjectLibraryChunks as digestChunks,
 	framescaperDesktopProjectLibraryClosedRecord as closedRecord,
 	framescaperDesktopProjectLibraryDenseArray as denseArray,
 	framescaperDesktopProjectLibraryDigest as digest,
@@ -305,12 +305,12 @@ export async function persistFramescaperDesktopExactPublication(
 				continue;
 			} catch (error) {
 				if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
-				const bodyBytes = concatenate(publication.chunks[index]!, body.byteLength);
-				if (sha256(bodyBytes) !== body.sha256) {
+				const bodyChunks = publication.chunks[index]!;
+				if (digestChunks(bodyChunks, body.byteLength) !== body.sha256) {
 					throw new Error(`${configuration.label} publication body digest changed`);
 				}
 				const temporary = `${final}.tmp-${randomBytes(8).toString('hex')}`;
-				await writeFile(temporary, bodyBytes, { mode: 0o600, flag: 'wx' });
+				const file = await open(temporary, 'wx', 0o600);
 				temporaryBodies.push({
 					temporary, final,
 					journal: Object.freeze({
@@ -319,6 +319,8 @@ export async function persistFramescaperDesktopExactPublication(
 						storageKey: body.storageKey,
 					}),
 				});
+				try { await writeFile(file, bodyChunks); }
+				finally { await file.close(); }
 			}
 		}
 		if (temporaryBodies.length > 0) await lifecycle?.preparePublicationBodies(

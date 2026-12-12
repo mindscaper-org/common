@@ -110,10 +110,18 @@ export function createFramescaperBrowserVideoRecorder<Recorder extends Framescap
 	let failureReported = false;
 	let stopPromise: Promise<void> | null = null;
 	let disposePromise: Promise<void> | null = null;
+	let resolveNativeStop!: () => void;
+	const nativeStop = new Promise<void>((resolve) => { resolveNativeStop = resolve; });
 
-	recorder.ondataavailable = (event) => { void enqueue(event); };
+	recorder.ondataavailable = (event) => { enqueue(event); };
 	recorder.onerror = (event) => {
 		fail(event.error ?? new Error('The capture video encoder failed.'));
+	};
+	recorder.onstop = () => {
+		resolveNativeStop();
+		if (state === 'recording' || state === 'paused') {
+			fail(new Error('The capture video track ended unexpectedly.'));
+		}
 	};
 
 	function start(originValue = 0): void {
@@ -126,6 +134,7 @@ export function createFramescaperBrowserVideoRecorder<Recorder extends Framescap
 	function pause(): boolean {
 		if (state !== 'recording') return false;
 		recorder.pause();
+		clock.pause();
 		state = 'paused';
 		return true;
 	}
@@ -148,16 +157,7 @@ export function createFramescaperBrowserVideoRecorder<Recorder extends Framescap
 			return stopPromise;
 		}
 		state = failure ? 'failed' : 'stopping';
-		const stopped = new Promise<void>((resolve) => {
-			if (recorder.state === 'inactive') {
-				resolve();
-				return;
-			}
-			recorder.onstop = () => { resolve(); };
-			try { recorder.requestData?.(); } catch { /* Some recorders flush implicitly. */ }
-			try { recorder.stop(); } catch (error) { fail(error); resolve(); }
-		});
-		stopPromise = stopped
+		stopPromise = nativeStop
 			.then(() => settleQueue())
 			.then(() => {
 				if (failure) throw failure;
@@ -166,6 +166,11 @@ export function createFramescaperBrowserVideoRecorder<Recorder extends Framescap
 				fail(error);
 				throw failure;
 			});
+		// Native inactive state can precede its final dataavailable and stop events.
+		if (recorder.state !== 'inactive') {
+			try { recorder.requestData?.(); } catch { /* Some recorders flush implicitly. */ }
+			try { recorder.stop(); } catch (error) { resolveNativeStop(); fail(error); }
+		}
 		return stopPromise;
 	}
 
@@ -180,26 +185,36 @@ export function createFramescaperBrowserVideoRecorder<Recorder extends Framescap
 		return disposePromise;
 	}
 
-	async function enqueue(event: MediaRecorderEvent): Promise<void> {
+	function enqueue(event: MediaRecorderEvent): void {
 		if (state === 'ready' || state === 'stopped' || state === 'disposed' || failure) return;
 		if (!(event.data instanceof Blob) || event.data.size === 0) return;
+		// The first overflow event triggers backpressure. Native events already
+		// queued before pause must not keep extending the retained prefix.
+		if (pendingEvents > maximumPendingEvents) {
+			fail(new Error('Capture encoder exceeded the pending video events limit.'));
+			return;
+		}
+		if (event.data.size > maximumPacketBytes) {
+			fail(new RangeError('Capture video encoder emitted an oversized logical packet.'));
+			return;
+		}
+		let timing: ReturnType<typeof clock.next>;
+		try { timing = clock.next(event.timecode); }
+		catch (error) { fail(error); return; }
 		pendingEvents += 1;
 		if (pendingEvents > maximumPendingEvents && !pressureReported) {
 			pressureReported = true;
 			try {
 				if (recorder.state === 'recording') recorder.pause();
-				if (state === 'recording') state = 'paused';
+				if (state === 'recording') {
+					clock.pause();
+					state = 'paused';
+				}
 				void Promise.resolve(options.onBackpressure?.(pendingEvents)).catch(fail);
 			} catch (error) {
 				fail(error);
 			}
 		}
-		if (event.data.size > maximumPacketBytes) {
-			pendingEvents -= 1;
-			fail(new RangeError('Capture video encoder emitted an oversized logical packet.'));
-			return;
-		}
-		const timing = clock.next(event.timecode);
 		queue = queue.then(async () => {
 			const bytes = new Uint8Array(await event.data.arrayBuffer());
 			if (bytes.byteLength < 1 || bytes.byteLength > maximumPacketBytes) {
@@ -236,7 +251,7 @@ export function createFramescaperBrowserVideoRecorder<Recorder extends Framescap
 		if (state !== 'disposed') state = 'failed';
 		if (!failureReported) {
 			failureReported = true;
-			options.onError?.(failure);
+			try { options.onError?.(failure); } catch { /* An observer cannot replace the capture failure. */ }
 		}
 	}
 

@@ -4,7 +4,7 @@
 
 import { constants } from 'node:fs';
 import {
-	lstat, mkdir, open, rm, unlink, writeFile, type FileHandle,
+	lstat, mkdir, open, rm, unlink, type FileHandle,
 } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
@@ -93,6 +93,7 @@ export class FramescaperNativeImageSequenceDecodeAuthority {
 	readonly #active = new Map<string, ActiveDecode>();
 	readonly #claims = new Map<string, DecodeClaim>();
 	readonly #closedClaimHandles = new Set<string>();
+	readonly #claimCleanup = new Map<string, Promise<void>>();
 	#disposeRequested = false;
 	#disposed = false;
 	#disposePromise: Promise<void> | null = null;
@@ -208,6 +209,7 @@ export class FramescaperNativeImageSequenceDecodeAuthority {
 	): Promise<Uint8Array> {
 		const claim = this.#claims.get(request.claimId);
 		if (!claim || claim.owner !== owner || this.#closedClaimHandles.has(claim.claimId)
+			|| this.#claimCleanup.has(claim.claimId)
 			|| request.length > MAXIMUM_READ_BYTES
 			|| request.offset + request.length > claim.byteLength) {
 			throw new Error('The decoded image-sequence range is outside this owner claim.');
@@ -225,7 +227,15 @@ export class FramescaperNativeImageSequenceDecodeAuthority {
 		return true;
 	}
 
-	async #cleanupClaim(claim: DecodeClaim): Promise<void> {
+	#cleanupClaim(claim: DecodeClaim): Promise<void> {
+		const existing = this.#claimCleanup.get(claim.claimId);
+		if (existing) return existing;
+		const cleanup = this.#removeClaim(claim).finally(() => { this.#claimCleanup.delete(claim.claimId); });
+		this.#claimCleanup.set(claim.claimId, cleanup);
+		return cleanup;
+	}
+
+	async #removeClaim(claim: DecodeClaim): Promise<void> {
 		if (!this.#closedClaimHandles.has(claim.claimId)) {
 			try { await claim.handle.close(); }
 			catch (error) {
@@ -283,7 +293,6 @@ export class FramescaperNativeImageSequenceDecodeAuthority {
 		const planPath = join(this.#options.root, 'decode-plans', `${request.requestId}.json`);
 		const claimId = opaqueId(this.#options.mintOpaqueId());
 		const outputPath = join(this.#options.root, 'decoded-claims', `${claimId}.rgba-pack`);
-		await writeFile(planPath, planBytes, { flag: 'wx', mode: 0o600 });
 		const planBinding = Object.freeze({
 			dataPlaneVersion: 1 as const, transport: 'message-port' as const,
 			streamId: opaqueId(this.#options.mintOpaqueId()), direction: 'host-to-helper' as const,
@@ -324,12 +333,24 @@ export class FramescaperNativeImageSequenceDecodeAuthority {
 				frameRate: admitted.source.frameRate,
 			}),
 		});
-		const planChannel = this.#options.createMessageChannel();
-		const outputChannel = this.#options.createMessageChannel();
 		const transferAbort = new AbortController();
 		const relay = (): void => transferAbort.abort(signal.reason);
 		if (signal.aborted) relay(); else signal.addEventListener('abort', relay, { once: true });
+		let planCreated = false;
 		try {
+			signal.throwIfAborted();
+			const planHandle = await open(planPath, 'wx', 0o600);
+			planCreated = true;
+			try { await planHandle.writeFile(planBytes); }
+			finally { await planHandle.close(); }
+			const planChannel = this.#options.createMessageChannel();
+			let outputChannel: MessageChannel;
+			try { outputChannel = this.#options.createMessageChannel(); }
+			catch (error) {
+				planChannel.hostPort.close();
+				planChannel.helperPort.close();
+				throw error;
+			}
 			const sending = sendHelperDataPlaneFile({
 				binding: planBinding, port: planChannel.hostPort, path: planPath, signal: transferAbort.signal,
 			});
@@ -353,14 +374,14 @@ export class FramescaperNativeImageSequenceDecodeAuthority {
 					maximumDataPlaneBytes: safeAdd(planBytes.byteLength, outputBytes),
 					maximumInFlightChunks: 1,
 				}),
-				signal,
+				signal: transferAbort.signal,
 			});
 			let result: unknown;
 			let completion: Awaited<typeof receiving>;
 			try { [result, , completion] = await Promise.all([running, sending, receiving]); }
 			catch (error) {
 				transferAbort.abort(error);
-				await Promise.allSettled([sending, receiving]);
+				await Promise.allSettled([running, sending, receiving]);
 				throw error;
 			}
 			const handle = await open(outputPath, constants.O_RDONLY | constants.O_NOFOLLOW);
@@ -396,7 +417,7 @@ export class FramescaperNativeImageSequenceDecodeAuthority {
 		} finally {
 			signal.removeEventListener('abort', relay);
 			transferAbort.abort();
-			await rm(planPath, { force: true });
+			if (planCreated) await rm(planPath, { force: true });
 		}
 	}
 

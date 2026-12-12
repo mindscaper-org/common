@@ -51,11 +51,11 @@ const LIVE_OWNER = Object.freeze({ renderer: 'retry-test' });
 test('the proxy output ceiling scales with source duration instead of a flat cap', () => {
 	const ceiling = (frameCount: number, num: number, den: number) => (
 		framescaperNativeMediaV14ProxyOutputCeiling({
-			plan: { sources: [{ timing: { kind: 'cfr', frameCount, rate: { num, den } } }] },
+			plan: { timebase: { sampleDuration: frameCount * den * 48_000 / num, sampleRate: 48_000 },
+				sources: [{ timing: { kind: 'cfr', frameCount, rate: { num, den } } }] },
 		} as never));
 	assert.equal(ceiling(20, 10, 1), 512 * 1024 ** 2, 'short clips keep the old flat value as a floor');
-	// A twenty-minute 30 fps source produces multiple gigabytes of ProRes
-	// Proxy; the flat half-gigabyte cap refused it after the encode finished.
+	// The flat ceiling previously rejected a completed twenty-minute ProRes proxy.
 	assert.equal(ceiling(36_000, 30, 1), 1_200 * 8 * 1024 ** 2);
 });
 
@@ -128,8 +128,8 @@ test('V14 proxy adapter grants one exact original and ProRes Proxy MOV recipe to
 				jobId: 'cd'.repeat(20), rootPath: root,
 				volumeIdentity: `device:${rootDetails.dev.toString(16)}`,
 				directoryIdentity: `device:${rootDetails.dev.toString(16)}:inode:${rootDetails.ino.toString(16)}`,
-				relativeDestination: 'proxies/video-source.mov',
-				temporaryRelativePath: 'proxies/video-source.mov.cdcdcdcdcdcdcdcd.partial',
+				relativeDestination: '..video-source.mov',
+				temporaryRelativePath: '..video-source.mov.cdcdcdcdcdcdcdcd.partial',
 			},
 			onProgress: () => undefined,
 		});

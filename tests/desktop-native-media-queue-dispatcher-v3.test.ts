@@ -17,11 +17,97 @@ import { createFramescaperNativeRenderPlanAuthorityNativeMedia } from '../src/fr
 import { createFramescaperProjectUnifiedExactRenderPlanNativeMedia } from '../src/framescaper/editor-project-unified-render-plan-native-media.ts';
 import { FRAMESCAPER_NATIVE_MEDIA_PROJECT_RUNTIME_PROFILE } from '../src/framescaper/editor-domain-runtime-profile.ts';
 import { createFramescaperProjectNativeMedia } from '../src/framescaper/editor-project-native-media.ts';
+import { deferred } from './helpers/async-test-control.ts';
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
 
 const GRANT_ID = 'f'.repeat(32);
 
 test('a resume racing the aborted execution waits for it instead of colliding', async () => {
+	const { database, lease, queue, roots, record } = queueFixture();
+	let now = 1;
+	let executions = 0;
+	const published: unknown[] = [];
+	let started!: () => void;
+	const executing = new Promise<void>((resolve) => { started = resolve; });
+	let finishFirst!: (result: string) => void;
+	const firstResult = new Promise<string>((resolve) => { finishFirst = resolve; });
+	const dispatcher = new FramescaperNativeMediaQueueDispatcherV3({
+		queue, roots, lease: () => lease, now: () => ++now,
+		available: () => true, nativeMediaEnabled: () => true,
+		capacity: availableCapacity,
+		prepare: async () => ({
+			execute: () => {
+				executions += 1;
+				if (executions > 1) return Promise.resolve('resumed result');
+				started();
+				return firstResult;
+			},
+			publish: async (result) => { published.push(result); },
+			cleanup: async () => undefined,
+		}),
+		removeInactiveCarrier: async () => undefined,
+	});
+	const first = dispatcher.dispatch([record]);
+	await executing;
+	queue.control(record.jobId, { kind: 'pause' }, lease, ++now);
+	await dispatcher.control(queue.read(record.jobId)!, 'pause');
+	// The user resumes while a completed helper's reply is still in transit.
+	queue.control(record.jobId, { kind: 'resume' }, lease, ++now);
+	await dispatcher.control(queue.read(record.jobId)!, 'resume');
+	finishFirst('stale result');
+	await first;
+	assert.deepEqual(published, ['resumed result']);
+	assert.equal(executions, 2, 'the resumed row must run again after the old execution settles');
+	assert.equal(queue.read(record.jobId)?.state, 'completed');
+	await dispatcher.dispose();
+	database.close();
+});
+
+
+test('native queue progress persists each distinct update and ignores reports after execution', async () => {
+	const { database, lease, queue, roots, record } = queueFixture();
+	const publishing = deferred<void>();
+	const finishPublishing = deferred<void>();
+	const executing = deferred<(value: number | null) => void>();
+	const finishExecuting = deferred<void>();
+	let now = 1;
+	const dispatcher = new FramescaperNativeMediaQueueDispatcherV3({
+		queue, roots, lease: () => lease, now: () => ++now,
+		available: () => true, nativeMediaEnabled: () => true,
+		capacity: availableCapacity,
+		prepare: async () => ({
+			execute: ({ onProgress }) => { executing.resolve(onProgress); return finishExecuting.promise; },
+			publish: () => { publishing.resolve(); return finishPublishing.promise; },
+		}),
+	});
+	try {
+		const complete = dispatcher.dispatch([record]);
+		const progress = await executing.promise;
+		progress(0.25);
+		const first = queue.read(record.jobId);
+		progress(0.25);
+		const duplicate = queue.read(record.jobId);
+		progress(0.5);
+		const second = queue.read(record.jobId);
+		finishExecuting.resolve();
+		await publishing.promise;
+		progress(0.75);
+		const late = queue.read(record.jobId);
+		finishPublishing.resolve();
+		await complete;
+		assert.equal(first?.progress, 0.25);
+		assert.equal(second?.progress, 0.5);
+		assert.deepEqual({ duplicateWrite: duplicate?.updatedAtMs !== first?.updatedAtMs, late: late?.progress },
+			{ duplicateWrite: false, late: 0.5 });
+	} finally {
+		finishExecuting.resolve();
+		finishPublishing.resolve();
+		await dispatcher.dispose();
+		database.close();
+	}
+});
+
+function queueFixture() {
 	const database = new DatabaseSync(':memory:');
 	initializeFramescaperNativeServicesDatabase(database);
 	initializeFramescaperNativeServicesDatabaseV3(database);
@@ -50,50 +136,13 @@ test('a resume racing the aborted execution waits for it instead of colliding', 
 		}, position: 0, createdAtMs: 1,
 	});
 	queue.enqueue(record, lease, 1);
-	let now = 1;
-	let executions = 0;
-	let started!: () => void;
-	const executing = new Promise<void>((resolve) => { started = resolve; });
-	const dispatcher = new FramescaperNativeMediaQueueDispatcherV3({
-		queue, roots, lease: () => lease, now: () => ++now,
-		available: () => true, nativeMediaEnabled: () => true,
-		capacity: () => ({
-			availableCpuCores: 4, availableProcessTreeRssBytes: 8 * 1_024 ** 3,
-			availableScratchBytes: 64 * 1_024 ** 3, volumeFreeBytes: 128 * 1_024 ** 3,
-			reservedFreeBytes: 0,
-		}),
-		prepare: async () => ({
-			execute: ({ signal }) => {
-				executions += 1;
-				if (executions > 1) return Promise.resolve({});
-				return new Promise((_resolve, reject) => {
-					started();
-					signal.addEventListener('abort', () => {
-						// The old execution settles only after a delay, modelling a
-						// helper still quiescing while the user already resumed.
-						setTimeout(() => reject(new Error('aborted')), 25);
-					}, { once: true });
-				});
-			},
-			publish: async () => undefined,
-			cleanup: async () => undefined,
-		}),
-		removeInactiveCarrier: async () => undefined,
-	});
-	const first = dispatcher.dispatch([record]);
-	await executing;
-	queue.control(record.jobId, { kind: 'pause' }, lease, ++now);
-	await dispatcher.control(queue.read(record.jobId)!, 'pause');
-	// The user resumes before the aborted execution has settled. The writer
-	// -atomic claim must wait for the old execution rather than colliding with
-	// it, which stranded same-pass admissions as durably running with no
-	// executor and let the old settlement act on the freshly resumed row.
-	queue.control(record.jobId, { kind: 'resume' }, lease, ++now);
-	await dispatcher.control(queue.read(record.jobId)!, 'resume');
-	await first.catch(() => undefined);
-	await new Promise((resolve) => setTimeout(resolve, 80));
-	assert.equal(executions, 2, 'the resumed row must run again after the old execution settles');
-	assert.equal(queue.read(record.jobId)?.state, 'completed');
-	await dispatcher.dispose();
-	database.close();
-});
+	return { database, lease, queue, roots, record };
+}
+
+function availableCapacity() {
+	return {
+		availableCpuCores: 4, availableProcessTreeRssBytes: 8 * 1_024 ** 3,
+		availableScratchBytes: 64 * 1_024 ** 3, volumeFreeBytes: 128 * 1_024 ** 3,
+		reservedFreeBytes: 0,
+	};
+}

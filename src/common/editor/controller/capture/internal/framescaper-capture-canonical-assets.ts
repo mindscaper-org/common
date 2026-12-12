@@ -116,7 +116,7 @@ async function publishRawPcm(
 	const name = framescaperCapturePublicationName(streamManifest.role, storage.sourceId, manifest.createdAt);
 	const spool = await options.rawPcmSpools.load(manifest.projectFence.projectId, storage.spoolId);
 	assertRawPcmSpool(manifest, streamManifest, spool);
-	const timeline = await inspectFramescaperCapturePcmTimeline(options.rawPcmSpools, spool, streamManifest);
+	const timeline = await inspectFramescaperCapturePcmTimeline(options.rawPcmSpools, spool, streamManifest, signal);
 	const durationFrames = scaledFrameCount(timeline.outputFrameCount, projectSampleRate, storage.sampleRate);
 	assertFinalDuration(stream, durationFrames);
 	const fingerprint = publicationFingerprint(manifest, streamManifest, timeline.outputFrameCount);

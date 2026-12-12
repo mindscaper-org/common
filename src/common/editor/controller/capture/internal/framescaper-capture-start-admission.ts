@@ -76,6 +76,7 @@ export function createFramescaperCaptureStartAdmissionCoordinator(
 		active = current;
 		activeSettled = new Promise<void>((resolve) => { resolveActive = resolve; });
 		const preparation = prepareReserved(current, mode);
+		void preparation.catch(() => undefined);
 		notify();
 		let released = false;
 		return Object.freeze({

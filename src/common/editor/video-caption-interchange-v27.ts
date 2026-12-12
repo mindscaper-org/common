@@ -184,6 +184,9 @@ function parseWebVtt(text: string, limits: Readonly<VideoCaptionInterchangeLimit
 			throw interchangeError('The maintained WebVTT subset does not accept global scriptable or styling blocks.', 'ACTIVE_CONTENT');
 		}
 		if (VTT_TIMING.test(lines[bodyStart + 1] ?? '')) break;
+		if (/^[ \t]*X-TIMESTAMP-MAP[ \t]*=/u.test(lines[bodyStart] ?? '')) {
+			throw interchangeError('A WebVTT X-TIMESTAMP-MAP requires a segment timeline that the caption importer does not support.', 'UNSUPPORTED_CONSTRUCT');
+		}
 		bodyStart += 1;
 	}
 	const blocks = webVttBlocks(lines, bodyStart).filter((block) => !/^NOTE(?:[ \t]|\n|$)/u.test(block));

@@ -20,9 +20,14 @@ type Authenticate = (
 	path: string,
 ) => Promise<Readonly<{ readonly digest: string; readonly length: number }>>;
 
+interface BodyVerification {
+	readonly identity: FileIdentity;
+	readonly digest: Promise<string>;
+}
+
 export class NativeImageSequenceVerifiedBodyReader {
 	readonly #authenticate: Authenticate;
-	readonly #verified = new Map<string, Readonly<FileIdentity>>();
+	readonly #verified = new Map<string, BodyVerification>();
 
 	constructor(authenticate: Authenticate = digestImageSequencePath) {
 		this.#authenticate = authenticate;
@@ -32,31 +37,40 @@ export class NativeImageSequenceVerifiedBodyReader {
 		path: string, sha256: string, offset: number, length: number, maximumLength: number,
 	): Promise<Uint8Array> {
 		const before = await identity(path);
-		let verified = this.#verified.get(path);
-		if (!verified || !sameIdentity(verified, before)) {
-			const actual = await this.#authenticate(path);
-			const after = await identity(path);
-			if (!sameIdentity(before, after) || actual.length !== after.size
-				|| actual.digest !== sha256) {
-				throw new Error('The project body changed after publication.');
-			}
-			verified = after;
-			this.#verified.set(path, verified);
-		}
 		if (!Number.isSafeInteger(offset) || !Number.isSafeInteger(length)
 			|| offset < 0 || length < 1 || length > maximumLength
-			|| offset + length > verified.size) {
+			|| offset > before.size - length) {
 			throw new RangeError('The project-body read is outside its bounded published asset.');
+		}
+		let verification = this.#verified.get(path);
+		if (!verification || !sameIdentity(verification.identity, before)) {
+			verification = { identity: before, digest: this.#authenticateCurrentBody(path, before) };
+			this.#verified.set(path, verification);
+		}
+		try {
+			if (await verification.digest !== sha256) throw new Error('The project body changed after publication.');
+		} catch (error) {
+			if (this.#verified.get(path) === verification) this.#verified.delete(path);
+			throw error;
 		}
 		const handle = await open(path, 'r');
 		try {
 			const current = identityFromStat(await handle.stat());
-			if (!sameIdentity(verified, current)) {
-				this.#verified.delete(path);
+			if (!sameIdentity(verification.identity, current)) {
+				if (this.#verified.get(path) === verification) this.#verified.delete(path);
 				throw new Error('The project body changed after publication.');
 			}
-			return readImageSequenceRange(handle, offset, length);
+			return await readImageSequenceRange(handle, offset, length);
 		} finally { await handle.close(); }
+	}
+
+	async #authenticateCurrentBody(path: string, before: FileIdentity): Promise<string> {
+		const actual = await this.#authenticate(path);
+		const after = await identity(path);
+		if (!sameIdentity(before, after) || actual.length !== after.size) {
+			throw new Error('The project body changed after publication.');
+		}
+		return actual.digest;
 	}
 }
 

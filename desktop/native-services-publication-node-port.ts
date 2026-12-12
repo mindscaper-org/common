@@ -7,9 +7,10 @@ import {
 	link, lstat, open, realpath, rename, rm, unlink,
 } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 
 import { assertNativeMediaRelativeDestination } from '../src/common/editor/native-media-atomic-publication.ts';
+import { nativeMediaHardLinksUnsupported } from './native-media-filesystem-lease.ts';
 import {
 	inspectNativeMediaOutputTree,
 	type NativeMediaAuthenticatedOutputTree,
@@ -55,11 +56,27 @@ export function createFramescaperNativePublicationNodePort(
 			await assertAbsent(destination);
 			try { await linkFile(temporary, destination); }
 			catch (error) {
-				if (!linkUnsupported(error)) throw error;
+				if (!nativeMediaHardLinksUnsupported(error)) throw error;
 				await renameFile(temporary, destination);
 				return;
 			}
-			await unlink(temporary);
+			try { await unlink(temporary); }
+			catch (error) {
+				if (missing(error)) return;
+				try {
+					const path = await grantedPath(grant, relativeDestination, true);
+					const published = await lstat(path);
+					if (!published.isFile() || published.dev !== details.dev || published.ino !== details.ino) {
+						throw new Error('Native publication rollback found a replacement output.', { cause: error });
+					}
+					await unlink(path);
+				} catch (cleanupError) {
+					if (!missing(cleanupError)) {
+						throw new AggregateError([error, cleanupError], 'Native publication link rollback failed.', { cause: cleanupError });
+					}
+				}
+				throw error;
+			}
 		},
 		removePublishedOutput: async (
 			relativeDestination: string,
@@ -173,7 +190,7 @@ async function grantedPath(
 	const relativeDestination = publicationRelativePath(relativePath);
 	const target = resolve(grant.rootPath, ...relativeDestination.split('/'));
 	const child = relative(grant.rootPath, target);
-	if (!child || child.startsWith('..') || isAbsolute(child)) {
+	if (!child || child === '..' || child.startsWith(`..${sep}`) || isAbsolute(child)) {
 		throw new Error('A native media path escaped its durable root.');
 	}
 	const parts = relativeDestination.split('/');
@@ -260,9 +277,4 @@ function sameOutputTree(
 function missing(error: unknown): boolean {
 	return Boolean(error && typeof error === 'object' && 'code' in error
 		&& (error.code === 'ENOENT' || error.code === 'ENOTDIR'));
-}
-
-function linkUnsupported(error: unknown): boolean {
-	return Boolean(error && typeof error === 'object' && 'code' in error
-		&& ['EPERM', 'ENOTSUP', 'EOPNOTSUPP', 'EXDEV'].includes(String(error.code)));
 }

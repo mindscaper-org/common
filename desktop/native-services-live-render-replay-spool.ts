@@ -10,11 +10,10 @@ import type { HelperNativeFileIdentity, HelperNativeInputGrant } from './helper-
 import { HELPER_DATA_CHUNK_MAXIMUM_BYTES } from './helper-data-plane.ts';
 import type { NativeRenderInputEnvelope } from './native-services-render-input-contract.ts';
 import {
-	inspectNativeRenderDerivedFile,
+	inspectNativeRenderDerivedFileLayout,
 	nativeRenderInputFileIdentity,
 	sameNativeRenderInputFileIdentity,
 	type FramescaperNativeDerivedRenderInputRole,
-	type FramescaperNativeRenderInputDescriptorV1,
 } from './native-services-render-input-validation.ts';
 
 const SHA256 = /^[a-f0-9]{64}$/u;
@@ -37,6 +36,7 @@ export class NativeLiveRenderReplaySpool {
 	readonly #byteLength: number;
 	readonly #envelope: NativeRenderInputEnvelope;
 	readonly #hash: Hash = createHash('sha256');
+	readonly #lifetime = new AbortController();
 	readonly #ready: Promise<void>;
 	readonly #resolveReady: () => void;
 	readonly #rejectReady: (reason: unknown) => void;
@@ -47,8 +47,7 @@ export class NativeLiveRenderReplaySpool {
 	#offset = 0;
 	#grantReservations = 0;
 	#grantFailure: Error | null = null;
-	#grantTail: Promise<void> = Promise.resolve();
-	#disposed = false;
+	#operationsTail: Promise<void> = Promise.resolve();
 	#failed: unknown = null;
 	#closing: Promise<void> = Promise.resolve();
 
@@ -103,6 +102,10 @@ export class NativeLiveRenderReplaySpool {
 	}
 
 	async complete(expected: Readonly<{ readonly byteLength: number; readonly sha256: string }>): Promise<void> {
+		await this.#serialize(() => this.#complete(expected));
+	}
+
+	async #complete(expected: Readonly<{ readonly byteLength: number; readonly sha256: string }>): Promise<void> {
 		const handle = this.#writable();
 		if (expected.byteLength !== this.#byteLength || this.#offset !== this.#byteLength
 			|| typeof expected.sha256 !== 'string' || !SHA256.test(expected.sha256)) {
@@ -119,7 +122,8 @@ export class NativeLiveRenderReplaySpool {
 		this.#identity = beforeClose;
 		this.#sha256 = sha256;
 		try {
-			await this.#authenticate();
+			await this.#authenticate(this.#lifetime.signal);
+			this.#lifetime.signal.throwIfAborted();
 			this.#admitted = true;
 			this.#resolveReady();
 		} catch (error) {
@@ -129,23 +133,27 @@ export class NativeLiveRenderReplaySpool {
 	}
 
 	async grant(signal?: AbortSignal): Promise<HelperNativeInputGrant> {
-		await awaitReady(this.#ready, signal);
-		if (this.#disposed) throw new Error('The live V14 replay stage ended.');
+		const lifetime = this.#lifetime.signal;
+		if (lifetime.aborted) throw new Error('The live V14 replay stage ended.');
+		const attempt = signal ? AbortSignal.any([signal, lifetime]) : lifetime;
+		await awaitReady(this.#ready, attempt);
+		attempt.throwIfAborted();
 		if (this.#grantFailure !== null) throw this.#grantFailure;
 		if (this.#grantReservations >= 2) {
 			throw new Error('A live V14 replay spool admits only hardware and one CPU attempt.');
 		}
 		this.#grantReservations += 1;
-		return this.#serializeGrant(async () => {
-			if (this.#disposed) throw new Error('The live V14 replay stage ended.');
+		return this.#serialize(async () => {
+			attempt.throwIfAborted();
 			if (this.#grantFailure !== null) throw this.#grantFailure;
-			if (signal?.aborted) throw abortError();
-			try { await this.#authenticate(); }
+			try { await this.#authenticate(attempt); }
 			catch (error) {
+				attempt.throwIfAborted();
 				// A reserved attempt is never refunded: changed authority poisons every later replay.
 				this.#grantFailure = error instanceof Error ? error : new Error(String(error));
 				throw this.#grantFailure;
 			}
+			attempt.throwIfAborted();
 			return Object.freeze({
 				type: 'file' as const, role: this.#role, path: this.#path,
 				bytes: this.#byteLength, sha256: this.#sha256!, identity: this.#identity!,
@@ -163,11 +171,11 @@ export class NativeLiveRenderReplaySpool {
 	}
 
 	async dispose(): Promise<void> {
-		this.#disposed = true;
+		this.#lifetime.abort(abortError());
 		if (!this.completed && this.#failed === null) {
 			this.fail(new Error('The live V14 replay spool was disposed before completion.'));
 		}
-		await this.#closing;
+		await Promise.all([this.#closing, this.#operationsTail]);
 	}
 
 	#writable(): FileHandle {
@@ -178,57 +186,56 @@ export class NativeLiveRenderReplaySpool {
 		return this.#handle;
 	}
 
-	async #authenticate(): Promise<void> {
+	async #authenticate(signal: AbortSignal): Promise<void> {
+		signal.throwIfAborted();
 		if (this.#sha256 === null || this.#identity === null) {
 			throw new Error('A live V14 replay spool is not complete.');
 		}
-		const descriptor: FramescaperNativeRenderInputDescriptorV1 = Object.freeze({
-			role: this.#role, byteLength: this.#byteLength, sha256: this.#sha256,
-		});
 		const before = await nativeRenderInputFileIdentity(this.#path);
 		if (!sameNativeRenderInputFileIdentity(before, this.#identity)) changed();
-		await authenticateReplayBytes(
-			this.#path, this.#byteLength, this.#sha256, this.#identity,
-		);
-		await inspectNativeRenderDerivedFile(this.#path, descriptor, this.#envelope);
-		const after = await nativeRenderInputFileIdentity(this.#path);
-		if (!sameNativeRenderInputFileIdentity(after, this.#identity)) changed();
+		const handle = await open(this.#path, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
+		try {
+			await authenticateReplayBytes(handle, this.#byteLength, this.#sha256, this.#identity, signal);
+			await inspectNativeRenderDerivedFileLayout(handle, this.#role, this.#envelope, signal);
+		} finally { await handle.close(); }
+		signal.throwIfAborted();
 		const details = await lstat(this.#path);
-		if (!details.isFile() || details.isSymbolicLink() || details.size !== this.#byteLength) changed();
+		if (!sameNativeRenderInputFileIdentity(identity(details), this.#identity)
+			|| details.size !== this.#byteLength) changed();
 	}
 
-	async #serializeGrant<Result>(operation: () => Promise<Result>): Promise<Result> {
-		const previous = this.#grantTail;
+	async #serialize<Result>(operation: () => Promise<Result>): Promise<Result> {
+		const previous = this.#operationsTail;
 		let release = (): void => undefined;
-		this.#grantTail = new Promise((resolve) => { release = resolve; });
+		this.#operationsTail = new Promise((resolve) => { release = resolve; });
 		await previous;
 		try { return await operation(); } finally { release(); }
 	}
 }
 
 async function authenticateReplayBytes(
-	path: string,
+	handle: FileHandle,
 	byteLength: number,
 	sha256: string,
 	expectedIdentity: HelperNativeFileIdentity,
+	signal: AbortSignal,
 ): Promise<void> {
-	const handle = await open(path, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
-	try {
-		const details = await handle.stat();
-		if (!sameNativeRenderInputFileIdentity(identity(details), expectedIdentity)
-			|| details.size !== byteLength) changed();
-		const hash = createHash('sha256');
-		const buffer = Buffer.allocUnsafe(Math.min(HELPER_DATA_CHUNK_MAXIMUM_BYTES, byteLength));
-		let offset = 0;
-		while (offset < byteLength) {
-			const length = Math.min(buffer.byteLength, byteLength - offset);
-			const result = await handle.read(buffer, 0, length, offset);
-			if (result.bytesRead !== length) changed();
-			hash.update(buffer.subarray(0, length)); offset += length;
-		}
-		if (hash.digest('hex') !== sha256
-			|| !sameNativeRenderInputFileIdentity(identity(await handle.stat()), expectedIdentity)) changed();
-	} finally { await handle.close(); }
+	const details = await handle.stat();
+	if (!sameNativeRenderInputFileIdentity(identity(details), expectedIdentity)
+		|| details.size !== byteLength) changed();
+	const hash = createHash('sha256');
+	const buffer = Buffer.allocUnsafe(Math.min(HELPER_DATA_CHUNK_MAXIMUM_BYTES, byteLength));
+	let offset = 0;
+	while (offset < byteLength) {
+		signal.throwIfAborted();
+		const length = Math.min(buffer.byteLength, byteLength - offset);
+		const result = await handle.read(buffer, 0, length, offset);
+		signal.throwIfAborted();
+		if (result.bytesRead !== length) changed();
+		hash.update(buffer.subarray(0, length)); offset += length;
+	}
+	if (hash.digest('hex') !== sha256
+		|| !sameNativeRenderInputFileIdentity(identity(await handle.stat()), expectedIdentity)) changed();
 }
 
 function identity(details: Awaited<ReturnType<FileHandle['stat']>>): HelperNativeFileIdentity {
@@ -249,9 +256,8 @@ function changed(): never {
 	throw new Error('A live V14 replay spool changed file identity, type, length, or digest.');
 }
 
-async function awaitReady(ready: Promise<void>, signal?: AbortSignal): Promise<void> {
-	if (!signal) { await ready; return; }
-	if (signal.aborted) throw abortError();
+async function awaitReady(ready: Promise<void>, signal: AbortSignal): Promise<void> {
+	signal.throwIfAborted();
 	let removeAbort = (): void => undefined;
 	const aborted = new Promise<never>((_resolve, reject) => {
 		const abort = (): void => reject(abortError());

@@ -9,6 +9,7 @@ import {
 	type NativeMediaHelperPoolJobRequest,
 	type NativeMediaHelperWorkerPort,
 } from '../desktop/native-media-helper-pool.ts';
+import { deferred } from './helpers/async-test-control.ts';
 
 test('the media helper pool defaults to two workers and never overlaps jobs on one worker', async () => {
 	const harness = poolHarness();
@@ -73,6 +74,41 @@ test('a queued abort never reaches a worker and cancellation remains typed', asy
 	assert.equal(harness.workers[0]!.calls.length, 1);
 	harness.workers[0]!.settleNext('done');
 	assert.equal(await running, 'done');
+});
+
+test('cancellation while a reserved worker self-tests rejects before it starts a job', async () => {
+	const ready = deferred<void>();
+	const harness = poolHarness(1, () => ready.promise);
+	const abort = new AbortController();
+	let cause: string | null = null;
+	const outcome = harness.pool.runJob(request('media-encode', abort.signal)).catch((error: unknown) => {
+		cause = poolCause(error);
+	});
+	abort.abort();
+	await tick();
+	const causeBeforeReady = cause;
+	ready.resolve();
+	await tick();
+	harness.pool.dispose();
+	await outcome;
+	assert.equal(causeBeforeReady, 'cancelled');
+	assert.equal(harness.workers[0]!.calls.length, 0);
+});
+
+test('pool disposal settles a job reserved behind a pending self-test', async () => {
+	const ready = deferred<void>();
+	const harness = poolHarness(1, () => ready.promise);
+	let cause: string | null = null;
+	const outcome = harness.pool.runJob(request('media-encode')).catch((error: unknown) => {
+		cause = poolCause(error);
+	});
+	harness.pool.dispose();
+	await tick();
+	const causeBeforeReady = cause;
+	ready.resolve();
+	await outcome;
+	assert.equal(causeBeforeReady, 'disposed');
+	assert.equal(harness.workers[0]!.calls.length, 0);
 });
 
 test('every worker self-tests before its first job and a failed worker is quarantined', async () => {

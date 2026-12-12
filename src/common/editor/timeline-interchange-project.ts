@@ -4,7 +4,7 @@ import { addRationals, subtractRationals, divideRationals, compareRationals, mul
 import { sequenceTimecodeFromFrameCount, sequenceTimecodeToFrameCount } from './sequence-timecode.ts';
 import { createDeliveryReport, addDeliveryReportItem, sealDeliveryReport, type DeliveryReport } from './delivery-report.ts';
 import { resolveVideoSourceTimingViews } from './video-source-timing-views.ts';
-import { videoSourceTimingView, sourceTimeToVideoBoundary, videoBoundaryTime, compareSourceTimes, sourceTimeDifference, shiftSourceTime, type ExactSourceTime } from './video-source-timing-view.ts';
+import { videoSourceTimingView, sourceTimeToVideoBoundary, videoBoundaryTime, compareSourceTimes, sourceTimeDifference, shiftSourceTime, type ExactSourceTime, type VideoSourceTimingView } from './video-source-timing-view.ts';
 import { rationalFromDouble } from './dawproject-format.ts';
 import { normalizeProjectSampleRate } from './project-sample-rate.ts';
 import type { TimelineInterchangeDocument, TimelineInterchangeClip } from './timeline-interchange-types.ts';
@@ -50,6 +50,7 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 	const trackWidths = new Map<string, number>();
 	const folderIds = new Map(document.folders?.map(folder => [folder.id, options.createStableId('folder')]));
 	const sourceByMediaId = new Map<string, Record<string, unknown>>();
+	const timingViews = new WeakMap<Readonly<Record<string, unknown>>, VideoSourceTimingView>();
 	const allClips = document.tracks.flatMap(track => track.clips);
 	const sourceExtent = new Map<string, Rational>();
 	for (const clip of allClips) {
@@ -95,7 +96,7 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 			if (!source) throw new ReferenceError('Imported clip references an undeclared media item.');
 			if (source.kind !== track.kind) throw new TypeError('Imported clip source kind differs from its track.');
 			const clipId = options.createStableId('clip');
-			const clip = buildClip(authored, source, document, sampleRate, clipId);
+			const clip = buildClip(authored, source, document, sampleRate, clipId, timingViews);
 			if (!clip) {
 				addDeliveryReportItem(draft, { code: `${document.format}.clip-out-of-range`, disposition: 'omitted', severity: 'warning', scope: { kind: 'clip', id: clipId }, message: 'The clip has no playable extent within the decoded source or on the target time grid.' });
 				continue;
@@ -142,7 +143,7 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 }
 
 function buildClip(authored: TimelineInterchangeClip, source: Readonly<Record<string, unknown>>, document: TimelineInterchangeDocument,
-	sampleRate: number, id: string): Record<string, unknown> | null {
+	sampleRate: number, id: string, timingViews: WeakMap<Readonly<Record<string, unknown>>, VideoSourceTimingView>): Record<string, unknown> | null {
 	if (source.kind === 'video' && document.format === 'edl') authored = rebaseEdlCameraOrigin(authored, source);
 	if (authored.sourceStart.num < 0) return null;
 	const end = addRationals(authored.start, authored.duration);
@@ -151,7 +152,11 @@ function buildClip(authored: TimelineInterchangeClip, source: Readonly<Record<st
 		const sequenceStartFrame = ticks(authored.start, document.rate);
 		let sequenceEndFrame = ticks(end, document.rate);
 		const exact = (source.timingDecision as Readonly<Record<string, unknown>> | undefined)?.mode === 'exact';
-		const view = exact ? videoSourceTimingView(resolveVideoSourceTimingViews({ sources: [source] }), source) : null;
+		let view = exact ? timingViews.get(source) : undefined;
+		if (exact && !view) {
+			view = videoSourceTimingView(resolveVideoSourceTimingViews({ sources: [source] }), source);
+			timingViews.set(source, view);
+		}
 		const boundary = (time: Rational) => view ? sourceTimeToVideoBoundary(view, { numerator: BigInt(time.num), denominator: BigInt(time.den) }) : ticks(time, sourceRate);
 		let sourceShortened = false;
 		if (view) {

@@ -32,16 +32,11 @@ export async function createFramescaperCapturePreviewResources<Stream, Track>(
 ): Promise<FramescaperCapturePreviewResources> {
 	const surfaces = new Map<string, FramescaperCapturePreviewSurface>();
 	const levelMonitors = new Map<string, FramescaperCaptureLevelMonitor>();
-	let disposed = false;
-	const dispose = async (): Promise<void> => {
-		if (disposed) return;
-		disposed = true;
-		const results = await Promise.allSettled([
-			...surfaces.values(), ...levelMonitors.values(),
-		].map((resource) => Promise.resolve(resource.dispose())));
-		const failures = results.flatMap((result) => result.status === 'rejected' ? [result.reason] : []);
-		if (failures.length) throw new AggregateError(failures, 'Capture preview resources did not release cleanly.');
-	};
+	let disposal: Promise<void> | null = null;
+	const dispose = (): Promise<void> => disposal ??= disposePreviewResources(
+		[...surfaces.values(), ...levelMonitors.values()],
+		'Capture preview resources did not release cleanly.',
+	);
 	try {
 		for (const source of sources) {
 			if (['camera', 'display'].includes(source.role) && options.createPreviewSurface) {
@@ -158,16 +153,23 @@ export function selectedCaptureDevices<Stream, Track>(
 	return Object.freeze(selected);
 }
 
-export async function disposeCapturePreviewOwnership<Stream, Track>(
+export function disposeCapturePreviewOwnership<Stream, Track>(
 	lease: CapturePreviewLease<Stream, Track> | null,
 	resources: FramescaperCapturePreviewResources | null,
 ): Promise<void> {
-	const operations: Promise<void>[] = [];
-	if (resources) operations.push(Promise.resolve(resources.dispose()));
-	if (lease) operations.push(Promise.resolve(lease.dispose()));
-	const results = await Promise.allSettled(operations);
+	return disposePreviewResources(
+		[resources, lease],
+		'Capture preview ownership did not release cleanly.',
+	);
+}
+
+async function disposePreviewResources(
+	resources: readonly ({ dispose(): PromiseLike<void> | void } | null)[],
+	message: string,
+): Promise<void> {
+	const results = await Promise.allSettled(resources.map(resource => Promise.resolve().then(() => resource?.dispose())));
 	const failures = results.flatMap((result) => result.status === 'rejected' ? [result.reason] : []);
-	if (failures.length) throw new AggregateError(failures, 'Capture preview ownership did not release cleanly.');
+	if (failures.length) throw new AggregateError(failures, message);
 }
 
 export function normalizeCaptureDisplaySources(

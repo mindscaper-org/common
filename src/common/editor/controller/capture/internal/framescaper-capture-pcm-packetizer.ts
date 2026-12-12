@@ -56,12 +56,11 @@ export function createFramescaperCapturePcmPacketizer(
 	let prePauseInputFrameEnd: number | null = null;
 
 	function expectPauseGap(inputFrameEnd: number | null): void {
-		if (inputFrameEnd !== null) {
-			prePauseInputFrameEnd = nonNegativeInteger(inputFrameEnd, 'Capture PCM pre-pause input frame end');
-			if (expectedInputFrame !== null && prePauseInputFrameEnd < expectedInputFrame) {
-				throw new RangeError('Capture PCM pre-pause input frame end precedes published input.');
-			}
-		} else prePauseInputFrameEnd = null;
+		const boundary = inputFrameEnd === null ? null : nonNegativeInteger(inputFrameEnd, 'Capture PCM pre-pause input frame end');
+		if (boundary !== null && expectedInputFrame !== null && boundary < expectedInputFrame) {
+			throw new RangeError('Capture PCM pre-pause input frame end precedes published input.');
+		}
+		prePauseInputFrameEnd = boundary;
 		acceptsPauseGap = true;
 	}
 
@@ -85,35 +84,28 @@ export function createFramescaperCapturePcmPacketizer(
 		}
 		const inputGapFrames = expectedInputFrame === null ? 0 : frameStart - expectedInputFrame;
 		const inputFrameEnd = exactSum(frameStart, frames, 'Capture PCM input frame end');
-		const queuedBeforePause = acceptsPauseGap && prePauseInputFrameEnd !== null
-			&& inputFrameEnd <= prePauseInputFrameEnd;
-		const pauseGap = acceptsPauseGap && inputGapFrames > 0 && !queuedBeforePause;
-		const droppedFrames = acceptsPauseGap && !queuedBeforePause ? 0 : inputGapFrames;
-		if (pauseGap) {
-			excludedPauseFrames = exactSum(
-				excludedPauseFrames,
-				inputGapFrames,
-				'Capture PCM excluded pause frames',
-			);
-		}
-		// Pause arms the latch synchronously while chunks arrive through a
-		// serialized queue, so a contiguous pre-pause chunk can still land first.
-		// Only a packet that actually carries a gap consumes the latch; otherwise
-		// the real pause would later be classified as dropped frames.
-		if (pauseGap) {
-			acceptsPauseGap = false;
-			prePauseInputFrameEnd = null;
-		}
-		expectedInputFrame = inputFrameEnd;
+		// Pre-pause chunks may still be queued. The first chunk beyond that
+		// boundary spends the latch even if a quick resume left no input gap.
+		const resumed = acceptsPauseGap && (prePauseInputFrameEnd === null || inputFrameEnd > prePauseInputFrameEnd);
+		const droppedFrames = resumed ? 0 : inputGapFrames;
+		const nextExcludedPauseFrames = resumed
+			? exactSum(excludedPauseFrames, inputGapFrames, 'Capture PCM excluded pause frames')
+			: excludedPauseFrames;
 		const presentationTimeUs = frameTimeMicroseconds(
-			frameStart - excludedPauseFrames,
+			frameStart - nextExcludedPauseFrames,
 			sampleRate,
 		);
 		const durationUs = frameTimeMicroseconds(frames, sampleRate);
+		const receiptTimeMs = finiteNonNegative(chunk.receiptTimeMs ?? receiptTime(), 'Capture PCM receipt time');
+		const nextSequence = exactSum(sequence, 1, 'Capture PCM packet sequence');
+		const nextCapturedFrames = exactSum(capturedFrames, frames, 'Capture PCM captured frame count');
 		const samples = new Float32Array(frames * channelCount);
-		for (let frame = 0; frame < frames; frame += 1) {
-			for (let channel = 0; channel < channelCount; channel += 1) {
-				samples[frame * channelCount + channel] = chunk.channels[channel]![frame]!;
+		if (channelCount === 1) samples.set(chunk.channels[0]!);
+		else {
+			for (let frame = 0; frame < frames; frame += 1) {
+				for (let channel = 0; channel < channelCount; channel += 1) {
+					samples[frame * channelCount + channel] = chunk.channels[channel]![frame]!;
+				}
 			}
 		}
 		const result: CapturePcmAudioPacket = Object.freeze({
@@ -121,15 +113,21 @@ export function createFramescaperCapturePcmPacketizer(
 			sequence,
 			presentationTimeUs,
 			durationUs,
-			receiptTimeMs: finiteNonNegative(chunk.receiptTimeMs ?? receiptTime(), 'Capture PCM receipt time'),
+			receiptTimeMs,
 			droppedBefore: Object.freeze({ value: droppedFrames, confidence: 'exact' }),
 			frameCount: frames,
 			sampleRate,
 			channelCount,
 			samples,
 		});
-		sequence = exactSum(sequence, 1, 'Capture PCM packet sequence');
-		capturedFrames = exactSum(capturedFrames, frames, 'Capture PCM captured frame count');
+		if (resumed) {
+			acceptsPauseGap = false;
+			prePauseInputFrameEnd = null;
+		}
+		expectedInputFrame = inputFrameEnd;
+		excludedPauseFrames = nextExcludedPauseFrames;
+		sequence = nextSequence;
+		capturedFrames = nextCapturedFrames;
 		return result;
 	}
 

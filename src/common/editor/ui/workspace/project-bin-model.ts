@@ -128,6 +128,7 @@ export function projectBinTransformBadges(
 
 let durationLocale: string | undefined;
 let integerSeconds: Intl.NumberFormat | undefined, decimalSeconds: Intl.NumberFormat | undefined;
+let minutes: Intl.NumberFormat | undefined;
 
 export function formatProjectBinDuration(durationFrames: number, sampleRate: number, locale: string): string {
 	const seconds = Math.max(0, Number(durationFrames) || 0) / Math.max(1, Number(sampleRate) || 48_000);
@@ -138,11 +139,13 @@ export function formatProjectBinDuration(durationFrames: number, sampleRate: num
 		durationLocale = locale;
 		integerSeconds = undefined;
 		decimalSeconds = undefined;
+		minutes = undefined;
 	}
 	const formatter = remaining < 10
 		? (decimalSeconds ??= new Intl.NumberFormat(locale, { minimumIntegerDigits: 2, minimumFractionDigits: 1, maximumFractionDigits: 1 }))
 		: (integerSeconds ??= new Intl.NumberFormat(locale, { minimumIntegerDigits: 2, minimumFractionDigits: 0, maximumFractionDigits: 1 }));
-	return `${wholeMinutes}:${formatter.format(remaining)}`;
+	minutes ??= new Intl.NumberFormat(locale, { useGrouping: false });
+	return `${minutes.format(wholeMinutes)}:${formatter.format(remaining)}`;
 }
 
 export function formatProjectBinSource(source: ProjectBinSource | null | undefined, copy: ProjectBinCopy): string {
@@ -150,17 +153,19 @@ export function formatProjectBinSource(source: ProjectBinSource | null | undefin
 	const mimeSubtype = String(source.mimeType || '')
 		.replace(/^(?:audio|video|image)\//i, '')
 		.replace(/^x-/i, '');
-	const subtype = source.kind === 'image' ? source.original?.recognizedFormat : mimeSubtype;
+	const subtype = (source.kind === 'image' ? source.original?.recognizedFormat : null) || mimeSubtype;
 	const format = subtype ? subtype.toUpperCase() : copy.projectBinUnknownFormat || '';
 	if (['video', 'image', 'still', 'generator'].includes(source.kind || '')) {
 		const width = source.canonical?.width ?? source.width, height = source.canonical?.height ?? source.height;
 		const resolution = width && height ? `${width}×${height}` : copy.videoResolution || '';
-		return `${format} · ${resolution}`;
+		return [format, resolution].filter(Boolean).join(' · ');
 	}
-	const channels = Number(source.channelCount) === 1
+	const count = source.channelCount ?? 0;
+	if (!Number.isSafeInteger(count) || count < 1) return format;
+	const channels = count === 1
 		? copy.projectBinMono || ''
-		: (copy.projectBinChannels || '').replace('{count}', String(source.channelCount || 0));
-	return `${format} · ${channels}`;
+		: (copy.projectBinChannels || '').replace('{count}', String(count));
+	return [format, channels].filter(Boolean).join(' · ');
 }
 
 export function projectBinWaveformPath(
@@ -210,11 +215,11 @@ export function projectBinPeakRanges(
 	}
 	const peakChannels = level?.channels || [];
 	const peakLength = peakChannels[0]?.minimums?.length || 0;
-	if (peakLength && peakChannels.every((channel) => (
+	const blockSize = Math.max(1, Number(level?.blockSize) || 1);
+	const start = Math.floor(sourceStartFrame / blockSize);
+	if (start < peakLength && peakChannels.every((channel) => (
 		channel.minimums?.length === peakLength && channel.maximums?.length === peakLength
 	))) {
-		const blockSize = Math.max(1, Number(level.blockSize) || 1);
-		const start = Math.max(0, Math.floor(sourceStartFrame / blockSize));
 		const end = Math.min(
 			peakLength,
 			Math.max(start + 1, Math.ceil((sourceStartFrame + sourceDurationFrames) / blockSize)),
@@ -242,6 +247,7 @@ export function projectBinPeakRanges(
 	const buffer = visual.buffer;
 	if (!buffer?.numberOfChannels || !buffer.length || typeof buffer.getChannelData !== 'function') return [];
 	const end = Math.min(buffer.length, sourceStartFrame + sourceDurationFrames);
+	if (end <= sourceStartFrame) return [];
 	const channels = Array.from({ length: buffer.numberOfChannels }, (_, channel: number) => buffer.getChannelData(channel));
 	const columns = Math.max(1, Math.min(maximumColumns, end - sourceStartFrame));
 	const ranges: ProjectBinRange[] = [];

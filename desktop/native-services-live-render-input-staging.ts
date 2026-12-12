@@ -297,6 +297,7 @@ export class FramescaperNativeLiveRenderInputStaging {
 		if (!stage.claimed || stream.writing || stage.failed || stream.completed) {
 			throw new Error('The live V14 carrier cannot complete in its current lifecycle.');
 		}
+		stream.writing = true;
 		try {
 			await stream.spool.complete(request);
 			stream.completed = true;
@@ -304,7 +305,7 @@ export class FramescaperNativeLiveRenderInputStaging {
 		} catch (error) {
 			failLiveStage(stage, error);
 			throw error;
-		}
+		} finally { stream.writing = false; }
 	}
 
 	async revalidate(record: NativeRenderInputQueueRecord): Promise<boolean> {

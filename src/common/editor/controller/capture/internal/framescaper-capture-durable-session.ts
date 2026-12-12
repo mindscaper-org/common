@@ -306,10 +306,7 @@ class DurableSession implements FramescaperCaptureDurableSession {
 		return this.#enqueue(async () => {
 			if (this.#deleted) return;
 			this.#assertSynchronized();
-			const current = await this.#repositories.manifests.load(
-				this.#manifest.projectFence.projectId,
-				this.#manifest.sessionId,
-			);
+			const current = await this.#loadManifest();
 			if (!current) {
 				this.#spools.clear();
 				this.#deleted = true;
@@ -341,9 +338,7 @@ class DurableSession implements FramescaperCaptureDurableSession {
 				this.#spools.delete(stream.streamId);
 			}
 			try { await this.#repositories.manifests.remove(current); }
-			catch (error) {
-				if (await this.#repositories.manifests.load(current.projectFence.projectId, current.sessionId)) throw error;
-			}
+			catch (error) { if (await this.#loadManifest()) throw error; }
 			this.#deleted = true;
 		}, false);
 	}
@@ -494,7 +489,12 @@ class DurableSession implements FramescaperCaptureDurableSession {
 			this.#manifest = await this.#repositories.manifests.replace(this.#manifest, next);
 			return this.#manifest;
 		} catch (error) {
-			this.#synchronized = false;
+			const observed = await this.#loadManifest().catch(() => null);
+			if (observed && sameManifest(observed, next)) {
+				this.#manifest = observed;
+				return observed;
+			}
+			this.#synchronized = observed !== null && sameManifest(observed, this.#manifest);
 			throw error;
 		}
 	}
@@ -513,10 +513,7 @@ class DurableSession implements FramescaperCaptureDurableSession {
 			return this.#manifest;
 		} catch (error) {
 			try {
-				const observed = await this.#repositories.manifests.load(
-					this.#manifest.projectFence.projectId,
-					this.#manifest.sessionId,
-				);
+				const observed = await this.#loadManifest();
 				if (observed && sameManifest(observed, next)) {
 					this.#manifest = observed;
 					this.#spools.set(streamId, await acknowledgeCaptureAppend(
@@ -567,15 +564,17 @@ class DurableSession implements FramescaperCaptureDurableSession {
 		return Math.max(this.#manifest.updatedAt, timestamp(this.#now(), 'Framescaper capture update time'));
 	}
 
+	async #loadManifest(): Promise<FramescaperCaptureSessionManifestV1 | null> {
+		return this.#repositories.manifests.load(this.#manifest.projectFence.projectId, this.#manifest.sessionId);
+	}
+
 	#enqueue<Result>(operation: () => Promise<Result>, verifyManifest = true): Promise<Result> {
 		const result = this.#queue.then(() => withCaptureSessionOperationLock({
 			projectId: this.#manifest.projectFence.projectId,
 			sessionId: this.#manifest.sessionId,
 		}, async () => {
 			if (verifyManifest && !this.#deleted) {
-				const authoritative = await this.#repositories.manifests.load(
-					this.#manifest.projectFence.projectId, this.#manifest.sessionId,
-				);
+				const authoritative = await this.#loadManifest();
 				if (!authoritative || !sameManifest(authoritative, this.#manifest)) {
 					this.#synchronized = false;
 					throw new Error('Framescaper capture manifest changed before its next durable operation.');

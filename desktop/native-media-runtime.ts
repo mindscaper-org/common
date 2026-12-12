@@ -174,11 +174,7 @@ async function startActiveFramescaperNativeMediaRuntime(
 				snapshot: () => supervisor.snapshot(),
 				clearQuarantine: () => supervisor.clearQuarantine(),
 				dispose: () => supervisor.dispose(),
-				selfTest: async () => {
-					const descriptor = await verify();
-					assertSameDescriptor(availability.descriptor, descriptor);
-					await supervisor.start();
-				},
+				selfTest: () => supervisor.start(),
 			}) satisfies RuntimeWorker;
 			workers.push(worker);
 			return worker;

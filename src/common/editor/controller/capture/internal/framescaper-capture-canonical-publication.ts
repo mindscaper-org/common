@@ -81,6 +81,7 @@ export function createFramescaperCaptureCanonicalPublicationService(
 	async function publish(
 		request: FramescaperCaptureCanonicalPublicationRequest,
 	): Promise<Readonly<FramescaperCaptureCanonicalPublicationResult>> {
+		request.signal?.throwIfAborted();
 		const requestedManifest = normalizeFramescaperCaptureSessionManifest(request.manifest);
 		assertPublishableManifest(requestedManifest);
 		const validateImport = requiresValidatedImport(requestedManifest, request.recoveryProvenance);

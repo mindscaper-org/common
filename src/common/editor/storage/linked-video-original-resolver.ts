@@ -165,6 +165,9 @@ export class LinkedVideoOriginalResolver {
 		if (expectedContent && sha256 !== expectedContent.sha256) {
 			throw new Error('The linked video original changed content after selection.');
 		}
+		if ((source.contentSha256 ?? sha256) !== sha256) {
+			throw new Error('The linked video original content does not match its project source.');
+		}
 		const input = bindingInput(projectId, source, {
 			locatorId: base.locatorId,
 			locatorRevision: loaded.locatorRevision,
@@ -374,7 +377,7 @@ function assertSourceBinding(
 		|| binding.locatorId !== expected.locatorId
 		|| binding.locatorRevision !== expected.locatorRevision
 		|| binding.byteLength !== expected.byteLength
-		|| binding.sha256 !== expected.sha256
+		|| (source.contentSha256 ?? binding.sha256) !== binding.sha256
 		|| JSON.stringify(binding.sourceShape) !== JSON.stringify(expected.sourceShape)) {
 		throw new Error('The linked video original binding does not match its project source.');
 	}

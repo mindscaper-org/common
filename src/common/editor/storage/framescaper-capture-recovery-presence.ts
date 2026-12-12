@@ -33,12 +33,12 @@ export async function framescaperCaptureRecoveryPresent(
 		throw new RangeError('Framescaper capture recovery presence inventory is invalid.');
 	}
 	if ((await manifests.listCreations()).length > 0) return true;
-	const projectIds: string[] = [];
+	const projectIds = new Set<string>();
 	for (const candidate of currentProjectId === null ? projectInventory : [currentProjectId, ...projectInventory]) {
 		if (typeof candidate !== 'string' || !candidate) {
 			throw new TypeError('Framescaper capture recovery presence project ID is invalid.');
 		}
-		if (!projectIds.includes(candidate)) projectIds.push(candidate);
+		projectIds.add(candidate);
 	}
 	for (const projectId of projectIds) {
 		if ((await manifests.listProject(projectId)).length > 0) return true;

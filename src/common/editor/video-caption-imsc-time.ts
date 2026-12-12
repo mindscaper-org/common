@@ -2,19 +2,21 @@
 
 import { interchangeError, timeUnitsToFrame } from './video-caption-interchange-contract-v27.ts';
 
-interface ExactTime { readonly numerator: bigint; readonly denominator: bigint }
+export interface ImscExactTime { readonly numerator: bigint; readonly denominator: bigint }
 
 /** TTML descendant offsets add to their parent's exact origin before quantization. */
-export function parseImscTime(value: string, tickRate: number, sampleRate: number, baseValue?: string): {
+export function imscTimeToFrame(time: ImscExactTime, sampleRate: number, base?: ImscExactTime): {
 	readonly frame: number; readonly exact: boolean;
 } {
-	const time = exactImscTime(value, tickRate);
-	const base = baseValue === undefined ? { numerator: 0n, denominator: 1n } : exactImscTime(baseValue, tickRate);
+	if (base === undefined) return timeUnitsToFrame(time.numerator, time.denominator, sampleRate);
+	if (base.denominator === time.denominator) {
+		return timeUnitsToFrame(time.numerator + base.numerator, time.denominator, sampleRate);
+	}
 	return timeUnitsToFrame(time.numerator * base.denominator + base.numerator * time.denominator,
 		time.denominator * base.denominator, sampleRate);
 }
 
-function exactImscTime(value: string, tickRate: number): ExactTime {
+export function parseImscTime(value: string, tickRate: number): ImscExactTime {
 	const ticks = value.match(/^(\d+)t$/u);
 	if (ticks) {
 		if (tickRate === 0) throw interchangeError('IMSC tick timing requires ttp:tickRate.', 'UNSUPPORTED_PROFILE');

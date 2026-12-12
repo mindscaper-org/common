@@ -36,31 +36,46 @@ export async function acquireFramescaperCaptureAudioContext(
 }>> {
 	if (shared.sampleRate === sampleRate) return { context: shared, dispose: async () => undefined };
 	const context = createContext(sampleRate);
-	let disposed = false;
+	let disposal: Promise<void> | null = null;
 	let releaseOutput = () => {};
-	const dispose = async (): Promise<void> => {
-		if (disposed) return;
-		disposed = true;
-		releaseOutput();
-		await context.close();
+	const dispose = (): Promise<void> => disposal ??= closeOwnedContext(releaseOutput, context);
+	const requireOutput = options.monitoring !== false;
+	const settleRouting = async (routing: ReturnType<typeof followCaptureOutput>): Promise<void> => {
+		try { await routing.settle(); }
+		catch (error) { if (requireOutput) throw error; }
 	};
 	try {
 		if (context.sampleRate !== sampleRate) {
 			throw new Error('Capture AudioWorklet context must retain the source track sample rate.');
 		}
-		const output = options.monitoring !== false && shared.addEventListener && shared.removeEventListener
+		const output = requireOutput && shared.addEventListener && shared.removeEventListener
 			? createMonitorOutput(context) : null;
 		const routing = followCaptureOutput(shared, context, output, options.onWarning);
 		releaseOutput = routing.dispose;
-		await routing.settle();
+		await settleRouting(routing);
 		await context.resume();
-		await routing.settle();
+		await settleRouting(routing);
 		routing.activate();
 		return { context, ...(output ? { monitorDestination: output.node } : {}), dispose };
 	} catch (error) {
-		await dispose();
+		const failures = [error];
+		try { await dispose(); }
+		catch (cleanupError) { failures.push(cleanupError); }
+		if (failures.length > 1) {
+			throw new AggregateError(failures, 'Capture audio context startup and cleanup failed.', { cause: error });
+		}
 		throw error;
 	}
+}
+
+async function closeOwnedContext(releaseOutput: () => void, context: FramescaperOwnedCaptureAudioContext): Promise<void> {
+	const results = await Promise.allSettled([
+		Promise.resolve().then(releaseOutput),
+		Promise.resolve().then(() => context.close()),
+	]);
+	const failures = results.flatMap(result => result.status === 'rejected' ? [result.reason] : []);
+	if (failures.length === 1) throw failures[0];
+	if (failures.length) throw new AggregateError(failures, 'Capture audio context cleanup failed.');
 }
 
 /** Only successful shared sink changes are broadcast; input PCM keeps its own source clock. */
@@ -105,9 +120,10 @@ function followCaptureOutput(
 		activate() { active = true; },
 		dispose() {
 			retired = true;
-			if (output) shared.removeEventListener?.('sinkchange', changed);
-			output?.setGain(0);
-			output?.node.disconnect();
+			try {
+				if (output) shared.removeEventListener?.('sinkchange', changed);
+				output?.setGain(0);
+			} finally { output?.node.disconnect(); }
 		},
 	};
 }
