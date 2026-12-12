@@ -14,7 +14,7 @@ import { configureCapturePreviewSource, settleCaptureSourceSettings, capturePrev
 	type FramescaperCapturePreviewResources } from './framescaper-capture-preview-resources.ts';
 import { captureSessionFailure, captureSessionInputGain, installCaptureSourceEndWatchers,
 	safelyStopCaptureClock, waitForCaptureCountdown } from './framescaper-capture-session-runtime.ts';
-import { createFramescaperCaptureRecorderStartFence } from './framescaper-capture-recorder-start.ts';
+import { CaptureRecorderStartInterruptedError, createFramescaperCaptureRecorderStartFence } from './framescaper-capture-recorder-start.ts';
 import { createFramescaperCapturePauseActions } from './framescaper-capture-pause-actions.ts';
 import { createFramescaperCaptureFailureAdmission } from './framescaper-capture-failure-admission.ts';
 import { createFramescaperCaptureRecoveryActions } from './framescaper-capture-recovery-actions.ts';
@@ -285,7 +285,7 @@ export function createFramescaperCaptureSessionService<Stream = unknown, Track =
 				const source = lease.sources[index]!;
 				const identity = identities[index]!;
 				const recorder = await options.createRecorder({
-					sessionId, ...identity, source, monitoring, inputGain,
+					sessionId, ...identity, source, monitoring, inputGain, signal,
 					onPacket,
 					onError: reportRecorderFailure,
 					onBackpressure: () => reportRecorderFailure(new Error('Capture storage backpressure exceeded its bound.')),
@@ -308,13 +308,16 @@ export function createFramescaperCaptureSessionService<Stream = unknown, Track =
 					...identity, required: true as const, format: recorder.format,
 				}))),
 			});
+			if (signal.aborted) return;
 			machine.startRecording();
 			await clockJournal.start(clock, durableSession, now(), recorders, recorderStarts,
 				() => !signal.aborted && machine.snapshot.phase === 'recording');
 			notify();
 		} catch (error) {
-			// An explicit Stop owns the session and must drain every started recorder first.
-			if (signal.aborted && machine.snapshot.phase === 'finalizing') return;
+			if (signal.aborted && machine.snapshot.phase === 'finalizing') {
+				if (durableSession && error !== signal.reason && !(error instanceof CaptureRecorderStartInterruptedError)) throw error;
+				return;
+			}
 			if (durableSession) await recoverActive(error, 'encoder-failed');
 			else await failBeforeDurability(error);
 			if (!disposed || !signal.aborted) throw error;
@@ -340,7 +343,7 @@ export function createFramescaperCaptureSessionService<Stream = unknown, Track =
 	}
 	async function stopAndFinalize(): Promise<void> {
 		try {
-			await Promise.resolve(startPromise).catch(() => undefined);
+			const startFailure = await Promise.resolve(startPromise).then(() => null, (error: unknown) => ({ error }));
 			await pauseActions.settled();
 			if (machine.snapshot.phase === 'recovery') return;
 			if (durableSession) clock?.stop(now());
@@ -348,6 +351,7 @@ export function createFramescaperCaptureSessionService<Stream = unknown, Track =
 			if (durableSession) {
 				if (recorderFailures.length) throw new AggregateError(recorderFailures, 'Capture recorders failed to stop.');
 				if (!recorderStarts.hasDurablePacket) await options.durable.discard(durableSession);
+				else if (startFailure) return recoverActive(startFailure.error, 'encoder-failed');
 				else {
 					durableSession = await options.durable.seal(durableSession);
 					await options.finalize({
@@ -420,7 +424,6 @@ export function createFramescaperCaptureSessionService<Stream = unknown, Track =
 		fail(error) { machine.enterRecovery(captureSessionFailure(error, 'finalization-failed')); notify(); },
 		notify, track: trackOperation,
 	});
-
 	function restoreRecovery(session: FramescaperCaptureDurableSession): void {
 		durableSession = session;
 		machine.restoreRecovery({
@@ -434,7 +437,6 @@ export function createFramescaperCaptureSessionService<Stream = unknown, Track =
 			playheadMicroseconds: session.origin.playheadMicroseconds,
 		});
 	}
-
 	async function releaseCaptureResources(): Promise<unknown[]> {
 		await recorderStarts.waitForPendingStart();
 		await clockJournal.settled().catch(() => undefined);
@@ -453,7 +455,6 @@ export function createFramescaperCaptureSessionService<Stream = unknown, Track =
 		recorders = Object.freeze([]);
 		return settled.flatMap((result) => result.status === 'rejected' ? [result.reason] : []);
 	}
-
 	function clearSettledSession(): void {
 		durableSession = null;
 		clock = null;
@@ -469,7 +470,6 @@ export function createFramescaperCaptureSessionService<Stream = unknown, Track =
 		if (originAuthority) options.originGuard.release(originAuthority, outcome);
 		originAuthority = null;
 	}
-
 	function resetFailure(): void {
 		assertActive();
 		machine.resetFailure();

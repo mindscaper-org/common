@@ -54,6 +54,7 @@ export interface FramescaperCaptureRecorderRequest<Stream = unknown, Track = unk
 	readonly source: Readonly<CapturePreviewSource<Stream, Track>>;
 	readonly monitoring: boolean;
 	readonly inputGain: number;
+	readonly signal?: AbortSignal;
 	onPacket(packet: Readonly<CapturePacket>): Promise<void>;
 	onError(error: unknown): void;
 	onBackpressure(): void;

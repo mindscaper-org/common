@@ -6,6 +6,10 @@ interface RecorderOwner {
 	readonly recorder: FramescaperCaptureRecorder;
 }
 
+export class CaptureRecorderStartInterruptedError extends DOMException {
+	constructor() { super('Capture recorder startup was interrupted.', 'AbortError'); }
+}
+
 export interface FramescaperCaptureRecorderStartFence {
 	readonly hasDurablePacket: boolean;
 	start(
@@ -31,7 +35,7 @@ export function createFramescaperCaptureRecorderStartFence(): FramescaperCapture
 		) {
 			for (const { recorder } of recorders) {
 				const operation = Promise.resolve().then(() => {
-					if (!isActive()) throw new DOMException('Capture recorder startup was interrupted.', 'AbortError');
+					if (!isActive()) throw new CaptureRecorderStartInterruptedError();
 					return recorder.start(activeTimeUs);
 				});
 				pending = operation;

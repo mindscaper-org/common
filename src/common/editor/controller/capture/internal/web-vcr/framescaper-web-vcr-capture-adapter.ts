@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { normalizeWebVcrNormalizedCrop, type WebVcrNormalizedCrop } from '../../../../web-vcr-domain.ts';
+import { raceAbortableRead } from '../../../../../foundation/abort-race.ts';
 import type { CaptureSourcePortV1 } from '../../../../platform/capture-source-port.ts';
 import type {
 	BrowserCaptureStream,
@@ -65,17 +66,18 @@ export function createFramescaperWebVcrCaptureAdapter(
 					height: Object.freeze({ ideal: surface.height, max: surface.height }),
 				}),
 			});
-			const display = lease.sources.find(({ role }) => role === 'display');
-			const pageAudio = lease.sources.find(({ role }) => role === 'system-audio');
-			if (!display || !pageAudio || typeof (pageAudio.track as Partial<CloneableAudioTrack>).clone !== 'function') {
-				await settlePreviewFailure(() => lease.dispose());
-				throw new Error('Web VCR preview did not return its owned display and cloneable page-audio tracks.');
-			}
 			let ownedMonitor: Readonly<WebVcrAudioMonitor> | null = null;
 			let detach: (() => void) | null = null;
 			try {
-				const context = await options.getAudioContext();
-				if (typeof context.resume === 'function') await context.resume();
+				request.signal.throwIfAborted();
+				const display = lease.sources.find(({ role }) => role === 'display');
+				const pageAudio = lease.sources.find(({ role }) => role === 'system-audio');
+				if (!display || !pageAudio || typeof (pageAudio.track as Partial<CloneableAudioTrack>).clone !== 'function') {
+					throw new Error('Web VCR preview did not return its owned display and cloneable page-audio tracks.');
+				}
+				const context = await raceAbortableRead(() => options.getAudioContext(), request.signal);
+				if (typeof context.resume === 'function') await raceAbortableRead(() => context.resume?.(), request.signal);
+				request.signal.throwIfAborted();
 				if (context.state === 'suspended') {
 					throw new Error('Web VCR page-audio monitoring context did not resume.');
 				}
@@ -91,6 +93,7 @@ export function createFramescaperWebVcrCaptureAdapter(
 					throw new TypeError('Web VCR monitor authority did not return a detach operation.');
 				}
 				detach = attached;
+				request.signal.throwIfAborted();
 				monitor = ownedMonitor;
 			} catch (error) {
 				if (monitor === ownedMonitor) monitor = null;

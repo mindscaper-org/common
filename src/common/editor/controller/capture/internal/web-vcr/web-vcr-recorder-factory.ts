@@ -9,6 +9,7 @@ import type {
 	FramescaperCaptureRecorderRequest,
 } from '../../framescaper-capture-session-types.ts';
 import type { WebVcrDimensions, WebVcrNormalizedCrop } from '../../../../web-vcr-domain.ts';
+import { raceAbortablePromise } from '../../../../../foundation/abort-race.ts';
 
 export interface WebVcrRecorderCropLease {
 	readonly track: BrowserCaptureTrack;
@@ -41,6 +42,7 @@ export function createWebVcrRecorderFactory(
 	options: WebVcrRecorderFactoryOptions,
 ): WebVcrRecorderFactoryOptions['base'] {
 	return async (request) => {
+		request.signal?.throwIfAborted();
 		if (request.source.role !== 'display') return options.base(request);
 		const crop = options.openCrop({
 			source: request.source.track,
@@ -49,7 +51,8 @@ export function createWebVcrRecorderFactory(
 		});
 		let recorder: FramescaperCaptureRecorder;
 		try {
-			const dimensions = await crop.firstFrame;
+			const dimensions = await raceAbortablePromise(crop.firstFrame, request.signal);
+			request.signal?.throwIfAborted();
 			options.onDimensions?.(dimensions);
 			recorder = await options.base({
 				...request,
