@@ -8,6 +8,8 @@ import { createVideoSource } from '../src/common/editor/project-media-factory.ts
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createVideoExportPlan } from '../src/common/editor/video-export.js';
 import { createVideoTimingAssetPublication } from '../src/common/editor/video-timing-asset.ts';
+import { videoExportSourceInventory } from '../src/common/editor/controller/export/video-export-source-inventory.ts';
+import { createFramescaperBaselineImageFixture } from './helpers/framescaper-baseline-image-fixture.ts';
 import { createFixture } from './helpers/export-service-fixture.ts';
 
 for (const missing of ['original', 'timing'] as const) {
@@ -54,3 +56,20 @@ for (const missing of ['original', 'timing'] as const) {
 		}
 	});
 }
+
+test('Framescaper delivery skips hidden and late offline images while still requiring any active image', () => {
+	const active = createFramescaperBaselineImageFixture({ imageOnly: true });
+	const hidden = { ...active.clip, id: 'hidden-image', sourceId: 'hidden-original' };
+	const late = { ...active.clip, id: 'late-image', sourceId: 'late-original', sequenceStartFrame: 150 };
+	const owner = active.project.tracks.find(track => track.type === 'video');
+	assert.ok(owner);
+	const project = { ...active.project, selection: { startFrame: 0, endFrame: 48_000 },
+		tracks: [...active.project.tracks.map(track => track.id === owner.id ? { ...track, clipIds: [active.clip.id, late.id] } : track),
+			{ ...owner, id: 'hidden-picture', hidden: true, clipIds: [hidden.id] }],
+		clips: [...active.project.clips, hidden, late] };
+	const selected = videoExportSourceInventory(project, 'selection', false);
+	const whole = videoExportSourceInventory(project, 'project', false);
+	assert.deepEqual({ selected: selected.project.clips?.map(clip => clip.sourceId), whole: whole.project.clips?.map(clip => clip.sourceId),
+		selectedVideoTiming: [...selected.pictureClipIds] },
+		{ selected: [active.source.id], whole: [active.source.id, late.sourceId], selectedVideoTiming: [] });
+});

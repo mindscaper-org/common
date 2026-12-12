@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { clipContentRange } from '../../clip-content-range.ts';
 import { resolveRuntimeClipProjection, type RuntimeClipProject } from '../../runtime-clip-projection.ts';
 import { createVisibleVideoTrackPredicate } from '../../video-track-visibility.js';
 import { resolveVideoExportRange } from '../../video-export.js';
@@ -16,15 +17,19 @@ export function videoExportSourceInventory(
 	const pictureOwners = new Set(tracks.filter(track => visible(track))
 		.flatMap(track => Array.isArray(track.clipIds) ? track.clipIds.map(String) : []));
 	const pictureClipIds = new Set<string>();
+	const contentProject = { ...project, sampleRate: Number(project.sampleRate) };
 	const clips = (project.clips ?? []).filter(clip => {
 		if (clip.kind === 'audio') return includeAudio;
-		if (clip.kind !== 'video') return true;
+		const video = clip.kind === 'video';
+		if (!video && clip.kind !== 'image' && clip.kind !== 'still' && clip.kind !== 'generator') return true;
 		if (!pictureOwners.has(String(clip.id))) return false;
 		if (range) {
-			const resolved = resolveRuntimeClipProjection(project, clip);
-			if (resolved.timelineEndFrame <= range.startFrame || resolved.timelineStartFrame >= range.endFrame) return false;
+			const resolved = video ? resolveRuntimeClipProjection(project, clip) : null;
+			const bounds = resolved ? { startFrame: resolved.timelineStartFrame, endFrame: resolved.timelineEndFrame }
+				: clipContentRange(contentProject, clip);
+			if (bounds && (bounds.endFrame <= range.startFrame || bounds.startFrame >= range.endFrame)) return false;
 		}
-		pictureClipIds.add(String(clip.id));
+		if (video) pictureClipIds.add(String(clip.id));
 		return true;
 	});
 	return Object.freeze({ project: { ...project, clips }, pictureClipIds });
