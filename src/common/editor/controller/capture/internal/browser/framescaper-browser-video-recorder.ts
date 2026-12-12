@@ -187,6 +187,12 @@ export function createFramescaperBrowserVideoRecorder<Recorder extends Framescap
 	function enqueue(event: MediaRecorderEvent): void {
 		if (state === 'ready' || state === 'stopped' || state === 'disposed' || failure) return;
 		if (!(event.data instanceof Blob) || event.data.size === 0) return;
+		// The first overflow event triggers backpressure. Native events already
+		// queued before pause must not keep extending the retained prefix.
+		if (pendingEvents > maximumPendingEvents) {
+			fail(new Error('Capture encoder exceeded the pending video events limit.'));
+			return;
+		}
 		if (event.data.size > maximumPacketBytes) {
 			fail(new RangeError('Capture video encoder emitted an oversized logical packet.'));
 			return;
