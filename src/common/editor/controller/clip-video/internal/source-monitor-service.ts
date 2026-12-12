@@ -246,8 +246,7 @@ export function createSourceMonitorService(
 		 */
 		openSource(nextSourceId: string, options: SourceMonitorOpenOptions = {}): SourceMonitorView {
 			dependencies.lifetime.assertActive();
-			const item = binVideoClips(dependencies.getProject())
-				.find((clip) => String(clip.sourceId) === nextSourceId) ?? null;
+			const item = findBinVideoClip(dependencies.getProject(), (clip) => String(clip.sourceId) === nextSourceId);
 			return adopt(item ? String(item.binItemId ?? item.id) : null, nextSourceId, options);
 		},
 
@@ -315,20 +314,17 @@ function normalizedOpenMarks(
 }
 
 function requireBinVideoClip(project: DataRecord, binItemId: string): DataRecord {
-	const clip = binVideoClips(project).find((candidate) => (
+	const clip = findBinVideoClip(project, (candidate) => (
 		String(candidate.binItemId ?? candidate.id) === binItemId || String(candidate.id) === binItemId
 	));
 	if (!clip) throw new ReferenceError(`The Project Bin has no video item ${binItemId}.`);
 	return clip;
 }
 
-function binVideoClips(project: DataRecord): DataRecord[] {
-	const bin = isRecord(project.projectBin) ? arrayOf(project.projectBin.clips) : [];
-	return bin.filter((clip) => clip.kind === 'video');
-}
-
-function arrayOf(value: unknown): DataRecord[] {
-	return Array.isArray(value) ? value.filter(isRecord) : [];
+function findBinVideoClip(project: DataRecord, matches: (clip: DataRecord) => boolean): DataRecord | null {
+	const clips = isRecord(project.projectBin) ? project.projectBin.clips : null;
+	if (!Array.isArray(clips)) return null;
+	return clips.find((clip: unknown): clip is DataRecord => isRecord(clip) && clip.kind === 'video' && matches(clip)) ?? null;
 }
 
 function isRecord(value: unknown): value is DataRecord {

@@ -306,6 +306,21 @@ test('a source can be opened directly and still finds the item that carries it',
 	assert.deepEqual(service.points('take-2', 1), { sourceIn: 10, sourceOut: 40 });
 });
 
+test('opening a source stops the bin walk at the first matching video', () => {
+	let tailReads = 0;
+	const clips = [
+		{ id: 'group-audio', kind: 'audio', binItemId: 'take-1', sourceId: 'take-1-audio' },
+		{ id: 'group-video', kind: 'video', binItemId: 'take-1', sourceId: 'take-1-video' },
+		...Array.from({ length: 1_000 }, (_, index) => ({
+			id: `tail-${index}`, get kind() { tailReads += 1; return 'video'; }, sourceId: 'take-2-video',
+		})),
+	];
+	const { service } = harness({ projectBin: { clips } }, true);
+	assert.equal(service.open('take-1').sourceId, 'take-1-video');
+	assert.equal(service.openSource('take-1-video').binItemId, 'take-1');
+	assert.equal(tailReads, 0);
+});
+
 test('closing forgets the position and the marks', () => {
 	const { service } = harness();
 	service.open('take-1');
