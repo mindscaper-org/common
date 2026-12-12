@@ -18,6 +18,7 @@ const SHA256 = /^[a-f\d]{64}$/u;
 const TIMEOUT_MS = 30_000;
 // Preview, filmstrip, export and live staging can each request a frame.
 const MAXIMUM_WAITING_FRAMES = 3;
+const ACTIVE_FRAME_NONCES = new Set<string>();
 
 export interface FramescaperOpenFxRendererMessagePort {
 	postMessage(message: unknown): void;
@@ -67,9 +68,13 @@ export function createFramescaperOpenFxFramePortClient(options: Readonly<{
 	const unsubscribe = options.subscribeOffers((offerValue, port) => {
 		try {
 			const offer = admittedOffer(offerValue);
-			if (lifetime.signal.aborted || expected === null
-				|| offer.requestNonce !== expected.requestNonce
-				|| (expected.sessionId !== null && offer.sessionId !== expected.sessionId)
+			// Controller replacement can overlap listeners. Only the client that
+			// reserved this nonce owns the handed-off port.
+			if (expected === null || offer.requestNonce !== expected.requestNonce) {
+				if (!ACTIVE_FRAME_NONCES.has(offer.requestNonce)) port.close();
+				return;
+			}
+			if ((expected.sessionId !== null && offer.sessionId !== expected.sessionId)
 				|| consumed || offered !== null) { port.close(); return; }
 			if (waiter?.sessionId === offer.sessionId) {
 				const current = waiter; waiter = null; consumed = true; current.resolve(port);
@@ -84,6 +89,7 @@ export function createFramescaperOpenFxFramePortClient(options: Readonly<{
 
 	async function executeFrame(request: FramescaperOpenFxFrameExecutionRequestNativeMedia, signal: AbortSignal) {
 		let port: FramescaperOpenFxRendererMessagePort | null = null;
+		let claimedNonce: string | null = null;
 		let sessionId: string | null = null;
 		let completed = false;
 		const closure = new AbortController();
@@ -91,6 +97,9 @@ export function createFramescaperOpenFxFramePortClient(options: Readonly<{
 		try {
 			signal.throwIfAborted();
 			const requestNonce = opaqueId((options.mintRequestNonce ?? randomOpaqueId)());
+			if (ACTIVE_FRAME_NONCES.has(requestNonce)) throw new Error('An OpenFX frame request already owns this nonce.');
+			ACTIVE_FRAME_NONCES.add(requestNonce);
+			claimedNonce = requestNonce;
 			expected = Object.freeze({ requestNonce, sessionId: null });
 			const admitted = await portRequest(request, requestNonce);
 			signal.throwIfAborted();
@@ -104,7 +113,7 @@ export function createFramescaperOpenFxFramePortClient(options: Readonly<{
 				offered.port.close(); offered = null;
 			}
 			// An admitted session still needs its port so cancellation can retire it.
-			port = await offeredPort(offer.sessionId, lifetime.signal, () => offered?.port ?? null, (value) => {
+			port = await offeredPort(offer.sessionId, () => offered?.port ?? null, (value) => {
 				offered = value === null ? null : Object.freeze({ sessionId: offer.sessionId, port: value });
 			}, (value) => { waiter = value; });
 			consumed = true;
@@ -133,7 +142,9 @@ export function createFramescaperOpenFxFramePortClient(options: Readonly<{
 			}
 			port?.removeEventListener('close', closed);
 			port?.close(); offered?.port.close();
+			if (claimedNonce !== null) ACTIVE_FRAME_NONCES.delete(claimedNonce);
 			offered = null; expected = null; consumed = false; waiter = null;
+			if (lifetime.signal.aborted) unsubscribe();
 		}
 	}
 
@@ -142,9 +153,7 @@ export function createFramescaperOpenFxFramePortClient(options: Readonly<{
 		dispose() {
 			if (lifetime.signal.aborted) return;
 			lifetime.abort(new Error('OpenFX frame client is disposed.'));
-			unsubscribe();
-			offered?.port.close();
-			offered = null; expected = null; waiter = null;
+			if (expected === null) unsubscribe();
 		},
 	});
 }
@@ -162,27 +171,27 @@ async function portRequest(request: FramescaperOpenFxFrameExecutionRequestNative
 		throw new TypeError('OpenFX renderer frame request is invalid.');
 	}
 	const fingerprint = fingerprintNativeMediaPlan(request.plan);
-	const inputs: Array<Readonly<Record<string, unknown> & { sha256: string }>> = [];
-	const parts: Uint8Array<ArrayBuffer>[] = [];
 	let offset = 0;
-	for (const input of request.inputs) {
-		const pixels = input.rgba.pixels.slice();
-		if (pixels.byteLength !== input.rgba.width * input.rgba.height * 4
-			|| offset + pixels.byteLength > MAXIMUM_FRAME_SET_BYTES) {
+	const parts = request.inputs.map(({ name, sourceRef, rgba: { width, height, pixels } }) => {
+		const byteLength = pixels.byteLength;
+		if (byteLength !== width * height * 4 || offset + byteLength > MAXIMUM_FRAME_SET_BYTES) {
 			throw new RangeError('OpenFX renderer named planes exceed their exact frame-set bound.');
 		}
-		inputs.push(Object.freeze({
-			name: input.name, sourceRef: input.sourceRef,
-			width: input.rgba.width, height: input.rgba.height,
-			offset, byteLength: pixels.byteLength, sha256: await digest(pixels),
-		}));
-		parts.push(pixels); offset += pixels.byteLength;
-	}
+		const descriptor = { name, sourceRef, width, height, offset, byteLength };
+		offset += byteLength;
+		return { descriptor, pixels };
+	});
+	// Copy all borrowed planes into one owned byte range before the first digest
+	// suspends the call. Per-plane digests can borrow slices of that private range.
 	const single = parts.length === 1 ? parts[0]! : null;
-	const bytes = single ?? new Uint8Array(offset);
+	const bytes = single?.pixels.slice() ?? new Uint8Array(offset);
 	if (single === null) {
-		let cursor = 0;
-		for (const part of parts) { bytes.set(part, cursor); cursor += part.byteLength; }
+		for (const { descriptor, pixels } of parts) bytes.set(pixels, descriptor.offset);
+	}
+	const inputs: Array<Readonly<Record<string, unknown> & { sha256: string }>> = [];
+	for (const { descriptor } of parts) {
+		const plane = bytes.subarray(descriptor.offset, descriptor.offset + descriptor.byteLength);
+		inputs.push(Object.freeze({ ...descriptor, sha256: await digest(plane) }));
 	}
 	const streamSha256 = single === null ? await digest(bytes) : inputs[0]!.sha256;
 	const inputBinding = bytes.byteLength === 0 ? null : Object.freeze({
@@ -363,7 +372,6 @@ function frozenFallback(value: unknown) {
 
 function offeredPort(
 	sessionId: string,
-	signal: AbortSignal,
 	getOffered: () => FramescaperOpenFxRendererMessagePort | null,
 	setOffered: (value: FramescaperOpenFxRendererMessagePort | null) => void,
 	setWaiter: (value: Readonly<{
@@ -373,16 +381,13 @@ function offeredPort(
 ): Promise<FramescaperOpenFxRendererMessagePort> {
 	const available = getOffered();
 	if (available) { setOffered(null); return Promise.resolve(available); }
-	signal.throwIfAborted();
 	return new Promise((resolve, reject) => {
 		const timeout = setTimeout(() => finish(new Error('OpenFX frame-port offer timed out.')), TIMEOUT_MS);
-		const abort = (): void => finish(signal.reason ?? new Error('OpenFX frame-port offer cancelled.'));
 		const finish = (error: unknown, port?: FramescaperOpenFxRendererMessagePort): void => {
-			clearTimeout(timeout); signal.removeEventListener('abort', abort); setWaiter(null);
+			clearTimeout(timeout); setWaiter(null);
 			if (error) reject(error); else resolve(port!);
 		};
 		setWaiter(Object.freeze({ sessionId, resolve: (port) => finish(null, port) }));
-		signal.addEventListener('abort', abort, { once: true });
 	});
 }
 
