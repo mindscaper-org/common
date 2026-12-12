@@ -214,7 +214,7 @@ export function startFramescaperNativeServicesRuntimeV3(
 				queue, roots, lease: () => lease!.lease(), now,
 				available: options.runtimeAvailable,
 				nativeMediaEnabled: options.nativeMediaEnabled,
-				capacity: () => queueExecution.capacity({ queue: queue.list(), scratch: scratch.list() }),
+				capacity: (activeAttempts) => queueExecution.capacity({ queue: queue.list(), scratch: scratch.list(), activeAttempts }),
 				pool: queueExecution.pool,
 				prepare: queueExecution.prepare,
 				...(options.removeRenderInputs ? { removeInactiveCarrier: options.removeRenderInputs } : {}),

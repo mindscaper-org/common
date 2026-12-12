@@ -1,8 +1,29 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { createHash } from 'node:crypto';
+
 import { authenticateNativePlanVideoTimingAssetsV1OrV2 } from './native-services-video-timing-staging.ts';
 import { nativeMediaPlanVideoTimingAssetInputs } from '../src/common/editor/native-media-plan-video-timing.ts';
 import type { NativeMediaPlanEnvelopeV2 } from '../src/common/editor/native-media-plan-envelope-v2.ts';
+
+export async function readFramescaperNativeV14TimingBody(
+	read: () => Promise<Uint8Array>,
+	body: Readonly<{ byteLength: number; sha256: string }>,
+	signal?: AbortSignal,
+): Promise<Uint8Array> {
+	signal?.throwIfAborted();
+	const observed = await read();
+	signal?.throwIfAborted();
+	if (!(observed instanceof Uint8Array) || observed.byteLength !== body.byteLength) {
+		throw new Error('A selected V14 managed source body changed length.');
+	}
+	const bytes = new Uint8Array(observed);
+	if (createHash('sha256').update(bytes).digest('hex') !== body.sha256) {
+		bytes.fill(0);
+		throw new Error('A selected V14 managed source body changed digest.');
+	}
+	return bytes;
+}
 
 /** Replace declarative custody with an owned envelope only after every exact SCTI body authenticates. */
 export function authenticateFramescaperNativeV14TimingEnvelope(

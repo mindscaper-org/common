@@ -43,11 +43,13 @@ export interface FramescaperNativeMediaQueueDispatcherV3Options {
 	readonly now: () => number;
 	readonly available: () => boolean;
 	readonly nativeMediaEnabled: () => boolean;
-	readonly capacity: () => NativeQueueCapacityV1 | null | Promise<NativeQueueCapacityV1 | null>;
+	readonly capacity: (activeAttempts: readonly NativeQueueRecordV3[])
+		=> NativeQueueCapacityV1 | null | Promise<NativeQueueCapacityV1 | null>;
 	readonly pool?: Readonly<{ runJob(request: NativeMediaHelperPoolJobRequest): Promise<unknown> }>;
 	readonly prepare: (
 		record: NativeQueueRecordV3,
 		root: FramescaperNativeRootGrant,
+		signal: AbortSignal,
 	) => Promise<PreparedNativeMediaQueueJobV3>;
 	readonly removeInactiveCarrier?: (record: NativeQueueRecordV3) => Promise<void>;
 	readonly onError?: (error: unknown, record: NativeQueueRecordV3) => void;
@@ -55,7 +57,7 @@ export interface FramescaperNativeMediaQueueDispatcherV3Options {
 
 export class FramescaperNativeMediaQueueDispatcherV3 {
 	readonly #options: FramescaperNativeMediaQueueDispatcherV3Options;
-	readonly #active = new Map<string, Promise<void>>();
+	readonly #active = new Map<string, Readonly<{ record: NativeQueueRecordV3; operation: Promise<void> }>>();
 	readonly #activeAbort = new Map<string, AbortController>();
 	#loop: Promise<void> | null = null;
 	#wakeRequested = false;
@@ -95,7 +97,7 @@ export class FramescaperNativeMediaQueueDispatcherV3 {
 		this.#wake?.();
 		for (const abort of this.#activeAbort.values()) abort.abort();
 		this.#disposal = (async () => {
-			const operations = [...this.#active.values()];
+			const operations = [...this.#active.values()].map(({ operation }) => operation);
 			if (this.#loop !== null) operations.push(this.#loop);
 			await Promise.allSettled(operations);
 			return true;
@@ -121,23 +123,14 @@ export class FramescaperNativeMediaQueueDispatcherV3 {
 	async #drain(): Promise<void> {
 		for (;;) {
 			if (!this.#options.available() || !this.#options.nativeMediaEnabled()) return;
-			const observed = await this.#options.capacity();
+			const observed = await this.#options.capacity([...this.#active.values()].map(({ record }) => record));
 			if (observed === null || this.#disposed) return;
 			const capacity = nativeQueueCapacitySnapshotV1(observed);
 			if (!this.#options.available() || !this.#options.nativeMediaEnabled()) return;
-			// A row resumed while its aborted execution is still settling must not
-			// be re-claimed yet: the writer-atomic claim would collide with the
-			// still-active job, stranding every other row admitted in the same
-			// pass as durably running with no executor, and the old execution's
-			// settlement would then act on the freshly resumed row.
-			for (const [jobId, operation] of [...this.#active]) {
-				if (this.#options.queue.read(jobId)?.state === 'queued') {
-					await operation.catch(() => undefined);
-				}
-			}
-			if (this.#disposed) return;
+			// Exclude only the IDs whose old attempts still own execution or cleanup.
 			const admitted = this.#options.queue.dispatchReady(
 				this.#options.lease(), this.#options.now(), capacity,
+				new Set(this.#active.keys()),
 			).records;
 			for (const record of admitted) {
 				if (this.#active.has(record.jobId)) {
@@ -146,7 +139,7 @@ export class FramescaperNativeMediaQueueDispatcherV3 {
 				const operation = this.#execute(record).finally(() => {
 					this.#active.delete(record.jobId);
 				});
-				this.#active.set(record.jobId, operation);
+				this.#active.set(record.jobId, { record, operation });
 			}
 			if (this.#active.size === 0) {
 				if (this.#wakeRequested) {
@@ -166,7 +159,8 @@ export class FramescaperNativeMediaQueueDispatcherV3 {
 			this.#wake = resolve;
 			if (this.#wakeRequested) resolve();
 		});
-		try { await Promise.race([...this.#active.values(), wake]); }
+		const operations = [...this.#active.values()].map(({ operation }) => operation);
+		try { await Promise.race([...operations, wake]); }
 		finally {
 			this.#wake = null;
 			this.#wakeRequested = false;
@@ -184,7 +178,7 @@ export class FramescaperNativeMediaQueueDispatcherV3 {
 			preparationPhase = 'root';
 			const root = this.#options.roots.requireActive(record.rootGrantId);
 			preparationPhase = 'prepare';
-			prepared = await this.#options.prepare(record, root);
+			prepared = await this.#options.prepare(record, root, abort.signal);
 			assertPreparedJob(record, prepared);
 			preparationPhase = 'execute';
 			const currentPrepared = prepared;

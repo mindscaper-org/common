@@ -229,11 +229,14 @@ export class FramescaperNativeQueueRepository {
 		lease: FramescaperNativeServicesLease,
 		atMs: number,
 		capacity: NativeQueueCapacityV1,
+		activeAttemptIds: ReadonlySet<string> = new Set(),
 	): FramescaperNativeQueueDispatch {
 		return withFramescaperNativeServicesWriterMutation(this.#database, lease, atMs, () => {
 			const records = this.list();
-			const runningCount = records.filter((record) => record.state === 'running').length;
-			const admission = admitNativeQueueJobs(records, runningCount, capacity);
+			const occupied = new Set(activeAttemptIds);
+			for (const record of records) if (record.state === 'running') occupied.add(record.jobId);
+			const queued = records.filter(({ jobId, state }) => state === 'queued' && !occupied.has(jobId));
+			const admission = admitNativeQueueJobs(queued, occupied.size, capacity);
 			const dispatched: NativeQueueRecordV3[] = [];
 			for (const jobId of admission.admitted) {
 				const current = this.#require(jobId);

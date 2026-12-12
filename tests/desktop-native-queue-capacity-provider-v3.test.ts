@@ -68,14 +68,9 @@ test('the V3 sampler counts running and retained scratch once and reports backen
 		cpuCores: 1, processTreeRssBytes: GIB, scratchBytes: GIB,
 		minimumFreeBytes: 0, hardwareBackend: 'vaapi',
 	}, 1);
-	const snapshot = await provider({
-		queue: [running, queued],
-		scratch: [
-			scratchReservation('a1', 8 * GIB),
-			scratchReservation('c3', 2 * GIB, 'retained'),
-			scratchReservation('d4', 30 * GIB, 'released'),
-		],
-	});
+	const scratch = [scratchReservation('a1', 8 * GIB),
+		scratchReservation('c3', 2 * GIB, 'retained'), scratchReservation('d4', 30 * GIB, 'released')];
+	const snapshot = await provider({ queue: [running, queued], scratch, activeAttempts: [running] });
 
 	assert.deepEqual(snapshot, {
 		configuredConcurrency: 4,
@@ -92,6 +87,13 @@ test('the V3 sampler counts running and retained scratch once and reports backen
 		admitted: [],
 		deferred: [{ jobId: queued.jobId, reason: 'hardware-busy' }],
 	});
+	const resumed = applyNativeQueueTransition(
+		applyNativeQueueTransition(running, { kind: 'pause' }, 3).record,
+		{ kind: 'resume' }, 4,
+	).record;
+	assertNativeQueueRecordV3(resumed);
+	assert.deepEqual(await provider({ queue: [resumed, queued], scratch, activeAttempts: [running] }), snapshot,
+		'a resumed row still holds the old attempt’s process and scratch reservations');
 });
 
 test('the V3 sampler clamps overcommitted host and volume capacity to zero', async () => {

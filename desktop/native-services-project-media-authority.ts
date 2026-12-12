@@ -1,7 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 /** Main-private baseline project, source-body, backend, and publication authority. */
 import { createHash } from 'node:crypto';
-import { authenticateFramescaperNativeV14TimingEnvelope } from './native-services-plan-timing-authority.ts';
+import {
+	authenticateFramescaperNativeV14TimingEnvelope,
+	readFramescaperNativeV14TimingBody,
+} from './native-services-plan-timing-authority.ts';
 import { createNativeMediaPublicationPlan } from '../src/common/editor/native-media-atomic-publication.ts';
 import { NATIVE_MEDIA_CPU_BACKEND, type NativeMediaPlatform } from '../src/common/editor/native-media-backend-policy.ts';
 import { prepareNativeMediaPlanEnvelopeWithDeferredTimingReferencesV2 } from '../src/common/editor/native-media-plan-envelope-v2.ts';
@@ -64,19 +67,8 @@ const V14_QUEUE_RSS_BYTES = 4 * 1_024 ** 3;
 const V14_QUEUE_MINIMUM_FREE_BYTES = 10 * 1_024 ** 3;
 
 interface LoadedBodies {
-	readonly sources: readonly Readonly<{
-		readonly grantId: string;
-		readonly sourceId: string;
-		readonly contentSha256: string;
-		readonly mimeType: string;
-		readonly byteLength: number;
-		readonly materialize: (destination: string, signal?: AbortSignal) => Promise<unknown>;
-	}>[];
-	readonly timings: readonly Readonly<{
-		readonly sourceId: string;
-		readonly sha256: string;
-		readonly bytes: Uint8Array;
-	}>[];
+	readonly sources: FramescaperNativeMediaV14RuntimeRequest['sourceBodies'];
+	readonly timings: FramescaperNativeMediaV14RuntimeRequest['timingBodies'];
 }
 
 export interface FramescaperNativeProjectMediaAuthorityOptions {
@@ -238,17 +230,21 @@ export class FramescaperNativeProjectMediaAuthority {
 	async prepare(
 		record: NativeQueueRecordV3,
 		root: FramescaperNativeRootGrant,
+		signal?: AbortSignal,
 	): Promise<PreparedNativeMediaQueueJobV3> {
+		signal?.throwIfAborted();
 		const plan = storedV14Plan(record);
 		let envelope = prepareNativeMediaPlanEnvelopeWithDeferredTimingReferencesV2(plan);
-		if (!await this.#rootValid(root)) throw new Error('The selected V14 destination root changed identity.');
+		const rootValid = await this.#rootValid(root);
+		signal?.throwIfAborted();
+		if (!rootValid) throw new Error('The selected V14 destination root changed identity.');
 		const project = framescaperNativeProjectMediaRecord(this.#options.project.projectRecord(record.projectId));
 		if (project === null || project.projectRevision !== record.projectRevision) {
 			throw new Error('The selected V14 project revision is no longer current.');
 		}
-		const bundle = framescaperNativeProjectMediaBundle(
-			await this.#options.project.readProjectBundle(record.projectId),
-		);
+		const projectBundle = await this.#options.project.readProjectBundle(record.projectId);
+		signal?.throwIfAborted();
+		const bundle = framescaperNativeProjectMediaBundle(projectBundle);
 		if (bundle.project.projectRevision !== record.projectRevision
 			|| bundle.project.sha256 !== project.projectSha256
 			|| !(record.taskKind === 'proxy-generation'
@@ -280,8 +276,10 @@ export class FramescaperNativeProjectMediaAuthority {
 		let loaded: LoadedBodies;
 		try {
 			if (requiresCarrier) derivedInputs = await this.#options.renderInputs.inspect(record);
+			signal?.throwIfAborted();
 			loaded = await this.#loadBodies(record, plan, bundle.bodies,
-				derivedInputs?.scratchByteLength ?? derivedInputs?.byteLength ?? 0);
+				derivedInputs?.scratchByteLength ?? derivedInputs?.byteLength ?? 0, signal);
+			if (signal?.aborted) { clearLoadedBodies(loaded); signal.throwIfAborted(); }
 			envelope = authenticateFramescaperNativeV14TimingEnvelope(plan, loaded.timings, record.reservations.scratchBytes);
 		}
 		catch (error) {
@@ -353,6 +351,7 @@ export class FramescaperNativeProjectMediaAuthority {
 		plan: Readonly<Record<string, unknown>>,
 		bodies: readonly Readonly<FramescaperNativeProjectMediaBody>[],
 		derivedByteLength: number,
+		signal?: AbortSignal,
 	): Promise<LoadedBodies> {
 		const custody = prepareFramescaperNativeProjectBodyCustody(plan, bodies);
 		const sources = [];
@@ -369,29 +368,24 @@ export class FramescaperNativeProjectMediaAuthority {
 				),
 			}));
 		}
-		const timings = [];
-		for (const input of nativeMediaPlanVideoTimingAssetInputs(plan)) {
-			const body = onlyBody(bodies, (row) => row.kind === 'video-timing'
-				&& row.storageKey === input.storageKey && row.sha256 === input.sha256, 'timing');
-			const bytes = await this.#readBody(body); loadedBytes = safeAdd(loadedBytes, bytes.byteLength);
-			timings.push(Object.freeze({ sourceId: input.sourceId, sha256: input.sha256, bytes }));
-		}
-		loadedBytes = safeAdd(loadedBytes, fingerprintNativeMediaPlan(plan).byteLength);
-		if (loadedBytes > record.reservations.scratchBytes) {
+		const timings: Array<LoadedBodies['timings'][number]> = [];
+		try {
+			for (const input of nativeMediaPlanVideoTimingAssetInputs(plan)) {
+				const body = onlyBody(bodies, (row) => row.kind === 'video-timing'
+					&& row.storageKey === input.storageKey && row.sha256 === input.sha256, 'timing');
+				const bytes = await readFramescaperNativeV14TimingBody(() => this.#options.project.readBody(body), body, signal);
+				timings.push(Object.freeze({ sourceId: input.sourceId, sha256: input.sha256, bytes }));
+				loadedBytes = safeAdd(loadedBytes, bytes.byteLength);
+			}
+			loadedBytes = safeAdd(loadedBytes, fingerprintNativeMediaPlan(plan).byteLength);
+			if (loadedBytes > record.reservations.scratchBytes) {
+				throw new RangeError('The selected V14 scratch reservation cannot hold its authenticated inputs.');
+			}
+			return Object.freeze({ sources: Object.freeze(sources), timings: Object.freeze(timings) });
+		} catch (error) {
 			clearLoadedBodies({ sources, timings });
-			throw new RangeError('The selected V14 scratch reservation cannot hold its authenticated inputs.');
+			throw error;
 		}
-		return Object.freeze({ sources: Object.freeze(sources), timings: Object.freeze(timings) });
-	}
-
-	async #readBody(body: Readonly<FramescaperNativeProjectMediaBody>): Promise<Uint8Array> {
-		const observed = await this.#options.project.readBody(body);
-		if (!(observed instanceof Uint8Array) || observed.byteLength !== body.byteLength) {
-			throw new Error('A selected V14 managed source body changed length.');
-		}
-		const bytes = new Uint8Array(observed);
-		if (digest(bytes) !== body.sha256) throw new Error('A selected V14 managed source body changed digest.');
-		return bytes;
 	}
 
 	#executeNative(attempt: NativeMediaV14ExecutionAttempt, loaded: LoadedBodies,
@@ -552,7 +546,6 @@ function v14ExecutionResult(value: unknown, fingerprint: string): NativeMediaV14
 function opaqueGrant(jobId: string, sourceId: string, sha256: string): string {
 	return createHash('sha256').update(`${jobId}\0${sourceId}\0${sha256}`).digest('hex').slice(0, 40);
 }
-function digest(value: Uint8Array): string { return createHash('sha256').update(value).digest('hex'); }
 function safeAdd(left: number, right: number): number {
 	const value = left + right;
 	if (!Number.isSafeInteger(value) || value < 0) throw new RangeError('Selected V14 staged byte accounting overflowed.');

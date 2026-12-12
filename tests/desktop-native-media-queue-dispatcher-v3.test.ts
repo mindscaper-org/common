@@ -10,6 +10,7 @@ import {
 } from '../desktop/native-services-database.ts';
 import { initializeFramescaperNativeServicesDatabaseV3 } from '../desktop/native-services-database-v3.ts';
 import { FramescaperNativeMediaQueueDispatcherV3 } from '../desktop/native-media-queue-dispatcher-v3.ts';
+import { FramescaperNativeProjectMediaAuthority } from '../desktop/native-services-project-media-authority.ts';
 import { FramescaperNativeQueueRepository } from '../desktop/native-services-queue-repository-v3.ts';
 import { FramescaperNativeRootRepository } from '../desktop/native-services-root-repository.ts';
 import { createNativeQueueRecordV3 } from '../src/common/editor/native-queue-record-v3.ts';
@@ -17,52 +18,121 @@ import { createFramescaperNativeRenderPlanAuthorityNativeMedia } from '../src/fr
 import { createFramescaperProjectUnifiedExactRenderPlanNativeMedia } from '../src/framescaper/editor-project-unified-render-plan-native-media.ts';
 import { FRAMESCAPER_NATIVE_MEDIA_PROJECT_RUNTIME_PROFILE } from '../src/framescaper/editor-domain-runtime-profile.ts';
 import { createFramescaperProjectNativeMedia } from '../src/framescaper/editor-project-native-media.ts';
-import { deferred } from './helpers/async-test-control.ts';
+import { deferred, remainsPending } from './helpers/async-test-control.ts';
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
 
 const GRANT_ID = 'f'.repeat(32);
 
-test('a resume racing the aborted execution waits for it instead of colliding', async () => {
+test('a resumed job waits for its previous attempt without blocking unrelated work', async () => {
 	const { database, lease, queue, roots, record } = queueFixture();
+	const unrelated = { ...record, jobId: 'cd'.repeat(20), position: 1, relativeDestination: 'other.mov' };
 	let now = 1;
+	let samples = 0;
 	let executions = 0;
 	const published: unknown[] = [];
-	let started!: () => void;
-	const executing = new Promise<void>((resolve) => { started = resolve; });
-	let finishFirst!: (result: string) => void;
-	const firstResult = new Promise<string>((resolve) => { finishFirst = resolve; });
+	const executing = deferred<void>();
+	const unrelatedStarted = deferred<void>();
+	const sampledAfterResume = deferred<void>();
+	const firstResult = deferred<string>();
 	const dispatcher = new FramescaperNativeMediaQueueDispatcherV3({
 		queue, roots, lease: () => lease, now: () => ++now,
 		available: () => true, nativeMediaEnabled: () => true,
-		capacity: availableCapacity,
-		prepare: async () => ({
+		capacity: () => {
+			if (++samples === 2) sampledAfterResume.resolve();
+			return availableCapacity();
+		},
+		prepare: async (job) => ({
 			execute: () => {
+				if (job.jobId === unrelated.jobId) {
+					unrelatedStarted.resolve();
+					return Promise.resolve('unrelated result');
+				}
 				executions += 1;
 				if (executions > 1) return Promise.resolve('resumed result');
-				started();
-				return firstResult;
+				executing.resolve();
+				return firstResult.promise;
 			},
 			publish: async (result) => { published.push(result); },
 			cleanup: async () => undefined,
 		}),
 		removeInactiveCarrier: async () => undefined,
 	});
-	const first = dispatcher.dispatch([record]);
-	await executing;
-	queue.control(record.jobId, { kind: 'pause' }, lease, ++now);
-	await dispatcher.control(queue.read(record.jobId)!, 'pause');
-	// The user resumes while a completed helper's reply is still in transit.
-	queue.control(record.jobId, { kind: 'resume' }, lease, ++now);
-	await dispatcher.control(queue.read(record.jobId)!, 'resume');
-	finishFirst('stale result');
-	await first;
-	assert.deepEqual(published, ['resumed result']);
-	assert.equal(executions, 2, 'the resumed row must run again after the old execution settles');
-	assert.equal(queue.read(record.jobId)?.state, 'completed');
-	await dispatcher.dispose();
-	database.close();
+	try {
+		const finished = dispatcher.dispatch([record]);
+		await executing.promise;
+		queue.control(record.jobId, { kind: 'pause' }, lease, ++now);
+		await dispatcher.control(queue.read(record.jobId)!, 'pause');
+		queue.control(record.jobId, { kind: 'resume' }, lease, ++now);
+		await dispatcher.control(queue.read(record.jobId)!, 'resume');
+		queue.enqueue(unrelated, lease, ++now);
+		const both = Promise.all([finished, dispatcher.dispatch([unrelated])]);
+		await sampledAfterResume.promise;
+		assert.equal(await remainsPending(unrelatedStarted.promise), false);
+		assert.equal(executions, 1, 'a resumed row cannot start during the old attempt');
+		firstResult.resolve('stale result');
+		await both;
+		assert.deepEqual(published, ['unrelated result', 'resumed result']);
+		assert.equal(executions, 2);
+		assert.equal(queue.read(record.jobId)?.state, 'completed');
+	} finally {
+		firstResult.resolve('stale result');
+		await dispatcher.dispose();
+		database.close();
+	}
 });
 
+test('cancelling native preparation during the root probe prevents project reads', async () => {
+	const { database, lease, queue, roots, record } = queueFixture();
+	const rootProbe = deferred<void>();
+	const finishProbe = deferred<void>();
+	const unexpected = async (): Promise<never> => { throw new Error('Cancelled preparation must stop.'); };
+	let now = 1;
+	const reads: string[] = [];
+	const authority = new FramescaperNativeProjectMediaAuthority({
+		project: {
+			schemaFamily: 'framescaper', schemaVersion: 1,
+			projectRecord: () => {
+				reads.push('metadata');
+				return { schemaFamily: 'framescaper', schemaVersion: 1, projectId: record.projectId,
+					projectRevision: record.projectRevision, projectSha256: 'ef'.repeat(32), bodies: [] };
+			},
+			readProjectBundle: async () => { reads.push('bundle'); return unexpected(); },
+			readBody: unexpected, materializeBody: unexpected,
+		},
+		watch: { projectState: () => { throw new Error('The watch port must not run.'); } },
+		runtime: { available: () => true, executeV14: unexpected, executeProxyV14: unexpected },
+		renderInputs: { revalidate: async () => true, inspect: unexpected, settle: async () => undefined },
+		platform: 'linux',
+		probeRoot: async (root) => {
+			rootProbe.resolve();
+			await finishProbe.promise;
+			return { exists: true, directory: true, symbolicLink: false, canonicalPath: root.rootPath,
+				volumeIdentity: root.volumeIdentity, directoryIdentity: root.directoryIdentity };
+		},
+		publicationPortFor: () => { throw new Error('The publication port must not run.'); },
+		publicationFenceFor: () => { throw new Error('The publication fence must not run.'); },
+	});
+	const dispatcher = new FramescaperNativeMediaQueueDispatcherV3({
+		queue, roots, lease: () => lease, now: () => ++now,
+		available: () => true, nativeMediaEnabled: () => true, capacity: availableCapacity,
+		prepare: (...args) => authority.prepare(...args),
+		removeInactiveCarrier: async () => undefined,
+	});
+	try {
+		const finished = dispatcher.dispatch([record]);
+		await rootProbe.promise;
+		queue.control(record.jobId, { kind: 'cancel' }, lease, ++now);
+		await dispatcher.control(queue.read(record.jobId)!, 'cancel');
+		finishProbe.resolve();
+		await finished;
+		assert.deepEqual(reads, []);
+		assert.equal(queue.read(record.jobId)?.state, 'cancelled');
+	} finally {
+		finishProbe.resolve();
+		await dispatcher.dispose();
+		database.close();
+	}
+});
 
 test('native queue progress persists each distinct update and ignores reports after execution', async () => {
 	const { database, lease, queue, roots, record } = queueFixture();

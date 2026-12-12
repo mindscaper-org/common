@@ -22,6 +22,7 @@ import type {
 export interface FramescaperNativeQueueCapacityContextV3 {
 	readonly queue: readonly NativeQueueRecordV3[];
 	readonly scratch: readonly FramescaperNativeScratchReservation[];
+	readonly activeAttempts?: readonly NativeQueueRecordV3[];
 }
 
 export type FramescaperNativeQueueCapacityProviderV3 = (
@@ -64,7 +65,9 @@ export function createFramescaperNativeQueueCapacityProviderV3(
 	return async (context): Promise<NativeQueueCapacityV1> => {
 		const queue = queueRecords(context?.queue);
 		const scratch = scratchReservations(context?.scratch);
-		const running = queue.filter((record) => record.state === 'running');
+		const byJob = new Map(queue.filter(({ state }) => state === 'running').map((record) => [record.jobId, record]));
+		for (const record of queueRecords(context.activeAttempts ?? [])) byJob.set(record.jobId, record);
+		const running = [...byJob.values()];
 		const cpuCores = positiveInteger(parallelism(), 'host parallelism');
 		const freeRssBytes = nonNegativeInteger(freeMemory(), 'host free memory');
 		const volume = await inspectVolume(options.scratchRoot);
