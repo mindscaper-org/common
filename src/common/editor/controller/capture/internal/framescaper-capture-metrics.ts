@@ -15,6 +15,7 @@ interface CaptureMetricStreamIdentity {
 interface MutableCaptureStreamMetrics {
 	readonly streamId: string;
 	readonly role: CaptureSourceRole;
+	snapshot: Readonly<CaptureStreamMetrics> | null;
 	packetCount: number;
 	capturedDurationUs: number;
 	capturedUnits: number;
@@ -37,9 +38,14 @@ export function createFramescaperCaptureMetrics(
 ): FramescaperCaptureMetrics {
 	const streams = normalizeStreams(streamsValue);
 	const byId = new Map(streams.map((stream) => [stream.streamId, stream]));
+	let latestSnapshot: readonly Readonly<CaptureStreamMetrics>[] | null = null;
 
 	function snapshot(): readonly Readonly<CaptureStreamMetrics>[] {
-		return Object.freeze(streams.map(metricSnapshot));
+		return latestSnapshot ??= Object.freeze(streams.map(streamSnapshot));
+	}
+
+	function streamSnapshot(stream: MutableCaptureStreamMetrics): Readonly<CaptureStreamMetrics> {
+		return stream.snapshot ??= metricSnapshot(stream);
 	}
 
 	function observe(
@@ -65,6 +71,8 @@ export function createFramescaperCaptureMetrics(
 		if (dropped.value !== null && (!Number.isFinite(dropped.value) || dropped.value < 0)) {
 			throw new RangeError('Capture dropped units must be finite and non-negative.');
 		}
+		latestSnapshot = null;
+		stream.snapshot = null;
 		stream.packetCount = exactSum(stream.packetCount, 1, 'Capture metric packet count');
 		stream.capturedDurationUs = exactSum(
 			stream.capturedDurationUs,
@@ -86,7 +94,7 @@ export function createFramescaperCaptureMetrics(
 			Math.abs(driftUs),
 		);
 		stream.driftConfidence = packet.kind === 'pcm-audio' ? 'exact' : 'estimated';
-		return metricSnapshot(stream);
+		return streamSnapshot(stream);
 	}
 
 	return Object.freeze({
@@ -117,6 +125,7 @@ function normalizeStreams(
 		return {
 			streamId,
 			role,
+			snapshot: null,
 			packetCount: 0,
 			capturedDurationUs: 0,
 			capturedUnits: 0,
