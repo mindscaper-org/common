@@ -325,18 +325,34 @@ export class KeyValueRepository {
 	}
 
 	async listByPrefix(prefix: string): Promise<readonly Readonly<KeyValuePrefixRecord>[]> {
+		return this.listByPrefixGroups(prefix, () => prefix);
+	}
+
+	/** Scans once with an independent result bound for each selected key group. */
+	async listByPrefixGroups(
+		prefix: string,
+		groupForKey: (key: string) => string | null,
+	): Promise<readonly Readonly<KeyValuePrefixRecord>[]> {
 		if (typeof prefix !== 'string' || !prefix.length) throw new TypeError('A key/value prefix is required.');
 		const database = await this.#port.database();
 		const matches: Readonly<KeyValuePrefixRecord>[] = [];
+		const counts = new Map<string, number>();
 		let scanned = 0;
+		function selectKey(key: string): boolean {
+			const group = groupForKey(key);
+			if (group === null) return false;
+			const count = (counts.get(group) ?? 0) + 1;
+			assertPrefixBound(count);
+			counts.set(group, count);
+			return true;
+		}
+		function collect(value: unknown): void {
+			assertInventoryBound(++scanned);
+			const match = prefixRecord(value, prefix, selectKey);
+			if (match) matches.push(match);
+		}
 		if (!database) {
-			for (const value of this.#port.memory[this.#storeName].values()) {
-				scanned += 1;
-				assertInventoryBound(scanned);
-				const match = prefixRecord(value, prefix);
-				if (match) matches.push(match);
-				assertPrefixBound(matches.length);
-			}
+			for (const value of this.#port.memory[this.#storeName].values()) collect(value);
 			return Object.freeze(matches);
 		}
 		let afterPrimaryKey: IDBValidKey | undefined;
@@ -350,13 +366,7 @@ export class KeyValueRepository {
 			));
 			if (!page.length) return Object.freeze(matches);
 			afterPrimaryKey = page.at(-1)!.primaryKey;
-			for (const { value } of page) {
-				scanned += 1;
-				assertInventoryBound(scanned);
-				const match = prefixRecord(value, prefix);
-				if (match) matches.push(match);
-				assertPrefixBound(matches.length);
-			}
+			for (const { value } of page) collect(value);
 		}
 	}
 
@@ -454,11 +464,13 @@ function deletePrefixCursorPage(
 	});
 }
 
-function prefixRecord(value: unknown, prefix: string): Readonly<KeyValuePrefixRecord> | null {
+function prefixRecord(
+	value: unknown, prefix: string, selectKey: (key: string) => boolean,
+): Readonly<KeyValuePrefixRecord> | null {
 	const record = value && typeof value === 'object'
 		? value as { readonly key?: unknown; readonly value?: unknown }
 		: null;
-	if (!record || typeof record.key !== 'string' || !record.key.startsWith(prefix)) return null;
+	if (!record || typeof record.key !== 'string' || !record.key.startsWith(prefix) || !selectKey(record.key)) return null;
 	return Object.freeze({
 		key: record.key,
 		projectId: decodeKeySuffix(record.key.slice(prefix.length)),

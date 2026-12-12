@@ -9,7 +9,7 @@ const MAXIMUM_RECOVERY_PROJECTS = 4_096;
 
 /** Scan current-first project ownership and admit at most one global recovery. */
 export async function findFramescaperCaptureRecovery(
-	durable: Pick<FramescaperCaptureDurablePort, 'findRecovery'>,
+	durable: Pick<FramescaperCaptureDurablePort, 'findRecovery' | 'findRecoveryProjects'>,
 	currentProjectId: string | null,
 	projectInventory?: (() => PromiseLike<readonly string[]> | readonly string[]) | null,
 ): Promise<FramescaperCaptureDurableSession | null> {
@@ -20,6 +20,9 @@ export async function findFramescaperCaptureRecovery(
 			throw new RangeError('Framescaper capture recovery project inventory is invalid.');
 		}
 		for (const value of inventory) projectIds.add(projectId(value));
+	}
+	if (durable.findRecoveryProjects) {
+		return durable.findRecoveryProjects([...projectIds]);
 	}
 	let recovery: FramescaperCaptureDurableSession | null = null;
 	for (const id of projectIds) {

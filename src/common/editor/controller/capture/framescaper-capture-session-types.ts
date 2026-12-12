@@ -102,6 +102,7 @@ export interface FramescaperCaptureDurablePort {
 	seal(session: FramescaperCaptureDurableSession): Promise<FramescaperCaptureDurableSession>;
 	discard(session: FramescaperCaptureDurableSession): Promise<void>;
 	findRecovery(projectId: string): Promise<FramescaperCaptureDurableSession | null>;
+	findRecoveryProjects?(projectIds: readonly string[]): Promise<FramescaperCaptureDurableSession | null>;
 }
 
 export interface FramescaperCaptureFinalizeRequest {
