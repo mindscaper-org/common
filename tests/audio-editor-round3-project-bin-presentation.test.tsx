@@ -102,9 +102,11 @@ void test('open bin Source properties reuses the panel source index on unrelated
 		frameRate: { num: 30, den: 1 }, sourceFrameCount: 300, videoCodec: 'vp8', audioCodec: null,
 	}));
 	let project = { id: 'frames', sources };
+	let activation = 1;
 	const sourceId = 'source-1200';
 	const clip = { id: 'camera', sourceId, kind: 'video' };
-	const controller = { actions: { video: { reprobeSource: () => Promise.resolve(undefined) } } };
+	const controller = { captureProjectGeneration: (projectId: string) => ({ projectId, generation: activation }),
+		actions: { video: { reprobeSource: () => Promise.resolve(undefined) } } };
 	let openProperties: (() => void) | undefined;
 	let menuOpen = true;
 	function Harness({ position }: { position: number }) {
@@ -127,8 +129,14 @@ void test('open bin Source properties reuses the panel source index on unrelated
 		project = { ...project, sources: [...sources.slice(0, -1), { ...sources[1_200]!, name: 'Updated camera.webm' }] };
 		await act(async () => root.render(<Harness position={33} />));
 		assert.match(dom.one(`[data-source-properties="${sourceId}"]`).textContent, /Updated camera\.webm/u);
-		project = { ...project, sources: sources.slice(0, -1) };
+		activation++;
+		menuOpen = true;
 		await act(async () => root.render(<Harness position={34} />));
+		assert.ok(!dom.find(`[data-source-properties="${sourceId}"]`), 'the reopened project must retire the old flyout');
+		await act(async () => openProperties?.());
+		assert.match(dom.one(`[data-source-properties="${sourceId}"]`).textContent, /Updated camera\.webm/u);
+		project = { ...project, sources: sources.slice(0, -1) };
+		await act(async () => root.render(<Harness position={35} />));
 		assert.equal(dom.find(`[data-source-properties="${sourceId}"]`), null);
 	} finally {
 		await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore();
