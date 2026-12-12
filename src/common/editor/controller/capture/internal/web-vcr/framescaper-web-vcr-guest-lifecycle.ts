@@ -28,6 +28,7 @@ export function createFramescaperWebVcrGuestLifecycle() {
 		return reserve(kind, () => previous ? previous.catch(() => undefined).then(run) : run());
 	}
 	return Object.freeze({
+		get replacing() { return pendingKind === 'replace'; },
 		activate: (action: Parameters<typeof begin>[1]) => begin('activate', action),
 		replace: (action: Parameters<typeof begin>[1]) => begin('replace', action),
 		close(action: (transition: Promise<void> | null) => Promise<void>): Promise<void> {

@@ -62,6 +62,59 @@ for (const fails of [false, true]) {
 	});
 }
 
+test('Close retires a viewport replacement already opening without restarting capture preview', async (context) => {
+	const replacementStarted = deferred<void>();
+	const replacementFinished = deferred<void>();
+	const f = fixture({
+		async observerStartup(start) {
+			if (start === 2) { replacementStarted.resolve(); await replacementFinished.promise; }
+		},
+	});
+	context.after(() => f.native.value.dispose());
+	await f.controller.initialize();
+	await f.controller.actions.activate();
+	const replacing = f.controller.actions.setResolution('720p');
+	await replacementStarted.promise;
+	const closing = f.controller.actions.close();
+	const waitedForReplacement = await remainsPending(closing);
+	replacementFinished.resolve();
+	await Promise.all([replacing, closing]);
+
+	assert.equal(f.calls.filter((call) => call === 'preview:display,system-audio').length, 1);
+	assert.deepEqual(f.native.windows.map((window) => window.isDestroyed()), [true, true]);
+	assert.equal(f.controller.snapshot.phase, 'closed');
+	assert.equal(f.capture.state.phase, 'inactive');
+	assert.equal(waitedForReplacement, true);
+});
+
+for (const recording of [false, true]) {
+	test(`native window close ${recording ? 'seals the active take' : 'retires idle preview'}`, async (context) => {
+		const f = fixture();
+		context.after(() => f.native.value.dispose());
+		await f.controller.initialize();
+		await f.controller.actions.activate();
+		const guest = f.native.snapshots.at(-1);
+		assert.ok(guest?.sessionId);
+		if (recording) {
+			await f.controller.actions.setAutoCrop(false);
+			await f.controller.actions.record();
+			assert.equal(f.capture.state.phase, 'recording');
+		}
+		f.native.windows[0]?.destroy();
+		await settle();
+
+		assert.equal(f.controller.snapshot.phase, recording ? 'recovery' : 'closed');
+		assert.equal(f.capture.state.phase, recording ? 'recovery' : 'inactive');
+		assert.equal(f.calls.filter((call) => call === 'seal').length, recording ? 1 : 0);
+		assert.equal(f.native.observerDisposals, 1);
+		assert.throws(() => f.native.value.prepareCapture(OWNER, referenceFor(guest)), /stale|not idle/iu);
+		if (!recording) {
+			await f.controller.actions.activate();
+			assert.deepEqual(f.native.windows.map((window) => window.isDestroyed()), [true, false]);
+		}
+	});
+}
+
 test('a ready open acknowledgement cannot request preview after that guest closed', async (context) => {
 	const ready = deferred<Readonly<WebVcrSnapshot>>();
 	const acknowledge = deferred<void>();

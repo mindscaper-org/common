@@ -17,6 +17,7 @@ import {
 } from '../../../../web-vcr-domain.ts';
 import { isWebVcrRecoveryOwner } from '../framescaper-capture-source-adapter-router.ts';
 import { clearFramescaperWebVcrBrowserData } from './framescaper-web-vcr-data-clear.ts';
+import { changeFramescaperWebVcrResolution } from './framescaper-web-vcr-resolution.ts';
 import { finalizeFramescaperWebVcrCapture, recoverFramescaperWebVcrStartFailure } from './framescaper-web-vcr-finalizer.ts';
 import { framescaperCaptureWorkActive as captureWorkActive, settleFramescaperWebVcrGuestClose,
 	acceptedWebVcrCapability, unavailableWebVcrCapability as unavailable, webVcrErrorMessage as errorMessage } from
@@ -337,18 +338,11 @@ export function createFramescaperWebVcrController(
 		}
 		const previous = host!.resolution;
 		if (resolution === previous) return;
-		try {
-			await releasePreview();
-			await dispatch({ kind: 'set-resolution', resolution });
-			await capture().actions.requestPreview(['display', 'system-audio']);
-		} catch (error) {
-			if (activeCapturePhase() === 'failed') capture().actions.resetFailure();
-			try {
-				if (host?.resolution !== previous) await dispatch({ kind: 'set-resolution', resolution: previous });
-				await restorePreviewAfterControlFailure();
-			} catch (rollbackError) { warn(rollbackError); }
-			throw error;
-		}
+		await guestLifecycle.replace(isCurrent => changeFramescaperWebVcrResolution({
+			resolution, previous, isCurrent, releasePreview, currentResolution: () => host?.resolution,
+			change: next => dispatchResult({ kind: 'set-resolution', resolution: next }),
+			accept: receiveHostSnapshot, retire: disposeGuest, restorePreview: restorePreviewAfterControlFailure, warn,
+		}));
 	}
 	async function setAspect(value: WebVcrAspect): Promise<void> {
 		assertReadyControls();
@@ -532,7 +526,7 @@ export function createFramescaperWebVcrController(
 	}
 	function assertReadyControls(): void {
 		assertReadyReference();
-		if (uiPhase() !== 'ready') throw new Error('Web VCR controls are locked during capture.');
+		if (uiPhase() !== 'ready' || guestLifecycle.replacing) throw new Error('Web VCR controls are locked during capture.');
 	}
 	function sessionReference(value = host): WebVcrSessionReference | null {
 		return value?.sessionId ? Object.freeze({ version: 1, sessionId: value.sessionId, generation: value.generation }) : null;
