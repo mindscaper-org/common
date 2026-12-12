@@ -34,7 +34,7 @@ export interface UnifiedExactRenderVisualMaterializerOptionsV13 {
 	readonly signal?: AbortSignal;
 }
 
-/** Materialize one exact active V13 still or built-in generator into straight RGBA. */
+/** Materialize one exact active V13 still or built-in generator into independently owned straight RGBA. */
 export async function materializeUnifiedExactRenderVisualEntryV13(
 	entry: UnifiedExactRenderVisualFrameEntryV13,
 	options: UnifiedExactRenderVisualMaterializerOptionsV13,
