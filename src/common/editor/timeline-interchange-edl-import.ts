@@ -13,6 +13,7 @@ interface Event {
 	readonly sourceOut: number;
 	readonly recordIn: number;
 	readonly recordOut: number;
+	readonly firstAudioChannelOnly: boolean;
 	name: string;
 	path: string;
 	sourceFile?: string;
@@ -43,19 +44,21 @@ export function parseEdlTimeline(text: string, requestedRate?: Rational): Timeli
 			if (sourceOut - sourceIn !== recordOut - recordIn) issues.push(timelineImportIssue('edl', 'retime-omitted', 'Unequal source and record durations are imported at record duration with unity playback.'));
 			if (match[4] !== 'C') issues.push(timelineImportIssue('edl', 'transition-omitted', 'EDL transitions are imported as cuts.'));
 			const kinds: Event['kind'][] = [];
-			if (match[3]!.includes('V')) kinds.push('video');
-			if (match[3]!.includes('A')) kinds.push('audio');
+			const selector = match[3] === 'B' ? 'AV' : match[3]!;
+			if (selector.includes('V')) kinds.push('video');
+			if (selector.includes('A')) kinds.push('audio');
 			if (!kinds.length) throw new TypeError('An EDL event has an unsupported track selector.');
 			if (events.length + kinds.length > TIMELINE_INTERCHANGE_MAXIMUM_ITEMS) throw new RangeError('EDL event limit exceeded.');
 			previous = [];
 			for (const kind of kinds) {
-				const event: Event = { id: `${match[1]}-${kind}-${events.length}`, reel: match[2]!, kind, sourceIn, sourceOut, recordIn, recordOut, name: match[2]!, path: match[2]! };
+				const event: Event = { id: `${match[1]}-${kind}-${events.length}`, reel: match[2]!, kind, sourceIn, sourceOut, recordIn, recordOut, name: match[2]!, path: match[2]!,
+					firstAudioChannelOnly: kind === 'audio' && match[3] === 'B' };
 				events.push(event);
 				previous.push(event);
 			}
 		} else if (previous.length) {
 			const clipName = line.match(/^\*\s*FROM CLIP NAME:\s*(.+?)\s*$/iu);
-			const sourceFile = line.match(/^\*\s*(?:SOURCE FILE|FROM FILE):\s*(.+?)\s*$/iu);
+			const sourceFile = line.match(/^\*\s*(?:SOURCE FILE|FROM FILE|FROM CLIP):\s*(.+?)\s*$/iu);
 			const sourceOffset = line.match(/^\*\s*SCAPE SOURCE OFFSET:\s*(\d+)\/(\d+)\s*$/iu);
 			if (clipName) for (const event of previous) { event.name = clipName[1]!; event.path = clipName[1]!; }
 			if (sourceFile) for (const event of previous) event.sourceFile = sourceFile[1]!;
@@ -79,8 +82,10 @@ export function parseEdlTimeline(text: string, requestedRate?: Rational): Timeli
 		const clips: TimelineInterchangeTrack['clips'][number][] = [];
 		for (const event of events.filter(event => event.kind === kind)) {
 			if (event.reel === 'BL') continue;
-			const path = event.sourceFile ?? event.path, mediaId = `${kind}:${path}`;
-			if (!media.has(mediaId)) media.set(mediaId, { id: mediaId, path, name: event.name, kind, rate });
+			const path = event.sourceFile ?? event.path;
+			const mediaId = `${event.firstAudioChannelOnly ? 'audio-channel-1' : kind}:${path}`;
+			if (!media.has(mediaId)) media.set(mediaId, { id: mediaId, path, name: event.name, kind, rate,
+				...(event.firstAudioChannelOnly ? { channelIndices: [0] } : {}) });
 			clips.push({ id: event.id, name: event.name, mediaId, start: seconds(event.recordIn - startFrameCount),
 				duration: seconds(event.recordOut - event.recordIn), sourceStart: event.sourceOffset ?? seconds(event.sourceIn),
 				...(event.sourceOffset ? { sourceStartClock: 'media' as const } : {}) });
