@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { importWorkspaceRoutedFiles } from '../src/common/editor/ui/workspace/import-workspace-routed-files.ts';
+import { createScapeOpenRequestService } from '../src/common/editor/controller/document/scape-open-request-service.ts';
 import { createLabelService } from '../src/common/editor/controller/edit/internal/label-service.ts';
 import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
@@ -173,4 +174,38 @@ test('multiple independent file failures retain quota context after the remainin
 	assert.deepEqual(attempted, ['quota.txt', 'broken.txt', 'last.txt']);
 	assert.equal(isWebFileLimitFailure(caught), true);
 	assert.equal((caught as Error).name, 'WebFileLoadLimitError');
+});
+
+test('a held archive failure cannot open the next file or send companion audio to a newly active tab', async () => {
+	const generation = new EditorProjectGeneration();
+	let project = { id: 'outgoing' };
+	generation.activate(project.id);
+	const opened: string[] = [];
+	const lifetime = new EditorControllerLifetime();
+	lifetime.markReady();
+	const imported: File[] = [];
+	let rejectRead!: (reason: Error) => void;
+	const reading = new Promise<never>((_resolve, reject) => { rejectRead = reject; });
+	const first = new File(['broken archive'], 'first.fscape');
+	const openRequest = createScapeOpenRequestService({
+		lifetime, inspectScape: file => file === first ? reading : { exists: false }, openScape() {},
+	});
+	const pending = importWorkspaceRoutedFiles({
+		controller: { get project() { return project; }, captureProjectGeneration: id => generation.capture(id), actions: {
+			project: { importFiles: files => { imported.push(...files); } }, labels: { importFile() {} },
+		} },
+		files: [first, new File(['another archive'], 'next.fscape'), new File(['recording'], 'take.wav')],
+		importOptions: {}, projectBinVisible: false, requestCueImport() {},
+		openProjectFile(file) {
+			opened.push(file.name);
+			return openRequest.openScapeFile(file, () => assert.fail('Neither file offers a recovery or compatibility choice.'));
+		},
+	});
+	assert.deepEqual(opened, ['first.fscape']);
+	project = { id: 'unrelated' };
+	generation.activate(project.id);
+	rejectRead(new Error('Malformed Scape archive'));
+	const failure: unknown = await pending.catch((error: unknown) => error);
+	assert.deepEqual({ opened, imported: imported.map(file => file.name) }, { opened: ['first.fscape'], imported: [] });
+	assert.equal((failure as Error).name, 'AbortError');
 });

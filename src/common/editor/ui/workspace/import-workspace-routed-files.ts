@@ -43,6 +43,7 @@ export function importWorkspaceRoutedFiles({
 		const failures: unknown[] = [];
 		const companionMedia = new Set<File>();
 		for (const file of routed.projects) {
+			const openingSession = activeSession();
 			try {
 				if (isTimelineInterchangeFile(file.name) && controller.actions.project.openInterchange) {
 					const result = await controller.actions.project.openInterchange(file, { mediaFiles: routed.media });
@@ -51,6 +52,7 @@ export function importWorkspaceRoutedFiles({
 				} else if (importWasCancelled(await openProjectFile(file))) return 0;
 			} catch (error) {
 				if (isExpectedWorkspaceCancellation(error)) throw error;
+				if (activeSession() !== openingSession) throw workspaceImportRetired();
 				failures.push(error);
 			}
 		}
@@ -71,7 +73,7 @@ export function importWorkspaceRoutedFiles({
 			if (looseMedia.some(isLegacyAupFile)) session = activeSession();
 		}
 		const assertCurrent = (): void => {
-			if (activeSession() !== session) throw new DOMException('The project changed during file import.', 'AbortError');
+			if (activeSession() !== session) throw workspaceImportRetired();
 		};
 		for (const [group, consume] of [
 			[routed.labels, (file: File) => controller.actions.labels.importFile(file)],
@@ -94,6 +96,10 @@ export function importWorkspaceRoutedFiles({
 		throwImportFailures(failures);
 		return files.length;
 	});
+}
+
+function workspaceImportRetired(): DOMException {
+	return new DOMException('The project changed during file import.', 'AbortError');
 }
 
 function rebaseImportPlacement(options: Readonly<Record<string, unknown>>, fromRate: unknown, toRate: unknown) {
