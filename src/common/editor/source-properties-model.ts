@@ -228,6 +228,19 @@ export function resolveProgramVideoClipAtFrame(
 	const members = Array.isArray(sequence.trackIds) ? new Set(sequence.trackIds.map(String)) : null;
 	const tracks = Array.isArray(project.tracks) ? project.tracks.filter(isRecord)
 		.filter(track => members === null || members.has(String(track.id))) : null;
+	const sequenceId = String(sequence.id);
+	const active: ProgramVideoClip[] = [];
+	for (const clip of Array.isArray(project.clips) ? project.clips : []) {
+		if (!isRecord(clip) || clip.kind !== 'video' || String(clip.sequenceId ?? sequenceId) !== sequenceId) continue;
+		const start = Number(clip.sequenceStartFrame);
+		const end = Number(clip.sequenceEndFrame ?? start + Number(clip.sequenceFrameCount));
+		if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || frame < start || frame >= end) continue;
+		const placement = { clip, trackId: null, start, end };
+		if (tracks === null) return placement;
+		active.push(placement);
+	}
+	if (active.length === 0) return null;
+	const activeIds = new Set(active.map(({ clip }) => String(clip.id)));
 	const isVisible = createVisibleVideoTrackPredicate(tracks);
 	const byClipId = new Map<string, Readonly<{ id: string; priority: number }>>();
 	for (const [index, track] of (tracks ?? []).entries()) {
@@ -235,20 +248,18 @@ export function resolveProgramVideoClipAtFrame(
 		const targeted = id === targetTrackId;
 		if (track.type !== 'video' || (!targeted && !isVisible(track))) continue;
 		const candidate = { id, priority: targeted ? -1 : index };
-		for (const clipId of Array.isArray(track.clipIds) ? track.clipIds : []) byClipId.set(String(clipId), candidate);
+		for (const clipId of Array.isArray(track.clipIds) ? track.clipIds : []) {
+			const key = String(clipId);
+			if (activeIds.has(key)) byClipId.set(key, candidate);
+		}
 	}
 	let selected: ProgramVideoClip | null = null;
 	let priority = Number.POSITIVE_INFINITY;
-	const sequenceId = String(sequence.id);
-	for (const clip of Array.isArray(project.clips) ? project.clips : []) {
-		if (!isRecord(clip) || clip.kind !== 'video' || String(clip.sequenceId ?? sequenceId) !== sequenceId) continue;
-		const track = byClipId.get(String(clip.id));
-		if (tracks !== null && (!track || track.priority >= priority)) continue;
-		const start = Number(clip.sequenceStartFrame);
-		const end = Number(clip.sequenceEndFrame ?? start + Number(clip.sequenceFrameCount));
-		if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || frame < start || frame >= end) continue;
-		selected = { clip, trackId: track?.id ?? null, start, end };
-		if (!track || track.priority === -1) return selected;
+	for (const placement of active) {
+		const track = byClipId.get(String(placement.clip.id));
+		if (!track || track.priority >= priority) continue;
+		selected = { ...placement, trackId: track.id };
+		if (track.priority === -1) return selected;
 		priority = track.priority;
 	}
 	return selected;
