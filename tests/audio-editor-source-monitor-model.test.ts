@@ -164,11 +164,11 @@ test('nothing under the playhead is nothing, not the nearest clip', () => {
 	assert.equal(resolveProgramFrame(project(), { sample: 0, sequenceId: 'missing' }), null);
 });
 
-test('a targeted lane wins over document order under the same playhead', () => {
+test('the foreground lane wins unless another lane is targeted under the playhead', () => {
 	const stacked = project({
 		tracks: [
-			{ id: 'video-track', type: 'video', clipIds: ['video-clip'] },
 			{ id: 'upper-track', type: 'video', clipIds: ['upper-clip'] },
+			{ id: 'video-track', type: 'video', clipIds: ['video-clip'] },
 		],
 		clips: [
 			clip(),
@@ -177,18 +177,18 @@ test('a targeted lane wins over document order under the same playhead', () => {
 	});
 	assert.equal(
 		resolveProgramFrame(stacked, { sample: SAMPLE_RATE * 12 / 25 })?.clipId,
-		'video-clip',
-		'document order decides when nothing is targeted',
+		'upper-clip',
+		'track order decides when nothing is targeted',
 	);
 	assert.equal(
-		resolveProgramFrame(stacked, { sample: SAMPLE_RATE * 12 / 25, videoTrackId: 'upper-track' })?.clipId,
-		'upper-clip',
+		resolveProgramFrame(stacked, { sample: SAMPLE_RATE * 12 / 25, videoTrackId: 'video-track' })?.clipId,
+		'video-clip',
 	);
 	// A targeted lane holding nothing under the playhead does not suppress the
 	// answer; it only loses its preference.
 	assert.equal(
 		resolveProgramFrame(stacked, { sample: SAMPLE_RATE * 12 / 25, videoTrackId: 'empty-track' })?.clipId,
-		'video-clip',
+		'upper-clip',
 	);
 });
 

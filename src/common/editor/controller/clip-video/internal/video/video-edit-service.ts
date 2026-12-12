@@ -250,9 +250,14 @@ export function createVideoEditService(
 			sequenceId: resolvedTargets.sequenceId,
 			videoTrackId: resolvedTargets.videoTrackId,
 		};
-		const authored = resolveProgramFrame(project, request, retimeState?.bridge);
-		const playback = !authored && allowNestedPlayback ? retimeState?.nestedPlayback?.() : null;
-		return playback ? resolveProgramFrame(playback.project, request, playback.bridge) : authored;
+		const nestedProgramme = allowNestedPlayback && request.sequenceId === project.primarySequenceId
+			? retimeState?.nestedPlayback : undefined;
+		if (!nestedProgramme || request.videoTrackId !== null) {
+			const authored = resolveProgramFrame(project, request, retimeState?.bridge);
+			if (!nestedProgramme || authored?.trackId === request.videoTrackId) return authored;
+		}
+		const playback = nestedProgramme();
+		return resolveProgramFrame(playback.project, { sample, sequenceId: request.sequenceId }, playback.bridge);
 	}
 
 	function programSample(): number {
@@ -334,12 +339,9 @@ export function createVideoEditService(
 		sourceTimecodeAtSample(sample: number, sequenceId?: string): SourceTimecodeReading | null {
 			dependencies.lifetime.assertActive();
 			const retimeState = dependencies.getVideoRetimeProgramState?.();
-			return resolveSourceTimecodeAtSample(
-				retimeState?.project ?? dependencies.getProject(),
-				sample,
-				sequenceId,
-				retimeState?.bridge,
-			);
+			const project = retimeState?.project ?? dependencies.getProject();
+			const playback = (sequenceId ?? project.primarySequenceId) === project.primarySequenceId ? retimeState?.nestedPlayback?.() : null;
+			return resolveSourceTimecodeAtSample(playback?.project ?? project, sample, sequenceId, playback?.bridge ?? retimeState?.bridge);
 		},
 
 		/**
