@@ -81,6 +81,7 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 			...info, id: sourceId, ...(item.kind === 'video' ? { frameRate } : {}),
 		};
 		if (!info) {
+			if (item.kind === 'video' && item.startTimecode) source.characteristics = { startTimecode: item.startTimecode };
 			source.opaqueExtensions = { 'soundscaper.interchange': { format: document.format, mediaId: item.id, path: item.path, ...(item.channelIndices ? { channelIndices: item.channelIndices } : {}), offline: true } };
 			addDeliveryReportItem(draft, { code: `${document.format}.media-missing`, disposition: 'missing', severity: 'error',
 				scope: { kind: 'source', id: sourceId }, data: { mediaId: item.id, path: item.path, placeholderGeometry: item.kind === 'video' },

@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import type { VideoSourceStartTimecode } from './video-source-characteristics.ts';
+
 import type { Rational, HoldTempoMap } from './timeline-time.ts';
 import type { DeliveryReportItem } from './delivery-report.ts';
 import type { MidiClipData } from './midi-model.ts';
@@ -70,6 +72,7 @@ export interface TimelineInterchangeMedia {
 	readonly height?: number;
 	readonly sampleRate?: number;
 	readonly channelCount?: number;
+	readonly startTimecode?: VideoSourceStartTimecode;
 	readonly blob?: Blob;
 	/** Original filenames retained when the interchange URL is a managed key. */
 	readonly aliases?: readonly string[];

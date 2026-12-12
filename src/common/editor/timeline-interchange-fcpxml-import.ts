@@ -6,8 +6,9 @@ import { timelineImportIssue, timelineInterchangeMediaName, TIMELINE_INTERCHANGE
 	type TimelineInterchangeDocument, type TimelineInterchangeMedia, type TimelineInterchangeTrack, type TimelineInterchangeClip } from './timeline-interchange-types.ts';
 import { fcpxmlChildWindows, fcpxmlVisibleMediaRange, type FcpxmlImportRanges, type FcpxmlImportWindows } from './fcpxml-import-ranges.ts';
 import { nativeInterchangePictureOrder } from './interchange-painter-order.ts';
-import { fcpxmlAudioComponentState, type FcpxmlAudioComponentState } from './fcpxml-import-audio-components.ts';
+import { fcpxmlAudioChannelSelection, fcpxmlAudioComponentState, type FcpxmlAudioComponentState } from './fcpxml-import-audio-components.ts';
 import { isAudioEditorProjectSampleRate } from './project-sample-rate.ts';
+import { isSequenceDropFrameRate, sequenceTimecodeFromFrameCount } from './sequence-timecode.ts';
 
 const ZERO = Object.freeze({ num: 0, den: 1 });
 const AUDIO_LAYOUT_CHANNELS = new Map([['mono', 1], ['stereo', 2], ['surround', 6]]);
@@ -54,11 +55,12 @@ export function parseFcpxmlTimeline(text: string): TimelineInterchangeDocument {
 				continue;
 			}
 			if (!TIMED_ELEMENTS.has(node.name)) continue;
-			const ownAudio = fcpxmlAudioComponentState(node);
-			const audioState = ownAudio ?? (!node.attributes.lane || node.attributes.lane === '0' ? inheritedAudio : null);
-			if (ownAudio === 'omitted') issues.push(timelineImportIssue('fcpxml', 'audio-components-omitted', 'FCPXML audio component channel mixes, ranges and processing are unsupported; their audio is omitted.'));
-			const offset = node.attributes.offset ? xmlTime(node.attributes.offset) : cursor;
 			const asset = resources.get(node.attributes.ref ?? '');
+			const channels = fcpxmlAudioChannelSelection(node, asset?.attributes.audioSources);
+			const ownAudio = channels === 'omitted' ? 'omitted' : fcpxmlAudioComponentState(node);
+			const audioState = ownAudio ?? (!node.attributes.lane || node.attributes.lane === '0' ? inheritedAudio : null);
+			if (ownAudio === 'omitted') issues.push(timelineImportIssue('fcpxml', 'audio-components-omitted', 'FCPXML audio source routing, component mixes, ranges and processing outside the supported channel selection are omitted.'));
+			const offset = node.attributes.offset ? xmlTime(node.attributes.offset) : cursor;
 			const implicitDuration = node.name === 'asset-clip' ? asset?.attributes.duration : undefined;
 			const duration = node.attributes.duration ? xmlTime(node.attributes.duration) : implicitDuration ? xmlTime(implicitDuration) : parentRanges.video.duration ?? ZERO;
 			if (duration.num <= 0) throw new RangeError('FCPXML timeline items require positive durations.');
@@ -87,9 +89,14 @@ export function parseFcpxmlTimeline(text: string): TimelineInterchangeDocument {
 					const relativeSourceStart = subtractRationals(kind === 'audio' ? audioSourceStart : sourceStart, assetStart);
 					const visible = fcpxmlVisibleMediaRange(ranges[kind].start, ranges[kind].duration, relativeSourceStart, windows[kind]);
 					if (!visible) continue;
-					const mediaId = `${kind}:${node.attributes.ref}`;
+					const selectedChannels = kind === 'audio' && channels !== 'omitted' ? channels : null;
+					const mediaId = selectedChannels ? `audio-channels:${node.attributes.ref}:${selectedChannels.join(',')}` : `${kind}:${node.attributes.ref}`;
 					if (!media.has(mediaId)) {
 						const sourceFormat = resources.get(asset.attributes.format ?? '');
+						const sourceRate = sourceFormat?.attributes.frameDuration
+							? divideRationals(1, xmlTime(sourceFormat.attributes.frameDuration)) : kind === 'video' ? rate : undefined;
+						const startTimecode = kind === 'video' && asset.attributes.start !== undefined && sourceRate
+							? fcpxmlSourceStartTimecode(assetStart, sourceRate, node.attributes.tcFormat) : null;
 						const path = childElements(asset, 'media-rep').find(rep => rep.attributes.kind === 'original-media')?.attributes.src
 							?? childElement(asset, 'media-rep')?.attributes.src ?? asset.attributes.src ?? '';
 						const basename = timelineInterchangeMediaName(path);
@@ -100,7 +107,8 @@ export function parseFcpxmlTimeline(text: string): TimelineInterchangeDocument {
 						const assetChannels = Number(asset.attributes.audioChannels);
 						media.set(mediaId, { id: mediaId, path, name, kind,
 							aliases: asset.attributes.name ? [asset.attributes.name] : [],
-							...(sourceFormat?.attributes.frameDuration ? { rate: divideRationals(1, xmlTime(sourceFormat.attributes.frameDuration)) } : kind === 'video' ? { rate } : {}),
+							...(sourceRate ? { rate: sourceRate } : {}), ...(startTimecode ? { startTimecode } : {}),
+							...(selectedChannels ? { channelIndices: selectedChannels } : {}),
 							...(asset.attributes.duration ? { duration: xmlTime(asset.attributes.duration) } : {}),
 							...(kind === 'audio' && isAudioEditorProjectSampleRate(assetSampleRate) ? { sampleRate: assetSampleRate } : {}),
 							...(kind === 'audio' && Number.isSafeInteger(assetChannels) && assetChannels > 0 ? { channelCount: assetChannels } : {}),
@@ -140,6 +148,14 @@ export function parseFcpxmlTimeline(text: string): TimelineInterchangeDocument {
 	return { format: 'fcpxml', title: project?.attributes.name ?? 'FCPXML timeline', sampleRate, masterChannels, rate,
 		dropFrame: sequence.attributes.tcFormat === 'DF', startFrameCount,
 		tracks: nativeInterchangePictureOrder([...tracks.values()], (a, b) => Number(b.id.split(':')[1]) - Number(a.id.split(':')[1])) as TimelineInterchangeTrack[], media: [...media.values()], issues };
+}
+
+function fcpxmlSourceStartTimecode(sourceStart: Rational, rate: Rational, format: string | undefined) {
+	if (format !== 'DF' && format !== 'NDF') return null;
+	const dropFrame = format === 'DF';
+	if (dropFrame && !isSequenceDropFrameRate(rate)) return null;
+	const frames = multiplyRationals(sourceStart, rate);
+	return frames.den === 1 ? { ...sequenceTimecodeFromFrameCount(frames.num, rate, dropFrame), dropFrame } : null;
 }
 
 function assetClipKinds(node: XmlElement, asset: XmlElement, lane: string): ('video' | 'audio')[] {

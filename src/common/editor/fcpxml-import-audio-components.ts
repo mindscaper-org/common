@@ -9,3 +9,13 @@ export function fcpxmlAudioComponentState(node: XmlElement): FcpxmlAudioComponen
 	if (!components.length) return null;
 	return components.every(component => component.attributes.enabled === '0' || component.attributes.active === '0') ? 'muted' : 'omitted';
 }
+
+/** A simple selection of channels in the first source can be staged as its own PCM. */
+export function fcpxmlAudioChannelSelection(node: XmlElement, assetAudioSources: string | undefined): readonly number[] | 'omitted' | null {
+	if (node.name !== 'audio') return null;
+	const { srcID, srcCh, outCh } = node.attributes;
+	if (outCh !== undefined || Number(srcID ?? 1) !== 1 || ((srcID !== undefined || srcCh !== undefined) && Number(assetAudioSources) > 1)) return 'omitted';
+	if (srcCh === undefined) return null;
+	const channels = srcCh.split(',').map(value => Number(value.trim()) - 1);
+	return channels.length > 64 || channels.some(value => !Number.isSafeInteger(value) || value < 0 || value >= 64) ? 'omitted' : channels;
+}

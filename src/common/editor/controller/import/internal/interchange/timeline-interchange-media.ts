@@ -39,7 +39,7 @@ export async function stageTimelineInterchangeMedia(runtime: NativeProjectServic
 		assertCurrent();
 		const info = wav ?? prepared!.descriptor;
 		const selected = reference.channelIndices;
-		if (selected?.some(channel => !Number.isInteger(channel) || channel < 0 || channel >= info.channelCount)) throw new RangeError('ADL source channel selection exceeds its media.');
+		if (selected?.some(channel => !Number.isInteger(channel) || channel < 0 || channel >= info.channelCount)) throw new RangeError('Interchange source channel selection exceeds its media.');
 		const select = (channels: readonly Float32Array[]) => selected ? selected.map(channel => channels[channel]!) : channels;
 		const channelCount = selected?.length ?? info.channelCount;
 		const bytes = info.frameCount * channelCount * Float32Array.BYTES_PER_ELEMENT;
