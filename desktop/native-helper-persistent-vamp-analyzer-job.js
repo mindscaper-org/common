@@ -53,11 +53,17 @@ export function createNativePersistentVampAnalyzerJobRunner({
 				format: 'vamp', binarySha256: grant.binarySha256, persistent: true, reason,
 			}));
 		};
+		const finishWithFault = async (code, detail) => {
+			try {
+				post(port, { protocolVersion: PROTOCOL_VERSION, kind: 'fault', code,
+					...(detail === undefined ? {} : { detail }) });
+			} catch { /* The disconnected peer cannot receive fault telemetry. */ }
+			await finish(code, true);
+		};
 		const receive = async (message, observed) => {
 			if (!current(observed)) return;
 			if (!record(message) || message.protocolVersion !== PROTOCOL_VERSION || typeof message.kind !== 'string') {
-				post(port, { protocolVersion: PROTOCOL_VERSION, kind: 'fault', code: 'malformed-message' });
-				return finish('malformed-message', true);
+				return finishWithFault('malformed-message');
 			}
 			try {
 				if (message.kind === 'configure') {
@@ -135,11 +141,7 @@ export function createNativePersistentVampAnalyzerJobRunner({
 				throw fault('malformed-message', 'The Vamp analyzer RPC kind is unknown.');
 			} catch (error) {
 				if (!current(observed)) return;
-				post(port, {
-					protocolVersion: PROTOCOL_VERSION, kind: 'fault',
-					code: error?.code ?? 'analyzer-fault', detail: text(error),
-				});
-				await finish(error?.code ?? 'analyzer-fault', true);
+				await finishWithFault(error?.code ?? 'analyzer-fault', text(error));
 			}
 		};
 		listen(port, (value) => {
@@ -150,11 +152,13 @@ export function createNativePersistentVampAnalyzerJobRunner({
 		return Object.freeze({
 			completion,
 			cancel: async () => {
-				if (settled) return;
-				accepting = false;
-				generation += 1;
-				await receiveTail;
-				await finish('user-cancelled', true);
+				if (!settled) {
+					accepting = false;
+					generation += 1;
+					await receiveTail;
+					await finish('user-cancelled', true);
+				}
+				await completion;
 			},
 		});
 	};
