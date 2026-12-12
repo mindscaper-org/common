@@ -72,6 +72,8 @@ with aaf2.open(path, 'w', extensions=False, sector_size=512 if ${JSON.stringify(
         tc_sequence.components.append(f.create.Filler('Timecode', 50))
         tc_sequence.components.append(tc)
         tc_sequence.length = 150
-    seq.length = 48000
+    elif ${JSON.stringify(scenario)} == 'trailing-filler':
+        seq.components.append(f.create.Filler('sound', 24000))
+    seq.length = 72000 if ${JSON.stringify(scenario)} == 'trailing-filler' else 48000
 `, path => new Uint8Array(readFileSync(path)));
 }

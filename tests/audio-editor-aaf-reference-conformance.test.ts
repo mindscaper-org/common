@@ -87,3 +87,10 @@ test('an AAF Timecode Sequence accounts for the filler before its first labelled
 	assert.equal(imported.startFrameCount, 90_000);
 	assert.deepEqual(imported.tracks[0]?.clips[0]?.start, { num: 1, den: 2 });
 });
+
+test('AAF reports explicit trailing Filler that lies beyond the retained audio cut', () => {
+	const imported = parseAafDocument(createReferenceAaf('trailing-filler'));
+	assert.deepEqual(imported.tracks[0]?.clips.map(({ start, duration }) => [start, duration]), [[{ num: 1, den: 2 }, { num: 1, den: 2 }]]);
+	const omission = imported.issues.find(({ code }) => code === 'aaf.sequence-tail-omitted');
+	assert.deepEqual(omission?.data, { sequenceEnd: { num: 3, den: 2 }, retainedEnd: { num: 1, den: 1 } });
+});

@@ -136,6 +136,8 @@ export function parseAafDocument(bytes: Uint8Array): TimelineInterchangeDocument
 	const audioClock = file.refs(composition, 0x4403).filter(slot => [0x3b, 0x39].includes(slot.classCode) && (() => { const segment = file.ref(slot, 0x4803); return segment && soundKinds.has(kind(segment)); })()).map(slotRate).find(rate => rate.den === 1 && rate.num >= 8_000 && rate.num <= 384_000);
 	const sampleRate = audioClock?.num ?? 48_000;
 	let sequenceRate: Rational = { num: 25, den: 1 }, startFrameCount = 0, dropFrame = false;
+	const zero: Rational = { num: 0, den: 1 };
+	let sequenceEnd = zero;
 	for (const slot of file.refs(composition, 0x4403)) {
 		const segment = file.ref(slot, 0x4803); if (!segment) continue;
 		if (isAafAuxiliarySegment(segment)) {
@@ -209,10 +211,18 @@ export function parseAafDocument(bytes: Uint8Array): TimelineInterchangeDocument
 			}
 			return addRationals(start, duration);
 		}
-		walk(segment, { num: 0, den: 1 }, 0);
+		const slotEnd = walk(segment, zero, 0);
+		if (compareRationals(slotEnd, sequenceEnd) > 0) sequenceEnd = slotEnd;
 		if (file.integer(slot, 0x4b02)) issue('composition-origin-converted', 'Composition slot origin is normalized to the start of its segment.', 'converted');
 		tracks.push({ id: `aaf-track-${tracks.length}`, kind: 'audio', name: file.text(slot, 0x4802) || 'Audio', clips, automation, effects });
 	}
+	let retainedEnd = zero;
+	for (const { clips } of tracks) for (const clip of clips) {
+		const end = addRationals(clip.start, clip.duration);
+		if (compareRationals(end, retainedEnd) > 0) retainedEnd = end;
+	}
+	if (compareRationals(sequenceEnd, retainedEnd) > 0) issue('sequence-tail-omitted',
+		'AAF trailing timeline space after the last retained clip was omitted.', 'omitted', { sequenceEnd, retainedEnd });
 	function clipName(object: AafObject): string {
 		for (const tag of file.refs(object, 0x0204)) {
 			if (file.text(tag, 0x5001) !== 'Soundscaper.ClipName') continue;
