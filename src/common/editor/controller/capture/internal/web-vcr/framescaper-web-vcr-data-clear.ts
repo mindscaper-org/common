@@ -4,12 +4,14 @@ import type { WebVcrResolution, WebVcrSnapshot } from '../../../../web-vcr-domai
 
 export interface FramescaperWebVcrDataClearOptions {
 	readonly resolution: WebVcrResolution;
+	isCurrent(): boolean;
 	releasePreview(): Promise<void>;
 	requestConfirmation(): Promise<string>;
 	invalidateGuest(): void;
 	clear(confirmationNonce: string): Promise<Readonly<WebVcrSnapshot>>;
 	reopen(resolution: WebVcrResolution): Promise<Readonly<WebVcrSnapshot>>;
 	accept(snapshot: Readonly<WebVcrSnapshot>): void;
+	retire(snapshot: Readonly<WebVcrSnapshot>): Promise<void>;
 	restorePreview(): Promise<void>;
 	warn(error: unknown): void;
 }
@@ -20,26 +22,31 @@ export async function clearFramescaperWebVcrBrowserData(
 ): Promise<void> {
 	let destructive = false;
 	let replacementAccepted = false;
+	async function acceptReplacement(snapshot: Readonly<WebVcrSnapshot>): Promise<void> {
+		replacementAccepted = snapshot.sessionId !== null && snapshot.phase !== 'closed';
+		if (options.isCurrent()) options.accept(snapshot);
+		else await options.retire(snapshot);
+	}
 	try {
 		await options.releasePreview();
+		if (!options.isCurrent()) return;
 		const nonce = await options.requestConfirmation();
+		if (!options.isCurrent()) return;
 		destructive = true;
 		options.invalidateGuest();
 		const cleared = await options.clear(nonce);
-		replacementAccepted = cleared.sessionId !== null && cleared.phase !== 'closed';
-		if (replacementAccepted) options.accept(cleared);
-		else {
-			options.accept(await options.reopen(options.resolution));
-			replacementAccepted = true;
-		}
-		await options.restorePreview();
+		if (cleared.sessionId !== null && cleared.phase !== 'closed') await acceptReplacement(cleared);
+		else if (options.isCurrent()) await acceptReplacement(await options.reopen(options.resolution));
+		if (options.isCurrent()) await options.restorePreview();
 	} catch (primaryError) {
-		if (destructive && !replacementAccepted) {
-			try { options.accept(await options.reopen(options.resolution)); }
+		if (options.isCurrent() && destructive && !replacementAccepted) {
+			try { await acceptReplacement(await options.reopen(options.resolution)); }
 			catch (recoveryError) { options.warn(recoveryError); }
 		}
-		try { await options.restorePreview(); }
-		catch (recoveryError) { options.warn(recoveryError); }
+		if (options.isCurrent()) {
+			try { await options.restorePreview(); }
+			catch (recoveryError) { options.warn(recoveryError); }
+		}
 		throw primaryError;
 	}
 }

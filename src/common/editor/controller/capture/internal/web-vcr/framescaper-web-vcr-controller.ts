@@ -10,7 +10,6 @@ import {
 	normalizeWebVcrSnapshot,
 	type WebVcrAspect,
 	type WebVcrCapability,
-	type WebVcrDimensions,
 	type WebVcrLifecyclePhase,
 	type WebVcrNormalizedCrop,
 	type WebVcrResolution,
@@ -22,8 +21,8 @@ import { finalizeFramescaperWebVcrCapture, recoverFramescaperWebVcrStartFailure 
 import { framescaperCaptureWorkActive as captureWorkActive, settleFramescaperWebVcrGuestClose,
 	acceptedWebVcrCapability, unavailableWebVcrCapability as unavailable, webVcrErrorMessage as errorMessage } from
 	'./framescaper-web-vcr-controller-helpers.ts';
-import { evaluateFramescaperWebVcrTakeObservation, freezeFramescaperWebVcrTake,
-	type FramescaperWebVcrFrozenTake } from './framescaper-web-vcr-take-authority.ts';
+import { evaluateFramescaperWebVcrTakeObservation, freezeFramescaperWebVcrTake, validateFramescaperWebVcrTakeDimensions,
+	type FramescaperWebVcrFrozenTake, type FramescaperWebVcrTakeDimensions } from './framescaper-web-vcr-take-authority.ts';
 import { createFramescaperWebVcrUiSnapshot } from '../../framescaper-web-vcr-ui-snapshot.ts';
 import type {
 	FramescaperWebVcrActions,
@@ -61,7 +60,7 @@ export function createFramescaperWebVcrController(
 	let opening = false;
 	let localFailure: string | null = null;
 	let monitor: Readonly<WebVcrAudioMonitor> | null = null;
-	let dimensions: Readonly<{ readonly inputSize: Readonly<WebVcrDimensions>; readonly outputSize: Readonly<WebVcrDimensions> }> | null = null;
+	let dimensions: Readonly<FramescaperWebVcrTakeDimensions> | null = null;
 	let initialization: Promise<void> | null = null;
 	let disposal: Promise<void> | null = null;
 	let unsubscribe: (() => void) | null = null;
@@ -175,12 +174,11 @@ export function createFramescaperWebVcrController(
 		notify();
 		try {
 			const opened = normalizeWebVcrSnapshot(await bridge!.open({ resolution: '1080p' }));
-			if (!isCurrent() || disposal) {
-				if (opened.sessionId) await bridge!.dispose({ version: 1, sessionId: opened.sessionId, generation: opened.generation });
-				return;
+			if (!isCurrent() || disposal) { await disposeGuest(opened); return; }
+			if (opened.sessionId && snapshotOrder.accept(opened)) host = opened;
+			if (modeActive && host && host.sessionId === opened.sessionId && host.generation === opened.generation) {
+				await capture().actions.requestPreview(['display', 'system-audio']);
 			}
-			host = opened;
-			await capture().actions.requestPreview(['display', 'system-audio']);
 		} catch (error) {
 			if (!isCurrent()) return;
 			localFailure = errorMessage(error);
@@ -304,11 +302,14 @@ export function createFramescaperWebVcrController(
 
 	async function clearBrowserData(): Promise<void> {
 		assertReadyControls();
+		return guestLifecycle.replace(clearBrowserDataReserved);
+	}
+
+	async function clearBrowserDataReserved(isCurrent: () => boolean): Promise<void> {
 		const resolution = host!.resolution;
 		const reference = requiredSessionReference();
 		await clearFramescaperWebVcrBrowserData({
-			resolution,
-			releasePreview,
+			resolution, isCurrent, releasePreview,
 			async requestConfirmation() {
 				const result = await dispatchResult({ kind: 'request-data-clear' });
 				if (result.kind !== 'data-clear-confirmation') throw new Error('Web VCR did not return a browser-data confirmation.');
@@ -323,6 +324,7 @@ export function createFramescaperWebVcrController(
 			},
 			async reopen(value) { modeActive = true; options.adapter.select('web-vcr'); return bridge!.open({ resolution: value }); },
 			accept: receiveHostSnapshot,
+			retire: disposeGuest,
 			restorePreview: restorePreviewAfterControlFailure,
 			warn,
 		});
@@ -441,15 +443,8 @@ export function createFramescaperWebVcrController(
 		return () => { if (monitor === value) monitor = null; };
 	}
 
-	function reportDimensions(value: Readonly<{ readonly inputSize: Readonly<WebVcrDimensions>;
-		readonly outputSize: Readonly<WebVcrDimensions> }>): void {
-		if (!frozen || value.inputSize.width !== frozen.surface.width
-			|| value.inputSize.height !== frozen.surface.height
-			|| value.outputSize.width !== frozen.output.width
-			|| value.outputSize.height !== frozen.output.height) {
-			throw new Error('Web VCR first frame does not match the frozen capture surface and crop geometry.');
-		}
-		dimensions = Object.freeze({ inputSize: Object.freeze({ ...value.inputSize }), outputSize: Object.freeze({ ...value.outputSize }) });
+	function reportDimensions(value: Readonly<FramescaperWebVcrTakeDimensions>): void {
+		dimensions = validateFramescaperWebVcrTakeDimensions(frozen, value);
 		notify();
 	}
 
@@ -519,10 +514,11 @@ export function createFramescaperWebVcrController(
 		monitor = null;
 		current?.dispose();
 	}
-	async function disposeGuest(): Promise<void> {
-		const reference = sessionReference();
-		if (reference) await bridge?.dispose(reference);
-		host = null;
+	async function disposeGuest(value = host): Promise<void> {
+		const reference = sessionReference(value);
+		if (!reference) return;
+		try { await bridge?.dispose(reference); }
+		finally { if (host?.sessionId === reference.sessionId && host.generation === reference.generation) host = null; }
 	}
 	function dispose(): Promise<void> {
 		return disposal ??= Promise.resolve().then(() => settleWebVcrGuestTeardown(
@@ -540,8 +536,8 @@ export function createFramescaperWebVcrController(
 		assertReadyReference();
 		if (uiPhase() !== 'ready') throw new Error('Web VCR controls are locked during capture.');
 	}
-	function sessionReference(): WebVcrSessionReference | null {
-		return host?.sessionId ? Object.freeze({ version: 1, sessionId: host.sessionId, generation: host.generation }) : null;
+	function sessionReference(value = host): WebVcrSessionReference | null {
+		return value?.sessionId ? Object.freeze({ version: 1, sessionId: value.sessionId, generation: value.generation }) : null;
 	}
 	function requiredSessionReference(): WebVcrSessionReference {
 		const reference = sessionReference();

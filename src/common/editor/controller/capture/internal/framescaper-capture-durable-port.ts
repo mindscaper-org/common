@@ -86,7 +86,8 @@ export function createFramescaperCaptureDurablePortBinding(
 	): Promise<FramescaperCaptureDurableSession | null> {
 		let selected: { session: CoordinatorSession; release: () => Promise<void> } | null = null;
 		try {
-			for (const entry of entries.filter(recoverableInventoryEntry)) {
+			for (const entry of entries) {
+				if (!recoverableCaptureState(entry.manifest.state)) continue;
 				const { sessionId, projectFence: { projectId } } = entry.manifest;
 				const release = await acquireCaptureSessionLifetime({ projectId, sessionId });
 				if (!release) continue;
@@ -95,7 +96,7 @@ export function createFramescaperCaptureDurablePortBinding(
 						throw new Error(`Framescaper capture recovery storage is ${entry.storageStatus}.`);
 					}
 					const session = await options.coordinator.load(projectId, sessionId);
-					if (!session) throw new Error('Framescaper capture recovery disappeared during admission.');
+					if (!session || !recoverableCaptureState(session.manifest.state)) continue;
 					const { state, streams } = session.manifest;
 					if ((state === 'capturing' || state === 'sealed') && !streams.some(({ storage }) =>
 						storage.kind === 'encoded-media' ? storage.packetCount > 0 : storage.frameCount > 0)) {
@@ -204,8 +205,8 @@ function assertWrappedIdentity(
 	}
 }
 
-function recoverableInventoryEntry(entry: FramescaperCaptureRecoveryInventoryEntry): boolean {
-	return entry.manifest.state !== 'committed' && entry.manifest.state !== 'discarded';
+function recoverableCaptureState(state: FramescaperCaptureRecoveryInventoryEntry['manifest']['state']): boolean {
+	return state !== 'committed' && state !== 'discarded';
 }
 
 function videoRole(value: string): 'camera' | 'display' {

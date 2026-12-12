@@ -9,6 +9,7 @@ import type { FramescaperWebVcrCaptureController } from '../../src/common/editor
 
 export function harness(options: Readonly<{
 	enabled?: boolean; host?: Readonly<WebVcrSnapshot>; openGate?: Promise<void>;
+	bridge?: FramescaperWebVcrBridgeV1;
 	handshake?: () => ReturnType<FramescaperWebVcrBridgeV1['handshake']>;
 	startGate?: Promise<void>; rejectHostState?: string;
 	rejectHostStateOnce?: string; preparingGate?: Promise<void>;
@@ -30,7 +31,7 @@ export function harness(options: Readonly<{
 	let listener: ((snapshot: Readonly<WebVcrSnapshot>) => void) | null = null;
 	let currentHost = options.host ?? hostSnapshot();
 	let rejectedHostStateOnce = false;
-	const bridge: FramescaperWebVcrBridgeV1 = {
+	const bridge: FramescaperWebVcrBridgeV1 = options.bridge ?? {
 		async handshake() {
 			calls.push('handshake');
 			if (options.handshake) return options.handshake();

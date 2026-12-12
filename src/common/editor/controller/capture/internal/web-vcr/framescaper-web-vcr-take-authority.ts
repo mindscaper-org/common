@@ -19,6 +19,27 @@ export interface FramescaperWebVcrFrozenTake {
 	readonly output: Readonly<WebVcrDimensions>;
 }
 
+export interface FramescaperWebVcrTakeDimensions {
+	readonly inputSize: Readonly<WebVcrDimensions>;
+	readonly outputSize: Readonly<WebVcrDimensions>;
+}
+
+export function validateFramescaperWebVcrTakeDimensions(
+	take: Readonly<FramescaperWebVcrFrozenTake> | null,
+	dimensions: Readonly<FramescaperWebVcrTakeDimensions>,
+): Readonly<FramescaperWebVcrTakeDimensions> {
+	if (!take || dimensions.inputSize.width !== take.surface.width
+		|| dimensions.inputSize.height !== take.surface.height
+		|| dimensions.outputSize.width !== take.output.width
+		|| dimensions.outputSize.height !== take.output.height) {
+		throw new Error('Web VCR first frame does not match the frozen capture surface and crop geometry.');
+	}
+	return Object.freeze({
+		inputSize: Object.freeze({ ...dimensions.inputSize }),
+		outputSize: Object.freeze({ ...dimensions.outputSize }),
+	});
+}
+
 export type FramescaperWebVcrTakeObservation = 'unchanged' | 'authority-changed' | 'exact-ended';
 
 export function createFramescaperWebVcrRecordingToken(

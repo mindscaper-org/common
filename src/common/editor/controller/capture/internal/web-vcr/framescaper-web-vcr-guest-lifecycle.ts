@@ -1,11 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-/** Serializes guest opening and retirement without letting a retired opening regain ownership. */
+type GuestTransition = 'activate' | 'replace' | 'close';
+
+/** Serializes guest opening, replacement, and retirement. */
 export function createFramescaperWebVcrGuestLifecycle() {
 	let generation = 0;
 	let pending: Promise<void> | null = null;
-	let pendingKind: 'activate' | 'close' | null = null;
-	function reserve(kind: 'activate' | 'close', action: () => Promise<void>): Promise<void> {
+	let pendingKind: GuestTransition | null = null;
+	function reserve(kind: GuestTransition, action: () => Promise<void>): Promise<void> {
 		let resolve!: () => void;
 		let reject!: (error: unknown) => void;
 		const operation = new Promise<void>((accept, decline) => { resolve = accept; reject = decline; });
@@ -17,20 +19,22 @@ export function createFramescaperWebVcrGuestLifecycle() {
 		try { void action().then(resolve, reject); } catch (error) { reject(error); }
 		return operation;
 	}
+	function begin(kind: 'activate' | 'replace', action: (isCurrent: () => boolean) => Promise<void>): Promise<void> {
+		if (pendingKind === kind && pending) return pending;
+		const reservation = ++generation;
+		const isCurrent = () => generation === reservation;
+		const previous = pending;
+		const run = () => isCurrent() ? action(isCurrent) : Promise.resolve();
+		return reserve(kind, () => previous ? previous.catch(() => undefined).then(run) : run());
+	}
 	return Object.freeze({
-		activate(action: (isCurrent: () => boolean) => Promise<void>): Promise<void> {
-			if (pendingKind === 'activate' && pending) return pending;
-			const reservation = ++generation;
-			const isCurrent = () => generation === reservation;
-			const previous = pending;
-			const run = () => isCurrent() ? action(isCurrent) : Promise.resolve();
-			return reserve('activate', () => previous ? previous.catch(() => undefined).then(run) : run());
-		},
-		close(action: (opening: Promise<void> | null) => Promise<void>): Promise<void> {
+		activate: (action: Parameters<typeof begin>[1]) => begin('activate', action),
+		replace: (action: Parameters<typeof begin>[1]) => begin('replace', action),
+		close(action: (transition: Promise<void> | null) => Promise<void>): Promise<void> {
 			if (pendingKind === 'close' && pending) return pending;
 			generation += 1;
-			const opening = pending;
-			return reserve('close', () => action(opening));
+			const transition = pending;
+			return reserve('close', () => action(transition));
 		},
 	});
 }
