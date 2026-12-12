@@ -36,6 +36,8 @@ export interface VideoNavigationServiceDependencies {
 	 * every read. Defaults to the project object itself.
 	 */
 	getProjectIdentity?(): unknown;
+	/** Programme geometry changes only when the project identity changes. */
+	readonly immutableProjectGenerations?: boolean;
 	/** Compatible with the complete result of VideoEditService.targets(). */
 	getTargets(): Pick<VideoEditTargets, 'sequenceId' | 'videoTrackId' | 'explicit'>;
 	getPositionFrames(): number;
@@ -115,7 +117,9 @@ export function createVideoNavigationService(
 	}
 
 	function snapshot(): VideoNavigationView {
-		const geometry = resolveVideoProgramGeometry(dependencies.getProject());
+		const geometry = dependencies.immutableProjectGenerations && anchor
+			&& sessionProjectIdentity === currentProjectIdentity()
+			? anchor : resolveVideoProgramGeometry(dependencies.getProject());
 		const positionFrame = anchor && rate !== 0
 			? resolveVideoShuttlePosition(anchor, dependencies.now()).sample
 			: clampProgramPosition(dependencies.getPositionFrames(), geometry);

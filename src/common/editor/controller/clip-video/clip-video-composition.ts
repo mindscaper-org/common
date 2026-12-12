@@ -115,6 +115,7 @@ export function createClipVideoComposition(dependencies: ClipVideoCompositionDep
 		lifetime,
 		getProject: dependencies.getCommandProject,
 		getProjectIdentity: dependencies.getProject,
+		immutableProjectGenerations: true,
 		getTargets: () => videoEdit.targets(),
 		getPositionFrames: () => engine.getPositionFrames(),
 		now: dependencies.monotonicNow ?? (() => globalThis.performance?.now?.() ?? dependencies.currentTimeMs()),

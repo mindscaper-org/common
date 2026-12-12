@@ -6,6 +6,7 @@ import test from 'node:test';
 import { createVideoNavigationService } from '../src/common/editor/controller/clip-video/internal/video/video-navigation-service.ts';
 import { sequenceFrameBoundarySample } from '../src/common/editor/sequence-frame-navigation.ts';
 import type { VideoEditTargets } from '../src/common/editor/video-edit-targeting.ts';
+import { resolveVideoProgramGeometry } from '../src/common/editor/video-navigation-model.ts';
 
 const RATE = Object.freeze({ num: 25, den: 1 });
 
@@ -57,6 +58,7 @@ function harness(options: Readonly<{
 	positionFrame?: number;
 	project?: ReturnType<typeof document>;
 	freshProjection?: boolean;
+	immutableProjectGenerations?: boolean;
 	scrub?: (frame: number) => unknown;
 }> = {}) {
 	let now = 0;
@@ -80,6 +82,7 @@ function harness(options: Readonly<{
 		},
 		getProject: () => options.freshProjection ? structuredClone(project) : project,
 		getProjectIdentity: () => project,
+		immutableProjectGenerations: options.immutableProjectGenerations ?? false,
 		getTargets: () => targets,
 		getPositionFrames: () => positionFrame,
 		now: () => now,
@@ -294,4 +297,44 @@ test('edit navigation reads a newly persisted lock and never falls back from its
 	const seekCount = context.seeks.length;
 	assert.equal(context.service.nextEditPoint(), null);
 	assert.equal(context.seeks.length, seekCount);
+});
+
+
+test('live shuttle reuses programme geometry until the immutable project generation changes', () => {
+	const project = document();
+	let clipIdReads = 0;
+	for (const clip of project.clips) {
+		const { id } = clip;
+		Object.defineProperty(clip, 'id', { enumerable: true, get() { clipIdReads += 1; return id; } });
+	}
+	resolveVideoProgramGeometry(project);
+	const geometryReads = clipIdReads;
+	clipIdReads = 0;
+	const context = harness({ project, immutableProjectGenerations: true });
+	const first = context.service.shuttleForward();
+	assert.equal(first.programEndFrame, sequenceFrameBoundarySample(20, RATE, 48_000));
+	assert.equal(clipIdReads, geometryReads);
+	for (let frame = 1; frame < 10; frame += 1) {
+		context.setNow(frame * 40);
+		context.tick();
+		const view = context.service.view();
+		assert.equal(view.positionFrame, sequenceFrameBoundarySample(frame, RATE, 48_000));
+		assert.equal(view.programEndFrame, first.programEndFrame);
+	}
+	assert.equal(clipIdReads, geometryReads);
+	const replacement = document();
+	replacement.clips[0]!.sequenceFrameCount = 25;
+	context.setProject(replacement);
+	const replaced = context.service.view();
+	assert.equal(replaced.rate, 0);
+	assert.equal(replaced.programEndFrame, sequenceFrameBoundarySample(25, RATE, 48_000));
+	assert.equal(context.timers.size, 0);
+});
+
+test('live shuttle still reads fresh programme geometry for mutable callers', () => {
+	const project = document();
+	const context = harness({ project });
+	context.service.shuttleForward();
+	project.clips[0]!.sequenceFrameCount = 25;
+	assert.equal(context.service.view().programEndFrame, sequenceFrameBoundarySample(25, RATE, 48_000));
 });
