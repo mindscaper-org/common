@@ -2,6 +2,8 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { rolldown } from 'rolldown';
 
 import { BUILT_PRODUCT_ID, resolveApplicationRoute, resolveWebRoute } from '../src/common/site/route.js';
 
@@ -112,5 +114,33 @@ test('a Framescaper bundle resolves its own product without a path segment', asy
 		assert.equal(route.embedded, false);
 	} finally {
 		delete globalThis.__SCAPE_PRODUCT__;
+	}
+});
+
+test('only Soundscaper builds carry the strict Soundscaper document resolver in their application entry', async () => {
+	const identifier = '\0application-route-probe';
+	const routePath = fileURLToPath(new URL('../src/common/site/route.js', import.meta.url));
+	for (const product of ['framescaper', 'soundscaper']) {
+		const bundle = await rolldown({
+			input: identifier,
+			transform: { define: { __SCAPE_PRODUCT__: JSON.stringify(product) } },
+			external: id => id.endsWith('transfer-page-entry.ts'),
+			plugins: [{
+				name: 'application-route-probe',
+				resolveId: id => id === identifier ? identifier : null,
+				load: id => id === identifier ? `export { resolveApplicationRoute } from ${JSON.stringify(routePath)};` : null,
+			}],
+		});
+		try {
+			const { output } = await bundle.generate({ format: 'es', minify: true });
+			const entry = output.find(asset => asset.type === 'chunk' && asset.isEntry);
+			assert.ok(entry);
+			const includesResolver = Object.entries(entry.modules).some(([path, module]) => (
+				path.endsWith('soundscaper-document-route.ts') && module.renderedLength > 0
+			));
+			assert.equal(includesResolver, product === 'soundscaper');
+		} finally {
+			await bundle.close();
+		}
 	}
 });

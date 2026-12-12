@@ -47,20 +47,22 @@ async function startApplication() {
 
 	const route = await resolveApplicationRoute(window);
 	if (route === null) {
-		readinessObserver.disconnect();
-		editorStartupProgress.finish();
-		initialLoadProgress?.remove();
-		const copy = notFoundPageCopy(BUILT_PRODUCT_ID);
-		document.title = copy.title;
-		document.documentElement.lang = 'en';
-		document.documentElement.dir = 'ltr';
-		createRoot(applicationRoot).render(
-			<main className="website-container">
-				<h1>{copy.heading}</h1>
-				<p>{copy.message}</p>
-				<p><a href={copy.editorHref}>{copy.editorLabel}</a></p>
-			</main>,
-		);
+		if (typeof __SCAPE_PRODUCT__ !== 'string' || __SCAPE_PRODUCT__ === 'soundscaper') {
+			readinessObserver.disconnect();
+			editorStartupProgress.finish();
+			initialLoadProgress?.remove();
+			const copy = notFoundPageCopy(BUILT_PRODUCT_ID);
+			document.title = copy.title;
+			document.documentElement.lang = 'en';
+			document.documentElement.dir = 'ltr';
+			createRoot(applicationRoot).render(
+				<main className="website-container">
+					<h1>{copy.heading}</h1>
+					<p>{copy.message}</p>
+					<p><a href={copy.editorHref}>{copy.editorLabel}</a></p>
+				</main>,
+			);
+		}
 		return;
 	}
 	if (!route.desktop && !route.privacyPolicy) listenForEarlyApplicationInstallPrompt();

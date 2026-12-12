@@ -33,7 +33,10 @@ export function resolveWebRoute(pathname, builtProductId = BUILT_PRODUCT_ID) {
 		const route = soundscaperDocumentRoute(pathname);
 		return route && { productId: builtProductId, ...route };
 	}
+	return editorWebRoute(pathname, builtProductId);
+}
 
+function editorWebRoute(pathname, productId) {
 	const segments = String(pathname || '/')
 		.split('/')
 		.filter(Boolean);
@@ -42,7 +45,7 @@ export function resolveWebRoute(pathname, builtProductId = BUILT_PRODUCT_ID) {
 	const privacyPolicy = segments[0] === 'privacy';
 	if (privacyPolicy) segments.shift();
 	return {
-		productId: builtProductId,
+		productId,
 		locale: segments[0] || 'en',
 		embedded,
 		...(privacyPolicy ? { privacyPolicy: true } : {}),
@@ -60,7 +63,11 @@ export async function resolveApplicationRoute(scope = globalThis) {
 		scope.location.replace(`/en/${scope.location.search ?? ''}${scope.location.hash ?? ''}`);
 	}
 
-	const route = resolveWebRoute(scope.location?.pathname);
+	const pathname = scope.location?.pathname;
+	// This directly defined product check keeps Soundscaper's strict document
+	// resolver out of the other products' static entry graphs.
+	const route = typeof __SCAPE_PRODUCT__ === 'string' && __SCAPE_PRODUCT__ !== 'soundscaper'
+		? editorWebRoute(pathname, BUILT_PRODUCT_ID) : resolveWebRoute(pathname);
 	if (route === null) return null;
 	const { productId, locale, embedded, privacyPolicy } = route;
 	return createRoute(productId, locale, embedded, false, privacyPolicy);
