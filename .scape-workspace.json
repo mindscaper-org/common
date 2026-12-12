@@ -1,0 +1,9 @@
+{
+  "owner": "common",
+  "sources": {
+    "Soundscaper": "4fe0567d50b4e8012c2e0fe11079e0f45db1c803",
+    "Framescaper": "7c71b4844e20d614336e16a31fc988e540700b30",
+    "Lightscaper": "5532a0e4696a94587b00f5ac0aef8cf06eb4db31",
+    "Motionscaper": "8249b804437b7ae99bb9bbaac3c5042c22209176"
+  }
+}

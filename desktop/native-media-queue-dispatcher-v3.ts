@@ -192,19 +192,26 @@ export class FramescaperNativeMediaQueueDispatcherV3 {
 			const relayAbort = (): void => abort.abort(request?.signal?.reason);
 			if (request?.signal?.aborted) relayAbort();
 			else request?.signal?.addEventListener('abort', relayAbort, { once: true });
-			abort.signal.throwIfAborted();
+			let reportingProgress = true;
+			let lastProgress = record.progress;
 			let result: unknown;
 			try {
+				abort.signal.throwIfAborted();
 				const onProgress = (value: number | null): void => {
+					if (!reportingProgress || abort.signal.aborted) return;
 					request?.onProgress?.(value);
-					if (value !== null) this.#reportProgress(record.jobId, value);
+					if (value === null || value === lastProgress) return;
+					this.#reportProgress(record.jobId, value);
+					lastProgress = value;
 				};
 				result = currentPrepared.execute
 					? await currentPrepared.execute({ signal: abort.signal, onProgress })
 					: await this.#options.pool!.runJob({ ...request!, signal: abort.signal, onProgress });
 			} finally {
+				reportingProgress = false;
 				request?.signal?.removeEventListener('abort', relayAbort);
 			}
+			abort.signal.throwIfAborted();
 			await currentPrepared.publish(result);
 			this.#options.queue.control(record.jobId, { kind: 'complete' }, this.#options.lease(), this.#options.now());
 			outcome = 'succeeded';

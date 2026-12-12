@@ -45,16 +45,18 @@ test('retired FFmpeg runtime requests bypass legacy caches and use the network',
 	assert.equal(networkRequests, 1);
 });
 
-test('unknown offline navigations preserve embed mode and never cross product boundaries', async () => {
+test('offline fallback is limited to shipped Soundscaper documents', async () => {
 	const cacheStorage = new MemoryCacheStorage();
 	const configuration = shellConfiguration('7', [
 		asset('/framescaper/en/', 'framescaper shell'),
 		asset('/framescaper/embed/en/', 'framescaper embedded shell'),
+		asset('/embed/de/', 'German embedded shell'),
 	], { foreignScopes: ['/framescaper/'] });
 	const contents = new Map(configuration.assets.map(({ url }) => [
 		url,
 		url === '/framescaper/en/' ? 'framescaper shell'
 			: url === '/framescaper/embed/en/' ? 'framescaper embedded shell'
+				: url === '/embed/de/' ? 'German embedded shell'
 				: url === '/en/' ? 'root shell'
 					: url === '/embed/en/' ? 'embedded shell' : 'application code',
 	]));
@@ -69,21 +71,39 @@ test('unknown offline navigations preserve embed mode and never cross product bo
 		configuration,
 		cacheStorage,
 		fetchImpl,
-		request: { method: 'GET', mode: 'navigate', url: 'https://soundscaper.org/embed/en/project' },
+		request: { method: 'GET', mode: 'navigate', url: 'https://soundscaper.org/embed/de?project=field-recording' },
 		origin: 'https://soundscaper.org',
 	});
 
 	assert.equal(await soundscaper.text(), 'embedded shell');
-	await assert.rejects(
-		() => handleOfflineShellFetch({
-			configuration,
-			cacheStorage,
-			fetchImpl,
-			request: { method: 'GET', mode: 'navigate', url: 'https://soundscaper.org/framescaper/embed/en/project' },
-			origin: 'https://soundscaper.org',
-		}),
-		/offline/u,
-	);
+	for (const path of ['/en/missing/', '/embed/en/missing/', '/sv/', '/download/', '/framescaper/embed/en/']) {
+		await assert.rejects(
+			() => handleOfflineShellFetch({
+				configuration,
+				cacheStorage,
+				fetchImpl,
+				request: { method: 'GET', mode: 'navigate', url: `https://soundscaper.org${path}` },
+				origin: 'https://soundscaper.org',
+			}),
+			/offline/u,
+			path,
+		);
+	}
+	const missingPage = new Response('Page not found', { status: 404 });
+	assert.equal(await handleOfflineShellFetch({
+		configuration,
+		cacheStorage,
+		fetchImpl: async () => missingPage,
+		request: { method: 'GET', mode: 'navigate', url: 'https://soundscaper.org/en/missing/' },
+		origin: 'https://soundscaper.org',
+	}), missingPage);
+	assert.equal(await handleOfflineShellFetch({
+		configuration,
+		cacheStorage,
+		fetchImpl: async () => missingPage,
+		request: { method: 'GET', mode: 'navigate', url: 'https://soundscaper.org/embed/de/' },
+		origin: 'https://soundscaper.org',
+	}), missingPage, 'an origin 404 supersedes an uncached document in the worker inventory');
 });
 
 /**

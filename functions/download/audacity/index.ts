@@ -3,6 +3,7 @@
 import { audacityDownloadLocale } from '../../../src/common/site/audacity-download/localization.ts';
 import { renderAudacityDownloadPage } from '../../../src/common/site/audacity-download/page.ts';
 import { currentDownloadReleases } from '../../../src/common/site/audacity-download/releases.ts';
+import { soundscaperNotFoundResponse } from '../../../src/common/site/not-found-page.ts';
 
 export function onRequest(context: Readonly<{ request: Request }>): Promise<Response> {
 	return handleAudacityDownloadRequest(context.request);
@@ -12,7 +13,8 @@ export async function handleAudacityDownloadRequest(request: Request, fetchImpl:
 	if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
 	const url = new URL(request.url);
 	const locale = audacityDownloadLocale(url.pathname);
-	if (url.hostname !== 'soundscaper.org' || locale === null) return new Response(null, { status: 404 });
+	if (url.hostname !== 'soundscaper.org') return new Response(null, { status: 404 });
+	if (locale === null) return soundscaperNotFoundResponse(request.method);
 	const body = request.method === 'HEAD' ? null
 		: await renderAudacityDownloadPage(locale, await currentDownloadReleases(fetchImpl), request.headers);
 	return new Response(body, { headers: {

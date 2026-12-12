@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
+import { lstat, mkdtemp, mkdir, open, readFile, symlink, writeFile, type FileHandle } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -10,6 +10,8 @@ import test from 'node:test';
 import {
 	acquireNativeMediaOutputTreeLease,
 	createNativeMediaOutputTreeIdentity,
+	inspectNativeMediaOutputTree,
+	NATIVE_MEDIA_OUTPUT_TREE_MANIFEST,
 	sealNativeMediaOutputTree,
 } from '../desktop/native-media-output-tree.ts';
 
@@ -38,6 +40,34 @@ test('an output tree is sealed from exact regular frames and revalidated by held
 	assert.deepEqual(lease.authenticated, sealed);
 	await lease.revalidate();
 	await lease.close();
+});
+
+test('one main-side inspection reads the sealed manifest and each frame only once', async (context) => {
+	const fixture = await treeFixture();
+	context.after(fixture.cleanup);
+	const sealed = await sealNativeMediaOutputTree({
+		path: fixture.output, maximumBytes: 1_024 * 1_024, identity: IDENTITY,
+	});
+	const framePath = join(fixture.output, 'frame-00000000.png');
+	const manifestPath = join(fixture.output, NATIVE_MEDIA_OUTPUT_TREE_MANIFEST);
+	const frame = await lstat(framePath);
+	const manifest = await lstat(manifestPath);
+	const probe = await open(framePath, 'r');
+	const prototype = Object.getPrototypeOf(probe) as Pick<FileHandle, 'read'>;
+	const read: (this: FileHandle, buffer: Uint8Array, offset: number, length: number, position: number)
+	=> Promise<{ bytesRead: number }> = probe.read;
+	await probe.close();
+	const reads = new Map<number, number>();
+	context.mock.method(prototype, 'read', async function (
+		this: FileHandle, buffer: Uint8Array, offset: number, length: number, position: number,
+	) {
+		const { ino } = await this.stat();
+		reads.set(ino, (reads.get(ino) ?? 0) + 1);
+		return read.call(this, buffer, offset, length, position);
+	});
+	assert.deepEqual(await inspectNativeMediaOutputTree(fixture.output), sealed);
+	assert.equal(reads.get(manifest.ino), 1);
+	assert.equal(reads.get(frame.ino), 1);
 });
 
 test('tree sealing refuses symlinks, traversal, missing/extra files, and manifest digest drift', async (context) => {

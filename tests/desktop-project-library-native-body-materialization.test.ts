@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readdir, readFile, readlink, rename, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdtemp, open, readdir, readFile, readlink, rename, rm, symlink, writeFile, type FileHandle } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, sep } from 'node:path';
 import test from 'node:test';
@@ -49,6 +49,42 @@ test('native body materialization rejects links, digest changes, and cancelled c
 		byteLength: bytes.byteLength, sha256: digest(bytes),
 	}, abort.signal), /cancelled by test/u);
 	await assert.rejects(readFile(destination), /ENOENT/u);
+});
+
+test('a materialization refused at its destination preserves the existing file', async (context) => {
+	const root = await mkdtemp(join(tmpdir(), 'framescaper-native-body-existing-'));
+	context.after(() => rm(root, { recursive: true, force: true }));
+	const source = join(root, 'source.media');
+	const destination = join(root, 'scratch.media');
+	const bytes = Uint8Array.of(1, 2, 3, 4);
+	await writeFile(source, bytes);
+	await writeFile(destination, 'another job already owns this path');
+	await assert.rejects(materializeProjectLibraryNativeBody(source, destination, {
+		byteLength: bytes.byteLength, sha256: digest(bytes),
+	}), { code: 'EEXIST' });
+	assert.equal(await readFile(destination, 'utf8'), 'another job already owns this path');
+});
+
+test('a materialization cancelled while flushing discards its unfinished output', async (context) => {
+	const root = await mkdtemp(join(tmpdir(), 'framescaper-native-body-late-cancel-'));
+	context.after(() => rm(root, { recursive: true, force: true }));
+	const source = join(root, 'source.media');
+	const destination = join(root, 'scratch.media');
+	const bytes = Uint8Array.of(1, 2, 3, 4);
+	await writeFile(source, bytes);
+	const abort = new AbortController();
+	const file = await open(source, 'r');
+	const { sync } = file;
+	const prototype = Object.getPrototypeOf(file) as Pick<FileHandle, 'sync'>;
+	await file.close();
+	context.mock.method(prototype, 'sync', async function (this: FileHandle) {
+		await sync.call(this);
+		abort.abort();
+	});
+	await assert.rejects(materializeProjectLibraryNativeBody(source, destination, {
+		byteLength: bytes.byteLength, sha256: digest(bytes),
+	}, abort.signal), { name: 'AbortError' });
+	await assert.rejects(readFile(destination), { code: 'ENOENT' });
 });
 
 test('verified range reads authenticate once and retain the opened body identity', async (context) => {

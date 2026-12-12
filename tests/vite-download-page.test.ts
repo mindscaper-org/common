@@ -8,6 +8,7 @@ import test from 'node:test';
 import { createServer, preview, type InlineConfig } from 'vite';
 
 import { localDownloadPagePlugin } from '../scripts/lib/vite-download-page.ts';
+import { localSoundscaperDocumentsPlugin } from '../scripts/lib/vite-soundscaper-documents.ts';
 
 for (const mode of ['dev', 'preview'] as const) {
 	for (const product of ['soundscaper', 'framescaper'] as const) {
@@ -25,7 +26,8 @@ for (const mode of ['dev', 'preview'] as const) {
 			};
 			const config: InlineConfig = {
 				root, configFile: false, logLevel: 'silent',
-				plugins: [localDownloadPagePlugin(product, fetchImpl)],
+				plugins: [localDownloadPagePlugin(product, fetchImpl),
+					...(product === 'soundscaper' ? [localSoundscaperDocumentsPlugin()] : [])],
 				server: { host: '127.0.0.1', port: 0 },
 				preview: { host: '127.0.0.1', port: 0 },
 				optimizeDeps: { noDiscovery: true, include: [] },
@@ -34,6 +36,10 @@ for (const mode of ['dev', 'preview'] as const) {
 				await mkdir(join(root, 'dist'));
 				for (const path of ['index.html', 'dist/index.html']) {
 					await writeFile(join(root, path), '<html><body><h1>Editor fixture</h1></body></html>');
+				}
+				for (const path of ['en', 'embed/de', 'privacy/de', 'transfer/send']) {
+					await mkdir(join(root, 'dist', path), { recursive: true });
+					await writeFile(join(root, 'dist', path, 'index.html'), '<html><body><h1>Editor fixture</h1></body></html>');
 				}
 				const server = mode === 'dev' ? await createServer(config) : await preview(config);
 				try {
@@ -56,7 +62,12 @@ for (const mode of ['dev', 'preview'] as const) {
 					if (product === 'soundscaper') {
 						assert.match(await comparison.text(), /<h1>Audacity und Soundscaper herunterladen<\/h1>/u);
 					}
-					assert.equal((await fetch(`${origin}/download/xx/`)).status, 404);
+					const missingDownload = await fetch(`${origin}/download/xx/`);
+					assert.equal(missingDownload.status, 404);
+					if (product === 'soundscaper') {
+						assert.match(await missingDownload.text(), /<h1>Page not found<\/h1>/u);
+						await verifySoundscaperRoutes(origin);
+					}
 					const head = await fetch(`${origin}/download/ar/`, { method: 'HEAD' });
 					assert.equal(head.status, 200);
 					assert.equal(await head.text(), '');
@@ -83,4 +94,26 @@ for (const mode of ['dev', 'preview'] as const) {
 			}
 		});
 	}
+}
+
+async function verifySoundscaperRoutes(origin: string): Promise<void> {
+	for (const path of ['/', '/en', '/en/', '/embed/de/', '/privacy/de/', '/transfer/send/']) {
+		const response = await fetch(`${origin}${path}`);
+		assert.equal(response.status, 200, path);
+		assert.match(await response.text(), /Editor fixture/u, path);
+	}
+	for (const path of ['/en/missing/', '/embed/de/missing/', '/unsupported/', '/assets/missing.js']) {
+		const response = await fetch(`${origin}${path}?source=old-link`);
+		assert.equal(response.status, 404, path);
+		assert.equal(new URL(response.url).pathname, path);
+		const html = await response.text();
+		assert.match(html, /<a href="\/en\/">Open Soundscaper<\/a>/u);
+		assert.doesNotMatch(html, /<script\b|Editor fixture/u);
+	}
+	const head = await fetch(`${origin}/missing/`, { method: 'HEAD' });
+	assert.equal(head.status, 404);
+	assert.equal(await head.text(), '');
+	const retired = await fetch(`${origin}/framescaper/embed/de/?project=field-recording`, { redirect: 'manual' });
+	assert.equal(retired.status, 301);
+	assert.equal(retired.headers.get('location'), 'https://framescaper.org/embed/de/?project=field-recording');
 }

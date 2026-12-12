@@ -153,6 +153,8 @@ export function handbookPlan(productId) {
  * redirect before serving a same-path asset, and redirecting an old worker
  * would prevent the browser from observing its removal. A top-level 404
  * document makes those retired non-document paths fail closed instead.
+ *
+ * @returns {ReadonlyArray<Readonly<{ source: string, destination: string, status: number }>>}
  */
 export function retiredProductRedirects(routing, locales) {
 	if (!routing || !PRODUCT_IDS.includes(routing.productId)) {

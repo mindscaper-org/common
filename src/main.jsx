@@ -9,6 +9,7 @@ import {
 } from './common/site/application-ready-scheduler.js';
 import { BUILT_PRODUCT_ID, resolveApplicationRoute } from './common/site/route.js';
 import { editorStartupProgress } from './common/site/editor-startup-progress.ts';
+import { notFoundPageCopy } from './common/site/not-found-page.ts';
 import { installStaleBuildDetection } from './common/offline/stale-build-runtime.ts';
 import { listenForEarlyApplicationInstallPrompt } from './common/offline/install-prompt-preload.ts';
 
@@ -45,6 +46,23 @@ async function startApplication() {
 	installStaleBuildDetection({ moduleUrl: import.meta.url });
 
 	const route = await resolveApplicationRoute(window);
+	if (route === null) {
+		readinessObserver.disconnect();
+		editorStartupProgress.finish();
+		initialLoadProgress?.remove();
+		const copy = notFoundPageCopy(BUILT_PRODUCT_ID);
+		document.title = copy.title;
+		document.documentElement.lang = 'en';
+		document.documentElement.dir = 'ltr';
+		createRoot(applicationRoot).render(
+			<main className="website-container">
+				<h1>{copy.heading}</h1>
+				<p>{copy.message}</p>
+				<p><a href={copy.editorHref}>{copy.editorLabel}</a></p>
+			</main>,
+		);
+		return;
+	}
 	if (!route.desktop && !route.privacyPolicy) listenForEarlyApplicationInstallPrompt();
 	applyDocumentRoute(route);
 	createRoot(applicationRoot).render(<App route={route} />);

@@ -120,7 +120,7 @@ test('product navigations keep their verified English fallback', async () => {
 		configuration,
 		cacheStorage,
 		fetchImpl: async () => { throw new TypeError('offline'); },
-		request: { method: 'GET', mode: 'navigate', url: 'https://soundscaper.org/de/project' },
+		request: { method: 'GET', mode: 'navigate', url: 'https://soundscaper.org/en?project=field-recording' },
 		origin: 'https://soundscaper.org',
 	});
 

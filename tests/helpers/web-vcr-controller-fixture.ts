@@ -9,11 +9,15 @@ import type { FramescaperWebVcrCaptureController } from '../../src/common/editor
 
 export function harness(options: Readonly<{
 	enabled?: boolean; host?: Readonly<WebVcrSnapshot>; openGate?: Promise<void>;
+	handshake?: () => ReturnType<FramescaperWebVcrBridgeV1['handshake']>;
 	startGate?: Promise<void>; rejectHostState?: string;
 	rejectHostStateOnce?: string; preparingGate?: Promise<void>;
 		admissionGate?: Promise<void>;
 		admissionFailure?: unknown;
 	dispatchFailure?: string;
+	releaseFailure?: Error;
+	disposeGate?: Promise<void>;
+	onShowPanel?: () => void;
 	rejectReopen?: boolean;
 }> = {}) {
 	const calls: string[] = [];
@@ -29,6 +33,7 @@ export function harness(options: Readonly<{
 	const bridge: FramescaperWebVcrBridgeV1 = {
 		async handshake() {
 			calls.push('handshake');
+			if (options.handshake) return options.handshake();
 			return { version: 1, capability: { status: 'available', resolutions: ['720p', '1080p', '4k'] }, captureGrantTtlMs: 10_000 };
 		},
 		async open({ resolution }) {
@@ -51,6 +56,7 @@ export function harness(options: Readonly<{
 				throw new Error(`${command.kind} failed`);
 			}
 			if (command.kind === 'set-visibility') currentHost = hostSnapshot({ visible: command.visible });
+			if (command.kind === 'set-monitor-muted') currentHost = hostSnapshot({ monitorMuted: command.muted });
 			if (command.kind === 'set-resolution') currentHost = hostSnapshot({
 				resolution: command.resolution,
 				captureSurface: command.resolution === '720p'
@@ -96,7 +102,7 @@ export function harness(options: Readonly<{
 			return true;
 		},
 		subscribe(value) { calls.push('subscribe'); listener = value; return () => { listener = null; }; },
-		async dispose() { calls.push('dispose'); return true; },
+		async dispose() { calls.push('dispose'); await options.disposeGate; return true; },
 	};
 	const state: {
 		phase: CapturePhase;
@@ -117,7 +123,12 @@ export function harness(options: Readonly<{
 			...(source.role === 'display' ? { previewStream } : {}),
 		})) }; },
 		actions: {
-			async release() { calls.push('release'); state.phase = 'inactive'; state.sources = []; },
+			async release() {
+				calls.push('release');
+				state.phase = 'inactive';
+				state.sources = [];
+				if (options.releaseFailure) throw options.releaseFailure;
+			},
 			async requestPreview(roles) {
 				calls.push(`preview:${roles.join(',')}`);
 				state.phase = 'previewing';
@@ -147,7 +158,7 @@ export function harness(options: Readonly<{
 			freezeCrop(value) { frozenCrops.push(value); },
 		},
 		cropRuntimeAvailable: true,
-		showPanel: () => { calls.push('show-panel'); },
+		showPanel: () => { calls.push('show-panel'); options.onShowPanel?.(); },
 		hidePanel: () => { calls.push('hide-panel'); },
 		onWarning: (error) => { warnings.push(error instanceof Error ? error.message : String(error)); },
 		startAdmission: {

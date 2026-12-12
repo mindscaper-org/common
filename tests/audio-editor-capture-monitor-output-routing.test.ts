@@ -187,6 +187,50 @@ test('unmonitored source-rate capture subscribes to no output changes', async ()
 	await lease.dispose();
 });
 
+test('capture without monitoring still starts when its output device disappears', async () => {
+	const shared = sharedContext();
+	const owned = ownedContext(() => { throw new Error('Speakers disconnected'); });
+	const lease = await acquireFramescaperCaptureAudioContext(shared, 44_100, () => owned, { monitoring: false });
+	assert.equal(lease.context, owned);
+	assert.equal(owned.closeCount, 0);
+	assert.equal(shared.listeners.size, 0);
+	assert.equal(owned.outputs.length, 0);
+	await lease.dispose();
+});
+
+test('closing the audio context is joined by every disposal caller even after monitor detachment fails', async () => {
+	const shared = sharedContext();
+	const owned = ownedContext();
+	const closing = deferred();
+	const detachError = new Error('Monitor listener detachment failed');
+	owned.close = async () => { owned.closeCount += 1; await closing.promise; };
+	shared.removeEventListener = () => { throw detachError; };
+	const lease = await acquireFramescaperCaptureAudioContext(shared, 44_100, () => owned);
+	const first = lease.dispose();
+	const second = lease.dispose();
+	const settledFirst = first.catch((error: unknown) => error);
+	const settledSecond = second.catch((error: unknown) => error);
+	await settle();
+	const closeCount = owned.closeCount;
+	closing.resolve();
+	assert.deepEqual(await Promise.all([settledFirst, settledSecond]), [detachError, detachError]);
+	assert.equal(closeCount, 1);
+	assert.equal(owned.outputs[0]?.disconnected, true);
+});
+
+test('audio context startup failure remains identifiable if cleanup also fails', async () => {
+	const shared = sharedContext();
+	const failedOutput = new Error('Speaker initialization failed');
+	const failedCleanup = new Error('Audio context close failed');
+	const owned = ownedContext(() => { throw failedOutput; });
+	owned.close = async () => { throw failedCleanup; };
+	await assert.rejects(acquireFramescaperCaptureAudioContext(shared, 44_100, () => owned), {
+		cause: failedOutput,
+		errors: [failedOutput, failedCleanup],
+	});
+	assert.equal(shared.listeners.size, 0);
+});
+
 test('silent sinks keep owned monitoring silent and can return to the default hardware output', async () => {
 	const shared = sharedContext();
 	const owned = ownedContext();

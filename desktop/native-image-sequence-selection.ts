@@ -16,6 +16,7 @@ import {
 import {
 	NATIVE_MEDIA_IMAGE_SEQUENCE_PACK_MAXIMUM_CHUNK_BYTES,
 } from '../src/common/editor/native-media-image-sequence-pack-v25.ts';
+import { readImageSequenceRange } from './native-image-sequence-import-storage.ts';
 
 type Awaitable<Value> = Value | PromiseLike<Value>;
 
@@ -23,6 +24,7 @@ const OPAQUE_ID = /^[a-f0-9]{40}$/u;
 const SELECT_REQUEST_FIELDS = Object.freeze([] as const);
 const READ_REQUEST_FIELDS = Object.freeze(['selectionId', 'fileId', 'offset', 'length'] as const);
 const RELEASE_REQUEST_FIELDS = Object.freeze(['selectionId'] as const);
+const FILE_IDENTITY_BATCH_SIZE = 16;
 
 export const FRAMESCAPER_NATIVE_IMAGE_SEQUENCE_MAXIMUM_ACTIVE_SELECTIONS = 8;
 export const FRAMESCAPER_NATIVE_IMAGE_SEQUENCE_MAXIMUM_ACTIVE_SELECTIONS_PER_OWNER = 2;
@@ -98,7 +100,12 @@ export class FramescaperNativeImageSequenceSelectionBroker {
 			if (new Set(paths).size !== paths.length) {
 				throw new RangeError('Image-sequence selection contains a duplicate file path.');
 			}
-			const identities = await Promise.all(paths.map(fileIdentity));
+			const identities: FileIdentity[] = [];
+			for (let offset = 0; offset < paths.length; offset += FILE_IDENTITY_BATCH_SIZE) {
+				this.#assertOpenOwner(owner);
+				const batch = paths.slice(offset, offset + FILE_IDENTITY_BATCH_SIZE);
+				identities.push(...await Promise.all(batch.map(fileIdentity)));
+			}
 			this.#assertOpenOwner(owner);
 			resolveNativeMediaImageSequence({
 				fileNames: identities.map(({ name }) => name),
@@ -140,14 +147,13 @@ export class FramescaperNativeImageSequenceSelectionBroker {
 		} catch (error) {
 			throw new Error('The selected image-sequence file changed after selection.', { cause: error });
 		}
-		const bytes = new Uint8Array(length);
+		let bytes: Uint8Array;
 		try {
 			if (this.#owned(selectionId, owner) !== state) {
 				throw new Error('The image-sequence selection is unavailable.');
 			}
 			await assertOpenFileCurrent(handle, identity);
-			const result = await handle.read(bytes, 0, length, offset);
-			if (result.bytesRead !== length) throw new Error('The selected image-sequence file returned a short range.');
+			bytes = await readImageSequenceRange(handle, offset, length);
 			await assertOpenFileCurrent(handle, identity);
 		} finally {
 			await handle.close();

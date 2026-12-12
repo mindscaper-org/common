@@ -75,6 +75,7 @@ interface PoolSlot {
 	readonly index: number;
 	readonly worker: NativeMediaHelperWorkerPort;
 	busy: boolean;
+	reserved: QueuedJob | null;
 	selfTest: 'pending' | 'passed' | 'quarantined';
 }
 
@@ -104,6 +105,7 @@ export class NativeMediaHelperPool {
 			index,
 			worker: options.createWorker(index),
 			busy: false,
+			reserved: null,
 			selfTest: 'pending' as const,
 		}));
 	}
@@ -154,16 +156,20 @@ export class NativeMediaHelperPool {
 		if (this.#disposed) return;
 		this.#disposed = true;
 		for (const job of this.#queue.splice(0)) this.#settle(job, disposedError());
-		for (const { worker } of this.#slots) worker.dispose();
+		for (const { worker, reserved } of this.#slots) {
+			if (reserved) this.#settle(reserved, disposedError());
+			worker.dispose();
+		}
 	}
 
 	#dispatch(): void {
 		if (this.#disposed) return;
 		for (const slot of this.#slots) {
 			if (slot.busy || this.#isQuarantined(slot)) continue;
-			const job = this.#nextJob();
+			const job = this.#queue.shift();
 			if (!job) return;
 			slot.busy = true;
+			slot.reserved = job;
 			void this.#execute(slot, job);
 		}
 		// Every worker quarantined and idle: nothing will ever pick a queued
@@ -174,14 +180,6 @@ export class NativeMediaHelperPool {
 				this.#settle(job, new NativeMediaHelperPoolError('all-workers-quarantined',
 					'Every native media helper worker is quarantined.'));
 			}
-		}
-	}
-
-	#nextJob(): QueuedJob | null {
-		for (;;) {
-			const job = this.#queue.shift();
-			if (!job) return null;
-			if (!job.settled) return job;
 		}
 	}
 
@@ -199,17 +197,22 @@ export class NativeMediaHelperPool {
 					);
 				}
 			}
+			slot.reserved = null;
 			if (!job.settled) this.#settle(job, null, await slot.worker.runJob(job.request));
 		} catch (error) {
 			this.#settle(job, error instanceof Error ? error : new Error(String(error)));
 		} finally {
+			slot.reserved = null;
 			slot.busy = false;
 			this.#dispatch();
 		}
 	}
 
 	#cancelQueued(job: QueuedJob): void {
-		if (job.settled || !this.#queue.includes(job)) return;
+		if (job.settled) return;
+		const queued = this.#queue.indexOf(job);
+		if (queued !== -1) this.#queue.splice(queued, 1);
+		else if (!this.#slots.some((slot) => slot.reserved === job)) return;
 		this.#settle(job, cancelledError());
 	}
 

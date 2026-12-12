@@ -1,11 +1,18 @@
 # Mindscaper shared code
 
 This repository owns the shared Mindscaper libraries and tools, and runs cross-product integration.
-See [repository ownership](docs/architecture/repository-ownership.md) for source
-provenance and dependency updates.
 
-Use the Node.js version in `.nvmrc`, then run `npm ci`.
-To run the shared and cross-product gate, use `npm run check`.
+## Build from source
 
-The application source is licensed under [AGPL-3.0-only](LICENSE). See
-[third-party notices](THIRD_PARTY_LICENSES.md) for bundled components.
+Use the Node.js version in the assembled workspace’s `.nvmrc`.
+
+```sh
+node .github/actions/assemble-workspace/main.mjs
+cd .scape/workspace
+npm ci
+npm run build
+```
+
+See the [repository ownership guide](https://github.com/mindscaper-org/common/blob/main/docs/architecture/repository-ownership.md) for cross-repository development and verification.
+
+Source is licensed under [AGPL-3.0-only](LICENSE).

@@ -158,7 +158,7 @@ test('both product sandbox preloads bundle ARA validation without an ESM runtime
 test('desktop preview stages the authenticated ARA peer on each packaging runner', async () => {
 	const workflow = await readWorkflow('desktop-preview.yml');
 	assert.match(extractJob(workflow, 'professional-native-source'), /--soundscaper-professional/u);
-	assert.match(extractJob(workflow, 'professional-native-build'), /uses: \.\/\.github\/workflows\/soundscaper-professional-native-build\.yml/u);
+	assert.match(extractJob(workflow, 'professional-native-build'), /uses: (?:\.\/|mindscaper-org\/Soundscaper\/)\.github\/workflows\/soundscaper-professional-native-build\.yml(?:@[a-f0-9]{40})?/u);
 	const packageJob = extractJob(workflow, 'package');
 	assert.match(packageJob, /needs: \[[^\]]*professional-native-build/u);
 	assert.match(packageJob, /name: soundscaper-professional-native-build-result-\$\{\{ matrix\.target\.platform \}\}-\$\{\{ matrix\.target\.arch \}\}/u);

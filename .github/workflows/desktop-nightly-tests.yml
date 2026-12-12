@@ -24,7 +24,7 @@ concurrency:
 jobs:
   lightscaper-internal-desktop:
     if: github.ref_type != 'tag'
-    uses: ./.github/workflows/lightscaper-desktop-native-internal.yml
+    uses: mindscaper-org/Lightscaper/.github/workflows/lightscaper-desktop-native-internal.yml@bac3e7552b94d6d44aba5e0d589e8b41002250a5
 
   nightly-test-targets:
     if: github.ref == 'refs/heads/main'
@@ -37,7 +37,7 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ github.sha }}
-
+      - uses: mindscaper-org/common/.github/actions/assemble-workspace@31c91829fa7ff7d29e132ac5a50688b0b10ec545
       - name: Set up Node.js
         uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
         with:
@@ -57,7 +57,7 @@ jobs:
 
   motionscaper-native-build:
     needs: nightly-test-targets
-    uses: ./.github/workflows/motionscaper-media-host-native-build.yml
+    uses: mindscaper-org/Motionscaper/.github/workflows/motionscaper-media-host-native-build.yml@d660d1fb880005dcd740592ed52d6b4621627d27
 
   browser-sites:
     name: Build verified nightly browser sites
@@ -73,6 +73,7 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ github.sha }}
+      - uses: mindscaper-org/common/.github/actions/assemble-workspace@31c91829fa7ff7d29e132ac5a50688b0b10ec545
       - name: Set up Node.js
         uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
         with:
@@ -118,6 +119,7 @@ jobs:
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with: { persist-credentials: false }
+      - uses: mindscaper-org/common/.github/actions/assemble-workspace@31c91829fa7ff7d29e132ac5a50688b0b10ec545
       - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
         with: { node-version-file: .nvmrc, cache: npm }
       - run: npm install --global npm@12.0.1
@@ -143,7 +145,7 @@ jobs:
   professional-native-build:
     name: Build authenticated native helpers for nightly Electron tests
     needs: professional-native-source
-    uses: ./.github/workflows/soundscaper-professional-native-build.yml
+    uses: mindscaper-org/Soundscaper/.github/workflows/soundscaper-professional-native-build.yml@906500103f02d9aea3099d0ed75d401fc189e05c
     with:
       source-cache-artifact: nightly-professional-native-source-cache
 
@@ -171,7 +173,7 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ github.sha }}
-
+      - uses: mindscaper-org/common/.github/actions/assemble-workspace@31c91829fa7ff7d29e132ac5a50688b0b10ec545
       - name: Set up Node.js
         uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
         with:

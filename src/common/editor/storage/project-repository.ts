@@ -20,6 +20,7 @@ import {
 import { publishSource } from './media-records.ts';
 import { publishProjectSources, type StagedMediaAssertions } from './project-source-publication.ts';
 import { ProjectCommittedMaintenanceError } from './project-committed-maintenance-error.ts';
+import type { ProjectDocument } from './project-document-types.ts';
 import { sameProjectSnapshot } from './project-snapshot-equality.ts';
 import { pruneProjectRevisions } from './project-revision-pruning.ts';
 import {
@@ -47,12 +48,7 @@ import {
 } from './project-repository-support.ts';
 import { cloneStorageValue as clone } from './storage-clone.ts';
 
-export interface ProjectDocument {
-	readonly id: string;
-	readonly revision?: number;
-	readonly updatedAt?: unknown;
-	readonly [field: string]: unknown;
-}
+export type { ProjectDocument } from './project-document-types.ts';
 
 export interface ProjectRevision {
 	readonly revision: number;

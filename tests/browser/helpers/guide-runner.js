@@ -40,6 +40,7 @@ import { runContrast, runMacro, runPlayAtSpeed } from './guide-workflows.js';
 import { chooseTrackMenuAction } from './track-menu.js';
 import { applyGuideEffectSetting } from './guide-effect-settings.js';
 import { runSpectralRange } from './guide-spectral-range.js';
+import { runSpectrumGraph } from './guide-spectrum-graph.js';
 import { verifyNyquistDeliveryDownload, verifyNyquistWorkflowDialog } from './guide-nyquist-delivery-workflows.js';
 
 const EFFECT_TIMEOUT = 30_000;
@@ -226,7 +227,11 @@ async function runNoiseProfile(page, state) {
 
 async function runExport(page, state, entry) {
 	const dialog = await openExportDialog(page, state.editor);
-	await chooseExportFormat(page, dialog, entry.format);
+	if (entry.format === 'WAV') {
+		await expect(dialog.getByRole('button', { name: 'Header: WAV', exact: true })).toBeVisible();
+	} else {
+		await chooseExportFormat(page, dialog, entry.format);
+	}
 	if (entry.mode) await chooseDropdown(page, dialog.locator('[data-export-field="output"]'), entry.mode);
 	await dialog.getByRole('button', { name: 'Export', exact: true }).click();
 	const download = dialog.locator('[data-export-download]');
@@ -439,6 +444,9 @@ async function executeStep(page, state, entry) {
 			await chooseCommandAction(page, state.editor, 'Analyze', entry.name);
 			await expect(page.getByRole('dialog', { name: entry.dialog, exact: true }))
 				.toBeVisible({ timeout: EFFECT_TIMEOUT });
+			return;
+		case 'spectrum-graph':
+			await runSpectrumGraph(page, entry);
 			return;
 		case 'save':
 			await chooseCommandAction(page, state.editor, 'File', 'Save project');

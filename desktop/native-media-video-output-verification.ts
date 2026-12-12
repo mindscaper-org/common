@@ -1,10 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { constants } from 'node:fs';
-import { copyFile, lstat, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { copyFile, link, lstat, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { nativeLegacyVideoFormatForProfile } from '../src/common/editor/native-legacy-video-formats.ts';
 import type { NativeMediaHostInvocation } from './native-media-helper-job.ts';
+import { nativeMediaHardLinksUnsupported } from './native-media-filesystem-lease.ts';
 
 const PROFILES = new Set(['encode-webm-vp8', 'encode-webm-vp9', 'encode-webm-vp9-alpha', 'encode-webm-av1']);
 
@@ -28,7 +29,11 @@ export async function prepareNativeVideoOutputVerification(original: NativeMedia
 			if (!metadata.isFile() || metadata.isSymbolicLink() || metadata.size < 1 || metadata.size > original.maximumOutputBytes) {
 				throw new Error('The isolated encoder produced an invalid video output.');
 			}
-			await copyFile(temporary, output, constants.COPYFILE_EXCL);
+			try { await link(temporary, output); }
+			catch (error) {
+				if (!nativeMediaHardLinksUnsupported(error)) throw error;
+				await copyFile(temporary, output, constants.COPYFILE_EXCL);
+			}
 		},
 		async close(): Promise<void> {
 			if (directory) await rm(directory, { recursive: true, force: true });

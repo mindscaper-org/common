@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, open, readFile, rm, writeFile, type FileHandle } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import test from 'node:test';
+import test, { type TestContext } from 'node:test';
 
 import {
 	FRAMESCAPER_NATIVE_LIVE_RENDER_REPLAY_OVERHEAD_BYTES,
@@ -21,6 +21,7 @@ import { streamFramescaperNativeRgbaFramePackV1 } from '../src/framescaper/nativ
 import type {
 	FramescaperNativeRenderDeliveryRequestNativeMedia,
 } from '../src/framescaper/editor-native-project-action-requests.ts';
+import { deferred } from './helpers/async-test-control.ts';
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
 
 const STAGE_ID = 'ab'.repeat(20);
@@ -193,29 +194,8 @@ test('live V14 replay invokes full main storage admission before creating its sp
 test('live V14 replay reauthenticates digest and identity before every attempt', async () => {
 	const root = await mkdtemp(join(tmpdir(), 'framescaper-live-v14-tamper-'));
 	try {
-		const fixture = liveFixture();
-		const staging = new FramescaperNativeLiveRenderInputStaging({
-			createMessageChannel,
-			root, mintStageId: () => STAGE_ID,
-			storageAdmission: async () => undefined,
-		});
-		await staging.beginLive(OWNER, beginRequest(fixture));
-		await staging.finalize(OWNER, { stageId: STAGE_ID });
-		await staging.claim(OWNER, claimRequest(fixture));
-		const record = queueRecord(fixture);
-		const derived = await staging.inspect(record);
-		let sequence = 0; let offset = 0;
-		for (const bytes of await carrierChunks(fixture)) {
-			await staging.writeLive(OWNER, {
-				stageId: STAGE_ID, role: 'evaluated-rgba-frame-pack', sequence, offset, bytes,
-			});
-			sequence += 1; offset += bytes.byteLength;
-		}
-		const trailer = await carrierResult(fixture);
-		await staging.completeLive(OWNER, {
-			stageId: STAGE_ID, role: 'evaluated-rgba-frame-pack',
-			byteLength: trailer.byteLength, sha256: trailer.sha256,
-		});
+		const { staging, record, derived, completion } = await claimedCarrierWithBytes(root);
+		await staging.completeLive(OWNER, completion);
 		const grant = (await derived.materialize(root))[0];
 		if (grant?.type !== 'file') throw new Error('The tamper fixture returned no replay file.');
 		await writeFile(grant.path, new Uint8Array(grant.bytes), { flag: 'w' });
@@ -223,6 +203,134 @@ test('live V14 replay reauthenticates digest and identity before every attempt',
 		await staging.settle(record, 'failed');
 	} finally { await rm(root, { recursive: true, force: true }); }
 });
+
+test('a concurrent live V14 trailer leaves the first completion usable', async () => {
+	const root = await mkdtemp(join(tmpdir(), 'framescaper-live-v14-trailer-'));
+	try {
+		const { staging, record, derived, completion } = await claimedCarrierWithBytes(root);
+		const [first, duplicate] = await Promise.allSettled([
+			staging.completeLive(OWNER, completion), staging.completeLive(OWNER, completion),
+		]);
+		assert.deepEqual(first, { status: 'fulfilled', value: {
+			byteLength: completion.byteLength, sha256: completion.sha256,
+		} });
+		assert.equal(duplicate.status, 'rejected');
+		assert.match(String(duplicate.reason), /current lifecycle/iu);
+		const [grant] = await derived.materialize(root);
+		assert.equal(grant?.type, 'file');
+		assert.equal(grant.sha256, completion.sha256);
+		await staging.settle(record, 'succeeded');
+	} finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test('a cancelled live V14 grant stops reading and allows a later replay', async (context) => {
+	const root = await mkdtemp(join(tmpdir(), 'framescaper-live-v14-read-abort-'));
+	try {
+		const { staging, record, derived, completion } = await claimedCarrierWithBytes(root);
+		await staging.completeLive(OWNER, completion);
+		const entered = deferred<void>();
+		const release = deferred<void>();
+		let reads = 0;
+		await observeReads(context, root, async () => {
+			if (++reads !== 1) return;
+			entered.resolve();
+			await release.promise;
+		});
+		const abort = new AbortController();
+		const attempt = derived.materialize(root, abort.signal);
+		await entered.promise;
+		abort.abort();
+		release.resolve();
+		await assert.rejects(attempt, { name: 'AbortError' });
+		assert.equal(reads, 1);
+		const [grant] = await derived.materialize(root);
+		assert.equal(grant?.type, 'file');
+		assert.equal(grant.sha256, completion.sha256);
+		await staging.settle(record, 'succeeded');
+	} finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test('ending a live V14 stage cancels an active replay read', async (context) => {
+	const root = await mkdtemp(join(tmpdir(), 'framescaper-live-v14-read-dispose-'));
+	try {
+		const { staging, record, derived, completion } = await claimedCarrierWithBytes(root);
+		await staging.completeLive(OWNER, completion);
+		const entered = deferred<void>();
+		const release = deferred<void>();
+		await observeReads(context, root, async () => {
+			entered.resolve();
+			await release.promise;
+		});
+		const attempt = derived.materialize(root);
+		await entered.promise;
+		const settled = staging.settle(record, 'cancelled');
+		release.resolve();
+		await Promise.all([assert.rejects(attempt, { name: 'AbortError' }), settled]);
+		assert.equal(await staging.revalidate(record), false);
+	} finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test('authenticating a live V14 replay reads the full carrier once', async (context) => {
+	const root = await mkdtemp(join(tmpdir(), 'framescaper-live-v14-read-once-'));
+	try {
+		const { staging, record, derived, completion } = await claimedCarrierWithBytes(root);
+		const fullReads: number[] = [];
+		await observeReads(context, root, (length) => {
+			if (length === completion.byteLength) fullReads.push(length);
+		});
+		await staging.completeLive(OWNER, completion);
+		assert.deepEqual(fullReads.splice(0), [completion.byteLength], 'one full read at completion');
+		const [grant] = await derived.materialize(root);
+		assert.equal(grant?.type, 'file');
+		assert.equal(grant.sha256, completion.sha256);
+		assert.deepEqual(fullReads, [completion.byteLength], 'one full read per native attempt');
+		await staging.settle(record, 'succeeded');
+	} finally { await rm(root, { recursive: true, force: true }); }
+});
+
+async function claimedCarrierWithBytes(root: string) {
+	const fixture = liveFixture();
+	const staging = new FramescaperNativeLiveRenderInputStaging({
+		createMessageChannel, root, mintStageId: () => STAGE_ID,
+		storageAdmission: async () => undefined,
+	});
+	await staging.beginLive(OWNER, beginRequest(fixture));
+	await staging.finalize(OWNER, { stageId: STAGE_ID });
+	await staging.claim(OWNER, claimRequest(fixture));
+	const record = queueRecord(fixture);
+	const derived = await staging.inspect(record);
+	let sequence = 0;
+	let offset = 0;
+	for (const bytes of await carrierChunks(fixture)) {
+		await staging.writeLive(OWNER, {
+			stageId: STAGE_ID, role: 'evaluated-rgba-frame-pack', sequence, offset, bytes,
+		});
+		sequence += 1;
+		offset += bytes.byteLength;
+	}
+	const trailer = await carrierResult(fixture);
+	const completion = {
+		stageId: STAGE_ID, role: 'evaluated-rgba-frame-pack',
+		byteLength: trailer.byteLength, sha256: trailer.sha256,
+	};
+	return { staging, record, derived, completion };
+}
+
+async function observeReads(
+	context: TestContext, root: string, beforeRead: (length: number) => void | Promise<void>,
+): Promise<void> {
+	const probe = await open(join(root, 'read-probe'), 'wx+');
+	const prototype = Object.getPrototypeOf(probe) as Pick<FileHandle, 'read'>;
+	await probe.close();
+	const read: (this: FileHandle, buffer: Uint8Array, offset: number, length: number, position: number)
+		=> Promise<{ bytesRead: number }> = prototype.read;
+	context.mock.method(prototype, 'read', async function (
+		this: FileHandle, buffer: Uint8Array, offset: number, length: number, position: number,
+	) {
+		await beforeRead(length);
+		return read.call(this, buffer, offset, length, position);
+	});
+}
 
 function liveFixture(
 	delivery?: FramescaperNativeRenderDeliveryRequestNativeMedia,

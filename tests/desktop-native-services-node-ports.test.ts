@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { createHook } from 'node:async_hooks';
 import { createHash } from 'node:crypto';
-import { link, lstat, mkdtemp, mkdir, readFile, rename, rm, symlink, writeFile } from 'node:fs/promises';
+import { link, lstat, mkdtemp, mkdir, readFile, rename, rm, symlink, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -137,6 +137,41 @@ test('file publication falls back to same-filesystem rename when hard links are 
 	assert.equal(renamed, true);
 	assert.equal(await readFile(join(rootPath, 'output.mov'), 'utf8'), 'finished');
 	assert.equal(await publication.inspect(temporary), null);
+});
+
+test('native publication accepts a dot-prefixed name within the selected root', async (t) => {
+	const rootPath = await mkdtemp(join(tmpdir(), 'framescaper-native-dot-output-'));
+	t.after(() => rm(rootPath, { recursive: true, force: true }));
+	const ports = createFramescaperNativeServicesNodePorts({ scratchRoot: rootPath, selectDirectory: async () => rootPath });
+	const selection = await ports.selectRoot();
+	assert.ok(selection);
+	const destination = '..preview.mov';
+	const temporary = `${destination}.${'a'.repeat(16)}.partial`;
+	await writeFile(join(rootPath, temporary), 'finished');
+	const publication = ports.publicationPortFor({ ...selection, revokedAtMs: null });
+	await publication.renameTemporarySibling(temporary, destination);
+	assert.equal(await readFile(join(rootPath, destination), 'utf8'), 'finished');
+});
+
+test('a failed temporary-file cleanup rolls back only the native output link', async (t) => {
+	const rootPath = await mkdtemp(join(tmpdir(), 'framescaper-native-link-cleanup-'));
+	t.after(() => rm(rootPath, { recursive: true, force: true }));
+	const ports = createFramescaperNativeServicesNodePorts({ scratchRoot: rootPath, selectDirectory: async () => rootPath });
+	const selection = await ports.selectRoot();
+	assert.ok(selection);
+	const destination = 'output.mov';
+	const temporary = `${destination}.${'a'.repeat(16)}.partial`;
+	await writeFile(join(rootPath, temporary), 'finished');
+	const publication = createFramescaperNativePublicationNodePort({ ...selection, revokedAtMs: null }, {
+		async linkFile(source, target) {
+			await link(source, target);
+			await unlink(source);
+			await mkdir(source);
+		},
+	});
+	await assert.rejects(publication.renameTemporarySibling(temporary, destination));
+	await assert.rejects(lstat(join(rootPath, destination)), { code: 'ENOENT' });
+	assert.equal((await lstat(join(rootPath, temporary))).isDirectory(), true);
 });
 
 test('watch locator registration keeps the path main-private and rejects post-registration tamper', async (t) => {

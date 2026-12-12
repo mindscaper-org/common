@@ -12,6 +12,7 @@ type Inventory = Awaited<ReturnType<FramescaperCaptureDesktopBridgeV1['listSourc
 async function fixture(context: TestContext) {
 	const requests: { generation: number; result: ReturnType<typeof deferred<Inventory>> }[] = [];
 	const grants: Parameters<FramescaperCaptureDesktopBridgeV1['grant']>[0][] = [];
+	const teardowns: number[] = [];
 	const track = { kind: 'video', id: 'display', stop() {} };
 	const stream = { getTracks: () => [track], getVideoTracks: () => [track], getAudioTracks: () => [] };
 	const device = createFramescaperCaptureDeviceAdapter({
@@ -20,7 +21,7 @@ async function fixture(context: TestContext) {
 		desktopBridge: {
 			async status() { return { version: 1, available: true, unavailableReason: null, selectionMode: 'source-list', systemAudio: 'unavailable' }; },
 			listSources(generation) { const result = deferred<Inventory>(); requests.push({ generation, result }); return result.promise; },
-			async grant(request) { grants.push(request); }, async teardown() { return true; },
+			async grant(request) { grants.push(request); }, async teardown(generation) { teardowns.push(generation); return true; },
 		},
 		createRecorder: () => ({ format: { kind: 'encoded-media', mimeType: 'video/webm' }, start() {}, pause: () => true, resume: () => true, stop() {}, dispose() {} }),
 	});
@@ -37,7 +38,7 @@ async function fixture(context: TestContext) {
 	await service.initialize();
 	const deliver = (index: number) => { const request = requests[index]!; request.result.resolve({ generation: request.generation,
 		sources: [{ token: `screen-${request.generation}`, name: 'Screen', kind: 'screen' }] }); };
-	return { service, desktop, requests, grants, deliver };
+	return { service, desktop, requests, grants, teardowns, deliver };
 }
 
 for (const latestFirst of [false, true]) test(`repeating enabled display refresh quietly supersedes the old read (${latestFirst ? 'latest' : 'oldest'} response first)`, async context => {
@@ -63,3 +64,27 @@ test('a genuine current native generation mismatch remains a visible error', asy
 	assert.match(error.message, /inventory generation changed/u); assert.equal(isExpectedWorkspaceCancellation(error), false);
 	assert.deepEqual(f.service.snapshot.displaySources, []);
 });
+
+
+for (const responseQueued of [false, true]) {
+	test(`releasing Display Preview retires an outstanding refresh and its native inventory (${responseQueued ? 'response queued' : 'response pending'})`, async context => {
+		const f = await fixture(context);
+		const initial = f.service.actions.listDisplaySources();
+		await waitFor(() => f.requests.length === 1, 'initial display inventory');
+		f.deliver(0);
+		await initial;
+		f.service.actions.selectDisplaySource('screen-1');
+		await f.service.actions.requestPreview(['display']);
+
+		const refresh = f.service.actions.listDisplaySources().then(() => null, (error: unknown) => error);
+		await waitFor(() => f.requests.length === 2, 'pending display refresh');
+		if (responseQueued) f.deliver(1);
+		await f.service.actions.release();
+		if (!responseQueued) f.deliver(1);
+		assert.ok(isExpectedWorkspaceCancellation(await refresh));
+		assert.equal(f.service.snapshot.phase, 'inactive');
+		assert.deepEqual(f.service.snapshot.displaySources, []);
+		assert.equal(f.desktop.grantedGeneration(), null);
+		assert.deepEqual([...f.teardowns].sort(), [1, 2]);
+	});
+}

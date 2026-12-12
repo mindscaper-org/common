@@ -2,6 +2,8 @@
 
 import { localeLanguage } from '../i18n/locale.js';
 
+export const PRIVACY_POLICY_LOCALES = ['en', 'de'] as const;
+
 /** Policy editions are independent of the language coverage of the editors. */
 export function privacyPolicyLocale(locale = 'en'): 'de' | 'en' {
 	return localeLanguage(locale) === 'de' ? 'de' : 'en';

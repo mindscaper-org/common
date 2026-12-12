@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 
 /**
@@ -16,12 +18,19 @@ const NEXT_JOB = /^ {2}[a-z][a-z0-9-]*:\s*$/mu;
 const NPM_RUN = /\bnpm run\s+(?:--silent\s+)?([\w:][\w:-]*)/gu;
 const MATRIX_BLOCK = /^ +matrix:\n/mu;
 
+const ownerWorkflows = existsSync(new URL('.scape-workspace.json', ROOT)) && existsSync(new URL('.git', ROOT))
+	? new Set(execFileSync('git', ['--no-replace-objects', 'ls-tree', '--name-only', 'HEAD:.github/workflows'], {
+		cwd: ROOT, encoding: 'utf8',
+	}).trim().split('\n')) : null;
+
 export async function readWorkflow(workflowName) {
+	const evidence = new URL(`evidence/repository-split/workflows/${workflowName}`, ROOT);
+	if (ownerWorkflows && !ownerWorkflows.has(workflowName) && existsSync(evidence)) return readFile(evidence, 'utf8');
 	try {
 		return await readFile(new URL(`.github/workflows/${workflowName}`, ROOT), 'utf8');
 	} catch (error) {
 		if (error.code !== 'ENOENT') throw error;
-		return readFile(new URL(`evidence/repository-split/workflows/${workflowName}`, ROOT), 'utf8');
+		return readFile(evidence, 'utf8');
 	}
 }
 

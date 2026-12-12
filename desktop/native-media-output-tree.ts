@@ -3,17 +3,18 @@
 /** Authenticated, self-describing publication trees for professional still sequences. */
 
 import { createHash } from 'node:crypto';
-import { lstat, opendir, readFile, writeFile } from 'node:fs/promises';
+import { lstat, opendir, writeFile } from 'node:fs/promises';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 
 import { assertNativeMediaRelativeDestination } from '../src/common/editor/native-media-atomic-publication.ts';
 import type { NativeMediaV14EncodeProfileId } from '../src/common/editor/native-media-v14-native-dispatch.ts';
 import {
 	acquireNativeMediaDirectoryLease,
-	acquireNativeMediaFileLease,
+	readAuthenticatedNativeMediaFile,
 	type NativeMediaDirectoryLease,
 	type NativeMediaFileIdentity,
 } from './native-media-filesystem-lease.ts';
+import { authenticateNativeMediaFile } from './native-media-file-auth.ts';
 
 export const NATIVE_MEDIA_OUTPUT_TREE_MANIFEST = 'framescaper-output-tree-v1.json';
 export const NATIVE_MEDIA_OUTPUT_TREE_MAXIMUM_FILES = 2_000_001;
@@ -184,17 +185,9 @@ export async function acquireNativeMediaOutputTreeLease(
 
 /** Main-side inspection uses the self-authenticated identity carried by the manifest. */
 export async function inspectNativeMediaOutputTree(path: string): Promise<NativeMediaAuthenticatedOutputTree> {
-	const { bytes, authenticated: manifest } = await authenticatedBytes(
-		join(path, NATIVE_MEDIA_OUTPUT_TREE_MANIFEST), NATIVE_MEDIA_OUTPUT_TREE_MAXIMUM_MANIFEST_BYTES,
-	);
-	const parsed = parsedRecord(bytes, ['schemaVersion', 'identity', 'fileCount', 'contentByteLength', 'files']);
-	const identity = admitNativeMediaOutputTreeIdentity(parsed.identity);
-	const request = admittedRequest({
-		path, maximumBytes: NATIVE_MEDIA_OUTPUT_TREE_MAXIMUM_BYTES,
-		identity, manifestSha256: manifest.sha256,
-	});
+	assertOutputTreePath(path);
 	const directory = await acquireNativeMediaDirectoryLease({ path });
-	try { return await inspectSealedTree(request, directory); }
+	try { return await inspectSealedTree({ path, maximumBytes: NATIVE_MEDIA_OUTPUT_TREE_MAXIMUM_BYTES }, directory); }
 	finally { await directory.close(); }
 }
 
@@ -222,31 +215,31 @@ class HeldOutputTreeLease implements NativeMediaOutputTreeLease {
 }
 
 async function inspectSealedTree(
-	request: OutputTreeRequest,
+	request: Omit<OutputTreeRequest, 'identity'> & Readonly<{ identity?: NativeMediaOutputTreeIdentityV1 }>,
 	directory: NativeMediaDirectoryLease,
 ): Promise<NativeMediaAuthenticatedOutputTree> {
 	await directory.revalidate();
 	const manifestPath = join(request.path, NATIVE_MEDIA_OUTPUT_TREE_MANIFEST);
-	const { bytes, authenticated: manifest } = await authenticatedBytes(
-		manifestPath, NATIVE_MEDIA_OUTPUT_TREE_MAXIMUM_MANIFEST_BYTES,
-	);
+	const { bytes, authenticated: manifest } = await readAuthenticatedNativeMediaFile({
+		path: manifestPath, maximumBytes: NATIVE_MEDIA_OUTPUT_TREE_MAXIMUM_MANIFEST_BYTES,
+	});
 	if (request.manifestSha256 !== undefined && request.manifestSha256 !== manifest.sha256) {
 		invalid('manifest digest');
 	}
 	const parsed = parsedRecord(bytes, ['schemaVersion', 'identity', 'fileCount', 'contentByteLength', 'files']);
-	if (parsed.schemaVersion !== 1 || JSON.stringify(admitNativeMediaOutputTreeIdentity(parsed.identity))
-		!== JSON.stringify(request.identity)) invalid('manifest identity');
-	const files = admittedFiles(parsed.files, request.identity);
+	const identity = admitNativeMediaOutputTreeIdentity(parsed.identity);
+	if (parsed.schemaVersion !== 1 || (request.identity && JSON.stringify(identity)
+		!== JSON.stringify(request.identity))) invalid('manifest identity');
+	const files = admittedFiles(parsed.files, identity);
 	const contentBytes = safeSum(files.map(({ byteLength }) => byteLength), request.maximumBytes);
 	if (parsed.fileCount !== files.length || parsed.contentByteLength !== contentBytes) invalid('manifest aggregate');
 	await assertExactDirectory(request.path, [...files.map(({ relativePath }) => relativePath),
 		NATIVE_MEDIA_OUTPUT_TREE_MANIFEST]);
 	for (const file of files) {
-		const lease = await acquireNativeMediaFileLease({
+		await authenticateNativeMediaFile({
 			path: containedFile(request.path, file.relativePath), byteLength: file.byteLength,
 			sha256: file.sha256,
 		});
-		try { await lease.revalidate(); } finally { await lease.close(); }
 	}
 	const byteLength = safeSum([contentBytes, manifest.byteLength], request.maximumBytes);
 	await directory.revalidate();
@@ -254,7 +247,7 @@ async function inspectSealedTree(
 		kind: 'directory', byteLength, sha256: manifest.sha256,
 		identity: directory.identity,
 		tree: Object.freeze({
-			identity: request.identity, fileCount: files.length,
+			identity, fileCount: files.length,
 			manifestByteLength: manifest.byteLength, manifestSha256: manifest.sha256,
 		}),
 	});
@@ -263,8 +256,10 @@ async function inspectSealedTree(
 async function inspectNativeSequenceFiles(path: string, identity: NativeMediaOutputTreeIdentityV1,
 	maximumBytes: number, expectedManifestSha256?: string): Promise<readonly NativeMediaOutputTreeFileV1[]> {
 	const nativeName = 'manifest.json';
-	const native = await authenticatedBytes(containedFile(path, nativeName),
-		Math.min(maximumBytes, NATIVE_MEDIA_OUTPUT_TREE_MAXIMUM_MANIFEST_BYTES));
+	const native = await readAuthenticatedNativeMediaFile({
+		path: containedFile(path, nativeName),
+		maximumBytes: Math.min(maximumBytes, NATIVE_MEDIA_OUTPUT_TREE_MAXIMUM_MANIFEST_BYTES),
+	});
 	if (expectedManifestSha256 && native.authenticated.sha256 !== expectedManifestSha256) {
 		invalid('native image-sequence manifest digest');
 	}
@@ -279,10 +274,9 @@ async function inspectNativeSequenceFiles(path: string, identity: NativeMediaOut
 		if (row.ordinal !== ordinal || row.fileName !== relativePath) invalid('native image-sequence file inventory');
 		const byteLength = boundedCount(row.byteLength, maximumBytes, 'frame length');
 		if (typeof row.sha256 !== 'string' || !SHA256.test(row.sha256)) invalid('native image-sequence digest');
-		const lease = await acquireNativeMediaFileLease({
+		await authenticateNativeMediaFile({
 			path: containedFile(path, relativePath), byteLength, sha256: row.sha256,
 		});
-		try { await lease.revalidate(); } finally { await lease.close(); }
 		files.push(Object.freeze({ relativePath, byteLength, sha256: row.sha256 }));
 	}
 	files.push(Object.freeze({
@@ -332,8 +326,7 @@ export function admitNativeMediaOutputTreeIdentity(value: unknown): NativeMediaO
 }
 
 function admittedRequest(value: OutputTreeRequest): OutputTreeRequest {
-	if (!value || typeof value.path !== 'string' || !isAbsolute(value.path)
-		|| value.path.includes('\0') || resolve(value.path) !== value.path) invalid('path');
+	assertOutputTreePath(value?.path);
 	const maximumBytes = boundedCount(value.maximumBytes, NATIVE_MEDIA_OUTPUT_TREE_MAXIMUM_BYTES, 'maximum bytes');
 	if (maximumBytes < 1) invalid('maximum bytes');
 	const identity = admitNativeMediaOutputTreeIdentity(value.identity);
@@ -349,15 +342,8 @@ function admittedRequest(value: OutputTreeRequest): OutputTreeRequest {
 	});
 }
 
-async function authenticatedBytes(path: string, maximumBytes: number) {
-	const lease = await acquireNativeMediaFileLease({ path, maximumBytes });
-	try {
-		const bytes = await readFile(path);
-		if (bytes.byteLength !== lease.authenticated.byteLength
-			|| digest(bytes) !== lease.authenticated.sha256) invalid('manifest changed during read');
-		await lease.revalidate();
-		return Object.freeze({ bytes, authenticated: lease.authenticated });
-	} finally { await lease.close(); }
+function assertOutputTreePath(path: unknown): asserts path is string {
+	if (typeof path !== 'string' || !isAbsolute(path) || path.includes('\0') || resolve(path) !== path) invalid('path');
 }
 
 async function assertExactDirectory(path: string, expected: readonly string[]): Promise<void> {

@@ -34,7 +34,6 @@ import {
 } from './framescaper-project-library-values.ts';
 import {
 	assertFramescaperDesktopExactExpectedProject as assertExpected,
-	assertFramescaperDesktopExactCurrentDocument as assertCurrentDocument,
 	checkFramescaperDesktopExactCurrentWriteFence as checkCurrentWriteFence,
 	deleteFramescaperDesktopExactProject as deleteExactProject,
 	framescaperDesktopExactMediaPath as mediaPath,
@@ -52,11 +51,9 @@ import {
 } from './project-library-exact-generation-storage.ts';
 import { ProjectLibraryVerifiedBodyReader } from './project-library-native-body-materialization.ts';
 import { DesktopProjectWriteFences, DesktopProjectWriteFenceConflict } from './project-library-write-fence.ts';
-import { admitExactPublicationBodies as admitPublicationBodies } from
+import { prepareExactGenerationPublication } from
 	'./project-library-exact-generation-publication-bodies.ts';
 const START_FIELDS = ['appDataPath', 'owner', 'handshake'] as const;
-const BEGIN_FIELDS = ['publicationId', 'expectedMetadataRevision', 'expectedProject', 'project', 'bodies'] as const;
-const FENCED_BEGIN_FIELDS = [...BEGIN_FIELDS, 'expectedDocument', 'writeFence'] as const;
 const CHUNK_FIELDS = ['publicationId', 'bodyIndex', 'offset', 'bytes'] as const;
 const COMPLETION_FIELDS = ['publicationId'] as const;
 const CHECK_FENCE_FIELDS = ['projectId', 'writeFence', 'expectedDocument'] as const;
@@ -287,6 +284,8 @@ class ExactGenerationSession implements FramescaperDesktopProjectLibraryExactGen
 	readonly #admission: DesktopProjectLibrarySessionAdmission;
 	readonly #bodyReader = new ProjectLibraryVerifiedBodyReader();
 	#publication: Publication | null = null;
+	#beginningPublication = false;
+	#finishingPublication = false;
 
 	constructor(
 		configuration: FramescaperDesktopProjectLibraryExactGenerationConfiguration,
@@ -307,7 +306,9 @@ class ExactGenerationSession implements FramescaperDesktopProjectLibraryExactGen
 		this.#admission = new DesktopProjectLibrarySessionAdmission(configuration.label);
 	}
 
-	get activePublication(): boolean { return this.#publication !== null; }
+	get activePublication(): boolean {
+		return this.#publication !== null || this.#beginningPublication || this.#finishingPublication;
+	}
 	claimProjectWriteFence(projectId: string): string { this.#assertOpen(); return this.#writeFences.claim(projectId); }
 	checkProjectWriteFence(value: unknown): Promise<boolean> {
 		return this.#admit(async () => {
@@ -363,52 +364,21 @@ class ExactGenerationSession implements FramescaperDesktopProjectLibraryExactGen
 	}
 
 	async beginPublication(value: unknown): Promise<unknown> {
-		this.#assertOpen();
-		if (this.#publication) throw new Error(`${this.#configuration.label} session already owns a publication`);
-		const fenced = typeof value === 'object' && value !== null && Object.hasOwn(value, 'writeFence');
-		const record = closedRecord(value, fenced ? FENCED_BEGIN_FIELDS : BEGIN_FIELDS, `${this.#configuration.label} publication begin`);
-		const publicationId = exactPublicationId(record.publicationId);
-		const expectedMetadataRevision = nonNegative(record.expectedMetadataRevision, 'metadata revision');
-		if (expectedMetadataRevision !== metadataRevision(this.#database)) {
-			throw new Error(`${this.#configuration.label} metadata revision failed compare-and-swap`);
-		}
-		const projectValue = structuredClone(record.project);
-		this.#configuration.validateProject(projectValue);
-		const project = exactGenerationProject(projectValue, this.#configuration.label);
-		const expectedProject = expectedProjectRecord(record.expectedProject, this.#configuration.label);
-		if (fenced && (record.expectedDocument === null || record.expectedProject === null)) throw new TypeError('Fenced Framescaper publication requires an exact expected document.');
-		const expectedDocument = fenced ? structuredClone(record.expectedDocument) : null;
-		if (expectedDocument !== null) this.#configuration.validateProject(expectedDocument);
-		const writeFence = fenced ? record.writeFence as string : null;
-		try { if (writeFence !== null) this.#writeFences.assertCurrent(String(project.id), writeFence); }
-		catch (error) { if (expectedDocument !== null && error instanceof DesktopProjectWriteFenceConflict) return null; throw error; }
-		const current = readRow(this.#database, String(project.id));
-		try { assertExpected(current, expectedProject, this.#configuration.label); }
-		catch (error) { if (expectedDocument !== null) return null; throw error; }
-		if (expectedDocument !== null) {
-			try { assertCurrentDocument(this.#paths, current, expectedDocument); }
-			catch (error) { if (error instanceof DesktopProjectWriteFenceConflict) return null; throw error; }
-		}
-		if (current && project.revision <= nonNegative(current.project_revision, 'project revision')) {
-			throw new Error(`${this.#configuration.label} publication requires a strictly higher project revision`);
-		}
-		const document = JSON.stringify(project);
-		const bodies = configuredBodies(this.#configuration, project, sha256(document), record.bodies);
-		const { offsets, admission } = await admitPublicationBodies(
-			this.#paths, bodies, publicationId, MAXIMUM_CHUNK_BYTES);
-		this.#publication = {
-			publicationId,
-			expectedMetadataRevision,
-			expectedProject,
-			expectedDocument,
-			writeFence,
-			project,
-			document,
-			bodies: Object.freeze(bodies),
-			chunks: bodies.map(() => []),
-			offsets,
-		};
-		return admission;
+		return this.#admit(async () => {
+			this.#assertOpen();
+			if (this.activePublication) throw new Error(`${this.#configuration.label} session already owns a publication`);
+			this.#beginningPublication = true;
+			try {
+				const prepared = await prepareExactGenerationPublication({
+					value, configuration: this.#configuration, database: this.#database,
+					paths: this.#paths, writeFences: this.#writeFences, maximumChunkBytes: MAXIMUM_CHUNK_BYTES,
+				}, { closedRecord, nonNegative, exactPublicationId, sha256 });
+				this.#assertOpen();
+				if (!prepared) return null;
+				this.#publication = prepared.publication;
+				return prepared.admission;
+			} finally { this.#beginningPublication = false; }
+		});
 	}
 
 	async writePublicationChunk(value: unknown): Promise<unknown> {
@@ -440,9 +410,11 @@ class ExactGenerationSession implements FramescaperDesktopProjectLibraryExactGen
 	finishPublication(value: unknown): Promise<unknown> {
 		return this.#admit(async () => {
 			const publication = this.#active(value, COMPLETION_FIELDS);
+			if (this.#finishingPublication) throw new Error(`${this.#configuration.label} publication is already finishing`);
 			if (publication.bodies.some((body, index) => publication.offsets[index] !== body.byteLength)) {
 				throw new Error(`${this.#configuration.label} publication bodies are incomplete`);
 			}
+			this.#finishingPublication = true;
 			try {
 				const bundle = await persistPublication(
 					this.#configuration, this.#database, this.#paths, publication, this.#lifecycle,
@@ -455,7 +427,7 @@ class ExactGenerationSession implements FramescaperDesktopProjectLibraryExactGen
 				this.#publication = null;
 				try { return await abortPublicationAfterFailure(this.#lifecycle, publication.publicationId, error, this.#configuration.label); }
 				catch (failure) { if (publication.expectedDocument !== null && failure instanceof DesktopProjectWriteFenceConflict) return null; throw failure; }
-			}
+			} finally { this.#finishingPublication = false; }
 		});
 	}
 
@@ -480,7 +452,7 @@ class ExactGenerationSession implements FramescaperDesktopProjectLibraryExactGen
 
 	duplicateProject(value: unknown): Promise<unknown> {
 		return this.#admit(async () => {
-			if (this.#publication) throw new Error(`${this.#configuration.label} session already owns a publication`);
+			if (this.activePublication) throw new Error(`${this.#configuration.label} session already owns a publication`);
 			const request = closedRecord(value, DUPLICATE_FIELDS, `${this.#configuration.label} duplicate request`);
 			const sourceProjectId = text(request.sourceProjectId, 'source project id');
 			const copyProjectId = text(request.copyProjectId, 'copy project id');

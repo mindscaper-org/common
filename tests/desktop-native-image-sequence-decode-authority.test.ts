@@ -22,6 +22,7 @@ import type { HelperMediaImageSequenceDecodeJobGrant } from '../desktop/helper-n
 import { framescaperNativeImageSequenceAssetPath } from '../desktop/native-image-sequence-import-contract.ts';
 import {
 	FramescaperNativeImageSequenceDecodeAuthority,
+	type FramescaperNativeImageSequenceDecodeAuthorityOptions,
 } from '../desktop/native-image-sequence-decode-authority.ts';
 import type { NativeMediaHelperPoolJobRequest } from '../desktop/native-media-helper-pool.ts';
 import { createNativeMediaImageSequenceInventoryV25 } from '../src/common/editor/native-media-image-sequence-v25.ts';
@@ -150,6 +151,55 @@ test('decode cancellation aborts the data plane and a late helper result cannot 
 	await fixture.authority.dispose();
 });
 
+test('a failed output transfer waits for native decode shutdown before releasing its slot', async (t) => {
+	const releaseHelper = deferred<void>();
+	t.after(() => releaseHelper.resolve());
+	let helperExited = false;
+	const fixture = await authorityFixture(t, {
+		async runJob(request) {
+			const { grant, ports } = decodeJob(request);
+			await receivePlan(fixture.directory, grant.plan, ports.plan, 1, request.signal);
+			ports.output.postMessage({
+				dataPlaneVersion: 1, type: 'cancel', streamId: grant.output.streamId, reason: 'helper-abort',
+			});
+			await Promise.race([abortObserved(request.signal), releaseHelper.promise]);
+			await new Promise<void>((resolve) => setImmediate(resolve));
+			helperExited = true;
+		},
+	});
+	await assert.rejects(fixture.authority.request(OWNER, decodeRequest(3)), /output sender cancelled/u);
+	assert.equal(helperExited, true);
+	assert.deepEqual(await decodedClaims(fixture.root), []);
+});
+
+test('overlapping release requests join the same decoded-claim cleanup', async (t) => {
+	const fixture = await authorityFixture(t);
+	const { claimId } = exactClaim(await fixture.authority.request(OWNER, decodeRequest(4)));
+	const release = { operation: 'release' as const, claimId };
+	assert.deepEqual(await Promise.all([
+		fixture.authority.request(OWNER, release), fixture.authority.request(OWNER, release),
+	]), [true, true]);
+	assert.deepEqual(await decodedClaims(fixture.root), []);
+});
+
+test('a failed second message-channel allocation closes the first and removes the decode plan', async (t) => {
+	const first = channel();
+	const hostClosed = t.mock.method(first.hostPort, 'close');
+	const helperClosed = t.mock.method(first.helperPort, 'close');
+	let channelCount = 0;
+	const fixture = await authorityFixture(t, {
+		createMessageChannel() {
+			if (++channelCount === 1) return first;
+			throw new Error('cannot allocate output channel');
+		},
+	});
+	await assert.rejects(fixture.authority.request(OWNER, decodeRequest(5)), /cannot allocate output channel/u);
+	assert.deepEqual(await readdir(join(fixture.root, 'decode-plans')), []);
+	assert.equal(hostClosed.mock.callCount(), 1);
+	assert.equal(helperClosed.mock.callCount(), 1);
+	assert.equal(fixture.jobs(), 0);
+});
+
 test('seven claims reserve only one concurrent decode and never exceed eight open claims', async (t) => {
 	const eighthStarted = deferred<void>();
 	const releaseEighth = deferred<void>();
@@ -233,6 +283,7 @@ interface Fixture {
 
 async function authorityFixture(t: TestContext,
 	options: Readonly<{
+		readonly createMessageChannel?: FramescaperNativeImageSequenceDecodeAuthorityOptions['createMessageChannel'];
 		readonly readProjectBundle?: () => Promise<unknown>;
 		readonly runJob?: (request: NativeMediaHelperPoolJobRequest, ordinal: number) => Promise<unknown>;
 	}> = {},
@@ -314,7 +365,7 @@ async function authorityFixture(t: TestContext,
 			sha256: digest(executableBytes),
 			identity: Object.freeze({ dev: executableStat.dev, ino: executableStat.ino }),
 		}),
-		createMessageChannel: () => channel(),
+		createMessageChannel: options.createMessageChannel ?? channel,
 		mediaRuntime: {
 			available: () => true,
 			async runJob(request) {

@@ -4,7 +4,7 @@
 
 import { constants } from 'node:fs';
 import { lstat, open, type FileHandle } from 'node:fs/promises';
-import { isAbsolute, relative, resolve } from 'node:path';
+import { isAbsolute, relative, resolve, sep } from 'node:path';
 import { createHash } from 'node:crypto';
 
 import { assertNativeMediaRelativeDestination } from '../src/common/editor/native-media-atomic-publication.ts';
@@ -44,6 +44,7 @@ interface OpenProxyOutputClaim extends PublishedProxyOutput {
 interface ActiveProxyOutputClaim {
 	readonly owner: object;
 	readonly jobId: string;
+	readonly abort: AbortController;
 	readonly completion: Promise<void>;
 	readonly settle: () => void;
 }
@@ -123,7 +124,8 @@ export class FramescaperNativeProxyOutputBroker {
 		}
 		let settle = (): void => undefined;
 		const completion = new Promise<void>((resolveCompletion) => { settle = resolveCompletion; });
-		const active = Object.freeze({ owner, jobId, completion, settle });
+		const abort = new AbortController();
+		const active = Object.freeze({ owner, jobId, abort, completion, settle });
 		this.#active.add(active);
 		try {
 			const published = this.#published.get(jobId);
@@ -144,6 +146,7 @@ export class FramescaperNativeProxyOutputBroker {
 			}
 			const path = inside(published.rootPath, published.relativeDestination);
 			const before = await lstat(path);
+			abort.signal.throwIfAborted();
 			if (!before.isFile() || before.isSymbolicLink() || before.size !== published.byteLength) {
 				throw new Error('The completed native proxy output changed type or byte length.');
 			}
@@ -152,13 +155,10 @@ export class FramescaperNativeProxyOutputBroker {
 				const after = await handle.stat();
 				if (!after.isFile() || after.size !== published.byteLength
 					|| after.dev !== before.dev || after.ino !== before.ino
-					|| await digestHandle(handle, published.byteLength) !== published.sha256) {
+					|| await digestHandle(handle, published.byteLength, abort.signal) !== published.sha256) {
 					throw new Error('The completed native proxy output changed authenticated identity.');
 				}
-				this.#assertOpen();
-				if (this.#revokedOwners.has(owner)) {
-					throw new Error('The native proxy output owner was revoked during authentication.');
-				}
+				abort.signal.throwIfAborted();
 				const claimId = exactClaimId(this.#options.mintClaimId());
 				if (this.#claims.has(claimId)) throw new Error('A native proxy output claim identity was reused.');
 				this.#claims.set(claimId, Object.freeze({ ...published, claimId, owner, handle }));
@@ -206,8 +206,9 @@ export class FramescaperNativeProxyOutputBroker {
 	async disposeOwner(ownerValue: object): Promise<number> {
 		const owner = exactOwner(ownerValue);
 		this.#revokedOwners.add(owner);
-		await Promise.all([...this.#active]
-			.filter((claim) => claim.owner === owner).map(({ completion }) => completion));
+		const active = [...this.#active].filter((claim) => claim.owner === owner);
+		for (const { abort } of active) abort.abort(new Error('The native proxy output owner was revoked during authentication.'));
+		await Promise.all(active.map(({ completion }) => completion));
 		const claims = [...this.#claims.values()].filter((claim) => claim.owner === owner);
 		await Promise.all(claims.map((claim) => this.release(owner, { claimId: claim.claimId })));
 		return claims.length;
@@ -216,7 +217,9 @@ export class FramescaperNativeProxyOutputBroker {
 	async dispose(): Promise<boolean> {
 		if (this.#disposed) return false;
 		this.#disposed = true;
-		await Promise.all([...this.#active].map(({ completion }) => completion));
+		const active = [...this.#active];
+		for (const { abort } of active) abort.abort(new Error('The native proxy output broker is disposed.'));
+		await Promise.all(active.map(({ completion }) => completion));
 		const claims = [...this.#claims.values()];
 		this.#claims.clear();
 		this.#published.clear();
@@ -254,16 +257,18 @@ function proxyOutputCeiling(record: NativeQueueRecordV3): number {
 	return framescaperNativeMediaV14ProxyOutputCeiling(createNativeMediaPlanEnvelopeWithDeferredTimingReferencesV2(plan));
 }
 
-async function digestHandle(handle: FileHandle, byteLength: number): Promise<string> {
+async function digestHandle(handle: FileHandle, byteLength: number, signal: AbortSignal): Promise<string> {
 	const hash = createHash('sha256');
 	const buffer = Buffer.allocUnsafe(MAXIMUM_READ_BYTES);
 	for (let offset = 0; offset < byteLength;) {
+		signal.throwIfAborted();
 		const length = Math.min(buffer.byteLength, byteLength - offset);
 		const result = await handle.read(buffer, 0, length, offset);
 		if (result.bytesRead !== length) throw new Error('The native proxy output ended during authentication.');
 		hash.update(buffer.subarray(0, length));
 		offset += length;
 	}
+	signal.throwIfAborted();
 	return hash.digest('hex');
 }
 
@@ -271,7 +276,7 @@ function inside(root: string, relativePath: string): string {
 	if (!isAbsolute(root)) throw new TypeError('A native proxy output root must be absolute.');
 	const value = resolve(root, ...assertNativeMediaRelativeDestination(relativePath).split('/'));
 	const child = relative(root, value);
-	if (!child || child.startsWith('..') || isAbsolute(child)) {
+	if (!child || child === '..' || child.startsWith(`..${sep}`) || isAbsolute(child)) {
 		throw new Error('A native proxy output escaped its authorized root.');
 	}
 	return value;

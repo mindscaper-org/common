@@ -20,3 +20,32 @@ test('a packet received during initialization does not count the journaled setup
 	assert.equal(clock.activeTimeUsAt(2000), 0);
 	assert.equal(clock.activeTimeUsAt(3200), 100000);
 });
+
+test('capture snapshots reuse immutable pause history until another pause closes', () => {
+	const clock = createFramescaperCaptureActiveTimeClock(0);
+	clock.pause(10);
+	const first = clock.resume(20).pauseSpans;
+	assert.equal(clock.snapshot(30).pauseSpans, first);
+	assert.equal(clock.pause(40).pauseSpans, first);
+	const second = clock.resume(55).pauseSpans;
+	assert.equal(first.length, 1);
+	assert.equal(second.length, 2);
+	assert.ok(Object.isFrozen(second));
+	assert.ok(second.every(Object.isFrozen));
+	assert.equal(clock.snapshot(60).pauseSpans, second);
+});
+
+test('arbitrary delayed packet positions match a many-pause audio timeline', () => {
+	const clock = createFramescaperCaptureActiveTimeClock(0);
+	for (let cycle = 0; cycle < 128; cycle += 1) {
+		clock.pause(cycle * 15 + 10);
+		clock.resume(cycle * 15 + 15);
+	}
+	clock.stop(128 * 15 + 10);
+	for (let step = 0; step < 1_932; step += 1) {
+		const at = (step * 43) % 1_933;
+		const clamped = Math.min(at, 128 * 15 + 10);
+		const expectedActiveMs = Math.floor(clamped / 15) * 10 + Math.min(clamped % 15, 10);
+		assert.equal(clock.activeTimeUsAt(at), expectedActiveMs * 1_000);
+	}
+});

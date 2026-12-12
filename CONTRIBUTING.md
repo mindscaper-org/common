@@ -1,5 +1,8 @@
 # Contributing
 
+Use the [workspace setup](docs/architecture/repository-ownership.md#assemble-a-workspace)
+before running the npm commands below.
+
 Use Node.js 26.5.0 and npm 12.0.1 (the versions pinned by `.nvmrc`, `package.json`,
 and CI). A fresh install needs no registry credentials; the Audacity design
 system is vendored in-tree at `vendor/audacity-design-system/`.

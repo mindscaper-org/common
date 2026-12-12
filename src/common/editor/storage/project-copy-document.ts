@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import type { ProjectDocument } from './project-repository.ts';
+import type { ProjectDocument } from './project-document-types.ts';
 import { duplicatedAdmRevision } from './project-duplication-adm.ts';
 
 /** Give a copied document its own project identity while retaining its authored media identities. */

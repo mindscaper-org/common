@@ -2,12 +2,14 @@
 
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
+import { setImmediate as nextTurn } from 'node:timers/promises';
 import test from 'node:test';
 
 import { createNativePersistentVampAnalyzerJobRunner } from '../desktop/native-helper-persistent-vamp-analyzer-job.js';
 import { createNativeVampAnalyzerBackendFactory } from '../desktop/native-vamp-analyzer-helper-backend.ts';
 import type { VampAnalyzerDescriptor } from '../desktop/vamp-analyzer-contract.ts';
 import type { VampAnalyzerExecutionGrant } from '../desktop/vamp-analyzer-registry.ts';
+import { deferred } from './helpers/async-test-control.ts';
 
 test('the supervised persistent analyzer path configures, streams, finishes and closes pathlessly', async () => {
 	const links: ReturnType<typeof channel>[] = [];
@@ -99,6 +101,62 @@ test('persistent analyzer cancellation fences a pending operation and releases t
 	assert.equal(closes, 1);
 	assert.equal(link.port1.closed, true);
 });
+
+test('all persistent analyzer cancellations wait for the same native close', async () => {
+	const link = channel();
+	const closing = deferred<void>();
+	const release = deferred<void>();
+	let closes = 0;
+	const handle = startCleanupFixture(link.port1, () => { closes += 1; closing.resolve(); return release.promise; });
+	const answer = nextMessage(link.port2);
+	link.port2.postMessage({ protocolVersion: 1, kind: 'configure', requestId: 'configure', configuration: CONFIGURATION });
+	assert.equal((await answer).kind, 'configured');
+	const first = handle.cancel();
+	await closing.promise;
+	const repeated = handle.cancel();
+	try {
+		assert.equal(await Promise.race([repeated.then(() => 'closed'), nextTurn('waiting')]), 'waiting');
+	} finally {
+		release.resolve();
+		await Promise.all([first, repeated]);
+	}
+	assert.equal(closes, 1);
+	assert.equal(link.port1.closed, true);
+	assert.equal((await handle.completion).reason, 'user-cancelled');
+});
+
+test('failure to send a persistent analyzer reply still closes its native instance and port', async () => {
+	const replyAttempted = deferred<void>();
+	class DisconnectedPort extends FakePort {
+		override postMessage(value: unknown): void {
+			if ((value as { readonly kind?: string }).kind === 'configured') replyAttempted.resolve();
+			throw new Error('The peer stopped accepting replies.');
+		}
+	}
+	const port = new DisconnectedPort();
+	let closes = 0;
+	const handle = startCleanupFixture(port, () => { closes += 1; });
+	port.emit('message', { data: { protocolVersion: 1, kind: 'configure', requestId: 'configure', configuration: CONFIGURATION } });
+	await replyAttempted.promise;
+	const cancellationFailed = await handle.cancel().then(() => false, () => true);
+	const completion = await Promise.race([handle.completion, nextTurn(null)]);
+	assert.deepEqual({ cancellationFailed, reason: completion?.reason, closes, portClosed: port.closed }, {
+		cancellationFailed: false, reason: 'analyzer-fault', closes: 1, portClosed: true,
+	});
+});
+
+function startCleanupFixture(port: FakePort, closeAnalyzer: () => void | Promise<void>) {
+	const runner = createNativePersistentVampAnalyzerJobRunner({
+		addonPath: '/peer', addonSha256: 'f'.repeat(64),
+		hashFile: () => Promise.resolve({ byteLength: 10, sha256: 'd'.repeat(64), identity: { dev: 1, ino: 2 } }),
+		loadAddon: () => Promise.resolve({
+			openExactAnalyzer: () => Object.freeze({}),
+			configureAnalyzer: () => ({ outputs: DESCRIPTOR.outputs }),
+			cancelAnalyzer() {}, closeAnalyzer,
+		}),
+	});
+	return runner({ grant: HELPER_GRANT, ports: [port], resourcePolicy: RESOURCE_POLICY });
+}
 
 test('the main analyzer backend cancels out of band while process is awaiting its helper', async () => {
 	const link = channel();
