@@ -2,6 +2,8 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { deferred } from './helpers/async-test-control.ts';
+import { createVideoKeyframeOfflineDeliverySourceResolver } from '../src/common/editor/ui/video-keyframe-offline-delivery-source-resolver.ts';
 
 import {
 	createVideoKeyframeOfflineHtmlVideoSourceResolver,
@@ -12,6 +14,72 @@ import type { VideoRetimePreviewMediaPort } from '../src/common/editor/video-ret
 const SOURCE_ID = 'video-source';
 const SOURCE_SHA256 = '12'.repeat(32);
 const CLIP_ID = 'ordinary-clip';
+
+test('browser delivery admits a 240-source inventory once before using its exact first picture', async (context) => {
+	const restoreDecoder = providePacketDecoderCapability();
+	const horizon = 240;
+	const inventory = [sourceAsset(), ...Array.from({ length: horizon - 1 }, (_, index) => sourceAsset({
+		sourceId: `camera-${index}`, clipIds: [`occurrence-${index}`],
+	}))];
+	const candidates = new Set<object>(inventory);
+	const descriptor = Object.getOwnPropertyDescriptor;
+	let admissions = 0;
+	Object.getOwnPropertyDescriptor = function (value: object, key: PropertyKey) {
+		if (key === 'sourceId' && candidates.has(value)) admissions++;
+		return descriptor(value, key);
+	};
+	const harness = runtimeHarness();
+	let resolver: ReturnType<typeof createVideoKeyframeOfflineDeliverySourceResolver> | undefined;
+	try {
+		try { resolver = createVideoKeyframeOfflineDeliverySourceResolver(options(harness, inventory)); }
+		finally { Object.getOwnPropertyDescriptor = descriptor; }
+		const picture = await resolver.resolveSource(entry(), { signal: new AbortController().signal });
+		assert.equal(picture.identity, SOURCE_SHA256);
+		assert.deepEqual([picture.displayWidth, picture.displayHeight], [80, 32]);
+		assert.equal(harness.seekRequests.length, 1);
+		context.diagnostic(`${admissions} asset admissions across ${horizon} encoded sources`);
+		assert.equal(admissions, horizon);
+	} finally { await resolver?.dispose(); restoreDecoder(); }
+	assert.deepEqual(harness.revoked, ['blob:offline-1']);
+});
+
+for (const packetDecoder of [false, true]) test(`browser delivery joins held decoder preparation with packet fallback ${packetDecoder ? 'available' : 'absent'}`, async () => {
+	const restoreDecoder = providePacketDecoderCapability(packetDecoder);
+	const preparing = deferred<void>();
+	const allowRead = deferred<void>();
+	const harness = runtimeHarness();
+	let stopped = false;
+	const resolver = createVideoKeyframeOfflineDeliverySourceResolver({ ...options(harness),
+		async prepareDecoderSource(_asset, signal) {
+			signal.addEventListener('abort', () => { stopped = true; }, { once: true });
+			preparing.resolve();
+			await allowRead.promise;
+			return new Blob([Uint8Array.of(9)], { type: 'video/mp4' });
+		},
+	});
+	const resolving = assert.rejects(Promise.resolve(resolver.resolveSource(entry(), { signal: new AbortController().signal })), { name: 'AbortError' });
+	await Promise.race([preparing.promise, resolving.then(() => assert.fail('the decoder preparation should still be held'))]);
+	let retired = false;
+	const firstClose = resolver.dispose();
+	const closing = Promise.resolve(firstClose).then(() => { retired = true; });
+	try {
+		assert.strictEqual(resolver.dispose(), firstClose);
+		await new Promise<void>(resolve => { setImmediate(resolve); });
+		assert.equal(stopped, true);
+		assert.equal(retired, false, 'export cleanup still owns the admitted decoder preparation');
+	} finally { allowRead.resolve(); await resolving; await closing; restoreDecoder(); }
+	assert.deepEqual(harness.videos, []);
+	assert.deepEqual(harness.revoked, []);
+});
+
+function providePacketDecoderCapability(available = true) {
+	const prior = Object.getOwnPropertyDescriptor(globalThis, 'VideoDecoder');
+	Object.defineProperty(globalThis, 'VideoDecoder', { configurable: true, value: available ? class TestVideoDecoder {} : undefined });
+	return () => {
+		if (prior) Object.defineProperty(globalThis, 'VideoDecoder', prior);
+		else Reflect.deleteProperty(globalThis, 'VideoDecoder');
+	};
+}
 
 test('resolver owns one digest-bound paused video lifecycle and exact ordinary presentation', async () => {
 	const harness = runtimeHarness();

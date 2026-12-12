@@ -16,6 +16,7 @@ import {
 	type VideoKeyframeOfflineHtmlVideoSourceAsset,
 	type VideoKeyframeOfflineHtmlVideoSourceAssetSnapshot,
 } from './video-keyframe-offline-html-video-source-admission.ts';
+import { abortError, waitForCurrentFrameData } from './video-keyframe-offline-html-video-readiness.ts';
 
 export type { VideoKeyframeOfflineHtmlVideoSourceAsset } from './video-keyframe-offline-html-video-source-admission.ts';
 
@@ -114,8 +115,11 @@ const MAXIMUM_TIMEOUT_MS = 30_000;
 /** Own lazy, digest-bound paused HTMLVideoElement lifecycles for offline exact frames. */
 export function createVideoKeyframeOfflineHtmlVideoSourceResolver(
 	optionsValue: VideoKeyframeOfflineHtmlVideoSourceResolverOptions,
-): VideoKeyframeOfflineHtmlVideoSourceResolver {
+): VideoKeyframeOfflineHtmlVideoSourceResolver & Readonly<{
+	bindEntry(value: unknown): ReturnType<typeof bindVideoKeyframeOfflineHtmlVideoEntry>;
+}> {
 	const options = snapshotOptions(optionsValue);
+	const bindEntry = (value: unknown) => bindVideoKeyframeOfflineHtmlVideoEntry(value, options.assets);
 	const lifecycles = new Map<string, SourceLifecycle>();
 	const currentTokens = new Map<string, object>();
 	const ownedLifecycles = new Set<SourceLifecycle>();
@@ -129,7 +133,7 @@ export function createVideoKeyframeOfflineHtmlVideoSourceResolver(
 		if (activeResolution) throw new Error('The offline HTML video source resolver cannot overlap resolutions.');
 		const request = sourceRequest(requestValue);
 		throwIfAborted(request.signal);
-		const binding = bindVideoKeyframeOfflineHtmlVideoEntry(entryValue, options.assets);
+		const binding = bindEntry(entryValue);
 		const current = lifecycles.get(binding.occurrenceKey);
 		if (current !== undefined) {
 			assertLifecycleCurrent(current);
@@ -337,7 +341,7 @@ export function createVideoKeyframeOfflineHtmlVideoSourceResolver(
 		if (failures.length > 0) throw new AggregateError(failures, 'Offline HTML video source cleanup failed.');
 	}
 
-	return Object.freeze({ resolveSource, dispose });
+	return Object.freeze({ resolveSource, dispose, bindEntry });
 }
 
 function snapshotOptions(value: unknown): NormalizedOptions {
@@ -419,39 +423,6 @@ function sourceRequest(value: unknown): Readonly<{ signal: AbortSignal }> {
 	return Object.freeze({ signal: request.signal });
 }
 
-function waitForCurrentFrameData(
-	video: OfflineHtmlVideoElement,
-	signal: AbortSignal,
-	timeoutMs: number,
-): Promise<void> {
-	if (signal.aborted) return Promise.reject(abortError());
-	return new Promise((resolve, reject) => {
-		let settled = false;
-		const finish = (error?: Error): void => {
-			if (settled) return;
-			settled = true;
-			clearTimeout(timer);
-			video.removeEventListener('loadeddata', onLoaded);
-			video.removeEventListener('error', onError);
-			video.removeEventListener('abort', onMediaAbort);
-			signal.removeEventListener('abort', onSignalAbort);
-			if (error) reject(error); else resolve();
-		};
-		const onLoaded = (): void => { finish(); };
-		const onError = (): void => { finish(mediaError(video, 'The offline video frame data failed to load.')); };
-		const onMediaAbort = (): void => { finish(new Error('The offline video frame data load was aborted.')); };
-		const onSignalAbort = (): void => { finish(abortError()); };
-		const timer = setTimeout(() => {
-			finish(new Error(`The offline video frame data load timed out after ${String(timeoutMs)} ms.`));
-		}, timeoutMs);
-		video.addEventListener('loadeddata', onLoaded, { once: true });
-		video.addEventListener('error', onError, { once: true });
-		video.addEventListener('abort', onMediaAbort, { once: true });
-		signal.addEventListener('abort', onSignalAbort, { once: true });
-		if (signal.aborted) onSignalAbort();
-	});
-}
-
 function createAbortScope(signals: readonly AbortSignal[]) {
 	const controller = new AbortController();
 	const sources = [...new Set(signals)];
@@ -530,16 +501,8 @@ function boundedTimeout(value: unknown): number {
 	return Number(value);
 }
 
-function mediaError(video: OfflineHtmlVideoElement, fallback: string): Error {
-	return video.error === null ? new Error(fallback) : new Error(`${fallback} MediaError code ${String(video.error.code)}.`);
-}
-
 function throwIfAborted(signal: AbortSignal): void {
 	if (signal.aborted) throw abortError();
-}
-
-function abortError(): DOMException {
-	return new DOMException('The offline HTML video source operation was cancelled.', 'AbortError');
 }
 
 function errorValue(value: unknown): Error {
