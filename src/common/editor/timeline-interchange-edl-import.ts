@@ -20,6 +20,8 @@ interface Event {
 	sourceOffset?: Rational;
 }
 
+const GENERATOR_REELS = new Set(['BL', 'BLACK', 'BARS']);
+
 export function parseEdlTimeline(text: string, requestedRate?: Rational): TimelineInterchangeDocument {
 	text = text.replaceAll(/\r\n?/gu, '\n');
 	const dropFrame = /^FCM:\s*DROP FRAME\s*$/imu.test(text);
@@ -33,6 +35,8 @@ export function parseEdlTimeline(text: string, requestedRate?: Rational): Timeli
 		`CMX3600 does not declare a frame rate; ${rate.num}/${rate.den} was used.`, 'converted', { rate }));
 	const events: Event[] = [];
 	let previous: Event[] = [];
+	let outgoingAnchor: { readonly number: string; readonly selector: string } | null = null;
+	let incomingTransition = false;
 	for (const line of text.split('\n')) {
 		if (/^\s*\d+\s/u.test(line)) {
 			const match = line.trim().match(/^(\d+)\s+(\S+)\s+(\S+)\s+(C|D|W\d+)(?:\s+\d+)?\s+(\d{2}:\d{2}:\d{2}[:;]\d{2})\s+(\d{2}:\d{2}:\d{2}[:;]\d{2})\s+(\d{2}:\d{2}:\d{2}[:;]\d{2})\s+(\d{2}:\d{2}:\d{2}[:;]\d{2})$/u);
@@ -40,9 +44,21 @@ export function parseEdlTimeline(text: string, requestedRate?: Rational): Timeli
 			const frame = (value: string) => sequenceTimecodeToFrameCount(parseSequenceTimecode(value, rate, dropFrame), rate, dropFrame);
 			const sourceIn = frame(match[5]!), sourceOut = frame(match[6]!);
 			const recordIn = frame(match[7]!), recordOut = frame(match[8]!);
+			if (outgoingAnchor && (match[1] !== outgoingAnchor.number || match[3] !== outgoingAnchor.selector || match[4] === 'C')) {
+				throw new RangeError('An EDL event requires positive ranges.');
+			}
+			incomingTransition = outgoingAnchor !== null;
+			outgoingAnchor = null;
+			if (match[4] === 'C' && sourceOut === sourceIn && recordOut === recordIn) {
+				// The outgoing half of a numbered dissolve or wipe is a zero-length anchor.
+				outgoingAnchor = { number: match[1]!, selector: match[3]! };
+				previous = [];
+				continue;
+			}
 			if (sourceOut <= sourceIn || recordOut <= recordIn) throw new RangeError('An EDL event requires positive ranges.');
 			if (sourceOut - sourceIn !== recordOut - recordIn) issues.push(timelineImportIssue('edl', 'retime-omitted', 'Unequal source and record durations are imported at record duration with unity playback.'));
 			if (match[4] !== 'C') issues.push(timelineImportIssue('edl', 'transition-omitted', 'EDL transitions are imported as cuts.'));
+			if (match[2]!.toUpperCase() === 'BARS') issues.push(timelineImportIssue('edl', 'generator-omitted', 'EDL color bars are omitted; their record range remains a gap.'));
 			const kinds: Event['kind'][] = [];
 			const selector = match[3] === 'B' ? 'AV' : match[3]!;
 			if (selector.includes('V')) kinds.push('video');
@@ -57,8 +73,10 @@ export function parseEdlTimeline(text: string, requestedRate?: Rational): Timeli
 				previous.push(event);
 			}
 		} else if (previous.length) {
-			const clipName = line.match(/^\*\s*FROM CLIP NAME:\s*(.+?)\s*$/iu);
-			const sourceFile = line.match(/^\*\s*(?:SOURCE FILE|FROM FILE|FROM CLIP):\s*(.+?)\s*$/iu);
+			const clipName = incomingTransition ? line.match(/^\*\s*TO CLIP NAME:\s*(.+?)\s*$/iu)
+				: line.match(/^\*\s*FROM CLIP NAME:\s*(.+?)\s*$/iu);
+			const sourceFile = incomingTransition ? line.match(/^\*\s*(?:TO FILE|TO CLIP):\s*(.+?)\s*$/iu)
+				: line.match(/^\*\s*(?:SOURCE FILE|FROM FILE|FROM CLIP):\s*(.+?)\s*$/iu);
 			const sourceOffset = line.match(/^\*\s*SCAPE SOURCE OFFSET:\s*(\d+)\/(\d+)\s*$/iu);
 			if (clipName) for (const event of previous) { event.name = clipName[1]!; event.path = clipName[1]!; }
 			if (sourceFile) for (const event of previous) event.sourceFile = sourceFile[1]!;
@@ -70,6 +88,7 @@ export function parseEdlTimeline(text: string, requestedRate?: Rational): Timeli
 			if (/^M2\s/u.test(line)) issues.push(timelineImportIssue('edl', 'motion-omitted', 'EDL M2 motion records are omitted.'));
 		}
 	}
+	if (outgoingAnchor) throw new RangeError('An EDL event requires positive ranges.');
 	if (!events.length) throw new TypeError('The EDL contains no supported event records.');
 	const declaredStart = text.match(/^\*\s*SEQUENCE START:\s*(\d+)\s*$/imu);
 	const startFrameCount = declaredStart ? Number(declaredStart[1])
@@ -81,7 +100,7 @@ export function parseEdlTimeline(text: string, requestedRate?: Rational): Timeli
 	for (const kind of ['video', 'audio'] as const) {
 		const clips: TimelineInterchangeTrack['clips'][number][] = [];
 		for (const event of events.filter(event => event.kind === kind)) {
-			if (event.reel === 'BL') continue;
+			if (GENERATOR_REELS.has(event.reel.toUpperCase())) continue;
 			const path = event.sourceFile ?? event.path;
 			const mediaId = `${event.firstAudioChannelOnly ? 'audio-channel-1' : kind}:${path}`;
 			if (!media.has(mediaId)) media.set(mediaId, { id: mediaId, path, name: event.name, kind, rate,
