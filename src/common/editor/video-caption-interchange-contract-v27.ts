@@ -63,7 +63,9 @@ export interface VideoCaptionImportOptionsV1 extends VideoCaptionInterchangeOpti
 	readonly limits?: Partial<VideoCaptionInterchangeLimitsV1>;
 }
 
-export type VideoCaptionExportOptionsV1 = VideoCaptionInterchangeOptionsV1;
+export interface VideoCaptionExportOptionsV1 extends VideoCaptionInterchangeOptionsV1 {
+	readonly ffmpegWebVttIdentifiers?: boolean;
+}
 
 export interface VideoCaptionImportResultV1 {
 	readonly format: VideoCaptionInterchangeFormatV1;

@@ -27,10 +27,10 @@ import {
 } from './video-caption-interchange-contract-v27.ts';
 import { exportImscCaptionTrackV1, importImscCaptionTrackV1 } from './video-caption-imsc-v27.ts';
 import { decodePassiveCaptionText as decodePassiveText } from './video-caption-passive-text.ts';
+import { createWebVttCueIdentities } from './video-caption-webvtt-identities.ts';
 
 const STABLE_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u;
-const WEBVTT_RESERVED_CUE_ID = /^(?:NOTE|REGION|STYLE)$/u;
-const SRT_TIMING = /^[ \t]*(\d+):([0-5]\d):([0-5]\d)[,.](\d{1,3})[ \t]+-->[ \t]+(\d+):([0-5]\d):([0-5]\d)[,.](\d{1,3})[ \t]*$/u;
+const SRT_TIMING = /^[ \t]*(\d+):([0-5]\d):([0-5]\d)[,.](\d{1,3})[ \t]+-->[ \t]+(\d+):([0-5]\d):([0-5]\d)[,.](\d{1,3})(?:[ \t]+(X1:[+-]?\d{1,10}[ \t]+X2:[+-]?\d{1,10}[ \t]+Y1:[+-]?\d{1,10}[ \t]+Y2:[+-]?\d{1,10}))?[ \t]*$/u;
 const VTT_TIMING = /^(?:(\d+):)?([0-5]\d):([0-5]\d)\.(\d{3})[ \t]+-->[ \t]+(?:(\d+):)?([0-5]\d):([0-5]\d)\.(\d{3})(.*)$/u;
 
 
@@ -69,7 +69,7 @@ export function importCaptionInterchangeV1(
 		return importImscCaptionTrackV1(text, { ...options, format, sampleRate }, limits, normalize);
 	}
 	const losses: VideoCaptionInterchangeLossV1[] = [];
-	const sources = format === 'srt' ? parseSrt(text, limits) : parseWebVtt(text, limits);
+	const sources = format === 'srt' ? parseSrt(text, limits, losses) : parseWebVtt(text, limits);
 	const state: TextImportState = {
 		options,
 		sampleRate,
@@ -112,7 +112,7 @@ export function exportCaptionInterchangeV1(
 		{ id: track.id, sequenceId: track.sequenceId, name: track.name, language: track.language },
 	)];
 	reportUnreferencedDefinitions(track, format, losses);
-	const webVttIdentities = format === 'webvtt' ? createWebVttCueIdentities(track, losses) : null;
+	const webVttIdentities = format === 'webvtt' ? createWebVttCueIdentities(track, losses, options.ffmpegWebVttIdentifiers === true) : null;
 	const styles = new Map(track.styles.map(style => [style.id, style]));
 	const definitions = { styles, speakers: new Map(track.speakers.map(speaker => [speaker.id, speaker])) };
 	const blocks = track.cues.map((cue, index) => format === 'srt'
@@ -149,7 +149,7 @@ function reportUnreferencedDefinitions(
 	}
 }
 
-function parseSrt(text: string, limits: Readonly<VideoCaptionInterchangeLimitsV1>): TimedCueSource[] {
+function parseSrt(text: string, limits: Readonly<VideoCaptionInterchangeLimitsV1>, losses: VideoCaptionInterchangeLossV1[]): TimedCueSource[] {
 	const blocks = subtitleBlocks(text.replace(/\n[ \t]+(?=\n[^\n])/gu, '\n'));
 	assertCueCount(blocks.length, limits);
 	return blocks.map((block, index) => {
@@ -161,6 +161,7 @@ function parseSrt(text: string, limits: Readonly<VideoCaptionInterchangeLimitsV1
 		}
 		const match = (lines[timingIndex] ?? '').match(SRT_TIMING);
 		if (!match) throw interchangeError(`SRT cue ${index + 1} has malformed timing.`, 'INVALID_TIMING');
+		if (match[9]) losses.push(captionLoss('region-omitted', `cues.${index}.regionId`, 'The SubRip positioning rectangle is omitted.', { source: match[9] }));
 		const body = lines.slice(timingIndex + 1).join('\n');
 		if (body.length === 0) throw interchangeError(`SRT cue ${index + 1} has no text.`, 'INVALID_CUE');
 		return Object.freeze({
@@ -310,37 +311,6 @@ function wrapCaptionEmphasis(body: string, style: VideoCaptionStyleV1): string {
 	if (style.fontStyle === 'italic') body = `<i>${body}</i>`;
 	if (style.fontWeight === 'bold') body = `<b>${body}</b>`;
 	return body;
-}
-
-function createWebVttCueIdentities(
-	track: VideoCaptionTrackV1,
-	losses: VideoCaptionInterchangeLossV1[],
-): ReadonlyMap<string, string> {
-	const used = new Set(track.cues
-		.filter(({ id }) => !WEBVTT_RESERVED_CUE_ID.test(id))
-		.map(({ id }) => id));
-	const identities = new Map<string, string>();
-	let count = 0;
-	for (const cue of track.cues) {
-		if (!WEBVTT_RESERVED_CUE_ID.test(cue.id)) {
-			identities.set(cue.id, cue.id);
-			continue;
-		}
-		let identifier: string;
-		do {
-			count += 1;
-			identifier = `soundscaper-cue-${String(count)}`;
-		} while (used.has(identifier));
-		used.add(identifier);
-		identities.set(cue.id, identifier);
-		losses.push(captionLoss(
-			'cue-identity-normalized',
-			`cues.${cue.id}.id`,
-			'WebVTT reserves this cue identifier as a global block keyword.',
-			{ source: cue.id, id: identifier },
-		));
-	}
-	return identities;
 }
 
 function exportMillisecondTiming(

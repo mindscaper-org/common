@@ -48,7 +48,7 @@ const TTML_TO_FONT: Readonly<Record<string, VideoCaptionStyleV1['fontFamily']>> 
 
 interface CueBuilder {
 	readonly schemaVersion: 1;
-	readonly id: string;
+	id: string | null;
 	readonly startFrame: number;
 	readonly endFrame: number;
 	text: string;
@@ -133,6 +133,7 @@ export function importImscCaptionTrackV1(
 		throw interchangeError('IMSC input is not well-formed XML.', 'INVALID_XML', {}, error);
 	}
 	if (!state.rootSeen || state.stack.length !== 0) throw interchangeError('IMSC input must contain one complete tt root.', 'INVALID_XML');
+	fillAnonymousCueIdentities(state);
 	let track: VideoCaptionTrackV1;
 	try {
 		track = normalize({
@@ -229,7 +230,7 @@ function openImscElement(tag: SaxesTagNS, state: ParseState): void {
 		const cue = owner?.cue;
 		if (!cue || !owner.cueStart) throw interchangeError('IMSC word spans must be direct cue children.', 'INVALID_XML');
 		frame.wordTiming = readTiming(
-			tag, state, 'caption word', owner.cueStart, `${cue.id}.words.${cue.words.length}`,
+			tag, state, 'caption word', owner.cueStart, `${cue.id ?? state.cues.length}.words.${cue.words.length}`,
 		).timing;
 	}
 	state.stack.push(frame);
@@ -350,7 +351,7 @@ function readSpeaker(tag: SaxesTagNS): SpeakerBuilder {
 function readCue(tag: SaxesTagNS, timing: Readonly<{ startFrame: number; endFrame: number }>): CueBuilder {
 	return {
 		schemaVersion: 1,
-		id: requiredAttribute(tag, XML, 'id', 'IMSC cue ID'),
+		id: attribute(tag, XML, 'id'),
 		...timing,
 		text: '',
 		styleId: attribute(tag, '', 'style'),
@@ -358,6 +359,17 @@ function readCue(tag: SaxesTagNS, timing: Readonly<{ startFrame: number; endFram
 		speakerId: attribute(tag, TTM, 'agent'),
 		words: [],
 	};
+}
+
+/** Allocate missing IDs after every authored XML identity has been registered. */
+function fillAnonymousCueIdentities(state: ParseState): void {
+	let next = 0;
+	for (const cue of state.cues) {
+		if (cue.id !== null) continue;
+		let id: string;
+		do { id = `cue-${String(++next)}`; } while (state.xmlIds.has(id) || id === state.trackId);
+		cue.id = id;
+	}
 }
 
 function readTiming(
