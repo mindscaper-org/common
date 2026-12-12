@@ -9,6 +9,7 @@ import { nativeInterchangePictureOrder } from './interchange-painter-order.ts';
 import { fcpxmlAudioChannelSelection, fcpxmlAudioComponentState, type FcpxmlAudioComponentState } from './fcpxml-import-audio-components.ts';
 import { isAudioEditorProjectSampleRate } from './project-sample-rate.ts';
 import { interchangeSourceStartTimecode } from './interchange-source-timecode.ts';
+import { fcpxmlPredefinedFormatRate } from './fcpxml-predefined-format.ts';
 
 const ZERO = Object.freeze({ num: 0, den: 1 });
 const AUDIO_LAYOUT_CHANNELS = new Map([['mono', 1], ['stereo', 2], ['surround', 6]]);
@@ -31,8 +32,8 @@ export function parseFcpxmlTimeline(text: string): TimelineInterchangeDocument {
 	if (!sequence) throw new TypeError('The FCPXML document has no project sequence.');
 	if (projects.length > 1) issues.push(timelineImportIssue('fcpxml', 'additional-projects-omitted', 'Only the first FCPXML project sequence is imported.'));
 	const format = resources.get(sequence.attributes.format ?? '');
-	if (!format?.attributes.frameDuration) throw new TypeError('FCPXML sequence format must declare a frame duration.');
-	const rate = divideRationals(1, xmlTime(format.attributes.frameDuration));
+	const rate = fcpxmlFormatRate(format);
+	if (!rate) throw new TypeError('FCPXML sequence format requires a frame duration or a predefined name.');
 	const origin = xmlTime(sequence.attributes.tcStart ?? '0s');
 	const start = multiplyRationals(origin, rate);
 	const startFrameCount = roundRational(start.num, start.den, 'point');
@@ -56,11 +57,12 @@ export function parseFcpxmlTimeline(text: string): TimelineInterchangeDocument {
 			}
 			if (!TIMED_ELEMENTS.has(node.name)) continue;
 			const asset = resources.get(node.attributes.ref ?? '');
+			const contained = !node.attributes.lane || node.attributes.lane === '0';
 			const channels = fcpxmlAudioChannelSelection(node, asset?.attributes.audioSources);
 			const ownAudio = channels === 'omitted' ? 'omitted' : fcpxmlAudioComponentState(node);
-			const audioState = ownAudio ?? (!node.attributes.lane || node.attributes.lane === '0' ? inheritedAudio : null);
+			const audioState = ownAudio ?? (contained ? inheritedAudio : null);
 			if (ownAudio === 'omitted') issues.push(timelineImportIssue('fcpxml', 'audio-components-omitted', 'FCPXML audio source routing, component mixes, ranges and processing outside the supported channel selection are omitted.'));
-			const offset = node.attributes.offset ? xmlTime(node.attributes.offset) : cursor;
+			const offset = node.attributes.offset ? xmlTime(node.attributes.offset) : contained ? cursor : ZERO;
 			const implicitDuration = node.name === 'asset-clip' ? asset?.attributes.duration : undefined;
 			const duration = node.attributes.duration ? xmlTime(node.attributes.duration) : implicitDuration ? xmlTime(implicitDuration) : parentRanges.video.duration ?? ZERO;
 			if (duration.num <= 0) throw new RangeError('FCPXML timeline items require positive durations.');
@@ -71,8 +73,8 @@ export function parseFcpxmlTimeline(text: string): TimelineInterchangeDocument {
 				duration: node.attributes.audioDuration ? xmlTime(node.attributes.audioDuration) : duration } };
 			if (ranges.audio.duration.num <= 0) throw new RangeError('FCPXML audio requires a positive duration.');
 			const lane = node.attributes.lane ?? inheritedLane;
-			const windows = fcpxmlChildWindows(ancestorWindows, parentRanges, !node.attributes.lane || node.attributes.lane === '0');
-			if (!node.attributes.lane || node.attributes.lane === '0') cursor = addRationals(offset, duration);
+			const windows = fcpxmlChildWindows(ancestorWindows, parentRanges, contained);
+			if (contained) cursor = addRationals(offset, duration);
 			if (depth === 0) lastSpineItemEnd = laterTime(lastSpineItemEnd, addRationals(timelineStart, duration));
 			if (node.attributes.enabled === '0') {
 				issues.push(timelineImportIssue('fcpxml', 'disabled-clip-omitted', 'A disabled FCPXML item is omitted; its duration remains a gap.'));
@@ -93,8 +95,7 @@ export function parseFcpxmlTimeline(text: string): TimelineInterchangeDocument {
 					const mediaId = selectedChannels ? `audio-channels:${node.attributes.ref}:${selectedChannels.join(',')}` : `${kind}:${node.attributes.ref}`;
 					if (!media.has(mediaId)) {
 						const sourceFormat = resources.get(asset.attributes.format ?? '');
-						const sourceRate = sourceFormat?.attributes.frameDuration
-							? divideRationals(1, xmlTime(sourceFormat.attributes.frameDuration)) : kind === 'video' ? rate : undefined;
+						const sourceRate = fcpxmlFormatRate(sourceFormat) ?? (kind === 'video' ? rate : undefined);
 						const timecodeFormat = node.attributes.tcFormat;
 						const startTimecode = kind === 'video' && asset.attributes.start !== undefined && sourceRate
 							&& (timecodeFormat === 'DF' || timecodeFormat === 'NDF')
@@ -165,6 +166,11 @@ function assetClipKinds(node: XmlElement, asset: XmlElement, lane: string): ('vi
 }
 
 function laterTime(first: Rational, second: Rational): Rational { return compareRationals(first, second) >= 0 ? first : second; }
+
+function fcpxmlFormatRate(format: XmlElement | undefined): Rational | undefined {
+	const duration = format?.attributes.frameDuration;
+	return duration ? divideRationals(1, xmlTime(duration)) : fcpxmlPredefinedFormatRate(format?.attributes.name);
+}
 
 function xmlTime(value: string): Rational {
 	const match = value.match(/^(-?\d+)(?:\/(\d+))?s$/u);
