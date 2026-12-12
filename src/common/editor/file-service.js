@@ -305,6 +305,7 @@ export function createAudioEditorFileService(options = {}) {
 		if (target === undefined) {
 			try {
 				target = await chooseSaveTarget(request);
+				if (target && request.signal?.aborted) await bridge?.releaseSaveTarget?.(target.id);
 				throwIfAborted(request.signal);
 			} catch (error) {
 				throwIfAborted(request.signal);

@@ -28,6 +28,7 @@ interface LabelFileService {
 		readonly suggestedName: string;
 		readonly mimeType: string;
 		readonly blob: Blob;
+		readonly signal?: AbortSignal;
 	}): unknown;
 }
 
@@ -218,7 +219,9 @@ export async function saveLabelExport(
 	result: LabelExportResult,
 	customSaver: ((value: LabelExportResult & { readonly blob: Blob }) => unknown) | null | undefined,
 	fileService: LabelFileService | null | undefined,
+	signal?: AbortSignal,
 ): Promise<unknown> {
+	signal?.throwIfAborted();
 	const blob = new Blob([result.text], { type: result.mimeType });
 	if (typeof customSaver === 'function') return customSaver({ ...result, blob });
 	if (fileService?.saveFile) return fileService.saveFile({
@@ -226,6 +229,7 @@ export async function saveLabelExport(
 		suggestedName: result.fileName,
 		mimeType: result.mimeType,
 		blob,
+		...(signal ? { signal } : {}),
 	});
 	if (!globalThis.document?.createElement || !globalThis.URL?.createObjectURL) return { ...result, blob };
 	const url = URL.createObjectURL(blob);
