@@ -9,16 +9,17 @@ export type LinearRgbaBlendModeV1 = VideoClipCompositionBlendMode | 'add';
 export function compositeLinearPremultipliedRgbaSpanV1(target: Float64Array<ArrayBuffer>,
 	source: Float64Array<ArrayBuffer>, blendMode: LinearRgbaBlendModeV1): void {
 	if (target.length !== source.length || target.length % 4 !== 0) throw new RangeError('Linear RGBA spans must have equal packed geometry.');
+	const normal = blendMode === 'normal';
 	for (let offset = 0; offset < target.length; offset += 4) {
 		const targetAlpha = clamp(target[offset + 3]!);
 		const sourceAlpha = clamp(source[offset + 3]!);
 		const outputAlpha = sourceAlpha + targetAlpha * (1 - sourceAlpha);
 		for (let channel = 0; channel < 3; channel += 1) {
-			const backdrop = targetAlpha > 1e-12 ? target[offset + channel]! / targetAlpha : 0;
+			const backdrop = target[offset + channel]!;
 			const foreground = sourceAlpha > 1e-12 ? source[offset + channel]! / sourceAlpha : 0;
-			const blended = blend(backdrop, foreground, blendMode);
+			const blended = normal ? foreground : blend(targetAlpha > 1e-12 ? backdrop / targetAlpha : 0, foreground, blendMode);
 			target[offset + channel] = clamp(
-				(1 - sourceAlpha) * target[offset + channel]!
+				(1 - sourceAlpha) * backdrop
 				+ sourceAlpha * ((1 - targetAlpha) * foreground + targetAlpha * blended),
 			);
 		}
