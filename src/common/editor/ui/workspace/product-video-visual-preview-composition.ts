@@ -67,9 +67,16 @@ export function composeProductVideoVisualPreviewLayers(
 			layers[layers.indexOf(target)] = replaced;
 		}
 	}
-	layers.sort((left, right) => right.trackIndex - left.trackIndex
+	layers.sort((left, right) => layerOrder(left) - layerOrder(right)
+		|| right.trackIndex - left.trackIndex
 		|| compareText(left.trackId, right.trackId));
 	return Object.freeze(layers);
+}
+
+function layerOrder(layer: ProductVideoVisualPreviewCompositorLayer): number {
+	const description = layer.entries[0]?.renderDescription as Partial<{ compositingOrder: number }> | null | undefined;
+	const order = description?.compositingOrder;
+	return typeof order === 'number' && Number.isSafeInteger(order) ? order : 0;
 }
 
 function entryEffects(entry: Data): Data[] {

@@ -7,6 +7,8 @@ import {
 	composeProductVideoVisualPreviewLayers,
 } from '../src/common/editor/ui/workspace/product-video-visual-preview-composition.ts';
 import { beginVideoPreviewRenderLedger } from '../src/common/editor/ui/video-preview-render-ledger.js';
+import { DEFAULT_VIDEO_CLIP_COMPOSITION } from '../src/common/editor/video-clip-composition.ts';
+import { resolveVideoRenderDescription } from '../src/common/editor/video-render-description.ts';
 import type {
 	ProductVideoVisualPreviewFrame,
 } from '../src/common/editor/ui/workspace/product-video-visual-preview-runtime.ts';
@@ -45,6 +47,19 @@ test('product visual composition rejects every unexplained or ambiguous active s
 		...frame,
 		adjustments: [{ ...frame.adjustments[0]!, opacity: 0.5 }],
 	}), /unconsumed presentation/iu);
+});
+
+test('ordinary programme playback keeps an authored layer order across native and generated pictures', () => {
+	const description = (compositingOrder: number) => resolveVideoRenderDescription({
+		composition: { ...DEFAULT_VIDEO_CLIP_COMPOSITION, compositingOrder },
+		sourceDisplaySize: { width: 1920, height: 1080 }, canvas: { width: 1920, height: 1080 },
+	});
+	const frame = visualFrame();
+	const layers = composeProductVideoVisualPreviewLayers([
+		{ trackId: 'native-behind', trackIndex: 1, entries: [{ clipId: 'behind', renderDescription: description(-1) }] },
+		{ trackId: 'native-raised', trackIndex: 2, entries: [{ clipId: 'raised', renderDescription: description(1) }] },
+	], { ...frame, adjustments: [] });
+	assert.deepEqual(layers.map(({ trackId }) => trackId), ['native-behind', 'foreground', 'native-raised']);
 });
 
 test('one visual adjustment fans out to multiple target tracks with distinct preview ledger ownership', () => {
