@@ -4,6 +4,11 @@ import { readClosedDomainField as field, readClosedDomainRecord as record } from
 import { planPixelFrameV1, readPixelFrameV1, type PixelFrameDescriptorV1 } from './imaging/pixel-frame-contract-v1.ts';
 import type { VideoLuminanceRangeMaskNodeV1, VideoMaskMatteGraphV1 } from './video-mask-matte-v24.ts';
 
+const SRGB_BYTE_TO_LINEAR = Float64Array.from({ length: 256 }, (_, byte) => {
+	const sample = byte / 255;
+	return sample <= 0.04045 ? sample / 12.92 : ((sample + 0.055) / 1.055) ** 2.4;
+});
+
 export interface VideoMaskCurrentFrameV1 {
 	readonly descriptor: Readonly<PixelFrameDescriptorV1>;
 	readonly pixels: Uint8Array<ArrayBuffer>;
@@ -54,6 +59,5 @@ export function videoMaskLuminanceRangeCoverageV1(node: Readonly<VideoLuminanceR
 }
 
 function decode(byte: number, linear: boolean): number {
-	const sample = byte / 255;
-	return linear || sample <= 0.04045 ? (linear ? sample : sample / 12.92) : ((sample + 0.055) / 1.055) ** 2.4;
+	return linear ? byte / 255 : SRGB_BYTE_TO_LINEAR[byte]!;
 }

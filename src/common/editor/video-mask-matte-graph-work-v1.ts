@@ -34,6 +34,7 @@ function* evaluateNode(node: VideoMaskMatteNodeV1, graph: VideoMaskMatteGraphV1,
 	brushInputs?: ReadonlyMap<string, Readonly<BrushMaskResourceV1>>): Work {
 	if (node.kind === 'feather') return yield* feather(yield* evaluate(node.inputNodeId), width, height, node.radius, allocate);
 	if (node.kind === 'vector-path') return yield* rasterizeCubicMaskPathsWork(node.paths, node.fillRule, width, height, allocate(width * height));
+	if (node.kind === 'linear-gradient') return yield* linearGradient(node, width, height, allocate(width * height));
 	const operands: Plane[] = [];
 	if (node.kind === 'invert') operands.push(yield* evaluate(node.inputNodeId));
 	if (node.kind === 'boolean') for (const id of node.inputNodeIds) operands.push(yield* evaluate(id));
@@ -58,8 +59,7 @@ function* evaluateNode(node: VideoMaskMatteNodeV1, graph: VideoMaskMatteGraphV1,
 		const end = Math.min(output.length, start + CHUNK_PIXELS);
 		for (let index = start; index < end; index++) {
 			const x = index % width, y = Math.floor(index / width), px = (x + 0.5) / width, py = (y + 0.5) / height;
-			if (node.kind === 'linear-gradient') output[index] = gradient(node, px, py);
-			else if (node.kind === 'luminance-range') output[index] = ranges!.luminance(node, index);
+			if (node.kind === 'luminance-range') output[index] = ranges!.luminance(node, index);
 			else if (node.kind === 'color-range') output[index] = colorCoverage!(index);
 			else if (node.kind === 'radial-gradient') output[index] = radialGradient(node, px, py);
 			else if (node.kind === 'vector-shape') {
@@ -94,11 +94,21 @@ function* evaluateNode(node: VideoMaskMatteNodeV1, graph: VideoMaskMatteGraphV1,
 	return output;
 }
 
-function gradient(node: Extract<VideoMaskMatteNodeV1, { kind: 'linear-gradient' }>, x: number, y: number): number {
-	const dx = node.end.x - node.start.x, dy = node.end.y - node.start.y, scale = Math.max(Math.abs(dx), Math.abs(dy));
+function* linearGradient({ start, end }: Extract<VideoMaskMatteNodeV1, { kind: 'linear-gradient' }>,
+	width: number, height: number, output: Plane): Work {
+	const dx = end.x - start.x, dy = end.y - start.y, scale = Math.max(Math.abs(dx), Math.abs(dy));
 	const nx = dx / scale, ny = dy / scale;
-	const projection = ((x - node.start.x) * nx + (y - node.start.y) * ny) / (scale * (nx * nx + ny * ny));
-	return Math.round(Math.max(0, Math.min(1, projection)) * 255);
+	const normalization = scale * (nx * nx + ny * ny);
+	const rowsPerChunk = Math.max(1, Math.floor(CHUNK_PIXELS / width));
+	for (let y = 0; y < height; y++) {
+		const yProjection = ((y + 0.5) / height - start.y) * ny;
+		for (let x = 0; x < width; x++) {
+			const projection = (((x + 0.5) / width - start.x) * nx + yProjection) / normalization;
+			output[y * width + x] = Math.round(Math.max(0, Math.min(1, projection)) * 255);
+		}
+		if ((y + 1) % rowsPerChunk === 0 && y + 1 < height) yield;
+	}
+	return output;
 }
 
 function radialGradient(node: Extract<VideoMaskMatteNodeV1, { kind: 'radial-gradient' }>, x: number, y: number): number {
