@@ -27,6 +27,7 @@ interface EvaluatedPreviewCompositor {
 interface ExternalDisplayProjectIdentity {
 	readonly id: string;
 	readonly revision: number;
+	readonly primarySequenceId?: string | undefined;
 }
 
 interface PublisherState {
@@ -81,13 +82,14 @@ export function publishEvaluatedVideoPreviewFrame(
 		const rgbaSha256 = bytesToHex(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', evaluated.rgba)));
 		const current = currentProject();
 		if (store.externalDisplayTarget() !== displayTarget || current?.id !== project.id
-			|| current.revision !== project.revision) return;
+			|| current.revision !== project.revision || current.primarySequenceId !== project.primarySequenceId) return;
 		const evaluationFingerprint = bytesToHex(sha256(new TextEncoder().encode(
 			canonicalizeNativeMediaSummaryValue({
 				schemaVersion: 1,
 				kind: 'framescaper-evaluated-video-preview-frame',
 				projectId: project.id,
 				projectRevision: project.revision,
+				...(project.primarySequenceId === undefined ? {} : { sequenceId: project.primarySequenceId }),
 				timelineFrame,
 				width: evaluated.width,
 				height: evaluated.height,
@@ -150,7 +152,7 @@ function projectIdentity(value: unknown): ExternalDisplayProjectIdentity {
 		|| !Number.isSafeInteger(project.revision) || Number(project.revision) < 0) {
 		throw new TypeError('External display publication requires an exact project identity.');
 	}
-	return Object.freeze({ id: project.id, revision: Number(project.revision) });
+	return Object.freeze({ id: project.id, revision: Number(project.revision), primarySequenceId: project.primarySequenceId });
 }
 
 function frame(value: unknown): number {

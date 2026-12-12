@@ -151,3 +151,29 @@ function fakeBridge(
 function turn(): Promise<void> {
 	return new Promise((resolve) => setImmediate(resolve));
 }
+
+test('changing the focused sequence retires pending clean-display pixels from the same project revision', async context => {
+	const presented: Readonly<Record<string, unknown>>[] = [];
+	const bridge = fakeBridge('display-2', async request => {
+		presented.push(request as Readonly<Record<string, unknown>>);
+		return { displays: [DISPLAY], activeDisplayId: 'display-2' };
+	});
+	await framescaperNativeServicesStoreFor(bridge).refresh();
+	const hashing = deferred<ArrayBuffer>();
+	context.mock.method(globalThis.crypto.subtle, 'digest', () => hashing.promise);
+	let project = { id: 'programme', revision: 8, primarySequenceId: 'titles' };
+	let rgba = Uint8Array.of(255, 0, 0, 255);
+	const submit = () => publishEvaluatedVideoPreviewFrame({
+		compositor: { captureEvaluatedRgba: () => ({ width: 1, height: 1, rgba }) },
+		project, currentProject: () => project, timelineFrame: 0,
+	}, { resolveBridge: () => bridge });
+	assert.equal(submit(), true);
+	project = { ...project, primarySequenceId: 'interview' };
+	hashing.resolve(new ArrayBuffer(32));
+	await turn();
+	assert.equal(presented.length, 0, 'the titles pixels belong to the previous sequence');
+	rgba = Uint8Array.of(0, 255, 0, 255);
+	assert.equal(submit(), true);
+	await waitFor(() => presented.length === 1, 'interview picture on the clean display');
+	assert.equal(presented[0]?.rgba, rgba);
+});

@@ -12,7 +12,9 @@ import { framescaperSelectedFreezeCaptureFinishingFor } from '../src/framescaper
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { ReactTestElement } from './helpers/react-test-dom.ts';
 import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture.tsx';
-import { deferred, remainsPending, settle } from './helpers/async-test-control.ts';
+import { framescaperNativeServicesStoreFor } from '../src/common/editor/ui/framescaper-native-services-bridge.ts';
+import { createRound7ExternalDisplayNativeFixture } from './helpers/round7-external-display-native-fixture.ts';
+import { deferred, remainsPending, settle, waitFor } from './helpers/async-test-control.ts';
 
 const frame = { layers: [], adjustments: [], activeFreezeNodeIds: [], availablePresetIds: [],
 	ledger: { requestedNodeIds: [], consumedNodeIds: [], omittedNodeIds: [] } };
@@ -22,6 +24,7 @@ async function mountedHeldPanel(create?: ProductVideoVisualPreviewRuntime['creat
 	project?: Readonly<Record<string, unknown>>;
 	stopped?: boolean;
 	pixel?: () => number;
+	failDraw?: () => boolean;
 }> = {}) {
 	const held = deferred<void>(), cleanup = deferred<void>(); let signal: AbortSignal | undefined, reads = 0, deletes = 0;
 	const controller = { actions: {}, engine: { sampleRate: 48_000, getPositionFrames: () => 0 },
@@ -38,6 +41,7 @@ async function mountedHeldPanel(create?: ProductVideoVisualPreviewRuntime['creat
 		if (key === 'FRAMEBUFFER_COMPLETE') return 0x8CD5;
 		return (...args: unknown[]) => {
 			if (key === 'deleteProgram') deletes++;
+			if (key === 'clear' && options.failDraw?.()) throw new Error('The preview draw failed.');
 			if (key === 'checkFramebufferStatus') return 0x8CD5;
 			const target = args.at(-1);
 			if (key === 'readPixels' && target instanceof Uint8Array) target.fill(options.pixel?.() ?? 0);
@@ -72,6 +76,34 @@ test('the actual playing Panel passes its native coordinator signal to the resou
 	const fixture = await mountedHeldPanel();
 	try { assert.equal(fixture.reads(), 1); assert.ok(fixture.signal() instanceof AbortSignal); }
 	finally { await fixture.restore(); }
+});
+
+test('the clean display receives no readback for a failed preview draw', async () => {
+	const native = createRound7ExternalDisplayNativeFixture();
+	const priorBridge = Object.getOwnPropertyDescriptor(globalThis, 'framescaperDesktop');
+	Object.defineProperty(globalThis, 'framescaperDesktop', { configurable: true, value: { v1: { nativeServices: native.bridge } } });
+	let fixture: Awaited<ReturnType<typeof mountedHeldPanel>> | undefined;
+	let failDraw = false;
+	let readbacks = 0;
+	try {
+		await native.bridge.setExternalDisplay({ displayId: 'display-2' });
+		await framescaperNativeServicesStoreFor(native.bridge).refresh();
+		fixture = await mountedHeldPanel(async () => ({
+			exactPlaying: true, resolve: () => frame, resolveTransitionWeight: () => null, dispose() {},
+			async renderExact() { return { frame, layers: [], renderedEffectIds: [] }; },
+		}), { pixel: () => { readbacks++; return 63; }, failDraw: () => failDraw });
+		await waitFor(() => native.settlements.length === 1, 'a successful native display frame');
+		assert.equal(readbacks, 1);
+		assert.equal(native.frames.length, 1);
+		failDraw = true;
+		await fixture.flush();
+		assert.equal(readbacks, 1, 'the previous framebuffer may not be read as a successfully rendered frame');
+		assert.equal(native.frames.length, 1);
+	} finally {
+		await fixture?.restore();
+		if (priorBridge) Object.defineProperty(globalThis, 'framescaperDesktop', priorBridge); else Reflect.deleteProperty(globalThis, 'framescaperDesktop');
+		await native.dispose();
+	}
 });
 
 function freezeProject(id: string, revision: number) {

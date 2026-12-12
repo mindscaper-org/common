@@ -300,7 +300,7 @@ export default function VideoPreviewPanel({ controller, snapshot, copy, run }) {
 				previewRootRef.current.dataset.videoPreviewEvaluatedTimelineSample = String(timelineFrame);
 			}
 			try {
-				publishEvaluatedVideoPreviewFrame({
+				if (report.rendererStatus !== 'failed') publishEvaluatedVideoPreviewFrame({
 					compositor, project, timelineFrame,
 					currentProject: () => compositorRef.current === compositor ? freezeCaptureProjectRef.current : null,
 					requestFrame: requestProductVisualFrameRef.current,
