@@ -85,6 +85,8 @@ export function ExportDialog({
 	const [mappingOpen, setMappingOpen] = useState(false);
 	const [editingSampleRate, setEditingSampleRate] = useState(false);
 	const projectIdentity = exportDialogProjectIdentity(snapshot.project);
+	const projectSession = editorProjectEditSessionKey(controller, projectIdentity);
+	const ownsProjectSession = () => editorProjectEditSessionKey(controller, projectIdentity) === projectSession;
 	const ownsClipRange = (id) => !clipExportRequest || clipExportRequest.projectSession === editorProjectEditSessionKey(controller, id);
 	const clipExportCurrent = ownsClipRange(projectIdentity);
 	const clipRange = clipExportCurrent ? clipExportRequest?.range : null;
@@ -92,18 +94,20 @@ export function ExportDialog({
 		[clipRange, snapshot.project, snapshot.selectedClipId]);
 	const selectionProject = useMemo(() => selectionRange ? { ...snapshot.project, selection: selectionRange } : snapshot.project,
 		[selectionRange, snapshot.project]);
-	const settingsProjectIdentity = useRef(projectIdentity);
+	const settingsProjectSession = useRef(projectSession);
 	const [settings, setSettings] = useState(() => createExportDialogInitialSettings(snapshot.project, clipRange ? 'selection' : undefined));
 	const [error, setError] = usePresentationFeedback(copy);
 	const [presetId, setPresetId] = useState('');
 	const [presetName, setPresetName] = useState('');
 	const operationOwner = useMemo(
-		() => ({ controller, isOpen, projectIdentity, clipExportCurrent }),
-		[controller, isOpen, projectIdentity, clipExportCurrent],
+		() => ({ controller, isOpen, projectSession, clipExportCurrent }),
+		[controller, isOpen, projectSession, clipExportCurrent],
 	);
 	const currentOperationOwner = useRef(operationOwner);
 	const graphic = useGraphicWatermarkSelection(operationOwner);
-	const submission = useExportDialogSubmission(operationOwner, (cause) => setError(feedbackFailure(cause)));
+	const submission = useExportDialogSubmission(operationOwner, (cause) => {
+		if (ownsProjectSession()) setError(feedbackFailure(cause));
+	});
 	const downloadRef = useRef(null);
 	const startedDownloadUrl = useRef(snapshot.export?.output?.url || null);
 	currentOperationOwner.current = operationOwner;
@@ -124,7 +128,7 @@ export function ExportDialog({
 		controller, settings, presetId, presetName, presetKind, desktop, projectChannelCount,
 		projectSampleRate: snapshot.project?.sampleRate,
 		setSettings, setPresetId, setPresetName,
-		isCurrent: () => currentOperationOwner.current === operationOwner,
+		isCurrent: () => currentOperationOwner.current === operationOwner && ownsProjectSession(),
 	});
 	const hasSelection = Boolean(selectionRange);
 	const hasLoop = Boolean(snapshot.project?.loop?.enabled);
@@ -166,15 +170,15 @@ export function ExportDialog({
 	}, [operationOwner, setError]);
 
 	useEffect(() => {
-		if (settingsProjectIdentity.current === projectIdentity) return;
-		settingsProjectIdentity.current = projectIdentity;
+		if (settingsProjectSession.current === projectSession) return;
+		settingsProjectSession.current = projectSession;
 		setSettings(createExportDialogInitialSettings(snapshot.project));
 		setError('');
 		setPresetId('');
 		setPresetName('');
 		setMappingOpen(false);
 		setEditingSampleRate(false);
-	}, [projectIdentity, snapshot.project, setError]);
+	}, [projectSession, snapshot.project, setError]);
 
 
 	useEffect(() => {
@@ -249,7 +253,7 @@ export function ExportDialog({
 	});
 	const metadataAvailable = exportDialogMetadataAvailable(settings.format, desktop);
 	const start = () => submission.start(() => {
-		if (clipExportRequest && !ownsClipRange(controller.getSnapshot().project?.id)) return;
+		if (!ownsProjectSession() || (clipExportRequest && !ownsClipRange(controller.getSnapshot().project?.id))) return;
 		setError('');
 		if (desktopFormatRefusal) throw new Error(desktopFormatRefusal);
 		const admittedSettings = normalizeExportDialogAudioSettings(settings, desktop, projectChannelCount);
@@ -367,12 +371,12 @@ export function ExportDialog({
 		>
 			<div className="audio-editor-export-dialog__body">
 				<ExportPresetSection
-					key={projectIdentity}
+					key={projectSession}
 					copy={copy}
 					presets={presets}
 					selectedId={presetId}
 					disabled={settingsDisabled || blocked}
-					resetKey={projectIdentity}
+					resetKey={projectSession}
 					unsaved={Boolean(presetId) && (previewPresetSettings === null || !samePresetParams(
 						previewPresetSettings,
 						previewPresetSettingsFromPreset(presets.find((preset) => preset.id === presetId), {
@@ -380,7 +384,7 @@ export function ExportDialog({
 							currentFormat: settings.format, adm: settings.adm,
 						}),
 					))}
-					onError={(cause) => currentOperationOwner.current === operationOwner && setError(
+					onError={(cause) => currentOperationOwner.current === operationOwner && ownsProjectSession() && setError(
 						cause == null ? '' : (cause instanceof Error ? cause.message : String(cause)),
 					)}
 					{...presetActions}
