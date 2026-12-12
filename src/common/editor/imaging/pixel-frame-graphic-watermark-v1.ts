@@ -19,7 +19,7 @@ const GRAPHIC_PROFILES = Object.freeze([Object.freeze({ sampleFormat: 'unorm8' a
 const SOURCE_PROFILES = Object.freeze([...GRAPHIC_PROFILES,
 	Object.freeze({ sampleFormat: 'unorm8' as const, primaries: 'bt709' as const, transfer: 'bt709' as const })]);
 const BUFFER_SIZE = Object.getOwnPropertyDescriptor(ArrayBuffer.prototype, 'byteLength')!.get!;
-const COPY_BYTES = 65_536, TILE_PIXELS = 1024, MAXIMUM_WORKING_BYTES = 268_435_456;
+const FIRST_COPY_BYTES = 65_536, COPY_BYTES = 1_048_576, TILE_PIXELS = 1024, MAXIMUM_WORKING_BYTES = 268_435_456;
 const yieldTask = () => new Promise<void>(resolve => { setTimeout(resolve, 0); });
 
 /** Output-only normal blending in linear light, using the same span as Frame
@@ -61,8 +61,11 @@ export async function withGraphicWatermarkPixelFrameV1<Result>(value: unknown,
 	checkSource();
 	const pixels = new Uint8Array(source.pixels.byteLength), outputBuffer = pixels.buffer;
 	try {
-		for (let start = 0; start < pixels.length; start += COPY_BYTES) {
-			checkSource(); const end = Math.min(pixels.length, start + COPY_BYTES); pixels.set(source.pixels.subarray(start, end), start);
+		for (let start = 0; start < pixels.length;) {
+			// Yield early for pending cancellation, then amortize timers across the copy.
+			checkSource(); const end = Math.min(pixels.length, start + (start === 0 ? FIRST_COPY_BYTES : COPY_BYTES));
+			pixels.set(source.pixels.subarray(start, end), start);
+			start = end;
 			if (end < pixels.length) { await yieldTask(); checkSource(); }
 		}
 		if (place.opacity !== 0) await withExportResizedPixelFrameV1({ frame: graphic, sizing, quality: 'bilinear', signal }, async resized => {

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { withGraphicWatermarkPixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-graphic-watermark-v1.ts';
 import { deferred } from './helpers/async-test-control.ts';
@@ -97,6 +98,33 @@ test('queued cancellation interrupts bounded task work before output delivery', 
 		placement, signal: stop.signal }, () => assert.fail('cancelled delivery'), options), error => Object.is(error, reason)); }
 	finally { clearTimeout(timer); }
 	assert.deepEqual(source, before);
+});
+
+test('a 1080p watermark keeps identical pixels without one timer per small backdrop copy', async context => {
+	const width = 1_920, height = 1_080, markSize = 58;
+	const pixels = new Uint8Array(width * height * 4);
+	for (let offset = 0; offset < pixels.length; offset += 4) pixels.set([0, 0, 255, 255], offset);
+	const expected = pixels.slice();
+	for (let y = height - markSize; y < height; y++) {
+		for (let x = width - markSize; x < width; x++) expected.set([188, 0, 187, 255], (y * width + x) * 4);
+	}
+	const digest = (value: Uint8Array | Uint8ClampedArray) => createHash('sha256').update(value).digest('hex');
+	const expectedDigest = digest(expected), sourceDigest = digest(pixels);
+	const original = globalThis.setTimeout;
+	let yields = 0;
+	globalThis.setTimeout = ((...args: Parameters<typeof original>) => {
+		if (args[1] === 0) yields++;
+		return Reflect.apply(original, globalThis, args) as ReturnType<typeof original>;
+	}) as typeof original;
+	try {
+		await withGraphicWatermarkPixelFrameV1({ frame: frame(width, height, pixels), graphic: request().graphic,
+			placement: { ...placement, widthFraction: markSize / width } }, output => {
+			assert.equal(digest(output.pixels), expectedDigest);
+		}, options);
+	} finally { globalThis.setTimeout = original; }
+	assert.equal(digest(pixels), sourceDigest);
+	context.diagnostic(`${yields} task yields for one exact 1080p marked picture`);
+	assert.ok(yields <= 16, `backdrop copy should need only bounded coarse yields, got ${yields}`);
 });
 
 test('cancellation joins held consumer settlement before wiping its independent output', async () => {
