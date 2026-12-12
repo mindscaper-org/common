@@ -16,7 +16,7 @@ function fixture(
 	let settings = { autoSaving: !desktop, askBeforeClosing: true };
 	const tabs = new Map([[current.id, current]]);
 	const readOnlyIds = new Set<string>();
-	const writes: unknown[] = [], discarded: string[] = [], decisions: string[] = [];
+	const writes: unknown[] = [], discarded: string[] = [], decisions: string[] = [], errors: unknown[] = [];
 	const releasedOriginals: string[] = [];
 	const timers: Array<() => void> = [];
 	const clearedTimers = new Set<number>();
@@ -40,11 +40,11 @@ function fixture(
 		},
 		prepareOriginal: async original => ({ id: original.id, name: original.name }),
 		ask: async () => decisions.shift() as 'save' | 'discard' | 'cancel',
-		discard: async id => { discarded.push(id); tabs.delete(id); }, handleError: () => undefined,
+		discard: async id => { discarded.push(id); tabs.delete(id); }, handleError: error => { errors.push(error); },
 		restore, remember, acquireInactiveWrite, release: original => { releasedOriginals.push(original.id); },
 		schedule: callback => { timers.push(callback); return timers.length; }, clear: timer => { clearedTimers.add(timer); },
 	});
-	return { service, tabs, writes, discarded, decisions, timers, readOnlyIds, releasedOriginals,
+	return { service, tabs, writes, discarded, decisions, errors, timers, readOnlyIds, releasedOriginals,
 		select: (id: string) => { current = tabs.get(id)!; service.observe(); },
 		runPendingTimers: async () => {
 			for (const [index, callback] of timers.entries()) {
@@ -74,6 +74,29 @@ test('automatic file saving is opt in on desktop and uses a retained destination
 	f.setAuto(true); f.edit(); f.timers.at(-1)!(); await f.service.drain();
 	assert.equal(f.writes.length, 1); assert.equal(await f.service.hasChanges(f.getProject()), false);
 });
+test('turning off file autosaving stops a staged file write before it commits', async () => {
+	const f = fixture();
+	const fileHandle = { createWritable() {} };
+	const staged = deferred<void>();
+	const commit = deferred<void>();
+	await f.service.opened(f.getProject(), { fileHandle });
+	f.setBeforeCommit(() => { staged.resolve(); return commit.promise; });
+	f.setAuto(true);
+	f.edit();
+	const writing = f.runPendingTimers();
+	await staged.promise;
+	f.setAuto(false);
+	commit.resolve();
+	await writing;
+
+	assert.deepEqual(f.writes, []);
+	assert.deepEqual(f.errors, []);
+	assert.equal(await f.service.hasChanges(f.getProject()), true);
+	assert.equal(await f.service.save(), true);
+	assert.deepEqual(f.writes, [fileHandle]);
+	assert.equal(await f.service.hasChanges(f.getProject()), false);
+});
+
 test('automatic file saving reuses the content fingerprint that admitted the exact write', async t => {
 	const persisted: string[] = [];
 	const f = fixture(true, undefined, (_id, _target, baseline) => { persisted.push(baseline); });

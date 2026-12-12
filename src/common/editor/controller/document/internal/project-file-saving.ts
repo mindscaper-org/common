@@ -127,7 +127,9 @@ export function createProjectFileSaving<Project extends FileSavingProject>(d: De
 		const lease = d.getProject()?.id === project.id ? undefined : await d.acquireInactiveWrite?.(project.id);
 		if (lease === null) return false;
 		const ownsDestination = () => !disposed && entries.get(project.id) === entry;
+		const disabled = new DOMException('Automatic project file saving is disabled.', 'AbortError');
 		const assertWritable = () => {
+			if (!explicit && !d.getPreferences().autoSaving) throw disabled;
 			const ownsWriter = lease ? !lease.readOnly : !d.acquireInactiveWrite || d.getProject()?.id === project.id;
 			if (!ownsWriter || !ownsDestination() || !d.isProjectWritable(project.id)) {
 				throw new DOMException('The project lost write access before the file could be saved.', 'AbortError');
@@ -145,6 +147,9 @@ export function createProjectFileSaving<Project extends FileSavingProject>(d: De
 				await saved(project, result as ProjectFileTarget, nextBaseline);
 			} else await releaseCopyTarget(result);
 			return true;
+		} catch (error) {
+			if (error === disabled) return false;
+			throw error;
 		} finally { if (lease) await releaseProjectFileWriteLease(lease); }
 	}
 	function observe(): void {
