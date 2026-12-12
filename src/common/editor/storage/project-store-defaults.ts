@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import type { FileSizeWarningOptions } from '../controller/shared/file-size-warning.ts';
+import { assertProjectDuplicationSource } from './project-duplication.ts';
 
 export function createProjectStoreId(prefix: string): string {
 	if (globalThis.crypto?.randomUUID) return `${prefix}-${globalThis.crypto.randomUUID()}`;
@@ -33,15 +34,18 @@ interface ProjectDuplicationStore<Result> {
 export function duplicateStoreProject<Result>(
 	store: ProjectDuplicationStore<Result>,
 	projectId: string,
-	{ id, title, ...warningOptions }: Readonly<{ id?: string; title?: unknown }> & FileSizeWarningOptions = {},
+	{ id, title, expectedSource, ...warningOptions }: Readonly<{ id?: string; title?: unknown; expectedSource?: unknown }> & FileSizeWarningOptions = {},
 ): Promise<Result> {
 	const repository = store.projectRepository as Readonly<{
 		loadProjectForDuplication?(projectId: string): Promise<unknown>;
 	}>;
 	return store.linkedOriginalStoreService.duplicateProject({
-		loadProject: (requestedId) => typeof repository.loadProjectForDuplication === 'function'
-			? repository.loadProjectForDuplication(requestedId)
-			: store.loadProject(requestedId),
+		loadProject: async (requestedId) => {
+			const source = await (typeof repository.loadProjectForDuplication === 'function'
+				? repository.loadProjectForDuplication(requestedId) : store.loadProject(requestedId));
+			if (source) assertProjectDuplicationSource(expectedSource, source);
+			return source;
+		},
 		listProjects: () => store.listProjects(),
 		createProjectIfAbsent: (project) => store.createProjectIfAbsent(project, warningOptions),
 	}, {

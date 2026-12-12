@@ -221,8 +221,10 @@ export function createProjectAdminService<
 			if (state.disposed || getProject() !== project) throw new DOMException('The project changed during duplication.', 'AbortError');
 			if (generation) projectGeneration.assertCurrent?.(generation);
 		};
-		const duplicated = await store.duplicateProject(project.id, { title, confirmFileSizeWarning: runtime.confirmFileSizeWarning,
-			assertCurrent: assertOrigin });
+		const duplicated = await store.duplicateProject(project.id, {
+			title, confirmFileSizeWarning: runtime.confirmFileSizeWarning, assertCurrent: assertOrigin,
+			...(store.supportsExactDuplicationSource ? { expectedSource: projectSaveService.getPersistedSnapshot?.(project.id) ?? project } : {}),
+		});
 		try {
 			await persistSetting(recordingRoutingSettingKey(duplicated.id), recordingRouting, { policy: 'required' });
 		} catch (error) {

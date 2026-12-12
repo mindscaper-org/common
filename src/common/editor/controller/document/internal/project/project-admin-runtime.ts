@@ -146,6 +146,7 @@ export interface ProjectAdminServiceRuntime<
 	stopProjectBinPreview(options: Readonly<{ dispose: true }>): Awaitable<unknown>;
 	stopRecording(): Awaitable<unknown>;
 	readonly store: Readonly<DeletedProjectClipboardStore & {
+		readonly supportsExactDuplicationSource?: true;
 		listProjects(): Awaitable<readonly AdminProject[]>;
 		prepareProjectHandoff?(project: Project): Awaitable<unknown>;
 		saveProject(project: Project, options: Readonly<{
@@ -155,7 +156,9 @@ export interface ProjectAdminServiceRuntime<
 			expected: Project, project: Project, writeFence: string,
 			options: Readonly<{ protectedLinkedOriginalSourceReferences: readonly ProjectLinkedOriginalSourceReference[] }>,
 		): Promise<unknown | null>;
-		duplicateProject(projectId: string, options: Readonly<{ title: string; confirmFileSizeWarning?: FileSizeWarningConfirmation; assertCurrent?: () => void }>): Awaitable<AdminProject>;
+		duplicateProject(projectId: string, options: Readonly<{
+			title: string; expectedSource?: Project; confirmFileSizeWarning?: FileSizeWarningConfirmation; assertCurrent?: () => void;
+		}>): Awaitable<AdminProject>;
 		deleteProject(projectId: string): Awaitable<unknown>;
 		deleteProjectSnapshot?(project: Project): Awaitable<boolean>;
 		deleteProjectIfCurrent?(project: AdminProject): Awaitable<boolean>;

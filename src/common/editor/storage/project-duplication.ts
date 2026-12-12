@@ -8,6 +8,7 @@ import type { LinkedOriginalSource } from './linked-original-resolver.ts';
 import type { LinkedVideoOriginalSource } from './linked-video-original-resolver.ts';
 import type { ProjectDocument } from './project-repository.ts';
 import { createProjectCopyDocument } from './project-copy-document.ts';
+import { sameProjectSnapshot } from './project-snapshot-equality.ts';
 
 const MAXIMUM_REACHABLE_SOURCE_COUNT = SCAPE_ARCHIVE_LIMITS.maximumEntryCount - 2;
 
@@ -39,6 +40,12 @@ export interface ProjectDuplicationRequest {
 	readonly copyProjectId: string;
 	readonly title?: unknown;
 	readonly timestamp: string;
+}
+
+export function assertProjectDuplicationSource(expected: unknown, source: unknown): void {
+	if (expected !== undefined && !sameProjectSnapshot(expected, source)) {
+		throw new DOMException('The project duplication source changed before copying.', 'AbortError');
+	}
 }
 
 /** A duplicate may exist locally or remotely, so exact aliases must be retained for recovery. */
