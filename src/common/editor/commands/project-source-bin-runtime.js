@@ -350,9 +350,11 @@ function replaceProjectBinMedia(project, command) {
 		if (reduction > 0) recordReplacementContraction(owners ??= mediaClipOwnerIndex(project.tracks), clip, reduction, removedDurationsByTrack);
 		return [next];
 	});
-	for (const track of project.tracks) {
-		if (!Array.isArray(track.clipIds)) continue;
-		track.clipIds = track.clipIds.filter((clipId) => !removedTimelineIds.has(clipId));
+	if (removedTimelineIds.size) {
+		for (const track of project.tracks) {
+			if (!Array.isArray(track.clipIds)) continue;
+			track.clipIds = track.clipIds.filter((clipId) => !removedTimelineIds.has(clipId));
+		}
 	}
 
 	projectBin.clips = projectBin.clips.flatMap((clip) => {

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createProjectSourceBinRuntimeHandlers } from '../src/common/editor/commands/project-source-bin-runtime.js';
 import { createMidiTrack } from '../src/common/editor/midi-factory.ts';
-import { commandFixture, countPropertyReads } from './helpers/round3-command-fixtures.ts';
+import { commandFixture, countArrayReads, countPropertyReads } from './helpers/round3-command-fixtures.ts';
 
 const handlers = createProjectSourceBinRuntimeHandlers(() => undefined);
 
@@ -52,4 +52,34 @@ void test('bin move preserves one-hop selection and authored item order', () => 
 	assert.deepEqual(project.clips.map(clip => clip.id), ['clip-2', 'clip-3']);
 	assert.equal(project.projectBin.clips[1]!.binItemId, 'clip-1');
 
+});
+
+void test('replacing media without dropping a clip leaves timeline track assignments intact', (context) => {
+	const clipCount = 2_400;
+	const project = commandFixture(clipCount, 24);
+	const source = project.sources[0]!;
+	const other = { ...source, id: 'unaffected', storageKey: 'unaffected' };
+	const replacement = { ...source, id: 'replacement', storageKey: 'replacement' };
+	project.sources.push(other, replacement);
+	for (const clip of project.clips.slice(1)) clip.sourceId = other.id;
+	const bin = { ...project.clips[0]!, id: 'bin-clip', binItemId: 'original-item' };
+	project.projectBin.clips.push(bin);
+	const trackMembership = project.tracks.map((track) => {
+		const membership = countArrayReads(track.clipIds);
+		track.clipIds = membership.array;
+		return membership;
+	});
+	handlers['project-bin/replace-media'](project, {
+		clipId: bin.id,
+		replacements: [{ oldSourceId: source.id, newSourceId: replacement.id }],
+		templates: [{ ...bin, id: 'template', sourceId: replacement.id, binItemId: 'replacement-item' }],
+		shortfallMode: 'keep-spacing',
+	});
+	assert.equal(project.clips.length, clipCount);
+	assert.equal(project.clips[0]?.sourceId, replacement.id);
+	assert.equal(project.projectBin.clips[0]?.sourceId, replacement.id);
+	const visits = trackMembership.reduce((total, membership) => total + membership.reads(), 0);
+	context.diagnostic(`${String(visits)} track membership reads for ${String(clipCount)} retained clips`);
+	assert.equal(visits, 0);
+	for (const [index, track] of project.tracks.entries()) assert.equal(track.clipIds, trackMembership[index]?.array);
 });
