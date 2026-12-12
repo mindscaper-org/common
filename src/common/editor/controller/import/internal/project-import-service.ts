@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import {
+	linkedOriginalLocatorReferencesFromImportOptions,
 	normalizeProjectImportOptions,
 	normalizeProjectImportTimelineStartFrame,
 } from './project-import-options.ts';
@@ -50,16 +51,33 @@ export function createProjectImportService(
 		)).catch((error: unknown) => { servicePromise = null; throw error; });
 		return servicePromise;
 	};
+	async function runWithImportRuntime<Result>(
+		assertDestinationCurrent: (() => void) | null,
+		options: unknown,
+		importMedia: (loaded: ProjectImportServiceRuntime) => Promise<Result>,
+	): Promise<Result> {
+		let loaded: ProjectImportServiceRuntime;
+		try {
+			loaded = await service();
+			assertDestinationCurrent?.();
+		} catch (error) {
+			const references = linkedOriginalLocatorReferencesFromImportOptions(options);
+			if (!references.length) throw error;
+			const { linkedImportErrorAfterRelease, releaseUnusedLinkedImportLocator } = await import('./linked-media/linked-import-locator-release.ts');
+			throw await linkedImportErrorAfterRelease(error, references,
+				reference => releaseUnusedLinkedImportLocator(runtime.store, reference),
+				'Import startup and linked-original locator cleanup both failed.');
+		}
+		return importMedia(loaded);
+	}
 	const importFile: ProjectImportServiceRuntime['importFile'] = async (
 		file, options, assertRequestedProjectCurrent,
 	) => {
 		const assertDestinationCurrent = captureDestination();
-		const loaded = await service();
-		assertDestinationCurrent();
-		return loaded.importFile(file, options, () => {
+		return runWithImportRuntime(assertDestinationCurrent, options, loaded => loaded.importFile(file, options, () => {
 			assertDestinationCurrent();
 			assertRequestedProjectCurrent?.();
-		});
+		}));
 	};
 	const importFiles = async (
 		fileList: ImportFilesArguments[0],
@@ -70,9 +88,8 @@ export function createProjectImportService(
 		if (files.length && !runtime.editingBlocked()) {
 			setLocalizedStatus(runtime.setStatus, runtime.copy, 'importing');
 		}
-		const loaded = await service();
-		assertDestinationCurrent?.();
-		return loaded.importFiles(files, requestedOptions, true, assertDestinationCurrent ?? undefined);
+		return runWithImportRuntime(assertDestinationCurrent, requestedOptions,
+			loaded => loaded.importFiles(files, requestedOptions, true, assertDestinationCurrent ?? undefined));
 	};
 	const importReplacementFile = async (
 		file: unknown, signal: AbortSignal, onImported: Parameters<ProjectImportServiceRuntime['importReplacementFile']>[3],

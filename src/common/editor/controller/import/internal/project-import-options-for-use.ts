@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { normalizeSourceProvenance } from '../../../source-provenance.ts';
+import { linkedImportErrorAfterRelease } from './linked-media/linked-import-locator-release.ts';
 import {
 	freezeProjectImportOptions,
 	isNormalizedProjectImportOptions,
@@ -35,27 +36,7 @@ export async function normalizeProjectImportOptionsForUse(
 			),
 		}, Boolean(normalized.timelineStartExplicit));
 	} catch (error) {
-		if (locatorReferences.length) {
-			const cleanupErrors: unknown[] = [];
-			try {
-				for (const reference of locatorReferences) {
-					try {
-						await releaseLocator(reference);
-					} catch (cleanupError) {
-						cleanupErrors.push(cleanupError);
-					}
-				}
-			} catch (cleanupError) {
-				cleanupErrors.push(cleanupError);
-			}
-			if (cleanupErrors.length) {
-				throw new AggregateError(
-					[error, ...cleanupErrors],
-					'Import option validation and linked-original locator cleanup both failed.',
-					{ cause: error },
-				);
-			}
-		}
-		throw error;
+		throw await linkedImportErrorAfterRelease(error, locatorReferences, releaseLocator,
+			'Import option validation and linked-original locator cleanup both failed.');
 	}
 }

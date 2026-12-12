@@ -31,6 +31,7 @@ import { createIncrementalPcmImporter } from './incremental-wav-import-service.t
 import { persistDecodedAudioImport } from './decoded-audio-import-persistence.ts';
 import { createLegacyAudacityProjectImport } from './legacy-audacity-project-import.ts';
 import { createLinkedAudioImportAdmission } from './linked-media/linked-audio-import-admission.ts';
+import { releaseUnusedLinkedImportLocator } from './linked-media/linked-import-locator-release.ts';
 import { createLinkedPcmImporter } from './linked-media/linked-wav-import-service.ts';
 import { persistDecodedLegacyAupProject } from './legacy-aup-project-persistence.ts';
 import { assertSingleLegacyAupProject } from './legacy-aup-batch-admission.ts';
@@ -68,6 +69,8 @@ export function createProjectImportServiceRuntime(runtime: ProjectImportRuntime)
 		streamWavBlobPcm, stripExtension, switchProject, warnEnvelope,
 		taskProgress,
 	} = runtime;
+	const releaseLinkedOriginalLocator = (reference: LinkedOriginalImportLocatorReference) =>
+		releaseUnusedLinkedImportLocator(store, reference);
 	const importResultWithWarnings = createImportResultWithWarnings(copy);
 	const importIncrementalPcm = createIncrementalPcmImporter({
 		scheduleAudioDerivatives: runtime.scheduleAudioDerivatives,
@@ -204,18 +207,6 @@ export function createProjectImportServiceRuntime(runtime: ProjectImportRuntime)
 			releaseLinkedOriginalLocator,
 		);
 	}
-	async function releaseLinkedOriginalLocator(reference: LinkedOriginalImportLocatorReference) {
-		const { kind, locatorId, locatorRevision } = reference;
-		const locator = Object.freeze({ locatorId, locatorRevision });
-		if (kind === 'video') return releaseLinkedVideoLocator(locator);
-		const released = await store.releaseLinkedOriginalLocator({ ...reference, kind: 'audio' });
-		if (released === false) throw new Error('The unused linked-audio locator was not released.');
-	}
-	async function releaseLinkedVideoLocator(reference: RuntimeValue) {
-		const released = await store.releaseLinkedVideoOriginalLocator(reference);
-		if (released === false) throw new Error('The unused linked-video locator was not released.');
-	}
-
 	async function rejectLinkedVideoLocator(locatorId: RuntimeValue): Promise<never> {
 		const reference = linkedVideoLocatorReferenceFromImportOptions({
 			linkedVideoLocatorId: locatorId?.locatorId,

@@ -167,6 +167,42 @@ test('project import execution loads once while option normalization stays synch
 	assert.equal(creations, 1);
 });
 
+for (const kind of ['audio', 'video'] as const) test(`retiring a linked ${kind} import during first-use loading releases its unused locator`, async () => {
+	const ready = deferred<Awaited<ReturnType<ProjectImportServiceRuntimeLoader>>>();
+	const fixture = createFixture();
+	const locator = { locatorId: 'locator_0000000000000001', locatorRevision: 'revision_0000000000000001' };
+	const releases: unknown[] = [];
+	let admissions = 0;
+	const runtime = {
+		...fixture.runtime,
+		store: { ...fixture.runtime.store,
+			async releaseLinkedOriginalLocator(reference: unknown) { releases.push(reference); return true; },
+			async releaseLinkedVideoOriginalLocator(reference: unknown) { releases.push(reference); return true; },
+		},
+	};
+	const loader: ProjectImportServiceRuntimeLoader = async () => ready.promise;
+	const service = createProductionProjectImportService(runtime as unknown as Parameters<typeof createProductionProjectImportService>[0], loader);
+	const options = kind === 'audio'
+		? { linkedAudioLocatorId: locator.locatorId, linkedAudioLocatorRevision: locator.locatorRevision }
+		: { linkedVideoLocatorId: locator.locatorId, linkedVideoLocatorRevision: locator.locatorRevision };
+	const input = kind === 'audio'
+		? new File([], 'source.wav', { type: 'audio/wav' })
+		: new File([], 'source.mp4', { type: 'video/mp4' });
+	const importing = service.importFiles([input], { ...options, destination: 'project-bin' });
+	fixture.setProject({ id: 'replacement', tracks: [], sources: [] });
+	const runtimeModule = await import('../src/common/editor/controller/import/internal/project-import-service-runtime.ts');
+	ready.resolve({
+		createProjectImportServiceRuntime: args => ({
+			...runtimeModule.createProjectImportServiceRuntime(args),
+			importFiles: async () => { admissions++; return undefined; },
+		}),
+	});
+
+	await assert.rejects(importing, /project changed during audio import/iu);
+	assert.equal(admissions, 0);
+	assert.deepEqual(releases, [kind === 'audio' ? { ...locator, kind } : locator]);
+});
+
 test('batch import surfaces a browser storage limit after preserving the failure summary', async () => {
 	const failure = new BrowserFileStorageError('OPFS media write', new Error('disk refused'));
 	const reported: unknown[] = [];
