@@ -7,6 +7,7 @@ import { probeVideoTiming } from '../src/common/editor/video-timing-probe.ts';
 import { registeredVideoTimingIndex } from '../src/common/editor/video-source-time.ts';
 import { createCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
 import { buildTimelineInterchangeProject } from '../src/common/editor/timeline-interchange-project.ts';
+import { parseTimelineInterchange } from '../src/common/editor/timeline-interchange-import.ts';
 import type { OwnedMediaAssetWriter } from '../src/common/editor/storage/media-asset-write-contract.ts';
 import type { TimelineInterchangeDocument } from '../src/common/editor/timeline-interchange-types.ts';
 
@@ -77,6 +78,40 @@ test('rollback releases the staging timing lease and removes only the newly publ
 	for (const finalize of value.finalizers) await finalize(false);
 	assert.equal(registeredVideoTimingIndex(source), undefined);
 	assert.deepEqual([...value.store.assets.keys()], ['camera']);
+});
+
+for (const [probeReportsClock, authoredFrameDuration, expectedHours] of [
+	[false, '1/25s', 1], [true, '1/25s', 2], [false, '1/50s', null],
+] as const) test(`FCPXML camera clock on a staged ${authoredFrameDuration} companion with probe clock=${String(probeReportsClock)}`, async () => {
+	const value = await fixture();
+	const document = parseTimelineInterchange('Camera.fcpxml', `<fcpxml version="1.10"><resources>
+		<format id="programme" frameDuration="1/25s" width="320" height="180"/>
+		<format id="camera" frameDuration="${authoredFrameDuration}" width="320" height="180"/>
+		<asset id="asset" name="Camera.mov" format="camera" start="3600s" duration="1/5s" hasVideo="1">
+			<media-rep kind="original-media" src="file:///camera/Camera.mov"/>
+		</asset></resources><library><event name="Rushes"><project name="Cut"><sequence format="programme">
+		<spine><asset-clip ref="asset" offset="0s" start="90001/25s" duration="1/25s" tcFormat="NDF"/></spine>
+		</sequence></project></event></library></fcpxml>`);
+	const reference = document.media[0]!;
+	const staged = await stageTimelineInterchangeVideo({ ...value.request, reference }, value.ports);
+	assert.ok(staged);
+	try {
+		const observed = probeReportsClock ? { ...staged, characteristics: { startTimecode: {
+			negative: false, hours: 2, minutes: 0, seconds: 0, frames: 0, dropFrame: false,
+		} } } : staged;
+		let next = 0;
+		const plan = buildTimelineInterchangeProject(document, { createStableId: prefix => `${prefix}-${++next}`, media: new Map([[reference.id, observed]]) });
+		const project = createCurrentAudioEditorProject(plan.project);
+		const source = project.sources[0]!;
+		assert.ok(source.kind === 'video');
+		const { characteristics } = source;
+		const startTimecode = characteristics && typeof characteristics === 'object' && 'startTimecode' in characteristics
+			? characteristics.startTimecode : null;
+		if (startTimecode != null) assert.ok(typeof startTimecode === 'object' && 'hours' in startTimecode);
+		assert.equal(startTimecode?.hours ?? null, expectedHours);
+		assert.equal(project.clips[0]?.sourceInFrame, 1);
+		assert.equal(project.clips[0]?.sequenceFrameCount, 1);
+	} finally { for (const finalize of value.finalizers) await finalize(false); }
 });
 
 test('unavailable exact video timing retains an offline reference without publishing guessed video', async () => {

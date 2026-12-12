@@ -14,6 +14,7 @@ import { timelineInterchangeMix } from './timeline-interchange-mix.ts';
 import { timelineInterchangeTrackTree } from './timeline-interchange-track-tree.ts';
 import { midiScoreChannels } from './midi-track-channels.ts';
 import { withMidiClipData, withMidiTrackData } from './midi-model.ts';
+import type { VideoSourceCharacteristics } from './video-source-characteristics.ts';
 
 export interface TimelineInterchangeImportOptions {
 	readonly fileName?: string;
@@ -80,6 +81,11 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 				: { mimeType: 'audio/wav', frameCount: Math.max(1, ticks(extent, { num: sourceRate, den: 1 }, 'enclosingEnd')), channelCount: item.channelIndices?.length ?? item.channelCount ?? 2, sampleFormat: 'float32' }),
 			...info, id: sourceId, ...(item.kind === 'video' ? { frameRate } : {}),
 		};
+		const characteristics = source.characteristics as VideoSourceCharacteristics | undefined;
+		if (item.kind === 'video' && item.startTimecode && item.rate && info?.frameRate != null
+			&& characteristics?.startTimecode == null && compareRationals(item.rate, frameRate) === 0) {
+			source.characteristics = { ...characteristics, startTimecode: item.startTimecode };
+		}
 		if (!info) {
 			const { startTimecode, pixelAspectRatio, width, height } = item;
 			if (item.kind === 'video' && (startTimecode || pixelAspectRatio)) source.characteristics = {
