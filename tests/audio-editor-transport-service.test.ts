@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createTransportFixture } from './helpers/audio-editor-transport-fixture.ts';
+import { deferred } from './helpers/async-test-control.ts';
 
 import {
 	createEditorTransportService,
@@ -123,6 +124,33 @@ test('the play action owns play-at-speed once the speed slider leaves the neutra
 	assert.equal(await fixture.service.handleTransport('play'), 'played');
 	assert.equal(fixture.calls.plays, 1);
 	assert.equal(fixture.calls.playAtSpeed.length, 1);
+});
+
+test('a second Play cancels programme startup while the audio engine is waiting on its output', async () => {
+	const fixture = createTransportFixture();
+	const entered = deferred<void>();
+	const output = deferred<void>();
+	let generation = 0;
+	let scheduled = 0;
+	Object.assign(fixture.engine, {
+		async play() {
+			const request = ++generation;
+			fixture.calls.plays += 1;
+			entered.resolve();
+			await output.promise;
+			if (generation === request) scheduled += 1;
+		},
+		pause() { generation += 1; fixture.calls.pauses += 1; },
+	});
+	const first = fixture.service.handleTransport('play');
+	await entered.promise;
+	const second = fixture.service.handleTransport('play');
+	output.resolve();
+	await Promise.all([first, second]);
+	assert.deepEqual({ requested: fixture.calls.plays, cancelled: fixture.calls.pauses, scheduled },
+		{ requested: 1, cancelled: 1, scheduled: 0 });
+	await fixture.service.handleTransport('play');
+	assert.equal(scheduled, 1, 'a later explicit Play starts audible playback');
 });
 
 test('transport dispatch coordinates preview, playback, seeking, stop, loop, and record actions', async () => {

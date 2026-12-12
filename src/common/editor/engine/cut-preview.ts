@@ -53,6 +53,13 @@ interface CachedCutPreview {
 	readonly buffer: AudioBuffer;
 }
 const cachedPreviews = new WeakMap<EngineRuntimeHost, CachedCutPreview>();
+const pendingPreviews = new WeakMap<EngineRuntimeHost, AbortController>();
+
+export function cancelCutPreviewPreparation(engine: EngineRuntimeHost): void {
+	const pending = pendingPreviews.get(engine);
+	pendingPreviews.delete(engine);
+	pending?.abort();
+}
 
 export function discardCachedCutPreview(engine: EngineRuntimeHost): void { cachedPreviews.delete(engine); }
 
@@ -232,31 +239,39 @@ export const engineCutPreviewMethods = {
 		const inputs = { project, sources: this.sources, chunkSources: this.chunkSources, sourceResolver: this.sourceResolver, sampleRate: this.sampleRate };
 		const isCurrent = () => current(this, project, generation) && currentInputs(this, inputs);
 		const cached = cachedPreviews.get(this);
-		let buffer = cached && currentInputs(this, cached.inputs) && cached.start === start && cached.end === end
-			&& cached.trackId === track.id ? cached.buffer : null;
-		if (!buffer) discardCachedCutPreview(this);
-		const totalFrames = beforeFrames + afterFrames;
-		let channels: ReturnType<typeof audioBufferChannels> | null = null;
-		if (!buffer) {
-			const joinedRanges = [{ startFrame: beforeStart, endFrame: start }, { startFrame: end, endFrame: afterEnd }]
-				.filter(range => range.endFrame > range.startFrame);
-			const rendered = await this.renderMix({ startFrame: joinedRanges[0]!.startFrame, endFrame: joinedRanges.at(-1)!.endFrame,
-				joinedRanges, outputFrames: totalFrames, trackId: track.id, includeTail: false, respectMuteSolo: true });
+		const abort = new AbortController();
+		pendingPreviews.set(this, abort);
+		try {
+			let buffer = cached && currentInputs(this, cached.inputs) && cached.start === start && cached.end === end
+				&& cached.trackId === track.id ? cached.buffer : null;
+			if (!buffer) discardCachedCutPreview(this);
+			const totalFrames = beforeFrames + afterFrames;
+			let channels: ReturnType<typeof audioBufferChannels> | null = null;
+			if (!buffer) {
+				const joinedRanges = [{ startFrame: beforeStart, endFrame: start }, { startFrame: end, endFrame: afterEnd }]
+					.filter(range => range.endFrame > range.startFrame);
+				const rendered = await this.renderMix({ startFrame: joinedRanges[0]!.startFrame, endFrame: joinedRanges.at(-1)!.endFrame,
+					joinedRanges, outputFrames: totalFrames, trackId: track.id, includeTail: false, respectMuteSolo: true, signal: abort.signal });
+				if (!isCurrent()) return;
+				channels = audioBufferChannels(rendered);
+				if (!channels.length || channels.some(channel => channel.length !== totalFrames)) throw new RangeError('Cut preview returned an inexact joined extent.');
+			}
+			const context = await this.getAudioContext();
 			if (!isCurrent()) return;
-			channels = audioBufferChannels(rendered);
-			if (!channels.length || channels.some(channel => channel.length !== totalFrames)) throw new RangeError('Cut preview returned an inexact joined extent.');
+			await this[ENGINE_ENSURE_MASTER_LOUDNESS_METER](context);
+			if (!isCurrent()) return;
+			if (channels) {
+				buffer = context.createBuffer(channels.length, totalFrames, this.sampleRate);
+				for (const [channel, samples] of channels.entries()) buffer.getChannelData(channel).set(samples);
+				if (channels.length * totalFrames * Float32Array.BYTES_PER_ELEMENT <= MAXIMUM_CACHED_CUT_BYTES
+					&& cacheableCutPreview(this, inputs)) cachedPreviews.set(this, { inputs, start, end, trackId: track.id, buffer });
+			}
+			if (!buffer) return;
+			startJoinedPreview(this, context, { project, buffer, beforeStart, beforeFrames, afterStart: afterFrames ? end : start, totalFrames });
+		} catch (error) {
+			if (isCurrent()) throw error;
+		} finally {
+			if (pendingPreviews.get(this) === abort) pendingPreviews.delete(this);
 		}
-		const context = await this.getAudioContext();
-		if (!isCurrent()) return;
-		await this[ENGINE_ENSURE_MASTER_LOUDNESS_METER](context);
-		if (!isCurrent()) return;
-		if (channels) {
-			buffer = context.createBuffer(channels.length, totalFrames, this.sampleRate);
-			for (const [channel, samples] of channels.entries()) buffer.getChannelData(channel).set(samples);
-			if (channels.length * totalFrames * Float32Array.BYTES_PER_ELEMENT <= MAXIMUM_CACHED_CUT_BYTES
-				&& cacheableCutPreview(this, inputs)) cachedPreviews.set(this, { inputs, start, end, trackId: track.id, buffer });
-		}
-		if (!buffer) return;
-		startJoinedPreview(this, context, { project, buffer, beforeStart, beforeFrames, afterStart: afterFrames ? end : start, totalFrames });
 	},
 } satisfies EngineRuntimeMethodMap<'playCutPreview' | 'getCutPreviewSegments'>;

@@ -200,10 +200,10 @@ export function createEditorTransportService<Project extends TransportProject = 
 				cancelPlaybackCachePreparation();
 				return engine.pause();
 			}
-			if (foregroundPlayPreparation !== null && runtime.playbackCachePreparationPending()) {
+			if (foregroundPlayPreparation !== null) {
 				foregroundPlayPreparation = null;
-				cancelPlaybackCachePreparation();
-				return;
+				if (runtime.playbackCachePreparationPending()) { cancelPlaybackCachePreparation(); return; }
+				return engine.pause();
 			}
 			const snapshot = requireProject();
 			if (action === 'play-selection' && !playbackSelection()) throw createLocalizedError(Error, copy, 'timeSelectionRequired');

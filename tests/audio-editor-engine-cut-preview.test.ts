@@ -7,6 +7,7 @@ import type { EngineAudioContext, EngineRenderMixOptions } from '../src/common/e
 import type { EngineProject } from '../src/common/editor/engine/types.ts';
 import { resolveRuntimeProjectProjection } from '../src/common/editor/runtime-clip-projection.ts';
 import { createProject } from './helpers/audio-editor-runtime-harness.js';
+import { deferred } from './helpers/async-test-control.ts';
 import { MockAudioBuffer, MockAudioContext } from './helpers/mock-audio-context.js';
 
 function fixture(multipleTracks = false, contextRate = 48_000) {
@@ -75,6 +76,28 @@ test('cut preview clamps at project edges and stopping during preparation cancel
 	await pending;
 	assert.equal(engine.getState().state, 'stopped');
 	await engine.dispose();
+});
+
+test('Stop aborts a joined cut render and keeps a retired input failure out of the editor', async t => {
+	const { context, engine } = fixture();
+	t.after(async () => { await engine.dispose(); });
+	const reading = deferred<void>();
+	const render = deferred<AudioBuffer>();
+	let signal: AbortSignal | null | undefined;
+	let aborts = 0;
+	engine.renderMix = (options = {}) => {
+		signal = options.signal;
+		signal?.addEventListener('abort', () => { aborts += 1; }, { once: true });
+		reading.resolve();
+		return render.promise;
+	};
+	const pending = Promise.allSettled([engine.playCutPreview({ startFrame: 48_000, endFrame: 456_000 })]);
+	await reading.promise;
+	engine.stop();
+	render.reject(new Error('The retired source read failed.'));
+	const [outcome] = await pending;
+	assert.deepEqual({ aborted: signal?.aborted === true, aborts, result: outcome?.status, sources: context.bufferSources.length },
+		{ aborted: true, aborts: 1, result: 'fulfilled', sources: 0 });
 });
 
 test('repeating a cut preview reuses PCM until the source generation changes', async () => {

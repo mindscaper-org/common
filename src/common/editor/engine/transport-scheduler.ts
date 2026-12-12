@@ -31,7 +31,7 @@ import { observeActiveStreamCompletion, unexpectedActiveStreamAbort } from './pl
 import { suspendParallelProductionMeterSessionV21 } from './production-meter-runtime-session-v21.ts';
 import { samplePlaybackMeters } from './playback-meter-sampling.ts';
 import { roundScheduledParameterContextFrameOffset } from './scheduled-parameter-registry.ts';
-import { isCutPreviewActive, releaseCutPreview } from './cut-preview.ts';
+import { cancelCutPreviewPreparation, isCutPreviewActive, releaseCutPreview } from './cut-preview.ts';
 import { cancelProjectRefresh } from './project-refresh-state.ts';
 import { isWarmPlaybackRun, parkWarmPlaybackMixer, takeWarmPlaybackMixer, warmPlaybackMixerStart } from './warm-playback-mixer.ts';
 import {
@@ -372,6 +372,7 @@ async [ENGINE_ENSURE_MASTER_LOUDNESS_METER](context) {
 		this.scrubbing = false;
 		this.scrubNextAt = 0;
 		this.scrubGeneration += 1;
+		cancelCutPreviewPreparation(this);
 	},
 
 [ENGINE_HALT_GRAPH]() {
