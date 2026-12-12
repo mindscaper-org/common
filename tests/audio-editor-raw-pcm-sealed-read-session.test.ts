@@ -9,15 +9,18 @@ import { SourceRecordRepository } from '../src/common/editor/storage/source-reco
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 
 for (const backend of ['memory', 'indexeddb'] as const) {
-	async function fixture(context: test.TestContext) {
+	async function fixture(context: test.TestContext, sampleCount = 4) {
 		const name = `sealed-read-${backend}-${crypto.randomUUID()}`;
 		const database = backend === 'indexeddb' ? await openDatabase(createInstrumentedIndexedDB() as unknown as IDBFactory, name) : null;
 		context.after(() => { database?.close(); });
 		const port = { memory: getMemoryDatabase(name), database: async () => database };
 		const values = new KeyValueRepository(port, 'analysis'), chunks = new SourceRecordRepository(port);
 		const raw = new RawPcmSpoolRepository(values, chunks);
-		const created = await raw.create({ projectId: 'project', spoolId: 'capture', sampleRate: 48_000, channelCount: 1, chunkFrames: 4, data: { phase: 'capturing' } });
-		const appended = await raw.append(created, [Float32Array.of(0, -0, 0.25, 0.75)], { phase: 'capturing' });
+		const created = await raw.create({ projectId: 'project', spoolId: 'capture', sampleRate: 48_000, channelCount: 1,
+			chunkFrames: sampleCount, data: { phase: 'capturing' } });
+		const samples = new Float32Array(sampleCount);
+		samples.set([0, -0, 0.25, 0.75]);
+		const appended = await raw.append(created, [samples], { phase: 'capturing' });
 		const sealed = await raw.seal(appended, { phase: 'sealed' });
 		return { raw, values, chunks, sealed };
 	}
@@ -47,6 +50,38 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 		const next = await raw.openReadSession(current);
 		assert.equal(await raw.remove(current), true);
 		await assert.rejects(next.chunk(0), /ownership changed/);
+	});
+
+	test(`${backend} raw PCM readers adopt detached channel buffers once and never write back into storage`, async context => {
+		const { raw, chunks, sealed } = await fixture(context, 4_096);
+		const observed: ArrayBuffer[] = [];
+		const readStored = chunks.chunk.bind(chunks);
+		context.mock.method(chunks, 'chunk', async (...args: Parameters<typeof readStored>) => {
+			const stored = await readStored(...args);
+			const channels = stored?.channels;
+			assert.ok(Array.isArray(channels));
+			const plane: unknown = channels[0];
+			assert.ok(plane instanceof ArrayBuffer);
+			observed.push(plane);
+			return stored;
+		});
+		const samples = new Float32Array(4_096);
+		samples.set([0, -0, 0.25, 0.75]);
+		const session = await raw.openReadSession(sealed);
+		const copies: number[] = [];
+		function verifyAndChange(channel: Float32Array | undefined) {
+			assert.ok(channel);
+			assert.deepEqual(channel, samples);
+			if (channel.buffer !== observed.at(-1)) copies.push(channel.byteLength);
+			channel[2] = 123;
+		}
+		for (let pass = 0; pass < 24; pass += 1) {
+			verifyAndChange((await raw.chunk(sealed, 0)).channels[0]);
+			verifyAndChange((await session.chunk(0)).channels[0]);
+			for await (const chunk of raw.chunks(sealed)) verifyAndChange(chunk.channels[0]);
+		}
+		assert.deepEqual({ detachedReads: observed.length, redundantBytes: copies.reduce((sum, size) => sum + size, 0) },
+			{ detachedReads: 72, redundantBytes: 0 });
 	});
 
 	test(`${backend} entry generation rotates only with successful stored writes and snapshots stay detached`, async context => {
