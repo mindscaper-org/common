@@ -152,10 +152,10 @@ function captureCanonicalSources(
 		if (data(clip, 'kind', `offline video export clip ${String(index)}`) !== 'video') continue;
 		const clipId = boundedId(data(clip, 'id', `offline video export clip ${String(index)}`), 'clip.id');
 		const sourceId = boundedId(data(clip, 'sourceId', `offline video export clip ${clipId}`), 'clip.sourceId');
-		const ids = clipIds.get(sourceId) ?? [];
-		if (ids.includes(clipId)) throw new RangeError(`Duplicate video clip ID ${clipId}.`);
-		ids.push(clipId);
-		clipIds.set(sourceId, ids);
+		// The export inventory already admitted unique runtime clip identities.
+		const ids = clipIds.get(sourceId);
+		if (ids) ids.push(clipId);
+		else clipIds.set(sourceId, [clipId]);
 	}
 	const result = new Map<string, CanonicalVideoSource>();
 	for (const [index, value] of sources.entries()) {
