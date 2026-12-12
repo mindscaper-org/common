@@ -47,8 +47,6 @@ const successorRuntimeModules = [
 	'editor-project-successor-media-roots',
 	'editor-project-successor-store-adapter',
 	'editor-project-successor-linked-timing',
-	'editor-project-successor-hydration-media',
-	'editor-project-successor-hydration',
 	'editor-project-successor-playback',
 	'editor-project-successor-environment',
 	'editor-composition-link-pcm-source',
