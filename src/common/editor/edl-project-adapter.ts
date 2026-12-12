@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { compareCodeUnits } from './code-unit-order.ts';
+import { firstPopulatedEdlPictureTrack } from './edl-track-selection.ts';
 import {
 	type EdlEvent,
 	type EdlExportResult,
@@ -108,8 +109,9 @@ export function createProjectEdlExport(request: EdlProjectExportRequest): EdlExp
 	const contributingTracks = tracks.filter((track) => isVisible(track));
 	const selected = request?.trackId
 		? contributingTracks.find((track) => String(track.id) === request.trackId)
-		: contributingTracks.find((track) => track.type === 'video')
-			?? contributingTracks.find((track) => track.type === 'audio' && clipIdsOf(track).some(id => clipById.get(id)?.kind === 'audio'));
+		: firstPopulatedEdlPictureTrack(contributingTracks)
+			?? contributingTracks.find((track) => track.type === 'audio' && clipIdsOf(track).some(id => clipById.get(id)?.kind === 'audio'))
+			?? contributingTracks.find((track) => track.type === 'video');
 	if (!selected) {
 		throw new ReferenceError(request?.trackId
 			? `Track ${request.trackId} is missing or does not contribute.`

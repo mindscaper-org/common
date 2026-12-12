@@ -13,7 +13,7 @@ interface Event {
 	readonly sourceOut: number;
 	readonly recordIn: number;
 	readonly recordOut: number;
-	readonly firstAudioChannelOnly: boolean;
+	readonly sourceChannel?: number;
 	name: string;
 	path: string;
 	sourceFile?: string;
@@ -61,6 +61,8 @@ export function parseEdlTimeline(text: string, requestedRate?: Rational): Timeli
 			if (match[2]!.toUpperCase() === 'BARS') issues.push(timelineImportIssue('edl', 'generator-omitted', 'EDL color bars are omitted; their record range remains a gap.'));
 			const kinds: Event['kind'][] = [];
 			const selector = match[3] === 'B' ? 'AV' : match[3]!;
+			const numberedAudio = /^A([1-4])(?:\/V)?$/u.exec(selector);
+			const sourceChannel = match[3] === 'B' ? 0 : numberedAudio ? Number(numberedAudio[1]) - 1 : undefined;
 			if (selector.includes('V')) kinds.push('video');
 			if (selector.includes('A')) kinds.push('audio');
 			if (!kinds.length) throw new TypeError('An EDL event has an unsupported track selector.');
@@ -68,7 +70,7 @@ export function parseEdlTimeline(text: string, requestedRate?: Rational): Timeli
 			previous = [];
 			for (const kind of kinds) {
 				const event: Event = { id: `${match[1]}-${kind}-${events.length}`, reel: match[2]!, kind, sourceIn, sourceOut, recordIn, recordOut, name: match[2]!, path: match[2]!,
-					firstAudioChannelOnly: kind === 'audio' && match[3] === 'B' };
+					...(kind === 'audio' && sourceChannel !== undefined ? { sourceChannel } : {}) };
 				events.push(event);
 				previous.push(event);
 			}
@@ -102,9 +104,10 @@ export function parseEdlTimeline(text: string, requestedRate?: Rational): Timeli
 		for (const event of events.filter(event => event.kind === kind)) {
 			if (GENERATOR_REELS.has(event.reel.toUpperCase())) continue;
 			const path = event.sourceFile ?? event.path;
-			const mediaId = `${event.firstAudioChannelOnly ? 'audio-channel-1' : kind}:${path}`;
+			const channel = event.sourceChannel;
+			const mediaId = `${channel === undefined ? kind : `audio-channel-${channel + 1}`}:${path}`;
 			if (!media.has(mediaId)) media.set(mediaId, { id: mediaId, path, name: event.name, kind, rate,
-				...(event.firstAudioChannelOnly ? { channelIndices: [0] } : {}) });
+				...(channel === undefined ? {} : { channelIndices: [channel] }) });
 			clips.push({ id: event.id, name: event.name, mediaId, start: seconds(event.recordIn - startFrameCount),
 				duration: seconds(event.recordOut - event.recordIn), sourceStart: event.sourceOffset ?? seconds(event.sourceIn),
 				...(event.sourceOffset ? { sourceStartClock: 'media' as const } : {}) });

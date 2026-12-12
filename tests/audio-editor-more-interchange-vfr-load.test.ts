@@ -29,6 +29,16 @@ for (const format of ['Edl', 'Otio', 'Fcpxml'] as const) {
 	});
 }
 
+test('default EDL skips an empty picture overlay and loads the populated track’s exact clock', async context => {
+	const { controller, saved, camera } = await createFixture(context, 'overlay', true);
+	assert.equal(registeredVideoTimingIndex(camera), undefined);
+	const result = await controller.actions.export.exportEdl();
+	assert.ok(result);
+	assert.equal(saved.length, 1);
+	assert.match(await saved[0]!.text(), /^001\s+\S+\s+V\s+C\s+00:00:00:03 00:00:01:03/mu);
+	assert.equal(registeredVideoTimingIndex(camera), undefined);
+});
+
 test('MI21: corrupt persisted timing cannot publish an interchange file', async context => {
 	const fixture = await createFixture(context, 'corrupt');
 	const load = fixture.store.loadMediaAsset.bind(fixture.store);
@@ -59,7 +69,7 @@ test('MI21: switching projects while an interchange timing file loads publishes 
 	assert.equal(registeredVideoTimingIndex(fixture.camera), undefined);
 });
 
-async function createFixture(context: TestContext, id: string) {
+async function createFixture(context: TestContext, id: string, emptyOverlay = false) {
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 	const timing = createVideoTimingAssetPublication('ab'.repeat(32), {
 		timescale: 1_000, presentationTicks: [0n, 100n, 300n, 600n], finalFrameDurationTicks: 400n,
@@ -70,8 +80,8 @@ async function createFixture(context: TestContext, id: string) {
 		timingDecision: { mode: 'exact', rate: { num: 30, den: 1 } }, timingAsset: timing.reference });
 	const project = createSoundscaperProject({ id: `vfr-interchange-${id}`, sampleRate: 48_000,
 		sources: [camera], primarySequenceId: 'main',
-		sequences: [{ id: 'main', rate: { num: 30, den: 1 }, trackIds: ['picture'] }],
-		tracks: [{ id: 'picture', type: 'video', clipIds: ['trimmed'] }],
+		sequences: [{ id: 'main', rate: { num: 30, den: 1 }, trackIds: emptyOverlay ? ['overlay', 'picture'] : ['picture'] }],
+		tracks: [...(emptyOverlay ? [{ id: 'overlay', type: 'video', clipIds: [] }] : []), { id: 'picture', type: 'video', clipIds: ['trimmed'] }],
 		clips: [{ kind: 'video', id: 'trimmed', sourceId: camera.id, sequenceId: 'main',
 			sequenceStartFrame: 0, sequenceFrameCount: 30, sourceInFrame: 1, sourceFrameCount: 3 }],
 	});

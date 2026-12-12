@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { createVisibleVideoTrackPredicate } from '../../video-track-visibility.js';
+import { firstPopulatedEdlPictureTrack } from '../../edl-track-selection.ts';
 import { loadVideoTimingAsset } from '../../video-timing-storage.ts';
 import { acquireVideoTimingIndex, registeredVideoTimingIndex, type VideoTimingIndexLease } from '../../video-source-time.ts';
 import { isVideoTimingIndexVerifiedForReference } from '../../video-timing-asset.ts';
@@ -17,7 +18,7 @@ export interface InterchangeTimingRuntime {
 /** Restore persisted exact source clocks for synchronous exchange writers, then release only our leases. */
 export async function withInterchangeExportTiming<Result>(
 	runtime: InterchangeTimingRuntime, project: Data, original: Data, write: () => Result,
-	/** Undefined selects all picture tracks; null selects the first, as the EDL menu does. */
+	/** Undefined selects all picture tracks; null selects the first populated EDL picture track. */
 	trackId?: string | null,
 ): Promise<Result> {
 	if (!runtime.store) return write();
@@ -26,7 +27,10 @@ export async function withInterchangeExportTiming<Result>(
 	};
 	const visible = createVisibleVideoTrackPredicate(records(project.tracks));
 	let tracks = records(project.tracks).filter(track => visible(track));
-	if (trackId !== undefined) tracks = trackId === null ? tracks.slice(0, 1) : tracks.filter(track => track.id === trackId);
+	if (trackId === null) {
+		const selected = firstPopulatedEdlPictureTrack(tracks);
+		tracks = selected ? [selected] : [];
+	} else if (trackId !== undefined) tracks = tracks.filter(track => track.id === trackId);
 	const clipIds = new Set(tracks.flatMap(track => Array.isArray(track.clipIds) ? track.clipIds.map(String) : []));
 	const sourceIds = new Set(records(project.clips)
 		.filter(clip => clip.kind === 'video' && Object.hasOwn(clip, 'sourceInFrame') && clipIds.has(String(clip.id)))
