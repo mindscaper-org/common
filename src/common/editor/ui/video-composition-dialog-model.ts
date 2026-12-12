@@ -198,7 +198,7 @@ export function createVideoCompositionSetCommand(
 	});
 }
 
-/** Keep an implicit transition's shared blend/order state valid in one publication. */
+/** Publish shared blend and order changes across the selected clip's transition chain. */
 export function createVideoCompositionCommitCommand(
 	projectValue: unknown,
 	clipId: string,
@@ -217,23 +217,38 @@ export function createVideoCompositionCommitCommand(
 		type === 'video' && Array.isArray(clipIds) && clipIds.includes(clipId)
 	));
 	if (!clip || !track || !Array.isArray(track.clipIds)) return primary;
-	const peers = track.clipIds.map((id) => clips.find((candidate) => candidate.id === id))
-		.filter((candidate): candidate is DataRecord => candidate !== undefined)
-		.filter((candidate) => candidate.id !== clipId && clipsOverlap(clip, candidate));
-	if (peers.length !== 1) return primary;
-	const peer = peers[0] as DataRecord;
-	const peerComposition = normalizeVideoClipComposition(peer.videoComposition);
-	return Object.freeze({
-		type: 'batch',
-		commands: Object.freeze([
-			primary,
-			createVideoCompositionSetCommand(String(peer.id), peerComposition, {
-				...peerComposition,
-				blendMode: primary.composition.blendMode,
-				compositingOrder: primary.composition.compositingOrder,
-			}),
-		]),
+	const trackClipIds = new Set(track.clipIds);
+	const trackClips = clips.filter(candidate => candidate.kind === 'video' && trackClipIds.has(candidate.id));
+	const transitions = Array.isArray(track.videoTransitions) ? transitionChain(track.videoTransitions, clipId) : null;
+	const peers = trackClips.filter(candidate => candidate.id !== clipId && (
+		transitions ? transitions.has(candidate.id) : clipsOverlap(clip, candidate)
+	));
+	if (peers.length === 0 || (!transitions && peers.length !== 1)) return primary;
+	const commands = peers.map(peer => {
+		const peerComposition = normalizeVideoClipComposition(peer.videoComposition);
+		return createVideoCompositionSetCommand(String(peer.id), peerComposition, {
+			...peerComposition,
+			blendMode: primary.composition.blendMode,
+			compositingOrder: primary.composition.compositingOrder,
+		});
 	});
+	return Object.freeze({ type: 'batch', commands: Object.freeze([primary, ...commands]) });
+}
+
+function transitionChain(transitions: readonly unknown[], clipId: string): ReadonlySet<unknown> {
+	const neighbors = new Map<unknown, unknown[]>();
+	for (const { outgoingClipId, incomingClipId } of dataRecords(transitions)) {
+		for (const [from, to] of [[outgoingClipId, incomingClipId], [incomingClipId, outgoingClipId]]) {
+			const peers = neighbors.get(from);
+			if (peers) peers.push(to);
+			else neighbors.set(from, [to]);
+		}
+	}
+	const connected = new Set<unknown>([clipId]);
+	for (const id of connected) {
+		for (const peer of neighbors.get(id) ?? []) connected.add(peer);
+	}
+	return connected;
 }
 
 function emptyModel(
