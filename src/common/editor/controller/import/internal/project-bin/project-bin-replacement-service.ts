@@ -112,9 +112,9 @@ export function createProjectBinReplacementService(
 	dependencies: ProjectBinReplacementDependencies,
 ): Readonly<ProjectBinReplacementService> {
 	const stages = new Map<string, ReplacementStage>();
-	const preparingStages = new Set<Promise<void>>();
 	const retiringStages = new Set<Promise<void>>();
-	let latestPreparation: EditorTaskScope | null = null;
+	let preparation: Promise<void> | null = null;
+	let preparationGeneration = 0;
 	const assertCurrent = (task: EditorTaskScope, projectToken: EditorProjectToken): void => {
 		task.assertCurrent();
 		dependencies.assertProject(projectToken);
@@ -127,30 +127,44 @@ export function createProjectBinReplacementService(
 		cancelAllProjectBinReplacements,
 	});
 
-	function prepareProjectBinReplacement(clipId: string, file: unknown): Promise<ProjectBinReplacementPreparation | null> {
+	async function prepareProjectBinReplacement(clipId: string, file: unknown): Promise<ProjectBinReplacementPreparation | null> {
+		dependencies.lifetime.assertActive();
+		if (!file || dependencies.editingBlocked()) return null;
+		const projectToken = dependencies.captureProject();
+		const previous = preparation;
+		const generation = ++preparationGeneration;
 		let settle!: () => void;
 		const settlement = new Promise<void>((resolve) => { settle = resolve; });
-		preparingStages.add(settlement);
-		return performPreparation(clipId, file).finally(() => {
-			preparingStages.delete(settlement);
+		preparation = settlement;
+		try {
+			if (previous) {
+				dependencies.lifetime.cancelTask(PROJECT_BIN_REPLACEMENT_TASK);
+				await previous;
+				if (generation !== preparationGeneration) {
+					throw new DOMException('The editor task was superseded.', 'AbortError');
+				}
+			}
+			return await performPreparation(clipId, file, projectToken);
+		} finally {
+			if (preparation === settlement) preparation = null;
 			settle();
-		});
+		}
 	}
 
 	async function performPreparation(
 		clipId: string,
 		file: unknown,
+		projectToken: EditorProjectToken,
 	): Promise<ProjectBinReplacementPreparation | null> {
 		dependencies.lifetime.assertActive();
+		dependencies.assertProject(projectToken);
 		if (!file || dependencies.editingBlocked()) return null;
 		const baseDocument = dependencies.captureActiveDocument();
 		const baseProject = baseDocument.project;
 		const target = findProjectBinClip(baseProject, clipId);
 		if (!target) throw createLocalizedError(Error, dependencies.copy, 'audioClipNotFound');
 		if (target.kind === 'image') throw new Error('Image items require their image replacement action.');
-		const projectToken = dependencies.captureProject();
 		const task = dependencies.lifetime.startTask(PROJECT_BIN_REPLACEMENT_TASK);
-		latestPreparation = task;
 		let restored = false;
 		const admission: { receipt: ReplacementImport | null } = { receipt: null };
 		let releaseProtection = (): void => undefined;
@@ -223,13 +237,12 @@ export function createProjectBinReplacementService(
 			});
 		} finally {
 			try {
-				if (!restored && latestPreparation === task) settleActiveDocument();
+				if (!restored) settleActiveDocument();
 			} finally {
 				try {
 					if (!protectionTransferred) await retireImport(admission.receipt?.sources ?? []);
 				} finally {
 					if (!protectionTransferred) releaseProtection();
-					if (latestPreparation === task) latestPreparation = null;
 					resumeProjectSaves();
 					task.finish();
 				}
@@ -363,9 +376,11 @@ export function createProjectBinReplacementService(
 	}
 
 	async function cancelAllProjectBinReplacements(): Promise<void> {
+		const pendingPreparation = preparation;
+		preparationGeneration += 1;
 		dependencies.lifetime.cancelTask(PROJECT_BIN_REPLACEMENT_TASK);
 		for (const token of [...stages.keys()]) await cancelProjectBinReplacement(token);
-		await Promise.all([...preparingStages, ...retiringStages]);
+		await Promise.all([pendingPreparation, ...retiringStages]);
 	}
 
 	async function discardImportedReplacement(
