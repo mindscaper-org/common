@@ -42,7 +42,7 @@ function fetchPin(directory, name, revision, sources) {
 }
 
 function sourceInputs(directory, revision) {
-	return originalGit(directory, ['ls-tree', '-rz', revision]).split('\0').filter(Boolean).map(record => {
+	return originalGit(directory, ['ls-tree', '--full-tree', '-rz', revision]).split('\0').filter(Boolean).map(record => {
 		const entry = /^(100644|100755|120000|160000) (blob|commit) ([a-f0-9]{40})\t([^\r\n]+)$/u.exec(record);
 		if (!entry) throw new Error(`Invalid Git tree entry at ${revision}.`);
 		const [, mode, kind, object, path] = entry;

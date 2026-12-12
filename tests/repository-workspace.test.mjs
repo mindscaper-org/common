@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 
-import { assembleWorkspace } from '../.github/actions/assemble-workspace/main.mjs';
+import { assembleWorkspace, materializeWorkspaceRevision } from '../.github/actions/assemble-workspace/main.mjs';
 
 function git(root, ...args) {
 	return execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' }).trim();
@@ -58,6 +58,24 @@ test('assembles pinned source and keeps revision-bound Git reads and the raw che
 	assert.ok(git(output, 'ls-files', 'src/framescaper/contract.ts'));
 	assert.equal(existsSync(join(root, 'src/common')), false);
 	assert.equal(git(root, 'status', '--porcelain'), '');
+});
+
+test('a later affected-check base is assembled from the whole source tree', context => {
+	const { root, sources, revision } = fixture(context);
+	const output = join(sources, 'output');
+	const ownerSource = 'src/soundscaper/contract.ts';
+	write(root, ownerSource, 'export const owner = 2;\n');
+	commit(root);
+	write(root, ownerSource, 'export const owner = 3;\n');
+	commit(root);
+	assembleWorkspace({ root, output, sources });
+	const originalBaseRef = `refs/replace/${revision}`;
+	assert.equal(git(output, 'for-each-ref', '--format=%(objectname)', originalBaseRef), '');
+
+	assert.equal(materializeWorkspaceRevision(join(output, '.git'), revision), true);
+	assert.deepEqual(git(output, 'diff', '--name-only', revision, 'HEAD').split('\n'), [ownerSource]);
+	assert.equal(git(output, 'show', `${revision}:src/common/contract.ts`), "export const owner = 'common';");
+	assert.equal(git(output, 'status', '--porcelain'), '');
 });
 
 test('fails on overlapping application inputs before changing an owner checkout', context => {
