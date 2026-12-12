@@ -96,7 +96,7 @@ for (const fails of [false, true]) {
 		const secondOwner = Object.freeze({});
 		const secondGuest = await f.native.value.open(secondOwner, { resolution: '1080p' });
 
-		if (fails) storageFinished.reject(new Error('browser storage could not be cleared'));
+		if (fails) storageFinished.reject(new Error('private browser-storage path refused clearing'));
 		else storageFinished.resolve();
 		const firstError = await firstClear;
 		const result = await f.native.value.dispatch(secondOwner, {
@@ -104,7 +104,10 @@ for (const fails of [false, true]) {
 		});
 		assert.ok(result.kind === 'snapshot');
 		assert.equal(result.snapshot.monitorMuted, true);
-		assert.equal(firstError, null);
+		if (fails) {
+			assert.ok(firstError instanceof Error);
+			assert.equal(firstError.message, 'Web VCR browser data could not be cleared.');
+		} else assert.equal(firstError, null);
 		assert.equal(f.controller.snapshot.phase, 'closed');
 		assert.equal(f.capture.state.phase, 'inactive');
 		assert.equal(f.native.windows.length, 2);

@@ -21,10 +21,9 @@ export interface FramescaperWebVcrDataClearOptions {
 export async function clearFramescaperWebVcrBrowserData(
 	options: Readonly<FramescaperWebVcrDataClearOptions>,
 ): Promise<void> {
-	let destructive = false;
-	let replacementAccepted = false;
+	let recovery: 'preview' | 'guest' | 'superseded' = 'preview';
 	async function acceptReplacement(snapshot: Readonly<WebVcrSnapshot>): Promise<void> {
-		replacementAccepted = snapshot.sessionId !== null && snapshot.phase !== 'closed';
+		if (snapshot.sessionId !== null && snapshot.phase !== 'closed') recovery = 'preview';
 		if (options.isCurrent()) options.accept(snapshot);
 		else await options.retire(snapshot);
 	}
@@ -33,11 +32,13 @@ export async function clearFramescaperWebVcrBrowserData(
 		if (!options.isCurrent()) return;
 		const nonce = await options.requestConfirmation();
 		if (!options.isCurrent()) return;
-		destructive = true;
+		recovery = 'guest';
 		options.invalidateGuest();
 		const result = await options.clear(nonce);
 		if (result.kind === 'data-clear-superseded') {
+			recovery = 'superseded';
 			if (options.isCurrent()) options.accept(result.snapshot);
+			if (!result.storageCleared) throw new Error('Web VCR browser data could not be cleared.');
 			return;
 		}
 		if (result.kind !== 'snapshot') throw new Error('Web VCR browser-data clear did not return a snapshot.');
@@ -46,7 +47,8 @@ export async function clearFramescaperWebVcrBrowserData(
 		else if (options.isCurrent()) await acceptReplacement(await options.reopen(options.resolution));
 		if (options.isCurrent()) await options.restorePreview();
 	} catch (primaryError) {
-		if (options.isCurrent() && destructive && !replacementAccepted) {
+		if (recovery === 'superseded') throw primaryError;
+		if (options.isCurrent() && recovery === 'guest') {
 			try { await acceptReplacement(await options.reopen(options.resolution)); }
 			catch (recoveryError) { options.warn(recoveryError); }
 		}

@@ -35,7 +35,8 @@ export type WebVcrHandshake = Readonly<{
 }>;
 export type WebVcrDispatchResult = Readonly<
 	| { readonly version: 1; readonly kind: 'snapshot'; readonly snapshot: Readonly<WebVcrSnapshot> }
-	| { readonly version: 1; readonly kind: 'data-clear-superseded'; readonly snapshot: Readonly<WebVcrSnapshot> }
+	| { readonly version: 1; readonly kind: 'data-clear-superseded'; readonly snapshot: Readonly<WebVcrSnapshot>;
+		readonly storageCleared: boolean }
 	| { readonly version: 1; readonly kind: 'data-clear-confirmation'; readonly sessionId: string;
 		readonly generation: number; readonly nonce: string; readonly expiresAtMs: number }
 >;
