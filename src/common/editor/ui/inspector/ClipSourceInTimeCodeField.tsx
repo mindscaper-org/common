@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import type { TimeCodeFormat } from '@soundscaper/design-system/TimeCode';
 import AudioEditorTimeCodeInput from '../AudioEditorTimeCodeInput.tsx';
 import EditorControlLabel from '../EditorControlLabel.tsx';
@@ -21,15 +21,18 @@ export default function ClipSourceInTimeCodeField({
 	label, value, source, sampleRate, frameRate, disabled, onCommit,
 }: ClipSourceInTimeCodeFieldProps) {
 	const video = isNativeVideoSource(source) ? source : null;
-	const clock = useMemo(() => video ? sourceFrameTimeCodeClock(video) : null, [video]);
+	const clock = video ? sourceFrameTimeCodeClock(video) : null;
 	const [format, setFormat] = useState<TimeCodeFormat>('hh:mm:ss+milliseconds');
-	const nativeFrames = clock !== null && isNativeSourceFrameFormat(format);
+	const missingTiming = video !== null && clock === null;
+	const nativeFrames = missingTiming || (clock !== null && isNativeSourceFrameFormat(format));
+	const nominalRate = clock?.rate ?? 1;
 	const lastFrame = video ? Number(video.sourceFrameCount) - 1 : undefined;
 	return <label className="audio-editor-field" data-clip-field="sourceInFrame"><EditorControlLabel>{label}</EditorControlLabel>
 		<AudioEditorTimeCodeInput label={label} value={clock && !nativeFrames ? clock.secondsAt(value) : value}
 			unit={nativeFrames ? 'frames' : clock ? 'seconds' : 'samples'}
-			rate={nativeFrames ? clock.rate : sampleRate} sampleRate={sampleRate}
-			frameRate={clock?.rate ?? frameRate} format={format} onFormatChange={setFormat}
+			rate={nativeFrames ? nominalRate : sampleRate} sampleRate={sampleRate}
+			frameRate={nativeFrames ? nominalRate : clock?.rate ?? frameRate}
+			format={missingTiming ? 'film-frames' : format} showFormatSelector={!missingTiming} onFormatChange={setFormat}
 			maximum={nativeFrames ? lastFrame : undefined}
 			disabled={disabled} onCommit={(position) => onCommit(clock && !nativeFrames && lastFrame !== undefined
 				? Math.min(lastFrame, clock.frameAt(position))

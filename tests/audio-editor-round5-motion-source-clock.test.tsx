@@ -4,7 +4,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { MotionAnalysisControls } from '../src/common/editor/ui/dialogs/FramescaperFinishingPanels.tsx';
+import MotionSourceFrameTimeCodeField from '../src/common/editor/ui/dialogs/MotionSourceFrameTimeCodeField.tsx';
+import ClipSourceInTimeCodeField from '../src/common/editor/ui/inspector/ClipSourceInTimeCodeField.tsx';
 import { sourceFrameTimeCodeClock } from '../src/common/editor/ui/source-frame-timecode-clock.ts';
 import { createVideoTimingAssetPublication, validateVideoTimingAssetBytes } from '../src/common/editor/video-timing-asset.ts';
 import { registerVideoTimingIndex, unregisterVideoTimingIndex } from '../src/common/editor/video-source-time.ts';
@@ -52,6 +55,7 @@ test('the mounted motion range reads native source frames at the source rate', a
 test('motion source time resolves CFR boundaries and the exclusive end without sequence conversion', () => {
 	const clock = sourceFrameTimeCodeClock({ id: 'camera', kind: 'video', frameRate: { num: 15, den: 1 },
 		sourceFrameCount: 32, timingDecision: { mode: 'conform-cfr-at-ingest', rate: { num: 15, den: 1 } } });
+	assert.ok(clock);
 	assert.equal(clock.rate, 15);
 	assert.equal(clock.secondsAt(15), 1);
 	assert.equal(clock.frameAt(1), 15);
@@ -71,10 +75,68 @@ test('motion timestamps retain authenticated variable source boundaries instead 
 	registerVideoTimingIndex(source, validateVideoTimingAssetBytes(publication.reference, publication.bytes));
 	try {
 		const clock = sourceFrameTimeCodeClock(source);
+		assert.ok(clock);
 		assert.equal(clock.secondsAt(2), 0.105);
 		assert.equal(clock.frameAt(0.105), 2);
 		assert.equal(clock.frameAt(0.09), 2);
 		assert.equal(clock.secondsAt(3), 0.16);
 		assert.equal(clock.frameAt(0.16), 3);
 	} finally { unregisterVideoTimingIndex(source); }
+});
+
+function exactSource(id: string) {
+	const digest = '72'.repeat(32);
+	const publication = createVideoTimingAssetPublication(digest, { timescale: 1_000,
+		presentationTicks: [0n, 40n, 105n], finalFrameDurationTicks: 55n });
+	const rate = { num: 25, den: 1 };
+	const source = { id, kind: 'video', contentSha256: digest, frameRate: rate, sourceFrameCount: 3,
+		timingDecision: { mode: 'exact', rate }, timingAsset: publication.reference };
+	return { source, publication };
+}
+
+test('video source range fields show native ordinals while exact timestamps are unavailable', () => {
+	const { source } = exactSource('unavailable-camera');
+	const clip = renderToStaticMarkup(<ClipSourceInTimeCodeField label="In" value={2} source={source}
+		sampleRate={48_000} disabled onCommit={() => undefined} />);
+	const motion = renderToStaticMarkup(<MotionSourceFrameTimeCodeField label="Range end" value={2} source={source}
+		sampleRate={48_000} minimum={0} maximum={3} disabled onChange={() => undefined} />);
+	for (const markup of [clip, motion]) {
+		assert.match(markup, /data-timecode-input="frames"/u);
+		assert.match(markup, /data-timecode-direct-entry="true"[^>]*value="2"/u);
+		assert.doesNotMatch(markup, /timecode__format-button/u);
+	}
+});
+
+test('the source-in field observes timing index retirement and registration for the same source', async () => {
+	const dom = installReactTestDom();
+	const root = createRoot(dom.container as unknown as HTMLElement);
+	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
+	const previous = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const observer = Object.getOwnPropertyDescriptor(globalThis, 'MutationObserver');
+	Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class {
+		observe() {} disconnect() {}
+	} });
+	const { source, publication } = exactSource('registered-camera');
+	const index = validateVideoTimingAssetBytes(publication.reference, publication.bytes);
+	const render = () => act(() => root.render(<ClipSourceInTimeCodeField label="In" value={2} source={source}
+		sampleRate={48_000} disabled={false} onCommit={() => undefined} />));
+	try {
+		registerVideoTimingIndex(source, index);
+		await render();
+		assert.ok(dom.container.querySelector('[data-timecode-input="seconds"]'));
+		unregisterVideoTimingIndex(source);
+		await render();
+		assert.ok(dom.container.querySelector('[data-timecode-input="frames"]'));
+		registerVideoTimingIndex(source, index);
+		await render();
+		assert.ok(dom.container.querySelector('[data-timecode-input="seconds"]'));
+	} finally {
+		unregisterVideoTimingIndex(source);
+		await act(() => root.unmount());
+		actGlobal.IS_REACT_ACT_ENVIRONMENT = previous;
+		if (observer) Object.defineProperty(globalThis, 'MutationObserver', observer);
+		else Reflect.deleteProperty(globalThis, 'MutationObserver');
+		dom.restore();
+	}
 });
