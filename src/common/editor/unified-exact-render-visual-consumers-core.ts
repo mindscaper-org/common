@@ -94,31 +94,39 @@ interface ConsumerIndex {
 	readonly orderByTrackId: ReadonlyMap<string, number>;
 	readonly sourceIdByNodeId: ReadonlyMap<string, string>;
 	readonly allowExternalGenerators: boolean;
-	readonly staticFrame: Readonly<{ readonly presetIds: readonly string[]; readonly renderingTracks: ReadonlyMap<string, boolean> }> | null;
+	readonly staticFrame: Readonly<{
+		readonly presetIds: readonly string[];
+		readonly renderingTracks: ReadonlyMap<string, boolean>;
+		readonly maskNodeIds: ReadonlyMap<string, string>;
+		readonly presentationStates: Map<UnifiedExactRenderVisualNode, UnifiedExactRenderVisualPresentationStateV13> | null;
+	}> | null;
 }
 
 export function createExactVisualConsumerCore<Plan extends ExactConsumerPlanCore>(plan: Plan,
 	options?: Readonly<{ readonly allowExternalGenerators?: boolean }>): ExactVisualConsumerCore<Plan> {
-	const finishing = plan.nodes.filter(
+	const finishingNodes = plan.nodes.filter(
 		(node): node is UnifiedExactRenderFinishingNode => node.kind === 'finishing',
 	);
-	if (finishing.length !== 1) throw new ReferenceError('V13 visual execution requires one finishing node.');
+	const finishing = finishingNodes[0];
+	if (!finishing || finishingNodes.length !== 1) throw new ReferenceError('V13 visual execution requires one finishing node.');
 	const visuals = plan.nodes.filter(
 		(node): node is UnifiedExactRenderVisualNode => node.kind === 'visual',
 	);
-	const masks = visuals.filter((node) => node.modelKind === 'mask-matte')
-		.map((node) => [node.modelId, maskState(node)] as const);
+	const masks = visuals.filter((node) => node.modelKind === 'mask-matte');
 	const anySolo = plan.tracks.some(track => track.solo);
 	const staticFrame = Object.isFrozen(plan) && Object.isFrozen(plan.nodes)
 		&& isImmutableDataTree(plan.tracks) && visuals.every(isImmutableDataTree) ? Object.freeze({
 		presetIds: availablePresetIds({ visuals }),
 		renderingTracks: new Map(plan.tracks.map(track => [track.trackId, anySolo ? track.solo : !track.hidden])),
+		maskNodeIds: new Map(masks.map(node => [node.modelId, node.nodeId] as const)),
+		presentationStates: Object.isFrozen(finishing) && isImmutableDataTree(finishing.visualPresentations)
+			? new Map<UnifiedExactRenderVisualNode, UnifiedExactRenderVisualPresentationStateV13>() : null,
 	}) : null;
 	const index = Object.freeze({
 		plan,
-		finishing: finishing[0]!,
+		finishing,
 		visuals,
-		masksById: new Map(masks),
+		masksById: new Map(masks.map(node => [node.modelId, maskState(node)] as const)),
 		orderByTrackId: new Map(plan.tracks.map(({ trackId, sequenceOrder }) => (
 			[trackId, sequenceOrder] as const
 		))),
@@ -320,9 +328,14 @@ function presentationState(
 	index: ConsumerIndex,
 	node: UnifiedExactRenderVisualNode,
 ): UnifiedExactRenderVisualPresentationStateV13 {
-	return resolveUnifiedExactRenderVisualPresentationV13(
+	const cache = index.staticFrame?.presentationStates;
+	const retained = cache?.get(node);
+	if (retained) return retained;
+	const resolved = resolveUnifiedExactRenderVisualPresentationV13(
 		index.finishing.visualPresentations, node, index.masksById,
 	);
+	cache?.set(node, resolved);
+	return resolved;
 }
 
 /** Resolve the admitted presentation for timeline, Project Bin, preview, and export pictures. */
@@ -363,11 +376,12 @@ export function resolveUnifiedExactRenderVisualPresentationV13(
 }
 
 function maskNodeId(index: ConsumerIndex, modelId: string, requested: Set<string>): string {
-	const node = index.visuals.find((candidate) => candidate.modelKind === 'mask-matte'
-		&& candidate.modelId === modelId);
-	if (!node) throw new ReferenceError(`V13 mask/matte node ${modelId} is unavailable.`);
-	requested.add(node.nodeId);
-	return node.nodeId;
+	const nodeId = index.staticFrame
+		? index.staticFrame.maskNodeIds.get(modelId)
+		: index.visuals.find((candidate) => candidate.modelKind === 'mask-matte' && candidate.modelId === modelId)?.nodeId;
+	if (nodeId === undefined) throw new ReferenceError(`V13 mask/matte node ${modelId} is unavailable.`);
+	requested.add(nodeId);
+	return nodeId;
 }
 
 function maskState(node: UnifiedExactRenderVisualNode): VideoMaskMatteGraphV1 {
