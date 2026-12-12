@@ -29,5 +29,6 @@ test('nested finishing shares its ownership and transition timing with the proje
 	assert.deepEqual([
 		chunkGroupForModulePath('src/framescaper/editor-project-transition-duration.ts'),
 		chunkGroupForModulePath('src/framescaper/nested-finishing-ownership.ts'),
-	], [foundations, foundations]);
+		chunkGroupForModulePath('src/framescaper/editor-project-sequence-nested-picture.ts'),
+	], [foundations, foundations, foundations]);
 });

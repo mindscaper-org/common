@@ -314,6 +314,7 @@ const framescaperProjectFoundationModules = Object.freeze([
 	'editor-project-sequence-multicam',
 	'editor-project-sequence-multicam-playback',
 	'editor-project-sequence-nested-playback',
+	'editor-project-sequence-nested-picture',
 	'editor-project-sequence-nested-retime',
 	'editor-project-sequence-nested-sequence',
 	'editor-project-sequence-runtime',
