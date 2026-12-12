@@ -41,7 +41,9 @@ export function prepareTimelineGeneratorTrim(clock: TimelineGeneratorTrimClock, 
 		: sampleFrameToVideoFrame(startSample + Math.max(1, changes.durationFrames), sequence.rate, clock.sampleRate, 'point');
 	const sourceInFrame = Math.min(original.sourceInFrame + original.sourceFrameCount - 1,
 		Math.max(0, original.sourceInFrame + Math.round((start - original.sequenceStartFrame) * ratio)));
-	const maximumCount = Math.max(1, generatorSourceWindowSequenceFrames(source.frameCount - sourceInFrame, original));
+	// The existing placement already owns these frames. Rounding the new
+	// source start must not move its far edge during a left trim.
+	const maximumCount = Math.max(end - start, generatorSourceWindowSequenceFrames(source.frameCount - sourceInFrame, original));
 	const sequenceFrameCount = Math.max(1, Math.min(maximumCount, requestedEnd - start));
 	const sourceFrameCount = Math.max(1, Math.min(source.frameCount - sourceInFrame, Math.round(sequenceFrameCount * ratio)));
 	return normalizeVideoGeneratorClipV1({ ...original, sequenceStartFrame: start,
