@@ -49,11 +49,20 @@ export function parseOtioTimeline(text: string): TimelineInterchangeDocument {
 				issues.push(timelineImportIssue('otio', 'disabled-clip-omitted', 'A disabled OTIO clip is omitted; its duration remains a gap.'));
 				return { tracks: [], duration: clipDuration };
 			}
+			if (schema(reference) === 'GeneratorReference') {
+				issues.push(timelineImportIssue('otio', 'generator-omitted', 'An OTIO generator is omitted; its duration remains a gap.', 'omitted',
+					{ generatorKind: String(reference.generator_kind ?? '') }));
+				return { tracks: [], duration: clipDuration };
+			}
 			const availableStart = available.start_time ? time(record(available.start_time)) : ZERO;
 			const relativeSourceStart = range.start_time ? subtractRationals(sourceStart, availableStart) : ZERO;
 			if (relativeSourceStart.num < 0) throw new RangeError('An OTIO source range begins before its media origin.');
 			const path = String(reference.target_url ?? '');
-			const key = `${kind}\0${path || String(reference.name ?? node.name ?? visited)}`;
+			// Our writer uses the source ID as the name of a missing reference.
+			const savedSourceId = !path && metadata.schema === 1 && schema(reference) === 'MissingReference'
+				&& typeof record(record(node.metadata)[NAMESPACE]).clipId === 'string'
+				&& typeof reference.name === 'string' ? reference.name : '';
+			const key = path ? `${kind}\0${path}` : savedSourceId ? `missing\0${kind}\0${savedSourceId}` : `missing-${index}`;
 			let entry = media.get(key);
 			if (!entry) {
 				const preferredId = mediaIds.has(path) ? `${kind}:${path}` : path || `missing-${visited}`;
@@ -70,7 +79,7 @@ export function parseOtioTimeline(text: string): TimelineInterchangeDocument {
 				const sampleRate = Number(audioGeometry.sampleRate), channelCount = Number(audioGeometry.channelCount);
 				const authoredName = String(sourceMetadata.sourceName ?? '');
 				const name = sourceMetadata.addressing === 'managed-storage-key' && authoredName
-					? authoredName : timelineInterchangeMediaName(path, String(reference.name ?? node.name ?? ''));
+					? authoredName : timelineInterchangeMediaName(path, String(reference.name || node.name || ''));
 				entry = { id, path, name, kind,
 					...(kind === 'audio' && (midi || /\.midi?(?:$|[?#])/iu.test(path)) ? { midi: true as const } : {}),
 					aliases: [String(sourceMetadata.sourceName ?? reference.name ?? '')].filter(Boolean),

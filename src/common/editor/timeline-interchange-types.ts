@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import type { VideoSourceStartTimecode } from './video-source-characteristics.ts';
+import type { VideoSourceAspectRatio, VideoSourceStartTimecode } from './video-source-characteristics.ts';
 
 import type { Rational, HoldTempoMap } from './timeline-time.ts';
 import type { DeliveryReportItem } from './delivery-report.ts';
@@ -70,6 +70,7 @@ export interface TimelineInterchangeMedia {
 	readonly duration?: Rational;
 	readonly width?: number;
 	readonly height?: number;
+	readonly pixelAspectRatio?: VideoSourceAspectRatio;
 	readonly sampleRate?: number;
 	readonly channelCount?: number;
 	readonly startTimecode?: VideoSourceStartTimecode;
