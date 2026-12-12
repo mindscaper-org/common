@@ -23,9 +23,9 @@ export function prepareTimelineImageTrim(clock: TimelineImageTrimClock, original
 	const requestedStart = changes.timelineStartFrame === undefined ? original.sequenceStartFrame
 		: sampleFrameToVideoFrame(changes.timelineStartFrame, sequence.rate, clock.sampleRate);
 	const start = Math.max(0, original.sequenceStartFrame - availableLeftFrames, Math.min(end - 1, requestedStart));
-	const startSample = videoFrameToSampleFrame(start, sequence.rate, clock.sampleRate);
+	const requestedStartSample = changes.timelineStartFrame ?? videoFrameToSampleFrame(start, sequence.rate, clock.sampleRate);
 	const requestedEnd = changes.durationFrames === undefined ? end
-		: sampleFrameToVideoFrame(startSample + Math.max(1, changes.durationFrames), sequence.rate, clock.sampleRate);
+		: sampleFrameToVideoFrame(requestedStartSample + Math.max(1, changes.durationFrames), sequence.rate, clock.sampleRate);
 	const count = Math.max(1, requestedEnd - start);
 	return normalizeFramescaperImageClipV1({ schemaVersion: original.schemaVersion, kind: 'image', id: original.id,
 		sourceId: original.sourceId, sequenceId: original.sequenceId, sequenceStartFrame: start,
