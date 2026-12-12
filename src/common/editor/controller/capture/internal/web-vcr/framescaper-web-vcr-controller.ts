@@ -316,11 +316,9 @@ export function createFramescaperWebVcrController(
 				return result.nonce;
 			},
 			invalidateGuest() { host = null; dimensions = null; releaseMonitor(); },
-			async clear(nonce) {
+			clear(nonce) {
 				const command = normalizeWebVcrCommandV1({ ...reference, kind: 'clear-browser-data', confirmationNonce: nonce });
-				const result = await bridge!.dispatch(command);
-				if (result.kind !== 'snapshot') throw new Error('Web VCR browser-data clear did not return a snapshot.');
-				return result.snapshot;
+				return bridge!.dispatch(command);
 			},
 			async reopen(value) { modeActive = true; options.adapter.select('web-vcr'); return bridge!.open({ resolution: value }); },
 			accept: receiveHostSnapshot,

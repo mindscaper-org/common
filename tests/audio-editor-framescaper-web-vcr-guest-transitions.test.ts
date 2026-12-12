@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { validateWebVcrDispatchResultV1 } from '../desktop/framescaper-web-vcr-contract.ts';
 import type { FramescaperWebVcrBridgeV1 } from '../src/common/editor/controller/capture/framescaper-web-vcr-controller-types.ts';
 import type { WebVcrSnapshot } from '../src/common/editor/web-vcr-domain.ts';
 import { referenceFor, runtime } from './desktop-framescaper-web-vcr-runtime-fixture.ts';
@@ -12,11 +13,14 @@ const OWNER = Object.freeze({});
 
 function fixture(options: Readonly<{
 	clearStorageData?: () => Promise<void>;
+	observerStartup?: (start: number) => Promise<void>;
 	onOpen?: (snapshot: Readonly<WebVcrSnapshot>) => Promise<void>;
 }> = {}) {
 	let listener: Parameters<FramescaperWebVcrBridgeV1['subscribe']>[0] | null = null;
 	const publishSnapshot = (snapshot: Readonly<WebVcrSnapshot>) => listener?.(snapshot);
-	const native = runtime({ clearStorageData: options.clearStorageData, publishSnapshot });
+	const native = runtime({ clearStorageData: options.clearStorageData, observerStartup: options.observerStartup,
+		publishSnapshot: (snapshot, owner) => { if (owner === OWNER) publishSnapshot(snapshot); },
+	});
 	const bridge: FramescaperWebVcrBridgeV1 = {
 		async handshake() { return native.value.handshake(); },
 		async open(request) {
@@ -24,7 +28,7 @@ function fixture(options: Readonly<{
 			await options.onOpen?.(opened);
 			return opened;
 		},
-		dispatch: (command) => native.value.dispatch(OWNER, command),
+		async dispatch(command) { return validateWebVcrDispatchResultV1(await native.value.dispatch(OWNER, command)); },
 		async prepareCapture(reference) { return native.value.prepareCapture(OWNER, reference); },
 		setCaptureState: (request) => native.value.setCaptureState(OWNER, request),
 		subscribe(callback) { listener = callback; return () => { listener = null; }; },
@@ -76,4 +80,60 @@ test('a ready open acknowledgement cannot request preview after that guest close
 	assert.equal(f.controller.snapshot.phase, 'closed');
 	assert.equal(f.capture.state.phase, 'inactive');
 	assert.equal(f.calls.includes('preview:display,system-audio'), false);
+});
+
+
+for (const fails of [false, true]) {
+	test(`an old Web VCR clear cannot reopen after a newer owner takes over (${fails ? 'storage fails' : 'storage clears'})`, async (context) => {
+		const storageStarted = deferred<void>();
+		const storageFinished = deferred<void>();
+		const f = fixture({ async clearStorageData() { storageStarted.resolve(); await storageFinished.promise; } });
+		context.after(() => f.native.value.dispose());
+		await f.controller.initialize();
+		await f.controller.actions.activate();
+		const firstClear = f.controller.actions.clearBrowserData().then(() => null, (error: unknown) => error);
+		await storageStarted.promise;
+		const secondOwner = Object.freeze({});
+		const secondGuest = await f.native.value.open(secondOwner, { resolution: '1080p' });
+
+		if (fails) storageFinished.reject(new Error('browser storage could not be cleared'));
+		else storageFinished.resolve();
+		const firstError = await firstClear;
+		const result = await f.native.value.dispatch(secondOwner, {
+			...referenceFor(secondGuest), kind: 'set-monitor-muted', muted: true,
+		});
+		assert.ok(result.kind === 'snapshot');
+		assert.equal(result.snapshot.monitorMuted, true);
+		assert.equal(firstError, null);
+		assert.equal(f.controller.snapshot.phase, 'closed');
+		assert.equal(f.capture.state.phase, 'inactive');
+		assert.equal(f.native.windows.length, 2);
+		assert.equal(f.native.windows.filter((window) => !window.isDestroyed()).length, 1);
+	});
+}
+
+
+test('a newer Web VCR owner also retires a clear replacement whose guest startup is pending', async (context) => {
+	const replacementStarted = deferred<void>();
+	const replacementFinished = deferred<void>();
+	const f = fixture({
+		async observerStartup(start) {
+			if (start === 2) { replacementStarted.resolve(); await replacementFinished.promise; }
+		},
+	});
+	context.after(() => f.native.value.dispose());
+	await f.controller.initialize();
+	await f.controller.actions.activate();
+	const firstClear = f.controller.actions.clearBrowserData();
+	await replacementStarted.promise;
+	const secondOwner = Object.freeze({});
+	const secondGuest = await f.native.value.open(secondOwner, { resolution: '1080p' });
+	replacementFinished.resolve();
+	await firstClear;
+	await settle();
+
+	assert.equal(f.controller.snapshot.phase, 'closed');
+	assert.equal(f.capture.state.phase, 'inactive');
+	assert.deepEqual(f.native.windows.map((window) => window.isDestroyed()), [true, true, false]);
+	assert.equal(f.native.value.prepareCapture(secondOwner, referenceFor(secondGuest)).generation, secondGuest.generation);
 });
