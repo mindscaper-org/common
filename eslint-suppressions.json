@@ -34,11 +34,6 @@
       "count": 1
     }
   },
-  "desktop/framescaper-web-vcr-runtime.ts": {
-    "no-case-declarations": {
-      "count": 3
-    }
-  },
   "desktop/framescaper-web-vcr-security-policy.ts": {
     "no-control-regex": {
       "count": 1
