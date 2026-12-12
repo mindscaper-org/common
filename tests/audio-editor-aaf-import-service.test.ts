@@ -6,6 +6,7 @@ import { createNativeProjectService } from '../src/common/editor/controller/docu
 import { createFixture } from './helpers/native-project-service-fixture.ts';
 import { createReferenceAaf } from './helpers/aaf-reference.ts';
 import { validateCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
+import { encodeWav } from '../src/common/editor/wav.js';
 
 function ids() { let n = 0; return (prefix: string) => `${prefix}-${++n}`; }
 function aafFile(): File { return new File([new Uint8Array(createReferenceAaf())], 'Voice.aaf', { type: 'application/octet-stream' }); }
@@ -34,4 +35,18 @@ test('AAF activation failure rolls back newly staged PCM', async () => {
 	fixture.runtime.store.deleteSource = async id => { deleted.push(id); };
 	await assert.rejects(createNativeProjectService(fixture.runtime).openInterchange(aafFile()), /activation failed/u);
 	assert.equal(deleted.length, 1); assert.equal(fixture.state.importing, false);
+});
+
+test('AAF can relink an alternate NetworkLocator while preferring its primary companion when present', async () => {
+	const aaf = new File([new Uint8Array(createReferenceAaf('linked-alternate'))], 'Dialogue.aaf');
+	const wave = Uint8Array.from(encodeWav([new Float32Array(44_100).fill(.25)], { sampleRate: 44_100, float: true }));
+	const primary = new File([wave], 'Voice.wav');
+	const fallback = new File([wave], 'Voice backup.wav');
+	for (const mediaFiles of [[fallback], [fallback, primary]]) {
+		const fixture = createFixture({ createStableId: ids() });
+		const result = await createNativeProjectService(fixture.runtime).openInterchange(aaf, { mediaFiles });
+		assert.ok(result);
+		assert.deepEqual(result.companionFiles, [mediaFiles.at(-1)]);
+		assert.ok(!result.report.items.some(({ code }) => code === 'aaf.media-missing'));
+	}
 });

@@ -5,7 +5,7 @@ import { readAafCompound } from './aaf-compound-reader.ts';
 import { AafObjectTable, aafHex, aafText, type AafObject } from './aaf-object-table.ts';
 import { aafWaveSummary, aafWaveSummaryChannels } from './aaf-wave.ts';
 import { addRationals, compareRationals, divideRationals, subtractRationals, type Rational } from './timeline-time.ts';
-import { timelineImportIssue, type TimelineInterchangeDocument, type TimelineInterchangeMedia, type TimelineInterchangeTrack, type TimelineInterchangeClip } from './timeline-interchange-types.ts';
+import { timelineImportIssue, timelineInterchangeMediaName, type TimelineInterchangeDocument, type TimelineInterchangeMedia, type TimelineInterchangeTrack, type TimelineInterchangeClip } from './timeline-interchange-types.ts';
 import type { DeliveryReportItem } from './delivery-report.ts';
 import { isAafAuxiliarySegment, readAafMidiAttachment } from './aaf-import-midi.ts';
 
@@ -102,8 +102,10 @@ export function parseAafDocument(bytes: Uint8Array): TimelineInterchangeDocument
 		if (!descriptor) return offline(object, targetRate, offset, duration);
 		const id = `aaf-media-${uid(mob, 0x4401)}${multiple ? `:slot-${slotId}` : ''}`;
 		if (!media.has(id)) {
-			let path = '';
-			for (const locator of file.refs(descriptor, 0x2f01)) { path = file.text(locator, locator.classCode === 0x32 ? 0x4001 : 0x4101); if (path) break; }
+			const locators = file.refs(descriptor, 0x2f01).map(locator => file.text(locator, locator.classCode === 0x32 ? 0x4001 : 0x4101)).filter(Boolean);
+			const [path = '', ...alternates] = locators;
+			const primaryName = timelineInterchangeMediaName(path);
+			const aliases = [...new Set(alternates.map(value => timelineInterchangeMediaName(value)).filter(name => name && name !== primaryName))];
 			const sourceRate = file.rate(descriptor, descriptor.properties.has(0x3d03) ? 0x3d03 : 0x3001), frames = nonNegative(file.integer(descriptor, 0x3002), 'source length');
 			const sampleRate = sourceRate.num / sourceRate.den;
 			const channels = descriptor.classCode === 0x2c ? aafWaveSummaryChannels(descriptor.properties.get(0x3801)?.data) : file.integer(descriptor, 0x3d07);
@@ -120,6 +122,7 @@ export function parseAafDocument(bytes: Uint8Array): TimelineInterchangeDocument
 			}
 			const name = file.text(mob, 0x4402) || path.split(/[\\/]/u).at(-1) || 'Audio.wav';
 			media.set(id, { id, name, path: path || name, kind: 'audio', rate: sourceRate, duration: divideRationals(frames, file.rate(descriptor, 0x3001)),
+				...(aliases.length ? { aliases } : {}),
 				...(Number.isSafeInteger(sampleRate) ? { sampleRate } : {}),
 				...(channels !== undefined && channels > 0 && channels <= 64 ? { channelCount: channels } : {}),
 				...(blob ? { blob } : {}) });

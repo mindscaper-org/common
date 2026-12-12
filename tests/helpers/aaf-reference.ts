@@ -57,11 +57,15 @@ with aaf2.open(path, 'w', extensions=False, sector_size=512 if ${JSON.stringify(
         for source in list(f.content.sourcemobs()):
             f.content.mobs.pop(source.mob_id)
         f.content.essencedata.clear()
-    elif ${JSON.stringify(scenario)} == 'linked':
+    elif ${JSON.stringify(scenario)} in ('linked', 'linked-alternate'):
         [source] = f.content.sourcemobs()
         locator = f.create.NetworkLocator()
         locator['URLString'].value = 'file:///original/Voice.wav'
         source.descriptor['Locator'].append(locator)
+        if ${JSON.stringify(scenario)} == 'linked-alternate':
+            alternate = f.create.NetworkLocator()
+            alternate['URLString'].value = 'file:///recovered/Voice%20backup.wav'
+            source.descriptor['Locator'].append(alternate)
         f.content.essencedata.clear()
     elif ${JSON.stringify(scenario)} == 'timecode-gap':
         tc_slot = composition.create_timeline_slot(25)
