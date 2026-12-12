@@ -1,10 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { addRationals, subtractRationals, divideRationals, compareRationals, normalizeRational, roundRational, multiplyRationals, type Rational } from './timeline-time.ts';
+import { addRationals, subtractRationals, divideRationals, compareRationals, normalizeRational, roundRational, multiplyRationals, secondsToSampleFrame, type Rational } from './timeline-time.ts';
 import { rationalFromDouble } from './dawproject-format.ts';
 import { nativeInterchangePictureOrder } from './interchange-painter-order.ts';
 import { interchangeSourceStartTimecode } from './interchange-source-timecode.ts';
 import { isAudioEditorProjectSampleRate } from './project-sample-rate.ts';
+import { AUDIO_EDITOR_TIMELINE_ANNOTATION_LIMITS, isTimelineAnnotationNameValid } from './timeline-annotation.ts';
 import { timelineImportIssue, timelineInterchangeMediaName, TIMELINE_INTERCHANGE_MAXIMUM_DEPTH, TIMELINE_INTERCHANGE_MAXIMUM_ITEMS,
 	type TimelineInterchangeDocument, type TimelineInterchangeMedia, type TimelineInterchangeTrack, type TimelineInterchangeClip } from './timeline-interchange-types.ts';
 
@@ -33,7 +34,7 @@ export function parseOtioTimeline(text: string): TimelineInterchangeDocument {
 		const duration = range.duration ? time(record(range.duration)) : null;
 		const sourceStart = range.start_time ? time(record(range.start_time)) : ZERO;
 		if (Array.isArray(node.effects) && node.effects.length) issues.push(timelineImportIssue('otio', 'effects-omitted', 'OTIO effects and time warps are omitted.'));
-		if (Array.isArray(node.markers) && node.markers.length) issues.push(timelineImportIssue('otio', 'markers-omitted', 'OTIO item markers are omitted.'));
+		if (depth > 0 && Array.isArray(node.markers) && node.markers.length) issues.push(timelineImportIssue('otio', 'markers-omitted', 'OTIO markers attached to nested items are omitted.'));
 		if (type === 'Transition') {
 			issues.push(timelineImportIssue('otio', 'transition-omitted', 'OTIO transitions are imported as cuts.'));
 			return { tracks: [], duration: ZERO };
@@ -136,6 +137,7 @@ export function parseOtioTimeline(text: string): TimelineInterchangeDocument {
 	const startFrameCount = roundRational(origin.num, origin.den, 'point');
 	const sampleRate = metadata.sampleRate === undefined ? 48000 : Number(metadata.sampleRate);
 	if (!Number.isSafeInteger(sampleRate) || sampleRate < 1) throw new RangeError('OTIO sample rate must be positive.');
+	const markers = programmeMarkers(stack, sampleRate, issues);
 	const sources = [...media.values()];
 	const retained = trimmed ? new Set<string>() : null;
 	let retainedEnd = ZERO;
@@ -147,7 +149,41 @@ export function parseOtioTimeline(text: string): TimelineInterchangeDocument {
 	if (compareRationals(segment.duration, retainedEnd) > 0) issues.push(timelineImportIssue('otio', 'sequence-tail-omitted',
 		'OTIO trailing timeline space after the last retained clip was omitted.', 'omitted', { sequenceEnd: segment.duration, retainedEnd }));
 	return { format: 'otio', title: String(root.name ?? 'OTIO timeline'), sampleRate, rate, dropFrame: Boolean(metadata.dropFrame), startFrameCount,
-		tracks: nativeInterchangePictureOrder(segment.tracks), media: retained ? sources.filter(source => retained.has(source.id)) : sources, issues };
+		tracks: nativeInterchangePictureOrder(segment.tracks), media: retained ? sources.filter(source => retained.has(source.id)) : sources,
+		...(markers.length ? { markers } : {}), issues };
+}
+
+function programmeMarkers(stack: RecordValue, sampleRate: number, issues: TimelineInterchangeDocument['issues'][number][]): NonNullable<TimelineInterchangeDocument['markers']> {
+	if (schema(stack) !== 'Stack' || !Array.isArray(stack.markers)) return [];
+	const range = record(stack.source_range);
+	const start = range.start_time ? time(record(range.start_time)) : ZERO;
+	const end = range.duration ? addRationals(start, time(record(range.duration))) : null;
+	const result: NonNullable<TimelineInterchangeDocument['markers']>[number][] = [];
+	let detailsOmitted = false;
+	for (const value of stack.markers) {
+		if (result.length >= AUDIO_EDITOR_TIMELINE_ANNOTATION_LIMITS.maximumAnnotations) break;
+		const marker = record(value), marked = record(marker.marked_range);
+		const name = typeof marker.name === 'string' ? marker.name.trim() : '';
+		if (schema(marker) !== 'Marker' || !isTimelineAnnotationNameValid(name)) continue;
+		try {
+			const at = time(record(marked.start_time)), length = time(record(marked.duration));
+			if (length.num < 0 || (end && compareRationals(at, end) >= 0)) continue;
+			if (length.num === 0 && compareRationals(at, start) < 0) continue;
+			const head = compareRationals(at, start) < 0 ? start : at;
+			const exclusiveEnd = addRationals(at, length);
+			const tail = end && compareRationals(exclusiveEnd, end) > 0 ? end : exclusiveEnd;
+			if (length.num > 0 && compareRationals(tail, head) <= 0) continue;
+			const frame = secondsToSampleFrame(subtractRationals(head, start), sampleRate);
+			const endFrame = secondsToSampleFrame(subtractRationals(tail, start), sampleRate);
+			if (length.num > 0 && endFrame <= frame) continue;
+			result.push(length.num === 0 ? { name, frame } : { name, frame, endFrame });
+			detailsOmitted ||= Boolean(marker.color || marker.comment || Object.keys(record(marker.metadata)).length);
+		} catch { /* An unsupported marker clock does not affect the edit. */ }
+	}
+	if (result.length < stack.markers.length) issues.push(timelineImportIssue('otio', 'programme-markers-omitted',
+		'OTIO programme markers outside the visible range or supported annotation profile are omitted.', 'omitted', { count: stack.markers.length - result.length }));
+	if (detailsOmitted) issues.push(timelineImportIssue('otio', 'programme-marker-metadata-omitted', 'OTIO programme marker colours, comments and additional metadata are omitted.'));
+	return result;
 }
 
 function disabledTrack(track: TimelineInterchangeTrack, disabled: boolean): TimelineInterchangeTrack {
