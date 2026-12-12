@@ -7,7 +7,7 @@ export function parseTimeText(text: string, format: TimeCodeFormat, sampleRate =
 	if (!input) return null;
 	const frames = timeCodeFrameFormat(format, frameRate);
 	if (frames && !frames.total) {
-		const clock = /^(\d+):(\d{2}):(\d{2})[:;](\d{2,3})$/u.exec(input);
+		const clock = /^(\d+):(\d{1,2}):(\d{1,2})[:;](\d{1,3})$/u.exec(input);
 		if (clock) {
 			const [hours, minutes, seconds, ordinal] = clock.slice(1).map(Number) as [number, number, number, number];
 			if (minutes >= 60 || seconds >= 60 || ordinal >= frames.nominalRate) return null;

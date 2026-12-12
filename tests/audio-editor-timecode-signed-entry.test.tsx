@@ -46,3 +46,42 @@ test('the main sequence clock seeks explicitly across zero while retaining unsig
 		assert.deepEqual(labels, ['00:00:01:00', '-00:00:01:00', '-00:00:01:00']);
 	} finally { await act(async () => root.unmount()); dom.restore(); }
 });
+
+test('the sequence clock treats unpadded frame labels as frame addresses', async () => {
+	const { default: TelemetryTimeCode } = await import('../src/common/editor/ui/toolbar/TelemetryTimeCode.tsx');
+	const { ENGLISH_COPY } = await import('../src/common/i18n/catalogs.js');
+	const dom = installReactTestDom();
+	Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+	const { createRoot } = await import('react-dom/client');
+	const root = createRoot(dom.container as unknown as Element);
+	const telemetry = { positionFrame: 0 };
+	const labels: string[] = [];
+	const controller = {
+		getTelemetrySnapshot: () => telemetry,
+		subscribeTelemetry: () => () => undefined,
+		actions: { sequences: { seekLabel: (label: string) => labels.push(label) } },
+	};
+	try {
+		for (const { rate, dropFrame, accepted, expected, rejected } of [
+			{ rate: { num: 25, den: 1 }, dropFrame: false, accepted: '00:00:02:5', expected: '00:00:02:05', rejected: '00:00:02:25' },
+			{ rate: { num: 30_000, den: 1_001 }, dropFrame: true, accepted: '0:1:0;2', expected: '00:01:00;02', rejected: '00:01:00;1' },
+		]) {
+			await act(async () => root.render(<TelemetryTimeCode copy={ENGLISH_COPY} durationFrames={4_800_000}
+				sequenceTiming={true} project={{ sampleRate: 48_000, primarySequenceId: 'main', sequences: [{
+					id: 'main', rate, dropFrame,
+				}] }} controller={controller} run={(operation) => operation()} />));
+			await act(async () => reactProps(dom.one('.timecode__display')).onDoubleClick?.());
+			const input = dom.one('.timecode__free-text');
+			const enter = { key: 'Enter', preventDefault() {}, stopPropagation() {} };
+			await act(async () => reactProps(input).onChange?.({ currentTarget: { value: rejected } }));
+			assert.equal(input.getAttribute('aria-invalid'), 'true');
+			const seekCount = labels.length;
+			await act(async () => reactProps(input).onKeyDown?.(enter));
+			assert.equal(labels.length, seekCount);
+			await act(async () => reactProps(input).onChange?.({ currentTarget: { value: accepted } }));
+			assert.equal(input.getAttribute('aria-invalid'), 'false');
+			await act(async () => reactProps(input).onKeyDown?.(enter));
+			assert.equal(labels.at(-1), expected);
+		}
+	} finally { await act(async () => root.unmount()); dom.restore(); }
+});

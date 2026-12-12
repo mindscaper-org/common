@@ -89,6 +89,14 @@ test.describe('sequence timing surfaces', () => {
 		await expect(readout).toHaveAttribute('data-sequence-timecode', '00:00:00;00');
 		await editor.getByRole('button', { name: 'Next frame', exact: true }).click();
 		await expect(readout).toHaveAttribute('data-sequence-timecode', '00:00:00;01');
+
+		const clock = editor.locator('[data-time-display]');
+		await clock.locator('.timecode__display').dblclick();
+		const clockInput = clock.locator('.timecode__free-text');
+		await clockInput.fill('0:0:0;5');
+		await expect(clockInput).toHaveAttribute('aria-invalid', 'false');
+		await clockInput.press('Enter');
+		await expect(readout).toHaveAttribute('data-sequence-timecode', '00:00:00;05');
 		expect(errors).toEqual([]);
 	});
 });
