@@ -33,9 +33,10 @@ used even when REAPER delegates playback to hardware; an absent or zero stored
 rate uses a reported 48 kHz default. Sequence display uses a reported 30 fps
 clock with a zero timecode origin. A non-unit project playback rate is refused.
 
-Plain file-backed audio sources are accepted. Source sections and reverse,
-stretched, pitch shifted and channel-remapped takes are omitted and reported,
-as are items that play all takes simultaneously. Only the active take is used.
+Plain file-backed audio sources are accepted. Explicit mono take selections
+materialize one of source channels 1 through 64. Source sections, reversed or
+stretched audio, pitch shifts, downmixes and other channel remaps are omitted
+and reported, as are items that play all takes simultaneously. Only the active take is used.
 MIDI, video and generated sources, fixed-lane tracks, alternate takes and comp
 authoring are omitted with reports. Empty tracks remain available.
 

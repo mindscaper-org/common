@@ -24,9 +24,11 @@ export function reaperItem(item: ReaperChunk, id: string, media: Map<string, Tim
 		report('all-takes-omitted', 'Items that play all takes at once are not imported.'); return null;
 	}
 	reportReaperProcessing(take, report);
+	const channelMode = reaperNumber(values('CHANMODE')?.[0]);
+	const channel = monoSourceChannel(channelMode);
 	if (reaperNumber(values('PLAYRATE')?.[0], 1) !== 1 || reaperNumber(values('PLAYRATE')?.[2]) !== 0
 		|| take.some(entry => /^(?:SM|STRETCHMARKER|STRETCHMARKERS)$/u.test(entry.name))
-		|| reaperNumber(values('CHANMODE')?.[0]) !== 0) {
+		|| (channelMode !== 0 && channel === undefined)) {
 		report('transformed-item-omitted', 'Stretched, pitch shifted or channel-remapped REAPER takes are not imported.'); return null;
 	}
 	const sources = reaperChildren(take, 'SOURCE');
@@ -39,7 +41,10 @@ export function reaperItem(item: ReaperChunk, id: string, media: Map<string, Tim
 	if (!path || path.length > 4096 || Array.from(path).some(c => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127)) {
 		throw new SyntaxError('REAPER media requires a bounded file path.');
 	}
-	if (!media.has(path)) media.set(path, { id: path, path, name: path.split(/[\\/]/u).at(-1)!, kind: 'audio' });
+	// Paths cannot contain the separator, so raw media and derived channel views have distinct identities.
+	const mediaId = channel === undefined ? path : `${path}\u0000${channel}`;
+	if (!media.has(mediaId)) media.set(mediaId, { id: mediaId, path, name: path.split(/[\\/]/u).at(-1)!, kind: 'audio',
+		...(channel === undefined ? {} : { channelIndices: [channel] }) });
 	const start = reaperTime(common('POSITION')?.[0], true), duration = reaperTime(common('LENGTH')?.[0], true);
 	if (duration.num <= 0) throw new RangeError('REAPER item length must be positive.');
 	const trim = reaperNumber(common('VOLPAN')?.[0], 1);
@@ -55,6 +60,12 @@ export function reaperItem(item: ReaperChunk, id: string, media: Map<string, Tim
 		report('auto-fades-omitted', 'REAPER automatic crossfades are omitted; explicit fade lengths are retained.');
 	}
 	if (reaperNumber(common('MUTE')?.[1]) !== 0) report('item-solo-omitted', 'REAPER item solo overrides are omitted; stored item mute is retained.');
-	return { id, name: values('NAME')?.[0] ?? '', mediaId: path, start, duration, sourceStart: reaperTime(values('SOFFS')?.[0]),
+	return { id, name: values('NAME')?.[0] ?? '', mediaId, start, duration, sourceStart: reaperTime(values('SOFFS')?.[0]),
 		gain: trim * Math.abs(takeGain), muted: reaperNumber(common('MUTE')?.[0]) !== 0, fadeIn, fadeOut };
+}
+
+function monoSourceChannel(mode: number): number | undefined {
+	if (!Number.isInteger(mode)) return undefined;
+	if (mode >= 3 && mode <= 66) return mode - 3;
+	return undefined;
 }
