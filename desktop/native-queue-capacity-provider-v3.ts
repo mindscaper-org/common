@@ -66,7 +66,7 @@ export function createFramescaperNativeQueueCapacityProviderV3(
 		const queue = queueRecords(context?.queue);
 		const scratch = scratchReservations(context?.scratch);
 		const byJob = new Map(queue.filter(({ state }) => state === 'running').map((record) => [record.jobId, record]));
-		for (const record of queueRecords(context.activeAttempts ?? [])) byJob.set(record.jobId, record);
+		for (const record of queueRecords(context?.activeAttempts ?? [])) byJob.set(record.jobId, record);
 		const running = [...byJob.values()];
 		const cpuCores = positiveInteger(parallelism(), 'host parallelism');
 		const freeRssBytes = nonNegativeInteger(freeMemory(), 'host free memory');

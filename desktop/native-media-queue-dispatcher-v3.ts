@@ -123,8 +123,11 @@ export class FramescaperNativeMediaQueueDispatcherV3 {
 	async #drain(): Promise<void> {
 		for (;;) {
 			if (!this.#options.available() || !this.#options.nativeMediaEnabled()) return;
-			const observed = await this.#options.capacity([...this.#active.values()].map(({ record }) => record));
+			const activeAttempts = [...this.#active.values()].map(({ record }) => record);
+			const observed = await this.#options.capacity(activeAttempts);
 			if (observed === null || this.#disposed) return;
+			// Attempts can finish during the probe and release capacity it deducted.
+			if (this.#active.size !== activeAttempts.length) continue;
 			const capacity = nativeQueueCapacitySnapshotV1(observed);
 			if (!this.#options.available() || !this.#options.nativeMediaEnabled()) return;
 			// Exclude only the IDs whose old attempts still own execution or cleanup.

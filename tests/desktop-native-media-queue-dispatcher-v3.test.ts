@@ -18,7 +18,7 @@ import { createFramescaperNativeRenderPlanAuthorityNativeMedia } from '../src/fr
 import { createFramescaperProjectUnifiedExactRenderPlanNativeMedia } from '../src/framescaper/editor-project-unified-render-plan-native-media.ts';
 import { FRAMESCAPER_NATIVE_MEDIA_PROJECT_RUNTIME_PROFILE } from '../src/framescaper/editor-domain-runtime-profile.ts';
 import { createFramescaperProjectNativeMedia } from '../src/framescaper/editor-project-native-media.ts';
-import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { deferred, remainsPending, settle } from './helpers/async-test-control.ts';
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
 
 const GRANT_ID = 'f'.repeat(32);
@@ -129,6 +129,56 @@ test('cancelling native preparation during the root probe prevents project reads
 		assert.equal(queue.read(record.jobId)?.state, 'cancelled');
 	} finally {
 		finishProbe.resolve();
+		await dispatcher.dispose();
+		database.close();
+	}
+});
+
+test('the queue resamples when an attempt finishes during the capacity observation', async () => {
+	const { database, lease, queue, roots, record } = queueFixture();
+	const next = { ...record, jobId: 'cd'.repeat(20), position: 1, relativeDestination: 'next.mov' };
+	const started = deferred<void>();
+	const releaseFirst = deferred<void>();
+	const cleaned = deferred<void>();
+	const sampled = deferred<void>();
+	const releaseSample = deferred<void>();
+	let samples = 0;
+	let now = 1;
+	queue.enqueue(next, lease, ++now);
+	const dispatcher = new FramescaperNativeMediaQueueDispatcherV3({
+		queue, roots, lease: () => lease, now: () => ++now,
+		available: () => true, nativeMediaEnabled: () => true,
+		capacity: async () => {
+			const capacity = { ...availableCapacity(), configuredConcurrency: 1 };
+			if (++samples !== 2) return capacity;
+			sampled.resolve();
+			await releaseSample.promise;
+			return { ...capacity, availableCpuCores: 0 };
+		},
+		prepare: async (job) => ({
+			execute: () => {
+				if (job.jobId !== record.jobId) return Promise.resolve();
+				started.resolve();
+				return releaseFirst.promise;
+			},
+			publish: async () => undefined,
+			cleanup: async () => { if (job.jobId === record.jobId) cleaned.resolve(); },
+		}),
+	});
+	try {
+		const first = dispatcher.dispatch([record]);
+		await started.promise;
+		const finished = Promise.all([first, dispatcher.dispatch([next])]);
+		await sampled.promise;
+		releaseFirst.resolve();
+		await cleaned.promise;
+		await settle();
+		releaseSample.resolve();
+		await finished;
+		assert.equal(queue.read(next.jobId)?.state, 'completed');
+	} finally {
+		releaseFirst.resolve();
+		releaseSample.resolve();
 		await dispatcher.dispose();
 		database.close();
 	}
