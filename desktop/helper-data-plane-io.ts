@@ -11,6 +11,7 @@ import {
 	HelperDataPlaneReceiver,
 	HelperDataPlaneSender,
 	type HelperDataPlaneBinding,
+	type HelperDataPlaneCancelMessage,
 	type HelperDataPlaneCancelReason,
 	type HelperDataPlaneCompletion,
 	type HelperDataPlaneMessage,
@@ -31,9 +32,9 @@ import {
 
 export interface HelperDataPlaneIoPort {
 	postMessage(message: unknown): void;
-	on(event: 'message', listener: (event: unknown) => void): unknown;
-	off?(event: 'message', listener: (event: unknown) => void): unknown;
-	removeListener?(event: 'message', listener: (event: unknown) => void): unknown;
+	on(event: 'message' | 'close', listener: (event: unknown) => void): unknown;
+	off?(event: 'message' | 'close', listener: (event: unknown) => void): unknown;
+	removeListener?(event: 'message' | 'close', listener: (event: unknown) => void): unknown;
 	start?(): void;
 	close(): void;
 }
@@ -135,28 +136,21 @@ export async function receiveHelperDataPlaneInputStream(request: Readonly<{
 		|| typeof request.sink.complete !== 'function' || typeof request.sink.abort !== 'function') {
 		throw new TypeError('A trailer-authenticated helper input requires an exact native sink.');
 	}
-	const inbox = new PortInbox(request.port, reservation.maximumInFlightChunks);
-	let completed = false;
-	let sinkAborted = false;
-	const abortSink = async (reason: unknown): Promise<void> => {
-		if (sinkAborted) return;
-		sinkAborted = true;
-		await Promise.resolve(request.sink.abort(reason)).catch(() => undefined);
-	};
+	const receiver = new HelperDataPlaneInputReceiver(reservation);
+	const peer = new AbortController();
+	const signal = request.signal ? AbortSignal.any([request.signal, peer.signal]) : peer.signal;
+	const inbox = new PortInbox(request.port, reservation.maximumInFlightChunks, (message) => {
+		try { receiver.acceptCancel(message); }
+		catch (error) { peer.abort(error); return; }
+		peer.abort(abortError('The live helper input sender cancelled its stream.'));
+	});
 	try {
-		request.signal?.throwIfAborted();
-		const receiver = new HelperDataPlaneInputReceiver(reservation);
 		for (;;) {
-			const message = await inbox.next(request.signal);
-			if (message.type === 'cancel') {
-				receiver.acceptCancel(message);
-				throw abortError('The live helper input sender cancelled its stream.');
-			}
+			const message = await inbox.next(signal);
 			if (message.type === 'chunk') {
 				const admitted = receiver.acceptChunk(message);
-				await awaitNativeSink(
-					() => request.sink.write(admitted.message.bytes), request.signal, abortSink,
-				);
+				await awaitNativeSink(() => request.sink.write(admitted.message.bytes), signal);
+				signal.throwIfAborted();
 				request.port.postMessage(admitted.ack);
 				continue;
 			}
@@ -164,39 +158,39 @@ export async function receiveHelperDataPlaneInputStream(request: Readonly<{
 				throw new TypeError('A live helper input accepts only chunks, completion, or cancellation.');
 			}
 			const completion = receiver.acceptComplete(message);
-			await awaitNativeSink(() => request.sink.complete(), request.signal, abortSink);
-			completed = true;
+			await awaitNativeSink(() => request.sink.complete(), signal);
+			signal.throwIfAborted();
 			return completion;
 		}
 	} catch (error) {
 		postCancellation(request.port, reservation.streamId,
 			request.signal?.aborted ? 'helper-abort' : 'protocol-fault');
-		await abortSink(error);
-		throw request.signal?.aborted ? abortError('The live helper input receive was cancelled.') : error;
+		const failure: unknown = request.signal?.aborted
+			? abortError('The live helper input receive was cancelled.')
+			: signal.aborted ? signal.reason : error;
+		const cleanupReason: unknown = request.signal?.aborted ? request.signal.reason : failure;
+		try { await request.sink.abort(cleanupReason); }
+		catch { /* The transfer failure remains the caller's error. */ }
+		throw failure;
 	} finally {
 		inbox.dispose();
-		if (!completed) await abortSink(new Error('The live helper input did not complete.'));
 		request.port.close();
 	}
 }
 
 async function awaitNativeSink(
 	operation: () => PromiseLike<void> | void,
-	signal: AbortSignal | undefined,
-	abortSink: (reason: unknown) => Promise<void>,
+	signal: AbortSignal,
 ): Promise<void> {
-	signal?.throwIfAborted();
-	if (!signal) { await operation(); return; }
+	signal.throwIfAborted();
 	let removeAbort = (): void => undefined;
 	const aborted = new Promise<never>((_resolve, reject) => {
-		const onAbort = (): void => {
-			void abortSink(signal.reason);
-			reject(abortError('The live native-input sink was cancelled.'));
-		};
+		const onAbort = (): void => reject(abortError('The live native-input sink was cancelled.'));
 		signal.addEventListener('abort', onAbort, { once: true });
 		removeAbort = () => signal.removeEventListener('abort', onAbort);
 	});
-	try { await Promise.race([Promise.resolve().then(operation), aborted]); }
+	const writing = Promise.resolve().then(() => { signal.throwIfAborted(); return operation(); });
+	try { await Promise.race([writing, aborted]); }
 	finally { removeAbort(); }
 }
 
@@ -349,6 +343,8 @@ export async function sendHelperDataPlaneReservedFile(
 class PortInbox {
 	readonly #port: HelperDataPlaneIoPort;
 	readonly #listener: (event: unknown) => void;
+	readonly #closeListener: () => void;
+	readonly #cancel?: (message: HelperDataPlaneCancelMessage) => void;
 	readonly #maximumQueuedMessages: number;
 	readonly #messages: HelperDataPlaneMessage[] = [];
 	readonly #waiters: Array<Readonly<{
@@ -360,7 +356,11 @@ class PortInbox {
 	#failure: Error | null = null;
 	#disposed = false;
 
-	constructor(port: HelperDataPlaneIoPort, maximumQueuedMessages: number) {
+	constructor(
+		port: HelperDataPlaneIoPort,
+		maximumQueuedMessages: number,
+		cancel?: (message: HelperDataPlaneCancelMessage) => void,
+	) {
 		if (!port || typeof port.postMessage !== 'function' || typeof port.on !== 'function'
 			|| typeof port.close !== 'function') {
 			throw new TypeError('A helper data-plane transfer requires one MessagePort.');
@@ -371,17 +371,24 @@ class PortInbox {
 		}
 		this.#port = port;
 		this.#maximumQueuedMessages = maximumQueuedMessages;
+		if (cancel) this.#cancel = cancel;
 		this.#listener = (event) => this.#accept(messageData(event));
+		this.#closeListener = () => {
+			// A sender may close right after posting its trailer. Drain already received messages.
+			this.#failure ??= new Error('The helper data-plane peer closed its port.');
+			this.#rejectWaiters(this.#failure);
+		};
 		port.on('message', this.#listener);
+		port.on('close', this.#closeListener);
 		port.start?.();
 	}
 
 	next(signal?: AbortSignal): Promise<HelperDataPlaneMessage> {
-		if (this.#failure) return Promise.reject(this.#failure);
-		if (this.#disposed) return Promise.reject(new Error('The helper data-plane port is closed.'));
+		if (this.#disposed) return Promise.reject(this.#failure ?? new Error('The helper data-plane port is closed.'));
 		if (signal?.aborted) return Promise.reject(abortError('The helper data-plane stream was cancelled.'));
 		const queued = this.#messages.shift();
 		if (queued !== undefined) return Promise.resolve(queued);
+		if (this.#failure) return Promise.reject(this.#failure);
 		return new Promise((resolve, reject) => {
 			const waiter: {
 				resolve: (value: HelperDataPlaneMessage) => void;
@@ -405,21 +412,21 @@ class PortInbox {
 	dispose(): void {
 		if (this.#disposed) return;
 		this.#disposed = true;
-		if (this.#port.off) this.#port.off('message', this.#listener);
-		else this.#port.removeListener?.('message', this.#listener);
-		for (const waiter of this.#waiters.splice(0)) {
-			if (waiter.abort) waiter.signal?.removeEventListener('abort', waiter.abort);
-			waiter.reject(new Error('The helper data-plane port was closed.'));
-		}
+		this.#detach();
+		this.#rejectWaiters(new Error('The helper data-plane port was closed.'));
 		this.#messages.length = 0;
 	}
 
 	#accept(value: unknown): void {
-		if (this.#disposed) return;
+		if (this.#disposed || this.#failure !== null) return;
 		let message: HelperDataPlaneMessage;
 		try { message = validateHelperDataPlaneMessage(value); }
 		catch (error) {
 			this.#fail(error instanceof Error ? error : new Error('The helper data-plane message is invalid.'));
+			return;
+		}
+		if (message.type === 'cancel' && this.#cancel) {
+			this.#cancel(message);
 			return;
 		}
 		const waiter = this.#waiters.shift();
@@ -442,14 +449,23 @@ class PortInbox {
 		if (this.#disposed) return;
 		this.#failure = error;
 		this.#disposed = true;
-		if (this.#port.off) this.#port.off('message', this.#listener);
-		else this.#port.removeListener?.('message', this.#listener);
+		this.#detach();
 		this.#messages.length = 0;
+		this.#rejectWaiters(error);
+		try { this.#port.close(); } catch { /* The failed inbox is already fenced. */ }
+	}
+
+	#detach(): void {
+		const remove = this.#port.off ?? this.#port.removeListener;
+		remove?.call(this.#port, 'message', this.#listener);
+		remove?.call(this.#port, 'close', this.#closeListener);
+	}
+
+	#rejectWaiters(error: Error): void {
 		for (const waiter of this.#waiters.splice(0)) {
 			if (waiter.abort) waiter.signal?.removeEventListener('abort', waiter.abort);
 			waiter.reject(error);
 		}
-		try { this.#port.close(); } catch { /* The failed inbox is already fenced. */ }
 	}
 }
 
