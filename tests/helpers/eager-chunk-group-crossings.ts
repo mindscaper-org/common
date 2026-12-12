@@ -346,14 +346,23 @@ export function eagerImportsOfLazyOwners(
 	const modules = [...new Set(roots.flatMap((root) => sourceModules(root).map((path) => resolve(path))))];
 	// A module the runtime hands to `new Worker(new URL(...))` is its own bundle root, so it
 	// never joins the page's startup graph and may reach lazily owned code directly.
-	const workerEntries = workerEntryModules(modules);
-	const crossings: string[] = [];
+	const workerEntries = new Set<string>();
+	const eagerModules: { absolute: string; path: string; owner: string | null; dependencies: readonly string[] }[] = [];
 	for (const absolute of modules) {
-		if (workerEntries.has(absolute)) continue;
+		const source = readFileSync(absolute, 'utf8');
+		for (const match of source.matchAll(WORKER_ENTRY_PATTERN)) {
+			const target = resolveRelativeModule(absolute, match[1]!);
+			if (target) workerEntries.add(target);
+		}
 		const path = relative(REPOSITORY_ROOT, absolute).split(sep).join('/');
 		const owner = ownerName(path);
-		if (!isEagerlyLoadedModule(path)) continue;
-		for (const specifier of staticRelativeDependencies(readFileSync(absolute, 'utf8'))) {
+		const eager = owner === null ? eagerlyReachableModules().has(absolute) : EAGER_CHUNK_GROUPS.has(owner);
+		if (eager) eagerModules.push({ absolute, path, owner, dependencies: staticRelativeDependencies(source) });
+	}
+	const crossings: string[] = [];
+	for (const { absolute, path, owner, dependencies } of eagerModules) {
+		if (workerEntries.has(absolute)) continue;
+		for (const specifier of dependencies) {
 			const target = resolveRelativeModule(absolute, specifier);
 			if (!target) continue;
 			const targetPath = relative(REPOSITORY_ROOT, target).split(sep).join('/');
@@ -389,17 +398,6 @@ export function importsOnlyTypes(clause: string): boolean {
 	if (clause.slice(0, braces.index).trim() !== '') return false;
 	const names = braces[1].split(',').map((name) => name.trim()).filter(Boolean);
 	return names.length > 0 && names.every((name) => name.startsWith('type '));
-}
-
-function workerEntryModules(modules: readonly string[]): ReadonlySet<string> {
-	const entries = new Set<string>();
-	for (const absolute of modules) {
-		for (const match of readFileSync(absolute, 'utf8').matchAll(WORKER_ENTRY_PATTERN)) {
-			const target = resolveRelativeModule(absolute, match[1]!);
-			if (target) entries.add(target);
-		}
-	}
-	return entries;
 }
 
 function ownerName(path: string): string | null {
