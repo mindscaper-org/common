@@ -8,6 +8,7 @@ import FramescaperSelectedVisualAuthoringDialog from '../src/common/editor/ui/di
 import { bindFramescaperSelectedAuthoringController } from '../src/framescaper/editor-selected-finishing-authoring-controller.ts';
 import { applyFramescaperOwnedVisualCommandVisual, snapshotFramescaperOwnedVisualCommandVisual } from '../src/framescaper/editor-project-visual-visual-command.ts';
 import { applyFramescaperOwnedFinishingCommandFinishing, snapshotFramescaperOwnedFinishingCommandFinishing } from '../src/framescaper/editor-project-finishing-finishing-command.ts';
+import { fingerprintNativeMediaPlan } from '../src/common/editor/native-media-plan-canonical-form.ts';
 import type { AudioEditorProjectStore } from '../src/common/editor/storage.js';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
 
@@ -60,6 +61,25 @@ test('production finishing Apply refuses an audio target while retaining library
 	} finally { await fixture.cleanup(); }
 });
 
+for (const kind of ['visual', 'finishing'] as const) test(`a locked selected clip refuses ${kind} Apply and allows library removal`, async () => {
+	const fixture = await mountPresets({ kind, selected: true, locked: true });
+	try {
+		const before = structuredClone(fixture.project());
+		const apply = fixture.dom.one(`[data-framescaper-authoring-apply-${kind}]`);
+		await act(async () => { reactProps(apply).onClick(); });
+		assert.equal(fixture.commits(), 0, 'the selected editing command independently respects the owner lock');
+		assert.equal(effectivelyDisabled(apply), true);
+		assert.equal(effectivelyDisabled(fixture.dom.one('[data-framescaper-authoring-save-visual]')), false);
+		const remove = fixture.dom.one(`[data-framescaper-authoring-remove-${kind}]`);
+		assert.equal(effectivelyDisabled(remove), false);
+		await act(async () => { reactProps(remove).onClick(); });
+		assert.equal(fixture.commits(), 1);
+		assert.deepEqual(fixture.project().sources, before.sources);
+		assert.deepEqual(fixture.project().videoVisualPresentations, before.videoVisualPresentations);
+		assert.deepEqual(fixture.project()[kind === 'visual' ? 'videoVisualPresets' : 'videoFinishingPresets'], []);
+	} finally { await fixture.cleanup(); }
+});
+
 test('completed preset Save canonicalizes accented names without changing the typing draft', async () => {
 	const fixture = await mountPresets({ kind: 'visual', selected: true });
 	try {
@@ -82,7 +102,7 @@ function effectivelyDisabled(control: ReactTestElement): boolean {
 }
 
 async function mountPresets(options: Readonly<{
-	kind: 'visual' | 'finishing'; selected: boolean; clipKind?: 'generator' | 'audio'; readOnly?: boolean; editingBlocked?: boolean;
+	kind: 'visual' | 'finishing'; selected: boolean; clipKind?: 'generator' | 'audio'; readOnly?: boolean; editingBlocked?: boolean; locked?: boolean;
 }>) {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
@@ -91,20 +111,22 @@ async function mountPresets(options: Readonly<{
 	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const generator = { schemaVersion: 1, id: 'source', kind: 'generator', name: 'Solid', width: 128, height: 72,
+		frameRate: { num: 30, den: 1 }, frameCount: 150, generator: { kind: 'solid', color: '#000000ff' } };
+	const donor = { ...generator, id: 'donor', name: 'Preset Model', generator: { kind: 'solid', color: '#ffffffff' } };
 	let project: Record<string, unknown> = {
 		schemaFamily: 'framescaper', schemaVersion: 1, id: 'project', revision: 0, sampleRate: 48_000,
 		selection: { clipIds: options.selected ? ['picture'] : [] }, primarySequenceId: 'sequence',
 		sequences: [{ id: 'sequence', trackIds: ['track'], rate: { num: 30, den: 1 } }],
-		tracks: [{ id: 'track', type: options.clipKind === 'audio' ? 'audio' : 'video', clipIds: ['picture'] }],
+		tracks: [{ id: 'track', type: options.clipKind === 'audio' ? 'audio' : 'video', clipIds: ['picture'], locked: options.locked ?? false }],
 		clips: [{ schemaVersion: 1, id: 'picture', kind: options.clipKind ?? 'generator', sourceId: 'source', sequenceId: 'sequence',
 			sequenceStartFrame: 0, sequenceFrameCount: 150, sourceInFrame: 0, sourceFrameCount: 150 }],
 		sources: options.clipKind === 'audio' ? [{ id: 'source', kind: 'audio', name: 'Voice', sampleRate: 48_000, channels: 1, frames: 48_000 }]
-			: [{ schemaVersion: 1, id: 'source', kind: 'generator', name: 'Solid', width: 128, height: 72,
-				frameRate: { num: 30, den: 1 }, frameCount: 150, generator: { kind: 'solid', color: '#000000ff' } }],
+			: [generator, donor],
 		projectBin: { clips: [] },
 		videoAdjustmentLayers: [], videoVisualPresentations: [], videoMaskMattes: [], videoFreezeFallbacks: [],
 		videoVisualPresets: options.kind === 'visual' ? [{ schemaVersion: 1, kind: 'video-preset', id: 'saved',
-			name: 'Keyboard solid', modelKind: 'generator', authoredStateSha256: 'ab'.repeat(32) }] : [],
+			name: 'Keyboard solid', modelKind: 'generator', authoredStateSha256: fingerprintNativeMediaPlan(donor).sha256 }] : [],
 		videoFinishingPresets: options.kind === 'finishing' ? [{ schemaVersion: 1, kind: 'video-finishing-preset',
 			id: 'saved', name: 'Keyboard finish', template: { enabled: true, opacity: 0.5, blendMode: 'screen', grade: null } }] : [],
 	};

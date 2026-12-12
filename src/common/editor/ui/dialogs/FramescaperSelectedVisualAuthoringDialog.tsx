@@ -351,7 +351,7 @@ function PresetFields({ text, model, blocked, values, setters, onPerform }: Para
 				<option value="">{text.none}</option>{model.visualPresets.map(({ id, name }) => (
 					<option key={id} value={id}>{name}</option>
 				))}</select></label>
-			<button data-framescaper-authoring-apply-visual type="button" disabled={!generatorSelected || !values.visualPresetId}
+			<button data-framescaper-authoring-apply-visual type="button" disabled={!generatorSelected || !model.selectedClipEditable || !values.visualPresetId}
 				onClick={() => onPerform('apply-visual')}>{text.applyGenerator}</button>
 			<button data-framescaper-authoring-remove-visual type="button" disabled={!values.visualPresetId}
 				onClick={() => onPerform('remove-visual')}>{text.removeVisualPreset}</button>
@@ -364,7 +364,7 @@ function PresetFields({ text, model, blocked, values, setters, onPerform }: Para
 				<option value="">{text.none}</option>{model.finishingPresets.map(({ id, name }) => (
 					<option key={id} value={id}>{name}</option>
 				))}</select></label>
-			<button data-framescaper-authoring-apply-finishing type="button" disabled={!visualSelected || !values.finishingPresetId}
+			<button data-framescaper-authoring-apply-finishing type="button" disabled={!visualSelected || !model.selectedClipEditable || !values.finishingPresetId}
 				onClick={() => onPerform('apply-finishing')}>{text.applyFresh}</button>
 			<button data-framescaper-authoring-remove-finishing type="button" disabled={!values.finishingPresetId}
 				onClick={() => onPerform('remove-finishing')}>{text.removeFinishingPreset}</button>
