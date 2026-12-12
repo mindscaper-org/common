@@ -1,12 +1,21 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { sequenceTimecodeToFrameCount } from './sequence-timecode.ts';
+import { isSequenceDropFrameRate, sequenceTimecodeFromFrameCount, sequenceTimecodeToFrameCount } from './sequence-timecode.ts';
+import { multiplyRationals, type Rational } from './timeline-time.ts';
+import type { VideoSourceStartTimecode } from './video-source-characteristics.ts';
 import type { ExactSourceTime } from './video-source-timing-view.ts';
 
 export interface InterchangeCameraTimecode {
 	readonly frame: number;
 	readonly dropFrame: boolean;
 	readonly time: ExactSourceTime;
+}
+
+/** Restore an authored clock only when its origin is a whole source frame. */
+export function interchangeSourceStartTimecode(sourceStart: Rational, rate: Rational, dropFrame: boolean): VideoSourceStartTimecode | null {
+	if (dropFrame && !isSequenceDropFrameRate(rate)) return null;
+	const frames = multiplyRationals(sourceStart, rate);
+	return frames.den === 1 ? { ...sequenceTimecodeFromFrameCount(frames.num, rate, dropFrame), dropFrame } : null;
 }
 
 /** Use the probe's source-frame clock for tape and media timestamps. */

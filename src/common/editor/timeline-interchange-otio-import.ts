@@ -3,6 +3,8 @@
 import { addRationals, subtractRationals, divideRationals, compareRationals, normalizeRational, roundRational, multiplyRationals, type Rational } from './timeline-time.ts';
 import { rationalFromDouble } from './dawproject-format.ts';
 import { nativeInterchangePictureOrder } from './interchange-painter-order.ts';
+import { interchangeSourceStartTimecode } from './interchange-source-timecode.ts';
+import { isAudioEditorProjectSampleRate } from './project-sample-rate.ts';
 import { timelineImportIssue, timelineInterchangeMediaName, TIMELINE_INTERCHANGE_MAXIMUM_DEPTH, TIMELINE_INTERCHANGE_MAXIMUM_ITEMS,
 	type TimelineInterchangeDocument, type TimelineInterchangeMedia, type TimelineInterchangeTrack, type TimelineInterchangeClip } from './timeline-interchange-types.ts';
 
@@ -58,15 +60,23 @@ export function parseOtioTimeline(text: string): TimelineInterchangeDocument {
 				let id = preferredId;
 				for (let suffix = 2; mediaIds.has(id); suffix++) id = `${preferredId}-${suffix}`;
 				mediaIds.add(id);
-				const sourceRate = record(available.duration).rate ?? record(range.duration).rate;
+				const rateValue = record(available.duration).rate ?? record(range.duration).rate;
+				const sourceRate = rateValue ? rateFromDouble(Number(rateValue)) : undefined;
 				const sourceMetadata = record(record(reference.metadata)[NAMESPACE]);
+				const sourceDropFrame = sourceMetadata.sourceDropFrame;
+				const startTimecode = kind === 'video' && sourceRate && available.start_time && typeof sourceDropFrame === 'boolean'
+					? interchangeSourceStartTimecode(availableStart, sourceRate, sourceDropFrame) : null;
+				const audioGeometry = kind === 'audio' ? record(sourceMetadata.audioGeometry) : {};
+				const sampleRate = Number(audioGeometry.sampleRate), channelCount = Number(audioGeometry.channelCount);
 				const authoredName = String(sourceMetadata.sourceName ?? '');
 				const name = sourceMetadata.addressing === 'managed-storage-key' && authoredName
 					? authoredName : timelineInterchangeMediaName(path, String(reference.name ?? node.name ?? ''));
 				entry = { id, path, name, kind,
 					...(kind === 'audio' && (midi || /\.midi?(?:$|[?#])/iu.test(path)) ? { midi: true as const } : {}),
 					aliases: [String(sourceMetadata.sourceName ?? reference.name ?? '')].filter(Boolean),
-					...(sourceRate ? { rate: rateFromDouble(Number(sourceRate)) } : {}),
+					...(sourceRate ? { rate: sourceRate } : {}), ...(startTimecode ? { startTimecode } : {}),
+					...(isAudioEditorProjectSampleRate(sampleRate) ? { sampleRate } : {}),
+					...(Number.isSafeInteger(channelCount) && channelCount > 0 && channelCount <= 64 ? { channelCount } : {}),
 					...(available.duration ? { duration: time(record(available.duration)) } : {}) };
 				media.set(key, entry);
 			}

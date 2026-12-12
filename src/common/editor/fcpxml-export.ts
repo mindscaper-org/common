@@ -70,6 +70,7 @@ type Draft = Parameters<typeof addDeliveryReportItem>[0];
 interface AssetResource {
 	readonly id: string;
 	readonly duration: string | null;
+	readonly audioAttributes: string;
 	readonly cameraTimecode: InterchangeCameraTimecode | null;
 	readonly name: string;
 	readonly src: string;
@@ -126,6 +127,7 @@ export function createFcpxmlExport(request: FcpxmlExportRequest): FcpxmlExportRe
 		const asset = {
 			id,
 			duration: extent ? frameTime(extent.frameCount, extent.rate) : null,
+			audioAttributes: extent?.kind === 'audio' ? ` audioSources="1" audioChannels="${extent.channelCount}" audioRate="${extent.rate.num}"` : '',
 			cameraTimecode: source.kind === 'video' ? interchangeCameraTimecode(source) : null,
 			name: String(source.name ?? sourceId),
 			src: String(source.storageKey ?? source.id ?? sourceId),
@@ -222,6 +224,7 @@ export function createFcpxmlExport(request: FcpxmlExportRequest): FcpxmlExportRe
 			+ ` hasVideo="${asset.hasVideo ? 1 : 0}" hasAudio="${asset.hasAudio ? 1 : 0}"`
 			+ `${asset.cameraTimecode ? ` start="${fcpxmlRationalTime(asset.cameraTimecode.time.numerator, asset.cameraTimecode.time.denominator)}"` : ''}`
 			+ `${asset.duration ? ` duration="${asset.duration}"` : ''}`
+			+ asset.audioAttributes
 			+ `${asset.formatId ? ` format="${asset.formatId}"` : ''}>`,
 			`\t\t\t<media-rep kind="original-media" src="${escapeXml(asset.src)}"/>`,
 			'\t\t</asset>',

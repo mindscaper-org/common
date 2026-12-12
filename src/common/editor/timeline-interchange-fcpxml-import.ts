@@ -8,7 +8,7 @@ import { fcpxmlChildWindows, fcpxmlVisibleMediaRange, type FcpxmlImportRanges, t
 import { nativeInterchangePictureOrder } from './interchange-painter-order.ts';
 import { fcpxmlAudioChannelSelection, fcpxmlAudioComponentState, type FcpxmlAudioComponentState } from './fcpxml-import-audio-components.ts';
 import { isAudioEditorProjectSampleRate } from './project-sample-rate.ts';
-import { isSequenceDropFrameRate, sequenceTimecodeFromFrameCount } from './sequence-timecode.ts';
+import { interchangeSourceStartTimecode } from './interchange-source-timecode.ts';
 
 const ZERO = Object.freeze({ num: 0, den: 1 });
 const AUDIO_LAYOUT_CHANNELS = new Map([['mono', 1], ['stereo', 2], ['surround', 6]]);
@@ -95,8 +95,10 @@ export function parseFcpxmlTimeline(text: string): TimelineInterchangeDocument {
 						const sourceFormat = resources.get(asset.attributes.format ?? '');
 						const sourceRate = sourceFormat?.attributes.frameDuration
 							? divideRationals(1, xmlTime(sourceFormat.attributes.frameDuration)) : kind === 'video' ? rate : undefined;
+						const timecodeFormat = node.attributes.tcFormat;
 						const startTimecode = kind === 'video' && asset.attributes.start !== undefined && sourceRate
-							? fcpxmlSourceStartTimecode(assetStart, sourceRate, node.attributes.tcFormat) : null;
+							&& (timecodeFormat === 'DF' || timecodeFormat === 'NDF')
+							? interchangeSourceStartTimecode(assetStart, sourceRate, timecodeFormat === 'DF') : null;
 						const path = childElements(asset, 'media-rep').find(rep => rep.attributes.kind === 'original-media')?.attributes.src
 							?? childElement(asset, 'media-rep')?.attributes.src ?? asset.attributes.src ?? '';
 						const basename = timelineInterchangeMediaName(path);
@@ -148,14 +150,6 @@ export function parseFcpxmlTimeline(text: string): TimelineInterchangeDocument {
 	return { format: 'fcpxml', title: project?.attributes.name ?? 'FCPXML timeline', sampleRate, masterChannels, rate,
 		dropFrame: sequence.attributes.tcFormat === 'DF', startFrameCount,
 		tracks: nativeInterchangePictureOrder([...tracks.values()], (a, b) => Number(b.id.split(':')[1]) - Number(a.id.split(':')[1])) as TimelineInterchangeTrack[], media: [...media.values()], issues };
-}
-
-function fcpxmlSourceStartTimecode(sourceStart: Rational, rate: Rational, format: string | undefined) {
-	if (format !== 'DF' && format !== 'NDF') return null;
-	const dropFrame = format === 'DF';
-	if (dropFrame && !isSequenceDropFrameRate(rate)) return null;
-	const frames = multiplyRationals(sourceStart, rate);
-	return frames.den === 1 ? { ...sequenceTimecodeFromFrameCount(frames.num, rate, dropFrame), dropFrame } : null;
 }
 
 function assetClipKinds(node: XmlElement, asset: XmlElement, lane: string): ('video' | 'audio')[] {

@@ -326,7 +326,7 @@ function buildClip(
 	const sourceId = String(clip.sourceId ?? '');
 	const source = context.sourceById.get(sourceId);
 	const extent = interchangeSourceExtent(source);
-	const cameraTimecode = extent ? interchangeCameraTimecode(source) : null;
+	const cameraTimecode = extent?.kind === 'video' ? interchangeCameraTimecode(source) : null;
 	const sourceStart = cameraTimecode
 		? nativeSourceStart(clip, source, context.sequenceRate, context.sampleRate, cameraTimecode.time)
 		: sourceStartInTimebase(clip, source, walk, context);
@@ -391,7 +391,11 @@ function buildClip(
 				OTIO_SCHEMA: 'ExternalReference.1',
 				target_url: target,
 				...(extent ? { available_range: timeRange(cameraTimecode?.frame ?? 0, extent.frameCount, extent.rate.num / extent.rate.den) } : {}),
-				metadata: { [OTIO_METADATA_NAMESPACE]: { sourceId, sourceName: String(source.name ?? ''), addressing: 'managed-storage-key' } },
+				metadata: { [OTIO_METADATA_NAMESPACE]: {
+					sourceId, sourceName: String(source.name ?? ''), addressing: 'managed-storage-key',
+					...(cameraTimecode ? { sourceDropFrame: cameraTimecode.dropFrame } : {}),
+					...(extent?.kind === 'audio' ? { audioGeometry: { sampleRate: extent.rate.num, channelCount: extent.channelCount } } : {}),
+				} },
 			}
 			: { OTIO_SCHEMA: 'MissingReference.1', name: sourceId, metadata: {} },
 		metadata: {
