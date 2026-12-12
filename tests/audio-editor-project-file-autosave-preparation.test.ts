@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createProjectFileSaving } from '../src/common/editor/controller/document/internal/project-file-saving.ts';
+import { deferred } from './helpers/async-test-control.ts';
 
 for (const lostWriteAuthority of [false, true]) test(`automatic project file saving uses the prepared document, read-only=${String(lostWriteAuthority)}`, async () => {
 	let project = { id: 'project', title: 'Mix', revision: 1, tracks: [{ id: 'voice', gain: 1 }] };
@@ -34,4 +35,38 @@ for (const lostWriteAuthority of [false, true]) test(`automatic project file sav
 			assert.equal(await saving.hasChanges(project), false);
 		}
 	} finally { await saving.dispose(); }
+});
+
+test('a project file grant returned after loss of write access is released before any Scape writer opens', async () => {
+	const project = { id: 'frames', title: 'Rough cut', revision: 1 };
+	const originalFile = { id: 'saved-original', name: 'Rough cut.fscape' };
+	const target = Object.freeze({ id: 'one-shot-target', name: originalFile.name });
+	const pickerOpened = deferred<void>(), picked = deferred<typeof target>();
+	const released: unknown[] = [];
+	let writable = true, writes = 0;
+	const saving = createProjectFileSaving({
+		desktop: true, getProject: () => project, getOpenProjectIds: () => [project.id],
+		getProjects: () => [{ project, readOnly: !writable }],
+		getWritableProject: () => writable ? project : null, isProjectWritable: () => writable,
+		getPreferences: () => ({ autoSaving: false, askBeforeClosing: true }),
+		activate() {}, discard() {}, ask: async () => 'cancel', flushInternal() {},
+		async write() { writes++; return {}; },
+		async prepareOriginal() { pickerOpened.resolve(); return picked.promise; },
+		async releaseSaveTarget(value: unknown) { released.push(value); },
+		handleError: error => assert.fail(String(error)),
+	});
+	await saving.opened(project, { originalFile });
+	const save = saving.save();
+	const outcome = save.then(() => null, (error: unknown) => error);
+	try {
+		await Promise.race([pickerOpened.promise, outcome.then(() => assert.fail('The save target chooser did not open.'))]);
+		writable = false;
+	} finally { picked.resolve(target); await outcome; await saving.dispose(); }
+
+	const error = await outcome;
+	assert.ok(error instanceof Error);
+	assert.equal(error.name, 'AbortError');
+	assert.equal(writes, 0);
+	assert.deepEqual(released, [target]);
+	assert.strictEqual(released[0], target);
 });

@@ -27,6 +27,7 @@ export interface ProjectFileSavingRuntime {
 export interface ProjectFileSavingPort {
 	readonly isDesktop: boolean;
 	releaseOriginalFile?(id: string): PromiseLike<unknown> | unknown;
+	releaseSaveTarget?(target: unknown): PromiseLike<unknown> | unknown;
 	prepareOriginalOverwrite?(id: string, allowProjectSavePicker?: boolean): PromiseLike<unknown> | unknown;
 	confirmProjectSave?(request: Record<string, string>): PromiseLike<unknown> | unknown;
 	restoreProjectFile?(id: string): PromiseLike<unknown> | unknown;
@@ -52,6 +53,7 @@ export function bindProjectFileSaving(d: Readonly<{
 		acquireInactiveWrite: runtime?.acquireInactiveWrite,
 		activate: id => runtime?.activate(id), discard: id => runtime?.discard(id), flushInternal: d.flush, write: d.write,
 		prepareOriginal: (original, allowProjectSavePicker) => d.fileService.prepareOriginalOverwrite?.(original.id, allowProjectSavePicker),
+		releaseSaveTarget: target => d.fileService.releaseSaveTarget?.(target),
 		ask: async project => {
 			const copy = d.copy as Readonly<Record<string, string>>;
 			const title = String(project.title ?? '');

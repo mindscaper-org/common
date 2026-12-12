@@ -24,6 +24,7 @@ interface Dependencies<Project extends FileSavingProject> {
 	readonly flushInternal: () => Awaitable<unknown>;
 	readonly write: (project: Project, target: unknown, assertWritable: () => void) => Promise<Readonly<Record<string, unknown>>>;
 	readonly prepareOriginal: (original: ProjectFileReference, allowProjectSavePicker: boolean) => Awaitable<unknown>;
+	readonly releaseSaveTarget?: (target: unknown) => Awaitable<unknown>;
 	readonly ask: (project: Project) => Promise<SaveDecision>;
 	readonly discard: (id: string) => Awaitable<unknown>;
 	readonly restore?: (id: string) => Promise<(ProjectFileTarget & { baseline: string }) | null>;
@@ -140,7 +141,14 @@ export function createProjectFileSaving<Project extends FileSavingProject>(d: De
 			const allowProjectSavePicker = explicit && Boolean(entry.originalFile);
 			const target = entry.originalFile ? await d.prepareOriginal(entry.originalFile, allowProjectSavePicker) : entry.fileHandle;
 			if (hasTarget && !target && !allowProjectSavePicker) throw new Error('The original project file is unavailable. Export a project file to choose a new destination.');
-			assertWritable();
+			try { assertWritable(); }
+			catch (error) {
+				try { if (entry.originalFile && target) await d.releaseSaveTarget?.(target); }
+				catch (cleanupError) {
+					throw new AggregateError([error, cleanupError], 'The project file save and target release both failed.', { cause: cleanupError });
+				}
+				throw error;
+			}
 			const result = await d.write(project, target ?? undefined, assertWritable);
 			if (result.cancelled === true) return false;
 			if (ownsDestination() && d.getOpenProjectIds().includes(project.id)) {
