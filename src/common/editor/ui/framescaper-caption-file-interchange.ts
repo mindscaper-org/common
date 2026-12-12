@@ -2,6 +2,7 @@
 
 import type { VideoCaptionInterchangeFormatV1 } from '../video-caption-interchange-contract-v27.ts';
 import { decodeLabelInputText } from '../label-input-text.ts';
+import { raceAbortableRead } from '../../foundation/abort-race.ts';
 import { decodeCaptionXmlFile } from './caption-xml-file-text.ts';
 import { withFramescaperSidecarFile, type FramescaperSidecarFileReader } from './framescaper-sidecar-file.ts';
 
@@ -62,10 +63,16 @@ export async function openFramescaperCaptionSidecarFile(input: Readonly<{
 			throwIfAborted(input.signal);
 			return null;
 		}
-		return withFramescaperSidecarFile(service, descriptor, input.signal, async (file) =>
-			await openFramescaperCaptionSidecarFile({ file, ...(input.signal ? { signal: input.signal } : {}) }));
+		return withFramescaperSidecarFile(service, descriptor, input.signal, (file) =>
+			readCaptionSidecar(file, input.signal, true));
 	}
-	throwIfAborted(input.signal);
+	return readCaptionSidecar(body, input.signal, false);
+}
+
+async function readCaptionSidecar(
+	body: unknown, signal: AbortSignal | undefined, joinRead: boolean,
+): Promise<FramescaperCaptionSidecarFile> {
+	throwIfAborted(signal);
 	if (!(body instanceof Blob)) throw new TypeError('The selected caption sidecar is not a pathless file body.');
 	if (!Number.isSafeInteger(body.size) || body.size > MAXIMUM_CAPTION_SIDECAR_BYTES) {
 		throw new RangeError('The caption sidecar exceeds its 16 MiB byte limit.');
@@ -74,14 +81,16 @@ export async function openFramescaperCaptionSidecarFile(input: Readonly<{
 	const format = captionSidecarFormatForFileName(fileName);
 	let text: string;
 	try {
-		const bytes = await body.arrayBuffer();
+		// Keep the native descriptor alive until its scoped read settles.
+		const bytes = joinRead ? await body.arrayBuffer() : await raceAbortableRead(() => body.arrayBuffer(), signal);
+		throwIfAborted(signal);
 		text = format === 'imsc1.1' ? decodeCaptionXmlFile(bytes) : decodeLabelInputText(bytes, format === 'srt');
 	} catch (error) {
-		throwIfAborted(input.signal);
+		throwIfAborted(signal);
 		throw new TypeError(format === 'imsc1.1' ? 'The XML caption sidecar has an invalid text encoding.'
 			: 'The caption sidecar must be strict UTF-8.', { cause: error });
 	}
-	throwIfAborted(input.signal);
+	throwIfAborted(signal);
 	return Object.freeze({ format, fileName, text });
 }
 
