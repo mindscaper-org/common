@@ -10,6 +10,7 @@ import { fcpxmlAudioChannelSelection, fcpxmlAudioComponentState, type FcpxmlAudi
 import { isAudioEditorProjectSampleRate } from './project-sample-rate.ts';
 import { interchangeSourceStartTimecode } from './interchange-source-timecode.ts';
 import { fcpxmlPredefinedFormatRate } from './fcpxml-predefined-format.ts';
+import { VIDEO_SOURCE_MAXIMUM_ASPECT_TERM } from './video-source-characteristics.ts';
 
 const ZERO = Object.freeze({ num: 0, den: 1 });
 const AUDIO_LAYOUT_CHANNELS = new Map([['mono', 1], ['stereo', 2], ['surround', 6]]);
@@ -96,6 +97,7 @@ export function parseFcpxmlTimeline(text: string): TimelineInterchangeDocument {
 					if (!media.has(mediaId)) {
 						const sourceFormat = resources.get(asset.attributes.format ?? '');
 						const sourceRate = fcpxmlFormatRate(sourceFormat) ?? (kind === 'video' ? rate : undefined);
+						const pixelAspectRatio = kind === 'video' ? fcpxmlPixelAspectRatio(sourceFormat) : undefined;
 						const timecodeFormat = node.attributes.tcFormat;
 						const startTimecode = kind === 'video' && asset.attributes.start !== undefined && sourceRate
 							&& (timecodeFormat === 'DF' || timecodeFormat === 'NDF')
@@ -111,6 +113,7 @@ export function parseFcpxmlTimeline(text: string): TimelineInterchangeDocument {
 						media.set(mediaId, { id: mediaId, path, name, kind,
 							aliases: asset.attributes.name ? [asset.attributes.name] : [],
 							...(sourceRate ? { rate: sourceRate } : {}), ...(startTimecode ? { startTimecode } : {}),
+							...(pixelAspectRatio ? { pixelAspectRatio } : {}),
 							...(selectedChannels ? { channelIndices: selectedChannels } : {}),
 							...(asset.attributes.duration ? { duration: xmlTime(asset.attributes.duration) } : {}),
 							...(kind === 'audio' && isAudioEditorProjectSampleRate(assetSampleRate) ? { sampleRate: assetSampleRate } : {}),
@@ -170,6 +173,13 @@ function laterTime(first: Rational, second: Rational): Rational { return compare
 function fcpxmlFormatRate(format: XmlElement | undefined): Rational | undefined {
 	const duration = format?.attributes.frameDuration;
 	return duration ? divideRationals(1, xmlTime(duration)) : fcpxmlPredefinedFormatRate(format?.attributes.name);
+}
+
+function fcpxmlPixelAspectRatio(format: XmlElement | undefined): Rational | undefined {
+	const num = Number(format?.attributes.paspH), den = Number(format?.attributes.paspV);
+	const terms = [num, den];
+	if (terms.some(value => !Number.isSafeInteger(value) || value <= 0 || value > VIDEO_SOURCE_MAXIMUM_ASPECT_TERM)) return undefined;
+	return normalizeRational({ num, den });
 }
 
 function xmlTime(value: string): Rational {

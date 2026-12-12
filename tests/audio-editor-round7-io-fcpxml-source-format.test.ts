@@ -8,6 +8,7 @@ import { createVideoSource } from '../src/common/editor/project-media-factory.ts
 import { exportProjectFcpxml } from '../src/common/editor/controller/export/interchange-export-action.ts';
 import { parseFcpxmlTimeline } from '../src/common/editor/timeline-interchange-fcpxml-import.ts';
 import { buildTimelineInterchangeProject } from '../src/common/editor/timeline-interchange-project.ts';
+import { resolveVideoSourcePropertiesView } from '../src/common/editor/source-properties-model.ts';
 
 for (const sequenceRate of [25, 30]) test(`FCPXML keeps 25 fps source media separate from its ${sequenceRate} fps sequence format`, async () => {
 	const source = createVideoSource({ id: 'camera', name: 'Camera.mp4', storageKey: 'media/camera.mp4',
@@ -72,4 +73,29 @@ test('a Framescaper FCPXML reopened offline keeps the authored asset name alongs
 	const { project: offline } = buildTimelineInterchangeProject(document, { createStableId: prefix => `${prefix}-${++id}` });
 	assert.ok(Array.isArray(offline.sources));
 	assert.equal(offline.sources[0]?.name, source.name);
+});
+
+test('FCPXML offline reopening retains authored non-square camera pixels and display geometry', async () => {
+	const rate = { num: 25, den: 1 };
+	const source = createVideoSource({ id: 'camera', name: 'Camera.mov', storageKey: 'original-camera',
+		mimeType: 'video/quicktime', sampleFrameCount: 48_000, sourceFrameCount: 25, frameRate: rate, width: 768, height: 576,
+		characteristics: { codedWidth: 720, codedHeight: 576, pixelAspectRatio: { num: 16, den: 15 } },
+	});
+	const project = createFramescaperProject(PROFILE, { id: 'anamorphic-offline', sources: [source],
+		sequences: [{ id: 'main-sequence', rate, trackIds: ['picture'] }],
+		tracks: [{ id: 'picture', type: 'video', clipIds: ['shot'] }],
+		clips: [{ id: 'shot', kind: 'video', sourceId: source.id, sequenceId: 'main-sequence',
+			sequenceStartFrame: 0, sequenceFrameCount: 25, sourceInFrame: 0, sourceFrameCount: 25 }],
+	});
+	const result = await exportProjectFcpxml({ getProject: () => project, state: {} });
+	assert.ok(result);
+	assert.match(result.text, /width="720" height="576" paspH="16" paspV="15"/u);
+	const document = parseFcpxmlTimeline(result.text);
+	let id = 0;
+	const plan = buildTimelineInterchangeProject(document, { createStableId: prefix => `${prefix}-${++id}` });
+	const reopened = createFramescaperProject(PROFILE, { ...plan.project, mixer: plan.production.mixer });
+	const view = resolveVideoSourcePropertiesView(reopened.sources[0]);
+	assert.deepEqual(view.characteristics.pixelAspectRatio, { num: 16, den: 15 });
+	assert.deepEqual([view.characteristics.codedWidth, view.characteristics.codedHeight], [720, 576]);
+	assert.deepEqual([view.geometry.displayWidth, view.geometry.displayHeight], [768, 576]);
 });
