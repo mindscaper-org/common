@@ -14,6 +14,9 @@ import * as transport from '../desktop/framescaper-openfx-frame-port.ts';
 import { createFramescaperOpenFxFrameRegistration } from '../desktop/framescaper-openfx-frame-registration.mjs';
 import { FramescaperNativeLiveRenderInputStaging } from '../desktop/native-services-live-render-input-staging.ts';
 import { createFramescaperOpenFxFramePortClient } from '../src/common/editor/ui/framescaper-native-openfx-frame-client.ts';
+import {
+	admitVideoKeyframeOfflineHtmlVideoSourceAssets, bindVideoKeyframeOfflineHtmlVideoEntry,
+} from '../src/common/editor/ui/video-keyframe-offline-html-video-source-admission.ts';
 import { createVideoKeyframeOfflineRgbaRenderer } from '../src/common/editor/ui/video-keyframe-offline-rgba-renderer.ts';
 import { acquireVideoExportTimingIndexes } from '../src/common/editor/controller/export/video-export-timing.ts';
 import {
@@ -166,12 +169,21 @@ async function setup(context: TestContext, current = true) {
 	const dependencies: FramescaperNativeRenderInputProducerDependenciesNativeMedia = {
 		acquireTiming: acquireVideoExportTimingIndexes, createCanvas: canvas,
 		createRenderer: createVideoKeyframeOfflineRgbaRenderer,
-		createResolver: ({ sources }) => ({
-			resolveSource: () => ({ sourceId: sources[0]!.sourceId, identity: sources[0]!.identity,
-				drawable: canvas(), decodedWidth: 2, decodedHeight: 2, displayWidth: 2, displayHeight: 2,
-				present() {}, dispose() {} }),
-			dispose() {},
-		}),
+		createResolver: ({ sources }) => {
+			const admitted = admitVideoKeyframeOfflineHtmlVideoSourceAssets(sources);
+			const bindEntry = (entry: unknown) => bindVideoKeyframeOfflineHtmlVideoEntry(entry, admitted);
+			return {
+				bindEntry,
+				resolveSource(entry, { signal }) {
+					signal.throwIfAborted();
+					const { asset } = bindEntry(entry);
+					const { sourceId, identity, decodedWidth, decodedHeight, displayWidth, displayHeight } = asset;
+					return { sourceId, identity, decodedWidth, decodedHeight, displayWidth, displayHeight,
+						drawable: canvas(), present() {}, dispose() {} };
+				},
+				dispose() {},
+			};
+		},
 		openFxExecute: (request) => client.execute(request),
 	};
 	const operation = { project: fixture.project as unknown as Readonly<Record<string, unknown>>,
