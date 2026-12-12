@@ -88,8 +88,10 @@ export function ExportDialog({
 	const ownsClipRange = (id) => !clipExportRequest || clipExportRequest.projectSession === editorProjectEditSessionKey(controller, id);
 	const clipExportCurrent = ownsClipRange(projectIdentity);
 	const clipRange = clipExportCurrent ? clipExportRequest?.range : null;
-	const selectionProject = useMemo(() => clipRange ? { ...snapshot.project, selection: clipRange } : snapshot.project,
-		[clipRange, snapshot.project]);
+	const selectionRange = useMemo(() => clipRange ?? resolveSelectionRange(snapshot.project, { selectedClipId: snapshot.selectedClipId }),
+		[clipRange, snapshot.project, snapshot.selectedClipId]);
+	const selectionProject = useMemo(() => selectionRange ? { ...snapshot.project, selection: selectionRange } : snapshot.project,
+		[selectionRange, snapshot.project]);
 	const settingsProjectIdentity = useRef(projectIdentity);
 	const [settings, setSettings] = useState(() => createExportDialogInitialSettings(snapshot.project, clipRange ? 'selection' : undefined));
 	const [error, setError] = usePresentationFeedback(copy);
@@ -124,7 +126,7 @@ export function ExportDialog({
 		setSettings, setPresetId, setPresetName,
 		isCurrent: () => currentOperationOwner.current === operationOwner,
 	});
-	const hasSelection = Boolean(resolveSelectionRange(selectionProject));
+	const hasSelection = Boolean(selectionRange);
 	const hasLoop = Boolean(snapshot.project?.loop?.enabled);
 	const exporting = Boolean(snapshot.exporting);
 	const settingsDisabled = exporting || submission.pending;
