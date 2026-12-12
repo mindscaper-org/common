@@ -70,6 +70,8 @@ test('project import execution loads once while option normalization stays synch
 	let loads = 0;
 	let creations = 0;
 	const importFilesCalls: unknown[][] = [];
+	const replacementReceipts: string[] = [];
+	const replacementSignal = new AbortController().signal;
 	type RuntimeModule = Awaited<ReturnType<ProjectImportServiceRuntimeLoader>>;
 	let resolveRuntime: (module: RuntimeModule) => void = () => {
 		throw new Error('The runtime loader promise was not initialized.');
@@ -89,12 +91,23 @@ test('project import execution loads once while option normalization stays synch
 	assert.equal(loads, 0);
 	const first = service.importFiles(['first.wav']);
 	const second = service.importFiles(['second.wav']);
+	const replacement = service.importReplacementFile('replacement.wav', replacementSignal, ({ clipId }) => {
+		replacementReceipts.push(clipId);
+	});
 	resolveRuntime({
 		createProjectImportServiceRuntime: () => {
 			creations += 1;
 			return {
 				importFile: async (...args: unknown[]) => args,
 				importFiles: async (...args: unknown[]) => { importFilesCalls.push(args); },
+				importReplacementFile: async (file, signal, assertCurrent, onImported) => {
+					assert.equal(file, 'replacement.wav');
+					assert.equal(signal, replacementSignal);
+					assertCurrent();
+					const result = { clipId: 'staged' };
+					onImported(result);
+					return result;
+				},
 				normalizeImportOptions: () => Object.freeze({
 					destination: 'timeline' as const,
 					trackId: null,
@@ -106,6 +119,8 @@ test('project import execution loads once while option normalization stays synch
 	});
 
 	assert.deepEqual(await Promise.all([first, second]), [undefined, undefined]);
+	assert.deepEqual(await replacement, { clipId: 'staged' });
+	assert.deepEqual(replacementReceipts, ['staged']);
 	assert.deepEqual(importFilesCalls.map(([files]) => files), [['first.wav'], ['second.wav']]);
 	assert.deepEqual(importFilesCalls.map(([, , initialStatusHandled]) => initialStatusHandled), [true, true]);
 	assert.equal(loads, 1);
