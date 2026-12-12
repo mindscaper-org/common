@@ -95,6 +95,16 @@ test('scroll-to-playhead advances by a page only after the playhead reaches the 
 	}), { suspended: false, targetScrollX: 988 });
 });
 
+test('page follow returns to the earlier playhead when playback wraps across the viewport', () => {
+	const viewport = { mode: 'page' as const, scrollX: 1_200, viewportWidth: 1_000, leadingInset: 12 };
+	assert.deepEqual(resolveTimelinePlaybackScroll({ ...viewport, playheadX: 1_500 }),
+		{ suspended: false, targetScrollX: null });
+	assert.deepEqual(resolveTimelinePlaybackScroll({ ...viewport, playheadX: 120 }),
+		{ suspended: false, targetScrollX: 108 });
+	assert.deepEqual(resolveTimelinePlaybackScroll({ ...viewport, playheadX: 120, suspended: true }),
+		{ suspended: true, targetScrollX: null });
+});
+
 test('pinned playhead centers continuously while playback following is engaged', () => {
 	assert.deepEqual(resolveTimelinePlaybackScroll({
 		mode: 'pinned', playheadX: 760, scrollX: 100, viewportWidth: 1_000, leadingInset: 12,

@@ -75,7 +75,7 @@ export function resolveTimelinePlaybackScroll({
 	}
 	return {
 		suspended: false,
-		targetScrollX: position >= viewportStart + viewport
+		targetScrollX: position < viewportStart + inset || position >= viewportStart + viewport
 			? Math.max(0, position - inset)
 			: null,
 	};
