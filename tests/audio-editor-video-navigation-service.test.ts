@@ -281,6 +281,21 @@ test('previous and next edit navigation use live targets and never mutate the do
 	assert.deepEqual(context.seeks, [0, sequenceFrameBoundarySample(20, RATE, 48_000)]);
 });
 
+test('Previous Edit from a programme audio tail lands on the last picture boundary', () => {
+	const project = document();
+	const audio = { id: 'music', kind: 'audio', sequenceId: 'main', sequenceStartFrame: 0,
+		sequenceFrameCount: 40, timelineStartFrame: 0, sampleFrameCount: sequenceFrameBoundarySample(40, RATE, 48_000) };
+	project.sequences[0]!.trackIds.push('audio-tail');
+	project.tracks.push({ id: 'audio-tail', type: 'audio', clipIds: [audio.id] });
+	project.clips.push(audio);
+	const endOfPicture = sequenceFrameBoundarySample(20, RATE, 48_000);
+	const context = harness({ project, positionFrame: sequenceFrameBoundarySample(25, RATE, 48_000) });
+	assert.equal(context.service.nextEditPoint(), null);
+	assert.equal(context.service.previousEditPoint(), endOfPicture);
+	assert.deepEqual(context.seeks, [endOfPicture]);
+	assert.equal(context.service.previousEditPoint(), sequenceFrameBoundarySample(15, RATE, 48_000));
+});
+
 test('edit navigation reads a newly persisted lock and never falls back from its explicit lane', () => {
 	const atTen = sequenceFrameBoundarySample(10, RATE, 48_000);
 	const context = harness({ positionFrame: atTen });

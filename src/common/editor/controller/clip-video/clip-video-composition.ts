@@ -11,6 +11,7 @@ import {
 	createSmoothSampleRange,
 	persistImmutableSampleEdit,
 } from '../../sample-edit.js';
+import { resolveVideoProgramGeometry, type VideoProgramGeometry } from '../../video-navigation-model.ts';
 import { createAudioEditorVideoFrameExtractor } from '../../video-media.js';
 import { throwIfAborted } from '../shared/app-helpers.ts';
 import type { ClipVideoCompositionDependencies, ClipVideoCompositionProject } from './clip-video-composition-types.ts';
@@ -111,11 +112,22 @@ export function createClipVideoComposition(dependencies: ClipVideoCompositionDep
 		getVideoRetimeProgramState,
 		sourceMonitor,
 	});
+	const nestedShuttleGeometry = new WeakMap<ClipVideoCompositionProject, VideoProgramGeometry>();
 	const videoNavigation = createVideoNavigationService({
 		lifetime,
 		getProject: dependencies.getCommandProject,
 		getProjectIdentity: dependencies.getProject,
 		immutableProjectGenerations: true,
+		resolveProgramGeometry(commandProject) {
+			const project = dependencies.getProject();
+			if (!dependencies.projectForPlayback || !project || !Array.isArray(project.subsequences)
+				|| project.subsequences.length === 0) return resolveVideoProgramGeometry(commandProject);
+			const cached = nestedShuttleGeometry.get(project);
+			if (cached !== undefined) return cached;
+			const geometry = resolveVideoProgramGeometry(dependencies.projectForPlayback(project));
+			nestedShuttleGeometry.set(project, geometry);
+			return geometry;
+		},
 		getTargets: () => videoEdit.targets(),
 		getPositionFrames: () => engine.getPositionFrames(),
 		now: dependencies.monotonicNow ?? (() => globalThis.performance?.now?.() ?? dependencies.currentTimeMs()),

@@ -31,6 +31,8 @@ export interface VideoNavigationServiceDependencies {
 	readonly lifetime: Pick<EditorControllerLifetime, 'signal' | 'assertActive'> | VideoNavigationLifetime;
 	/** The live persisted project or command projection used for model reads. */
 	getProject(): DataRecord;
+	/** Shuttle follows the rendered programme when its geometry differs from editable lanes. */
+	readonly resolveProgramGeometry?: typeof resolveVideoProgramGeometry;
 	/**
 	 * Stable document identity when getProject() returns a fresh projection on
 	 * every read. Defaults to the project object itself.
@@ -87,6 +89,7 @@ interface ScrubRequest {
 export function createVideoNavigationService(
 	dependencies: VideoNavigationServiceDependencies,
 ): Readonly<VideoNavigationService> {
+	const resolveShuttleGeometry = dependencies.resolveProgramGeometry ?? resolveVideoProgramGeometry;
 	const intervalMilliseconds = positiveFinite(
 		dependencies.intervalMilliseconds ?? DEFAULT_INTERVAL_MILLISECONDS,
 		'video navigation interval',
@@ -119,7 +122,7 @@ export function createVideoNavigationService(
 	function snapshot(): VideoNavigationView {
 		const geometry = dependencies.immutableProjectGenerations && anchor
 			&& sessionProjectIdentity === currentProjectIdentity()
-			? anchor : resolveVideoProgramGeometry(dependencies.getProject());
+			? anchor : resolveShuttleGeometry(dependencies.getProject());
 		const positionFrame = anchor && rate !== 0
 			? resolveVideoShuttlePosition(anchor, dependencies.now()).sample
 			: clampProgramPosition(dependencies.getPositionFrames(), geometry);
@@ -147,7 +150,7 @@ export function createVideoNavigationService(
 		if (nextRate === 0) return stopAtCurrentInstant(true);
 
 		const { project, identity } = readProject();
-		const geometry = resolveVideoProgramGeometry(project);
+		const geometry = resolveShuttleGeometry(project);
 		const now = dependencies.now();
 		const position = anchor && sessionProjectIdentity === identity
 			? resolveVideoShuttlePosition(anchor, now).sample
@@ -336,7 +339,7 @@ export function createVideoNavigationService(
 		const project = dependencies.getProject();
 		const target = resolveAdjacentVideoEditPoint(
 			project,
-			clampProgramPosition(dependencies.getPositionFrames(), resolveVideoProgramGeometry(project)),
+			programPosition(dependencies.getPositionFrames()),
 			dependencies.getTargets(),
 			direction,
 		);
@@ -406,11 +409,15 @@ function atEndInDirection(anchor: VideoShuttleAnchor): boolean {
 }
 
 function clampProgramPosition(value: unknown, geometry: VideoProgramGeometry): number {
+	return Math.min(geometry.programEndSample, programPosition(value));
+}
+
+function programPosition(value: unknown): number {
 	const position = Number(value);
 	if (!Number.isFinite(position)) throw new RangeError('A program position must be finite.');
 	const rounded = Math.round(position);
 	if (!Number.isSafeInteger(rounded)) throw new RangeError('A program position must be a safe integer.');
-	return Math.max(0, Math.min(geometry.programEndSample, rounded));
+	return Math.max(0, rounded);
 }
 
 function isPromiseLike(value: unknown): value is PromiseLike<unknown> {

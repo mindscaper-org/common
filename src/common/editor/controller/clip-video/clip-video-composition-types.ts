@@ -99,6 +99,7 @@ export interface ClipVideoCompositionDependencies {
 	readonly retireSourceChunkProvider: SampleEditServiceRuntime['retireSourceChunkProvider'];
 	readonly getProject: () => ClipVideoCompositionProject | null;
 	readonly getCommandProject: () => ClipVideoCommandProject;
+	readonly projectForPlayback?: (project: ClipVideoCompositionProject) => Readonly<Record<string, unknown>>;
 	readonly editingBlocked: () => boolean;
 	readonly previewMidiTransfer?: Parameters<import('../composition/controller-bindings.ts').MidiControllerBinding['commitTransfer']>[1];
 	readonly commitMidiTransfer?: import('../composition/controller-bindings.ts').MidiControllerBinding['commitTransfer'];
