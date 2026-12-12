@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { remainsPending } from './helpers/async-test-control.ts';
 import { createSourcePcmReadSession } from '../src/common/editor/storage/source-pcm-read-session.ts';
 
 test('backend AbortError cancellation stays local and preserves the request reason', async () => {
@@ -38,6 +39,41 @@ test('backend AbortError cancellation stays local and preserves the request reas
 	assert.deepEqual([...((await session.chunk(0)).channels[0])], [0.5]);
 	await session.release();
 	assert.equal(releases, 1);
+});
+
+test('cancelling queued PCM settles immediately without disturbing an active preview read', async () => {
+	const opened = deferred();
+	const backend = deferred();
+	const reads: number[] = [];
+	let releases = 0;
+	const session = createSourcePcmReadSession({
+		async readChunk(index, signal) {
+			reads.push(index);
+			signal?.throwIfAborted();
+			if (index === 0) { opened.resolve(); await backend.promise; }
+			return { index, frames: 1, channels: [Float32Array.of(index)] };
+		},
+		async release() { releases++; }, onRelease() {},
+	});
+	const first = session.chunk(0);
+	await opened.promise;
+	const queued = new AbortController();
+	const cancellation = new Error('Cancel the queued waveform read.');
+	const pending = session.chunk(1, { signal: queued.signal });
+	const rejected = assert.rejects(pending, error => error === cancellation);
+	queued.abort(cancellation);
+	const waitedForOtherRead = await remainsPending(rejected);
+	const following = session.chunk(2);
+	const successorWaited = await remainsPending(following);
+	backend.resolve();
+	await first;
+	await rejected;
+	const successor = await following;
+	assert.equal(successor.index, 2);
+	assert.equal(releases, 0);
+	await session.release();
+	assert.deepEqual({ waitedForOtherRead, successorWaited, reads, releases },
+		{ waitedForOtherRead: false, successorWaited: true, reads: [0, 2], releases: 1 });
 });
 
 function deferred(): Readonly<{ promise: Promise<void>; resolve: () => void }> {

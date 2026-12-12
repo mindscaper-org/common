@@ -6,6 +6,7 @@ import type {
 	SourceReadOptions,
 } from './source-read-repository.ts';
 import { createAbortGuard } from '../../foundation/abort-error.ts';
+import { raceAbortablePromise } from '../../foundation/abort-race.ts';
 
 const NO_PRIMARY_FAILURE = Symbol('no source PCM read failure');
 const throwIfAborted = createAbortGuard('Source PCM reading was cancelled.');
@@ -64,11 +65,14 @@ export function createSourcePcmReadSession(
 			return Promise.reject(new RangeError('Source chunk index must be a non-negative integer.'));
 		}
 		if (closed) return Promise.reject(closedError);
+		if (signal?.aborted) return Promise.reject(signal.reason);
 		let lane = 0;
 		for (let index = 1; index < queues.length; index += 1) if (queuedCounts[index]! < queuedCounts[lane]!) lane = index;
 		queuedCounts[lane]! += 1;
-		const operation = queues[lane]!.then(async () => {
+		const predecessor = queues[lane]!;
+		const operation = raceAbortablePromise(predecessor, signal).then(async () => {
 			if (closed) throw closedError;
+			throwIfAborted(signal);
 			const readSignals = combineSourceReadAbortSignals(lifetime.signal, signal);
 			try {
 				const value = await options.readChunk(chunkIndex, readSignals.signal, context);
@@ -92,7 +96,8 @@ export function createSourcePcmReadSession(
 				readSignals.dispose();
 			}
 		});
-		queues[lane] = operation.then(() => { queuedCounts[lane]! -= 1; }, () => { queuedCounts[lane]! -= 1; });
+		const accounted = operation.then(() => { queuedCounts[lane]! -= 1; }, () => { queuedCounts[lane]! -= 1; });
+		queues[lane] = predecessor.then(() => accounted);
 		return operation.catch(async (error: unknown) => {
 			if (isRequestCancellation(error, signal)) {
 				throw requestCancellationReason(error, signal);

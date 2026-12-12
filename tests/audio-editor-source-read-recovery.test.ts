@@ -8,6 +8,7 @@ import {
 	SourceReadConnectionError,
 } from '../src/common/editor/storage/source-read-recovery.ts';
 import { createLinkedOriginalRangeByteSource } from '../src/common/editor/storage/linked-original-range-byte-source.ts';
+import { deferred } from './helpers/async-test-control.ts';
 import { readDesktopLinkedOriginalRange } from '../src/common/editor/storage/desktop-linked-original-range-reader.ts';
 
 test('source reads automatically recover transient I/O while retaining cancellation identity', async () => {
@@ -131,6 +132,24 @@ test('a recovered range still rejects inexact bytes instead of retrying changed 
 	} });
 	await assert.rejects(source.slice(0, 2), /inexact bytes/u);
 	assert.equal(attempts, 1);
+});
+
+test('a linked video range cancels its response when the open tab retires before body handoff', async () => {
+	const owner = new AbortController();
+	const reason = new DOMException('The linked video preview closed.', 'AbortError');
+	const fetchEntered = deferred<void>();
+	const response = deferred<Response>();
+	const cancelled: unknown[] = [];
+	const body = new ReadableStream<Uint8Array>({ cancel(value: unknown) { cancelled.push(value); } }, { highWaterMark: 0 });
+	const reading = readDesktopLinkedOriginalRange({ url: 'framescaper-app://bundle/read', size: 2, mimeType: 'video/webm' },
+		{ offset: 0, length: 2, signal: owner.signal }, () => { fetchEntered.resolve(); return response.promise; }, 'video');
+	await fetchEntered.promise;
+	response.resolve(new Response(body, { status: 206, headers: {
+		'Accept-Ranges': 'bytes', 'Content-Length': '2', 'Content-Range': 'bytes 0-1/2', 'Content-Type': 'video/webm',
+	} }));
+	queueMicrotask(() => { owner.abort(reason); });
+	await assert.rejects(reading, reason);
+	assert.deepEqual(cancelled, [reason]);
 });
 
 test('direct desktop ranges recover transport failures for selected imports and legacy video', async () => {

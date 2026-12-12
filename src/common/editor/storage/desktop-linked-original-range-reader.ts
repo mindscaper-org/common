@@ -63,7 +63,6 @@ async function readDesktopRangeAttempt(
 		throwIfAborted(request.signal, `Desktop ${label} range read cancelled.`);
 		throw new SourceReadConnectionError(error);
 	}
-	throwIfAborted(request.signal, `Desktop ${label} range read cancelled.`);
 	assertResponse(response, label);
 	let body = response.body;
 	let reader: ReadableStreamDefaultReader<Uint8Array> | null = null;
