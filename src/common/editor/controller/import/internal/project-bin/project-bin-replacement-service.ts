@@ -43,6 +43,12 @@ interface ReplacementStage {
 	readonly releaseProtection: () => void;
 }
 
+interface ReplacementImport {
+	readonly checkpoint: ProjectBinDocumentSnapshot;
+	readonly clips: readonly ProjectBinClip[];
+	readonly sources: readonly ProjectBinSource[];
+}
+
 export interface ProjectBinStoragePort {
 	deleteSource(sourceId: string): Promise<unknown>;
 	deleteMediaAsset?(sourceId: string): Promise<unknown>;
@@ -82,8 +88,9 @@ export interface ProjectBinReplacementDependencies {
 	claimImporting?(): ImportBusyClaim;
 	importProjectBinFile(
 		file: unknown,
-		options: Readonly<{ signal: AbortSignal }>,
+		options: Readonly<{ signal: AbortSignal; onImported(result: ProjectBinImportResult): void }>,
 	): Promise<ProjectBinImportResult | null>;
+	replacementApplied?(projectId: string): void;
 	awaitVideoSourceActivation?(sourceId: string, options: Readonly<{ signal: AbortSignal }>): Promise<void>;
 	updateSelection?(command: Extract<AudioEditorCommand, { type: 'selection/set' }>): unknown;
 	setSelectedClipId?(clipId: string | null): void;
@@ -107,6 +114,7 @@ export function createProjectBinReplacementService(
 	const stages = new Map<string, ReplacementStage>();
 	const preparingStages = new Set<Promise<void>>();
 	const retiringStages = new Set<Promise<void>>();
+	let latestPreparation: EditorTaskScope | null = null;
 	const assertCurrent = (task: EditorTaskScope, projectToken: EditorProjectToken): void => {
 		task.assertCurrent();
 		dependencies.assertProject(projectToken);
@@ -142,9 +150,9 @@ export function createProjectBinReplacementService(
 		if (target.kind === 'image') throw new Error('Image items require their image replacement action.');
 		const projectToken = dependencies.captureProject();
 		const task = dependencies.lifetime.startTask(PROJECT_BIN_REPLACEMENT_TASK);
+		latestPreparation = task;
 		let restored = false;
-		let importedDocument: ProjectBinProject | null = null;
-		let importedHistory: unknown;
+		const admission: { receipt: ReplacementImport | null } = { receipt: null };
 		let releaseProtection = (): void => undefined;
 		let protectionTransferred = false;
 		let saveSuspended = false;
@@ -157,64 +165,25 @@ export function createProjectBinReplacementService(
 			dependencies.publish();
 			await dependencies.replacementSaves.drain().catch(() => undefined);
 			assertCurrent(task, projectToken);
-			const result = await dependencies.importProjectBinFile(file, { signal: task.signal });
+			const result = await dependencies.importProjectBinFile(file, { signal: task.signal, onImported });
 			assertCurrent(task, projectToken);
-			const importedProject = dependencies.getProject();
-			importedDocument = importedProject;
-			const importedCheckpoint = dependencies.captureActiveDocument();
-			importedHistory = importedCheckpoint.history;
-			if (!result) {
-				restoreBaseDocument(baseDocument);
-				return null;
-			}
-			const importedClip = findProjectBinClip(importedProject, result.clipId);
-			const importedItemClips = importedClip && hasProjectBinMediaAuthority(importedProject)
-				? projectBinClips(importedProject).filter((clip) => clip.binItemId === importedClip.binItemId)
-				: importedClip ? [importedClip] : [];
+			if (!result) return null;
+			const { checkpoint, clips: importedItemClips, sources: importedSources } = admission.receipt ?? recordImport(result);
+			assertExactImport(checkpoint);
 			const targetItemClips = hasProjectBinMediaAuthority(baseProject)
 				? projectBinClips(baseProject).filter((clip) => clip.binItemId === target.binItemId)
 				: [target];
 			const importedKinds = importedItemClips.map(projectBinMediaKind).sort();
 			const targetKinds = targetItemClips.map(projectBinMediaKind).sort();
-			const importedSources = importedItemClips
-				.map((clip) => findProjectBinSource(importedProject, clip.sourceId))
-				.filter((source): source is ProjectBinSource => Boolean(source));
-			releaseProtection = claimProtectedSources(importedSources.map(source => source.id), dependencies.protectedSourceIds);
-			try {
-				for (const source of importedSources) if (source.kind === 'video') {
-					await dependencies.awaitVideoSourceActivation?.(source.id, { signal: task.signal });
-					assertCurrent(task, projectToken);
-					const current = dependencies.captureActiveDocument();
-					if (current.project !== importedProject || current.history !== importedHistory) {
-						throw new DOMException('The project changed during video replacement preparation.', 'AbortError');
-					}
-				}
-			} catch (error) {
-				try {
-					if (isCurrentAssertion(() => { dependencies.lifetime.assertActive(); dependencies.assertProject(projectToken); })) {
-						const latestCheckpoint = dependencies.captureActiveDocument(), latest = latestCheckpoint.project;
-						const ownsImported = latest === importedProject && latestCheckpoint.history === importedHistory;
-						const selection = !ownsImported && dependencies.updateSelection
-							? replacementSelectionChange(baseProject, importedCheckpoint, latestCheckpoint) : null;
-						if (ownsImported || selection) {
-							restoreBaseDocument(baseDocument);
-							if (selection) {
-								dependencies.updateSelection?.(selection);
-								dependencies.setSelectedClipId?.(selection.clipIds?.[0] ?? null);
-								dependencies.setSelectedTrackId?.(selection.trackIds?.[0] ?? null);
-								dependencies.publish();
-							}
-						}
-					}
-				} finally {
-					const retained = new Set(dependencies.getProject().sources.map(source => source.id));
-					await discardImportedReplacement(importedSources.filter(source => !retained.has(source.id)));
-				}
-				throw error;
+			for (const source of importedSources) if (source.kind === 'video') {
+				await dependencies.awaitVideoSourceActivation?.(source.id, { signal: task.signal });
+				assertCurrent(task, projectToken);
+				assertExactImport(checkpoint);
 			}
-			restoreBaseDocument(baseDocument);
+			restoreBaseDocument();
 			if (!sameKinds(importedKinds, targetKinds) || importedSources.length !== targetItemClips.length) {
-				await discardImportedReplacement(importedSources);
+				await retireImport(importedSources);
+				admission.receipt = null;
 				assertCurrent(task, projectToken);
 				throw createLocalizedError(Error, { projectBinReplacementIncompatible: dependencies.copy.projectBinReplacementIncompatible
 					|| 'The replacement file is not compatible with this Project Bin item.' }, 'projectBinReplacementIncompatible');
@@ -254,28 +223,78 @@ export function createProjectBinReplacementService(
 			});
 		} finally {
 			try {
-				if (!protectionTransferred) releaseProtection();
-				if (!restored && taskOwnsWork(task)) {
-					const projectIsCurrent = isCurrentAssertion(() => dependencies.assertProject(projectToken));
-					if (projectIsCurrent && (importedDocument === null || dependencies.getProject() === importedDocument
-						&& dependencies.captureActiveDocument().history === importedHistory)) restoreBaseDocument(baseDocument);
-					else {
-						finishImporting();
-						if (projectIsCurrent) dependencies.projectChanged();
-					}
-				}
+				if (!restored && latestPreparation === task) settleActiveDocument();
 			} finally {
-				resumeProjectSaves();
-				task.finish();
+				try {
+					if (!protectionTransferred) await retireImport(admission.receipt?.sources ?? []);
+				} finally {
+					if (!protectionTransferred) releaseProtection();
+					if (latestPreparation === task) latestPreparation = null;
+					resumeProjectSaves();
+					task.finish();
+				}
 			}
 		}
 
-		function restoreBaseDocument(snapshot: ProjectBinDocumentSnapshot): void {
-			dependencies.restoreActiveDocument(snapshot);
+		function onImported(result: ProjectBinImportResult): void {
+			if (isCurrentAssertion(() => dependencies.assertProject(projectToken))) recordImport(result);
+		}
+		function recordImport(result: ProjectBinImportResult): ReplacementImport {
+			if (admission.receipt) return admission.receipt;
+			const checkpoint = dependencies.captureActiveDocument();
+			const importedClip = findProjectBinClip(checkpoint.project, result.clipId);
+			const clips = importedClip && hasProjectBinMediaAuthority(checkpoint.project)
+				? projectBinClips(checkpoint.project).filter((clip) => clip.binItemId === importedClip.binItemId)
+				: importedClip ? [importedClip] : [];
+			const sources = clips.map((clip) => findProjectBinSource(checkpoint.project, clip.sourceId))
+				.filter((source): source is ProjectBinSource => Boolean(source));
+			releaseProtection = claimProtectedSources(sources.map(({ id }) => id), dependencies.protectedSourceIds);
+			admission.receipt = { checkpoint, clips, sources };
+			return admission.receipt;
+		}
+		function assertExactImport(checkpoint: ProjectBinDocumentSnapshot): void {
+			if (!sameDocument(checkpoint, dependencies.captureActiveDocument())) {
+				throw new DOMException('The project changed during replacement preparation.', 'AbortError');
+			}
+		}
+		async function retireImport(sources: readonly ProjectBinSource[]): Promise<void> {
+			if (!sources.length) return;
+			const retained = new Set(dependencies.getProject().sources.map(({ id }) => id));
+			await discardImportedReplacement(sources.filter(({ id }) => !retained.has(id)));
+		}
+		function settleActiveDocument(): void {
+			const projectIsCurrent = isCurrentAssertion(() => dependencies.assertProject(projectToken));
+			const checkpoint = admission.receipt?.checkpoint;
+			if (projectIsCurrent && checkpoint) {
+				const latest = dependencies.captureActiveDocument();
+				const ownsImported = sameDocument(checkpoint, latest);
+				const selection = !ownsImported && dependencies.updateSelection
+					? replacementSelectionChange(baseProject, checkpoint, latest) : null;
+				if (ownsImported || selection) {
+					restoreBaseDocument();
+					if (selection && !dependencies.lifetime.inactive) {
+						dependencies.updateSelection?.(selection);
+						dependencies.setSelectedClipId?.(selection.clipIds?.[0] ?? null);
+						dependencies.setSelectedTrackId?.(selection.trackIds?.[0] ?? null);
+						dependencies.publish();
+					}
+					return;
+				}
+			}
 			finishImporting();
-			dependencies.projectChanged();
-			dependencies.publish();
+			if (projectIsCurrent && !dependencies.lifetime.inactive) {
+				dependencies.projectChanged();
+				dependencies.publish();
+			}
+		}
+		function restoreBaseDocument(): void {
+			dependencies.restoreActiveDocument(baseDocument);
 			restored = true;
+			finishImporting();
+			if (!dependencies.lifetime.inactive) {
+				dependencies.projectChanged();
+				dependencies.publish();
+			}
 		}
 		function finishImporting(): void {
 			resumeProjectSaves();
@@ -321,11 +340,13 @@ export function createProjectBinReplacementService(
 			try {
 				const retained = new Set(dependencies.getProject().sources.map(({ id }) => id));
 				void cancelProjectBinReplacement(token, retained).catch(() => undefined);
+				if (stage.sources.some(({ id }) => retained.has(id))) dependencies.replacementApplied?.(stage.projectId);
 			} catch { /* Leave retirement to the owning session if its document is unavailable. */ }
 			throw error;
 		}
 		stages.delete(token);
 		stage.releaseProtection();
+		dependencies.replacementApplied?.(stage.projectId);
 		return stage.clipId;
 	}
 
@@ -405,8 +426,8 @@ function sameKinds(first: readonly string[], second: readonly string[]): boolean
 	return first.length === second.length && first.every((kind, index) => kind === second[index]);
 }
 
-function taskOwnsWork(task: EditorTaskScope): boolean {
-	return isCurrentAssertion(() => task.assertCurrent());
+function sameDocument(first: ProjectBinDocumentSnapshot, second: ProjectBinDocumentSnapshot): boolean {
+	return first.project === second.project && first.history === second.history;
 }
 
 function toCommandObject(clip: ProjectBinClip): CommandObject {

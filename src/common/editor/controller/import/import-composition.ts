@@ -7,6 +7,7 @@ import { prepareFrozenTrackEditCommand } from '../shared/frozen-track-edit-comma
 import { createAddClipCommand, createAddSourceCommand, createAddTrackCommand } from '../../commands.js';
 import { isAudioEditorEngineSupported } from '../../engine.js';
 import { createStableId, findTrack } from '../../project.js';
+import { retireDesktopOriginalForProject } from '../../desktop-overwrite-original.ts';
 import { digestMediaContent } from '../../../media/content-digest.ts';
 import {
 	audioEditorVideoThumbnailTimes,
@@ -236,9 +237,12 @@ export function createImportComposition(dependencies: ImportCompositionDependenc
 		replacementSaves: dependencies.replacementSaves,
 		setImporting: (importing) => { state.importing = importing; },
 		claimImporting: () => claimImportBusyState(state),
-		importProjectBinFile: async (file, { signal }) => {
+		importProjectBinFile: async (file, { signal, onImported }) => {
 			throwIfAborted(signal);
-			return projectImport.importFile(file, projectImport.normalizeImportOptions({ destination: 'project-bin', signal }));
+			return projectImport.importReplacementFile(file, signal, onImported);
+		},
+		replacementApplied: (projectId) => {
+			if (retireDesktopOriginalForProject(state, projectId)) dependencies.publishDocumentSnapshot();
 		},
 		awaitVideoSourceActivation: derivatives.awaitActivation,
 		activateStoredSource: dependencies.activateStoredSource,

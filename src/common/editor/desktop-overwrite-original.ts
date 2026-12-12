@@ -42,6 +42,15 @@ export function resetDesktopOriginal(state: object): void {
 	sessions.delete(state);
 }
 
+/** An applied replacement invalidates the overwrite target for its owning project. */
+export function retireDesktopOriginalForProject(state: object, projectId: string): boolean {
+	const session = sessions.get(state);
+	if (session?.projectId !== projectId || !session.candidate) return false;
+	retireOriginal(session.candidate);
+	sessions.set(state, { ...session, original: null, candidate: null });
+	return session.original !== null;
+}
+
 /** Count only completed imports; a failed decoder must not lose the first imported target. */
 export function createDesktopOriginalImportRecorder<Arguments extends readonly unknown[], Result>(
 	runtime: ImportRecorderRuntime,

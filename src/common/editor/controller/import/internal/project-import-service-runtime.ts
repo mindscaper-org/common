@@ -4,6 +4,7 @@ import { isRexImportFile } from '../../../import-file-extensions.ts';
 import { isDesktopMainAudioCodecRuntime } from '../../../desktop-main-audio-codec-runtime-marker.ts';
 import { publishedCopyFor } from '../../shared/presentation-localization.ts'; import { inspectWavContainerSignature, inspectWavForImport } from './wav-import-routing.ts'; import { createLocalizedError, setLocalizedStatus } from '../../../../i18n/presentation-message.ts'; import { publishImportCompletionStatus, publishImportFailureStatus, type LocalizedImportFailure, type LocalizedImportNotice } from './import-status-localization.ts';
 import { loadImportAdmissionExecution } from './import-admission-loader.ts'; import { attachExternalMedia } from '../../../desktop-external-media.ts'; import { createDesktopOriginalImportRecorder } from '../../../desktop-overwrite-original.ts';
+import { desktopOriginalFileFor, withDesktopOriginalReadCleanup } from '../../../desktop-original-file-port.ts';
 import { claimImportBusyState } from '../../shared/import-busy-state.ts';
 import { admitAudioImportChannelCount } from './audio-import-channel-admission.ts';
 import { nativeSurroundOpusAdmission, assertNativeSurroundOpusGeometry } from './native-surround-opus-admission.ts';
@@ -43,6 +44,7 @@ import { scaleSampleFrame } from '../../../timeline-time.ts';
 import { createImportFileLimitFailures } from './import-file-limit-failures.ts';
 import { setImportFileProgress } from './import-file-progress.ts';
 import type { AudioEditorCommand } from '../../../commands/protocol.ts';
+import type { ProjectBinImportResult } from '../project-bin-types.ts';
 import type { ProjectImportRuntime } from './project-import-runtime.ts';
 export type { ProjectImportRuntime } from './project-import-runtime.ts';
 
@@ -536,9 +538,23 @@ export function createProjectImportServiceRuntime(runtime: ProjectImportRuntime)
 			projectSampleRate: projectSampleRate(), copy, freezeImportOptions });
 	}
 	const importFile = createDesktopOriginalImportRecorder({ state, getProject, publishDocumentSnapshot, codecRuntime: ffmpeg }, importMediaFile);
+	function importReplacementFile(
+		file: unknown, signal: AbortSignal, assertCurrent: () => void, onImported: (result: ProjectBinImportResult) => void,
+	) {
+		const original = desktopOriginalFileFor(file);
+		return withDesktopOriginalReadCleanup(original ? [{ originalFile: original }] : [], undefined, async () => {
+			signal.throwIfAborted();
+			const namedFile = file && typeof file === 'object' ? file as Parameters<typeof isLegacyAupFile>[0] : null;
+			if (isLegacyAupFile(namedFile)) throw createLocalizedError(Error, copy, 'projectBinReplacementIncompatible');
+			const result = await importMediaFile(file, normalizeImportOptions({ destination: 'project-bin', signal }), assertCurrent);
+			if (result && typeof result.clipId === 'string') onImported(result);
+			return result;
+		});
+	}
 	return Object.freeze({
 		importFile,
 		importFiles,
+		importReplacementFile,
 		normalizeImportOptions,
 		normalizeImportTimelineStartFrame,
 	});

@@ -74,9 +74,18 @@ export function createProjectImportService(
 		assertDestinationCurrent?.();
 		return loaded.importFiles(files, requestedOptions, true, assertDestinationCurrent ?? undefined);
 	};
+	const importReplacementFile = async (
+		file: unknown, signal: AbortSignal, onImported: Parameters<ProjectImportServiceRuntime['importReplacementFile']>[3],
+	) => {
+		const assertDestinationCurrent = captureDestination();
+		const loaded = await service();
+		assertDestinationCurrent();
+		return loaded.importReplacementFile(file, signal, assertDestinationCurrent, onImported);
+	};
 	return Object.freeze({
 		importFile,
 		importFiles,
+		importReplacementFile,
 		normalizeImportOptions: (value: unknown = {}) => (
 			normalizeProjectImportOptions(value, runtime.copy.timelineFramesFinite)
 		),
