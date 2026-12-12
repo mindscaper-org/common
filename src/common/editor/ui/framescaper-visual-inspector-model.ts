@@ -130,13 +130,13 @@ export function createFramescaperVisualInspectorCommand(
 	if (maskId !== null) {
 		const current = records(project.videoMaskMattes, 'visual masks').map(normalizeVideoMaskMatteGraphV1).find(({ id }) => id === maskId);
 		if (!current) throw new ReferenceError(`Visual mask ${maskId} is unavailable or not editable.`);
-		const editable = supportedMasks(project).some(({ id }) => id === maskId);
-		if (!editable && draft.maskWidth !== 1) throw new ReferenceError(`Visual mask ${maskId} is unavailable or not editable.`);
-		const replacement = resizeMask(current, finite(draft.maskWidth, 0.01, 1, 'mask width'));
-		if (!same(current, replacement)) commands.push({
-			type: 'video-mask-matte/set', maskMatteId: maskId,
-			expectedMaskMatte: current, maskMatte: replacement,
-		});
+		if (draft.maskWidth !== maskWidth(current)) {
+			if (!current.nodes.some(node => node.id === current.outputNodeId && node.kind === 'vector-shape')) {
+				throw new ReferenceError(`Visual mask ${maskId} is unavailable or not editable.`);
+			}
+			commands.push({ type: 'video-mask-matte/set', maskMatteId: maskId, expectedMaskMatte: current,
+				maskMatte: resizeMask(current, finite(draft.maskWidth, 0.01, 1, 'mask width')) });
+		}
 	}
 	const existing = existingClipPresentation(project, clipId);
 	const retainedMaskIds = existing?.maskMatteIds.slice(1) ?? [];

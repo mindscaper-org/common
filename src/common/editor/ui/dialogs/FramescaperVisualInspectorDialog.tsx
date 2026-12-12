@@ -4,7 +4,7 @@ import { usePresentationFeedback, feedbackFailure } from '../presentation-feedba
 import { visualKindLabel, visualBlendLabel } from './framescaper-visual-state-labels.ts';
 import { FRAMESCAPER_VISUAL_INSPECTOR_ADDITIONAL_COPY } from '../../../i18n/editor-framescaper-visual-inspector-additional-copy.ts';
 
-import { type FormEvent, useEffect, useMemo, useState } from 'react';
+import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Button } from '@soundscaper/design-system/Button';
 import { DialogFooter } from '@soundscaper/design-system/Footer';
@@ -43,17 +43,24 @@ export default function FramescaperVisualInspectorDialog({
 	const model = useMemo(() => createFramescaperVisualInspectorModel({
 		project, selectedClipId,
 	}), [project, selectedClipId]);
-	const [draft, setDraft] = useState<FramescaperVisualInspectorDraft>(() => draftFor(model));
+	const authoredDraft = useMemo(() => draftFor(model), [model]);
+	const authoredDraftRef = useRef(authoredDraft);
+	authoredDraftRef.current = authoredDraft;
+	const projectId = (project as Readonly<{ id?: unknown }> | null)?.id;
+	const draftKey = useMemo(() => JSON.stringify([
+		projectId, model.clipId, model.sourceId, model.generatorEditable, authoredDraft,
+	]), [projectId, model.clipId, model.sourceId, model.generatorEditable, authoredDraft]);
+	const [draft, setDraft] = useState<FramescaperVisualInspectorDraft>(authoredDraft);
 	const [numberDrafts, setNumberDrafts] = useState<VisualInspectorNumberDrafts>({});
 	const [pending, setPending] = useState(false);
 	const [status, setStatus] = usePresentationFeedback(copy, FRAMESCAPER_VISUAL_INSPECTOR_ADDITIONAL_COPY, 'framescaperVisualInspector');
 	const [error, setError] = usePresentationFeedback(copy, FRAMESCAPER_VISUAL_INSPECTOR_ADDITIONAL_COPY, 'framescaperVisualInspector');
 	useEffect(() => {
-		setDraft(draftFor(model));
+		setDraft(authoredDraftRef.current);
 		setNumberDrafts({});
 		setStatus('');
 		setError('');
-	}, [model, setError, setStatus]);
+	}, [draftKey, setError, setStatus]);
 	const blocked = pending || editingBlocked || readOnly || model.clipId === null;
 	const sourceBlocked = blocked || !model.generatorEditable;
 	const formId = 'framescaper-visual-inspector-form';
