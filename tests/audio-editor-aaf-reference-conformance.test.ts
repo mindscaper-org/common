@@ -9,6 +9,7 @@ import { createAafExport } from '../src/common/editor/aaf-export.ts';
 import { parseAafDocument } from '../src/common/editor/aaf-import.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
 import { inspectWavBlobPcm } from '../src/common/editor/wav-import.js';
+import { buildTimelineInterchangeProject } from '../src/common/editor/timeline-interchange-project.ts';
 import { createReferenceAaf, withAafReference } from './helpers/aaf-reference.ts';
 
 test('pyaaf2 validates exported AAF objects, native source-rate trims, embedded bytes and timecode', () => {
@@ -57,4 +58,32 @@ for (const scenario of ['pcm', 'effect', 'missing', 'legacy']) test(`imports ind
 test('AAF standard dictionary payload matches its recorded source hash', () => {
 	const seed = JSON.parse(readFileSync(new URL('../src/common/editor/aaf/standard-dictionary.json', import.meta.url), 'utf8')) as { data: string; payloadSha256: string };
 	assert.equal(createHash('sha256').update(inflateSync(Buffer.from(seed.data, 'base64'))).digest('hex'), seed.payloadSha256);
+});
+
+test('a linked AAF mono source keeps its native sample clock and channel count offline', () => {
+	const external = createReferenceAaf('linked');
+	const local = createAafExport({ project: { title: 'Linked voice', sampleRate: 48_000,
+		sources: [{ id: 's', name: 'Voice.wav', sampleRate: 44_100, channelCount: 1, frameCount: 44_100 }],
+		clips: [{ id: 'c', kind: 'audio', sourceId: 's', timelineStartFrame: 24_000, durationFrames: 24_000, sourceStartFrame: 11_025 }],
+		tracks: [{ id: 't', type: 'audio', clipIds: ['c'] }],
+	} }).bytes;
+	for (const bytes of [external, local]) {
+		const imported = parseAafDocument(bytes);
+		assert.equal(imported.media[0]?.blob, undefined);
+		assert.equal(imported.sampleRate, 48_000);
+		let id = 0;
+		const plan = buildTimelineInterchangeProject(imported, { createStableId: prefix => `${prefix}-${++id}` });
+		const [source] = plan.project.sources as readonly Record<string, unknown>[];
+		const [clip] = plan.project.clips as readonly Record<string, unknown>[];
+		assert.deepEqual([source?.sampleRate, source?.channelCount, source?.frameCount], [44_100, 1, 44_100]);
+		assert.deepEqual([clip?.timelineStartFrame, clip?.durationFrames, clip?.sourceStartFrame], [24_000, 24_000, 11_025]);
+	}
+});
+
+test('an AAF Timecode Sequence accounts for the filler before its first labelled frame', () => {
+	const source = createReferenceAaf('timecode-gap');
+	const imported = parseAafDocument(source);
+	assert.deepEqual(imported.rate, { num: 25, den: 1 });
+	assert.equal(imported.startFrameCount, 90_000);
+	assert.deepEqual(imported.tracks[0]?.clips[0]?.start, { num: 1, den: 2 });
 });

@@ -57,6 +57,21 @@ with aaf2.open(path, 'w', extensions=False, sector_size=512 if ${JSON.stringify(
         for source in list(f.content.sourcemobs()):
             f.content.mobs.pop(source.mob_id)
         f.content.essencedata.clear()
+    elif ${JSON.stringify(scenario)} == 'linked':
+        [source] = f.content.sourcemobs()
+        locator = f.create.NetworkLocator()
+        locator['URLString'].value = 'file:///original/Voice.wav'
+        source.descriptor['Locator'].append(locator)
+        f.content.essencedata.clear()
+    elif ${JSON.stringify(scenario)} == 'timecode-gap':
+        tc_slot = composition.create_timeline_slot(25)
+        tc_sequence = f.create.Sequence('Timecode')
+        tc_slot.segment = tc_sequence
+        tc = f.create.Timecode(25, False, 100)
+        tc.start = 90050
+        tc_sequence.components.append(f.create.Filler('Timecode', 50))
+        tc_sequence.components.append(tc)
+        tc_sequence.length = 150
     seq.length = 48000
 `, path => new Uint8Array(readFileSync(path)));
 }

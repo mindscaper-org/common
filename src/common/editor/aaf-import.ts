@@ -3,7 +3,7 @@
 import { aafOperationCurve, aafDissolveCurves, aafApplyClipGain, aafPanAutomation, aafMissingOperation } from './aaf-import-automation.ts';
 import { readAafCompound } from './aaf-compound-reader.ts';
 import { AafObjectTable, aafHex, aafText, type AafObject } from './aaf-object-table.ts';
-import { aafWaveSummary } from './aaf-wave.ts';
+import { aafWaveSummary, aafWaveSummaryChannels } from './aaf-wave.ts';
 import { addRationals, compareRationals, divideRationals, subtractRationals, type Rational } from './timeline-time.ts';
 import { timelineImportIssue, type TimelineInterchangeDocument, type TimelineInterchangeMedia, type TimelineInterchangeTrack, type TimelineInterchangeClip } from './timeline-interchange-types.ts';
 import type { DeliveryReportItem } from './delivery-report.ts';
@@ -105,19 +105,24 @@ export function parseAafDocument(bytes: Uint8Array): TimelineInterchangeDocument
 			let path = '';
 			for (const locator of file.refs(descriptor, 0x2f01)) { path = file.text(locator, locator.classCode === 0x32 ? 0x4001 : 0x4101); if (path) break; }
 			const sourceRate = file.rate(descriptor, descriptor.properties.has(0x3d03) ? 0x3d03 : 0x3001), frames = nonNegative(file.integer(descriptor, 0x3002), 'source length');
+			const sampleRate = sourceRate.num / sourceRate.den;
+			const channels = descriptor.classCode === 0x2c ? aafWaveSummaryChannels(descriptor.properties.get(0x3801)?.data) : file.integer(descriptor, 0x3d07);
 			const body = embedded.get(uid(mob, 0x4401));
 			let blob: Blob | undefined;
 			if (body) {
 				if (descriptor.classCode === 0x2c || descriptor.classCode === 0x26) blob = new Blob([new Uint8Array(body)], { type: descriptor.classCode === 0x2c ? 'audio/wav' : 'audio/aiff' });
 				else if (descriptor.classCode === 0x48 && sourceRate.den === 1 && uncompressed(descriptor)) {
-					const channels = file.integer(descriptor, 0x3d07), bits = file.integer(descriptor, 0x3d01);
-					const summary = aafWaveSummary(sourceRate.num, channels, frames, bits);
-					if (body.length !== frames * channels * bits / 8) throw new RangeError('AAF PCM essence disagrees with its descriptor.');
+					const pcmChannels = channels ?? 0, bits = file.integer(descriptor, 0x3d01);
+					const summary = aafWaveSummary(sourceRate.num, pcmChannels, frames, bits);
+					if (body.length !== frames * pcmChannels * bits / 8) throw new RangeError('AAF PCM essence disagrees with its descriptor.');
 					blob = new Blob([new Uint8Array(summary), new Uint8Array(body), ...(body.length & 1 ? [new Uint8Array(1)] : [])], { type: 'audio/wav' });
 				} else issue('essence-unsupported', 'Embedded essence cannot be decoded by this audio profile; the source remains available for relinking.', 'missing', { descriptor: descriptor.classCode });
 			}
 			const name = file.text(mob, 0x4402) || path.split(/[\\/]/u).at(-1) || 'Audio.wav';
-			media.set(id, { id, name, path: path || name, kind: 'audio', rate: sourceRate, duration: divideRationals(frames, file.rate(descriptor, 0x3001)), ...(blob ? { blob } : {}) });
+			media.set(id, { id, name, path: path || name, kind: 'audio', rate: sourceRate, duration: divideRationals(frames, file.rate(descriptor, 0x3001)),
+				...(Number.isSafeInteger(sampleRate) ? { sampleRate } : {}),
+				...(channels !== undefined && channels > 0 && channels <= 64 ? { channelCount: channels } : {}),
+				...(blob ? { blob } : {}) });
 			if (!blob && !path) issue('media-missing', 'An audio source has no usable locator or supported essence.', 'missing', { mediaId: id });
 		}
 		return { mediaId: id, start, name: file.text(mob, 0x4402) };
@@ -141,10 +146,15 @@ export function parseAafDocument(bytes: Uint8Array): TimelineInterchangeDocument
 		}
 		if (![0x3b, 0x39].includes(slot.classCode)) { issue('slot-kind-omitted', 'A non-timeline AAF slot is omitted.'); continue; }
 		const rate = slotRate(slot);
-		const timecode = segment.classCode === 0x14 ? segment : segment.classCode === 0x0f ? file.refs(segment, 0x1001).find(item => item.classCode === 0x14) : undefined;
-		if (timecode) {
+		const components = segment.classCode === 0x0f ? file.refs(segment, 0x1001) : [segment];
+		const timecodeIndex = components.findIndex(item => item.classCode === 0x14);
+		if (timecodeIndex >= 0) {
+			const timecode = components[timecodeIndex]!;
+			const leadingFrames = components.slice(0, timecodeIndex).reduce((total, item) => total + length(item), 0);
 			sequenceRate = rate;
-			startFrameCount = file.integer(timecode, 0x1501);
+			startFrameCount = file.integer(timecode, 0x1501) - leadingFrames;
+			if (!Number.isSafeInteger(leadingFrames) || !Number.isSafeInteger(startFrameCount)) throw new RangeError('AAF timecode start exceeds its safe integer range.');
+			if (leadingFrames > 0) issue('timecode-gap-converted', 'The programme clock is extended back from the first AAF timecode segment to the timeline start.', 'converted', { leadingFrames });
 			dropFrame = file.integer(timecode, 0x1503) !== 0;
 			continue;
 		}
