@@ -175,6 +175,11 @@ export function bufferedLaunchedFiles(): readonly LaunchedFiles[] {
 	return Object.freeze([...buffered]);
 }
 
+/** Give the next workspace the older launches this workspace never dispatched. */
+export function restoreBufferedLaunchedFiles(launches: readonly LaunchedFiles[]): void {
+	if (launches.length) buffered = [...launches, ...buffered];
+}
+
 /**
  * Takes the launches this document was opened with, and any that follow.
  *

@@ -100,6 +100,46 @@ test('separate OS file launches wait for the prior production import instead of 
 	}
 });
 
+test('a replaced workspace retains OS-launched files that were still waiting for its controller', async () => {
+	const ready = deferred<void>();
+	const launched: string[] = [];
+	const errors: unknown[] = [];
+	let consumer: ((params: FileHandlerLaunchParams) => void) | undefined;
+	const installation = installFileHandlerLaunchConsumer({ desktop: false,
+		launchQueue: { setConsumer: handler => { consumer = handler; } }, onError: error => errors.push(error) });
+	const dom = installReactTestDom();
+	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
+	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const { createRoot } = await import('react-dom/client');
+	const root = createRoot(dom.container as unknown as Element);
+	const props = {
+		claim: () => undefined, collect: () => undefined,
+		importFiles: (files: readonly File[]) => { launched.push(...files.map(({ name }) => name)); },
+		onError: (error: unknown) => { errors.push(error); },
+	};
+	try {
+		await act(async () => root.render(createElement(LaunchWorkspace, { ...props, controller: { ready: ready.promise } })));
+		for (const name of ['first.wav', 'second.wav']) {
+			consumer?.({ files: [{ kind: 'file', getFile: async () => new File([Uint8Array.of(1)], name) }] });
+		}
+		await installation.settled();
+		assert.deepEqual(launched, []);
+		await act(async () => root.render(null));
+		await act(async () => root.render(createElement(LaunchWorkspace, { ...props, controller: { ready: Promise.resolve() } })));
+		ready.resolve();
+		await act(async () => { await Promise.resolve(); });
+		assert.deepEqual(launched, ['first.wav', 'second.wav']);
+		assert.deepEqual(errors, []);
+	} finally {
+		ready.resolve();
+		await act(async () => root.unmount());
+		installation.release();
+		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		dom.restore();
+	}
+});
+
 test('an OS file handle read failure reaches the mounted workspace error handler', async () => {
 	const dom = installReactTestDom();
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };

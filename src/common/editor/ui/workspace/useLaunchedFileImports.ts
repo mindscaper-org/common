@@ -26,6 +26,7 @@ import { useEffect, useRef } from 'react';
 
 import {
 	installFileHandlerLaunchConsumer,
+	restoreBufferedLaunchedFiles,
 	subscribeLaunchedFiles,
 	type LaunchedFiles,
 } from '../../../offline/file-handler-launch.ts';
@@ -71,6 +72,7 @@ export function useLaunchedFileImports({
 		const lifetime = new AbortController();
 		const { signal } = lifetime;
 		let pendingImports: Promise<unknown> = Promise.resolve();
+		const waiting = new Set<{ readonly launch: LaunchedFiles }>();
 		const report = (error: unknown): void => { errorRef.current(error); };
 		// Claiming is idempotent, so a remount re-subscribes without disturbing the
 		// consumer the first mount installed.
@@ -86,19 +88,28 @@ export function useLaunchedFileImports({
 		const unsubscribe = subscribe((launch: LaunchedFiles) => {
 			const files = [...(launch?.files ?? [])];
 			if (files.length === 0) return;
+			const request = { launch };
+			waiting.add(request);
 			const importing = pendingImports.then(async () => {
 				// The launch is delivered while the editor is still booting, so the
 				// files wait for the controller rather than being routed at an
 				// engine that cannot open them yet.
 				await waitForWorkspaceFileAdmission(controller, signal);
 				signal.throwIfAborted();
+				waiting.delete(request);
 				await importRef.current(files);
-			}).catch((error: unknown) => { if (!signal.aborted) report(error); });
+			}).catch((error: unknown) => {
+				waiting.delete(request);
+				if (!signal.aborted) report(error);
+			});
 			pendingImports = importing;
 			return importing;
 		});
-		// A launch that arrives while nothing is subscribed goes back to the
-		// buffer, so tearing this down between renders costs nothing but delay.
-		return () => { unsubscribe(); lifetime.abort(); };
+		return () => {
+			unsubscribe();
+			lifetime.abort();
+			restoreBufferedLaunchedFiles([...waiting].map(({ launch }) => launch));
+			waiting.clear();
+		};
 	}, [claim, collect, controller, desktop, subscribe]);
 }
