@@ -6,6 +6,8 @@ import { createFramescaperProject } from '../src/framescaper/editor-project.ts';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
 import { createVideoSource } from '../src/common/editor/project-media-factory.ts';
 import { exportProjectFcpxml } from '../src/common/editor/controller/export/interchange-export-action.ts';
+import { parseFcpxmlTimeline } from '../src/common/editor/timeline-interchange-fcpxml-import.ts';
+import { buildTimelineInterchangeProject } from '../src/common/editor/timeline-interchange-project.ts';
 
 for (const sequenceRate of [25, 30]) test(`FCPXML keeps 25 fps source media separate from its ${sequenceRate} fps sequence format`, async () => {
 	const source = createVideoSource({ id: 'camera', name: 'Camera.mp4', storageKey: 'media/camera.mp4',
@@ -49,4 +51,25 @@ test('FCPXML source formats share equal coded geometry and preserve a reported a
 	assert.equal(formats[0], formats[1]);
 	assert.notEqual(formats[0], formats[2]);
 	assert.match(result.text, new RegExp(`<format id="${formats[2]}"[^>]*width="192"[^>]*height="144"[^>]*paspH="16"[^>]*paspV="15"`, 'u'));
+});
+
+test('a Framescaper FCPXML reopened offline keeps the authored asset name alongside its media reference', async () => {
+	const rate = { num: 25, den: 1 };
+	const source = createVideoSource({ id: 'camera', name: 'Camera A Take 01.mov', storageKey: 'managed-source-43',
+		mimeType: 'video/quicktime', sampleFrameCount: 48_000, sourceFrameCount: 25, frameRate: rate, width: 192, height: 108 });
+	const project = createFramescaperProject(PROFILE, { id: 'offline-fcpxml', sources: [source],
+		sequences: [{ id: 'main-sequence', rate, trackIds: ['picture'] }],
+		tracks: [{ id: 'picture', type: 'video', clipIds: ['shot'] }],
+		clips: [{ id: 'shot', kind: 'video', sourceId: source.id, sequenceId: 'main-sequence',
+			sequenceStartFrame: 0, sequenceFrameCount: 25, sourceInFrame: 0, sourceFrameCount: 25 }],
+	});
+	const exported = await exportProjectFcpxml({ getProject: () => project, state: {} });
+	assert.ok(exported);
+	const document = parseFcpxmlTimeline(exported.text);
+	assert.equal(document.media[0]?.path, source.storageKey);
+	assert.deepEqual(document.media[0]?.aliases, [source.name]);
+	let id = 0;
+	const { project: offline } = buildTimelineInterchangeProject(document, { createStableId: prefix => `${prefix}-${++id}` });
+	assert.ok(Array.isArray(offline.sources));
+	assert.equal(offline.sources[0]?.name, source.name);
 });

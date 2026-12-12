@@ -89,7 +89,11 @@ export function parseFcpxmlTimeline(text: string): TimelineInterchangeDocument {
 						const sourceFormat = resources.get(asset.attributes.format ?? '');
 						const path = childElements(asset, 'media-rep').find(rep => rep.attributes.kind === 'original-media')?.attributes.src
 							?? childElement(asset, 'media-rep')?.attributes.src ?? asset.attributes.src ?? '';
-						media.set(mediaId, { id: mediaId, path, name: timelineInterchangeMediaName(path, asset.attributes.name ?? ''), kind,
+						const basename = timelineInterchangeMediaName(path);
+						// Bare managed references have no filename, so keep the asset's authored name.
+						const bareReference = path === basename && !basename.includes('.');
+						const name = (!basename || bareReference) ? asset.attributes.name || basename : basename;
+						media.set(mediaId, { id: mediaId, path, name, kind,
 							aliases: asset.attributes.name ? [asset.attributes.name] : [],
 							...(sourceFormat?.attributes.frameDuration ? { rate: divideRationals(1, xmlTime(sourceFormat.attributes.frameDuration)) } : kind === 'video' ? { rate } : {}),
 							...(asset.attributes.duration ? { duration: xmlTime(asset.attributes.duration) } : {}),
