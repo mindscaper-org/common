@@ -242,9 +242,18 @@ async function createWorkletRecorder(input: Readonly<{
 			state = 'failed';
 		},
 	})).catch(async (error: unknown) => { await context.dispose(); throw error; });
-	const cleanupInterruption = options.observeInput?.({ context: context.context,
-		onInterrupted: error => { failures.fail(error); state = 'failed'; },
-	}) ?? (() => undefined);
+	let cleanupInterruption: (() => void) | undefined;
+	try {
+		cleanupInterruption = options.observeInput?.({ context: context.context,
+			onInterrupted: error => { failures.fail(error); state = 'failed'; },
+		});
+	} catch (error) {
+		const [cleanup] = await Promise.allSettled([dispose()]);
+		if (cleanup.status === 'rejected') {
+			throw new AggregateError([error, cleanup.reason], 'Capture audio observer setup and cleanup failed.', { cause: error });
+		}
+		throw error;
+	}
 
 	function start(startFrameValue = 0): void {
 		assertStartable(state, failures.failure);
@@ -274,14 +283,14 @@ async function createWorkletRecorder(input: Readonly<{
 
 	function stop(): Promise<void> {
 		if (stopPromise) return stopPromise;
-		cleanupInterruption();
 		if (state !== 'disposed') state = failures.failure ? 'failed' : 'stopping';
-		stopPromise = (async () => {
+		stopPromise = Promise.resolve().then(async () => {
+			try { cleanupInterruption?.(); } catch (error) { failures.fail(error); }
 			try { await delegate.stop(); } catch (error) { failures.fail(error); }
 			try { await sink.settle(); } catch (error) { failures.fail(error); }
 			if (failures.failure) throw failures.failure;
 			if (state !== 'disposed') state = 'stopped';
-		})();
+		});
 		return stopPromise;
 	}
 
