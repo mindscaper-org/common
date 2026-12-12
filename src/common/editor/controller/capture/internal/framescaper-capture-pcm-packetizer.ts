@@ -52,16 +52,14 @@ export function createFramescaperCapturePcmPacketizer(
 	let capturedFrames = 0;
 	let expectedInputFrame: number | null = null;
 	let excludedPauseFrames = 0;
-	let acceptsPauseGap = false;
-	let prePauseInputFrameEnd: number | null = null;
+	const pendingPauseBoundaries: (number | null)[] = [];
 
 	function expectPauseGap(inputFrameEnd: number | null): void {
 		const boundary = inputFrameEnd === null ? null : nonNegativeInteger(inputFrameEnd, 'Capture PCM pre-pause input frame end');
 		if (boundary !== null && expectedInputFrame !== null && boundary < expectedInputFrame) {
 			throw new RangeError('Capture PCM pre-pause input frame end precedes published input.');
 		}
-		prePauseInputFrameEnd = boundary;
-		acceptsPauseGap = true;
+		if (pendingPauseBoundaries.at(-1) !== boundary) pendingPauseBoundaries.push(boundary);
 	}
 
 	function packet(chunk: CapturePcmChunk): Readonly<CapturePcmAudioPacket> {
@@ -84,9 +82,9 @@ export function createFramescaperCapturePcmPacketizer(
 		}
 		const inputGapFrames = expectedInputFrame === null ? 0 : frameStart - expectedInputFrame;
 		const inputFrameEnd = exactSum(frameStart, frames, 'Capture PCM input frame end');
-		// Pre-pause chunks may still be queued. The first chunk beyond that
-		// boundary spends the latch even if a quick resume left no input gap.
-		const resumed = acceptsPauseGap && (prePauseInputFrameEnd === null || inputFrameEnd > prePauseInputFrameEnd);
+		// Each boundary stays queued until the first chunk after its pause arrives.
+		const boundary = pendingPauseBoundaries[0];
+		const resumed = boundary !== undefined && (boundary === null || inputFrameEnd > boundary);
 		const droppedFrames = resumed ? 0 : inputGapFrames;
 		const nextExcludedPauseFrames = resumed
 			? exactSum(excludedPauseFrames, inputGapFrames, 'Capture PCM excluded pause frames')
@@ -120,10 +118,7 @@ export function createFramescaperCapturePcmPacketizer(
 			channelCount,
 			samples,
 		});
-		if (resumed) {
-			acceptsPauseGap = false;
-			prePauseInputFrameEnd = null;
-		}
+		if (resumed) pendingPauseBoundaries.shift();
 		expectedInputFrame = inputFrameEnd;
 		excludedPauseFrames = nextExcludedPauseFrames;
 		sequence = nextSequence;
