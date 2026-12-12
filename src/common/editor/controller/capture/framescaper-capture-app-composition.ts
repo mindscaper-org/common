@@ -445,17 +445,17 @@ async function finalizeCapture(
 	if (!durable || !canonical) throw new Error('Canonical Framescaper capture publication is unavailable.');
 	const coordinator = durable.coordinatorSession(request.session);
 	const manifest = coordinator.manifest;
-	const context = await options.capturePublicationContext(manifest);
 	await finalizeFramescaperCaptureDurability({
 		state: manifest.state,
-		publish: () => canonical.publish({
-			manifest,
-			recoveryProvenance: request.provenance,
-			destination: manifest.origin.destination,
-			...context,
-			streams: createFramescaperCaptureAssetStreams(manifest, request.metrics, context.projectSampleRate),
-			createId: createFramescaperCapturePublicationIdFactory(manifest.sessionId),
-		}),
+		async publish() {
+			const context = await options.capturePublicationContext(manifest);
+			return canonical.publish({
+				manifest, recoveryProvenance: request.provenance, destination: manifest.origin.destination,
+				...context,
+				streams: createFramescaperCaptureAssetStreams(manifest, request.metrics, context.projectSampleRate),
+				createId: createFramescaperCapturePublicationIdFactory(manifest.sessionId),
+			});
+		},
 		retireCommitted: () => durable.retireCommitted(request.session),
 		refreshRecovery: () => durable.refresh(request.session).then(() => undefined),
 		...(options.onWarning ? { onCleanupWarning: options.onWarning } : {}),
