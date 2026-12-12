@@ -9,6 +9,9 @@ import { encodeWav } from '../src/common/editor/wav.js';
 import { validateCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
 import { createFramescaperProject } from '../src/framescaper/editor-project.ts';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
+import { registerDesktopReadCapability } from '../src/common/editor/desktop-read-capability-registry.ts';
+import { EDITOR_PROJECT_TASK_SCOPE } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { deferred, remainsPending } from './helpers/async-test-control.ts';
 
 function timeline(storageKey = 'voice.wav'): File {
 	const { text } = createOtioExport({ sequenceRate: { num: 25, den: 1 }, project: {
@@ -34,6 +37,41 @@ test('timeline open keeps an offline edit with its source offsets and an import 
 	assert.ok(result.report.items.some(item => item.disposition === 'missing'));
 	assert.equal(fixture.state.importing, false);
 	assert.equal(fixture.runtime.state.deliveryReport, result.report);
+});
+
+for (const desktop of [false, true]) test(`retiring a held ${desktop ? 'desktop' : 'browser'} timeline read handles its owning project`, async () => {
+	const readStarted = deferred<void>(), read = deferred<void>();
+	const fixture = createFixture({ createStableId: uniqueIds() });
+	class HeldFile extends File {
+		override async text() {
+			readStarted.resolve();
+			await read.promise;
+			return super.text();
+		}
+	}
+	const input = new HeldFile([timeline()], 'edit.otio');
+	const released: string[] = [];
+	const readId = 'c'.repeat(64);
+	fixture.runtime.fileService.releaseSesxSession = async id => { released.push(id); return true; };
+	if (desktop) registerDesktopReadCapability(input, readId);
+	const opening = createNativeProjectService(fixture.runtime).openInterchange(input);
+	const outcome = opening.then(() => null, (error: unknown) => error);
+	try {
+		await Promise.race([readStarted.promise, outcome.then(() => assert.fail('The timeline read was never started.'))]);
+		assert.equal(fixture.state.importing, true);
+		fixture.lifetime.cancelScope(EDITOR_PROJECT_TASK_SCOPE);
+		fixture.replaceProject('other-cut');
+		assert.equal(await remainsPending(outcome), desktop);
+		assert.deepEqual(released, [], 'an active desktop read keeps its media session');
+		if (!desktop) assert.equal(fixture.state.importing, false);
+	} finally {
+		read.resolve();
+		await outcome;
+	}
+	assert.ok((await outcome) instanceof Error);
+	assert.deepEqual(fixture.switched, []);
+	assert.equal(fixture.state.importing, false);
+	assert.deepEqual(released, desktop ? [readId] : []);
 });
 
 test('selected companion audio is committed before project activation', async () => {
