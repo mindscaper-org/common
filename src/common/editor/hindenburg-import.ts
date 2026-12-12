@@ -2,6 +2,8 @@
 
 import { parseXmlDocument, childElements, type XmlElement } from './dawproject-xml.ts';
 import { normalizeProjectSampleRate } from './project-sample-rate.ts';
+import { AUDIO_EDITOR_TIMELINE_ANNOTATION_LIMITS, isTimelineAnnotationNameValid } from './timeline-annotation.ts';
+import { secondsToSampleFrame } from './timeline-time.ts';
 import { hindenburgTime, hindenburgRequired, hindenburgNumber, hindenburgGain, hindenburgFlag,
 	hindenburgMediaPath, hindenburgChild, hindenburgLocalNames } from './hindenburg-import-values.ts';
 import { timelineImportIssue, TIMELINE_INTERCHANGE_MAXIMUM_BYTES, TIMELINE_INTERCHANGE_MAXIMUM_DEPTH,
@@ -91,7 +93,20 @@ export function parseHindenburgDocument(text: string): TimelineInterchangeDocume
 		}
 	}
 	if (info && Object.keys(info.attributes).some(key => key !== 'Title')) report('metadata-omitted', 'Metadata other than the session title is not imported.');
-	if (hindenburgChild(root, 'Markers')?.children.length) report('markers-omitted', 'Hindenburg markers and chapters are not imported.');
+	const markers: NonNullable<TimelineInterchangeDocument['markers']>[number][] = [];
+	for (const marker of hindenburgChild(root, 'Markers')?.children ?? []) {
+		const { Id, Time, Name = '' } = marker.attributes;
+		const name = Name.trim();
+		// IDs 1 and 2 hold the editor's In/Out selection, including in translated sessions.
+		if (marker.name === 'Marker' && /^[1-9]\d*$/u.test(Id ?? '') && Number(Id) >= 3 && Time
+			&& isTimelineAnnotationNameValid(name) && markers.length < AUDIO_EDITOR_TIMELINE_ANNOTATION_LIMITS.maximumAnnotations) {
+			try {
+				markers.push({ name, frame: secondsToSampleFrame(hindenburgTime(Time), sampleRate) });
+				continue;
+			} catch { /* An unsupported marker clock does not affect the edited audio. */ }
+		}
+		report('markers-omitted', 'The Hindenburg In/Out selection and unsupported marker records are omitted.');
+	}
 	if (hindenburgChild(root, 'Clipboard')?.children.some(group => group.children.length)) report('clipboard-omitted', 'Clipboard audio and groups outside the timeline are not imported.');
 	if (root.children.some(child => ['Document', 'TextItems', 'NavPoints'].includes(child.name))) report('document-omitted', 'Narrator manuscripts, EPUB documents and navigation alignment are not imported.');
 	if (Object.keys(root.attributes).some(key => !['Version', 'Samplerate', 'Time', 'Name'].includes(key))) {
@@ -102,5 +117,5 @@ export function parseHindenburgDocument(text: string): TimelineInterchangeDocume
 	unknownChildren(trackRoot, ['Track']);
 	report('sequence-clock-converted', 'Stored audio timestamps are rounded to the audio sample grid; the sequence clock uses 30 fps and a zero timecode origin.', true);
 	return { format: 'hindenburg', title: info?.attributes.Title ?? root.attributes.Name ?? '', sampleRate,
-		rate: { num: 30, den: 1 }, dropFrame: false, startFrameCount: 0, tracks, media: [...media.values()], issues };
+		rate: { num: 30, den: 1 }, dropFrame: false, startFrameCount: 0, tracks, media: [...media.values()], markers, issues };
 }

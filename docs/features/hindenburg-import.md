@@ -2,7 +2,7 @@
 
 Hindenburg `.nhsx` sessions open through File > Open, File > Import and file
 drop in both editors. The bounded XML reader maps audio tracks, names, region
-placement, source offsets, static gain, mute and fade lengths into the shared
+placement, source offsets, static gain, mute, fade lengths and authored cue markers into the shared
 timeline import model. Desktop media lookup uses the existing owner-scoped
 session and selected-folder grants. Browser users select the referenced audio
 alongside the session. Missing or ambiguous media retains offline cuts for
@@ -31,8 +31,8 @@ and source-extent corrections use the shared importer reports.
 `Fade` child elements describe volume ramps, including ducking; these envelopes
 are omitted and reported rather than interpreted as fades to silence. Plug-ins,
 voice profiles, unsupported track controls, metadata other than the title,
-transcripts, markers, clipboard audio and Narrator manuscript/EPUB navigation are
-also reported as omitted. Compound regions and regions with unrecognized
+transcripts, the saved In/Out selection, clipboard audio and Narrator manuscript/EPUB
+navigation are reported as omitted. Compound regions and regions with unrecognized
 controls are omitted with a report, avoiding incorrect plain-cut playback.
 The sequence display uses a reported 30 fps clock with a zero timecode origin.
 No NHSX export or Hindenburg processing emulation is supplied.

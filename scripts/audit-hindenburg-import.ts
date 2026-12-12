@@ -57,6 +57,11 @@ for (const reference of references) {
 		assert.equal(clip.durationFrames, 240000);
 		assert.equal(clip.gain, 10 ** (6 / 20));
 		assert.ok(document.issues.some(issue => issue.code === 'hindenburg.ducking-omitted'));
+		assert.deepEqual(project.timelineAnnotations.map(marker => {
+			assert.ok(marker.kind === 'marker' && marker.anchor === 'sample');
+			return [marker.name.slice(0, 2), marker.positionFrame];
+		}),
+			[['A7', 2880000], ['A8', 4041600]], 'the two authored cue markers survive without the In/Out selection');
 	} else if (reference.clips === 3) {
 		const clip = project.clips.find(clip => clip.title === 'EP1')!;
 		assert.equal(clip.timelineStartFrame, 229541);
@@ -66,4 +71,4 @@ for (const reference of references) {
 		assert.ok(document.issues.some(issue => issue.code === 'hindenburg.document-omitted'));
 	}
 }
-console.log('Hindenburg import audit passed: pinned PRO, Lite and Narrator structures (62 audio cuts). Audio rendering equivalence is unverified.');
+console.log('Hindenburg import audit passed: pinned PRO, Lite and Narrator structures (62 audio cuts and two authored cues). Audio rendering equivalence is unverified.');
