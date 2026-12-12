@@ -249,6 +249,10 @@ const ProjectBinCardContent = memo(function ProjectBinCardContent({
 							preload="metadata"
 							onLoadedMetadata={keepVideoAudioBinding}
 							onVolumeChange={keepVideoAudioBinding}
+							onError={({ currentTarget }) => {
+								if (currentTarget === videoRef.current && currentTarget.getAttribute('src') === mediaUrl
+									&& currentTarget.error) previewCompletionRef.current();
+							}}
 							onTimeUpdate={(event) => {
 								if (event.currentTarget === videoRef.current && !retimeIdentity && videoEndSeconds && event.currentTarget.currentTime >= videoEndSeconds) {
 									event.currentTarget.pause();
