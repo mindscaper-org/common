@@ -166,6 +166,23 @@ test('a lost post-rename fence removes the exact published tree before advertise
 	assert.equal(await exists(fixture.temporaryPath), false);
 });
 
+test('a failed readback after promotion rolls back the exact sealed tree', async (context) => {
+	const fixture = await treeFixture(context, 'readback-failed');
+	const publication = createFramescaperNativePublicationNodePort(fixture.root);
+	const failure = new Error('injected tree readback failure');
+	let destinationInspections = 0;
+	const port = {
+		...publication,
+		async inspectOutputTree(relativePath: string) {
+			if (relativePath === fixture.plan.relativeDestination && ++destinationInspections === 2) throw failure;
+			return publication.inspectOutputTree!(relativePath);
+		},
+	};
+	await assert.rejects(publishVerifiedNativeMediaOutput(publicationRequest(fixture), port), (error) => error === failure);
+	assert.equal(await exists(fixture.finalPath), false);
+	assert.equal(await exists(fixture.temporaryPath), false);
+});
+
 interface TreeFixture {
 	readonly directory: string;
 	readonly root: FramescaperNativeRootGrant;

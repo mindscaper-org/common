@@ -20,10 +20,16 @@ import {
 const SHA256 = /^[a-f0-9]{64}$/u;
 const MAXIMUM_CHECKPOINT_FRAMES = 2_000_000;
 
+export interface FramescaperNativePublishedFileIdentity {
+	readonly dev: bigint;
+	readonly ino: bigint;
+}
+
 export interface FramescaperNativePublishedFileObservation {
 	readonly byteLength: number;
 	readonly sha256: string;
 	readonly symbolicLink: boolean;
+	readonly identity?: FramescaperNativePublishedFileIdentity;
 }
 
 export interface FramescaperNativePublicationPort {
@@ -86,15 +92,20 @@ export type FramescaperNativePublicationResult = Readonly<{
 /**
  * Publish one helper output, or reconcile the exact final file left by a crash
  * between rename and the durable queue completion update.
+ * The optional main-owned commit runs synchronously under the final file fence.
  */
 export async function publishVerifiedNativeMediaOutput(
 	request: FramescaperNativePublicationRequest,
 	port: FramescaperNativePublicationPort,
 	fence?: FramescaperNativePublicationFence,
+	commitFile?: (publishedFile: FramescaperNativePublishedFileObservation) => void,
 ): Promise<FramescaperNativePublicationResult> {
 	const publicationFence = fence === undefined ? undefined : exactPublicationFence(fence);
 	const plan = exactPublicationPlan(request.plan);
-	if (request.tree !== undefined) return publishVerifiedOutputTree(request, plan, port, publicationFence);
+	if (request.tree !== undefined) {
+		if (commitFile !== undefined) throw new Error('A native proxy publication receipt requires a regular file.');
+		return publishVerifiedOutputTree(request, plan, port, publicationFence);
+	}
 	const declaredByteLength = byteCount(request.declaredByteLength, 'declared output length');
 	const declaredSha256 = digest(request.declaredSha256, 'declared output');
 	const destination = await port.inspect(plan.relativeDestination);
@@ -106,6 +117,7 @@ export async function publishVerifiedNativeMediaOutput(
 		assertPublicationVerdict(request, plan, destination);
 		await publicationFence?.beforePublication();
 		await publicationFence?.afterPublication();
+		commitFile?.(destination);
 		return result('already-published', plan, destination);
 	}
 	const temporary = await port.inspect(plan.temporaryRelativePath);
@@ -114,26 +126,36 @@ export async function publishVerifiedNativeMediaOutput(
 	assertPublicationVerdict(request, plan, temporary);
 	await publicationFence?.beforePublication();
 	await port.renameTemporarySibling(plan.temporaryRelativePath, plan.relativeDestination);
-	const published = await port.inspect(plan.relativeDestination);
-	if (published === null) throw new Error('The native media atomic publication did not materialize its destination.');
-	assertRegularOutput(published, 'published destination');
-	if (published.byteLength !== temporary.byteLength || published.sha256 !== temporary.sha256) {
-		throw new Error('The native media output changed during atomic publication.');
-	}
 	try {
+		const published = await port.inspect(plan.relativeDestination);
+		if (published === null) throw new Error('The native media atomic publication did not materialize its destination.');
+		assertRegularOutput(published, 'published destination');
+		if (!matchesNativePublishedFile(published, temporary)) {
+			throw new Error('The native media output changed during atomic publication.');
+		}
 		await publicationFence?.afterPublication();
-	} catch (fenceError) {
+		commitFile?.(published);
+		return result('published', plan, published);
+	} catch (error) {
 		try {
-			await port.removePublishedOutput(plan.relativeDestination, published);
+			await port.removePublishedOutput(plan.relativeDestination, temporary);
 		} catch (cleanupError) {
 			throw new AggregateError(
-				[fenceError, cleanupError],
-				'Native media publication lost its fence and its exact output could not be removed.',
+				[error, cleanupError], 'Native media publication failed and its exact output could not be removed.',
+				{ cause: error },
 			);
 		}
-		throw fenceError;
+		throw error;
 	}
-	return result('published', plan, published);
+}
+
+export function matchesNativePublishedFile(
+	observed: FramescaperNativePublishedFileObservation,
+	expected: FramescaperNativePublishedFileObservation,
+): boolean {
+	return !observed.symbolicLink && observed.byteLength === expected.byteLength && observed.sha256 === expected.sha256
+		&& (expected.identity === undefined || (observed.identity?.dev === expected.identity.dev
+			&& observed.identity.ino === expected.identity.ino));
 }
 
 function exactPublicationFence(
@@ -210,25 +232,25 @@ async function publishVerifiedOutputTree(
 	assertPublicationVerdict(request, plan, temporary);
 	await fence?.beforePublication();
 	await rename(plan.temporaryRelativePath, plan.relativeDestination);
-	const published = await inspect(plan.relativeDestination);
-	if (published === null) throw new Error('The native media atomic tree publication did not materialize its destination.');
-	assertExpectedTree(published, expectedTree, declaredByteLength, declaredSha256, 'published destination');
-	if (JSON.stringify(published.identity) !== JSON.stringify(temporary.identity)) {
-		throw new Error('The native media output-tree directory identity changed during publication.');
-	}
 	try {
+		const published = await inspect(plan.relativeDestination);
+		if (published === null) throw new Error('The native media atomic tree publication did not materialize its destination.');
+		assertExpectedTree(published, expectedTree, declaredByteLength, declaredSha256, 'published destination');
+		if (published.identity.dev !== temporary.identity.dev || published.identity.ino !== temporary.identity.ino) {
+			throw new Error('The native media output-tree directory identity changed during publication.');
+		}
 		await fence?.afterPublication();
-	} catch (fenceError) {
-		try { await remove(plan.relativeDestination, published); }
+		return result('published', plan, published);
+	} catch (error) {
+		try { await remove(plan.relativeDestination, temporary); }
 		catch (cleanupError) {
 			throw new AggregateError(
-				[fenceError, cleanupError],
-				'Native media tree publication lost its fence and its exact output could not be removed.',
+				[error, cleanupError], 'Native media tree publication failed and its exact output could not be removed.',
+				{ cause: error },
 			);
 		}
-		throw fenceError;
+		throw error;
 	}
-	return result('published', plan, published);
 }
 
 function expectedOutputTree(

@@ -16,9 +16,10 @@ import {
 	type NativeMediaAuthenticatedOutputTree,
 } from './native-media-output-tree.ts';
 import type { FramescaperNativeRootGrant } from './native-services-root-repository.ts';
-import type {
-	FramescaperNativePublicationPort,
-	FramescaperNativePublishedFileObservation,
+import {
+	matchesNativePublishedFile,
+	type FramescaperNativePublicationPort,
+	type FramescaperNativePublishedFileObservation,
 } from './native-services-publication.ts';
 
 export interface FramescaperNativePublicationNodePortOptions {
@@ -49,7 +50,7 @@ export function createFramescaperNativePublicationNodePort(
 			const { temporary, destination } = await publicationSiblings(
 				grant, temporaryRelativePath, relativeDestination,
 			);
-			const details = await lstat(temporary);
+			const details = await lstat(temporary, { bigint: true });
 			if (!details.isFile() || details.isSymbolicLink()) {
 				throw new Error('Native publication requires a regular-file temporary sibling.');
 			}
@@ -65,7 +66,7 @@ export function createFramescaperNativePublicationNodePort(
 				if (missing(error)) return;
 				try {
 					const path = await grantedPath(grant, relativeDestination, true);
-					const published = await lstat(path);
+					const published = await lstat(path, { bigint: true });
 					if (!published.isFile() || published.dev !== details.dev || published.ino !== details.ino) {
 						throw new Error('Native publication rollback found a replacement output.', { cause: error });
 					}
@@ -83,11 +84,16 @@ export function createFramescaperNativePublicationNodePort(
 			expected: FramescaperNativePublishedFileObservation,
 		) => {
 			const observed = await inspectFramescaperGrantedFile(grant, relativeDestination);
-			if (observed === null || observed.symbolicLink
-				|| observed.byteLength !== expected.byteLength || observed.sha256 !== expected.sha256) {
+			if (observed === null) return;
+			if (!matchesNativePublishedFile(observed, expected)) {
 				throw new Error('Native publication cleanup refuses an output whose identity changed.');
 			}
-			await unlink(await grantedPath(grant, relativeDestination, true));
+			const path = await grantedPath(grant, relativeDestination, true);
+			const details = await lstat(path, { bigint: true });
+			if (!details.isFile() || details.dev !== observed.identity?.dev || details.ino !== observed.identity.ino) {
+				throw new Error('Native publication cleanup found a replacement file.');
+			}
+			await unlink(path);
 		},
 		inspectOutputTree: (relativePath: string) => inspectGrantedOutputTree(grant, relativePath),
 		renameTemporaryOutputTree: async (temporaryRelativePath: string, relativeDestination: string) => {
@@ -222,10 +228,10 @@ async function assertDirectoryIdentity(grant: FramescaperNativeRootGrant): Promi
 	}
 }
 
-async function inspectRegularFile(path: string): Promise<Readonly<{ byteLength: number; sha256: string }>> {
+async function inspectRegularFile(path: string): Promise<Omit<FramescaperNativePublishedFileObservation, 'symbolicLink'>> {
 	const handle = await open(path, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
 	try {
-		const before = await handle.stat();
+		const before = await handle.stat({ bigint: true });
 		if (!before.isFile()) throw new Error('A native service input must be a regular file.');
 		const hash = createHash('sha256');
 		const buffer = Buffer.allocUnsafe(1024 * 1024);
@@ -236,12 +242,13 @@ async function inspectRegularFile(path: string): Promise<Readonly<{ byteLength: 
 			hash.update(buffer.subarray(0, result.bytesRead));
 			position += result.bytesRead;
 		}
-		const after = await handle.stat();
+		const after = await handle.stat({ bigint: true });
 		if (before.dev !== after.dev || before.ino !== after.ino || before.size !== after.size
-			|| before.mtimeMs !== after.mtimeMs || position !== after.size) {
+			|| before.mtimeNs !== after.mtimeNs || BigInt(position) !== after.size) {
 			throw new Error('A native service file changed during verification.');
 		}
-		return Object.freeze({ byteLength: after.size, sha256: hash.digest('hex') });
+		return Object.freeze({ byteLength: position, sha256: hash.digest('hex'),
+			identity: Object.freeze({ dev: after.dev, ino: after.ino }) });
 	} finally { await handle.close(); }
 }
 

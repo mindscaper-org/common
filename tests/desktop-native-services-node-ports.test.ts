@@ -10,6 +10,8 @@ import test from 'node:test';
 
 import { createFramescaperNativeServicesNodePorts } from '../desktop/native-services-node-ports.ts';
 import { createFramescaperNativePublicationNodePort } from '../desktop/native-services-publication-node-port.ts';
+import { publishVerifiedNativeMediaOutput } from '../desktop/native-services-publication.ts';
+import { createNativeMediaPublicationPlan } from '../src/common/editor/native-media-atomic-publication.ts';
 
 const JOB_ID = 'ab'.repeat(20);
 const PLAN = 'cd'.repeat(32);
@@ -172,6 +174,41 @@ test('a failed temporary-file cleanup rolls back only the native output link', a
 	await assert.rejects(publication.renameTemporarySibling(temporary, destination));
 	await assert.rejects(lstat(join(rootPath, destination)), { code: 'ENOENT' });
 	assert.equal((await lstat(join(rootPath, temporary))).isDirectory(), true);
+});
+
+test('a failed file readback rolls back the authenticated output and preserves a replacement', async (context) => {
+	const rootPath = await mkdtemp(join(tmpdir(), 'framescaper-native-readback-'));
+	context.after(() => rm(rootPath, { recursive: true, force: true }));
+	const ports = createFramescaperNativeServicesNodePorts({ scratchRoot: rootPath, selectDirectory: async () => rootPath });
+	const selection = await ports.selectRoot();
+	assert.ok(selection);
+	const publication = createFramescaperNativePublicationNodePort({ ...selection, revokedAtMs: null });
+	for (const replace of [false, true]) {
+		const plan = createNativeMediaPublicationPlan({
+			jobId: JOB_ID, planFingerprint: PLAN, relativeDestination: replace ? 'replacement.mov' : 'output.mov',
+		});
+		const destination = join(rootPath, plan.relativeDestination);
+		await writeFile(join(rootPath, plan.temporaryRelativePath), 'finished');
+		let destinationInspections = 0;
+		const failure = new Error('injected destination readback failure');
+		const port = {
+			...publication,
+			async inspect(relativePath: string) {
+				if (relativePath !== plan.relativeDestination || ++destinationInspections === 1) return publication.inspect(relativePath);
+				if (replace) {
+					await rename(destination, join(rootPath, 'superseded.mov'));
+					await writeFile(destination, 'finished');
+				}
+				throw failure;
+			},
+		};
+		await assert.rejects(publishVerifiedNativeMediaOutput({
+			plan, currentPlanFingerprint: PLAN, finalized: true, declaredByteLength: 8,
+			declaredSha256: createHash('sha256').update('finished').digest('hex'),
+		}, port), (error) => replace ? error instanceof AggregateError && error.errors.includes(failure) : error === failure);
+		if (replace) assert.equal(await readFile(destination, 'utf8'), 'finished');
+		else await assert.rejects(lstat(destination), { code: 'ENOENT' });
+	}
 });
 
 test('watch locator registration keeps the path main-private and rejects post-registration tamper', async (t) => {
