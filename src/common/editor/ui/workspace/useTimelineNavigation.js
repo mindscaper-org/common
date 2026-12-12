@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { CLIP_CONTENT_OFFSET } from '@soundscaper/design-system/constants';
+import { editorProjectEditSessionKey } from '../project-edit-session-key.ts';
 import {
 	readTimelineContentScrollX,
 	timelineDomScrollForElement,
@@ -57,8 +58,11 @@ export function useTimelineNavigation({ controller, editorRef, project, run, sna
 		element.dispatchEvent(new Event('scroll', { bubbles: true }));
 	}, [snapshot.timeline?.pixelsPerSecond, workspaceRef]);
 	const jumpTransport = useCallback((action) => {
+		const projectSession = editorProjectEditSessionKey(controller, project?.id);
 		const value = run(action);
 		requestAnimationFrame(() => {
+			const activeProjectId = controller.getSnapshot ? controller.getSnapshot()?.project?.id : project?.id;
+			if (editorProjectEditSessionKey(controller, activeProjectId) !== projectSession) return;
 			const scroll = workspaceRef.current?.querySelector('.audio-editor-timeline-scroll');
 			if (!scroll) return;
 			const positionFrame = controller.getTelemetrySnapshot?.().positionFrame || 0;
@@ -69,7 +73,7 @@ export function useTimelineNavigation({ controller, editorRef, project, run, sna
 			});
 		});
 		return value;
-	}, [controller, project?.sampleRate, run, snapshot.timeline?.pixelsPerSecond, workspaceRef]);
+	}, [controller, project?.id, project?.sampleRate, run, snapshot.timeline?.pixelsPerSecond, workspaceRef]);
 	const jumpToStart = useCallback(
 		() => jumpTransport(() => controller.actions.transport.jumpStart()),
 		[controller, jumpTransport],
