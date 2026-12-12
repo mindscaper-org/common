@@ -59,27 +59,35 @@ export function createVideoKeyframeStateOwner<Effect extends KeyframeStateEffect
 			throw new TypeError('A compiled video keyframe state is required.');
 		}
 		const compiled = compiledValue as Compiled;
-		const composition = structuredClone(compiled.composition) as MutableComposition;
-		const effects = compiled.videoEffects.map((effect) => ({
-			id: effect.id,
-			type: effect.type,
-			enabled: effect.enabled,
-			params: { ...effect.params } as Record<string, unknown>,
-		}));
-		const effectById = new Map(effects.map((effect) => [effect.id, effect]));
+		let composition: MutableComposition | undefined;
+		let effects: Map<string, MutableEffect> | undefined;
 		for (const patch of owners.evaluateCurves(compiled.keyframes, position)) {
 			if (patch.target.kind === 'composition') {
+				composition ??= structuredClone(compiled.composition) as MutableComposition;
 				applyCompositionPatch(composition, patch.target.parameterId, patch.value);
 				continue;
 			}
-			const effect = effectById.get(patch.target.effectId);
+			effects ??= new Map(compiled.videoEffects.map((effect) => [effect.id, {
+				id: effect.id,
+				type: effect.type,
+				enabled: effect.enabled,
+				params: { ...effect.params },
+			}]));
+			const effect = effects.get(patch.target.effectId);
 			if (!effect) throw new ReferenceError(`Video effect ${patch.target.effectId} disappeared after compilation.`);
 			effect.params[patch.target.parameterId] = patch.value;
 		}
 		return Object.freeze({
-			composition: normalizeVideoClipComposition(composition, 'evaluated video composition'),
-			videoEffects: owners.normalizeEffects(effects, 'evaluated video effects'),
+			composition: composition ? normalizeVideoClipComposition(composition, 'evaluated video composition') : compiled.composition,
+			videoEffects: effects ? owners.normalizeEffects([...effects.values()], 'evaluated video effects') : compiled.videoEffects,
 		});
+	}
+
+	interface MutableEffect {
+		readonly id: string;
+		readonly type: string;
+		readonly enabled: boolean;
+		readonly params: Record<string, unknown>;
 	}
 
 	interface MutableComposition {

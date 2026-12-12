@@ -177,6 +177,33 @@ test('empty keyframes still return detached normalized static state', () => {
 	assertDeepFrozen(evaluated);
 });
 
+test('frame evaluation reuses its detached static composition and effect stack where they are unkeyed', () => {
+	const videoEffects = [createVideoEffect('color-adjust', { id: 'color' }),
+		createVideoEffect('point-curves-v1', { id: 'grade', params: { master: [{ x: 0, y: 1 }, { x: 1, y: 0 }] } })];
+	const staticComposition = DEFAULT_VIDEO_CLIP_COMPOSITION;
+	for (const target of [null,
+		{ kind: 'composition', parameterId: 'transform.rotationDegrees' },
+		{ kind: 'video-effect', effectId: 'color', parameterId: 'brightness' },
+	]) {
+		const rotation = target?.kind === 'composition';
+		const grade = target?.kind === 'video-effect';
+		const compiled = compileVideoKeyframedClipState({
+			videoKeyframes: { schemaVersion: 1, timeDomain: timeDomain(10), curves: target === null ? [] : [{
+				target, curve: curve(0, rotation ? 90 : 1),
+			}] },
+			sequenceFrameCount: rational(10), composition: staticComposition, videoEffects,
+		});
+		const first = evaluateVideoKeyframedClipState(compiled, 0);
+		const middle = evaluateVideoKeyframedClipState(compiled, 5);
+		assert.equal(middle.composition.transform.rotationDegrees, rotation ? 45 : 0);
+		assert.equal(middle.videoEffects[0]?.params['brightness'], grade ? 0.5 : 0);
+		assert.deepEqual(middle.videoEffects[1], videoEffects[1]);
+		assert.equal(first.composition === middle.composition, !rotation);
+		assert.equal(first.videoEffects === middle.videoEffects, !grade);
+		assertDeepFrozen(middle);
+	}
+});
+
 test('compiled state owns the exact visible-view mapping for every renderer consumer', () => {
 	const compiled = compileVideoKeyframedClipState({
 		videoKeyframes: {
