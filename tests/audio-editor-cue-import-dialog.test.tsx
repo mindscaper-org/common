@@ -12,6 +12,8 @@ import {
 } from '../src/common/editor/ui/workspace/cue-import-workspace.tsx';
 import { createWorkspaceApplicationMenus } from '../src/common/editor/ui/workspace/workspace-application-menu-runtime.js';
 import { WORKSPACE_PANEL_IDS } from '../src/common/editor/ui/workspace/workspace-panel-model.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { editorProjectEditSessionKey } from '../src/common/editor/ui/project-edit-session-key.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
 
@@ -87,7 +89,7 @@ test('a project change cancels a pending CUE destination choice', async () => {
 		importCueFile: () => { throw new Error('A cancelled prompt must not import.'); },
 	} } };
 	function Harness({ projectId }: Readonly<{ projectId: string }>) {
-		const runtime = useCueImportWorkspace(controller, projectId);
+		const runtime = useCueImportWorkspace(controller, () => projectId);
 		requestCueImport = runtime.requestCueImport;
 		return <CueImportDestinationDialog copy={ENGLISH_COPY} runtime={runtime.cueImportDialog} />;
 	}
@@ -118,7 +120,7 @@ test('File Open keeps a CUE choice when its callback predates the new project re
 		importCueFile: (file: File, destination: string) => { imports.push({ file, destination }); return destination; },
 	} } };
 	function Harness({ projectId }: Readonly<{ projectId: string }>) {
-		const runtime = useCueImportWorkspace(controller, projectId);
+		const runtime = useCueImportWorkspace(controller, () => projectId);
 		requestCueImport = runtime.requestCueImport;
 		return <CueImportDestinationDialog copy={ENGLISH_COPY} runtime={runtime.cueImportDialog} />;
 	}
@@ -141,6 +143,45 @@ test('File Open keeps a CUE choice when its callback predates the new project re
 	} finally {
 		await act(async () => root.unmount());
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		dom.restore();
+	}
+});
+
+test('confirming a CUE destination cannot dispatch into a reopened activation before React rerenders', async () => {
+	const dom = installReactTestDom();
+	const priorAct = Reflect.get(globalThis, 'IS_REACT_ACT_ENVIRONMENT');
+	Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true);
+	const generation = new EditorProjectGeneration();
+	const projectId = 'programme';
+	generation.activate(projectId);
+	const importedIn: string[] = [];
+	const controller = { captureProjectGeneration: (id: string | null) => generation.capture(id),
+		actions: { labels: { importCueFile() { importedIn.push(currentSession()); return 'markers'; } } } };
+	const currentSession = () => editorProjectEditSessionKey(controller, projectId);
+	let requestCueImport: ((file: File) => Promise<unknown>) | null = null;
+	function Harness() {
+		const runtime = useCueImportWorkspace(controller, currentSession);
+		requestCueImport = runtime.requestCueImport;
+		return <CueImportDestinationDialog copy={ENGLISH_COPY} runtime={runtime.cueImportDialog} />;
+	}
+	const { createRoot } = await import('react-dom/client');
+	const root = createRoot(dom.container as unknown as Element);
+	try {
+		await act(async () => root.render(<Harness />));
+		let importing!: Promise<unknown>;
+		await act(async () => { importing = requestCueImport!(new File(['FILE "take.wav" WAVE\n  TRACK 01 AUDIO\n    INDEX 01 00:00:00\n'], 'programme.cue')); });
+		const original = currentSession();
+		await act(async () => {
+			queueMicrotask(() => { generation.activate(projectId); });
+			buttonWithText(dom.container, ENGLISH_COPY.panelMarkers).click();
+			await importing;
+		});
+		assert.notEqual(currentSession(), original);
+		assert.deepEqual(importedIn, []);
+		assert.equal(await importing, null);
+	} finally {
+		await act(async () => root.unmount());
+		Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', priorAct);
 		dom.restore();
 	}
 });

@@ -90,7 +90,7 @@ const DEFERRED_WEB_VCR_PANEL_ID = 'web-vcr'; export default function AudioEditor
 	const [playbackMeterSettings, setPlaybackMeterSettings] = useState(() => loadPlaybackMeterSettings(productId));
 	const [recordingMeterSettings, setRecordingMeterSettings] = useState(() => loadRecordingMeterSettings(productId));
 	const currentProjectSession = useCallback(() => editorProjectEditSessionKey(controller, controller.getSnapshot().project?.id), [controller]);
-	const { cueImportDialog, importInputRef, requestCueImport } = useCueImportWorkspace(controller, currentProjectSession());
+	const { cueImportDialog, importInputRef, requestCueImport } = useCueImportWorkspace(controller, currentProjectSession);
 	const aup4InputRef = useRef(null);
 	const { legacyDataInputRef, legacyProjectSelection } = useLegacyAupDirectorySelection(controller);
 	const editorRef = useRef(null);

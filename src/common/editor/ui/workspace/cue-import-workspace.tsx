@@ -27,19 +27,22 @@ export interface CueImportDialogRuntime {
 	readonly settle: (destination: CueImportDestination | null) => void;
 }
 
-export function useCueImportWorkspace(controller: CueImportController, projectIdentity?: unknown) {
+const readUnboundProjectIdentity = (): undefined => undefined;
+
+export function useCueImportWorkspace(controller: CueImportController, readProjectIdentity: () => unknown = readUnboundProjectIdentity) {
+	const projectIdentity = readProjectIdentity();
 	const importInputRef = useRef<HTMLInputElement>(null);
 	const pendingRef = useRef<PendingCueImport | null>(null);
 	const [fileName, setFileName] = useState<string | null>(null);
 	// File Open defers its new project until the destination is accepted.
-	const requestCueImport = useCallback((file: File, expectedProjectIdentity: unknown = projectIdentity, beforeImport?: OpenLabelProject) => new Promise<unknown>((resolve, reject) => {
+	const requestCueImport = useCallback((file: File, expectedProjectIdentity: unknown = readProjectIdentity(), beforeImport?: OpenLabelProject) => new Promise<unknown>((resolve, reject) => {
 		if (pendingRef.current) {
 			reject(new Error('Finish choosing a destination for the current CUE sheet first.'));
 			return;
 		}
 		pendingRef.current = { file, projectIdentity: expectedProjectIdentity, beforeImport, resolve, reject };
 		setFileName(file.name);
-	}), [projectIdentity]);
+	}), [readProjectIdentity]);
 	const settle = useCallback((destination: CueImportDestination | null) => {
 		const pending = pendingRef.current;
 		if (!pending) return;
@@ -49,9 +52,11 @@ export function useCueImportWorkspace(controller: CueImportController, projectId
 			pending.resolve(null);
 			return;
 		}
-		void Promise.resolve().then(() => controller.actions.labels.importCueFile(pending.file, destination, pending.beforeImport))
-			.then(pending.resolve, pending.reject);
-	}, [controller]);
+		void Promise.resolve().then(() => {
+			if (!Object.is(pending.projectIdentity, readProjectIdentity())) return null;
+			return controller.actions.labels.importCueFile(pending.file, destination, pending.beforeImport);
+		}).then(pending.resolve, pending.reject);
+	}, [controller, readProjectIdentity]);
 	useEffect(() => {
 		const pending = pendingRef.current;
 		if (!pending || Object.is(pending.projectIdentity, projectIdentity)) return;
