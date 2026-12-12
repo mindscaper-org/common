@@ -20,8 +20,9 @@ import { inheritTrackFolderMediaStateProjectionV12 } from '../../track-folder-me
 import { rememberDeliveryReportOrigin } from '../../delivery-report-origin.ts';
 import { hasLockedClipboardPasteTarget } from '../../clipboard-paste-targets.ts';
 import { isRecord, labelClipboardTarget, selectedLabelsForProject, type SelectedLabelState } from '../../label-clipboard-selection.ts';
+import { canonicalProjectForVideoPreviewSequence, focusedVideoPreviewSequenceId } from '../../video-preview-sequence-focus.ts';
 
-const VIDEO_PREVIEW_PROJECTS = new WeakMap<object, object>();
+const VIDEO_PREVIEW_PROJECTS = new WeakMap<object, Readonly<{ sequenceId: string | null; project: object }>>();
 const PUBLISHED_PROJECTS = new WeakMap<object, object>();
 const PUBLISHED_PREFERENCES = new WeakMap<object, object>();
 const PUBLISHED_PROJECT_LISTS = new WeakMap<object, object>();
@@ -494,14 +495,16 @@ function resolveVideoPreviewProject<Project extends SnapshotProject>(
 	project: Project | null,
 ): Project | null {
 	if (!project) return null;
+	const sequenceId = focusedVideoPreviewSequenceId(project, runtime.state.selectedClipId);
 	const cached = VIDEO_PREVIEW_PROJECTS.get(project);
-	if (cached) return cached as Project;
+	if (cached?.sequenceId === sequenceId) return cached.project as Project;
+	const canonical = canonicalProjectForVideoPreviewSequence(project, sequenceId);
 	let projected: Project;
 	try {
-		projected = runtime.projectForPlayback(project);
+		projected = runtime.projectForPlayback(canonical);
 	} catch {
-		projected = project;
+		projected = canonical;
 	}
-	VIDEO_PREVIEW_PROJECTS.set(project, projected);
+	VIDEO_PREVIEW_PROJECTS.set(project, { sequenceId, project: projected });
 	return projected;
 }

@@ -12,6 +12,12 @@ import { createEditorHistory } from '../src/common/editor/history.js';
 import { DEFAULT_SOUND_ACTIVATION_PREFERENCES } from '../src/common/editor/sound-activation-preferences.ts';
 import { exposeOwnedFields } from '../src/common/editor/controller/shared/owned-state.ts';
 import { recordScapeArchiveManifest } from '../src/common/editor/controller/document/internal/scape/scape-archive-manifest-action.ts';
+import { focusVideoPreviewProjects, focusedVideoPreviewSequenceId } from '../src/common/editor/ui/workspace/video-preview-focused-project.ts';
+import { resolveActiveVideoClip } from '../src/common/editor/video-timeline.js';
+import { createFramescaperProject } from '../src/framescaper/editor-project.ts';
+import { createFramescaperPlaybackProjectService } from '../src/framescaper/editor-project-playback.ts';
+import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as FRAME_PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
+import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
 
 const SOUND_ACTIVATION_SNAPSHOT = Object.freeze({
 	preferences: DEFAULT_SOUND_ACTIVATION_PREFERENCES,
@@ -410,6 +416,30 @@ function documentRuntimeFixture(project: SnapshotProject) {
 		getSelectionEffectDefinition: () => null, getEffectPresets: () => [],
 	};
 }
+
+test('selecting a placed sequence clip previews its picture on the authored sequence clock', () => {
+	const options = framescaperV20Options();
+	assert.ok(Array.isArray(options.sequences));
+	const rate = { num: 10, den: 1 };
+	const project = createFramescaperProject(FRAME_PROFILE, { ...options, primarySequenceId: 'programme',
+		sequences: [...options.sequences, { id: 'programme', rate, trackIds: [] }],
+		selection: { startFrame: 0, endFrame: 0, clipIds: ['video-clip'], trackIds: ['video-track'] },
+		subsequences: [{ id: 'placed', sequenceId: 'programme', sourceSequenceId: 'main-sequence', sequenceStartFrame: 10,
+			sequenceFrameCount: 10, sourceInFrame: 0, sourceFrameCount: 10 }],
+	});
+	const playback = createFramescaperPlaybackProjectService(FRAME_PROFILE);
+	const snapshot = createEditorDocumentSnapshot({ ...documentRuntimeFixture(project), productId: 'framescaper',
+		state: stateFixture({ selectedClipId: 'video-clip' }),
+		projectForPlayback: candidate => playback.projectForPlayback(candidate).project,
+	});
+	const focusId = focusedVideoPreviewSequenceId(snapshot.project, snapshot.selectedClipId);
+	assert.equal(focusId, 'main-sequence');
+	assert.equal(snapshot.project?.primarySequenceId, 'programme');
+	const focused = focusVideoPreviewProjects(snapshot.project, snapshot.videoPreviewProject, focusId);
+	const picture = resolveActiveVideoClip(focused.project, 0);
+	assert.ok(picture.kind === 'video');
+	assert.equal(picture.sourceId, 'video-source');
+});
 
 test('macro and script snapshots retain detached identities until their owned libraries are replaced', () => {
 	const runtime = documentRuntimeFixture({ id: 'project' });
