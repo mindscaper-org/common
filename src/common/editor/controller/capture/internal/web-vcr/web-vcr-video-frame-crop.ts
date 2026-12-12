@@ -4,9 +4,12 @@ import type { BrowserCaptureTrack } from '../browser/framescaper-browser-capture
 import { mapWebVcrCropToEvenFramePixels } from '../../../../web-vcr-geometry.ts';
 import type { WebVcrDimensions, WebVcrNormalizedCrop } from '../../../../web-vcr-domain.ts';
 
+interface WebVcrFrameRectangle extends WebVcrDimensions { readonly x: number; readonly y: number }
+
 interface WebVcrInputVideoFrame {
 	readonly codedWidth: number;
 	readonly codedHeight: number;
+	readonly visibleRect?: Readonly<WebVcrFrameRectangle> | null;
 	readonly timestamp: number;
 	readonly duration?: number | null;
 	close(): void;
@@ -45,7 +48,7 @@ export interface WebVcrVideoFrameCropRuntime {
 	readonly VideoFrame: new (
 		source: WebVcrInputVideoFrame,
 		options: Readonly<{
-			readonly visibleRect: Readonly<{ readonly x: number; readonly y: number; readonly width: number; readonly height: number }>;
+			readonly visibleRect: Readonly<WebVcrFrameRectangle>;
 			readonly displayWidth: number;
 			readonly displayHeight: number;
 			readonly timestamp: number;
@@ -110,13 +113,18 @@ export function createWebVcrCroppedVideoTrack(options: Readonly<{
 			let output: WebVcrOutputVideoFrame | null = null;
 			try {
 				controller.signal.throwIfAborted();
-				firstSize ??= Object.freeze({ width: frame.codedWidth, height: frame.codedHeight });
-				if (firstSize.width !== frame.codedWidth || firstSize.height !== frame.codedHeight) {
+				const visible = frame.visibleRect;
+				const width = visible?.width ?? frame.codedWidth, height = visible?.height ?? frame.codedHeight;
+				firstSize ??= Object.freeze({ width, height });
+				if (firstSize.width !== width || firstSize.height !== height) {
 					throw new Error('Web VCR capture surface dimensions changed during recording.');
 				}
 				pixelCrop ??= mapWebVcrCropToEvenFramePixels(options.crop, firstSize).pixelCrop;
+				const visibleRect = visible && (visible.x !== 0 || visible.y !== 0)
+					? { ...pixelCrop, x: pixelCrop.x + visible.x, y: pixelCrop.y + visible.y }
+					: pixelCrop;
 				output = new options.runtime.VideoFrame(frame, {
-					visibleRect: pixelCrop,
+					visibleRect,
 					displayWidth: pixelCrop.width,
 					displayHeight: pixelCrop.height,
 					timestamp: frame.timestamp,

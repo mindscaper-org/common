@@ -67,6 +67,37 @@ test('Web VCR crop pipeline reports capture-surface drift and rejects first-fram
 	await empty.dispose();
 });
 
+test('Web VCR crops the visible picture when native frame storage includes padding', async () => {
+	const input = [
+		{ ...frame(1_296, 736, 0), visibleRect: { x: 4, y: 2, width: 1_280, height: 720 } },
+		{ ...frame(1_312, 736, 1), visibleRect: { x: 8, y: 2, width: 1_280, height: 720 } },
+	];
+	const process = runtime(input);
+	const rectangles: unknown[] = [];
+	const cropped = createWebVcrCroppedVideoTrack({
+		source: { kind: 'video', stop() {} }, crop: { x: 0.25, y: 0.25, width: 0.5, height: 0.5 },
+		runtime: {
+			...process,
+			VideoFrame: class extends process.VideoFrame {
+				constructor(_source: unknown, options: { visibleRect: unknown }) {
+					super();
+					rectangles.push(options.visibleRect);
+				}
+			},
+		},
+		onError() {},
+	});
+
+	try {
+		assert.deepEqual(await cropped.firstFrame, { inputSize: { width: 1_280, height: 720 }, outputSize: { width: 640, height: 360 } });
+		await new Promise<void>((resolve) => setImmediate(resolve));
+		assert.deepEqual(rectangles, [
+			{ x: 324, y: 182, width: 640, height: 360 },
+			{ x: 328, y: 182, width: 640, height: 360 },
+		]);
+	} finally { await cropped.dispose(); }
+});
+
 test('Web VCR freezes pixel geometry before writing subsequent frames', async () => {
 	const crop = { x: 0, y: 0, width: 0.5, height: 1 };
 	const frames = [frame(1_280, 720, 0), frame(1_280, 720, 1)];
