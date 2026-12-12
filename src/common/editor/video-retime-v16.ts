@@ -25,6 +25,9 @@ export interface VideoRetimeCurveV16 {
 	readonly segments: readonly VideoRetimeCurveSegment[];
 }
 
+// Only this module's deep-frozen snapshots can reuse their compiled algebra.
+const SNAPSHOT_CURVES = new WeakMap<object, CompiledVideoRetimeCurve>();
+
 /** Validate one clip-bound V16 retime wire and return an immutable canonical snapshot. */
 export function normalizeVideoRetimeCurveV16(
 	value: unknown,
@@ -32,12 +35,16 @@ export function normalizeVideoRetimeCurveV16(
 ): VideoRetimeCurveV16 | null {
 	const compiled = compileVideoRetimeCurveV16(value, bindingValue);
 	if (compiled === null) return null;
-	return Object.freeze({
+	const input = value as VideoRetimeCurveV16;
+	if (SNAPSHOT_CURVES.get(input) === compiled) return input;
+	const snapshot = Object.freeze({
 		feature: 'video-retime' as const,
 		version: 2 as const,
 		points: compiled.points,
 		segments: compiled.segments,
 	});
+	SNAPSHOT_CURVES.set(snapshot, compiled);
+	return snapshot;
 }
 
 /** Validate one clip-bound V16 retime wire and retain its algebra identity. */
@@ -54,6 +61,12 @@ export function compileVideoRetimeCurveV16(
 	const binding = dataRecord(bindingValue, 'video retime binding', [
 		'sequenceFrameCount', 'sourceInFrame', 'sourceFrameCount',
 	]);
+	const previous = SNAPSHOT_CURVES.get(map);
+	if (previous && previous.outerFrameCount === binding.sequenceFrameCount
+		&& Object.is(previous.sourceStartFrame, binding.sourceInFrame)
+		&& previous.sourceFrameCount === binding.sourceFrameCount) {
+		return previous;
+	}
 	return compileVideoRetimeCurve({
 		version: 2,
 		outerFrameCount: binding.sequenceFrameCount,

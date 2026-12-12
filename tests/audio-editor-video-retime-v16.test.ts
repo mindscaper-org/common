@@ -79,6 +79,50 @@ test('V16 retime maps retain null as their only unretimed default', () => {
 	assert.throws(() => normalizeVideoRetimeCurveV16(undefined, BINDING), /retime|map|object/iu);
 });
 
+test('an owned V16 snapshot reuses its exact algebra under the same clip binding', () => {
+	const normalized = normalizeVideoRetimeCurveV16(curve(), BINDING);
+	assert.ok(normalized);
+	const compiled = compileVideoRetimeCurveV16(normalized, BINDING);
+	assert.ok(compiled);
+	assert.strictEqual(compileVideoRetimeCurveV16(normalized, { ...BINDING }), compiled);
+	assert.strictEqual(normalizeVideoRetimeCurveV16(normalized, BINDING), normalized);
+
+	const wider = { ...BINDING, sourceFrameCount: 9 };
+	const rebound = normalizeVideoRetimeCurveV16(normalized, wider);
+	assert.ok(rebound);
+	assert.notStrictEqual(rebound, normalized);
+	assert.deepEqual(rebound, normalized);
+	assert.equal(compileVideoRetimeCurveV16(rebound, wider)?.sourceFrameCount, 9);
+	assert.throws(
+		() => compileVideoRetimeCurveV16(normalized, { ...BINDING, sourceFrameCount: 7 }),
+		/outside the source range/iu,
+	);
+	const positiveZeroBinding = { ...BINDING, sourceInFrame: 0, sourceFrameCount: 18 };
+	const zeroSnapshot = normalizeVideoRetimeCurveV16(normalized, positiveZeroBinding);
+	assert.ok(zeroSnapshot);
+	const negativeZeroBinding = { ...positiveZeroBinding, sourceInFrame: -0 };
+	assert.strictEqual(compileVideoRetimeCurveV16(zeroSnapshot, negativeZeroBinding)?.sourceStartFrame, -0);
+
+	let readBinding = false;
+	const accessorBinding = {
+		...BINDING,
+		get sourceFrameCount() {
+			readBinding = true;
+			return BINDING.sourceFrameCount;
+		},
+	};
+	assert.throws(() => compileVideoRetimeCurveV16(normalized, accessorBinding), /accessor/iu);
+	assert.equal(readBinding, false);
+});
+
+test('a mutable V16 input is freshly admitted on every call', () => {
+	const points = [...curve().points];
+	const input = { ...curve(), points };
+	assert.ok(compileVideoRetimeCurveV16(input, BINDING));
+	points[1] = { outerFrame: 3, sourceFrame: { num: 18, den: 1 } };
+	assert.throws(() => compileVideoRetimeCurveV16(input, BINDING), /last curve outer frame/iu);
+});
+
 test('V16 admits all five segment modes and the exact 1 through 4096 segment bounds', () => {
 	for (const [mode, start, end, velocities] of [
 		['constant-forward', 0, 2, null],
