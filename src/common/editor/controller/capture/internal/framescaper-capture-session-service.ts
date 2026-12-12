@@ -275,6 +275,9 @@ export function createFramescaperCaptureSessionService<Stream = unknown, Track =
 			}));
 			clock = createFramescaperCaptureActiveTimeClock(now(), true);
 			metrics = createFramescaperCaptureMetrics(identities);
+			const reportRecorderFailure = (error: unknown): void => {
+				if (countdownAbort?.signal === signal) reportActiveFailure(error);
+			};
 			const created: ActiveRecorder<Stream, Track>[] = [];
 			for (let index = 0; index < lease.sources.length; index += 1) {
 				const source = lease.sources[index]!;
@@ -282,8 +285,8 @@ export function createFramescaperCaptureSessionService<Stream = unknown, Track =
 				const recorder = await options.createRecorder({
 					sessionId, ...identity, source, monitoring, inputGain,
 					onPacket,
-					onError: reportActiveFailure,
-					onBackpressure: () => reportActiveFailure(new Error('Capture storage backpressure exceeded its bound.')),
+					onError: reportRecorderFailure,
+					onBackpressure: () => reportRecorderFailure(new Error('Capture storage backpressure exceeded its bound.')),
 				});
 				created.push(Object.freeze({ source, identity, recorder }));
 				recorders = Object.freeze([...created]);
@@ -308,14 +311,8 @@ export function createFramescaperCaptureSessionService<Stream = unknown, Track =
 				() => !signal.aborted && machine.snapshot.phase === 'recording');
 			notify();
 		} catch (error) {
-			if (signal.aborted && machine.snapshot.phase === 'finalizing' && !recorderStarts.hasDurablePacket) {
-				const abandoned = durableSession;
-				if (abandoned) {
-					await options.durable.discard(abandoned);
-					if (durableSession === abandoned) durableSession = null;
-				}
-				return;
-			}
+			// An explicit Stop owns the session and must drain every started recorder first.
+			if (signal.aborted && machine.snapshot.phase === 'finalizing') return;
 			if (durableSession) await recoverActive(error, 'encoder-failed');
 			else await failBeforeDurability(error);
 			if (!disposed || !signal.aborted) throw error;

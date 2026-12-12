@@ -18,9 +18,9 @@ import { discardedFramescaperCaptureManifest } from './framescaper-capture-disca
 import { packetTiming, removeCaptureManifest, sameManifest, sameManifestEvidence, timestamp } from './framescaper-capture-durable-manifest.ts';
 import {
 	acknowledgeCaptureAppend,
-	assertEncodedCapturePacket,
 	assertPcmCapturePacket,
 	assertCaptureStreamRegistrations,
+	captureEncodedPacketPayload,
 	createCaptureStreamManifest,
 	deinterleaveCapturePcm,
 	inspectCaptureStorage,
@@ -372,12 +372,11 @@ class DurableSession implements FramescaperCaptureDurableSession {
 		let nextStream = stream;
 		if (packet.kind === 'encoded-video' && spool.kind === 'encoded-media'
 			&& stream.storage.kind === 'encoded-media') {
-			assertEncodedCapturePacket(packet, stream, spool.record);
 			const acknowledgement = await this.#repositories.encodedSpools.append(spool.record, {
 				sequence: packet.sequence,
 				ptsMicroseconds: packet.presentationTimeUs,
 				durationMicroseconds: packet.durationUs,
-				payload: new Blob([new Uint8Array(packet.bytes)]),
+				payload: captureEncodedPacketPayload(packet, stream, spool.record),
 			});
 			this.#spools.set(stream.streamId, Object.freeze({
 				kind: 'encoded-media', record: acknowledgement.spool,

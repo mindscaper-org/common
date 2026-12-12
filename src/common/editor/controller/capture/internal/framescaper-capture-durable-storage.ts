@@ -244,11 +244,13 @@ export async function inspectCaptureStorage(
 	});
 }
 
-export function assertEncodedCapturePacket(
+const resizableArrayBuffer = Object.getOwnPropertyDescriptor(ArrayBuffer.prototype, 'resizable')?.get;
+
+export function captureEncodedPacketPayload(
 	packet: Extract<CapturePacket, { readonly kind: 'encoded-video' }>,
 	stream: FramescaperCaptureStreamManifestV1,
 	record: EncodedCaptureSpoolRecord,
-): void {
+): Blob {
 	if (packet.role !== stream.role || packet.mimeType !== record.mimeType
 		|| packet.byteLength !== packet.bytes.byteLength || packet.byteLength < 1) {
 		throw new Error('Encoded capture packet format does not match its registered stream.');
@@ -261,6 +263,13 @@ export function assertEncodedCapturePacket(
 		|| (expectedPts !== null && packet.presentationTimeUs !== expectedPts)) {
 		throw new Error('Encoded capture packets require contiguous presentation time.');
 	}
+	const { bytes } = packet;
+	const { buffer, byteOffset, byteLength } = bytes;
+	// Blob snapshots a fixed byte range directly. Shared or resizable storage needs a fixed copy.
+	const part = buffer instanceof ArrayBuffer && resizableArrayBuffer?.call(buffer) !== true
+		? new Uint8Array(buffer, byteOffset, byteLength)
+		: new Uint8Array(bytes);
+	return new Blob([part]);
 }
 
 export function assertPcmCapturePacket(
