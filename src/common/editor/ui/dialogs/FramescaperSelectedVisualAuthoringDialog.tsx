@@ -10,6 +10,7 @@ import {
 } from '../../../../framescaper/editor-selected-finishing-authoring-controller.ts';
 import {
 	createFramescaperSelectedVisualAuthoringModel,
+	withFramescaperSelectedVisualAuthoringPlayhead,
 	type FramescaperSelectedVisualAuthoringSurface,
 } from '../../../../framescaper/editor-selected-finishing-visual-authoring-model.ts';
 import AudioEditorDialogShell from '../AudioEditorDialogShell.tsx';
@@ -46,15 +47,18 @@ export default function FramescaperSelectedVisualAuthoringDialog(props: Props) {
 
 function SelectedVisualAuthoringDialog(props: Props) {
 	const text = resolveEditorCopyScope('selectedVisualAuthoring', SELECTED_VISUAL_AUTHORING_COPY, props.copy);
-	const model = useMemo(() => createFramescaperSelectedVisualAuthoringModel({
+	const authoringModel = useMemo(() => createFramescaperSelectedVisualAuthoringModel({
 		surface: props.surface, project: props.project, copy: props.copy,
-		selectedClipId: props.selectedClipId, playheadSample: props.playheadSample,
-	}), [props.copy, props.playheadSample, props.project, props.selectedClipId, props.surface]);
+		selectedClipId: props.selectedClipId, playheadSample: 0,
+	}), [props.copy, props.project, props.selectedClipId, props.surface]);
+	const model = withFramescaperSelectedVisualAuthoringPlayhead(authoringModel, props.playheadSample);
 	const [pairId, setPairId] = useState(model.selectedPairId ?? '');
-	const frameRate = clipPropertiesFrameRate(props.project,
-		model.surface === 'video-transition' || model.surface === 'video-transition-dissolve'
-			? selectedPair(model, pairId)?.outgoingClipId : model.selectedClipId);
-	const [durationFrames, setDurationFrames] = useState(() => selectedPair(model, pairId)?.durationFrames ?? 12);
+	const pair = selectedPair(model, pairId);
+	const frameRateClipId = model.surface === 'video-transition' || model.surface === 'video-transition-dissolve'
+		? pair?.outgoingClipId : model.selectedClipId;
+	const frameRate = useMemo(() => clipPropertiesFrameRate(props.project, frameRateClipId), [props.project, frameRateClipId]);
+	const pairDurationFrames = pair?.durationFrames ?? 12;
+	const [durationFrames, setDurationFrames] = useState(pairDurationFrames);
 	const [brightness, setBrightness] = useState(String(model.adjustmentBrightness));
 	const [adjustmentLayerId, setAdjustmentLayerId] = useState(model.adjustmentLayerId);
 	const [maskId, setMaskId] = useState(model.selectedMaskId ?? '');
@@ -99,16 +103,14 @@ function SelectedVisualAuthoringDialog(props: Props) {
 		radialMask?.centerX, radialMask?.centerY, radialMask?.radiusX, radialMask?.radiusY, radialMask?.innerFraction, rangeMask?.lower, rangeMask?.upper, rangeMask?.falloff,
 		colorMask?.red, colorMask?.green, colorMask?.blue, colorMask?.radius, colorMask?.falloff]);
 	useEffect(() => {
+		setDurationFrames(pairDurationFrames);
+	}, [pairId, pairDurationFrames]);
+	useEffect(() => {
 		setPairId(model.selectedPairId ?? '');
-		setDurationFrames(model.transitionPairs.find(({ id }) => id === model.selectedPairId)?.durationFrames ?? 12);
 		setBrightness(String(model.adjustmentBrightness));
 		setAdjustmentLayerId(model.adjustmentLayerId);
 		setMaskId(model.selectedMaskId ?? '');
-		// Keyed on what is actually reseeded, not on the model object: the model is
-		// rebuilt whenever the playhead moves, and only the freeze surface reads the
-		// playhead, so keying on the object discarded whatever the operator had
-		// typed on the dissolve, adjustment and mask surfaces.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
+		// Preserve edits while the playhead updates the model's operation fence.
 	}, [
 		model.surface, model.selectedClipId, model.selectedPairId,
 		model.adjustmentBrightness, model.adjustmentLayerId, model.selectedMaskId,
@@ -231,11 +233,8 @@ function DissolveFields({ text, model, frameRate, sampleRate, blocked, values, s
 	</p> : <fieldset disabled={blocked}>
 		<legend>{text.exactPair}</legend>
 		<label><EditorControlLabel>{text.outgoingIncoming}</EditorControlLabel>
-			<select data-framescaper-authoring-pair value={values.pairId} onChange={(event) => {
-				const pairId = event.currentTarget.value;
-				setters.setPairId(pairId);
-				setters.setDurationFrames(selectedPair(model, pairId)?.durationFrames ?? 1);
-			}}>{model.transitionPairs.map((candidate) => <option key={candidate.id} value={candidate.id}>
+			<select data-framescaper-authoring-pair value={values.pairId}
+				onChange={(event) => setters.setPairId(event.currentTarget.value)}>{model.transitionPairs.map((candidate) => <option key={candidate.id} value={candidate.id}>
 				{candidate.label}{candidate.linkedAudio ? ` (${text.linkedAv})` : ''}
 			</option>)}</select>
 		</label>
