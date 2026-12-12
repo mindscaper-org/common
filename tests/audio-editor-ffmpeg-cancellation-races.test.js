@@ -64,6 +64,44 @@ test('cancelling an active decode terminates its worker and preserves the abort 
 	ffmpeg.dispose();
 });
 
+test('cancelling while a Blob is being read settles the decode without posting bytes to the old worker', async () => {
+	const ffmpeg = createEditorFfmpeg({ idleTimeoutMs: false });
+	const controller = new AbortController();
+	const reason = new DOMException('decode input retired', 'AbortError');
+	let readEntered = false;
+	let releaseRead;
+	const blob = new Blob([Uint8Array.of(1)]);
+	blob.arrayBuffer = () => {
+		readEntered = true;
+		return new Promise(resolve => { releaseRead = resolve; });
+	};
+	let observed;
+	const outcome = ffmpeg.decode(blob, { signal: controller.signal }).catch(error => { observed = error; return error; });
+	await waitFor(() => readEntered);
+	const runtime = CancellationRuntime.instances[0];
+	controller.abort(reason);
+	await new Promise(resolve => setImmediate(resolve));
+	const settledBeforeRead = observed === reason;
+	releaseRead(Uint8Array.of(1).buffer);
+	try {
+		assert.equal(await outcome, reason);
+		assert.deepEqual({ settledBeforeRead, writes: runtime.writes, terminations: runtime.terminateCalls },
+			{ settledBeforeRead: true, writes: 0, terminations: 1 });
+	} finally { ffmpeg.dispose(); }
+});
+
+test('a failed decode mount removes its provisional worker directory before the reusable worker continues', async () => {
+	const ffmpeg = createEditorFfmpeg({ idleTimeoutMs: false });
+	const failure = new Error('The local audio source could not be mounted.');
+	CancellationRuntime.mountFailure = failure;
+	try {
+		await assert.rejects(ffmpeg.decode(new File([Uint8Array.of(1)], 'take.wav')), error => error === failure);
+		const runtime = CancellationRuntime.instances[0];
+		assert.deepEqual({ directories: [...runtime.directories], directoryRemovals: runtime.directoryRemovals,
+			terminations: runtime.terminateCalls }, { directories: [], directoryRemovals: 1, terminations: 0 });
+	} finally { ffmpeg.dispose(); }
+});
+
 test('an encodeFile setup failure removes its abort listener', async () => {
 	const setupFailure = new Error('mount directory failed');
 	CancellationRuntime.createDirFailure = setupFailure;
@@ -84,31 +122,37 @@ class CancellationRuntime {
 	static instances = [];
 	static pauseExec = false;
 	static createDirFailure = null;
+	static mountFailure = null;
 
 	static reset() {
 		this.instances = [];
 		this.pauseExec = false;
 		this.createDirFailure = null;
+		this.mountFailure = null;
 	}
 
 	constructor() {
 		this.loaded = false;
 		this.pendingExec = [];
 		this.terminateCalls = 0;
+		this.writes = 0;
+		this.directories = new Set();
+		this.directoryRemovals = 0;
 		CancellationRuntime.instances.push(this);
 	}
 
 	on() {}
 	off() {}
 	async load() { this.loaded = true; }
-	async writeFile() {}
+	async writeFile() { this.writes += 1; }
 	async readFile() { return Uint8Array.of(); }
 	async deleteFile() {}
-	async mount() {}
+	async mount() { if (CancellationRuntime.mountFailure) throw CancellationRuntime.mountFailure; }
 	async unmount() {}
-	async deleteDir() {}
-	async createDir() {
+	async deleteDir(name) { this.directoryRemovals += 1; this.directories.delete(name); }
+	async createDir(name) {
 		if (CancellationRuntime.createDirFailure) throw CancellationRuntime.createDirFailure;
+		this.directories.add(name);
 	}
 
 	exec() {

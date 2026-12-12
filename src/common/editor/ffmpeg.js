@@ -1,3 +1,4 @@
+import { raceAbortableRead } from '../foundation/abort-race.ts';
 import {
 	assertMediaExportAvailable,
 	buildMediaFfmpegDecoderArgs,
@@ -382,20 +383,25 @@ export function createEditorFfmpeg(options = {}) {
 			const mountPoint = `/editor-input-${stamp}`;
 			const output = `editor-decoded-${stamp}.wav`;
 			let input = `editor-input-${stamp}`;
-			let mounted = false;
+			let createdDirectory = false, mounted = false;
 			const onAbort = () => terminateRuntime();
 			signal?.addEventListener('abort', onAbort, { once: true });
 
 			try {
 				if (typeof File !== 'undefined' && file instanceof File && module?.FFFSType) {
 					await instance.createDir(mountPoint);
+					createdDirectory = true;
+					throwIfAborted(signal);
 					await instance.mount(module.FFFSType.WORKERFS, { files: [file] }, mountPoint);
 					input = `${mountPoint}/${file.name}`;
 					mounted = true;
 				} else {
-					await instance.writeFile(input, new Uint8Array(await file.arrayBuffer()), { signal });
+					const inputBytes = await raceAbortableRead(() => file.arrayBuffer(), signal);
+					throwIfAborted(signal);
+					await instance.writeFile(input, new Uint8Array(inputBytes), { signal });
 				}
 
+				throwIfAborted(signal);
 				const code = await instance.exec(
 					buildMediaFfmpegDecoderArgs(input, output, {
 						sampleRate: null,
@@ -414,12 +420,11 @@ export function createEditorFfmpeg(options = {}) {
 				throw error;
 			} finally {
 				signal?.removeEventListener('abort', onAbort);
-				await instance.deleteFile(output).catch(() => undefined);
-				if (mounted) {
-					await instance.unmount(mountPoint).catch(() => undefined);
-					await instance.deleteDir(mountPoint).catch(() => undefined);
-				} else {
-					await instance.deleteFile(input).catch(() => undefined);
+				if (!terminatedInstances.has(instance)) {
+					await instance.deleteFile(output).catch(() => undefined);
+					if (mounted) await instance.unmount(mountPoint).catch(() => undefined);
+					if (createdDirectory) await instance.deleteDir(mountPoint).catch(() => undefined);
+					else await instance.deleteFile(input).catch(() => undefined);
 				}
 			}
 		}, () => throwIfAborted(signal));
