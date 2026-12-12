@@ -1,47 +1,63 @@
 # Repository ownership
 
-The product repositories were split from Soundscaper commit
-`0f67b4b8ba`. Soundscaper retains the history before the split, including the
-ancestors of the Lightscaper and Motionscaper feature branches.
-
 | Repository | Canonical changes |
 | --- | --- |
-| [Soundscaper](https://github.com/mindscaper-org/Soundscaper) | Soundscaper editor, native components, handbook, and releases |
-| [Framescaper](https://github.com/mindscaper-org/Framescaper) | Framescaper editor and successor, media and OpenFX hosts, CorridorKey assets, and Framescaper releases |
-| [Lightscaper](https://github.com/mindscaper-org/Lightscaper) | Lightscaper editor, catalog, RAW and photo-native services, and desktop qualification |
-| [Motionscaper](https://github.com/mindscaper-org/Motionscaper) | Motionscaper editor, After Effects bridge, media host, and Motionscaper releases |
-| [common](https://github.com/mindscaper-org/common) | Shared source, dependencies, tooling, translation catalogs, and cross-product qualification |
+| [Soundscaper](https://github.com/mindscaper-org/Soundscaper) | Soundscaper editor, native components, and product CI |
+| [Framescaper](https://github.com/mindscaper-org/Framescaper) | Framescaper editor and successor, media and OpenFX hosts, and product CI |
+| [Lightscaper](https://github.com/mindscaper-org/Lightscaper) | Lightscaper editor, catalog, RAW and photo-native services, and product CI |
+| [Motionscaper](https://github.com/mindscaper-org/Motionscaper) | Motionscaper editor, After Effects bridge, media host, and product CI |
+| [common](https://github.com/mindscaper-org/common) | Shared source, dependencies, tooling, translation catalogs, and cross-product CI |
 
-`config/module-policy.json` identifies the product-owned `src/`, `desktop/`,
-and `native/` paths. Edit product-specific tests, build inputs, and workflows in
-that product’s repository. Product files under `src/common/editor/ui/` follow the
-same policy. Shared source and tooling changes start in `common`.
+`config/module-policy.json` identifies the product-owned source areas. The
+shared tree owns the lockfile, shared editor modules, shared tests, and
+reproducibility inputs. Product workflows and owner-specific fixtures live in
+the product repositories.
 
-Each repository checks in its build dependencies at their original paths.
-Those paths include shared code and compatibility sources for reading other
-products’ project files, cross-product transfers, and common desktop services.
-The checked-in copies keep fresh checkouts and corresponding-source archives
-self-contained. Public Soundscaper builds use the copies already in its public
-tree. Keep later private source changes out of that tree unless they are meant
-for public distribution.
+## Assemble a workspace
 
-Bring in dependency updates as separate commits. Import the relevant paths from
-an exact upstream commit, record that SHA in the commit message, and run the
-receiving product’s qualification. Include the lockfile with dependency changes,
-any affected native payload manifests, and their notices. The `common`
-integration checkout carries product snapshots and uses those exact revisions
-for cross-product testing.
+Each checkout has `.scape-workspace.json` with the exact source commits of the
+other repositories. The product checkouts also reference the pinned common
+commit as a submodule so the assembly tool is available locally.
 
-Product Quality runs in the owning repository. Shared tests, reciprocal browser
-handoffs, and the multi-editor desktop test artifact run in `common`. The
-Soundscaper receiver preflight still verifies the live Framescaper route before
-publishing Soundscaper. Framescaper app and handbook publication use the
-`FRAMESCAPER_ENABLE_DEPLOY` repository variable and require Cloudflare secrets in
-Framescaper. Model, asset, and release workflows use the credentials configured
-in the repository that runs them.
+From a product checkout, run:
 
-The workflow files under `evidence/repository-split/workflows/` are the public
-pre-split definitions at the source revision above. The native producer register
-and production evidence can refer to these files when the live workflow is in a
-different repository. The active workflow lives under `.github/workflows/` in
-its owning repository.
+```sh
+git submodule update --init --depth 1 .scape/common
+node .scape/common/.github/actions/assemble-workspace/main.mjs
+cd .scape/workspace
+npm ci
+```
+
+From a `common` checkout, run:
+
+```sh
+node .github/actions/assemble-workspace/main.mjs
+cd .scape/workspace
+npm ci
+```
+
+Pass an output path to the assembler to keep separate workspaces for different
+revisions. Make changes in the owning checkout and assemble the revision you
+want to qualify. The assembler can reuse pinned Git objects from sibling
+checkouts and fetches missing pins from the public repositories.
+
+The assembled workspace preserves the established paths for imports, npm,
+architecture and coverage checks, and corresponding-source archives. Its
+isolated Git database keeps the owner commit ID and exposes the assembled
+source tree for revision-bound builds and audits. GitHub Actions assembles the
+runner checkout immediately after checkout. The translation sync workflow uses
+the common source checkout directly because it commits translations there.
+
+Update a dependency by recording its full commit ID in `.scape-workspace.json`.
+When updating common in a product checkout, commit the matching `.scape/common`
+gitlink with the pin. Pins select only the repository’s own tracked files, so the
+five owners can update each other without recursively resolving pins. Run the
+receiving product’s qualification after updating a pin.
+
+Quality runs in each product repository. Common runs combined coverage and
+cross-product workflows. Framescaper app and handbook publication use
+`FRAMESCAPER_ENABLE_DEPLOY` and the repository’s Cloudflare credentials.
+
+The workflow evidence under `evidence/repository-split/` records the public
+pre-split definitions from Soundscaper commit `0f67b4b8ba`. Active workflow
+definitions live in `.github/workflows/` in their owning repositories.

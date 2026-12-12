@@ -7,7 +7,7 @@ React presentation belongs in its `ui/` directory. Lightscaper owns its photo
 catalog and Session composition under `src/lightscaper/`, as described in its
 [application boundaries](lightscaper.md). The products deploy to separate
 origins with separate browser storage and locks. See [repository ownership](repository-ownership.md)
-for the canonical paths and dependency snapshots.
+for the canonical paths and pinned workspace assembly.
 
 ## Shared module ownership
 

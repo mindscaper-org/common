@@ -46,3 +46,6 @@ private/
 # so committing them would bloat the history for nothing and would redistribute
 # third-party source the licensing gates have not cleared.
 /vendor/milestone-5-native-sources/
+
+# Assembled source workspaces and local dependency checkout.
+/.scape/

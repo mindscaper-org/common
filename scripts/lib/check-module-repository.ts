@@ -2,8 +2,9 @@
 
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { closeSync, openSync, readFileSync, readSync, statSync } from 'node:fs';
+import { existsSync, closeSync, openSync, readFileSync, readSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { materializeWorkspaceRevision } from '../../.github/actions/assemble-workspace/main.mjs';
 import { matchesModulePattern, parseModulePolicy } from './module-policy.ts';
 import { planModuleTests } from './module-test-plan.ts';
 import { PRODUCT_IDS } from '../../src/common/product-identities.js';
@@ -155,6 +156,8 @@ function collectModulePlan(root: string, options: RepositoryModuleOptions, inven
 	if (!options.modules && !options.full) {
 		try {
 			comparisonRevision = git(root, ['merge-base', options.base ?? 'main', 'HEAD']).trim();
+			const gitDirectory = git(root, ['rev-parse', '--path-format=absolute', '--git-dir']).trim();
+			if (existsSync(resolve(gitDirectory, 'scape-workspace'))) materializeWorkspaceRevision(gitDirectory, comparisonRevision);
 			changedPaths = [...new Set([
 				...paths(git(root, ['diff', '--name-only', '--no-renames', '-z', comparisonRevision, '--'])),
 				...paths(git(root, ['ls-files', '--others', '--exclude-standard', '-z'])),
