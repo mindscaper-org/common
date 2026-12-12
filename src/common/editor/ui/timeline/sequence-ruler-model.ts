@@ -3,6 +3,7 @@
 import { sequenceFrameAtSample, sequenceFrameBoundarySample } from '../../sequence-frame-navigation.ts';
 import { formatSequenceTimecode, sequenceTimecodeFromFrameCount } from '../../sequence-timecode.ts';
 import type { SequenceTimingView } from '../../sequence-timing-model.ts';
+import { roundRational } from '../../timeline-time.ts';
 
 const MAXIMUM_TICKS = 4_096;
 const MINIMUM_LABEL_PIXELS = 76;
@@ -56,13 +57,17 @@ export function createSequenceRulerTicks(options: SequenceRulerTickOptions): rea
 	const view = options.view;
 	const first = sequenceFrameAtSample(startFrame, view.rate, sampleRate);
 	const last = sequenceFrameAtSample(endFrame, view.rate, sampleRate);
-	const samplesPerFrame = sampleRate * view.rate.den / view.rate.num;
+	const samplesPerFrameNumerator = sampleRate * view.rate.den;
+	const samplesPerFrame = samplesPerFrameNumerator / view.rate.num;
 	const labelStep = labelStepFrames(view.nominalFrameRate, samplesPerFrame * pixelsPerSample);
 	const minorStep = minorStepFrames(labelStep, samplesPerFrame * pixelsPerSample);
 	const ticks: SequenceRulerTick[] = [];
 	const firstTick = Math.floor(first / minorStep) * minorStep;
 	for (let frame = firstTick; frame <= last && ticks.length < MAXIMUM_TICKS; frame += minorStep) {
-		const sample = sequenceFrameBoundarySample(frame, view.rate, sampleRate);
+		const numerator = frame * samplesPerFrameNumerator;
+		const sample = Number.isSafeInteger(numerator)
+			? roundRational(numerator, view.rate.num, 'point')
+			: sequenceFrameBoundarySample(frame, view.rate, sampleRate);
 		if (sample < startFrame || sample > endFrame) continue;
 		const major = frame % labelStep === 0;
 		ticks.push(Object.freeze({

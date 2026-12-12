@@ -92,6 +92,43 @@ test('drop-frame ruler labels skip the labels the rate does not produce', () => 
 	);
 });
 
+test('fractional ruler positions resolve from the sequence origin through a scrolled viewport', () => {
+	const timing = view({ rate: { num: 30_000, den: 1_001 }, dropFrame: true });
+	const options = {
+		view: timing,
+		sampleRate: SAMPLE_RATE,
+		startFrame: sequenceFrameBoundarySample(1_795, timing.rate, SAMPLE_RATE) + 1,
+		endFrame: sequenceFrameBoundarySample(1_805, timing.rate, SAMPLE_RATE),
+		pixelsPerSample: 6_000 / SAMPLE_RATE,
+	};
+	const ticks = createSequenceRulerTicks(options);
+
+	assert.deepEqual(ticks.map((tick) => tick.sequenceFrame), [
+		1_796, 1_797, 1_798, 1_799, 1_800, 1_801, 1_802, 1_803, 1_804, 1_805,
+	]);
+	for (const tick of ticks) {
+		assert.equal(tick.frame, sequenceFrameBoundarySample(tick.sequenceFrame, timing.rate, SAMPLE_RATE));
+	}
+	assert.deepEqual(createSequenceRulerTicks({ ...options, startFrame: ticks[5]!.frame }), ticks.slice(5));
+});
+
+test('a late custom-rate viewport retains exact ticks beyond a safe intermediate product', () => {
+	const timing = view({ rate: { num: 30_000_001, den: 1_000_000 } });
+	const first = 216_000;
+	const options = {
+		view: timing,
+		sampleRate: SAMPLE_RATE,
+		startFrame: sequenceFrameBoundarySample(first, timing.rate, SAMPLE_RATE),
+		endFrame: sequenceFrameBoundarySample(first + 3, timing.rate, SAMPLE_RATE),
+	};
+	assert.ok(first * SAMPLE_RATE * timing.rate.den > Number.MAX_SAFE_INTEGER);
+	const ticks = createSequenceRulerTicks(options);
+	assert.deepEqual(ticks.map((tick) => [tick.frame, tick.label]), [
+		[345_599_988, '01:56:07:23'], [345_601_588, '01:56:07:24'],
+		[345_603_188, '01:56:07:25'], [345_604_788, '01:56:07:26'],
+	]);
+});
+
 test('a start timecode offsets every label without moving a tick', () => {
 	const offset = view({ startTimecode: { negative: false, hours: 1, minutes: 0, seconds: 0, frames: 0 } });
 	const ticks = createSequenceRulerTicks({
