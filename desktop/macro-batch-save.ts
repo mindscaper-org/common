@@ -58,10 +58,14 @@ export function createMacroBatchSaveService(options: { targets: Targets; chooseD
 			if (!Number.isSafeInteger(index) || index < 0 || !name) throw new RangeError('The output file index is invalid.');
 			if (grant.targets.size >= grant.files.length * 2) throw new RangeError('The batch output target allowance is exhausted.');
 			arm(owner, grant);
-			const target = options.targets.registerPath(join(grant.directory, name), { owner, purpose: /\.wav$/iu.test(name) ? 'audio-pcm-mix' : 'audio', publish: async temporary => {
+			const assertCurrent = () => {
 				if (find(owner, id) !== grant || grant.files !== plannedFiles) throw new Error('The macro output folder grant changed.');
+			};
+			const target = options.targets.registerPath(join(grant.directory, name), { owner, purpose: /\.wav$/iu.test(name) ? 'audio-pcm-mix' : 'audio', publish: async temporary => {
+				assertCurrent();
 				const identity = await lstat(grant.directory);
 				if (!identity.isDirectory() || identity.isSymbolicLink() || identity.dev !== grant.device || identity.ino !== grant.inode) throw new Error('The output folder changed.');
+				assertCurrent();
 				await link(temporary, join(grant.directory, name));
 				await unlink(temporary);
 			} });

@@ -1,11 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtemp, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises';
+import filesystem, { mkdtemp, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises';
+import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { SaveTargetStore, AtomicSaveManager } from '../desktop/save-targets.js';
 import { createMacroBatchSaveRequestHandler, createMacroBatchSaveService } from '../desktop/macro-batch-save.ts';
+import { deferred } from './helpers/async-test-control.ts';
 
 test('a batch folder grant mints targets as needed and never replaces an existing output', async t => {
 	const directory = await mkdtemp(join(tmpdir(), 'macro-batch-'));
@@ -82,6 +84,57 @@ test('replanning a selected folder revokes its earlier output targets', async t 
 	await assert.rejects(saves.finish(write.writeId, { owner }));
 	assert.deepEqual(await readdir(directory), []);
 	service.release(owner, folder.id);
+});
+
+for (const change of ['replan', 'release']) test(`a macro save observes ${change} while checking its output folder`, { timeout: 5_000 }, async t => {
+	const scratch = await mkdtemp(join(tmpdir(), 'macro-folder-race-'));
+	t.after(() => rm(scratch, { recursive: true, force: true }));
+	const directory = await realpath(scratch);
+	const owner = {}, targets = new SaveTargetStore(), saves = new AtomicSaveManager({ targets });
+	t.after(async () => { await saves.dispose(); targets.dispose(); });
+	const service = createMacroBatchSaveService({ targets, chooseDirectory: async () => directory });
+	const folder = await service.select(owner, ['first.wav']);
+	assert.ok(folder);
+	const target = service.prepare(owner, folder.id, 0);
+	const write = await saves.begin({ owner, targetId: target.id, size: 2 });
+	await saves.writeChunk({ owner, writeId: write.writeId, offset: 0, bytes: Uint8Array.of(1, 2) });
+
+	const checked = deferred<void>();
+	const resume = deferred<void>();
+	const lstat = filesystem.lstat;
+	let paused = false;
+	const probe = t.mock.method(filesystem, 'lstat', async (...args: Parameters<typeof lstat>) => {
+		const result = await lstat(...args);
+		if (args[0] === directory && !paused) {
+			paused = true;
+			checked.resolve();
+			await resume.promise;
+		}
+		return result;
+	});
+	syncBuiltinESMExports();
+	const settlement = saves.finish(write.writeId, { owner }).then(() => null, (error: unknown) => error);
+	try {
+		await checked.promise;
+		if (change === 'replan') await service.plan(owner, folder.id, ['second.wav']);
+		else assert.equal(service.release(owner, folder.id), true);
+	} finally {
+		resume.resolve();
+		probe.mock.restore();
+		syncBuiltinESMExports();
+	}
+	const error: unknown = await settlement;
+	assert.deepEqual(await readdir(directory), []);
+	assert.ok(error instanceof Error && error.cause instanceof Error && /macro output folder grant/u.test(error.cause.message));
+	const current = change === 'replan' ? folder : await service.select(owner, ['second.wav']);
+	assert.ok(current);
+	const next = service.prepare(owner, current.id, 0);
+	const nextWrite = await saves.begin({ owner, targetId: next.id, size: 1 });
+	await saves.writeChunk({ owner, writeId: nextWrite.writeId, offset: 0, bytes: Uint8Array.of(3) });
+	assert.deepEqual(await saves.finish(nextWrite.writeId, { owner }), { byteLength: 1 });
+	assert.deepEqual(await readdir(directory), ['second.wav']);
+	assert.deepEqual(await readFile(join(directory, 'second.wav')), Buffer.from([3]));
+	assert.equal(service.release(owner, current.id), true);
 });
 
 test('the batch IPC plans files only through a selected folder capability', async t => {
