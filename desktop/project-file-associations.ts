@@ -55,17 +55,21 @@ export class ProjectFileAssociations {
 		if (!validId(projectId) || !Object.hasOwn(this.#entries, projectId)) return null;
 		const entry = this.#entries[projectId];
 		if (!entry || entry.path === null) return null;
+		let lookup: Promise<string | null> | undefined;
+		let digest: string | null = null;
 		try {
 			if (!matchesIdentity(await lstat(entry.path, { bigint: true }), entry.identity)) return null;
-			const current = this.#archiveDigests.get(entry) ?? hashArchive(entry.path, entry.identity);
-			this.#archiveDigests.set(entry, current);
-			const digest = await current;
+			lookup = this.#archiveDigests.get(entry) ?? hashArchive(entry.path, entry.identity);
+			this.#archiveDigests.set(entry, lookup);
+			digest = await lookup;
 			if (this.#entries[projectId] !== entry) return null;
 			return digest;
 		} catch (error) {
-			this.#archiveDigests.delete(entry);
 			if (['ENOENT', 'ENOTDIR'].includes((error as NodeJS.ErrnoException).code ?? '')) return null;
 			throw error;
+		} finally {
+			// A transient filesystem mismatch cannot become evidence against a restored archive.
+			if (lookup && digest === null && this.#archiveDigests.get(entry) === lookup) this.#archiveDigests.delete(entry);
 		}
 	}
 	async restore(projectId: string, owner: object): Promise<Readonly<{ baseline: string; originalFile: Readonly<{ id: string; name: string }> | null }> | null> {
