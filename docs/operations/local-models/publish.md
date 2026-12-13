@@ -109,24 +109,27 @@ secrets to download an admitted model.
 
 ## Desktop runtime archive publication
 
-On each desktop target runner, prepare the application and publish its five
-target-specific archives before building a release package:
+Dispatch **Update AI assets** in the Soundscaper repository for the target
+platforms that need a runtime update. The job prepares the target-specific
+archives and explicitly publishes them:
 
 ```console
 npm run desktop:prepare
 npm run desktop:publish:assistance-runtimes
 ```
 
-The second command uses the same `R2_MODELS_*` credentials and EU
-`soundscaper-assets` bucket as the model publisher. It uploads immutable
+The publish command uses the `R2_MODELS_*` credentials and EU
+`soundscaper-assets` bucket. It uploads immutable
 content-addressed `.tar.gz` objects under
 `https://assets.soundscaper.org/runtime/assistance/`, then requires public
-HEAD, CORS and full SHA-256 readback of every archive. The generated
-`config/assistance-runtime-distribution.json` in the staged application pins
-each archive and its exact extracted file inventory; packaging seals that
-manifest in `app.asar`. Release workflows run publication between
-preparation and Electron packaging. The installer contains the pinned manifest,
-while users download only the engines their selected models require.
+HEAD, CORS and full SHA-256 readback of every archive. The `ASSISTANCE_RUNTIME_SIGNING_KEY`
+workflow secret signs each version manifest after archive verification. The
+desktop verifies these manifests with the public key in the application and
+uses the recorded digest to admit each archive. Select `snapshots-only` to sign
+and publish the version manifests for existing committed snapshots without
+building or uploading archives. Release builds consume committed snapshots
+without publishing. Existing installers that pin an archive URL continue to
+require that specific object.
 
 Range support is optional for desktop runtime archives. If an edge ignores the
 range probe with a full `200` response, publication and build-time verification

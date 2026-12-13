@@ -18,6 +18,7 @@ import { validateAssistanceSpeechJobGrant } from './project-library-runtime/desk
 import { nativeChildFileIdentityFromStat } from './project-library-runtime/desktop/native-child-file-identity.js';
 import { isAssistanceGpuValidationEnabled } from './project-library-runtime/desktop/assistance-gpu-validation.js';
 import { createSherpaGpuProfileProvider } from './project-library-runtime/desktop/assistance-sherpa-gpu-validation.js';
+import { readInstalledAssistanceRuntimeRelease } from './project-library-runtime/desktop/assistance-runtime-release.js';
 
 let executionProviders;
 let disposeNativeResources;
@@ -105,8 +106,12 @@ async function run() {
 async function loadVerifiedRuntime() {
 	const targetId = process.env.SOUNDSCAPER_ASSISTANCE_RUNTIME_TARGET;
 	const outputRoot = process.env.SOUNDSCAPER_ASSISTANCE_RUNTIME_ROOT;
+	if (!targetId || !outputRoot) throw new Error('The speech runtime location is unavailable.');
+	const release = await readInstalledAssistanceRuntimeRelease(outputRoot, {
+		familyId: 'sherpa-onnx-node', runtimeVersion: assistanceNativeRuntimeManifest.version, targetId,
+	});
 	const verified = await verifyAssistanceNativeRuntimePayload({
-		manifest: assistanceNativeRuntimeManifest,
+		manifest: release?.manifest ?? assistanceNativeRuntimeManifest,
 		targetId,
 		outputRoot,
 	});

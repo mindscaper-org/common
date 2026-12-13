@@ -2,10 +2,10 @@
 
 /** On-demand, digest-pinned installation of optional AI runtime archives. */
 
-import { createHash } from 'node:crypto';
+import { createHash, type KeyObject } from 'node:crypto';
 import { constants, createReadStream } from 'node:fs';
 import {
-	access, lstat, mkdir, mkdtemp, readFile, readdir, rename, rm,
+	access, lstat, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile,
 } from 'node:fs/promises';
 import { isAbsolute, join, resolve } from 'node:path';
 
@@ -18,6 +18,8 @@ import {
 } from './assistance-runtime-distribution.ts';
 import { downloadLocalModelArtifact } from './local-model-download.ts';
 import { FileLocalModelStore } from './local-model-store.ts';
+import { fetchAssistanceRuntimeRelease, readInstalledAssistanceRuntimeRelease } from './assistance-runtime-release.ts';
+import { ASSISTANCE_RUNTIME_RELEASE_FILE } from './assistance-runtime-release-path.ts';
 
 export interface AssistanceRuntimeInstallerOptions {
 	readonly runtimeRoot: string;
@@ -27,6 +29,7 @@ export interface AssistanceRuntimeInstallerOptions {
 	readonly platform?: string;
 	readonly architecture?: string;
 	readonly fetchImpl?: typeof fetch;
+	readonly publishedReleases?: { readonly publicKey?: KeyObject };
 }
 
 export interface AssistanceRuntimeInstallProgress {
@@ -64,6 +67,7 @@ async function exactClosure(
 	root: string,
 	bundle: AssistanceRuntimeDistributionBundle,
 	signal?: AbortSignal,
+	withRelease = false,
 ): Promise<boolean> {
 	try {
 		const metadata = await lstat(root);
@@ -75,6 +79,7 @@ async function exactClosure(
 			if (depth > maximumDirectoryDepth) throw new Error('The runtime directory is too deep.');
 			for (const item of await readdir(resolve(root, directory), { withFileTypes: true })) {
 				signal?.throwIfAborted();
+				if (withRelease && directory === '' && item.name === ASSISTANCE_RUNTIME_RELEASE_FILE && item.isFile()) continue;
 				if (item.isSymbolicLink()) throw new Error('The runtime contains a symbolic link.');
 				const path = directory ? `${directory}/${item.name}` : item.name;
 				if (item.isDirectory()) await walk(path, depth + 1);
@@ -136,15 +141,32 @@ export function createAssistanceRuntimeInstaller(options: AssistanceRuntimeInsta
 		return bundle;
 	}
 
+	function identity(bundle: AssistanceRuntimeDistributionBundle) {
+		return { familyId: bundle.familyId, runtimeVersion: bundle.runtimeVersion, targetId };
+	}
+
+	async function installedRelease(bundle: AssistanceRuntimeDistributionBundle) {
+		if (options.publishedReleases === undefined) return null;
+		return readInstalledAssistanceRuntimeRelease(runtimeRoot, identity(bundle), options.publishedReleases.publicKey)
+			.catch(() => null);
+	}
+
+	function archivePin(bundle: AssistanceRuntimeDistributionBundle) {
+		return { fileName: `${bundle.familyId}-${targetId}.tar.gz`,
+			byteLength: bundle.archive.byteLength, sha256: bundle.archive.sha256 };
+	}
+
+	async function hasRuntime(bundle: AssistanceRuntimeDistributionBundle): Promise<boolean> {
+		const destination = resolve(runtimeRoot, bundle.installPath);
+		const release = await installedRelease(bundle);
+		return release ? exactClosure(destination, release.bundle, undefined, true) : exactClosure(destination, bundle);
+	}
+
 	function pendingDownloadBytes(familyId: AssistanceRuntimeDistributionFamily): Promise<number> {
 		const current = pending.get(familyId);
 		if (current) return current;
 		const work = bundleFor(familyId).then(async (bundle) => {
-			if (await exactClosure(resolve(runtimeRoot, bundle.installPath), bundle)
-				|| await cache.verifyArtifact({
-					fileName: `${bundle.familyId}-${targetId}.tar.gz`,
-					byteLength: bundle.archive.byteLength, sha256: bundle.archive.sha256,
-				})) return 0;
+			if (await hasRuntime(bundle) || await cache.verifyArtifact(archivePin(bundle))) return 0;
 			return bundle.archive.byteLength;
 		});
 		pending.set(familyId, work);
@@ -154,23 +176,26 @@ export function createAssistanceRuntimeInstaller(options: AssistanceRuntimeInsta
 	}
 
 	async function isInstalled(familyId: AssistanceRuntimeDistributionFamily): Promise<boolean> {
-		const bundle = await bundleFor(familyId);
-		return exactClosure(resolve(runtimeRoot, bundle.installPath), bundle);
+		return hasRuntime(await bundleFor(familyId));
 	}
 
 	async function install(
-		bundle: AssistanceRuntimeDistributionBundle,
+		packaged: AssistanceRuntimeDistributionBundle,
 		signal?: AbortSignal,
 		onProgress?: (progress: AssistanceRuntimeInstallProgress) => void,
 	): Promise<void> {
 		signal?.throwIfAborted();
-		const destination = resolve(runtimeRoot, bundle.installPath);
-		if (await exactClosure(destination, bundle, signal)) return;
+		const destination = resolve(runtimeRoot, packaged.installPath);
+		const local = await installedRelease(packaged);
+		if (local ? await exactClosure(destination, local.bundle, signal, true)
+			: await exactClosure(destination, packaged, signal)) return;
 		await cache.initialize();
-		const artifact = Object.freeze({
-			fileName: `${bundle.familyId}-${targetId}.tar.gz`,
-			byteLength: bundle.archive.byteLength, sha256: bundle.archive.sha256,
-		});
+		const release = local && await cache.verifyArtifact(archivePin(local.bundle)) ? local
+			: options.publishedReleases !== undefined && !await cache.verifyArtifact(archivePin(packaged))
+				? await fetchAssistanceRuntimeRelease(identity(packaged), options.fetchImpl ?? fetch,
+					options.publishedReleases.publicKey, signal) : null;
+		const bundle = release?.bundle ?? packaged;
+		const artifact = archivePin(bundle);
 		if (await cache.hasBlob(artifact.sha256) && !await cache.verifyArtifact(artifact)) {
 			await rm(cache.blobPath(artifact.sha256));
 		}
@@ -193,6 +218,7 @@ export function createAssistanceRuntimeInstaller(options: AssistanceRuntimeInsta
 			if (!await exactClosure(staging, bundle, signal)) {
 				throw new Error('The extracted runtime failed its file digest or inventory check.');
 			}
+			if (release) await writeFile(join(staging, ASSISTANCE_RUNTIME_RELEASE_FILE), release.bytes, { flag: 'wx', mode: 0o600 });
 			signal?.throwIfAborted();
 			if (await exists(destination)) {
 				await rename(destination, backup);
@@ -275,7 +301,10 @@ export function createAssistanceRuntimeInstaller(options: AssistanceRuntimeInsta
 		return bundleFor(familyId);
 	}
 
-	return Object.freeze({ runtimeRoot, targetId, bundle, pendingDownloadBytes, isInstalled, ensure });
+	async function installedManifest(familyId: AssistanceRuntimeDistributionFamily) {
+		return (await installedRelease(await bundleFor(familyId)))?.manifest;
+	}
+	return Object.freeze({ runtimeRoot, targetId, bundle, pendingDownloadBytes, isInstalled, ensure, installedManifest });
 }
 
 export type AssistanceRuntimeInstaller = ReturnType<typeof createAssistanceRuntimeInstaller>;

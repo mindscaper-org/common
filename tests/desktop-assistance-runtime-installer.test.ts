@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { createHash, generateKeyPairSync, sign } from 'node:crypto';
 import { lstat, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -51,6 +51,61 @@ function distribution(archive: Buffer, fileSha256 = sha256(PAYLOAD)) {
 		}],
 	};
 }
+
+test('version lookup admits a different signed build and reuses the installed copy offline', async (t) => {
+	const root = await mkdtemp(join(tmpdir(), 'scape-runtime-version-'));
+	t.after(() => rm(root, { recursive: true, force: true }));
+	const runtimeRoot = join(root, 'runtime');
+	const family = 'onnxruntime-node';
+	const original = tar([{ path: 'bin/runtime', bytes: PAYLOAD }]);
+	const replacement = Buffer.from('new build of this version');
+	const archive = tar([{ path: 'bin/runtime', bytes: replacement }]);
+	const published = distribution(archive, sha256(replacement)).bundles[0]!;
+	published.files[0]!.byteLength = replacement.byteLength;
+	const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+	const payload = JSON.stringify({ schemaVersion: 1, targetId: 'linux-x64', bundle: published,
+		manifest: { runtimeVersion: '1.29.0' } });
+	const signature = sign(null, Buffer.from(payload), privateKey).toString('base64');
+	const releaseUrl = 'https://assets.soundscaper.org/runtime/assistance/onnxruntime-node/1.29.0/linux-x64/release-v1.json';
+	const requested: string[] = [];
+	const options = { runtimeRoot, distribution: distribution(original), platform: 'linux', architecture: 'x64',
+		publishedReleases: { publicKey } };
+	const installer = createAssistanceRuntimeInstaller({ ...options, fetchImpl: async (input) => {
+		requested.push(String(input));
+		if (String(input) === releaseUrl) return Response.json({ payload, signature });
+		assert.equal(String(input), published.archive.url);
+		return new Response(new Uint8Array(archive), { headers: { 'content-length': String(archive.byteLength) } });
+	} });
+	assert.equal(await installer.isInstalled(family), false);
+	assert.deepEqual(requested, []);
+	await installer.ensure(family);
+	assert.deepEqual(requested, [releaseUrl, published.archive.url]);
+	assert.deepEqual(await readFile(join(runtimeRoot, published.installPath, 'bin/runtime')), replacement);
+	const restarted = createAssistanceRuntimeInstaller({ ...options, fetchImpl: async () => {
+		throw new Error('Offline');
+	} });
+	assert.equal(await restarted.isInstalled(family), true);
+	await restarted.ensure(family);
+	assert.deepEqual(await restarted.installedManifest(family), { runtimeVersion: '1.29.0' });
+});
+
+test('version lookup rejects a changed signature before downloading an archive', async (t) => {
+	const root = await mkdtemp(join(tmpdir(), 'scape-runtime-signature-'));
+	t.after(() => rm(root, { recursive: true, force: true }));
+	const archive = tar([{ path: 'bin/runtime', bytes: PAYLOAD }]);
+	const original = distribution(archive);
+	const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+	const payload = JSON.stringify({ schemaVersion: 1, targetId: 'linux-x64', bundle: original.bundles[0], manifest: {} });
+	const signature = sign(null, Buffer.from(payload), privateKey).toString('base64');
+	let fetches = 0;
+	const installer = createAssistanceRuntimeInstaller({ runtimeRoot: join(root, 'runtime'), distribution: original,
+		platform: 'linux', architecture: 'x64', publishedReleases: { publicKey }, fetchImpl: async () => {
+			fetches++;
+			return Response.json({ payload: payload.replace('linux-x64', 'linux-arm64'), signature });
+		} });
+	await assert.rejects(installer.ensure('onnxruntime-node'), /signature/i);
+	assert.equal(fetches, 1);
+});
 
 test('runtime installer downloads once, verifies, and installs only on explicit ensure', async (t) => {
 	const root = await mkdtemp(join(tmpdir(), 'scape-runtime-install-'));

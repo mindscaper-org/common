@@ -178,20 +178,21 @@ inference result.
 
 ## Package integrity
 
-The installer has no files under `runtime/assistance/`. The packaged
-`app.asar` contains `config/assistance-runtime-distribution.json`, which pins the URL,
-compressed byte length, SHA-256 and exact extracted file inventory of each
-archive. New archives are written at gzip level 6 and read back to verify the
-complete tar inventory, file modes and contents. The archives use immutable keys under
-`https://assets.soundscaper.org/runtime/assistance/` in the same EU R2 bucket
-as model weights. The manual **Update AI assets** workflow runs
-`npm run desktop:publish:assistance-runtimes` to upload them and require public
-HEAD, byte-range and full SHA-256 readback. Desktop preview builds publish
-Windows archives once per target and pass the authenticated manifest to both
-product package jobs. The internal Desktop test artifact workflow uses committed
-snapshots of previously published target handoffs. Its package jobs download
-the exact public archives without rebuilding them. Desktop package workflows
-verify staged archives against their published immutable URLs before packaging.
+The installer has no files under `runtime/assistance/`. Its packaged
+`config/assistance-runtime-distribution.json` records the supported engine
+versions and target, the build's verified snapshot for local reuse, and that
+snapshot's exact file inventory. When a compatible runtime is missing, Model
+Manager resolves the requested engine, version and target through a signed
+`release-v1.json` in the same R2 directory as the engine archives. The signed
+record supplies the exact archive SHA-256 and the inventories that workers
+verify before loading native code. An installed runtime retains that signed
+record and can be verified without a network connection.
+
+New archives are written at gzip level 6 and read back to verify the complete
+tar inventory, file modes and contents. The **Update AI assets** workflow is
+dispatched explicitly to publish archives and signed version manifests. Desktop
+preview, release and test packages use committed snapshots of previously published
+handoffs and verify the referenced archives before packaging.
 
 Changes to these GPU recipes require a manual **Update AI assets** run before
 release. Download that run's `assistance-runtime-handoff-*` artifacts, run
@@ -201,8 +202,8 @@ and commit the refreshed snapshot register, compressed files, and
 artifacts continue to use the committed snapshots until that refresh; building
 or testing source changes does not publish new runtimes.
 
-On request, the main process downloads a pinned archive, checks its compressed
-digest, extracts only the listed regular files, checks every file digest, and
+On request, the main process downloads the archive named in the signed version
+manifest, checks its compressed digest, extracts only the listed regular files, checks every file digest, and
 installs the closure under `<userData>/runtime/assistance/` on macOS and Windows.
 Linux installs under `$XDG_DATA_HOME/Soundscaper/runtime/assistance/` and caches
 archives under `$XDG_CACHE_HOME/Soundscaper/runtime-archives/`, defaulting to

@@ -24,6 +24,11 @@ starts work. Dedicated inference workers and real-time denoising helpers import
 native code; the renderer receives opaque job, claim, stream, and progress
 identities rather than filesystem or module paths.
 
+Desktop packages select optional runtimes by engine version and target. The
+application verifies the published version manifest's signature, then checks
+the archive and extracted payload against its digests. The signed manifest
+stays with the installed runtime so workers can authenticate the files offline.
+
 | Runtime family | Current responsibility |
 | --- | --- |
 | Sherpa ONNX | Parakeet speech recognition, Silero voice-activity detection, the pyannote/ERes2Net diarization pair, GTCRN/DPDFNet enhancement, and VoxLock voice isolation |

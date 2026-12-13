@@ -251,6 +251,8 @@
 		"../../desktop/assistance-runtime-archive.ts",
 		"../../desktop/assistance-runtime-distribution.ts",
 		"../../desktop/assistance-runtime-installer.ts",
+		"../../desktop/assistance-runtime-release.ts",
+		"../../desktop/assistance-runtime-release-path.ts",
 		"../../desktop/assistance-runtime-model-supply.ts",
 		"../../desktop/assistance-runtime-family-electron-spawn.ts",
 		"../../desktop/assistance-runtime-family-errors-v1.ts",

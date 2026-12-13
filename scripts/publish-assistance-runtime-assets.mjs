@@ -13,6 +13,8 @@ import { uploadImmutableR2File } from './lib/local-model-mirror.mjs';
 import { configureCiArtifactFetch } from './lib/ci-artifact-fetch.ts';
 import { verifyMirroredArtifact } from './lib/local-model-mirror-publication.mjs';
 import { validateDesktopAssistanceRuntimeDistribution } from './lib/desktop-assistance-runtime-distribution-verification.mjs';
+import { createSignedAssistanceRuntimeReleases, publishSignedAssistanceRuntimeReleases,
+	verifyPublishedAssistanceRuntimeReleases } from './lib/desktop-assistance-runtime-releases.mjs';
 import { isR2JurisdictionHost, R2Client } from './lib/r2-client.mjs';
 
 const BUCKET = 'soundscaper-assets';
@@ -130,12 +132,17 @@ async function main() {
 	const archivesRoot = resolve(stageRoot, 'assistance-distribution');
 	if (process.argv[2] === '--verify') {
 		const result = await verifyAssistanceRuntimeBundles({ authority, archivesRoot });
+		await verifyPublishedAssistanceRuntimeReleases(validatedDistribution(authority));
 		process.stdout.write(`Verified ${result.verified} staged and public assistance archives for ${result.targetId}.\n`);
 		return;
 	}
 	const client = new R2Client({ environmentPrefix: 'R2_MODELS',
 		defaultBucket: BUCKET, label: 'assistance runtime publisher' });
+	const signingKey = process.env.ASSISTANCE_RUNTIME_SIGNING_KEY;
+	assert(signingKey, 'The runtime release signing key is missing.');
+	const releases = createSignedAssistanceRuntimeReleases(authority, signingKey);
 	const result = await publishAssistanceRuntimeBundles({ authority, archivesRoot, client });
+	await publishSignedAssistanceRuntimeReleases({ releases, client });
 	process.stdout.write(`Published and publicly verified ${result.published} assistance archives for ${result.targetId}.\n`);
 }
 

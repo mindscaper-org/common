@@ -29,6 +29,7 @@ export interface AssistanceRuntimeFamilyDesktopStartupOptions {
 	readonly runtimeRoot: string;
 	readonly helperPath: string;
 	readonly manifests?: Readonly<Partial<Record<AssistanceRuntimeFamilyId, unknown>>>;
+	readonly installedManifest?: (familyId: AssistanceRuntimeFamilyId) => Promise<unknown>;
 	/** First-use archive preparation; never invoked during startup. */
 	readonly ensureRuntime?: (familyId: AssistanceRuntimeFamilyId, signal?: AbortSignal) => Promise<void>;
 	readonly ensureKokoroRuntime?: (signal?: AbortSignal) => Promise<void>;
@@ -62,9 +63,9 @@ export function createAssistanceRuntimeFamilyDesktopStartup(
 		if (!Object.hasOwn(ASSISTANCE_RUNTIME_FAMILY_DEFINITIONS, familyId)) {
 			throw new TypeError('The runtime-family availability id is invalid.');
 		}
-		const check = () => describeAssistanceRuntimeFamilyAvailability({
+		const check = async () => describeAssistanceRuntimeFamilyAvailability({
 			familyId,
-			manifest: manifests[familyId],
+			manifest: await options.installedManifest?.(familyId) ?? manifests[familyId],
 			runtimeRoot: options.runtimeRoot,
 			totalMemoryBytes: options.totalMemoryBytes(),
 			...(options.platform === undefined ? {} : { platform: options.platform }),
@@ -137,6 +138,7 @@ function validateOptions(options: AssistanceRuntimeFamilyDesktopStartupOptions):
 		|| typeof options.fork !== 'function'
 		|| typeof options.totalMemoryBytes !== 'function'
 		|| typeof options.availableMemoryBytes !== 'function'
+		|| options.installedManifest !== undefined && typeof options.installedManifest !== 'function'
 		|| options.ensureRuntime !== undefined && typeof options.ensureRuntime !== 'function'
 		|| options.ensureKokoroRuntime !== undefined && typeof options.ensureKokoroRuntime !== 'function'
 		|| options.sampleRss !== undefined && typeof options.sampleRss !== 'function'

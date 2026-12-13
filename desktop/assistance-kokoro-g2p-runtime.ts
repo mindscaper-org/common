@@ -12,6 +12,8 @@ import { createHash } from 'node:crypto';
 import { constants, type BigIntStats } from 'node:fs';
 import { access, lstat, open, readdir, realpath } from 'node:fs/promises';
 import { basename, dirname, isAbsolute, resolve } from 'node:path';
+import { readInstalledAssistanceRuntimeRelease } from './assistance-runtime-release.ts';
+import { ASSISTANCE_RUNTIME_RELEASE_FILE } from './assistance-runtime-release-path.ts';
 
 import { isKokoroVoiceForLanguage } from '../src/common/editor/assistance/kokoro-voices-v1.ts';
 import type {
@@ -92,7 +94,11 @@ export function createAssistanceKokoroOfflinePhonemizerV1(
 		try {
 			request.signal?.throwIfAborted();
 			const input = requestBytes(request);
-			const bytes = await readManifestBytes(options.manifestPath, request.signal);
+			const release = await readInstalledAssistanceRuntimeRelease(options.runtimeRoot, {
+				familyId: 'kokoro-g2p', runtimeVersion: VERSION, targetId,
+			});
+			const bytes = release ? Buffer.from(JSON.stringify(release.manifest))
+				: await readManifestBytes(options.manifestPath, request.signal);
 			const digest = createHash('sha256').update(bytes).digest('hex');
 			// Only immutable parsed metadata is reused; every request still authenticates the full closure.
 			const manifest = cached?.digest === digest ? cached.manifest : reviewManifest(bytes, targetId);
@@ -284,6 +290,7 @@ async function listFiles(directory: string, path: string, signal?: AbortSignal):
 	const files: string[] = [];
 	for (const entry of entries) {
 		const relativePath = path ? `${path}/${entry.name}` : entry.name;
+		if (relativePath === ASSISTANCE_RUNTIME_RELEASE_FILE && entry.isFile()) continue;
 		if (relativePath.split('/').length > MAXIMUM_PATH_SEGMENTS
 			|| !entry.isFile() && !entry.isDirectory()) {
 			throw new TypeError('The offline Kokoro G2P closure contains a link or irregular entry.');

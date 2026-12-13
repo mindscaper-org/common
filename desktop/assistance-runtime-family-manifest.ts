@@ -17,6 +17,7 @@ import {
 	type AssistanceAccelerationEntrypoints,
 } from './assistance-acceleration-entrypoints.ts';
 import { validateAssistanceOnnxGpuClosure } from './assistance-onnx-gpu-closure.ts';
+import { ASSISTANCE_RUNTIME_RELEASE_FILE } from './assistance-runtime-release-path.ts';
 
 export const ASSISTANCE_RUNTIME_FAMILY_MANIFEST_SCHEMA_VERSION = 1;
 export const ASSISTANCE_RUNTIME_FAMILY_TARGETS = Object.freeze([
@@ -346,6 +347,7 @@ async function inventoryFiles(
 	const directories: string[] = [];
 	for (const entry of entries) {
 		const path = directory === '' ? entry.name : `${directory}/${entry.name}`;
+		if (path === ASSISTANCE_RUNTIME_RELEASE_FILE && entry.isFile()) continue;
 		if (entry.isSymbolicLink()) throw new Error('The runtime-family payload contains a symbolic link.');
 		if (entry.isFile()) files.push(path);
 		else if (entry.isDirectory()) {

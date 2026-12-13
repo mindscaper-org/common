@@ -151,11 +151,13 @@ export function registerAssistance({
 	const cacheRoot = storagePaths?.cacheRoot ?? app.getPath('userData');
 	const runtimeRoot = join(dataRoot, 'runtime');
 	const runtimeInstaller = createAssistanceRuntimeInstaller({
-		runtimeRoot, fetchImpl,
+		runtimeRoot, fetchImpl, publishedReleases: {},
 		...(storagePaths?.xdgEnabled ? { archiveCacheRoot: join(cacheRoot, 'runtime-archives') } : {}),
 		distributionPath: resolve(import.meta.dirname, '..', 'config',
 			'assistance-runtime-distribution.json'),
 	});
+	const speechManifest = async () => await runtimeInstaller.installedManifest('sherpa-onnx-node')
+		?? assistanceNativeRuntimeManifest;
 	const runtimeSupply = Object.freeze({
 		pendingDownloadBytes: async (modelId, task) => {
 			const sizes = await Promise.all(assistanceRuntimeFamiliesForModel(modelId, task)
@@ -175,7 +177,7 @@ export function registerAssistance({
 		// repeats the audit before it imports the native module.
 		verifyBinary: async () => {
 			await verifyAssistanceNativeRuntimePayload({
-				manifest: assistanceNativeRuntimeManifest,
+				manifest: await speechManifest(),
 				targetId,
 				outputRoot: runtimeRoot,
 			});
@@ -223,6 +225,7 @@ export function registerAssistance({
 	const runtimeFamilies = createAssistanceRuntimeFamilyDesktopStartup({
 		runtimeRoot,
 		manifests: assistanceRuntimeFamilySupply.manifests,
+		installedManifest: (familyId) => runtimeInstaller.installedManifest(familyId),
 		ensureRuntime: (familyId, signal) => runtimeInstaller.ensure(familyId, signal),
 		ensureKokoroRuntime: (signal) => runtimeInstaller.ensure('kokoro-g2p', signal),
 		helperPath: join(
@@ -259,8 +262,9 @@ export function registerAssistance({
 		prepare: async () => {
 			if (!await runtimeInstaller.isInstalled('sherpa-onnx-node')) throw new Error('Install the speech runtime through Model Manager.');
 			const paths = await createService().resolveModelPaths('dpdfnet2-48khz');
-			return { manifest: assistanceNativeRuntimeManifest, targetId, runtimeRoot, modelPath: paths.dpdfnet2_48khz_hr,
-				executionProviders: assistanceNativeRuntimeManifest.targets[targetId].executionProviders ?? ['cpu'] };
+			const manifest = await speechManifest();
+			return { manifest, targetId, runtimeRoot, modelPath: paths.dpdfnet2_48khz_hr,
+				executionProviders: manifest.targets[targetId].executionProviders ?? ['cpu'] };
 		},
 		prepareWebGpuModel: stageDpdfNet2WebGpuModel,
 		spawn: () => utilityProcess.fork(join(import.meta.dirname, 'project-library-runtime', 'desktop', 'ai-denoise-helper-process.js'), [], {
