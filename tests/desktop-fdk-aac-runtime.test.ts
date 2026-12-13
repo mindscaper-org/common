@@ -24,6 +24,7 @@ import { exactHeAacAudioSpecificConfig, HE_AAC_ENCODER_DELAY } from '../src/comm
 import { prepareStreamedAudioImport } from '../src/common/editor/browser-streamed-audio-import.ts';
 import { validateStreamedAudioOutput } from '../src/common/editor/browser-streamed-audio-output-validation.ts';
 import { floatWave } from './helpers/float32-wave-fixture.ts';
+import { freesoundLongM4aFixture } from './helpers/freesound-long-m4a-fixture.ts';
 
 const SCRATCH = '/private/desktop-codecs';
 const stageRoot = process.env.FDK_AAC_TEST_STAGE;
@@ -51,6 +52,27 @@ test('FDK AAC staging preserves every packet across scratch buffer boundaries', 
 	await assert.rejects(writeFdkAdts(adts, join(directory.path, 'cancelled.aac'), 100_000_000, cancelled.signal),
 		/AAC staging cancelled/);
 	assert.deepEqual(await readdir(directory.path), ['input.aac']);
+});
+
+void test('FDK stages a long AAC movie without allocating an array for each ADTS header', async context => {
+	await using directory = await scratch();
+	const path = join(directory.path, 'long.aac');
+	const input = freesoundLongM4aFixture();
+	const set = Uint8Array.prototype.set;
+	let headerArrays = 0;
+	const observe = context.mock.method(Uint8Array.prototype, 'set', function (this: Uint8Array, source: ArrayLike<number>, offset?: number) {
+		if (Array.isArray(source) && source.length === 7 && source[0] === 255 && source[1] === 241) headerArrays++;
+		set.call(this, source, offset);
+	});
+	let plan: Awaited<ReturnType<typeof writeFdkAdts>>;
+	try { plan = await writeFdkAdts(input, path, 250_000_000); }
+	finally { observe.mock.restore(); }
+	assert.deepEqual(plan, { sampleRate: 48_000, channelCount: 2, coreRate: 48_000, declaredRatio: 1, maximumRatio: 1,
+		leadingFrames: 1_024, decodedFrames: 28_801_024, frameCount: 28_800_000 });
+	const staged = await readFile(path);
+	assert.equal(staged.byteLength, 367_508);
+	assert.equal(createHash('sha256').update(staged).digest('hex'), 'bd7eca5889231d10ef7c3b931596f3be5ce23f61fdad1b5d63dfae567c6b5895');
+	assert.equal(headerArrays, 0, 'every admitted ADTS header should be written directly into the scratch buffer');
 });
 
 test('raw ADTS staging refuses a truncated suffix and format changes across packets', async () => {

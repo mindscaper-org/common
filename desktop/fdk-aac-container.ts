@@ -59,6 +59,8 @@ export async function writeFdkAdts(inputBytes: Uint8Array, adtsPath: string, max
 		const maximumRatio = mayExpand && channelCount <= 2 && AAC_RATES.some(rate => rate === sampleRate * 2)
 			? 2 : declaredRatio;
 		const staging = new Uint8Array(ADTS_STAGING_BYTES);
+		const profileByte = 0x40 | frequency << 2 | channelCount >> 2;
+		const channelBits = (channelCount & 3) << 6;
 		let staged = 0;
 		let decodedFrames = 0, endFrame = 0, firstFrame = 0;
 		for await (const packet of new EncodedPacketSink(track).packets()) {
@@ -81,8 +83,13 @@ export async function writeFdkAdts(inputBytes: Uint8Array, adtsPath: string, max
 				await file.writeFile(staging.subarray(0, staged), { signal });
 				staged = 0;
 			}
-			staging.set([0xff, 0xf1, 0x40 | frequency << 2 | channelCount >> 2,
-				(channelCount & 3) << 6 | size >> 11, size >> 3, (size & 7) << 5 | 0x1f, 0xfc], staged);
+			staging[staged] = 0xff;
+			staging[staged + 1] = 0xf1;
+			staging[staged + 2] = profileByte;
+			staging[staged + 3] = channelBits | size >> 11;
+			staging[staged + 4] = (size >> 3) & 0xff;
+			staging[staged + 5] = (size & 7) << 5 | 0x1f;
+			staging[staged + 6] = 0xfc;
 			staged += ADTS_HEADER_BYTES;
 			staging.set(packet.data, staged);
 			staged += packet.byteLength;
