@@ -5,6 +5,8 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import test from 'node:test';
 
+import { readCommonWorkflow, readWorkflow as readWorkflowText } from './helpers/workflow-jobs.js';
+
 interface WorkflowStep {
 	name?: string;
 	if?: string;
@@ -34,8 +36,8 @@ const { load } = require('js-yaml') as { load: (source: string) => unknown };
 const handoffRoot = '${{ github.workspace }}/.native-build/assistance-runtime-handoff';
 const archiveCache = '${{ github.workspace }}/.native-build/assistance-runtime-handoff-cache';
 
-async function readWorkflow(name: string): Promise<Workflow> {
-	return load(await readFile(new URL(`../.github/workflows/${name}.yml`, import.meta.url), 'utf8')) as Workflow;
+async function readWorkflow(name: string, common = false): Promise<Workflow> {
+	return load(await (common ? readCommonWorkflow : readWorkflowText)(`${name}.yml`)) as Workflow;
 }
 
 function getJob(workflow: Workflow, id: string): WorkflowJob {
@@ -74,15 +76,11 @@ function assertOfflineInputs(job: WorkflowJob, metadataName: string): void {
 	assert.equal({ ...job.env, ...prepare.env }.SOUNDSCAPER_ASSISTANCE_RUNTIME_HANDOFF_ROOT, handoffRoot);
 }
 
-test('preview builds each target AI closure once before the quality gates and retains offline inputs', async () => {
-	const workflow = await readWorkflow('desktop-preview');
-	const caller = getJob(workflow, 'prepare-assistance-runtime-handoff');
-	assert.deepEqual(dependencies(caller), [], 'native runtime compilation must overlap the quality gate');
+test('the explicit asset update builds each selected target once and retains verified archives', async () => {
+	const assets = await readWorkflow('update-ai-assets', true);
+	const caller = getJob(assets, 'prepare');
 	assert.equal(caller.uses, './.github/workflows/desktop-assistance-runtimes.yml');
-	const targets = caller.strategy?.matrix?.target;
-	assert.ok(targets);
-	assert.deepEqual(targets.map(target => `${target.platform}-${target.arch}`).sort(),
-		['linux-arm64', 'linux-x64', 'mac-arm64', 'win-arm64', 'win-x64']);
+	assert.equal(caller.with?.target, '${{ toJSON(matrix.target) }}');
 	const reusable = await readWorkflow('desktop-assistance-runtimes');
 	const producer = getJob(reusable, 'prepare');
 	const preparers = producer.steps?.filter(step => /scripts\/prepare-assistance-runtimes\.mjs/u.test(step.run ?? ''));
@@ -100,27 +98,24 @@ test('preview builds each target AI closure once before the quality gates and re
 		'the early build does not receive publication credentials');
 });
 
-test('publication waits for quality and tests and publishes the existing authenticated handoff', async () => {
-	const workflow = await readWorkflow('desktop-preview');
-	const publisher = getJob(workflow, 'publish-assistance-runtime-handoff');
-	assert.deepEqual(dependencies(publisher).sort(), ['prepare-assistance-runtime-handoff', 'quality', 'tests']);
-	assert.doesNotMatch(publisher.if ?? '', /always\(|failure\(|cancelled\(/u,
-		'failed quality checks must prevent publication');
-	artifactStep(publisher, 'download', 'assistance-runtime-handoff');
+test('only explicit asset updates can publish runtimes or their signed versions', async () => {
+	const preview = await readWorkflow('desktop-preview');
+	assert.doesNotMatch(JSON.stringify(preview), /R2_MODELS_|publish-assistance-runtime-handoff|desktop:publish:assistance-runtimes/u);
+	const workflow = await readWorkflow('update-ai-assets', true);
+	assert.deepEqual(Object.keys(workflow.on).sort(), ['workflow_call', 'workflow_dispatch']);
+	const publisher = getJob(workflow, 'publish');
+	assert.ok(dependencies(publisher).includes('prepare'));
+	artifactStep(publisher, 'download', 'prepared-assistance-runtime-handoff');
 	artifactStep(publisher, 'download', 'assistance-runtime-archives');
-	const commands = publisher.steps?.map(step => step.run ?? '').join('\n') ?? '';
-	assert.match(commands, /scripts\/publish-assistance-runtime-handoff\.ts/u);
-	assert.doesNotMatch(commands, /desktop-prepare|desktop:prepare|cmake|setup-uv/u,
-		'publication must consume build outputs without a second runtime build');
-	const publishing = publisher.steps?.find(step => step.run?.includes('scripts/publish-assistance-runtime-handoff.ts'));
-	assert.equal({ ...publisher.env, ...publishing?.env }.SOUNDSCAPER_SOURCE_REVISION, '${{ github.sha }}',
-		'the publisher authenticates the handoff against this exact workflow revision');
-	assert.equal({ ...publisher.env, ...publishing?.env }.R2_MODELS_ACCESS_KEY_ID,
-		'${{ secrets.R2_MODELS_ACCESS_KEY_ID }}');
+	const publishing = publisher.steps?.find(step => step.run === 'npm run desktop:publish:assistance-runtimes');
+	assert.equal(publishing?.env?.ASSISTANCE_RUNTIME_SIGNING_KEY, '${{ secrets.ASSISTANCE_RUNTIME_SIGNING_KEY }}');
+	const snapshots = getJob(workflow, 'publish-snapshot-manifests');
+	assert.match(snapshots.if ?? '', /inputs\.targets == 'snapshots-only'/u);
+	assert.ok(snapshots.steps?.some(step => step.run === 'node scripts/publish-assistance-runtime-snapshots.mjs'));
 });
 
 test('preview professional harnesses use committed snapshots independently of fresh AI runtime builds', async () => {
-	const preview = await readWorkflow('desktop-preview');
+	const preview = await readWorkflow('desktop-preview', true);
 	const caller = getJob(preview, 'professional-native-build');
 	assert.deepEqual(dependencies(caller), ['professional-native-source']);
 	assert.equal(caller.with?.['source-cache-artifact'], 'desktop-professional-native-source-cache');
@@ -154,16 +149,14 @@ test('preview professional harnesses use committed snapshots independently of fr
 		'only the conditional snapshot stage may select an older pinned runtime revision');
 });
 
-test('both packaged lease products reuse offline same-run runtime authority before publication', async () => {
-	const workflow = await readWorkflow('desktop-preview');
-	const lease = getJob(workflow, 'soundscaper-project-library-lease-matrix');
-	assert.ok(dependencies(lease).includes('prepare-assistance-runtime-handoff'));
-	assert.ok(!dependencies(lease).includes('publish-assistance-runtime-handoff'),
-		'package self-tests must not wait for publication of already built runtime bytes');
-	assertOfflineInputs(lease, 'assistance-runtime-handoff');
+test('both packaged lease products use the published snapshot after quality and tests', async () => {
+	const lease = getJob(await readWorkflow('desktop-preview', true), 'soundscaper-project-library-lease-matrix');
+	assert.deepEqual(dependencies(lease), ['quality', 'tests']);
+	const stage = lease.steps?.find(step => step.run === 'node scripts/stage-desktop-test-runtime-snapshot.mjs');
+	assert.ok(stage);
 	const prepare = preparationStep(lease);
-	assert.equal({ ...lease.env, ...prepare.env }.SOUNDSCAPER_SOURCE_REVISION, '${{ github.sha }}');
+	assert.ok((lease.steps ?? []).indexOf(stage) < (lease.steps ?? []).indexOf(prepare));
+	assert.equal(prepare.env?.SOUNDSCAPER_ASSISTANCE_RUNTIME_HANDOFF_ROOT, handoffRoot);
+	assert.equal(prepare.env?.SOUNDSCAPER_SOURCE_REVISION, '${{ github.sha }}');
 	assert.match(prepare.run ?? '', /for product in soundscaper framescaper/u);
-	assert.equal({ ...lease.env, ...prepare.env }.SOUNDSCAPER_TEST_RUNTIME_SNAPSHOT, undefined,
-		'release lease tests must authenticate current-source runtimes');
 });

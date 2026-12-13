@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import test from 'node:test';
+import { readCommonWorkflow } from './helpers/workflow-jobs.js';
 
 interface Step { id?: string; name?: string; uses?: string; run?: string; if?: string; with?: Record<string, unknown>; env?: Record<string, string> }
 interface Job { uses?: string; needs?: string | string[]; if?: string; 'runs-on'?: string; steps?: Step[];
@@ -71,13 +72,11 @@ test('Windows ARM engine cache restores exact recipe inputs and saves only fresh
 	assert.match(save.if ?? '', /steps\.engine\.outputs\.reused == 'false'/u);
 });
 
-test('preview and manual AI updates use the same parallel-capable runtime producer', async () => {
+test('only manual AI updates call the parallel-capable runtime producer', async () => {
 	const preview = await workflow('desktop-preview');
-	const producer = preview.jobs['prepare-assistance-runtime-handoff'];
-	assert.equal(producer?.uses, reusable);
-	assert.equal(producer.needs, undefined, 'native builds overlap the quality gate');
-	assert.equal(producer.with?.target, '${{ toJSON(matrix.target) }}');
-	const assets = await workflow('update-ai-assets');
+	assert.equal(preview.jobs['prepare-assistance-runtime-handoff'], undefined);
+	assert.equal(preview.jobs['publish-assistance-runtime-handoff'], undefined);
+	const assets = load(await readCommonWorkflow('update-ai-assets.yml'));
 	assert.equal(assets.jobs.prepare?.uses, reusable);
 	assert.equal(assets.jobs.prepare?.with?.['handoff-artifact-prefix'], 'prepared-assistance-runtime-handoff');
 	const publish = assets.jobs.publish;

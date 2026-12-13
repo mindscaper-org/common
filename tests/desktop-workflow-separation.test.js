@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { extractJob, npmScriptsRunBy, readWorkflow } from './helpers/workflow-jobs.js';
+import { extractJob, npmScriptsRunBy, readCommonWorkflow, readWorkflow } from './helpers/workflow-jobs.js';
 
 test('desktop distribution job environments do not reference an unassigned runner', async () => {
 	const workflow = await readWorkflow('desktop-preview.yml');
@@ -26,7 +26,7 @@ test('desktop preview restores Electron before the native protocol test shard', 
 
 test('desktop preview leaves browser testing and combined coverage to Quality', async () => {
 	const [preview, quality] = await Promise.all([
-		readWorkflow('desktop-preview.yml'), readWorkflow('quality-suites.yml'),
+		readCommonWorkflow('desktop-preview.yml'), readWorkflow('quality-suites.yml'),
 	]);
 	for (const jobName of ['browser', 'firefox', 'coverage']) {
 		assert.ok(extractJob(quality, jobName).length > 0, `${jobName} remains in Quality`);
@@ -47,13 +47,13 @@ test('desktop preview leaves browser testing and combined coverage to Quality', 
 			assert.ok(jobs.has(dependency), `missing prerequisite ${dependency}`);
 		}
 	}
-	for (const jobName of ['publish-assistance-runtime-handoff', 'package', 'soundscaper-project-library-lease-matrix']) {
+	for (const jobName of ['package', 'soundscaper-project-library-lease-matrix']) {
 		assert.match(extractJob(preview, jobName), /needs: \[quality, tests(?:,|\])/u);
 	}
 });
 
 test('desktop distribution and automated test artifacts have separate workflow entry points', async () => {
-	const preview = await readWorkflow('desktop-preview.yml');
+	const preview = await readCommonWorkflow('desktop-preview.yml');
 	const tested = await readWorkflow('desktop-nightly-tests.yml');
 	const previewHeader = preview.slice(0, preview.indexOf('\njobs:\n'));
 	const testedHeader = tested.slice(0, tested.indexOf('\njobs:\n'));
@@ -96,13 +96,12 @@ test('desktop distribution and automated test artifacts have separate workflow e
 	assert.doesNotMatch(extractJob(tested, 'package-with-tests'),
 		/desktop:publish:assistance-runtimes|R2_MODELS_/u);
 	const stable = await readWorkflow('soundscaper-stable-1.yml');
-	const assetUpdate = await readWorkflow('update-ai-assets.yml');
+	const assetUpdate = await readCommonWorkflow('update-ai-assets.yml');
 	for (const [name, workflow] of [['desktop preview', preview], ['stable release', stable]]) {
 		assert.match(workflow, /publish-assistance-runtime-assets\.mjs --verify/u, `${name} must verify published AI archives`);
 	}
-	assert.match(extractJob(preview, 'publish-assistance-runtime-handoff'),
-		/scripts\/publish-assistance-runtime-handoff\.ts/u);
-	assert.doesNotMatch(extractJob(preview, 'package'), /R2_MODELS_ACCESS_KEY_ID/u);
+	assert.match(extractJob(preview, 'package'), /stage-desktop-test-runtime-snapshot\.mjs/u);
+	assert.doesNotMatch(preview, /R2_MODELS_ACCESS_KEY_ID|publish-assistance-runtime-handoff/u);
 	assert.doesNotMatch(stable, /desktop:publish:assistance-runtimes|R2_MODELS_ACCESS_KEY_ID/u,
 		'stable release must leave AI runtime publication to Update AI assets');
 	assert.match(assetUpdate, /desktop:publish:assistance-runtimes/u);

@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
+import { readCommonWorkflow } from './helpers/workflow-jobs.js';
 
 import {
 	ELECTRON_HEADERS_CI_SOURCE,
@@ -183,20 +184,16 @@ test('all OS-capable desktop staging paths build the codec host while Linux rece
 		readFile(join(ROOT, '.github/workflows/desktop-nightly-tests.yml'), 'utf8'),
 		readFile(join(ROOT, 'scripts/ci-build-os-audio-codec-host.mjs'), 'utf8'),
 	]);
-	const previewProducerJob = jobSource(workflow, 'prepare-assistance-runtime-handoff', 'publish-assistance-runtime-handoff');
-	assert.match(previewProducerJob, /windows-2025[\s\S]*windows-11-arm/u);
-	assert.match(previewProducerJob, /uses: \.\/\.github\/workflows\/desktop-assistance-runtimes\.yml/u);
 	const runtimeWorkflow = await readFile(join(ROOT, '.github/workflows/desktop-assistance-runtimes.yml'), 'utf8');
 	assert.match(runtimeWorkflow, /run: node scripts\/prepare-assistance-runtimes\.mjs/u);
 	assert.doesNotMatch(runtimeWorkflow, /scripts\/(?:ci-build-os-audio-codec-host|desktop-prepare)\.mjs/u);
-	assert.doesNotMatch(previewProducerJob, /scripts\/(?:ci-build-os-audio-codec-host|desktop-prepare)\.mjs/u);
 	const packageJob = jobSource(workflow, 'package', 'release-inventory');
 	assert.match(packageJob,
 		/if: matrix\.product == 'soundscaper' && matrix\.target\.platform != 'linux'[\s\S]*ci-build-os-audio-codec-host/u);
 	const testsJob = jobSource(testedWorkflow, 'package-with-tests', null);
 	assert.match(testsJob,
 		/if: matrix\.target\.platform != 'linux'[\s\S]*ci-build-os-audio-codec-host/u);
-	const leaseJob = jobSource(workflow, 'soundscaper-project-library-lease-matrix', null);
+	const leaseJob = jobSource(await readCommonWorkflow('desktop-preview.yml'), 'soundscaper-project-library-lease-matrix', null);
 	assert.match(leaseJob,
 		/if: matrix\.target\.platform != 'linux'[\s\S]*ci-build-os-audio-codec-host/u);
 	for (const job of [packageJob, testsJob, leaseJob]) {
