@@ -6,7 +6,7 @@
 			"applicationVersionChannel": "candidate",
 			"releaseChannel": "candidate",
 			"candidate": {
-				"version": "Soundscaper-rc.2026.Dec.13.c",
+				"version": "Soundscaper-rc.2026.Dec.13.d",
 				"tagPrefix": "Soundscaper"
 			},
 			"stable": {
