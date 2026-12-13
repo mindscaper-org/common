@@ -37,6 +37,7 @@ const SOUNDSCAPER_FORBIDDEN_CONFIG = /(?:^|\/)config\/framescaper-(?:media|openf
 const SOUNDSCAPER_FORBIDDEN_CONTENT = /(?:framescaperDesktop|framescaper:v1:(?:native-services|capture)|FRAMESCAPER_WEB_VCR_|framescaper-(?:capture|web-vcr)-sandbox-preload)/u;
 const SOUNDSCAPER_SHARED_RUNTIME_EXCEPTIONS = new Set([
 	'src/common/editor/native-media-plan-canonical-form.js',
+	'src/common/editor/sequence-frame-navigation.js',
 	'src/common/editor/video-timing-asset-reference.js',
 ]);
 const SOUNDSCAPER_SHARED_VIDEO_RUNTIME = /^src\/common\/editor\/video-[^/]+\.js$/u;
