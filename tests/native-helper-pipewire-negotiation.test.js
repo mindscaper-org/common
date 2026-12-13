@@ -169,23 +169,23 @@ test('PipeWire drains the contiguous input prefix and reports an overrun before 
 	skip: !addonIsBuilt || stubRoot === null,
 }, () => {
 	const observed = probe(`
-		const { session } = open({ direction: 0, periodFrames: 1 });
-		function read() {
-			const left = new Float32Array(16).fill(-1);
-			const right = new Float32Array(16).fill(-1);
-			const { status } = addon.readAudioDevice(session, 16, [left, right]);
-			return { status, left: [...left], right: [...right] };
+		const { session } = open({ direction: 0, periodFrames: 512 });
+		function read(frames) {
+			const left = new Float32Array(frames).fill(-1);
+			const right = new Float32Array(frames).fill(-1);
+			const { status, lostFrames } = addon.readAudioDevice(session, frames, [left, right]);
+			return { status, lostFrames, left, right };
 		}
-		const first = read();
-		const second = read();
-		const afterGap = read();
+		const prefix = [0, 8192].map(offset => {
+			const { status, lostFrames, left, right } = read(8192);
+			const continuous = left.every((value, frame) => value === 0.25 + (offset + frame) * 0.5)
+				&& right.every((value, frame) => value === 0.5 + (offset + frame) * 0.5);
+			return { status, lostFrames, continuous };
+		});
+		const { status, lostFrames, left, right } = read(16);
 		addon.closeAudioDevice(session);
-		report({ first, second, afterGap });
+		report({ prefix, afterGap: { status, lostFrames, left: [...left], right: [...right] } });
 	`, { SOUNDSCAPER_STUB_PIPEWIRE: 'capture-overrun' });
-	for (const [offset, block] of [[0, observed.first], [16, observed.second]]) {
-		assert.equal(block.status, 'ok');
-		assert.deepEqual(block.left, Array.from({ length: 16 }, (_, index) => 0.25 + (offset + index) * 0.5));
-		assert.deepEqual(block.right, Array.from({ length: 16 }, (_, index) => 0.5 + (offset + index) * 0.5));
-	}
-	assert.deepEqual(observed.afterGap, { status: 'recovered', left: Array(16).fill(-1), right: Array(16).fill(-1) });
+	assert.deepEqual(observed.prefix, Array(2).fill({ status: 'ok', lostFrames: 0, continuous: true }));
+	assert.deepEqual(observed.afterGap, { status: 'recovered', lostFrames: 16, left: Array(16).fill(-1), right: Array(16).fill(-1) });
 });

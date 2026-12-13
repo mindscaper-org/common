@@ -126,7 +126,8 @@ const char *snd_strerror(int code) { (void)code; return "the stub card refused t
  * `capture-delayed`, `capture-stalled` and `capture-lost` send half an input
  * packet before delivering the rest, stalling, or disconnecting.
  * A capture-relink substitute source can fill the rest of the packet.
- * `capture-overrun` exceeds a one-frame period's 32-frame ring at startup.
+ * `capture-overrun` feeds two 8192-frame quanta plus a short packet to a
+ * 512-frame transport before the reader starts.
  */
 export const PIPEWIRE_STUB_SOURCE = `
 #include <pthread.h>
@@ -271,7 +272,7 @@ static void *stub_finish_capture(void *data)
 		|| (strcmp(mode, "capture-relink") == 0 && (stub_flags & PW_STREAM_FLAG_DONT_RECONNECT))) {
 		stub_events->state_changed(stub_data, PW_STREAM_STATE_STREAMING, PW_STREAM_STATE_UNCONNECTED, NULL);
 	} else if (strcmp(mode, "capture-overrun") == 0) {
-		stub_capture_frames(18.25f, 32u);
+		stub_capture_frames(8194.25f, 32u);
 	} else {
 		stub_capture_frames(1.25f, 2u);
 	}
@@ -313,7 +314,13 @@ int pw_thread_loop_start(struct pw_thread_loop *loop)
 		stub_events->state_changed(stub_data, PW_STREAM_STATE_CONNECTING, PW_STREAM_STATE_STREAMING, NULL);
 	}
 	if (strncmp(mode, "capture-", 8u) == 0) {
-		stub_capture_frames(0.25f, strcmp(mode, "capture-overrun") == 0 ? 36u : 2u);
+		if (strcmp(mode, "capture-overrun") == 0) {
+			stub_capture_frames(0.25f, 8192u);
+			stub_capture_frames(4096.25f, 8192u);
+			stub_capture_frames(8192.25f, 4u);
+		} else {
+			stub_capture_frames(0.25f, 2u);
+		}
 		if (strcmp(mode, "capture-stalled") != 0) {
 			if (pthread_create(&stub_capture_thread, NULL, stub_finish_capture, (void *)mode) != 0) return -1;
 			stub_capture_started = 1;
