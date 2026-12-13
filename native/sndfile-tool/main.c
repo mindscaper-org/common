@@ -233,12 +233,17 @@ static int decode_pcm(sf_count_t bytes, sf_count_t cap)
     if (write_bytes(header, sizeof(header), &output) != sizeof(header)) goto cleanup;
     pcm = malloc(packet_frames * info.channels * sizeof(float));
     if (!pcm) goto cleanup;
+    /* Integer PCM converts to finite floats. Only floating PCM needs sanitizing. */
+    const int subtype = info.format & SF_FORMAT_SUBMASK;
+    const int floating_point = subtype == SF_FORMAT_FLOAT || subtype == SF_FORMAT_DOUBLE;
     for (sf_count_t decoded = 0; decoded < info.frames;) {
         const sf_count_t frames = info.frames - decoded < packet_frames ? info.frames - decoded : packet_frames;
         const size_t count = (size_t)frames * info.channels;
         if (sf_readf_float(decoder, pcm, frames) != frames || input.failed) goto cleanup;
-        for (size_t i = 0; i < count; i++) {
-            if (!isfinite(pcm[i])) pcm[i] = 0;
+        if (floating_point) {
+            for (size_t i = 0; i < count; i++) {
+                if (!isfinite(pcm[i])) pcm[i] = 0;
+            }
         }
         /* All maintained desktop targets are little-endian IEEE 754. */
         if (write_bytes(pcm, count * sizeof(float), &output) != (sf_count_t)(count * sizeof(float))) goto cleanup;
