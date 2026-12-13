@@ -6,25 +6,12 @@
 			"applicationVersionChannel": "candidate",
 			"releaseChannel": "candidate",
 			"candidate": {
-				"version": "Soundscaper-rc.2026.Dec.4.a",
+				"version": "Soundscaper-rc.2026.Dec.13.a",
 				"tagPrefix": "Soundscaper"
 			},
 			"stable": {
 				"version": "Soundscaper.2026.Nov.11.a",
 				"tagPrefix": "Soundscaper"
-			}
-		},
-		"lightscaper": {
-			"productId": "lightscaper",
-			"applicationVersionChannel": "candidate",
-			"releaseChannel": "deferred",
-			"candidate": {
-				"version": "0.1.0-beta.1",
-				"tagPrefix": "lightscaper-v"
-			},
-			"stable": {
-				"version": "1.0.0",
-				"tagPrefix": "lightscaper-v"
 			}
 		},
 		"framescaper": {
@@ -38,6 +25,19 @@
 			"stable": {
 				"version": "Framescaper.2026.Oct.28.f",
 				"tagPrefix": "Framescaper"
+			}
+		},
+		"lightscaper": {
+			"productId": "lightscaper",
+			"applicationVersionChannel": "candidate",
+			"releaseChannel": "deferred",
+			"candidate": {
+				"version": "0.1.0-beta.1",
+				"tagPrefix": "lightscaper-v"
+			},
+			"stable": {
+				"version": "1.0.0",
+				"tagPrefix": "lightscaper-v"
 			}
 		},
 		"motionscaper": {
