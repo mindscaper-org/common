@@ -1,8 +1,8 @@
 {
 	"schemaVersion": 2,
 	"id": "soundscaper",
-	"applicationVersion": "Soundscaper-rc.2026.Dec.13.b",
-	"packageVersion": "2026.1213.6",
+	"applicationVersion": "Soundscaper-rc.2026.Dec.13.c",
+	"packageVersion": "2026.1213.10",
 	"applicationVersionChannel": "candidate",
 	"releaseChannel": "candidate",
 	"updateTagPrefix": "Soundscaper"
