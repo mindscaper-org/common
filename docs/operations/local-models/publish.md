@@ -22,7 +22,7 @@ node scripts/models/basic-pitch-model-assets.mjs
 node scripts/models/voicefixer-model-assets.mjs
 ```
 
-The release job runs the selected publishers with `--publish --write-catalog`,
+The model job runs the selected publishers with `--publish --write-catalog`,
 then runs `node scripts/docs-local-models.mjs`. The packaged Basic Pitch case
 requires the expected pitches, valid timing, and velocities from the synthesized
 melody and chord fixture. The packaged VoiceFixer case requires finite, changed

@@ -237,8 +237,9 @@ require the full built payload closure.
 In **Desktop preview and nightly**, the professional-native self-test harness
 uses committed authenticated AI runtime snapshots. This lets the native matrix
 start as soon as its verified source cache is available. Packaging waits for
-the native test results and the published AI runtime handoffs from the current
-run.
+the native test results, stages the committed snapshots, and verifies the
+published runtime archives and signed version manifests. The **Update AI
+assets** workflow handles runtime publication on explicit dispatch.
 
 Pinned GitHub release downloads can recover from a failing public download URL
 through the official release-asset API. The fallback selects the exact tag,
