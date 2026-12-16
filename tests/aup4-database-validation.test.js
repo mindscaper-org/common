@@ -6,6 +6,7 @@ import {
 	createAudacityXmlNode,
 	encodeAudacityBinaryXml,
 } from '../src/common/editor/audacity-binary-xml.js';
+import { readAup4ImportSamples } from '../src/common/editor/aup4-import-sample-reader.ts';
 import {
 	commitAup4Autosave,
 	initializeAup4Database,
@@ -107,6 +108,29 @@ test('AUP4 validation checks sample-block references and summary lengths', () =>
 			() => validateAup4Database(database),
 			(error) => error.code === 'INVALID_SAMPLE_BLOCK',
 		);
+	} finally {
+		database.close();
+	}
+});
+
+test('Audacity editing import reads intact PCM with unreadable preview summaries', () => {
+	const database = new SQL.Database();
+	try {
+		initializeAup4Database(database);
+		const samples = Float32Array.of(0.25, -0.5, 0.75, 0);
+		const blockId = insertAup4SampleBlock(database, createAup4SampleBlock(samples));
+		writeAup4Document(database, projectWithBlocks(blockId, samples.length));
+		database.run("UPDATE sampleblocks SET summin = 'unreadable', summary256 = x'00'");
+
+		const options = { references: { validateSampleSummaries: false } };
+		assert.equal(validateAup4Database(database, options).references.sampleBytes, samples.byteLength);
+		assert.deepEqual(readAup4ImportSamples(database, { blockId, frameCount: samples.length }, 0, samples.length), samples);
+		assert.throws(() => validateAup4Database(database), { code: 'INVALID_SAMPLE_BLOCK' });
+
+		database.run("UPDATE sampleblocks SET samples = x'00'");
+		assert.throws(() => validateAup4Database(database, options), { code: 'INVALID_SAMPLE_BLOCK' });
+		database.run("UPDATE sampleblocks SET samples = 'text'");
+		assert.throws(() => validateAup4Database(database, options), { code: 'INVALID_SAMPLE_BLOCK' });
 	} finally {
 		database.close();
 	}

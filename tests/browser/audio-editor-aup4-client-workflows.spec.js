@@ -17,8 +17,15 @@ import {
 	trackNameText,
 } from './audio-editor-test-helpers.js';
 import { decodeAudacityBinaryXml, encodeAudacityBinaryXml } from '../../src/common/editor/audacity-binary-xml.js';
+import { decodeAudacitySampleBlock } from '../../src/common/editor/audacity-sample-block.js';
+import { validateAup3Database } from '../../src/common/editor/aup3-database.ts';
 import { AUP3_USER_VERSION } from '../../src/common/editor/aup3-profile.ts';
-import { readAup4Document } from '../../src/common/editor/aup4-database.js';
+import {
+	prepareAudacitySerializedDatabase,
+	readAup4Document,
+	upgradeAudacityProjectDatabase,
+	validateAup4Database,
+} from '../../src/common/editor/aup4-database.js';
 import { AUP4_USER_VERSION } from '../../src/common/editor/aup4-profile.js';
 import { embedSoundscaperNativePluginStatesInAup4 } from '../../src/soundscaper/editor-native-plugin-state-aup4.ts';
 import { createSoundscaperProject } from '../../src/soundscaper/editor-project.ts';
@@ -180,6 +187,43 @@ test.describe('Audacity project worker client workflows', () => {
 		});
 	}
 
+	for (const generation of ['aup3', 'aup4']) {
+		test(`round-trips ${generation} audio with unreadable waveform preview data`, async ({ page }) => {
+			test.setTimeout(60_000);
+			await installAup4BrowserProbe(page);
+			const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
+			const samples = [0.25, -0.5, 0.75, 0];
+			const chooser = page.waitForEvent('filechooser');
+			await chooseFileAction(page, editor, 'Open');
+			await (await chooser).setFiles({
+				name: `unreadable-previews.${generation}`,
+				mimeType: 'application/x-audacity-project',
+				buffer: await fixtureWithUnreadablePreviews(generation, samples),
+			});
+			await expect(editor.getByRole('status', { name: /Audacity project opened/ })).toBeVisible({ timeout: 30_000 });
+			await expect(editor).toHaveAttribute('data-clip-count', '1');
+			expect((await requestTypes(page)).filter((type) => type === 'open-file')).toHaveLength(1);
+
+			await page.evaluate(() => {
+				Object.defineProperty(globalThis, 'showSaveFilePicker', { configurable: true, value: undefined });
+			});
+			const [download] = await Promise.all([
+				page.waitForEvent('download', { timeout: 20_000 }),
+				chooseNestedCommandAction(page, editor, 'File', ['Export other', `Export ${generation.toUpperCase()}`]),
+			]);
+			const SQL = await initSqlJs();
+			const database = new SQL.Database(prepareAudacitySerializedDatabase(await downloadBytes(download)));
+			try {
+				const validate = generation === 'aup3' ? validateAup3Database : validateAup4Database;
+				expect(validate(database).references.distinctSampleBlockCount).toBe(1);
+				const [[format, pcm]] = database.exec('SELECT sampleformat, samples FROM sampleblocks')[0].values;
+				expect(decodeAudacitySampleBlock(pcm, format)).toEqual(Float32Array.from(samples));
+			} finally {
+				database.close();
+			}
+		});
+	}
+
 	test('cancels before staging, cleans up a failed publication, and permits export retry', async ({ page }) => {
 		test.setTimeout(60_000);
 		await installAup4BrowserProbe(page);
@@ -223,6 +267,18 @@ test.describe('Audacity project worker client workflows', () => {
 		expect(await page.evaluate(() => globalThis.__aup4BrowserProbe.pickerOptions)).toHaveLength(3);
 	});
 });
+
+async function fixtureWithUnreadablePreviews(generation, samples) {
+	const SQL = await initSqlJs();
+	const database = new SQL.Database(await createAup3Fixture({ SQL, tracks: [{ name: 'Audio', samples }] }));
+	try {
+		if (generation === 'aup4') upgradeAudacityProjectDatabase(database);
+		database.run("UPDATE sampleblocks SET summin = 'unreadable', summary256 = x'00'");
+		return Buffer.from(database.export());
+	} finally {
+		database.close();
+	}
+}
 
 async function fixtureWithUnreadableInactiveSnapshot(generation) {
 	const SQL = await initSqlJs();

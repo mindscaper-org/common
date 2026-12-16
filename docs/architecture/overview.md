@@ -396,8 +396,10 @@ when it fits. The original Audacity file still holds every omitted record.
 
 After validating the active Audacity document, normal import removes unreadable
 older snapshots from the private database and records the omission in the
-compatibility report. Browser AUP3 and AUP4 export use the download destination
-when the browser blocks the native save picker with `SecurityError`.
+compatibility report. Editing import reads the audio samples directly and builds
+waveform previews from them. Native export still validates its generated
+Audacity waveform summaries. Browser AUP3 and AUP4 export use the download
+destination when the browser blocks the native save picker with `SecurityError`.
 
 Soundscaper Scape recovery reads the owning-family document through the bounded
 archive reader, verifies its digest, and streams media verification before

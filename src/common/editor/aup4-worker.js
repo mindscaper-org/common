@@ -41,6 +41,11 @@ const DATABASE_DIRECTORY = 'kw-media/audio-editor/aup4';
 const VFS_NAME = 'kw-media-aup4';
 const INITIAL_POOL_CAPACITY = 12;
 const IMPORT_CHUNK_BYTES = 1024 * 1024;
+// Editing import reads PCM ranges directly and builds its own waveform previews.
+const IMPORT_VALIDATION_OPTIONS = {
+	...WORKER_VALIDATION_OPTIONS,
+	references: { ...WORKER_VALIDATION_OPTIONS.references, validateSampleSummaries: false },
+};
 const projects = new Map();
 const snapshots = createAup4SnapshotWrites({ requireWritableProject });
 const requestState = new Aup4WorkerRequestState();
@@ -250,12 +255,12 @@ async function openFile(args, context) {
 			? await (await import('./audacity-project-page-recovery.ts')).recoverAudacityProjectWithPages(entry.database, file, context) : null;
 		const recovered = recovery?.validation ?? null;
 		const migration = recovered ? { upgraded: false, validation: recovered }
-			: upgradeAudacityProjectDatabase(entry.database, WORKER_VALIDATION_OPTIONS);
+			: upgradeAudacityProjectDatabase(entry.database, IMPORT_VALIDATION_OPTIONS);
 		const cleanup = recovered ? null : discardExcludedAup4Metadata(entry.database, { activeSource: migration.validation.source });
 		entry.discardedCloudMetadata = cleanup ?? recovered.compatibilityReport.discardedCloudMetadata;
 		entry.omittedUnreadableDocuments = cleanup?.omittedUnreadableDocuments ?? 0;
 		const validation = cleanup?.discardedEntries
-			? validateAudacityProjectDatabase(entry.database, WORKER_VALIDATION_OPTIONS)
+			? validateAudacityProjectDatabase(entry.database, IMPORT_VALIDATION_OPTIONS)
 			: migration.validation;
 		entry.recoveredImportValidation = recovered ? validation : null;
 		entry.recoveryRead = recovery?.readSamples ?? null;
@@ -324,7 +329,7 @@ async function planImport(args, context) {
 		import('./aup4-worker-import-session.ts'), import('./aup4-import-sample-reader.ts'), import('./aup4-import-block-storage.ts'),
 	]);
 	const entry = requireProject(args.projectId);
-	const validation = entry.recoveredImportValidation ?? validateAudacityProjectDatabase(entry.database, WORKER_VALIDATION_OPTIONS);
+	const validation = entry.recoveredImportValidation ?? validateAudacityProjectDatabase(entry.database, IMPORT_VALIDATION_OPTIONS);
 	context.checkCancelled();
 	await entry.importSession?.close();
 	const decoded = await decodeAudacityProjectTree(validation.document.root, () => {

@@ -130,6 +130,12 @@ export function validateAup4References(database, root, options = {}) {
 	if (!root || root.name !== 'project') throw new Aup4Error('The Audacity document has no project root.', 'INVALID_PROJECT_XML');
 	const adapter = createAup4DatabaseAdapter(database);
 	const maxReferences = positiveInteger(options.maxBlockReferences, DEFAULT_MAX_BLOCK_REFERENCES);
+	const validateSampleSummaries = options.validateSampleSummaries !== false;
+	const summaryColumns = validateSampleSummaries ? ', summin, summax, sumrms, length(summary256), length(summary64k)' : '';
+	const sampleBlockSql = `
+		SELECT sampleformat, CASE WHEN typeof(samples) = 'blob' THEN length(samples) ELSE 0 END${summaryColumns}
+		FROM sampleblocks WHERE blockid = ? LIMIT 1
+	`;
 	const blockCache = new Map();
 	let sequenceCount = 0;
 	let blockReferenceCount = 0;
@@ -157,11 +163,7 @@ export function validateAup4References(database, root, options = {}) {
 			} else {
 				let block = blockCache.get(blockId);
 				if (!block) {
-					const row = adapter.rows(`
-						SELECT sampleformat, summin, summax, sumrms,
-						       length(summary256), length(summary64k), length(samples)
-						FROM sampleblocks WHERE blockid = ? LIMIT 1
-					`, [blockId])[0];
+					const row = adapter.rows(sampleBlockSql, [blockId])[0];
 					if (!row) {
 						if (!options.allowMissingSampleBlocks) throw new Aup4Error(`${profileName} sample block ${blockId} is missing.`, 'MISSING_SAMPLE_BLOCK');
 						const declaredLength = declaredLengthValue == null ? Number.NaN : Number(declaredLengthValue);
@@ -171,7 +173,7 @@ export function validateAup4References(database, root, options = {}) {
 						missingSampleBlockIds.add(blockId);
 						block = { sampleCount: declaredLength, sampleBytes: 0, missing: true };
 					} else {
-						block = validateSampleBlockRecord(blockId, row, profileName);
+						block = validateSampleBlockRecord(blockId, row, profileName, validateSampleSummaries);
 						sampleBytes += block.sampleBytes;
 					}
 					blockCache.set(blockId, block);
@@ -273,21 +275,23 @@ export function readSchemaObjects(adapter) {
 	`).map(([type, name, table, sql]) => ({ type, name, table, sql }));
 }
 
-function validateSampleBlockRecord(blockId, row, profileName = 'AUP4') {
+function validateSampleBlockRecord(blockId, row, profileName, validateSampleSummaries) {
 	const sampleformat = Number(row[0]);
 	const bytesPerSample = SAMPLE_BYTES[sampleformat];
 	if (!bytesPerSample) throw new Aup4Error(`${profileName} sample block ${blockId} uses an unsupported sample format.`, 'INVALID_SAMPLE_BLOCK');
-	if (![row[1], row[2], row[3]].every((value) => Number.isFinite(Number(value)))) {
-		throw new Aup4Error(`${profileName} sample block ${blockId} has invalid summary statistics.`, 'INVALID_SAMPLE_BLOCK');
-	}
-	const summary256Bytes = nonNegativeSqlInteger(row[4], blockId, 'summary256', profileName);
-	const summary64kBytes = nonNegativeSqlInteger(row[5], blockId, 'summary64k', profileName);
-	const sampleBytes = nonNegativeSqlInteger(row[6], blockId, 'samples', profileName);
+	const sampleBytes = nonNegativeSqlInteger(row[1], blockId, 'samples', profileName);
 	if (!sampleBytes || sampleBytes % bytesPerSample) throw new Aup4Error(`${profileName} sample block ${blockId} has misaligned sample data.`, 'INVALID_SAMPLE_BLOCK');
 	const sampleCount = sampleBytes / bytesPerSample;
-	const frames64k = Math.ceil(sampleCount / 65_536);
-	if (summary256Bytes !== frames64k * 256 * 3 * 4 || summary64kBytes !== frames64k * 3 * 4) {
-		throw new Aup4Error(`${profileName} sample block ${blockId} has invalid summary lengths.`, 'INVALID_SAMPLE_BLOCK');
+	if (validateSampleSummaries) {
+		if (![row[2], row[3], row[4]].every((value) => Number.isFinite(Number(value)))) {
+			throw new Aup4Error(`${profileName} sample block ${blockId} has invalid summary statistics.`, 'INVALID_SAMPLE_BLOCK');
+		}
+		const summary256Bytes = nonNegativeSqlInteger(row[5], blockId, 'summary256', profileName);
+		const summary64kBytes = nonNegativeSqlInteger(row[6], blockId, 'summary64k', profileName);
+		const frames64k = Math.ceil(sampleCount / 65_536);
+		if (summary256Bytes !== frames64k * 256 * 3 * 4 || summary64kBytes !== frames64k * 3 * 4) {
+			throw new Aup4Error(`${profileName} sample block ${blockId} has invalid summary lengths.`, 'INVALID_SAMPLE_BLOCK');
+		}
 	}
 	return { sampleCount, sampleBytes };
 }
