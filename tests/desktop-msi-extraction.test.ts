@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { planMsiPayload } from '../scripts/lib/desktop-msi-payload.ts';
 import { extractMsiApplication } from '../scripts/lib/desktop-msi-extraction.mjs';
+import { msiNsisMigrationAction } from '../scripts/lib/desktop-msi-project.ts';
 
 function fixture() {
 	return { cabinets: [{ cabinet: '#cab1.cab' }],
@@ -71,7 +72,7 @@ test('Linux reads MSI tables and embedded cabinets for the same installed-file a
 		Directory: table('Directory', 'Directory\tDirectory_Parent\tDefaultDir', 'APPLICATIONFOLDER\tProgramFiles64Folder\tSoundscaper'),
 		Component: table('Component', 'Component\tDirectory_', 'main\tAPPLICATIONFOLDER'),
 		Media: table('Media', 'Cabinet', '#cab1.cab'),
-		CustomAction: table('CustomAction', 'Action', 'RunCode'),
+		CustomAction: table('CustomAction', 'Action\tType\tSource\tTarget', 'RunCode\t3106\tSystem64Folder\tother.exe'),
 	};
 	const execute = async (command: string, args: readonly string[]) => {
 		if (command === 'msiinfo') {
@@ -92,7 +93,9 @@ test('Linux reads MSI tables and embedded cabinets for the same installed-file a
 	const dependencies = { execute, platform: 'linux' as const, extractStream };
 	await assert.rejects(extractMsiApplication(input, dependencies), /custom actions/u);
 	assert.deepEqual(cabinetNames, []);
-	delete tables.CustomAction;
+	const action = msiNsisMigrationAction('soundscaper');
+	tables.CustomAction = table('CustomAction', 'Action\tType\tSource\tTarget',
+		[action.name, action.type, action.source, action.target].join('\t'));
 	tables.Media = table('Media', 'Cabinet', 'external.cab');
 	await assert.rejects(extractMsiApplication(input, dependencies), /embedded cabinets/u);
 	assert.deepEqual(cabinetNames, []);

@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { link, mkdtemp } from 'node:fs/promises';
 import { dirname, extname, join } from 'node:path';
 import { calendarPackageVersion } from '../../src/common/release/release-packaging.ts';
@@ -22,14 +23,43 @@ export function prepareMsiProject(source: string, productId: string, version: st
 	if (!/<Product\b[^>]*\bVersion="[^"]+"/u.test(source)
 		|| !source.includes('<ComponentGroup Id="ProductComponents" Directory="APPLICATIONFOLDER">')
 		|| source.includes('ManagedInstallerRegistration')) throw new Error('Unexpected MSI project structure.');
-	const uninstallKey = nsisUninstallKey(`org.${productId}.desktop`);
-	const detection = `<Property Id="EXISTING_NSIS_INSTALLATION"><RegistrySearch Id="ExistingNsisInstallation" Root="HKLM" Key="Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\${uninstallKey}" Name="UninstallString" Type="raw" Win64="yes"/></Property>
-    <Condition Message="Uninstall the existing ${product} EXE installation before installing the managed MSI. Your projects and preferences will be preserved.">NOT EXISTING_NSIS_INSTALLATION</Condition>`;
-	return source.replace(/(<Product\b[^>]*\bVersion=")[^"]+("[^>]*>)/u, `$1${msiPackageVersion(version)}$2\n    ${detection}`)
+	const action = msiNsisMigrationAction(productId);
+	// Give interactive installs the standard progress, completion, and error dialogs.
+	const launch = `<UIRef Id="WixUI_Common"/>
+    <UI>
+      <TextStyle Id="WixUI_Font_Normal" FaceName="Tahoma" Size="8"/>
+      <TextStyle Id="WixUI_Font_Bigger" FaceName="Tahoma" Size="12"/>
+      <TextStyle Id="WixUI_Font_Title" FaceName="Tahoma" Size="9" Bold="yes"/>
+      <Property Id="DefaultUIFont" Value="WixUI_Font_Normal"/>
+      <DialogRef Id="ErrorDlg"/>
+      <DialogRef Id="FatalError"/>
+      <DialogRef Id="UserExit"/>
+      <DialogRef Id="ExitDialog"/>
+      <DialogRef Id="FilesInUse"/>
+      <DialogRef Id="ProgressDlg"/>
+      <Publish Dialog="ExitDialog" Control="Finish" Event="EndDialog" Value="Return">1</Publish>
+    </UI>
+    <Property Id="REINSTALLMODE" Value="amus"/>
+    <DirectoryRef Id="TARGETDIR"><Directory Id="System64Folder"/></DirectoryRef>
+    <CustomAction Id="${action.name}" Directory="${action.source}" ExeCommand="${action.target.replaceAll('"', '&quot;')}" Execute="deferred" Impersonate="no" Return="check"/>
+    <InstallExecuteSequence><Custom Action="${action.name}" Before="InstallFiles">NOT Installed</Custom></InstallExecuteSequence>`;
+	return source.replace(/(<Product\b[^>]*\bVersion=")[^"]+("[^>]*>)/u, `$1${msiPackageVersion(version)}$2\n    ${launch}`)
 		.replace('<ComponentGroup Id="ProductComponents" Directory="APPLICATIONFOLDER">', `<ComponentGroup Id="ProductComponents" Directory="APPLICATIONFOLDER">
       <Component Id="ManagedInstallerRegistration" Guid="*" Win64="yes">
         <RegistryValue Root="HKLM" Key="Software\\Mindscaper\\${product}\\Installation" Name="ManagedByWindowsInstaller" Type="integer" Value="1" KeyPath="yes"/>
       </Component>`);
+}
+
+/** Exact read-only package-audit authority for the deferred 64-bit migration. */
+export function msiNsisMigrationAction(productId: string) {
+	const product = productId === 'soundscaper' ? 'Soundscaper' : productId === 'framescaper' ? 'Framescaper' : null;
+	if (product === null) throw new TypeError('MSI migration requires a supported product.');
+	const script = readFileSync(new URL('../windows-msi-retire-nsis.ps1', import.meta.url), 'utf8')
+		.replaceAll('\r\n', '\n').replace('__SCAPE_NSIS_PRODUCT__', product)
+		.replace('__SCAPE_NSIS_GUID__', nsisUninstallKey(`org.${productId}.desktop`));
+	const encoded = Buffer.from(script, 'utf16le').toString('base64');
+	return Object.freeze({ name: 'RetireLegacyNsis', type: '3106', source: 'System64Folder',
+		target: `"[System64Folder]WindowsPowerShell\\v1.0\\powershell.exe" -NoLogo -NoProfile -NonInteractive -EncodedCommand ${encoded}` });
 }
 
 /** Keep WiX's legacy binder paths short without changing the files in the installed tree. */

@@ -22,10 +22,11 @@ self-updates, including manual checks and installers staged by an earlier EXE
 installation. Preferences and projects are preserved on uninstall. Policies are
 owned by Group Policy and remain independent of the application installer.
 
-The MSI refuses an existing per-machine NSIS installation. Uninstall that EXE
-installation before deploying the MSI; its uninstaller preserves user data.
-The EXE also refuses an MSI-owned installation. Keep update deployment within
-one installer family.
+Either installer can replace a per-machine installation of the same product.
+The MSI removes the registered EXE after elevation and then installs to its
+standard location. The EXE asks Windows Installer to remove the previous MSI
+before it copies the new application. The incoming installer takes ownership of
+future updates. Projects and preferences are preserved during both transitions.
 
 Both Windows x64 and ARM64 payloads retain the same application resources,
 native capabilities and GPU runtime requirements as the other desktop packages.
@@ -133,10 +134,11 @@ node scripts/generate-windows-policy-templates.mjs --check
 
 Package audits open MSI databases read-only, extract embedded cabinets, reconstruct
 File/Component/Directory table paths, and verify the existing installed-content
-manifest. They do not run an administrative installation or custom actions.
+manifest. The audit checks the exact migration action without executing it.
 Windows CI additionally runs `scripts/test-windows-msi.ps1` against each packaged
 product/architecture to exercise installation, repair, removal, installed
-templates and user-data preservation on disposable runners. MSI signing checks
+templates and user-data preservation on disposable runners. Soundscaper's RC
+workflow also exercises EXE-to-MSI and MSI-to-EXE replacement. MSI signing checks
 and public checksums cover the new artifacts alongside the EXE.
 
 Before a first enterprise release, qualify successive-version upgrades,

@@ -6,6 +6,7 @@
 !include MUI2.nsh
 
 !ifndef BUILD_UNINSTALLER
+!include "${__FILEDIR__}\windows-installer-migration.nsh"
 Var ffmpegCheckbox
 Var ffmpegSelected
 Var ffmpegEventName
@@ -13,14 +14,6 @@ Var ffmpegSuccessEvent
 Var ffmpegFailureEvent
 
 !macro customInit
-	SetRegView 64
-	ReadRegDWORD $0 HKLM "Software\Mindscaper\${PRODUCT_NAME}\Installation" "ManagedByWindowsInstaller"
-	${If} $0 == 1
-		IfSilent +2
-		MessageBox MB_OK|MB_ICONSTOP "${PRODUCT_NAME} is managed by Windows Installer. Use the MSI package to update it."
-		SetErrorLevel 1638
-		Quit
-	${EndIf}
 	StrCpy $ffmpegSelected ${BST_UNCHECKED}
 !macroend
 
@@ -31,6 +24,7 @@ Var ffmpegFailureEvent
 ; electron-builder registers the StdUtils plug-in directory asynchronously while
 ; assembling its header. Compile function bodies only after that header is done.
 !macro customHeader
+!insertmacro scapeInstallerMigrationFunctions
 Function FfmpegPageCreate
 	${If} ${Silent}
 		Abort

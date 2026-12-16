@@ -34,6 +34,17 @@ test('the generated WiX project registers MSI ownership without changing applica
 	assert.throws(() => prepareMsiProject('<invalid/>', 'soundscaper', 'Soundscaper.2026.Nov.11.a'), /project/u);
 });
 
+test('MSI replacement runs the EXE migration after elevation and before installing new files', () => {
+	for (const product of ['Soundscaper', 'Framescaper']) {
+		const input = `<Product Name="${product}" Version="2026.1111.2.0"><ComponentGroup Id="ProductComponents" Directory="APPLICATIONFOLDER"></ComponentGroup></Product>`;
+		const output = prepareMsiProject(input, product.toLowerCase(), `${product}-rc.2026.Nov.11.a`);
+		assert.match(output, /<DialogRef Id="ErrorDlg"\/>/u);
+		assert.match(output, /<CustomAction Id="RetireLegacyNsis" Directory="System64Folder" ExeCommand="[^"]+ -EncodedCommand [A-Za-z0-9+/=]+" Execute="deferred" Impersonate="no" Return="check"\/>/u);
+		assert.match(output, /<Custom Action="RetireLegacyNsis" Before="InstallFiles">NOT Installed<\/Custom>/u);
+		assert.doesNotMatch(output, /<Condition[^\n]+EXE installation|\bLIMITUI\b/u);
+	}
+});
+
 test('WiX binds long source paths from short aliases while retaining installed names', async context => {
 	const root = await mkdtemp(join(tmpdir(), 'desktop-msi-source-'));
 	context.after(() => rm(root, { recursive: true, force: true }));
@@ -62,6 +73,8 @@ test('each product ships silent per-machine MSI configuration and policy templat
 			{ cwd: new URL('..', import.meta.url), env: { ...process.env, SCAPE_PRODUCT: product, SCAPE_MAC_SIGNING: 'false', SCAPE_WIN_SIGNING: 'none' }, encoding: 'utf8' }));
 		assert.ok(config.win.target.includes('msi'));
 		assert.equal(config.msi.perMachine, true);
+		assert.equal(config.msi.oneClick, true);
+		assert.deepEqual(config.msi.additionalLightArgs, ['-ext', 'WixUIExtension']);
 		assert.equal(config.msi.runAfterFinish, false);
 		assert.ok(config.msi.upgradeCode);
 		assert.equal(config.msiProjectCreated, './scripts/desktop-msi-project.mjs');

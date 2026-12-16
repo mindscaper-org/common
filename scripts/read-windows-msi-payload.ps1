@@ -27,9 +27,9 @@ function Read-Rows($sql, $names) {
 }
 try {
     $tables = Read-Rows 'SELECT `Name` FROM `_Tables`' @('name')
+    $actions = @()
     if ($tables.name -contains 'CustomAction') {
-        $actions = Read-Rows 'SELECT `Action` FROM `CustomAction`' @('name')
-        if ($actions.Count -gt 0) { throw 'Managed MSI packages must not contain custom actions' }
+        $actions = Read-Rows 'SELECT `Action`, `Type`, `Source`, `Target` FROM `CustomAction`' @('name', 'type', 'source', 'target')
     }
     $files = Read-Rows 'SELECT `File`, `Component_`, `FileName`, `FileSize` FROM `File`' @('id', 'component', 'name', 'size')
     $directories = Read-Rows 'SELECT `Directory`, `Directory_Parent`, `DefaultDir` FROM `Directory`' @('id', 'parent', 'name')
@@ -63,7 +63,7 @@ try {
         } finally { [void]$view.Close(); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($view) }
         $index++
     }
-    @{ files = $files; directories = $directories; components = $components; cabinets = $cabinets } | ConvertTo-Json -Compress -Depth 6
+    @{ files = $files; directories = $directories; components = $components; cabinets = $cabinets; actions = $actions } | ConvertTo-Json -Compress -Depth 6
 } finally {
     [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($database)
     [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($installer)

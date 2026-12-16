@@ -7,6 +7,7 @@ import { pipeline } from 'node:stream/promises';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { planMsiPayload } from './desktop-msi-payload.ts';
+import { msiNsisMigrationAction } from './desktop-msi-project.ts';
 
 const executeFile = promisify(execFile);
 const MAXIMUM_CABINET_BYTES = 8 * 1024 ** 3;
@@ -24,6 +25,11 @@ export async function extractMsiApplication({ artifact, extractedRoot, sevenZip,
 	const cabinets = `${extractedRoot}-cabinets`;
 	const rawRoot = `${extractedRoot}-cabinet-files`;
 	const metadata = await readMsiProjection({ artifact, cabinets, platform, execute });
+	const actions = metadata.actions ?? [];
+	if (actions.length !== 0 && (actions.length !== 1 || Object.entries(msiNsisMigrationAction(productId))
+		.some(([key, value]) => actions[0]?.[key] !== value))) {
+		throw new Error('Managed MSI packages contain unsupported custom actions.');
+	}
 	const plan = planMsiPayload(metadata, productId === 'soundscaper' ? 'Soundscaper' : productId === 'framescaper' ? 'Framescaper' : '');
 	if (platform === 'linux') {
 		const extractStream = dependencies.extractStream ?? extractMsiStream;
@@ -74,10 +80,8 @@ async function readMsiProjection({ artifact, cabinets, platform, execute }) {
 	};
 	const { stdout } = await execute('msiinfo', ['tables', artifact], OPTIONS);
 	const actions = stdout.split(/\r?\n/u).find(name => /^CustomAction$/iu.test(name));
-	if (actions && (await readTable(actions, { name: 'Action' })).length > 0) {
-		throw new Error('Managed MSI packages must not contain custom actions.');
-	}
 	return {
+		actions: actions ? await readTable(actions, { name: 'Action', type: 'Type', source: 'Source', target: 'Target' }) : [],
 		files: await readTable('File', { id: 'File', component: 'Component_', name: 'FileName', size: 'FileSize' }),
 		directories: await readTable('Directory', { id: 'Directory', parent: 'Directory_Parent', name: 'DefaultDir' }),
 		components: await readTable('Component', { id: 'Component', directory: 'Directory_' }),

@@ -113,6 +113,7 @@ if (process.env.SCAPE_PRODUCT === 'lightscaper') {
 		msi: {
 			perMachine: true,
 			oneClick: true,
+			additionalLightArgs: ['-ext', 'WixUIExtension'],
 			runAfterFinish: false,
 			createDesktopShortcut: false,
 			createStartMenuShortcut: true,
