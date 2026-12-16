@@ -13,7 +13,7 @@ export default function EffectPresetMenuPortal({ target, children }: {
 	readonly children: ReactNode;
 }) {
 	const { theme } = useTheme();
-	const { decoration } = useEditorSkin();
+	const { skin } = useEditorSkin();
 	const themeVariables = useAudioEditorThemeVariables();
 	const [direction, setDirection] = useState(() => directionFor(target));
 	// The editor's direction can change in the same commit as the preview copy.
@@ -24,12 +24,11 @@ export default function EffectPresetMenuPortal({ target, children }: {
 	const style = {
 		...themeVariables,
 		display: 'contents',
-		fontFamily: decoration === 'default' ? 'Inter, sans-serif' : 'var(--editor-skin-font)',
-		'--accent': theme.accent.primary,
+		fontFamily: skin === 'default' || skin === 'high-contrast' ? 'Inter, sans-serif' : 'var(--editor-skin-font)',
 		'--focus-color': theme.border.focus,
 	} as CSSProperties;
 	return createPortal(<div className="audio-editor-effect-preset-menu-layer" dir={direction}
-		data-editor-skin={decoration} style={style}>{children}</div>, target.ownerDocument.body);
+		data-editor-skin={skin} style={style}>{children}</div>, target.ownerDocument.body);
 }
 
 function directionFor(target: HTMLElement | null): string {

@@ -23,13 +23,14 @@ for (const skin of ['default', 'sakura', 'lilac', 'techno'] as const) {
 		assert.ok(svg.includes('viewBox="0 0 88 64"'));
 	});
 }
-test('the high contrast skin previews black and white in both modes', () => {
+test('the high contrast preview uses the same palette as the live editor', () => {
 	for (const mode of ['light', 'dark'] as const) {
 		const svg = decodeURIComponent(appearancePreview('high-contrast', mode).split(',')[1]!);
+		const theme = resolveSkinTheme('high-contrast', mode);
 		assert.deepEqual(previewColors(svg), {
-			background: mode === 'dark' ? '#000' : '#fff',
-			text: mode === 'dark' ? '#fff' : '#000',
-			accent: mode === 'dark' ? '#fff' : '#000',
+			background: theme.background.surface.default,
+			text: theme.foreground.text.primary,
+			accent: theme.background.control.button.primary.idle,
 		});
 		assert.notEqual(appearancePreview('high-contrast', mode), appearancePreview('default', mode));
 	}

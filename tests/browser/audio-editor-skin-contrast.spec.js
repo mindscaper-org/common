@@ -79,7 +79,7 @@ for (const product of ['soundscaper', 'framescaper']) {
 		registerAudioEditorHooks();
 		const path = product === 'soundscaper' ? '/embed/en/' : '/framescaper/embed/en/';
 		for (const mode of ['Light', 'Dark']) {
-			test(`high-contrast/${mode} keeps track headings, labels, rulers and meters readable`, async ({ page }, testInfo) => {
+			test(`high-contrast/${mode} recolors editor controls, menus, dialogs and the timeline`, async ({ page }, testInfo) => {
 				const editor = await bootEditor(page, path);
 				await importFiles(editor, [monoTone]);
 				await chooseCommandAction(page, editor, 'Edit', 'Add label');
@@ -89,7 +89,26 @@ for (const product of ['soundscaper', 'framescaper']) {
 				await dialog.getByRole('button', { name: 'High-contrast theme', exact: true }).click();
 				await expect(editor).toHaveAttribute('data-editor-skin', 'high-contrast');
 				await expect(page.locator('html')).toHaveAttribute('data-theme', mode.toLowerCase());
+				const dark = mode === 'Dark';
+				const surface = dark ? 'rgb(0, 0, 0)' : 'rgb(255, 255, 255)';
+				const stroke = dark ? 'rgb(255, 255, 255)' : 'rgb(0, 0, 0)';
+				const text = dark ? 'rgb(255, 253, 0)' : 'rgb(34, 0, 120)';
+				await expect(dialog).toHaveCSS('background-color', surface);
+				await expect(dialog.getByRole('tab', { name: /Appearance$/u })).toHaveCSS('color', text);
 				await dialog.getByRole('button', { name: 'Close', exact: true }).last().click();
+				const play = editor.getByRole('button', { name: 'Play', exact: true });
+				await expect(play).toHaveCSS('background-color', surface);
+				await expect(play).toHaveCSS('box-shadow', `${stroke} 0px 0px 0px 1px inset`);
+				const playhead = editor.getByRole('button', { name: 'Playhead: Format', exact: true });
+				await expect(playhead).toHaveCSS('background-color', surface);
+				await expect(playhead.locator('.icon')).toHaveCSS('color', text);
+				const edit = editor.getByRole('menubar', { name: 'Application menu' }).getByRole('menuitem', { name: 'Edit', exact: true });
+				await edit.click();
+				const menu = page.getByRole('menu', { name: 'Edit', exact: true });
+				await expect(menu).toHaveCSS('background-color', surface);
+				await expect(menu).toHaveCSS('border-top-color', stroke);
+				await expect(menu.getByRole('menuitem', { name: /^Preferences\b/u })).toHaveCSS('color', text);
+				await page.keyboard.press('Escape');
 				await contrast(editor.locator('.audio-editor-ruler-corner'));
 				await contrast(editor.locator('.audio-editor-label-track-title [data-track-name]'));
 				// Framescaper exposes playback metering; Soundscaper also has recording metering.

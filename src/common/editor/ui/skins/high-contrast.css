@@ -1,0 +1,93 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+
+/* Inset strokes give individual controls an edge without changing sizing. */
+#kw-audio-editor-design-system[data-editor-skin='high-contrast'] :is(
+	.button, .transport-button, .tool-button, .toggle-tool-button, .toggle-button,
+	.application-header__menu-item, .project-toolbar__menu-item
+) {
+	box-shadow: inset 0 0 0 1px var(--line);
+}
+
+#kw-audio-editor-design-system[data-editor-skin='high-contrast'] :is(
+	.kw-audio-editor__timecode-format-control, .timecode:not(.kw-audio-editor__timecode-format-control *),
+	.bpm-stepper, .time-signature-selector
+) {
+	position: relative;
+}
+
+#kw-audio-editor-design-system[data-editor-skin='high-contrast'] :is(
+	.kw-audio-editor__timecode-format-control, .timecode:not(.kw-audio-editor__timecode-format-control *),
+	.bpm-stepper, .time-signature-selector
+)::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border: 1px solid var(--line);
+	border-radius: inherit;
+	pointer-events: none;
+}
+
+#kw-audio-editor-design-system[data-editor-skin='high-contrast'] :is(
+	.timecode__display, .timecode__free-text, .timecode__format-button,
+	.bpm-stepper__display, .bpm-stepper__arrows,
+	.time-signature-selector__display, .time-signature-selector__caret
+) {
+	--timecode-bg: var(--skin-timecode-bg);
+	--timecode-text: var(--text);
+	--timecode-hover: var(--skin-timecode-hover);
+	--timecode-unit-bg: var(--skin-timecode-bg);
+	--timecode-unit-text: var(--text);
+	--timecode-unit-hover-bg: var(--skin-timecode-hover);
+	--timecode-unit-hover-text: var(--text);
+}
+
+#kw-audio-editor-design-system[data-editor-skin='high-contrast'] .timecode-digit--active {
+	background: var(--skin-timecode-active);
+	color: var(--text);
+}
+
+#kw-audio-editor-design-system[data-editor-skin='high-contrast'] .timecode__format-button {
+	color: var(--text);
+	box-shadow: inset 1px 0 var(--line);
+}
+
+#kw-audio-editor-design-system[data-editor-skin='high-contrast'] .timecode__format-button > .icon {
+	/* The timecode's dark variant sets the caret color inline. */
+	color: var(--text) !important;
+}
+
+#kw-audio-editor-design-system[data-editor-skin='high-contrast'] :is(
+	.menu__item, .context-menu-item
+) {
+	box-shadow: inset 0 -1px var(--line);
+}
+
+#kw-audio-editor-design-system[data-editor-skin='high-contrast'] .audio-editor-vertical-ruler .vertical-ruler__label {
+	--ruler-text-primary: var(--text);
+	--ruler-text-secondary: var(--text);
+}
+
+#kw-audio-editor-design-system[data-editor-skin='high-contrast'] .vertical-ruler__tick-mark {
+	background-color: var(--text);
+}
+
+#kw-audio-editor-design-system[data-editor-skin='high-contrast'] .audio-editor-video-track-controls {
+	color: var(--text);
+}
+
+#kw-audio-editor-design-system[data-editor-skin='high-contrast'] :is(.kw-audio-editor__playback-meter-channel, .track-meter) {
+	background: var(--meter-track-bg);
+	box-shadow: inset 0 0 0 1px var(--line);
+}
+
+body[data-editor-skin='high-contrast'] .tooltip__content {
+	background: var(--editor-tooltip-bg);
+	color: var(--editor-tooltip-text);
+	border-color: var(--editor-tooltip-border);
+	box-shadow: none;
+}
+
+body[data-editor-skin='high-contrast'] .tooltip__arrow path {
+	fill: var(--editor-tooltip-bg);
+	stroke: var(--editor-tooltip-border);
+}

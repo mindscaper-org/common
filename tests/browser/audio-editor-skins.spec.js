@@ -93,7 +93,7 @@ for (const product of ['soundscaper', 'framescaper']) {
 					await expect(editor).toHaveAttribute('data-editor-skin', name === 'High-contrast theme' ? 'high-contrast' : name.toLowerCase());
 					if (name === 'High-contrast theme') {
 						await expect(editor).toHaveCSS('--bg', mode === 'Dark' ? '#000000' : '#ffffff');
-						await expect(editor).toHaveCSS('--text', mode === 'Dark' ? '#ffffff' : '#000000');
+						await expect(editor).toHaveCSS('--text', mode === 'Dark' ? '#fffd00' : '#220078');
 					}
 					await expect(editor).toHaveAttribute('data-workspace-preset', workspace);
 					await assertNoSeriousAxeViolations(page, '.editor-skin-preferences');

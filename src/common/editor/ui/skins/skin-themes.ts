@@ -3,6 +3,8 @@ import { darkTheme } from '../../../../../vendor/audacity-design-system/tokens/s
 import { lightTheme } from '../../../../../vendor/audacity-design-system/tokens/src/themes/light.v2.ts';
 import type { ThemeTokens } from '@audacity-ui/tokens';
 import type { SkinId } from '../../skin-preferences.ts';
+import { mixOpaqueHexColors as mix } from '../theme-contrast.ts';
+import { createHighContrastTheme } from './high-contrast-theme.ts';
 
 export type SkinMode = 'light' | 'dark';
 interface Palette {
@@ -50,15 +52,6 @@ export const SKINS: Record<Exclude<SkinId, 'default' | 'high-contrast'>, SkinDef
 
 const CLIP_TINTS = { sakura: '#ffd3e4', lilac: '#d7c6f2', techno: '#8bd5ff', retro: RETRO_CLIP };
 
-/** Mix opaque hex colors, retaining concrete tokens usable by canvas renderers. */
-function mix(first: string, second: string, weight: number): string {
-	return `#${[1, 3, 5].map((offset) => {
-		const a = Number.parseInt(first.slice(offset, offset + 2), 16);
-		const b = Number.parseInt(second.slice(offset, offset + 2), 16);
-		return Math.round(a * (1 - weight) + b * weight).toString(16).padStart(2, '0');
-	}).join('')}`;
-}
-
 function mapColors<Value>(value: Value, replacements: ReadonlyMap<string, string>): Value {
 	if (typeof value === 'string') return (replacements.get(value.toLowerCase()) ?? value) as Value;
 	if (value && typeof value === 'object') {
@@ -68,10 +61,15 @@ function mapColors<Value>(value: Value, replacements: ReadonlyMap<string, string
 }
 
 const cache = new Map<string, ThemeTokens>();
+const highContrastThemes = {
+	light: createHighContrastTheme(lightTheme, false),
+	dark: createHighContrastTheme(darkTheme, true),
+};
 
 export function resolveSkinTheme(skin: SkinId, mode: SkinMode): ThemeTokens {
 	const base = mode === 'dark' ? darkTheme : lightTheme;
-	if (skin === 'default' || skin === 'high-contrast') return base;
+	if (skin === 'default') return base;
+	if (skin === 'high-contrast') return highContrastThemes[mode];
 	const key = `${skin}/${mode}`;
 	const cached = cache.get(key);
 	if (cached) return cached;

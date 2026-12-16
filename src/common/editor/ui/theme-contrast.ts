@@ -8,6 +8,15 @@
 
 const AA_TEXT_CONTRAST = 4.5;
 
+/** Mix six-digit hex colors into a solid sRGB color for canvas and CSS. */
+export function mixOpaqueHexColors(first: string, second: string, weight: number): string {
+	return `#${[1, 3, 5].map((offset) => {
+		const a = Number.parseInt(first.slice(offset, offset + 2), 16);
+		const b = Number.parseInt(second.slice(offset, offset + 2), 16);
+		return Math.round(a * (1 - weight) + b * weight).toString(16).padStart(2, '0');
+	}).join('')}`;
+}
+
 function channelLuminance(channel: number): number {
 	const value = channel / 255;
 	return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;

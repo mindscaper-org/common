@@ -15,14 +15,13 @@ const noSubscribe = () => () => undefined;
 const noPreview = () => null;
 interface SkinContextValue {
 	skin: SkinId;
-	decoration: SkinId;
 	mode: SkinMode;
 	preview: SkinId | null;
 	end: () => void;
 	adopt: (skin: SkinId, persist: (skin: SkinId) => unknown) => Promise<void>;
 }
 const SkinContext = createContext<SkinContextValue>({
-	skin: 'default', decoration: 'default', mode: 'light', preview: null,
+	skin: 'default', mode: 'light', preview: null,
 	end: () => undefined,
 	adopt: async (skin, persist) => { await persist(skin); },
 });
@@ -38,19 +37,32 @@ export function EditorSkinProvider({ controller, mode, children }: {
 	const runtime = useMemo(() => createSkinPreview(controller && typeof window !== 'undefined' ? window : undefined), [controller]);
 	const preview = useSyncExternalStore(runtime.subscribe, runtime.getSnapshot, noPreview);
 	const skin = preview ?? normalizeSkin(appearance?.skin);
-	const decoration = skin === 'high-contrast' ? 'default' : skin;
 	const theme = resolveSkinTheme(skin, mode);
-	const value = useMemo(() => ({ skin, decoration, mode, preview, end: runtime.end, adopt: runtime.adopt }), [skin, decoration, mode, preview, runtime]);
+	const value = useMemo(() => ({ skin, mode, preview, end: runtime.end, adopt: runtime.adopt }), [skin, mode, preview, runtime]);
 	useEffect(() => {
 		if (!controller) return;
 		const body = document.body;
 		const previous = body.dataset.editorSkin;
-		body.dataset.editorSkin = decoration;
+		body.dataset.editorSkin = skin;
 		return () => {
 			if (previous === undefined) delete body.dataset.editorSkin;
 			else body.dataset.editorSkin = previous;
 		};
-	}, [controller, decoration]);
+	}, [controller, skin]);
+	useEffect(() => {
+		if (!controller || skin !== 'high-contrast') return;
+		const { style } = document.body;
+		const colors = {
+			'--editor-tooltip-bg': theme.overlay.tooltip,
+			'--editor-tooltip-text': theme.overlay.tooltipText,
+			'--editor-tooltip-border': theme.border.default,
+		};
+		const previous = Object.keys(colors).map((name) => [name, style.getPropertyValue(name)] as const);
+		for (const [name, color] of Object.entries(colors)) style.setProperty(name, color);
+		return () => {
+			for (const [name, color] of previous) style.setProperty(name, color);
+		};
+	}, [controller, skin, theme]);
 	return <SkinContext.Provider value={value}>
 		<ThemeProvider theme={theme}>{children}</ThemeProvider>
 	</SkinContext.Provider>;

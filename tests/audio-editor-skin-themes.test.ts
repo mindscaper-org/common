@@ -6,7 +6,7 @@ import { SKIN_IDS } from '../src/common/editor/skin-preferences.ts';
 import { resolveSkinTheme } from '../src/common/editor/ui/skins/skin-themes.ts';
 import { wcagContrastRatio } from '../src/common/editor/ui/theme-contrast.ts';
 
-test('Default and high contrast skins use the original theme objects without mutation', () => {
+test('resolving skins preserves the original light and dark themes', () => {
 	const before = JSON.stringify([lightTheme, darkTheme]);
 	for (const mode of ['light', 'dark'] as const) {
 		const original = mode === 'dark' ? darkTheme : lightTheme;
@@ -14,9 +14,36 @@ test('Default and high contrast skins use the original theme objects without mut
 		for (const skin of SKIN_IDS) {
 			resolveSkinTheme(skin, mode);
 		}
-		assert.equal(resolveSkinTheme('high-contrast', mode), original);
 	}
 	assert.equal(JSON.stringify([lightTheme, darkTheme]), before);
+});
+
+for (const mode of ['light', 'dark'] as const) test(`High contrast/${mode} uses the Audacity application palette throughout the editor`, () => {
+	const theme = resolveSkinTheme('high-contrast', mode);
+	const dark = mode === 'dark';
+	const surface = dark ? '#000000' : '#ffffff';
+	const stroke = dark ? '#ffffff' : '#000000';
+	const text = dark ? '#fffd00' : '#220078';
+	const { background, foreground, border, accent, audio } = theme;
+	for (const color of [
+		background.toolbar, background.menu.background, background.dialog.body,
+		background.canvas.default, background.panel.timeline, background.trackHeader.idle,
+		background.control.timecode.idle, background.control.meter.background,
+		background.control.button.secondary.idle, background.table.header.background,
+	]) assert.equal(color, surface);
+	for (const color of [foreground.text.primary, foreground.text.secondary, foreground.icon.primary, audio.timeline.text]) {
+		assert.equal(color, text);
+	}
+	for (const color of [border.default, border.divider, border.input.idle, border.control.checkbox]) {
+		assert.equal(color, stroke);
+	}
+	assert.equal(accent.primary, dark ? '#2e4ce5' : '#00d87d');
+	assert.equal(background.trackHeader.selected, dark ? '#3d2a00' : '#ffe8b8');
+	assert.equal(audio.clip.blue.header, '#66a3ff');
+	assert.equal(audio.clip.blue.timeSelectionBody, '#b0d4ff');
+	for (const fill of Object.values(background.control.button.primary).slice(0, 3)) {
+		assert.ok(wcagContrastRatio(text, fill) >= 4.5, `${mode} primary button on ${fill}`);
+	}
 });
 
 test('every decorative skin has readable text, button states and distinct clip identities', () => {

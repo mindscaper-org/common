@@ -42,8 +42,8 @@ export function TimelineRulerCanvas({
 	viewportWidth,
 }) {
 	const { theme } = useTheme();
-	const { decoration } = useEditorSkin();
-	const skinTheme = decoration === 'sakura' ? theme : null;
+	const { skin } = useEditorSkin();
+	const skinTheme = skin === 'sakura' || skin === 'high-contrast' ? theme : null;
 	const hasLoopRegion = displayedLoop.endFrame > displayedLoop.startFrame;
 	const shared = {
 		mappedTicks,

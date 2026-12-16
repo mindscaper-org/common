@@ -16,7 +16,7 @@ export function useAudioEditorThemeVariables() {
 	const { mode, skin } = useEditorSkin();
 
 	return useMemo(() => ({
-		'--accent': theme.accent.primary,
+		'--accent': skin === 'high-contrast' ? theme.border.focus : theme.accent.primary,
 		'--accent-strong': skin === 'retro' ? theme.accent.primary : theme.background.control.button.primary.active,
 		'--accent-soft': theme.semantic.info.backgroundSubtle,
 		'--bg': theme.background.surface.default,
@@ -24,12 +24,10 @@ export function useAudioEditorThemeVariables() {
 		'--control': theme.background.control.input.idle,
 		'--skin-timecode-bg': theme.background.control.timecode.idle,
 		'--skin-timecode-hover': theme.background.control.timecode.hover,
+		'--skin-timecode-active': theme.background.control.timecode.active,
 		'--text': theme.foreground.text.primary,
 		'--primary-button-bg': theme.background.control.button.primary.idle,
 		'--primary-button-hover': theme.background.control.button.primary.hover,
-		// Both themes paint the primary button a light blue, so the readable
-		// label is the dark one in both — the body token in light, the inverse
-		// token in dark. Naming either outright fails the other theme's scan.
 		'--primary-button-text': readablePrimaryButtonText(theme),
 		'--muted': theme.foreground.text.secondary,
 		'--line': theme.border.onSurface,
@@ -37,7 +35,7 @@ export function useAudioEditorThemeVariables() {
 		'--stage': theme.background.canvas.default,
 		'--stage-raised': theme.background.surface.inset,
 		'--stage-hover': theme.background.surface.hover,
-		'--stage-line': theme.background.canvas.grid.major,
+		'--stage-line': skin === 'high-contrast' ? theme.border.divider : theme.background.canvas.grid.major,
 		'--stage-grid-major': theme.background.canvas.grid.major,
 		'--stage-grid-minor': theme.background.canvas.grid.minor,
 		'--stage-text': theme.foreground.text.contrastPrimary,
@@ -60,17 +58,7 @@ export function useAudioEditorThemeVariables() {
 		// every dialog footer light regardless of theme.
 		'--background-surface-bg-surface-primary-idle': theme.background.surface.default,
 		'--stroke-main-stroke-primary': theme.border.default,
-		...(skin === 'high-contrast' ? {
-			'--accent': mode === 'dark' ? '#ffffff' : '#000000',
-			'--line': mode === 'dark' ? '#ffffff' : '#000000',
-			'--bg': mode === 'dark' ? '#000000' : '#ffffff',
-			'--panel': mode === 'dark' ? '#000000' : '#ffffff',
-			'--control': mode === 'dark' ? '#000000' : '#ffffff',
-			'--text': mode === 'dark' ? '#ffffff' : '#000000',
-			'--muted': mode === 'dark' ? '#eeeeee' : '#222222',
-			'--stage': '#000000',
-			'--stage-raised': mode === 'dark' ? '#000000' : '#ffffff',
-		} : {}),
+		...(skin === 'high-contrast' ? { '--meter-track-bg': theme.background.control.meter.background } : {}),
 		colorScheme: mode,
 	}), [theme, mode, skin]);
 }

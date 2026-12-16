@@ -39,8 +39,8 @@ export function AudacityWaveformCanvases({
 		paintedCanvases.current.clear();
 	}, []);
 	const { theme } = useTheme();
-	const { skin, decoration, mode } = useEditorSkin();
-	const themeDrawKey = `${skin}|${decoration}|${mode}|${theme.background.canvas.default}|${theme.foreground.text.primary}`;
+	const { skin, mode } = useEditorSkin();
+	const themeDrawKey = `${skin}|${mode}|${theme.background.canvas.default}|${theme.foreground.text.primary}`;
 	const {
 		scale,
 		minFreq,
