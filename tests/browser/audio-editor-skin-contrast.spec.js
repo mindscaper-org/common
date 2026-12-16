@@ -99,6 +99,7 @@ for (const product of ['soundscaper', 'framescaper']) {
 				const play = editor.getByRole('button', { name: 'Play', exact: true });
 				await expect(play).toHaveCSS('background-color', surface);
 				await expect(play).toHaveCSS('box-shadow', `${stroke} 0px 0px 0px 1px inset`);
+				await expect(play.locator('.icon')).toHaveCSS('color', 'rgb(24, 169, 153)');
 				const playhead = editor.getByRole('button', { name: 'Playhead: Format', exact: true });
 				await expect(playhead).toHaveCSS('background-color', surface);
 				await expect(playhead.locator('.icon')).toHaveCSS('color', text);
