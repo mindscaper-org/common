@@ -2,12 +2,14 @@
 
 
 import { ToggleToolButton } from '@soundscaper/design-system/ToggleToolButton';
+import { useTheme } from '@soundscaper/design-system/ThemeProvider';
 import { ToolbarButtonGroup } from '@soundscaper/design-system/Toolbar';
 import { TransportButton } from '@soundscaper/design-system/TransportButton';
 
 import AudioEditorSplitButton from '../AudioEditorSplitButton.tsx';
 import { SequenceTimingControls } from './SequenceTimingControls.jsx';
 import { formatOptionsLabel } from '../localization-template.ts';
+import { useEditorSkin } from '../skins/EditorSkinProvider.tsx';
 import {
 	AccessibleTransportButton,
 	RecordFlyout,
@@ -73,6 +75,9 @@ export default function TransportToolbarGroup({
 	toggleRecording,
 	toolbarButtons,
 }) {
+	const { theme } = useTheme();
+	const { skin } = useEditorSkin();
+	const highContrast = skin === 'high-contrast';
 	const project = snapshot.project;
 	const isToolbarButtonVisible = (buttonId) => toolbarButtons?.[buttonId] !== false;
 	const wants = (buttonId) => buttons.includes(buttonId) && isToolbarButtonVisible(buttonId);
@@ -95,12 +100,13 @@ export default function TransportToolbarGroup({
 				blocked={blocked}
 				controller={controller}
 				run={run}
+				iconColor={highContrast ? theme.audio.transport.play : '#74BE59'}
 			/>}
 			{wants('stop') && <span data-transport="stop"><TransportButton icon="stop" ariaLabel={copy.stop} onClick={() => run(() => controller.actions.transport.stop())} /></span>}
 			{capabilities.audioRecording && wants('record') && <span data-transport="record">
 				<AudioEditorSplitButton
 					icon="record"
-					iconColor="#F08080"
+					iconColor={highContrast ? theme.audio.transport.record : '#F08080'}
 					className="kw-audio-editor__transport-record kw-audio-editor__transport-record-split"
 					ariaLabel={recordControlLabel}
 					optionsAriaLabel={formatOptionsLabel(copy, copy.recordMenu)}

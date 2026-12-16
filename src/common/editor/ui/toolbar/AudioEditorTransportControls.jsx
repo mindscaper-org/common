@@ -30,7 +30,7 @@ import PlaybackSpeedFlyoutControls from './PlaybackSpeedFlyoutControls.tsx';
 const FramescaperInputsSetupFlyout = lazyEditorModule(() => import('./FramescaperInputsSetupFlyout.tsx'));
 export { default as TelemetryTimeCode } from './TelemetryTimeCode.tsx';
 
-export function TelemetryPlayTransportControl({ copy, snapshot, blocked, controller, run }) {
+export function TelemetryPlayTransportControl({ copy, snapshot, blocked, controller, run, iconColor }) {
 	const playingRate = useAudioEditorTelemetrySelector(
 		controller,
 		(telemetry) => telemetry.transportState === 'playing' ? telemetry.playbackRate ?? 1 : null,
@@ -45,7 +45,7 @@ export function TelemetryPlayTransportControl({ copy, snapshot, blocked, control
 			: (atSpeed ? copy.playAtSpeed : copy.play);
 	return <span data-transport="play"><AudioEditorSplitButton
 		icon={playing ? 'pause' : 'play'}
-		iconColor="#74BE59"
+		iconColor={iconColor}
 		className="kw-audio-editor__transport-play kw-audio-editor__transport-play-split"
 		ariaLabel={label}
 		optionsAriaLabel={formatOptionsLabel(copy, playing ? copy.pause : copy.play)}
