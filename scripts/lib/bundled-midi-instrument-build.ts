@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
-import { chmodSync, cpSync, lstatSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { isAbsolute, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { BUNDLED_SURGE_DATA_PATH, bundledNativePlugins } from '../../desktop/bundled-native-plugins.ts';
@@ -64,8 +64,22 @@ export function executeBundledMidiInstrumentBuild(plan: ReturnType<typeof create
 export function stageBundledMidiInstrument(engine: EngineBuild, installRoot: string): void {
 	const destination = join(installRoot, 'runtime/instruments', engine.id === 'dexed' ? 'Dexed.vst3' : 'Surge XT.vst3');
 	stageBundledVst3(engine.output, destination, engine.target);
-	if (engine.id === 'surge-xt') cpSync(join(engine.sourceRoot, 'resources/data'),
-		join(installRoot, 'runtime', BUNDLED_SURGE_DATA_PATH), { recursive: true });
+	if (engine.id === 'surge-xt') stageSurgeFactoryData(join(engine.sourceRoot, 'resources/data'),
+		join(installRoot, 'runtime', BUNDLED_SURGE_DATA_PATH), engine.target);
+}
+
+function stageSurgeFactoryData(source: string, destination: string, target: string): void {
+	// NSIS trims the leading space during installation. Stage the resulting name before hashing the payload.
+	const keys = join('patches_3rdparty', 'A.Liv', 'Keys');
+	const original = join(source, keys, ' Grant Me....fxp');
+	if (!target.startsWith('win-') || !existsSync(original)) {
+		cpSync(source, destination, { recursive: true });
+		return;
+	}
+	const installed = join(keys, 'Grant Me....fxp');
+	if (existsSync(join(source, installed))) throw new Error('Surge XT factory presets collide at the Windows installer path.');
+	cpSync(source, destination, { recursive: true, filter: path => path !== original });
+	copyFileSync(original, join(destination, installed));
 }
 
 export function prepareBundledMidiInstrumentSources(engine: EngineBuild): void {

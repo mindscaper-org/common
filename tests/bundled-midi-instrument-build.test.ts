@@ -4,6 +4,7 @@ import { chmod, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
+import { BUNDLED_SURGE_DATA_PATH } from '../desktop/bundled-native-plugins.ts';
 import { createBundledMidiInstrumentBuildPlan, prepareBundledMidiInstrumentSources, stageBundledMidiInstrument } from '../scripts/lib/bundled-midi-instrument-build.ts';
 
 const STORAGE = 'datapath = fs::path{suppliedDataPath};\ndatapath = suppliedDataPath;\ndatapath = suppliedDataPath;\n'
@@ -64,6 +65,35 @@ test('Windows VST3 staging omits JUCE shell decoration and preserves payload fil
 	assert.deepEqual((await readdir(bundle)).sort(), ['Contents', 'unexpected.txt']);
 	assert.equal(await readFile(join(bundle, 'Contents/x86_64-win/Dexed.vst3'), 'utf8'), 'instrument');
 	assert.equal(await readFile(join(bundle, 'Contents/Resources/moduleinfo.json'), 'utf8'), '{}');
+});
+
+test('Windows Surge XT factory data stages an installer-safe preset name without changing the source', async context => {
+	const root = await mkdtemp(join(tmpdir(), 'bundled-surge-stage-'));
+	context.after(() => rm(root, { recursive: true, force: true }));
+	const sourceRoot = join(root, 'surge');
+	const directory = 'patches_3rdparty/A.Liv/Keys';
+	const original = ' Grant Me....fxp';
+	const normal = 'Grant Me....fxp';
+	await writeFixture(sourceRoot, join('resources/data', directory, original), 'preset bytes');
+	for (const target of ['win-x64', 'win-arm64', 'linux-x64']) {
+		const { engines: [surge], installRoot } = createBundledMidiInstrumentBuildPlan({ target,
+			sourceRoots: { 'surge-xt': sourceRoot, dexed: join(root, 'dexed') },
+			buildRoot: join(root, target, 'build'), installRoot: join(root, target, 'install') });
+		await writeFixture(surge!.output, 'module', 'instrument');
+		stageBundledMidiInstrument(surge!, installRoot);
+		stageBundledMidiInstrument(surge!, installRoot);
+		const staged = join(installRoot, 'runtime', BUNDLED_SURGE_DATA_PATH, directory);
+		const expected = target.startsWith('win-') ? normal : original;
+		assert.deepEqual(await readdir(staged), [expected]);
+		assert.equal(await readFile(join(staged, expected), 'utf8'), 'preset bytes');
+		if (target.startsWith('win-')) {
+			const collidingSource = join(sourceRoot, 'resources/data', directory, normal);
+			await writeFile(collidingSource, 'different preset');
+			assert.throws(() => stageBundledMidiInstrument(surge!, installRoot), /presets collide/u);
+			await rm(collidingSource);
+		}
+	}
+	assert.deepEqual(await readdir(join(sourceRoot, 'resources/data', directory)), [original]);
 });
 
 test('Windows Surge XT patches LuaJIT enum operands and UTF-8 paths in the private working copy', async context => {
