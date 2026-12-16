@@ -70,7 +70,7 @@ export function planVideoKeyframeOfflineVideoSources(requestValue: Readonly<{
 		startFrame: requestValue.startFrame ?? 0,
 		endFrame: requestValue.endFrame ?? Number.MAX_SAFE_INTEGER,
 	});
-	const inventory = createVideoKeyframeExportInventory(inventoryRequest);
+	const inventory = createVideoKeyframeExportInventory(inventoryRequest, { allowEmptyPicture: true });
 	const project = inventory.project;
 	const generated = snapshotVideoExportGeneratedSources(requestValue.generatedSources);
 	const generatedIds = new Set(generated?.sourceIds);

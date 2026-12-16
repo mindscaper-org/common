@@ -95,7 +95,7 @@ export function createVideoKeyframeExportPresentationAuthority(
 	);
 	const sources = captureSources(sourceValues, timingBySourceId);
 	const clips = captureClips(clipValues, sources);
-	if (clips.size < 1) throw new RangeError('Video keyframe export presentation requires a video clip.');
+	if (clips.size === 0 && (sources.size > 0 || !exactOrdinalAuthority)) throw new RangeError('Video keyframe export presentation requires a video clip.');
 	const authority = Object.freeze({});
 
 	const resolvePresentationDescriptor = (

@@ -369,6 +369,10 @@ container using external FFmpeg. Choose **File → Export audio**, then select
 install it; an installed build must pass the MOV encoder and muxer checks.
 MOV export is unavailable in the browser editor.
 
+For a video export, **Current selection** under **Output** can cover a range
+entirely inside a picture gap. Soundscaper fills those frames with the canvas
+background and carries the audio in the selected span when audio is enabled.
+
 Choose **File → Export audio** for a mixed delivery or **Export selected audio**
 when only a selection should be rendered. Soundscaper can also export stems and
 labels.

@@ -46,6 +46,7 @@ const MAXIMUM_TRACK_COUNT = 16_384;
 /** Resolve and detach the exact active video graph required by one export range. */
 export function createVideoKeyframeExportInventory(
 	requestValue: VideoKeyframeExportInventoryRequest,
+	{ allowEmptyPicture = false }: Readonly<{ allowEmptyPicture?: boolean }> = {},
 ): VideoKeyframeExportInventory {
 	const request = closedRecord(
 		requestValue,
@@ -65,7 +66,7 @@ export function createVideoKeyframeExportInventory(
 	const runtimeProject = exportRuntimeProject(project);
 	const indexed = indexProject(runtimeProject);
 	const active = selectActiveMedia(indexed, startFrame, endFrame);
-	if (active.clipIds.length < 1) throw new RangeError('Video keyframe export range has no visible video clip.');
+	if (active.clipIds.length === 0 && !allowEmptyPicture) throw new RangeError('Video keyframe export range has no visible video clip.');
 	const clips = active.clipIds.map((clipId) => requiredValue(
 		indexed.clipById,
 		clipId,

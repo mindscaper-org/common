@@ -195,6 +195,18 @@ test('rejects malformed source digests and noncanonical detached plans', () => {
 	}
 });
 
+test('a background plan has paired empty picture inventories', () => {
+	const background = {
+		...request({ activeSourceIds: [], sources: [], referenceClipId: null, referenceSourceId: null }),
+		activeClipIds: [],
+	};
+	const plan = createVideoKeyframeExportPlanV7(background);
+	assertVideoKeyframeExportPlanV7(plan);
+	assert.deepEqual(plan.inputs.map(({ kind }) => kind), ['staged-audio-mix']);
+	assert.throws(() => createVideoKeyframeExportPlanV7({ ...background, activeClipIds: ['clip-a'] }), /picture inventory/iu);
+	assert.throws(() => assertVideoKeyframeExportPlanV7({ ...plan, activeClipIds: ['clip-a'] }), /picture inventory/iu);
+});
+
 interface RequestOverrides {
 	readonly activeSourceIds?: string[];
 	readonly durationFrames?: number;

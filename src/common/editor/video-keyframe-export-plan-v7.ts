@@ -377,6 +377,9 @@ function captureCanvas(
 	activeSourceIds: readonly string[],
 	descriptor: FormatDescriptor,
 ) {
+	if ((activeClipIds.length === 0) !== (activeSourceIds.length === 0)) {
+		throw new RangeError('Video keyframe export plan picture inventory must list both clips and sources.');
+	}
 	const { pixelFormat } = descriptor;
 	const canvas = closedRecord(value, CANVAS_FIELDS, 'video keyframe export plan canvas', true);
 	const referenceClipId = nullableId(data(canvas, 'referenceClipId', 'canvas'), 'canvas.referenceClipId');
@@ -470,7 +473,6 @@ function captureSources(value: unknown, activeSourceIds: readonly string[]) {
 
 function captureIds(value: unknown, name: string, maximum: number): readonly string[] {
 	const values = denseArray(value, name, maximum);
-	if (values.length < 1) throw new RangeError(`${name} must not be empty.`);
 	const result = values.map((value, index) => id(value, `${name}[${String(index)}]`));
 	if (new Set(result).size !== result.length) throw new RangeError(`${name} must contain unique IDs.`);
 	return Object.freeze(result);
