@@ -116,12 +116,15 @@ test('realtime clip exports load isolated snapshots and retain per-clip render b
 	assert.deepEqual(fixture.errors, []);
 });
 
-test('clip splitting refuses frozen tracks before their whole-track render can replace the clips', async () => {
-	const fixture = clipFixture();
+test('clip splitting delivers its files while retaining the canonical freeze metadata', async () => {
+	const fixture = clipFixture(true);
 	const project = fixture.runtime.getProject() as TestProject;
-	fixture.setProject({ ...project, tracks: project.tracks.map((track) => ({ ...track, audioFreeze: {} })) });
-	await createEditorExportService(fixture.runtime).handleExportAction('export', { mode: 'clips' });
-	assert.match((fixture.errors[0] as Error).message, /Unfreeze.*individual clips/u);
-	assert.deepEqual(fixture.downloads, []);
-	assert.deepEqual(fixture.preflightBytes, []);
+	const frozenProject = { ...project, tracks: project.tracks.map((track) => ({ ...track, audioFreeze: {} })) };
+	fixture.setProject(frozenProject);
+	const result = await createEditorExportService(fixture.runtime).handleExportAction('export', { mode: 'clips' });
+	assert.deepEqual(fixture.errors, []);
+	assert.equal(result.fileName, 'Takes-clips.zip');
+	assert.equal(fixture.realtimeRenderOptions.length, 2);
+	assert.equal(fixture.runtime.getProject(), frozenProject);
+	assert.ok(Object.hasOwn(frozenProject.tracks[0]!, 'audioFreeze'));
 });

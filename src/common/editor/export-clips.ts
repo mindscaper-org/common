@@ -54,7 +54,7 @@ export function createExportClipProject<Project extends object>(projectValue: Pr
 		}) } : {}),
 		clips: project.clips.filter(candidate => clipIds.has(candidate.id)),
 		tracks: project.tracks.map((value) => {
-			const track = value as DataRecord;
+			const { audioFreeze: _audioFreeze, ...track } = value as DataRecord;
 			return { ...track, clipIds: Array.isArray(track.clipIds) ? track.clipIds.filter(id => clipIds.has(id)) : [] };
 		}),
 		projectBin: { ...project.projectBin, clips: [] },

@@ -13,13 +13,11 @@ import type {
 } from '../../../../project-feature-requirements.ts';
 import type { ProjectAudioFallbackIntegritySelector } from '../../../../project-fallback-integrity.ts';
 import { EDITOR_EXPORT_FORMATS } from '../../export-settings.ts';
-import type { AudioRenderedFallbackDeliveryProjection } from '../../../source/playback-project-service.ts';
+import type {
+	AudioDeliveryProjectionOptions, AudioRenderedFallbackDeliveryProjection, PlaybackProjectService,
+} from '../../../source/playback-project-service.ts';
 
-interface AudioRenderedFallbackDeliveryService {
-	projectForAudioRenderedFallbackDelivery<Project extends object>(
-		project: Project,
-	): AudioRenderedFallbackDeliveryProjection<Project>;
-}
+type AudioRenderedFallbackDeliveryService = Pick<PlaybackProjectService, 'projectForAudioRenderedFallbackDelivery'>;
 
 interface FallbackIntegrityAdmission {
 	assertCurrent(project: unknown): void;
@@ -64,12 +62,13 @@ const FEATURE_ID_PATTERN = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z
 export function projectForAudioRenderedFallbackExport<Project extends object>(
 	project: Project,
 	service?: AudioRenderedFallbackDeliveryService | null,
+	options?: AudioDeliveryProjectionOptions,
 ): AudioRenderedFallbackDeliveryProjection<Project> {
 	if (!service) return Object.freeze({ project, ...EMPTY_AUDIO_DELIVERY });
 	if (typeof service.projectForAudioRenderedFallbackDelivery !== 'function') {
 		throw new TypeError('Audio rendered-fallback delivery projection is unavailable.');
 	}
-	const projection = service.projectForAudioRenderedFallbackDelivery(project);
+	const projection = service.projectForAudioRenderedFallbackDelivery(project, options);
 	assertAudioRenderedFallbackDeliveryProjection(projection);
 	return projection;
 }

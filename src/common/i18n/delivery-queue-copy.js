@@ -68,7 +68,6 @@ const DELIVERY_QUEUE_COPY_ENTRIES = Object.freeze([
 	// separately and keeps the vocabulary above.
 	['exportOutputStems', 'Individual stems (split by tracks)'],
 	['exportOutputClips', 'Individual clips (split by clips)'],
-	['exportOutputClipsFrozen', 'Unfreeze audio tracks before exporting individual clips.'],
 	['exportOutputChapters', 'Chapters (split by labels)'],
 	['exportOutputMarkerChapters', 'Chapters (split by markers)'],
 	['exportOutputLoop', 'In/Out (looping region)'],

@@ -44,8 +44,10 @@ export function admitAudioExportDelivery(
 ): AudioExportAdmission {
 	const { getProject, hasMissingTimelineSources, normalizeExportSettings, playbackProjects } = runtime;
 	const canonicalProject = getProject();
-	const delivery = projectForAudioRenderedFallbackExport(canonicalProject, playbackProjects);
 	const settings = normalizeExportSettings(requestedSettings || {});
+	const delivery = projectForAudioRenderedFallbackExport(canonicalProject, playbackProjects, {
+		useEditableClips: settings.mode === 'clips',
+	});
 	const mediaProject = projectTrackFolderMediaStateV12(delivery.project);
 	const masteringOwner = settings.masteringSequenceId == null ? undefined : mediaProject.masteringSequences?.find(
 		(sequence: Readonly<{ id: string; sequenceId: string }>) => sequence.id === settings.masteringSequenceId,
@@ -55,13 +57,6 @@ export function admitAudioExportDelivery(
 	const deliveredProject = inheritTrackFolderMediaStateProjectionV12(mediaProject,
 		exportSequenceProject(sequenceProject, undefined, exportReplacementTrackIds(delivery)));
 	assertSequenceMixerDependencies(sequenceProject, new Set(deliveredProject.tracks.map((track: Readonly<{ id: string }>) => track.id)));
-	// A frozen lane is delivered as one rendered track. Its original overlapping
-	// clips cannot be separated again from that render.
-	if (settings.mode === 'clips' && deliveredProject.tracks.some(
-		(track: Readonly<Record<string, unknown>>) => track.audioFreeze != null,
-	)) {
-		throw new RangeError('Unfreeze audio tracks before exporting individual clips.');
-	}
 	assertAudioRenderedFallbackExportSettings(delivery, settings);
 	return Object.freeze({
 		canonicalProject,

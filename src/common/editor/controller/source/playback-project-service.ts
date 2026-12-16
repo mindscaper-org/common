@@ -36,6 +36,11 @@ export interface AudioRenderedFallbackDeliveryProjection<Project extends object>
 	readonly requiredAudioSourceIds: readonly string[];
 }
 
+export interface AudioDeliveryProjectionOptions {
+	/** Render the editable clips for individual clip delivery. */
+	readonly useEditableClips?: boolean;
+}
+
 export interface VideoRenderedFallbackDeliveryProjection<Project extends object> {
 	readonly project: Project;
 	readonly featureRequirementsReport: ProjectFeatureRequirementsReport | null;
@@ -65,6 +70,7 @@ export interface PlaybackProjectService {
 	projectForPlayback<Project extends object>(project: Project): PlaybackProjectProjection<Project>;
 	projectForAudioRenderedFallbackDelivery<Project extends object>(
 		project: Project,
+		options?: AudioDeliveryProjectionOptions,
 	): AudioRenderedFallbackDeliveryProjection<Project>;
 	projectForVideoRenderedFallbackDelivery<Project extends object>(
 		project: Project,

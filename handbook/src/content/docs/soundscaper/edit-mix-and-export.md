@@ -416,7 +416,8 @@ separate.
 Files use the clip names with numbered prefixes. Unsupported filename
 characters are replaced, and the numbers keep repeated clip names distinct.
 Track effects are included; master effects, mute, and solo do not affect this
-export. Unfreeze frozen tracks first to export their editable clips individually.
+export. Soundscaper renders the editable clips on frozen tracks and keeps each
+track frozen in the project.
 
 The browser uses dedicated audio codecs; desktop export can also use FFmpeg.
 Exact formats and conditional availability are listed in the

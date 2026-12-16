@@ -47,7 +47,6 @@ import ExportChannelMappingDialog from './ExportChannelMappingDialog.tsx';
 import ExportChannelsField from './ExportChannelsField.jsx';
 import ExportDialogMetadataPanel from './ExportDialogMetadataPanel.jsx';
 import ExportPresetSection from './ExportPresetSection.jsx';
-import ExportOutputHints from './ExportOutputHints.tsx';
 import ExportRenderingSection from './ExportRenderingSection.jsx';
 import ExportEmbeddedChaptersField from '../ExportEmbeddedChaptersField.tsx';
 import {
@@ -407,7 +406,7 @@ export function ExportDialog({
 					{labelChapterOptions.length > 0 && <LabeledDropdown label={copy.embeddedChapterTrack} hook="chapterLabelTrack"
 						value={chapterLabelTrackId} onChange={(value) => set('chapterLabelTrackId', value)}
 						disabled={settingsDisabled} options={labelChapterOptions} />}
-					<ExportOutputHints copy={copy} project={snapshot.project} noLabelsHint={outputNoLabelsHint} singleFileOnly={videoFormat || ['bw64', 'sd2'].includes(settings.format)} />
+					{outputNoLabelsHint && <p className="audio-editor-panel-hint" data-export-no-labels>{outputNoLabelsHint}</p>}
 				</section>
 				<Separator />
 				<section className="audio-editor-export-section">
