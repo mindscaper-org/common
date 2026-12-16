@@ -13,12 +13,16 @@ import {
 	chooseFileAction,
 	chooseNestedCommandAction,
 	collectClientErrors,
+	downloadBytes,
 	trackNameText,
 } from './audio-editor-test-helpers.js';
 import { decodeAudacityBinaryXml, encodeAudacityBinaryXml } from '../../src/common/editor/audacity-binary-xml.js';
+import { AUP3_USER_VERSION } from '../../src/common/editor/aup3-profile.ts';
 import { readAup4Document } from '../../src/common/editor/aup4-database.js';
+import { AUP4_USER_VERSION } from '../../src/common/editor/aup4-profile.js';
 import { embedSoundscaperNativePluginStatesInAup4 } from '../../src/soundscaper/editor-native-plugin-state-aup4.ts';
 import { createSoundscaperProject } from '../../src/soundscaper/editor-project.ts';
+import { createAup3Fixture } from '../aup3-fixture.js';
 
 test.describe('Audacity project worker client workflows', () => {
 	test('opens streamed AUP4 audio with opaque binary state and exports through the File menu', async ({ page }) => {
@@ -146,6 +150,36 @@ test.describe('Audacity project worker client workflows', () => {
 		expect(requests.filter((type) => type === 'read-import-chunk').length).toBeGreaterThan(0);
 	});
 
+	for (const [generation, version, clipCount] of [['aup3', AUP3_USER_VERSION, 1], ['aup4', AUP4_USER_VERSION, 5]]) {
+		const format = generation.toUpperCase();
+		test(`opens ${generation} with an unreadable inactive snapshot and downloads with a blocked picker`, async ({ page }) => {
+			test.setTimeout(60_000);
+			await installAup4BrowserProbe(page);
+			const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
+			const chooser = page.waitForEvent('filechooser');
+			await chooseFileAction(page, editor, 'Open');
+			await (await chooser).setFiles({
+				name: `inactive-snapshot.${generation}`,
+				mimeType: 'application/x-audacity-project',
+				buffer: await fixtureWithUnreadableInactiveSnapshot(generation),
+			});
+			await expect(editor.getByRole('status', { name: /Audacity project opened/ })).toHaveAccessibleName(/Skipped 1 unreadable saved Audacity snapshot\./u, { timeout: 30_000 });
+			await expect(editor).toHaveAttribute('data-clip-count', String(clipCount));
+			await expect(editor.getByRole('region', { name: `${format} Compatibility Report`, exact: true })).toContainText('1 omitted');
+			expect((await requestTypes(page)).filter((type) => type === 'open-file')).toHaveLength(1);
+
+			await page.evaluate(() => { globalThis.__aup4BrowserProbe.blockPicker = true; });
+			const [download] = await Promise.all([
+				page.waitForEvent('download', { timeout: 20_000 }),
+				chooseNestedCommandAction(page, editor, 'File', ['Export other', `Export ${format}`]),
+			]);
+			expect(download.suggestedFilename()).toBe(`inactive-snapshot.${generation}`);
+			const bytes = await downloadBytes(download);
+			expect(new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(60)).toBe(version);
+			await expect(editor.locator('[data-editor-toast="workspace-error"]')).toHaveCount(0);
+		});
+	}
+
 	test('cancels before staging, cleans up a failed publication, and permits export retry', async ({ page }) => {
 		test.setTimeout(60_000);
 		await installAup4BrowserProbe(page);
@@ -190,6 +224,22 @@ test.describe('Audacity project worker client workflows', () => {
 	});
 });
 
+async function fixtureWithUnreadableInactiveSnapshot(generation) {
+	const SQL = await initSqlJs();
+	const bytes = generation === 'aup3' ? await createAup3Fixture({ SQL, autosave: true }) : aup4NativeRichFixture();
+	const database = new SQL.Database(bytes);
+	try {
+		if (generation === 'aup3') database.run('UPDATE project SET doc = substr(doc, 1, length(doc) - 1)');
+		else database.run(`
+			INSERT INTO project_history(saved_at, dict, doc)
+			SELECT 0, dict, substr(doc, 1, length(doc) - 1) FROM project WHERE id = 1
+		`);
+		return Buffer.from(database.export());
+	} finally {
+		database.close();
+	}
+}
+
 async function aup4FixtureWithOpaqueBinary(length = 4) {
 	const SQL = await initSqlJs();
 	const database = new SQL.Database(aup4NativeRichFixture());
@@ -222,6 +272,7 @@ async function installAup4BrowserProbe(page) {
 	await page.addInitScript(() => {
 		const state = {
 			abortCalls: 0,
+			blockPicker: false,
 			cancelPicker: false,
 			closeCalls: 0,
 			failWrite: false,
@@ -267,6 +318,7 @@ async function installAup4BrowserProbe(page) {
 					accept: options.types?.[0]?.accept || null,
 				});
 				if (state.cancelPicker) throw new DOMException('The save was cancelled.', 'AbortError');
+				if (state.blockPicker) throw new DOMException('The picker is unavailable in this context.', 'SecurityError');
 				return {
 					name: options.suggestedName,
 					async createWritable() {

@@ -8,6 +8,7 @@
 // no behaviour changes here.
 
 import {
+	addAup4CompatibilityItem,
 	createAup4CompatibilityReport,
 	effectiveAup4SaveLimit,
 } from './aup4-profile.js';
@@ -189,6 +190,15 @@ export function portableValidation(validation, entry = null) {
 			items: validation.compatibilityReport?.items || [],
 		},
 	);
+	const documentCount = entry?.omittedUnreadableDocuments;
+	if (documentCount && compatibilityReport.direction === 'open') {
+		const code = 'AUDACITY_UNREADABLE_SNAPSHOTS_OMITTED';
+		const message = `Skipped ${documentCount} unreadable saved Audacity ${documentCount === 1 ? 'snapshot' : 'snapshots'}.`;
+		issues.push({ level: 'warning', code, message });
+		addAup4CompatibilityItem(compatibilityReport, {
+			code, severity: 'warning', disposition: 'omitted', data: { documentCount }, message,
+		});
+	}
 	if (entry?.targetGeneration === 'aup3') {
 		compatibilityReport.format = 'audacity-project';
 		compatibilityReport.targetGeneration = 'aup3';

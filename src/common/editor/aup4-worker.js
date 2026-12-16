@@ -251,10 +251,10 @@ async function openFile(args, context) {
 		const recovered = recovery?.validation ?? null;
 		const migration = recovered ? { upgraded: false, validation: recovered }
 			: upgradeAudacityProjectDatabase(entry.database, WORKER_VALIDATION_OPTIONS);
-		const discardedCloudMetadata = recovered ? recovered.compatibilityReport.discardedCloudMetadata
-			: discardExcludedAup4Metadata(entry.database);
-		entry.discardedCloudMetadata = discardedCloudMetadata;
-		const validation = !recovered && discardedCloudMetadata.discardedEntries
+		const cleanup = recovered ? null : discardExcludedAup4Metadata(entry.database, { activeSource: migration.validation.source });
+		entry.discardedCloudMetadata = cleanup ?? recovered.compatibilityReport.discardedCloudMetadata;
+		entry.omittedUnreadableDocuments = cleanup?.omittedUnreadableDocuments ?? 0;
+		const validation = cleanup?.discardedEntries
 			? validateAudacityProjectDatabase(entry.database, WORKER_VALIDATION_OPTIONS)
 			: migration.validation;
 		entry.recoveredImportValidation = recovered ? validation : null;

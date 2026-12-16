@@ -121,6 +121,47 @@ test('AUP4 missing local audio is reportable read-only and cloud/account metadat
 	}
 });
 
+test('Audacity import discards unreadable inactive snapshots and retains readable history', () => {
+	const database = new SQL.Database();
+	try {
+		initializeAup4Database(database);
+		for (const rate of [44_100, 48_000]) {
+			writeAup4Document(database, documentBytes(rate));
+			commitAup4Autosave(database);
+		}
+		writeAup4Document(database, documentBytes(96_000));
+		database.run('UPDATE project SET doc = substr(doc, 1, length(doc) - 1)');
+		database.run('UPDATE project_history SET doc = substr(doc, 1, length(doc) - 1) WHERE generation = 1');
+
+		const active = validateAup4Database(database);
+		const result = discardExcludedAup4Metadata(database, { activeSource: active.source });
+		assert.equal(result.omittedUnreadableDocuments, 2);
+		assert.equal(result.rewrittenDocuments, 0);
+		assert.deepEqual(listAup4History(database).map(({ generation }) => generation), [2]);
+		assert.equal(database.exec('SELECT count(*) FROM project')[0].values[0][0], 0);
+		assert.deepEqual(validateAup4Database(database).document, active.document);
+	} finally {
+		database.close();
+	}
+});
+
+test('Audacity metadata cleanup rejects unreadable active documents and rolls back omissions', () => {
+	const database = new SQL.Database();
+	try {
+		initializeAup4Database(database);
+		writeAup4Document(database, documentBytes(44_100));
+		commitAup4Autosave(database);
+		writeAup4Document(database, documentBytes(48_000));
+		database.run('UPDATE project SET doc = substr(doc, 1, length(doc) - 1)');
+		database.run('UPDATE autosave SET doc = substr(doc, 1, length(doc) - 1)');
+
+		assert.throws(() => discardExcludedAup4Metadata(database, { activeSource: 'autosave' }), { name: 'AudacityBinaryXmlError' });
+		assert.equal(database.exec('SELECT count(*) FROM project')[0].values[0][0], 1);
+	} finally {
+		database.close();
+	}
+});
+
 test('AUP4 history keeps the newest ten committed documents', () => {
 	const database = new SQL.Database();
 	try {

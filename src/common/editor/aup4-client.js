@@ -198,7 +198,7 @@ export async function requestAup3FileHandle(options = {}) {
 async function requestAudacityProjectFileHandle(options) {
 	if (typeof globalThis.showSaveFilePicker !== 'function') return null;
 	const targetGeneration = audacityProjectGeneration(options.targetGeneration);
-	return globalThis.showSaveFilePicker({
+	const pickerOptions = {
 		suggestedName: ensureAudacityProjectExtension(
 			options.fileName || `audacity-project.${targetGeneration}`,
 			targetGeneration,
@@ -208,7 +208,13 @@ async function requestAudacityProjectFileHandle(options) {
 			accept: { 'application/x-audacity-project': [`.${targetGeneration}`] },
 		}],
 		excludeAcceptAllOption: false,
-	});
+	};
+	try {
+		return await globalThis.showSaveFilePicker(pickerOptions);
+	} catch (error) {
+		if (error instanceof DOMException && error.name === 'SecurityError') return null;
+		throw error;
+	}
 }
 
 function defaultWorkerFactory() {

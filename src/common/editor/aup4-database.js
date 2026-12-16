@@ -1,4 +1,5 @@
 import {
+	AudacityBinaryXmlError,
 	audacityXmlAttribute,
 	decodeAudacityBinaryXml,
 	encodeAudacityBinaryXml,
@@ -204,12 +205,15 @@ export function writeAup4Document(database, encoded, options = {}) {
  * Remove excluded cloud/account state from every retained document in the
  * browser-owned database copy. Audio and all other opaque Audacity nodes stay
  * typed and ordered; imported bytes supplied by the user are never mutated.
+ * A validated active source allows unreadable alternate snapshots to be dropped.
  */
-export function discardExcludedAup4Metadata(database) {
+export function discardExcludedAup4Metadata(database, { activeSource = null } = {}) {
 	const adapter = createAup4DatabaseAdapter(database);
 	adapter.exec('PRAGMA secure_delete = ON');
 	const reports = [];
+	const activeSourceValidated = activeSource === 'project' || activeSource === 'autosave';
 	let rewrittenDocuments = 0;
+	let omittedUnreadableDocuments = 0;
 	adapter.transaction(() => {
 		const tables = new Set(adapter.rows("SELECT name FROM sqlite_master WHERE type = 'table'").map(([name]) => String(name)));
 		for (const [table, key] of [['project', 'id'], ['autosave', 'id'], ['project_history', 'generation']]) {
@@ -218,7 +222,16 @@ export function discardExcludedAup4Metadata(database) {
 				SELECT ${key}, dict, doc FROM ${table}
 				WHERE length(dict) > 0 AND length(doc) > 0
 			`)) {
-				const decoded = decodeAudacityBinaryXml(toBytes(dictionary), toBytes(document));
+				let decoded;
+				try {
+					decoded = decodeAudacityBinaryXml(toBytes(dictionary), toBytes(document));
+				} catch (error) {
+					const isActive = table === activeSource && rowKey === 1;
+					if (!(error instanceof AudacityBinaryXmlError) || !activeSourceValidated || isActive) throw error;
+					adapter.exec(`DELETE FROM ${table} WHERE ${key} = ?`, [rowKey]);
+					omittedUnreadableDocuments += 1;
+					continue;
+				}
 				const sanitized = sanitizeAup4Document(decoded);
 				reports.push(sanitized.report);
 				if (!sanitized.report.discardedEntries) continue;
@@ -230,7 +243,7 @@ export function discardExcludedAup4Metadata(database) {
 			}
 		}
 	});
-	return { ...mergeAup4SanitizationReports(reports), rewrittenDocuments };
+	return { ...mergeAup4SanitizationReports(reports), rewrittenDocuments, omittedUnreadableDocuments };
 }
 
 export function commitAup4Autosave(database, options = {}) {

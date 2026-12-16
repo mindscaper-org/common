@@ -4,10 +4,26 @@ import test from 'node:test';
 import {
 	Aup4ClientError,
 	createAup4Client,
+	requestAup3FileHandle,
 	requestAup4FileHandle,
 	saveAup4Result,
 } from '../src/common/editor/aup4-client.js';
 import { createDesktopSelectedRangeBlob } from '../src/common/editor/desktop-selected-range-blob.ts';
+
+test('Audacity export falls back when the browser blocks the picker and honors cancellation', async () => {
+	const original = globalThis.showSaveFilePicker;
+	try {
+		for (const requestFileHandle of [requestAup3FileHandle, requestAup4FileHandle]) {
+			globalThis.showSaveFilePicker = async () => { throw new DOMException('Picker blocked.', 'SecurityError'); };
+			assert.equal(await requestFileHandle(), null);
+			globalThis.showSaveFilePicker = async () => { throw new DOMException('Picker dismissed.', 'AbortError'); };
+			await assert.rejects(requestFileHandle(), { name: 'AbortError' });
+		}
+	} finally {
+		if (original === undefined) delete globalThis.showSaveFilePicker;
+		else globalThis.showSaveFilePicker = original;
+	}
+});
 
 test('Audacity client forwards shared sample-block admission to the import worker', async () => {
 	const worker = new FakeWorker(), client = createAup4Client({ worker });

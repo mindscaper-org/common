@@ -394,6 +394,11 @@ before this step and removes its duplicate bytes from the positional XML
 template. The browser keeps that state as a complete, inactive XML record
 when it fits. The original Audacity file still holds every omitted record.
 
+After validating the active Audacity document, normal import removes unreadable
+older snapshots from the private database and records the omission in the
+compatibility report. Browser AUP3 and AUP4 export use the download destination
+when the browser blocks the native save picker with `SecurityError`.
+
 Soundscaper Scape recovery reads the owning-family document through the bounded
 archive reader, verifies its digest, and streams media verification before
 proposing repairs. Missing media still counts toward archive entry and declared
