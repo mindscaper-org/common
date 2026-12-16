@@ -72,7 +72,7 @@ test.describe('handbook macro-program examples', () => {
 			if (arrangement !== 'read-only') await chooseCommandAction(page, editor, 'Select', 'Select all');
 			if (arrangement === 'saved-macro') {
 				// The saved macro the page's example names, made the way the guide makes it.
-				await runMacro(page, { editor }, { name: 'Episode finish', effects: ['Normalize', 'Fade Out'] });
+				await runMacro(page, { editor }, { path: ['Tools', 'Macro manager'], name: 'Episode finish', effects: ['Normalize', 'Fade Out'] });
 			}
 
 			const { manager, log } = await runProgram(page, editor, source);

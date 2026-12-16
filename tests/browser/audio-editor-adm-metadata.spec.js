@@ -118,11 +118,11 @@ test.describe('BW64 ADM metadata UI', () => {
 
 			const dialog = await openExportDialog(page, editor);
 			await chooseExportFormat(page, dialog, 'BW64 / ADM');
-			// A programme is one delivered file, so the split forms are not offered and
-			// its authored channel order is the only mapping it can be written with.
+			// Both available ranges produce one programme with its authored channel order.
 			await dialog.locator('[data-export-field="output"]').getByRole('button').click();
-			await expect(page.getByRole('option')).toHaveCount(1);
-			await expect(page.getByRole('option', { name: 'Entire project' })).toHaveCount(1);
+			await expect(page.getByRole('listbox', { name: /^Output:/u }).getByRole('option')).toHaveText([
+				'Entire project', 'Current selection',
+			]);
 			await page.keyboard.press('Escape');
 			await expect(dialog.locator('[data-export-channel-option="preserve"] input')).toBeChecked();
 			await expect(dialog.locator('[data-export-channel-option="preserve"] input')).toBeDisabled();

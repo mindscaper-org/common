@@ -14,6 +14,7 @@ module.exports = Object.freeze([
 	'desktop/assistance-acceleration-entrypoints.ts',
 	'desktop/assistance-execution-providers.ts',
 	'desktop/assistance-runtime-family-manifest.ts',
+	'desktop/assistance-runtime-release-path.ts',
 	'native/soundscaper-professional-host/tests/os_audio_codec_self_test.cpp',
 	'desktop/preload.mjs',
 	'desktop/framescaper-web-vcr-renderer-smoke.js',

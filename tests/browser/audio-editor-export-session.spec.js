@@ -399,13 +399,11 @@ test.describe('audio editor React/design-system workflows', () => {
 		await importFiles(editor, [longTone]);
 		const exportDialog = await openExportDialog(page, editor);
 
-		// The whole project, one file per track, or one file per clip are available.
-		// Selection, loop and chapter outputs require their own timeline ranges.
+		// Import selects the clip. Loop and chapter outputs still need their own ranges.
 		await exportDialog.locator('[data-export-field="output"]').getByRole('button').click();
-		await expect(page.getByRole('option')).toHaveCount(3);
-		await expect(page.getByRole('option', { name: 'Individual clips (split by clips)', exact: true })).toBeVisible();
-		await expect(page.getByRole('option', { name: 'Current selection' })).toHaveCount(0);
-		await expect(page.getByRole('option', { name: 'Chapters (split by labels)' })).toHaveCount(0);
+		await expect(page.getByRole('listbox', { name: /^Output:/u }).getByRole('option')).toHaveText([
+			'Entire project', 'Individual stems (split by tracks)', 'Individual clips (split by clips)', 'Current selection',
+		]);
 		await expect(exportDialog.locator('[data-export-field="output"]').getByRole('button')).toContainText('Entire project');
 		await page.keyboard.press('Escape');
 		await chooseDropdown(page, exportDialog.locator('[data-export-field="format"]'), 'FLAC');

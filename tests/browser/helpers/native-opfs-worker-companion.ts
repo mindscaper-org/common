@@ -3,6 +3,7 @@
 import { build } from 'esbuild';
 import { fileURLToPath } from 'node:url';
 import type { Page } from '@playwright/test';
+import { authoredWildcardResponseHeaders } from '../../../scripts/lib/static-response-headers.mjs';
 
 const installed = new WeakMap<Page, Promise<void>>();
 interface WorkerEnvironment { secure: boolean; isolated: boolean; kind: string; directory: string; handler: string; synchronousAccess: string }
@@ -113,11 +114,6 @@ async function install(page: Page): Promise<void> {
 		bundle: true, write: false, format: 'esm', platform: 'browser' });
 	const body = worker.outputFiles[0]?.text;
 	if (worker.outputFiles.length !== 1 || typeof body !== 'string') throw new Error('Expected one actual OPFS worker companion.');
-	await page.route('**/opfs-sync-worker.ts', async route => {
-		const response = await route.fetch();
-		const headers = response.headers(); delete headers['content-length']; delete headers['content-encoding'];
-		headers['content-type'] = 'text/javascript';
-		try { await route.fulfill({ status: 200, headers, body }); }
-		finally { await response.dispose(); }
-	});
+	const headers = authoredWildcardResponseHeaders();
+	await page.route('**/opfs-sync-worker.ts', route => route.fulfill({ contentType: 'text/javascript', headers, body }));
 }
