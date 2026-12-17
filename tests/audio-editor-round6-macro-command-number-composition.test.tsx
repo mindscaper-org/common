@@ -17,7 +17,7 @@ for (const key of ['Enter', 'Escape']) {
 		const root = createRoot(dom.container as unknown as Element);
 		let step = createMacroCommandStep('SelectTime', { params: { start: 0.1, end: 0.5 } });
 		const writes: MacroCommandStep[] = [];
-		const render = () => root.render(<MacroCommandParameterEditor step={step} onChange={next => {
+		const render = () => root.render(<MacroCommandParameterEditor step={step} nativeStepLabel="Audacity step (JSON)" onChange={next => {
 			step = next; writes.push(next); render();
 		}} />);
 		try {

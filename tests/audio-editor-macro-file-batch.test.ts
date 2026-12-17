@@ -42,7 +42,7 @@ test('nested Audacity exports use granted destinations in order, at their positi
 		dispose: async () => { events.push('dispose'); },
 	}) }, { macro, format: 'wav', signal: new AbortController().signal,
 		items: [{ input: { name: 'session.wav' }, targets: ['before', 'after'] }] });
-	assert.equal(rows[0]?.status, 'completed', rows[0]?.message);
+	assert.equal(rows[0]?.status, 'completed', rows[0]?.message ?? 'Expected the batch to complete');
 	assert.deepEqual(events, ['export:before:wav', 'normalize', 'export:after:ogg-vorbis', 'dispose']);
 });
 
@@ -58,7 +58,7 @@ test('batch macros use isolated sequential sessions, continue after failure and 
 			};
 		},
 	}, { macro: { kind: 'steps', name: 'Normalize', effects: [{ type: 'audacity-normalize' }] },
-		items: ['one.wav', 'broken.wav', 'three.wav'].map(name => ({ input: { name }, targets: [{ id: name, name }] })),
+		items: ['one.wav', 'broken.wav', 'three.wav'].map(name => ({ input: { name }, target: { id: name, name } })),
 		format: 'wav', signal: new AbortController().signal,
 	});
 	assert.deepEqual(events, ['open:one.wav', 'run:one.wav', 'export:one.wav', 'dispose:one.wav',
@@ -73,7 +73,7 @@ test('batch cancellation stops before export and does not open subsequent files'
 		run: async () => { cancellation.abort(new DOMException('Cancelled', 'AbortError')); },
 		export: async () => { events.push('export'); }, dispose: async () => { events.push('dispose'); },
 	}) }, { macro: { kind: 'script', name: 'Test', source: 'await sound.select.all();' }, format: 'wav', signal: cancellation.signal,
-		items: ['one', 'two'].map(name => ({ input: { name }, targets: [{ id: name, name }] })),
+		items: ['one', 'two'].map(name => ({ input: { name }, target: { id: name, name } })),
 	});
 	assert.deepEqual(events, ['dispose']);
 	assert.deepEqual(result.map(row => row.status), ['cancelled', 'skipped']);

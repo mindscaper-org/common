@@ -18,7 +18,7 @@ export interface MacroFileBatchRow {
 }
 export interface MacroFileBatchRequest<Input = Readonly<{ name: string }>, Target = unknown> {
 	readonly macro: MacroFileBatchDefinition;
-	readonly items: readonly Readonly<{ input: Input; targets: readonly Target[] }>[];
+	readonly items: readonly Readonly<{ input: Input } & ({ target: Target } | { targets: readonly Target[] })>[];
 	readonly format: MacroFileBatchFormat;
 	readonly signal: AbortSignal;
 	readonly resolveAudioInput?: MacroAudioInputResolver;
@@ -69,9 +69,10 @@ export async function runMacroFileBatch<Input extends Readonly<{ name: string }>
 	if (!request.items.length || request.items.length > 100) throw new RangeError('Choose between 1 and 100 input files.');
 	const plan = prepareMacroFileBatch(request.macro, request.format, ports.listSavedMacros);
 	if (request.items.length * plan.outputCount > 100) throw new RangeError('Choose a batch with at most 100 output files.');
-	if (request.items.some(({ targets }) => targets.length !== plan.outputCount)) throw new RangeError('The batch output plan changed.');
+	const items = request.items.map(item => ({ input: item.input, targets: 'targets' in item ? item.targets : [item.target] }));
+	if (items.some(({ targets }) => targets.length !== plan.outputCount)) throw new RangeError('The batch output plan changed.');
 	const rows: MacroFileBatchRow[] = [];
-	for (const { input, targets } of request.items) {
+	for (const { input, targets } of items) {
 		if (request.signal.aborted) { rows.push({ name: input.name, status: 'skipped' }); continue; }
 		request.onProgress?.(rows.slice(), request.items.length, input.name);
 		let session: MacroFileBatchSession<Target> | null = null;

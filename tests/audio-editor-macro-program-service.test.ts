@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { createMacroProgramService, type MacroProgramStep } from '../src/common/editor/controller/effects/internal/macro/macro-program-service.ts';
 import { createMacroCommandStep } from '../src/common/editor/macro-command-steps.ts';
+import { deferred } from './helpers/async-test-control.ts';
 
 const effect = (type: string, id = type) => ({ id, type, enabled: true, params: {} });
 const select = (params?: Record<string, unknown>) => createMacroCommandStep('SelectTime', { id: `select-${JSON.stringify(params ?? {})}`, params });
@@ -79,7 +80,7 @@ test('a project switch commits the current transaction before opening a new undo
 });
 
 test('a project change during asynchronous preflight prevents edits to the new project', async () => {
-	const ready = Promise.withResolvers<boolean>();
+	const ready = deferred<boolean>();
 	let generation = 0;
 	const service = createMacroProgramService({
 		untitledMacroName: 'Untitled macro', isRunnableMacroCommand: () => true,

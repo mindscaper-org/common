@@ -27,7 +27,7 @@ for (const destination of ['empty', 'remaining', 'other-control'] as const) {
 						exportProgram: 'Export program', deleteProgram: 'Delete program', notTrusted: 'Review',
 						onSelect() {}, onCreate() {}, onImport() {}, onExport() {}, onDelete() { deletions += 1; } }}
 					onSelect={() => undefined} onCreate={() => undefined} onImport={() => undefined}
-					onExport={() => undefined} onDelete={() => undefined} />
+					onExport={() => undefined} onExportAudacity41={() => undefined} onDelete={() => undefined} />
 			</>); });
 		};
 		try {
