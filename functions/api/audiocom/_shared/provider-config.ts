@@ -31,9 +31,11 @@ export function trustedProviderUploadUrl(value: unknown, provider: AudiocomProvi
 	if (!new RegExp(`^/uploads/${UUID}$`, 'u').test(url.pathname) || !tokenQuery(url)) invalid();
 	return url;
 }
-export function trustedProviderMediaUrl(value: unknown, provider: AudiocomProviderConfiguration): URL {
+export function trustedProviderMediaUrl(value: unknown, provider: AudiocomProviderConfiguration, sharedId?: string): URL {
 	const url = providerUrl(value, provider);
-	if (!new RegExp(`^/media/${UUID}$`, 'u').test(url.pathname) || url.searchParams.size !== 2
+	const mediaPath = new RegExp(`^/media/${UUID}$`, 'u').test(url.pathname);
+	const sharedPath = typeof sharedId === 'string' && /^shared-[a-f0-9]{32}$/u.test(sharedId) && url.pathname === `/shared-media/${sharedId}`;
+	if ((!mediaPath && !sharedPath) || url.searchParams.size !== 2
 		|| !/^[1-9]\d{0,12}$/u.test(url.searchParams.get('expires') ?? '')
 		|| !/^[A-Za-z0-9_-]{43}$/u.test(url.searchParams.get('signature') ?? '')) invalid();
 	return url;

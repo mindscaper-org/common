@@ -4,10 +4,11 @@ import { readFile } from 'node:fs/promises';
 import { encodeDedicatedAudioPcm } from '../../../src/common/editor/browser-dedicated-audio-codec.ts';
 import { encodeAiff } from '../../../src/common/editor/aiff.js';
 import { createWavFixture, expect, test } from '../audio-editor-test-fixtures.js';
+import { chooseCommandAction } from '../audio-editor-test-helpers.js';
 
 import { connect, providerOrigin } from './audiocity-test-helpers.js';
 
-test('connects through real OAuth, uploads and searches audio, streams playback, restores and disconnects', async ({ page }) => {
+test('connects through real OAuth, previews and opens an original through a macro, restores and disconnects', async ({ page }) => {
 	const externalProviderRequests = [];
 	page.context().on('request', request => {
 		if (['api.audio.com', 'audio.com', 's3.audio.com', 's3.ustatik.com'].includes(new URL(request.url()).hostname)) externalProviderRequests.push(request.url());
@@ -44,11 +45,32 @@ test('connects through real OAuth, uploads and searches audio, streams playback,
 	expect(preview.headers()['content-type']).toBe('audio/wav');
 	await expect(result.getByRole('button', { name: 'Stop preview: Audiocity validation tone', exact: true })).toBeVisible();
 	await result.getByRole('button', { name: 'Stop preview: Audiocity validation tone', exact: true }).click();
+	await expect(editor).toHaveAttribute('data-clip-count', '0');
+	const audioId = await result.getAttribute('data-audiocom-audio-id');
+	await chooseCommandAction(page, editor, 'Tools', 'Macro manager');
+	const manager = page.getByRole('dialog', { name: 'Macro manager', exact: true });
+	const chooser = page.waitForEvent('filechooser');
+	await manager.getByRole('button', { name: 'Import macro', exact: true }).click();
+	await (await chooser).setFiles({
+		name: 'open-original.aumacro', mimeType: 'application/json',
+		buffer: Buffer.from(JSON.stringify({ metadata: { fileVersion: '1.0' }, name: 'Open original', steps: [
+			{ command: 'command://project/open-cloud-audio-file', params: { audioId } },
+		] })),
+	});
+	await expect(manager.getByLabel('Macro name', { exact: true })).toHaveValue('Open original');
+	const originalResponse = page.waitForResponse(response => {
+		const url = new URL(response.url());
+		return url.pathname === '/api/audiocom/library' && url.searchParams.get('audioId') === audioId;
+	});
+	await manager.getByRole('button', { name: 'Run macro', exact: true }).click();
+	const original = await originalResponse;
+	expect(original.status()).toBe(200);
+	expect(await original.body()).toEqual(file.buffer);
+	await expect(editor).toHaveAttribute('data-clip-count', '1');
 	await page.reload();
 	await expect(panel.getByText('Connected to Audiocity', { exact: true })).toBeVisible();
 	await panel.getByRole('button', { name: 'Disconnect', exact: true }).click();
 	await expect(panel.getByRole('button', { name: 'Connect to Audiocity', exact: true })).toBeVisible();
-	await expect(editor).toHaveAttribute('data-clip-count', '0');
 	expect(externalProviderRequests).toEqual([]);
 });
 

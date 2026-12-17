@@ -2,6 +2,7 @@
 import type { SaveAup4Options } from '../document/native-project-types.ts';
 import type { AudiocomPanelSession } from './audiocom-panel-session.ts';
 import type { AudiocomProjectArchives } from './audiocom-project-archives.ts';
+import { AUDIO_COM_DEFAULT_SERVER_URL } from '../../advanced-preferences.ts';
 
 interface ProjectController {
 	getSnapshot(): { readonly project?: { readonly id: string; readonly title: string } | null };
@@ -61,4 +62,64 @@ export async function saveAudiocomEditorProject(owner: object, archives: Audioco
 		if (!file) throw new Error('The project could not be prepared for saving.');
 		return file;
 	});
+}
+
+interface CloudProjectRuntime<Project extends Readonly<{ id: string }>> {
+	readonly getProject: () => Project | null;
+	readonly getOrigin: () => string | undefined;
+	readonly captureProjectAssertion: () => () => void;
+	readonly openProject: (file: File, options: { signal: AbortSignal }) => Promise<unknown>;
+	readonly createProject: (options: { title: string }) => Promise<string>;
+	readonly importAudio: (files: readonly File[], options: { signal: AbortSignal; destination: 'timeline' }) => Promise<unknown>;
+	readonly removeProject: (id: string, options: { project: Project; restoreProjectId?: string }) => Promise<unknown>;
+}
+
+/** Project-opening macros use the same selected provider and ordinary local project actions. */
+export function createAudiocomOpenActions<Project extends Readonly<{ id: string }>>(runtime: CloudProjectRuntime<Project>) {
+	const origin = () => runtime.getOrigin() ?? AUDIO_COM_DEFAULT_SERVER_URL;
+	const createPorts = () => {
+		const apiOrigin = origin();
+		const assertProject = runtime.captureProjectAssertion();
+		return {
+			apiOrigin,
+			assertCurrent() {
+				assertProject();
+				if (origin() !== apiOrigin) throw new DOMException('The audio provider changed during the download.', 'AbortError');
+			},
+			async openProject(file: File, signal: AbortSignal) {
+				const result = await runtime.openProject(file, { signal });
+				if (!result) throw new Error('The cloud project could not be opened.');
+				return result;
+			},
+			async openAudio(file: File, signal: AbortSignal) {
+				const restoreProjectId = runtime.getProject()?.id;
+				const id = await runtime.createProject({ title: file.name.replace(/\.[^.]+$/u, '') || file.name });
+				const project = runtime.getProject();
+				if (project?.id !== id) throw new DOMException('The project changed before the downloaded audio could be imported.', 'AbortError');
+				try {
+					signal.throwIfAborted();
+					await runtime.importAudio([file], { signal, destination: 'timeline' });
+					if (runtime.getProject() === project) throw new Error('The downloaded audio could not be imported.');
+				} catch (error) {
+					if (runtime.getProject() === project) {
+						try { await runtime.removeProject(id, { project, restoreProjectId }); }
+						catch (cleanup) { throw new AggregateError([error, cleanup], 'The unused cloud audio project could not be closed.', { cause: cleanup }); }
+					}
+					throw error;
+				}
+			},
+		};
+	};
+	return {
+		async openCloudProject(id: string, snapshot: string | null, signal: AbortSignal) {
+			const ports = createPorts();
+			const { openAudiocomCloudProject } = await import('./internal/audiocom-cloud-open.ts');
+			return await openAudiocomCloudProject(ports, id, snapshot, signal);
+		},
+		async openCloudAudio(id: string, signal: AbortSignal) {
+			const ports = createPorts();
+			const { openAudiocomCloudAudio } = await import('./internal/audiocom-cloud-open.ts');
+			return await openAudiocomCloudAudio(ports, id, signal);
+		},
+	};
 }

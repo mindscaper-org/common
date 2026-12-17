@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { record } from './contracts.ts';
 import { OAuthHttpError } from './oauth-http.ts';
-import { trustedProviderUploadUrl, trustedProviderHookUrl, type AudiocomProviderConfiguration } from './provider-config.ts';
+import { trustedProviderUploadUrl, trustedProviderHookUrl, trustedProviderMediaUrl, type AudiocomProviderConfiguration } from './provider-config.ts';
 
 export const NATIVE_HASH = /^[a-f0-9]{64}$/iu;
 export function nativeProject(value: unknown) {
@@ -21,6 +21,15 @@ export function nativeTransferUrls(value: unknown, provider: AudiocomProviderCon
 	for (const hook of [success, fail]) if (hook.origin !== 'https://api.audio.com'
 		|| !hook.pathname.startsWith(`/project/${project}/snapshot/${snapshot}/`)) throw invalid('Invalid native project transfer hook.');
 	return { url, success, fail };
+}
+export function nativeDownloadUrl(value: unknown, provider: AudiocomProviderConfiguration): URL {
+	if (provider.kind === 'audiocity') return trustedProviderMediaUrl(value, provider);
+	const url = checkedUrl(value);
+	if (url.origin !== 'https://s3.eu-central-1.wasabisys.com' || !url.pathname.startsWith('/audio.com.projects/projects/')
+		|| !/^[a-f0-9]{64}$/iu.test(url.searchParams.get('X-Amz-Signature') ?? '')) {
+		throw invalid('Invalid native project download destination.');
+	}
+	return url;
 }
 function checkedUrl(value: unknown): URL {
 	if (typeof value !== 'string' || value.length > 8192) throw invalid('Invalid native project URL.');

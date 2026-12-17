@@ -7,6 +7,7 @@ import { selectedProviderContext } from './provider-selection.ts';
 import { checkResponse, providerFetch } from './provider-fetch.ts';
 import { nativePrepareInput, nativeProject, nativeTransferUrls, NATIVE_HASH, projectId, snapshotId, invalid } from './project-contracts.ts';
 import { exactUploadStream } from './streams.ts';
+import { fetchAudiocomProjectPart, planAudiocomProjectDownload } from './project-download.ts';
 
 /** Native Audacity metadata/block synchronization is shared by both providers. */
 export function handleAudiocomProjectsRequest(context: AudiocomOAuthFunctionContext, dependencies: OAuthHandlerDependencies = {}): Promise<Response> {
@@ -25,8 +26,10 @@ export function handleAudiocomProjectsRequest(context: AudiocomOAuthFunctionCont
 			return readUpstreamJson(response, 4 * 1024 * 1024);
 		};
 		const query = new URL(context.request.url).searchParams;
-		if ([...query.keys()].some(key => !['phase', 'project', 'snapshot', 'hash', 'page'].includes(key) || query.getAll(key).length !== 1)) throw new OAuthHttpError(400, 'invalid_request', 'Invalid native project parameters.');
+		if ([...query.keys()].some(key => !['phase', 'project', 'snapshot', 'hash', 'page', 'url', 'kind'].includes(key) || query.getAll(key).length !== 1)) throw new OAuthHttpError(400, 'invalid_request', 'Invalid native project parameters.');
 		if (context.request.method === 'GET') {
+			if (query.get('phase') === 'download') return planAudiocomProjectDownload(query, control, provider, admission.corsOrigin);
+			if (query.get('phase') === 'download-part') return fetchAudiocomProjectPart(context, dependencies, query, provider, admission.corsOrigin);
 			if (query.size > 1 || query.size === 1 && !query.has('page') || !/^[1-9]\d{0,5}$/u.test(query.get('page') ?? '1')) throw new OAuthHttpError(400, 'invalid_request', 'Invalid project page.');
 			const page = Number(query.get('page') ?? '1');
 			const data = record(await control(`/project?per-page=20&page=${page}`));
@@ -34,6 +37,7 @@ export function handleAudiocomProjectsRequest(context: AudiocomOAuthFunctionCont
 			if (!Array.isArray(data.items) || data.items.length > 20 || pagination.page !== page || !Number.isSafeInteger(pagination.pages)) throw invalid('Invalid native project list.');
 			return oauthJson({ data: { results: data.items.filter((item: unknown) => record(item).transport !== 'file').map(nativeProject), page, hasNext: page < Number(pagination.pages) } }, 200, admission);
 		}
+		if (query.has('url') || query.has('kind')) throw new OAuthHttpError(400, 'invalid_request', 'Invalid native project mutation.');
 		if (context.request.method === 'POST' && query.get('phase') === 'prepare') {
 			if (query.size !== 1) throw new OAuthHttpError(400, 'invalid_request', 'Invalid project preparation.');
 			const input = nativePrepareInput(await readJsonBody(context.request));

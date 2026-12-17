@@ -112,6 +112,20 @@ async function handle(type, args, context) {
 	if (type === 'export') return exportProject(args, context);
 	if (type === 'cloud-manifest') return nativeCloudManifest(createAup4DatabaseAdapter(requireProject(args.projectId).database));
 	if (type === 'cloud-block') return nativeCloudPcm(createAup4DatabaseAdapter(requireProject(args.projectId).database), args.blockId);
+	if (type === 'cloud-restore-block' || type === 'cloud-restore-document') {
+		const { nativeCloudDocument, restoreNativeCloudBlock } = await import('./audiocom-native-project-restore.ts');
+		const entry = requireWritableProject(args.projectId);
+		context.checkCancelled();
+		if (type === 'cloud-restore-block') return restoreNativeCloudBlock(entry.database, args.block);
+		const { dictionary, document, format } = nativeCloudDocument(args.metadata);
+		if (format !== entry.targetGeneration) throw operationError('Unexpected cloud project format.', 'INVALID_SNAPSHOT');
+		createAup4DatabaseAdapter(entry.database).exec('INSERT INTO project(id, dict, doc) VALUES(1, ?, ?)', [dictionary, document]);
+		const sqlite = await initializeSqlite();
+		context.checkCancelled();
+		const bytes = sqlite.capi.sqlite3_js_db_export(entry.database.pointer);
+		finalizeAudacityPortableImage(bytes);
+		return bytes;
+	}
 	if (type === 'delete') return deleteProject(args.projectId);
 	throw operationError(`Unsupported Audacity-project worker operation: ${type}.`, 'UNKNOWN_OPERATION');
 }

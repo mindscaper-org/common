@@ -6,6 +6,7 @@ import { exactUploadStream, limitedPreviewStream } from './streams.ts';
 import { providerConfiguration } from './provider-config.ts';
 import { selectedProviderContext } from './provider-selection.ts';
 import { providerFetch, checkResponse } from './provider-fetch.ts';
+import { downloadAudiocomAudio } from './audio-download.ts';
 export { providerFetch, checkResponse } from './provider-fetch.ts';
 const MAX_PREVIEW_BYTES = 128 * 1024 * 1024;
 
@@ -18,6 +19,9 @@ export function handleAudiocomLibraryRequest(context: AudiocomOAuthFunctionConte
 async function listRequest(context: AudiocomOAuthFunctionContext, dependencies: OAuthHandlerDependencies, library: boolean): Promise<Response> {
 	return handleOAuthEndpoint(context, ['GET', 'HEAD'], async admission => {
 		const query = new URL(context.request.url).searchParams;
+		if (library && !admission.head && query.size === 1 && query.has('audioId')) {
+			return downloadAudiocomAudio(context, dependencies, query.get('audioId')!, admission.corsOrigin);
+		}
 		const allowed = library ? ['page'] : ['q', 'page'];
 		if ([...query.keys()].some(key => !allowed.includes(key) || query.getAll(key).length !== 1)) throw new OAuthHttpError(400, 'invalid_request', 'Invalid search parameters.');
 		const pageValue = query.get('page') ?? '1';

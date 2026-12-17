@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '../audio-editor-test-fixtures.js';
-import { chooseFileAction } from '../audio-editor-test-helpers.js';
+import { chooseCommandAction, chooseFileAction, disableNativeSavePicker, downloadBytes } from '../audio-editor-test-helpers.js';
 import { decodeDedicatedAudioFile } from '../../../src/common/editor/browser-dedicated-audio-codec.ts';
 import { nativeCloudHash } from '../../../src/common/editor/audiocom-native-project.ts';
 import { decodeAudacityBinaryXml } from '../../../src/common/editor/audacity-binary-xml.js';
@@ -96,6 +96,39 @@ test('disconnect and repeated OAuth login retain the same native project for the
 	await authorize(page, panel, { wrongPassword: true }); await rename(editor, 'After reconnect');
 	const second = await save(page, panel);
 	expect(second.id).toBe(first.id); expect((await api.history(first.id)).items).toHaveLength(2);
+});
+
+test('an Audacity cloud macro opens a historical Audiocity snapshot with its original PCM', async ({ page }) => {
+	await disableNativeSavePicker(page);
+	const { editor, panel } = await connect(page);
+	await open(page, editor);
+	await rename(editor, 'First cloud revision');
+	const first = await save(page, panel);
+	await rename(editor, 'Second cloud revision');
+	const second = await save(page, panel);
+	expect(second.snapshotId).not.toBe(first.snapshotId);
+	await chooseCommandAction(page, editor, 'Tools', 'Macro manager');
+	const manager = page.getByRole('dialog', { name: 'Macro manager', exact: true });
+	const chooser = page.waitForEvent('filechooser');
+	await manager.getByRole('button', { name: 'Import macro', exact: true }).click();
+	await (await chooser).setFiles({
+		name: 'open-revision.aumacro', mimeType: 'application/json',
+		buffer: Buffer.from(JSON.stringify({ metadata: { fileVersion: '1.0' }, name: 'Open revision', steps: [
+			{ command: 'command://project/open-cloud', params: { projectId: first.id, snapshotId: first.snapshotId } },
+			{ custom: 'importexport/export/audio', data: { format: 'wav', channels: 'Mono', fileName: 'First revision' } },
+		] })),
+	});
+	await expect(manager.getByLabel('Macro name', { exact: true })).toHaveValue('Open revision');
+	const download = page.waitForEvent('download');
+	await manager.getByRole('button', { name: 'Run macro', exact: true }).click();
+	const file = await download;
+	expect(file.suggestedFilename()).toBe('First revision.wav');
+	const delivered = Buffer.from(await downloadBytes(file));
+	expect(delivered.subarray(8, 12).toString('ascii')).toBe('WAVE');
+	const data = delivered.indexOf('data', 12, 'ascii');
+	expect(delivered.subarray(data + 8).some(value => value !== 0)).toBe(true);
+	await file.delete();
+	await expect(editor.getByRole('button', { name: 'Rename track: First cloud revision', exact: true })).toBeVisible();
 });
 
 async function open(page, editor, format = 'aup3') {

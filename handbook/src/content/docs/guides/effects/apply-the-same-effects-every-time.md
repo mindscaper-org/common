@@ -43,6 +43,11 @@ save form an undo entry in the project where they were made. Macro Manager
 preserves unrecognized commands and reports the step that requires a missing
 plug-in or unsupported Audacity operation.
 
+**Open cloud audio file** and **Open cloud project** use the provider selected
+in **Edit → Preferences → Advanced**. Connect to audio.com or Audiocity from
+the **Window** menu before running those steps. A cloud project step can name
+a specific snapshot or open the latest completed revision.
+
 ## Related guides
 
 More [effects](/guides/effects/) guides:

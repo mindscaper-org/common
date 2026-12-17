@@ -1016,44 +1016,48 @@ supported raw audio of exactly 1 through 100,000,000 bytes with bounded
 metadata; only provider-returned policies on exact HTTPS s3.audio.com/audio/,
 s3.ustatik.com/audio.com.audio/, or
 s3.eu-central-1.wasabisys.com/audio.com.audio/source/ paths receive bytes. The
-Wasabi source destination is upload-only and does not broaden playback or
-source-download authority, and provider OAuth credentials are never sent to
-storage. Custom-server transfers admit only exact same-origin UUID upload/hook
-and signed media paths. Native audio.com project uploads additionally admit the
-exact HTTPS s3.eu-central-1.wasabisys.com/audio.com.projects/projects/ storage
-prefix and project/snapshot-bound API hooks; OAuth credentials never follow
-those signed capabilities. The server awaits verified stream completion before
-the POST success hook; failure and cancellation attempt the provider DELETE
-cleanup hook with an independent ten-second timeout. Preview requests require a
-valid application session, pin the same exact CDN hosts and paths, block
-redirects, accept only audio MIME responses, enforce simple byte ranges, and cap
-declared and observed bytes at 128 MiB. JSON responses are bounded and
-normalized, omit signed upload policies and OAuth credentials, and use no-store
-and nosniff. Electron main holds the opaque capability outside renderer
-authority, captures it from polling responses, strips renderer credentials,
-exposes closed routes and an exact authorization-URL opener, and persists only
-with an admitted safeStorage backend. Both services use one Audacity-compatible
-project path: owned project listing, metadata framed as a little-endian
-dictionary length and binary XML, per-block SHA-256 hashes bound to SQLite block
-IDs, tagged mono float32 WavPack transfers, and explicit snapshot
-synchronization. The open project serializes through the existing AUP3 writer;
-no whole-file AUP3/AUP4 archive transport or separate revision buttons remain.
-Each staged part is limited to 100,000,000 bytes with exact stream verification,
-metadata/block processing retains one decoded block at a time, and manifests
-admit at most 1,000 hashes. Revisions carry the expected head; stale heads
-conflict without force. Cancellation deletes only pending snapshots and
-preserves completed revisions when a completion response is lost. The regular
-public audio API still has no original source download route. Backend and
-desktop tests prove state replay and handoff rejection, encrypted PKCE and token
-confinement, refresh fencing, session transport admission, fixed destinations,
-exact upload byte checks, cancellation cleanup, range handling, and bounded
-response failure; fixtures alone do not establish live audio.com upload success.
-A registered preview smoke test on 2026-10-15 separately confirmed browser
-consent and polling, panel search, ranged playback, an unlisted two-second WAV
-upload through processing completion and playback, provider deletion, and
-application disconnect; it does not qualify account quota failures or production
-abuse controls. A separate disposable local integration harness exercises real
-Pages Functions and D1, an Audiocity server, cross-origin PKCE consent, audio
+preview route excludes the Wasabi original-audio prefix. An authenticated
+cloud-audio open resolves its file ID through the provider download API and
+streams the returned original from an admitted CDN or signed Wasabi source URL.
+Provider OAuth credentials are never sent to storage. Custom-server transfers
+admit only exact same-origin UUID upload/hook and signed media paths. Native
+audio.com project uploads additionally admit the exact HTTPS
+s3.eu-central-1.wasabisys.com/audio.com.projects/projects/ storage prefix and
+project/snapshot-bound API hooks; OAuth credentials never follow those signed
+capabilities. The server awaits verified stream completion before the POST
+success hook; failure and cancellation attempt the provider DELETE cleanup hook
+with an independent ten-second timeout. Preview requests require a valid
+application session, pin the same exact CDN hosts and paths, block redirects,
+accept only audio MIME responses, enforce simple byte ranges, and cap declared
+and observed bytes at 128 MiB. JSON responses are bounded and normalized, omit
+signed upload policies and OAuth credentials, and use no-store and nosniff.
+Electron main holds the opaque capability outside renderer authority, captures
+it from polling responses, strips renderer credentials, exposes closed routes
+and an exact authorization-URL opener, and persists only with an admitted
+safeStorage backend. Both services use one Audacity-compatible project path:
+owned project listing, metadata framed as a little-endian dictionary length and
+binary XML, per-block SHA-256 hashes bound to SQLite block IDs, tagged mono
+float32 WavPack transfers, and explicit snapshot synchronization. The open
+project serializes through the existing AUP3 writer; Cloud macro opens can read
+completed native snapshots and existing Audiocity AUP3/AUP4 archives. Project
+reads authenticate the selected provider, stream bounded parts from pinned
+signed destinations and reconstruct native projects locally with per-block PCM
+verification. Each staged part is limited to 100,000,000 bytes with exact stream
+verification, metadata/block processing retains one decoded block at a time, and
+manifests admit at most 1,000 hashes. Revisions carry the expected head; stale
+heads conflict without force. Cancellation deletes only pending snapshots and
+preserves completed revisions when a completion response is lost. Original audio
+opens use the authenticated Audacity download API. Backend and desktop tests
+prove state replay and handoff rejection, encrypted PKCE and token confinement,
+refresh fencing, session transport admission, fixed destinations, exact upload
+byte checks, cancellation cleanup, range handling, and bounded response failure;
+fixtures alone do not establish live audio.com upload success. A registered
+preview smoke test on 2026-10-15 separately confirmed browser consent and
+polling, panel search, ranged playback, an unlisted two-second WAV upload
+through processing completion and playback, provider deletion, and application
+disconnect; it does not qualify account quota failures or production abuse
+controls. A separate disposable local integration harness exercises real Pages
+Functions and D1, an Audiocity server, cross-origin PKCE consent, audio
 search/upload/range playback, and native project saves, changed revisions,
 conflicts, cancellation and lost completion responses. Shared protocol fixtures
 cover both server URLs; local integration also decodes transferred WavPack and

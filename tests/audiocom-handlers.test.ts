@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { handleAudiocomSearchRequest, handleAudiocomUploadRequest, handleAudiocomPreviewRequest, handleAudiocomUsageRequest } from '../functions/api/audiocom/_shared/handlers.ts';
+import { handleAudiocomLibraryRequest, handleAudiocomSearchRequest, handleAudiocomUploadRequest, handleAudiocomPreviewRequest, handleAudiocomUsageRequest } from '../functions/api/audiocom/_shared/handlers.ts';
 import { encryptOAuthSecret, hashCapability } from '../functions/api/audiocom/_shared/oauth-crypto.ts';
 import { encodeBase64Url } from '../functions/api/freesound/_shared/oauth-crypto.ts';
 import type { AudiocomOAuthFunctionContext } from '../functions/api/audiocom/_shared/oauth-http.ts';
@@ -37,6 +37,32 @@ function uploadRequest(body: Uint8Array = new Uint8Array(4), length = 4): Reques
 		method: 'POST', headers: { 'Content-Type': 'audio/wav', 'X-Audiocom-Filename': 'rain.wav', 'X-Audiocom-Content-Length': String(length) }, body: Uint8Array.from(body).buffer,
 	});
 }
+
+test('opening cloud audio prefers the authenticated original and never sends OAuth to storage', async () => {
+	const repository = await session();
+	const source = 'https://s3.eu-central-1.wasabisys.com/audio.com.audio/source/rain.wav?X-Amz-Signature=signed';
+	const calls: string[] = [];
+	const response = await handleAudiocomLibraryRequest(context(request(`library?audioId=${audio.id}`)), {
+		repository, now: () => NOW, fetchImpl: async (input, init) => {
+			const url = new URL(String(input)); calls.push(url.pathname);
+			const authorization = new Headers(init?.headers).get('Authorization');
+			if (url.href === source) {
+				assert.equal(authorization, null);
+				assert.equal(init?.redirect, 'manual');
+				return new Response(Uint8Array.of(1, 2, 3, 4), { headers: { 'Content-Type': 'audio/wav' } });
+			}
+			assert.equal(authorization, 'Bearer provider-secret');
+			if (url.pathname === `/audio/${audio.id}`) return json(audio);
+			assert.equal(url.pathname, `/download/${audio.id}`);
+			return json({ items: [{ url: audio.play.url, source: false, format: 'mp3', size: 2 },
+				{ url: source, source: true, format: 'wav', size: 4 }] });
+		},
+	});
+	assert.equal(response.status, 200);
+	assert.equal(response.headers.get('Content-Disposition'), "attachment; filename*=UTF-8''Rain.wav");
+	assert.deepEqual(new Uint8Array(await response.arrayBuffer()), Uint8Array.of(1, 2, 3, 4));
+	assert.equal(calls.length, 3);
+});
 
 test('audio.com search is authenticated, audio-only, paginated and bounded', async () => {
 	const repository = await session();

@@ -45,13 +45,16 @@ export function exactUploadStream(source: ReadableStream<Uint8Array> | null, exp
 	void checked.pipeTo(target.writable).catch(fail);
 	return { body: target.readable, completed };
 }
-export function limitedPreviewStream(source: ReadableStream<Uint8Array>, maximum: number): ReadableStream<Uint8Array> {
+export function limitedPreviewStream(source: ReadableStream<Uint8Array>, maximum: number, exact = false): ReadableStream<Uint8Array> {
 	let length = 0;
 	return source.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({
 		transform(chunk, controller) {
 			length += chunk.byteLength;
 			if (length > maximum) { controller.error(new Error('audio.com preview exceeded its limit.')); return; }
 			controller.enqueue(chunk);
+		},
+		flush(controller) {
+			if (exact && length !== maximum) controller.error(new Error('The audio provider sent an incomplete download.'));
 		},
 	}));
 }

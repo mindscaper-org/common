@@ -13,16 +13,7 @@ interface ClientOptions {
 	readonly location?: Pick<Location, 'origin' | 'protocol'>;
 }
 export function createAudiocomProjectArchiveClient(options: ClientOptions = {}): AudiocomProjectArchiveClient {
-	const location = options.location ?? globalThis.location;
-	const apiOrigin = selectedAudiocomApiOrigin(options.apiOrigin);
-	const fetchImpl = createRecoveringOnlineFetch(options.fetch ?? globalThis.fetch.bind(globalThis));
-	const request = (path: string, init: RequestInit = {}): Promise<Response> => {
-		const headers = new Headers(init.headers); headers.set('X-Audiocom-Api-Origin', apiOrigin);
-		return fetchImpl(location?.protocol === 'soundscaper-app:'
-			? `soundscaper-app://bundle/_desktop/audiocom${PREFIX}${path}` : new URL(`${PREFIX}${path}`, location?.origin ?? 'https://soundscaper.org'), {
-			...init, headers, credentials: 'include', redirect: 'error',
-		});
-	};
+	const { location, apiOrigin, request } = createAudiocomProjectArchiveTransport(options);
 	return {
 		async capabilities(signal) {
 			const data = record(await dataResponse(await request('usage', { signal })));
@@ -45,6 +36,20 @@ export function createAudiocomProjectArchiveClient(options: ClientOptions = {}):
 			catch (error) { throw new OnlineMutationOutcomeUnknownError(error); }
 		},
 	};
+}
+
+export function createAudiocomProjectArchiveTransport(options: ClientOptions = {}) {
+	const location = options.location ?? globalThis.location;
+	const apiOrigin = selectedAudiocomApiOrigin(options.apiOrigin);
+	const fetchImpl = createRecoveringOnlineFetch(options.fetch ?? globalThis.fetch.bind(globalThis));
+	const request = (path: string, init: RequestInit = {}): Promise<Response> => {
+		const headers = new Headers(init.headers); headers.set('X-Audiocom-Api-Origin', apiOrigin);
+		return fetchImpl(location?.protocol === 'soundscaper-app:'
+			? `soundscaper-app://bundle/_desktop/audiocom${PREFIX}${path}` : new URL(`${PREFIX}${path}`, location?.origin ?? 'https://soundscaper.org'), {
+			...init, headers, credentials: 'include', redirect: 'error',
+		});
+	};
+	return { location, apiOrigin, request, data: dataResponse, read: boundedBlob };
 }
 
 function normalizeProject(value: unknown): AudiocomProjectArchive {

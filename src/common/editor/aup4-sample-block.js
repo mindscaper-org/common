@@ -2,8 +2,7 @@
 
 // The Audacity 4 sample-block codec: the min/max/RMS summary pyramid Audacity
 // stores alongside every block of samples, and the little-endian Float32
-// payloads it stores them as. Split out of aup4-profile.js, which describes the
-// document rather than the audio hung off it; no behaviour changes here.
+// payloads produced by the AUP4 writer.
 
 import {
 	AUP4_MAX_BLOCK_SAMPLES,
@@ -18,6 +17,16 @@ export function createAup4SampleBlock(input) {
 	if (!samples.length || samples.length > AUP4_MAX_BLOCK_SAMPLES) {
 		throw new Aup4Error(`AUP4 sample blocks must contain 1 to ${AUP4_MAX_BLOCK_SAMPLES} samples.`, 'INVALID_SAMPLE_COUNT');
 	}
+	return {
+		sampleformat: AUP4_SAMPLE_FORMAT_FLOAT32,
+		...createAudacitySampleSummaries(samples),
+		samples: float32ToLittleEndianBytes(samples),
+		sampleCount: samples.length,
+	};
+}
+
+/** Audacity stores the same Float32 summaries for integer and Float32 PCM. */
+export function createAudacitySampleSummaries(samples) {
 	const frames64k = Math.ceil(samples.length / 65_536);
 	const frames256 = frames64k * 256;
 	const usefulFrames256 = Math.ceil(samples.length / 256);
@@ -81,14 +90,11 @@ export function createAup4SampleBlock(input) {
 		summax = Math.max(summax, summary64k[frame * 3 + 1]);
 	}
 	return {
-		sampleformat: AUP4_SAMPLE_FORMAT_FLOAT32,
 		summin,
 		summax,
 		sumrms: Math.sqrt(totalSquares / samples.length),
 		summary256: float32ToLittleEndianBytes(summary256),
 		summary64k: float32ToLittleEndianBytes(summary64k),
-		samples: float32ToLittleEndianBytes(samples),
-		sampleCount: samples.length,
 	};
 }
 

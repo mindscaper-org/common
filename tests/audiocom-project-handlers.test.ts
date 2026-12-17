@@ -113,6 +113,39 @@ for (const origin of ['https://api.audio.com', 'http://127.0.0.1:8088']) {
 		} });
 		assert.equal(response.status, 200); assert.match(await response.text(), /"id":"123"/u);
 	});
+
+	test(`${origin}: download plans preserve explicit revisions and stream parts without forwarding credentials`, async () => {
+		const repository = await session();
+		const partUrl = origin === 'https://api.audio.com'
+			? `https://s3.eu-central-1.wasabisys.com/audio.com.projects/projects/123/${OLD}/sample.wv?X-Amz-Signature=${'b'.repeat(64)}`
+			: `${origin}/media/${UPLOAD}?expires=2000000000&signature=${TOKEN}`;
+		const calls: string[] = [];
+		const dependencies = { repository, now: () => NOW, fetchImpl: (async (input, init) => {
+			const url = new URL(String(input));
+			calls.push(url.pathname);
+			const authorization = new Headers(init?.headers).get('Authorization');
+			if (url.href === partUrl) {
+				assert.equal(authorization, null);
+				assert.equal(init?.redirect, 'manual');
+				return new Response(Uint8Array.of(1, 2, 3), { headers: { 'Content-Type': 'application/octet-stream' } });
+			}
+			assert.equal(authorization, 'Bearer provider-secret');
+			assert.equal(url.origin, origin);
+			if (url.pathname === '/project/123') return Response.json({ ...project, latest_synced_snapshot_id: SNAPSHOT });
+			assert.equal(url.pathname, `/project/123/snapshot/${OLD}`);
+			assert.equal(url.searchParams.get('expand'), 'blocks,file_url');
+			return Response.json({ id: OLD, date_synced: 1, file_url: partUrl, blocks: [{ hash: HASH, url: partUrl }] });
+		}) as typeof fetch };
+		const plan = await handleAudiocomProjectsRequest(context(`?phase=download&project=123&snapshot=${OLD}`), dependencies);
+		assert.equal(plan.status, 200, await plan.clone().text());
+		assert.deepEqual(await plan.json(), { data: { name: 'Session', snapshotId: OLD, metadataUrl: partUrl, blocks: [{ hash: HASH, url: partUrl }] } });
+		const part = await handleAudiocomProjectsRequest(context(`?phase=download-part&kind=block&url=${encodeURIComponent(partUrl)}`), dependencies);
+		assert.equal(part.status, 200);
+		assert.deepEqual(new Uint8Array(await part.arrayBuffer()), Uint8Array.of(1, 2, 3));
+		const rejected = await handleAudiocomProjectsRequest(context('?phase=download-part&kind=block&url=https%3A%2F%2Fexample.test'), dependencies);
+		assert.equal(rejected.status, 502);
+		assert.equal(calls.length, 3);
+	});
 }
 
 test('native transfer admission rejects foreign storage, wrong buckets and another snapshot’s hooks', async () => {

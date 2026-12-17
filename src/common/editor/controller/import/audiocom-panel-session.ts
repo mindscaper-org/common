@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
+import { selectedAudioComServerUrl } from '../../advanced-preferences.ts';
 import type { OnlineMediaFailure } from '../../online-media-failure.ts';
 import type { UploadValidationFailure } from '../../upload-validation-failure.ts';
 
@@ -157,7 +158,7 @@ export function audiocomPanelSession(owner: object, options: AudiocomPanelSessio
 		const check = (): void => {
 			const value = lifecycle.getSnapshot?.();
 			if (!value || typeof value !== 'object') return;
-			const selected = selectedOwnerOrigin(value);
+			const selected = selectedAudioComServerUrl('preferences' in value ? value.preferences : undefined);
 			if ('disposed' in value && value.disposed === true || selected !== undefined && selected !== apiOrigin) {
 				session.dispose(); entry.unsubscribe?.();
 				if (ownerSessions.get(owner) === entry) ownerSessions.delete(owner);
@@ -167,12 +168,4 @@ export function audiocomPanelSession(owner: object, options: AudiocomPanelSessio
 		check();
 	}
 	return session;
-}
-
-function selectedOwnerOrigin(value: object): string | undefined {
-	const preferences = 'preferences' in value ? value.preferences : undefined;
-	if (!preferences || typeof preferences !== 'object') return undefined;
-	const advanced = 'advanced' in preferences ? preferences.advanced : undefined;
-	if (!advanced || typeof advanced !== 'object' || !('audioComServerUrl' in advanced)) return undefined;
-	return typeof advanced.audioComServerUrl === 'string' ? advanced.audioComServerUrl : undefined;
 }

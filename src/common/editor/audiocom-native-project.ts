@@ -8,8 +8,8 @@ export function nativeCloudMetadata(dictionary: Uint8Array, document: Uint8Array
 	return bytes;
 }
 
-export async function nativeCloudHash(id: number, pcm: Uint8Array<ArrayBuffer>): Promise<string> {
-	if (!Number.isSafeInteger(id) || id < 1 || id > 0xffffffff || !pcm.length || pcm.length % 4) throw new Error('Invalid cloud sample block.');
+export async function nativeCloudHash(id: number, pcm: Uint8Array<ArrayBuffer>, bytesPerSample: 2 | 4 = 4): Promise<string> {
+	if (!Number.isSafeInteger(id) || id < 1 || id > 0xffffffff || !pcm.length || pcm.length % bytesPerSample) throw new Error('Invalid cloud sample block.');
 	const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', pcm));
 	return id.toString(16).padStart(8, '0').toUpperCase()
 		+ [...digest].map(byte => byte.toString(16).padStart(2, '0')).join('').slice(8).toUpperCase();

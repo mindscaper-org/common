@@ -24,6 +24,12 @@ revision of the same cloud project on subsequent saves. Refresh after another
 editor saves; a stale head reports a conflict and requires an explicit retry.
 There are no separate archive-file or revision upload controls.
 
+Audacity 4.1 cloud macro steps use the same selected server and session.
+Cloud audio opens the provider-authorized download in a new local project.
+Cloud project open accepts a snapshot ID or opens the latest completed
+revision when the macro leaves it empty. Native snapshots are rebuilt in a
+temporary database with each decoded PCM block checked against its hash.
+
 The selected server must be a public HTTPS origin reachable by the Soundscaper
 service. A local HTTP Audiocity server works with a locally running Soundscaper
 Pages server that explicitly enables local development. Cloudflare cannot use
@@ -184,6 +190,11 @@ in D1. Refresh-token rotation is serialized with a D1 lease.
 - `GET /search?q=...&page=1` searches only audio; `GET /library?page=1` lists
   owned audio. Both return `{results,page,hasNext}` in pages of ten. An extra
   empty page may be necessary because the public API exposes no result total.
+- `GET /library?audioId=...` resolves the audio ID and its authorized download
+  through the provider, prefers the original, and streams it with a filename.
+- `GET /projects?phase=download&project=...` returns a bounded plan for the
+  latest completed revision. Add `snapshot=...` to request a specific revision.
+  `phase=download-part` streams only admitted signed project storage URLs.
 - `GET /preview?url=...` streams approved playback URLs. The proxy pins exact
   HTTPS CDN hosts and path prefixes (`s3.audio.com/audio/` and
   `s3.ustatik.com/audio.com.audio/`), blocks redirects, validates audio content,
@@ -197,7 +208,8 @@ in D1. Refresh-token rotation is serialized with a D1 lease.
   pinned storage URL, and invokes the policy's POST success hook. In addition
   to the CDN paths above, upload policies admit the exact Wasabi destination
   `https://s3.eu-central-1.wasabisys.com/audio.com.audio/source/`; this source
-  bucket is not admitted for playback or source download. Failure or
+  bucket is excluded from playback and admitted for source download only when
+  the authenticated provider download API returns a signed original. Failure or
   cancellation invokes the DELETE failure hook with an independent timeout.
   The audio.com response is `{audio,processing:true}`; completion of transcoding
   is not claimed. Audiocity commits the preserved original synchronously and

@@ -14,6 +14,13 @@ export interface AudioEditorAdvancedPreferences {
 
 const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 
+export function selectedAudioComServerUrl(preferences: unknown): string | undefined {
+	if (!preferences || typeof preferences !== 'object' || !('advanced' in preferences)) return undefined;
+	const { advanced } = preferences;
+	if (!advanced || typeof advanced !== 'object' || !('audioComServerUrl' in advanced)) return undefined;
+	return typeof advanced.audioComServerUrl === 'string' ? advanced.audioComServerUrl : undefined;
+}
+
 /** Store an API origin, without allowing credentials or endpoint overrides. */
 export function normalizeAudioComServerUrl(value: unknown): string {
 	if (typeof value !== 'string' || !value.trim()) throw new TypeError('audio.com server URL must be a URL.');

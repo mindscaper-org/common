@@ -26,6 +26,7 @@ import { isAudacity41ExportStep } from '../../../../audacity-41-export-step.ts';
 /** Flushing history is necessary before changing projects or calling commands which own history. */
 const TRANSACTION_BOUNDARIES = new Set([
 	'command://project/new', 'command://project/save', 'command://project/close', 'command://project/open-file',
+	'command://project/open-cloud', 'command://project/open-cloud-audio-file',
 	'command://trackedit/undo', 'command://trackedit/redo',
 	'command://record/start', 'command://record/on-new-track', 'command://record/pause', 'command://record/stop',
 	'command://playback/stop', 'command://playback/toggle-play-stop',

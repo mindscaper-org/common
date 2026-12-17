@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { nativeCloudMetadata, nativeCloudHash, tagNativeCloudBlock } from '../src/common/editor/audiocom-native-project.ts';
+import { restoreNativeCloudBlock } from '../src/common/editor/audiocom-native-project-restore.ts';
 
 test('native cloud metadata frames binary XML instead of uploading a SQLite archive', () => {
 	const bytes = nativeCloudMetadata(Uint8Array.of(1, 2), Uint8Array.of(3, 4, 5));
@@ -18,6 +19,23 @@ test('native cloud hashes bind the block id to its exact uncompressed PCM', asyn
 	assert.ok(new TextDecoder().decode(tagged).includes('BLOCK_ID\0' + '42'));
 	assert.ok(new TextDecoder().decode(tagged).includes('HASH\0'));
 	assert.equal(new TextDecoder().decode(tagged.subarray(-32, -24)), 'APETAGEX');
+});
+
+test('cloud restore preserves full-size Audacity int16 blocks and their original sample format', () => {
+	const pcm = new Float32Array(524_288).fill(-0.25);
+	const samples = new Uint8Array(pcm.length * 2);
+	const view = new DataView(samples.buffer);
+	for (let index = 0; index < pcm.length; index += 1) view.setInt16(index * 2, -8192, true);
+	const inserts: Array<{ sql: string; bind: unknown[] }> = [];
+	const database = { exec: (statement: { sql: string; bind: unknown[] }) => inserts.push(statement) };
+	restoreNativeCloudBlock(database, { id: 32, pcm, samples, format: 0x00020001 });
+	assert.equal(inserts.length, 1);
+	assert.match(inserts[0]!.sql, /^INSERT INTO sampleblocks/u);
+	const [id, format, minimum, maximum, rms, summary256, summary64k, stored] = inserts[0]!.bind;
+	assert.deepEqual([id, format, minimum, maximum, rms], [32, 0x00020001, -0.25, -0.25, 0.25]);
+	assert.equal(stored, samples);
+	assert.equal((summary256 as Uint8Array).byteLength, 8 * 256 * 3 * 4);
+	assert.equal((summary64k as Uint8Array).byteLength, 8 * 3 * 4);
 });
 
 test('cloud manifests copy binary XML and sample data and reject unsupported sample formats', async () => {

@@ -47,7 +47,7 @@ const editorOptionalExportControllerModule = String.raw`(?:export[\\/](?:${contr
  * and otherwise read only by the same deferred video export service.
  */
 const editorOptionalExportFlatModule = String.raw`(?:ape-file-metadata|audio-container-metadata|audio-embedded-chapter-container|audio-export-output|audio-export-prefix-blob|binaural-render|spatial-delivery-conversions|delivery-conformance|delivery-conversion-inventory|delivery-video-conversion-inventory|file-backed-audio-export|flac-file-metadata|ogg-comment-metadata|loudness-normalization-render|platform-delivery-(?:licensing|presets)|platform-video-delivery-encoder|sd2-export-profile|video-burn-in-font|video-delivery-encoder-tier|video-webcodecs-capability)`;
-export const editorOptionalControllerModule = String.raw`(?:effects[\\/]internal[\\/]streamed[\\/][^\\/]+|analysis[\\/](?:analysis-service|internal[\\/](?:vamp-analysis-action|analysis-document-fingerprint|specialized-analysis-report|repeated-sound-service))|document[\\/]internal[\\/]cross-product-handoff-(?:action|save-target)|import[\\/]internal[\\/](?:(?:dawproject[\\/]dawproject|sesx[\\/]sesx)-service|interchange[\\/]timeline-interchange-(?:service|media|video))|recording[\\/]internal[\\/]recording-checkpoint-writer|${editorOptionalExportControllerModule})`;
+export const editorOptionalControllerModule = String.raw`(?:effects[\\/]internal[\\/]streamed[\\/][^\\/]+|analysis[\\/](?:analysis-service|internal[\\/](?:vamp-analysis-action|analysis-document-fingerprint|specialized-analysis-report|repeated-sound-service))|document[\\/]internal[\\/]cross-product-handoff-(?:action|save-target)|import[\\/]internal[\\/](?:audiocom-(?:cloud-open|native-project-download)|(?:dawproject[\\/]dawproject|sesx[\\/]sesx)-service|interchange[\\/]timeline-interchange-(?:service|media|video))|recording[\\/]internal[\\/]recording-checkpoint-writer|${editorOptionalExportControllerModule})`;
 /**
  * The Framescaper capture and Web VCR implementation, loaded when a capture
  * gesture, a desktop bridge or durable recovery state asks for it.
@@ -472,7 +472,7 @@ export const EDITOR_DOMAIN_CHUNK_TEST = new RegExp([
 	`${editorPath}streamed-effects[\\/]admission\\.ts$`,
 	`${editorPath}first-party-effects[\\\\/](?:phase-correction[\\\\/]contract|match-eq[\\\\/](?:contract|preview-contract)|auto-tune[\\\\/](?:contract|control-notes|project-control))\\.ts$`,
 	// Audacity command and plug-in resolution runs only while importing or executing a macro.
-	`${editorPath}(?!${editorOptionalArchiveModule}\\.(?:[cm]?[jt]s)$)(?!${editorOptionalExecutionModule}\\.(?:[cm]?[jt]s)$)(?!(?:${editorOptionalCaptureFlatModule}|audacity-41-(?:editor-actions|nyquist-step))\\.ts$)(?:engine[\\/]project-strip-control-index-v21|[^\\\\/]+|assistance[\\\\/](?:internal[\\\\/]radix-two-fft-v1|[^\\\\/]+)|(?:design-system-adapters|platform)[\\\\/][^\\\\/]+)\\.(?:[cm]?[jt]s)$`,
+	`${editorPath}(?!${editorOptionalArchiveModule}\\.(?:[cm]?[jt]s)$)(?!${editorOptionalExecutionModule}\\.(?:[cm]?[jt]s)$)(?!(?:${editorOptionalCaptureFlatModule}|audacity-41-(?:editor-actions|nyquist-step)|audiocom-native-project-restore)\\.ts$)(?:engine[\\/]project-strip-control-index-v21|[^\\\\/]+|assistance[\\\\/](?:internal[\\\\/]radix-two-fft-v1|[^\\\\/]+)|(?:design-system-adapters|platform)[\\\\/][^\\\\/]+)\\.(?:[cm]?[jt]s)$`,
 	String.raw`${editorPath}wmv[\\/](?:wmv-profile|bundled-video-delivery|legacy-video-(?:delivery|format|output))\.ts$`,
 	String.raw`${editorPath}ear[\\/]layouts\.ts$`,
 	String.raw`${editorPath}macro-script[\\/]protocol\.ts$`,

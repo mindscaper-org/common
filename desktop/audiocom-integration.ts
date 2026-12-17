@@ -27,11 +27,11 @@ const ROUTES: readonly ProxyRoute[] = [
 	{ method: 'GET', path: '/oauth/session', kind: 'empty' },
 	{ method: 'DELETE', path: '/oauth/session', kind: 'empty' },
 	{ method: 'GET', path: '/search', kind: 'empty', query: ['q', 'page'] },
-	{ method: 'GET', path: '/library', kind: 'empty', query: ['page'] },
+	{ method: 'GET', path: '/library', kind: 'empty', query: ['page', 'audioId'] },
 	{ method: 'GET', path: '/usage', kind: 'empty' },
 	{ method: 'GET', path: '/preview', kind: 'empty', query: ['url'] },
 	{ method: 'POST', path: '/uploads', kind: 'upload', query: UPLOAD_PARAMETERS },
-	{ method: 'GET', path: '/projects', kind: 'empty', query: ['page'] },
+	{ method: 'GET', path: '/projects', kind: 'empty', query: ['page', 'phase', 'project', 'snapshot', 'kind', 'url'] },
 	{ method: 'POST', path: '/projects', kind: 'project', query: ['phase', 'project', 'snapshot', 'hash'] },
 	{ method: 'DELETE', path: '/projects', kind: 'empty', query: ['project', 'snapshot'] },
 ];

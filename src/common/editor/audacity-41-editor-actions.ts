@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { Audacity41NativeStep } from './audacity-41-macro-step.ts';
+import { AUDIOCOM_AUDIO_ID, AUDIOCOM_PROJECT_ID, AUDIOCOM_SNAPSHOT_ID } from './audiocom-resource-ids.ts';
 
 /** Native menu commands with equivalent Soundscaper actions and no wire parameters. */
 const ACTIONS = new Map<string, string>([
@@ -79,7 +80,7 @@ const TRACK_CHANGES = new Map<string, Readonly<Record<string, string | number | 
 ]);
 
 export type Audacity41EditorAction =
-	| Readonly<{ kind: 'action'; path: string; args: readonly unknown[] }>
+	| Readonly<{ kind: 'action'; path: string; args: readonly unknown[]; cancellable?: true }>
 	| Readonly<{ kind: 'select-time'; start: number; end: number }>
 	| Readonly<{ kind: 'select-track'; index: number }>
 	| Readonly<{ kind: 'edit-tracks'; changes: Readonly<Record<string, string | number | boolean>>; audioOnly: boolean }>
@@ -99,6 +100,18 @@ export function audacity41EditorAction(step: Audacity41NativeStep): Audacity41Ed
 		return changes ? { kind: 'edit-tracks', changes, audioOnly: true } : null;
 	}
 	switch (name) {
+		case 'project/open-cloud': {
+			const { projectId, snapshotId } = params;
+			return typeof projectId === 'string' && (AUDIOCOM_PROJECT_ID.test(projectId) || AUDIOCOM_SNAPSHOT_ID.test(projectId))
+				&& keys.every(key => key === 'projectId' || key === 'snapshotId')
+				&& (snapshotId === undefined || snapshotId === '' || typeof snapshotId === 'string' && AUDIOCOM_SNAPSHOT_ID.test(snapshotId))
+				? { kind: 'action', path: 'cloudProject.openCloudProject', args: [projectId, snapshotId || null], cancellable: true } : null;
+		}
+		case 'project/open-cloud-audio-file': {
+			const { audioId } = params;
+			return keys.length === 1 && typeof audioId === 'string' && (AUDIOCOM_AUDIO_ID.test(audioId) || AUDIOCOM_SNAPSHOT_ID.test(audioId))
+				? { kind: 'action', path: 'cloudProject.openCloudAudio', args: [audioId], cancellable: true } : null;
+		}
 		case 'project/open-file':
 		case 'project/import-file': {
 			const { file } = params;

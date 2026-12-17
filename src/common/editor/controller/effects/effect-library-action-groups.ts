@@ -47,6 +47,11 @@ export type EffectLibraryActionScope = Pick<EditorActionFunctions,
 	readonly selection: Pick<MacroCommandServiceRuntime, 'setExactSelection'>;
 };
 
+type CloudProjectActions = Readonly<{
+	openCloudProject(id: string, snapshot: string | null, signal: AbortSignal): Promise<unknown>;
+	openCloudAudio(id: string, signal: AbortSignal): Promise<unknown>;
+}>;
+
 type EffectPresetActionScope = Pick<EffectLibraryActionScope,
 	'effectLibraryState' | 'listAudioEditorEffectPresets' | 'applyEffectPreset' | 'saveEffectPreset'
 	| 'currentAudacityEffectParams' | 'deleteEffectPreset' | 'importEffectPresets' | 'exportEffectPreset'> & {
@@ -100,6 +105,7 @@ export function createEffectMacroActions(
 	// groups are built while it is still being assembled.
 	let actions: Readonly<Record<string, unknown>> | null = null;
 	let workspaceActions: Readonly<Record<string, unknown>> | null = null;
+	let cloudProjectActions: CloudProjectActions | null = null;
 	const commands = createMacroCommandService({
 		getProject: () => {
 			const project = scope.getProject();
@@ -111,7 +117,7 @@ export function createEffectMacroActions(
 		timelineDurationFrames: scope.timelineDurationFrames,
 		setExactSelection: scope.selection.setExactSelection,
 		fileService: scope.fileService,
-		getActions: () => ({ ...(actions ?? scope.getEditorActions?.()), workspace: workspaceActions }),
+		getActions: () => ({ ...(actions ?? scope.getEditorActions?.()), workspace: workspaceActions, cloudProject: cloudProjectActions }),
 	});
 	const program = createMacroProgramService({
 		runEffectMacro: scope.runEffectMacro,
@@ -170,6 +176,7 @@ export function createEffectMacroActions(
 	const sandboxes = new Set<Sandbox>();
 	const group = Object.freeze({
 		bindViewport: view.bindViewport,
+		bindCloudProjectActions(value: CloudProjectActions) { cloudProjectActions = value; },
 		bindWorkspaceActions(value: Readonly<Record<string, unknown>>) {
 			workspaceActions = value;
 			return () => { if (workspaceActions === value) workspaceActions = null; };

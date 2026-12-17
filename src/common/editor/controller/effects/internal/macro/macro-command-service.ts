@@ -167,6 +167,12 @@ export function createMacroCommandService(runtime: MacroCommandServiceRuntime) {
 			return invoke({ type: 'batch', commands: tracks.map(track => ({ type: 'track/update', trackId: track.id, changes: action.changes })) });
 		}
 		if (action.kind === 'seek') return invoke(Math.round(action.seconds * runtime.projectSampleRate()));
+		if (action.cancellable) {
+			const cancellation = new AbortController();
+			cancelNative = () => cancellation.abort();
+			try { return await invoke(...action.args, cancellation.signal); }
+			finally { cancelNative = null; }
+		}
 		const result = await invoke(...action.args);
 		if ((path === 'project.saveFile' && result === false)
 			|| (result && typeof result === 'object' && (Reflect.get(result, 'cancelled') || Reflect.get(result, 'closed') === false))) {
