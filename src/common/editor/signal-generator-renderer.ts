@@ -8,7 +8,7 @@ import { dtmfToneFitsSample, inspectDtmfSequence } from './dtmf-sequence.ts';
 export const AUDIO_EDITOR_GENERATOR_TYPES = Object.freeze(['silence', 'tone', 'chirp', 'noise', 'dtmf', 'morse'] as const);
 export type AudioEditorGeneratorType = typeof AUDIO_EDITOR_GENERATOR_TYPES[number];
 type Options = Readonly<Record<string, unknown>>;
-type Waveform = 'sine' | 'square' | 'sawtooth';
+type Waveform = typeof WAVEFORMS[number];
 type MonoBlock = (frames: number, start: number) => Float32Array;
 interface PreparedSignal {
 	readonly frameCount: number;
@@ -24,7 +24,7 @@ export interface AudioEditorSignalRenderer {
 	next(blockFrames: number): readonly Float32Array[] | null;
 }
 
-const WAVEFORMS = Object.freeze(['sine', 'square', 'sawtooth'] as const);
+const WAVEFORMS = Object.freeze(['sine', 'square', 'sawtooth', 'triangle', 'square-no-alias'] as const);
 const MAX_SECONDS = 24 * 60 * 60;
 // Repeated long DTMF tones must not turn a bounded job into a whole-signal cache.
 const MAX_DTMF_CACHE_FRAMES = 16_384;
@@ -76,7 +76,7 @@ function prepareFixed(type: string, options: Options, sampleRate: number, channe
 			const output = new Float32Array(frames);
 			let currentPhase = phase;
 			for (let frame = 0; frame < frames; frame += 1) {
-				output[frame] = amplitude * oscillate(currentPhase);
+				output[frame] = amplitude * oscillate(currentPhase, step);
 				currentPhase += step;
 				if (currentPhase >= 1) currentPhase -= 1;
 			}
@@ -109,7 +109,7 @@ function prepareFixed(type: string, options: Options, sampleRate: number, channe
 				const progress = frameCount <= 1 ? 0 : (start + frame) / (frameCount - 1);
 				const frequency = frequencyAt(progress);
 				const amplitude = startAmplitude + amplitudeDifference * progress;
-				output[frame] = amplitude * oscillate(currentPhase);
+				output[frame] = amplitude * oscillate(currentPhase, frequency / sampleRate);
 				currentPhase += frequency / sampleRate;
 				if (currentPhase >= 1) currentPhase -= 1;
 			}
@@ -124,13 +124,13 @@ function prepareFixed(type: string, options: Options, sampleRate: number, channe
 }
 
 function prepareConstantChirp(frameCount: number, channelCount: number, step: number, amplitude: number,
-	oscillate: (phase: number) => number): PreparedSignal {
+	oscillate: (phase: number, cyclesPerFrame: number) => number): PreparedSignal {
 	let phase = 0;
 	return monoSignal(frameCount, channelCount, (frames) => {
 		const output = new Float32Array(frames);
 		let currentPhase = phase;
 		for (let frame = 0; frame < frames; frame += 1) {
-			output[frame] = amplitude * oscillate(currentPhase);
+			output[frame] = amplitude * oscillate(currentPhase, step);
 			currentPhase += step;
 			if (currentPhase >= 1) currentPhase -= 1;
 		}
@@ -293,8 +293,13 @@ function monoSignal(frameCount: number, channelCount: number, monoBlock: MonoBlo
 	} };
 }
 
-function waveformOscillator(waveform: Waveform, atNyquist: boolean): (phase: number) => number {
+function waveformOscillator(waveform: Waveform, atNyquist: boolean): (phase: number, cyclesPerFrame: number) => number {
 	if (waveform === 'square') return (phase) => phase < 0.5 ? 1 : -1;
+	if (waveform === 'square-no-alias') return (phase, step) => {
+		const shifted = (phase + 0.5) % 1;
+		return correctedSawtooth(shifted, step) - correctedSawtooth(phase, step);
+	};
+	if (waveform === 'triangle') return (phase) => 1 - 4 * Math.abs(((phase + 0.25) % 1) - 0.5);
 	if (waveform === 'sawtooth') return (phase) => phase * 2 - 1;
 	const carrier = sineCarrier(atNyquist);
 	return (phase) => carrier(phase * Math.PI * 2);

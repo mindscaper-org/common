@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import React, { act } from 'react';
-import { runMacroFileBatch, type MacroFileBatchDefinition } from '../src/common/editor/controller/effects/macro-file-batch-service.ts';
+import { prepareMacroFileBatch, runMacroFileBatch, type MacroFileBatchDefinition } from '../src/common/editor/controller/effects/macro-file-batch-service.ts';
+import { createMacroCommandStep } from '../src/common/editor/macro-command-steps.ts';
 import AudioEditorMacroManagerDialog from '../src/common/editor/ui/inspector/AudioEditorMacroManagerDialog.jsx';
 import { createAudioEditorFileService } from '../src/common/editor/file-service.js';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
@@ -15,6 +16,27 @@ type MacroManagerProps = Omit<React.ComponentProps<typeof AudioEditorMacroManage
 	readonly onApplyToFiles: (macro: MacroFileBatchDefinition) => void;
 };
 const MacroManager = AudioEditorMacroManagerDialog as unknown as React.ComponentType<MacroManagerProps>;
+
+test('a nested Audacity export writes once into the batch grant using its saved format and filename', async () => {
+	const native = { custom: 'importexport/export/audio', data: { format: 'ogg', quality: '8', fileName: '{ProjectName}-mix' } };
+	const link = (step: object) => createMacroCommandStep('Audacity41Step', { params: { step } });
+	const macro = { kind: 'steps' as const, name: 'Batch', effects: [{ type: 'audacity-normalize' }, link({ macro: 'Deliver' })] };
+	const list = () => [{ name: 'Deliver', effects: [link(native)] }];
+	const output = prepareMacroFileBatch(macro, 'wav', list);
+	assert.equal(output.outputName('session.wav'), 'session-mix.ogg');
+	const events: string[] = [];
+	const rows = await runMacroFileBatch({ listSavedMacros: list, createSession: async () => ({
+		run: async definition => { events.push('run'); assert.deepEqual(definition, { ...macro, effects: [{ type: 'audacity-normalize' }] }); },
+		export: async (target, format, _signal, step) => {
+			events.push('export'); assert.equal(target, 'chosen-target'); assert.equal(format, 'ogg-vorbis');
+			assert.deepEqual(JSON.parse(JSON.stringify(step)), native);
+		},
+		dispose: async () => { events.push('dispose'); },
+	}) }, { macro, format: 'wav', signal: new AbortController().signal,
+		items: [{ input: { name: 'session.wav' }, target: 'chosen-target' }] });
+	assert.deepEqual(events, ['run', 'export', 'dispose']);
+	assert.equal(rows[0]?.status, 'completed');
+});
 
 test('batch macros use isolated sequential sessions, continue after failure and dispose every session', async () => {
 	const events: string[] = [];

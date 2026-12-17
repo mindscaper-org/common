@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@soundscaper/design-system/Button';
 import { DialogFooter } from '@soundscaper/design-system/Footer';
 import { macroScriptIsRunnable, type MacroScriptRecord } from '../../macro-script-library.ts';
-import { macroFileBatchOutputName } from '../../controller/effects/macro-file-batch-service.ts';
+import { prepareMacroFileBatch } from '../../controller/effects/macro-file-batch-service.ts';
 import { effectMacroMissingEmbeddedNoiseProfile } from '../../effect-macro-readiness.ts';
 import type { MacroFileBatchDefinition, MacroFileBatchFormat, MacroFileBatchRequest, MacroFileBatchRow } from '../../controller/effects/macro-file-batch-service.ts';
 import AudioEditorDialogShell from '../AudioEditorDialogShell.tsx';
@@ -52,6 +52,7 @@ export default function MacroFileBatchDialog({ controller, fileService, snapshot
 	const retained = useRef<readonly Input[]>([]), destination = useRef<Directory | null>(null);
 	const operation = useRef<AbortController | null>(null), alive = useRef(true);
 	const macro = choices.find(choice => choice.id === selected && choice.enabled)?.macro;
+	const nativeFormat = macro ? previewNativeFormat(macro, format, snapshot.macros?.library ?? []) : null;
 	const available = fileService.isDesktop && typeof controller.actions.macros.applyToFiles === 'function';
 	const release = useCallback(async (inputs: readonly Input[]): Promise<void> => {
 		await Promise.allSettled(inputs.flatMap(input => [Promise.resolve().then(() => fileService.releaseRead(input.id)),
@@ -101,7 +102,8 @@ export default function MacroFileBatchDialog({ controller, fileService, snapshot
 		if (!macro || !retained.current.length || !folder) return;
 		perform(async signal => {
 			const inputs = retained.current.slice(); setRows([]);
-			const names = inputs.map(input => macroFileBatchOutputName(input.name, format));
+			const plan = prepareMacroFileBatch(macro, format, () => snapshot.macros?.library ?? []);
+			const names = inputs.map(input => plan.outputName(input.name));
 			const planned = directoryResult(await fileService.planBatchSaveOutputs(folder.id, names));
 			signal.throwIfAborted();
 			if (!planned || planned.id !== folder.id || planned.files.length !== inputs.length) throw new Error('The output folder is unavailable.');
@@ -124,8 +126,9 @@ export default function MacroFileBatchDialog({ controller, fileService, snapshot
 			<label className="kw-audio-editor-dialog__field"><EditorControlLabel>{copy.macroBatchMacro}</EditorControlLabel><select value={selected} disabled={busy} onChange={event => { setSelected(event.currentTarget.value); setRows([]); }}>
 				{choices.map(choice => <option key={choice.id} value={choice.id} disabled={!choice.enabled}>{choice.macro.name}</option>)}
 			</select></label>
-			<label className="kw-audio-editor-dialog__field"><EditorControlLabel>{copy.macroBatchFormat}</EditorControlLabel><select value={format} disabled={busy} onChange={event => { setFormat(event.currentTarget.value as MacroFileBatchFormat); setRows([]); }}>
+			<label className="kw-audio-editor-dialog__field"><EditorControlLabel>{copy.macroBatchFormat}</EditorControlLabel><select value={nativeFormat ?? format} disabled={busy || nativeFormat !== null} onChange={event => { setFormat(event.currentTarget.value as MacroFileBatchFormat); setRows([]); }}>
 				<option value="wav">{copy.macroBatchWav}</option><option value="flac">{copy.macroBatchFlac}</option><option value="mp3">{copy.macroBatchMp3}</option>
+				{nativeFormat === 'ogg-vorbis' && <option value="ogg-vorbis">{copy.macroBatchOggVorbis}</option>}
 			</select></label>
 			<section>
 				<div className="audio-editor-macro-batch__section-header"><strong>{copy.macroBatchInputFiles}</strong>
@@ -149,6 +152,14 @@ export default function MacroFileBatchDialog({ controller, fileService, snapshot
 			{error && <p role="alert" className="audio-editor-field-error">{error}</p>}
 		</div>
 	</AudioEditorDialogShell>;
+}
+
+function previewNativeFormat(macro: MacroFileBatchDefinition, format: MacroFileBatchFormat,
+	list: readonly Readonly<{ name: string; effects: readonly Readonly<Record<string, unknown>>[] }>[]): MacroFileBatchFormat | null {
+	try {
+		const plan = prepareMacroFileBatch(macro, format, () => list);
+		return plan.nativeExport ? plan.format : null;
+	} catch { return null; }
 }
 
 function isInput(value: unknown): value is Input {

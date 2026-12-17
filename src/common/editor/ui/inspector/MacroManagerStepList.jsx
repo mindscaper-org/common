@@ -6,7 +6,7 @@ import { ContextMenuItem } from '@soundscaper/design-system/ContextMenuItem';
 import { Icon } from '@soundscaper/design-system/Icon';
 import { useComponentCopy } from '@soundscaper/design-system/contexts/ComponentCopyContext';
 import EffectPicker from './EffectPicker.jsx';
-import { isMacroCommandStep } from '../../macro-command-steps.ts';
+import { audacity41StepForCommand, isMacroCommandStep, macroCommandStepLabel } from '../../macro-command-steps.ts';
 import { safeEffectLabel } from './effect-helpers.ts';
 import { useMacroStepRemovalFocus } from './useMacroStepRemovalFocus.ts';
 import './macro-step-grid.css';
@@ -16,6 +16,7 @@ const COLUMN_COUNT = 3;
 /** A single tab stop with cell-to-cell navigation for the steps in execution order. */
 export default function MacroManagerStepList({
 	copy, gridLabel = copy.macroManager, effects, effectTypes, replaceEffectOptions,
+	commandOptions,
 	onAddEffect, onRemoveEffect, onReorderEffect, onReplaceEffect, onSelectEffect,
 }) {
 	const { copy: controls } = useComponentCopy();
@@ -135,13 +136,14 @@ export default function MacroManagerStepList({
 				}} />)}
 			</>}
 		</ContextMenu>}
-		{anchor && <EffectPicker copy={copy} disabled={false} effectTypes={effectTypes} flyout anchor={anchor}
+		{anchor && <EffectPicker copy={copy} disabled={false} effectTypes={effectTypes} extraMenuItems={commandOptions} flyout anchor={anchor}
 			onClose={() => setAnchor(null)} onChoose={(type) => { onAddEffect(type); setAnchor(null); }} />}
 	</>;
 }
 
 function stepLabel(step, copy) {
 	if (!isMacroCommandStep(step)) return safeEffectLabel(step, copy);
+	if (audacity41StepForCommand(step)) return macroCommandStepLabel(step);
 	const params = Object.entries(step.params).map(([name, value]) => `${name} ${String(value)}`).join(', ');
 	return params ? `${step.command}: ${params}` : step.command;
 }

@@ -6,8 +6,9 @@ import { Button } from '@soundscaper/design-system/Button';
 import { DialogFooter } from '@soundscaper/design-system/Footer';
 import { Icon } from '@soundscaper/design-system/Icon';
 import { createEffectMacroStep, effectMacroStepTypes } from '../../effect-macro-steps.ts';
-import { isMacroCommandStep } from '../../macro-command-steps.ts';
+import { isMacroCommandStep, macroCommandStepLabel } from '../../macro-command-steps.ts';
 import { prepareEffectMacroInterchangeDownload, readEffectMacroInterchangeFile } from './effect-macro-interchange-files.ts';
+import { macroStepPickerOptions } from './macro-step-picker-options.ts';
 import {
 	effectMacroMissingEmbeddedNoiseProfile,
 } from '../../effect-macro-templates.ts';
@@ -53,6 +54,7 @@ export function AudioEditorMacroManagerDialog({
 	const projectIdentity = editorProjectEditSessionKey(controller, project?.id);
 	const library = controller.actions.macros.library;
 	const macros = snapshot.macros?.library || EMPTY_MACROS;
+	const commandOptions = macroStepPickerOptions(macros, draft?.id ?? null, copy);
 	const effects = draft?.effects || EMPTY_EFFECTS;
 	// A macro runs its steps over the selection, so it offers every effect the
 	// editor has rather than only the ones the realtime rack can stream.
@@ -337,12 +339,8 @@ export function AudioEditorMacroManagerDialog({
 		try {
 			const parsed = await readEffectMacroInterchangeFile(file, publishedCopyFor(copy).untitledMacro);
 			if (!ownsOperation(activeImportRef, operation)) return;
-			const warning = parsed.ignoredCommands.length
-				? [' ', { key: 'macroUnsupportedCommands', parameters: { commands: parsed.ignoredCommands.join(', ') } }]
-				: [];
-			if (!parsed.effects.length) { showMessage({ key: 'macroImportEmpty', append: warning }, 'error'); return; }
 			if (!createMacro({ name: parsed.name, effects: [...parsed.effects] })) return;
-			showMessage({ key: 'macroImported', append: warning }, parsed.ignoredCommands.length ? 'warning' : 'success');
+			showMessage({ key: 'macroImported', append: parsed.warning ? [' ', parsed.warning] : [] }, parsed.warning ? 'warning' : 'success');
 		} catch (cause) {
 			if (!ownsOperation(activeImportRef, operation)) return;
 			const detail = cause instanceof Error ? cause.message : String(cause);
@@ -476,7 +474,8 @@ export function AudioEditorMacroManagerDialog({
 								effects={effects}
 								effectTypes={macroEffectTypes}
 								replaceEffectOptions={replaceEffectOptions}
-								onAddEffect={(type) => setEffects((current) => [...current, createEffectMacroStep(type)])}
+								commandOptions={commandOptions}
+								onAddEffect={(type) => setEffects((current) => [...current, commandOptions.find(option => option.value === type)?.create() ?? createEffectMacroStep(type)])}
 								onRemoveEffect={(effectId) => setEffects((current) => current.filter((effect) => effect.id !== effectId))}
 								onReorderEffect={(fromIndex, toIndex) => setEffects((current) => {
 									if (fromIndex === toIndex || fromIndex < 0 || toIndex < 0 || toIndex >= current.length) return current;
@@ -501,14 +500,14 @@ export function AudioEditorMacroManagerDialog({
 			{selectedEffect && (
 				<AudioEditorDialogShell
 					isOpen
-					title={isMacroCommandStep(selectedEffect) ? selectedEffect.command : safeEffectLabel(selectedEffect, copy)}
+				title={isMacroCommandStep(selectedEffect) ? macroCommandStepLabel(selectedEffect) : safeEffectLabel(selectedEffect, copy)}
 					onClose={() => setSelectedEffectId(null)}
 					width={selectedEffect.type === 'audacity-graphic-eq' ? 1120 : selectedEffect.type === 'eq' ? 920 : 620}
 					className="audio-editor-effect-settings-dialog audio-editor-macro-effect-settings-dialog"
 					dataAttributes={{ 'data-macro-effect': selectedEffect.id }}
 				>
 					<section className="audio-editor-effect-settings">
-						{isMacroCommandStep(selectedEffect) ? <MacroCommandParameterEditor step={selectedEffect}
+						{isMacroCommandStep(selectedEffect) ? <MacroCommandParameterEditor step={selectedEffect} nativeStepLabel={copy.macroNativeStepData}
 							onChange={(next) => setEffects((current) => current.map((step) => step.id === next.id ? next : step))} /> : <EffectParameterEditor
 							effect={selectedEffect}
 							copy={copy}

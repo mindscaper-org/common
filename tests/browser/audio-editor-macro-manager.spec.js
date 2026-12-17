@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { capturePassingScreenshot } from './helpers/passing-screenshots.js';
-import { expect, readFile, test } from './audio-editor-test-fixtures.js';
+import { expect, monoTone, readFile, test } from './audio-editor-test-fixtures.js';
 import {
 	bootEditor,
 	chooseCommandAction,
@@ -10,6 +10,7 @@ import {
 	commitInput,
 	disableNativeSavePicker,
 	downloadBytes,
+	importFiles,
 	registerAudioEditorHooks,
 	waitForEditor,
 } from './audio-editor-test-helpers.js';
@@ -30,6 +31,14 @@ async function openManager(page, editor) {
 	return manager;
 }
 
+async function importNativeMacro(page, manager, name, steps) {
+	const choosing = page.waitForEvent('filechooser');
+	await manager.getByRole('button', { name: 'Import macro', exact: true }).click();
+	await (await choosing).setFiles({ name: 'from-audacity.aumacro', mimeType: 'application/json',
+		buffer: Buffer.from(JSON.stringify({ metadata: { fileVersion: '1.0' }, name, steps })) });
+	await expect(manager.getByLabel('Macro name', { exact: true })).toHaveValue(name);
+}
+
 function macrosPaletteStyleLoaded(page) {
 	return page.evaluate(() => Array.from(document.styleSheets).some((sheet) => {
 		try {
@@ -46,27 +55,57 @@ test.describe('macro manager libraries', () => {
 		await disableNativeSavePicker(page);
 		const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
 		const manager = await openManager(page, editor);
-		const nativeStep = { command: 'command://trackedit/select-all', params: {} };
-		const choosing = page.waitForEvent('filechooser');
-		await manager.getByRole('button', { name: 'Import macro', exact: true }).click();
-		await (await choosing).setFiles({
-			name: 'from-audacity.aumacro', mimeType: 'application/json',
-			buffer: Buffer.from(JSON.stringify({
-				metadata: { fileVersion: '1.0' }, name: 'Editorial pass',
-				steps: [nativeStep, { macro: 'Other macro' }],
-			})),
-		});
-		await expect(manager.getByLabel('Macro name', { exact: true })).toHaveValue('Editorial pass');
+		const steps = [{ command: 'command://trackedit/select-all', params: {} }, { macro: 'Other macro' },
+			{ custom: 'unavailable-plug-in', data: { amount: 0.2 } }];
+		await importNativeMacro(page, manager, 'Editorial pass', steps);
 		await expect(manager).toContainText('Other macro');
+		await expect(manager.getByRole('status')).toContainText('unavailable-plug-in');
 		await manager.getByRole('button', { name: 'Export macro', exact: true }).click();
 		const downloading = page.waitForEvent('download');
 		await page.getByRole('menuitem', { name: 'Audacity 4.1 macro (.aumacro)', exact: true }).click();
 		const file = await downloading;
 		expect(file.suggestedFilename()).toBe('Editorial-pass.aumacro');
 		expect(JSON.parse(Buffer.from(await downloadBytes(file)).toString('utf8'))).toEqual({
-			metadata: { fileVersion: '1.0' }, name: 'Editorial pass', steps: [nativeStep],
+			metadata: { fileVersion: '1.0' }, name: 'Editorial pass', steps,
 		});
 		await file.delete();
+	});
+
+	test('runs nested Audacity 4.1 Select and Export Audio steps from the library', async ({ page }) => {
+		await disableNativeSavePicker(page);
+		const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
+		await importFiles(editor, [monoTone]);
+		const manager = await openManager(page, editor);
+		await importNativeMacro(page, manager, 'Select material', [{ custom: 'trackedit/select', data: { time: 'WholeProject', tracks: 'All' } }]);
+		await importNativeMacro(page, manager, 'Deliver selection', [{ macro: 'Select material' }, {
+			custom: 'importexport/export/audio', data: { format: 'wav', channels: 'Mono', encoding: 'PCM24', fileName: 'Audacity macro output' },
+		}]);
+		const downloading = page.waitForEvent('download');
+		await manager.getByRole('button', { name: 'Run macro', exact: true }).click();
+		const file = await downloading;
+		expect(file.suggestedFilename()).toBe('Audacity macro output.wav');
+		const bytes = Buffer.from(await downloadBytes(file));
+		const format = bytes.indexOf('fmt ');
+		expect(bytes.subarray(8, 12).toString('ascii')).toBe('WAVE');
+		expect(bytes.readUInt16LE(format + 10)).toBe(1);
+		expect(bytes.readUInt16LE(format + 22)).toBe(24);
+		await file.delete();
+	});
+
+	test('authors Audacity 4.1 command and reference steps from the existing step picker', async ({ page }) => {
+		const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
+		const manager = await openManager(page, editor);
+		await importNativeMacro(page, manager, 'Referenced edit', [{ command: 'command://trackedit/select-all', params: {} }]);
+		await importNativeMacro(page, manager, 'New edit', []);
+		for (const name of ['Run macro Referenced edit', 'Export WAV (Audacity 4.1)']) {
+			await manager.getByRole('button', { name: 'Add effect', exact: true }).click();
+			await page.getByRole('searchbox', { name: 'Search effects' }).fill(name);
+			await page.getByRole('menuitem', { name, exact: true }).click();
+		}
+		await expect(manager.getByRole('row', { name: 'Referenced edit', exact: true })).toBeVisible();
+		await manager.getByRole('row', { name: 'importexport/export/audio', exact: true }).getByRole('button', { name: 'Select effect' }).click();
+		const settings = page.getByRole('dialog', { name: 'importexport/export/audio', exact: true });
+		await expect(settings.getByRole('textbox', { name: 'Audacity step (JSON)' })).toHaveValue(/"format": "wav"/u);
 	});
 
 	test('loads its layout styles when the menu opens the dialog', async ({ page }) => {

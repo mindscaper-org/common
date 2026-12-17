@@ -126,6 +126,9 @@ export const AUDACITY_SELECT_COMMAND_PROFILES: Readonly<Record<string, MacroComm
 		SelectTime: Object.freeze({ params: TIME_PARAMS }),
 		SelectFrequencies: Object.freeze({ params: FREQUENCY_PARAMS }),
 		SelectTracks: Object.freeze({ params: TRACK_PARAMS }),
+		MixAndRender: Object.freeze({ params: Object.freeze([{
+			model: 'toNewTrack', native: 'ToNewTrack', kind: 'boolean' as const, encode: (value: unknown) => value === true ? '1' : '0',
+		}]) }),
 	});
 
 export function audacitySelectCommandProfile(command: unknown): MacroCommandProfile | null {

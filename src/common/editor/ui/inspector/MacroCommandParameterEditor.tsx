@@ -2,18 +2,20 @@
 
 import { useEffect, useRef, useState } from 'react';
 import {
-	createMacroCommandStep, macroCommandStepProfile, type MacroCommandStep,
+	audacity41StepForCommand, createMacroCommandStep, macroCommandStepProfile, type MacroCommandStep,
 } from '../../macro-command-steps.ts';
+import { readAudacity41NativeStep, type Audacity41NativeStep } from '../../audacity-41-macro-step.ts';
 import type { MacroCommandParameterDescriptor } from '../../audacity-macro-select-commands.ts';
 import EditorControlLabel from '../EditorControlLabel.tsx';
 
 interface Props {
 	readonly step: MacroCommandStep;
 	readonly onChange: (step: MacroCommandStep) => void;
+	readonly nativeStepLabel: string;
 }
 
 /** Commands retain their optional parameters instead of entering the effect editor. */
-export default function MacroCommandParameterEditor({ step, onChange }: Props) {
+export default function MacroCommandParameterEditor({ step, onChange, nativeStepLabel }: Props) {
 	const params = macroCommandStepProfile(step.command)?.params ?? [];
 	const update = (name: string, value: unknown): void => {
 		const next = { ...step.params };
@@ -21,6 +23,8 @@ export default function MacroCommandParameterEditor({ step, onChange }: Props) {
 		else next[name] = value;
 		onChange(createMacroCommandStep(step.command, { ...step, params: next }));
 	};
+	const native = audacity41StepForCommand(step);
+	if (native) return <NativeStepData key={step.id} step={native} label={nativeStepLabel} onChange={value => update('step', value)} />;
 	return <div className="audio-editor-effect-settings">
 		{params.map((descriptor) => descriptor.kind === 'number'
 			? <CommandNumber key={descriptor.model} descriptor={descriptor}
@@ -30,9 +34,32 @@ export default function MacroCommandParameterEditor({ step, onChange }: Props) {
 				<select value={String(step.params[descriptor.model] ?? '')}
 					onChange={(event) => update(descriptor.model, event.currentTarget.value || undefined)}>
 					<option value="">—</option>
-					{descriptor.values?.map((value) => <option key={value} value={value}>{descriptor.encode?.(value) ?? value}</option>)}
+					{(descriptor.kind === 'boolean' ? ['true', 'false'] : descriptor.values)?.map((value) => <option key={value} value={value}>
+						{descriptor.kind === 'boolean' ? value : descriptor.encode?.(value) ?? value}
+					</option>)}
 				</select>
 			</label>)}
+	</div>;
+}
+
+function NativeStepData({ step, label, onChange }: Readonly<{
+	step: Audacity41NativeStep; label: string; onChange(value: Audacity41NativeStep): void;
+}>) {
+	const current = JSON.stringify(step, null, 2);
+	const [draft, setDraft] = useState(current);
+	const [error, setError] = useState('');
+	useEffect(() => setDraft(current), [current]);
+	return <div className="audio-editor-effect-settings">
+		<label className="audio-editor-field"><EditorControlLabel>{label}</EditorControlLabel>
+			<textarea rows={8} spellCheck={false} value={draft} onChange={event => setDraft(event.currentTarget.value)} onBlur={() => {
+				if (draft === current) return;
+				try {
+					onChange(readAudacity41NativeStep(JSON.parse(draft) as unknown));
+					setError('');
+				} catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)); }
+			}} />
+		</label>
+		{error && <p role="alert" className="audio-editor-field-error">{error}</p>}
 	</div>;
 }
 

@@ -22,7 +22,9 @@ import { resolveSelectionRange } from '../../../../selection-range.ts';
  * other projects remain outside this dispatch table.
  */
 
-import { createMacroCommandStep, normalizeMacroCommandStep, type MacroCommandStep } from '../../../../macro-command-steps.ts';
+import { audacity41StepForCommand, createMacroCommandStep, macroCommandStepLabel, normalizeMacroCommandStep, type MacroCommandStep } from '../../../../macro-command-steps.ts';
+import { AUDACITY_41_SELECT_HANDLER } from '../../../../audacity-41-select-step.ts';
+import { expandAudacityMacroReferences } from './audacity-macro-references.ts';
 import type { MacroValue } from '../../../../macro-script/protocol.ts';
 import { admitMacroAudioInput, macroAudioInputKey, type MacroAudioInput, type MacroAudioInputResolver } from '../../../../macro-audio-input.ts';
 
@@ -290,7 +292,14 @@ const MUTATORS: Readonly<Record<string, Handler>> = Object.freeze({
 		if (!saved) throw new ReferenceError(`There is no saved macro called ${JSON.stringify(name)}.`);
 		// A saved macro may itself hold commands, so it goes back through the same
 		// split a step list takes rather than being handed over as effects.
-		for (const run of splitRuns(saved.effects)) {
+		const runs = splitRuns(expandAudacityMacroReferences(saved.effects, runtime.listSavedMacros));
+		for (const { command } of runs) {
+			const native = command && audacity41StepForCommand(command);
+			if (native && (!('custom' in native) || native.custom !== AUDACITY_41_SELECT_HANDLER)) {
+				throw new RangeError(`A macro program cannot run ${macroCommandStepLabel(command!)}.`);
+			}
+		}
+		for (const run of runs) {
 			assertCurrent();
 			if (run.command) await runtime.runMacroCommand(run.command);
 			else await runtime.runEffectMacro({ name: saved.name, effects: run.effects });

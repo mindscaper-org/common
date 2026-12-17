@@ -8,34 +8,66 @@ const echoCommand = 'command://effects/apply/Effect_Audacity_Audacity_Echo_Built
 const selectTime = 'command://trackedit/select-time';
 const idFactory = (prefix: string, index = 0) => prefix + '-' + String(index);
 
-test('import native Audacity 4.1 JSON and surface unsupported steps in document order', () => {
+test('preserves references and unavailable steps in Audacity 4.1 document order', () => {
+	const retained = [{ macro: 'Cleanup' }, { custom: 'future-command', data: { mode: ['one', 2, null] } },
+		{ command: 'command://export/export-audio', params: { outputs: ['left', 'right'] } }];
 	const result = parseAudacity41Macro(JSON.stringify({
 		metadata: { fileVersion: '1.0', audacityVersion: '4.1.0' },
 		name: 'Editorial pass',
 		steps: [
 			{ command: selectTime, params: { start: 0.1, end: 0.6, relativeTo: 'ProjectStart' } },
-			{ macro: 'Cleanup' },
+			retained[0],
 			{ command: echoCommand, params: { Delay: '0.25', Decay: '0.8' } },
-			{ custom: 'future-command', data: [] },
-			{ command: 'command://export/export-audio', params: {} },
+			retained[1], retained[2],
 		],
 	}), { idFactory });
 	assert.equal(result.name, 'Editorial pass');
-	assert.deepEqual(result.effects.map(({ params }) => params), [
-		{ start: 0.1, end: 0.6, relativeTo: 'project-start' },
-		{ delaySeconds: 0.25, decay: 0.8 },
-	]);
-	assert.deepEqual(result.ignoredCommands, ['Cleanup', 'future-command', 'command://export/export-audio']);
+	assert.equal(result.effects.length, 5);
+	assert.deepEqual(result.effects[0]?.params, { start: 0.1, end: 0.6, relativeTo: 'project-start' });
+	assert.deepEqual(result.effects[2]?.params, { delaySeconds: 0.25, decay: 0.8 });
+	assert.deepEqual(result.unavailableCommands, ['future-command', 'command://export/export-audio']);
 	const encoded = serializeAudacity41Macro(result.name, result.effects);
 	const native: unknown = JSON.parse(encoded);
 	assert.deepEqual(native, {
 		metadata: { fileVersion: '1.0' }, name: 'Editorial pass',
 		steps: [
 			{ command: selectTime, params: { start: 0.1, end: 0.6, relativeTo: 'ProjectStart' } },
+			retained[0],
 			{ command: echoCommand, params: { Delay: '0.25', Decay: '0.8' } },
+			retained[1], retained[2],
 		],
 	});
-	assert.deepEqual(parseAudacity41Macro(encoded, { idFactory }), { ...result, ignoredCommands: [] });
+	assert.deepEqual(parseAudacity41Macro(encoded, { idFactory }), result);
+});
+
+test('admits supported effects and track commands outside the original allowlist', () => {
+	const native = {
+		metadata: { fileVersion: '1.0' }, name: 'Restore', steps: [
+			{ command: 'command://effects/apply/Effect_Audacity_Audacity_Click%20removal_Built-in%20Effect%3A%20Click%20removal', params: { Threshold: '175', Width: '20' } },
+			{ command: 'command://trackedit/delete-all-tracks-ripple', params: {} },
+			{ command: 'command://trackedit/label-add', params: {} },
+		],
+	};
+	const result = parseAudacity41Macro(JSON.stringify(native), { idFactory });
+	assert.deepEqual(result.effects.map(step => step.type ?? step.command), ['audacity-click-removal', 'DeleteAllTracksRipple', 'AddLabel']);
+	assert.deepEqual(JSON.parse(serializeAudacity41Macro(result.name, result.effects)), native);
+});
+
+test('an empty native macro remains an editable draft', () => {
+	const encoded = serializeAudacity41Macro('Draft', []);
+	assert.deepEqual(parseAudacity41Macro(encoded, { idFactory }).effects, []);
+});
+
+test('Audacity’s own Select and Export Audio custom steps retain their settings', () => {
+	const native = {
+		metadata: { fileVersion: '1.0' }, name: 'Deliver', steps: [
+			{ custom: 'trackedit/select', data: { time: 'Range', relativeTo: 'ProjectEnd', start: -0.5, end: 0, tracks: 'All' } },
+			{ custom: 'importexport/export/audio', data: { format: 'mp3', quality: 'abr-144', channels: 'Stereo', sampleRate: '44100', fileName: '{ProjectName}-mix' } },
+		],
+	};
+	const result = parseAudacity41Macro(JSON.stringify(native), { idFactory });
+	assert.deepEqual(result.unavailableCommands, []);
+	assert.deepEqual(JSON.parse(serializeAudacity41Macro(result.name, result.effects)), native);
 });
 
 test('invalid input or version is refused before allocating an effect ID', () => {

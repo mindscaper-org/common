@@ -52,6 +52,8 @@ export const AUDACITY_MACRO_MENU_COMMANDS: readonly AudacityMacroMenuCommand[] =
 	{ command: 'SelCursorToTrackEnd', path: 'timeline.selectCursorToTrackEnd' },
 	{ command: 'SelPrevClip', path: 'timeline.selectPreviousClip' },
 	{ command: 'SelNextClip', path: 'timeline.selectNextClip' },
+	{ command: 'SelectLeftOfPlayback', path: 'timeline.selectLeftOfPlayback' },
+	{ command: 'SelectRightOfPlayback', path: 'timeline.selectRightOfPlayback' },
 	{ command: 'ZeroCross', path: 'timeline.zeroCross' },
 
 	// Editing
@@ -68,6 +70,17 @@ export const AUDACITY_MACRO_MENU_COMMANDS: readonly AudacityMacroMenuCommand[] =
 	{ command: 'Silence', path: 'edit.silenceSelection' },
 	{ command: 'SplitCut', path: 'edit.cutLeaveGap' },
 	{ command: 'SplitDelete', path: 'edit.deleteLeaveGap' },
+	{ command: 'PasteOverlap', path: 'edit.pasteOverlap' },
+	{ command: 'PasteInsert', path: 'edit.pasteInsert' },
+	{ command: 'PasteAllTracksRipple', path: 'edit.pasteAllTracksRipple' },
+	{ command: 'CutPerClipRipple', path: 'edit.cutPerClipRipple' },
+	{ command: 'CutPerTrackRipple', path: 'edit.cutPerTrackRipple' },
+	{ command: 'CutAllTracksRipple', path: 'edit.cutAllTracksRipple' },
+	{ command: 'DeletePerClipRipple', path: 'edit.deletePerClipRipple' },
+	{ command: 'DeletePerTrackRipple', path: 'edit.deletePerTrackRipple' },
+	{ command: 'DeleteAllTracksRipple', path: 'edit.deleteAllTracksRipple' },
+	{ command: 'GroupItems', path: 'edit.group' },
+	{ command: 'UngroupItems', path: 'edit.ungroup' },
 
 	// Tracks
 	{ command: 'NewMonoTrack', path: 'track.addMono' },
@@ -76,6 +89,15 @@ export const AUDACITY_MACRO_MENU_COMMANDS: readonly AudacityMacroMenuCommand[] =
 	// The macro adapter supplies the plural selection-removal command.
 	{ command: 'RemoveTracks', path: 'edit.commit' },
 	{ command: 'MixAndRender', path: 'track.mixAndRender' },
+	{ command: 'DuplicateTrack', path: 'track.duplicate' },
+	{ command: 'MoveTrackUp', path: 'track.moveUp' },
+	{ command: 'MoveTrackDown', path: 'track.moveDown' },
+	{ command: 'MoveTrackTop', path: 'track.moveTop' },
+	{ command: 'MoveTrackBottom', path: 'track.moveBottom' },
+	{ command: 'SwapTrackChannels', path: 'track.swapChannels' },
+	{ command: 'SplitStereo', path: 'track.splitStereoLR' },
+	{ command: 'SplitStereoToMono', path: 'track.splitStereoCenter' },
+	{ command: 'MakeStereoTrack', path: 'track.makeStereo' },
 	{ command: 'SortByName', path: 'track.sortByName' },
 	{ command: 'SortByTime', path: 'track.sortByTime' },
 

@@ -9,10 +9,13 @@ export async function readEffectMacroInterchangeFile(file: File, fallbackName: s
 	const source = await file.text();
 	if (/\.aumacro$/iu.test(file.name)) {
 		const { parseAudacity41Macro } = await import('../../macro-script/audacity-41-macro.ts');
-		return parseAudacity41Macro(source);
+		const parsed = parseAudacity41Macro(source);
+		return { ...parsed, warning: parsed.unavailableCommands.length
+			? { key: 'macroUnavailableCommands', parameters: { commands: parsed.unavailableCommands.join(', ') } } : null };
 	}
 	const parsed = parseAudacityEffectMacro(source);
-	return { ...parsed, name: file.name.replace(/\.txt$/iu, '').trim() || fallbackName };
+	return { ...parsed, name: file.name.replace(/\.txt$/iu, '').trim() || fallbackName, warning: parsed.ignoredCommands.length
+		? { key: 'macroUnsupportedCommands', parameters: { commands: parsed.ignoredCommands.join(', ') } } : null };
 }
 
 export async function prepareEffectMacroInterchangeDownload(name: string, effects: readonly unknown[], audacity41: boolean) {

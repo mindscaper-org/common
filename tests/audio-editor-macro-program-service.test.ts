@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { createMacroProgramService } from '../src/common/editor/controller/effects/internal/macro/macro-program-service.ts';
+import { createMacroProgramService, type MacroProgramStep } from '../src/common/editor/controller/effects/internal/macro/macro-program-service.ts';
 import { createMacroCommandStep } from '../src/common/editor/macro-command-steps.ts';
 
 const effect = (type: string, id = type) => ({ id, type, enabled: true, params: {} });
@@ -18,7 +18,7 @@ test('track commands in one macro share a single undo transaction', async () => 
 	assert.equal(harness.settled(), 'commit');
 });
 
-function createHarness(options: { readonly failOnRun?: number } = {}) {
+function createHarness(options: { readonly failOnRun?: number; readonly saved?: readonly { name: string; effects: readonly MacroProgramStep[] }[] } = {}) {
 	const events: string[] = [];
 	const runs: Array<readonly string[]> = [];
 	const progress: Array<[number, number, string]> = [];
@@ -26,6 +26,7 @@ function createHarness(options: { readonly failOnRun?: number } = {}) {
 	let settled: string | null = null;
 	const service = createMacroProgramService({
 		untitledMacroName: 'Untitled macro',
+		listSavedMacros: () => options.saved ?? [],
 		isRunnableMacroCommand: (command) => command !== 'Unsupported',
 		runEffectMacro: async ({ effects }) => {
 			runs.push(effects.map((step) => String(step.type)));
@@ -50,6 +51,21 @@ function createHarness(options: { readonly failOnRun?: number } = {}) {
 		settled: () => settled,
 	};
 }
+
+const reference = (macro: string) => createMacroCommandStep('Audacity41Step', { params: { step: { macro } } });
+
+test('referenced Audacity macros run in order inside the caller’s undo transaction', async () => {
+	const harness = createHarness({ saved: [{ name: 'Clean up', effects: [select({ start: 0 }), effect('audacity-click-removal')] }] });
+	await harness.service.runMacroProgram({ name: 'Finish', effects: [effect('audacity-invert'), reference('Clean up')] });
+	assert.deepEqual(harness.events, ['run:audacity-invert', 'command:SelectTime', 'run:audacity-click-removal', 'transaction:commit']);
+});
+
+test('a missing or recursive Audacity macro reference stops the entire run before any effects', async () => {
+	const harness = createHarness({ saved: [{ name: 'Loop', effects: [reference('Loop')] }] });
+	await assert.rejects(() => harness.service.runMacroProgram({ effects: [effect('audacity-invert'), reference('Missing')] }), /Missing/u);
+	await assert.rejects(() => harness.service.runMacroProgram({ effects: [effect('audacity-invert'), reference('Loop')] }), /recursive.*Loop/iu);
+	assert.deepEqual(harness.events, []);
+});
 
 test('consecutive effects go over as one run, and a command ends it', () => {
 	const harness = createHarness();

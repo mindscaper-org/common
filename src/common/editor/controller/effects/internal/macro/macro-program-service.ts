@@ -17,8 +17,10 @@ import type { MacroTransactionMetadata } from '../../macro-transaction-metadata.
  * next run resolves its own target from whatever the command selected.
  */
 
-import { isMacroCommandStep, type MacroCommandStep } from '../../../../macro-command-steps.ts';
+import { audacity41StepForCommand, isMacroCommandStep, macroCommandStepLabel, type MacroCommandStep } from '../../../../macro-command-steps.ts';
 import { audacityMacroMenuCommand } from '../../../../audacity-macro-menu-commands.ts';
+import { expandAudacityMacroReferences, type SavedMacroReference } from './audacity-macro-references.ts';
+import type { Audacity41NativeStep } from '../../../../audacity-41-macro-step.ts';
 
 export interface MacroProgramStep extends Readonly<Record<string, unknown>> {
 	readonly id?: string;
@@ -43,6 +45,9 @@ export interface MacroProgramServiceRuntime {
 		rollback(): unknown;
 	}>;
 	readonly isRunnableMacroCommand: (command: string) => boolean;
+	readonly validateNativeStep?: (step: Audacity41NativeStep) => boolean;
+	readonly cancelNativeStep?: () => unknown;
+	readonly listSavedMacros?: () => readonly SavedMacroReference<MacroProgramStep>[];
 	readonly reportProgress?: (done: number, total: number, label: string) => void;
 	readonly untitledMacroName: string;
 }
@@ -54,8 +59,7 @@ export function createMacroProgramService(runtime: MacroProgramServiceRuntime) {
 	return Object.freeze({ runMacroProgram, cancelMacroProgram });
 
 	async function runMacroProgram(request: MacroProgramRequest = {}): Promise<true | null> {
-		const steps = (request.steps ?? request.effects ?? [])
-			.filter((step) => step?.enabled !== false && step?.type !== 'missing');
+		const steps = expandAudacityMacroReferences(request.steps ?? request.effects ?? [], runtime.listSavedMacros ?? (() => []));
 		assertRunnable(steps);
 		const name = String(request.name || runtime.untitledMacroName).trim() || runtime.untitledMacroName;
 
@@ -64,7 +68,7 @@ export function createMacroProgramService(runtime: MacroProgramServiceRuntime) {
 		// even when the macro has no effects at all.
 		const runs = countEffectRuns(steps);
 		const transaction = runs > 1 || steps.some((step) => isMacroCommandStep(step)
-			&& audacityMacroMenuCommand(step.command) !== null)
+			&& (audacityMacroMenuCommand(step.command) !== null || audacity41StepForCommand(step) !== null))
 			? runtime.beginMacroTransaction() : null;
 		cancelled = false;
 		running = true;
@@ -112,6 +116,7 @@ export function createMacroProgramService(runtime: MacroProgramServiceRuntime) {
 		const stopped = runtime.cancelEffectMacro();
 		if (!running) return stopped;
 		cancelled = true;
+		void Promise.resolve(runtime.cancelNativeStep?.()).catch(() => undefined);
 		return true;
 	}
 
@@ -147,8 +152,9 @@ export function createMacroProgramService(runtime: MacroProgramServiceRuntime) {
 		// the audio the first thirty-nine touched.
 		for (const step of steps) {
 			if (!isMacroCommandStep(step)) continue;
-			if (runtime.isRunnableMacroCommand(step.command)) continue;
-			throw new RangeError(`This macro contains the command ${step.command}, which this build cannot run.`);
+			const native = audacity41StepForCommand(step);
+			if (native ? runtime.validateNativeStep?.(native) : runtime.isRunnableMacroCommand(step.command)) continue;
+			throw new RangeError(`This macro contains the command ${macroCommandStepLabel(step)}, which this build cannot run.`);
 		}
 	}
 }
@@ -169,5 +175,5 @@ function countEffectRuns(steps: readonly MacroProgramStep[]): number {
 }
 
 function stepLabel(step: MacroProgramStep): string {
-	return isMacroCommandStep(step) ? step.command : String(step.type ?? '');
+	return isMacroCommandStep(step) ? macroCommandStepLabel(step) : String(step.type ?? '');
 }

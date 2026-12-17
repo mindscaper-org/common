@@ -1,5 +1,6 @@
 import { exportRendersAsLoop } from './export-loop.ts';
 import { fitExportFileName } from './export-name-byte-budget.ts';
+import { sanitizeSuggestedFileName } from './portable-save-file-name.ts';
 import { createBwfExportMetadata, projectBextMetadata } from './broadcast-wave-project.ts';
 import { createMasteringSequenceBext } from './mastering-sequence-bext.ts';
 import { cartForDeliveryRange } from './cart-delivery-range.ts';
@@ -161,6 +162,8 @@ export function sanitizeExportName(value, fallback = 'audio-project') {
 
 export function createExportFileName(project, options = {}) {
 	const extension = options.extension || exportExtension(options.format || 'wav');
+	if (options.outputFileName) return sanitizeSuggestedFileName(options.outputFileName.endsWith(`.${extension}`)
+		? options.outputFileName : `${options.outputFileName}.${extension}`);
 	if (options.mode === 'stem' || options.mode === 'chapter' || options.mode === 'clip') {
 		const index = Number(options.trackIndex ?? 0) + 1;
 		const fallback = options.mode === 'stem' ? 'track' : options.mode;
@@ -348,7 +351,7 @@ export function createExportPlan(project, options = {}) {
 		: mode === 'mix'
 			? [{
 				kind: 'mix',
-				fileName: createExportFileName(runtimeProject, { format, extension: encoding.extension, date: options.date }),
+				fileName: createExportFileName(runtimeProject, { format, extension: encoding.extension, date: options.date, outputFileName: options.outputFileName }),
 				trackId: null,
 				includeMaster: true,
 				respectMuteSolo: true,

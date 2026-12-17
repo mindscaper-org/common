@@ -53,6 +53,7 @@ export interface EditorExportSettings {
 	readonly chapterLabelTrackId?: string;
 	readonly range: 'project' | 'selection' | 'loop' | EditorExportFrameRange;
 	readonly format: EditorExportFormat;
+	readonly outputFileName?: string;
 	readonly bitDepth: WavBitDepth;
 	readonly sampleFormat: unknown;
 	readonly byteOrder?: SndfileByteOrder;
@@ -126,6 +127,7 @@ export function normalizeEditorExportSettings(
 		...(typeof value.chapterLabelTrackId === 'string' && value.chapterLabelTrackId ? { chapterLabelTrackId: value.chapterLabelTrackId } : {}),
 		range: normalizeExportRange(value.range),
 		format,
+		...(typeof value.outputFileName === 'string' && value.outputFileName.trim() ? { outputFileName: value.outputFileName } : {}),
 		bitDepth,
 		sampleFormat,
 		...(format === 'raw' ? { byteOrder: sndfileByteOrder(value.byteOrder) } : {}),

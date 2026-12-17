@@ -23,6 +23,7 @@ import {
 } from './audacity-macro-select-commands.ts';
 import { stableNumberString } from './audacity-command-parameters.js';
 import { createStableId } from './project.js';
+import { AUDACITY_41_NATIVE_STEP, audacity41NativeStepName, readAudacity41NativeStep, type Audacity41NativeStep } from './audacity-41-macro-step.ts';
 
 export interface MacroCommandStep extends Readonly<Record<string, unknown>> {
 	readonly kind: 'command';
@@ -41,14 +42,14 @@ export interface MacroCommandStepOptions {
 
 /** Every command a macro step may name. */
 export function macroCommandStepCommands(): readonly string[] {
-	return [...Object.keys(AUDACITY_SELECT_COMMAND_PROFILES), ...audacityMacroMenuCommandNames()];
+	return [...new Set([...Object.keys(AUDACITY_SELECT_COMMAND_PROFILES), ...audacityMacroMenuCommandNames()])];
 }
 
 export function macroCommandStepProfile(command: unknown): MacroCommandProfile | null {
 	// A bare command carries no parameters, so its profile is the empty one; the
 	// same admission then covers both tiers.
 	return audacitySelectCommandProfile(command)
-		?? (audacityMacroMenuCommand(command) ? EMPTY_PROFILE : null);
+		?? (command === AUDACITY_41_NATIVE_STEP || audacityMacroMenuCommand(command) ? EMPTY_PROFILE : null);
 }
 
 const EMPTY_PROFILE: MacroCommandProfile = Object.freeze({ params: Object.freeze([]) });
@@ -76,8 +77,23 @@ export function createMacroCommandStep(
 		id,
 		enabled: options.enabled !== false,
 		command: command as string,
-		params: readParams(command as string, profile, options.params),
+		params: command === AUDACITY_41_NATIVE_STEP
+			? Object.freeze({ step: readAudacity41NativeStep(nativeStepValue(options.params)) })
+			: readParams(command as string, profile, options.params),
 	});
+}
+
+export function audacity41StepForCommand(step: MacroCommandStep): Audacity41NativeStep | null {
+	return step.command === AUDACITY_41_NATIVE_STEP ? step.params.step as Audacity41NativeStep : null;
+}
+
+export function macroCommandStepLabel(step: MacroCommandStep): string {
+	const native = audacity41StepForCommand(step);
+	return native ? audacity41NativeStepName(native) : step.command;
+}
+
+function nativeStepValue(params: unknown): unknown {
+	return params && typeof params === 'object' ? Object.getOwnPropertyDescriptor(params, 'step')?.value : undefined;
 }
 
 /** Re-validate a stored command step against the current vocabulary. */
@@ -94,6 +110,7 @@ export function normalizeMacroCommandStep(value: unknown): MacroCommandStep {
 export function encodeMacroCommandStepParameters(
 	step: MacroCommandStep,
 ): readonly (readonly [string, string])[] {
+	if (step.command === AUDACITY_41_NATIVE_STEP) throw new RangeError('This step requires Audacity 4.1 .aumacro export.');
 	const profile = macroCommandStepProfile(step.command);
 	if (!profile) throw new RangeError(`Unsupported macro command: ${step.command}.`);
 	assertAudacitySelectionExport(step.command, step.params);

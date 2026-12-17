@@ -257,7 +257,11 @@ The additions for Audacity 4.1 use the file contracts at commit
 follow `au3/libraries/au3-label-track/LabelTrack.cpp`. The macro adapter uses
 `src/macromanager/internal/macroserialization.cpp`,
 `src/trackedit/trackeditcommands.h`, and
-`src/effects/effects_base/effectscommands.h`.
+`src/effects/effects_base/effectscommands.h`. Native Select and Export Audio
+steps follow `src/trackedit/internal/selectstep.cpp` and
+`src/importexport/export/internal/exportcommandoptions.cpp` at the same pin.
+Generator step settings follow the built-in generator declarations and
+`src/effects/effects_base/internal/effectexecutionscenario.cpp`.
 See the [Audacity source and GPLv3 notices](https://github.com/audacity/audacity/blob/eb840da1f2a5413029d75543919342d6e3a4e826/LICENSE.txt).
 
 ## Audacity 3.7.9 native AUP3 export profile

@@ -10,7 +10,12 @@
  */
 
 import { audacityMacroMenuCommand } from '../../../../audacity-macro-menu-commands.ts';
-import type { MacroCommandStep } from '../../../../macro-command-steps.ts';
+import { audacity41StepForCommand, type MacroCommandStep } from '../../../../macro-command-steps.ts';
+import { audacity41SelectCommand, AUDACITY_41_SELECT_HANDLER } from '../../../../audacity-41-select-step.ts';
+import { audacity41ExportIsStereo, audacity41ExportSettings, isAudacity41ExportStep } from '../../../../audacity-41-export-step.ts';
+import { audacity41GeneratorStep } from '../../../../audacity-41-generator-step.ts';
+import { audacity41EditorAction } from '../../../../audacity-41-editor-actions.ts';
+import type { Audacity41NativeStep } from '../../../../audacity-41-macro-step.ts';
 import { resolveSelectionRange } from '../../../../selection-range.ts';
 import { prepareSelectedTrackRemoval } from '../../../../selected-track-removal.ts';
 import type { AudioEditorCommand } from '../../../../commands/protocol.ts';
@@ -64,7 +69,14 @@ const EDIT_ACTIONS: Readonly<Record<string, string>> = Object.freeze({
 	Cut: 'cut', Copy: 'copy', Paste: 'paste', Delete: 'delete', Duplicate: 'duplicate',
 	Split: 'split', SplitNew: 'split-new-track', Join: 'join', Trim: 'trim-outside-selection',
 	SplitCut: 'cut-leave-gap', SplitDelete: 'delete-leave-gap',
+	PasteOverlap: 'paste-overlap', PasteInsert: 'paste-insert', PasteAllTracksRipple: 'paste-all-tracks-ripple',
+	CutPerClipRipple: 'cut-per-clip-ripple', CutPerTrackRipple: 'cut-per-track-ripple', CutAllTracksRipple: 'cut-all-tracks-ripple',
+	DeletePerClipRipple: 'delete-per-clip-ripple', DeletePerTrackRipple: 'delete-per-track-ripple', DeleteAllTracksRipple: 'delete-all-tracks-ripple',
+	GroupItems: 'group', UngroupItems: 'ungroup',
 });
+const TRACK_COMMANDS = new Set(['DuplicateTrack', 'MoveTrackUp', 'MoveTrackDown', 'MoveTrackTop', 'MoveTrackBottom',
+	'SwapTrackChannels', 'SplitStereo', 'SplitStereoToMono']);
+const REVERSE_TRACK_ORDER = new Set(['MoveTrackDown', 'MoveTrackTop']);
 
 /** Whether this build can run the command a step names. */
 export function isRunnableMacroCommand(command: string): boolean {
@@ -75,16 +87,89 @@ export function isRunnableMacroCommand(command: string): boolean {
 }
 
 export function createMacroCommandService(runtime: MacroCommandServiceRuntime) {
-	return Object.freeze({ runMacroCommand });
+	let cancelNative: (() => unknown) | null = null;
+	return Object.freeze({ runMacroCommand, validateNativeStep, cancelNativeStep: () => cancelNative?.() });
 
 	function runMacroCommand(step: MacroCommandStep): unknown {
+		const native = audacity41StepForCommand(step);
+		if (native && 'custom' in native && native.custom === AUDACITY_41_SELECT_HANDLER) {
+			return runSelection(audacity41SelectCommand(native.data, runtime.getProject().tracks.length), true);
+		}
+		if (native && isAudacity41ExportStep(native)) return exportAudio(native);
+		const generator = native && audacity41GeneratorStep(native);
+		if (generator) return generateAudio(generator);
+		const nativeAction = native && audacity41EditorAction(native);
+		if (nativeAction) {
+			const action = resolveAction(runtime.getActions?.(), nativeAction);
+			if (action) return action();
+		}
 		if (!isRunnableMacroCommand(step.command)) {
 			throw new RangeError(`This build cannot run the macro command ${step.command}.`);
 		}
 		const menuCommand = audacityMacroMenuCommand(step.command);
 		if (menuCommand) {
-			return runMenuCommand(menuCommand.command, menuCommand.path);
+			return runMenuCommand(step, menuCommand.path);
 		}
+		return runSelection(step);
+	}
+
+	function validateNativeStep(step: Audacity41NativeStep): boolean {
+		if ('custom' in step && step.custom === AUDACITY_41_SELECT_HANDLER) {
+			audacity41SelectCommand(step.data, runtime.getProject().tracks.length);
+			return true;
+		}
+		if (audacity41GeneratorStep(step)) return typeof generatorAction() === 'function';
+		const action = audacity41EditorAction(step);
+		if (action) return resolveAction(runtime.getActions?.(), action) !== null;
+		if (!isAudacity41ExportStep(step) || !exportActions()?.start) return false;
+		audacity41ExportSettings(step, {});
+		return true;
+	}
+
+	async function exportAudio(step: Audacity41NativeStep): Promise<void> {
+		const actions = exportActions();
+		if (!actions?.start) throw new RangeError('Audacity audio export is unavailable.');
+		const project = runtime.getProject();
+		const settings = audacity41ExportSettings(step, { title: project.title, sampleRate: runtime.projectSampleRate(), stereo: audacity41ExportIsStereo(project) });
+		cancelNative = actions.cancel ?? null;
+		try {
+			const result = await actions.start(settings);
+			if (result && typeof result === 'object' && 'cancelled' in result && result.cancelled) {
+				throw new DOMException('The macro audio export was cancelled.', 'AbortError');
+			}
+			if (!result) throw new Error('The macro audio export did not create a file.');
+		} finally {
+			cancelNative = null;
+		}
+	}
+
+	function exportActions() {
+		return runtime.getActions?.()?.export as Readonly<{
+			start?: (settings: ReturnType<typeof audacity41ExportSettings>) => unknown;
+			cancel?: () => unknown;
+		}> | undefined;
+	}
+
+	async function generateAudio(generator: NonNullable<ReturnType<typeof audacity41GeneratorStep>>): Promise<void> {
+		const generate = generatorAction();
+		if (!generate) throw new RangeError('Audacity audio generation is unavailable.');
+		const abort = new AbortController();
+		cancelNative = () => abort.abort();
+		try {
+			const clip = await generate(generator.type, { ...generator.options, signal: abort.signal });
+			abort.signal.throwIfAborted();
+			if (typeof clip !== 'string') throw new Error('The macro generator produced no audio.');
+		} finally {
+			cancelNative = null;
+		}
+	}
+
+	function generatorAction() {
+		const group = runtime.getActions?.()?.generators as Readonly<{ generate?: (type: string, options: Readonly<Record<string, unknown>>) => unknown }> | undefined;
+		return group?.generate;
+	}
+
+	function runSelection(step: MacroCommandStep, native = false) {
 		const project = runtime.getProject();
 		const params = step.params as Readonly<Record<string, unknown>>;
 		const wantsTime = step.command === 'Select' || step.command === 'SelectTime';
@@ -122,7 +207,9 @@ export function createMacroCommandService(runtime: MacroCommandServiceRuntime) {
 		if (wantsFrequencies && (has(params, 'high') || has(params, 'low'))) {
 			details.frequencyRange = frequencyRange(params, selection);
 		}
-		runtime.setExactSelection(range.startFrame, range.endFrame, details, { nativeTime: true });
+		const start = native ? Math.max(0, Math.min(range.startFrame, range.endFrame)) : range.startFrame;
+		const end = native ? Math.max(0, Math.max(range.startFrame, range.endFrame)) : range.endFrame;
+		runtime.setExactSelection(start, end, details, { nativeTime: true });
 		// Native No tracks also retires the focused-track edit fallback. A macro
 		// that explicitly removes every track must publish the same empty scope.
 		if (changesTracks && Array.isArray(details.trackIds) && details.trackIds.length === 0) {
@@ -140,16 +227,11 @@ export function createMacroCommandService(runtime: MacroCommandServiceRuntime) {
 	 * editor, and saying so is better than a step that quietly does nothing —
 	 * which is exactly how a macro produces a plausible-looking wrong result.
 	 */
-	function runMenuCommand(command: string, path: string): unknown {
+	function runMenuCommand(step: MacroCommandStep, path: string): unknown {
+		const { command } = step;
 		const actions = runtime.getActions?.();
-		let target: unknown = actions;
-		for (const segment of path.split('.')) {
-			if (!target || typeof target !== 'object' || !Object.hasOwn(target, segment)) {
-				throw new RangeError(`The macro command ${command} has no editor action (${path}).`);
-			}
-			target = (target as Record<string, unknown>)[segment];
-		}
-		if (typeof target !== 'function') {
+		const target = resolveAction(actions, path);
+		if (!target) {
 			throw new RangeError(`The macro command ${command} has no editor action (${path}).`);
 		}
 		if (command === 'NewMonoTrack' || command === 'NewStereoTrack' || command === 'NewLabelTrack') {
@@ -209,7 +291,22 @@ export function createMacroCommandService(runtime: MacroCommandServiceRuntime) {
 			const removal = prepareSelectedTrackRemoval(runtime.getProject(), runtime.getSelectedTrackId?.());
 			return removal ? (target as (value: AudioEditorCommand) => unknown)(removal) : null;
 		}
+		if (TRACK_COMMANDS.has(command)) return runOnSelectedTracks(command, target as (id: string) => unknown);
+		if (command === 'MixAndRender' && step.params.toNewTrack === true) {
+			return (target as (options: object) => unknown)({ mixDown: true, renderEffects: true, replaceOriginals: false });
+		}
 		return (target as () => unknown)();
+	}
+
+	async function runOnSelectedTracks(command: string, run: (id: string) => unknown): Promise<void> {
+		const project = runtime.getProject();
+		const selected = new Set(project.selection?.trackIds ?? []);
+		const trackIds = project.tracks.filter(track => selected.has(track.id)).map(track => track.id);
+		const focused = runtime.getSelectedTrackId?.();
+		if (!trackIds.length && focused) trackIds.push(focused);
+		if (!trackIds.length) throw new RangeError(`Select at least one track before running ${command}.`);
+		if (REVERSE_TRACK_ORDER.has(command)) trackIds.reverse();
+		for (const trackId of trackIds) await run(trackId);
 	}
 
 	/**
@@ -275,6 +372,15 @@ export function createMacroCommandService(runtime: MacroCommandServiceRuntime) {
 			return mode === TRACK_MODES.add;
 		}).map(({ id }) => id);
 	}
+}
+
+function resolveAction(actions: Readonly<Record<string, unknown>> | null | undefined, path: string): (() => unknown) | null {
+	let target: unknown = actions;
+	for (const segment of path.split('.')) {
+		if (!target || typeof target !== 'object' || !Object.hasOwn(target, segment)) return null;
+		target = (target as Readonly<Record<string, unknown>>)[segment];
+	}
+	return typeof target === 'function' ? target as () => unknown : null;
 }
 
 function has(params: Readonly<Record<string, unknown>>, name: string): boolean {

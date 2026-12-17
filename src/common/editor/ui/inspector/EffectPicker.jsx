@@ -15,6 +15,7 @@ import { useEffectPickerCatalog } from './useEffectPresentation.ts';
 export default function EffectPicker({
 	copy, disabled, flyout = false, anchor = null, effectTypes = /** @type {readonly string[] | null} */ (null),
 	unavailableEffectTypes = /** @type {readonly string[]} */ ([]),
+	extraMenuItems = /** @type {readonly { value: string, label: string }[]} */ ([]),
 	onClose, onChoose, onCopyEffect = null, onRemoveEffect = null,
 }) {
 	const types = useMemo(() => (effectTypes || audioEffectTypes()).filter(type => type !== 'ai-denoise'
@@ -28,10 +29,11 @@ export default function EffectPicker({
 	const options = useMemo(() => catalog.filter(({ value }) => !unavailableEffectTypes.includes(value)).map(({ value, label }) => ({ value, label })), [catalog, unavailableEffectTypes]);
 	const matchingTypes = useMemo(() => {
 		const normalizedQuery = query.trim().toLocaleLowerCase();
+		const entries = [...catalog, ...extraMenuItems.map(entry => ({ ...entry, search: entry.label.toLocaleLowerCase() }))];
 		return normalizedQuery
-			? catalog.filter((entry) => entry.search.includes(normalizedQuery))
-			: catalog;
-	}, [catalog, query]);
+			? entries.filter((entry) => entry.search.includes(normalizedQuery))
+			: entries;
+	}, [catalog, extraMenuItems, query]);
 	useEffect(() => {
 		triggerRef.current = anchor;
 	}, [anchor]);

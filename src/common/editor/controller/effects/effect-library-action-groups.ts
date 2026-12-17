@@ -115,6 +115,9 @@ export function createEffectMacroActions(
 		runMacroCommand: commands.runMacroCommand,
 		beginMacroTransaction: scope.beginMacroTransaction,
 		isRunnableMacroCommand,
+		validateNativeStep: commands.validateNativeStep,
+		cancelNativeStep: commands.cancelNativeStep,
+		listSavedMacros: library.list,
 		untitledMacroName: publishedCopyFor(scope.copy).untitledMacro || publishedCopyFor(scope.copy).macrosPalette || 'Untitled macro',
 	});
 	const scripts = createMacroScriptLibraryService({

@@ -95,7 +95,7 @@ export function createMacroBatchSaveRequestHandler(options: Parameters<typeof cr
 
 function leaf(value: unknown): string {
 	if (typeof value !== 'string' || !value || value.length > 180 || [...value].some(character => character.charCodeAt(0) < 32) || /[/\\:*?"<>|]/u.test(value)
-		|| value === '.' || value === '..' || !/\.(?:wav|flac|mp3)$/iu.test(value)) throw new TypeError('A plain audio output file name is required.');
+		|| value === '.' || value === '..' || !/\.(?:wav|flac|mp3|ogg)$/iu.test(value)) throw new TypeError('A plain audio output file name is required.');
 	return value;
 }
 async function exists(path: string): Promise<boolean> {

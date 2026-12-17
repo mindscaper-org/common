@@ -60,6 +60,47 @@ function createHarness(selection: MacroCommandSelection = { startFrame: 200, end
 	};
 }
 
+test('the Audacity 4.1 Select step applies signed end offsets and one-based tracks', () => {
+	const harness = createHarness();
+	harness.run('Audacity41Step', { step: { custom: 'trackedit/select', data: {
+		time: 'Range', relativeTo: 'ProjectEnd', start: -1.5, end: 0, tracks: 'Range', firstTrack: 2, trackCount: 2, mode: 'Set',
+	} } });
+	assert.deepEqual(harness.applied[0], [850, 1000, { trackIds: ['track-b', 'track-c'] }]);
+});
+
+test('Audacity 4.1 audio export passes the native encoding and name to the normal save flow', async () => {
+	const requests: object[] = [];
+	const service = createMacroCommandService({
+		getActions: () => ({ export: { start: (settings: object) => { requests.push(settings); return { fileName: 'Session-mix.flac' }; } } }),
+		getProject: () => ({ tracks: [], title: 'Session' }), projectSampleRate: () => 48000,
+		timelineDurationFrames: () => PROJECT_END, setExactSelection: () => undefined,
+	});
+	await service.runMacroCommand(createMacroCommandStep('Audacity41Step', { params: { step: {
+		custom: 'importexport/export/audio', data: { format: 'flac', bitDepth: '24', level: '8', channels: 'Stereo',
+			sampleRate: '44100', folder: '/some/audacity/directory', fileName: '{ProjectName}-mix' },
+	} } }));
+	assert.deepEqual(requests, [{ format: 'flac', mode: 'mix', range: 'project', outputFileName: 'Session-mix',
+		saveToFile: true, channelMapping: 'stereo', sampleRate: 44100, bitDepth: 24, compressionLevel: 8 }]);
+});
+
+test('native Audacity Tone invokes the editor generator with its saved duration', async () => {
+	const requests: unknown[] = [];
+	const service = createMacroCommandService({
+		getActions: () => ({ generators: { generate: (type: string, settings: Record<string, unknown>) => {
+			const { signal, ...parameters } = settings;
+			assert.ok(signal instanceof AbortSignal);
+			requests.push([type, parameters]);
+			return 'generated-clip';
+		} } }), getProject: () => ({ tracks: [] }), projectSampleRate: () => 48000,
+		timelineDurationFrames: () => PROJECT_END, setExactSelection: () => undefined,
+	});
+	await service.runMacroCommand(createMacroCommandStep('Audacity41Step', { params: { step: {
+		command: 'command://effects/apply/Effect_Audacity_Audacity_Tone_Built-in%20Effect%3A%20Tone',
+		params: { Frequency: '720', Amplitude: '0.5', Waveform: 'Triangle', LastUsedDuration: '0.25' },
+	} } }));
+	assert.deepEqual(requests, [['tone', { durationSeconds: 0.25, waveform: 'triangle', amplitude: 0.5, frequency: 720 }]]);
+});
+
 test('RelativeTo places each edge exactly where Audacity places it', () => {
 	// The arithmetic is deliberately asymmetric upstream, and each branch measures
 	// from a different thing. Seconds convert at the project rate.

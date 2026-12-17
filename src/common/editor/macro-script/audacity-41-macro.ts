@@ -1,15 +1,23 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { nativeEffectId } from '../aup4-effect-profiles.js';
+import { AUDACITY_EFFECT_MACRO_COMMANDS, audacityMacroEffectProfile } from '../audacity-macro-commands.js';
 import { normalizeCommandParameterName } from '../audacity-command-parameters.js';
 import { audacityMacroFileLimitError } from '../audacity-macro-parser-failure.ts';
 import { parseMacroParameters } from '../audacity-macro-parameter-parser.ts';
+import { AUDACITY_41_NATIVE_STEP, audacity41NativeStepName, readAudacity41NativeStep, type Audacity41NativeStep } from '../audacity-41-macro-step.ts';
+import { audacity41SelectCommand, AUDACITY_41_SELECT_HANDLER } from '../audacity-41-select-step.ts';
+import { audacity41ExportSettings, isAudacity41ExportStep } from '../audacity-41-export-step.ts';
+import { audacity41GeneratorStep } from '../audacity-41-generator-step.ts';
+import { audacity41EditorAction } from '../audacity-41-editor-actions.ts';
+import { audacity41StepForCommand, createMacroCommandStep, isMacroCommandStep } from '../macro-command-steps.ts';
+import { normalizeEffectMacroStep } from '../effect-macro-steps.ts';
+import { createStableId } from '../project.js';
 import { formatMacroLine, parseAudacityEffectMacro, serializeAudacityEffectMacro } from '../effect-macros.js';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 type Scalar = string | number | boolean;
 type ParametersByName = Readonly<Record<string, Scalar>>;
-type Step = Readonly<{ command: string; params: ParametersByName }>;
 interface Codec {
 	readonly legacy: string;
 	readonly native: string;
@@ -29,6 +37,9 @@ const TIME_PARAMETERS = { start: 'Start', end: 'End', relativeTo: 'RelativeTo' }
 const TRACK_PARAMETERS = { trackIndex: 'Track', trackCount: 'TrackCount', mode: 'Mode' };
 const TIME_DEFAULTS = { start: 0, end: 0, relativeTo: 'ProjectStart' };
 const TRACK_DEFAULTS = { trackIndex: 0, trackCount: 1, mode: 'Set' };
+const NATIVE_EFFECT_SYMBOLS: Readonly<Record<string, string>> = {
+	'audacity-change-pitch': 'Change pitch', 'audacity-sliding-stretch': 'Sliding stretch', 'audacity-truncate-silence': 'Truncate silence',
+};
 const CODECS: readonly Codec[] = [
 	{ legacy: 'SelectTime', native: 'command://trackedit/select-time', parameters: TIME_PARAMETERS, defaults: TIME_DEFAULTS },
 	{ legacy: 'SelectTracks', native: 'command://trackedit/select-tracks', parameters: TRACK_PARAMETERS, defaults: TRACK_DEFAULTS },
@@ -43,17 +54,29 @@ const CODECS: readonly Codec[] = [
 		['SplitNew', 'split-into-new-track'], ['Join', 'join'], ['Disjoin', 'disjoin'], ['Trim', 'trim-audio-outside-selection'],
 		['Silence', 'silence-audio-selection'], ['SplitCut', 'cut-leave-gap'], ['SplitDelete', 'delete-leave-gap'],
 		['NewMonoTrack', 'new-mono-track'], ['NewStereoTrack', 'new-stereo-track'], ['NewLabelTrack', 'new-label-track'],
+		['PasteOverlap', 'paste-overlap'], ['PasteInsert', 'paste-insert'], ['PasteAllTracksRipple', 'paste-insert-all-tracks-ripple'],
+		['CutPerClipRipple', 'cut-per-clip-ripple'], ['CutPerTrackRipple', 'cut-per-track-ripple'], ['CutAllTracksRipple', 'cut-all-tracks-ripple'],
+		['DeletePerClipRipple', 'delete-per-clip-ripple'], ['DeletePerTrackRipple', 'delete-per-track-ripple'], ['DeleteAllTracksRipple', 'delete-all-tracks-ripple'],
+		['GroupItems', 'group-items'], ['UngroupItems', 'ungroup-items'], ['AddLabel', 'label-add'], ['RemoveTracks', 'track-delete'],
+		['SelectLeftOfPlayback', 'select-left-of-playback-position'], ['SelectRightOfPlayback', 'select-right-of-playback-position'],
+		['DuplicateTrack', 'track-duplicate'], ['MoveTrackUp', 'track-move-up'], ['MoveTrackDown', 'track-move-down'],
+		['MoveTrackTop', 'track-move-top'], ['MoveTrackBottom', 'track-move-bottom'], ['SwapTrackChannels', 'track-swap-channels'],
+		['SplitStereo', 'track-split-stereo-to-lr'], ['SplitStereoToMono', 'track-split-stereo-to-center'], ['MakeStereoTrack', 'track-make-stereo'],
 	] as const).map(([legacy, native]) => ({ legacy, native: `command://trackedit/${native}`, parameters: {} })),
-	...([
-		['Amplify', 'Amplify'], ['Distortion', 'Distortion'], ['Echo', 'Echo'], ['FadeIn', 'Fade In'],
-		['FadeOut', 'Fade Out'], ['Invert', 'Invert'], ['Normalize', 'Normalize'], ['Phaser', 'Phaser'],
-		['Reverb', 'Reverb'], ['Reverse', 'Reverse'], ['Wahwah', 'Wahwah'],
-	] as const).map(([legacy, symbol]) => ({
-		legacy, native: `command://effects/apply/${encodeURIComponent(String(nativeEffectId(symbol)))}`,
-	})),
+	{ legacy: 'RepeatLastEffect', native: 'command://effects/repeat-last-effect', parameters: {} },
+	{ legacy: 'MixAndRender', native: 'command://trackedit/mix-and-render', parameters: { toNewTrack: 'ToNewTrack' }, defaults: { toNewTrack: false } },
+	...effectCodecs(),
 ];
-const BY_NATIVE = new Map(CODECS.map(codec => [codec.native, codec]));
+const BY_NATIVE = new Map(CODECS.map(codec => [codec.native.toLowerCase(), codec]));
 const BY_LEGACY = new Map(CODECS.map(codec => [codec.legacy, codec]));
+
+function effectCodecs(): Codec[] {
+	return Object.entries(AUDACITY_EFFECT_MACRO_COMMANDS).flatMap(([type, legacy]) => {
+		const symbol: unknown = NATIVE_EFFECT_SYMBOLS[type] ?? audacityMacroEffectProfile(type)?.symbol;
+		return typeof symbol === 'string' && typeof legacy === 'string' && type !== 'audacity-noise-reduction'
+			? [{ legacy, native: `command://effects/apply/${encodeURIComponent(String(nativeEffectId(symbol)))}` }] : [];
+	});
+}
 
 export function parseAudacity41Macro(text: string, options: { idFactory?: (prefix: string, index?: number) => string } = {}) {
 	admitText(text);
@@ -63,23 +86,34 @@ export function parseAudacity41Macro(text: string, options: { idFactory?: (prefi
 	}
 	const name = macroName(root.name);
 	if (!Array.isArray(root.steps) || root.steps.length > MAX_STEPS) throw new RangeError('Invalid Audacity macro step count.');
-	const lines: string[] = [];
-	const ignoredCommands = new Set<string>();
-	for (const [index, raw] of root.steps.entries()) {
-		const step = record(raw, 'Audacity macro step');
-		const id = stepId(step);
-		const codec = typeof step.command === 'string' ? BY_NATIVE.get(id) : undefined;
-		if (!codec) { ignoredCommands.add(id); continue; }
-		const fields = nativeFields(codec, record(step.params ?? {}, 'Audacity macro parameters'), index);
-		lines.push(String(formatMacroLine(codec.legacy, fields)));
-	}
-	const effects = lines.length ? parseAudacityEffectMacro(lines.join('\n'), options).effects : Object.freeze([]);
-	return Object.freeze({ name, effects, ignoredCommands: Object.freeze([...ignoredCommands]) });
+	const unavailableCommands = new Set<string>();
+	const drafts = root.steps.map((raw, index) => {
+		const step = readAudacity41NativeStep(raw);
+		const codec = 'command' in step ? BY_NATIVE.get(step.command.toLowerCase()) : undefined;
+		if (!codec || !('command' in step) || Object.hasOwn(step.params, 'Use_Preset') || Object.hasOwn(step.params, 'Use Preset')) {
+			if ('custom' in step && step.custom === AUDACITY_41_SELECT_HANDLER) audacity41SelectCommand(step.data, 1);
+			else if (isAudacity41ExportStep(step)) audacity41ExportSettings(step, {});
+			else if (!('macro' in step) && !audacity41GeneratorStep(step) && !audacity41EditorAction(step)) unavailableCommands.add(audacity41NativeStepName(step));
+			return createMacroCommandStep(AUDACITY_41_NATIVE_STEP, { id: 'native-validation', params: { step } });
+		}
+		const fields = nativeFields(codec, step.params, index);
+		return parseAudacityEffectMacro(formatMacroLine(codec.legacy, fields), { idFactory: () => 'native-validation' }).effects[0];
+	});
+	const effects = drafts.map((draft, index) => {
+		const id = options.idFactory?.('effect', index) ?? String(createStableId('effect'));
+		if (typeof id !== 'string' || !id || id.length > 1024) throw new RangeError('Every macro step needs a bounded stable string ID.');
+		return isMacroCommandStep(draft) ? createMacroCommandStep(draft.command, { ...draft, id }) : normalizeEffectMacroStep({ ...draft, id });
+	});
+	if (new Set(effects.map(step => step.id)).size !== effects.length) throw new RangeError('The macro has duplicate step IDs.');
+	return Object.freeze({ name, effects: Object.freeze(effects), unavailableCommands: Object.freeze([...unavailableCommands]) });
 }
 
 export function serializeAudacity41Macro(name: string, effects: readonly unknown[]): string {
-	const oldSyntax = String(serializeAudacityEffectMacro(effects));
-	const steps = oldSyntax.trimEnd().split('\n').map((line, index): Step => {
+	if (!Array.isArray(effects) || effects.length > MAX_STEPS) throw new RangeError('Invalid Audacity macro step count.');
+	const steps = effects.filter(effect => effect?.enabled !== false).map((effect, index): Audacity41NativeStep => {
+		const native = isMacroCommandStep(effect) ? audacity41StepForCommand(effect) : null;
+		if (native) return readAudacity41NativeStep(native);
+		const line = String(serializeAudacityEffectMacro([effect])).trimEnd();
 		const divider = line.indexOf(':');
 		const fields = parseMacroParameters(line.slice(divider + 1), index + 1);
 		const id = selectionExportCommand(line.slice(0, divider), fields);
@@ -127,7 +161,8 @@ function exportFields(codec: Codec, fields: ReadonlyMap<string, string>): Parame
 	for (const [name, value] of fields) {
 		const key = wireNames.get(name);
 		if (!key) throw new RangeError(`Audacity 4.1 cannot retain the ${name} parameter.`);
-		const encoded = typeof codec.defaults?.[key] === 'number' ? Number(value) : value;
+		const encoded = typeof codec.defaults?.[key] === 'number' ? Number(value)
+			: typeof codec.defaults?.[key] === 'boolean' ? value === '1' || value === 'true' : value;
 		if ((key === 'trackIndex' || key === 'trackCount') && !Number.isSafeInteger(encoded)) {
 			throw new RangeError('Audacity 4.1 track indices and counts must be integers.');
 		}
@@ -139,15 +174,6 @@ function exportFields(codec: Codec, fields: ReadonlyMap<string, string>): Parame
 		}
 	}
 	return Object.fromEntries(entries);
-}
-
-function stepId(step: DataRecord): string {
-	const names = ['command', 'macro', 'custom'].filter(key => Object.hasOwn(step, key));
-	const value = names.length === 1 ? step[names[0]!] : undefined;
-	if (typeof value !== 'string' || !value.trim() || value.length > 1024 || /[\p{Cc}]/u.test(value)) {
-		throw new TypeError('An Audacity macro step must have one command, macro reference, or custom identifier.');
-	}
-	return value;
 }
 
 function isScalar(value: unknown): value is Scalar {
