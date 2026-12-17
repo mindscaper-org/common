@@ -6,6 +6,7 @@ export const DESKTOP_PROJECT_RUNTIME_FILES = Object.freeze([
 	'src/common/editor/adm-strip-existence.js',
 	'src/common/editor/alternative-source-references.js',
 	'src/common/editor/audio-warp-source-window.js',
+	'src/common/editor/clip-fade-shape.js',
 	'src/common/editor/clip-source-stretch-memory.js',
 	'src/common/editor/clip-source-timing.js',
 	'src/common/editor/commands/clipboard-codec-core.js',
