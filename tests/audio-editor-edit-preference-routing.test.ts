@@ -21,6 +21,7 @@ function harness(editing: Readonly<Record<string, unknown>>, options: Readonly<{
 	selectedTrackIds?: readonly string[];
 	trackOnly?: boolean;
 	labelOnly?: boolean;
+	selectedLabelIds?: readonly string[];
 	videoClip?: boolean;
 	clipboard?: boolean;
 }> = {}) {
@@ -28,19 +29,22 @@ function harness(editing: Readonly<Record<string, unknown>>, options: Readonly<{
 		?? (options.videoClip ? ['video-clip'] : options.selectedClip ? ['clip-a'] : []);
 	const selectedTrackIds = options.selectedTrackIds ?? ['audio-a'];
 	const project = {
+		id: 'project',
 		selection: options.trackOnly ? {
 			startFrame: 0,
 			endFrame: 0,
 			trackIds: selectedTrackIds,
 			clipIds: [],
-		} : selectedClipIds.length ? null : {
+		} : selectedClipIds.length ? { startFrame: 0, endFrame: 0, trackIds: selectedTrackIds, clipIds: selectedClipIds } : {
 			startFrame: 100,
 			endFrame: 200,
 			trackIds: [options.labelOnly ? 'labels' : 'audio-a'],
 		},
 		tracks: [
 			{ id: 'audio-a', type: 'audio', clipIds: ['clip-a'] },
-			{ id: 'labels', type: 'label', labels: [] },
+			{ id: 'labels', type: 'label', labels: (options.selectedLabelIds ?? []).map((id, index) => ({
+				id, startFrame: index * 300 + 100, endFrame: index * 300 + 200,
+			})) },
 			{ id: 'audio-b', type: 'audio', clipIds: ['clip-b'] },
 			...(options.videoClip ? [{ id: 'video-track', type: 'video', clipIds: ['video-clip'] }] : []),
 		],
@@ -64,11 +68,13 @@ function harness(editing: Readonly<Record<string, unknown>>, options: Readonly<{
 		videoEffectGestures: new Map(),
 		selectedTrackId: options.labelOnly ? 'labels' : options.videoClip ? 'video-track' : 'audio-a',
 		selectedClipId: selectedClipIds[0] ?? null,
+		selectedLabelsProjectId: 'project',
+		selectedLabels: (options.selectedLabelIds ?? []).map(labelId => ({ trackId: 'labels', labelId })),
 		clipboard: (options.clipboard === false ? null : {}) as unknown,
 		preferences: { editing },
 	};
 	const handleEdit = createEditorEditService({
-		activeSelection: () => options.trackOnly ? null : project.selection,
+		activeSelection: () => options.trackOnly || selectedClipIds.length ? null : project.selection,
 		commit: (command: unknown) => { commits.push(command); return command; },
 		compactLiveSourceState: () => undefined,
 		copy: { timeSelectionRequired: 'Select audio.' },
@@ -86,6 +92,10 @@ function harness(editing: Readonly<Record<string, unknown>>, options: Readonly<{
 		garbageCollectSources: () => Promise.resolve(),
 		getProject: () => project,
 		handleError: (error: unknown) => { throw error; },
+		labeledClipboard: { create: (ranges: unknown, trackIds: unknown) => {
+			clipboardDescriptors.push({ ranges, trackIds });
+			return { schemaVersion: 2 };
+		} },
 		prepareControllerPaste: (mode: string, _atFrame?: number, pasteAsNewClip = true) => {
 			pastedModes.push(mode);
 			pasteAsNewClipValues.push(pasteAsNewClip);
@@ -184,7 +194,12 @@ test('generic delete applies an all-track close-gap preference to a selected cli
 	});
 });
 
-test('all-track ripple cut copies and removes the complete selected-item span on every audio track', () => {
+const independentRanges = [
+	{ startFrame: 100, endFrame: 200, durationFrames: 100 },
+	{ startFrame: 400, endFrame: 500, durationFrames: 100 },
+];
+
+test('all-track ripple cut copies and removes only selected item spans on every audio track', () => {
 	const selected = harness(
 		{ deleteBehavior: 'close-gap', closeGapBehavior: 'all-tracks' },
 		{ selectedClipIds: ['clip-a', 'clip-b'] },
@@ -192,19 +207,17 @@ test('all-track ripple cut copies and removes the complete selected-item span on
 	selected.handleEdit('cut');
 
 	assert.deepEqual(selected.clipboardDescriptors, [{
-		startFrame: 100,
-		endFrame: 500,
+		ranges: independentRanges,
 		trackIds: ['audio-a', 'audio-b'],
 	}]);
 	assert.deepEqual(committedDelete(selected.commits[0]).options, {
-		startFrame: 100,
-		endFrame: 500,
+		ranges: independentRanges,
 		trackIds: ['audio-a', 'audio-b'],
 		rippleMode: 'track',
 	});
 });
 
-test('all-track ripple delete collapses one bounding span rather than disjoint clip ranges', () => {
+test('all-track ripple delete keeps the material between selected clips', () => {
 	const selected = harness(
 		{ deleteBehavior: 'close-gap', closeGapBehavior: 'all-tracks' },
 		{ selectedClipIds: ['clip-a', 'clip-b'] },
@@ -212,11 +225,20 @@ test('all-track ripple delete collapses one bounding span rather than disjoint c
 	selected.handleEdit('delete');
 
 	assert.deepEqual(committedDelete(selected.commits[0]).options, {
-		startFrame: 100,
-		endFrame: 500,
+		ranges: independentRanges,
 		trackIds: ['audio-a', 'audio-b'],
 		rippleMode: 'track',
 	});
+});
+
+test('all-track ripple uses both selected label regions instead of the focused label range', () => {
+	const selected = harness({}, { labelOnly: true, selectedLabelIds: ['first', 'second'] });
+	selected.handleEdit('delete-all-tracks-ripple');
+	assert.deepEqual(selected.commits, [{ type: 'batch', commands: [
+		{ type: 'label/remove', trackId: 'labels', labelId: 'first' },
+		{ type: 'label/remove', trackId: 'labels', labelId: 'second' },
+		{ type: 'range/delete', options: { ranges: independentRanges, trackIds: ['audio-a', 'audio-b'], rippleMode: 'track' } },
+	] }]);
 });
 
 test('generic Delete removes a selected track when no time or clip selection exists', () => {

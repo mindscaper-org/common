@@ -17,6 +17,7 @@ import {
 import { collectRelatedClipIds, mergeEditingRanges, resolveEditingActionAvailability, resolveEditingSelectionAuthority, type EditingAuthorityProject } from '../../../commands/editing-selection-authority.ts';
 import { firstById } from '../../../commands/editing-work-index.ts';
 import { mediaClipOwnerIndex } from '../../../commands/clip-edit-index.ts';
+import { allTrackRippleItems } from './all-track-item-ripple.ts';
 
 export interface EditServiceRuntime {
 	readonly supportsTrackFolders?: boolean;
@@ -110,8 +111,16 @@ export function createEditorEditService(runtime: EditServiceRuntime): HandleEdit
 		try {
 			if (action === 'undo') return travel(undoEditorCommand);
 			if (action === 'redo') return travel(redoEditorCommand);
-			if (runtime.handleSelectedLabelClipboard?.(action)) return;
 			const project = getProject();
+			const editingPreferences = normalizeAudioEditorEditingPreferences(state.preferences?.editing);
+			// Until the user chooses a default, the first edit leaves a gap.
+			const preferredDelete = editingPreferences.deleteBehavior === 'not-set'
+				? { rippleMode: 'none', allTracks: false }
+				: resolveAudioEditorDefaultDelete(editingPreferences);
+			const allTracksRipple = action === 'cut-all-tracks-ripple' || action === 'delete-all-tracks-ripple'
+				|| ((action === 'cut' || action === 'delete') && preferredDelete.allTracks);
+			if (allTracksRipple && rippleSelectedItems(project, action.startsWith('cut'))) return;
+			if (runtime.handleSelectedLabelClipboard?.(action)) return;
 			if (action === 'split' && options.clipId !== undefined) {
 				const clipIds = collectRelatedClipIds(project, options.clipId);
 				return commitSplitAtFrames([normalizeTimelineFrame(engine.getPositionFrames())], null, clipIds);
@@ -147,7 +156,6 @@ export function createEditorEditService(runtime: EditServiceRuntime): HandleEdit
 			const trackIds = rangeTrackIds.length
 				? rangeTrackIds
 				: selectedTrack && Array.isArray(selectedTrack.clipIds) ? [selectedTrack.id] : audioTrackIds;
-			const editingPreferences = normalizeAudioEditorEditingPreferences(state.preferences?.editing);
 			const selectedRangeTrackIds = Array.isArray(getProject().selection?.trackIds)
 				? getProject().selection.trackIds
 				: [];
@@ -161,11 +169,6 @@ export function createEditorEditService(runtime: EditServiceRuntime): HandleEdit
 				&& selectedRangeTrackIds.length > 0
 				&& selectedRangeTrackIds.every((trackId: RuntimeValue) => tracks.get(trackId)?.type === 'label'));
 			if ((action === 'cut' || action === 'delete') && hasOnlyLabelRange) return;
-			// NotSet remains a visible preference state, not permission to interrupt
-			// the first edit with onboarding. Until explicitly chosen, leave a gap.
-			const preferredDelete = editingPreferences.deleteBehavior === 'not-set'
-				? { rippleMode: 'none', allTracks: false }
-				: resolveAudioEditorDefaultDelete(editingPreferences);
 			const cutModes: Readonly<Record<string, string>> = {
 				cut: preferredDelete.rippleMode,
 				'cut-leave-gap': 'none',
@@ -176,8 +179,6 @@ export function createEditorEditService(runtime: EditServiceRuntime): HandleEdit
 			if (action === 'copy' || Object.hasOwn(cutModes, action)) {
 				if (!selection) throw createLocalizedError(Error, copy, 'timeSelectionRequired');
 				const exactClipSelection = !baseSelection && selectedClipIds.length > 0;
-				const allTracksRipple = action === 'cut-all-tracks-ripple'
-					|| (action === 'cut' && preferredDelete.allTracks);
 				const exactClipEdit = exactClipSelection && !allTracksRipple;
 				const affectedTrackIds = allTracksRipple ? audioTrackIds : trackIds;
 				const clipboardOptions = {
@@ -201,13 +202,6 @@ export function createEditorEditService(runtime: EditServiceRuntime): HandleEdit
 							clipIds: selectedClipIds,
 							rippleMode: cutModes[action],
 						}
-						: !baseSelection && allTracksRipple
-							? prepareRangeDeleteCommand(getProject(), {
-								startFrame: selection.startFrame,
-								endFrame: selection.endFrame,
-								trackIds: audioTrackIds,
-								rippleMode: 'track',
-							})
 						: prepareRangeDeleteCommand(getProject(), {
 							...selection,
 							trackIds: affectedTrackIds,
@@ -379,8 +373,6 @@ export function createEditorEditService(runtime: EditServiceRuntime): HandleEdit
 				'delete-per-track-ripple': 'track',
 				'delete-all-tracks-ripple': 'track',
 			};
-			const allTracksRipple = action === 'delete-all-tracks-ripple'
-				|| (action === 'delete' && preferredDelete.allTracks);
 			if (
 				!baseSelection
 				&& selectedClipIds.length
@@ -396,18 +388,11 @@ export function createEditorEditService(runtime: EditServiceRuntime): HandleEdit
 				return;
 			}
 			if (selection && Object.hasOwn(deleteModes, action)) {
-				commit(!baseSelection && allTracksRipple
-					? prepareRangeDeleteCommand(getProject(), {
-						startFrame: selection.startFrame,
-						endFrame: selection.endFrame,
-						trackIds: audioTrackIds,
-						rippleMode: 'track',
-					})
-					: prepareRangeDeleteCommand(getProject(), {
-						...selection,
-						trackIds: allTracksRipple ? audioTrackIds : trackIds,
-						rippleMode: deleteModes[action],
-					}));
+				commit(prepareRangeDeleteCommand(getProject(), {
+				...selection,
+				trackIds: allTracksRipple ? audioTrackIds : trackIds,
+				rippleMode: deleteModes[action],
+			}));
 				if (!baseSelection) state.selectedClipId = null;
 			}
 		} catch (error) {
@@ -415,5 +400,34 @@ export function createEditorEditService(runtime: EditServiceRuntime): HandleEdit
 			handleError(error);
 		}
 	}
+	function rippleSelectedItems(project: EditingAuthorityProject, cut: boolean): boolean {
+		const targets = allTrackRippleItems(project, state, Boolean(activeSelection()));
+		if (!targets) return false;
+		const { ranges, removal } = targets;
+		const trackIds = project.tracks.filter(track => Array.isArray(track.clipIds)).map(track => track.id);
+		const [first] = ranges;
+		const options = { trackIds, rippleMode: 'track' };
+		const ripple = !first || !trackIds.length ? null : ranges.length === 1
+			? prepareRangeDeleteCommand(project, { startFrame: first.startFrame, endFrame: first.endFrame, ...options })
+			: prepareDisjointRangeDeleteCommand(project, { ranges, ...options });
+		if (!ripple && cut && runtime.handleSelectedLabelClipboard?.('cut-all-tracks-ripple')) return true;
+		const descriptor = cut && ripple && first ? ranges.length === 1
+			? createClipboardDescriptor(project, { startFrame: first.startFrame, endFrame: first.endFrame, trackIds })
+			: runtime.labeledClipboard.create(ranges, trackIds) : null;
+		const publishClipboard = descriptor && (typeof runtime.prepareSessionClipboard === 'function'
+			? runtime.prepareSessionClipboard(descriptor) : () => setSessionClipboard(descriptor));
+		const commands = [...removal, ...(ripple ? ripple.type === 'batch' ? ripple.commands : [ripple] : [])];
+		if (commands.length) commit(commands.length === 1 ? commands[0] : { type: 'batch', commands });
+		if (publishClipboard) {
+			publishClipboard();
+			compactLiveSourceState();
+			void garbageCollectSources().catch(handleError);
+		}
+		state.selectedClipId = null;
+		state.selectedLabels = [];
+		publishDocumentSnapshot();
+		return true;
+	}
+
 	return handleEdit;
 }
