@@ -53,7 +53,10 @@ export function fadeShapeField(edge: ClipFadeEdge): 'fadeInShape' | 'fadeOutShap
 	return edge === 'in' ? 'fadeInShape' : 'fadeOutShape';
 }
 
-export function fadeShapeAtPointer(initial: ClipFadeShape, startY: number, clientY: number, gainHeight: number, baseGain = MIDPOINT_BASE_GAIN, startGain = baseGain ** editableClipFadeExponent(initial)): ClipFadeShape {
+export function fadeShapeAtPointer<Initial extends ClipFadeShape>(
+	initial: Initial, startY: number, clientY: number, gainHeight: number,
+	baseGain = MIDPOINT_BASE_GAIN, startGain = baseGain ** editableClipFadeExponent(initial),
+): Initial | number {
 	if (clientY === startY) return initial;
 	const gain = startGain - (clientY - startY) / Math.max(1, gainHeight);
 	const invertibleBase = Math.max(0.000001, Math.min(0.999999, baseGain));

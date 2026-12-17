@@ -27,6 +27,8 @@ test('shape drags change only the exponent and clamp to the upstream range', () 
 	assert.equal(fadeShapeAtPointer(1, 100, -100, 100), 0.15);
 	assert.equal(fadeShapeAtPointer(1, 100, 1000, 100), 6);
 	assert.equal(fadeShapeAtPointer(1, 100, 100, 100), 1);
+	assert.equal(fadeShapeAtPointer('square-root', 100, 100, 100), 'square-root');
+	assert.equal(typeof fadeShapeAtPointer('square-root', 100, 110, 100), 'number');
 	assert.equal(fadeShapeAtKey('Home', false, 1), 0.15);
 	assert.equal(fadeShapeAtKey('End', false, 1), 6);
 	const thirdPointBase = Math.sin(Math.PI / 6);
