@@ -425,6 +425,7 @@ export function createSelectionEffectExecutionService(runtime: SelectionEffectEx
 					channels: result.channels,
 				})), null, {
 					allowIndependentLengths: true,
+					preserveClipBoundaries: request.restoreSplits !== false,
 					assertCurrent: assertNyquistCurrent,
 					effectName: request.name || publishedCopyFor(copy).nyquistPrompt,
 					selectionDetails: audacityEffectSelectionDetails(selection, replacements.map(({ target }: RuntimeValue) => target)),

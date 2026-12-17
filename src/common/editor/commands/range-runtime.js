@@ -38,6 +38,7 @@ import {
 	validateTrackReplacement,
 } from './shared-runtime.js';
 import { firstById } from './editing-work-index.ts';
+import { effectReplacementBoundaries, effectReplacementSourceClips } from './effect-replacement-boundaries.ts';
 import { createRangeClipCatalog } from './range-clip-catalog.ts';
 import { readTrackClips, requireIndexedTrack } from './clip-edit-index.ts';
 import { collectRangeAvClipIds, collectRangeLinkedTrackTargets } from './range-relationship-index.ts';
@@ -434,8 +435,8 @@ export function prepareRangeReplacementCommand(project, options = {}, idFactory 
 	reserveReplacementClipId(project, clipId, generatedClipIds);
 	const splitClipIds = {};
 	const videoEffectIds = {};
-	for (const existingClipId of track.clipIds) {
-		const clip = readClip(existingClipId);
+	const clips = track.clipIds.map(readClip);
+	for (const clip of clips) {
 		if (clip.timelineStartFrame < range.startFrame && clipEndFrame(clip) > range.endFrame) {
 			const rightId = requireStableCommandId(idFactory('clip'), `right segment for ${clip.id}`);
 			reserveReplacementClipId(project, rightId, generatedClipIds);
@@ -450,6 +451,8 @@ export function prepareRangeReplacementCommand(project, options = {}, idFactory 
 		...range,
 		source,
 		clipId,
+		...(options.preserveClipBoundaries === true ? { replacementSplitClipIds: effectReplacementBoundaries(
+			clips, range, source.frameCount).map(() => requireStableCommandId(idFactory('clip'), 'replacement split clip')) } : {}),
 		splitClipIds,
 		videoEffectIds,
 	};
@@ -510,15 +513,9 @@ export function replaceRange(project, command) {
 		}
 	}
 
-	const replacement = normalizeClipForProject(project, {
-		id: clipId,
-		sourceId: source.id,
-		timelineStartFrame: range.startFrame,
-		sourceStartFrame: 0,
-		sourceDurationFrames: source.frameCount,
-		durationFrames: source.frameCount,
-	});
-	const nextTrackClips = [...replacements, replacement]
+	const rendered = effectReplacementSourceClips(originals, range, source, clipId, command.replacementSplitClipIds);
+	for (const segment of rendered) replacements.push(normalizeClipForProject(project, segment));
+	const nextTrackClips = replacements
 		.sort((first, second) => first.timelineStartFrame - second.timelineStartFrame
 			|| compareCodeUnits(first.id, second.id));
 	validateTrackReplacement(project, deletedIds, nextTrackClips);

@@ -377,6 +377,7 @@ type LegacyNonBatchAudioEditorCommandPayloads = {
 		readonly trackId: string;
 		readonly source: CommandObject;
 		readonly clipId: string;
+		readonly replacementSplitClipIds?: readonly string[];
 	};
 	readonly 'clipboard/paste': {
 		readonly clipboard: AudioEditorClipboard;

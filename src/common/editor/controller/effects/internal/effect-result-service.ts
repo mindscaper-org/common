@@ -49,6 +49,7 @@ export interface EffectResultSelectionDetails {
 }
 
 export interface PersistEffectResultOptions {
+	readonly preserveClipBoundaries?: boolean;
 	readonly allowIndependentLengths?: boolean;
 	/** Generated output fills a destination even when its input range has no audio. */
 	readonly materializeSilentTargets?: boolean;
@@ -124,6 +125,7 @@ interface EffectResultPeakCache extends EffectResultCache {
 }
 
 interface RangeReplacementOptions {
+	readonly preserveClipBoundaries?: boolean;
 	readonly trackId: string;
 	readonly startFrame: number;
 	readonly endFrame: number;
@@ -329,7 +331,7 @@ export function createSelectionEffectResultService<Buffer extends AudioBufferLik
 				trackId: target.track.id,
 				startFrame: target.startFrame,
 				endFrame: target.endFrame,
-				source,
+				source, ...(options.preserveClipBoundaries === true ? { preserveClipBoundaries: true } : {}),
 			});
 			entries.push({
 				target,

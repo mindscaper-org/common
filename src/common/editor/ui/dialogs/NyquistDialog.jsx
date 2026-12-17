@@ -110,7 +110,7 @@ function NyquistRunnerDialog({ controller, snapshot, copy, target, run, onClose 
 						source: evaluationSource,
 						language: prompt ? language : 'lisp',
 						role: plugin?.role || 'prompt',
-						pluginType: plugin?.type,
+						pluginType: plugin?.type, restoreSplits: plugin?.restoreSplits !== '0' && plugin?.restoreSplits !== 0,
 						controls,
 						debug,
 						name: plugin?.name || publishedCopyFor(copy).nyquistPrompt,
