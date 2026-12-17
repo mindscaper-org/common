@@ -22,8 +22,8 @@ export function prepareWaveformGpuGeometry(plan: WaveformGpuPlan, options: Wavef
 			Math.max(topLimit, Math.min(bottomLimit, bottom * options.pixelRatioY))];
 	};
 	for (let x = 0; x < columns; x++) {
-		const first = Math.min(sourceCount - 1, Math.floor(x * sourceCount / columns));
-		const last = Math.min(sourceCount, Math.max(first + 1, Math.ceil((x + 1) * sourceCount / columns)));
+		const first = Math.min(sourceCount - 1, Math.floor(x * sourceCount / options.width));
+		const last = Math.min(sourceCount, Math.max(first + 1, Math.ceil((x + 1) * sourceCount / options.width)));
 		let minimum = Infinity; let maximum = -Infinity; let squareSum = 0;
 		for (let index = first; index < last; index++) {
 			minimum = Math.min(minimum, finiteSample(channel.minimum[index]));

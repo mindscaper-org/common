@@ -121,11 +121,11 @@ function drawSummaryColumns(context, channel, options) {
 		for (let x = Math.max(0, range.start); x < Math.min(columnCount, range.end); x += 1) {
 			const sourceStart = Math.min(
 				sourceColumnCount - 1,
-				Math.floor(x * sourceColumnCount / columnCount),
+				Math.floor(x * sourceColumnCount / options.width),
 			);
 			const sourceEnd = Math.min(
 				sourceColumnCount,
-				Math.max(sourceStart + 1, Math.ceil((x + 1) * sourceColumnCount / columnCount)),
+				Math.max(sourceStart + 1, Math.ceil((x + 1) * sourceColumnCount / options.width)),
 			);
 			let minimum = Number.POSITIVE_INFINITY;
 			let maximum = Number.NEGATIVE_INFINITY;
