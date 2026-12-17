@@ -4,6 +4,7 @@ import { ClipHeader } from '@soundscaper/design-system/ClipHeader';
 import { ContextMenu } from '@soundscaper/design-system/ContextMenu';
 import { ContextMenuItem } from '@soundscaper/design-system/ContextMenuItem';
 import { clipSourceDisplayRange, clipDisplayFrameToSource } from '../../clip-source-timing.ts';
+import type { ClipFadeShape } from '../../clip-fade-shape.ts';
 import { AUDIO_EDITOR_TRACK_DISPLAY_MODES, type TrackDisplayMode } from '../../track-display-mode.ts';
 import { renderAmplitudeRulers, renderFrequencyRulers } from '../timeline/track-row-helpers.jsx';
 import { useNonPassiveWheel } from '../useNonPassiveWheel.js';
@@ -34,7 +35,7 @@ interface Props {
 const amplitudeRulers = renderAmplitudeRulers as (channels: number, height: number, width: number, mode: string, format: string, zoom: number, ratio: number) => ReactNode;
 
 type Gesture = { readonly kind: 'selection' | 'start' | 'end' | 'fade-in' | 'fade-out' | 'shape-in' | 'shape-out' | 'marker'; readonly startFrame: number; readonly pointIndex?: number;
-	readonly captureTarget?: HTMLElement; readonly startX: number; readonly startY: number; readonly pointerId: number; readonly initialSelection: SourceSelection | null; readonly initialValue?: number; readonly gainHeight?: number; readonly baseGain?: number; readonly startGain?: number };
+	readonly captureTarget?: HTMLElement; readonly startX: number; readonly startY: number; readonly pointerId: number; readonly initialSelection: SourceSelection | null; readonly initialFadeFrames: number; readonly initialFadeShape: ClipFadeShape; readonly gainHeight?: number; readonly baseGain?: number; readonly startGain?: number };
 
 export default function ClipSourceEditor({ controller, project, clipId, copy, blocked, previewBlocked = blocked, run }: Props) {
 	const mutationBlockedRef = useRef(blocked);
@@ -167,7 +168,7 @@ export default function ClipSourceEditor({ controller, project, clipId, copy, bl
 		}
 		const edge = kind.endsWith('-in') ? 'in' : 'out';
 		gesture.current = { kind, startFrame: frame, pointIndex, ...(handle ? { captureTarget: handle } : {}), startX: event.clientX, startY: event.clientY, pointerId: event.pointerId, initialSelection: selectedRef.current,
-			initialValue: kind.startsWith('shape-') ? clip[fadeShapeField(edge)] ?? 2 : clip[fadeField(edge)] ?? 0,
+			initialFadeFrames: clip[fadeField(edge)] ?? 0, initialFadeShape: clip[fadeShapeField(edge)] ?? 2,
 			gainHeight: handle?.closest('.audio-editor-clip-fade')?.getBoundingClientRect().height,
 			baseGain: handle?.dataset.fadeShapeBaseGain ? Number(handle.dataset.fadeShapeBaseGain) : undefined,
 			startGain: handle?.dataset.fadeShapeStartGain ? Number(handle.dataset.fadeShapeStartGain) : undefined };
@@ -178,8 +179,8 @@ export default function ClipSourceEditor({ controller, project, clipId, copy, bl
 	const fadeChanges = (current: Gesture, event: PointerEvent<HTMLElement>) => {
 		const edge = current.kind.endsWith('-in') ? 'in' : 'out';
 		return current.kind.startsWith('shape-')
-			? { [fadeShapeField(edge)]: fadeShapeAtPointer(current.initialValue!, current.startY, event.clientY, current.gainHeight ?? 100, current.baseGain, current.startGain) }
-			: { [fadeField(edge)]: fadeDurationAtPointer(edge, current.initialValue!, current.startX, event.clientX, width * project.sampleRate / (endFrame - startFrame), project.sampleRate, clip.durationFrames) };
+			? { [fadeShapeField(edge)]: fadeShapeAtPointer(current.initialFadeShape, current.startY, event.clientY, current.gainHeight ?? 100, current.baseGain, current.startGain) }
+			: { [fadeField(edge)]: fadeDurationAtPointer(edge, current.initialFadeFrames, current.startX, event.clientX, width * project.sampleRate / (endFrame - startFrame), project.sampleRate, clip.durationFrames) };
 	};
 	const move = (event: PointerEvent<HTMLDivElement>) => {
 		const current = gesture.current; if (!current || current.pointerId !== event.pointerId) return;

@@ -7,13 +7,14 @@ import { clipInteractionCopy } from '../../../i18n/editor-clip-interactions-copy
 import type { FadeShapeMenuPosition } from './FadeShapeMenu.tsx';
 import type { ClipFadeEdge } from './clip-fade-geometry.ts';
 import { ClipFadePresetItems } from './ClipFadePresetItems.tsx';
+import type { ClipFadeShape } from '../../clip-fade-shape.ts';
 
 interface Props {
 	readonly position: FadeShapeMenuPosition;
 	readonly edge: ClipFadeEdge;
 	readonly hasFade: boolean;
-	readonly shape: number | undefined;
-	readonly onShape: (shape: number | undefined) => void;
+	readonly shape: ClipFadeShape | undefined;
+	readonly onShape: (shape: ClipFadeShape | undefined) => void;
 	readonly copy: Readonly<Record<string, string>>;
 	readonly onEdit: () => void;
 	readonly onRemove: () => void;

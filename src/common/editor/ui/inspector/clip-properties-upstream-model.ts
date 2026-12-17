@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
+import type { ClipFadeShape } from '../../clip-fade-shape.ts';
 import type { ClipPropertiesClip, ClipPropertiesSelection } from '@soundscaper/design-system/ClipPropertiesPanel/clip-properties-types';
 import { readClipLoop } from '../../audio-clip-loop.ts';
-import { selectedEndFadeShapePreset } from '../../clip-fade-presets.ts';
+import { fadeShapeForGlyph, selectedEndFadeShapePreset } from '../../clip-fade-presets.ts';
 
 export interface PropertyClip {
 	readonly id: string;
@@ -18,8 +19,8 @@ export interface PropertyClip {
 	readonly warpMap?: unknown;
 	readonly fadeInFrames?: number;
 	readonly fadeOutFrames?: number;
-	readonly fadeInShape?: number;
-	readonly fadeOutShape?: number;
+	readonly fadeInShape?: ClipFadeShape;
+	readonly fadeOutShape?: ClipFadeShape;
 	readonly reversed?: boolean;
 	readonly color?: string;
 	readonly groupId?: string | null;
@@ -79,7 +80,7 @@ export function clipPropertiesPresentation(project: PropertyProject | null, ids:
 			fadeIn: (clip.fadeInFrames ?? 0) / rate, fadeOut: (clip.fadeOutFrames ?? 0) / rate,
 			fadeInShapeId: selectedEndFadeShapePreset(clip.fadeInShape) ?? undefined,
 			fadeOutShapeId: selectedEndFadeShapePreset(clip.fadeOutShape) ?? undefined,
-			fadeInShape: clip.fadeInShape ?? 'linear', fadeOutShape: clip.fadeOutShape ?? 'linear',
+			fadeInShape: fadeShapeForGlyph(clip.fadeInShape), fadeOutShape: fadeShapeForGlyph(clip.fadeOutShape),
 			reversed: Boolean(clip.reversed), groupId: clip.groupId ?? undefined,
 		};
 	});

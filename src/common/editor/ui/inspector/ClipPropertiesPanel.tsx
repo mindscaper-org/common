@@ -5,7 +5,8 @@ import { projectForRuntimeConsumers } from '../../project-current-runtime.ts';
 import type { RuntimeClipProject } from '../../runtime-clip-projection.ts';
 import type { AudioEditorCommand } from '../../commands/protocol.ts';
 import type { ClipPropertiesFocusRequest } from '../../controller/composition/clip-properties-panel-opening.ts';
-import { END_FADE_SHAPE_PRESETS } from '../../clip-fade-presets.ts';
+import { END_FADE_SHAPE_PRESETS, fadeShapeForGlyph } from '../../clip-fade-presets.ts';
+import { endFadeShapeLabel } from '../timeline/ClipFadePresetItems.tsx';
 import { readClipLoop } from '../../audio-clip-loop.ts';
 import { clipPitchEditingAvailable } from '../../clip-time-pitch-playback-projection.ts';
 import { collectClipTransformIds } from '../../commands/clip-basic-runtime.js';
@@ -135,8 +136,6 @@ export default function ClipPropertiesPanel({ controller, snapshot, copy, focusR
 	const pitchAvailable = presentation.clips.every(clipPitchEditingAvailable);
 	const mediaControls = clipAudioPropertyControls({ clips: presentation.clips, source, copy, actions: editor.actions.clip,
 		disabled: !timePitchEnabled, run, update, setTimePitch });
-	const shapeLabels: Record<string, string> = { linear: copy.fadeShapeLinear, logarithmic: copy.fadeShapeLogarithmic,
-		exponential: copy.fadeShapeExponential, 's-curve': copy.fadeShapeSCurve, 'constant-power': copy.fadeShapeConstantPower };
 	return <div ref={root} className="audio-editor-upstream-clip-properties" data-upstream-clip-properties
 		data-clip-properties-active-clip={selected.preferredClipId ?? undefined} tabIndex={-1}>
 		{activationPending ? <p className="audio-editor-panel-hint" role="status">{copy.loading}</p> : audio ? <><fieldset>
@@ -154,7 +153,7 @@ export default function ClipPropertiesPanel({ controller, snapshot, copy, focusR
 						.then(() => liveTarget.current === targetKey && (!('project' in editor) || editor.project?.id === project?.id) ? editor.actions.clipSourcePreview?.focus(clip.id) : undefined);
 				}); } : undefined}
 				tracks={(project?.tracks ?? []).filter(track => track.type === 'audio' && !track.locked).map(track => ({ id: track.id, label: track.name }))}
-				fadeShapes={END_FADE_SHAPE_PRESETS.map(preset => ({ ...preset, shape: preset.shape ?? 'linear', label: shapeLabels[preset.id]! }))}
+				fadeShapes={END_FADE_SHAPE_PRESETS.map(preset => ({ id: preset.id, shape: fadeShapeForGlyph(preset.shape), label: endFadeShapeLabel(preset.id, copy) }))}
 				onRename={enabled && clip ? name => update(() => ({ title: name })) : undefined}
 				onColorChange={enabled ? color => update(() => ({ color: color === 'track' ? 'auto' : color })) : undefined}
 				onTrackChange={enabled ? trackId => run(() => editor.actions.edit.commit({ type: 'batch', commands: presentation.clips.map(clip => ({ type: 'clip/move', clipId: clip.id, trackId, timelineStartFrame: clip.timelineStartFrame })) })) : undefined}

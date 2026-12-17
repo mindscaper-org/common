@@ -16,6 +16,7 @@ export const PROJECT_COMMAND_COPY_BY_LOCALE = Object.freeze({
 			saveAsAup3: 'Export AUP3',
 			saveAup3: 'Export Audacity 3 project (.aup3)',
 			saveAsAup4: 'Export AUP4',
+			saveAsAup4EditableFades: 'Export AUP4 with editable fades (Audacity 4.1)',
 			saveAup4: 'Export Audacity interchange (.aup4)',
 			renameProject: 'Rename project',
 			duplicateProject: 'Duplicate project',

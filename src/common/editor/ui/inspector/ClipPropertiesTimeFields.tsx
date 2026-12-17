@@ -1,4 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
+import type { ClipFadeShape } from '../../clip-fade-shape.ts';
+import { fadeShapeForGlyph } from '../../clip-fade-presets.ts';
 import type { ComponentProps, ReactNode } from 'react';
 import {
 	EndGlyph, FadeGlyph, LengthGlyph, StartGlyph, TrimEndGlyph, TrimStartGlyph,
@@ -14,8 +16,8 @@ interface TimeClip {
 	readonly sourceDurationFrames: number;
 	readonly fadeInFrames?: number;
 	readonly fadeOutFrames?: number;
-	readonly fadeInShape?: number;
-	readonly fadeOutShape?: number;
+	readonly fadeInShape?: ClipFadeShape;
+	readonly fadeOutShape?: ClipFadeShape;
 }
 interface Options {
 	readonly controller?: ComponentProps<typeof EditorMusicalTimeCodeProvider>['controller'];
@@ -65,10 +67,10 @@ export function clipPropertiesTimeFields({ controller, clip, source, sampleRate,
 			Math.max(0, sourceFrames - clip.sourceStartFrame - clip.sourceDurationFrames), <TrimEndGlyph />,
 			onTrimEnd, sourceRate, 0, sourceFrames),
 		'fade-in': field('fade-in', 'fadeInFrame', copy.fadeIn!, clip.fadeInFrames ?? 0,
-			<FadeGlyph side="in" shape={clip.fadeInShape ?? 'linear'} title={copy.fadeIn!} />,
+			<FadeGlyph side="in" shape={fadeShapeForGlyph(clip.fadeInShape)} title={copy.fadeIn!} />,
 			onFade && (frames => onFade('in', frames)), sampleRate, 0, clip.durationFrames, true),
 		'fade-out': field('fade-out', 'fadeOutFrame', copy.fadeOut!, clip.fadeOutFrames ?? 0,
-			<FadeGlyph side="out" shape={clip.fadeOutShape ?? 'linear'} title={copy.fadeOut!} />,
+			<FadeGlyph side="out" shape={fadeShapeForGlyph(clip.fadeOutShape)} title={copy.fadeOut!} />,
 			onFade && (frames => onFade('out', frames)), sampleRate, 0, clip.durationFrames, true),
 	};
 }

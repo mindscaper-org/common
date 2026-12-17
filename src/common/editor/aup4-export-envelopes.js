@@ -1,10 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-// The single gain envelope an exported AUP4 clip carries. Audacity 4 has one
-// control-point envelope per clip and no separate fade or crossfade, so the
-// browser's fades, its automatic clip crossfades and its own envelope have to
-// be evaluated together and sampled adaptively into control points that stay
-// within the format's own limit.
+// The gain envelope an exported AUP4 clip carries. Combine any gain and
+// fades that won't be stored separately into one bounded control-point curve.
 
 import {
 	automaticClipCrossfadeRanges,
@@ -36,7 +33,7 @@ export function createNativeTrackEnvelopeConverter(track) {
 		else { owner = null; prepared = null; }
 		return normalized;
 	}
-	return (clip, automaticCrossfade = {}) => nativeClipEnvelope(clip, track, automaticCrossfade, readTrackEnvelope);
+	return (clip, automaticCrossfade = {}, nativeFades = null) => nativeClipEnvelope(clip, track, automaticCrossfade, readTrackEnvelope, nativeFades);
 }
 
 function immutableEnvelope(points) {
@@ -55,11 +52,11 @@ function immutableEnvelope(points) {
 	return true;
 }
 
-function nativeClipEnvelope(clip, track, automaticCrossfade, readTrackEnvelope) {
+function nativeClipEnvelope(clip, track, automaticCrossfade, readTrackEnvelope, nativeFades) {
 	const duration = positiveFrame(clip.durationFrames, `clip ${clip.id} durationFrames`);
 	const gain = finiteNonNegative(clip.gain, 1);
-	const fadeIn = boundedFrame(clip.fadeInFrames, duration);
-	const fadeOut = boundedFrame(clip.fadeOutFrames, duration);
+	const fadeIn = nativeFades?.fadeInFrames ? 0 : boundedFrame(clip.fadeInFrames, duration);
+	const fadeOut = nativeFades?.fadeOutFrames ? 0 : boundedFrame(clip.fadeOutFrames, duration);
 	const clipEnvelope = normalizedEnvelope(clip.envelope, duration);
 	const trackEnvelope = readTrackEnvelope ? readTrackEnvelope() : normalizedEnvelope(track.envelope, Number.MAX_SAFE_INTEGER);
 	const crossfadeInRanges = normalizedFrameRanges(automaticCrossfade.crossfadeInRanges, duration);

@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import type { ClipFadeShape } from './clip-fade-shape.ts';
 import type { VideoEffectParameterV1 } from './video-curve-types-v1.ts';
 import type { VideoEffectLeafV2 } from './video-effect-leaf-v2.ts';
 import type { PersistedAudioEffect } from './persisted-audio-effect-validation.ts';
@@ -75,8 +76,8 @@ export interface AudioClipLeaf {
 	readonly gain: number;
 	readonly fadeInFrames: number;
 	readonly fadeOutFrames: number;
-	readonly fadeInShape?: number;
-	readonly fadeOutShape?: number;
+	readonly fadeInShape?: ClipFadeShape;
+	readonly fadeOutShape?: ClipFadeShape;
 	readonly reversed: boolean;
 	readonly inverted: boolean;
 	readonly envelope: readonly Readonly<{ readonly frame: number; readonly value: number }>[];

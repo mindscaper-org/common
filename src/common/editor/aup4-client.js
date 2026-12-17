@@ -71,6 +71,7 @@ export class Aup4WorkerClient {
 				projectId,
 				project,
 				autosave: options.autosave !== false,
+				...(options.editableFades === true ? { editableFades: true } : {}),
 				...deviceOptions(options),
 			}, options);
 			snapshotId = started.snapshotId;

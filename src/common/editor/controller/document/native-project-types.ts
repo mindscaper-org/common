@@ -283,6 +283,7 @@ export interface Aup4Environment extends Readonly<Record<string, unknown>> {
 }
 
 export interface Aup4PortableOptions {
+	readonly editableFades?: boolean;
 	readonly recover?: boolean;
 	readonly maxBytes?: number;
 	readonly fileSizeWarningApproved?: boolean;
@@ -521,6 +522,7 @@ export interface SaveScapeOptions {
 }
 
 export interface SaveAup4Options {
+	readonly editableFades?: boolean;
 	readonly saveCopy?: boolean;
 	readonly fileName?: string;
 	readonly fileHandle?: unknown;

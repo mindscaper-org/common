@@ -10,6 +10,7 @@ import { flattenAup4MusicalMaps, isCurrentAup4MusicalSnapshot } from './aup4-mus
 import { projectForRuntimeConsumers } from './project-current-runtime.ts';
 import { projectTrackFolderMediaStateV12 } from './track-folder-media-runtime.ts';
 import { flattenAup4TimelineAnnotations } from './aup4-annotation-interchange.ts';
+import { editableAup4ClipFades } from './aup4-clip-fades.ts';
 import { normalizeMaterialTransform } from './aup4-export-material.js';
 import { aup4ClipLoopMaterial, aup4LoopMaterialFrameCount } from './aup4-clip-loop-material.ts';
 import { withoutClipLoop } from './audio-clip-loop.ts';
@@ -68,7 +69,7 @@ export function normalizeAup4ExportSnapshot(project, sourceAudio = []) {
  * not touch PCM, so callers can retain the plan while materializing one source
  * at a time from disk.
  */
-export function createAup4ExportPlan(project) {
+export function createAup4ExportPlan(project, { editableFades = false } = {}) {
 	if (!project || !Array.isArray(project.tracks) || !Array.isArray(project.clips) || !Array.isArray(project.sources)) {
 		throw exportError('An audio editor project is required.', 'INVALID_SNAPSHOT');
 	}
@@ -157,7 +158,9 @@ export function createAup4ExportPlan(project) {
 				throw exportError(`Audacity-project clip ${clip.id} exceeds source ${source.id}.`, 'INVALID_SNAPSHOT');
 			}
 			const normalizedClip = normalizedClipById.get(clip.id);
-			const envelopeConversion = convertClipEnvelope(clip, automaticCrossfades.get(String(clip.id)));
+			const crossfades = automaticCrossfades.get(String(clip.id));
+			const nativeFades = editableFades ? editableAup4ClipFades(clip, crossfades) : null;
+			const envelopeConversion = convertClipEnvelope(clip, crossfades, nativeFades);
 			const sliceStartFrame = loop ? sourceStartFrame : sourceStartFrame - trimStartFrames;
 			const sliceEndFrame = loop ? sourceEndFrame : sourceEndFrame + trimEndFrames;
 			const transform = {
@@ -216,8 +219,8 @@ export function createAup4ExportPlan(project) {
 					data: { pointCount: warp.clip.warpMap.points.length } });
 			}
 			if (Object.hasOwn(clip, 'gain') || envelopeConversion.converted) normalizedClip.gain = 1;
-			if (Object.hasOwn(clip, 'fadeInFrames') || envelopeConversion.converted) normalizedClip.fadeInFrames = 0;
-			if (Object.hasOwn(clip, 'fadeOutFrames') || envelopeConversion.converted) normalizedClip.fadeOutFrames = 0;
+			if (Object.hasOwn(clip, 'fadeInFrames') || envelopeConversion.converted) normalizedClip.fadeInFrames = nativeFades?.fadeInFrames ?? 0;
+			if (Object.hasOwn(clip, 'fadeOutFrames') || envelopeConversion.converted) normalizedClip.fadeOutFrames = nativeFades?.fadeOutFrames ?? 0;
 			if (Object.hasOwn(clip, 'reversed') || clip.reversed) normalizedClip.reversed = false;
 			if (Object.hasOwn(clip, 'inverted') || clip.inverted) normalizedClip.inverted = false;
 			normalizedClip.envelope = envelopeConversion.points;

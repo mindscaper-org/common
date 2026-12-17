@@ -10,6 +10,7 @@ import {
 	audacityXmlChildren,
 } from './audacity-binary-xml.js';
 import { readAup4ClipStretch } from './aup4-clip-timing.ts';
+import { aup4ClipFadesMatch } from './aup4-clip-fades.ts';
 import { createStreamingWindowedSincResampler } from './resample.js';
 import { addAup4CompatibilityItem } from './aup4-profile.js';
 import { scaleSampleFrame } from './timeline-time.ts';
@@ -72,7 +73,8 @@ export function alignWaveClips(group, channelRates, state, trackIndex, projectTe
 			const leaderTimeline = leaderTimelines[rowIndex];
 			const tolerance = clipTimelineTolerance(leaderTimeline, followerTimeline);
 			if (Math.abs(leaderTimeline.duration - followerTimeline.duration) > tolerance
-				|| waveClipSemanticKey(rows[rowIndex][0], projectTempo) !== waveClipSemanticKey(follower, projectTempo)) {
+				|| waveClipSemanticKey(rows[rowIndex][0], projectTempo) !== waveClipSemanticKey(follower, projectTempo)
+				|| !aup4ClipFadesMatch(rows[rowIndex][0], follower)) {
 				mismatch = true;
 			}
 		}

@@ -1,19 +1,24 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { ContextMenuItem } from '@soundscaper/design-system/ContextMenuItem';
-import { END_FADE_SHAPE_PRESETS, selectedEndFadeShapePreset } from '../../clip-fade-presets.ts';
+import { END_FADE_SHAPE_PRESETS, selectedEndFadeShapePreset, type EndFadeShapePresetId } from '../../clip-fade-presets.ts';
+import type { ClipFadeShape } from '../../clip-fade-shape.ts';
 import { fadeOverlayGeometry, type ClipFadeEdge } from './clip-fade-geometry.ts';
 import type { FadeShapeMenuCopy } from './FadeShapeMenu.tsx';
 
 const LABEL_KEYS = {
 	linear: 'fadeShapeLinear', logarithmic: 'fadeShapeLogarithmic', exponential: 'fadeShapeExponential',
-	's-curve': 'fadeShapeSCurve', 'constant-power': 'fadeShapeConstantPower',
+	's-curve': 'fadeShapeSCurve', 'constant-power': 'fadeShapeConstantPower', 'square-root': 'fadeShapeSquareRoot',
 } as const;
-const FALLBACKS = { linear: 'Linear', logarithmic: 'Logarithmic', exponential: 'Exponential', 's-curve': 'S-curve', 'constant-power': 'Constant power' };
+const FALLBACKS = { linear: 'Linear', logarithmic: 'Logarithmic', exponential: 'Exponential', 's-curve': 'S-curve', 'constant-power': 'Constant power', 'square-root': 'Square root' };
+
+export function endFadeShapeLabel(preset: EndFadeShapePresetId, copy: FadeShapeMenuCopy): string {
+	return copy[LABEL_KEYS[preset]] || FALLBACKS[preset];
+}
 
 /** Curve drawings use the same frame-based envelope as playback and the timeline. */
 export function ClipFadePresetItems({ edge, hasFade, shape, copy, onSelect }: Readonly<{
-	edge: ClipFadeEdge; hasFade: boolean; shape: number | undefined; copy: FadeShapeMenuCopy;
-	onSelect: (shape: number | undefined) => void;
+	edge: ClipFadeEdge; hasFade: boolean; shape: ClipFadeShape | undefined; copy: FadeShapeMenuCopy;
+	onSelect: (shape: ClipFadeShape | undefined) => void;
 }>) {
 	const selectedId = hasFade ? selectedEndFadeShapePreset(shape) : null;
 	return <>{END_FADE_SHAPE_PRESETS.map((preset, index) => {
@@ -21,7 +26,7 @@ export function ClipFadePresetItems({ edge, hasFade, shape, copy, onSelect }: Re
 			[edge === 'in' ? 'fadeInFrames' : 'fadeOutFrames']: 16,
 			[edge === 'in' ? 'fadeInShape' : 'fadeOutShape']: preset.shape }, 0, 16, 1, 1).curves[0]!;
 		return <ContextMenuItem key={preset.id} tooltipKey={`fade-${preset.id}`} role="menuitemradio" checked={selectedId === preset.id}
-			label={copy[LABEL_KEYS[preset.id]] || FALLBACKS[preset.id]} shortcut={String(index + 1)}
+			label={endFadeShapeLabel(preset.id, copy)} shortcut={String(index + 1)}
 			icon={<svg width="16" height="16" viewBox="0 0 16 100" preserveAspectRatio="none" aria-hidden="true">
 				<path d={curve.path} fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
 			</svg>} onClick={() => onSelect(preset.shape)} />;

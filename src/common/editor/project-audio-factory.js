@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { normalizeEffect } from './effects.js';
+import { isClipFadeShape } from './clip-fade-shape.ts';
 import { createStableId } from './stable-id.js';
 import { AUDIO_EDITOR_TRACK_DISPLAY_MODES } from './track-display-mode.ts';
 
@@ -60,6 +61,10 @@ function finiteInRange(value, minimum, maximum, name) {
 		throw new RangeError(`${name} must be between ${minimum} and ${maximum}.`);
 	}
 	return number;
+}
+
+function normalizeFadeShape(value, name) {
+	return isClipFadeShape(value) ? value : finiteInRange(value, 0.15, 6, name);
 }
 
 function oneOf(value, allowed, name) {
@@ -278,8 +283,8 @@ export function createAudioClip(options = {}) {
 		gain: finiteInRange(options.gain ?? 1, 0, 16, 'clip.gain'),
 		fadeInFrames,
 		fadeOutFrames,
-		...(options.fadeInShape == null ? {} : { fadeInShape: finiteInRange(options.fadeInShape, 0.15, 6, 'clip.fadeInShape') }),
-		...(options.fadeOutShape == null ? {} : { fadeOutShape: finiteInRange(options.fadeOutShape, 0.15, 6, 'clip.fadeOutShape') }),
+		...(options.fadeInShape == null ? {} : { fadeInShape: normalizeFadeShape(options.fadeInShape, 'clip.fadeInShape') }),
+		...(options.fadeOutShape == null ? {} : { fadeOutShape: normalizeFadeShape(options.fadeOutShape, 'clip.fadeOutShape') }),
 		reversed: Boolean(options.reversed),
 		inverted: Boolean(options.inverted),
 		envelope,

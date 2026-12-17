@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { clipFadeShapeGain, type ClipFadeShape } from '../../clip-fade-shape.ts';
 import type { ClipCrossfadeRanges } from '../../audio-clip-overlap.ts';
 import { evaluateClipCrossfadeAt } from '../../audio-clip-transition-gain.ts';
 import type { ClipFadeEdge } from '../../audio-clip-transition-gain.ts';
@@ -9,8 +10,8 @@ export interface CrossfadeVisualClip {
 	readonly durationFrames: number;
 	readonly fadeInFrames?: number;
 	readonly fadeOutFrames?: number;
-	readonly fadeInShape?: number;
-	readonly fadeOutShape?: number;
+	readonly fadeInShape?: ClipFadeShape;
+	readonly fadeOutShape?: ClipFadeShape;
 }
 
 export interface CrossfadeIntersection {
@@ -30,8 +31,8 @@ interface CrossfadePointerPosition {
 }
 
 interface CrossfadeShapeDragPosition extends CrossfadePointerPosition {
-	readonly initialOutShape: number;
-	readonly initialInShape: number;
+	readonly initialOutShape: ClipFadeShape;
+	readonly initialInShape: ClipFadeShape;
 }
 
 export type CrossfadeKeyboardKey = 'ArrowLeft' | 'ArrowRight' | 'ArrowUp' | 'ArrowDown'
@@ -50,8 +51,9 @@ const clampShape = (value: number): number => Math.max(0.15, Math.min(6, value))
 const CROSSFADE_DRAG_THRESHOLD_PIXELS = 1;
 const CROSSFADE_SHAPE_EPSILON = 1e-9;
 
-function crossfadeGain(position: number, edge: ClipFadeEdge, shape: number): number {
+function crossfadeGain(position: number, edge: ClipFadeEdge, shape: ClipFadeShape): number {
 	const progress = Math.max(0, Math.min(1, position));
+	if (typeof shape !== 'number') return clipFadeShapeGain(edge === 'in' ? progress : 1 - progress, shape);
 	const base = edge === 'in'
 		? Math.sin(progress * Math.PI / 2)
 		: Math.cos(progress * Math.PI / 2);
@@ -59,9 +61,9 @@ function crossfadeGain(position: number, edge: ClipFadeEdge, shape: number): num
 }
 
 /** Locate the design-system intersection of two shaped equal-power ramps. */
-export function crossfadeIntersection(outShape = 1, inShape = 1): CrossfadeIntersection {
+export function crossfadeIntersection(outShape: ClipFadeShape = 1, inShape: ClipFadeShape = 1): CrossfadeIntersection {
 	if (outShape === inShape) {
-		return { position: 0.5, gain: Math.SQRT1_2 ** outShape };
+		return { position: 0.5, gain: typeof outShape === 'number' ? Math.SQRT1_2 ** outShape : clipFadeShapeGain(0.5, outShape) };
 	}
 	let low = 0;
 	let high = 1;
@@ -102,11 +104,12 @@ export function crossfadeShapesAtPointer({
 }
 
 export function crossfadeShapesChanged(
-	initialOutShape: number,
-	initialInShape: number,
+	initialOutShape: ClipFadeShape,
+	initialInShape: ClipFadeShape,
 	shapes: Readonly<{ outShape: number; inShape: number }>,
 ): boolean {
-	return Math.abs(shapes.outShape - initialOutShape) > CROSSFADE_SHAPE_EPSILON
+	return typeof initialOutShape !== 'number' || typeof initialInShape !== 'number'
+		|| Math.abs(shapes.outShape - initialOutShape) > CROSSFADE_SHAPE_EPSILON
 		|| Math.abs(shapes.inShape - initialInShape) > CROSSFADE_SHAPE_EPSILON;
 }
 

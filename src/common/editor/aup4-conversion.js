@@ -11,6 +11,8 @@ import {
 	createAup4CompatibilityReport,
 } from './aup4-profile.js';
 import { readAup4ClipTiming } from './aup4-clip-timing.ts';
+import { readAup4ClipFades } from './aup4-clip-fades.ts';
+import { aup4GroupId } from './aup4-group-id.ts';
 import { sanitizeAup4ProjectRoot } from './aup4-sanitization.js';
 import { createAudacityEditingProject } from './audacity-recovery-document-budget.ts';
 import {
@@ -219,7 +221,6 @@ export async function decodeAudacityProjectTree(root, loadBlock, options = {}) {
 				opaqueExtensions: { aup4Sequence: opaqueNode(audacityXmlChildren(clipNode, 'sequence')[0]),
 					aup4ChannelSequences: alignedChannels.map((node) => opaqueNode(audacityXmlChildren(node, 'sequence')[0])) },
 			});
-			const groupId = audacityXmlAttribute(clipNode, 'groupId', -1);
 			const audacityCutLineCount = channelNodes.reduce((total, node) => (
 				total + Math.max(0, countUnsupportedWaveClips(node) - 1)
 			), 0);
@@ -235,7 +236,8 @@ export async function decodeAudacityProjectTree(root, loadBlock, options = {}) {
 				trimEndFrames,
 				gain: clipGain,
 				envelope,
-				groupId: Number(groupId) >= 0 ? `aup4-group-${groupId}` : null,
+				groupId: aup4GroupId(audacityXmlAttribute(clipNode, 'groupId', -1)),
+				...readAup4ClipFades(clipNode, projectRate, durationFrames),
 				color: String(audacityXmlAttribute(clipNode, 'colorindex', audacityXmlAttribute(clipNode, 'color', 'auto'))) || 'auto',
 				pitchCents: clamp(finite(audacityXmlAttribute(clipNode, 'centShift', 0), 0), -1200, 1200),
 				speedRatio: 1 / stretchRatio,

@@ -12,6 +12,7 @@ import {
 } from './audacity-binary-xml.js';
 import { convertAudacityEnvelopeInterpolation } from './aup4-envelope-interpolation.ts';
 import { aup4ClipTempoStretchRatio } from './aup4-clip-timing.ts';
+import { aup4OpaqueClipAttributesWithoutFades, writeAup4ClipFades } from './aup4-clip-fades.ts';
 import { booleanValue } from './aup4-conversion-values.js';
 import { createAup4EffectsNode } from './aup4-effects.js';
 import {
@@ -228,6 +229,7 @@ function createWaveClipNode(project, clip, channel, channelBlocks, rate, project
 		attribute('groupId', 'long', groupNumbers.get(clip.groupId) ?? -1),
 		attribute('colorindex', 'int', colorIndex(clip.color, audacityXmlAttribute(opaqueClip, 'colorindex', 0))),
 		attribute('isSelected', 'bool', selectedClipIds.has(clip.id)),
+		...writeAup4ClipFades(clip, projectRate),
 	];
 	if (clipTempo != null) clipAttributes.push(attribute('clipTempo', 'double', clipTempo, 8));
 	if (rawAudioTempo != null) clipAttributes.push(attribute('rawAudioTempo', 'double', rawAudioTempo, 8));
@@ -241,10 +243,10 @@ function createWaveClipNode(project, clip, channel, channelBlocks, rate, project
 		if (entry.node?.name === 'envelope') return 'envelope';
 		return null;
 	});
-	return createAudacityXmlNode('waveclip', mergeAttributes(clipAttributes, opaqueClip?.content), clipContent);
+	return createAudacityXmlNode('waveclip', mergeAttributes(clipAttributes, aup4OpaqueClipAttributesWithoutFades(opaqueClip?.content)), clipContent);
 }
 
-export function createLabelTrackNode(track, sampleRate, selectedTrackIds) {
+export function createLabelTrackNode(track, sampleRate, selectedTrackIds, groupNumbers) {
 	const opaqueTrack = track.opaqueExtensions?.aup4LabelTrack?.node;
 	const attributes = mergeAttributes([
 		attribute('name', 'string', String(track.name || 'Labels')),
@@ -256,12 +258,14 @@ export function createLabelTrackNode(track, sampleRate, selectedTrackIds) {
 	const generatedLabels = [];
 	for (const label of track.labels || []) {
 		const opaqueLabel = label.opaqueExtensions?.aup4Label?.node;
+		const groupId = groupNumbers.get(label.groupId);
 		generatedLabels.push({
 			key: 'label',
 			entry: { kind: 'node', node: createAudacityXmlNode('label', mergeAttributes([
 				attribute('t', 'double', framesToSeconds(label.startFrame, sampleRate), 10),
 				attribute('t1', 'double', framesToSeconds(label.endFrame ?? label.startFrame, sampleRate), 10),
 				attribute('title', 'string', String(label.text || label.title || '')),
+				...(groupId === undefined ? [] : [attribute('groupId', 'long', groupId)]),
 				attribute('isSelected', 'bool', label.selected == null
 					? Boolean(audacityXmlAttribute(opaqueLabel, 'isSelected', false))
 					: Boolean(label.selected)),

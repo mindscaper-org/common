@@ -148,6 +148,7 @@ export function audacityXmlAttribute(node, name, fallback = undefined) {
 	return entry ? entry.value : fallback;
 }
 
+/** @param {string | null} [name] */
 export function audacityXmlChildren(node, name = null) {
 	if (!node || !Array.isArray(node.content)) return [];
 	return node.content

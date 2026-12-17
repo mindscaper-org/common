@@ -18,6 +18,7 @@ export interface FadeShapeMenuCopy {
 	readonly fadeShapeExponential?: string;
 	readonly fadeShapeSCurve?: string;
 	readonly fadeShapeConstantPower?: string;
+	readonly fadeShapeSquareRoot?: string;
 	readonly fadeShapeConstantVolume?: string;
 }
 

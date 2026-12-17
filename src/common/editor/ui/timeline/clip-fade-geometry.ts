@@ -2,6 +2,7 @@
 
 import { fadeEnvelope as clipFadeGain } from '../../design-system-adapters/validation.ts';
 import { evaluateClipFadeAt } from '../../audio-clip-transition-gain.ts';
+import { clipFadeShapeGain, editableClipFadeExponent, type ClipFadeShape } from '../../clip-fade-shape.ts';
 export { clipFadeGain };
 
 export type ClipFadeEdge = 'in' | 'out';
@@ -14,8 +15,8 @@ export interface FadeClip {
 	readonly durationFrames: number;
 	readonly fadeInFrames?: number;
 	readonly fadeOutFrames?: number;
-	readonly fadeInShape?: number;
-	readonly fadeOutShape?: number;
+	readonly fadeInShape?: ClipFadeShape;
+	readonly fadeOutShape?: ClipFadeShape;
 }
 
 export interface FadeCurveGeometry {
@@ -52,7 +53,7 @@ export function fadeShapeField(edge: ClipFadeEdge): 'fadeInShape' | 'fadeOutShap
 	return edge === 'in' ? 'fadeInShape' : 'fadeOutShape';
 }
 
-export function fadeShapeAtPointer(initial: number, startY: number, clientY: number, gainHeight: number, baseGain = MIDPOINT_BASE_GAIN, startGain = baseGain ** initial): number {
+export function fadeShapeAtPointer(initial: ClipFadeShape, startY: number, clientY: number, gainHeight: number, baseGain = MIDPOINT_BASE_GAIN, startGain = baseGain ** editableClipFadeExponent(initial)): ClipFadeShape {
 	if (clientY === startY) return initial;
 	const gain = startGain - (clientY - startY) / Math.max(1, gainHeight);
 	const invertibleBase = Math.max(0.000001, Math.min(0.999999, baseGain));
@@ -167,7 +168,7 @@ export function placeFadeShapeHandles(
 			: (curve.fadeEndX - x) / fadeWidth));
 		const baseGain = Math.sin(progress * Math.PI / 2);
 		const shape = clip[fadeShapeField(curve.edge)];
-		const gain = shape === undefined ? progress : baseGain ** shape;
+		const gain = clipFadeShapeGain(progress, shape);
 		return { edge: curve.edge, left, topPercent: (1 - gain) * 100, baseGain, gain };
 	});
 }

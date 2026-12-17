@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import type { ClipFadeShape } from '../../clip-fade-shape.ts';
 import type { AudioEditorCommand } from '../../commands/protocol.ts';
 import type {
 	TimelineIndexSource,
@@ -21,8 +22,8 @@ export interface CrossfadeRollClip {
 	readonly trimEndFrames?: number;
 	readonly fadeInFrames?: number;
 	readonly fadeOutFrames?: number;
-	readonly fadeInShape?: number;
-	readonly fadeOutShape?: number;
+	readonly fadeInShape?: ClipFadeShape;
+	readonly fadeOutShape?: ClipFadeShape;
 	readonly groupId?: string | null;
 	readonly avLinkId?: string | null;
 	readonly warpMap?: unknown;
@@ -55,8 +56,8 @@ export interface CrossfadeRollPreview {
 	readonly trimEndFrames: number;
 	readonly fadeInFrames: number;
 	readonly fadeOutFrames: number;
-	readonly fadeInShape?: number;
-	readonly fadeOutShape?: number;
+	readonly fadeInShape?: ClipFadeShape;
+	readonly fadeOutShape?: ClipFadeShape;
 }
 
 type ClipTrimCommand = Extract<AudioEditorCommand, { readonly type: 'clip/trim' }>;

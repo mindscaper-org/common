@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
+import type { ClipFadeShape } from '../../clip-fade-shape.ts';
 import { useComponentCopy } from '@soundscaper/design-system/contexts/ComponentCopyContext';
 import { localizedOverlapDescription } from './localized-overlap-description.ts';
 
@@ -28,8 +29,8 @@ interface CrossfadeOverlay {
 
 interface CrossfadeClip {
 	readonly id: string;
-	readonly fadeOutShape?: number;
-	readonly fadeInShape?: number;
+	readonly fadeOutShape?: ClipFadeShape;
+	readonly fadeInShape?: ClipFadeShape;
 }
 
 interface Props {

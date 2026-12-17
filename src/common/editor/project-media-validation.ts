@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { validatePersistedAudioEffects } from './persisted-audio-effect-validation.ts';
+import { requireClipFadeShape } from './clip-fade-shape.ts';
 import {
 	projectArray,
 	projectBoolean,
@@ -176,8 +177,8 @@ function validateClip(clip: ProjectDataRecord, inProjectBin: boolean, foundation
 		if (clip.effectsActive !== undefined) projectBoolean(clip.effectsActive, `${prefix}.effectsActive`);
 		const fadeIn = projectSafeInteger(clip.fadeInFrames, 0, `${prefix}.fadeInFrames`);
 		const fadeOut = projectSafeInteger(clip.fadeOutFrames, 0, `${prefix}.fadeOutFrames`);
-		if (clip.fadeInShape !== undefined) projectFiniteInRange(clip.fadeInShape, 0.15, 6, `${prefix}.fadeInShape`);
-		if (clip.fadeOutShape !== undefined) projectFiniteInRange(clip.fadeOutShape, 0.15, 6, `${prefix}.fadeOutShape`);
+		if (clip.fadeInShape !== undefined) requireClipFadeShape(clip.fadeInShape, `${prefix}.fadeInShape`);
+		if (clip.fadeOutShape !== undefined) requireClipFadeShape(clip.fadeOutShape, `${prefix}.fadeOutShape`);
 		if (duration != null && (fadeIn > duration || fadeOut > duration)) throw new RangeError('Clip fades cannot be longer than the clip.');
 		projectFiniteInRange(clip.gain, 0, 16, `${prefix}.gain`);
 		projectBoolean(clip.reversed, `${prefix}.reversed`);

@@ -1,3 +1,4 @@
+import type { ClipFadeShape } from '../clip-fade-shape.ts';
 import { audacityWaveformMode } from '../audacity-waveform-renderer.js';
 import { readClipLoop } from '../audio-clip-loop.ts';
 import { WAVEFORM_PEAKS_VERSION } from '../waveform-peak-contract.ts';
@@ -43,8 +44,8 @@ export interface AudacityWaveformRenderingOptions {
 	readonly gain: number;
 	readonly fadeInFrames: number;
 	readonly fadeOutFrames: number;
-	readonly fadeInShape?: number;
-	readonly fadeOutShape?: number;
+	readonly fadeInShape?: ClipFadeShape;
+	readonly fadeOutShape?: ClipFadeShape;
 	readonly reversed: boolean;
 	readonly sourceFrameOffset: number;
 }
@@ -228,8 +229,8 @@ export function maximumFadeEnvelope(
 	durationFrames: number,
 	fadeInFrames: number,
 	fadeOutFrames: number,
-	fadeInShape?: number,
-	fadeOutShape?: number,
+	fadeInShape?: ClipFadeShape,
+	fadeOutShape?: ClipFadeShape,
 ): number {
 	const candidates = [
 		startFrame,

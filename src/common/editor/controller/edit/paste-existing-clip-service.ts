@@ -4,6 +4,7 @@ import type { CurrentAudioEditorMutationCommandV2 as AudioEditorCommand } from '
 
 import { createEnvelopeValueEvaluator } from '../../automation.js';
 import { evaluateClipFadeAt } from '../../audio-clip-transition-gain.ts';
+import { isClipFadeShape } from '../../clip-fade-shape.ts';
 import { readClipLoop } from '../../audio-clip-loop.ts';
 import type {
 	AudioEditorClipboardTrack,
@@ -361,9 +362,9 @@ function renderClipPcm(
 					* sourceDuration / loop.periodFrames
 				: frame * sourceDuration / outputFrames);
 			const fadeInGain = evaluateClipFadeAt(frame, outputFrames, fadeIn, 'in',
-				typeof clip.fadeInShape === 'number' ? clip.fadeInShape : undefined);
+				isClipFadeShape(clip.fadeInShape) ? clip.fadeInShape : undefined);
 			const fadeOutGain = evaluateClipFadeAt(frame, outputFrames, fadeOut, 'out',
-				typeof clip.fadeOutShape === 'number' ? clip.fadeOutShape : undefined);
+				isClipFadeShape(clip.fadeOutShape) ? clip.fadeOutShape : undefined);
 			output[frame] = sample(sourceOffset) * gain * envelope(frame) * fadeInGain * fadeOutGain * channelGain;
 		}
 		return output;

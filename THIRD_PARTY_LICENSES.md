@@ -251,6 +251,15 @@ The action-parity manifest, native AUP4 codec/profile implementation, compatibil
 
 `tests/fixtures/aup4-native-empty.js`, `tests/fixtures/aup4-native-legacy.js`, `tests/fixtures/aup4-native-rich.js`, `tests/fixtures/aup4-binary-xml-oracle.js`, and `tests/fixtures/aup4-sampleblock-oracle.js` contain the compressed Audacity-created empty/legacy/rich projects and compact interoperability data derived from the pinned Audacity sources. The rich fixture exercises two tracks, five clips, group state, stretch-to-tempo state, Float32 block reuse, and byte-exact Audacity-created summaries through an Audacity-created fixture → browser decode → browser write → browser reopen cycle. That fixture-codec audit does not execute Audacity's compiled native loader or writer. The separate compiled-native round-trip release gate is recorded as pending, with its required evidence, in `tests/fixtures/aup4-interop-gate.json`; `npm run audit:aup4-interop:release` fails closed until that evidence is produced. The browser codec is a clean JavaScript adaptation with typed opaque-node preservation; no QML, wxWidgets, or other `au3/` UI code is included.
 
+The additions for Audacity 4.1 use the file contracts at commit
+`eb840da1f2a5413029d75543919342d6e3a4e826`. Clip fade lengths and types follow
+`au3/libraries/au3-clip-processing/ClipFades.{h,cpp}`. Label group identifiers
+follow `au3/libraries/au3-label-track/LabelTrack.cpp`. The macro adapter uses
+`src/macromanager/internal/macroserialization.cpp`,
+`src/trackedit/trackeditcommands.h`, and
+`src/effects/effects_base/effectscommands.h`.
+See the [Audacity source and GPLv3 notices](https://github.com/audacity/audacity/blob/eb840da1f2a5413029d75543919342d6e3a4e826/LICENSE.txt).
+
 ## Audacity 3.7.9 native AUP3 export profile
 
 The audio-only AUP3 writer is a clean TypeScript adaptation of project-file

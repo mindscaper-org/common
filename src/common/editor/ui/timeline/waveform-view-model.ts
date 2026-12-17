@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import type { ClipFadeShape } from '../../clip-fade-shape.ts';
 import {
 	framesToSeconds,
 	prepareBoundedWaveformWindow,
@@ -73,8 +74,8 @@ export interface TimelineWaveformClip {
 	readonly gain?: number;
 	readonly fadeInFrames?: number;
 	readonly fadeOutFrames?: number;
-	readonly fadeInShape?: number;
-	readonly fadeOutShape?: number;
+	readonly fadeInShape?: ClipFadeShape;
+	readonly fadeOutShape?: ClipFadeShape;
 	readonly reversed?: boolean;
 	readonly inverted?: boolean;
 	readonly pitchCents?: number;

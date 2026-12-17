@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { clipFadeShapeGain, type ClipFadeShape } from '../../clip-fade-shape.ts';
 import { END_FADE_SHAPE_PRESETS } from '../../clip-fade-presets.ts';
 import { fadeField, fadeShapeField, fadeShapeAtPointer, type ClipFadeEdge, type FadeClip } from './clip-fade-geometry.ts';
 import { clipFadeLengthChange, nearestClipEdge } from './clip-fade-edit.ts';
@@ -28,7 +29,7 @@ interface Ports {
 	readonly blocked: boolean;
 	readonly selectedIds: readonly string[];
 	readonly playheadFrame: number;
-	updateFade(id: string, changes: Readonly<{ fadeInFrames?: number; fadeOutFrames?: number; fadeInShape?: number; fadeOutShape?: number }>, editedEdge?: ClipFadeEdge): void;
+	updateFade(id: string, changes: Readonly<{ fadeInFrames?: number; fadeOutFrames?: number; fadeInShape?: ClipFadeShape; fadeOutShape?: ClipFadeShape }>, editedEdge?: ClipFadeEdge): void;
 	trim(id: string, edge: Edge, seconds: number): void;
 	stretch(id: string, edge: Edge, seconds: number): void;
 	trimToFrame(id: string, edge: Edge, frame: number): void;
@@ -173,7 +174,7 @@ export function routeClipHandleKeyboard(event: KeyEvent, ports: Ports): boolean 
 	const field = fadeField(edge);
 	const shapeField = fadeShapeField(edge);
 	if (event.key === 'Delete' || event.key === 'Backspace') { ports.updateFade(focused.id, { [field]: 0 }, edge); return stop(); }
-	if (/^[0-5]$/u.test(key)) {
+	if (/^[0-6]$/u.test(key)) {
 		ports.updateFade(focused.id, { [shapeField]: key === '0' ? 2 : END_FADE_SHAPE_PRESETS[Number(key) - 1]?.shape }); return stop();
 	}
 	if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
@@ -184,7 +185,7 @@ export function routeClipHandleKeyboard(event: KeyEvent, ports: Ports): boolean 
 	if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
 		if ((focused[field] ?? 0) > 0) {
 			const shape = focused[shapeField] ?? 2;
-			const gain = focused[shapeField] === undefined ? 0.5 : Math.SQRT1_2 ** shape;
+			const gain = clipFadeShapeGain(0.5, focused[shapeField]);
 			const step = event.shiftKey ? 0.2 : 0.05;
 			ports.updateFade(focused.id, { [shapeField]: fadeShapeAtPointer(shape, 0, (event.key === 'ArrowUp' ? -step : step), 1, Math.SQRT1_2, gain) });
 		}

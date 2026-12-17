@@ -1,4 +1,5 @@
 import { createApplicationSelectMenu } from './application-select-menu.js';
+import { audacityProjectExportMenu } from './audacity-project-export-menu.ts';
 import { applyAudacityParityToMenus } from '../audacity-action-parity.js';
 import { createCommunityTranslationMenuItems } from './community-translations/community-translation-menu.ts';
 import { audacitySpectrogramTrackSelected } from '../audacity-action-enablement.ts';
@@ -250,8 +251,7 @@ export default function createApplicationMenus({
 					items: [
 						...blenderItems.file,
 						...createMidiExportMenuItems({ copy, productId, blocked, midiAvailable: Boolean(project?.clips.some(isMidiClip)) }, { midi: actions.exportMidi, mappedMidi: actions.exportMappedMidi, allegro: actions.exportAllegro }),
-						...(productId === 'soundscaper' ? [{ id: 'save-aup3', label: copy.saveAsAup3, preserveLabel: true, disabled: blocked, onClick: actions.saveAup3 }] : []),
-						...(productId === 'soundscaper' ? [{ id: 'save-aup4', label: copy.saveAsAup4, preserveLabel: true, disabled: blocked, onClick: actions.saveAup4 }] : []),
+						...(productId === 'soundscaper' ? audacityProjectExportMenu(copy, blocked, actions) : []),
 						{
 							id: 'export-labels',
 							label: copy.exportLabels,

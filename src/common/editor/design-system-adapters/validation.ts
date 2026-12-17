@@ -1,3 +1,4 @@
+import type { ClipFadeShape } from '../clip-fade-shape.ts';
 import { AUDIO_EDITOR_SAMPLE_RATE } from '../project.js';
 import { evaluateClipFadeAt } from '../audio-clip-transition-gain.ts';
 import type { FrameConversionOptions, NumericChannel } from './types.ts';
@@ -44,8 +45,8 @@ export function fadeEnvelope(
 	durationFrames: number,
 	fadeInFrames: number,
 	fadeOutFrames: number,
-	fadeInShape?: number,
-	fadeOutShape?: number,
+	fadeInShape?: ClipFadeShape,
+	fadeOutShape?: ClipFadeShape,
 ): number {
 	return evaluateClipFadeAt(localFrame, durationFrames, fadeInFrames, 'in', fadeInShape)
 		* evaluateClipFadeAt(localFrame, durationFrames, fadeOutFrames, 'out', fadeOutShape);

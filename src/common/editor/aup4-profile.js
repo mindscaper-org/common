@@ -19,6 +19,7 @@ import {
 	integerInRange,
 	positiveRate,
 } from './aup4-profile-values.js';
+import { createAup4GroupNumberMap } from './aup4-group-id.ts';
 import { sanitizeAup4ProjectRoot } from './aup4-sanitization.js';
 import { nativeAup4TimeSignatureDenominator } from './aup4-time-signature.ts';
 import {
@@ -202,7 +203,7 @@ export function createAup4ProjectTree(project, channelBlocks = new Map()) {
 	const denominator = nativeAup4TimeSignatureDenominator(timeSignature.denominator);
 	const selectedTrackIds = new Set(project.selection?.trackIds || []);
 	const selectedClipIds = new Set(project.selection?.clipIds || []);
-	const groupNumbers = createGroupNumberMap(project);
+	const groupNumbers = createAup4GroupNumberMap(project);
 	const frequencySelection = aup4FrequencySelection(project.selection?.frequencyRange, sampleRate);
 	const generatedRootAttributes = [
 		attribute('xmlns', 'string', 'http://audacity.sourceforge.net/xml/'),
@@ -243,7 +244,7 @@ export function createAup4ProjectTree(project, channelBlocks = new Map()) {
 	for (const track of project.tracks) {
 		if ((track.kind || track.type || 'audio') === 'label') generatedRootChildren.push({
 			key: 'track',
-			entry: { kind: 'node', node: createLabelTrackNode(track, sampleRate, selectedTrackIds) },
+			entry: { kind: 'node', node: createLabelTrackNode(track, sampleRate, selectedTrackIds, groupNumbers) },
 		});
 		else {
 			const prepared = prepareAup4Track(project, track, sampleRate, media);
@@ -355,40 +356,4 @@ function aup4FrequencySelection(value, sampleRate) {
 	const minimum = Math.min(nyquist, minimumFrequency);
 	const maximum = Math.min(nyquist, maximumFrequency);
 	return maximum > minimum ? { minimumFrequency: minimum, maximumFrequency: maximum } : null;
-}
-
-function createGroupNumberMap(project) {
-	const groupIds = [...new Set((project.clips || [])
-		.map((clip) => clip.groupId)
-		.filter((groupId) => groupId != null && groupId !== '' && !(Number.isSafeInteger(groupId) && groupId < 0)))]
-		.sort(compareGroupIds);
-	const result = new Map();
-	const usedNumbers = new Set();
-	const generatedIds = [];
-	for (const groupId of groupIds) {
-		const importedNumber = importedGroupNumber(groupId);
-		if (importedNumber != null && !usedNumbers.has(importedNumber)) {
-			result.set(groupId, importedNumber);
-			usedNumbers.add(importedNumber);
-		} else generatedIds.push(groupId);
-	}
-	let candidate = 0;
-	for (const groupId of generatedIds) {
-		while (usedNumbers.has(candidate)) candidate += 1;
-		result.set(groupId, candidate);
-		usedNumbers.add(candidate);
-		candidate += 1;
-	}
-	return result;
-}
-function compareGroupIds(left, right) {
-	const leftKey = `${typeof left}:${String(left)}`;
-	const rightKey = `${typeof right}:${String(right)}`;
-	return leftKey < rightKey ? -1 : leftKey > rightKey ? 1 : 0;
-}
-function importedGroupNumber(groupId) {
-	if (Number.isSafeInteger(groupId) && groupId >= 0) return groupId;
-	const imported = /^aup4-group-(\d+)$/.exec(String(groupId));
-	const value = Number(imported?.[1]);
-	return imported && Number.isSafeInteger(value) ? value : null;
 }

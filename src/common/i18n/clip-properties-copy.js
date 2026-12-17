@@ -78,6 +78,7 @@ export const CLIP_PROPERTIES_COPY_BY_LOCALE = Object.freeze({
 			fadeOutShape: 'Fade out shape',
 			legacyLinearFadeShape: 'Linear curve (older project)',
 			fadeShapeLinear: 'Linear',
+			fadeShapeSquareRoot: 'Square root',
 			fadeShapeLogarithmic: 'Logarithmic',
 			fadeShapeExponential: 'Exponential',
 			fadeShapeSCurve: 'S-curve',

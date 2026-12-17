@@ -1,3 +1,4 @@
+import type { ClipFadeShape } from '../clip-fade-shape.ts';
 export type NumericChannel = ArrayLike<number>;
 
 export interface FrameConversionOptions {
@@ -106,8 +107,8 @@ export interface WaveformClipLike {
 	readonly gain?: number;
 	readonly fadeInFrames?: number;
 	readonly fadeOutFrames?: number;
-	readonly fadeInShape?: number;
-	readonly fadeOutShape?: number;
+	readonly fadeInShape?: ClipFadeShape;
+	readonly fadeOutShape?: ClipFadeShape;
 	readonly reversed?: boolean;
 	readonly inverted?: boolean;
 }

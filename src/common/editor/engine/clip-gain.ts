@@ -3,6 +3,7 @@
 import { clipEnvelopeEvaluator } from './clip-envelope-preparation.ts';
 import { evaluateClipEdgeGainAt } from '../audio-clip-transition-gain.ts';
 import type { FrameRange } from '../audio-clip-overlap.ts';
+import type { ClipFadeShape } from '../clip-fade-shape.ts';
 import { linearRamp, setParam } from './audio-node-utils.ts';
 import {
 	clampFrame,
@@ -75,7 +76,7 @@ type FadeRamp = readonly [frame: number, value: number];
 interface FadeCurve {
 	readonly duration: number;
 	readonly fadeFrames: number;
-	readonly shape: number | undefined;
+	readonly shape: ClipFadeShape | undefined;
 	readonly ranges: readonly FrameRange[];
 	readonly boundaries: readonly number[];
 	readonly evaluate: (frame: number) => number;

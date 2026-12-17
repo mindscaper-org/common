@@ -241,7 +241,7 @@ export function createWorkspaceApplicationMenus({
 				saveProject: () => run(() => controller.actions.project.saveFile()),
 				saveScape: () => run(() => controller.actions.project.saveScape({ saveCopy: snapshot.readOnly })),
 				saveAup3: () => run(() => controller.actions.project.saveAup3({ saveCopy: snapshot.readOnly })),
-				saveAup4: () => run(() => controller.actions.project.saveAup4({ saveCopy: snapshot.readOnly })),
+				saveAup4: (editableFades = false) => run(() => controller.actions.project.saveAup4({ saveCopy: snapshot.readOnly, editableFades })),
 				openDeliveryReport: () => setDialog('delivery-report'),
 				importFiles: () => fileService.isDesktop
 					? run(() => openDesktopFiles('media', true, { destination: 'timeline' }))

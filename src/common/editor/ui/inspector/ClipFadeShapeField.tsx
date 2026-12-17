@@ -3,11 +3,12 @@
 import { useState } from 'react';
 import { SteppedSlider } from './inspector-controls.jsx';
 import EditorControlLabel from '../EditorControlLabel.tsx';
+import { editableClipFadeExponent, type ClipFadeShape } from '../../clip-fade-shape.ts';
 
 interface Props {
 	readonly name: string;
 	readonly label: string;
-	readonly value: number | undefined;
+	readonly value: ClipFadeShape | undefined;
 	readonly fadeFrames: number;
 	readonly legacyLabel: string;
 	readonly disabled: boolean;
@@ -19,7 +20,7 @@ export default function ClipFadeShapeField({ name, label, value, fadeFrames,
 	legacyLabel, disabled, onCommit }: Props) {
 	const [gestureValue, setGestureValue] = useState<number | null>(null);
 	const legacy = value === undefined && fadeFrames > 0;
-	const savedShape = value ?? (legacy ? 2 : 1);
+	const savedShape = value === undefined ? (legacy ? 2 : 1) : editableClipFadeExponent(value);
 	const shape = gestureValue ?? savedShape;
 	const legacyDisplay = legacy && gestureValue === null;
 	return <label className="audio-editor-field" data-clip-field={name}>

@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import type { ClipFadeShape } from '../clip-fade-shape.ts';
 import { DEFAULT_CLIP_MICROFADE_SECONDS } from '../clip-microfade.ts';
 
 /** Give newly exposed audio edges the same editable fades as the clip controls. */
@@ -11,8 +12,8 @@ interface MicrofadeClip {
 	readonly durationFrames: number;
 	readonly fadeInFrames?: number;
 	readonly fadeOutFrames?: number;
-	readonly fadeInShape?: number;
-	readonly fadeOutShape?: number;
+	readonly fadeInShape?: ClipFadeShape;
+	readonly fadeOutShape?: ClipFadeShape;
 }
 
 interface MicrofadeProject {
@@ -27,8 +28,8 @@ interface MicrofadeDraft extends MicrofadeProject {
 interface MicrofadeChanges {
 	readonly fadeInFrames?: number;
 	readonly fadeOutFrames?: number;
-	readonly fadeInShape?: number;
-	readonly fadeOutShape?: number;
+	readonly fadeInShape?: ClipFadeShape;
+	readonly fadeOutShape?: ClipFadeShape;
 }
 
 export function defaultClipMicrofadeChanges(
@@ -46,7 +47,7 @@ export function defaultClipMicrofadeChanges(
 			|| clip.sourceStartFrame + clip.sourceDurationFrames
 				!== old.sourceStartFrame + old.sourceDurationFrames;
 		const duration = Math.min(frames, Math.floor(clip.durationFrames / 2));
-		const update: { fadeInFrames?: number; fadeOutFrames?: number; fadeInShape?: number; fadeOutShape?: number } = {};
+		const update: { fadeInFrames?: number; fadeOutFrames?: number; fadeInShape?: ClipFadeShape; fadeOutShape?: ClipFadeShape } = {};
 		if (duration > 0 && exposedStart && (clip.fadeInFrames ?? 0) === 0) {
 			update.fadeInFrames = duration;
 			if (clip.fadeInShape === undefined) update.fadeInShape = 1;

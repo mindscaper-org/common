@@ -46,8 +46,8 @@ export function createAup4SnapshotWrites({ requireWritableProject }) {
 			throw operationError(`An Audacity-project snapshot is already being written for ${entry.projectId}.`, 'SNAPSHOT_IN_PROGRESS');
 		}
 		context.checkCancelled();
-		const plan = createAup4ExportPlan(args.project);
 		const targetGeneration = entry.targetGeneration === 'aup3' ? 'aup3' : 'aup4';
+		const plan = createAup4ExportPlan(args.project, { editableFades: targetGeneration === 'aup4' && args.editableFades === true });
 		plan.compatibilityReport.targetGeneration = targetGeneration;
 		if (targetGeneration === 'aup3') plan.compatibilityReport.format = 'audacity-project';
 		const estimatedBytes = estimatePlannedSnapshotBytes(plan.sources);

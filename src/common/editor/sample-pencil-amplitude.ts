@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import type { ClipFadeShape } from './clip-fade-shape.ts';
 import { evaluateClipFadeAt } from './audio-clip-transition-gain.ts';
 import { createEnvelopeValueEvaluator } from './automation.js';
 import type { SamplePencilPoint } from './sample-edit-types.ts';
@@ -11,8 +12,8 @@ export interface RenderedPencilClip {
 	readonly inverted?: boolean;
 	readonly fadeInFrames?: number;
 	readonly fadeOutFrames?: number;
-	readonly fadeInShape?: number;
-	readonly fadeOutShape?: number;
+	readonly fadeInShape?: ClipFadeShape;
+	readonly fadeOutShape?: ClipFadeShape;
 	readonly envelope?: readonly Readonly<{ frame: number; value: number }>[];
 }
 

@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import type { ClipFadeShape } from '../../clip-fade-shape.ts';
 import { fadeEnvelope } from '../../design-system-adapters/validation.ts';
 
 import {
@@ -31,8 +32,8 @@ export interface AudioWarpWaveformClip extends AudioWarpRuntimeClip {
 	readonly gain?: number;
 	readonly fadeInFrames?: number;
 	readonly fadeOutFrames?: number;
-	readonly fadeInShape?: number;
-	readonly fadeOutShape?: number;
+	readonly fadeInShape?: ClipFadeShape;
+	readonly fadeOutShape?: ClipFadeShape;
 	readonly inverted?: boolean;
 }
 

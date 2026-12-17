@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
+import type { ClipFadeShape } from '../clip-fade-shape.ts';
 import { immutableWaveformKeyJson, waveformEnvelopeKeyJson } from './immutable-waveform-key-json.ts';
 import { readClipLoop } from '../audio-clip-loop.ts';
 
@@ -23,8 +24,8 @@ interface WaveformClipIdentity {
 	readonly gain?: number;
 	readonly fadeInFrames?: number;
 	readonly fadeOutFrames?: number;
-	readonly fadeInShape?: number;
-	readonly fadeOutShape?: number;
+	readonly fadeInShape?: ClipFadeShape;
+	readonly fadeOutShape?: ClipFadeShape;
 	readonly reversed?: boolean;
 	readonly inverted?: boolean;
 	readonly envelope?: readonly Readonly<{ frame?: number; value?: number }>[];

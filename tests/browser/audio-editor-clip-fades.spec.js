@@ -1,6 +1,6 @@
 import { capturePassingScreenshot } from './helpers/passing-screenshots.js';
 import { expect, test, toneA, toneB, monoTone } from './audio-editor-test-fixtures.js';
-import { bootEditor, chooseCommandAction, clipByName, closeClipProperties, collectClientErrors, commitInput, importFiles, openClipProperties, openSourceMonitor, registerAudioEditorHooks, setDocumentTheme, waitForEditor } from './audio-editor-test-helpers.js';
+import { bootEditor, chooseCommandAction, chooseFileAction, chooseNestedCommandAction, clipByName, closeClipProperties, collectClientErrors, commitInput, disableNativeSavePicker, downloadBytes, importFiles, openClipProperties, openSourceMonitor, registerAudioEditorHooks, setDocumentTheme, waitForEditor } from './audio-editor-test-helpers.js';
 import { chooseTrackMenuAction } from './helpers/track-menu.js';
 
 async function selectClip(clip) {
@@ -61,6 +61,34 @@ async function waveformImage(clip) {
 
 test.describe('non-destructive clip fade handles', () => {
 	registerAudioEditorHooks();
+
+	test('exports and reopens an editable Audacity 4.1 fade from File', async ({ page }) => {
+		await disableNativeSavePicker(page);
+		const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
+		await importFiles(editor, [monoTone]);
+		const clip = clipByName(editor, monoTone.name);
+		await selectClip(clip);
+		const fade = clip.getByRole('slider', { name: 'Fade in', exact: true });
+		const dialog = await openFadeEditor(page, fade, 'in');
+		await dialog.getByRole('textbox', { name: 'Fade-in length', exact: true }).fill('0.2');
+		await dialog.getByRole('combobox', { name: 'Fade-in shape', exact: true }).selectOption('square-root');
+		await dialog.getByRole('button', { name: 'Apply', exact: true }).click();
+		await expect(fade).toHaveAttribute('aria-valuenow', '0.2');
+
+		const downloading = page.waitForEvent('download');
+		await chooseNestedCommandAction(page, editor, 'File', ['Export other', 'Export AUP4 with editable fades (Audacity 4.1)']);
+		const file = await downloading;
+		const choosing = page.waitForEvent('filechooser');
+		await chooseFileAction(page, editor, 'Open');
+		await (await choosing).setFiles({ name: file.suggestedFilename(),
+			mimeType: 'application/x-audacity-project', buffer: Buffer.from(await downloadBytes(file)) });
+		await file.delete();
+		await expect(editor.locator('[data-status]')).toContainText('Audacity project opened');
+		const reopenedClip = clipByName(editor, monoTone.name.replace(/\.wav$/u, ''));
+		await selectClip(reopenedClip);
+		await expect(reopenedClip.getByRole('slider', { name: 'Fade in', exact: true })).toHaveAttribute('aria-valuenow', '0.2');
+		await expect(reopenedClip.getByRole('slider', { name: 'Fade in shape', exact: true })).toHaveAttribute('aria-valuetext', 'Square root');
+	});
 
 	for (const fixture of [monoTone, toneA]) {
 		test(`previews both fades, keeps curves after deselection and undoes one drag (${fixture.name})`, async ({ page }, testInfo) => {

@@ -163,7 +163,8 @@ export function createNativeAudacityProjectSave(
 					confirmFileSizeWarning: runtime.confirmFileSizeWarning, signal,
 					assertCurrent: () => dependencies.assertOwnership(operation.task, operation.projectToken),
 				});
-			let admittedPortable: Aup4PortableOptions = { ...portable, maxBytes, fileSizeWarningApproved: maxBytes > threshold };
+			let admittedPortable: Aup4PortableOptions = { ...portable, maxBytes, fileSizeWarningApproved: maxBytes > threshold,
+				...(generation === 'aup4' && options.editableFades === true ? { editableFades: true } : {}) };
 			setLocalizedStatus(runtime.setStatus, runtime.copy, target.savingKey);
 			if (updatesSaveState) {
 				dependencies.beginSave(operation.task, operation.projectToken, exportSnapshot);

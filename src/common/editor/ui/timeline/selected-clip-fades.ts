@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import type { ClipFadeShape } from '../../clip-fade-shape.ts';
 import type { BatchAudioEditorCommand } from '../../commands/protocol.ts';
 import { shapesForNewClipFades } from '../../audio-clip-transition-gain.ts';
 import { clipFadeLengthChange } from './clip-fade-edit.ts';
@@ -13,13 +14,13 @@ export interface ClipFadeTarget extends FadeClip {
 export interface SelectedClipFadeChanges {
 	readonly fadeInFrames?: number;
 	readonly fadeOutFrames?: number;
-	readonly fadeInShape?: number | undefined;
-	readonly fadeOutShape?: number | undefined;
+	readonly fadeInShape?: ClipFadeShape | undefined;
+	readonly fadeOutShape?: ClipFadeShape | undefined;
 }
 
 export type SelectedClipFadeEdit =
 	| Readonly<{ kind: 'length'; edge: ClipFadeEdge; frames: number }>
-	| Readonly<{ kind: 'shape'; edge: ClipFadeEdge; shape: number | undefined }>
+	| Readonly<{ kind: 'shape'; edge: ClipFadeEdge; shape: ClipFadeShape | undefined }>
 	| Readonly<{ kind: 'properties'; changes: SelectedClipFadeChanges }>;
 
 /** A shape-only assignment is a preset; dialog patches retain their explicit lengths. */

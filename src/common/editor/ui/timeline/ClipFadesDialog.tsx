@@ -7,6 +7,7 @@ import { DialogFooter } from '@soundscaper/design-system/Footer';
 import AudioEditorDialogShell from '../AudioEditorDialogShell.tsx';
 import { shapesForNewClipFades } from '../../audio-clip-transition-gain.ts';
 import { END_FADE_SHAPE_PRESETS, selectedEndFadeShapePreset } from '../../clip-fade-presets.ts';
+import { endFadeShapeLabel } from './ClipFadePresetItems.tsx';
 import { clipInteractionCopy } from '../../../i18n/editor-clip-interactions-copy.ts';
 import { clipFadeLengthChange } from './clip-fade-edit.ts';
 import { fadeField, fadeShapeField, type ClipFadeEdge, type FadeClip } from './clip-fade-geometry.ts';
@@ -77,7 +78,7 @@ export default function ClipFadesDialog({ clip, sampleRate, copy, blocked, onPre
 					}}>
 					<option value="" disabled>{labels.custom}</option>
 					{END_FADE_SHAPE_PRESETS.map(preset => <option key={preset.id} value={preset.id}>{
-						copy[{ linear: 'fadeShapeLinear', logarithmic: 'fadeShapeLogarithmic', exponential: 'fadeShapeExponential', 's-curve': 'fadeShapeSCurve', 'constant-power': 'fadeShapeConstantPower' }[preset.id]]
+						endFadeShapeLabel(preset.id, copy)
 					}</option>)}
 				</select>
 			</div>;

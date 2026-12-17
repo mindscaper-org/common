@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import type { ClipFadeShape } from '../clip-fade-shape.ts';
 import { SUBPROJECT_COMMAND_TYPES, type SubprojectCommandPayloads } from './subproject.ts';
 import type { TimelineAnnotationV11 } from '../timeline-annotation.ts';
 import { TRACK_PLAYLIST_COMMAND_TYPES, type TrackPlaylistCommandPayloads } from './track-playlist.ts';
@@ -352,8 +353,8 @@ type LegacyNonBatchAudioEditorCommandPayloads = {
 		readonly trimEndFrames?: number;
 		readonly fadeInFrames?: number;
 		readonly fadeOutFrames?: number;
-		readonly fadeInShape?: number;
-		readonly fadeOutShape?: number;
+		readonly fadeInShape?: ClipFadeShape;
+		readonly fadeOutShape?: ClipFadeShape;
 	};
 	readonly 'clip/split': {
 		readonly clipId: string;

@@ -8,6 +8,8 @@ import {
 import { secondsToSampleFrame, type HoldTempoMap } from './timeline-time.ts';
 import { audacityXmlAttribute, audacityXmlChildren } from './audacity-binary-xml.js';
 import { addAup4CompatibilityItem } from './aup4-profile.js';
+import { aup4GroupId } from './aup4-group-id.ts';
+import { withTimelineMarkerGroup } from './timeline-marker-groups.ts';
 
 const INVALID_ANNOTATION_NAME_TEXT = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
 const xmlChildren = audacityXmlChildren as unknown as (node: unknown, name?: string | null) => unknown[];
@@ -18,6 +20,7 @@ export interface AudacityAnnotationLabelInput {
 	readonly startSeconds?: unknown;
 	readonly endSeconds?: unknown;
 	readonly selected?: unknown;
+	readonly groupId?: string | null;
 	readonly opaqueExtensions?: unknown;
 }
 
@@ -58,6 +61,7 @@ export function readAup4AnnotationTracks(
 				'AUP4 label end',
 			),
 			selected: Boolean(xmlAttribute(node, 'isSelected', false)),
+			groupId: aup4GroupId(xmlAttribute(node, 'groupId', -1)),
 			opaqueExtensions: { aup4Label: opaqueNode(node) },
 		}));
 		const omitted = labels.filter(label => label.endSeconds < 0 || label.startSeconds < 0 && label.endSeconds === 0).length;
@@ -133,7 +137,7 @@ export function createAudacityAnnotationImport(
 				name: canonicalAnnotationName(originalTitle),
 				color: 'auto' as const,
 				batchId,
-				opaqueExtensions: {
+				opaqueExtensions: withTimelineMarkerGroup({
 					audacityLabel: {
 						trackName,
 						trackIndex,
@@ -142,7 +146,7 @@ export function createAudacityAnnotationImport(
 						label: cloneOpaque(label.opaqueExtensions),
 						...(labelIndex === 0 ? { track: cloneOpaque(track.opaqueExtensions) } : {}),
 					},
-				},
+				}, label.groupId ?? null),
 			};
 			candidates.push(positiveRegion
 				? { ...common, kind: 'region', anchor: 'sample', startFrame, endFrame }

@@ -1,14 +1,15 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { FrameRange } from './audio-clip-overlap.ts';
+import { clipFadeShapeGain, type ClipFadeShape } from './clip-fade-shape.ts';
 
 export type ClipFadeEdge = 'in' | 'out';
 
 export interface ClipTransitionGainOptions {
 	readonly fadeInFrames: number;
 	readonly fadeOutFrames: number;
-	readonly fadeInShape?: number;
-	readonly fadeOutShape?: number;
+	readonly fadeInShape?: ClipFadeShape;
+	readonly fadeOutShape?: ClipFadeShape;
 	readonly crossfadeInRanges: readonly FrameRange[];
 	readonly crossfadeOutRanges: readonly FrameRange[];
 }
@@ -16,8 +17,8 @@ export interface ClipTransitionGainOptions {
 interface AuthoredFadeFields {
 	readonly fadeInFrames?: number;
 	readonly fadeOutFrames?: number;
-	readonly fadeInShape?: number;
-	readonly fadeOutShape?: number;
+	readonly fadeInShape?: ClipFadeShape;
+	readonly fadeOutShape?: ClipFadeShape;
 }
 
 /** Only a newly added fade gets the S-curve default; old unshaped fades stay linear. */
@@ -39,13 +40,13 @@ export function evaluateClipFadeAt(
 	durationFrames: number,
 	fadeFrames: number,
 	edge: ClipFadeEdge,
-	shape?: number,
+	shape?: ClipFadeShape,
 ): number {
 	if (!(fadeFrames > 0)) return 1;
 	const progress = edge === 'in'
 		? Math.max(0, Math.min(1, frame / fadeFrames))
 		: Math.max(0, Math.min(1, (durationFrames - frame) / fadeFrames));
-	return shape === undefined ? progress : Math.sin(progress * Math.PI / 2) ** shape;
+	return clipFadeShapeGain(progress, shape);
 }
 
 /** Evaluate all automatic crossfades on one edge; the quietest active overlap wins. */
@@ -53,7 +54,7 @@ export function evaluateClipCrossfadeAt(
 	frame: number,
 	ranges: readonly FrameRange[],
 	edge: ClipFadeEdge,
-	shape = 1,
+	shape: ClipFadeShape = 1,
 ): number {
 	let gain = 1;
 	for (const [start, end] of ranges) {
@@ -62,7 +63,8 @@ export function evaluateClipCrossfadeAt(
 		const base = edge === 'in'
 			? progress >= 1 ? 1 : Math.sin(progress * Math.PI / 2)
 			: progress >= 1 ? 0 : Math.cos(progress * Math.PI / 2);
-		const value = base ** shape;
+		const value = typeof shape === 'number' ? base ** shape
+			: clipFadeShapeGain(edge === 'in' ? progress : 1 - progress, shape);
 		gain = Math.min(gain, Math.max(0, Math.min(1, value)));
 	}
 	return gain;
@@ -75,7 +77,7 @@ export function evaluateClipEdgeGainAt(
 	fadeFrames: number,
 	crossfadeRanges: readonly FrameRange[],
 	edge: ClipFadeEdge,
-	shape?: number,
+	shape?: ClipFadeShape,
 ): number {
 	if (crossfadeRanges.length > 0) return evaluateClipCrossfadeAt(frame, crossfadeRanges, edge, shape ?? 1);
 	return evaluateClipFadeAt(frame, durationFrames, fadeFrames, edge, shape);

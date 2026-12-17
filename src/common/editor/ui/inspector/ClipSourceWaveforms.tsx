@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
+import type { ClipFadeShape } from '../../clip-fade-shape.ts';
 import { useMemo, useRef } from 'react';
 import { AudacityWaveformCanvases } from '../timeline/TimelineCanvasRenderer.jsx';
 import type { TimelineClipVisualData } from '../timeline/waveform-view-model.ts';
@@ -16,8 +17,8 @@ export interface SourceWaveformClip extends AudioWarpRuntimeClip {
 	readonly gain?: number;
 	readonly fadeInFrames?: number;
 	readonly fadeOutFrames?: number;
-	readonly fadeInShape?: number;
-	readonly fadeOutShape?: number;
+	readonly fadeInShape?: ClipFadeShape;
+	readonly fadeOutShape?: ClipFadeShape;
 	readonly pitchCents?: number;
 	readonly speedRatio?: number;
 }

@@ -32,9 +32,9 @@ test('crossfade presets preserve their advertised power and volume throughout an
 
 test('end-fade presets distinguish exact linear ramps from shaped S-curves', () => {
 	assert.deepEqual(END_FADE_SHAPE_PRESETS.map(preset => preset.id), [
-		'linear', 'logarithmic', 'exponential', 's-curve', 'constant-power',
+		'linear', 'logarithmic', 'exponential', 's-curve', 'constant-power', 'square-root',
 	]);
-	const [linear, logarithmic, exponential, sCurve, power] = END_FADE_SHAPE_PRESETS;
+	const [linear, logarithmic, exponential, sCurve, power, squareRoot] = END_FADE_SHAPE_PRESETS;
 	for (const frame of [0, 25, 50, 75, 100]) {
 		close(evaluateClipFadeAt(frame, 100, 100, 'in', linear.shape), frame / 100);
 		close(evaluateClipFadeAt(frame, 100, 100, 'out', linear.shape), 1 - frame / 100);
@@ -45,12 +45,13 @@ test('end-fade presets distinguish exact linear ramps from shaped S-curves', () 
 	close(evaluateClipFadeAt(25, 100, 100, 'in', logarithmic.shape), quarterSine ** 0.5);
 	close(evaluateClipFadeAt(25, 100, 100, 'in', exponential.shape), quarterSine ** 3);
 	close(evaluateClipFadeAt(25, 100, 100, 'in', power.shape), quarterSine);
+	close(evaluateClipFadeAt(25, 100, 100, 'in', squareRoot.shape), 0.5);
 });
 
 test('end-fade selection recognizes preset shapes and small drift while leaving custom curves unselected', () => {
 	for (const preset of END_FADE_SHAPE_PRESETS) {
 		assert.equal(selectedEndFadeShapePreset(preset.shape), preset.id);
-		if (preset.shape !== undefined) {
+		if (typeof preset.shape === 'number') {
 			assert.equal(selectedEndFadeShapePreset(preset.shape + 5e-10), preset.id);
 		}
 	}

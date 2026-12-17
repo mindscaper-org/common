@@ -3,6 +3,7 @@
 import { addAup4CompatibilityItem } from './aup4-profile.js';
 import { projectForRuntimeConsumers } from './project-current-runtime.ts';
 import { isTimelineAnnotationProjectSchema } from './project-schema-version.ts';
+import { timelineMarkerGroupId } from './timeline-marker-groups.ts';
 import type { RuntimeClipProject } from './runtime-clip-projection.ts';
 import {
 	resolveRuntimeTimelineAnnotationsProjection,
@@ -46,6 +47,7 @@ export function flattenAup4TimelineAnnotations(
 		endFrame: annotation.timelineEndFrame,
 		color: 'auto',
 		selected: selectedIds.has(annotation.id),
+		groupId: timelineMarkerGroupId(annotation),
 		opaqueExtensions: {},
 	}));
 	const tracks = recordArray(normalizedProject.tracks, 'normalizedProject.tracks');

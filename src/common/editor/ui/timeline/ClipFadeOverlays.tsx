@@ -1,4 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
+import { editableClipFadeExponent, type ClipFadeShape } from '../../clip-fade-shape.ts';
+import { selectedEndFadeShapePreset } from '../../clip-fade-presets.ts';
+import { endFadeShapeLabel } from './ClipFadePresetItems.tsx';
 import { useCallback, useLayoutEffect, useMemo, useState } from 'react';
 import type { KeyboardEvent, RefObject } from 'react';
 import { createPortal } from 'react-dom';
@@ -17,8 +20,8 @@ import { useClipFadeDragAppearance } from './useClipFadeDragAppearance.ts';
 export type ClipFadeChanges = Readonly<{
 	readonly fadeInFrames?: number;
 	readonly fadeOutFrames?: number;
-	readonly fadeInShape?: number | undefined;
-	readonly fadeOutShape?: number | undefined;
+	readonly fadeInShape?: ClipFadeShape | undefined;
+	readonly fadeOutShape?: ClipFadeShape | undefined;
 }>;
 
 interface OverlayClip extends FadeClip {
@@ -158,7 +161,8 @@ export function ClipFadeOverlays({ rootRef, clips, selectedIds, singleSelection 
 			})}
 			{shapePositions.map(position => {
 				const field = fadeShapeField(position.edge);
-				const value = clip[field] ?? 2;
+				const value = clip[field] === undefined ? 2 : editableClipFadeExponent(clip[field]);
+				const preset = selectedEndFadeShapePreset(clip[field]);
 				return <TrackFadeShapeHandle key={position.edge} edge={position.edge}
 					left={position.left}
 					top={`clamp(0px, calc(${position.topPercent.toFixed(3)}% - 8px), calc(100% - 16px))`}
@@ -167,7 +171,7 @@ export function ClipFadeOverlays({ rootRef, clips, selectedIds, singleSelection 
 					data-fade-shape-start-gain={position.gain}
 					aria-label={position.edge === 'in' ? copy.fadeInShape : copy.fadeOutShape}
 					aria-valuemin={0.15} aria-valuemax={6} aria-valuenow={value}
-					aria-valuetext={clip[field] === undefined ? copy.fadeShapeLinear || copy.legacyLinearFadeShape : undefined}
+					aria-valuetext={preset && typeof clip[field] !== 'number' ? endFadeShapeLabel(preset, copy) : undefined}
 					aria-orientation="vertical" disabled={blocked}
 					aria-haspopup="menu" aria-expanded={menu?.clipId === clip.id && menu.edge === position.edge}
 					onMouseDown={event => event.preventDefault()}
@@ -192,7 +196,7 @@ export function ClipFadeOverlays({ rootRef, clips, selectedIds, singleSelection 
 						if (next === null) return;
 						event.stopPropagation();
 						event.preventDefault();
-						if (next !== value) onChange(clip.id, { [field]: next });
+						if (next !== clip[field]) onChange(clip.id, { [field]: next });
 					}} />;
 			})}
 		</div>, target, clip.id);
