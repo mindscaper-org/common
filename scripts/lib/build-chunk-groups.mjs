@@ -453,7 +453,7 @@ export const chunkGroups = [
 	{
 		// Exact action-runtime registries hold controller state without importing views.
 		name: 'editor-controller-core',
-		test: new RegExp(`${editorPath}(?!controller[\\\\/](?:${editorOptionalControllerModule}|${editorOptionalAssistanceModule}|${editorOptionalCaptureControllerModule})\\.ts$)(?:app\\.js|controller[\\\\/]|commands(?:\\.js|[\\\\/])|delivery-queue-runner\\.ts$|ui[\\\\/]framescaper-(?:candidate-authoring-actions|native-project-actions)\\.ts$|facade\\.ts|index\\.js)`),
+		test: new RegExp(`${editorPath}(?!controller[\\\\/](?:${editorOptionalControllerModule}|${editorOptionalAssistanceModule}|${editorOptionalCaptureControllerModule})\\.ts$)(?:app\\.js|controller[\\\\/]|commands(?:\\.js|[\\\\/])|(?:audacity-41-editor-actions|delivery-queue-runner)\\.ts$|ui[\\\\/]framescaper-(?:candidate-authoring-actions|native-project-actions)\\.ts$|facade\\.ts|index\\.js)`),
 		priority: 75,
 		minSize: 40_000,
 		maxSize: 400_000,
