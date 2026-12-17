@@ -57,13 +57,21 @@ export function createNativeProjectOwnership(runtime: NativeProjectServiceRuntim
 	function beginProjectTask(
 		name: string,
 		expectedProjectId?: string,
-		options: EditorTaskOptions = {},
+		options: EditorTaskOptions & { readonly signal?: AbortSignal } = {},
 	): ProjectTask {
 		assertNotDisposed();
 		const project = requireProject();
 		if (expectedProjectId && project.id !== expectedProjectId) throw projectChangedError();
+		const { signal } = options;
+		signal?.throwIfAborted();
+		const task = runtime.lifetime.startTask(name, options);
+		const abort = () => task.abort(signal?.reason);
+		signal?.addEventListener('abort', abort, { once: true });
 		return {
-			task: runtime.lifetime.startTask(name, options),
+			task: signal ? Object.freeze({ ...task, finish() {
+				signal.removeEventListener('abort', abort);
+				task.finish();
+			} }) : task,
 			projectToken: runtime.projectGeneration.capture(project.id),
 		};
 	}

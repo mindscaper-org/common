@@ -92,6 +92,28 @@ test.describe('macro manager libraries', () => {
 		await file.delete();
 	});
 
+	test('runs an Audacity 4.1 project transition and Nyquist generator from the library', async ({ page }) => {
+		await disableNativeSavePicker(page);
+		const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
+		const manager = await openManager(page, editor);
+		const pluck = encodeURIComponent('Effect_Nyquist_David R.Sky_Pluck_/audacity/plug-ins/pluck.ny');
+		await importNativeMacro(page, manager, 'Generate and deliver', [
+			{ command: 'command://project/new', params: {} },
+			{ command: 'command://trackedit/select-track', params: { trackIndex: 0 } },
+			{ command: `command://effects/apply/${pluck}`, params: { PITCH: '72', FADE: 'Gradual', DUR: '0.125' } },
+			{ custom: 'importexport/export/audio', data: { format: 'wav', channels: 'Mono', fileName: 'Pluck' } },
+		]);
+		const downloading = page.waitForEvent('download');
+		await manager.getByRole('button', { name: 'Run macro', exact: true }).click();
+		const file = await downloading;
+		expect(file.suggestedFilename()).toBe('Pluck.wav');
+		const bytes = Buffer.from(await downloadBytes(file));
+		const data = bytes.indexOf('data', 12, 'ascii');
+		expect(bytes.readUInt32LE(data + 4)).toBeGreaterThan(0);
+		expect(bytes.subarray(data + 8).some(value => value !== 0)).toBe(true);
+		await file.delete();
+	});
+
 	test('authors Audacity 4.1 command and reference steps from the existing step picker', async ({ page }) => {
 		const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
 		const manager = await openManager(page, editor);

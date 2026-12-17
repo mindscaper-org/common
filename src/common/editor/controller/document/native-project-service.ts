@@ -313,12 +313,12 @@ export function createNativeProjectService(runtime: NativeProjectServiceRuntime)
 		runtime.publishDocumentSnapshot();
 	}
 
-	async function openAudacityProject(file: NativeProjectFile, options: Readonly<{ recover?: boolean }> = {}): Promise<Readonly<Record<string, unknown>> | undefined> {
+	async function openAudacityProject(file: NativeProjectFile, options: Readonly<{ recover?: boolean; signal?: AbortSignal }> = {}): Promise<Readonly<Record<string, unknown>> | undefined> {
 		if (!file || !/\.aup(?:[34]|4unsaved)$/i.test(String(file.name || ''))) {
 			throw new TypeError('Choose an Audacity project file (.aup3 or .aup4).');
 		}
 		if (runtime.editingBlocked(true)) return undefined;
-		const operation = beginProjectTask('native-project-open');
+		const operation = beginProjectTask('native-project-open', undefined, { signal: options.signal });
 		const sourceGeneration = /\.aup3$/i.test(file.name) ? 'aup3' : 'aup4';
 		const nativeId = sanitizeNativeId(runtime.createStableId('audacity-project'));
 		const persistedSourceIds: string[] = [];

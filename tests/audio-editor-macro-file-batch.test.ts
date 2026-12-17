@@ -17,25 +17,33 @@ type MacroManagerProps = Omit<React.ComponentProps<typeof AudioEditorMacroManage
 };
 const MacroManager = AudioEditorMacroManagerDialog as unknown as React.ComponentType<MacroManagerProps>;
 
-test('a nested Audacity export writes once into the batch grant using its saved format and filename', async () => {
+test('nested Audacity exports use granted destinations in order, at their position in the macro', async () => {
 	const native = { custom: 'importexport/export/audio', data: { format: 'ogg', quality: '8', fileName: '{ProjectName}-mix' } };
-	const link = (step: object) => createMacroCommandStep('Audacity41Step', { params: { step } });
-	const macro = { kind: 'steps' as const, name: 'Batch', effects: [{ type: 'audacity-normalize' }, link({ macro: 'Deliver' })] };
+	const raw = { custom: 'importexport/export/audio', data: { format: 'wav', fileName: '{ProjectName}-raw' } };
+	const link = (step: object) => createMacroCommandStep('Audacity41Step', { id: JSON.stringify(step), params: { step } });
+	const effect = { type: 'audacity-normalize' };
+	const macro = { kind: 'steps' as const, name: 'Batch', effects: [link(raw), effect, link({ macro: 'Deliver' })] };
 	const list = () => [{ name: 'Deliver', effects: [link(native)] }];
 	const output = prepareMacroFileBatch(macro, 'wav', list);
-	assert.equal(output.outputName('session.wav'), 'session-mix.ogg');
+	assert.deepEqual(output.outputNames('session.wav'), ['session-raw.wav', 'session-mix.ogg']);
 	const events: string[] = [];
 	const rows = await runMacroFileBatch({ listSavedMacros: list, createSession: async () => ({
-		run: async definition => { events.push('run'); assert.deepEqual(definition, { ...macro, effects: [{ type: 'audacity-normalize' }] }); },
+		run: async (definition, _resolver, _signal, exportStep) => {
+			assert.deepEqual(definition, { ...macro, effects: [link(raw), effect, link(native)] });
+			assert.ok(exportStep);
+			await exportStep(raw);
+			events.push('normalize');
+			await exportStep(native);
+		},
 		export: async (target, format, _signal, step) => {
-			events.push('export'); assert.equal(target, 'chosen-target'); assert.equal(format, 'ogg-vorbis');
-			assert.deepEqual(JSON.parse(JSON.stringify(step)), native);
+			events.push(`export:${target}:${format}`);
+			assert.deepEqual(step, format === 'wav' ? raw : native);
 		},
 		dispose: async () => { events.push('dispose'); },
 	}) }, { macro, format: 'wav', signal: new AbortController().signal,
-		items: [{ input: { name: 'session.wav' }, target: 'chosen-target' }] });
-	assert.deepEqual(events, ['run', 'export', 'dispose']);
-	assert.equal(rows[0]?.status, 'completed');
+		items: [{ input: { name: 'session.wav' }, targets: ['before', 'after'] }] });
+	assert.equal(rows[0]?.status, 'completed', rows[0]?.message);
+	assert.deepEqual(events, ['export:before:wav', 'normalize', 'export:after:ogg-vorbis', 'dispose']);
 });
 
 test('batch macros use isolated sequential sessions, continue after failure and dispose every session', async () => {
@@ -50,7 +58,7 @@ test('batch macros use isolated sequential sessions, continue after failure and 
 			};
 		},
 	}, { macro: { kind: 'steps', name: 'Normalize', effects: [{ type: 'audacity-normalize' }] },
-		items: ['one.wav', 'broken.wav', 'three.wav'].map(name => ({ input: { name }, target: { id: name, name } })),
+		items: ['one.wav', 'broken.wav', 'three.wav'].map(name => ({ input: { name }, targets: [{ id: name, name }] })),
 		format: 'wav', signal: new AbortController().signal,
 	});
 	assert.deepEqual(events, ['open:one.wav', 'run:one.wav', 'export:one.wav', 'dispose:one.wav',
@@ -65,7 +73,7 @@ test('batch cancellation stops before export and does not open subsequent files'
 		run: async () => { cancellation.abort(new DOMException('Cancelled', 'AbortError')); },
 		export: async () => { events.push('export'); }, dispose: async () => { events.push('dispose'); },
 	}) }, { macro: { kind: 'script', name: 'Test', source: 'await sound.select.all();' }, format: 'wav', signal: cancellation.signal,
-		items: ['one', 'two'].map(name => ({ input: { name }, target: { id: name, name } })),
+		items: ['one', 'two'].map(name => ({ input: { name }, targets: [{ id: name, name }] })),
 	});
 	assert.deepEqual(events, ['dispose']);
 	assert.deepEqual(result.map(row => row.status), ['cancelled', 'skipped']);

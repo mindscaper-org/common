@@ -7,7 +7,7 @@ import { createMacroCommandStep, macroCommandStepCommands, type MacroCommandStep
 import { formatLocalizedTemplate } from '../localization-template.ts';
 
 type Option = Readonly<{ value: string; label: string; create(): MacroCommandStep }>;
-type Copy = Readonly<{ macroReferenceStep?: string; macroNativeSelectStep?: string; macroNativeExportStep?: string }>;
+type Copy = Readonly<{ macroReferenceStep?: string; macroNativeSelectStep?: string; macroNativeExportStep?: string; macroNativeStepData?: string }>;
 
 export function macroStepPickerOptions(macros: readonly Readonly<{ id: string; name: string }>[], currentId: string | null, copy: Copy): readonly Option[] {
 	const names = new Map<string, number>();
@@ -21,6 +21,8 @@ export function macroStepPickerOptions(macros: readonly Readonly<{ id: string; n
 		})),
 		nativeOption('native:select', copy.macroNativeSelectStep ?? 'Select (Audacity 4.1)',
 			{ custom: AUDACITY_41_SELECT_HANDLER, data: { time: 'WholeProject', tracks: 'All' } }),
+		nativeOption('native:command', copy.macroNativeStepData ?? 'Audacity step (JSON)',
+			{ command: 'command://trackedit/select-all', params: {} }),
 		...(['WAV', 'FLAC', 'MP3', 'Ogg'] as const).map(format => nativeOption(`native:export:${format}`,
 			formatLocalizedTemplate(copy.macroNativeExportStep ?? 'Export {format} (Audacity 4.1)', { format }),
 			{ custom: AUDACITY_41_EXPORT_HANDLER, data: { format: format.toLowerCase(), fileName: '{ProjectName}' } })),

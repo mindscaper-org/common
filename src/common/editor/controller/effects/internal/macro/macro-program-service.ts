@@ -21,6 +21,15 @@ import { audacity41StepForCommand, isMacroCommandStep, macroCommandStepLabel, ty
 import { audacityMacroMenuCommand } from '../../../../audacity-macro-menu-commands.ts';
 import { expandAudacityMacroReferences, type SavedMacroReference } from './audacity-macro-references.ts';
 import type { Audacity41NativeStep } from '../../../../audacity-41-macro-step.ts';
+import { isAudacity41ExportStep } from '../../../../audacity-41-export-step.ts';
+
+/** Flushing history is necessary before changing projects or calling commands which own history. */
+const TRANSACTION_BOUNDARIES = new Set([
+	'command://project/new', 'command://project/save', 'command://project/close', 'command://project/open-file',
+	'command://trackedit/undo', 'command://trackedit/redo',
+	'command://record/start', 'command://record/on-new-track', 'command://record/pause', 'command://record/stop',
+	'command://playback/stop', 'command://playback/toggle-play-stop',
+]);
 
 export interface MacroProgramStep extends Readonly<Record<string, unknown>> {
 	readonly id?: string;
@@ -32,6 +41,7 @@ export interface MacroProgramRequest {
 	readonly name?: unknown;
 	readonly effects?: readonly MacroProgramStep[];
 	readonly steps?: readonly MacroProgramStep[];
+	readonly exportNativeStep?: (step: Audacity41NativeStep) => Promise<unknown>;
 }
 
 export interface MacroProgramServiceRuntime {
@@ -45,7 +55,8 @@ export interface MacroProgramServiceRuntime {
 		rollback(): unknown;
 	}>;
 	readonly isRunnableMacroCommand: (command: string) => boolean;
-	readonly validateNativeStep?: (step: Audacity41NativeStep) => boolean;
+	readonly validateNativeStep?: (step: Audacity41NativeStep) => boolean | Promise<boolean>;
+	readonly captureProjectAssertion?: () => () => void;
 	readonly cancelNativeStep?: () => unknown;
 	readonly listSavedMacros?: () => readonly SavedMacroReference<MacroProgramStep>[];
 	readonly reportProgress?: (done: number, total: number, label: string) => void;
@@ -59,26 +70,34 @@ export function createMacroProgramService(runtime: MacroProgramServiceRuntime) {
 	return Object.freeze({ runMacroProgram, cancelMacroProgram });
 
 	async function runMacroProgram(request: MacroProgramRequest = {}): Promise<true | null> {
+		if (running) throw new Error('A macro is already running.');
 		const steps = expandAudacityMacroReferences(request.steps ?? request.effects ?? [], runtime.listSavedMacros ?? (() => []));
-		assertRunnable(steps);
 		const name = String(request.name || runtime.untitledMacroName).trim() || runtime.untitledMacroName;
 
 		// Parameterized selection steps don't commit. Bare editor commands can
 		// insert, remove or render material, so they join the macro transaction
 		// even when the macro has no effects at all.
 		const runs = countEffectRuns(steps);
-		const transaction = runs > 1 || steps.some((step) => isMacroCommandStep(step)
-			&& (audacityMacroMenuCommand(step.command) !== null || audacity41StepForCommand(step) !== null))
-			? runtime.beginMacroTransaction() : null;
+		const needsTransaction = runs > 1 || steps.some((step) => isMacroCommandStep(step)
+			&& (audacityMacroMenuCommand(step.command) !== null || audacity41StepForCommand(step) !== null));
 		cancelled = false;
 		running = true;
 		let applied = false;
+		let transaction: ReturnType<MacroProgramServiceRuntime['beginMacroTransaction']> | null = null;
+		const commit = () => {
+			transaction?.commit({ type: 'macro/run', name, stepCount: steps.length });
+			transaction = null;
+		};
 		try {
+			const assertProject = runtime.captureProjectAssertion?.();
+			await assertRunnable(steps, request.exportNativeStep);
+			assertProject?.();
 			let buffered: MacroProgramStep[] = [];
 			for (const [index, step] of steps.entries()) {
 				assertNotCancelled();
 				runtime.reportProgress?.(index, steps.length, stepLabel(step));
 				if (!isMacroCommandStep(step)) {
+					if (needsTransaction) transaction ??= runtime.beginMacroTransaction();
 					buffered.push(step);
 					continue;
 				}
@@ -89,14 +108,19 @@ export function createMacroProgramService(runtime: MacroProgramServiceRuntime) {
 				// The run just awaited may itself have been cancelled, so ask again
 				// before the command that would otherwise follow it.
 				assertNotCancelled();
-				await runtime.runMacroCommand(step);
+				const native = audacity41StepForCommand(step);
+				if (native && 'command' in native && TRANSACTION_BOUNDARIES.has(native.command)) commit();
+				else if (needsTransaction) transaction ??= runtime.beginMacroTransaction();
+				if (native && request.exportNativeStep && isAudacity41ExportStep(native)) await request.exportNativeStep(native);
+				else await runtime.runMacroCommand(step);
 				applied = true;
 			}
 			assertNotCancelled();
 			const outcome = await flush(buffered, name);
 			if (outcome === 'blocked') return blocked(transaction);
 			applied = outcome === 'applied' || applied;
-			transaction?.commit({ type: 'macro/run', name, stepCount: steps.length });
+			assertNotCancelled();
+			commit();
 			runtime.reportProgress?.(steps.length, steps.length, name);
 			return applied ? true : null;
 		} catch (error) {
@@ -146,14 +170,16 @@ export function createMacroProgramService(runtime: MacroProgramServiceRuntime) {
 		throw Object.assign(new Error('The macro was cancelled.'), { name: 'AbortError' });
 	}
 
-	function assertRunnable(steps: readonly MacroProgramStep[]): void {
+	async function assertRunnable(steps: readonly MacroProgramStep[], exportNativeStep: MacroProgramRequest['exportNativeStep']): Promise<void> {
 		// Every un-runnable step is named before anything is applied. A macro that
 		// discovered its fortieth step was impossible would already have rewritten
 		// the audio the first thirty-nine touched.
 		for (const step of steps) {
+			assertNotCancelled();
 			if (!isMacroCommandStep(step)) continue;
 			const native = audacity41StepForCommand(step);
-			if (native ? runtime.validateNativeStep?.(native) : runtime.isRunnableMacroCommand(step.command)) continue;
+			if (native && exportNativeStep && isAudacity41ExportStep(native)) continue;
+			if (native ? await runtime.validateNativeStep?.(native) : runtime.isRunnableMacroCommand(step.command)) continue;
 			throw new RangeError(`This macro contains the command ${macroCommandStepLabel(step)}, which this build cannot run.`);
 		}
 	}

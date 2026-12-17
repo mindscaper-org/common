@@ -52,7 +52,7 @@ export default function MacroFileBatchDialog({ controller, fileService, snapshot
 	const retained = useRef<readonly Input[]>([]), destination = useRef<Directory | null>(null);
 	const operation = useRef<AbortController | null>(null), alive = useRef(true);
 	const macro = choices.find(choice => choice.id === selected && choice.enabled)?.macro;
-	const nativeFormat = macro ? previewNativeFormat(macro, format, snapshot.macros?.library ?? []) : null;
+	const nativeFormats = macro ? previewNativeFormats(macro, format, snapshot.macros?.library ?? []) : [];
 	const available = fileService.isDesktop && typeof controller.actions.macros.applyToFiles === 'function';
 	const release = useCallback(async (inputs: readonly Input[]): Promise<void> => {
 		await Promise.allSettled(inputs.flatMap(input => [Promise.resolve().then(() => fileService.releaseRead(input.id)),
@@ -103,12 +103,17 @@ export default function MacroFileBatchDialog({ controller, fileService, snapshot
 		perform(async signal => {
 			const inputs = retained.current.slice(); setRows([]);
 			const plan = prepareMacroFileBatch(macro, format, () => snapshot.macros?.library ?? []);
-			const names = inputs.map(input => plan.outputName(input.name));
+			if (inputs.length * plan.outputCount > 100) throw new RangeError('Choose a batch with at most 100 output files.');
+			const names = inputs.flatMap(input => plan.outputNames(input.name));
 			const planned = directoryResult(await fileService.planBatchSaveOutputs(folder.id, names));
 			signal.throwIfAborted();
-			if (!planned || planned.id !== folder.id || planned.files.length !== inputs.length) throw new Error('The output folder is unavailable.');
+			if (!planned || planned.id !== folder.id || planned.files.length !== names.length) throw new Error('The output folder is unavailable.');
 			const result = await controller.actions.macros.applyToFiles!({ macro, format, signal,
-				items: inputs.map((input, index) => ({ input, target: { batchId: planned.id, index, name: planned.files[index]! } })),
+				items: inputs.map((input, index) => {
+					const first = index * plan.outputCount;
+					return { input, targets: planned.files.slice(first, first + plan.outputCount)
+						.map((name, offset) => ({ batchId: planned.id, index: first + offset, name })) };
+				}),
 				onProgress: (completed, _total, file) => { if (alive.current) { setRows(completed); setCurrent(file); } },
 			});
 			if (alive.current) setRows(result);
@@ -116,6 +121,7 @@ export default function MacroFileBatchDialog({ controller, fileService, snapshot
 	};
 	const close = (): void => { operation.current?.abort(); onClose(); };
 	const statuses = { completed: copy.macroBatchCompleted, failed: copy.macroBatchFailed, cancelled: copy.macroBatchCancelled, skipped: copy.macroBatchSkipped };
+	const formatLabels = { wav: copy.macroBatchWav, flac: copy.macroBatchFlac, mp3: copy.macroBatchMp3, 'ogg-vorbis': copy.macroBatchOggVorbis };
 	return <AudioEditorDialogShell title={copy.macroApplyToFiles!} onClose={close} width={620}
 		footer={<DialogFooter className="audio-editor-dialog-footer" rightContent={<>
 			<Button variant="secondary" onClick={busy ? () => operation.current?.abort() : close}>{busy ? copy.cancel : copy.close}</Button>
@@ -126,10 +132,12 @@ export default function MacroFileBatchDialog({ controller, fileService, snapshot
 			<label className="kw-audio-editor-dialog__field"><EditorControlLabel>{copy.macroBatchMacro}</EditorControlLabel><select value={selected} disabled={busy} onChange={event => { setSelected(event.currentTarget.value); setRows([]); }}>
 				{choices.map(choice => <option key={choice.id} value={choice.id} disabled={!choice.enabled}>{choice.macro.name}</option>)}
 			</select></label>
-			<label className="kw-audio-editor-dialog__field"><EditorControlLabel>{copy.macroBatchFormat}</EditorControlLabel><select value={nativeFormat ?? format} disabled={busy || nativeFormat !== null} onChange={event => { setFormat(event.currentTarget.value as MacroFileBatchFormat); setRows([]); }}>
-				<option value="wav">{copy.macroBatchWav}</option><option value="flac">{copy.macroBatchFlac}</option><option value="mp3">{copy.macroBatchMp3}</option>
-				{nativeFormat === 'ogg-vorbis' && <option value="ogg-vorbis">{copy.macroBatchOggVorbis}</option>}
-			</select></label>
+			<label className="kw-audio-editor-dialog__field"><EditorControlLabel>{copy.macroBatchFormat}</EditorControlLabel>
+				{nativeFormats.length ? <input readOnly value={nativeFormats.map(value => formatLabels[value]).join(', ')} />
+					: <select value={format} disabled={busy} onChange={event => { setFormat(event.currentTarget.value as MacroFileBatchFormat); setRows([]); }}>
+						<option value="wav">{formatLabels.wav}</option><option value="flac">{formatLabels.flac}</option><option value="mp3">{formatLabels.mp3}</option>
+					</select>}
+			</label>
 			<section>
 				<div className="audio-editor-macro-batch__section-header"><strong>{copy.macroBatchInputFiles}</strong>
 					<Button variant="secondary" onClick={choose} disabled={!available || busy}>{copy.macroBatchChooseFiles}</Button></div>
@@ -154,12 +162,11 @@ export default function MacroFileBatchDialog({ controller, fileService, snapshot
 	</AudioEditorDialogShell>;
 }
 
-function previewNativeFormat(macro: MacroFileBatchDefinition, format: MacroFileBatchFormat,
-	list: readonly Readonly<{ name: string; effects: readonly Readonly<Record<string, unknown>>[] }>[]): MacroFileBatchFormat | null {
+function previewNativeFormats(macro: MacroFileBatchDefinition, format: MacroFileBatchFormat,
+	list: readonly Readonly<{ name: string; effects: readonly Readonly<Record<string, unknown>>[] }>[]): readonly MacroFileBatchFormat[] {
 	try {
-		const plan = prepareMacroFileBatch(macro, format, () => list);
-		return plan.nativeExport ? plan.format : null;
-	} catch { return null; }
+		return [...new Set(prepareMacroFileBatch(macro, format, () => list).formats)];
+	} catch { return []; }
 }
 
 function isInput(value: unknown): value is Input {

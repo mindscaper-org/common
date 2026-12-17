@@ -18,14 +18,15 @@ export interface MacroFileBatchRow {
 }
 export interface MacroFileBatchRequest<Input = Readonly<{ name: string }>, Target = unknown> {
 	readonly macro: MacroFileBatchDefinition;
-	readonly items: readonly Readonly<{ input: Input; target: Target }>[];
+	readonly items: readonly Readonly<{ input: Input; targets: readonly Target[] }>[];
 	readonly format: MacroFileBatchFormat;
 	readonly signal: AbortSignal;
 	readonly resolveAudioInput?: MacroAudioInputResolver;
 	readonly onProgress?: (rows: readonly MacroFileBatchRow[], total: number, current: string | null) => void;
 }
 export interface MacroFileBatchSession<Target> {
-	run(macro: MacroFileBatchDefinition, resolver: MacroAudioInputResolver | undefined, signal: AbortSignal): Promise<unknown>;
+	run(macro: MacroFileBatchDefinition, resolver: MacroAudioInputResolver | undefined, signal: AbortSignal,
+		exportNativeStep?: (step: Audacity41NativeStep) => Promise<unknown>): Promise<unknown>;
 	export(target: Target, format: MacroFileBatchFormat, signal: AbortSignal, nativeStep?: Audacity41NativeStep): Promise<unknown>;
 	dispose(): Promise<unknown>;
 }
@@ -38,26 +39,28 @@ export function macroFileBatchOutputName(inputName: string, format: MacroFileBat
 export function prepareMacroFileBatch(macro: MacroFileBatchDefinition, format: MacroFileBatchFormat,
 	listSavedMacros: () => readonly SavedMacroReference<Readonly<Record<string, unknown>>>[] = () => []) {
 	const effects = macro.kind === 'steps' ? expandAudacityMacroReferences(macro.effects, listSavedMacros) : [];
-	const native = effects.map(step => isMacroCommandStep(step) ? audacity41StepForCommand(step) : null);
-	const firstExport = native.findIndex(step => step !== null && isAudacity41ExportStep(step));
-	const nativeExport = firstExport < 0 ? null : native[firstExport]!;
-	if (nativeExport && firstExport !== effects.length - 1) throw new RangeError('File batches require one Export Audio step at the end of the macro.');
-	const exportFormat = nativeExport ? audacity41ExportSettings(nativeExport, {}).format as MacroFileBatchFormat : format;
+	const exports = effects.flatMap(step => {
+		const native = isMacroCommandStep(step) ? audacity41StepForCommand(step) : null;
+		return native && isAudacity41ExportStep(native) ? [native] : [];
+	});
+	const formats = exports.map(step => audacity41ExportSettings(step, {}).format);
 	return {
-		format: exportFormat,
-		nativeExport,
-		macro: macro.kind === 'steps' ? { ...macro, effects: nativeExport ? effects.slice(0, -1) : effects } : macro,
-		outputName(inputName: string): string {
-			if (!nativeExport) return macroFileBatchOutputName(inputName, format);
+		formats,
+		outputCount: formats.length || 1,
+		macro: macro.kind === 'steps' ? { ...macro, effects } : macro,
+		outputNames(inputName: string): string[] {
+			if (!formats.length) return [macroFileBatchOutputName(inputName, format)];
 			const title = inputName.replace(/\.[^.]+$/u, '');
-			const { outputFileName } = audacity41ExportSettings(nativeExport, { title });
-			const extension = exportFormat === 'ogg-vorbis' ? 'ogg' : exportFormat;
-			return sanitizeSuggestedFileName(outputFileName.endsWith(`.${extension}`) ? outputFileName : `${outputFileName}.${extension}`);
+			return exports.map(step => {
+				const { format: exportFormat, outputFileName } = audacity41ExportSettings(step, { title });
+				const extension = exportFormat === 'ogg-vorbis' ? 'ogg' : exportFormat;
+				return sanitizeSuggestedFileName(outputFileName.toLowerCase().endsWith(`.${extension}`) ? outputFileName : `${outputFileName}.${extension}`);
+			});
 		},
 	};
 }
 
-/** One temporary project at a time; an unsuccessful program never exports its input. */
+/** Run one temporary project at a time, with each export bound to its approved destination. */
 export async function runMacroFileBatch<Input extends Readonly<{ name: string }>, Target>(
 	ports: Readonly<{ createSession(input: Input, signal: AbortSignal): Promise<MacroFileBatchSession<Target>>;
 		listSavedMacros?: () => readonly SavedMacroReference<Readonly<Record<string, unknown>>>[] }>,
@@ -65,8 +68,10 @@ export async function runMacroFileBatch<Input extends Readonly<{ name: string }>
 ): Promise<readonly MacroFileBatchRow[]> {
 	if (!request.items.length || request.items.length > 100) throw new RangeError('Choose between 1 and 100 input files.');
 	const plan = prepareMacroFileBatch(request.macro, request.format, ports.listSavedMacros);
+	if (request.items.length * plan.outputCount > 100) throw new RangeError('Choose a batch with at most 100 output files.');
+	if (request.items.some(({ targets }) => targets.length !== plan.outputCount)) throw new RangeError('The batch output plan changed.');
 	const rows: MacroFileBatchRow[] = [];
-	for (const { input, target } of request.items) {
+	for (const { input, targets } of request.items) {
 		if (request.signal.aborted) { rows.push({ name: input.name, status: 'skipped' }); continue; }
 		request.onProgress?.(rows.slice(), request.items.length, input.name);
 		let session: MacroFileBatchSession<Target> | null = null;
@@ -75,11 +80,18 @@ export async function runMacroFileBatch<Input extends Readonly<{ name: string }>
 			request.signal.throwIfAborted();
 			session = await ports.createSession(input, request.signal);
 			request.signal.throwIfAborted();
-			if (!plan.nativeExport || plan.macro.kind !== 'steps' || plan.macro.effects.length) {
-				await session.run(plan.macro, request.resolveAudioInput, request.signal);
-			}
+			const activeSession = session;
+			let nextOutput = 0;
+			await session.run(plan.macro, request.resolveAudioInput, request.signal, plan.formats.length ? async step => {
+				request.signal.throwIfAborted();
+				const { format } = audacity41ExportSettings(step, {});
+				if (format !== plan.formats[nextOutput]) throw new RangeError('The batch output plan changed.');
+				const target = targets[nextOutput++]!;
+				return await activeSession.export(target, format, request.signal, step);
+			} : undefined);
 			request.signal.throwIfAborted();
-			await session.export(target, plan.format, request.signal, plan.nativeExport ?? undefined);
+			if (!plan.formats.length) await session.export(targets[0]!, request.format, request.signal);
+			else if (nextOutput !== plan.outputCount) throw new Error('The macro did not complete its planned exports.');
 			row = { name: input.name, status: 'completed' };
 		} catch (error) {
 			row = { name: input.name, status: request.signal.aborted ? 'cancelled' : 'failed', message: error instanceof Error ? error.message : String(error) };

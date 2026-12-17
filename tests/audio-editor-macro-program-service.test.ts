@@ -28,6 +28,7 @@ function createHarness(options: { readonly failOnRun?: number; readonly saved?: 
 		untitledMacroName: 'Untitled macro',
 		listSavedMacros: () => options.saved ?? [],
 		isRunnableMacroCommand: (command) => command !== 'Unsupported',
+		validateNativeStep: step => 'command' in step && step.command === 'command://project/new',
 		runEffectMacro: async ({ effects }) => {
 			runs.push(effects.map((step) => String(step.type)));
 			events.push(`run:${effects.map((step) => String(step.type)).join('+')}`);
@@ -53,6 +54,51 @@ function createHarness(options: { readonly failOnRun?: number; readonly saved?: 
 }
 
 const reference = (macro: string) => createMacroCommandStep('Audacity41Step', { params: { step: { macro } } });
+
+test('a batch export receives the project state at its original place in the macro', async () => {
+	const harness = createHarness();
+	const step = { custom: 'importexport/export/audio', data: { format: 'wav' } };
+	await harness.service.runMacroProgram({
+		effects: [effect('audacity-invert'), createMacroCommandStep('Audacity41Step', { params: { step } }), effect('audacity-amplify')],
+		exportNativeStep: async value => {
+			assert.deepEqual(JSON.parse(JSON.stringify(value)), step);
+			harness.events.push('export');
+		},
+	});
+	assert.deepEqual(harness.events, ['run:audacity-invert', 'export', 'run:audacity-amplify', 'transaction:commit']);
+});
+
+test('a project switch commits the current transaction before opening a new undo scope', async () => {
+	const harness = createHarness({ failOnRun: 2 });
+	const projectNew = createMacroCommandStep('Audacity41Step', { params: { step: { command: 'command://project/new', params: {} } } });
+	await assert.rejects(() => harness.service.runMacroProgram({
+		effects: [effect('audacity-invert'), projectNew, effect('audacity-amplify')],
+	}), /render failed/u);
+	assert.deepEqual(harness.events, ['run:audacity-invert', 'transaction:commit', 'command:Audacity41Step',
+		'run:audacity-amplify', 'transaction:rollback']);
+});
+
+test('a project change during asynchronous preflight prevents edits to the new project', async () => {
+	const ready = Promise.withResolvers<boolean>();
+	let generation = 0;
+	const service = createMacroProgramService({
+		untitledMacroName: 'Untitled macro', isRunnableMacroCommand: () => true,
+		captureProjectAssertion: () => {
+			const start = generation;
+			return () => { if (generation !== start) throw new DOMException('The project changed.', 'AbortError'); };
+		},
+		validateNativeStep: () => ready.promise,
+		runEffectMacro: async () => assert.fail('The new project must never be edited.'),
+		cancelEffectMacro: () => false,
+		runMacroCommand: () => assert.fail('The new project must never be edited.'),
+		beginMacroTransaction: () => assert.fail('Preflight must finish before beginning the transaction.'),
+	});
+	const step = createMacroCommandStep('Audacity41Step', { params: { step: { command: 'command://project/save', params: {} } } });
+	const running = service.runMacroProgram({ effects: [effect('audacity-invert'), step] });
+	generation += 1;
+	ready.resolve(true);
+	await assert.rejects(running, { name: 'AbortError' });
+});
 
 test('referenced Audacity macros run in order inside the caller’s undo transaction', async () => {
 	const harness = createHarness({ saved: [{ name: 'Clean up', effects: [select({ start: 0 }), effect('audacity-click-removal')] }] });

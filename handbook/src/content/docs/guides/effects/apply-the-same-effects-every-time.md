@@ -34,7 +34,14 @@ This is Audacity's **Tools → Macros → Manage Macros and Apply Macro (Audacit
 
 - The macro is saved with the editor, so it is waiting under **Tools → Macros palette** for the next recording.
 - Use the [Macro step keyboard controls](/reference/macro-step-keyboard-controls/) to edit or reorder a saved chain.
-- **Export macro** writes the chain as an Audacity macro text file, and **Import macro** reads one, so a routine can move between the two programs.
+- **Import macro** opens Audacity 4.1 `.aumacro` files and older macro text files. **Export macro** offers both formats. Use `.aumacro` for macros with Audacity 4.1 steps or references to other macros. Import the referenced macros under their original names.
+
+Audacity 4.1 steps can run supported editing commands, effects, and installed
+Nyquist plug-ins. **Open file** and **Import file** prompt for the named file
+through Soundscaper’s file picker. Edits before a project switch or explicit
+save form an undo entry in the project where they were made. Macro Manager
+preserves unrecognized commands and reports the step that requires a missing
+plug-in or unsupported Audacity operation.
 
 ## Related guides
 

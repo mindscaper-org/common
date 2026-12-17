@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createAudioEditorFileService } from '../src/common/editor/file-service.js';
 
 import {
 	createMacroCommandService,
@@ -99,6 +100,85 @@ test('native Audacity Tone invokes the editor generator with its saved duration'
 		params: { Frequency: '720', Amplitude: '0.5', Waveform: 'Triangle', LastUsedDuration: '0.25' },
 	} } }));
 	assert.deepEqual(requests, [['tone', { durationSeconds: 0.25, waveform: 'triangle', amplitude: 0.5, frequency: 720 }]]);
+});
+
+test('Audacity device channels, track indexes and time ranges use native parameter names', async () => {
+	const events: unknown[] = [];
+	const service = createMacroCommandService({
+		getActions: () => ({
+			audioDevices: { setPreferredInputChannelCount: (count: number) => { events.push(count); } },
+			timeline: { selectTrack: (id: string) => { events.push(id); } },
+			transport: { seek: (frame: number) => { events.push(frame); } },
+		}),
+		getProject: () => ({ tracks: [{ id: 'a' }, { id: 'b' }] }),
+		projectSampleRate: () => 48000, timelineDurationFrames: () => 192000,
+		setExactSelection: (start, end) => { events.push([start, end]); },
+	});
+	const run = async (command: string, params: Record<string, unknown>) => {
+		const step = { command: `command://${command}`, params };
+		assert.ok(await service.validateNativeStep(step));
+		await service.runMacroCommand(createMacroCommandStep('Audacity41Step', { params: { step } }));
+	};
+	await run('playback/change-input-channels', { 'input-channels_index': 2 });
+	await run('trackedit/select-track', { trackIndex: 1 });
+	await run('trackedit/set-selection', { start: 0.25, end: 1.5 });
+	await run('playback/seek', { seekTime: 1.25, triggerPlay: false });
+	assert.deepEqual(events, [2, 'b', [12000, 72000], 60000]);
+	assert.equal(await service.validateNativeStep({ command: 'command://playback/change-input-channels', params: { 'input-channels_index': 6 } }), false);
+});
+
+test('a bundled Audacity Nyquist ID uses installed source and normalizes its saved controls', async () => {
+	const command = `command://effects/apply/${encodeURIComponent('Effect_Nyquist_David R.Sky_Pluck_/audacity/plug-ins/pluck.ny')}`;
+	const step = { command, params: { PITCH: '72', FADE: 'Gradual', DUR: '0.125' } };
+	const requests: Record<string, unknown>[] = [];
+	const service = createMacroCommandService({
+		getActions: () => ({ nyquist: { evaluate: (request: Record<string, unknown>) => {
+			requests.push(request);
+			return { type: 'audio' };
+		} } }),
+		getProject: () => ({ tracks: [] }), projectSampleRate: () => 48000, timelineDurationFrames: () => 192000,
+		setExactSelection: () => undefined,
+	});
+	assert.equal(await service.validateNativeStep({ ...step, params: { PITCH: '999' } }), false);
+	assert.equal(await service.validateNativeStep(step), true);
+	await service.runMacroCommand(createMacroCommandStep('Audacity41Step', { params: { step } }));
+	assert.equal(requests[0]?.role, 'generate');
+	assert.match(String(requests[0]?.source), /\$nyquist plug-in/u);
+	assert.deepEqual({ ...requests[0]?.controls as object }, { PITCH: 72, FADE: 1, DUR: 0.125 });
+});
+
+test('opening a file in a macro checks the chosen basename before opening the Audacity project', async () => {
+	let chosen = new File(['wrong'], 'other.aup4');
+	const opened: File[] = [];
+	const service = createMacroCommandService({
+		getActions: () => ({ project: { openAudacityProject: (file: File) => { opened.push(file); return { id: 'opened' }; } } }),
+		fileService: createAudioEditorFileService({ scope: { showOpenFilePicker: async () => [{ getFile: async () => chosen }] }, bridge: null }),
+		getProject: () => ({ id: 'before', tracks: [] }), projectSampleRate: () => 48000, timelineDurationFrames: () => 192000,
+		setExactSelection: () => undefined,
+	});
+	const step = { command: 'command://project/open-file', params: { file: 'C:\\Inputs\\Interview.aup4' } };
+	const run = () => Promise.resolve(service.runMacroCommand(createMacroCommandStep('Audacity41Step', { params: { step } })));
+	assert.equal(await service.validateNativeStep(step), true);
+	await assert.rejects(run, /requires the file “Interview.aup4”/u);
+	assert.deepEqual(opened, []);
+	chosen = new File(['project'], 'Interview.aup4');
+	await run();
+	assert.deepEqual(opened, [chosen]);
+});
+
+test('native track level and pan apply to all selected audio tracks in document order', async () => {
+	const commands: unknown[] = [];
+	const service = createMacroCommandService({
+		getActions: () => ({ edit: { commit: (command: unknown) => { commands.push(command); } } }),
+		getProject: () => ({ tracks: [{ id: 'a', type: 'audio' }, { id: 'b', type: 'audio' }, { id: 'c', type: 'label' }],
+			selection: { startFrame: 0, endFrame: 0, trackIds: ['b', 'c', 'a'] } }),
+		projectSampleRate: () => 48000, timelineDurationFrames: () => 192000, setExactSelection: () => undefined,
+	});
+	for (const [command, params] of [['set-selected-tracks-volume', { volume: 0 }], ['set-selected-tracks-pan', { pan: -37 }]] as const) {
+		await service.runMacroCommand(createMacroCommandStep('Audacity41Step', { params: { step: { command: `command://playback/${command}`, params } } }));
+	}
+	assert.deepEqual(commands, [{ type: 'batch', commands: ['a', 'b'].map(trackId => ({ type: 'track/update', trackId, changes: { gain: 1 } })) },
+		{ type: 'batch', commands: ['a', 'b'].map(trackId => ({ type: 'track/update', trackId, changes: { pan: -0.37 } })) }]);
 });
 
 test('RelativeTo places each edge exactly where Audacity places it', () => {

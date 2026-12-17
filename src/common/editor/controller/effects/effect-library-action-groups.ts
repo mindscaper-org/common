@@ -39,7 +39,9 @@ export type EffectLibraryActionScope = Pick<EditorActionFunctions,
 	| 'timelineDurationFrames'
 	| 'beginMacroTransaction'
 	| 'commit' | 'setZoom' | 'setTimelineView' | 'setAutoFitTrackHeight' | 'updateZoom'
-> & Pick<EditorActionResources, 'effectLibraryState' | 'copy' | 'productId' | 'locale' | 'onMacroScriptLog' | 'macroScriptStartedAt' | 'startMacroScriptTask'> & {
+> & Pick<EditorActionResources, 'effectLibraryState' | 'copy' | 'productId' | 'locale' | 'onMacroScriptLog' | 'macroScriptStartedAt' | 'startMacroScriptTask' | 'fileService'> & {
+	readonly captureProjectGeneration?: EditorActionResources['captureProjectGeneration'];
+	readonly assertProjectGeneration?: EditorActionResources['assertProjectGeneration'];
 	readonly state: Pick<EditorActionResources['state'], 'selectedTrackId' | 'projectAdministrationPending' | 'timelineView' | 'pixelsPerSecond' | 'autoFitTrackHeight' | 'allowBelowProjectFitZoom'>;
 	readonly getEditorActions?: () => Readonly<Record<string, unknown>> | null;
 	readonly selection: Pick<MacroCommandServiceRuntime, 'setExactSelection'>;
@@ -97,6 +99,7 @@ export function createEffectMacroActions(
 	// The action tree is read at call time rather than captured, because these
 	// groups are built while it is still being assembled.
 	let actions: Readonly<Record<string, unknown>> | null = null;
+	let workspaceActions: Readonly<Record<string, unknown>> | null = null;
 	const commands = createMacroCommandService({
 		getProject: () => {
 			const project = scope.getProject();
@@ -107,7 +110,8 @@ export function createEffectMacroActions(
 		getSelectedTrackId: () => scope.state.selectedTrackId,
 		timelineDurationFrames: scope.timelineDurationFrames,
 		setExactSelection: scope.selection.setExactSelection,
-		getActions: () => actions ?? scope.getEditorActions?.() ?? null,
+		fileService: scope.fileService,
+		getActions: () => ({ ...(actions ?? scope.getEditorActions?.()), workspace: workspaceActions }),
 	});
 	const program = createMacroProgramService({
 		runEffectMacro: scope.runEffectMacro,
@@ -116,6 +120,10 @@ export function createEffectMacroActions(
 		beginMacroTransaction: scope.beginMacroTransaction,
 		isRunnableMacroCommand,
 		validateNativeStep: commands.validateNativeStep,
+		captureProjectAssertion: () => {
+			const token = scope.captureProjectGeneration?.();
+			return () => { if (token) scope.assertProjectGeneration?.(token); };
+		},
 		cancelNativeStep: commands.cancelNativeStep,
 		listSavedMacros: library.list,
 		untitledMacroName: publishedCopyFor(scope.copy).untitledMacro || publishedCopyFor(scope.copy).macrosPalette || 'Untitled macro',
@@ -162,6 +170,10 @@ export function createEffectMacroActions(
 	const sandboxes = new Set<Sandbox>();
 	const group = Object.freeze({
 		bindViewport: view.bindViewport,
+		bindWorkspaceActions(value: Readonly<Record<string, unknown>>) {
+			workspaceActions = value;
+			return () => { if (workspaceActions === value) workspaceActions = null; };
+		},
 		run: restricted('audioMacros', program.runMacroProgram),
 		cancel: restricted('audioMacros', (() => {
 			scriptHost.cancelMacroScript();

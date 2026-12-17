@@ -29,15 +29,15 @@ export function audacity41ExportSettings(step: Audacity41NativeStep, project: Re
 	if (format === 'wav') {
 		const encoding = data.encoding ?? 'PCM16';
 		if (typeof encoding !== 'string' || !Object.hasOwn(PCM_ENCODINGS, encoding)) throw new RangeError('Unsupported Audacity WAV encoding.');
-		return { ...base, format, bitDepth: PCM_ENCODINGS[encoding as keyof typeof PCM_ENCODINGS], floatingPoint: encoding === 'Float32' };
+		return { ...base, format: 'wav' as const, bitDepth: PCM_ENCODINGS[encoding as keyof typeof PCM_ENCODINGS], floatingPoint: encoding === 'Float32' };
 	}
 	if (format === 'flac') {
 		const bitDepth = integerOption(data.bitDepth ?? '16', 16, 24);
 		if (bitDepth !== 16 && bitDepth !== 24) throw new RangeError('Audacity FLAC bit depth must be 16 or 24.');
-		return { ...base, format, bitDepth, compressionLevel: integerOption(data.level ?? '5', 0, 8) };
+		return { ...base, format: 'flac' as const, bitDepth, compressionLevel: integerOption(data.level ?? '5', 0, 8) };
 	}
-	if (format === 'ogg') return { ...base, format: 'ogg-vorbis', quality: integerOption(data.quality ?? '6', 0, 10) };
-	if (format === 'mp3') return { ...base, format, ...mp3Quality(data.quality ?? 'preset-standard') };
+	if (format === 'ogg') return { ...base, format: 'ogg-vorbis' as const, quality: integerOption(data.quality ?? '6', 0, 10) };
+	if (format === 'mp3') return { ...base, format: 'mp3' as const, ...mp3Quality(data.quality ?? 'preset-standard') };
 	throw new RangeError(`Unsupported Audacity export format ${String(format)}.`);
 }
 

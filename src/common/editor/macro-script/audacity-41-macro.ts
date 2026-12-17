@@ -10,6 +10,7 @@ import { audacity41SelectCommand, AUDACITY_41_SELECT_HANDLER } from '../audacity
 import { audacity41ExportSettings, isAudacity41ExportStep } from '../audacity-41-export-step.ts';
 import { audacity41GeneratorStep } from '../audacity-41-generator-step.ts';
 import { audacity41EditorAction } from '../audacity-41-editor-actions.ts';
+import { audacity41NyquistStep } from '../audacity-41-nyquist-step.ts';
 import { audacity41StepForCommand, createMacroCommandStep, isMacroCommandStep } from '../macro-command-steps.ts';
 import { normalizeEffectMacroStep } from '../effect-macro-steps.ts';
 import { createStableId } from '../project.js';
@@ -93,7 +94,9 @@ export function parseAudacity41Macro(text: string, options: { idFactory?: (prefi
 		if (!codec || !('command' in step) || Object.hasOwn(step.params, 'Use_Preset') || Object.hasOwn(step.params, 'Use Preset')) {
 			if ('custom' in step && step.custom === AUDACITY_41_SELECT_HANDLER) audacity41SelectCommand(step.data, 1);
 			else if (isAudacity41ExportStep(step)) audacity41ExportSettings(step, {});
-			else if (!('macro' in step) && !audacity41GeneratorStep(step) && !audacity41EditorAction(step)) unavailableCommands.add(audacity41NativeStepName(step));
+			else if (!('macro' in step) && !audacity41GeneratorStep(step) && !audacity41EditorAction(step) && !audacity41NyquistStep(step)) {
+				unavailableCommands.add(audacity41NativeStepName(step));
+			}
 			return createMacroCommandStep(AUDACITY_41_NATIVE_STEP, { id: 'native-validation', params: { step } });
 		}
 		const fields = nativeFields(codec, step.params, index);

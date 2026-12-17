@@ -115,14 +115,17 @@ destination and shows its full path. Press **Run macro** when both selections
 are ready. You can choose the folder first, change the format, or run the batch
 again using the same selections.
 
-Each input opens in its own temporary project, with its audio track focused
-and the complete recording selected. The visible project is unchanged. Files
-are processed sequentially; a failed macro is not exported and later files can
-continue. Cancellation stops the current file and skips the rest. Completed
-outputs remain available.
+Each input opens in its own temporary project with its audio track focused
+and the complete recording selected. Files are processed sequentially, and
+later files can continue after a failure. Cancellation stops the current
+file and skips the rest. Completed outputs remain available.
 
-Outputs use `-processed` names and a number if necessary. Existing files are
-never overwritten. Programs can request reference audio through
+By default, the batch exports after each successful run and uses `-processed`
+names. An imported Audacity 4.1 macro with Export Audio steps writes each
+output at that step, using the step’s format and filename. The batch places
+all outputs in the chosen folder, substitutes the input’s name without its
+extension for `{ProjectName}`, and adds numbers to avoid overwriting existing
+files. A batch can plan up to 100 output files. Programs can request reference audio through
 `sound.input.audio`. Each named reference is chosen once and reused across
 the batch.
 

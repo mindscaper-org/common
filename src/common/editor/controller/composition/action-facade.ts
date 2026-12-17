@@ -13,6 +13,7 @@ import {
 import { createClipSpreadsheetAction } from './internal/clip-spreadsheet-action.ts';
 import { createDeferredTranscriptEditingActions } from './transcript-editing-actions.ts';
 import { createAuditionOutputActions } from './internal/audition-output-actions.ts';
+import { createTransportCursorActions } from './internal/transport-cursor-actions.ts';
 import { createMidiActionGroup } from './midi-action-group.ts';
 import { createInterchangeFileImport } from './internal/interchange-file-import.ts';
 import { createMidiPendingAnalysisActions, createMidiPendingSnapshotAdmission } from './internal/midi-controller-port.ts';
@@ -56,7 +57,7 @@ export function createGroupedEditorActions(scope: EditorActionRuntime) {
 	handleClipAction, handleEdit: handleImmediateEdit, handleExportAction, handlePlayAtSpeed, handleTransport, handleScrub, endScrub,
 	pasteClipSpreadsheet, inspectScape, labels, listProjects, makeStereoTrack,
 	materializeFreesoundUploadClip, publishBlenderTracks, mixAndRenderTracks, moveClips, moveClipsToNewTrack, moveTrack, newProject,
-	normalizePlaybackFrame, openAudacityProject, openAup4, openProject, openScape, openScapeFile, overwriteClips,
+	openAudacityProject, openAup4, openProject, openScape, openScapeFile, overwriteClips,
 	openDawproject, openSesx, openInterchange, saveDawproject, pasteEffectStack, pauseLoudnessMeasurement,
 	prepareProjectHandoff,
 	prepareAudacityEffectFromController, previewAudacityEffectFromController,
@@ -253,6 +254,7 @@ export function createGroupedEditorActions(scope: EditorActionRuntime) {
 		}),
 		transport: Object.freeze({
 			playPause: yieldProgramPlayhead(() => state.recorder ? scope.toggleRecordingPause() : handleTransport('play')),
+			...createTransportCursorActions(scope, yieldProgramPlayhead),
 			playStopSelect: yieldProgramPlayhead(() => handleTransport('play-stop-select')),
 			playCutPreview: yieldProgramPlayhead(() => handleTransport('cut-preview')),
 			playSelection: yieldProgramPlayhead(() => handleTransport('play-selection')),
@@ -260,13 +262,6 @@ export function createGroupedEditorActions(scope: EditorActionRuntime) {
 			playAtSpeed: yieldProgramPlayhead((rate: number = state.playAtSpeedRate) => handlePlayAtSpeed(rate)),
 			setPlayAtSpeedRate,
 			stop: yieldProgramPlayhead(() => handleTransport('stop')),
-			seek: yieldProgramPlayhead((frame: number) => {
-				if (state.recordingStarting || state.recordingAdmissionPending || state.timedRecordingPreparing || state.timedRecording || state.recorder) {
-					return engine.getPositionFrames();
-				}
-				endScrub();
-				return engine.seek(normalizePlaybackFrame(frame));
-			}),
 			scrub: yieldProgramPlayhead(handleScrub),
 			endScrub: yieldProgramPlayhead(endScrub),
 			jumpStart: yieldProgramPlayhead(() => handleTransport('jump-start')),
