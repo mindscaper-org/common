@@ -561,9 +561,10 @@ import { observeKnobWindowBlur } from './helpers/knob-window-blur-observer.js';
 		// committed; a bare fill() leaves Export writing the imported name.
 		await commitInput(manager.getByLabel('Macro name', { exact: true }), 'Browser chain');
 		await expect(manager.locator('[data-macro-id]')).toHaveText(['Restoration', 'Fade ends', 'Untitled macro', 'Browser chain']);
+		await manager.getByRole('button', { name: 'Export macro', exact: true }).click();
 		const [download] = await Promise.all([
 			page.waitForEvent('download'),
-			manager.getByRole('button', { name: 'Export macro', exact: true }).click(),
+			page.getByRole('menuitem', { name: 'Audacity text macro (.txt)', exact: true }).click(),
 		]);
 		expect(download.suggestedFilename()).toBe('Browser-chain.txt');
 		const downloadPath = await download.path();

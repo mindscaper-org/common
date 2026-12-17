@@ -124,6 +124,8 @@ export const MACRO_NYQUIST_COPY_BY_LOCALE = Object.freeze({
 			macroEmptyHint: 'Add effects to define what this macro applies and in which order.',
 			importMacro: 'Import macro',
 			exportMacro: 'Export macro',
+			exportAudacityTextMacro: 'Audacity text macro (.txt)',
+			exportAudacity41Macro: 'Audacity 4.1 macro (.aumacro)',
 			runMacro: 'Run macro',
 			macroImported: 'Macro imported.',
 			macroExported: 'Macro exported.',

@@ -1,5 +1,4 @@
 import { fileValidationFailure } from '../../file-validation-failure.ts';
-import { audacityMacroFileLimitError } from '../../audacity-macro-parser-failure.ts';
 import { usePresentationFeedback, feedbackFailure, feedbackErrorParameter } from '../presentation-feedback.ts';
 import './AudioEditorMacroManagerDialog.css';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -8,7 +7,7 @@ import { DialogFooter } from '@soundscaper/design-system/Footer';
 import { Icon } from '@soundscaper/design-system/Icon';
 import { createEffectMacroStep, effectMacroStepTypes } from '../../effect-macro-steps.ts';
 import { isMacroCommandStep } from '../../macro-command-steps.ts';
-import { parseAudacityEffectMacro, serializeAudacityEffectMacro } from '../../effect-macros.js';
+import { prepareEffectMacroInterchangeDownload, readEffectMacroInterchangeFile } from './effect-macro-interchange-files.ts';
 import {
 	effectMacroMissingEmbeddedNoiseProfile,
 } from '../../effect-macro-templates.ts';
@@ -33,7 +32,6 @@ import { resolveSupportedEffectType, safeEffectLabel } from './effect-helpers.ts
 import { downloadTextFile, macroFileName } from './inspector-helpers.ts';
 import EditorControlLabel from '../EditorControlLabel.tsx';
 
-const MAX_MACRO_IMPORT_BYTES = 1024 * 1024;
 const EMPTY_EFFECTS = Object.freeze([]);
 const EMPTY_MACROS = Object.freeze([]);
 
@@ -337,18 +335,13 @@ export function AudioEditorMacroManagerDialog({
 		if (!file) return;
 		const operation = startOperation(activeImportRef);
 		try {
-			if (file.size > MAX_MACRO_IMPORT_BYTES) {
-				throw audacityMacroFileLimitError();
-			}
-			const parsed = parseAudacityEffectMacro(await file.text());
+			const parsed = await readEffectMacroInterchangeFile(file, publishedCopyFor(copy).untitledMacro);
 			if (!ownsOperation(activeImportRef, operation)) return;
-			if (!createMacro({
-				name: file.name.replace(/\.txt$/i, '').trim() || publishedCopyFor(copy).untitledMacro,
-				effects: [...parsed.effects],
-			})) return;
 			const warning = parsed.ignoredCommands.length
 				? [' ', { key: 'macroUnsupportedCommands', parameters: { commands: parsed.ignoredCommands.join(', ') } }]
 				: [];
+			if (!parsed.effects.length) { showMessage({ key: 'macroImportEmpty', append: warning }, 'error'); return; }
+			if (!createMacro({ name: parsed.name, effects: [...parsed.effects] })) return;
 			showMessage({ key: 'macroImported', append: warning }, parsed.ignoredCommands.length ? 'warning' : 'success');
 		} catch (cause) {
 			if (!ownsOperation(activeImportRef, operation)) return;
@@ -358,11 +351,12 @@ export function AudioEditorMacroManagerDialog({
 				: { key: 'macroImportFailed', parameters: { message: feedbackErrorParameter(cause) } }, 'error');
 		}
 	};
-	const exportMacro = async () => {
+	const exportMacro = async (audacity41 = false) => {
 		const operation = startOperation(activeExportRef);
 		try {
-			const encoded = serializeAudacityEffectMacro(effects);
-			const saved = await downloadTextFile(encoded, `${macroFileName(draft?.name || publishedCopyFor(copy).untitledMacro)}.txt`, fileService, 'macro');
+			const file = await prepareEffectMacroInterchangeDownload(draft?.name || publishedCopyFor(copy).untitledMacro, effects, audacity41);
+			if (!ownsOperation(activeExportRef, operation)) return;
+			const saved = await downloadTextFile(file.text, file.filename, fileService, 'macro');
 			if (!ownsOperation(activeExportRef, operation)) return;
 			if (saved?.cancelled) return;
 			showMessage({ key: 'macroExported' }, 'success');
@@ -456,7 +450,7 @@ export function AudioEditorMacroManagerDialog({
 						}}
 						onCreate={() => createMacro({ name: publishedCopyFor(copy).untitledMacro, effects: [] })}
 						onDelete={() => reportLibraryAction(deleteMacro)}
-						onExport={exportMacro}
+						onExport={() => { void exportMacro(); }} onExportAudacity41={() => { void exportMacro(true); }}
 						onImport={() => fileInputRef.current?.click()}
 					/>
 					<section className="audio-editor-macros-palette__detail">
@@ -499,7 +493,7 @@ export function AudioEditorMacroManagerDialog({
 						{missingEmbeddedNoiseProfile && <p className="audio-editor-panel-hint" data-macro-noise-profile-required>{templateCopy.profileRequired}</p>}
 						{message && <p className={`audio-editor-macros-palette__message audio-editor-macros-palette__message--${messageState}`} role={messageState === 'error' ? 'alert' : 'status'}>{message}</p>}
 					</section>
-					<input ref={fileInputRef} type="file" accept="text/plain,.txt" hidden data-macro-import-file onChange={(event) => { void importMacro(takeSelectedFile(event.currentTarget)); }} />
+					<input ref={fileInputRef} type="file" accept="text/plain,.txt,.aumacro" hidden data-macro-import-file onChange={(event) => { void importMacro(takeSelectedFile(event.currentTarget)); }} />
 					<input ref={scriptInputRef} type="file" accept={`application/json,${MACRO_SCRIPT_FILE_EXTENSION}`} hidden data-macro-script-import-file onChange={(event) => { void importScript(takeSelectedFile(event.currentTarget)); }} />
 				</section>
 			</AudioEditorDialogShell>

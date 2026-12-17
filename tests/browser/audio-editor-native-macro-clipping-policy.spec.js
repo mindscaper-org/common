@@ -23,11 +23,13 @@ for (const allowClipping of [false, true]) test(`authored Amplify macro keeps it
 	if (allowClipping) {
 		const downloading = page.waitForEvent('download');
 		await manager.getByRole('button', { name: 'Export macro', exact: true }).click();
+		await page.getByRole('menuitem', { name: 'Audacity text macro (.txt)', exact: true }).click();
 		const download = await downloading, text = Buffer.from(await downloadBytes(download)).toString('utf8'); await download.delete();
 		expect(text).toBe('Amplify:Ratio="1.9952623149688795"\n');
 	} else {
 		const downloads = []; page.on('download', download => downloads.push(download));
 		await manager.getByRole('button', { name: 'Export macro', exact: true }).click();
+		await page.getByRole('menuitem', { name: 'Audacity text macro (.txt)', exact: true }).click();
 		await expect(manager.getByRole('alert')).toContainText('Audacity Amplify macros cannot retain a no-clipping guard');
 		expect(downloads).toHaveLength(0);
 	}

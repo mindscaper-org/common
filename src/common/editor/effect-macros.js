@@ -463,7 +463,7 @@ export function normalizeNoiseReductionContext(value) {
 }
 
 
-function formatMacroLine(command, parameters) {
+export function formatMacroLine(command, parameters) {
 	const suffix = parameters.map(([name, value]) => `${name}=${quoteMacroValue(value)}`).join(' ');
 	const line = `${command}:${suffix}`;
 	if (line.length > MAX_MACRO_LINE_CODE_UNITS) throw new RangeError('An effect macro line is too large.');
@@ -474,6 +474,7 @@ function quoteMacroValue(value) {
 	return `"${String(value)
 		.replace(/\\/g, '\\\\')
 		.replace(/"/g, '\\"')
+		.replace(/\r\n?/g, '\\n')
 		.replace(/\n/g, '\\n')}"`;
 }
 

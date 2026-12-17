@@ -24,11 +24,13 @@ for (const dryGainDb of [12, 10]) test(`authored Reverb keeps local gain and nat
 	if (dryGainDb > 10) {
 		const downloads = []; page.on('download', download => downloads.push(download));
 		await manager.getByRole('button', { name: 'Export macro', exact: true }).click();
+		await page.getByRole('menuitem', { name: 'Audacity text macro (.txt)', exact: true }).click();
 		await expect(manager.getByRole('alert')).toContainText('WetGain / DryGain (dB) must be between -20 and 10.');
 		expect(downloads).toHaveLength(0);
 	} else {
 		const downloading = page.waitForEvent('download');
 		await manager.getByRole('button', { name: 'Export macro', exact: true }).click();
+		await page.getByRole('menuitem', { name: 'Audacity text macro (.txt)', exact: true }).click();
 		const download = await downloading, text = Buffer.from(await downloadBytes(download)).toString('utf8');
 		await download.delete();
 		expect(text).toContain('DryGain="10"');

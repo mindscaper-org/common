@@ -114,6 +114,10 @@ const MACRO_PROGRAM_SAVE = Object.freeze({
 	defaultExtension: 'soundscapemacro',
 	filters: [{ name: 'Soundscaper macro program', extensions: ['soundscapemacro'] }],
 });
+const AUDACITY_41_MACRO_SAVE = Object.freeze({
+	defaultExtension: 'aumacro',
+	filters: [{ name: 'Audacity 4.1 macro', extensions: ['aumacro'] }],
+});
 
 const SAVE_PURPOSES = Object.freeze({
 	project: Object.freeze({
@@ -321,8 +325,10 @@ export function validateSaveChoice(value) {
 	if (!Object.hasOwn(SAVE_PURPOSES, purpose)) throw new TypeError('Unsupported save purpose');
 	const purposeDefinition = SAVE_PURPOSES[purpose];
 	const suggestedName = sanitizeSuggestedName(value?.suggestedName, `untitled.${purposeDefinition.defaultExtension}`);
-	const definition = purpose === 'macro' && extname(suggestedName).toLowerCase() === '.soundscapemacro'
-		? MACRO_PROGRAM_SAVE : purposeDefinition;
+	const extension = extname(suggestedName).toLowerCase();
+	const definition = purpose !== 'macro' ? purposeDefinition
+		: extension === '.soundscapemacro' ? MACRO_PROGRAM_SAVE
+			: extension === '.aumacro' ? AUDACITY_41_MACRO_SAVE : purposeDefinition;
 	return {
 		purpose,
 		suggestedName: ensureExtension(suggestedName, definition.defaultExtension),

@@ -8,6 +8,8 @@ import {
 	closeDialog,
 	collectClientErrors,
 	commitInput,
+	disableNativeSavePicker,
+	downloadBytes,
 	registerAudioEditorHooks,
 	waitForEditor,
 } from './audio-editor-test-helpers.js';
@@ -40,6 +42,33 @@ function macrosPaletteStyleLoaded(page) {
 }
 
 test.describe('macro manager libraries', () => {
+	test('imports and exports Audacity 4.1 macros through the library', async ({ page }) => {
+		await disableNativeSavePicker(page);
+		const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
+		const manager = await openManager(page, editor);
+		const nativeStep = { command: 'command://trackedit/select-all', params: {} };
+		const choosing = page.waitForEvent('filechooser');
+		await manager.getByRole('button', { name: 'Import macro', exact: true }).click();
+		await (await choosing).setFiles({
+			name: 'from-audacity.aumacro', mimeType: 'application/json',
+			buffer: Buffer.from(JSON.stringify({
+				metadata: { fileVersion: '1.0' }, name: 'Editorial pass',
+				steps: [nativeStep, { macro: 'Other macro' }],
+			})),
+		});
+		await expect(manager.getByLabel('Macro name', { exact: true })).toHaveValue('Editorial pass');
+		await expect(manager).toContainText('Other macro');
+		await manager.getByRole('button', { name: 'Export macro', exact: true }).click();
+		const downloading = page.waitForEvent('download');
+		await page.getByRole('menuitem', { name: 'Audacity 4.1 macro (.aumacro)', exact: true }).click();
+		const file = await downloading;
+		expect(file.suggestedFilename()).toBe('Editorial-pass.aumacro');
+		expect(JSON.parse(Buffer.from(await downloadBytes(file)).toString('utf8'))).toEqual({
+			metadata: { fileVersion: '1.0' }, name: 'Editorial pass', steps: [nativeStep],
+		});
+		await file.delete();
+	});
+
 	test('loads its layout styles when the menu opens the dialog', async ({ page }) => {
 		const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
 		expect(await macrosPaletteStyleLoaded(page)).toBe(false);

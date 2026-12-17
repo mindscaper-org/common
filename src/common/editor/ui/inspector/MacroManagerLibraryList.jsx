@@ -19,6 +19,7 @@ export default function MacroManagerLibraryList({
 	onCreate,
 	onDelete,
 	onExport,
+	onExportAudacity41,
 	onImport,
 }) {
 	return (
@@ -29,6 +30,7 @@ export default function MacroManagerLibraryList({
 					labels={{ create: copy.newMacro, import: copy.importMacro, export: copy.exportMacro, delete: copy.deleteMacro }}
 					selectedId={selectedId}
 					exportDisabled={exportDisabled}
+					exportFormats={{ legacy: copy.exportAudacityTextMacro, audacity41: copy.exportAudacity41Macro, onAudacity41: onExportAudacity41 }}
 					onCreate={onCreate} onImport={onImport} onExport={onExport} onDelete={onDelete}
 				/>
 			</header>
