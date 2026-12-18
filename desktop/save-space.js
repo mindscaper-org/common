@@ -2,6 +2,7 @@
 
 import { lstat, readlink } from 'node:fs/promises';
 import { basename, isAbsolute } from 'node:path';
+import { restorePublishedFileMode } from './save-publication-mode.js';
 
 export const SPACE_EXHAUSTED_MESSAGE = 'The save destination ran out of space; the staged file was discarded';
 
@@ -37,6 +38,20 @@ export function canTrackTemporarySaveFile(handle) {
 
 export async function assertTemporarySaveFileCurrent(path, identity) {
 	if (!await sameSaveFile(path, identity)) throw new Error('The temporary save file changed before publication');
+}
+
+/** Publish only while the allocated stage and destination still match the approved save. */
+export async function publishStagedSave(session, rename, closeStage) {
+	const { handle, targetPath, temporaryPath } = session;
+	await handle.sync();
+	await restorePublishedFileMode(handle, targetPath);
+	const tracked = canTrackTemporarySaveFile(handle);
+	const identity = tracked || session.afterCommit ? await handle.stat({ bigint: true }) : null;
+	if (!tracked) await closeStage();
+	await session.beforeCommit?.();
+	if (tracked) await assertTemporarySaveFileCurrent(temporaryPath, identity);
+	if (session.publish) await session.publish(temporaryPath); else await rename(temporaryPath, targetPath);
+	return identity;
 }
 
 /** Resolve the owned stage while its descriptor still pins the inode. */

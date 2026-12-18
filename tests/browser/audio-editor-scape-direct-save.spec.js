@@ -127,6 +127,47 @@ test.describe('direct Scape save publication', () => {
 		expect((await readFile(await download.path())).subarray(0, 4)).toEqual(Buffer.from([0x50, 0x4b, 3, 4]));
 	});
 
+	test('acknowledges a desktop save that requires a new destination next time', async ({ page }) => {
+		await page.addInitScript(() => {
+			const state = { picks: 0, overwrites: 0, remembered: [], publications: [] };
+			let bytes = [];
+			globalThis.__scapeSaveReceipt = state;
+			globalThis.soundscaperDesktop = { v1: {
+				chooseSaveTarget: async () => {
+					state.picks += 1;
+					return { id: 'a'.repeat(48), name: 'published.sscape', originalFile: { id: 'b'.repeat(48), name: 'published.sscape' } };
+				},
+				prepareOriginalOverwrite: async () => { state.overwrites += 1; return null; },
+				restoreProjectFile: async () => null,
+				rememberProjectFile: async ({ originalId }) => { state.remembered.push(originalId); },
+				releaseSaveTarget: async () => true,
+				abortWrite: async () => true,
+				beginWrite: async () => { bytes = []; return { writeId: 'c'.repeat(48), chunkSize: 1024 * 1024 }; },
+				writeChunk: async ({ bytes: chunk }) => {
+					for (const byte of chunk) bytes.push(byte);
+					return { nextOffset: bytes.length };
+				},
+				finishWrite: async () => {
+					state.publications.push(bytes.slice(0, 4));
+					return { byteLength: bytes.length, originalFile: null };
+				},
+			} };
+		});
+		const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
+		for (const expected of [1, 2]) {
+			await chooseNestedCommandAction(page, editor, 'Tracks', ['Add new track', 'Audio track']);
+			await chooseFileAction(page, editor, 'Save project');
+			await expect.poll(() => page.evaluate(() => globalThis.__scapeSaveReceipt.publications.length)).toBe(expected);
+			await expect(editor.locator('[data-save-state]')).toHaveAttribute('data-state', 'saved');
+		}
+		expect(await page.evaluate(() => globalThis.__scapeSaveReceipt)).toEqual({
+			picks: 2,
+			overwrites: 0,
+			remembered: [null, null],
+			publications: [[0x50, 0x4b, 3, 4], [0x50, 0x4b, 3, 4]],
+		});
+	});
+
 	test('retains the bounded browser-download fallback when File System Access is unavailable', async ({ page }) => {
 		const errors = collectClientErrors(page);
 		const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });

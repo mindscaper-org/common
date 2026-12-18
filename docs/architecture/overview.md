@@ -258,8 +258,10 @@ fingerprint with the last successfully published file, independently of
 the library's dirty state. Desktop retains opaque original-file capabilities
 and persists path/identity associations exclusively in main; renderer restart
 restores permission only if the exact original remains current. File writes
-use the existing atomic publisher and refresh permission after commit. Browser
-file handles require granted write permission; download-only contexts retain
+use the existing atomic publisher and refresh permission after commit. A
+completed publication advances the file fingerprint even if the permission
+refresh fails. The next explicit save then asks for a destination. Browser
+file handles require granted write permission. Download-only contexts retain
 internal saves and offer an explicit export.
 Collision and recovery copies choose their own destination when first saved.
 Desktop Open Recent reopens Scape files using main-owned opaque references in

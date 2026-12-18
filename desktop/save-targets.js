@@ -10,10 +10,9 @@ import {
 	MAX_SAVE_SESSIONS,
 	MAX_SAVE_TARGETS,
 } from './constants.js';
-import { restorePublishedFileMode } from './save-publication-mode.js';
 import {
 	SPACE_EXHAUSTED_MESSAGE, commitFailureMessage, isSpaceExhaustedError,
-	assertTemporarySaveFileCurrent, canTrackTemporarySaveFile, cleanupTemporarySaveFile,
+	publishStagedSave, cleanupTemporarySaveFile,
 	createSaveDiskAdmission, boundedSaveCapacity as boundedLimit,
 	requireSaveOwner as requireOwner, saveBinaryBuffer as toBuffer,
 } from './save-space.js';
@@ -362,26 +361,22 @@ export class AtomicSaveManager {
 			throw new Error('Save ended before the declared size was written');
 		}
 		this.#sessions.delete(session.id);
-		const trackStage = canTrackTemporarySaveFile(session.handle);
 		let handleClosed = false;
-		let committed = false;
+		const closeStage = async () => { await session.handle.close(); handleClosed = true; };
+		let published;
 		try {
-			await session.handle.sync();
-			await restorePublishedFileMode(session.handle, session.targetPath);
-			const published = trackStage || session.afterCommit ? await session.handle.stat({ bigint: true }) : null;
-			if (!trackStage) { await session.handle.close(); handleClosed = true; }
-			await session.beforeCommit?.();
-			if (trackStage) await assertTemporarySaveFileCurrent(session.temporaryPath, published);
-			if (session.publish) await session.publish(session.temporaryPath); else await this.#rename(session.temporaryPath, session.targetPath);
-			committed = true;
-			if (trackStage) { await session.handle.close(); handleClosed = true; }
-			await session.afterCommit?.(published);
-			this.#releaseReservation(session.reservation);
-			return Object.freeze({ byteLength: session.reservation.written });
+			published = await publishStagedSave(session, (stage, target) => this.#rename(stage, target), closeStage);
 		} catch (error) {
-			await this.#cleanupSession(session, { closeHandle: !handleClosed, removeTemporary: !committed });
+			await this.#cleanupSession(session, { closeHandle: !handleClosed });
 			throw new Error(commitFailureMessage(error), { cause: error });
 		}
+		try { if (!handleClosed) await closeStage(); }
+		catch { /* Cleanup retries the close and records any persistent error. */ }
+		let originalFileRetained;
+		try { originalFileRetained = await session.afterCommit?.(published) !== false; }
+		catch { originalFileRetained = false; }
+		await this.#cleanupSession(session, { closeHandle: !handleClosed, removeTemporary: false });
+		return Object.freeze({ byteLength: session.reservation.written, ...(originalFileRetained ? {} : { originalFile: null }) });
 	}
 
 	abort(writeId, { owner } = {}) {

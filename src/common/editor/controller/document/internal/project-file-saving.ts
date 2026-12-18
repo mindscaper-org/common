@@ -79,9 +79,10 @@ export function createProjectFileSaving<Project extends FileSavingProject>(d: De
 	}
 	async function saved(project: Project, target: ProjectFileTarget, baseline = fingerprint(project)): Promise<void> {
 		const previous = entries.get(project.id);
-		entries.set(project.id, { ...previous, ...target, baseline });
+		const entry = { ...previous, ...target, baseline };
+		entries.set(project.id, entry);
 		await remember(project.id);
-		if (previous?.originalFile && target.originalFile && previous.originalFile.id !== target.originalFile.id) await d.release?.(previous.originalFile);
+		if (previous?.originalFile && previous.originalFile.id !== entry.originalFile?.id) await d.release?.(previous.originalFile);
 	}
 	async function remember(id: string): Promise<void> {
 		const entry = entries.get(id);

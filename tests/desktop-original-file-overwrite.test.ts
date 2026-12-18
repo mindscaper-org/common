@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { chmod, mkdtemp, readFile, readdir, rename, rm, symlink, utimes, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
 import { ReadCapabilityStore } from '../desktop/file-capabilities.js';
@@ -18,7 +18,9 @@ import { acceptsFile } from '../desktop/validation.js';
 const OWNER = Object.freeze({ renderer: 'current' });
 const OTHER_OWNER = Object.freeze({ renderer: 'other' });
 
-async function fixture(context: TestContext, extension = 'wav', saveOptions: { renameImpl?: typeof rename } = {}) {
+async function fixture(context: TestContext, extension = 'wav', saveOptions: {
+	renameImpl?: (from: string, to: string) => Promise<void>;
+} = {}) {
 	const root = await mkdtemp(join(tmpdir(), 'scape-original-overwrite-'));
 	context.after(() => rm(root, { recursive: true, force: true }));
 	const path = join(root, `original.${extension}`);
@@ -136,10 +138,26 @@ test('a same-size external edit immediately after publication retires repeat ove
 	} });
 	await entry.reads.release(entry.descriptor.id, { owner: OWNER });
 	const session = await entry.stage('replacement bytes');
-	await entry.saves.finish(session.writeId, { owner: OWNER });
+	assert.deepEqual(await entry.saves.finish(session.writeId, { owner: OWNER }), { byteLength: 17, originalFile: null });
 	assert.equal(await readFile(entry.path, 'utf8'), 'changed elsewhere');
 	assert.ok(entry.descriptor.originalFile);
 	await assert.rejects(entry.originals.prepare(entry.descriptor.originalFile.id, { owner: OWNER }), /unavailable/iu);
+});
+
+test('an externally moved project save acknowledges publication without granting repeat writes', async context => {
+	const movedName = 'moved.sscape';
+	const entry = await fixture(context, 'sscape', { renameImpl: async (from, to) => {
+		await rename(from, to);
+		await rename(to, join(dirname(to), movedName));
+	} });
+	const target = await entry.originals.registerProjectSave(join(entry.root, 'picked.sscape'), { owner: OWNER });
+	const bytes = new TextEncoder().encode('published project');
+	const { writeId } = await entry.saves.begin({ targetId: target.id, size: bytes.byteLength, owner: OWNER });
+	await entry.saves.writeChunk({ writeId, offset: 0, bytes, owner: OWNER });
+
+	assert.deepEqual(await entry.saves.finish(writeId, { owner: OWNER }), { byteLength: bytes.byteLength, originalFile: null });
+	assert.equal(await readFile(join(entry.root, movedName), 'utf8'), 'published project');
+	assert.equal(await entry.originals.prepare(target.originalFile.id, { owner: OWNER, allowProjectSavePicker: true }), null);
 });
 
 test('native import IPC grants original authority and releases it through owner-scoped endpoints', async (context) => {

@@ -53,7 +53,7 @@ for (const outcome of ['finish', 'abort', 'revoke'] as const) {
 		});
 }
 
-test('a failed post-publication refresh preserves the saved file and a reused staging name', async context => {
+test('a failed post-publication refresh acknowledges the saved file without retaining its grant', async context => {
 	const root = await mkdtemp(join(tmpdir(), 'scape-save-stage-published-'));
 	const targets = new SaveTargetStore();
 	const manager = createManager({ targets });
@@ -70,7 +70,7 @@ test('a failed post-publication refresh preserves the saved file and a reused st
 	const { writeId } = await manager.begin({ owner: TEST_OWNER, targetId: target.id, size: 3 });
 	const stagePath = join(root, `.${writeId}.soundscaper-part`);
 	await manager.writeChunk({ owner: TEST_OWNER, writeId, offset: 0, bytes: Uint8Array.of(10, 20, 30) });
-	await assert.rejects(manager.finish(writeId, { owner: TEST_OWNER }), /commit the saved file/iu);
+	assert.deepEqual(await manager.finish(writeId, { owner: TEST_OWNER }), { byteLength: 3, originalFile: null });
 	assert.deepEqual(await readFile(destination), Buffer.from([10, 20, 30]));
 	assert.equal(await readFile(stagePath, 'utf8'), 'new independent staging file');
 });

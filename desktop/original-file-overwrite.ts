@@ -20,7 +20,7 @@ type TargetStore = {
 	registerPath(path: string, options: {
 		owner: Owner; purpose: string;
 		beforeCommit(): Promise<void>;
-		afterCommit?(published: Identity): Promise<void>;
+		afterCommit?(published: Identity): Promise<void | false>;
 	}): OriginalFile;
 };
 interface Options {
@@ -135,6 +135,7 @@ export class OriginalFileOverwriteStore {
 				} catch {
 					// Publication succeeded; retire repeat permission if it cannot be refreshed.
 					this.#entries.delete(entry.id);
+					return false;
 				}
 			},
 		});

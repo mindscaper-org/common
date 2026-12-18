@@ -2,14 +2,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createProjectFileSaving } from '../src/common/editor/controller/document/internal/project-file-saving.ts';
-import type { ProjectFileReference } from '../src/common/editor/file-save-stream.ts';
+import type { ProjectFileReference, ProjectFileTarget } from '../src/common/editor/file-save-stream.ts';
 import { deferred, settle } from './helpers/async-test-control.ts';
 
 type Project = { id: string; title: string; revision: number; tracks: unknown[]; clips?: unknown[] };
 function fixture(
 	desktop = true,
 	restore?: (id: string) => Promise<Readonly<{ originalFile: ProjectFileReference; baseline: string }> | null>,
-	remember?: (id: string, target: Readonly<{ originalFile?: ProjectFileReference }>, baseline: string) => Promise<void> | void,
+	remember?: (id: string, target: ProjectFileTarget, baseline: string) => Promise<void> | void,
 	acquireInactiveWrite?: (id: string) => Promise<Readonly<{ readOnly: boolean; release(): void }> | null>,
 ) {
 	let current: Project = { id: 'a', title: 'A', revision: 0, tracks: [] };
@@ -257,6 +257,21 @@ test('an older Save As cannot restore its destination after a newer Save As comp
 		await first;
 	}
 	assert.deepEqual(associations, ['second']);
+});
+
+test('a published save with no renewed grant records the file baseline and offers a new destination next time', async () => {
+	const associations: Array<string | null> = [];
+	const f = fixture(true, undefined, (_id, target) => { associations.push(target.originalFile?.id ?? null); });
+	await f.service.opened(f.getProject(), { originalFile: { id: 'old', name: 'Old.sscape' } });
+	f.edit();
+	await f.service.saved(f.getProject(), { originalFile: null });
+	assert.equal(await f.service.hasChanges(f.getProject()), false);
+	assert.equal(await f.service.hasCurrentScapeFile(), false);
+	assert.deepEqual(f.releasedOriginals, ['old']);
+	assert.deepEqual(associations, ['old', null]);
+	f.edit();
+	assert.equal(await f.service.save(), true);
+	assert.deepEqual(f.writes, [undefined]);
 });
 
 test('canceling a close does not undo an unrelated project switch during its flush', async () => {

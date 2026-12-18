@@ -28,7 +28,7 @@ interface DesktopSaveBridge {
 		writeId: string;
 		bytes: Uint8Array;
 	}>): PromiseLike<Readonly<{ byteLength?: unknown }>>;
-	finishWrite(writeId: string): PromiseLike<Readonly<{ byteLength?: unknown }>>;
+	finishWrite(writeId: string): PromiseLike<Readonly<{ byteLength?: unknown; originalFile?: null }>>;
 	abortWrite?(writeId: string): PromiseLike<unknown> | unknown;
 }
 
@@ -56,7 +56,7 @@ interface DirectSaveBackend {
 	readonly maximumChunkBytes: number;
 	write(bytes: Uint8Array, offset: number): Promise<void>;
 	patchFinalPrefix?(bytes: Uint8Array): Promise<void>;
-	commit(byteLength: number): Promise<void>;
+	commit(byteLength: number): Promise<void | Readonly<{ originalFile: null }>>;
 	abort(reason?: unknown): Promise<void>;
 }
 
@@ -142,6 +142,7 @@ export function createDesktopPreparedSave(options: Readonly<{
 					if (Number(result?.byteLength) !== byteLength) {
 						throw new Error('The desktop save completed with an unexpected size.');
 					}
+					if (result.originalFile === null) return { originalFile: null };
 				},
 				async abort() {
 					await Promise.resolve(bridge.abortWrite?.(writeId));
@@ -329,11 +330,12 @@ function createPreparedDirectSave(options: Readonly<{
 				throw new Error('The direct-save final prefix was not patched.');
 			}
 			detachAbort();
-			await backend!.commit(byteLength);
+			const receipt = await backend!.commit(byteLength);
 			committed = Object.freeze({
 				method: options.method,
 				fileName: options.fileName,
 				size: byteLength,
+				...(receipt ?? {}),
 			});
 			return committed;
 		} catch (error) {
@@ -444,7 +446,7 @@ function throwIfAborted(signal?: AbortSignal): void {
 
 
 export interface ProjectFileReference { readonly id: string; readonly name: string }
-export type ProjectFileTarget = Readonly<{ originalFile?: ProjectFileReference; fileHandle?: unknown }>;
+export type ProjectFileTarget = Readonly<{ originalFile?: ProjectFileReference | null; fileHandle?: unknown }>;
 const browserHandles = new WeakMap<object, unknown>();
 
 export function rememberBrowserProjectHandle(file: object, handle: unknown): void { browserHandles.set(file, handle); }
@@ -459,5 +461,5 @@ export function withProjectFileTarget<Prepared extends { commit(): PromiseLike<R
 	const value = target as { originalFile?: ProjectFileReference; createWritable?: unknown };
 	const reference: ProjectFileTarget = value.originalFile ? { originalFile: value.originalFile }
 		: typeof value.createWritable === 'function' ? { fileHandle: target } : {};
-	return Object.assign({}, prepared, { commit: async () => ({ ...await prepared.commit(), ...reference }) });
+	return Object.assign({}, prepared, { commit: async () => ({ ...reference, ...await prepared.commit() }) });
 }

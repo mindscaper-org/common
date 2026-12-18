@@ -356,7 +356,8 @@ export function createAudioEditorFileService(options = {}) {
 			const result = await saveBridge.finishWrite(session.writeId);
 			if (Number(result?.byteLength) !== blob.size) throw new Error('The desktop save completed with an unexpected size.');
 			onProgress?.(1);
-			return { method: 'desktop', fileName: saveTarget.name || fileName, size: blob.size };
+			return { method: 'desktop', fileName: saveTarget.name || fileName, size: blob.size,
+				...(result.originalFile === null ? { originalFile: null } : {}) };
 		} catch (error) {
 			await Promise.resolve(saveBridge.abortWrite?.(session.writeId)).catch(() => undefined);
 			throw error;

@@ -130,3 +130,24 @@ test('saved file status uses the name the user selected in the save picker', asy
 	} });
 	assert.equal(saved.fileName, 'my-master.wav');
 });
+
+test('an acknowledged desktop save can retire its original reference without aborting the output', async () => {
+	let aborts = 0;
+	const target = { id: 'output', name: 'project.sscape', originalFile: { id: 'proposed', name: 'project.sscape' } };
+	const service = createAudioEditorFileService({ bridge: {
+		async beginWrite() { return { writeId: 'staged' }; },
+		async writeChunk({ offset, bytes }: { offset: number; bytes: Uint8Array }) { return { nextOffset: offset + bytes.length }; },
+		async finishWrite() { return { byteLength: 3, originalFile: null }; },
+		async abortWrite() { aborts++; },
+	} });
+	const prepared = await service.prepareSave({ target });
+	assert.equal(prepared.mode, 'stream');
+	const writer = (await prepared.createWritable(3, 'exact')).getWriter();
+	await writer.write(Uint8Array.of(1, 2, 3));
+	await writer.close();
+	const saved = await prepared.commit();
+	assert.deepEqual(saved, { method: 'desktop', fileName: 'project.sscape', size: 3, originalFile: null });
+	assert.equal(aborts, 0);
+	const blobSaved = await service.saveFile({ target, bytes: Uint8Array.of(1, 2, 3) });
+	assert.deepEqual(blobSaved, saved);
+});
