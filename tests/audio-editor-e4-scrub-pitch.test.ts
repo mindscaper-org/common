@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { createAudioWarpClipAuthority } from '../src/common/editor/audio-warp-clip-authority.ts';
 import { createAudioEditorEngine } from '../src/common/editor/engine.js';
 import { applyEditorCommand } from '../src/common/editor/commands.js';
 import { normalizeStaffPadRenderRequest } from '../src/common/editor/staffpad/parameters.js';
@@ -41,4 +42,30 @@ test('the public scrub action acquires independent pitch before scheduling its f
 	assert.ok(Math.abs(crossings * scheduled.buffer.sampleRate / 12000 - 2000) < 8, 'scrub must audition the pitched PCM');
 	assert.equal(renders.length, 1);
 	controller.actions.transport.endScrub();
+});
+
+test('an authored warp remains navigable when the engine lacks realtime warp acceleration', async context => {
+	const pcm = new Float32Array(24_000).fill(.25);
+	const { project, store } = await createTwoTrackFixture('warped-scrub', new Map([['main', pcm]]), 48_000);
+	const mapped = applyEditorCommand(project, { type: 'audio-warp/set', clipId: 'main-clip',
+		expectedClipAuthority: createAudioWarpClipAuthority(project, 'main-clip'), warpMap: {
+		feature: 'audio-warp', points: [
+			{ outer: 0, source: 0, mode: 'forward' },
+			{ outer: 12_000, source: 9_000, mode: 'forward' },
+			{ outer: 24_000, source: 24_000, mode: 'forward' },
+		],
+	} });
+	const device = new MockAudioContext({ sampleRate: 48_000 });
+	const engine = createAudioEditorEngine({ audioContextFactory: () => device as unknown as AudioContext,
+		audioWarpRealtimeAcceleration: false, offlineAudioContextFactory: null,
+		softwareRenderer() { throw new Error('Cursor movement does not need a render'); } });
+	context.after(async () => { await engine.dispose(); await store.close(); });
+	engine.loadProject(mapped);
+	assert.equal(engine.getAudioWarpRenderStatus().path, 'exact-offline');
+	assert.equal(await engine.scrub(6000), 6000);
+	assert.equal(await engine.scrub(12_000), 12_000);
+	assert.equal(engine.getPositionFrames(), 12_000);
+	assert.equal(engine.getState().state, 'paused');
+	assert.equal(device.bufferSources.length, 0);
+	assert.equal(engine.endScrub(), 12_000);
 });

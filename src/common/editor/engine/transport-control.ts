@@ -329,6 +329,8 @@ async scrub(frame, { durationMs = DEFAULT_SCRUB_FRAME_MS } = {}) {
 		this.positionFrame = nextFrame;
 		this[ENGINE_SET_STATE]('paused');
 		this[ENGINE_EMIT_POSITION]();
+		// Keep the cursor interactive when the authored map cannot be auditioned in realtime.
+		if (!this.audioWarpRealtimeAcceleration && projectHasAuthoredAudioWarp(this.project)) return this.positionFrame;
 
 		const now = this.monotonicNow ? this.monotonicNow() : monotonicMilliseconds();
 		if (now < this.scrubNextAt || nextFrame >= this.playbackDurationFrames) return this.positionFrame;
@@ -336,10 +338,7 @@ async scrub(frame, { durationMs = DEFAULT_SCRUB_FRAME_MS } = {}) {
 		const generation = ++this.scrubGeneration;
 		this[ENGINE_HALT_GRAPH]();
 		const context = await this.getAudioContext();
-		if (projectHasAuthoredAudioWarp(this.project)
-			&& this.getAudioWarpRenderStatus().path === 'exact-offline') {
-			throw new Error('Audio warp scrub preview requires realtime warp acceleration.');
-		}
+		if (!this.scrubbing || generation !== this.scrubGeneration || !this.project) return this.positionFrame;
 		await ensureProjectWorklets(context, this.project);
 		if (!this.scrubbing || generation !== this.scrubGeneration || !this.project) return this.positionFrame;
 
