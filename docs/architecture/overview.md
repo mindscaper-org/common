@@ -392,9 +392,10 @@ rules out a checkpoint beyond it. The assessment and import report disclose
 the damaged tail. A verified recovered commit can be saved as a native copy.
 SHM is rebuilt in scratch. Original identities are rechecked before admission,
 and the selected capability owns scratch cleanup through release and renderer
-revocation. Recovery save targets refuse the original input path and hard-link
-aliases. Browsers continue to accept a single project file without companion
-discovery.
+revocation. A response that ends before its validated range is complete retries
+the same bounded read. Recovery save targets refuse the original input path and
+hard-link aliases. Browsers continue to accept a single project file without
+companion discovery.
 
 Legacy Audacity `.aup` Open admits `.au` blocks and external WAV or AIFF PCM
 from the selected companion folder. Import can also receive the project and

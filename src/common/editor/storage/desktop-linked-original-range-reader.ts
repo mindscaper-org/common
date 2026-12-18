@@ -117,7 +117,7 @@ async function readDesktopRangeAttempt(
 			if (result.value.byteLength > 0) progress?.();
 		}
 		if (received !== request.length) {
-			throw new Error(`Desktop ${label} range read returned too few body bytes.`);
+			throw new SourceReadConnectionError(undefined, `Desktop ${label} range read returned too few body bytes.`);
 		}
 		throwIfAborted(request.signal, `Desktop ${label} range read cancelled.`);
 		return bytes;

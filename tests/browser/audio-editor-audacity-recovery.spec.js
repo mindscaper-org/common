@@ -79,11 +79,14 @@ test('desktop Audacity recovery reports omitted WAL edits before saving or openi
 		const prelude = `
 			const savedCommit = Uint8Array.from(atob(${JSON.stringify(Buffer.from(bytes).toString('base64'))}), c => c.charCodeAt(0));
 			const fetchOther = globalThis.fetch.bind(globalThis);
+			let endFirstResponseEarly = true;
 			globalThis.fetch = async (input, init) => {
 				if (input !== ${JSON.stringify(url)}) return fetchOther(input, init);
 				const [, start, end] = /^bytes=(\\d+)-(\\d+)$/.exec(new Headers(init.headers).get('Range'));
 				const body = savedCommit.slice(Number(start), Number(end) + 1);
-				return new Response(body, { status: 206, headers: {
+				const responseBody = endFirstResponseEarly ? body.subarray(0, -1) : body;
+				endFirstResponseEarly = false;
+				return new Response(responseBody, { status: 206, headers: {
 					'Content-Type': ${JSON.stringify(mimeType)}, 'Content-Length': body.length, 'Accept-Ranges': 'bytes',
 					'Content-Range': 'bytes ' + start + '-' + end + '/' + savedCommit.length,
 				} });
