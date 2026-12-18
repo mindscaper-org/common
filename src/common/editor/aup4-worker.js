@@ -23,10 +23,10 @@ import { createAup4DatabaseAdapter } from './aup4-database-sql.js';
 import { nativeCloudManifest, nativeCloudPcm } from './audiocom-native-project-database.ts';
 import { Aup4WorkerRequestState } from './aup4-worker-request-state.ts';
 import { createAup4DesktopRangeFile } from './aup4-worker-desktop-range-file.ts';
+import { stageAudacityImportInPool } from './aup4-worker-import-storage.ts';
 import { createAup4SnapshotWrites } from './aup4-worker-snapshot.js';
 import {
 	WORKER_VALIDATION_OPTIONS,
-	aup4PoolImportFailure,
 	mergeCompatibilityReports,
 	normalizeProjectId,
 	operationError,
@@ -40,7 +40,6 @@ import {
 const DATABASE_DIRECTORY = 'kw-media/audio-editor/aup4';
 const VFS_NAME = 'kw-media-aup4';
 const INITIAL_POOL_CAPACITY = 12;
-const IMPORT_CHUNK_BYTES = 1024 * 1024;
 // Editing import reads PCM ranges directly and builds its own waveform previews.
 const IMPORT_VALIDATION_OPTIONS = {
 	...WORKER_VALIDATION_OPTIONS,
@@ -212,6 +211,7 @@ async function openFile(args, context) {
 	const sqlite = await initializeSqlite();
 	const pool = args.transient === true ? null : await initializePool();
 	const limit = portableLimit(args, Boolean(pool));
+	const memoryLimit = pool ? portableLimit({ ...args, fileSizeWarningApproved: false }, false) : limit;
 	const availableQuota = storageAvailable(args);
 	if (availableQuota != null && file.size > availableQuota) throw operationError(
 		'The Audacity project file is larger than the browser storage currently available.',
@@ -230,27 +230,8 @@ async function openFile(args, context) {
 	await closeProject(projectId);
 	context.progress(0, 'importing');
 	let entry;
-	if (pool) {
-		const path = projectPath(projectId);
-		let offset = 0;
-		try {
-			try { pool.unlink(path); } catch { /* There may be no prior pool file. */ }
-			await pool.importDb(path, async () => {
-				context.checkCancelled();
-				if (offset >= file.size) return undefined;
-				const end = Math.min(file.size, offset + IMPORT_CHUNK_BYTES);
-				const chunk = new Uint8Array(await file.slice(offset, end).arrayBuffer());
-				context.checkCancelled();
-				offset = end;
-				context.progress(file.size ? offset / file.size : 1, 'importing');
-				return chunk;
-			});
-			context.checkCancelled();
-		} catch (error) {
-			try { pool.unlink(path); } catch { /* Preserve the import/cancellation error. */ }
-			context.checkCancelled();
-			throw aup4PoolImportFailure(error, { size: file.size, memoryLimit: portableLimit(args, false) });
-		}
+	const path = projectPath(projectId);
+	if (pool && await stageAudacityImportInPool(pool, path, file, memoryLimit, context)) {
 		try { entry = openDatabase(sqlite, pool, projectId); }
 		catch (error) {
 			try { pool.unlink(path); } catch { /* Preserve the database error. */ }
@@ -278,7 +259,7 @@ async function openFile(args, context) {
 			: migration.validation;
 		entry.recoveredImportValidation = recovered ? validation : null;
 		entry.recoveryRead = recovery?.readSamples ?? null;
-		entry.portableLimit = limit;
+		entry.portableLimit = entry.pool ? limit : memoryLimit;
 		entry.openedSize = file.size;
 		entry.readOnly = Boolean(validation.readOnly);
 		projects.set(projectId, entry);
@@ -292,7 +273,7 @@ async function openFile(args, context) {
 		return { ...projectDescriptor(entry), validation: portable };
 	} catch (error) {
 		entry.database.close();
-		if (pool) pool.unlink(entry.path);
+		if (entry.pool) entry.pool.unlink(entry.path);
 		throw error;
 	}
 }

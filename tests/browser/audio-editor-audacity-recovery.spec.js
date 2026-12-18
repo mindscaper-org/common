@@ -114,6 +114,43 @@ test.afterEach(async ({ page }, testInfo) => {
 	await attachRecoveryWorkerDiagnostics(page, testInfo);
 });
 
+test('File Open keeps an Audacity project editable after its temporary OPFS write fails', async ({ page, browserName }) => {
+	test.skip(browserName !== 'chromium', 'This case injects a fault into the Chromium OPFS worker.');
+	await page.addInitScript(() => {
+		const BrowserWorker = globalThis.Worker;
+		globalThis.Worker = class extends BrowserWorker {
+			constructor(url, options) {
+				super(url, options);
+				if (options?.name === 'kw-media-audacity-projects') {
+					this.addEventListener('message', ({ data }) => {
+						if (data.testAudacityStorageRefused) globalThis.__testAudacityStorageRefused = true;
+					});
+				}
+			}
+		};
+	});
+	await page.route(/\/assets\/aup4-worker-[^/?]+\.js(?:\?.*)?$/u, async (route) => {
+		const response = await route.fetch();
+		const prelude = `
+			const originalWrite = FileSystemSyncAccessHandle.prototype.write;
+			FileSystemSyncAccessHandle.prototype.write = function (bytes, options) {
+				if (bytes.length >= 100 && new TextDecoder().decode(bytes.subarray(0, 15)) === 'SQLite format 3') {
+					postMessage({ testAudacityStorageRefused: true });
+					throw new DOMException('Injected Audacity temporary write failure.', 'QuotaExceededError');
+				}
+				return originalWrite.call(this, bytes, options);
+			};`;
+		return route.fulfill({ response, body: `${prelude}\n${await response.text()}` });
+	});
+	const editor = await bootEditor(page, '/embed/en/');
+	const bytes = await createAup3Fixture({ tracks: [{ name: 'Keep this track', clips: [{ samples: [0.25, -0.5] }] }] });
+	await openThroughMenu(page, editor, 'temporary-storage.aup3', bytes);
+	await expect.poll(() => page.evaluate(() => globalThis.__testAudacityStorageRefused)).toBe(true);
+	await expect(editor.locator('[data-status]')).toContainText('Audacity project opened');
+	await expect(editor).toHaveAttribute('data-clip-count', '1');
+	await expect(editor.locator('[data-save-state]')).toHaveAttribute('data-state', 'saved');
+});
+
 test('File Open recovers missing AUP3 audio as timed silence and exports an editable repaired copy', async ({ page }) => {
 	test.setTimeout(90_000);
 	await disableNativeSavePicker(page);

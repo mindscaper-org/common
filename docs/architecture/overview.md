@@ -355,6 +355,9 @@ inventory; unreadable tails remain timed silence in the existing compatibility
 report. Import pulls recheck recovered block identity and keep one block cached.
 The original selected file is never modified. Browser Files and desktop selected
 range capabilities use the same worker path.
+If the private Audacity staging write fails, the worker can reopen the selected
+file in memory after cleaning up the partial copy. This retry uses the ordinary
+in-memory budget and the same SQLite validation as the staged import.
 Editing recovery chooses the newest readable snapshot with complete timeline
 audio. Damaged waveform summaries and cut lines are excluded from this choice.
 
