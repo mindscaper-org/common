@@ -13,6 +13,7 @@ import { createVideoTrimApplicationMenuActions } from './video-trim-application-
 import { createParallelStackMenuRuntime } from './parallel-stack-menu-runtime.ts';
 import { createBlenderWorkspaceMenuPort } from './blender-workspace-menu.ts';
 import { chooseWorkspaceLegacyVideo } from './legacy-video-menu-action.ts';
+import { importLinkedProjectBinChoice } from './linked-project-bin-import.ts';
 import { editorProjectEditSessionKey } from '../project-edit-session-key.ts';
 import {
 	createProductWorkspaceApplicationMenuRuntime,
@@ -247,6 +248,14 @@ export function createWorkspaceApplicationMenus({
 				importFiles: () => fileService.isDesktop
 					? run(() => openDesktopFiles('media', true, { destination: 'timeline' }))
 					: importInputRef.current?.click(),
+				importLinkedAudio: productId === 'soundscaper' && fileService.linkedAudioOriginalsAvailable
+					? () => run(() => importLinkedProjectBinChoice({
+						getProjectSessionKey: () => editorProjectEditSessionKey(controller, controller.getSnapshot().project?.id),
+						choose: () => fileService.chooseLinkedAudioOriginal(),
+						release: (reference) => fileService.releaseLinkedAudioOriginal(reference),
+						importFile: (file, options) => controller.actions.project.importFiles([file], options),
+					}, 'audio'))
+					: null,
 				browseLocalAudio: () => openSurface('local-audio-browser'),
 				importLegacyVideo: fileService.isDesktop && productId === 'framescaper'
 					? () => run(() => openDesktopFiles('legacy-video', false, { destination: 'timeline' }))

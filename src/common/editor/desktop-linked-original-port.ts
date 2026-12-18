@@ -125,8 +125,7 @@ export function createDesktopLinkedOriginalAccess(
 		const id = possibleReadId(raw);
 		return id ? releaseRead?.(id) : undefined;
 	};
-	const available = Boolean(options?.videoPort
-		&& typeof bridge?.loadLinkedAudioOriginal === 'function'
+	const available = Boolean(typeof bridge?.loadLinkedAudioOriginal === 'function'
 		&& typeof bridge.reconcileLinkedOriginals === 'function'
 		&& typeof bridge.releaseLinkedOriginal === 'function'
 		&& typeof bridge.releaseRead === 'function');
@@ -265,7 +264,8 @@ export function createDesktopLinkedOriginalAccess(
 
 	async function reconcile(referencesValue: readonly LinkedOriginalReference[]): Promise<number> {
 		const references = linkedOriginalReferences(referencesValue);
-		const removed = await bridge?.reconcileLinkedOriginals?.(references);
+		const inventory = options.videoPort ? references : references.filter((reference) => reference.kind === 'audio');
+		const removed = await bridge?.reconcileLinkedOriginals?.(inventory);
 		if (!Number.isSafeInteger(removed) || Number(removed) < 0) {
 			throw new RangeError('Linked-original reconciliation returned an invalid removal count.');
 		}
@@ -274,6 +274,7 @@ export function createDesktopLinkedOriginalAccess(
 
 	async function release(referenceValue: LinkedOriginalReference): Promise<boolean> {
 		const reference = linkedOriginalReferences([referenceValue])[0] as LinkedOriginalReference;
+		if (reference.kind === 'video' && !options.videoPort) return false;
 		return (await bridge?.releaseLinkedOriginal?.(reference)) === true;
 	}
 

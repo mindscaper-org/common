@@ -342,7 +342,7 @@ export default function ProjectBinPanel({ controller, snapshot, copy: providedCo
 				<Button variant="secondary" disabled={mutationBlocked} onClick={chooseFiles}>
 					{copy.projectBinImport}
 				</Button>
-				{fileService.linkedAudioOriginalsAvailable && (
+				{fileService.linkedAudioOriginalsAvailable && fileService.linkedVideoOriginalsAvailable && (
 					<Button variant="secondary" disabled={mutationBlocked} onClick={chooseLinkedAudio}>
 						{copy.projectBinLinkAudio}
 					</Button>

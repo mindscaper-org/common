@@ -78,7 +78,7 @@ test('a linked timeline stays editable through a registry outage and exports the
 });
 
 for (const [extension, mimeType] of [['bw64', 'audio/bw64'], ['aifc', 'audio/aiff']]) test(
-	`Link WAV reopens a linked .${extension} with the same PCM`, async ({ page, context }) => {
+	`Link WAV in the File menu reopens a linked .${extension} with the same PCM`, async ({ page, context }) => {
 		test.setTimeout(60_000);
 		const samples = new Float32Array(24_000);
 		samples.fill(0.25, 4_000, 20_000);
@@ -87,9 +87,10 @@ for (const [extension, mimeType] of [['bw64', 'audio/bw64'], ['aifc', 'audio/aif
 			: encodeAiff([samples], { sampleFormat: 'float32', sampleRate: 48_000 });
 		const original = { name: `original.${extension}`, mimeType, buffer: Buffer.from(bytes) };
 		const media = { original, changed: toneB };
-		await installLinkedAudioBridge(page, media);
+		await installLinkedAudioBridge(page, media, { audioOnly: true });
 		const editor = await bootEditor(page, '/embed/en/');
-		await editor.getByRole('button', { name: 'Link WAV', exact: true }).click();
+		await expect(editor.getByRole('button', { name: 'Link WAV', exact: true })).toHaveCount(0);
+		await chooseCommandAction(page, editor, 'File', 'Link WAV');
 		await editor.locator('[data-project-bin-item]').first().getByRole('button', { name: /Add to timeline/u }).click();
 		await expect(editor).toHaveAttribute('data-clip-count', '1');
 		const reference = await exportPcm(page, editor);
@@ -106,7 +107,7 @@ for (const [extension, mimeType] of [['bw64', 'audio/bw64'], ['aifc', 'audio/aif
 		await expect.poll(async () => (await persistedProject(page, id)).sources[0]?.mimeType).toBe(mimeType);
 		const reopened = await context.newPage();
 		await page.close();
-		await installLinkedAudioBridge(reopened, media);
+		await installLinkedAudioBridge(reopened, media, { audioOnly: true });
 		await reopened.goto(url);
 		const active = await waitForEditor(reopened);
 		await expect(active).toHaveAttribute('data-project-id', id);

@@ -40,7 +40,7 @@ export async function clearSourceProvenance(page, projectId) {
 	}, { databaseName: SOUNDSCAPER_DATABASE_NAME, id: projectId });
 }
 
-export async function installLinkedAudioBridge(page, media = { original: toneA, changed: toneB }, { unavailable = false, failReconciliation = false, registryUnavailable = false } = {}) {
+export async function installLinkedAudioBridge(page, media = { original: toneA, changed: toneB }, { unavailable = false, failReconciliation = false, registryUnavailable = false, audioOnly = false } = {}) {
 	await page.route(/\/__e2e-project-bin-linked\/(original|changed)\.wav$/u, (route) => {
 		const kind = /\/(original|changed)\.wav$/u.exec(route.request().url())?.[1];
 		return route.fulfill({
@@ -50,7 +50,7 @@ export async function installLinkedAudioBridge(page, media = { original: toneA, 
 		});
 	});
 	await installDesktopSpeedWarmupManifest(page);
-	await page.addInitScript(({ fixtures, ids, unavailable, failReconciliation, registryUnavailable }) => {
+	await page.addInitScript(({ fixtures, ids, unavailable, failReconciliation, registryUnavailable, audioOnly }) => {
 		const state = { next: 'initial', choices: [], released: [], rangeRequests: [], exports: [], reconciliations: 0 };
 		const writes = new Map();
 		let nextWriteId = 0;
@@ -123,10 +123,12 @@ export async function installLinkedAudioBridge(page, media = { original: toneA, 
 				return 0;
 			},
 			releaseLinkedOriginal: async (reference) => { state.released.push(structuredClone(reference)); return true; },
-			chooseLinkedVideoOriginal: async () => null,
-			loadLinkedVideoOriginal: async () => null,
-			reconcileLinkedVideoOriginals: async () => 0,
-			releaseLinkedVideoOriginal: async () => true,
+			...(!audioOnly ? {
+				chooseLinkedVideoOriginal: async () => null,
+				loadLinkedVideoOriginal: async () => null,
+				reconcileLinkedVideoOriginals: async () => 0,
+				releaseLinkedVideoOriginal: async () => true,
+			} : {}),
 			releaseRead: async () => true,
 			chooseSaveTarget: async ({ suggestedName }) => ({ id: 'linked-audio-export', name: suggestedName }),
 			beginWrite: async () => {
@@ -172,5 +174,6 @@ export async function installLinkedAudioBridge(page, media = { original: toneA, 
 		unavailable,
 		failReconciliation,
 		registryUnavailable,
+		audioOnly,
 	});
 }

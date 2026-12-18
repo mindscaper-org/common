@@ -75,6 +75,38 @@ test('file service exposes a kind-aware materialized linked-original port and pr
 		&& Boolean((value as { playback?: unknown })?.playback)), false);
 });
 
+test('a Soundscaper bridge exposes linked audio without video methods', async () => {
+	const calls: Array<readonly [string, unknown?]> = [];
+	const mixedBridge = bridgeFixture(calls);
+	const bridge = {
+		chooseLinkedAudioOriginal: mixedBridge.chooseLinkedAudioOriginal,
+		loadLinkedAudioOriginal: mixedBridge.loadLinkedAudioOriginal,
+		reconcileLinkedOriginals: mixedBridge.reconcileLinkedOriginals,
+		releaseLinkedOriginal: mixedBridge.releaseLinkedOriginal,
+		releaseRead: mixedBridge.releaseRead,
+	};
+	const service = createAudioEditorFileService({
+		bridge, fetch: async () => new Response('RIFF', { headers: { 'Content-Length': '4' } }),
+	});
+	assert.equal(service.linkedAudioOriginalsAvailable, true);
+	assert.equal(service.linkedVideoOriginalsAvailable, false);
+	const port = service.linkedOriginalPort;
+	assert.ok(port);
+	const choice = await service.chooseLinkedAudioOriginal();
+	assert.ok(choice);
+	assert.equal(await choice.file.text(), 'RIFF');
+	const audio = { kind: 'audio' as const, locatorId: LOCATOR_ID, locatorRevision: REVISION };
+	const video = { ...audio, kind: 'video' as const };
+	assert.equal(await port.load('video', LOCATOR_ID, { expectedRevision: REVISION }), null);
+	assert.equal(await port.reconcile([audio, { ...video, locatorId: 'c'.repeat(64) }]), 2);
+	assert.equal(await port.release(video), false);
+	assert.equal(await port.release(audio), true);
+	assert.deepEqual(calls.filter(([method]) => method === 'reconcileLinkedOriginals' || method === 'releaseLinkedOriginal'), [
+		['reconcileLinkedOriginals', [audio]],
+		['releaseLinkedOriginal', audio],
+	]);
+});
+
 test('kind-aware port rejects open records and cleans a failed linked-audio choice through the shared inventory', async () => {
 	const calls: Array<readonly [string, unknown?]> = [];
 	const bridge = bridgeFixture(calls);

@@ -36,6 +36,8 @@ const SOUNDSCAPER_DEFERRED_VISUAL_PATH = /(?:^|\/)(?:(?:desktop\/)?(?:desktop-vi
 const SOUNDSCAPER_FORBIDDEN_CONFIG = /(?:^|\/)config\/framescaper-(?:media|openfx)-host-payload-manifest\.json$/u;
 const SOUNDSCAPER_FORBIDDEN_CONTENT = /(?:framescaperDesktop|framescaper:v1:(?:native-services|capture)|FRAMESCAPER_WEB_VCR_|framescaper-(?:capture|web-vcr)-sandbox-preload)/u;
 const SOUNDSCAPER_SHARED_RUNTIME_EXCEPTIONS = new Set([
+	'desktop/linked-video-locator-registry.js',
+	'desktop/linked-video-locator-store.js',
 	'src/common/editor/native-media-plan-canonical-form.js',
 	'src/common/editor/sequence-frame-navigation.js',
 	'src/common/editor/video-timing-asset-reference.js',
@@ -171,9 +173,12 @@ export function soundscaperMainSource(sourceValue) {
 		/import \{ startFramescaperNativeServicesRegistration \} from '\.\/framescaper-native-services-registration\.mjs';\n/u,
 		/import \{ FRAMESCAPER_IMAGE_SEQUENCE_IMPORT_AUTHORITY \} from '\.\/framescaper-route-authorities\.mjs';\n/u,
 		/import \{ framescaperWebVcrSmokeTrust \} from '\.\/framescaper-web-vcr-smoke-plan\.js';\n/u,
-		/import \{ createDesktopLinkedVideoLocatorRuntime \} from '\.\/linked-video-locator-runtime\.js';\n/u,
 	];
 	for (const pattern of framesImports) source = replaceOnce(source, pattern, '', 'Framescaper main import');
+	source = replaceOnce(source,
+		"import { createDesktopLinkedVideoLocatorRuntime } from './linked-video-locator-runtime.js';",
+		"import { createDesktopLinkedAudioLocatorRuntime } from './linked-audio-locator-runtime.js';",
+		'Soundscaper audio locator runtime');
 	source = replaceOnce(source, '\tFRAMESCAPER_WEB_VCR_ENABLED,\n',
 		'', 'Framescaper capture feature flag');
 	const replacement = [
@@ -219,17 +224,12 @@ export function soundscaperMainSource(sourceValue) {
 		'\tupdates = createDesktopUpdates(',
 		'deferred native services startup');
 	source = replaceOnce(source,
-		"\tlinkedVideoLocators = createDesktopLinkedVideoLocatorRuntime({ readCapabilities, registryPath: resolve(desktopStorage.dataRoot, 'linked-video-locators-project-v1.json'), confirmFileSizeWarning: createDesktopSaveSizeWarningConfirmation((options) => dialog.showMessageBox(options), 'linking') });\n",
-		'', 'linked-video locator startup');
-	source = replaceOnce(source,
-		"\tlinkedVideoLocators.registerIpc({ dialog, handle, ownerFor: rendererSaveOwnerFor, windowFor: () => mainWindow });\n",
-		'', 'linked-video locator IPC');
+		'linkedVideoLocators = createDesktopLinkedVideoLocatorRuntime(',
+		'linkedVideoLocators = createDesktopLinkedAudioLocatorRuntime(', 'Soundscaper audio locator startup');
 	return `${source.replace("const __dirname = dirname(fileURLToPath(import.meta.url));",
 		"const DEFERRED_CAPTURE_ENABLED = false;\nconst __dirname = dirname(fileURLToPath(import.meta.url));")}`
 		.replaceAll('framescaperWebVcrSmokeTrust', 'deferredWebVcrSmokeTrust')
-		.replaceAll('FRAMESCAPER_WEB_VCR_ENABLED', 'DEFERRED_CAPTURE_ENABLED')
-		.replaceAll("linkedVideoLocators: () => linkedVideoLocators", "linkedVideoLocators: () => null")
-		.replace("\t\t{ name: 'linked-video locators', run: () => linkedVideoLocators?.dispose() },\n", '');
+		.replaceAll('FRAMESCAPER_WEB_VCR_ENABLED', 'DEFERRED_CAPTURE_ENABLED');
 }
 
 export function soundscaperPreloadSource(sourceValue) {

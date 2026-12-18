@@ -85,7 +85,10 @@ test('desktop read capability behavior remains verified for its current surface'
 	assert.ok(linkedAudioRange);
 	for (const path of [
 		'desktop/linked-original-locator-validation.ts',
-		'desktop/linked-video-locator-ipc.js',
+		'desktop/linked-audio-locator-ipc.js',
+		'desktop/linked-audio-locator-runtime.js',
+		'desktop/linked-original-locator-ipc-support.js',
+		'tests/desktop-staged-typescript-guard.test.js',
 		'desktop/read-capability-admission.js',
 		'desktop/read-capability-range-stream.js',
 		'desktop/read-capability-support.js',

@@ -96,6 +96,7 @@ test('the staged desktop tree carries no TypeScript specifier and resolves every
 	await writeFile(join(applicationDesktopRoot, '..', 'package.json'), JSON.stringify({ type: 'module', imports: soundscaperImports }));
 	const payload = await import(pathToFileURL(join(applicationDesktopRoot, 'soundscaper-professional-native-payload.mjs')).href);
 	assert.equal(typeof payload.describeSoundscaperProfessionalNativePayload, 'function');
+	await assertSoundscaperLinkedAudioRuntime(applicationDesktopRoot, temporaryRoot);
 	for (const [alias, target] of Object.entries(DESKTOP_RUNTIME_PACKAGE_IMPORTS)) {
 		assert.match(target, /^\.\/desktop\/project-library-runtime\//u, `${alias} must resolve to a compiled runtime member`);
 		await access(join(ROOT, repositoryPackage.imports[alias]));
@@ -134,6 +135,74 @@ test('the staged desktop tree carries no TypeScript specifier and resolves every
 		runtimeRoot,
 	}), /retained a TypeScript import/u, 'the staging guard must fail on a reintroduced TypeScript import');
 });
+
+async function assertSoundscaperLinkedAudioRuntime(applicationDesktopRoot, temporaryRoot) {
+	const main = await readFile(join(applicationDesktopRoot, 'main.mjs'), 'utf8');
+	assert.match(main, /createDesktopLinkedAudioLocatorRuntime\(\{/u);
+	assert.match(main, /linkedVideoLocators\.registerIpc\(/u);
+	assert.match(main, /linkedVideoLocators\?\.dispose\(\)/u);
+	const preload = await readFile(join(applicationDesktopRoot, 'preload.mjs'), 'utf8');
+	assert.match(preload, /chooseLinkedAudioOriginal/u);
+	assert.doesNotMatch(preload, /chooseLinkedVideoOriginal|loadLinkedVideoOriginal/u);
+
+	const fromStage = (file) => import(pathToFileURL(join(applicationDesktopRoot, file)).href);
+	const [{ createDesktopLinkedAudioLocatorRuntime }, { ReadCapabilityStore }, { createProtocolHandler }, { IPC }] =
+		await Promise.all([
+			fromStage('linked-audio-locator-runtime.js'), fromStage('file-capabilities.js'),
+			fromStage('protocol.js'), fromStage('constants.js'),
+		]);
+	const selected = join(temporaryRoot, 'selected.bw64');
+	const bytes = Buffer.from('BW64 range fixture');
+	await writeFile(selected, bytes);
+	const readCapabilities = new ReadCapabilityStore();
+	const registryPath = join(temporaryRoot, 'soundscaper-audio-locators.json');
+	const owner = {};
+	const handlers = new Map();
+	const createRuntime = () => {
+		const runtime = createDesktopLinkedAudioLocatorRuntime({ readCapabilities, registryPath });
+		runtime.registerIpc({
+			dialog: { showOpenDialog: async () => ({ canceled: false, filePaths: [selected] }) },
+			handle: (channel, handler) => handlers.set(channel, handler),
+			ownerFor: () => owner, windowFor: () => null,
+		});
+		return runtime;
+	};
+	const first = createRuntime();
+	let reopened;
+	try {
+		assert.deepEqual(new Set(handlers.keys()), new Set([
+			IPC.chooseLinkedAudioOriginal, IPC.loadLinkedAudioOriginal,
+			IPC.reconcileLinkedOriginals, IPC.releaseLinkedOriginal,
+		]));
+		const choice = await handlers.get(IPC.chooseLinkedAudioOriginal)({});
+		assert.equal(choice.name, 'selected.bw64');
+		assert.equal(choice.mimeType, 'audio/bw64');
+		assert.equal('path' in choice, false);
+		const request = { locatorId: choice.locatorId, expectedRevision: choice.locatorRevision, range: true };
+		const reference = { kind: 'audio', locatorId: choice.locatorId, locatorRevision: choice.locatorRevision };
+		await first.dispose();
+		handlers.clear();
+		reopened = createRuntime();
+
+		await assert.rejects(handlers.get(IPC.reconcileLinkedOriginals)({}, [{ ...reference, kind: 'video' }]), /audio|kind/iu);
+		await assert.rejects(handlers.get(IPC.releaseLinkedOriginal)({}, { ...reference, kind: 'video' }), /audio|kind/iu);
+		assert.equal(await handlers.get(IPC.reconcileLinkedOriginals)({}, [reference]), 0);
+		const loaded = await handlers.get(IPC.loadLinkedAudioOriginal)({}, request);
+		assert.equal(loaded.locatorRevision, reference.locatorRevision);
+		assert.equal(loaded.descriptor.readProfile, 'linked-audio-range-v1');
+		const protocol = createProtocolHandler({
+			rendererRoot: applicationDesktopRoot, runtimeRoot: applicationDesktopRoot, readCapabilities,
+		});
+		const reply = await protocol(new Request(loaded.descriptor.url, { headers: { Range: 'bytes=0-3' } }));
+		assert.equal(reply.status, 206);
+		assert.equal(reply.headers.get('Content-Type'), 'audio/bw64');
+		assert.deepEqual(Buffer.from(await reply.arrayBuffer()), bytes.subarray(0, 4));
+		assert.equal(await handlers.get(IPC.releaseLinkedOriginal)({}, reference), true);
+		assert.deepEqual(await readFile(selected), bytes);
+	} finally {
+		await Promise.all([first.dispose(), reopened?.dispose(), readCapabilities.dispose()]);
+	}
+}
 
 async function assertRuntimeReachability({
 	productId, applicationDesktopRoot, runtimeRoot, stagedRuntime,

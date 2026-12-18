@@ -1,18 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { FileDesktopLinkedVideoLocatorRegistry } from './project-library-runtime/desktop/linked-video-locator-registry.js';
-import { DesktopLinkedVideoLocatorStore } from './project-library-runtime/desktop/linked-video-locator-store.js';
+import { createDesktopLinkedOriginalLocatorStore } from './linked-audio-locator-runtime.js';
 import { registerDesktopLinkedVideoLocatorIpc } from './linked-video-locator-ipc.js';
 import { acceptsFile, mimeTypeForPath } from './validation.js';
 
 /** Composes the persisted main-process locator store without exposing it. */
 export function createDesktopLinkedVideoLocatorRuntime({ readCapabilities, registryPath, confirmFileSizeWarning }) {
-	const store = new DesktopLinkedVideoLocatorStore({
-		readCapabilities,
-		confirmFileSizeWarning,
-		reportDirectorySyncFailure: (failure) => console.warn(failure.message),
-		registry: new FileDesktopLinkedVideoLocatorRegistry(registryPath),
-	});
+	const store = createDesktopLinkedOriginalLocatorStore({ readCapabilities, registryPath, confirmFileSizeWarning });
 	return Object.freeze({
 		dispose: () => store.dispose(),
 		watchImportAuthority: () => Object.freeze({

@@ -463,6 +463,10 @@ its eager preparation and completion barrier.
 Connection recovery stays with the operation that owns its publication boundary.
 The desktop editor can open a working copy while linked-original registry
 reconciliation is unavailable. It defers startup maintenance in that case.
+Soundscaper exposes **File → Link WAV** for maintained linked PCM originals.
+The packaged audio authority admits only audio selection, loading, release and
+startup cleanup. Framescaper uses the same audio chooser with its mixed-kind
+locator inventory and separate video handlers.
 Linked-media operations retry loading the registry. The locator owner admits
 the whole registry before granting access or changing locator metadata. Startup
 cleanup applies only to the media kinds covered by the admitted inventory. A
