@@ -85,6 +85,7 @@ export function createTransportComposition<Project extends TransportCompositionP
 		engine,
 		formatPlaybackRate: dependencies.formatPlaybackRate,
 		hasMissingTimelineSources: dependencies.hasMissingTimelineSources,
+		recoverOfflineTimelineSources: dependencies.recoverOfflineTimelineSources,
 		persistSetting: dependencies.persistSetting,
 		playAtSpeedPitchPreserver: dependencies.playAtSpeedPitchPreserver,
 		productSettingKey: dependencies.productSettingKey,

@@ -36,6 +36,7 @@ export function createTransportFixture() {
 	};
 	let playbackState: PlaybackState = { state: 'stopped', playbackMode: 'normal', playbackRate: 1 };
 	let missingSources = false;
+	let recoverSources: (signal: AbortSignal) => Promise<void> = async () => undefined;
 	let projectAvailable = true;
 	let beginPreparation: (snapshot: TestProject, options?: { abortController?: AbortController }) => Promise<void>
 		= async () => undefined;
@@ -161,6 +162,7 @@ export function createTransportFixture() {
 		engine,
 		formatPlaybackRate: (rate: number) => `${rate}x`,
 		hasMissingTimelineSources: () => missingSources,
+		recoverOfflineTimelineSources: (signal: AbortSignal) => recoverSources(signal),
 		persistSetting: async (...args: unknown[]) => { calls.persisted.push(args); },
 		playAtSpeedPitchPreserver: { name: 'staffpad' },
 		productSettingKey: (key: string) => `product:${key}`,
@@ -195,6 +197,7 @@ export function createTransportFixture() {
 		setProject(value: TestProject) { project = value; },
 		setPlaybackState(value: Partial<PlaybackState>) { playbackState = { ...playbackState, ...value }; },
 		setProjectAvailable(value: boolean) { projectAvailable = value; },
+		setRecoverSources(value: typeof recoverSources) { recoverSources = value; },
 		setMissingSources(value: boolean) { missingSources = value; },
 		setBeginPreparation(value: typeof beginPreparation) { beginPreparation = value; },
 		setAudioContext(value: unknown) { audioContext = value; },

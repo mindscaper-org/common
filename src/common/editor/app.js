@@ -464,7 +464,7 @@ export function createAudioEditorController(_root = null, options = {}) {
 		state: transportAccess, engine, copy, sampleRate: AUDIO_EDITOR_SAMPLE_RATE, maximumPixelsPerSecond: AUDIO_EDITOR_MAX_PIXELS_PER_SECOND, microphoneMeter: microphoneMeterService,
 		abortError, activeSelection, assertPlayAtSpeedStaffPadMemorySafe, beginPlaybackCachePreparation: bindings.beginPlaybackCachePreparation, calculateAudioEditorMetronomeSchedule,
 		cancelPlaybackCachePreparation: bindings.cancelPlaybackCachePreparation, playbackCachePreparationPending: sources.timePitchCaches.isPlaybackCachePreparationPending, cancelTimedRecording: bindings.cancelTimedRecording, commit: bindings.commit, editingBlocked, editorTimelineDurationFrames, findTrack, formatPlaybackRate,
-		hasMissingTimelineSources: bindings.hasMissingTimelineSources, persistSetting, playAtSpeedPitchPreserver, productSettingKey, getProject: () => documentState.project,
+		hasMissingTimelineSources: bindings.hasMissingTimelineSources, recoverOfflineTimelineSources: sources.recoverOfflineTimelineSources, persistSetting, playAtSpeedPitchPreserver, productSettingKey, getProject: () => documentState.project,
 		projectDurationFrames, publishDocumentSnapshot, publishProjectState: bindings.publishProjectState, publishTelemetrySnapshot, sampleEditingAvailable: bindings.sampleEditingAvailable, setSelection: bindings.selection.setSelection, setExactSelection: bindings.selection.setExactSelection, setStatus: bindings.setStatus,
 		startRecording: bindings.startRecording, stopProjectBinPreview: bindings.projectBin.stopPreview, stopRecording: bindings.stopRecording, throwIfAborted,
 	});

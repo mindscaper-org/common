@@ -492,3 +492,33 @@ test('selection from a stored loop uses the exact range admission path', () => {
 	assert.deepEqual(fixture.calls.selections, []);
 	assert.deepEqual(fixture.calls.exactSelections, [[20, 80]]);
 });
+
+test('Play restores unavailable timeline sources before preparing audio', async () => {
+	const fixture = createTransportFixture();
+	fixture.setMissingSources(true);
+	fixture.setRecoverSources(async () => {
+		assert.equal(fixture.calls.begins.length, 0);
+		fixture.setMissingSources(false);
+	});
+	assert.equal(await fixture.service.handleTransport('play'), 'played');
+	assert.equal(fixture.calls.plays, 1);
+});
+
+test('Stop cancels source recovery and a late success cannot start playback', async () => {
+	const fixture = createTransportFixture();
+	const entered = deferred<AbortSignal>();
+	const release = deferred<void>();
+	fixture.setMissingSources(true);
+	fixture.setRecoverSources(async (signal) => {
+		entered.resolve(signal);
+		await release.promise;
+		fixture.setMissingSources(false);
+	});
+	const pending = fixture.service.handleTransport('play');
+	const signal = await entered.promise;
+	assert.equal(await fixture.service.handleTransport('stop'), 'stopped');
+	assert.equal(signal.aborted, true);
+	release.resolve();
+	assert.equal(await pending, undefined);
+	assert.equal(fixture.calls.plays, 0);
+});

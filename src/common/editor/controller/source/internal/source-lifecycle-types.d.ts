@@ -94,6 +94,9 @@ export interface SourceLifecycleStore<Peaks = unknown, Metadata = unknown> {
 	readonly saveAnalysis: (key: string, value: Peaks) => Awaitable<unknown>;
 	readonly deleteAnalysis?: (key: string) => Awaitable<unknown>;
 	readonly readSourceChunk?: unknown;
+	readonly openSourceReadSession?: (key: string, options: Readonly<{ signal: AbortSignal }>) => Awaitable<Readonly<{
+		release(): Awaitable<void>;
+	}> | null | undefined>;
 }
 
 export interface SourceLifecycleEngine<Provider = unknown> {

@@ -51,7 +51,7 @@ export async function installLinkedAudioBridge(page, media = { original: toneA, 
 	});
 	await installDesktopSpeedWarmupManifest(page);
 	await page.addInitScript(({ fixtures, ids, unavailable, failReconciliation, registryUnavailable, audioOnly }) => {
-		const state = { next: 'initial', choices: [], released: [], rangeRequests: [], exports: [], reconciliations: 0 };
+		const state = { next: 'initial', choices: [], released: [], rangeRequests: [], exports: [], reconciliations: 0, registryUnavailable };
 		const writes = new Map();
 		let nextWriteId = 0;
 		const details = {
@@ -101,7 +101,7 @@ export async function installLinkedAudioBridge(page, media = { original: toneA, 
 				};
 			},
 			loadLinkedAudioOriginal: async ({ locatorId, range }) => {
-				if (registryUnavailable) return 'linked-original-registry-unavailable';
+				if (state.registryUnavailable) return 'linked-original-registry-unavailable';
 				if (unavailable) return null;
 				const detail = byId[locatorId];
 				if (!detail) return null;
@@ -119,7 +119,7 @@ export async function installLinkedAudioBridge(page, media = { original: toneA, 
 			},
 			reconcileLinkedOriginals: async () => {
 				state.reconciliations += 1;
-				if (failReconciliation || registryUnavailable) throw new Error('The linked-original locator registry is unavailable.');
+				if (failReconciliation || state.registryUnavailable) throw new Error('The linked-original locator registry is unavailable.');
 				return 0;
 			},
 			releaseLinkedOriginal: async (reference) => { state.released.push(structuredClone(reference)); return true; },

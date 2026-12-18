@@ -67,6 +67,7 @@ import {
 	requiredVideoSourceIdSet,
 	sourceIdSet,
 } from './internal/required-source-admission.ts';
+import { createOfflineTimelineSourceRecovery } from './internal/offline-timeline-sources.ts';
 
 export function createSourceLifecycleService<
 	Buffer,
@@ -454,5 +455,6 @@ export function createSourceLifecycleService<
 		registerStoredChunkProvider,
 		retireSourceChunkProvider,
 		requestWaveformPcmWindow,
+		restoreOfflineTimelineSources: createOfflineTimelineSourceRecovery(runtime, registerStoredChunkProvider),
 	});
 }

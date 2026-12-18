@@ -37,7 +37,7 @@ test('a saved project stays editable when linked-original reconciliation is unav
 	await reopened.close();
 });
 
-test('a linked timeline stays editable through a registry outage and exports the same PCM after reopening', async ({ page, context }) => {
+test('a linked timeline can play after the registry recovers in the same project session', async ({ page, context }) => {
 	test.setTimeout(90_000);
 	await installLinkedAudioBridge(page);
 	const editor = await bootEditor(page, '/embed/en/');
@@ -66,15 +66,14 @@ test('a linked timeline stays editable through a registry outage and exports the
 	await active.getByRole('button', { name: 'Play', exact: true }).click();
 	await expect(offline.getByRole('alert').filter({ hasText: 'Local audio sources are missing' })).toBeVisible();
 
-	const repaired = await context.newPage();
+	await offline.evaluate(() => { globalThis.__projectBinLinkedAudioFixture.registryUnavailable = false; });
+	await active.getByRole('button', { name: 'Play', exact: true }).click();
+	await expect(active.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
+	await expect.poll(() => offline.evaluate(() => globalThis.__projectBinLinkedAudioFixture.rangeRequests.length)).toBeGreaterThan(0);
+	await active.getByRole('button', { name: 'Stop', exact: true }).click();
+	await expect(active).toHaveAttribute('data-project-id', projectId);
+	expect(await exportPcm(offline, active)).toEqual(reference);
 	await offline.close();
-	await installLinkedAudioBridge(repaired);
-	await repaired.goto(url);
-	const reopened = await waitForEditor(repaired);
-	await expect(reopened).toHaveAttribute('data-project-id', projectId);
-	await waitForProjectActivation(reopened);
-	expect(await exportPcm(repaired, reopened)).toEqual(reference);
-	await repaired.close();
 });
 
 for (const [extension, mimeType] of [['bw64', 'audio/bw64'], ['aifc', 'audio/aiff']]) test(

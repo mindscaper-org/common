@@ -7,6 +7,7 @@ import { resolveSelectionRange } from '../../../selection-range.ts';
 import { takeCompPromotedEndFrame } from '../../../take-comp-content-range.ts';
 import { bindPlaybackToTimeSelection, playSpectralSelection, requireSpectralPlaybackSelection } from './selection-playback.ts';
 import { createTimePitchScrub } from './time-pitch-scrub.ts';
+import { createTransportSourceRecovery } from './transport-source-recovery.ts';
 import { createCutPreviewMetronome, emitMetronomeClick, stopPendingMetronomeClicks } from './metronome-scheduler.ts';
 import type {
 	TransportLoopCommand,
@@ -52,9 +53,13 @@ export function createEditorTransportService<Project extends TransportProject = 
 	const cutMetronome = createCutPreviewMetronome();
 	let foregroundPlayPreparation: symbol | null = null;
 	let transportRequestGeneration = 0;
+	const missingSourceError = () => createLocalizedError(Error, copy, 'localSourcesMissing');
+	const recordingBlocksPlayback = () => Boolean(state.recordingStarting || state.recordingAdmissionPending || state.timedRecordingPreparing || state.timedRecording || state.recorder);
+	const sourceRecovery = createTransportSourceRecovery({ getProject, hasMissingTimelineSources, missingSourceError,
+		recoverOfflineTimelineSources: runtime.recoverOfflineTimelineSources });
 	const scrubbing = createTimePitchScrub({ engine, getProject, normalizeFrame: normalizePlaybackFrame,
-		blocked: () => state.disposed || Boolean(state.recordingStarting || state.recordingAdmissionPending || state.timedRecordingPreparing || state.timedRecording || state.recorder),
-		assertSources: () => { if (hasMissingTimelineSources()) throw createLocalizedError(Error, copy, 'localSourcesMissing'); },
+		blocked: () => state.disposed || recordingBlocksPlayback(),
+		assertSources: () => { if (hasMissingTimelineSources()) throw missingSourceError(); },
 		prepare: (project, abortController) => beginPlaybackCachePreparation(project, { abortController }),
 	});
 
@@ -87,6 +92,7 @@ export function createEditorTransportService<Project extends TransportProject = 
 	function retireTimelinePlayback() {
 		scrubbing.cancel();
 		transportRequestGeneration += 1;
+		sourceRecovery.cancel();
 		foregroundPlayPreparation = null;
 		cancelPlaybackCachePreparation();
 		cancelPlayAtSpeedPreparation();
@@ -97,8 +103,10 @@ export function createEditorTransportService<Project extends TransportProject = 
 		scrubbing.cancel();
 		const requestGeneration = ++transportRequestGeneration;
 		foregroundPlayPreparation = null;
-		if (state.recordingStarting || state.recordingAdmissionPending || state.timedRecordingPreparing || state.timedRecording || state.recorder) return false;
-		if (hasMissingTimelineSources()) throw createLocalizedError(Error, copy, 'localSourcesMissing');
+		if (recordingBlocksPlayback()) return false;
+		if (sourceRecovery.cancel()) return false;
+		if (hasMissingTimelineSources()
+			&& (!await sourceRecovery.recover() || requestGeneration !== transportRequestGeneration || recordingBlocksPlayback())) return false;
 		const rate = setPlayAtSpeedRate(requestedRate);
 		if (state.projectBinPreview) {
 			await stopProjectBinPreview();
@@ -157,10 +165,10 @@ export function createEditorTransportService<Project extends TransportProject = 
 	async function handleTransport(action: string) {
 		scrubbing.cancel();
 		const playbackStart = ['play', 'play-selection', 'play-spectral-selection', 'cut-preview'].includes(action);
-		const generation = playbackStart || ['stop', 'record', 'play-stop-select'].includes(action)
-			? ++transportRequestGeneration : transportRequestGeneration;
-		if ((state.recordingStarting || state.recordingAdmissionPending || state.timedRecordingPreparing || state.timedRecording || state.recorder)
-			&& action !== 'stop' && action !== 'record') return;
+		const replacesRequest = playbackStart || ['stop', 'record', 'play-stop-select'].includes(action);
+		const generation = replacesRequest ? ++transportRequestGeneration : transportRequestGeneration;
+		if (replacesRequest && sourceRecovery.cancel() && action === 'play') return;
+		if (recordingBlocksPlayback() && action !== 'stop' && action !== 'record') return;
 		if (action === 'play-stop-select') {
 			if (!['playing', 'paused'].includes(engine.getState().state)) return handleTransport('play');
 			const frame = engine.getPositionFrames();
@@ -173,9 +181,8 @@ export function createEditorTransportService<Project extends TransportProject = 
 			await stopProjectBinPreview();
 			if (generation !== transportRequestGeneration) return;
 		}
-		if (playbackStart && hasMissingTimelineSources()) {
-			throw createLocalizedError(Error, copy, 'localSourcesMissing');
-		}
+		if (playbackStart && hasMissingTimelineSources()
+			&& (!await sourceRecovery.recover() || generation !== transportRequestGeneration || recordingBlocksPlayback())) return;
 		if (action === 'cut-preview') {
 			foregroundPlayPreparation = null;
 			const selection = playbackSelection();

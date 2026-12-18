@@ -478,8 +478,10 @@ in the desktop log while retaining the published inventory. If owner revocation
 requires a compensating write, memory follows the last published inventory. A
 registry failure carries no evidence that the underlying media is missing.
 If native lookup fails while opening a linked timeline source, the current
-working copy keeps its edits and binding. Offline sources still require a
-verified read for playback or export. Reopening the project retries admission.
+working copy keeps its edits and binding. A playback request retries verified
+admission for offline linked sources in the open timeline. Stopping or switching
+projects cancels pending transport recovery. Offline sources still require a
+verified read for export.
 Immutable linked-media ranges retry transient transport and filesystem errors
 within cancellable deadlines; changed source identities, malformed ranges and
 digest failures remain terminal. Whole-file verification can continue while

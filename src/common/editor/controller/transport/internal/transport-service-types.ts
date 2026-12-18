@@ -102,6 +102,7 @@ export interface TransportServiceRuntime<Project extends TransportProject = Tran
 	readonly engine: TransportEngine;
 	readonly formatPlaybackRate: (rate: number) => string;
 	readonly hasMissingTimelineSources: () => boolean;
+	readonly recoverOfflineTimelineSources: (signal: AbortSignal) => Promise<void>;
 	readonly persistSetting: (key: string, value: unknown) => Promise<unknown>;
 	readonly playAtSpeedPitchPreserver: EnginePlayAtSpeedOptions['pitchPreserver'];
 	readonly productSettingKey: (name: string) => string;
