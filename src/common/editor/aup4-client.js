@@ -47,6 +47,7 @@ export class Aup4WorkerClient {
 			...(options.targetGeneration == null
 				? {}
 				: { targetGeneration: audacityProjectGeneration(options.targetGeneration) }),
+			...(options.allowMemoryFallback === true ? { allowMemoryFallback: true } : {}),
 		}, options);
 	}
 	openFile(projectId, file, options = {}) {

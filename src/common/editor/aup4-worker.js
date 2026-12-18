@@ -185,16 +185,32 @@ async function createProject(args, context) {
 	const sqlite = await initializeSqlite();
 	const pool = await initializePool();
 	context.checkCancelled();
-	const entry = openDatabase(sqlite, pool, projectId);
+	let entry;
 	try {
-		entry.targetGeneration = targetGeneration;
-		if (targetGeneration === 'aup3') initializeAup3Database(entry.database);
-		else initializeAup4Database(entry.database);
-		projects.set(projectId, entry);
-		return projectDescriptor(entry);
+		entry = createInitializedProject(pool);
 	} catch (error) {
-		entry.database.close();
-		throw error;
+		if (!pool) throw error;
+		try { pool.unlink(projectPath(projectId)); } catch { throw error; }
+		context.checkCancelled();
+		const primaryCode = error?.resultCode & 0xff;
+		const { SQLITE_CANTOPEN, SQLITE_FULL, SQLITE_IOERR } = sqlite.capi;
+		if (args.allowMemoryFallback !== true || ![SQLITE_CANTOPEN, SQLITE_FULL, SQLITE_IOERR].includes(primaryCode)) throw error;
+		entry = createInitializedProject(null);
+	}
+	projects.set(projectId, entry);
+	return projectDescriptor(entry);
+
+	function createInitializedProject(storagePool) {
+		const created = openDatabase(sqlite, storagePool, projectId);
+		try {
+			const initializeDatabase = targetGeneration === 'aup3' ? initializeAup3Database : initializeAup4Database;
+			initializeDatabase(created.database);
+			created.targetGeneration = targetGeneration;
+			return created;
+		} catch (error) {
+			created.database.close();
+			throw error;
+		}
 	}
 }
 
@@ -316,7 +332,10 @@ function configureDefensiveDatabase(sqlite, database) {
 			throw operationError(`SQLite could not enable its defensive project-file mode (${result}).`, 'SQLITE_SECURITY_UNAVAILABLE');
 		}
 	}
-	database.exec('PRAGMA trusted_schema = OFF');
+	try { database.exec('PRAGMA trusted_schema = OFF'); } catch (error) {
+		database.close();
+		throw error;
+	}
 }
 
 async function planImport(args, context) {

@@ -188,6 +188,47 @@ test.describe('Audacity project worker client workflows', () => {
 	}
 
 	for (const generation of ['aup3', 'aup4']) {
+		test(`exports ${generation} audio when the temporary database refuses writes`, async ({ page, browserName }) => {
+			test.skip(browserName !== 'chromium', 'This case injects a fault into the Chromium OPFS worker.');
+			await installAup4BrowserProbe(page);
+			await page.route(/\/assets\/aup4-worker-[^/?]+\.js(?:\?.*)?$/u, async (route) => {
+				const response = await route.fetch();
+				const prelude = `
+					let creatingExport = false;
+					addEventListener('message', ({ data }) => { if (data.type === 'create') creatingExport = true; });
+					const originalWrite = FileSystemSyncAccessHandle.prototype.write;
+					FileSystemSyncAccessHandle.prototype.write = function (bytes, options) {
+						if (creatingExport && bytes.length >= 100 && new TextDecoder().decode(bytes.subarray(0, 15)) === 'SQLite format 3') {
+							postMessage({ testAudacityExportStorageRefused: true });
+							throw new DOMException('Injected Audacity export staging failure.', 'QuotaExceededError');
+						}
+						return originalWrite.call(this, bytes, options);
+					};`;
+				return route.fulfill({ response, body: `${prelude}\n${await response.text()}` });
+			});
+			const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
+			const samples = [0.25, -0.5, 0.75];
+			const chooser = page.waitForEvent('filechooser');
+			await chooseFileAction(page, editor, 'Open');
+			await (await chooser).setFiles({ name: 'temporary-export.aup3', mimeType: 'application/x-audacity-project',
+				buffer: Buffer.from(await createAup3Fixture({ tracks: [{ name: 'Audio', samples }] })) });
+			await expect(editor.locator('[data-status]')).toContainText('Audacity project opened');
+			await page.evaluate(() => { globalThis.__aup4BrowserProbe.blockPicker = true; });
+			const [download] = await Promise.all([
+				page.waitForEvent('download', { timeout: 12_000 }),
+				chooseNestedCommandAction(page, editor, 'File', ['Export other', `Export ${generation.toUpperCase()}`]),
+				expect.poll(() => page.evaluate(() => globalThis.__aup4BrowserProbe.refusedExportStorage)).toBe(true),
+			]);
+			const SQL = await initSqlJs();
+			const database = new SQL.Database(prepareAudacitySerializedDatabase(await downloadBytes(download)));
+			try {
+				const validate = generation === 'aup3' ? validateAup3Database : validateAup4Database;
+				expect(validate(database).references.distinctSampleBlockCount).toBe(1);
+				const [[format, pcm]] = database.exec('SELECT sampleformat, samples FROM sampleblocks')[0].values;
+				expect(decodeAudacitySampleBlock(pcm, format)).toEqual(Float32Array.from(samples));
+			} finally { database.close(); }
+		});
+
 		test(`round-trips ${generation} audio with unreadable waveform preview data`, async ({ page }) => {
 			test.setTimeout(60_000);
 			await installAup4BrowserProbe(page);
@@ -333,6 +374,7 @@ async function installAup4BrowserProbe(page) {
 			closeCalls: 0,
 			failWrite: false,
 			pickerOptions: [],
+			refusedExportStorage: false,
 			requestById: {},
 			requests: [],
 			responses: [],
@@ -346,6 +388,7 @@ async function installAup4BrowserProbe(page) {
 				this.isAup4Worker = options?.name === 'kw-media-audacity-projects';
 				if (!this.isAup4Worker) return;
 				this.addEventListener('message', ({ data: message }) => {
+					if (message?.testAudacityExportStorageRefused) state.refusedExportStorage = true;
 					const requestType = state.requestById[message?.id] || null;
 					state.responses.push({
 						requestType,

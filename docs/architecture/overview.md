@@ -358,6 +358,9 @@ range capabilities use the same worker path.
 If the private Audacity staging write fails, the worker can reopen the selected
 file in memory after cleaning up the partial copy. This retry uses the ordinary
 in-memory budget and the same SQLite validation as the staged import.
+Audacity export can also create a private in-memory database if its temporary
+database cannot be written. Snapshot preflight applies the selected backend's
+size limit before pulling audio samples.
 Editing recovery chooses the newest readable snapshot with complete timeline
 audio. Damaged waveform summaries and cut lines are excluded from this choice.
 When the sequence establishes an exact span for an invalid silent-block ID,

@@ -169,9 +169,13 @@ export function createNativeAudacityProjectSave(
 			if (updatesSaveState) {
 				dependencies.beginSave(operation.task, operation.projectToken, exportSnapshot);
 			}
-			await client.create(nativeId, { targetGeneration: target.generation, signal });
+			const created = await client.create(nativeId, { targetGeneration: target.generation, allowMemoryFallback: true, signal });
 			nativeCreated = true;
 			dependencies.assertOwnership(operation.task, operation.projectToken);
+			if (portable.opfs !== false && created && typeof created === 'object' && 'backend' in created && created.backend === 'memory') {
+				admittedPortable = { ...admittedPortable, opfs: false,
+					maxBytes: getAup4SaveLimit({ opfs: false }), fileSizeWarningApproved: false };
+			}
 			const warningOptions = { confirmFileSizeWarning: runtime.confirmFileSizeWarning, signal,
 				assertCurrent: () => dependencies.assertOwnership(operation.task, operation.projectToken) };
 			const writingClient = client, writingNativeId = nativeId;

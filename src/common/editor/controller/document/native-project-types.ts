@@ -323,6 +323,7 @@ export interface NativeAup4Client {
 	initialize(): Promise<Aup4Environment>;
 	create(projectId: string, options?: Readonly<{
 		targetGeneration?: AudacityProjectGeneration;
+		allowMemoryFallback?: boolean;
 		signal?: AbortSignal;
 	}>): PromiseLike<unknown> | unknown;
 	openFile(projectId: string, file: NativeProjectFile, options: Aup4PortableOptions): Promise<Aup4OpenedProject>;

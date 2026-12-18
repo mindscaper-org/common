@@ -11,7 +11,7 @@ import { createFixture, nativeFile, project } from './helpers/native-project-ser
 const threshold = 64 * 1024 * 1024;
 const oversized = threshold + 1;
 
-function audacityFixture(accept: boolean) {
+function audacityFixture(accept: boolean, failOpfsCreate = false) {
 	const warnings: number[] = [];
 	const opened: Aup4PortableOptions[] = [];
 	const written: Aup4PortableOptions[] = [];
@@ -22,11 +22,20 @@ function audacityFixture(accept: boolean) {
 		confirmFileSizeWarning: async (warning) => { warnings.push(warning.byteLength); return accept; } });
 	const base = fixture.runtime.createAup4Client({});
 	const client: NativeAup4Client = { ...base,
-		create: async () => { creates += 1; },
+		...(failOpfsCreate ? { initialize: async () => ({ opfs: true }) } : {}),
+		create: async () => { creates += 1; return failOpfsCreate ? { backend: 'memory' } : undefined; },
 		openFile: async (_id, _file, options) => { opened.push(options); return { readOnly: false }; },
-		writeSnapshot: async (_id, _project, _sources, options) => { written.push(options); return {}; },
+		writeSnapshot: async (_id, _project, _sources, options) => {
+			written.push(options);
+			if (failOpfsCreate && !options.fileSizeWarningApproved) {
+				throw Object.assign(new Error('Memory size policy'), { code: 'PROJECT_TOO_LARGE',
+					details: { limit: threshold, size: oversized, phase: 'preflight' } });
+			}
+			return {};
+		},
 	};
-	return { ...fixture, service: createNativeProjectService({ ...fixture.runtime, initialAup4Client: client }),
+	const store = failOpfsCreate ? { ...fixture.runtime.store, estimateStorage: async () => ({ usage: 0, quota: 4 * threshold }) } : fixture.runtime.store;
+	return { ...fixture, service: createNativeProjectService({ ...fixture.runtime, store, initialAup4Client: client }),
 		warnings, opened, written, creates: () => creates };
 }
 
@@ -68,6 +77,16 @@ test('accepting a large Audacity save admits its estimated snapshot bytes', asyn
 	assert.equal(fixture.creates(), 1);
 	assert.equal(fixture.written[0]?.maxBytes, fixture.warnings[0]);
 	assert.equal(fixture.written[0]?.fileSizeWarningApproved, true);
+});
+
+test('Audacity export uses the actual memory backend for snapshot preflight after OPFS creation fails', async () => {
+	const fixture = audacityFixture(false, true);
+	await assert.rejects(fixture.service.saveAup4({ useFileSystemAccess: false }), { name: 'AbortError' });
+	assert.equal(fixture.creates(), 1);
+	assert.deepEqual(fixture.warnings, [oversized]);
+	assert.equal(fixture.written[0]?.opfs, false);
+	assert.equal(fixture.written[0]?.maxBytes, threshold);
+	assert.equal(fixture.written[0]?.fileSizeWarningApproved, false);
 });
 
 test('worker size overrides require explicit approval and preserve actual storage availability', () => {
