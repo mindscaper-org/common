@@ -153,6 +153,9 @@ test('actual loop menu and subscribed controls clear boundaries before using a n
 		const clocks = range(); assert.deepEqual(clocks, ['00h00m00.400s', '00h00m00.600s']);
 		await act(async () => { reactProps(fixture.dom.one('[aria-label="Loop selection"]')).onClick(); await fixture.settle(); });
 		assert.equal(pressed(), 'true'); assert.deepEqual(controller.project?.loop, { enabled: true, startFrame: 19200, endFrame: 28800 });
+		await invoke('toggle-loop-region');
+		assert.equal(pressed(), 'false');
+		assert.deepEqual(controller.project?.loop, { enabled: false, startFrame: 19200, endFrame: 28800 });
 		await invoke('set-selection-to-loop'); assert.deepEqual(range(), clocks);
 		const final = clipboardProject(controller.project);
 		assert.deepEqual(final.sources, original.sources); assert.deepEqual(final.clips, original.clips); assert.deepEqual(final.tracks, original.tracks);

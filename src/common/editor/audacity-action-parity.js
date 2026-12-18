@@ -189,7 +189,7 @@ function resolvePredicates(resolvedContext) {
 		)),
 		'label-track-present': tracks.some((track) => track.type === 'label'),
 		'editable-labeled-audio': editable && selectLabeledAudioRegions(project, selection, selectedTrackIds).length > 0,
-		'loop-region': Boolean(project?.loop?.enabled && project.loop.endFrame > project.loop.startFrame),
+		'loop-region': Boolean(project?.loop && project.loop.endFrame > project.loop.startFrame),
 		playing,
 		'playing-or-recording': playing || recording,
 		'playing-or-paused-or-recording': playing || (telemetry.transportState ?? snapshot.transportState) === 'paused' || recording,

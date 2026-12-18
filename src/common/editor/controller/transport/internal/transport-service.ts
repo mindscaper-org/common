@@ -287,7 +287,7 @@ export function createEditorTransportService<Project extends TransportProject = 
 
 	function setSelectionToLoopRegion() {
 		const { loop, selection } = requireProject();
-		if (!loop?.enabled || loop.endFrame <= loop.startFrame) throw createLocalizedError(Error, copy, 'timeSelectionRequired');
+		if (!loop || loop.endFrame <= loop.startFrame) throw createLocalizedError(Error, copy, 'timeSelectionRequired');
 		return setExactSelection(loop.startFrame, loop.endFrame, {
 			trackIds: selection?.trackIds ?? [],
 			...(selection?.frequencyRange ? { clipIds: selection.clipIds ?? [], frequencyRange: selection.frequencyRange } : {}),
