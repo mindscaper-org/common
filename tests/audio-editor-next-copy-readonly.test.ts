@@ -59,15 +59,22 @@ test('a supported project that loses its write lock can copy audio into a new pr
 test('Copy preserves the owning runtime busy and capture admission guards', () => {
 	let copies = 0;
 	let busy = true;
+	let capturing = false;
 	const handle = createEditorEditService({ state: { history: {}, readOnly: true },
-		editingBlocked: (allowReadOnly = false) => busy || !allowReadOnly,
+		editingBlocked: (allowReadOnly = false) => busy || capturing || !allowReadOnly,
+		getProject: () => ({}),
 		handleSelectedLabelClipboard: () => { copies++; return true; } });
-	handle('copy');
+	const options = { propagateErrors: true };
+	handle('copy', options);
 	assert.equal(copies, 0);
 	busy = false;
-	handle('copy');
+	capturing = true;
+	handle('copy', options);
+	assert.equal(copies, 0);
+	capturing = false;
+	handle('copy', options);
 	assert.equal(copies, 1);
-	handle('cut');
+	handle('cut', options);
 	assert.equal(copies, 1);
 });
 

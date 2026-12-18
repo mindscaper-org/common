@@ -443,7 +443,8 @@ test.describe('non-destructive clip fade handles', () => {
 		const menu = page.getByRole('menu').filter({ has: page.getByRole('menuitem', { name: 'Edit fade-in', exact: true }) });
 		await shape.focus(); await shape.press('Shift+F10');
 		await expect(menu.getByRole('menuitemradio', { name: /Linear/u })).toBeFocused();
-		await expect(menu.getByRole('menuitemradio')).toHaveCount(5);
+		await expect(menu.getByRole('menuitemradio')).toHaveCount(6);
+		await expect(menu.getByRole('menuitemradio', { name: /Square root/u })).toBeVisible();
 		await page.keyboard.press('Escape');
 		await expect(menu).toHaveCount(0); await expect(shape).toBeFocused();
 		await shape.press('Shift+F10');

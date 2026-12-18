@@ -46,6 +46,24 @@ async function importNativeMacro(page, manager, name, steps) {
 	await expect(manager.getByLabel('Macro name', { exact: true })).toHaveValue(name);
 }
 
+async function runMacroDownload(page, manager, fileName, browserName) {
+	await page.evaluate(() => {
+		document.addEventListener('click', event => {
+			if (event.target instanceof HTMLAnchorElement && event.target.download) {
+				document.documentElement.dataset.macroDownloadName = event.target.download;
+			}
+		}, { capture: true });
+	});
+	const [download] = await Promise.all([
+		page.waitForEvent('download'), manager.getByRole('button', { name: 'Run macro', exact: true }).click(),
+	]);
+	await expect(page.locator('html')).toHaveAttribute('data-macro-download-name', fileName);
+	// WebKit can replace spaces in the filename after the page requests the download.
+	const suggestedNames = browserName === 'webkit' ? [fileName, fileName.replaceAll(' ', '_')] : [fileName];
+	expect(suggestedNames).toContain(download.suggestedFilename());
+	return download;
+}
+
 function macrosPaletteStyleLoaded(page) {
 	return page.evaluate(() => Array.from(document.styleSheets).some((sheet) => {
 		try {
@@ -78,7 +96,7 @@ test.describe('macro manager libraries', () => {
 		await file.delete();
 	});
 
-	test('runs nested Audacity 4.1 Select and Export Audio steps from the library', async ({ page }) => {
+	test('runs nested Audacity 4.1 Select and Export Audio steps from the library', async ({ page, browserName }) => {
 		await disableNativeSavePicker(page);
 		const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
 		await importFiles(editor, [monoTone]);
@@ -87,10 +105,7 @@ test.describe('macro manager libraries', () => {
 		await importNativeMacro(page, manager, 'Deliver selection', [{ macro: 'Select material' }, {
 			custom: 'importexport/export/audio', data: { format: 'wav', channels: 'Mono', encoding: 'PCM24', fileName: 'Audacity macro output' },
 		}]);
-		const downloading = page.waitForEvent('download');
-		await manager.getByRole('button', { name: 'Run macro', exact: true }).click();
-		const file = await downloading;
-		expect(file.suggestedFilename()).toBe('Audacity macro output.wav');
+		const file = await runMacroDownload(page, manager, 'Audacity macro output.wav', browserName);
 		const bytes = Buffer.from(await downloadBytes(file));
 		const format = bytes.indexOf('fmt ');
 		expect(bytes.subarray(8, 12).toString('ascii')).toBe('WAVE');
@@ -121,7 +136,7 @@ test.describe('macro manager libraries', () => {
 		await file.delete();
 	});
 
-	test('runs Audacity 4.1 cloud audio and project steps with the selected provider', async ({ page }) => {
+	test('runs Audacity 4.1 cloud audio and project steps with the selected provider', async ({ page, browserName }) => {
 		const frames = 4800, sampleRate = 48000, projectId = '123',
 			snapshotId = 'a4d5e989-afa3-4f06-997e-c72844e20a18';
 		const source = createAudioSource({ id: 'source', storageKey: 'source', channelCount: 1, frameCount: frames, sampleRate });
@@ -169,10 +184,7 @@ test.describe('macro manager libraries', () => {
 			{ command: 'command://project/open-cloud', params: { projectId, snapshotId } },
 			{ custom: 'importexport/export/audio', data: { format: 'wav', channels: 'Mono', fileName: 'Restored revision' } },
 		]);
-		const downloading = page.waitForEvent('download');
-		await manager.getByRole('button', { name: 'Run macro', exact: true }).click();
-		const file = await downloading;
-		expect(file.suggestedFilename()).toBe('Restored revision.wav');
+		const file = await runMacroDownload(page, manager, 'Restored revision.wav', browserName);
 		expect(calls).toEqual(['audio', 'project', 'metadata', 'block']);
 		const delivered = Buffer.from(await downloadBytes(file));
 		const data = delivered.indexOf('data', 12, 'ascii');
