@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { withFormatFileParserFailure, withFormatFileParserFailureAsync } from './format-file-parser-failure.ts';
+import { decodeBomMarkedUtf16 } from './bom-marked-text.ts';
 
 import {
 	BlobReader,
@@ -170,17 +171,17 @@ async function readDawprojectArchiveInput(
 			const lower = path.toLowerCase();
 			byLowerPath.set(lower, byLowerPath.has(lower) ? null : entry);
 		}
-		const find = (path: string): ArchiveEntry | null => {
+		const find = (path: string, documentEntry = false): ArchiveEntry | null => {
 			const normalized = normalizeEntryPath(path);
 			const exact = byPath.get(normalized);
 			if (exact) return exact;
 			const fallback = byLowerPath.get(normalized.toLowerCase());
-			if (fallback === null) throw new Error(`Ambiguous DAWproject entry path: ${path}.`);
+			if (fallback === null && documentEntry) throw new Error(`Ambiguous DAWproject entry path: ${path}.`);
 			return fallback ?? null;
 		};
 		let xmlMaximumBytes = DAWPROJECT_XML_LIMITS.maximumBytes;
 		const readText = async (path: string, required: boolean): Promise<string | null> => {
-			const entry = find(path);
+			const entry = find(path, true);
 			if (!entry) {
 				if (required) throw new Error(`The DAWproject archive has no ${path} entry.`);
 				return null;
@@ -189,7 +190,8 @@ async function readDawprojectArchiveInput(
 				DAWPROJECT_XML_LIMITS.maximumBytes, path, { confirmFileSizeWarning: options.confirmFileSizeWarning, signal }));
 			if (!entry.getData) throw new Error(`${path} cannot be read from the archive.`);
 			const blob = await entry.getData<Blob>(new BlobWriter(), { signal, checkSignature: true });
-			return stripByteOrderMark(new TextDecoder('utf-8', { fatal: true }).decode(await blob.arrayBuffer()));
+			const bytes = await blob.arrayBuffer();
+			return stripByteOrderMark(decodeBomMarkedUtf16(bytes) ?? new TextDecoder('utf-8', { fatal: true }).decode(bytes));
 		};
 		const projectXml = await readText(DAWPROJECT_PROJECT_ENTRY, true);
 		const metadataXml = await readText(DAWPROJECT_METADATA_ENTRY, false);

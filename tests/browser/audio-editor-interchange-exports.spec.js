@@ -9,6 +9,7 @@ import {
 import { chooseExportFormat } from './helpers/export-format-selection.js';
 import { createDeterministicAvFixture } from './fixtures/deterministic-av-media.js';
 import { readDawprojectArchive } from '../../src/common/editor/dawproject-archive.ts';
+import { zipSync } from 'fflate';
 
 test.describe('label and interchange exporters', () => {
 	registerAudioEditorHooks();
@@ -129,6 +130,20 @@ test.describe('label and interchange exporters', () => {
 		await expect(editor).toHaveAttribute('data-clip-count', '1');
 		await expect(trackNameText(editor).first()).toHaveText(trackName);
 		expect(errors).toEqual([]);
+	});
+
+	test('DAWproject File Open reads BOM-marked UTF-16 project and metadata XML', async ({ page }) => {
+		const editor = await bootEditor(page, '/embed/en/');
+		const title = 'Été 世界';
+		const declaration = '\uFEFF<?xml version="1.0" encoding="UTF-16"?>';
+		const project = Buffer.from(`${declaration}<Project version="1.0"><Structure/><Arrangement/></Project>`, 'utf16le');
+		const metadata = Buffer.from(`${declaration}<MetaData><Title>${title}</Title></MetaData>`, 'utf16le').swap16();
+		const choosing = page.waitForEvent('filechooser');
+		await chooseFileAction(page, editor, 'Open');
+		await (await choosing).setFiles({ name: 'utf16.dawproject', mimeType: 'application/zip',
+			buffer: Buffer.from(zipSync({ 'project.xml': project, 'metadata.xml': metadata })),
+		});
+		await expect(editor.getByRole('tab', { name: title, exact: true })).toHaveAttribute('aria-selected', 'true');
 	});
 
 	test('EDL, OpenTimelineIO and FCPXML write the visible video clip and its timing', async ({ page }) => {

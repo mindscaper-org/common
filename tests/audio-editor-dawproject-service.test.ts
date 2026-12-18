@@ -362,6 +362,23 @@ test('an archive whose audio cannot be decoded imports the structure and reports
 	assert.ok(report.items.some((item) => item.code === 'dawproject.media-undecodable'));
 });
 
+test('DAWproject imports the rest of the session when a media path is case-ambiguous', async () => {
+	const archive = await writeDawprojectArchive({
+		projectXml: PROJECT_XML.replace('</Clips>',
+			`<Clip time="1" duration="0.01" playStart="0" name="Room"><Audio channels="2" duration="${FRAMES / SAMPLE_RATE}" sampleRate="${SAMPLE_RATE}" id="a2"><File path="audio/room.wav"/></Audio></Clip></Clips>`),
+		metadataXml: '',
+		files: ['Audio/take.wav', 'audio/Take.wav', 'audio/room.wav', 'Audio/Room.wav'].map(path => ({ path, blob: wavBlob() })),
+	});
+	const { written, store } = writerCapture();
+	const fixture = createFixture({ store });
+	const result = await createNativeProjectService(fixture.runtime).openDawproject(new File([archive], 'Ambiguous.dawproject'));
+	assert.ok(result);
+	assert.equal(written.length, 1);
+	assert.deepEqual(result.project.clips.map(clip => clip.timelineStartFrame), [SAMPLE_RATE]);
+	const report = result.report as { items: { code: string; data?: unknown }[] };
+	assert.deepEqual(report.items.find(item => item.code === 'dawproject.media-missing')?.data, { path: 'audio/take.wav', external: false });
+});
+
 function exportableProject() {
 	return createCurrentAudioEditorProject({
 		id: 'project-a', title: 'Mix one', sampleRate: SAMPLE_RATE,

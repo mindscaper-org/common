@@ -351,10 +351,17 @@ reported as omitted. ASCII conversion and PCM quantization are reported.
 Unsupported clocks are refused, never approximated. XML AES31-4 is outside this
 profile, and independent DAW conformance remains explicitly unverified.
 
-Exports stream to prepared destinations, with a 256 MiB limit on download-only
-packages. Package imports admit at most 10,000 entries and 512 MiB of expanded
+Exports stream to prepared destinations. Browser downloads above the 256 MiB
+memory limit stage in temporary file storage. Recovery retains download files
+for 24 hours so they stay readable after the export lease ends. Package imports
+admit at most 10,000 entries and 512 MiB of expanded
 bytes, validate paths and CRCs, and require exactly one ADL. Standalone linked
 media uses the existing desktop folder authority or selected browser companions.
+
+DAWproject XML import accepts UTF-8 and BOM-marked UTF-16. Archive paths prefer
+exact matches, with case-insensitive lookup for unique matches. Ambiguous media
+references appear as missing in the import report while the rest of the project
+opens. Project and metadata XML must resolve unambiguously.
 
 DAWproject is project exchange, not a rendered edit list. Muted tracks are
 exported as muted rather than omitted. Exact sample positions, beat-positioned

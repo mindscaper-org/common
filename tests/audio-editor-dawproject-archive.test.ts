@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { zipSync } from 'fflate';
 
 import { readDawprojectArchive, writeDawprojectArchive } from '../src/common/editor/dawproject-archive.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
@@ -92,6 +93,19 @@ test('a project.xml with a byte order mark still parses as text', async () => {
 	} finally {
 		await read.close();
 	}
+});
+
+test('DAWproject reads explicitly marked UTF-16 project and metadata XML', async () => {
+	const projectXml = PROJECT_XML.replace('UTF-8', 'UTF-16');
+	const metadataXml = METADATA_XML.replace('UTF-8', 'UTF-16').replace('>T<', '>Été 世界<');
+	const littleEndian = Buffer.from(`\uFEFF${projectXml}`, 'utf16le');
+	const bigEndian = Buffer.from(`\uFEFF${metadataXml}`, 'utf16le').swap16();
+	const archive = new Blob([zipSync({ 'project.xml': littleEndian, 'metadata.xml': bigEndian })]);
+	const read = await readDawprojectArchive(archive);
+	try {
+		assert.equal(read.projectXml, projectXml);
+		assert.equal(read.metadataXml, metadataXml);
+	} finally { await read.close(); }
 });
 
 test('non-ZIP input and archives exceeding the entry-count limit are refused', async () => {
