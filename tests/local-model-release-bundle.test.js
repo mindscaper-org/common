@@ -179,6 +179,20 @@ test('recipe revisions are real commits with the exact tracked conversion invent
 	const verified = await verifyLocalModelRecipeRevision({ repositoryRoot, recipeRevision });
 	assert.ok(verified.files.includes('scripts/models/milestone-7-conversion-tool/uv.lock'));
 	assert.ok(verified.files.includes('scripts/models/milestone-7-conversion-execution.mjs'));
+	const splitRoot = await mkdtemp(join(tmpdir(), 'split-release-revision-'));
+	context.after(() => rm(splitRoot, { recursive: true, force: true }));
+	for (const [path, bytes] of files) {
+		await mkdir(dirname(join(splitRoot, path)), { recursive: true });
+		await writeFile(join(splitRoot, path), bytes);
+	}
+	const splitGit = args => runFile('git', args, { cwd: splitRoot });
+	await splitGit(['init']);
+	await splitGit(['add', '.']);
+	const splitRecipe = { repositoryRoot: splitRoot, recipeRevision, publishedRecipeSource: repositoryRoot };
+	assert.deepEqual(await verifyLocalModelRecipeRevision(splitRecipe), verified);
+	await assert.rejects(splitGit(['cat-file', '-e', recipeRevision]), 'the historical fetch stays outside the workspace');
+	await writeFile(join(splitRoot, 'scripts/models/milestone-7-conversion-tool/uv.lock'), 'drifted\n');
+	await assert.rejects(verifyLocalModelRecipeRevision(splitRecipe), /bytes do not match/u);
 	await assert.rejects(
 		verifyLocalModelRecipeRevision({ repositoryRoot, recipeRevision: 'f'.repeat(40) }),
 		/not a committed Git object/u,

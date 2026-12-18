@@ -5,8 +5,9 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { lstat, readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { lstat, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { canonicalJson, localModelEvidenceSha256 } from '../../desktop/local-model-catalog-integrity.ts';
 import { validateLocalModelCatalog } from '../../desktop/local-model-catalog.ts';
@@ -47,13 +48,34 @@ const RECIPE_CANDIDATES = 'config/milestone-7-model-supply-candidates.json';
  * converted candidate records are compared semantically without pinning later
  * direct-mirror status changes to this conversion revision.
  */
-export async function verifyLocalModelRecipeRevision({ repositoryRoot, recipeRevision }) {
+export async function verifyLocalModelRecipeRevision({ repositoryRoot, recipeRevision, publishedRecipeSource }) {
 	assert.match(recipeRevision, COMMIT, 'Pin the committed conversion recipe revision.');
-	const git = async (args) => (await runFile('git', args, {
-		cwd: repositoryRoot,
-		encoding: 'buffer',
-		maxBuffer: 16 * 1024 * 1024,
+	const git = recipeGit(repositoryRoot);
+	let historicalGit = git;
+	let historicalRoot;
+	try {
+		try { await assertRecipeCommit(historicalGit, recipeRevision); }
+		catch (error) {
+			if (publishedRecipeSource === undefined) throw error;
+			historicalRoot = await mkdtemp(join(tmpdir(), 'local-model-recipe-'));
+			historicalGit = recipeGit(historicalRoot);
+			await historicalGit(['init', '--bare', '--quiet']);
+			await historicalGit(['fetch', '--depth=1', '--no-tags', '--no-recurse-submodules', '--', publishedRecipeSource, recipeRevision]);
+			await assertRecipeCommit(historicalGit, recipeRevision);
+		}
+		return await verifyRecipeFiles({ repositoryRoot, recipeRevision, git, historicalGit });
+	} finally {
+		if (historicalRoot !== undefined) await rm(historicalRoot, { recursive: true, force: true });
+	}
+}
+
+function recipeGit(cwd) {
+	return async args => (await runFile('git', ['--no-replace-objects', ...args], {
+		cwd, encoding: 'buffer', maxBuffer: 16 * 1024 * 1024,
 	})).stdout;
+}
+
+async function assertRecipeCommit(git, recipeRevision) {
 	let committed;
 	try {
 		committed = (await git(['rev-parse', '--verify', `${recipeRevision}^{commit}`])).toString().trim();
@@ -61,9 +83,12 @@ export async function verifyLocalModelRecipeRevision({ repositoryRoot, recipeRev
 		throw new Error('The conversion recipe revision is not a committed Git object.', { cause: error });
 	}
 	assert.equal(committed, recipeRevision, 'Pin the exact committed conversion recipe.');
+}
+
+async function verifyRecipeFiles({ repositoryRoot, recipeRevision, git, historicalGit }) {
 	const untracked = await git(['ls-files', '--others', '--exclude-standard', '-z', '--', ...RECIPE_PATHS]);
 	assert.equal(untracked.length, 0, 'The conversion recipe contains uncommitted files.');
-	const files = splitGitPaths(await git([
+	const files = splitGitPaths(await historicalGit([
 		'ls-tree', '-r', '--name-only', '-z', recipeRevision, '--', ...RECIPE_PATHS,
 	]));
 	const tracked = splitGitPaths(await git(['ls-files', '-z', '--', ...RECIPE_PATHS]));
@@ -76,7 +101,7 @@ export async function verifyLocalModelRecipeRevision({ repositoryRoot, recipeRev
 		const actualPath = resolve(repositoryRoot, path);
 		const stat = await lstat(actualPath);
 		assert.ok(stat.isFile() && !stat.isSymbolicLink(), `${path} changed from its committed recipe file.`);
-		const committedBytes = await git(['show', `${recipeRevision}:${path}`]);
+		const committedBytes = await historicalGit(['show', `${recipeRevision}:${path}`]);
 		assert.equal(digest(await readFile(actualPath)), digest(committedBytes),
 			`${path} bytes do not match the committed conversion recipe.`);
 		assert.equal(digest(await git(['show', `:${path}`])), digest(committedBytes),
@@ -89,7 +114,7 @@ export async function verifyLocalModelRecipeRevision({ repositoryRoot, recipeRev
 	assert.ok(candidateStat.isFile() && !candidateStat.isSymbolicLink(),
 		'The converted candidate input register changed from a regular recipe file.');
 	const currentSupply = JSON.parse(await readFile(resolve(repositoryRoot, RECIPE_CANDIDATES), 'utf8'));
-	const committedSupply = JSON.parse((await git(['show', `${recipeRevision}:${RECIPE_CANDIDATES}`])).toString('utf8'));
+	const committedSupply = JSON.parse((await historicalGit(['show', `${recipeRevision}:${RECIPE_CANDIDATES}`])).toString('utf8'));
 	assert.deepEqual(currentSupply.candidates, committedSupply.candidates,
 		'The converted candidate inputs do not match the committed conversion recipe.');
 	const indexedSupply = JSON.parse((await git(['show', `:${RECIPE_CANDIDATES}`])).toString('utf8'));

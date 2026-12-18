@@ -12,6 +12,8 @@ import {
 } from './local-model-release-bundle.mjs';
 
 const root = resolve(import.meta.dirname, '../..');
+// Revisions from before the repository split remain published in Soundscaper's history.
+const publishedRecipeSource = 'https://github.com/mindscaper-org/Soundscaper.git';
 if (process.argv.length !== 2
 	&& !(process.argv.length === 4 && process.argv[2] === '--models' && process.argv[3] !== '')) {
 	throw new Error('The local-model release verifier accepts only an optional --models comma-separated-list.');
@@ -63,6 +65,6 @@ const recipeRevisions = new Set(selectedTasks
 	.map(({ catalogModelId }) => catalog.entries.find(({ modelId }) => modelId === catalogModelId)
 		.distribution.revision));
 for (const recipeRevision of recipeRevisions) {
-	await verifyLocalModelRecipeRevision({ repositoryRoot: root, recipeRevision });
+	await verifyLocalModelRecipeRevision({ repositoryRoot: root, recipeRevision, publishedRecipeSource });
 }
 process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
