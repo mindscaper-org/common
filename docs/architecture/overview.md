@@ -311,6 +311,11 @@ configurations; arbitrary sync software and external mutation remain outside
 this detection boundary. Save completed Scape archives for sharing or backup
 instead of synchronizing working storage.
 
+Linux startup relocates the browser profile and its generated caches. A cache
+with conflicting entry types or file contents stays in both locations while
+the profile and other caches continue migrating. Browser profile data retains
+strict non-overwriting migration and verification.
+
 Both project catalogs and the delivery/native-services databases use DELETE
 rollback journaling with FULL synchronous commits. The shared database opener
 refuses existing WAL/SHM sidecars before SQLite construction, preserving both

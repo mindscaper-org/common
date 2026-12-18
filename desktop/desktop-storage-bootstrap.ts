@@ -4,7 +4,7 @@ import { lstatSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import { mkdir, readFile } from 'node:fs/promises';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 
-import { configureDesktopBrowserCachesSync, migrateDesktopBrowserCaches } from './desktop-browser-cache.ts';
+import { configureDesktopBrowserCachesSync, desktopBrowserCacheMigrations, migrateDesktopBrowserCaches } from './desktop-browser-cache.ts';
 import { migrateDesktopProjectLibraries } from './desktop-project-library-migration.ts';
 import { resolveDesktopProjectsDirectory } from './desktop-projects-directory.ts';
 import { migrateDesktopStorageEntries } from './desktop-storage-migration.ts';
@@ -47,7 +47,6 @@ const STATE_FILES = Object.freeze([
 	...['soundscaper-delivery-services-v1.sqlite', 'framescaper-native-services-v1.sqlite']
 		.flatMap((name) => [name, `${name}-wal`, `${name}-shm`]),
 ]);
-const BROWSER_CACHE_FILES = Object.freeze(['Cache', 'Code Cache', 'GPUCache', 'DawnGraphiteCache', 'DawnWebGPUCache']);
 const CACHE_FILES = Object.freeze([
 	'external-ffmpeg', 'desktop-audio-codecs', 'desktop-video-codecs', 'assistance-staging-v1',
 	'framescaper-native-scratch', 'framescaper-native-v14-helper', 'framescaper-openfx-scratch',
@@ -106,9 +105,7 @@ export function configureDesktopStorage(options: DesktopStorageBootstrapOptions)
 				...BROWSER_FILES.map((name) => ({
 					source: join(configRoot, name), destination: join(sessionDataRoot, name),
 				})),
-				...BROWSER_CACHE_FILES.map((name) => ({
-					source: join(configRoot, name), destination: join(cacheRoot, 'browser', name),
-				})),
+				...desktopBrowserCacheMigrations(configRoot, cacheRoot),
 				{ source: join(configRoot, 'Crashpad'), destination: crashDumpsRoot },
 			]);
 			for (const path of [dataRoot, cacheRoot, stateRoot, sessionDataRoot, logsRoot, crashDumpsRoot]) {

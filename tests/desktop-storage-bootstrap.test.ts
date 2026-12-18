@@ -161,6 +161,44 @@ test('Electron profile identity and existing shader caches relocate before paths
 	await f.storage.migrate();
 });
 
+test('Linux activates the browser profile even when an old GPU cache has different bytes', async (t) => {
+	const f = await fixture(t);
+	const oldCache = join(f.userData, 'GPUCache');
+	const activeCache = join(f.storage.cacheRoot, 'browser/GPUCache');
+	const oldCodeCache = join(f.userData, 'Code Cache');
+	for (const path of [oldCache, activeCache, oldCodeCache]) await mkdir(path, { recursive: true });
+	await writeFile(join(oldCache, 'shader'), 'old shader');
+	await writeFile(join(activeCache, 'shader'), 'new shader');
+	await writeFile(join(oldCodeCache, 'entry'), 'compiled code');
+	await writeFile(join(f.userData, 'Local State'), 'browser identity');
+
+	f.storage.prepareBeforeReady();
+	await f.storage.migrate();
+
+	assert.equal(f.paths.get('sessionData'), f.storage.sessionDataRoot);
+	assert.equal(await readFile(join(f.storage.sessionDataRoot, 'Local State'), 'utf8'), 'browser identity');
+	assert.equal(await readlink(join(f.storage.sessionDataRoot, 'GPUCache')), activeCache);
+	assert.equal(await readFile(join(oldCache, 'shader'), 'utf8'), 'old shader');
+	assert.equal(await readFile(join(activeCache, 'shader'), 'utf8'), 'new shader');
+	assert.equal(await readFile(join(f.storage.cacheRoot, 'browser/Code Cache/entry'), 'utf8'), 'compiled code');
+	await assert.rejects(lstat(oldCodeCache), { code: 'ENOENT' });
+});
+
+test('Linux still refuses conflicting browser identity files during startup', async (t) => {
+	const f = await fixture(t);
+	await mkdir(f.userData, { recursive: true });
+	await mkdir(f.storage.sessionDataRoot, { recursive: true });
+	const source = join(f.userData, 'Local State');
+	const destination = join(f.storage.sessionDataRoot, 'Local State');
+	await writeFile(source, 'old browser identity');
+	await writeFile(destination, 'new browser identity');
+
+	assert.throws(() => f.storage.prepareBeforeReady(), /Verification conflict.*Local State/iu);
+	assert.equal(f.paths.has('sessionData'), false);
+	assert.equal(await readFile(source, 'utf8'), 'old browser identity');
+	assert.equal(await readFile(destination, 'utf8'), 'new browser identity');
+});
+
 test('Linux migrates existing projects, browser storage, models and state before services open', async (t) => {
 	const f = await fixture(t);
 	const legacy = [

@@ -84,6 +84,50 @@ test('browser cache migration configures partition caches while leaving partitio
 	await migrateDesktopBrowserCaches(sessionDataRoot, cacheRoot);
 });
 
+for (const conflict of ['file contents', 'entry type'] as const) test(`partition cache migration retains both copies with conflicting ${conflict}`, async (context) => {
+	const { sessionDataRoot, cacheRoot } = await fixture(context);
+	const partition = 'Partitions/listening';
+	const live = join(sessionDataRoot, partition);
+	const target = join(cacheRoot, 'browser', partition);
+	for (const path of [join(live, 'GPUCache'), join(target, 'GPUCache'), join(live, 'Code Cache')]) {
+		await mkdir(path, { recursive: true });
+	}
+	await writeFile(join(live, 'GPUCache/shader'), 'active shader');
+	const earlier = join(target, 'GPUCache/shader');
+	const earlierFile = conflict === 'entry type' ? join(earlier, 'chunk') : earlier;
+	if (conflict === 'entry type') await mkdir(earlier);
+	await writeFile(earlierFile, 'earlier shader');
+	await writeFile(join(live, 'Code Cache/entry'), 'compiled code');
+
+	await migrateDesktopBrowserCaches(sessionDataRoot, cacheRoot);
+	await migrateDesktopBrowserCaches(sessionDataRoot, cacheRoot);
+
+	assert.equal((await lstat(join(live, 'GPUCache'))).isSymbolicLink(), false);
+	assert.equal(await readFile(join(live, 'GPUCache/shader'), 'utf8'), 'active shader');
+	assert.equal(await readFile(earlierFile, 'utf8'), 'earlier shader');
+	assert.equal(await readlink(join(live, 'Code Cache')), join(target, 'Code Cache'));
+	assert.equal(await readFile(join(target, 'Code Cache/entry'), 'utf8'), 'compiled code');
+});
+
+test('cache conflict handling still refuses a symbolic link inside a cache tree', async (context) => {
+	const { root, sessionDataRoot, cacheRoot } = await fixture(context);
+	const source = join(sessionDataRoot, 'Cache');
+	const earlier = join(sessionDataRoot, 'Code Cache');
+	const target = join(cacheRoot, 'browser', 'Code Cache');
+	const outside = join(root, 'outside');
+	for (const path of [source, earlier, target]) await mkdir(path, { recursive: true });
+	await writeFile(join(source, 'entry'), 'unmigrated cache');
+	await writeFile(join(earlier, 'entry'), 'earlier cache');
+	await writeFile(outside, 'outside the cache');
+	await symlink(outside, join(target, 'entry'), 'file');
+
+	await assert.rejects(migrateDesktopBrowserCaches(sessionDataRoot, cacheRoot), /symbolic links are unsupported/iu);
+
+	assert.equal(await readFile(join(source, 'entry'), 'utf8'), 'unmigrated cache');
+	assert.equal(await readFile(join(earlier, 'entry'), 'utf8'), 'earlier cache');
+	assert.equal(await readFile(outside, 'utf8'), 'outside the cache');
+});
+
 test('browser cache setup accepts existing links only when their resolved target is exact', async (context) => {
 	const { sessionDataRoot, cacheRoot } = await fixture(context);
 	await mkdir(sessionDataRoot, { recursive: true });

@@ -11,9 +11,11 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { DesktopStorageCopyStage } from './desktop-storage-copy-stage.ts';
 import { syncDirectory } from './desktop-directory-durability.ts';
 
-interface StorageEntry {
+export interface DesktopStorageMigrationEntry {
 	readonly source: string;
 	readonly destination: string;
+	/** Preserve both trees when disposable entries disagree. */
+	readonly keepConflictingEntries?: boolean;
 }
 
 interface MigrationOperations {
@@ -33,13 +35,22 @@ export class DesktopStorageMigrationPreflightError extends Error {
 	override readonly name = 'DesktopStorageMigrationPreflightError';
 }
 
+export class DesktopStorageEntryConflictError extends Error {
+	override readonly name = 'DesktopStorageEntryConflictError';
+
+	constructor(source: string, destination: string, kind: 'content' | 'entry-type' = 'content') {
+		super(kind === 'content' ? `Verification conflict between "${source}" and "${destination}": files differ.`
+			: `File/directory conflict between "${source}" and "${destination}".`);
+	}
+}
+
 /**
  * Preflight all entries, then move them without replacing destination files.
  * Failed copies remain available for inspection; only verified source duplicates
  * and emptied source directories are removed. A later invocation resumes safely.
  */
 export async function migrateDesktopStorageEntries(
-	entries: readonly StorageEntry[],
+	entries: readonly DesktopStorageMigrationEntry[],
 	operations: Partial<MigrationOperations> = {},
 ): Promise<void> {
 	const io = { ...OPERATIONS, ...operations };
@@ -51,12 +62,15 @@ export async function migrateDesktopStorageEntries(
 	await io.beforeMove?.();
 	for (const entry of pending) {
 		try { await migrate(entry.source, entry.destination, io, stage); }
-		catch (error) { throw migrationFailure(entry, error, 'migration'); }
+		catch (error) {
+			if (entry.keepConflictingEntries && error instanceof DesktopStorageEntryConflictError) continue;
+			throw migrationFailure(entry, error, 'migration');
+		}
 	}
 }
 
 /** Check for conflicts before accepting a new destination from the folder picker. */
-export async function checkDesktopStorageMigrationDestination(entry: StorageEntry): Promise<void> {
+export async function checkDesktopStorageMigrationDestination(entry: DesktopStorageMigrationEntry): Promise<void> {
 	await preflightEntries([entry], 'selection');
 }
 
@@ -78,14 +92,14 @@ export function sameDesktopStorageDirectoryIdentity(left: BigIntStats | null, ri
 type PreflightPurpose = 'migration' | 'selection';
 
 async function preflightEntries(
-	entries: readonly StorageEntry[], purpose: PreflightPurpose, stage?: DesktopStorageCopyStage,
-): Promise<StorageEntry[]> {
-	const pending: StorageEntry[] = [];
+	entries: readonly DesktopStorageMigrationEntry[], purpose: PreflightPurpose, stage?: DesktopStorageCopyStage,
+): Promise<DesktopStorageMigrationEntry[]> {
+	const pending: DesktopStorageMigrationEntry[] = [];
 	for (const entry of entries) {
 		if (!validPath(entry.source) || !validPath(entry.destination)) {
 			throw new TypeError('Desktop storage migration requires nonempty filesystem paths.');
 		}
-		const normalized = { source: resolve(entry.source), destination: resolve(entry.destination) };
+		const normalized = { ...entry, source: resolve(entry.source), destination: resolve(entry.destination) };
 		if (normalized.source === normalized.destination) continue;
 		try {
 			if (nested(normalized.source, normalized.destination)
@@ -98,6 +112,7 @@ async function preflightEntries(
 			await preflight(normalized.source, normalized.destination, purpose, stage);
 			pending.push(normalized);
 		} catch (error) {
+			if (purpose === 'migration' && entry.keepConflictingEntries && error instanceof DesktopStorageEntryConflictError) continue;
 			throw migrationFailure(normalized, error, purpose, DesktopStorageMigrationPreflightError);
 		}
 	}
@@ -114,7 +129,7 @@ function nested(parent: string, child: string): boolean {
 }
 
 function migrationFailure(
-	entry: StorageEntry, cause: unknown, purpose: PreflightPurpose,
+	entry: DesktopStorageMigrationEntry, cause: unknown, purpose: PreflightPurpose,
 	Failure: new (message: string, options: ErrorOptions) => Error = Error,
 ): Error {
 	const reason = cause instanceof Error ? cause.message : String(cause);
@@ -177,7 +192,7 @@ async function preflight(
 	if (destinationMetadata !== null) {
 		assertRegularEntry(destination, destinationMetadata);
 		if (sourceMetadata.isDirectory() !== destinationMetadata.isDirectory()) {
-			throw new Error(`File/directory conflict between "${source}" and "${destination}".`);
+			throw new DesktopStorageEntryConflictError(source, destination, 'entry-type');
 		}
 		await assertDistinctStorageDirectories(source, destination, sourceMetadata, destinationMetadata);
 	}
@@ -198,7 +213,7 @@ async function migrate(source: string, destination: string, io: MigrationOperati
 	if (destinationMetadata !== null) {
 		assertRegularEntry(destination, destinationMetadata);
 		if (sourceMetadata.isDirectory() !== destinationMetadata.isDirectory()) {
-			throw new Error(`File/directory conflict between "${source}" and "${destination}".`);
+			throw new DesktopStorageEntryConflictError(source, destination, 'entry-type');
 		}
 	}
 	await assertSafeAncestors(destination);
@@ -301,12 +316,12 @@ async function verifyIdentical(source: string, destination: string): Promise<Sta
 	assertRegularEntry(destination, destinationMetadata);
 	if (!sourceMetadata.isFile() || !destinationMetadata.isFile()
 		|| sourceMetadata.size !== destinationMetadata.size) {
-		throw new Error(`Verification conflict between "${source}" and "${destination}": files differ.`);
+		throw new DesktopStorageEntryConflictError(source, destination);
 	}
 	const original = await fingerprint(source);
 	const copied = await fingerprint(destination);
 	if (original.metadata.size !== copied.metadata.size || original.sha256 !== copied.sha256) {
-		throw new Error(`Verification conflict between "${source}" and "${destination}": files differ.`);
+		throw new DesktopStorageEntryConflictError(source, destination);
 	}
 	return original.metadata;
 }

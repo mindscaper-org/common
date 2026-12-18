@@ -9,12 +9,8 @@ import {
 	renameSync, rmdirSync as rmdir, unlinkSync, type Stats,
 } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
-import { sameDesktopStorageDirectoryIdentity } from './desktop-storage-migration.ts';
-
-interface StorageEntry {
-	readonly source: string;
-	readonly destination: string;
-}
+import { DesktopStorageEntryConflictError, sameDesktopStorageDirectoryIdentity,
+	type DesktopStorageMigrationEntry } from './desktop-storage-migration.ts';
 
 interface MigrationOperations {
 	readonly renameSync: typeof renameSync;
@@ -31,16 +27,16 @@ const OPERATIONS: MigrationOperations = Object.freeze({ renameSync, copyFileSync
  * and emptied source directories are removed. A later invocation resumes safely.
  */
 export function migrateDesktopStorageEntriesSync(
-	entries: readonly StorageEntry[],
+	entries: readonly DesktopStorageMigrationEntry[],
 	operations: Partial<MigrationOperations> = {},
 ): void {
 	const io = { ...OPERATIONS, ...operations };
-	const pending: StorageEntry[] = [];
+	const pending: DesktopStorageMigrationEntry[] = [];
 	for (const entry of entries) {
 		if (!validPath(entry.source) || !validPath(entry.destination)) {
 			throw new TypeError('Desktop storage migration requires nonempty filesystem paths.');
 		}
-		const normalized = { source: resolve(entry.source), destination: resolve(entry.destination) };
+		const normalized = { ...entry, source: resolve(entry.source), destination: resolve(entry.destination) };
 		if (normalized.source === normalized.destination) continue;
 		try {
 			if (nested(normalized.source, normalized.destination)
@@ -53,12 +49,16 @@ export function migrateDesktopStorageEntriesSync(
 			preflight(normalized.source, normalized.destination, io);
 			pending.push(normalized);
 		} catch (error) {
+			if (entry.keepConflictingEntries && error instanceof DesktopStorageEntryConflictError) continue;
 			throw migrationFailure(normalized, error);
 		}
 	}
 	for (const entry of pending) {
 		try { migrate(entry.source, entry.destination, io); }
-		catch (error) { throw migrationFailure(entry, error); }
+		catch (error) {
+			if (entry.keepConflictingEntries && error instanceof DesktopStorageEntryConflictError) continue;
+			throw migrationFailure(entry, error);
+		}
 	}
 }
 
@@ -71,7 +71,7 @@ function nested(parent: string, child: string): boolean {
 	return path !== '' && !isAbsolute(path) && path !== '..' && !path.startsWith(`..${sep}`);
 }
 
-function migrationFailure(entry: StorageEntry, cause: unknown): Error {
+function migrationFailure(entry: DesktopStorageMigrationEntry, cause: unknown): Error {
 	const reason = cause instanceof Error ? cause.message : String(cause);
 	return new Error(
 		`Could not migrate desktop storage: source "${entry.source}", destination "${entry.destination}": ${reason} `
@@ -127,7 +127,7 @@ function preflight(source: string, destination: string, io: MigrationOperations)
 	if (destinationMetadata !== null) {
 		assertRegularEntry(destination, destinationMetadata);
 		if (sourceMetadata.isDirectory() !== destinationMetadata.isDirectory()) {
-			throw new Error(`File/directory conflict between "${source}" and "${destination}".`);
+			throw new DesktopStorageEntryConflictError(source, destination, 'entry-type');
 		}
 		assertDistinctStorageDirectories(source, destination, sourceMetadata, destinationMetadata);
 	}
@@ -147,7 +147,7 @@ function migrate(source: string, destination: string, io: MigrationOperations): 
 	if (destinationMetadata !== null) {
 		assertRegularEntry(destination, destinationMetadata);
 		if (sourceMetadata.isDirectory() !== destinationMetadata.isDirectory()) {
-			throw new Error(`File/directory conflict between "${source}" and "${destination}".`);
+			throw new DesktopStorageEntryConflictError(source, destination, 'entry-type');
 		}
 	}
 	assertSafeAncestors(destination);
@@ -219,12 +219,12 @@ function verifyIdentical(source: string, destination: string, io: MigrationOpera
 	assertRegularEntry(destination, destinationMetadata);
 	if (!sourceMetadata.isFile() || !destinationMetadata.isFile()
 		|| sourceMetadata.size !== destinationMetadata.size) {
-		throw new Error(`Verification conflict between "${source}" and "${destination}": files differ.`);
+		throw new DesktopStorageEntryConflictError(source, destination);
 	}
 	const original = fingerprint(source, io);
 	const copied = fingerprint(destination, io);
 	if (original.metadata.size !== copied.metadata.size || original.sha256 !== copied.sha256) {
-		throw new Error(`Verification conflict between "${source}" and "${destination}": files differ.`);
+		throw new DesktopStorageEntryConflictError(source, destination);
 	}
 	return original.metadata;
 }
