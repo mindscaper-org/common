@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { lstat, mkdtemp, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises';
+import { lstat, mkdtemp, open, readFile, rename, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -69,6 +69,54 @@ test('file locator registry rejects symbolic, malformed, open, and duplicate sta
 	await rm(registryPath, { force: true });
 	await symlink(actualPath, registryPath);
 	await assert.rejects(registry.read(), /regular non-symbolic/iu);
+});
+
+test('registry admission retries a same-length replacement and reads the stable revision', async (context) => {
+	const root = await temporaryRoot(context, 'soundscaper-linked-registry-replaced-');
+	const registryPath = join(root, 'registry.json');
+	const replacementPath = join(root, 'replacement.json');
+	const targetPath = join(root, 'selected.mp4');
+	await writeFile(targetPath, 'persistent video');
+	const current = await persistedLocator(targetPath, 'a', 'b');
+	const replacement = await persistedLocator(targetPath, 'a', 'c');
+	await new FileDesktopLinkedVideoLocatorRegistry(registryPath).write([current]);
+	await new FileDesktopLinkedVideoLocatorRegistry(replacementPath).write([replacement]);
+	assert.equal((await stat(registryPath)).size, (await stat(replacementPath)).size);
+
+	let opens = 0;
+	const registry = new FileDesktopLinkedVideoLocatorRegistry(registryPath, {
+		async openReadFile(path, flags) {
+			opens += 1;
+			if (opens === 1) await rename(replacementPath, registryPath);
+			return open(path, flags);
+		},
+	});
+	assert.deepEqual(await registry.read(), [replacement]);
+	assert.equal(opens, 2, 'the replacement must be admitted from a fresh file snapshot');
+});
+
+test('continually changing registry data stays intact when the bounded retry runs out', async (context) => {
+	const root = await temporaryRoot(context, 'soundscaper-linked-registry-unstable-');
+	const registryPath = join(root, 'registry.json');
+	const targetPath = join(root, 'selected.mp4');
+	await writeFile(targetPath, 'persistent video');
+	const versions = await Promise.all(['b', 'c', 'd'].map((revision) => persistedLocator(targetPath, 'a', revision)));
+	const writer = new FileDesktopLinkedVideoLocatorRegistry(registryPath);
+	await writer.write([versions[0]]);
+
+	let opens = 0;
+	const registry = new FileDesktopLinkedVideoLocatorRegistry(registryPath, {
+		async openReadFile(path, flags) {
+			opens += 1;
+			const next = versions[opens];
+			assert.ok(next, 'the registry retried beyond its bound');
+			await writer.write([next]);
+			return open(path, flags);
+		},
+	});
+	await assert.rejects(registry.read(), /changed while it was read/iu);
+	assert.equal(opens, 2);
+	assert.deepEqual(await writer.read(), [versions[2]]);
 });
 
 test('unreadable linked locators recover in the same store after the registry is repaired', async (context) => {

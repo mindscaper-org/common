@@ -1,15 +1,18 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { randomBytes as nodeRandomBytes } from 'node:crypto';
+import { constants as fileConstants, type Stats } from 'node:fs';
 import {
 	lstat,
 	mkdir,
 	open,
-	readFile,
 	rename,
 	rm,
+	type FileHandle,
 } from 'node:fs/promises';
 import { dirname, isAbsolute, resolve } from 'node:path';
+
+import { readBoundedRegularFile } from './bounded-regular-file.ts';
 
 import {
 	linkedOriginalMediaKind,
@@ -85,12 +88,14 @@ export interface DesktopLinkedVideoLocatorRegistry {
 
 export interface FileDesktopLinkedVideoLocatorRegistryOptions {
 	readonly randomBytes?: (size: number) => Uint8Array;
+	readonly openReadFile?: (path: string, flags: number) => Promise<FileHandle>;
 }
 
 /** Private, product-local atomic persistence for opaque locator metadata. */
 export class FileDesktopLinkedVideoLocatorRegistry implements DesktopLinkedVideoLocatorRegistry {
 	readonly #path: string;
 	readonly #randomBytes: (size: number) => Uint8Array;
+	readonly #openReadFile: NonNullable<FileDesktopLinkedVideoLocatorRegistryOptions['openReadFile']>;
 
 	constructor(path: string, options: FileDesktopLinkedVideoLocatorRegistryOptions = {}) {
 		if (typeof path !== 'string' || !isAbsolute(path)) {
@@ -98,34 +103,58 @@ export class FileDesktopLinkedVideoLocatorRegistry implements DesktopLinkedVideo
 		}
 		this.#path = resolve(path);
 		this.#randomBytes = options.randomBytes ?? nodeRandomBytes;
+		this.#openReadFile = options.openReadFile ?? open;
 	}
 
 	async read(): Promise<readonly PersistedLinkedVideoLocator[]> {
-		let metadata;
-		try {
-			metadata = await lstat(this.#path);
-		} catch (error) {
-			if (errorCode(error) === 'ENOENT') return Object.freeze([]);
-			throw error;
+		const initial = await registryMetadata(this.#path);
+		if (!initial) return Object.freeze([]);
+		let bytes = await this.#readSnapshot(initial);
+		if (!bytes) {
+			const replacement = await registryMetadata(this.#path);
+			if (replacement) bytes = await this.#readSnapshot(replacement);
 		}
-		if (!metadata.isFile() || metadata.isSymbolicLink()) {
-			throw new Error('The linked-video locator registry must be a regular non-symbolic file.');
-		}
-		if (!Number.isSafeInteger(metadata.size) || metadata.size < 1
-			|| metadata.size > MAX_REGISTRY_FILE_BYTES) {
-			throw new RangeError('The linked-video locator registry exceeds its byte limit.');
-		}
-		const bytes = await readFile(this.#path);
-		if (bytes.byteLength !== metadata.size) {
-			throw new Error('The linked-video locator registry changed while it was read.');
-		}
+		if (!bytes) throw new Error('The linked-video locator registry changed while it was read.');
 		let parsed: unknown;
 		try {
-			parsed = JSON.parse(String(bytes));
+			parsed = JSON.parse(Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString('utf8'));
 		} catch (error) {
 			throw new Error('The linked-video locator registry is not valid JSON.', { cause: error });
 		}
 		return normalizeRegistry(parsed);
+	}
+
+	async #readSnapshot(metadata: Stats): Promise<Uint8Array | null> {
+		if (!metadata.isFile()) {
+			throw new Error('The linked-video locator registry must be a regular non-symbolic file.');
+		}
+		if (!Number.isSafeInteger(metadata.size) || metadata.size < 1 || metadata.size > MAX_REGISTRY_FILE_BYTES) {
+			throw new RangeError('The linked-video locator registry exceeds its byte limit.');
+		}
+		const read = await readBoundedRegularFile(this.#path, MAX_REGISTRY_FILE_BYTES, {
+			failureMode: 'preserve',
+			openFile: (path, flags) => this.#openSnapshot(path, flags, metadata),
+		}).catch((error: unknown) => {
+			if (error instanceof LocatorRegistrySnapshotChangedError) return null;
+			throw error;
+		});
+		if (read?.status !== 'available' || read.bytes.byteLength !== metadata.size) return null;
+		const current = await registryMetadata(this.#path);
+		return current?.isFile() && samePersistedLinkedVideoFileIdentity(metadata, current) ? read.bytes : null;
+	}
+
+	async #openSnapshot(path: string, flags: number, expected: Stats): Promise<FileHandle> {
+		const handle = await this.#openReadFile(path, flags | (fileConstants.O_NONBLOCK ?? 0));
+		try {
+			const opened = await handle.stat();
+			if (!opened.isFile() || !samePersistedLinkedVideoFileIdentity(expected, opened)) {
+				throw new LocatorRegistrySnapshotChangedError();
+			}
+			return handle;
+		} catch (error) {
+			await handle.close();
+			throw error;
+		}
 	}
 
 	async write(entries: readonly PersistedLinkedVideoLocator[]): Promise<void> {
@@ -334,6 +363,17 @@ function nonnegativeFinite(value: unknown, label: string): number {
 		throw new RangeError(`Persisted linked-video ${label} is invalid.`);
 	}
 	return value;
+}
+
+class LocatorRegistrySnapshotChangedError extends Error {}
+
+async function registryMetadata(path: string): Promise<Stats | null> {
+	try {
+		return await lstat(path);
+	} catch (error) {
+		if (errorCode(error) === 'ENOENT') return null;
+		throw error;
+	}
 }
 
 function errorCode(error: unknown): string | null {
