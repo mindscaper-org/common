@@ -98,12 +98,12 @@ export class ScapeFileReferences {
 
 	async #current(): Promise<Registry> {
 		await this.#tail.catch(() => undefined);
-		return await (this.#state ??= this.#load());
+		return await this.#loadState();
 	}
 
 	#update<Result>(transform: (state: Registry) => readonly [Registry, Result]): Promise<Result> {
 		const task = this.#tail.catch(() => undefined).then(async () => {
-			const current = await (this.#state ??= this.#load());
+			const current = await this.#loadState();
 			const [next, result] = transform(current);
 			if (next.files === current.files && equalList(next.recent, current.recent)) return result;
 			await mkdir(dirname(this.filePath), { recursive: true, mode: 0o700 });
@@ -119,6 +119,13 @@ export class ScapeFileReferences {
 		});
 		this.#tail = task;
 		return task;
+	}
+
+	#loadState(): Promise<Registry> {
+		return this.#state ??= this.#load().catch(error => {
+			this.#state = null;
+			throw error;
+		});
 	}
 
 	async #load(): Promise<Registry> {

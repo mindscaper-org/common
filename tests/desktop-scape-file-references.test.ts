@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { mkdtemp, realpath, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, realpath, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -33,6 +33,31 @@ test('recent Scape files survive restart, replacement saves and clearing recents
 	assert.equal((await restarted.resolve(id))?.path, canonical);
 	await rm(path);
 	assert.equal(await restarted.resolve(id), null);
+});
+
+test('a transient registry read failure keeps existing recent files usable on retry', async t => {
+	const root = await mkdtemp(join(tmpdir(), 'scape-reference-retry-'));
+	t.after(() => rm(root, { recursive: true, force: true }));
+	const path = join(root, 'Session.sscape');
+	const next = join(root, 'New session.sscape');
+	await writeFile(path, 'saved project');
+	await writeFile(next, 'another project');
+	const registryPath = join(root, 'refs.json');
+	const moved = join(root, 'refs.backup');
+	const id = await new ScapeFileReferences(registryPath).remember(path, true);
+
+	await rename(registryPath, moved);
+	await mkdir(registryPath);
+	const registry = new ScapeFileReferences(registryPath);
+	await assert.rejects(registry.recent());
+	await rm(registryPath, { recursive: true });
+	await rename(moved, registryPath);
+
+	const nextId = await registry.remember(next, true);
+	assert.deepEqual(await registry.recent(), [
+		{ id: nextId, title: 'New session.sscape' }, { id, title: 'Session.sscape' },
+	]);
+	assert.equal((await registry.resolve(id))?.path, await realpath(path));
 });
 
 test('a remembered desktop read pins the selected file and refuses a replacement race', async t => {
