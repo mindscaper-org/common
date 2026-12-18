@@ -480,10 +480,15 @@ registry failure carries no evidence that the underlying media is missing.
 If native lookup fails while opening a linked timeline source, the current
 working copy keeps its edits and binding. A playback request retries verified
 admission for offline linked sources in the open timeline. Stopping or switching
-projects cancels pending transport recovery. WAV and other audio deliveries
-retry only the sources required by the delivered projection. AUP3 and AUP4
-export retry referenced audio before asking for a destination. Both reuse the
-verified linked-source reader under their project task's cancellation scope.
+projects cancels pending transport recovery. A playhead drag tries the same
+admission once under the gesture's cancellation scope. The playhead moves during
+recovery and stays silent if sources remain offline. The next drag can retry
+audio. Authored warp maps also allow silent scrubbing when realtime warp
+acceleration is unavailable.
+WAV and other audio deliveries retry only the sources required by the delivered
+projection. Scape saves and AUP3 and AUP4 exports retry linked timeline sources
+before preparing an output. They reuse the verified linked-source reader under
+their operation's cancellation scope.
 Immutable linked-media ranges retry transient transport and filesystem errors
 within cancellable deadlines; changed source identities, malformed ranges and
 digest failures remain terminal. Whole-file verification can continue while

@@ -314,9 +314,6 @@
   "src/common/editor/controller/document/internal/native-project/native-scape-save.ts": {
     "no-useless-assignment": {
       "count": 2
-    },
-    "preserve-caught-error": {
-      "count": 2
     }
   },
   "src/common/editor/controller/document/project-admin-service.ts": {

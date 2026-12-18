@@ -9,19 +9,22 @@ function deferred() {
 	return { promise, resolve };
 }
 
-function fixture() {
-	let project = { id: 'project' }, blocked = false, missing = false, resumes = 0, ended = 0;
+function fixture(activate: () => Promise<void> = async () => {}) {
+	let project = { id: 'project' }, blocked = false, resumes = 0, ended = 0, position = 17;
 	let prepare = async (_project: typeof project, _abort: AbortController) => {};
+	let prepareSources = (_signal: AbortSignal): boolean | Promise<boolean> => true;
 	const grains: number[] = [], seeks: number[] = [];
 	const service = createTimePitchScrub({
-		engine: { getPositionFrames: () => 17, async getAudioContext() { resumes++; },
-			async scrub(frame) { grains.push(frame); return frame; }, seek(frame) { seeks.push(frame); return frame; }, endScrub() { ended++; } },
-		getProject: () => project, blocked: () => blocked, assertSources: () => { if (missing) throw new Error('Missing media'); },
+		engine: { getPositionFrames: () => position, getAudioContext() { resumes++; return activate(); },
+			async scrub(frame) { grains.push(frame); return position = frame; }, seek(frame) { seeks.push(frame); return position = frame; }, endScrub() { ended++; } },
+		getProject: () => project, blocked: () => blocked,
+		prepareSources: (signal: AbortSignal) => prepareSources(signal),
 		normalizeFrame: frame => Math.max(0, Math.round(frame)), prepare: (owner, abort) => prepare(owner, abort),
 	});
 	return { service, grains, seeks, resumes: () => resumes, ended: () => ended,
-		setPrepare(next: typeof prepare) { prepare = next; }, changeProject() { project = { ...project }; },
-		block(value: boolean) { blocked = value; }, missing(value: boolean) { missing = value; } };
+		setPrepare(next: typeof prepare) { prepare = next; }, setPrepareSources(next: typeof prepareSources) { prepareSources = next; },
+		changeProject() { project = { ...project }; },
+		block(value: boolean) { blocked = value; } };
 }
 
 test('scrub resumes its context in the input event and coalesces moves behind one cache preparation', async () => {
@@ -71,13 +74,65 @@ test('recording admission prevents preparation and retires a request that became
 	const pending = f.service.request(100); await Promise.resolve(); f.block(true); gate.resolve();
 	assert.equal(await pending, 17); assert.deepEqual(f.grains, []);
 	f.block(false); assert.equal(await f.service.request(200), 200);
-	f.missing(true); assert.throws(() => f.service.request(200), /Missing media/);
+});
+
+test('an offline gesture moves the playhead silently and a new gesture retries audible scrubbing', async () => {
+	const f = fixture();
+	let probes = 0, preparations = 0;
+	f.setPrepareSources(async () => ++probes > 1);
+	f.setPrepare(async () => { preparations++; });
+	const first = f.service.request(100);
+	const latest = f.service.request(200);
+	assert.equal(latest, first);
+	assert.equal(await latest, 200);
+	assert.equal(await f.service.request(300), 300);
+	assert.deepEqual(f.seeks, [200, 300]);
+	assert.deepEqual(f.grains, []);
+	assert.equal(probes, 1);
+	assert.equal(preparations, 0);
+
+	f.service.end();
+	assert.equal(await f.service.request(400), 400);
+	assert.equal(probes, 2);
+	assert.equal(preparations, 1);
+	assert.deepEqual(f.grains, [400]);
+});
+
+test('releasing a pointer aborts source recovery and prevents late cache work or seeks', async () => {
+	const f = fixture(), gate = deferred();
+	let owned: AbortSignal | undefined, preparations = 0;
+	f.setPrepareSources(async signal => { owned = signal; await gate.promise; return true; });
+	f.setPrepare(async () => { preparations++; });
+	const pending = f.service.request(100);
+	await Promise.resolve();
+	assert.ok(owned);
+	assert.equal(f.service.request(200), 200, 'the cursor moves while the linked source is still being verified');
+	f.service.end();
+	assert.equal(owned.aborted, true);
+	gate.resolve();
+	assert.equal(await pending, 200);
+	assert.equal(preparations, 0);
+	assert.deepEqual(f.grains, []);
+	assert.deepEqual(f.seeks, [100, 200]);
+});
+
+test('cursor-only scrubbing proceeds even when the audio context cannot resume', async () => {
+	const f = fixture(async () => { throw new Error('Audio context unavailable'); });
+	f.setPrepareSources(() => false);
+	assert.equal(await f.service.request(100), 100);
+	assert.deepEqual(f.seeks, [100]);
+	assert.deepEqual(f.grains, []);
+	f.service.end();
+	f.setPrepareSources(() => true);
+	await assert.rejects(Promise.resolve(f.service.request(200)), /Audio context unavailable/u);
+	assert.deepEqual(f.grains, []);
 });
 
 test('legacy engines without scrub retain direct normalized seek without cache work', () => {
 	const project = {};
 	const service = createTimePitchScrub({ engine: { getPositionFrames: () => 0, seek: frame => frame },
-		getProject: () => project, blocked: () => false, assertSources() {}, normalizeFrame: Math.round,
+		getProject: () => project, blocked: () => false, normalizeFrame: Math.round,
+		prepareSources() { throw new Error('A legacy seek does not consume linked audio'); },
 		async prepare() { throw new Error('A legacy seek does not consume processed audio'); } });
 	assert.equal(service.request(100.4), 100);
 });

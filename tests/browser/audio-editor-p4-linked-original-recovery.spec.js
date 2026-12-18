@@ -2,7 +2,7 @@
 import { writeFile } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
 import { expect, test, toneA, toneB } from './audio-editor-test-fixtures.js';
-import { bootEditor, chooseCommandAction, chooseNestedCommandAction, chooseDropdown, closeDialog, openExportDialog, waitForEditor, waitForProjectActivation } from './audio-editor-test-helpers.js';
+import { bootEditor, chooseCommandAction, chooseExportProjectFileAction, chooseNestedCommandAction, chooseDropdown, closeDialog, openExportDialog, waitForEditor, waitForProjectActivation } from './audio-editor-test-helpers.js';
 import { installLinkedAudioBridge } from './helpers/linked-audio-relink-fixture.js';
 import { persistedProject } from './helpers/complex-editing-workflows.js';
 import { encodeAiff } from '../../src/common/editor/aiff.js';
@@ -11,6 +11,9 @@ import { assertPcmChannelsEqual } from '../helpers/assert-pcm-samples.ts';
 import { readWavePcm } from '../helpers/read-wave-pcm.ts';
 import { encodeWav } from '../../src/common/editor/wav.js';
 import { inspectWavBlobPcm } from '../../src/common/editor/wav-import.js';
+import { loadStoredSourceChannels } from '../../src/common/editor/clip-time-pitch-cache-channels.js';
+import { createProjectStore } from '../../src/common/editor/storage.js';
+import { createSoundscaperScapeNativeRuntime } from '../../src/soundscaper/editor-scape-native.ts';
 
 test('a saved project stays editable when linked-original reconciliation is unavailable at startup', async ({ page, context }) => {
 	await installLinkedAudioBridge(page);
@@ -81,8 +84,77 @@ test('a linked timeline can play after the registry recovers in the same project
 	await offline.close();
 });
 
-for (const format of ['wav', 'aup3', 'aup4']) test(
-	`${format.toUpperCase()} export retries a restored linked original before opening its destination`, async ({ page, context }, testInfo) => {
+test('a scrub drag moves the cursor offline and auditions a restored linked original on the next drag', async ({ page, context }) => {
+	await installLinkedAudioBridge(page, undefined, { audioOnly: true });
+	const editor = await bootEditor(page, '/embed/en/');
+	await chooseCommandAction(page, editor, 'File', 'Link WAV');
+	await editor.locator('[data-project-bin-item]').first().getByRole('button', { name: /Add to timeline/u }).click();
+	await expect(editor).toHaveAttribute('data-clip-count', '1');
+	await expect(editor.locator('[data-save-state]')).toHaveAttribute('data-state', 'saved');
+	const projectId = await editor.getAttribute('data-project-id');
+	const projectUrl = page.url();
+
+	const offline = await context.newPage();
+	await page.close();
+	await installLinkedAudioBridge(offline, undefined, { registryUnavailable: true, audioOnly: true });
+	await offline.addInitScript(() => {
+		let scheduledGrains = 0;
+		Object.defineProperty(globalThis, '__scheduledLinkedScrubGrains', { get: () => scheduledGrains, configurable: true });
+		const Worklet = globalThis.AudioWorkletNode;
+		globalThis.AudioWorkletNode = class extends Worklet {
+			constructor(...args) {
+				super(...args);
+				if (args[1] !== 'kw-audio-chunk-stream') return;
+				const postMessage = this.port.postMessage.bind(this.port);
+				this.port.postMessage = (message, ...transfer) => {
+					postMessage(message, ...transfer);
+					if (message.type === 'play-stream') scheduledGrains++;
+				};
+			}
+		};
+	});
+	await offline.goto(projectUrl);
+	const active = await waitForEditor(offline);
+	await expect(active).toHaveAttribute('data-project-id', projectId);
+	await waitForProjectActivation(active);
+	const playhead = active.getByRole('slider', { name: 'Playhead', exact: true });
+	const cursor = playhead.locator('.playhead-cursor__icon');
+	const ranges = () => offline.evaluate(() => globalThis.__projectBinLinkedAudioFixture.rangeRequests.length);
+	const grains = () => offline.evaluate(() => globalThis.__scheduledLinkedScrubGrains);
+	await playhead.press('Home');
+	await expect(playhead).toHaveAttribute('aria-valuenow', '0');
+	const origin = await cursor.boundingBox();
+	expect(origin).not.toBeNull();
+	const x = origin.x + origin.width / 2, y = origin.y + origin.height / 2;
+	await offline.mouse.move(x, y);
+	await offline.mouse.down();
+	try {
+		await offline.mouse.move(x + 24, y, { steps: 4 });
+		await expect.poll(async () => Number(await playhead.getAttribute('aria-valuenow'))).toBeGreaterThan(0);
+		expect(await ranges()).toBe(0);
+		expect(await grains()).toBe(0);
+	} finally { await offline.mouse.up(); }
+	await expect(offline.getByRole('alert').filter({ hasText: 'Local audio sources are missing' })).toBeHidden();
+
+	await offline.evaluate(() => { globalThis.__projectBinLinkedAudioFixture.registryUnavailable = false; });
+	await playhead.press('Home');
+	await expect(playhead).toHaveAttribute('aria-valuenow', '0');
+	await offline.mouse.move(x, y);
+	await offline.mouse.down();
+	try {
+		await offline.mouse.move(x + 24, y, { steps: 4 });
+		await expect.poll(async () => Number(await playhead.getAttribute('aria-valuenow'))).toBeGreaterThan(0);
+		await expect.poll(ranges).toBeGreaterThan(0);
+		await expect.poll(grains).toBeGreaterThan(0);
+	} finally { await offline.mouse.up(); }
+	await expect(active).toHaveAttribute('data-project-id', projectId);
+	await expect(offline.getByRole('alert').filter({ hasText: 'Local audio sources are missing' })).toBeHidden();
+	await offline.close();
+});
+
+for (const [format, label] of [['wav', 'WAV export'], ['aup3', 'AUP3 export'], ['aup4', 'AUP4 export'],
+	['scape-save', 'Save project'], ['scape-copy', 'Export project file']]) test(
+	`${label} retries a restored linked original before opening its destination`, async ({ page, context }, testInfo) => {
 		test.setTimeout(90_000);
 		await installLinkedAudioBridge(page, undefined, { audioOnly: true });
 		const editor = await bootEditor(page, '/embed/en/');
@@ -105,6 +177,20 @@ for (const format of ['wav', 'aup3', 'aup4']) test(
 		await offline.evaluate(() => { globalThis.__projectBinLinkedAudioFixture.registryUnavailable = false; });
 		if (format === 'wav') {
 			expect(await exportPcm(offline, reopened)).toEqual(reference);
+		} else if (format.startsWith('scape-')) {
+			if (format === 'scape-save') await chooseCommandAction(offline, reopened, 'File', 'Save project');
+			else await chooseExportProjectFileAction(offline, reopened);
+			await expect.poll(() => offline.evaluate(() => globalThis.__projectBinLinkedAudioFixture.exports.length)).toBe(1);
+			const bytes = Uint8Array.from(await offline.evaluate(() => Array.from(globalThis.__projectBinLinkedAudioFixture.exports[0])));
+			const recipient = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: crypto.randomUUID() });
+			try {
+				const { project: restored, readOnly } = await createSoundscaperScapeNativeRuntime().importScapeProject(new Blob([bytes]), recipient);
+				expect(readOnly).toBe(false);
+				expect(restored.clips).toHaveLength(1);
+				expect(restored.sources).toHaveLength(1);
+				const channels = await loadStoredSourceChannels(recipient, restored.sources[0]);
+				assertPcmChannelsEqual(channels, readWavePcm(toneA.buffer).channels, format);
+			} finally { await recipient.close(); }
 		} else {
 			await chooseNestedCommandAction(offline, reopened, 'File', ['Export other', `Export ${format.toUpperCase()}`]);
 			await expect.poll(() => offline.evaluate(() => globalThis.__projectBinLinkedAudioFixture.exports.length), { timeout: 25_000 }).toBe(1);

@@ -2,6 +2,7 @@
 
 import { SCAPE_MIME_TYPE } from '../../../../scape-project-format.ts';
 import type { ProjectFileExtension } from '../../../../../project-file-extensions.ts';
+import { createLocalizedError } from '../../../../../i18n/presentation-message.ts';
 import type { ScapeArchiveByteSource } from '../../../../../scape/archive-byte-source.ts';
 import { recordScapeArchiveManifest } from '../scape/scape-archive-manifest-action.ts';
 import type {
@@ -65,12 +66,44 @@ export async function beginNativeScapeSave(
 	return { fileName, prepared };
 }
 
+/** Restore verified timeline media before admitting a destination or staging bytes. */
+export async function beginNativeScapeExport(
+	runtime: Pick<NativeProjectServiceRuntime,
+		'copy' | 'ensureProjectFileName' | 'fileService' | 'getProject' | 'hasMissingTimelineSources'
+		| 'projectFileExtension' | 'recoverOfflineTimelineSources' | 'scapeMimeType'>,
+	request: Readonly<{
+		project: NativeProjectDocument;
+		options: SaveScapeOptions;
+		signal: AbortSignal;
+		assertCurrent: () => void;
+	}>,
+): Promise<Readonly<{ fileName: string; prepared: NativePreparedSave }>> {
+	const { project, options, signal } = request;
+	if (runtime.hasMissingTimelineSources(project)) {
+		try {
+			if (runtime.getProject()?.id === project.id && runtime.recoverOfflineTimelineSources) {
+				await runtime.recoverOfflineTimelineSources(signal, new Set(project.clips.map(clip => clip.sourceId)));
+				request.assertCurrent();
+			}
+			if (runtime.hasMissingTimelineSources(project)) throw createLocalizedError(Error, runtime.copy, 'missingSourcesPreventSave');
+		} catch (error) {
+			try {
+				if (runtime.fileService.isDesktop && options.saveTarget) await runtime.fileService.releaseSaveTarget?.(options.saveTarget);
+			} catch (cleanupError) {
+				throw new AggregateError([error, cleanupError], 'The Scape save and target release both failed.', { cause: cleanupError });
+			}
+			throw error;
+		}
+	}
+	return beginNativeScapeSave(runtime, { fallbackFileName: project.title, options, signal });
+}
+
 /** Abandon a destination when a save can no longer proceed. */
 export async function abortNativeScapeSave(prepared: NativePreparedSave, error: unknown): Promise<never> {
 	if (prepared.mode === 'stream') {
 		try { await prepared.abort(error); }
 		catch (cleanupError) {
-			throw new AggregateError([error, cleanupError], 'The Scape save and destination cleanup both failed.');
+			throw new AggregateError([error, cleanupError], 'The Scape save and destination cleanup both failed.', { cause: cleanupError });
 		}
 	}
 	throw error;
@@ -218,6 +251,7 @@ export async function publishNativeScapeArchiveCopy(
 				throw new AggregateError(
 					[error, cleanupError],
 					'The archive copy and destination cleanup both failed.',
+						{ cause: cleanupError },
 				);
 			}
 			throw error;

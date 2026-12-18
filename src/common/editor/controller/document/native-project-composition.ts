@@ -1,5 +1,5 @@
 import { bindProjectFileSaving, type ProjectFileSavingRuntime } from './project-file-saving-composition.ts';
-import { beginNativeScapeSave, publishNativeScape } from './internal/native-project/native-scape-save.ts';
+import { beginNativeScapeExport, publishNativeScape } from './internal/native-project/native-scape-save.ts';
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { withProjectFileExtension } from '../../../project-file-extensions.ts';
@@ -57,15 +57,17 @@ export function createNativeProjectComposition(dependencies: NativeProjectCompos
 		runtime: dependencies.fileSaving, fileService: dependencies.fileService, copy: dependencies.copy,
 		getProject: dependencies.getProject, flush: () => dependencies.flushProject({ prepareCurrentSnapshot: true, preparationPurpose: 'scape-save' }),
 		write: async (project, target, assertWritable) => {
-			if (dependencies.hasMissingTimelineSources(project)) throw new Error(dependencies.copy.missingSourcesPreventSave);
 			const runtime = { ...dependencies, ensureProjectFileName: withProjectFileExtension, scapeMimeType: SCAPE_MIME_TYPE };
 			const task = dependencies.lifetime.startTask('project-file-save');
 			try {
-				const { fileName, prepared } = await beginNativeScapeSave(runtime, { fallbackFileName: project.title, options: { saveTarget: target }, signal: task.signal });
+				const assertCurrent = () => { task.assertCurrent(); assertWritable(); };
+				const { fileName, prepared } = await beginNativeScapeExport(runtime, {
+					project, options: { saveTarget: target }, signal: task.signal, assertCurrent,
+				});
 				if (prepared.mode === 'cancelled') return { cancelled: true };
 				return (await publishNativeScape(runtime, {
 					project, fileName, prepared, signal: task.signal,
-					assertReadyToCommit: () => { task.assertCurrent(); assertWritable(); },
+					assertReadyToCommit: assertCurrent,
 				})).saved;
 			} finally { task.finish(); }
 		},

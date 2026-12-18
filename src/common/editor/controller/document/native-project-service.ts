@@ -28,7 +28,7 @@ import {
 } from './internal/native-project/native-project-source-persistence.ts';
 import {
 	abortNativeScapeSave,
-	beginNativeScapeSave,
+	beginNativeScapeExport,
 	type NativeRetainedScapeArchive,
 	publishNativeScape,
 	saveNativeScapeArchiveCopy,
@@ -274,12 +274,12 @@ export function createNativeProjectService(runtime: NativeProjectServiceRuntime)
 				throw error;
 			} finally { operation.task.finish(); }
 		}
-		if (runtime.hasMissingTimelineSources(projectAtStart)) throw createLocalizedError(Error, runtime.copy, 'missingSourcesPreventSave');
 		const operation = beginProjectTask('native-project-save', projectAtStart.id, PROJECT_SCOPED_TASK);
 		let unpublished: NativePreparedSave | null = null;
 		try {
-			const { fileName, prepared } = await beginNativeScapeSave(runtime, {
-				fallbackFileName: projectAtStart.title, options, signal: operation.task.signal,
+			const { fileName, prepared } = await beginNativeScapeExport(runtime, {
+				project: projectAtStart, options, signal: operation.task.signal,
+				assertCurrent: () => assertOwnership(operation.task, operation.projectToken),
 			});
 			if (prepared.mode === 'cancelled') return { cancelled: true };
 			unpublished = prepared;

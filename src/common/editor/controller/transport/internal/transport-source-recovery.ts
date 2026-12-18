@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-/** Keep source recovery subordinate to the transport command that requested playback. */
+/** Keep source recovery subordinate to the transport gesture or command that requested it. */
 export function createTransportSourceRecovery<Project>({
 	getProject, hasMissingTimelineSources, recoverOfflineTimelineSources, missingSourceError,
 }: Readonly<{
@@ -10,7 +10,12 @@ export function createTransportSourceRecovery<Project>({
 	missingSourceError(): Error;
 }>) {
 	let pending: AbortController | null = null;
+	function prepareSources(signal: AbortSignal): boolean | Promise<boolean> {
+		if (!hasMissingTimelineSources()) return true;
+		return recoverOfflineTimelineSources(signal).then(() => !hasMissingTimelineSources());
+	}
 	return {
+		prepareSources,
 		cancel(): boolean {
 			const attempt = pending;
 			pending = null;

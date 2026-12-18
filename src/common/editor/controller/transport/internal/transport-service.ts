@@ -59,7 +59,7 @@ export function createEditorTransportService<Project extends TransportProject = 
 		recoverOfflineTimelineSources: runtime.recoverOfflineTimelineSources });
 	const scrubbing = createTimePitchScrub({ engine, getProject, normalizeFrame: normalizePlaybackFrame,
 		blocked: () => state.disposed || recordingBlocksPlayback(),
-		assertSources: () => { if (hasMissingTimelineSources()) throw missingSourceError(); },
+		prepareSources: sourceRecovery.prepareSources,
 		prepare: (project, abortController) => beginPlaybackCachePreparation(project, { abortController }),
 	});
 
