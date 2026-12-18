@@ -9,6 +9,7 @@ import {
 	saveAup4Result,
 } from '../src/common/editor/aup4-client.js';
 import { createDesktopSelectedRangeBlob } from '../src/common/editor/desktop-selected-range-blob.ts';
+import { createBrowserFileSaveService } from '../src/common/editor/browser-file-save-service.ts';
 
 test('Audacity export falls back when the browser blocks the picker and honors cancellation', async () => {
 	const original = globalThis.showSaveFilePicker;
@@ -23,6 +24,54 @@ test('Audacity export falls back when the browser blocks the picker and honors c
 		if (original === undefined) delete globalThis.showSaveFilePicker;
 		else globalThis.showSaveFilePicker = original;
 	}
+});
+
+test('Audacity pickers use portable filenames with the requested extension', async () => {
+	const picked = [];
+	const original = globalThis.showSaveFilePicker;
+	try {
+		globalThis.showSaveFilePicker = async options => { picked.push(options.suggestedName); return {}; };
+		await requestAup3FileHandle({ fileName: 'CON.aup4' });
+		await requestAup4FileHandle({ fileName: `${'録'.repeat(100)}.aup3` });
+	} finally {
+		if (original === undefined) delete globalThis.showSaveFilePicker;
+		else globalThis.showSaveFilePicker = original;
+	}
+	assert.equal(picked[0], '_CON.aup3');
+	assert.match(picked[1], /^録+\.aup4$/u);
+	assert.ok(Buffer.byteLength(picked[1]) <= 255);
+});
+
+for (const name of ['NotAllowedError', 'NotFoundError', 'NoModificationAllowedError']) {
+	test(`Audacity export offers its finalized bytes when createWritable fails with ${name}`, async () => {
+		const fileService = createBrowserFileSaveService({ document: null });
+		const bytes = Uint8Array.of(42, 24);
+		const saved = await saveAup4Result({ bytes }, { fileService, fileName: 'Portable edit',
+			fileHandle: {
+				name: 'Selected edit.aup4',
+				async createWritable() { throw new DOMException('The picked destination is unavailable.', name); },
+			},
+		});
+		assert.equal(saved.method, 'blob');
+		assert.equal(saved.fileName, 'Selected edit.aup4');
+		assert.deepEqual(new Uint8Array(await saved.blob.arrayBuffer()), bytes);
+	});
+}
+
+test('Audacity export honors writer cancellation and preserves errors after a writer opens', async () => {
+	const fileService = createBrowserFileSaveService({ document: null });
+	const bytes = Uint8Array.of(42, 24);
+	await assert.rejects(saveAup4Result({ bytes }, { fileService, fileHandle: {
+		async createWritable() { throw new DOMException('The browser aborted the file operation.', 'AbortError'); },
+	} }), { name: 'AbortError' });
+	let discarded = false;
+	await assert.rejects(saveAup4Result({ bytes }, { fileService, fileHandle: {
+		async createWritable() {
+			return { async write() {}, async close() { throw new DOMException('Destination close failed.', 'NotAllowedError'); },
+				async abort() { discarded = true; } };
+		},
+	} }), { name: 'NotAllowedError' });
+	assert.equal(discarded, true);
 });
 
 test('Audacity client forwards shared sample-block admission to the import worker', async () => {

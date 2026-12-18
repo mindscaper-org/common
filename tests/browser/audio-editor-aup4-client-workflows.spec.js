@@ -188,6 +188,36 @@ test.describe('Audacity project worker client workflows', () => {
 	}
 
 	for (const generation of ['aup3', 'aup4']) {
+		test(`downloads ${generation} audio when the selected writer cannot open`, async ({ page }) => {
+			await installAup4BrowserProbe(page);
+			const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
+			const samples = [0.25, -0.5, 0.75];
+			const chooser = page.waitForEvent('filechooser');
+			await chooseFileAction(page, editor, 'Open');
+			await (await chooser).setFiles({
+				name: 'saved-audio.aup3',
+				mimeType: 'application/x-audacity-project',
+				buffer: Buffer.from(await createAup3Fixture({ tracks: [{ name: 'Audio', samples }] })),
+			});
+			await expect(editor.getByRole('status', { name: /Audacity project opened/ })).toBeVisible();
+			await page.evaluate(() => { globalThis.__aup4BrowserProbe.denyWriter = true; });
+			const [download] = await Promise.all([
+				page.waitForEvent('download'),
+				chooseNestedCommandAction(page, editor, 'File', ['Export other', `Export ${generation.toUpperCase()}`]),
+			]);
+			expect(download.suggestedFilename().endsWith(`.${generation}`)).toBe(true);
+			const SQL = await initSqlJs();
+			const database = new SQL.Database(prepareAudacitySerializedDatabase(await downloadBytes(download)));
+			try {
+				const validate = generation === 'aup3' ? validateAup3Database : validateAup4Database;
+				expect(validate(database).references.distinctSampleBlockCount).toBe(1);
+				const [[format, pcm]] = database.exec('SELECT sampleformat, samples FROM sampleblocks')[0].values;
+				expect(decodeAudacitySampleBlock(pcm, format)).toEqual(Float32Array.from(samples));
+			} finally { database.close(); }
+			const status = generation === 'aup3' ? 'Audacity 3 project exported.' : 'Audacity interchange file exported.';
+			await expect(editor.getByRole('status', { name: status })).toBeVisible();
+		});
+
 		test(`exports ${generation} audio when the temporary database refuses writes`, async ({ page, browserName }) => {
 			test.skip(browserName !== 'chromium', 'This case injects a fault into the Chromium OPFS worker.');
 			await installAup4BrowserProbe(page);
@@ -372,6 +402,7 @@ async function installAup4BrowserProbe(page) {
 			blockPicker: false,
 			cancelPicker: false,
 			closeCalls: 0,
+			denyWriter: false,
 			failWrite: false,
 			pickerOptions: [],
 			refusedExportStorage: false,
@@ -421,6 +452,7 @@ async function installAup4BrowserProbe(page) {
 				return {
 					name: options.suggestedName,
 					async createWritable() {
+						if (state.denyWriter) throw new DOMException('Write permission is no longer available.', 'NotAllowedError');
 						return {
 							async write(value) {
 								if (state.failWrite) throw new DOMException('The destination is full.', 'QuotaExceededError');

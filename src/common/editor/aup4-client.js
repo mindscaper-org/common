@@ -3,6 +3,7 @@ import { effectiveAup4SaveLimit } from './aup4-profile.js';
 import { WorkerRequestBroker } from './worker-request-broker.ts';
 import { createWorkerRequestId } from './worker-protocol.ts';
 import { selectedRangeDescriptorForBlob } from './desktop-selected-range-blob.ts';
+import { sanitizeSuggestedFileName } from './portable-save-file-name.ts';
 
 export class Aup4ClientError extends Error {
 	constructor(message, code = 'AUP4_CLIENT_ERROR', options = {}) {
@@ -185,6 +186,7 @@ async function saveAudacityProjectResult(result, options) {
 		mimeType: result.mimeType || 'application/x-audacity-project',
 		blob: new Blob([bytes], { type: result.mimeType || 'application/x-audacity-project' }),
 		target: options.saveTarget ?? options.fileHandle ?? { browserDownload: true, name: fileName },
+		...(options.fileHandle && !options.saveTarget ? { downloadOnUnavailableTarget: true } : {}),
 		signal: options.signal,
 	});
 }
@@ -319,9 +321,9 @@ function timestamp(value) {
 }
 
 function ensureAudacityProjectExtension(value, targetGeneration) {
-	const name = String(value || '').trim().replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-').replace(/[. ]+$/g, '') || 'audacity-project';
+	const name = String(value || '').trim().replace(/[. ]+$/g, '') || 'audacity-project';
 	const extension = `.${audacityProjectGeneration(targetGeneration)}`;
-	return /\.aup[34]$/i.test(name) ? name.replace(/\.aup[34]$/i, extension) : `${name}${extension}`;
+	return sanitizeSuggestedFileName(/\.aup[34]$/i.test(name) ? name.replace(/\.aup[34]$/i, extension) : `${name}${extension}`);
 }
 
 function audacityProjectGeneration(value) {

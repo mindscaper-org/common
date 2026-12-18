@@ -222,11 +222,6 @@
       "count": 3
     }
   },
-  "src/common/editor/aup4-client.js": {
-    "no-control-regex": {
-      "count": 1
-    }
-  },
   "src/common/editor/controller/analysis/transient-analysis-pcm-access.ts": {
     "no-unsafe-finally": {
       "count": 2

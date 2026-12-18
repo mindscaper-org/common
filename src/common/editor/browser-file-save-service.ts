@@ -26,6 +26,7 @@ export interface BrowserFileSaveRequest {
 	readonly mimeType?: string;
 	readonly types?: readonly BrowserSavePickerType[];
 	readonly useFileSystemAccess?: boolean;
+	readonly downloadOnUnavailableTarget?: boolean;
 	readonly signal?: AbortSignal;
 	readonly target?: BrowserSaveTarget | null;
 	readonly blob?: Blob;
@@ -114,16 +115,28 @@ export function createBrowserFileSaveService(options: BrowserFileSaveServiceOpti
 		const fileName = sanitizeSuggestedSaveName(target?.name || request.suggestedName || request.fileName);
 		if (!target) return { cancelled: true, fileName, size: blob.size };
 		if (isWritableTarget(target)) {
-			const writable = await target.createWritable();
+			let writable: BrowserSaveWriter;
+			try { writable = await target.createWritable(); }
+			catch (error) {
+				throwIfAborted(request.signal);
+				if (request.downloadOnUnavailableTarget && error instanceof DOMException
+					&& ['NotAllowedError', 'NotFoundError', 'NoModificationAllowedError'].includes(error.name)) {
+					return downloadFile(blob, fileName, request.signal);
+				}
+				throw error;
+			}
 			try { throwIfAborted(request.signal); await writable.write(blob); throwIfAborted(request.signal); await writable.close(); }
 			catch (error) { await Promise.resolve(writable.abort?.()).catch(() => undefined); throw error; }
 			return { method: 'file-system-access', fileName, size: blob.size };
 		}
+		return downloadFile(blob, fileName, request.signal);
+	}
+	function downloadFile(blob: Blob, fileName: string, signal?: AbortSignal): BrowserSavedFile {
 		if (!document?.createElement || !urlApi?.createObjectURL) return { method: 'blob', blob, fileName, size: blob.size };
 		const url = urlApi.createObjectURL(blob);
 		try {
 			const anchor = document.createElement('a'); anchor.href = url; anchor.download = fileName; anchor.hidden = true;
-			document.body?.append(anchor); throwIfAborted(request.signal); anchor.click(); anchor.remove?.();
+			document.body?.append(anchor); throwIfAborted(signal); anchor.click(); anchor.remove?.();
 		} finally { releaseDownloadObjectUrl(url, { revoke: urlApi.revokeObjectURL ? value => urlApi.revokeObjectURL!(value) : null, setTimer }); }
 		return { method: 'download', fileName, size: blob.size };
 	}
