@@ -41,6 +41,27 @@ test('desktop WAL preparation leaves standalone files alone and refuses unsafe c
 	} finally { await rm(folder, { recursive: true, force: true }); }
 });
 
+test('desktop selection opens a standalone Audacity project beside an unused SHM entry', async () => {
+	const folder = await mkdtemp(join(tmpdir(), 'audacity-wal-test-'));
+	const path = join(folder, 'project.aup3'), owner = {}, store = new ReadCapabilityStore();
+	try {
+		const db = new DatabaseSync(path);
+		try {
+			db.exec('CREATE TABLE saved(value); INSERT INTO saved VALUES(42);');
+		} finally { db.close(); }
+		await symlink(join(folder, 'unavailable'), path + '-shm');
+		const original = await readFile(path);
+		for (const emptyWal of [false, true]) {
+			if (emptyWal) await writeFile(path + '-wal', '');
+			const descriptor = await store.registerSelectedRangePath(path, { owner });
+			const grant = await store.resolveHelperGrant(descriptor.id, { owner });
+			assert.equal(grant?.path, path);
+			await store.release(descriptor.id, { owner });
+			assert.deepEqual(await readFile(path), original);
+		}
+	} finally { await store.dispose(); await rm(folder, { recursive: true, force: true }); }
+});
+
 test('selected-range admission owns WAL scratch and protects the original from recovery publication', async () => {
 	const folder = await mkdtemp(join(tmpdir(), 'audacity-wal-test-'));
 	const path = join(folder, 'project.aup3'), owner = {}, store = new ReadCapabilityStore();

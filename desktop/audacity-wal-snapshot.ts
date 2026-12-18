@@ -12,9 +12,10 @@ interface Snapshot { readonly path: string; dispose(): Promise<void> }
 /** Only main knows the selected path. SHM is checked but rebuilt exclusively in private scratch. */
 export async function prepareAudacityWalSnapshot(original: string): Promise<Snapshot | null> {
 	const paths = ['', '-wal', '-shm'].map(suffix => original + suffix);
-	const companions = await Promise.all(paths.slice(1).map(stamp));
-	if (!companions[0]?.size) return null;
-	const stamps = [await stamp(original), ...companions];
+	const walStamp = await stamp(paths[1]!);
+	if (!walStamp?.size) return null;
+	const [mainStamp, shmStamp] = await Promise.all([stamp(original), stamp(paths[2]!)]);
+	const stamps = [mainStamp, walStamp, shmStamp];
 	if (!stamps[0]) throw new Error('The Audacity project file is missing.');
 	const folder = await mkdtemp(join(tmpdir(), 'soundscaper-audacity-recovery-'));
 	const path = join(folder, basename(original));

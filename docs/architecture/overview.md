@@ -383,8 +383,8 @@ available for damage outside that narrower repair. Unsaved `.aup4unsaved`
 projects are admitted and produce `.aup4` native copies in a separate save
 destination.
 
-Desktop selected Audacity files automatically inspect accompanying WAL/SHM
-files. A nonempty WAL is copied with its main file into private scratch, checked
+Desktop selected Audacity files check for a nonempty WAL before inspecting SHM.
+A nonempty WAL is copied with its main file into private scratch, checked
 for frame identity and checksums, then checkpointed there. SHM is rebuilt in the
 copy. Original identities are rechecked before admission, and the selected
 capability owns scratch cleanup through release and renderer revocation. Recovery
