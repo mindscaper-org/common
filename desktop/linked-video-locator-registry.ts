@@ -173,6 +173,20 @@ export function normalizePersistedLinkedVideoLocator(
 	return normalizePersistedLocator(value, true);
 }
 
+/** Admit a whole inventory before any of its locators can be loaded or pruned. */
+export function admitLinkedVideoLocatorInventory(
+	records: unknown,
+	maximumCount: number,
+	maximumBytes: number,
+): readonly PersistedLinkedVideoLocator[] {
+	if (!Array.isArray(records)) throw new TypeError('Linked-video locator registry returned invalid entries.');
+	const entries = normalizeEntries(records, true);
+	if (entries.length > maximumCount || entries.reduce((bytes, entry) => bytes + entry.size, 0) > maximumBytes) {
+		throw new RangeError('Persisted linked-video locator admission exceeds configured limits.');
+	}
+	return entries;
+}
+
 function normalizePersistedLocator(
 	value: unknown,
 	allowLegacyVideo: boolean,
@@ -230,7 +244,7 @@ function normalizeEntries(
 	if (!Array.isArray(value) || value.length > MAX_PERSISTED_LINKED_VIDEO_LOCATORS) {
 		throw new RangeError('Linked-video locator registry entry count exceeds its limit.');
 	}
-	const entries = value.map((entry) => normalizePersistedLocator(entry, allowLegacyVideo))
+	const entries = Array.from(value, (entry) => normalizePersistedLocator(entry, allowLegacyVideo))
 		.sort((left, right) => left.locatorId.localeCompare(right.locatorId));
 	if (new Set(entries.map(({ locatorId }) => locatorId)).size !== entries.length) {
 		throw new Error('Linked-video locator registry contains duplicate identifiers.');

@@ -70,6 +70,88 @@ test('file locator registry rejects symbolic, malformed, open, and duplicate sta
 	await assert.rejects(registry.read(), /regular non-symbolic/iu);
 });
 
+test('unreadable linked locators recover in the same store after the registry is repaired', async (context) => {
+	const root = await temporaryRoot(context, 'soundscaper-linked-registry-recovery-');
+	const registryPath = join(root, 'registry.json');
+	const targetPath = join(root, 'selected.mp4');
+	await writeFile(targetPath, 'persistent video');
+	const saved = await persistedLocator(targetPath, 'a', 'b');
+	const registry = new FileDesktopLinkedVideoLocatorRegistry(registryPath);
+	const future = JSON.stringify({ schemaVersion: 3, entries: [saved] });
+	await writeFile(registryPath, future);
+	const reads = readCapabilities();
+	const store = new DesktopLinkedVideoLocatorStore({ readCapabilities: reads, registry });
+	const owner = {};
+	const reference = { locatorId: saved.locatorId, locatorRevision: saved.locatorRevision };
+	const selection = { owner, displayName: saved.name, mimeType: saved.mimeType };
+	const load = () => store.load(saved.locatorId, { owner, expectedRevision: saved.locatorRevision });
+
+	await assert.rejects(store.reconcileStartup([], { owner }), /schema/iu);
+	await assert.rejects(store.registerPath(targetPath, selection), /schema/iu);
+	await assert.rejects(load(), /schema/iu);
+	assert.equal(reads.registrations, 0);
+	assert.equal(await readFile(registryPath, 'utf8'), future);
+
+	await registry.write([saved]);
+	const [loaded, removed] = await Promise.all([load(), store.reconcileStartup([reference], { owner })]);
+	assert.equal(loaded?.locatorRevision, saved.locatorRevision);
+	assert.equal(reads.registrations, 1);
+	assert.equal(removed, 0);
+	assert.deepEqual(await registry.read(), [saved]);
+	await store.dispose();
+});
+
+test('registry retry discards an inventory that failed admission partway through', async (context) => {
+	const root = await temporaryRoot(context, 'soundscaper-linked-inventory-retry-');
+	const targetPath = join(root, 'selected.mp4');
+	await writeFile(targetPath, 'persistent video');
+	const saved = await persistedLocator(targetPath, 'a', 'b');
+	const excess = await persistedLocator(targetPath, 'c', 'd');
+	const registry = new FileDesktopLinkedVideoLocatorRegistry(join(root, 'registry.json'));
+	await registry.write([saved, excess]);
+	const reads = readCapabilities();
+	const store = new DesktopLinkedVideoLocatorStore({ readCapabilities: reads, registry, maximumCount: 1 });
+	await assert.rejects(store.ready(), /admission/iu);
+	await registry.write([saved]);
+	const loaded = await store.load(saved.locatorId, { owner: {}, expectedRevision: saved.locatorRevision });
+	assert.equal(loaded?.locatorRevision, saved.locatorRevision);
+	assert.deepEqual(await registry.read(), [saved]);
+	await store.dispose();
+});
+
+test('a sparse locator inventory cannot publish values before a retry', async (context) => {
+	const root = await temporaryRoot(context, 'soundscaper-linked-sparse-inventory-');
+	const targetPath = join(root, 'selected.mp4');
+	await writeFile(targetPath, 'persistent video');
+	const saved = await persistedLocator(targetPath, 'a', 'b');
+	let records = new Array<PersistedLinkedVideoLocator>(2);
+	records[0] = saved;
+	const store = new DesktopLinkedVideoLocatorStore({
+		readCapabilities: readCapabilities(),
+		registry: { read: () => records, write() { assert.fail('reading cannot write the registry'); } },
+	});
+	await assert.rejects(store.ready(), /locator must be an object/iu);
+	records = [saved];
+	const loaded = await store.load(saved.locatorId, { owner: {}, expectedRevision: saved.locatorRevision });
+	assert.equal(loaded?.locatorRevision, saved.locatorRevision);
+	assert.equal(await store.dispose(), 1);
+});
+
+test('disposing linked locators does not start or require a successful registry read', async () => {
+	let reads = 0;
+	const registry = {
+		read() { reads += 1; throw new Error('registry unavailable'); },
+		write() { assert.fail('shutdown cannot publish registry state'); },
+	};
+	const createStore = () => new DesktopLinkedVideoLocatorStore({ readCapabilities: readCapabilities(), registry });
+	assert.equal(await createStore().dispose(), 0);
+	assert.equal(reads, 0);
+	const store = createStore();
+	await assert.rejects(store.ready(), /registry unavailable/iu);
+	assert.equal(await store.dispose(), 0);
+	assert.equal(reads, 1);
+});
+
 test('linked-video locator grants survive store restart and release only registry metadata', async (context) => {
 	const root = await temporaryRoot(context, 'soundscaper-linked-registry-restart-');
 	const registryPath = join(root, 'state', 'linked-video-locators-v1.json');

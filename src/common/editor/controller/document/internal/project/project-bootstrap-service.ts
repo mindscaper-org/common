@@ -178,7 +178,13 @@ export function createProjectBootstrapService<
 		await guard(runtime.store.ready());
 		const reconcileLinkedOriginalLocators = runtime.store.reconcileLinkedOriginalLocators
 			?? runtime.store.reconcileLinkedVideoOriginalLocators;
-		await guard(reconcileLinkedOriginalLocators?.call(runtime.store));
+		// A failed locator inventory must not prevent opening the independent project document.
+		const canMaintain = await guard(runProjectBootstrapOperation(
+			() => reconcileLinkedOriginalLocators?.call(runtime.store),
+		).catch((error: unknown) => {
+			if (runtime.isDisposedError(error)) throw error;
+			return false;
+		}));
 		void Promise.resolve()
 			.then(() => runtime.store.requestPersistentStorage())
 			.catch((error: unknown) => {
@@ -329,10 +335,10 @@ export function createProjectBootstrapService<
 			: lastProjectId;
 		const recovering = await openStartupProject(runtime, startupProjectId ?? null, guard);
 		runtime.publishProjectState();
-		if (!runtime.state.readOnly && !recovering) {
+		if (canMaintain && !runtime.state.readOnly && !recovering) {
 			await guard(deferInitialSave(() => runtime.saveNow()));
 		}
-		if (!recovering) await guard(deferMaintenance(
+		if (canMaintain && !recovering) await guard(deferMaintenance(
 			() => runtime.store.cleanupTemporaryAssets?.(),
 		));
 		await guard(runtime.refreshStorageUsage());

@@ -461,6 +461,11 @@ lookahead, with at most eight preparations in flight; realtime rendering keeps
 its eager preparation and completion barrier.
 
 Connection recovery stays with the operation that owns its publication boundary.
+The desktop editor can open a working copy while linked-original registry
+reconciliation is unavailable. It defers startup maintenance in that case.
+Linked-media operations retry loading the registry. The locator owner admits
+the whole registry before granting access or changing locator metadata. A
+registry failure carries no evidence that the underlying media is missing.
 Immutable linked-media ranges retry transient transport and filesystem errors
 within cancellable deadlines; changed source identities, malformed ranges and
 digest failures remain terminal. Whole-file verification can continue while

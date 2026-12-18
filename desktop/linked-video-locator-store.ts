@@ -6,6 +6,7 @@ import { assertLinkedOriginalReadAuthority, readLinkedOriginalFileIdentity } fro
 import { confirmDesktopFileSizeWarning, type DesktopSaveSizeWarning } from './save-size-warning-dialog.ts';
 
 import {
+	admitLinkedVideoLocatorInventory,
 	MAX_PERSISTED_LINKED_VIDEO_BYTES,
 	MAX_PERSISTED_LINKED_VIDEO_FILE_BYTES,
 	MAX_PERSISTED_LINKED_VIDEO_LOCATORS,
@@ -128,7 +129,6 @@ export class DesktopLinkedVideoLocatorStore {
 	readonly #stat: (path: string) => PromiseLike<LinkedVideoFileStat> | LinkedVideoFileStat;
 	readonly #startupEntries = new Map<string, LocatorEntry>();
 	#bytes = 0;
-	#count = 0;
 	#disposed = false;
 	#mutationTail: Promise<void> = Promise.resolve();
 	#readyPromise: Promise<void> | null = null;
@@ -152,10 +152,12 @@ export class DesktopLinkedVideoLocatorStore {
 		this.#stat = options.stat ?? nodeStat;
 	}
 
-	ready(): Promise<void> {
-		if (this.#readyPromise) return this.#readyPromise;
-		this.#readyPromise = this.#initialize();
-		return this.#readyPromise;
+	async ready(): Promise<void> {
+		this.#assertActive();
+		return this.#readyPromise ??= this.#initialize().catch((error: unknown) => {
+			this.#readyPromise = null;
+			throw error;
+		});
 	}
 
 	async registerPath(
@@ -183,7 +185,7 @@ export class DesktopLinkedVideoLocatorStore {
 		return this.#mutate(async () => {
 			this.#assertActive();
 			if (state.revoked) throw new Error('The linked-video locator owner was revoked.');
-			if (this.#count >= this.#maximumCount) {
+			if (this.#entries.size >= this.#maximumCount) {
 				throw new RangeError('Linked-video locator count exceeds the admission limit.');
 			}
 			if (identity.size > this.#maximumBytes - this.#bytes) {
@@ -285,7 +287,7 @@ export class DesktopLinkedVideoLocatorStore {
 			throw new Error(`A linked-${entry.kind} locator cannot be loaded as linked-${expectedKind}.`);
 		}
 		const before = await readLinkedOriginalFileIdentity(entry.path, this.#stat);
-		assertLinkedOriginalReadAuthority(this.#entries.get(id) === entry && !state.revoked);
+		assertLinkedOriginalReadAuthority(this.#entries.get(id) === entry && !state.revoked && !this.#disposed);
 		if (!before || !samePersistedLinkedVideoFileIdentity(before, entry.identity)) return null;
 		const rangeProfile = expectedKind === 'audio' ? 'linked-audio-range-v1' : 'linked-video-range-v1';
 		const descriptor = await (playback
@@ -302,7 +304,7 @@ export class DesktopLinkedVideoLocatorStore {
 				descriptor, entry, playback ? rangeProfile : 'materialized-v1',
 			);
 			const after = playback ? entry.identity : await readLinkedOriginalFileIdentity(entry.path, this.#stat);
-			assertLinkedOriginalReadAuthority(this.#entries.get(id) === entry && !state.revoked);
+			assertLinkedOriginalReadAuthority(this.#entries.get(id) === entry && !state.revoked && !this.#disposed);
 			if (!after || !samePersistedLinkedVideoFileIdentity(after, entry.identity)) {
 				releaseStarted = true;
 				await this.#readCapabilities.release(descriptor.id, { owner });
@@ -439,13 +441,12 @@ export class DesktopLinkedVideoLocatorStore {
 
 	async dispose(): Promise<number> {
 		if (this.#disposed) return 0;
-		await this.ready();
-		await this.#mutationTail;
 		this.#disposed = true;
+		await this.#readyPromise?.catch(() => undefined);
+		await this.#mutationTail;
 		const removed = this.#entries.size;
 		this.#entries.clear();
 		this.#startupEntries.clear();
-		this.#count = 0;
 		this.#bytes = 0;
 		return removed;
 	}
@@ -453,15 +454,8 @@ export class DesktopLinkedVideoLocatorStore {
 	async #initialize(): Promise<void> {
 		if (!this.#registry) return;
 		const records = await this.#registry.read();
-		if (!Array.isArray(records)) throw new TypeError('Linked-video locator registry returned invalid entries.');
-		for (const record of records) {
-			const entry = normalizePersistedLinkedVideoLocator(record) as LocatorEntry;
-			if (this.#entries.has(entry.locatorId)) {
-				throw new Error('Linked-video locator registry returned duplicate identifiers.');
-			}
-			if (this.#count >= this.#maximumCount || entry.size > this.#maximumBytes - this.#bytes) {
-				throw new RangeError('Persisted linked-video locator admission exceeds configured limits.');
-			}
+		const entries = admitLinkedVideoLocatorInventory(records, this.#maximumCount, this.#maximumBytes);
+		for (const entry of entries) {
 			this.#add(entry);
 			this.#startupEntries.set(entry.locatorId, entry);
 		}
@@ -470,17 +464,16 @@ export class DesktopLinkedVideoLocatorStore {
 	#drop(entry: LocatorEntry): void {
 		if (this.#entries.get(entry.locatorId) !== entry) return;
 		this.#entries.delete(entry.locatorId);
-		this.#count -= 1;
 		this.#bytes -= entry.size;
 	}
 
 	#add(entry: LocatorEntry): void {
 		this.#entries.set(entry.locatorId, entry);
-		this.#count += 1;
 		this.#bytes += entry.size;
 	}
 
 	#mutate<Value>(operation: () => Promise<Value>): Promise<Value> {
+		this.#assertActive();
 		const result = this.#mutationTail.then(operation);
 		this.#mutationTail = result.then(() => undefined, () => undefined);
 		return result;

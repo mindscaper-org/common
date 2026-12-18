@@ -14,7 +14,6 @@ export function createDesktopLinkedVideoLocatorRuntime({ readCapabilities, regis
 	});
 	return Object.freeze({
 		dispose: () => store.dispose(),
-		ready: () => store.ready(),
 		watchImportAuthority: () => Object.freeze({
 			registerPath: (path, options) => {
 				if (!acceptsFile('video', path)) throw new TypeError('A watched linked locator requires a video file type.');

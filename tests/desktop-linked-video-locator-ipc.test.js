@@ -232,14 +232,14 @@ test('linked-video IPC accepts only a complete bounded exact startup inventory',
 	assert.equal(fixture.storeCalls.filter(({ method }) => method === 'reconcileStartup').length, 1);
 });
 
-test('desktop main wires linked-video grants into renderer revocation and shutdown', async () => {
+test('desktop main wires linked-video grants into revocation and shutdown without blocking startup on the registry', async () => {
 	const [source, runtimeSource, cleanupSource] = await Promise.all([
 		readFile(new URL('../desktop/main.mjs', import.meta.url), 'utf8'),
 		readFile(new URL('../desktop/linked-video-locator-runtime.js', import.meta.url), 'utf8'),
 		readFile(new URL('../desktop/renderer-ownership-cleanup.js', import.meta.url), 'utf8'),
 	]);
 	assert.match(source, /createDesktopLinkedVideoLocatorRuntime\(\{ readCapabilities, registryPath: resolve\(desktopStorage\.dataRoot/u);
-	assert.match(source, /await linkedVideoLocators\.ready\(\)/u);
+	assert.doesNotMatch(source, /await linkedVideoLocators\.ready\(\)/u);
 	assert.match(source, /linkedVideoLocators\.registerIpc\(/u);
 	assert.match(cleanupSource, /this\.#linkedVideoLocators\(\)\?\.revokeOwner\(owner\)/u);
 	assert.match(source, /linkedVideoLocators\?\.dispose\(\)/u);

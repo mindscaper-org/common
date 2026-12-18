@@ -40,7 +40,7 @@ export async function clearSourceProvenance(page, projectId) {
 	}, { databaseName: SOUNDSCAPER_DATABASE_NAME, id: projectId });
 }
 
-export async function installLinkedAudioBridge(page, media = { original: toneA, changed: toneB }, { unavailable = false } = {}) {
+export async function installLinkedAudioBridge(page, media = { original: toneA, changed: toneB }, { unavailable = false, failReconciliation = false } = {}) {
 	await page.route(/\/__e2e-project-bin-linked\/(original|changed)\.wav$/u, (route) => {
 		const kind = /\/(original|changed)\.wav$/u.exec(route.request().url())?.[1];
 		return route.fulfill({
@@ -50,8 +50,8 @@ export async function installLinkedAudioBridge(page, media = { original: toneA, 
 		});
 	});
 	await installDesktopSpeedWarmupManifest(page);
-	await page.addInitScript(({ fixtures, ids, unavailable }) => {
-		const state = { next: 'initial', choices: [], released: [], rangeRequests: [], exports: [] };
+	await page.addInitScript(({ fixtures, ids, unavailable, failReconciliation }) => {
+		const state = { next: 'initial', choices: [], released: [], rangeRequests: [], exports: [], reconciliations: 0 };
 		const writes = new Map();
 		let nextWriteId = 0;
 		const details = {
@@ -116,7 +116,11 @@ export async function installLinkedAudioBridge(page, media = { original: toneA, 
 					mimeType: fixture.mimeType, lastModified: 123,
 				} };
 			},
-			reconcileLinkedOriginals: async () => 0,
+			reconcileLinkedOriginals: async () => {
+				state.reconciliations += 1;
+				if (failReconciliation) throw new Error('The linked-original locator registry is unavailable.');
+				return 0;
+			},
 			releaseLinkedOriginal: async (reference) => { state.released.push(structuredClone(reference)); return true; },
 			chooseLinkedVideoOriginal: async () => null,
 			loadLinkedVideoOriginal: async () => null,
@@ -165,5 +169,6 @@ export async function installLinkedAudioBridge(page, media = { original: toneA, 
 		}])),
 		ids: locatorIds,
 		unavailable,
+		failReconciliation,
 	});
 }

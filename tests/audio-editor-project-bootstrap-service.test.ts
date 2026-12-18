@@ -230,22 +230,20 @@ test('terminal disposal during store readiness prevents later resource acquisiti
 	assert.equal(fixture.events.includes('publish'), false);
 });
 
-test('startup reconciliation failure prevents temporary cleanup and project loading', async () => {
+test('bootstrap opens the saved project and defers maintenance after locator reconciliation fails', async () => {
 	const fixture = createFixture();
 	const saved = { id: 'saved-project', tracks: [] };
-	const failure = new Error('linked-video binding inventory is corrupt');
 	fixture.setLastProject(saved.id, saved);
-	fixture.setReconciliation(async () => { throw failure; });
+	fixture.setOpenProject(async (project) => { fixture.events.push(`opened:${project.id}`); });
+	fixture.setReconciliation(async () => { throw new Error('linked-video binding inventory is unavailable'); });
 
-	await assert.rejects(
-		fixture.service.bootstrap(fixture.lifetime.capture()),
-		(error) => error === failure,
-	);
+	await fixture.service.bootstrap(fixture.lifetime.capture());
 	assert.equal(fixture.events.includes('reconcile-linked-originals'), true);
 	assert.equal(fixture.events.includes('cleanup-assets'), false);
-	assert.equal(fixture.events.some((event) => event.startsWith('load:')), false);
-	assert.equal(fixture.events.includes('load-project:saved-project'), false);
+	assert.equal(fixture.events.includes('save-now'), false);
+	assert.equal(fixture.events.includes('opened:saved-project'), true);
 	assert.equal(fixture.events.includes('new-project'), false);
+	assert.deepEqual(fixture.statuses, [['Ready', 'success']]);
 });
 
 test('bootstrap falls back to legacy video-only locator reconciliation', async () => {
