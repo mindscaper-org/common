@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { randomBytes, randomUUID } from 'node:crypto';
-import { lstat, mkdir, readFile, realpath, rename, rm, writeFile } from 'node:fs/promises';
-import { basename, dirname, isAbsolute } from 'node:path';
+import { lstat, readFile, realpath } from 'node:fs/promises';
+import { basename, isAbsolute } from 'node:path';
 import { exactOriginalFileIdentity, type ExactOriginalFileIdentity } from './original-file-identity.ts';
+import { writePrivateRegistryFile } from './private-registry-write.ts';
 
 interface Reference {
 	readonly id: string;
@@ -38,7 +39,7 @@ export class ScapeFileReferences {
 	#pendingRecent = new Set<string>();
 	#legacySeed: Registry | null = null;
 
-	constructor(readonly filePath: string) {
+	constructor(readonly filePath: string, private readonly temporaryToken: () => string = randomUUID) {
 	}
 
 	async remember(path: string, recent: boolean, expected?: ExactOriginalFileIdentity): Promise<string> {
@@ -172,14 +173,7 @@ export class ScapeFileReferences {
 	}
 
 	async #persist(next: Registry): Promise<void> {
-		await mkdir(dirname(this.filePath), { recursive: true, mode: 0o700 });
-		const temporary = `${this.filePath}.${randomUUID()}.tmp`;
-		try {
-			await writeFile(temporary, JSON.stringify(next), { flag: 'wx', mode: 0o600 });
-			await rename(temporary, this.filePath);
-		} finally {
-			await rm(temporary, { force: true }).catch(() => undefined);
-		}
+		await writePrivateRegistryFile(this.filePath, JSON.stringify(next), { temporaryToken: this.temporaryToken });
 		this.#state = Promise.resolve(next);
 		this.#legacySeed = null;
 	}

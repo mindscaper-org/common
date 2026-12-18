@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, realpath, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, realpath, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -33,6 +33,28 @@ test('recent Scape files survive restart, replacement saves and clearing recents
 	assert.equal((await restarted.resolve(id))?.path, canonical);
 	await rm(path);
 	assert.equal(await restarted.resolve(id), null);
+});
+
+test('Open Recent keeps the occupied stage and records the save using a fresh stage', async (t) => {
+	const root = await mkdtemp(join(tmpdir(), 'scape-reference-stage-collision-'));
+	t.after(() => rm(root, { recursive: true, force: true }));
+	const registryPath = join(root, 'refs.json');
+	const projectPath = join(root, 'Session.sscape');
+	const occupied = `${registryPath}.occupied.tmp`;
+	await writeFile(projectPath, 'saved project fixture');
+	await writeFile(occupied, 'stage owned by another operation');
+	let tokens = 0;
+	const registry = new ScapeFileReferences(registryPath, () => {
+		tokens += 1;
+		return tokens === 1 ? 'occupied' : 'fresh';
+	});
+
+	const id = await registry.remember(projectPath, true);
+	assert.equal(tokens, 2);
+	assert.equal(await readFile(occupied, 'utf8'), 'stage owned by another operation');
+	const reopened = new ScapeFileReferences(registryPath);
+	assert.deepEqual(await reopened.recent(), [{ id, title: 'Session.sscape' }]);
+	assert.equal((await reopened.resolve(id))?.path, await realpath(projectPath));
 });
 
 test('a transient registry read failure keeps existing recent files usable on retry', async t => {

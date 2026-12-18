@@ -4,16 +4,14 @@ import { randomBytes as nodeRandomBytes } from 'node:crypto';
 import { constants as fileConstants, type Stats } from 'node:fs';
 import {
 	lstat,
-	mkdir,
 	open,
-	rename,
-	rm,
 	type FileHandle,
 } from 'node:fs/promises';
 import { dirname, isAbsolute, resolve } from 'node:path';
 
 import { readBoundedRegularFile } from './bounded-regular-file.ts';
 import { syncDirectory } from './desktop-directory-durability.ts';
+import { writePrivateRegistryFile } from './private-registry-write.ts';
 
 import {
 	linkedOriginalMediaKind,
@@ -176,34 +174,11 @@ export class FileDesktopLinkedVideoLocatorRegistry implements DesktopLinkedVideo
 		if (bytes.byteLength > MAX_REGISTRY_FILE_BYTES) {
 			throw new RangeError('The linked-video locator registry exceeds its byte limit.');
 		}
-		const parent = dirname(this.#path);
-		await mkdir(parent, { recursive: true, mode: 0o700 });
-		const staged = await this.#openStagingFile();
-		let handle: FileHandle | null = staged.handle;
-		let published = false;
-		try {
-			await handle.writeFile(bytes);
-			await handle.sync();
-			await handle.close();
-			handle = null;
-			await rename(staged.path, this.#path);
-			published = true;
-		} finally {
-			await handle?.close().catch(() => undefined);
-			if (!published) await rm(staged.path, { force: true }).catch(() => undefined);
-		}
-		return this.#confirmPublication(parent);
-	}
-
-	async #openStagingFile(): Promise<Readonly<{ path: string; handle: FileHandle }>> {
-		let path = `${this.#path}.${this.#temporaryToken()}.tmp`;
-		try {
-			return { path, handle: await open(path, 'wx', 0o600) };
-		} catch (error) {
-			if (errorCode(error) !== 'EEXIST') throw error;
-		}
-		path = `${this.#path}.${this.#temporaryToken()}.tmp`;
-		return { path, handle: await open(path, 'wx', 0o600) };
+		await writePrivateRegistryFile(this.#path, bytes, {
+			temporaryToken: () => this.#temporaryToken(),
+			syncContents: true,
+		});
+		return this.#confirmPublication(dirname(this.#path));
 	}
 
 	async #confirmPublication(parent: string): Promise<LinkedLocatorRegistryPublicationWarning | void> {

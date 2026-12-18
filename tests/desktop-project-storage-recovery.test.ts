@@ -41,6 +41,29 @@ test('failed association persistence does not poison restoration of committed en
 	assert.equal(await files.restore('failed', owner), null);
 });
 
+test('a saved-file association survives a stage collision and restores after restart', async context => {
+	const root = await mkdtemp(join(tmpdir(), 'scape-association-stage-collision-'));
+	context.after(() => rm(root, { recursive: true, force: true }));
+	const { files, originals, owner, originalId } = await associationFixture(root);
+	context.after(() => originals.dispose());
+	const occupied = `${files.filePath}.occupied.tmp`;
+	await writeFile(occupied, 'stage owned by another operation');
+	let tokens = 0;
+	const associations = new ProjectFileAssociations(files.filePath, originals, () => {
+		tokens += 1;
+		return tokens === 1 ? 'occupied' : 'fresh';
+	});
+	const baseline = 'a'.repeat(64);
+
+	await associations.remember('saved', originalId, baseline, owner);
+	assert.equal(tokens, 2);
+	assert.equal(await readFile(occupied, 'utf8'), 'stage owned by another operation');
+	const reopened = new ProjectFileAssociations(files.filePath, originals);
+	const restored = await reopened.restore('saved', {});
+	assert.equal(restored?.baseline, baseline);
+	assert.equal(restored?.originalFile?.name, 'project.sscape');
+});
+
 test('startup can defer unreadable associations without overwriting them or granting access', {
 	skip: process.platform === 'win32' || process.getuid?.() === 0,
 }, async context => {

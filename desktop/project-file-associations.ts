@@ -1,11 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { lstat, mkdir, open, readFile, rename, rm } from 'node:fs/promises';
-import { dirname, isAbsolute } from 'node:path';
+import { lstat, open, readFile } from 'node:fs/promises';
+import { isAbsolute } from 'node:path';
 import type { BigIntStats } from 'node:fs';
 import { createHash, randomUUID } from 'node:crypto';
 import { ScapeFileReferences } from './scape-file-references.ts';
 import type { OriginalFileOverwriteStore } from './original-file-overwrite.ts';
+import { writePrivateRegistryFile } from './private-registry-write.ts';
 
 type Entry = Readonly<{ baseline: string } & ({ path: string; identity: Record<string, string> } | { path: null })>;
 
@@ -16,7 +17,11 @@ export class ProjectFileAssociations {
 	#tail: Promise<unknown> = Promise.resolve();
 	#archiveDigests = new WeakMap<Entry, Promise<string | null>>();
 	readonly references: ScapeFileReferences;
-	constructor(readonly filePath: string, readonly originals: OriginalFileOverwriteStore) {
+	constructor(
+		readonly filePath: string,
+		readonly originals: OriginalFileOverwriteStore,
+		private readonly temporaryToken: () => string = randomUUID,
+	) {
 		this.references = new ScapeFileReferences(`${filePath}.references`);
 	}
 	async load(): Promise<void> {
@@ -50,13 +55,7 @@ export class ProjectFileAssociations {
 		const operation = this.#tail.catch(() => undefined).then(async () => {
 			await this.#loadOnce();
 			const next = { ...this.#entries, [projectId]: entry };
-			await mkdir(dirname(this.filePath), { recursive: true, mode: 0o700 });
-			const temporary = `${this.filePath}.${randomUUID()}.tmp`;
-			const handle = await open(temporary, 'wx', 0o600);
-			try {
-				try { await handle.writeFile(JSON.stringify(next)); } finally { await handle.close(); }
-				await rename(temporary, this.filePath);
-			} finally { await rm(temporary, { force: true }).catch(() => undefined); }
+			await writePrivateRegistryFile(this.filePath, JSON.stringify(next), { temporaryToken: this.temporaryToken });
 			this.#entries = next;
 		});
 		this.#tail = operation;
