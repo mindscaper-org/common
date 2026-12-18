@@ -26,6 +26,10 @@ export interface TemporaryFileSink {
 	abort(): Promise<void>;
 }
 
+export interface TemporaryDownloadFileSink extends TemporaryFileSink {
+	retainForDownload(): Promise<void>;
+}
+
 export interface StreamingStemArchive {
 	add(
 		fileName: string,
@@ -41,6 +45,11 @@ export type StreamingZipArchive = StreamingStemArchive;
 export async function createTemporaryFileSink(name: string, copy: TemporaryExportCopy): Promise<TemporaryFileSink> {
 	const { createTemporaryFileSink: createSink } = await import('../../storage/temporary-export-sink.ts');
 	return createSink(name, copy);
+}
+
+export async function createTemporaryDownloadFileSink(name: string): Promise<TemporaryDownloadFileSink> {
+	const { createTemporaryFileSink: createSink } = await import('../../storage/temporary-export-sink.ts');
+	return createSink(name, { temporaryExportClosed: 'The temporary export sink is closed.' }, { forDownload: true });
 }
 
 export async function createStreamingZipArchive(

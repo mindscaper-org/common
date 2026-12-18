@@ -2,6 +2,7 @@
 
 const EXPORT_DIRECTORY_NAME = 'audio-editor-exports';
 const EXPORT_FILE_LOCK_PREFIX = 'audio-editor-export-file:';
+export const TEMPORARY_DOWNLOAD_EXPORT_PREFIX = 'download-';
 const UNLOCKED_EXPORT_MINIMUM_AGE_MS = 24 * 60 * 60 * 1000;
 const FAILED_SCAN_RETRY_MS = 60 * 1000;
 const MAX_TIMER_DELAY_MS = 2 ** 31 - 1;
@@ -62,12 +63,22 @@ export async function recoverAbandonedTemporaryExports(): Promise<number | null>
 	}
 	const locks = globalThis.navigator?.locks;
 	const scanTime = Date.now();
-	const unlockedCutoff = scanTime - UNLOCKED_EXPORT_MINIMUM_AGE_MS;
 	const errors: unknown[] = [];
 	let nextEligibleAt: number | null = null;
 	for await (const [name, handle] of directory.entries()) {
 		if (handle.kind !== 'file') continue;
 		try {
+			// A browser download can still be reading a staged file after its
+			// editor has released the lease or closed the originating tab.
+			if (name.startsWith(TEMPORARY_DOWNLOAD_EXPORT_PREFIX) || !locks?.request) {
+				const file = await (handle as FileSystemFileHandle).getFile();
+				if (!Number.isFinite(file.lastModified)) continue;
+				const eligibleAt = file.lastModified + UNLOCKED_EXPORT_MINIMUM_AGE_MS;
+				if (eligibleAt > scanTime) {
+					nextEligibleAt = Math.min(nextEligibleAt ?? eligibleAt, eligibleAt);
+					continue;
+				}
+			}
 			if (locks?.request) {
 				const removed = await locks.request(`${EXPORT_FILE_LOCK_PREFIX}${name}`, { ifAvailable: true }, async (lock) => {
 					if (!lock) return false;
@@ -79,15 +90,7 @@ export async function recoverAbandonedTemporaryExports(): Promise<number | null>
 					nextEligibleAt = Math.min(nextEligibleAt ?? retryAt, retryAt);
 				}
 			} else {
-				// Without Web Locks, another tab may still own a recently written file.
-				const file = await (handle as FileSystemFileHandle).getFile();
-				if (Number.isFinite(file.lastModified)) {
-					if (file.lastModified <= unlockedCutoff) await directory.removeEntry(name);
-					else {
-						const eligibleAt = file.lastModified + UNLOCKED_EXPORT_MINIMUM_AGE_MS;
-						nextEligibleAt = Math.min(nextEligibleAt ?? eligibleAt, eligibleAt);
-					}
-				}
+				await directory.removeEntry(name);
 			}
 		} catch (error) {
 			errors.push(error);

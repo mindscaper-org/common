@@ -1,10 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { createAdlExport, type AdlExportMedia } from '../../../aes31-export.ts';
 import { writeAdlPackage, type AdlPackageFile } from '../../../aes31-package.ts';
-import { createWavHeader, createWavStreamEncoder, inspectWavLayout } from '../../../wav.js';
+import { createWavStreamEncoder, inspectWavLayout } from '../../../wav.js';
 import { resolveDeliveredProject } from '../interchange-export-action.ts';
 import type { ExportActionGroupRuntime } from '../export-action-group.ts';
+import { createTemporaryDownloadFileSink, type TemporaryDownloadFileSink } from '../temporary-export.ts';
 
+const MAXIMUM_MEMORY_DOWNLOAD_BYTES = 256 * 1024 * 1024;
 
 /** Narrow destination capability supplied by the file service, independent of document coordination. */
 export interface AdlExportFileService {
@@ -60,13 +62,41 @@ export async function exportProjectAdl(runtime: ExportActionGroupRuntime, option
 			const saved = await prepared.commit();
 			if (saved.cancelled) return null;
 		} else {
-			if (maximumBytes > 256 * 1024 * 1024) throw new RangeError('Download-only ADL packages are limited to 256 MiB; choose a streaming save destination.');
-			const blob = await writeAdlPackage(result, files(), undefined, signal);
-			assertCurrent();
-			if (!blob) throw new Error('ADL package writer returned no bytes.');
-			const saved = await runtime.fileService?.saveFile?.({ purpose: 'interchange', suggestedName: fileName, mimeType: 'application/zip', blob,
-				target: prepared?.target, useFileSystemAccess: false, signal });
-			if (saved && typeof saved === 'object' && 'cancelled' in saved && saved.cancelled === true) return null;
+			let staging: TemporaryDownloadFileSink | null = null;
+			try {
+				let blob: Blob | null;
+				if (maximumBytes > MAXIMUM_MEMORY_DOWNLOAD_BYTES) {
+					staging = await createTemporaryDownloadFileSink(fileName);
+					assertCurrent();
+					if (!staging.persistent) throw new RangeError('Download-only ADL packages over 256 MiB require temporary file storage or a streaming save destination.');
+					const stagedFile = staging;
+					let bytes = 0;
+					await writeAdlPackage(result, files(), new WritableStream<Uint8Array>({ write(chunk) {
+						assertCurrent();
+						if (chunk.byteLength > maximumBytes - bytes) throw new RangeError('ADL package exceeds its supported byte count.');
+						bytes += chunk.byteLength;
+						return stagedFile.write(chunk);
+					} }), signal);
+					blob = await stagedFile.close('application/zip');
+					if (blob.size !== bytes) throw new Error('The staged ADL archive has an unexpected size.');
+				} else {
+					blob = await writeAdlPackage(result, files(), undefined, signal);
+				}
+				assertCurrent();
+				if (!blob) throw new Error('ADL package writer returned no bytes.');
+				const saved = await runtime.fileService?.saveFile?.({ purpose: 'interchange', suggestedName: fileName, mimeType: 'application/zip', blob,
+					target: prepared?.target, useFileSystemAccess: false, signal });
+				if (saved && typeof saved === 'object') {
+					if ('cancelled' in saved && saved.cancelled === true) return null;
+					if (staging && 'method' in saved && saved.method === 'download') {
+						const downloaded = staging;
+						staging = null;
+						await downloaded.retainForDownload();
+					}
+				}
+			} finally {
+				await staging?.abort();
+			}
 		}
 		return { ...result, fileName };
 	} catch (error) {
@@ -91,8 +121,11 @@ function pcmStream(chunks: AsyncIterable<readonly Float32Array[] | Readonly<{ ch
 		async cancel() { await iterator.return?.(undefined); },
 	});
 	async function* encode(): AsyncGenerator<Uint8Array> {
-		const options = wavOptions(media), encoder = createWavStreamEncoder({ ...options, collect: false });
-		yield createWavHeader(options);
+		const framingChunks: Uint8Array[] = [];
+		const encoder = createWavStreamEncoder({ ...wavOptions(media), collect: false, onChunk(chunk, info) {
+			if (info.header || info.padding || info.metadata) framingChunks.push(chunk);
+		} });
+		yield* framingChunks.splice(0);
 		let frames = 0;
 		for await (const packet of chunks) {
 			assertCurrent();
@@ -109,5 +142,6 @@ function pcmStream(chunks: AsyncIterable<readonly Float32Array[] | Readonly<{ ch
 		assertCurrent();
 		if (frames !== media.frameCount) throw new Error('ADL source audio ended before its declared duration.');
 		encoder.finalize();
+		yield* framingChunks;
 	}
 }

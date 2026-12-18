@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createStreamingZipArchive } from '../src/common/editor/controller/export/temporary-export.ts';
+import { recoverAbandonedTemporaryExports } from '../src/common/editor/storage/temporary-export-recovery.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
 
 test('cancelling a finishing ZIP keeps its temporary file owned until the OPFS writer closes', async t => {
@@ -50,4 +51,25 @@ test('cancelling a finishing ZIP keeps its temporary file owned until the OPFS w
 	await Promise.all([finished, cancelling]);
 	assert.deepEqual({ waitedForClose, ...cleanup },
 		{ waitedForClose: true, removes: 1, present: false, writerOpen: false, prematureRemoves: 0 });
+});
+
+test('recovery retains a recently staged browser download even after its export lease ends', async t => {
+	const now = Date.now();
+	const files = new Map([
+		['download-recent.zip', now - 60_000],
+		['download-expired.zip', now - 48 * 60 * 60 * 1000],
+		['unfinished.zip', now - 60_000],
+	]);
+	const directory = {
+		async *entries() {
+			for (const [name, lastModified] of files) yield [name, { kind: 'file', getFile: async () => ({ lastModified }) }];
+		},
+		async removeEntry(name: string) { files.delete(name); },
+	};
+	t.mock.getter(globalThis, 'navigator', () => ({
+		locks: { request: async (_name: string, _options: unknown, callback: (lock: object) => Promise<void>) => callback({}) },
+		storage: { getDirectory: async () => ({ getDirectoryHandle: async () => directory }) },
+	}) as unknown as Navigator);
+	assert.equal(await recoverAbandonedTemporaryExports(), now - 60_000 + 24 * 60 * 60 * 1000);
+	assert.deepEqual([...files.keys()], ['download-recent.zip']);
 });

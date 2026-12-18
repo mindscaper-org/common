@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { createLocalizedError } from '../../i18n/presentation-message.ts';
-import type { TemporaryExportCopy, TemporaryFileSink } from '../controller/export/temporary-export.ts';
+import type { TemporaryDownloadFileSink, TemporaryExportCopy } from '../controller/export/temporary-export.ts';
+import { startTemporaryExportRecovery, TEMPORARY_DOWNLOAD_EXPORT_PREFIX } from './temporary-export-recovery.ts';
 
 const EXPORT_DIRECTORY_NAME = 'audio-editor-exports';
 const EXPORT_FILE_LOCK_PREFIX = 'audio-editor-export-file:';
@@ -40,7 +41,10 @@ export async function acquireTemporaryExportLease(name: string): Promise<() => P
 	return async () => { release(); await request; };
 }
 
-export async function createTemporaryFileSink(name: string, copy: TemporaryExportCopy): Promise<TemporaryFileSink> {
+export async function createTemporaryFileSink(
+	name: string, copy: Partial<TemporaryExportCopy> & Pick<TemporaryExportCopy, 'temporaryExportClosed'>,
+	{ forDownload = false } = {},
+): Promise<TemporaryDownloadFileSink> {
 	let directory: FileSystemDirectoryHandle | null = null;
 	let handle: FileSystemFileHandle | null = null;
 	let writable: FileSystemWritableFileStream | null = null;
@@ -55,6 +59,7 @@ export async function createTemporaryFileSink(name: string, copy: TemporaryExpor
 		directory = await openTemporaryExportDirectory();
 		if (directory) {
 			storageName = temporaryExportStorageName(name);
+			if (forDownload) storageName = TEMPORARY_DOWNLOAD_EXPORT_PREFIX + storageName;
 			releaseLease = await acquireTemporaryExportLease(storageName);
 		}
 		handle = await directory?.getFileHandle?.(storageName, { create: true }) || null;
@@ -118,6 +123,10 @@ export async function createTemporaryFileSink(name: string, copy: TemporaryExpor
 			} catch {
 				// Already removed.
 			} finally { await releaseLease?.(); }
+		},
+		async retainForDownload(): Promise<void> {
+			await releaseLease?.();
+			startTemporaryExportRecovery();
 		},
 		async abort(): Promise<void> {
 			closed = true;

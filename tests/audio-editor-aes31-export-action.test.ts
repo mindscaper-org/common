@@ -7,27 +7,59 @@ import { createAudioSource, createAudioClip, createAudioTrack } from '../src/com
 import { readAdlPackage } from '../src/common/editor/aes31-package.ts';
 import { inspectWavBlobPcm } from '../src/common/editor/wav-import.js';
 
-function fixture() {
+function fixture(frameCount = 48_000) {
 	return createSoundscaperProject({ id: 'p', title: 'ADL voice', sampleRate: 48_000,
-		sources: [createAudioSource({ id: 's', storageKey: 'pcm', name: 'Voice.wav', sampleRate: 48_000, frameCount: 48_000, channelCount: 1 })],
+		sources: [createAudioSource({ id: 's', storageKey: 'pcm', name: 'Voice.wav', sampleRate: 48_000, frameCount, channelCount: 1 })],
 		clips: [createAudioClip({ id: 'c', sourceId: 's', title: 'Phrase', timelineStartFrame: 7, durationFrames: 24_000, sourceStartFrame: 17, sourceDurationFrames: 24_000 })],
 		tracks: [createAudioTrack({ id: 't', clipIds: ['c'] })] });
 }
 
-test('ADL menu action packages referenced BWF audio and publishes the report', async () => {
-	const project = fixture(), saved: Readonly<Record<string, unknown>>[] = [];
+test('ADL menu action packages odd-length mono BWF audio and publishes the report', async () => {
+	const frames = 48_001;
+	const project = fixture(frames), saved: Readonly<Record<string, unknown>>[] = [];
 	const state: { deliveryReport?: unknown } = {};
 	const actions = createExportActionGroup({ getProject: () => project, state, persistSetting: () => undefined, handleExportAction: () => undefined,
 		fileService: { saveFile: request => { saved.push(request); } },
-		store: { loadMediaAsset: async () => null, async *readSourceChunks(id) { assert.equal(id, 'pcm'); yield [new Float32Array(48_000).fill(.25)]; } } });
+		store: { loadMediaAsset: async () => null, async *readSourceChunks(id) { assert.equal(id, 'pcm'); yield [new Float32Array(frames).fill(.25)]; } } });
 	const result = await actions.exportAdl();
 	assert.ok(result); assert.equal(state.deliveryReport, result.report);
 	assert.equal(saved[0]!.suggestedName, 'ADL-voice.adl.zip');
 	const document = await readAdlPackage(saved[0]!.blob as Blob);
 	assert.equal(document.tracks[0]!.clips[0]!.name, 'Phrase');
 	const pcm = await inspectWavBlobPcm(document.media[0]!.blob!);
-	assert.equal(pcm.frameCount, 48_000); assert.equal(pcm.channelCount, 1);
+	assert.equal(pcm.frameCount, frames); assert.equal(pcm.channelCount, 1);
 	assert.equal(pcm.bext?.timeReference, '0'); assert.ok(pcm.bext?.originatorReference);
+});
+
+test('a large browser ADL download stages to OPFS and aborts its temporary file on cancellation', async t => {
+	const abort = new AbortController();
+	const project = fixture(96_000_000);
+	const events: string[] = [];
+	const directory = {
+		async getFileHandle() {
+			events.push('stage');
+			return { async createWritable() {
+				return { async write() {}, async abort() { events.push('abort'); } };
+			} };
+		},
+		async removeEntry() { events.push('remove'); },
+	};
+	t.mock.getter(globalThis, 'navigator', () => ({ storage: {
+		getDirectory: async () => ({ getDirectoryHandle: async () => directory }),
+	} }) as unknown as Navigator);
+	const actions = createExportActionGroup({ getProject: () => project, state: {}, persistSetting: () => undefined, handleExportAction: () => undefined,
+		fileService: {
+			prepareSave: async () => ({ mode: 'blob', target: { browserDownload: true } }),
+			saveFile: () => assert.fail('A cancelled archive must never download'),
+		},
+		store: { loadMediaAsset: async () => null, async *readSourceChunks() {
+			events.push('read');
+			yield [new Float32Array(65_536)];
+			abort.abort();
+		} },
+	});
+	await assert.rejects(actions.exportAdl({ signal: abort.signal }), { name: 'AbortError' });
+	assert.deepEqual(events, ['stage', 'read', 'abort', 'remove']);
 });
 
 test('ADL export aborts a prepared stream on truncated source or stale authority', async () => {
