@@ -464,7 +464,9 @@ Connection recovery stays with the operation that owns its publication boundary.
 The desktop editor can open a working copy while linked-original registry
 reconciliation is unavailable. It defers startup maintenance in that case.
 Linked-media operations retry loading the registry. The locator owner admits
-the whole registry before granting access or changing locator metadata. A
+the whole registry before granting access or changing locator metadata. Startup
+cleanup applies only to the media kinds covered by the admitted inventory. A
+legacy video-only pass leaves audio eligible for a later mixed-kind pass. A
 registry failure carries no evidence that the underlying media is missing.
 If native lookup fails while opening a linked timeline source, the current
 working copy keeps its edits and binding. Offline sources still require a

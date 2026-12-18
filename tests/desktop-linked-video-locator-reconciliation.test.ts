@@ -124,6 +124,54 @@ test('canonical project reachability retains a live locator and prunes a crash-l
 	assert.deepEqual((await registry().read()).map(({ locatorId }) => locatorId), [live.locatorId]);
 });
 
+test('a legacy video-only inventory preserves persisted audio until the mixed inventory runs', async (context) => {
+	const root = await mkdtemp(join(tmpdir(), 'soundscaper-scoped-linked-reconciliation-'));
+	context.after(async () => { await rm(root, { recursive: true, force: true }); });
+	const registry = new FileDesktopLinkedVideoLocatorRegistry(join(root, 'registry.json'));
+	const createStore = () => new DesktopLinkedVideoLocatorStore({
+		readCapabilities: readCapabilities(),
+		registry,
+		randomBytes: deterministicTokens(),
+	});
+	const owner = {};
+	const initial = createStore();
+	const reopened = createStore();
+	const final = createStore();
+	context.after(async () => { await Promise.all([initial.dispose(), reopened.dispose(), final.dispose()]); });
+	const register = async (displayName: string, kind: 'audio' | 'video', mimeType: string) => {
+		const path = join(root, displayName);
+		await writeFile(path, 'external fixture body');
+		const { locatorId, locatorRevision } = await initial.registerPath(path, { owner, kind, mimeType, displayName });
+		return { locatorId, locatorRevision };
+	};
+	const video = await register('kept.mp4', 'video', 'video/mp4');
+	await register('unbound.mp4', 'video', 'video/mp4');
+	const audio = await register('kept.wav', 'audio', 'audio/wav');
+	const orphanAudio = await register('unbound.wav', 'audio', 'audio/wav');
+	await initial.dispose();
+
+	await assert.rejects(reopened.reconcileStartup([{ kind: 'audio', ...audio }], { owner, kind: 'video' }),
+		/outside its inventory scope/iu);
+	assert.equal(await reopened.reconcileStartup([video], { owner, kind: 'video' }), 1);
+	assert.deepEqual(new Set((await registry.read()).map((entry) => entry.locatorId)),
+		new Set([video.locatorId, audio.locatorId, orphanAudio.locatorId]));
+	assert.ok(await reopened.load(audio.locatorId, {
+		owner, expectedRevision: audio.locatorRevision, expectedKind: 'audio',
+	}));
+	assert.equal(await reopened.reconcileStartup([], { owner, kind: 'video' }), 0);
+	assert.equal(await reopened.reconcileStartup([{ kind: 'video', ...video }, { kind: 'audio', ...audio }], { owner }), 1);
+	await reopened.dispose();
+
+	assert.ok(await final.load(video.locatorId, { owner, expectedRevision: video.locatorRevision }));
+	assert.ok(await final.load(audio.locatorId, {
+		owner, expectedRevision: audio.locatorRevision, expectedKind: 'audio',
+	}));
+	assert.deepEqual(new Set((await registry.read()).map((entry) => entry.locatorId)),
+		new Set([video.locatorId, audio.locatorId]));
+	assert.equal((await stat(join(root, 'unbound.mp4'))).isFile(), true);
+	assert.equal((await stat(join(root, 'unbound.wav'))).isFile(), true);
+});
+
 function platformPort(
 	main: DesktopLinkedVideoLocatorStore,
 	reads: ReturnType<typeof readCapabilities>,

@@ -5,6 +5,15 @@ import { linkedPcmMimeTypeForName } from '../src/common/editor/linked-pcm-file-i
 
 export type LinkedOriginalMediaKind = 'audio' | 'video';
 
+export interface DesktopLinkedVideoLocatorReference {
+	readonly locatorId: string;
+	readonly locatorRevision: string;
+}
+
+export interface DesktopLinkedOriginalLocatorReference extends DesktopLinkedVideoLocatorReference {
+	readonly kind: LinkedOriginalMediaKind;
+}
+
 export function linkedOriginalMediaKind(
 	value: unknown,
 	fallback?: LinkedOriginalMediaKind,
@@ -81,4 +90,50 @@ export function linkedOriginalReadTimestamp(value: number): number {
 	const timestamp = Math.max(0, Math.trunc(value));
 	if (!Number.isSafeInteger(timestamp)) throw new RangeError('Linked-video modification time is invalid.');
 	return timestamp;
+}
+
+export function linkedOriginalReconciliationReferences(
+	value: unknown,
+	maximum: number,
+	scope?: LinkedOriginalMediaKind,
+): readonly DesktopLinkedOriginalLocatorReference[] {
+	if (!Array.isArray(value) || value.length > maximum) {
+		throw new RangeError('Linked-video reconciliation reference count exceeds its limit.');
+	}
+	const identifiers = new Set<string>();
+	return Object.freeze(value.map((item) => {
+		if (!item || typeof item !== 'object' || Array.isArray(item)) {
+			throw new TypeError('A linked-video reconciliation reference must be an object.');
+		}
+		const keys = Reflect.ownKeys(item);
+		const hasKind = keys.includes('kind');
+		const fields = hasKind ? ['kind', 'locatorId', 'locatorRevision'] : ['locatorId', 'locatorRevision'];
+		if (keys.length !== fields.length || fields.some((field) => !keys.includes(field))) {
+			throw new TypeError('A linked-video reconciliation reference contains an unsupported field.');
+		}
+		const candidate = item as Readonly<Record<string, unknown>>;
+		for (const key of fields) {
+			const descriptor = Object.getOwnPropertyDescriptor(item, key);
+			if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) {
+				throw new TypeError(`Linked-video reconciliation ${key} must be an enumerable data field.`);
+			}
+		}
+		const locatorId = linkedOriginalOpaqueToken(candidate.locatorId, 'Invalid linked-video locator identifier.');
+		if (identifiers.has(locatorId)) {
+			throw new Error('Linked-video reconciliation references duplicate locator identifiers.');
+		}
+		identifiers.add(locatorId);
+		const kind = hasKind ? linkedOriginalMediaKind(candidate.kind) : 'video';
+		if (scope !== undefined && scope !== kind) {
+			throw new TypeError('Linked-original reconciliation references a kind outside its inventory scope.');
+		}
+		return Object.freeze({
+			kind,
+			locatorId,
+			locatorRevision: linkedOriginalOpaqueToken(
+				candidate.locatorRevision,
+				'Invalid linked-video locator revision.',
+			),
+		});
+	}));
 }

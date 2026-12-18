@@ -102,7 +102,7 @@ export function registerDesktopLinkedVideoLocatorIpc({
 	handle(IPC.reconcileLinkedVideoOriginals, async (event, value) => nonNegativeSafeInteger(
 		await store.reconcileStartup(
 			linkedVideoReferences(value),
-			{ owner: reference(ownerFor(event)) },
+			{ owner: reference(ownerFor(event)), kind: 'video' },
 		),
 		'Linked-video reconciliation removal count',
 	));

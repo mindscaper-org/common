@@ -27,10 +27,13 @@ import {
 	linkedOriginalMimeType,
 	linkedOriginalOpaqueToken,
 	linkedOriginalReadTimestamp,
+	linkedOriginalReconciliationReferences,
 	nullableLocatorRevision,
 	requiredLocatorOwner,
 	type LinkedOriginalMediaKind,
 } from './linked-original-locator-validation.ts';
+
+export type { DesktopLinkedOriginalLocatorReference, DesktopLinkedVideoLocatorReference } from './linked-original-locator-validation.ts';
 
 export const MAX_LINKED_VIDEO_LOCATORS = MAX_PERSISTED_LINKED_VIDEO_LOCATORS;
 export const MAX_LINKED_VIDEO_LOCATOR_BYTES = MAX_PERSISTED_LINKED_VIDEO_BYTES;
@@ -85,15 +88,6 @@ export interface LoadedDesktopLinkedVideoLocator {
 	readonly descriptor: DesktopLinkedVideoReadDescriptor;
 }
 
-export interface DesktopLinkedVideoLocatorReference {
-	readonly locatorId: string;
-	readonly locatorRevision: string;
-}
-
-export interface DesktopLinkedOriginalLocatorReference extends DesktopLinkedVideoLocatorReference {
-	readonly kind: LinkedOriginalMediaKind;
-}
-
 interface OwnerState {
 	revoked: boolean;
 }
@@ -126,11 +120,11 @@ export class DesktopLinkedVideoLocatorStore {
 	readonly #registry: DesktopLinkedVideoLocatorRegistry | null;
 	readonly #stat: (path: string) => PromiseLike<LinkedVideoFileStat> | LinkedVideoFileStat;
 	readonly #startupEntries = new Map<string, LocatorEntry>();
+	readonly #startupReconciledKinds = new Set<LinkedOriginalMediaKind>();
 	#bytes = 0;
 	#disposed = false;
 	#mutationTail: Promise<void> = Promise.resolve();
 	#readyPromise: Promise<void> | null = null;
-	#startupReconciled = false;
 
 	constructor(options: DesktopLinkedVideoLocatorStoreOptions) {
 		if (!options?.readCapabilities
@@ -377,17 +371,20 @@ export class DesktopLinkedVideoLocatorStore {
 	/** Remove only startup-loaded metadata absent from one complete durable binding inventory. */
 	async reconcileStartup(
 		referencesValue: unknown,
-		options: Readonly<{ owner: object }>,
+		options: Readonly<{ owner: object; kind?: LinkedOriginalMediaKind }>,
 	): Promise<number> {
 		await this.ready();
 		this.#assertActive();
-		const references = locatorReferences(referencesValue);
+		const scope = options?.kind === undefined ? undefined : linkedOriginalMediaKind(options.kind);
+		const references = linkedOriginalReconciliationReferences(referencesValue, MAX_LINKED_VIDEO_LOCATORS, scope);
 		const owner = requiredLocatorOwner(options?.owner);
 		const state = this.#ownerState(owner);
 		return this.#mutate(async () => {
 			this.#assertActive();
 			if (state.revoked) throw new Error('The linked-video locator owner was revoked.');
-			if (this.#startupReconciled) return 0;
+			const requestedKinds = scope === undefined ? ['audio', 'video'] as const : [scope];
+			const pendingKinds = requestedKinds.filter((kind) => !this.#startupReconciledKinds.has(kind));
+			if (!pendingKinds.length) return 0;
 			const referencedRevisions = new Map<string, string>();
 			for (const reference of references) {
 				const entry = this.#entries.get(reference.locatorId);
@@ -395,14 +392,14 @@ export class DesktopLinkedVideoLocatorStore {
 				if (entry.locatorRevision !== reference.locatorRevision) {
 					throw new Error('Linked-video reconciliation references a stale locator revision.');
 				}
-				const referenceKind = 'kind' in reference ? reference.kind : 'video';
-				if (entry.kind !== referenceKind) {
+				if (entry.kind !== reference.kind) {
 					throw new Error('Linked-original reconciliation references the wrong media kind.');
 				}
 				referencedRevisions.set(reference.locatorId, reference.locatorRevision);
 			}
+			const candidates = [...this.#startupEntries.values()].filter((entry) => pendingKinds.includes(entry.kind));
 			const removed: LocatorEntry[] = [];
-			for (const entry of this.#startupEntries.values()) {
+			for (const entry of candidates) {
 				if (this.#entries.get(entry.locatorId) !== entry
 					|| referencedRevisions.get(entry.locatorId) === entry.locatorRevision) continue;
 				this.#drop(entry);
@@ -428,8 +425,8 @@ export class DesktopLinkedVideoLocatorStore {
 				}
 				throw error;
 			}
-			this.#startupReconciled = true;
-			this.#startupEntries.clear();
+			for (const entry of candidates) this.#startupEntries.delete(entry.locatorId);
+			for (const kind of pendingKinds) this.#startupReconciledKinds.add(kind);
 			return removed.length;
 		});
 	}
@@ -538,44 +535,4 @@ function assertDescriptorMatches(
 		|| descriptor.lastModified !== entry.lastModified) {
 		throw new Error('The linked-video read descriptor does not match its locator snapshot.');
 	}
-}
-
-function locatorReferences(
-	value: unknown,
-): readonly (DesktopLinkedVideoLocatorReference | DesktopLinkedOriginalLocatorReference)[] {
-	if (!Array.isArray(value) || value.length > MAX_LINKED_VIDEO_LOCATORS) {
-		throw new RangeError('Linked-video reconciliation reference count exceeds its limit.');
-	}
-	const identifiers = new Set<string>();
-	return Object.freeze(value.map((item) => {
-		if (!item || typeof item !== 'object' || Array.isArray(item)) {
-			throw new TypeError('A linked-video reconciliation reference must be an object.');
-		}
-		const keys = Reflect.ownKeys(item);
-		const hasKind = keys.includes('kind');
-		const fields = hasKind ? ['kind', 'locatorId', 'locatorRevision'] : ['locatorId', 'locatorRevision'];
-		if (keys.length !== fields.length || fields.some((field) => !keys.includes(field))) {
-			throw new TypeError('A linked-video reconciliation reference contains an unsupported field.');
-		}
-		const candidate = item as Readonly<Record<string, unknown>>;
-		for (const key of fields) {
-			const descriptor = Object.getOwnPropertyDescriptor(item, key);
-			if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) {
-				throw new TypeError(`Linked-video reconciliation ${key} must be an enumerable data field.`);
-			}
-		}
-		const locatorId = linkedOriginalOpaqueToken(candidate.locatorId, 'Invalid linked-video locator identifier.');
-		if (identifiers.has(locatorId)) {
-			throw new Error('Linked-video reconciliation references duplicate locator identifiers.');
-		}
-		identifiers.add(locatorId);
-		return Object.freeze({
-			...(hasKind ? { kind: linkedOriginalMediaKind(candidate.kind) } : {}),
-			locatorId,
-			locatorRevision: linkedOriginalOpaqueToken(
-				candidate.locatorRevision,
-				'Invalid linked-video locator revision.',
-			),
-		});
-	}));
 }

@@ -14,7 +14,6 @@
 		"desktop/helper-native-job-contract.ts": 591,
 		"desktop/helper-supervisor.ts": 576,
 		"desktop/linked-video-locator-ipc.js": 563,
-		"desktop/linked-video-locator-store.ts": 581,
 		"desktop/native-child-isolation-launcher.ts": 596,
 		"desktop/native-image-sequence-import-authority.ts": 571,
 		"desktop/native-media-helper-job.ts": 598,

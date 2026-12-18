@@ -213,7 +213,7 @@ test('linked-video IPC accepts only a complete bounded exact startup inventory',
 		references,
 	), 2);
 	assert.deepEqual(fixture.storeCalls.at(-1), {
-		method: 'reconcileStartup', references, options: { owner: OWNER },
+		method: 'reconcileStartup', references, options: { owner: OWNER, kind: 'video' },
 	});
 	for (const value of [
 		[{ ...references[0], path: VIDEO_PATH }],
