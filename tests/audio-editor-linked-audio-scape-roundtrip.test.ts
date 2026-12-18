@@ -44,8 +44,8 @@ interface ArchiveEntry {
 
 interface LinkedPcmContainer {
 	readonly label: string;
-	readonly extension: '.aiff' | '.wav';
-	readonly mimeType: 'audio/aiff' | 'audio/wav';
+	readonly extension: '.aifc' | '.aiff' | '.bw64' | '.wav';
+	readonly mimeType: 'audio/aiff' | 'audio/bw64' | 'audio/wav';
 	readonly encode: (samples: readonly number[]) => Uint8Array;
 }
 
@@ -57,6 +57,12 @@ const LINKED_PCM_CONTAINERS: readonly LinkedPcmContainer[] = Object.freeze([
 		encode: int16Bw64Wav,
 	}),
 	Object.freeze({
+		label: 'BW64 .bw64',
+		extension: '.bw64',
+		mimeType: 'audio/bw64',
+		encode: int16Bw64Wav,
+	}),
+	Object.freeze({
 		label: 'classic AIFF',
 		extension: '.aiff',
 		mimeType: 'audio/aiff',
@@ -64,7 +70,7 @@ const LINKED_PCM_CONTAINERS: readonly LinkedPcmContainer[] = Object.freeze([
 	}),
 	Object.freeze({
 		label: 'first-party AIFF-C float32',
-		extension: '.aiff',
+		extension: '.aifc',
 		mimeType: 'audio/aiff',
 		encode: float32Aifc,
 	}),

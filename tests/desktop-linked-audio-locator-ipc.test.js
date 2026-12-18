@@ -22,7 +22,7 @@ test('linked-audio IPC chooses supported uncompressed originals and returns path
 		window: fixture.window,
 		options: {
 			title: 'Link uncompressed audio original', properties: ['openFile'],
-			filters: [{ name: 'Uncompressed PCM audio', extensions: ['aif', 'aiff', 'rf64', 'wav'] }],
+			filters: [{ name: 'Uncompressed PCM audio', extensions: ['aif', 'aifc', 'aiff', 'bw64', 'bwf', 'rf64', 'wav', 'wave'] }],
 		},
 	}]);
 	assert.deepEqual(fixture.storeCalls, [{
@@ -45,12 +45,19 @@ test('linked-audio IPC chooses supported uncompressed originals and returns path
 	}
 });
 
-test('linked-audio IPC admits both classic AIFF extensions with canonical metadata', async () => {
-	for (const name of ['selected.aif', 'selected.aiff']) {
+test('linked-audio IPC admits maintained PCM extensions with canonical metadata', async () => {
+	for (const [name, mimeType] of [
+		['selected.aif', 'audio/aiff'],
+		['selected.aiff', 'audio/aiff'],
+		['selected.aifc', 'audio/aiff'],
+		['selected.BW64', 'audio/bw64'],
+		['selected.bwf', 'audio/wav'],
+		['selected.wave', 'audio/wav'],
+	]) {
 		const fixture = harness();
 		const path = process.platform === 'win32' ? `C:\\media\\${name}` : `/media/${name}`;
 		fixture.dialogResult = { canceled: false, filePaths: [path] };
-		fixture.locator = locator({ name, mimeType: 'audio/aiff' });
+		fixture.locator = locator({ name, mimeType });
 
 		assert.deepEqual(
 			await fixture.handlers.get(IPC.chooseLinkedAudioOriginal)(fixture.event),
@@ -58,7 +65,7 @@ test('linked-audio IPC admits both classic AIFF extensions with canonical metada
 		);
 		assert.deepEqual(fixture.storeCalls, [{
 			method: 'registerPath', path,
-			options: { kind: 'audio', owner: OWNER, mimeType: 'audio/aiff', displayName: name },
+			options: { kind: 'audio', owner: OWNER, mimeType, displayName: name },
 		}]);
 	}
 });

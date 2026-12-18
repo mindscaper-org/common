@@ -9,6 +9,7 @@ import {
 	READ_PROFILE_SELECTED_RANGE_V1,
 } from './constants.js';
 import { createReadCapabilityRangeStream } from './read-capability-range-stream.js';
+import { linkedPcmMimeTypeForPath } from './validation.js';
 
 export async function throwAfterReadCapabilityRollback(store, descriptors, owner, cause) {
 	const results = await Promise.allSettled(
@@ -76,9 +77,8 @@ export function linkedOriginalRangeProfile(kind, mimeType, displayName) {
 		&& /^video\/[a-z0-9][a-z0-9!#$&^_.+-]*$/u.test(mimeType)) {
 		return READ_PROFILE_LINKED_VIDEO_RANGE_V1;
 	}
-	if (kind === 'audio' && ((/\.aiff?$/iu.test(displayName) && mimeType === 'audio/aiff')
-		|| (/\.wav$/iu.test(displayName) && mimeType === 'audio/wav')
-		|| (/\.rf64$/iu.test(displayName) && mimeType === 'audio/rf64'))) {
+	if (kind === 'audio' && typeof displayName === 'string' && typeof mimeType === 'string'
+		&& linkedPcmMimeTypeForPath(displayName) === mimeType) {
 		return READ_PROFILE_LINKED_AUDIO_RANGE_V1;
 	}
 	throw new TypeError('Linked-original range kind, MIME type, and name do not match');

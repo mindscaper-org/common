@@ -126,10 +126,9 @@ project, store, migration, and package identities are not supported.
 One narrow linked-PCM portable-archive exception applies only to the
 format-1 exact owning-family-v1 path. Under the 512 MiB linked-original ceiling,
 a sender may be backed by a maintained RIFF/RF64 PCM or IEEE-float WAV, a
-first-party BW64 integer-PCM `.wav`, or classic FORM/AIFF signed big-endian
-integer PCM at 8, 16, 24, or 32 bits, or canonical first-party FORM/AIFC v1
-`fl32` 32-bit floating point admitted only as exact `.aif` or `.aiff` plus
-`audio/aiff`. It retains no owned PCM. Export reads its verified canonical
+maintained BW64 integer-PCM `.wav` or `.bw64`, classic FORM/AIFF signed
+big-endian integer PCM at 8, 16, 24, or 32 bits, or canonical FORM/AIFC v1
+`fl32` 32-bit floating point with `.aif`, `.aiff`, or `.aifc` and `audio/aiff`. It retains no owned PCM. Export reads its verified canonical
 chunks and writes only a canonical `audio-f32le-chunks-v1` asset. External
 container bytes and pathless locator identity are absent from the archive.
 A maintained Electron chooser and initial bind still materialize one whole
@@ -808,10 +807,9 @@ serialized into one byte snapshot.
 One narrow linked-PCM managed-handoff exception is qualified here. Through an
 explicitly injected Electron port, one point-in-time maintained PCM container no
 larger than 512 MiB may remain in a main-private registry: RIFF/RF64 PCM or
-IEEE-float WAV, first-party BW64 integer-PCM `.wav`, or classic FORM/AIFF signed
-big-endian integer PCM at 8, 16, 24, or 32 bits, or canonical first-party
-FORM/AIFC v1 `fl32` 32-bit floating point admitted only as exact `.aif` or
-`.aiff` plus `audio/aiff`. Only that registry contains the absolute path and its
+IEEE-float WAV, maintained BW64 integer-PCM `.wav` or `.bw64`, classic FORM/AIFF
+signed big-endian integer PCM at 8, 16, 24, or 32 bits, or canonical FORM/AIFC v1
+`fl32` 32-bit floating point with `.aif`, `.aiff`, or `.aifc` and `audio/aiff`. Only that registry contains the absolute path and its
 device, inode, size, modification time, and change time; the project and
 renderer-side binding retain pathless locator and revision tokens plus scalar
 canonical source geometry. The chooser and initial bind still materialize and

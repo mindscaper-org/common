@@ -70,11 +70,15 @@ test('preload accepts only exact linked-audio range requests and sanitizes their
 	assert.equal(fixture.invocations.length, 1);
 });
 
-test('preload admits exact classic AIFF and RF64 locator, materialized, and range DTOs', async () => {
+test('preload admits exact maintained PCM locator, materialized, and range DTOs', async () => {
 	for (const { name, mimeType } of [
 		{ name: 'selected.aif', mimeType: 'audio/aiff' },
 		{ name: 'selected.aiff', mimeType: 'audio/aiff' },
 		{ name: 'selected.rf64', mimeType: 'audio/rf64' },
+		{ name: 'selected.BW64', mimeType: 'audio/bw64' },
+		{ name: 'selected.aifc', mimeType: 'audio/aiff' },
+		{ name: 'selected.bwf', mimeType: 'audio/wav' },
+		{ name: 'selected.wave', mimeType: 'audio/wav' },
 	]) {
 		const rawLocator = { ...locator({ name, mimeType }), path: `/private/${name}` };
 		const rawMaterialized = {
@@ -115,12 +119,14 @@ test('preload admits exact classic AIFF and RF64 locator, materialized, and rang
 	}
 });
 
-test('preload rejects mismatched classic AIFF filename and MIME pairs', async () => {
+test('preload rejects mismatched PCM filename and MIME pairs', async () => {
 	const mismatches = [
 		{ name: 'selected.aif', mimeType: 'audio/wav' },
 		{ name: 'selected.aiff', mimeType: 'audio/rf64' },
 		{ name: 'selected.wav', mimeType: 'audio/aiff' },
-		{ name: 'selected.aifc', mimeType: 'audio/aiff' },
+		{ name: 'selected.aifc', mimeType: 'audio/aifc' },
+		{ name: 'selected.bw64', mimeType: 'audio/wav' },
+		{ name: 'selected.wave', mimeType: 'audio/bw64' },
 		{ name: 'selected.aiff', mimeType: 'audio/x-aiff' },
 	];
 	const choiceFixture = await loadPreload(mismatches.map((value) => locator(value)));

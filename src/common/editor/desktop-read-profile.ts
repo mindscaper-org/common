@@ -2,6 +2,7 @@
 
 // Every accepted project suffix takes the 65 GiB Scape range profile, so a
 // Framescaper `.fscape` is never quietly demoted to bounded materialization.
+import { linkedPcmMimeTypeForName } from './linked-pcm-file-identity.ts';
 import { isProjectFileName } from '../project-file-extensions.ts';
 
 export const DESKTOP_READ_PROFILE_LINKED_AUDIO_RANGE = 'linked-audio-range-v1';
@@ -45,11 +46,9 @@ export function assertDesktopLinkedAudioReadProfile(
 		|| Array.from(descriptor.name).some((character) => character.charCodeAt(0) < 32)) {
 		throw new TypeError('A canonical linked-audio desktop read profile is required.');
 	}
-	const wav = /\.wav$/iu.test(descriptor.name) && descriptor.mimeType === 'audio/wav';
-	const rf64 = /\.rf64$/iu.test(descriptor.name) && descriptor.mimeType === 'audio/rf64';
-	const aiff = /\.aiff?$/iu.test(descriptor.name) && descriptor.mimeType === 'audio/aiff';
-	if (!wav && !rf64 && !aiff) {
-		throw new TypeError('A linked-audio range descriptor requires an exact WAV, RF64, or AIFF MIME/name pair.');
+	const mimeType = linkedPcmMimeTypeForName(descriptor.name);
+	if (mimeType === null || descriptor.mimeType !== mimeType) {
+		throw new TypeError('A linked-audio range descriptor requires an exact PCM MIME/name pair.');
 	}
 	if (!Number.isSafeInteger(descriptor.size) || (descriptor.size as number) < 1) {
 		throw new RangeError('The linked-audio desktop read size is outside its admitted range.');

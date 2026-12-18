@@ -11,12 +11,12 @@ import {
 	READ_PROFILE_LINKED_VIDEO_RANGE_V1,
 	READ_PROFILE_MATERIALIZED_V1,
 } from './constants.js';
-import { acceptsFile, mimeTypeForPath, validateFileChoice } from './validation.js';
+import { acceptsFile, LINKED_PCM_EXTENSIONS, linkedPcmMimeTypeForPath, mimeTypeForPath, validateFileChoice } from './validation.js';
 
 const VIDEO_CHOICE = validateFileChoice({ purpose: 'video', multiple: false });
 const AUDIO_CHOICE = Object.freeze({
 	filters: Object.freeze([Object.freeze({
-		name: 'Uncompressed PCM audio', extensions: Object.freeze(['aif', 'aiff', 'rf64', 'wav']),
+		name: 'Uncompressed PCM audio', extensions: LINKED_PCM_EXTENSIONS,
 	})]),
 });
 const MAX_LINKED_VIDEO_LOCATOR_REFERENCES = 128;
@@ -43,7 +43,7 @@ export function registerDesktopLinkedVideoLocatorIpc({
 		if (path === null) return null;
 		const locator = await store.registerPath(path, {
 			kind: 'audio', owner,
-			mimeType: mimeTypeForPath(path),
+			mimeType: linkedPcmMimeTypeForPath(path),
 			displayName: basename(path).trim(),
 		});
 		try {
@@ -172,9 +172,7 @@ function selectedAudioPath(value) {
 		throw new TypeError('The linked-audio chooser must return a single supported audio path.');
 	}
 	const path = value.filePaths[0];
-	const mimeType = mimeTypeForPath(path);
-	if (!/\.(?:aif|aiff|rf64|wav)$/iu.test(path)
-		|| !['audio/aiff', 'audio/rf64', 'audio/wav'].includes(mimeType)) {
+	if (!linkedPcmMimeTypeForPath(path)) {
 		throw new TypeError('The selected uncompressed audio file type is not allowed.');
 	}
 	return path;
@@ -466,14 +464,12 @@ function videoMimeType(value) {
 
 function audioName(value) {
 	const name = videoName(value);
-	if (!/\.(?:aif|aiff|rf64|wav)$/iu.test(name)) throw new TypeError('Invalid linked-audio name.');
+	if (!linkedPcmMimeTypeForPath(name)) throw new TypeError('Invalid linked-audio name.');
 	return name;
 }
 
 function audioMimeType(value, name) {
-	if ((/\.aiff?$/iu.test(name) && value === 'audio/aiff')
-		|| (/\.wav$/iu.test(name) && value === 'audio/wav')
-		|| (/\.rf64$/iu.test(name) && value === 'audio/rf64')) return value;
+	if (typeof value === 'string' && linkedPcmMimeTypeForPath(name) === value) return value;
 	throw new TypeError('Invalid linked-audio MIME type.');
 }
 

@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { linkedPcmMimeTypeForName, type LinkedPcmMimeType } from './linked-pcm-file-identity.ts';
 import type { DesktopReadFetch } from './desktop-read-materialization.ts';
 import { readSourceWithRecovery } from './storage/source-read-recovery.ts';
 import { readLinkedOriginalBridgeResult } from './storage/linked-original-registry-unavailable.ts';
@@ -54,7 +55,7 @@ export interface DesktopLinkedAudioOriginalChoice {
 	readonly locatorRevision: string;
 	readonly name: string;
 	readonly size: number;
-	readonly mimeType: 'audio/aiff' | 'audio/rf64' | 'audio/wav';
+	readonly mimeType: LinkedPcmMimeType;
 	readonly lastModified: number;
 	readonly file: Blob & Readonly<{ readonly name?: string }>;
 }
@@ -477,17 +478,16 @@ function audioName(value: unknown): string {
 	if (typeof value !== 'string' || !value || value !== value.trim()
 		|| value.length > 255 || value === '.' || value === '..'
 		|| value.includes('/') || value.includes('\\') || /[\u0000-\u001f]/u.test(value)
-		|| !/\.(?:aif|aiff|rf64|wav)$/iu.test(value)) {
-		throw new TypeError('Linked-audio name must identify an AIFF, WAV, or RF64 file.');
+		|| !linkedPcmMimeTypeForName(value)) {
+		throw new TypeError('Linked-audio name must identify a supported PCM file.');
 	}
 	return value;
 }
 
-function audioMimeType(value: unknown, name: string): 'audio/aiff' | 'audio/rf64' | 'audio/wav' {
-	if (/\.aiff?$/iu.test(name) && value === 'audio/aiff') return value;
-	if (/\.wav$/iu.test(name) && value === 'audio/wav') return value;
-	if (/\.rf64$/iu.test(name) && value === 'audio/rf64') return value;
-	throw new TypeError('Linked-audio AIFF/WAV MIME type is invalid.');
+function audioMimeType(value: unknown, name: string): LinkedPcmMimeType {
+	const mimeType = linkedPcmMimeTypeForName(name);
+	if (mimeType !== null && value === mimeType) return mimeType;
+	throw new TypeError('Linked-audio PCM MIME type is invalid.');
 }
 
 function positiveMaterializedSize(value: unknown, label: string): number {

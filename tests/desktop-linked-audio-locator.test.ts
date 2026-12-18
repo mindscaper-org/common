@@ -166,7 +166,7 @@ test('legacy schema-1 locator rows reopen as video while new audio and video sha
 	await store.dispose();
 });
 
-test('linked-audio locator admission accepts classic AIFF extensions with their canonical MIME type', async (context) => {
+test('linked-audio locator admission preserves maintained PCM extensions and MIME types after registry reopen', async (context) => {
 	const root = await temporaryRoot(context);
 	const registryPath = join(root, 'linked-originals.json');
 	const reads = readCapabilities();
@@ -175,21 +175,24 @@ test('linked-audio locator admission accepts classic AIFF extensions with their 
 		registry: new FileDesktopLinkedVideoLocatorRegistry(registryPath),
 		randomBytes: deterministicTokens(),
 	});
-	const locators: Array<Readonly<{ locatorId: string; locatorRevision: string }>> = [];
+	const locators = [];
 
-	for (const name of ['selected.aif', 'selected.aiff']) {
+	for (const [name, mimeType] of [
+		['selected.aif', 'audio/aiff'], ['selected.aiff', 'audio/aiff'], ['selected.aifc', 'audio/aiff'],
+		['selected.bw64', 'audio/bw64'], ['selected.bwf', 'audio/wav'], ['selected.wave', 'audio/wav'],
+	]) {
 		const path = join(root, name);
-		await writeFile(path, 'FORM classic AIFF body');
+		await writeFile(path, 'fixture body for native identity checks');
 		const locator = await store.registerPath(path, {
-			kind: 'audio', owner: {}, mimeType: 'audio/aiff', displayName: name,
+			kind: 'audio', owner: {}, mimeType, displayName: name,
 		});
 		locators.push(locator);
 		assert.equal(locator.name, name);
-		assert.equal(locator.mimeType, 'audio/aiff');
+		assert.equal(locator.mimeType, mimeType);
 		const ranged = await store.leaseRange(locator.locatorId, {
 			owner: {}, expectedRevision: locator.locatorRevision, expectedKind: 'audio',
 		});
-		assert.equal(ranged?.descriptor.mimeType, 'audio/aiff');
+		assert.equal(ranged?.descriptor.mimeType, mimeType);
 	}
 
 	const aiffPath = join(root, 'mismatch.aiff');
@@ -204,9 +207,13 @@ test('linked-audio locator admission accepts classic AIFF extensions with their 
 		registry: new FileDesktopLinkedVideoLocatorRegistry(registryPath),
 	});
 	context.after(async () => { await reopened.dispose(); });
-	for (const locator of locators) assert.ok(await reopened.load(locator.locatorId, {
-		owner: {}, expectedRevision: locator.locatorRevision, expectedKind: 'audio',
-	}));
+	for (const locator of locators) {
+		const loaded = await reopened.load(locator.locatorId, {
+			owner: {}, expectedRevision: locator.locatorRevision, expectedKind: 'audio',
+		});
+		assert.equal(loaded?.descriptor.name, locator.name);
+		assert.equal(loaded?.descriptor.mimeType, locator.mimeType);
+	}
 });
 
 async function temporaryRoot(context: test.TestContext): Promise<string> {

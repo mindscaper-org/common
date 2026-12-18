@@ -1,4 +1,5 @@
 import { normalizeBoundedDesktopAudioCodecRequest } from './project-library-runtime/desktop/desktop-audio-codec-operation-contract.js'; import { normalizeDesktopAudioCodecCapabilityQuery as desktopAudioCodecCapabilityQuery, normalizeDesktopAudioCodecCapabilityResult as desktopAudioCodecCapabilityResult } from './project-library-runtime/desktop/desktop-audio-codec-capability-contract.js';
+import { linkedPcmMimeTypeForName } from './project-library-runtime/src/common/editor/linked-pcm-file-identity.js';
 import { normalizeDesktopAudioStreamCommand } from './project-library-runtime/desktop/desktop-audio-stream-contract.js'; import { createCpuProfilerPreload } from './project-library-runtime/desktop/cpu-profile-preload.js'; import { createProjectSavingPreload } from './project-library-runtime/desktop/project-saving-preload.js'; import { installAiDenoisePreload } from './project-library-runtime/desktop/ai-denoise-preload.js';
 import { createUpdatePreferencesPreload } from './project-library-runtime/desktop/update-preferences.js';
 import { installHeadlessMacroBridge } from './project-library-runtime/desktop/headless-macro-ipc.js';
@@ -351,9 +352,8 @@ function linkedLocatorRevision(value) { try { return opaqueId(value, 64); } catc
 function linkedOriginalMimeType(kind, value, name) {
 	const mimeType = readDescriptorMimeType(value);
 	if (kind === 'video' && /^video\/[a-z0-9][a-z0-9!#$&^_.+-]*$/u.test(mimeType)) return mimeType;
-	if (kind === 'audio' && ((/\.wav$/iu.test(name) && mimeType === 'audio/wav')
-		|| (/\.rf64$/iu.test(name) && mimeType === 'audio/rf64') || (/\.aiff?$/iu.test(name) && mimeType === 'audio/aiff'))) return mimeType;
-	throw new TypeError(`Invalid linked-${kind} classic AIFF, WAV, or video MIME type`);
+	if (kind === 'audio' && linkedPcmMimeTypeForName(name) === mimeType) return mimeType;
+	throw new TypeError(`Invalid linked-${kind} MIME type`);
 }
 function linkedMediaKind(value) {
 	if (value !== 'audio' && value !== 'video') throw new TypeError('Invalid linked-original media kind');

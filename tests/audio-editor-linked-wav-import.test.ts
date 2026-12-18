@@ -199,7 +199,7 @@ test('linked WAV import releases its locator when local admission fails before b
 		const fixture = importFixture();
 		await assert.rejects(
 			fixture.importLinkedWav(file, descriptor, fixture.options, fixture.wavMetadata),
-			/WAV|frame count/iu,
+			/PCM file identity|frame count/iu,
 		);
 		assert.equal(fixture.calls.some(([name]) => name === 'bind-audio'), false);
 		assert.deepEqual(fixture.calls.filter(([name]) => name === 'release-locator'), [[
@@ -230,7 +230,7 @@ test('linked PCM import rejects sources above the 32-channel application limit b
 	]]);
 });
 
-test('project import admits and activates a canonical linked BW64 .wav without browser decoding', async () => {
+test('project import admits and activates a canonical linked .bw64 without browser decoding', async () => {
 	const calls: string[] = [];
 	let nextId = 0;
 	let project = projectFixture();
@@ -493,8 +493,8 @@ function bw64File() {
 	const bytes = new Uint8Array(encoded.byteLength);
 	bytes.set(encoded);
 	return Object.freeze({
-		name: 'field-recording.wav',
-		type: 'audio/wav',
+		name: 'field-recording.bw64',
+		type: 'audio/bw64',
 		size: bytes.byteLength,
 		async arrayBuffer() { return bytes.slice().buffer; },
 		slice(start = 0, end = bytes.byteLength) {
@@ -513,7 +513,7 @@ function aiffFile(sampleFormat: 'int16' | 'float32' = 'int16') {
 	const bytes = new Uint8Array(encoded.byteLength);
 	bytes.set(encoded);
 	return Object.freeze({
-		name: 'field-recording.aiff',
+		name: sampleFormat === 'float32' ? 'field-recording.aifc' : 'field-recording.aiff',
 		type: 'audio/aiff',
 		size: bytes.byteLength,
 		async arrayBuffer() { return bytes.slice().buffer; },

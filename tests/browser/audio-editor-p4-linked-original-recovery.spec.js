@@ -3,6 +3,8 @@ import { expect, test, toneA, toneB } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseCommandAction, chooseNestedCommandAction, chooseDropdown, closeDialog, openExportDialog, waitForEditor, waitForProjectActivation } from './audio-editor-test-helpers.js';
 import { installLinkedAudioBridge } from './helpers/linked-audio-relink-fixture.js';
 import { persistedProject } from './helpers/complex-editing-workflows.js';
+import { encodeAiff } from '../../src/common/editor/aiff.js';
+import { encodeWav } from '../../src/common/editor/wav.js';
 import { inspectWavBlobPcm } from '../../src/common/editor/wav-import.js';
 
 test('a saved project stays editable when linked-original reconciliation is unavailable at startup', async ({ page, context }) => {
@@ -74,6 +76,46 @@ test('a linked timeline stays editable through a registry outage and exports the
 	expect(await exportPcm(repaired, reopened)).toEqual(reference);
 	await repaired.close();
 });
+
+for (const [extension, mimeType] of [['bw64', 'audio/bw64'], ['aifc', 'audio/aiff']]) test(
+	`Link WAV reopens a linked .${extension} with the same PCM`, async ({ page, context }) => {
+		test.setTimeout(60_000);
+		const samples = new Float32Array(24_000);
+		samples.fill(0.25, 4_000, 20_000);
+		const bytes = extension === 'bw64'
+			? encodeWav([samples], { container: 'bw64', bitDepth: 16, dither: 'none', sampleRate: 48_000 })
+			: encodeAiff([samples], { sampleFormat: 'float32', sampleRate: 48_000 });
+		const original = { name: `original.${extension}`, mimeType, buffer: Buffer.from(bytes) };
+		const media = { original, changed: toneB };
+		await installLinkedAudioBridge(page, media);
+		const editor = await bootEditor(page, '/embed/en/');
+		await editor.getByRole('button', { name: 'Link WAV', exact: true }).click();
+		await editor.locator('[data-project-bin-item]').first().getByRole('button', { name: /Add to timeline/u }).click();
+		await expect(editor).toHaveAttribute('data-clip-count', '1');
+		const reference = await exportPcm(page, editor);
+		const pcm = await inspectWavBlobPcm(new Blob([reference]));
+		expect(pcm.frameCount).toBe(samples.length);
+		const rendered = new DataView(reference.buffer);
+		const sampleOffset = pcm.dataOffset + 8_000 * pcm.blockAlign;
+		expect(pcm.channelCount).toBe(2);
+		expect(rendered.getFloat32(sampleOffset, true)).toBeCloseTo(0.25 * Math.SQRT1_2);
+		expect(rendered.getFloat32(sampleOffset + 4, true)).toBeCloseTo(0.25 * Math.SQRT1_2);
+		const id = await editor.getAttribute('data-project-id');
+		const url = page.url();
+		await expect(editor.locator('[data-save-state]')).toHaveAttribute('data-state', 'saved');
+		await expect.poll(async () => (await persistedProject(page, id)).sources[0]?.mimeType).toBe(mimeType);
+		const reopened = await context.newPage();
+		await page.close();
+		await installLinkedAudioBridge(reopened, media);
+		await reopened.goto(url);
+		const active = await waitForEditor(reopened);
+		await expect(active).toHaveAttribute('data-project-id', id);
+		await waitForProjectActivation(active);
+		expect(await exportPcm(reopened, active)).toEqual(reference);
+		await expect.poll(() => reopened.evaluate(() => globalThis.__projectBinLinkedAudioFixture.rangeRequests.length)).toBeGreaterThan(0);
+		await reopened.close();
+	},
+);
 
 for (const unavailable of [false, true]) test(`Recover preserves healthy media beside a ${unavailable ? 'missing' : 'present'} external WAV`, async ({ page, context }) => {
 	test.setTimeout(90_000);

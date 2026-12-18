@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { linkedPcmMimeTypeForName } from '../../../../linked-pcm-file-identity.ts';
 import { inspectAiffBlobPcm } from '../../../../aiff-pcm-chunk-reader.ts';
 import { inspectWavBlobPcm } from '../../../../wav-import.js';
 import { maintainedAiffMimeType } from '../aiff-file-identity.ts';
@@ -57,9 +58,7 @@ function candidateKind(
 		throw new TypeError('The selected linked audio original does not match the source MIME type.');
 	}
 	const name = typeof file.name === 'string' ? file.name : '';
-	if (mimeType === 'audio/aiff' && /\.(?:aif|aiff)$/iu.test(name)) return 'aiff';
-	if (mimeType === 'audio/rf64' && /\.rf64$/iu.test(name)) return 'wav';
-	if (mimeType === 'audio/wav' && /\.wav$/iu.test(name)) return 'wav';
+	if (linkedPcmMimeTypeForName(name) === mimeType) return mimeType === 'audio/aiff' ? 'aiff' : 'wav';
 	throw new TypeError('The selected linked audio original has an unsupported file identity.');
 }
 

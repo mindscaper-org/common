@@ -373,6 +373,13 @@ export function validateLocale(value) {
 	return resolved;
 }
 
+export const LINKED_PCM_EXTENSIONS = Object.freeze(['aif', 'aifc', 'aiff', 'bw64', 'bwf', 'rf64', 'wav', 'wave']);
+
+export function linkedPcmMimeTypeForPath(path) {
+	const extension = extname(path).slice(1).toLowerCase();
+	return LINKED_PCM_EXTENSIONS.includes(extension) ? mimeTypeForPath(path) : null;
+}
+
 export function mimeTypeForPath(filePath) {
 	return MIME_TYPES[extname(String(filePath || '')).toLowerCase()] || 'application/octet-stream';
 }

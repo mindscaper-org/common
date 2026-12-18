@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isLinkedPcmMimeType } from '../linked-pcm-file-identity.ts';
 import { AUDIO_EDITOR_PCM_CHUNK_FRAMES } from '../pcm-chunks.js';
 import { createAbortGuard } from '../../foundation/abort-error.ts';
 import { DESKTOP_READ_HARD_LIMIT_BYTES } from '../desktop-read-materialization.ts';
@@ -61,7 +62,6 @@ interface LinkedAudioRangeSignalScope {
 type LinkedAudioPcmDescriptor = WavPcmDescriptor | AiffPcmDescriptor;
 type LinkedAudioPcmChunkReader = WavBlobPcmChunkReader | ReturnType<typeof createAiffBlobPcmChunkReader>;
 
-const LINKED_AUDIO_MIME_TYPES = new Set(['audio/aiff', 'audio/rf64', 'audio/wav']);
 const NO_PRIMARY_FAILURE = Symbol('no linked-audio read failure');
 const SESSION_CLEANUP_REASON = new Error('Linked audio read sessions are being released.');
 const throwIfAborted = createAbortGuard('Linked audio source loading was cancelled.');
@@ -435,8 +435,8 @@ function sourceFromBinding(binding: LinkedAudioOriginalBinding): LinkedAudioOrig
 }
 
 function assertMaterializedBinding(binding: LinkedAudioOriginalBinding): void {
-	if (!LINKED_AUDIO_MIME_TYPES.has(binding.mimeType)) {
-		throw new TypeError('Linked audio fallback requires an AIFF, WAV, or RF64 MIME type.');
+	if (!isLinkedPcmMimeType(binding.mimeType)) {
+		throw new TypeError('Linked audio fallback requires a supported PCM MIME type.');
 	}
 	if (binding.byteLength > DESKTOP_READ_HARD_LIMIT_BYTES) {
 		throw new RangeError('Linked audio original exceeds its materialized read limit.');

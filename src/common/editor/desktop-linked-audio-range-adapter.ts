@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import type { LinkedPcmMimeType } from './linked-pcm-file-identity.ts';
 import type { DesktopReadFetch } from './desktop-read-materialization.ts';
 import {
 	DESKTOP_READ_PROFILE_LINKED_AUDIO_RANGE,
@@ -13,7 +14,7 @@ import {
 export interface DesktopLinkedAudioRangeLease {
 	readonly locatorRevision: string;
 	readonly byteLength: number;
-	readonly mimeType: 'audio/aiff' | 'audio/rf64' | 'audio/wav';
+	readonly mimeType: LinkedPcmMimeType;
 	readonly boundedReads: true;
 	readRange(request: DesktopLinkedOriginalRangeRequest): Promise<Uint8Array>;
 	release(): Promise<void>;
@@ -26,7 +27,7 @@ interface AudioRangeDescriptor {
 	readonly url: string;
 	readonly name: string;
 	readonly size: number;
-	readonly mimeType: 'audio/aiff' | 'audio/rf64' | 'audio/wav';
+	readonly mimeType: LinkedPcmMimeType;
 	readonly readProfile: typeof DESKTOP_READ_PROFILE_LINKED_AUDIO_RANGE;
 	readonly lastModified: number;
 }

@@ -18,8 +18,8 @@ export async function readDesktopPreloadSource(transformedSource = null) {
 		plugins: [{
 			name: 'desktop-preload-runtime-source',
 			setup(builder) {
-				builder.onResolve({ filter: /^\.\/project-library-runtime\/desktop\/[\w-]+\.js$/ }, (args) => ({
-					path: fileURLToPath(new URL(`../../desktop/${args.path.split('/').at(-1).replace(/\.js$/u, '.ts')}`, import.meta.url)),
+				builder.onResolve({ filter: /^\.\/project-library-runtime\/(?:desktop|src\/common\/editor)\/[\w-]+\.js$/ }, (args) => ({
+					path: fileURLToPath(new URL(`../../${args.path.slice('./project-library-runtime/'.length).replace(/\.js$/u, '.ts')}`, import.meta.url)),
 				}));
 			},
 		}],

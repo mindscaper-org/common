@@ -31,6 +31,19 @@ test('changed-content audio probe admits maintained WAV and AIFF with exact cano
 	await admitChangedContentAudioCandidate(aiff, { ...SOURCE, mimeType: 'audio/aiff' });
 });
 
+test('changed-content audio probing admits BW64 and canonical AIFF-C under their own file extensions', async () => {
+	const channels = [new Float32Array(SOURCE.frameCount), new Float32Array(SOURCE.frameCount)];
+	const bw64 = file(encodeWav(channels, {
+		container: 'bw64', sampleRate: SOURCE.sampleRate, bitDepth: 16, dither: 'none',
+	}), 'replacement.bw64', 'audio/bw64');
+	const aifc = file(encodeAiff(channels, {
+		sampleFormat: 'float32', sampleRate: SOURCE.sampleRate,
+	}), 'replacement.aifc', 'audio/aiff');
+
+	await admitChangedContentAudioCandidate(bw64, { ...SOURCE, mimeType: 'audio/bw64' });
+	await admitChangedContentAudioCandidate(aifc, { ...SOURCE, mimeType: 'audio/aiff' });
+});
+
 test('changed-content audio probe rejects frame, channel, and sample-rate drift', async () => {
 	const cases = [
 		{

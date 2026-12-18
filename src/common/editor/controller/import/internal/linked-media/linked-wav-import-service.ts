@@ -2,6 +2,7 @@
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- This focused seam narrows the legacy import runtime without widening its public JavaScript contract. */
 
+import { linkedPcmMimeTypeForName } from '../../../../linked-pcm-file-identity.ts';
 import { publishedCopyFor } from '../../../shared/presentation-localization.ts'; import { linkedAudioLocatorReferenceFromImportOptions } from '../project-import-options.ts';
 import { scaleSampleFrame } from '../../../../timeline-time.ts';
 import { admitAudioImportChannelCount } from '../audio-import-channel-admission.ts';
@@ -248,14 +249,10 @@ function linkedPcmFile(value: unknown): Readonly<{ name: string; mimeType: strin
 	if (!value || typeof value !== 'object') throw new TypeError('A linked PCM file is required.');
 	const candidate = value as LinkedPcmFile;
 	const name = requiredIdentity(candidate.name, 'Linked PCM file name');
-	const lowerName = name.toLowerCase();
-	const fallbackMimeType = lowerName.endsWith('.rf64') ? 'audio/rf64' : 'audio/wav';
-	const mimeType = maintainedAiffMimeType({ name, type: candidate.type })
-		?? (candidate.type === '' || candidate.type === undefined ? fallbackMimeType : candidate.type);
-	if (!((/\.(?:aif|aiff)$/iu.test(name) && mimeType === 'audio/aiff')
-		|| (/\.rf64$/iu.test(name) && mimeType === 'audio/rf64')
-		|| (/\.wav$/iu.test(name) && mimeType === 'audio/wav'))) {
-		throw new TypeError('Linked audio originals require canonical AIFF, WAV, or RF64 file identity.');
+	const mimeType = linkedPcmMimeTypeForName(name);
+	const candidateType = maintainedAiffMimeType({ name, type: candidate.type }) ?? candidate.type;
+	if (mimeType === null || (candidateType !== '' && candidateType !== undefined && candidateType !== mimeType)) {
+		throw new TypeError('Linked audio originals require canonical PCM file identity.');
 	}
 	if (!Number.isSafeInteger(candidate.size) || Number(candidate.size) < 1) {
 		throw new RangeError('A linked PCM file must have a positive safe byte length.');

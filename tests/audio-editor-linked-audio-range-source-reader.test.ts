@@ -306,9 +306,9 @@ test('a real RF64 integer-PCM body inspects and decodes end-to-end through range
 	assert.ok(fixture.ranges.every(({ length }) => length <= MAXIMUM_RANGE_BYTES));
 });
 
-test('a real BW64 body in a canonical WAV file inspects and decodes through ranges', async () => {
+test('a real audio/bw64 body inspects and decodes through ranges', async () => {
 	const body = bw64Int16WaveBlob([-1, -0.5, 0, 0.5, 32_767 / 32_768]);
-	const fixture = await rangeFixture(body, audioSource({ frameCount: 5, chunkFrames: 2 }));
+	const fixture = await rangeFixture(body, audioSource({ mimeType: body.type, frameCount: 5, chunkFrames: 2 }));
 
 	const chunk = await fixture.reader.chunk('physical-audio', 2);
 
@@ -531,7 +531,7 @@ function bw64Int16WaveBlob(samples: readonly number[]): Blob {
 	});
 	const bytes = new Uint8Array(encoded.byteLength);
 	bytes.set(encoded);
-	return new Blob([bytes], { type: 'audio/wav' });
+	return new Blob([bytes], { type: 'audio/bw64' });
 }
 
 function writeAscii(bytes: Uint8Array, offset: number, value: string): void {

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isAbsolute } from 'node:path';
+import { linkedPcmMimeTypeForName } from '../src/common/editor/linked-pcm-file-identity.ts';
 
 export type LinkedOriginalMediaKind = 'audio' | 'video';
 
@@ -30,11 +31,8 @@ export function linkedOriginalMimeType(
 		}
 		return value;
 	}
-	const lowerName = name.toLowerCase();
-	if ((/\.aiff?$/u.test(lowerName) && value === 'audio/aiff')
-		|| (lowerName.endsWith('.wav') && value === 'audio/wav')
-		|| (lowerName.endsWith('.rf64') && value === 'audio/rf64')) return value;
-	throw new TypeError(`${label} requires canonical AIFF, WAV, or RF64 audio metadata.`);
+	if (linkedPcmMimeTypeForName(name) === value) return value;
+	throw new TypeError(`${label} requires canonical linked PCM audio metadata.`);
 }
 
 export function boundedLimit(value: number, maximum: number, label: string): number {
