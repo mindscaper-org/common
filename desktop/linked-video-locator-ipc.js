@@ -20,6 +20,7 @@ const AUDIO_CHOICE = Object.freeze({
 	})]),
 });
 const MAX_LINKED_VIDEO_LOCATOR_REFERENCES = 128;
+const REGISTRY_UNAVAILABLE = 'linked-original-registry-unavailable';
 
 /** Registers the owner-scoped, pathless linked-original Electron boundary. */
 export function registerDesktopLinkedVideoLocatorIpc({
@@ -53,20 +54,7 @@ export function registerDesktopLinkedVideoLocatorIpc({
 	});
 	handle(IPC.loadLinkedAudioOriginal, async (event, value) => {
 		const request = linkedAudioLoadRequest(value);
-		const owner = reference(ownerFor(event));
-		const loadOptions = { owner, expectedRevision: request.expectedRevision, expectedKind: 'audio' };
-		const loaded = await (request.range
-			? store.leaseRange(request.locatorId, loadOptions)
-			: store.load(request.locatorId, loadOptions));
-		if (loaded === null) return null;
-		try {
-			return loadedLinkedAudioLocator(
-				loaded,
-				request.range ? READ_PROFILE_LINKED_AUDIO_RANGE_V1 : READ_PROFILE_MATERIALIZED_V1,
-			);
-		} catch (error) {
-			await rollbackReadCapability(releaseRead, loaded, owner, error);
-		}
+		return loadOriginal(event, request, 'audio', request.range);
 	});
 	handle(IPC.chooseLinkedVideoOriginal, async (event) => {
 		const owner = reference(ownerFor(event));
@@ -90,21 +78,27 @@ export function registerDesktopLinkedVideoLocatorIpc({
 	});
 	handle(IPC.loadLinkedVideoOriginal, async (event, value) => {
 		const request = linkedVideoLoadRequest(value);
+		return loadOriginal(event, request, 'video', request.playback);
+	});
+	async function loadOriginal(event, request, kind, ranged) {
 		const owner = reference(ownerFor(event));
-		const loadOptions = { owner, expectedRevision: request.expectedRevision, expectedKind: 'video' };
-		const loaded = await (request.playback
-			? store.leaseRange(request.locatorId, loadOptions)
-			: store.load(request.locatorId, loadOptions));
+		const options = { owner, expectedRevision: request.expectedRevision, expectedKind: kind };
+		let loaded;
+		try {
+			loaded = await (ranged ? store.leaseRange(request.locatorId, options) : store.load(request.locatorId, options));
+		} catch (error) {
+			if (error?.code === REGISTRY_UNAVAILABLE) return REGISTRY_UNAVAILABLE;
+			throw error;
+		}
 		if (loaded === null) return null;
 		try {
-			return loadedLinkedVideoLocator(
-				loaded,
-				request.playback ? READ_PROFILE_LINKED_VIDEO_RANGE_V1 : READ_PROFILE_MATERIALIZED_V1,
-			);
+			const rangeProfile = kind === 'audio' ? READ_PROFILE_LINKED_AUDIO_RANGE_V1 : READ_PROFILE_LINKED_VIDEO_RANGE_V1;
+			const sanitize = kind === 'audio' ? loadedLinkedAudioLocator : loadedLinkedVideoLocator;
+			return sanitize(loaded, ranged ? rangeProfile : READ_PROFILE_MATERIALIZED_V1);
 		} catch (error) {
 			await rollbackReadCapability(releaseRead, loaded, owner, error);
 		}
-	});
+	}
 	handle(IPC.reconcileLinkedVideoOriginals, async (event, value) => nonNegativeSafeInteger(
 		await store.reconcileStartup(
 			linkedVideoReferences(value),

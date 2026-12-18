@@ -167,6 +167,15 @@ test('preload rejects linked audio playback-shaped requests and unsupported resp
 	]);
 });
 
+test('preload passes the registry outage result without granting a media descriptor', async () => {
+	const result = 'linked-original-registry-unavailable';
+	const fixture = await loadPreload([result, result]);
+	const request = { locatorId: LOCATOR_ID, expectedRevision: REVISION };
+	assert.equal(await fixture.bridge.loadLinkedAudioOriginal({ ...request, range: true }), result);
+	assert.equal(await fixture.bridge.loadLinkedVideoOriginal({ ...request, playback: false }), result);
+	assert.equal(fixture.invocations.length, 2);
+});
+
 test('preload exposes one closed kind-aware reconciliation and release inventory', async () => {
 	const fixture = await loadPreload([2, true]);
 	const references = [

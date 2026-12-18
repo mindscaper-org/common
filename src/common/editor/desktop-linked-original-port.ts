@@ -2,6 +2,7 @@
 
 import type { DesktopReadFetch } from './desktop-read-materialization.ts';
 import { readSourceWithRecovery } from './storage/source-read-recovery.ts';
+import { readLinkedOriginalBridgeResult } from './storage/linked-original-registry-unavailable.ts';
 import {
 	admitDesktopLinkedAudioRange,
 	type DesktopReadRelease,
@@ -187,11 +188,11 @@ export function createDesktopLinkedOriginalAccess(
 			});
 			return snapshot ? Object.freeze(snapshot) : null;
 		}
-		const raw = await readSourceWithRecovery(() => bridge?.loadLinkedAudioOriginal?.({
+		const raw = await readSourceWithRecovery(() => readLinkedOriginalBridgeResult(bridge?.loadLinkedAudioOriginal?.({
 			locatorId,
 			expectedRevision,
 			range: false,
-		}), { signal: request?.signal, discardLateValue: discardLateRead });
+		})), { signal: request?.signal, discardLateValue: discardLateRead });
 		if (raw === null) {
 			throwIfAborted(request?.signal);
 			return null;
@@ -241,11 +242,11 @@ export function createDesktopLinkedOriginalAccess(
 		if (typeof options.fetch !== 'function' || !releaseRead) return null;
 		let raw: unknown;
 		try {
-			raw = await readSourceWithRecovery(() => bridge?.loadLinkedAudioOriginal?.({
+			raw = await readSourceWithRecovery(() => readLinkedOriginalBridgeResult(bridge?.loadLinkedAudioOriginal?.({
 				locatorId,
 				expectedRevision,
 				range: true,
-			}), { signal: request?.signal, discardLateValue: discardLateRead });
+			})), { signal: request?.signal, discardLateValue: discardLateRead });
 		} catch (error) {
 			throwIfAborted(request?.signal);
 			throw error;

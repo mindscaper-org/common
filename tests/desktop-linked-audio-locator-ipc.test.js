@@ -129,6 +129,22 @@ test('linked-audio IPC validates materialized and ranged classic AIFF descriptor
 	}
 });
 
+test('linked-original IPC distinguishes a registry outage from missing or invalid media', async () => {
+	const fixture = harness();
+	const request = { locatorId: LOCATOR_ID, expectedRevision: REVISION };
+	fixture.loaded = Object.assign(new Error('Cannot read /private/registry.json'), {
+		code: 'linked-original-registry-unavailable',
+	});
+	assert.equal(await fixture.handlers.get(IPC.loadLinkedAudioOriginal)(fixture.event, { ...request, range: true }),
+		'linked-original-registry-unavailable');
+	assert.equal(await fixture.handlers.get(IPC.loadLinkedVideoOriginal)(fixture.event, { ...request, playback: false }),
+		'linked-original-registry-unavailable');
+	fixture.loaded = null;
+	assert.equal(await fixture.handlers.get(IPC.loadLinkedAudioOriginal)(fixture.event, { ...request, range: false }), null);
+	fixture.loaded = new Error('The locator revision changed');
+	await assert.rejects(fixture.handlers.get(IPC.loadLinkedAudioOriginal)(fixture.event, { ...request, range: true }), /revision changed/iu);
+});
+
 test('linked-original IPC reconciles and releases one exact kind-aware inventory', async () => {
 	const fixture = harness();
 	const references = [
@@ -169,11 +185,16 @@ function harness() {
 	};
 	const store = {
 		registerPath(path, options) { storeCalls.push({ method: 'registerPath', path, options }); return fixture.locator; },
-		load(locatorId, options) { storeCalls.push({ method: 'load', locatorId, options }); return fixture.loaded; },
-		leaseRange(locatorId, options) { storeCalls.push({ method: 'leaseRange', locatorId, options }); return fixture.loaded; },
+		load(locatorId, options) { return read('load', locatorId, options); },
+		leaseRange(locatorId, options) { return read('leaseRange', locatorId, options); },
 		reconcileStartup(references, options) { storeCalls.push({ method: 'reconcileStartup', references, options }); return 0; },
 		release(locatorId, options) { storeCalls.push({ method: 'release', locatorId, options }); return true; },
 	};
+	function read(method, locatorId, options) {
+		storeCalls.push({ method, locatorId, options });
+		if (fixture.loaded instanceof Error) throw fixture.loaded;
+		return fixture.loaded;
+	}
 	registerDesktopLinkedVideoLocatorIpc({
 		dialog: { showOpenDialog(window, options) { dialogCalls.push({ window, options }); return fixture.dialogResult; } },
 		handle(channel, listener) { handlers.set(channel, listener); },

@@ -190,6 +190,7 @@ export function createSourceRuntimeComposition<RenderEngine extends ClipTimePitc
 	const sourceFrequencyAnalyses = new Map<string, FrequencyWaveformRuntimeEntry>();
 	const sourceFrequencyWindows = new Map<string, FrequencyWaveformRuntimeWindowEntry>();
 	const persistentFrequencyWaveformCacheBypass = new Set<string>();
+	const offlineLinkedSourceIds = new Set<string>();
 	const requireProject = (): SourceRuntimeProject => {
 		const project = dependencies.getProject();
 		if (!project) throw new Error('The source runtime requires an open project.');
@@ -220,6 +221,7 @@ export function createSourceRuntimeComposition<RenderEngine extends ClipTimePitc
 		captureProject,
 		assertProject,
 		missingSourceIds: state.missingSourceIds,
+		offlineLinkedSourceIds,
 		sourceBuffers,
 		sourcePeaks,
 		waveformPeakWindows,
@@ -287,6 +289,7 @@ export function createSourceRuntimeComposition<RenderEngine extends ClipTimePitc
 		generateWaveformPeaks: lifecycleAdapters.generateWaveformPeaks,
 		getProject: dependencies.getProject,
 		legacyPeakCacheKey,
+		offlineLinkedSourceIds,
 		peakCacheKey,
 		publishDocumentSnapshot: dependencies.publishDocumentSnapshot,
 		readStoredAudioBuffer: lifecycleAdapters.readStoredAudioBuffer,

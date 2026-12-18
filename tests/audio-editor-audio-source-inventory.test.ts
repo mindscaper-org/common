@@ -114,3 +114,20 @@ test('opening a working project can tolerate its declared offline audio while de
 		sources: [offline, { id: 'missing', kind: 'audio' }], clips: [...offlineOnly.clips, { sourceId: 'missing' }],
 	}, { allowOfflineAudio: true }), true);
 });
+
+test('offline linked sources stay visible to media guards and only editing waives their outage', () => {
+	const service = createProjectVisualService({
+		getProject: () => null, captureProject: id => id, assertProject() {},
+		missingSourceIds: new Set(['wav', 'camera', 'missing']), offlineLinkedSourceIds: new Set(['wav', 'camera']),
+		sourceBuffers: new Map(), sourcePeaks: new Map(), waveformPcmWindows: new Map(),
+		store: { loadMediaAsset: async () => null, listVideoDerivatives: async () => [], loadVideoDerivative: async () => null },
+		projectDurationFrames: () => 0, url: { createObjectURL: () => null, revokeObjectURL() {} },
+	});
+	const sources = [{ id: 'wav', kind: 'audio' }, { id: 'camera', kind: 'video' }];
+	const clips = sources.map(source => ({ sourceId: source.id }));
+	assert.equal(service.hasMissingTimelineSources({ sources, clips }, { allowOfflineLinkedMedia: true }), false);
+	assert.equal(service.hasMissingTimelineSources({ sources, clips }), true);
+	assert.equal(service.hasMissingTimelineSources({ sources, clips }, { audioOnly: true }), true);
+	assert.equal(service.hasMissingTimelineSources({ sources, clips: [...clips, { sourceId: 'missing' }] },
+		{ allowOfflineLinkedMedia: true }), true);
+});

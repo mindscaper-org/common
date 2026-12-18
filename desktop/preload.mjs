@@ -327,7 +327,7 @@ function linkedOriginalReferences(value) {
 	}));
 }
 async function nullableLoadedLinkedLocator(value, kind, playback) {
-	if (value === null) return null;
+	if (value === null || value === 'linked-original-registry-unavailable') return value;
 	try {
 		const expectedProfile = playback
 			? kind === 'audio' ? READ_PROFILE_LINKED_AUDIO_RANGE_V1 : READ_PROFILE_LINKED_VIDEO_RANGE_V1

@@ -3,6 +3,7 @@
 import { isOfflineInterchangeAudioSource } from '../../audio-media-kind.ts';
 import { raceAbortableRead } from '../../../foundation/abort-race.ts';
 import { isGeneratedMidiSource } from '../../storage/midi-source.ts';
+import { LinkedOriginalRegistryUnavailableError } from '../../storage/linked-original-registry-unavailable.ts';
 import { loadOptionalWaveformPeaks, saveOptionalWaveformPeaks } from './internal/optional-waveform-cache.ts';
 import { isUnsupportedNativeAudioBuffer } from '../../source-pcm-contract.ts';
 import { localizedErrorMessage, publishLocalizedStatus } from '../../../i18n/presentation-message.ts';
@@ -83,6 +84,7 @@ export function createSourceLifecycleService<
 		createStoredChunkProviderCandidate: buildStoredChunkProviderCandidate,
 		engine, generateStoredWaveformPeaks, generateWaveformPeaks,
 		legacyPeakCacheKey, peakCacheKey,
+		offlineLinkedSourceIds,
 		readStoredAudioBuffer,
 		setStatus, sourceAudioBufferBytes, sourceBuffers, sourceChunkProviders,
 		sourcePcmBytes, sourcePeaks, state, store,
@@ -144,6 +146,8 @@ export function createSourceLifecycleService<
 	}
 
 	async function loadProjectSources(project: Project, options: SourceLifecycleLoadOptions = {}) {
+		throwIfSourceLoadAborted(options.signal);
+		if (!options.onlyRequiredAudioSources) offlineLinkedSourceIds?.clear();
 		const requiredSourceIds = requiredAudioSourceIdSet(project, options);
 		const requiredVideoSourceIds = requiredVideoSourceIdSet(project, options);
 		const excludedSourceIds = sourceIdSet(options.excludedAudioSourceIds ?? [], 'excluded audio source');
@@ -158,7 +162,6 @@ export function createSourceLifecycleService<
 		for (const sourceId of requiredVideoSourceIds) usedSourceIds.add(sourceId);
 		const transientBuffers = new Map<string, Buffer>();
 		if (!usedSourceIds.size) return transientBuffers;
-		throwIfSourceLoadAborted(options.signal);
 		let context: unknown = null;
 		for (const source of project.sources.filter((candidate) => usedSourceIds.has(candidate.id))) {
 			const required = requiredSourceIds.has(source.id) || requiredVideoSourceIds.has(source.id);
@@ -261,6 +264,17 @@ export function createSourceLifecycleService<
 				throwIfSourceLoadAborted(options.signal);
 				if (options.onlyRequiredAudioSources) throw error;
 				state.missingSourceIds.add(source.id);
+				if (!required && offlineLinkedSourceIds && error instanceof LinkedOriginalRegistryUnavailableError) {
+					// The video lookup already checks its project binding. Audio reads can start from storage aliases.
+					const binding = source.kind === 'video' || await raceAbortableRead(
+						() => store.getLinkedAudioOriginalMetadata?.(project.id, source), options.signal,
+					).catch(() => null);
+					throwIfSourceLoadAborted(options.signal);
+					if (binding) {
+						offlineLinkedSourceIds.add(source.id);
+						continue;
+					}
+				}
 				const message = (error as Readonly<{ message?: string }> | null)?.message || String(error);
 				publishLocalizedStatus(setStatus, `${source.name}: ${message}`, { key: 'ui.sourceStatus.loadFailed', parameters: { name: String(source.name), message: localizedErrorMessage(error) ?? message } }, 'error');
 				if (required) throw error;

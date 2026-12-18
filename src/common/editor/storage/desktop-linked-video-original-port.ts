@@ -14,6 +14,7 @@ import {
 } from '../desktop-read-profile.ts';
 import { readDesktopLinkedVideoRange } from './desktop-linked-video-range-reader.ts';
 import { readSourceWithRecovery } from './source-read-recovery.ts';
+import { readLinkedOriginalBridgeResult } from './linked-original-registry-unavailable.ts';
 
 const throwIfAborted = createAbortGuard('Linked-video access was cancelled.');
 
@@ -137,9 +138,9 @@ export function createDesktopLinkedVideoOriginalAccess(
 			'expected locator revision',
 		);
 		throwIfAborted(request.signal);
-		const raw = await readSourceWithRecovery(() => bridge.loadLinkedVideoOriginal?.({
+		const raw = await readSourceWithRecovery(() => readLinkedOriginalBridgeResult(bridge.loadLinkedVideoOriginal?.({
 			locatorId, expectedRevision, playback: true,
-		}), { signal: request.signal, discardLateValue: raw => {
+		})), { signal: request.signal, discardLateValue: raw => {
 			const id = possibleReadId(raw); return id ? releaseRead(id) : undefined;
 		} });
 		if (raw === null) {
@@ -177,9 +178,9 @@ export function createDesktopLinkedVideoOriginalAccess(
 			? null
 			: locatorToken(expectedRevisionValue, 'expected locator revision');
 		throwIfAborted(signal);
-		const raw = await readSourceWithRecovery(() => bridge.loadLinkedVideoOriginal?.({
+		const raw = await readSourceWithRecovery(() => readLinkedOriginalBridgeResult(bridge.loadLinkedVideoOriginal?.({
 			locatorId, expectedRevision, playback: false,
-		}), { signal, discardLateValue: raw => {
+		})), { signal, discardLateValue: raw => {
 			const id = possibleReadId(raw); return id ? releaseRead?.(id) : undefined;
 		} });
 		if (raw === null) {

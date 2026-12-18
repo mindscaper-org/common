@@ -35,6 +35,46 @@ test('a saved project stays editable when linked-original reconciliation is unav
 	await reopened.close();
 });
 
+test('a linked timeline stays editable through a registry outage and exports the same PCM after reopening', async ({ page, context }) => {
+	test.setTimeout(90_000);
+	await installLinkedAudioBridge(page);
+	const editor = await bootEditor(page, '/embed/en/');
+	await editor.getByRole('button', { name: 'Link WAV', exact: true }).click();
+	await editor.locator('[data-project-bin-item]').first().getByRole('button', { name: /Add to timeline/u }).click();
+	await expect(editor).toHaveAttribute('data-clip-count', '1');
+	const reference = await exportPcm(page, editor);
+	const projectId = await editor.getAttribute('data-project-id');
+	const before = await persistedProject(page, projectId);
+	const url = page.url();
+
+	const offline = await context.newPage();
+	await page.close();
+	await installLinkedAudioBridge(offline, undefined, { registryUnavailable: true });
+	await offline.goto(url);
+	const active = await waitForEditor(offline);
+	await expect(active).toHaveAttribute('data-project-id', projectId);
+	await waitForProjectActivation(active);
+	await expect(offline.getByRole('dialog', { name: 'Project recovery', exact: true })).toBeHidden();
+	await expect(active).toHaveAttribute('data-clip-count', '1');
+	await chooseNestedCommandAction(offline, active, 'Tracks', ['Add new track', 'Audio track']);
+	await expect.poll(async () => (await persistedProject(offline, projectId)).tracks.length).toBe(before.tracks.length + 1);
+	const edited = await persistedProject(offline, projectId);
+	expect(edited.clips).toEqual(before.clips);
+	expect(edited.sources).toEqual(before.sources);
+	await active.getByRole('button', { name: 'Play', exact: true }).click();
+	await expect(offline.getByRole('alert').filter({ hasText: 'Local audio sources are missing' })).toBeVisible();
+
+	const repaired = await context.newPage();
+	await offline.close();
+	await installLinkedAudioBridge(repaired);
+	await repaired.goto(url);
+	const reopened = await waitForEditor(repaired);
+	await expect(reopened).toHaveAttribute('data-project-id', projectId);
+	await waitForProjectActivation(reopened);
+	expect(await exportPcm(repaired, reopened)).toEqual(reference);
+	await repaired.close();
+});
+
 for (const unavailable of [false, true]) test(`Recover preserves healthy media beside a ${unavailable ? 'missing' : 'present'} external WAV`, async ({ page, context }) => {
 	test.setTimeout(90_000);
 	await installLinkedAudioBridge(page);

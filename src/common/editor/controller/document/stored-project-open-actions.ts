@@ -2,6 +2,7 @@
 import { createLocalizedError } from '../../../i18n/presentation-message.ts';
 import { offerProjectOpenRecovery, withProjectOpenRecovery, type ProjectOpenRecoveryRuntime } from './project-open-recovery.ts';
 import type { ProjectVisualService } from './project-visual-types.ts';
+import { projectOpenMissingSourceOptions } from './internal/project/project-open-missing-source-options.ts';
 
 interface StoredProject {
 	readonly id: string;
@@ -54,7 +55,7 @@ export function createStoredProjectOpenActions<Project extends StoredProject>(
 			activationStarted = true;
 			const result = await open();
 			if (runtime.onProjectOpenFailure && (!projectId || !runtime.getProjectId || runtime.getProjectId() === projectId)
-				&& runtime.hasMissingTimelineSources?.(undefined, { allowOfflineAudio: true })) throw new Error('The opened project contains missing or unreadable media.');
+				&& runtime.hasMissingTimelineSources?.(undefined, projectOpenMissingSourceOptions)) throw new Error('The opened project contains missing or unreadable media.');
 			return result;
 		};
 		return withProjectOpenRecovery(() => operation(isCurrent, activate), async (error) => {

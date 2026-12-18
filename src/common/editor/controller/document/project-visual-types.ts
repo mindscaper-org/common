@@ -24,6 +24,7 @@ export interface MissingTimelineSourceOptions {
 	readonly audioOnly?: boolean;
 	readonly excludedSourceIds?: ReadonlySet<string>;
 	readonly allowOfflineAudio?: boolean;
+	readonly allowOfflineLinkedMedia?: boolean;
 }
 
 export interface ProjectVisualSource {
@@ -182,6 +183,7 @@ export interface ProjectVisualServiceDependencies {
 	captureProject(projectId: string): unknown;
 	assertProject(token: unknown): void;
 	readonly missingSourceIds: ReadonlySet<string>;
+	readonly offlineLinkedSourceIds?: ReadonlySet<string>;
 	readonly sourceBuffers: ReadonlyMap<string, unknown>;
 	readonly sourcePeaks: ReadonlyMap<string, unknown>;
 	readonly waveformPeakWindows?: ReadonlyMap<string, unknown>;

@@ -89,6 +89,7 @@ export interface SourceLifecycleBufferCache<Buffer> extends Iterable<readonly [s
 
 export interface SourceLifecycleStore<Peaks = unknown, Metadata = unknown> {
 	readonly getSourceMetadata: (sourceId: string) => Awaitable<Metadata | null | undefined>;
+	readonly getLinkedAudioOriginalMetadata?: (projectId: string, source: SourceLifecycleSource) => Awaitable<unknown>;
 	readonly loadAnalysis: (key: string) => Awaitable<Peaks | null | undefined>;
 	readonly saveAnalysis: (key: string, value: Peaks) => Awaitable<unknown>;
 	readonly deleteAnalysis?: (key: string) => Awaitable<unknown>;
@@ -151,6 +152,7 @@ export interface SourceLifecycleServiceRuntime<
 	Peaks = unknown,
 	Metadata = unknown,
 > {
+	readonly offlineLinkedSourceIds?: Set<string>;
 	readonly MAXIMUM_WAVEFORM_PCM_WINDOW_ENTRIES: number;
 	readonly MAXIMUM_WAVEFORM_PCM_WINDOW_FRAMES: number;
 	readonly SHORT_SOURCE_AUDIO_BUFFER_MAX_BYTES: number;

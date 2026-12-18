@@ -349,6 +349,7 @@ export function createProjectVisualService(
 		return (project?.clips || []).some((clip) => (
 			(!options.audioOnly || (isAudioMediaKind(clip.kind) && isAudioMediaKind(sourceById?.get(clip.sourceId)?.kind)))
 			&& !options.excludedSourceIds?.has(clip.sourceId)
+			&& (!options.allowOfflineLinkedMedia || !dependencies.offlineLinkedSourceIds?.has(clip.sourceId))
 			&& dependencies.missingSourceIds.has(clip.sourceId)
 			&& (!options.allowOfflineAudio || !isOfflineInterchangeAudioSource(sourceById?.get(clip.sourceId)))
 			&& videoVisuals.get(clip.sourceId)?.visual.mediaKind !== 'composition'

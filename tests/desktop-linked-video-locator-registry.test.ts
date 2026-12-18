@@ -5,6 +5,7 @@ import { lstat, mkdtemp, readFile, rm, stat, symlink, writeFile } from 'node:fs/
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { LinkedOriginalRegistryUnavailableError } from '../src/common/editor/storage/linked-original-registry-unavailable.ts';
 
 import {
 	FileDesktopLinkedVideoLocatorRegistry,
@@ -88,7 +89,8 @@ test('unreadable linked locators recover in the same store after the registry is
 
 	await assert.rejects(store.reconcileStartup([], { owner }), /schema/iu);
 	await assert.rejects(store.registerPath(targetPath, selection), /schema/iu);
-	await assert.rejects(load(), /schema/iu);
+	await assert.rejects(load(), (error) => error instanceof LinkedOriginalRegistryUnavailableError
+		&& error.cause instanceof RangeError && /schema/iu.test(error.cause.message));
 	assert.equal(reads.registrations, 0);
 	assert.equal(await readFile(registryPath, 'utf8'), future);
 

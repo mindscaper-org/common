@@ -25,6 +25,7 @@ import type { ControllerRecordingState } from '../../../recording/recording-stat
 import type { ControllerTransportState } from '../../../transport/transport-state.ts';
 import { normalizeRecordingLeadInSeconds } from '../../../recording/recording-model.ts';
 import { openStartupProject } from './project-startup-recovery.ts';
+import { projectOpenMissingSourceOptions } from './project-open-missing-source-options.ts';
 import type { ProjectOpenRecoveryNotice } from '../../project-open-recovery.ts';
 
 export interface ProjectBootstrapState<Preferences> {
@@ -343,7 +344,7 @@ export function createProjectBootstrapService<
 		));
 		await guard(runtime.refreshStorageUsage());
 		if (recovering) setLocalizedStatus(runtime.setStatus, runtime.copy, 'projectStartupRecoveryNeeded', undefined, 'error');
-		else if (runtime.hasMissingTimelineSources(undefined, { allowOfflineAudio: true })) setLocalizedStatus(runtime.setStatus, runtime.copy, "missingSourcesBlocked", undefined, 'error');
+		else if (runtime.hasMissingTimelineSources(undefined, projectOpenMissingSourceOptions)) setLocalizedStatus(runtime.setStatus, runtime.copy, "missingSourcesBlocked", undefined, 'error');
 		else if (!runtime.state.readOnly && !runtime.state.takeCycleRecovery
 			&& !runtime.state.takeCycleRecoveryInspecting) setLocalizedStatus(runtime.setStatus, runtime.copy, "ready", undefined, 'success');
 	}

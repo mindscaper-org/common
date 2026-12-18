@@ -2,6 +2,7 @@
 
 import { randomBytes as nodeRandomBytes } from 'node:crypto';
 import { stat as nodeStat } from 'node:fs/promises';
+import { LinkedOriginalRegistryUnavailableError } from '../src/common/editor/storage/linked-original-registry-unavailable.ts';
 import { assertLinkedOriginalReadAuthority, readLinkedOriginalFileIdentity } from './linked-original-read-authority.ts';
 import { confirmDesktopFileSizeWarning, type DesktopSaveSizeWarning } from './save-size-warning-dialog.ts';
 
@@ -93,17 +94,14 @@ export interface DesktopLinkedOriginalLocatorReference extends DesktopLinkedVide
 	readonly kind: LinkedOriginalMediaKind;
 }
 
-type FileIdentity = PersistedLinkedVideoFileIdentity;
-
 interface OwnerState {
-	readonly owner: object;
 	revoked: boolean;
 }
 
 interface LocatorEntry extends DesktopLinkedVideoLocator {
 	readonly kind: LinkedOriginalMediaKind;
 	readonly path: string;
-	readonly identity: FileIdentity;
+	readonly identity: PersistedLinkedVideoFileIdentity;
 }
 
 export interface DesktopLinkedVideoLocatorStoreOptions {
@@ -274,7 +272,10 @@ export class DesktopLinkedVideoLocatorStore {
 		expectedKind: LinkedOriginalMediaKind,
 		playback: boolean,
 	): Promise<Readonly<LoadedDesktopLinkedVideoLocator> | null> {
-		await this.ready();
+		await this.ready().catch((error: unknown) => {
+			this.#assertActive();
+			throw new LinkedOriginalRegistryUnavailableError(error);
+		});
 		this.#assertActive();
 		const id = linkedOriginalOpaqueToken(locatorId, 'Invalid linked-video locator identifier.');
 		const owner = requiredLocatorOwner(options?.owner);
@@ -452,8 +453,7 @@ export class DesktopLinkedVideoLocatorStore {
 	}
 
 	async #initialize(): Promise<void> {
-		if (!this.#registry) return;
-		const records = await this.#registry.read();
+		const records = this.#registry ? await this.#registry.read() : [];
 		const entries = admitLinkedVideoLocatorInventory(records, this.#maximumCount, this.#maximumBytes);
 		for (const entry of entries) {
 			this.#add(entry);
@@ -498,7 +498,7 @@ export class DesktopLinkedVideoLocatorStore {
 	#ownerState(owner: object): OwnerState {
 		let state = this.#ownerStates.get(owner);
 		if (!state) {
-			state = { owner, revoked: false };
+			state = { revoked: false };
 			this.#ownerStates.set(owner, state);
 		}
 		return state;

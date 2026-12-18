@@ -2,6 +2,7 @@
 
 import { offerProjectOpenRecovery, withProjectOpenRecovery, type ProjectOpenRecoveryRuntime } from '../../project-open-recovery.ts';
 import type { ProjectVisualService } from '../../project-visual-types.ts';
+import { projectOpenMissingSourceOptions } from './project-open-missing-source-options.ts';
 
 interface StartupProjectRuntime<Project> extends ProjectOpenRecoveryRuntime {
 	readonly store: { loadProject(id: string, options: { signal: AbortSignal }): Promise<Project | null> };
@@ -29,7 +30,7 @@ export async function openStartupProject<Project>(
 			: null;
 		if (saved) {
 			await guard(runtime.openProject(saved));
-			if (runtime.hasMissingTimelineSources?.(undefined, { allowOfflineAudio: true })) throw new Error('The opened project contains missing or unreadable media.');
+			if (runtime.hasMissingTimelineSources?.(undefined, projectOpenMissingSourceOptions)) throw new Error('The opened project contains missing or unreadable media.');
 		}
 		else {
 			if (projectId && runtime.onProjectOpenFailure) {

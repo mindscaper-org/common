@@ -9,10 +9,11 @@ import { createAudioClip, createAudioSource, createAudioTrack, createVideoSource
 import { createProjectStore } from '../src/common/editor/storage.js';
 import { encodeWav } from '../src/common/editor/wav.js';
 import type { LinkedOriginalPort } from '../src/common/editor/storage/linked-original-resolver.ts';
+import { LinkedOriginalRegistryUnavailableError } from '../src/common/editor/storage/linked-original-registry-unavailable.ts';
 
 const PCM = Float32Array.of(.125, .25, -.125, -.25);
 const REVISION = 'original_revision_00001';
-type Failure = 'healthy' | 'missing' | 'length' | 'digest' | 'permission' | 'storage' | 'network' | 'stale' | 'lookalike' | 'read-error' | 'cleanup';
+type Failure = 'healthy' | 'missing' | 'length' | 'digest' | 'permission' | 'storage' | 'network' | 'stale' | 'lookalike' | 'read-error' | 'cleanup' | 'registry';
 
 for (const ranged of [false, true]) for (const failure of ['healthy', 'missing', 'length', 'digest'] as const) {
 	test(`Recover salvages a healthy peer beside ${failure} linked PCM (${ranged ? 'range' : 'Blob'})`, async context => {
@@ -33,7 +34,7 @@ for (const ranged of [false, true]) for (const failure of ['healthy', 'missing',
 	});
 }
 
-for (const ranged of [false, true]) for (const failure of ['permission', 'storage', 'network', 'stale', 'lookalike'] as const) {
+for (const ranged of [false, true]) for (const failure of ['permission', 'storage', 'network', 'stale', 'lookalike', 'registry'] as const) {
 	test(`Recover cannot classify ${failure} as missing external media (${ranged ? 'range' : 'Blob'})`, async context => {
 		const fixture = await setup(context, ranged);
 		fixture.failure = failure;
@@ -103,6 +104,7 @@ async function setup(context: test.TestContext, ranged: boolean) {
 			return null;
 		}
 		if (failure === 'missing') return null;
+		if (failure === 'registry') throw new LinkedOriginalRegistryUnavailableError();
 		if (failure === 'permission' || failure === 'storage' || failure === 'network' || failure === 'lookalike') {
 			error = failure === 'permission' ? new DOMException('Permission to the selected drive was denied.', 'NotAllowedError')
 				: failure === 'storage' ? new Error('The source storage database is unavailable.') : failure === 'lookalike' ? new Error('The linked original is unavailable or changed.') : new TypeError('Network request failed.');
