@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -19,6 +19,27 @@ test('desktop settings choose an OS locale and persist atomically', async (conte
 	const stored = JSON.parse(await readFile(filePath, 'utf8'));
 	assert.equal(stored.schemaVersion, 1);
 	assert.equal(stored.locale, 'de');
+});
+
+test('desktop startup uses the inferred locale when the settings directory is read-only', {
+	skip: process.platform === 'win32' || process.getuid?.() === 0,
+}, async (context) => {
+	const root = await mkdtemp(join(tmpdir(), 'soundscaper-settings-read-only-'));
+	context.after(async () => {
+		await chmod(root, 0o700);
+		await rm(root, { recursive: true, force: true });
+	});
+	const filePath = join(root, 'settings.json');
+	await chmod(root, 0o500);
+	const settings = new DesktopSettingsStore(filePath);
+	assert.equal((await settings.load(['de-DE'])).locale, 'de');
+	await assert.rejects(readFile(filePath), { code: 'ENOENT' });
+	await assert.rejects(settings.setLocale('fr'), { code: 'EACCES' });
+	assert.equal(settings.snapshot().locale, 'de');
+
+	await chmod(root, 0o700);
+	assert.equal(await settings.setLocale('fr'), 'fr');
+	assert.equal((await new DesktopSettingsStore(filePath).load(['de-DE'])).locale, 'fr');
 });
 
 test('invalid settings fall back without trusting unknown locale values', async (context) => {

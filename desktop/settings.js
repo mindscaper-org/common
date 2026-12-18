@@ -80,8 +80,9 @@ export class DesktopSettingsStore {
 		this.#settings = validateSettings({ ...validateSettings(parsed), ...launchPreferences });
 		if (!this.#settings.locale) {
 			const locale = resolveLocale(preferredLocales, SUPPORTED_LOCALES);
-			if (this.#readOnly) this.#settings = { ...this.#settings, locale };
-			else await this.#update((settings) => ({ ...settings, locale }));
+			this.#settings = { ...this.#settings, locale };
+			// Default selection already works for this session. Its first-run write is optional.
+			if (!this.#readOnly) await this.#update((settings) => settings).catch(() => undefined);
 		}
 		return this.snapshot();
 	}

@@ -283,6 +283,9 @@ discard decisions apply only after all projects accept closing. Renderer loss
 or replacement retires unconfirmed close requests and their pending quit intent.
 Shell project opens awaiting workspace admission return to the main-process queue
 when their renderer retires. The replacement renderer gets a fresh read capability.
+When desktop startup infers a language from the operating system, it can use
+that language for the session even if saving the inferred default fails.
+Explicit preference changes still require a successful settings write.
 The temporary project limit defaults to ten and prunes oldest closed copies
 under their project locks and exact-current deletion. Open projects can exceed the limit.
 The native folder picker checks for existing destination conflicts before saving
