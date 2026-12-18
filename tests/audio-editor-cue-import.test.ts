@@ -124,6 +124,19 @@ test('CUE import rejects duplicate track numbers and repeated INDEX 01 directive
 	);
 });
 
+test('CUE import coalesces repeated INDEX 01 directives with the same timestamp', () => {
+	const cue = 'TRACK 01 AUDIO\n INDEX 01 00:01:13\n INDEX 01 000:01:13';
+	assert.deepEqual(parseAudioEditorCueSheet(cue, { sampleRate: 44_100 }).cues, [
+		{ number: 1, title: 'Track 01', performer: '', positionFrame: 51_744 },
+	]);
+});
+
+test('CUE import handles an unquoted filename with spaces and an explicit file type', () => {
+	const cue = 'FILE My Live Concert.wav WAVE\nTRACK 01 AUDIO\n INDEX 01 00:00:00';
+	assert.equal(parseAudioEditorCueSheet(cue, { sampleRate: 48_000 }).cues[0]?.positionFrame, 0);
+	assert.throws(() => parseAudioEditorCueSheet(cue.replace(' WAVE', ''), { sampleRate: 48_000 }), { code: 'INVALID_FILE' });
+});
+
 test('CUE import rejects indexes that run backwards across AUDIO tracks', () => {
 	assert.throws(
 		() => parseAudioEditorCueSheet('TRACK 01 AUDIO\n INDEX 01 00:02:00\nTRACK 02 AUDIO\n INDEX 01 00:01:00', { sampleRate: 48_000 }),

@@ -170,10 +170,11 @@ export function parseAudioEditorCueSheet(
 			const match = value.match(/^(\d{1,2})\s+(\S+)$/u);
 			if (!match) throw cueError('A CUE INDEX directive is malformed.', 'INVALID_INDEX', { line: lineNumber });
 			if (Number(match[1]) !== 1) continue;
-			if (track.index01 !== null) {
+			const frame = parseCdFrame(match[2]!, lineNumber);
+			if (track.index01 !== null && track.index01 !== frame) {
 				throw cueError('An AUDIO track has more than one INDEX 01.', 'DUPLICATE_INDEX', { line: lineNumber });
 			}
-			track.index01 = parseCdFrame(match[2]!, lineNumber);
+			track.index01 = frame;
 		}
 	}
 	finishTrack();
@@ -201,7 +202,8 @@ function normalizeInput(input: string | Uint8Array | ArrayBuffer, maximum: numbe
 }
 
 function cueFileName(value: string, line: number): string {
-	const match = value.match(/^("[^"]+"|'[^']+'|\S+)\s+\S+$/u);
+	const match = value.match(/^("[^"]+"|'[^']+'|\S+)\s+\S+$/u)
+		?? value.match(/^(?!["'])([^"]+\.[a-z0-9]+)\s+[a-z][a-z0-9_-]*$/iu);
 	if (!match) throw cueError('A CUE FILE directive is malformed.', 'INVALID_FILE', { line });
 	return cueText(match[1]!, line, 'FILE');
 }

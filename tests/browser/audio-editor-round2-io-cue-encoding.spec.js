@@ -11,8 +11,8 @@ test('a Windows CUE sheet binds accented, quoted, bare and unnamed titles throug
 	const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
 	// CUETools writes the Windows system encoding when all text fits it and
 	// "always write UTF-8" is off. These titles fit German Windows-1252.
-	const sheet = 'TITLE "Frühlingskonzert"\r\nPERFORMER "René Müller"\r\nFILE "concert.wav" WAVE\r\n'
-		+ 'TRACK 01 AUDIO\r\n TITLE ""\r\n INDEX 01 00:00:00\r\n'
+	const sheet = 'TITLE "Frühlingskonzert"\r\nPERFORMER "René Müller"\r\nFILE Konzert März.wav WAVE\r\n'
+		+ 'TRACK 01 AUDIO\r\n TITLE ""\r\n INDEX 01 00:00:00\r\n INDEX 01 00:00:00\r\n'
 		+ 'TRACK 02 AUDIO\r\n TITLE \'97\r\n INDEX 01 00:00:01\r\n'
 		+ 'TRACK 03 AUDIO\r\n TITLE \'\r\n INDEX 01 00:00:02\r\n'
 		+ 'TRACK 04 AUDIO\r\n TITLE "\'97"\r\n INDEX 01 00:00:03\r\n'
