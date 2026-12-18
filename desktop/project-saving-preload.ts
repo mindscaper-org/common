@@ -65,7 +65,7 @@ function createScapeFilesPreload(ipc: Ipc, helpers: Helpers) {
 		}),
 		clear: () => invoke('clear'),
 		remember: (readId: string, recent: boolean) => invoke('remember', { id: helpers.opaqueId(readId, 64), recent: recent === true })
-			.then(value => helpers.opaqueId(value, 48)),
+			.then(value => recent === true && value === null ? null : helpers.opaqueId(value, 48)),
 		open: (id: string, edit: boolean) => invoke('open', { id: helpers.opaqueId(id, 48), edit: edit === true }).then(value => {
 			if (value === null) return null;
 			const row = record(value, ['version', 'descriptor']);

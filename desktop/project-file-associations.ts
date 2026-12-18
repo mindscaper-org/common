@@ -47,7 +47,7 @@ export class ProjectFileAssociations {
 		});
 		this.#tail = operation;
 		await operation;
-		if (entry.path !== null) await this.references.remember(entry.path, true);
+		if (entry.path !== null) await this.references.rememberRecent(entry.path, entry.identity);
 	}
 	/** Hash the exact saved archive; a working copy alone cannot authorize a delivery. */
 	async deliveryDigest(projectId: string): Promise<string | null> {

@@ -11,6 +11,8 @@ import { ReadCapabilityStore } from '../desktop/file-capabilities.js';
 import { AtomicSaveManager, SaveTargetStore } from '../desktop/save-targets.js';
 import { acceptsFile } from '../desktop/validation.js';
 import { registerProjectSavingIpc } from '../desktop/project-saving-main-ipc.ts';
+import { createProjectSavingPreload } from '../desktop/project-saving-preload.ts';
+import { exactOriginalFileIdentity } from '../desktop/original-file-identity.ts';
 
 const owner = {};
 test('temporary folder changes move the closed library on restart and preserve conflicts', async t => {
@@ -229,4 +231,52 @@ test('native close prompts map Save, Discard and Cancel and default unknown resu
 		assert.equal(await handlers.get('confirmProjectSave')!(null, { title: 'Save?', message: 'Save A?', save: 'Save', discard: 'Discard', cancel: 'Cancel' }), decision);
 	}
 	assert.deepEqual(buttons, ['Save', 'Discard', 'Cancel']);
+});
+
+test('the open-project bridge can defer a recent entry without returning a file reference', async t => {
+	const root = await mkdtemp(join(tmpdir(), 'scape-open-recent-recovery-'));
+	t.after(() => rm(root, { recursive: true, force: true }));
+	const file = join(root, 'opened.sscape');
+	const later = join(root, 'later.sscape');
+	await writeFile(file, 'opened project');
+	await writeFile(later, 'later project');
+	const readId = 'c'.repeat(64), laterId = 'd'.repeat(64);
+	const grants = new Map([
+		[readId, { path: file, identity: exactOriginalFileIdentity(await stat(file, { bigint: true })) }],
+		[laterId, { path: later, identity: exactOriginalFileIdentity(await stat(later, { bigint: true })) }],
+	]);
+	// This route owns an exact read grant. It has no project overwrite capability.
+	const files = new ProjectFileAssociations(join(root, 'associations.json'), {} as OriginalFileOverwriteStore);
+	const handlers = new Map<string, (event: unknown, value: unknown) => unknown>();
+	const channels = Object.fromEntries(['rememberProjectFile', 'restoreProjectFile', 'temporaryDataStatus', 'chooseTemporaryDataFolder', 'confirmProjectSave', 'scapeFileReferences']
+		.map(name => [name, `soundscaper:v1:project-saving:${name}`]));
+	registerProjectSavingIpc({
+		handle: (name, handler) => { handlers.set(name, handler); },
+		ownerFor: () => owner, channels, files,
+		scapeReads: { resolve: async id => grants.get(id) ?? null, register: async () => null },
+		storage: {} as TemporaryProjectStorage, chooseFolder: async () => null, prompt: async () => ({ response: 2 }),
+	});
+	const port = createProjectSavingPreload({
+		invoke: async (name, value) => handlers.get(name)!(null, value),
+		send: () => undefined,
+	}, {
+		opaqueId: (value, size) => {
+			assert.ok(typeof value === 'string' && value.length === size);
+			return value;
+		},
+		original: value => value, boolean: value => value === true, readDescriptor: value => value,
+	}).scapeFiles!;
+	await mkdir(files.references.filePath);
+	assert.equal(await port.remember(readId, true), null);
+	await assert.rejects(port.remember(readId, false));
+	await rmdir(files.references.filePath);
+	assert.deepEqual((await port.recent()).map(row => row.title), ['opened.sscape']);
+
+	// A delayed update must obey a later Clear Recent request.
+	await rm(files.references.filePath);
+	await mkdir(files.references.filePath);
+	assert.equal(await port.remember(laterId, true), null);
+	await rmdir(files.references.filePath);
+	await port.clear();
+	assert.deepEqual(await port.recent(), []);
 });

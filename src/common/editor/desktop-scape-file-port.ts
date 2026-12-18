@@ -9,7 +9,7 @@ export interface ScapeFileReference {
 interface ScapeFileBridge {
 	recent(): Promise<readonly ScapeFileReference[]>;
 	clear(): Promise<unknown>;
-	remember(readId: string, recent: boolean): Promise<string>;
+	remember(readId: string, recent: boolean): Promise<string | null>;
 	open(id: string, edit: boolean): Promise<{ version: string; descriptor: unknown } | null>;
 	version(id: string): Promise<string | null>;
 }

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { watch } from 'node:fs';
-import { lstat, mkdir, mkdtemp, readdir, readFile, rm, symlink, utimes, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, mkdtemp, readdir, readFile, rename, rm, symlink, utimes, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -39,6 +39,51 @@ test('failed association persistence does not poison restoration of committed en
 	await rm(path, { recursive: true });
 	assert.equal((await files.restore('saved', owner))?.originalFile?.name, 'project.sscape');
 	assert.equal(await files.restore('failed', owner), null);
+});
+
+test('a saved project keeps its association and rejoins Open Recent after the registry recovers', async context => {
+	const root = await mkdtemp(join(tmpdir(), 'scape-recents-recovery-'));
+	context.after(() => rm(root, { recursive: true, force: true }));
+	const { files, originals, owner, originalId } = await associationFixture(root);
+	context.after(() => originals.dispose());
+	const earlier = join(root, 'earlier.sscape');
+	await writeFile(earlier, 'earlier project');
+	const earlierId = await files.references.remember(earlier, true);
+	const registry = files.references.filePath;
+	const backup = `${registry}.backup`;
+	await rename(registry, backup);
+	await mkdir(registry);
+
+	const baseline = 'a'.repeat(64);
+	await files.remember('saved', originalId, baseline, owner);
+	assert.equal((await files.restore('saved', owner))?.baseline, baseline);
+	assert.match(await files.deliveryDigest('saved') ?? '', /^[a-f0-9]{64}$/u);
+	assert.deepEqual(await files.references.recent(), [{ id: earlierId, title: 'earlier.sscape' }]);
+
+	await rm(registry, { recursive: true });
+	await rename(backup, registry);
+	const recovered = await files.references.recent();
+	assert.deepEqual(recovered.map(file => file.title), ['project.sscape', 'earlier.sscape']);
+	assert.equal(recovered[1]?.id, earlierId);
+	const restarted = new ProjectFileAssociations(files.filePath, originals);
+	await restarted.load();
+	assert.deepEqual(await restarted.references.recent(), recovered);
+});
+
+test('clearing deferred recents on a new profile survives desktop restart', async context => {
+	const root = await mkdtemp(join(tmpdir(), 'scape-recents-clear-before-write-'));
+	context.after(() => rm(root, { recursive: true, force: true }));
+	const { files, originals, owner, originalId } = await associationFixture(root);
+	context.after(() => originals.dispose());
+	await mkdir(files.references.filePath);
+	await files.remember('saved', originalId, 'a'.repeat(64), owner);
+	await rm(files.references.filePath, { recursive: true });
+
+	await files.references.clearRecent();
+	const restarted = new ProjectFileAssociations(files.filePath, originals);
+	await restarted.load();
+	assert.deepEqual(await restarted.references.recent(), []);
+	assert.equal((await restarted.restore('saved', owner))?.baseline, 'a'.repeat(64));
 });
 
 test('restoring an unassociated project returns no record even when its ID names an inherited property', async context => {

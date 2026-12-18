@@ -20,7 +20,9 @@ export interface ResolvedScapeFile {
 	readonly identity: ExactOriginalFileIdentity;
 }
 
-function versionFor(details: ExactOriginalFileIdentity): string {
+type FileIdentity = ExactOriginalFileIdentity | Readonly<Record<string, string>>;
+
+function versionFor(details: FileIdentity): string {
 	return [details.dev, details.ino, details.size, details.mtimeNs, details.ctimeNs].join('.');
 }
 
@@ -33,24 +35,41 @@ const isMissing = (error: unknown) => ['ENOENT', 'ENOTDIR'].includes((error as N
 export class ScapeFileReferences {
 	#state: Promise<Registry> | null = null;
 	#tail: Promise<unknown> = Promise.resolve();
+	#pendingRecent = new Set<string>();
 
 	constructor(readonly filePath: string) {
 	}
 
 	async remember(path: string, recent: boolean, expected?: ExactOriginalFileIdentity): Promise<string> {
+		const canonical = await this.#canonicalPath(path, expected);
+		return await this.#update(state => {
+			const [next, id] = rememberPath(state, canonical, recent);
+			if (id === null) throw new RangeError('Scape file reference limit reached.');
+			return [next, id];
+		});
+	}
+
+	/** An already opened or saved file can wait for the recent-file registry. */
+	rememberRecent(path: string, expected: FileIdentity): Promise<string | null> {
+		return this.#enqueue(async () => {
+			const canonical = await this.#canonicalPath(path, expected).catch(() => null);
+			if (canonical === null) return null;
+			this.#pendingRecent.delete(canonical);
+			this.#pendingRecent.add(canonical);
+			if (this.#pendingRecent.size > MAX_RECENT) this.#pendingRecent.delete(this.#pendingRecent.values().next().value!);
+			const state = await this.#savePendingRecent().catch(() => null);
+			return state?.files.find(file => file.path === canonical)?.id ?? null;
+		});
+	}
+
+	async #canonicalPath(path: string, expected?: FileIdentity): Promise<string> {
 		if (!isScapePath(path) || path.includes('\0')) throw new TypeError('A Scape file selection is required.');
 		const canonical = await realpath(path);
 		if (expected && (await this.#readFile(canonical))?.version !== versionFor(expected)) {
 			throw new DOMException('The selected Scape file changed before it was remembered.', 'AbortError');
 		}
 		if (!isScapePath(canonical)) throw new TypeError('A Scape file selection is required.');
-		return await this.#update(state => {
-			const existing = state.files.find(file => file.path === canonical);
-			if (!existing && state.files.length >= MAX_REFERENCES) throw new RangeError('Scape file reference limit reached.');
-			const id = existing?.id ?? randomBytes(24).toString('hex');
-			return [{ files: existing ? state.files : [...state.files, { id, path: canonical }],
-				recent: recent ? [id, ...state.recent.filter(value => value !== id)].slice(0, MAX_RECENT) : state.recent }, id];
-		});
+		return canonical;
 	}
 
 	async seedRecent(paths: readonly string[]): Promise<void> {
@@ -66,17 +85,23 @@ export class ScapeFileReferences {
 		]);
 	}
 
-	async recent(): Promise<readonly { id: string; title: string }[]> {
-		const state = await this.#current();
-		const files = new Map(state.files.map(file => [file.id, file]));
-		return state.recent.flatMap(id => {
-			const file = files.get(id);
-			return file ? [{ id, title: fileDisplayName(file.path) }] : [];
+	recent(): Promise<readonly { id: string; title: string }[]> {
+		return this.#enqueue(async () => {
+			if (this.#pendingRecent.size) await this.#savePendingRecent().catch(() => undefined);
+			const state = await this.#loadState();
+			const files = new Map(state.files.map(file => [file.id, file]));
+			return state.recent.flatMap(id => {
+				const file = files.get(id);
+				return file ? [{ id, title: fileDisplayName(file.path) }] : [];
+			});
 		});
 	}
 
 	async clearRecent(): Promise<void> {
-		await this.#update(state => [{ ...state, recent: [] }, undefined]);
+		await this.#enqueue(async () => {
+			await this.#persist({ ...await this.#loadState(), recent: [] });
+			this.#pendingRecent.clear();
+		});
 	}
 
 	async resolve(id: string): Promise<ResolvedScapeFile | null> {
@@ -102,23 +127,42 @@ export class ScapeFileReferences {
 	}
 
 	#update<Result>(transform: (state: Registry) => readonly [Registry, Result]): Promise<Result> {
-		const task = this.#tail.catch(() => undefined).then(async () => {
-			const current = await this.#loadState();
-			const [next, result] = transform(current);
-			if (next.files === current.files && equalList(next.recent, current.recent)) return result;
-			await mkdir(dirname(this.filePath), { recursive: true, mode: 0o700 });
-			const temporary = `${this.filePath}.${randomUUID()}.tmp`;
-			try {
-				await writeFile(temporary, JSON.stringify(next), { flag: 'wx', mode: 0o600 });
-				await rename(temporary, this.filePath);
-			} finally {
-				await rm(temporary, { force: true }).catch(() => undefined);
-			}
-			this.#state = Promise.resolve(next);
-			return result;
-		});
+		return this.#enqueue(() => this.#writeUpdate(transform));
+	}
+
+	#enqueue<Result>(run: () => Promise<Result>): Promise<Result> {
+		const task = this.#tail.catch(() => undefined).then(run);
 		this.#tail = task;
 		return task;
+	}
+
+	async #savePendingRecent(): Promise<Registry> {
+		const result = await this.#writeUpdate(current => {
+			let next = current;
+			for (const path of this.#pendingRecent) [next] = rememberPath(next, path, true);
+			return [next, next];
+		});
+		this.#pendingRecent.clear();
+		return result;
+	}
+
+	async #writeUpdate<Result>(transform: (state: Registry) => readonly [Registry, Result]): Promise<Result> {
+		const current = await this.#loadState();
+		const [next, result] = transform(current);
+		if (next.files !== current.files || !equalList(next.recent, current.recent)) await this.#persist(next);
+		return result;
+	}
+
+	async #persist(next: Registry): Promise<void> {
+		await mkdir(dirname(this.filePath), { recursive: true, mode: 0o700 });
+		const temporary = `${this.filePath}.${randomUUID()}.tmp`;
+		try {
+			await writeFile(temporary, JSON.stringify(next), { flag: 'wx', mode: 0o600 });
+			await rename(temporary, this.filePath);
+		} finally {
+			await rm(temporary, { force: true }).catch(() => undefined);
+		}
+		this.#state = Promise.resolve(next);
 	}
 
 	#loadState(): Promise<Registry> {
@@ -141,6 +185,14 @@ export class ScapeFileReferences {
 			throw error;
 		}
 	}
+}
+
+function rememberPath(state: Registry, path: string, recent: boolean): readonly [Registry, string | null] {
+	const existing = state.files.find(file => file.path === path);
+	if (!existing && state.files.length >= MAX_REFERENCES) return [state, null];
+	const id = existing?.id ?? randomBytes(24).toString('hex');
+	return [{ files: existing ? state.files : [...state.files, { id, path }],
+		recent: recent ? [id, ...state.recent.filter(value => value !== id)].slice(0, MAX_RECENT) : state.recent }, id];
 }
 
 function equalList(left: readonly string[], right: readonly string[]): boolean {
