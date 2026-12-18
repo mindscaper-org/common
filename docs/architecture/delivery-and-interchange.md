@@ -503,6 +503,10 @@ under its compare-and-swap fence. A crash may leave collectible unreferenced
 managed bytes, never a project whose only media was removed. Unreachable
 originals are itemized; external media is never deleted, moved, or rewritten.
 
+On Scape import, linked video audio can retry the original import timing if
+the first decode disagrees with its saved sample shape or digest. Publication
+requires the saved PCM digest to match the retried samples.
+
 Trim-media decides which bytes survive, so it ignores render visibility: hidden
 or muted references still protect media. It widens referenced ranges by handles,
 merges overlapping or abutting ranges, and leaves sources unchanged when an

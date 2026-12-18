@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { externalMediaForSource, normalizeExternalMedia,
+import { ExternalAudioSampleMismatch, externalMediaForSource, normalizeExternalMedia,
 	type ExternalMedia } from './desktop-external-media.ts';
 import { verifyScapeAssetBytes } from '../scape/asset-bytes.ts';
 import { digestMediaContent } from '../media/content-digest.ts';
@@ -17,8 +17,6 @@ export type ExternalAudioDecoder = (file: Blob, source: Readonly<Record<string, 
 	signal?: AbortSignal, options?: Readonly<{ videoAudioTiming: 'import' }>) => Promise<readonly Float32Array[]>;
 export type ExternalMediaResolver = (reference: ExternalMedia, sourceId: string,
 	signal?: AbortSignal) => Promise<Blob | { readonly file: Blob; release(): Promise<void> }>;
-
-class ExternalAudioSampleMismatch extends Error {}
 
 interface ExternalMediaImportStore {
 	beginSourceWrite(sourceId: string, metadata: Readonly<Record<string, unknown>>): Promise<{
@@ -113,9 +111,10 @@ async function persistExternalMedia(
 	try {
 		await publishAudio(pcm ? null : await decode?.(file, source, signal));
 	} catch (error) {
-		if (!(error instanceof ExternalAudioSampleMismatch) || pcm || reference.role !== 'video-audio' || !decode) throw error;
-		// Older archives may match the original whole-file route. Only a PCM digest
-		// mismatch after writer retirement admits the bounded import timing retry.
+		if (!(error instanceof ExternalAudioSampleMismatch) || pcm || reference.role !== 'video-audio'
+			|| reference.contentSha256 === null || !decode) throw error;
+		// A mismatched decode can retry the original import timing while the
+		// saved PCM digest still verifies the exact result.
 		signal?.throwIfAborted();
 		await publishAudio(await decode(file, source, signal, { videoAudioTiming: 'import' }));
 	}
@@ -123,7 +122,7 @@ async function persistExternalMedia(
 	async function publishAudio(channels: readonly Float32Array[] | null | undefined): Promise<void> {
 		if (!pcm && !channels) throw new Error('The desktop external-audio decoder is unavailable.');
 		if (channels && (channels.length !== source.channelCount || channels.some((channel) => channel.length !== source.frameCount))) {
-			throw new Error(`External audio ${String(source.name)} does not match its recorded sample shape.`);
+			throw new ExternalAudioSampleMismatch(`External audio ${String(source.name)} does not match its recorded sample shape.`);
 		}
 		const writer = await store.beginSourceWrite(String(source.id), source);
 		const digest = createScapeDigest();

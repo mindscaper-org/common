@@ -4,6 +4,8 @@
 export const EXTERNAL_MEDIA_EXTENSION = 'desktopExternalMedia';
 export const EXTERNAL_MEDIA_ENCODING = 'external-file-v1';
 
+export class ExternalAudioSampleMismatch extends Error {}
+
 export interface ExternalMediaReference {
 	readonly reference: string;
 	readonly byteLength: number;

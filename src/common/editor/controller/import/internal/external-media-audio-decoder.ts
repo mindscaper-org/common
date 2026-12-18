@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { openExternalMediaPcm } from '../../../external-media-pcm-reader.ts';
-import { externalMediaForSource } from '../../../desktop-external-media.ts';
+import { ExternalAudioSampleMismatch, externalMediaForSource } from '../../../desktop-external-media.ts';
 import { decodeBrowserContainerAudio } from '../../../browser-container-audio-decode.ts';
 import { createStreamingWindowedSincResampler } from '../../../resample.js';
 import { downmixSurroundToStereo } from '../../../surround-monitoring.ts';
@@ -69,7 +69,7 @@ export function createExternalMediaAudioDecoder(ports: ExternalAudioDecodePorts)
 		}
 		if ((!videoAudio && decoded.sampleRate !== sampleRate) || input.length !== channels.length
 			|| (!videoAudio && input.some((channel) => channel.length !== frames))) {
-			throw new Error('External audio does not match its saved rate and channel shape.');
+			throw new ExternalAudioSampleMismatch('External audio does not match its saved rate and channel shape.');
 		}
 		for (const [index, channel] of input.entries()) channels[index]!.set(channel.subarray(0, frames));
 		return channels;

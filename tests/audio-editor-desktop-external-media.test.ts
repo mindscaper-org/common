@@ -11,6 +11,8 @@ import { prepareExternalMediaConsolidation } from '../src/common/editor/controll
 import { packPlanarFloat32 } from '../src/common/editor/wavpack/index.js';
 import { prepareScapeExport } from '../src/common/editor/scape-export-plan.ts';
 import type { ExternalAudioDecoder } from '../src/common/editor/scape-external-media.ts';
+import { createExternalMediaAudioDecoder } from '../src/common/editor/controller/import/internal/external-media-audio-decoder.ts';
+import { enabledVideoAudioTrackFixture } from './helpers/native-video-audio-tail-fixture.ts';
 
 const original = new Blob(['external audio'], { type: 'audio/mpeg' });
 const channels = [new Float32Array([0.25, -0.5, 0.75, 0])];
@@ -20,13 +22,15 @@ pcm.set(new Uint8Array(packPlanarFloat32(channels)), 4);
 const reference = { reference: 'opaque-native-file-reference', byteLength: original.size,
 	sha256: digestScapeBytes(new TextEncoder().encode('external audio')) };
 
-async function fixture(role: 'audio' | 'video-audio' = 'audio') {
+async function fixture(role: 'audio' | 'video-audio' = 'audio', file = original) {
 	const store = memoryStore();
 	const source = attachExternalMedia({ kind: 'audio', id: 'external-audio', storageKey: 'external-audio',
 		name: 'original.mp3', mimeType: 'audio/mpeg', frameCount: 4, channelCount: 1,
 		contentSha256: digestScapeBytes(pcm),
 		sampleRate: 48_000, originalSampleRate: 48_000, sampleFormat: 'float32', chunkFrames: 4,
-		opaqueExtensions: {} }, reference, role);
+		opaqueExtensions: {} }, {
+		...reference, byteLength: file.size, sha256: digestScapeBytes(new Uint8Array(await file.arrayBuffer())),
+	}, role);
 	const project = createBaselineAudioEditorProject({ title: 'External media', sources: [source],
 		clips: [{ kind: 'audio', id: 'clip', sourceId: source.id, timelineStartFrame: 0,
 			sourceStartFrame: 0, sourceDurationFrames: 4, durationFrames: 4 }],
@@ -106,6 +110,37 @@ test('a thin archive retries video companion audio against the same PCM digest',
 		assert.deepEqual(attempts, [undefined, 'import']);
 		assert.equal(aborted, 1);
 		assert.equal(released, 1);
+	} finally { await store.close(); await target.close(); }
+});
+
+for (const matchesDigest of [true, false]) test(`a thin archive retries the wrong video audio channel layout and ${matchesDigest ? 'restores exact PCM' : 'refuses a digest mismatch'}`, async () => {
+	const file = new Blob([enabledVideoAudioTrackFixture()], { type: 'video/mp4' });
+	const { project, store } = await fixture('video-audio', file);
+	const target = memoryStore();
+	let nativeCalls = 0;
+	const decoder = createExternalMediaAudioDecoder({
+		async decodeNative() {
+			nativeCalls++;
+			const decoded = matchesDigest ? channels[0]! : new Float32Array(4);
+			return { sampleRate: 48_000, channels: nativeCalls === 1 ? [decoded, decoded] : [decoded] };
+		},
+		async decodeCodec() { throw new Error('The saved programme is decodable through the native route.'); },
+	});
+	try {
+		const exported = await exportScapeProject(project, store, { externalMedia: true });
+		const imported = importBaselineScapeProject(exported.blob, target, {
+			resolveExternalMedia: async () => file,
+			decodeExternalAudio: decoder,
+		});
+		if (matchesDigest) {
+			const source = (await imported).project.sources[0]!;
+			assert.equal(source.contentSha256, digestScapeBytes(pcm));
+			assert.deepEqual((await target.readSourceChunk(source.id, 0))?.channels, channels);
+		} else {
+			await assert.rejects(imported, /decoded to different samples/iu);
+			assert.equal(await target.getSourceMetadata('external-audio'), null);
+		}
+		assert.equal(nativeCalls, 2);
 	} finally { await store.close(); await target.close(); }
 });
 
