@@ -374,7 +374,10 @@ test('DAWproject imports the rest of the session when a media path is case-ambig
 	const result = await createNativeProjectService(fixture.runtime).openDawproject(new File([archive], 'Ambiguous.dawproject'));
 	assert.ok(result);
 	assert.equal(written.length, 1);
-	assert.deepEqual(result.project.clips.map(clip => clip.timelineStartFrame), [SAMPLE_RATE]);
+	assert.equal(result.project.clips.length, 1);
+	const clip = result.project.clips[0];
+	assert.ok(clip && 'timelineStartFrame' in clip);
+	assert.equal(clip.timelineStartFrame, SAMPLE_RATE);
 	const report = result.report as { items: { code: string; data?: unknown }[] };
 	assert.deepEqual(report.items.find(item => item.code === 'dawproject.media-missing')?.data, { path: 'audio/take.wav', external: false });
 });
