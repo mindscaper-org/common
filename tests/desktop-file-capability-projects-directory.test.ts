@@ -10,31 +10,43 @@ import { registerFileCapabilityIpc } from '../desktop/main-file-capability-ipc.m
 
 interface SaveDialogOptions { readonly defaultPath?: unknown }
 
-async function fixture(t: test.TestContext, disabled = false, smokePath: string | null = null) {
+async function fixture(t: test.TestContext, options: {
+	readonly disabled?: boolean;
+	readonly smokePath?: string;
+	readonly directoryError?: Error;
+	readonly retireOnLookup?: boolean;
+	readonly retireOnSelection?: boolean;
+} = {}) {
 	const home = await mkdtemp(join(tmpdir(), 'scape-projects-chooser-'));
 	t.after(() => rm(home, { recursive: true, force: true }));
 	const directory = join(home, 'My Projects');
 	const handlers = new Map<string, (event: unknown, value: unknown) => unknown>();
 	const dialogs: SaveDialogOptions[] = [];
 	const choices: Array<{ canceled: boolean; filePath: string }> = [];
-	let resolutions = 0;
+	let resolutions = 0, owner = {};
 	registerFileCapabilityIpc({
 		channels: { chooseSaveTarget: 'save:choose' },
-		desktopSmokeProbe: { resolveOpenPaths: () => null, resolveSavePath: async () => smokePath },
+		desktopSmokeProbe: { resolveOpenPaths: () => null, resolveSavePath: async () => options.smokePath ?? null },
 		dialog: {
 			showOpenDialog: async () => ({ canceled: true, filePaths: [] }),
-			showSaveDialog: async (_window: unknown, options: SaveDialogOptions) => {
-				dialogs.push(options);
+			showSaveDialog: async (_window: unknown, dialogOptions: SaveDialogOptions) => {
+				dialogs.push(dialogOptions);
+				if (options.retireOnSelection) owner = {};
 				return choices.shift() ?? { canceled: true, filePath: '' };
 			},
 		},
 		handle: (channel: string, handler: (event: unknown, value: unknown) => unknown) => {
 			handlers.set(channel, handler);
 		},
-		opaqueId: (value: unknown) => String(value), ownerFor: () => 'owner',
+		opaqueId: (value: unknown) => String(value), ownerFor: () => owner,
 		pendingOpenProjects: new Map(), readCapabilities: {}, saves: {},
 		saveTargets: { registerPath: (path: string) => path }, windowFor: () => null,
-		projectDirectory: async () => { resolutions += 1; return disabled ? null : directory; },
+		projectDirectory: async () => {
+			resolutions += 1;
+			if (options.retireOnLookup) owner = {};
+			if (options.directoryError) throw options.directoryError;
+			return options.disabled ? null : directory;
+		},
 	});
 	const choose = handlers.get('save:choose');
 	assert.ok(choose);
@@ -65,7 +77,7 @@ test('ordinary exports keep the existing chooser default without resolving Proje
 });
 
 test('a disabled Projects directory retains the normal project save default', async (t) => {
-	const f = await fixture(t, true);
+	const f = await fixture(t, { disabled: true });
 	await f.choose('project');
 	assert.equal(f.dialogs[0].defaultPath, 'A recording.sscape');
 	await assert.rejects(lstat(f.directory), { code: 'ENOENT' });
@@ -78,8 +90,32 @@ test('an unavailable Projects directory still allows the save chooser to open', 
 	assert.equal(f.dialogs[0].defaultPath, 'A recording.sscape');
 });
 
+test('a failed Projects directory lookup still allows native project and AUP4 saves', async (t) => {
+	const f = await fixture(t, { directoryError: new Error('Projects lookup failed') });
+	for (const [purpose, extension] of [['project', 'sscape'], ['aup4', 'aup4']]) {
+		const selected = join(f.home, `Selected.${extension}`);
+		f.choices.push({ canceled: false, filePath: selected });
+		assert.equal(await f.choose(purpose), selected);
+		assert.equal(f.dialogs.at(-1)?.defaultPath, `A recording.${extension}`);
+	}
+});
+
+test('the save picker does not open for a renderer retired during the Projects directory lookup', async (t) => {
+	const f = await fixture(t, { retireOnLookup: true });
+	assert.equal(await f.choose('project'), null);
+	assert.deepEqual(f.dialogs, []);
+	await assert.rejects(lstat(f.directory), { code: 'ENOENT' });
+});
+
+test('a project file selected by a retired renderer grants no save destination', async (t) => {
+	const f = await fixture(t, { retireOnSelection: true });
+	f.choices.push({ canceled: false, filePath: join(f.home, 'Selected.sscape') });
+	assert.equal(await f.choose('project'), null);
+	assert.equal(f.dialogs.length, 1);
+});
+
 test('artifact smoke saves bypass production Projects resolution', async (t) => {
-	const f = await fixture(t, false, '/isolated/test-project.sscape');
+	const f = await fixture(t, { smokePath: '/isolated/test-project.sscape' });
 	assert.equal(await f.choose('project'), '/isolated/test-project.sscape');
 	assert.equal(f.dialogs.length, 0);
 	assert.equal(f.resolutions(), 0);

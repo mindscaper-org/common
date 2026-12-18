@@ -140,26 +140,27 @@ export function registerFileCapabilityIpc({
 		let defaultPath = requiredSuffix && !hasRequiredSuffix(choice.suggestedName)
 			? `${choice.suggestedName}${requiredSuffix}` : choice.suggestedName;
 		if (projectDirectory && SAVE_DIALOG_TITLES.has(choice.purpose)) {
-			const directory = await projectDirectory();
-			if (directory) {
-				try {
+			try {
+				const directory = await projectDirectory();
+				if (ownerFor(event) !== owner) return null;
+				if (directory) {
 					await mkdir(directory, { recursive: true, mode: 0o700 });
 					defaultPath = join(directory, defaultPath);
-				} catch {
-					// An unavailable default directory must not prevent choosing another location.
 				}
+			} catch {
+				// An unavailable suggestion leaves the picker free to use its normal default.
 			}
 		}
 		for (;;) {
+			if (ownerFor(event) !== owner) return null;
 			const result = await dialog.showSaveDialog(windowFor(), {
 				title: SAVE_DIALOG_TITLES.get(choice.purpose) ?? 'Export',
 				defaultPath,
 				filters: choice.filters,
 			});
-			if (result.canceled || !result.filePath) return null;
+			if (result.canceled || !result.filePath || ownerFor(event) !== owner) return null;
 			if (!requiredSuffix || hasRequiredSuffix(result.filePath)) return register(result.filePath);
 			// The native dialog must confirm the corrected name and any overwrite.
-			if (ownerFor(event) !== owner) return null;
 			defaultPath = `${result.filePath}${requiredSuffix}`;
 		}
 	}

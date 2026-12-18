@@ -263,6 +263,8 @@ completed publication advances the file fingerprint even if the permission
 refresh fails. The next explicit save then asks for a destination. Browser
 file handles require granted write permission. Download-only contexts retain
 internal saves and offer an explicit export.
+The desktop save picker uses its normal default if the Projects folder cannot
+be resolved or created. The initiating renderer owns the picker and its result.
 Collision and recovery copies choose their own destination when first saved.
 Desktop Open Recent reopens Scape files using main-owned opaque references in
 the desktop profile. A completed open or save can defer its recency update
