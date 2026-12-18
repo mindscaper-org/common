@@ -360,6 +360,8 @@ file in memory after cleaning up the partial copy. This retry uses the ordinary
 in-memory budget and the same SQLite validation as the staged import.
 Editing recovery chooses the newest readable snapshot with complete timeline
 audio. Damaged waveform summaries and cut lines are excluded from this choice.
+When the sequence establishes an exact span for an invalid silent-block ID,
+editing recovery fills that span with silence and preserves neighbouring audio.
 
 The Audacity recovery menu inspects the original native documents, full SQLite
 integrity, referenced and unreferenced blocks, and named missing audio ranges

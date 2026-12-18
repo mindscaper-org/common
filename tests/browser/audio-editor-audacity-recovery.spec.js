@@ -5,11 +5,11 @@ import initSqlJs from 'sql.js';
 import { createAup3Fixture, expect, test } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseFileAction, chooseNestedCommandAction, closeAup4CompatibilityReport,
 	collectClientErrors, disableNativeSavePicker, downloadBytes } from './audio-editor-test-helpers.js';
-import { decodeAudacityBinaryXml } from '../../src/common/editor/audacity-binary-xml.js';
+import { decodeAudacityBinaryXml, encodeAudacityBinaryXml } from '../../src/common/editor/audacity-binary-xml.js';
 import { decodeAudacityProjectTree } from '../../src/common/editor/aup4-conversion.js';
 import { initializeAup4Database, insertAup4SampleBlock, readAup4SampleBlock, writeAup4Document } from '../../src/common/editor/aup4-database.js';
 import { createAup4SampleBlock } from '../../src/common/editor/aup4-profile.js';
-import { projectWithBlocks } from '../helpers/aup4-database-harness.js';
+import { projectTreeWithBlocks, projectWithBlocks } from '../helpers/aup4-database-harness.js';
 import { createAudacityDamagedOverflowFixture } from '../helpers/audacity-damaged-overflow-fixture.ts';
 
 test('recovery assesses missing audio before saving a native copy with its original document metadata', async ({ page }) => {
@@ -232,6 +232,29 @@ test('File Open recovers an AUP4 history document when autosave and saved docume
 	await closeAup4CompatibilityReport(report);
 	const copy = await exportAudacityCopy(page, editor);
 	expect(Array.from(copy.sources[0].channels[0])).toEqual([0.25, -0.5]);
+});
+
+test('File Open recovers an AUP4 clip around an invalid silent block', async ({ page }) => {
+	await disableNativeSavePicker(page);
+	const editor = await bootEditor(page, '/embed/en/');
+	const SQL = await initSqlJs();
+	const database = new SQL.Database();
+	let bytes;
+	try {
+		initializeAup4Database(database);
+		const blockId = insertAup4SampleBlock(database, createAup4SampleBlock(Float32Array.of(0.25, -0.5)));
+		const root = projectTreeWithBlocks([
+			{ blockId, start: 0, sampleCount: 2 }, { blockId: -1, start: 2, sampleCount: 3 },
+			{ blockId, start: 5, sampleCount: 2 },
+		]);
+		writeAup4Document(database, encodeAudacityBinaryXml(root));
+		bytes = database.export();
+	} finally { database.close(); }
+	await openThroughMenu(page, editor, 'invalid-silent-block.aup4', bytes);
+	await expect(editor.locator('[data-status]')).toContainText('Audacity project opened', { timeout: 30_000 });
+	await expect(editor).toHaveAttribute('data-clip-count', '1');
+	const copy = await exportAudacityCopy(page, editor);
+	expect(Array.from(copy.sources[0].channels[0])).toEqual([0.25, -0.5, 0, 0, 0, 0.25, -0.5]);
 });
 
 test('File Open salvages readable AUP4 rows despite a structurally damaged history page', async ({ page }) => {

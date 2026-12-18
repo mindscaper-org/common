@@ -136,11 +136,10 @@ function recoverDocument(database: unknown,
 						const end = index + 1 < blocks.length ? integer(attribute(blocks[index + 1]!, 'start', 0), 0) : frames;
 						if (index === 0 && start !== 0 || end <= start || end > frames) throw new Error('Block positions cannot reconstruct the original clip duration.');
 						const count = end - start, blockId = integer(attribute(block, 'blockid', 0), Number.MIN_SAFE_INTEGER);
-						if (blockId === 0 || blockId < 0 && -blockId !== count) throw new Error('Invalid silent block identity.');
 						setAttribute(block, 'length', count);
-						if (blockId < 0) continue;
+						if (blockId === -count) continue;
 						let recovered = audio.get(blockId);
-						if (!recovered) recovered = overrides.get(blockId) ?? inspectRecoverableAudacityBlock(database, blockId) ?? undefined;
+						if (!recovered && blockId > 0) recovered = overrides.get(blockId) ?? inspectRecoverableAudacityBlock(database, blockId) ?? undefined;
 						if (recovered) audio.set(blockId, recovered);
 						const missingFrames = recovered ? Math.max(0, count - recovered.usableFrames)
 							+ recovered.unreadableRanges.reduce((sum, range) => sum + Math.max(0, Math.min(count, range.end) - range.start), 0)

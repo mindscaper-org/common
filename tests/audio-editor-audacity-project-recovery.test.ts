@@ -80,6 +80,30 @@ test('missing AUP3 blocks become exactly timed silence while adjacent audio and 
 	} finally { database.close(); }
 });
 
+for (const invalidId of [0, -1]) {
+	test(`Audacity recovery preserves adjacent PCM when block ID ${invalidId} is invalid`, async () => {
+		const original = await createAup3Fixture({ SQL, tracks: [{ clips: [{ offset: 2, declaredSamples: 6, blocks: [
+			{ id: 1, start: 0, samples: [0.25, -0.5] },
+			{ id: invalidId, start: 2 },
+			{ id: 3, start: 5, samples: [-0.25] },
+		] }] }] });
+		const database = new SQL.Database(original);
+		try {
+			const before = database.export();
+			const recovered = recoverAudacityProjectDatabase(database);
+			const decoded = await decodeAudacityProjectTree(recovered.document.root, () => assert.fail('planning reads no PCM'), { planAudio: true });
+			assert.equal(decoded.project.clips.length, 1);
+			assert.equal(decoded.project.clips[0]?.timelineStartFrame, 96_000);
+			assert.equal(decoded.project.clips[0]?.durationFrames, 6);
+			assert.deepEqual(await samples(database, recovered, decoded.sources[0] as Aup4ImportSourcePlan), [0.25, -0.5, 0, 0, 0, -0.25]);
+			const repair = recovered.compatibilityReport.items.find((item) => item.code === 'RECOVERED_AUDIO_SILENCE');
+			assert.equal(repair?.data.blockId, invalidId);
+			assert.equal(repair?.data.silentFrames, 3);
+			assert.deepEqual(database.export(), before);
+		} finally { database.close(); }
+	});
+}
+
 test('truncated PCM keeps its readable prefix, repairs the silent tail, and ignores broken preview summaries', async () => {
 	const database = new SQL.Database();
 	try {
