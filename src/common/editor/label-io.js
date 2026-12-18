@@ -118,8 +118,9 @@ function normalizeInput(input, options) {
 	let text;
 	if (typeof input === 'string') text = input;
 	else if (input instanceof Uint8Array || input instanceof ArrayBuffer) {
+		const format = detectAudioEditorLabelFormat(options);
 		try {
-			text = decodeLabelInputText(input, detectAudioEditorLabelFormat(options) === 'srt');
+			text = decodeLabelInputText(input, format);
 		} catch (error) {
 			throw labelError('Label data is not valid UTF-8.', 'INVALID_UTF8', {}, error);
 		}

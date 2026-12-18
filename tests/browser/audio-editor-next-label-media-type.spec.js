@@ -17,3 +17,11 @@ for (const encoding of ['utf-16le']) test(`File Import reads extensionless SubRi
 	await chooseCommandAction(page, editor, 'Edit', 'Redo');
 	await expect(label).toHaveAttribute('aria-label', 'Edit labels: Élodie au café');
 });
+
+test('File Import opens Audacity TXT labels marked as UTF-16BE', async ({ page }) => {
+	const editor = await bootEditor(page, '/embed/en/');
+	const buffer = Buffer.from('\uFEFF0.1\t0.5\tÉlodie au café 世界\r\n', 'utf16le').swap16();
+	await chooseFileAction(page, editor, 'Import');
+	await editor.locator('[data-import-input]').setInputFiles({ name: 'Labels.txt', mimeType: 'text/plain', buffer });
+	await expect(editor.getByRole('group', { name: 'Edit labels: Élodie au café 世界', exact: true })).toBeVisible();
+});

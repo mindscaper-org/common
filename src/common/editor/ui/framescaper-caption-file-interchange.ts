@@ -84,7 +84,7 @@ async function readCaptionSidecar(
 		// Keep the native descriptor alive until its scoped read settles.
 		const bytes = joinRead ? await body.arrayBuffer() : await raceAbortableRead(() => body.arrayBuffer(), signal);
 		throwIfAborted(signal);
-		text = format === 'imsc1.1' ? decodeCaptionXmlFile(bytes) : decodeLabelInputText(bytes, format === 'srt');
+		text = format === 'imsc1.1' ? decodeCaptionXmlFile(bytes) : decodeLabelInputText(bytes, format === 'srt' ? 'srt' : 'vtt');
 	} catch (error) {
 		throwIfAborted(signal);
 		throw new TypeError(format === 'imsc1.1' ? 'The XML caption sidecar has an invalid text encoding.'

@@ -26,6 +26,7 @@ test('label formats are stable and detection honors explicit values, extensions,
 	assert.equal(detectAudioEditorLabelFormat({ text: '1\n00:00:01,000 --> 00:00:02,000\nText\n' }), 'srt');
 	assert.equal(detectAudioEditorLabelFormat({ text: '0\t1\tText' }), 'txt');
 	assert.throws(() => detectAudioEditorLabelFormat({ format: 'csv' }), /Unsupported label format/);
+	assert.throws(() => parseAudioEditorLabels(Buffer.from('0\tLabel'), { format: 'csv' }), /Unsupported label format/);
 });
 
 test('Podcast 2.0 chapter JSON serialization emits ordered, escaped fractional chapter starts', () => {
@@ -87,6 +88,18 @@ test('Audacity TXT serialization preserves arbitrary-rate frames and safe label 
 		{ title: 'eins zehn elf', startFrame: 12_345, endFrame: 20_001 },
 		{ title: '', startFrame: 44_100, endFrame: 44_100 },
 	]);
+});
+
+test('Audacity TXT decodes BOM-marked UTF-16 in both byte orders', () => {
+	const markedText = Buffer.from('\uFEFF0.125\t0.5\tGrüße 世界 🎵\r\n', 'utf16le');
+	for (const bytes of [markedText, Buffer.from(markedText).swap16()]) {
+		const result = parseAudioEditorLabels(bytes, { filename: 'Labels.TXT', sampleRate: 48_000 });
+		assert.deepEqual(result.labels[0], {
+			id: 'label-1', title: 'Grüße 世界 🎵', startFrame: 6_000, endFrame: 24_000, color: 'auto', opaqueExtensions: {},
+		});
+	}
+	assert.throws(() => parseAudacityLabelsTxt(markedText.subarray(0, -1)), { code: 'INVALID_UTF8' });
+	assert.throws(() => parseWebVttLabels(Buffer.from('\uFEFFWEBVTT\r\n', 'utf16le')), { code: 'INVALID_UTF8' });
 });
 
 test('TXT validation is fail-fast by default and can report recoverable row warnings', () => {
