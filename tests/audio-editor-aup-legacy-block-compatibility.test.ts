@@ -3,10 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import {
-	decodeLegacyAupProject,
-	LegacyAupError,
-} from '../src/common/editor/aup-legacy.js';
+import { decodeLegacyAupProject } from '../src/common/editor/aup-legacy.js';
 import { convertLegacyAupToProject } from '../src/common/editor/aup-legacy-conversion.js';
 
 test('legacy AUP progress failures propagate without being relabeled as corrupt blocks', async () => {
@@ -31,34 +28,51 @@ test('legacy AUP progress failures propagate without being relabeled as corrupt 
 	assert.equal(calls.blockReads, 1);
 });
 
-test('legacy AUP rejects unequal paired linked clips before reading either block', async () => {
+for (const fixture of [
+	{ name: 'sample clocks', rightRate: 22_050, rightFrames: 4, offset: 0, trim: 0, start: 0, duration: 8 },
+	{ name: 'clip lengths', rightRate: 44_100, rightFrames: 3, offset: 0, trim: 0, start: 0, duration: 3 },
+	{ name: 'one-frame offsets', rightRate: 44_100, rightFrames: 4, offset: 1 / 44_100, trim: 0, start: 1, duration: 4 },
+	{ name: 'source trims', rightRate: 44_100, rightFrames: 4, offset: -1 / 44_100, trim: 1 / 44_100, start: 0, duration: 3 },
+]) {
+	test(`legacy AUP preserves linked channels with independent ${fixture.name}`, async () => {
+		const calls = { blockReads: 0 };
+		const leftSamples = [0.25, 0.5, 0.75, 0.125];
+		const rightSamples = [-0.25, -0.5, -0.75, -0.125].slice(0, fixture.rightFrames);
+		const xml = projectXml([
+			wavetrackXml('left.au', leftSamples.length, ' linked="1" channel="0" pan=".5"'),
+			wavetrackXml('right.au', rightSamples.length, ` channel="1" rate="${fixture.rightRate}"`,
+				` offset="${fixture.offset}" trimleft="${fixture.trim}"`),
+		]);
+		const decoded = await decodeLegacyAupProject(projectFile(xml),
+			[blockFile('left.au', leftSamples, calls), blockFile('right.au', rightSamples, calls)],
+			{ blockLimits: { maximumRetainedPcmBytes: 4 * (leftSamples.length + rightSamples.length) } });
+		const { project, sources } = convertLegacyAupToProject(decoded);
+
+		assert.equal(calls.blockReads, 2);
+		assert.deepEqual(project.tracks.map(track => track.pan), [0, 1]);
+		assert.deepEqual(sources.map((source: { sampleRate: number }) => source.sampleRate), [44_100, fixture.rightRate]);
+		assert.deepEqual(sources.map((source: { channels: Float32Array[] }) =>
+			source.channels.map(channel => [...channel])), [[leftSamples], [rightSamples]]);
+		assert.deepEqual(project.clips.map(clip => clip.timelineStartFrame), [0, fixture.start]);
+		assert.deepEqual(project.clips.map(clip => clip.durationFrames), [4, fixture.duration]);
+		assert.equal(project.clips[1].sourceStartFrame, fixture.trim ? 1 : 0);
+	});
+}
+
+test('legacy AUP independent linked channels only charge PCM that they retain', async () => {
 	const calls = { blockReads: 0 };
 	const xml = projectXml([
-		wavetrackXml('left.au', 1, ' linked="1" channel="0"'),
+		'<wavetrack linked="1" channel="0"><waveclip><sequence><waveblock><silentblockfile len="2"/></waveblock></sequence>'
+			+ '<envelope><controlpoint t="0" val=".5"/></envelope></waveclip>'
+			+ '<waveclip offset="1"><sequence><waveblock><silentblockfile len="2"/></waveblock></sequence></waveclip></wavetrack>',
 		wavetrackXml('right.au', 2, ' channel="1"'),
 	]);
+	const decoded = await decodeLegacyAupProject(projectFile(xml), [blockFile('right.au', [0.25, 0.5], calls)], {
+		blockLimits: { maximumRetainedPcmBytes: 24 },
+	});
 
-	await assert.rejects(
-		decodeLegacyAupProject(
-			projectFile(xml),
-			[
-				blockFile('left.au', [0.25], calls),
-				blockFile('right.au', [-0.25, 0.5], calls),
-			],
-		),
-		(error: unknown) => {
-			assert.ok(error instanceof LegacyAupError);
-			assert.equal(error.code, 'CORRUPT_LINKED_TRACK');
-			assert.match(error.message, /linked.*length|length.*linked/iu);
-			assert.deepEqual(error.details, {
-				clipIndex: 0,
-				leftFrames: 1,
-				rightFrames: 2,
-			});
-			return true;
-		},
-	);
-	assert.equal(calls.blockReads, 0);
+	assert.equal(calls.blockReads, 1);
+	assert.deepEqual(decoded.tracks.map((track: { clips: unknown[] }) => track.clips.length), [2, 1]);
 });
 
 test('legacy AUP conversion retains admitted equal-length linked channel arrays', async () => {
@@ -111,9 +125,9 @@ function projectXml(wavetracks: string[]): string {
 	return `<project rate="44100">${wavetracks.join('')}</project>`;
 }
 
-function wavetrackXml(filename: string, frames: number, attributes = ''): string {
+function wavetrackXml(filename: string, frames: number, attributes = '', clipAttributes = ''): string {
 	return `<wavetrack${attributes}>
-		<waveclip><sequence numsamples="${frames}"><waveblock start="0">
+		<waveclip${clipAttributes}><sequence numsamples="${frames}"><waveblock start="0">
 			<simpleblockfile filename="${filename}" len="${frames}"/>
 		</waveblock></sequence></waveclip>
 	</wavetrack>`;

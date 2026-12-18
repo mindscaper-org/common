@@ -8,9 +8,7 @@ import { bootEditor, chooseFileAction, disableNativeSavePicker, openExportDialog
 test('legacy linked stereo profiles retain channel envelopes and pan through native WAV export and reload', async ({ page }) => {
 	test.setTimeout(90_000);
 	const profiles = [[.25, 0], [.25, .5], [.25, -.5], [1, 0]];
-	const frames = 4800, bytes = new Uint8Array(24 + frames * 4), view = new DataView(bytes.buffer);
-	for (const [index, value] of [0x2e736e64, 24, frames * 4, 6, 48_000, 1].entries()) view.setUint32(index * 4, value);
-	for (let frame = 0; frame < frames; frame++) view.setFloat32(24 + frame * 4, .1);
+	const frames = 4800, bytes = constantAuBlock(48_000, frames, .1);
 	const tracks = profiles.map(([rightGain, pan], profile) => {
 		const channel = (index, gain) => `<wavetrack name="Stereo ${profile}" channel="${index}" linked="${index === 0 ? 1 : 0}" rate="48000" gain="1" pan="${pan}"><waveclip name="Stereo ${profile}" offset="${profile / 10}">`
 			+ `<sequence numsamples="${frames}"><waveblock start="0"><simpleblockfile filename="e000${index}.au" len="${frames}"/></waveblock></sequence>`
@@ -48,3 +46,57 @@ test('legacy linked stereo profiles retain channel envelopes and pan through nat
 	};
 	await inspectExport(); await page.reload(); await expect(editor).toHaveAttribute('data-project-id', projectId); await waitForProjectActivation(editor); await inspectExport();
 });
+
+test('legacy linked stereo retains independently timed channels in the exported mix', async ({ page }) => {
+	const profile = [
+		{ rate: 48_000, frames: 4800, offset: .1, sample: .2 },
+		{ rate: 24_000, frames: 3600, offset: .15, sample: .35 },
+	];
+	const tracks = profile.map(({ rate, frames, offset }, index) => (
+		`<wavetrack name="Stereo" channel="${index}" linked="${index === 0 ? 1 : 0}" rate="${rate}" pan=".5">\n`
+		+ `<waveclip offset="${offset}"><sequence numsamples="${frames}"><waveblock start="0">\n`
+		+ `<simpleblockfile filename="e000${index}.au" len="${frames}"/></waveblock></sequence></waveclip></wavetrack>`
+	));
+	await disableNativeSavePicker(page);
+	const editor = await bootEditor(page, '/embed/en/', { defaultWorkspace: true });
+	const choosing = page.waitForEvent('filechooser');
+	await chooseFileAction(page, editor, 'Import');
+	await (await choosing).setFiles([
+		{ name: 'Stereo timing.aup', mimeType: 'text/xml', buffer: Buffer.from(`<project rate="48000">${tracks.join('')}</project>`) },
+		...profile.map(({ rate, sample, frames }, index) => ({
+			name: `e000${index}.au`, mimeType: 'audio/basic', buffer: constantAuBlock(rate, frames, sample),
+		})),
+	]);
+	await expect(editor.locator('[data-status]')).toContainText('Imported the legacy AUP tracks, clips, and labels.');
+	await waitForProjectActivation(editor);
+	await expect(editor).toHaveAttribute('data-clip-count', '2');
+	const dialog = await openExportDialog(page, editor);
+	await dialog.getByRole('button', { name: 'Export', exact: true }).click();
+	const link = dialog.locator('[data-export-download]');
+	await expect(link).toBeVisible({ timeout: 20_000 });
+	const data = await readDownloadBytes(page, link);
+	const result = await page.evaluate(async bytes => {
+		const context = new AudioContext({ sampleRate: 48_000 });
+		try {
+			const audio = await context.decodeAudioData(new Uint8Array(bytes).buffer);
+			return { frames: audio.length, channels: audio.numberOfChannels,
+				regions: [2400, 6000, 8400, 12_000].map(frame => [audio.getChannelData(0)[frame], audio.getChannelData(1)[frame]]) };
+		} finally { await context.close(); }
+	}, Array.from(data));
+	expect(result.frames).toBe(14_400);
+	expect(result.channels).toBe(2);
+	const panned = .2 * Math.SQRT1_2;
+	const expected = [[0, 0], [panned, panned], [panned, panned + .35], [0, .35]];
+	for (const [index, [left, right]] of expected.entries()) {
+		expect(result.regions[index][0]).toBeCloseTo(left, 4);
+		expect(result.regions[index][1]).toBeCloseTo(right, 4);
+	}
+});
+
+function constantAuBlock(rate, frames, sample) {
+	const bytes = Buffer.alloc(24 + frames * 4);
+	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	for (const [index, value] of [0x2e736e64, 24, frames * 4, 6, rate, 1].entries()) view.setUint32(index * 4, value);
+	for (let frame = 0; frame < frames; frame++) view.setFloat32(24 + frame * 4, sample);
+	return bytes;
+}

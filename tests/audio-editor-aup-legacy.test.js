@@ -40,7 +40,7 @@ test('legacy AUP import reports missing and corrupt block files explicitly', asy
 	assert.throws(() => decodeAuBlockFile(new Uint8Array(24)), (error) => error.code === 'CORRUPT_BLOCK_FILE');
 });
 
-test('legacy linked channels reject positional clip pairs whose timeline offsets differ', async () => {
+test('legacy linked channels keep their timeline offsets when an empty clip has no audio', async () => {
 	const xml = `<project rate="44100">
 		<wavetrack name="Stereo" channel="0" linked="1" rate="44100">
 			<waveclip offset="0"><sequence/></waveclip>
@@ -51,10 +51,9 @@ test('legacy linked channels reject positional clip pairs whose timeline offsets
 			<waveclip offset="10"><sequence><waveblock><silentblockfile len="4"/></waveblock></sequence></waveclip>
 		</wavetrack>
 	</project>`;
-	await assert.rejects(
-		decodeLegacyAupProject(legacyProjectFile('misaligned.aup', xml), []),
-		(error) => error.code === 'CORRUPT_LINKED_TRACK' && /timeline offsets/u.test(error.message),
-	);
+	const decoded = await decodeLegacyAupProject(legacyProjectFile('misaligned.aup', xml), []);
+	assert.deepEqual(decoded.tracks.map(track => track.clips.map(clip => clip.startSeconds)), [[10], [0, 10]]);
+	assert.equal(decoded.tracks[0].clips[0].groupId, null);
 });
 
 test('legacy AUP XML exposes fixed production hard limits', () => {

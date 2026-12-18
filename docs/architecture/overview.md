@@ -367,6 +367,9 @@ When the sequence establishes an exact span for an invalid silent-block ID,
 editing recovery fills that span with silence and preserves neighbouring audio.
 Editing import and recovery reuse block starts established by sequence validation
 when the native document omits them.
+Legacy AUP linked channels retain separate mono tracks when their sample clocks,
+clip timing, source ranges, or envelopes differ. The layout is selected before
+PCM admission so only a merged stereo track is charged for its silent padding.
 
 The Audacity recovery menu inspects the original native documents, full SQLite
 integrity, referenced and unreferenced blocks, and named missing audio ranges

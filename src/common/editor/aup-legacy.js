@@ -104,7 +104,11 @@ export async function decodeLegacyAupProject(projectFile, dataFiles, options = {
 			if (declaredFrames !== undefined && nonNegativeInteger(declaredFrames) !== clipPlan.frameCount) {
 				throw new LegacyAupError('Legacy sequence length does not match its audio blocks.', 'CORRUPT_BLOCK_FILE');
 			}
-			if (clipPlan.frameCount) clipPlans.push(clipPlan);
+			if (clipPlan.frameCount) {
+				clipPlan.geometry = readLegacyClipGeometry(clipPlan);
+				clipPlan.envelope = readLegacyAupEnvelope(clipNode, trackRate);
+				clipPlans.push(clipPlan);
+			}
 		}
 		physicalPlans.push({ clipPlans, trackIndex, trackNode, trackRate });
 	}
@@ -115,10 +119,10 @@ export async function decodeLegacyAupProject(projectFile, dataFiles, options = {
 		referenced.declaredSize = referenced.file.size;
 		budget.admitReferencedFile(referenced.filename, referenced.declaredSize);
 	}
-	admitLinkedTrackPadding(physicalPlans, budget);
+	const independentPairs = planLinkedTrackLayouts(physicalPlans, budget);
 	const physicalTracks = physicalPlans.map(materializePhysicalTrack);
 	const warnings = [];
-	const tracks = linkLegacyAupTracks(physicalTracks, warnings);
+	const tracks = linkLegacyAupTracks(physicalTracks, independentPairs, warnings);
 	const totalBlocks = [...referencedFiles.values()].reduce((sum, entry) => sum + entry.placements.length, 0)
 		+ [...aliasedFiles.values()].reduce((sum, placements) => sum + placements.length, 0);
 	const corrupt = [];
@@ -268,29 +272,35 @@ function oneLegacyFile(matches, filename, alias) {
 	return matches.values().next().value;
 }
 
+function readLegacyClipGeometry({ clipNode, frameCount, trackRate }) {
+	const trimLeftSeconds = nonNegative(attribute(clipNode, 'trimleft', 0));
+	const trimRightSeconds = nonNegative(attribute(clipNode, 'trimright', 0));
+	const sourceStart = Math.min(frameCount - 1, Math.round(trimLeftSeconds * trackRate));
+	const sourceEnd = Math.max(sourceStart + 1, frameCount - Math.round(trimRightSeconds * trackRate));
+	return {
+		sourceStart,
+		sourceEnd: Math.min(frameCount, sourceEnd),
+		startSeconds: finite(attribute(clipNode, 'offset', 0)) + trimLeftSeconds,
+		trimLeftSeconds,
+		trimRightSeconds,
+	};
+}
+
 function materializePhysicalTrack({ clipPlans, trackIndex, trackNode, trackRate }) {
 	const clips = clipPlans.map((plan) => {
-		const { clipIndex, clipNode, frameCount } = plan;
+		const { clipIndex, clipNode, frameCount, geometry, envelope } = plan;
 		const samples = new Float32Array(frameCount);
 		plan.samples = samples;
-		const trimLeftSeconds = nonNegative(attribute(clipNode, 'trimleft', 0));
-		const trimRightSeconds = nonNegative(attribute(clipNode, 'trimright', 0));
-		const sourceStart = Math.min(samples.length - 1, Math.round(trimLeftSeconds * trackRate));
-		const sourceEnd = Math.max(sourceStart + 1, samples.length - Math.round(trimRightSeconds * trackRate));
 		return {
 			name: String(attribute(clipNode, 'name', `Audio ${clipIndex + 1}`)),
 			channels: [samples],
-			sourceStart,
-			sourceEnd: Math.min(samples.length, sourceEnd),
-			startSeconds: finite(attribute(clipNode, 'offset', 0)) + trimLeftSeconds,
-			trimLeftSeconds,
-			trimRightSeconds,
+			...geometry,
 			stretch: 1,
 			pitchCents: 0,
 			speedRatio: 1,
 			groupId: null,
 			color: String(attribute(clipNode, 'colorindex', 'auto')),
-			envelope: readLegacyAupEnvelope(clipNode, trackRate),
+			envelope,
 			opaqueExtensions: { legacyAupWaveClip: cloneNode(clipNode) },
 		};
 	});
@@ -312,73 +322,55 @@ function materializePhysicalTrack({ clipPlans, trackIndex, trackNode, trackRate 
 	};
 }
 
-function admitLinkedTrackPadding(physicalPlans, budget) {
+function planLinkedTrackLayouts(physicalPlans, budget) {
+	const independentPairs = new Map();
 	for (let index = 0; index < physicalPlans.length; index += 1) {
 		const left = physicalPlans[index];
 		const right = physicalPlans[index + 1];
 		if (!booleanAttribute(left.trackNode, 'linked', false) || !right) continue;
-		if (left.trackRate !== right.trackRate) {
-			throw new LegacyAupError('Legacy linked-track sample rates do not match.', 'CORRUPT_LINKED_TRACK',
-				{ leftRate: left.trackRate, rightRate: right.trackRate });
-		}
-		for (let clipIndex = 0; clipIndex < Math.max(left.clipPlans.length, right.clipPlans.length); clipIndex += 1) {
-			const leftClip = left.clipPlans[clipIndex];
-			const rightClip = right.clipPlans[clipIndex];
-			const first = leftClip || rightClip;
-			if (leftClip && rightClip && !legacyClipPlanStartsAlign(
-				leftClip, left.trackRate, rightClip, right.trackRate,
-			)) {
-				throw new LegacyAupError(
-					'Legacy linked-track clip timeline offsets do not match.',
-					'CORRUPT_LINKED_TRACK',
-					{ clipIndex, leftStart: legacyClipPlanStart(leftClip),
-						rightStart: legacyClipPlanStart(rightClip) },
-				);
+		const independentTiming = left.trackRate !== right.trackRate || left.clipPlans.some((clip, clipIndex) => {
+			const paired = right.clipPlans[clipIndex];
+			return paired && (clip.frameCount !== paired.frameCount || clip.geometry.startSeconds !== paired.geometry.startSeconds
+				|| clip.geometry.sourceStart !== paired.geometry.sourceStart || clip.geometry.sourceEnd !== paired.geometry.sourceEnd);
+		});
+		const independentEnvelopes = !independentTiming && left.clipPlans.some((clip, clipIndex) => right.clipPlans[clipIndex]
+			&& JSON.stringify(clip.envelope) !== JSON.stringify(right.clipPlans[clipIndex].envelope));
+		if (independentTiming || independentEnvelopes) {
+			independentPairs.set(index, independentTiming ? 'timing' : 'envelopes');
+		} else {
+			const moreClips = left.clipPlans.length > right.clipPlans.length ? left.clipPlans : right.clipPlans;
+			const pairCount = Math.min(left.clipPlans.length, right.clipPlans.length);
+			for (let clipIndex = pairCount; clipIndex < moreClips.length; clipIndex += 1) {
+				budget.admitStereoPadding(moreClips[clipIndex].frameCount);
 			}
-			if (leftClip && rightClip && leftClip.frameCount !== rightClip.frameCount) {
-				throw new LegacyAupError(
-					'Legacy linked-track clip lengths do not match.',
-					'CORRUPT_LINKED_TRACK',
-					{ clipIndex, leftFrames: leftClip.frameCount, rightFrames: rightClip.frameCount },
-				);
-			}
-			if (!leftClip) budget.admitStereoPadding(first.frameCount);
-			if (!rightClip) budget.admitStereoPadding(first.frameCount);
 		}
 		index += 1;
 	}
+	return independentPairs;
 }
 
-function legacyClipPlanStartsAlign(left, leftRate, right, rightRate) {
-	const tolerance = Math.max(1 / leftRate, 1 / rightRate) * 1.5 + 1e-9;
-	return Math.abs(legacyClipPlanStart(left) - legacyClipPlanStart(right)) <= tolerance;
-}
-
-function legacyClipPlanStart(plan) {
-	return finite(attribute(plan.clipNode, 'offset', 0))
-		+ nonNegative(attribute(plan.clipNode, 'trimleft', 0));
-}
-
-function linkLegacyAupTracks(physical, warnings) {
+function linkLegacyAupTracks(physical, independentPairs, warnings) {
 	const output = [];
 	for (let index = 0; index < physical.length; index += 1) {
 		const left = physical[index];
 		const right = physical[index + 1];
 		if (left.linked && right) {
-			if (left.clips.some((clip, clipIndex) => right.clips[clipIndex]
-				&& JSON.stringify(clip.envelope) !== JSON.stringify(right.clips[clipIndex].envelope))) {
-				// Audacity 2.x keeps the two WaveClip envelopes when joining tracks.
-				// Native clips have one envelope, so retain independent mono channels.
+			const independent = independentPairs.get(index);
+			if (independent) {
+				// Each native stereo clip shares one sample clock, source range, and envelope.
 				for (const [channelIndex, track] of [left, right].entries()) output.push({
 					...track, linked: false, channelCount: 1, channelLayout: 'mono',
 					gain: left.gain, mute: left.mute, solo: left.solo,
 					pan: channelIndex === 0 ? (left.pan > 0 ? 2 * left.pan - 1 : -1)
 						: (left.pan < 0 ? 2 * left.pan + 1 : 1),
 					clips: track.clips.map((clip, clipIndex) => ({ ...clip,
-						groupId: `legacy-linked-${index}-clip-${clipIndex}`,
+						groupId: independent === 'envelopes' && (channelIndex === 0 ? right : left).clips[clipIndex]
+							? `legacy-linked-${index}-clip-${clipIndex}` : null,
 					})),
 				});
-				warnings.push(`Independent channel envelopes on ${left.name} were preserved on linked mono tracks.`);
+				warnings.push(independent === 'timing'
+					? `Independent channel timing on ${left.name} was preserved on separate mono tracks.`
+					: `Independent channel envelopes on ${left.name} were preserved on linked mono tracks.`);
 				index += 1;
 				continue;
 			}
