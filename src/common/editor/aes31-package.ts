@@ -68,7 +68,7 @@ export async function readAdlPackage(blob: Blob, signal?: AbortSignal): Promise<
 		for (const reference of document.media) {
 			signal?.throwIfAborted();
 			let path = reference.path.replace(/^file:(?:\/\/localhost\/)?/iu, '').replaceAll('\\', '/');
-			try { path = decodeURIComponent(path); } catch { throw new TypeError('Invalid ADL media locator.'); }
+			try { path = decodeURIComponent(path); } catch { /* Some writers store literal filenames with percent signs. */ }
 			const relative = !path.startsWith('/') && !/^[a-z]:/iu.test(path) && !path.includes('://') && !path.split('/').includes('..');
 			const exact = relative ? entries.find(entry => entry.filename === directory + path) : undefined;
 			const basename = path.split('/').at(-1);

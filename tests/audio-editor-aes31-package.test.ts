@@ -78,6 +78,16 @@ test('ADL package CRC verification rejects corrupted companion audio', async () 
 	await assert.rejects(readAdlPackage(new Blob([bytes])), /signature|crc/iu);
 });
 
+test('ADL packages admit literal percent signs in companion names and keep unresolved edits offline', async () => {
+	const wave = Uint8Array.of(1, 2, 3);
+	for (const locator of ['Voice 100%.wav', 'Voice%20100%25.wav']) {
+		const list = text.replace('voice.wav', locator);
+		const document = await readAdlPackage(await archive([['edit.adl', list], ['Audio/Voice 100%.wav', wave]]));
+		assert.deepEqual(new Uint8Array(await document.media[0]!.blob!.arrayBuffer()), wave);
+		assert.equal((await readAdlPackage(await archive([['edit.adl', list]]))).media[0]!.blob, undefined);
+	}
+});
+
 test('ADL package writer refuses missing media and honors cancellation', async () => {
 	const result = createAdlExport({ project: { title: 'Empty', sampleRate: 48_000, sources: [], tracks: [], clips: [] } });
 	const incomplete = { ...result, media: [{ sourceId: 's', path: 'a.wav', originatorReference: 'uid', frameCount: 1, channelCount: 1, sampleRate: 48_000 }] };
