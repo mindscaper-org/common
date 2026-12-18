@@ -63,6 +63,10 @@ const NATIVE_LEGACY_VIDEO_EXTENSIONS = Object.freeze([
 ]);
 
 const FILE_PURPOSES = Object.freeze({
+	'audacity-recovery': Object.freeze({
+		extensions: Object.freeze(['aup3', 'aup4', 'aup4unsaved']),
+		filters: Object.freeze([{ name: 'Audacity project files', extensions: ['aup3', 'aup4', 'aup4unsaved'] }]),
+	}),
 	scape: Object.freeze({
 		extensions: PROJECT_EXTENSIONS,
 		filters: Object.freeze([{ name: 'Scape project files', extensions: PROJECT_EXTENSIONS }]),
@@ -304,7 +308,7 @@ export function validateFileChoice(value, wbPlusImportEnabled = false) {
 	const extraExtensions = wbPlusImportEnabled && WBPLUS_IMPORT_PURPOSES.has(purpose) ? ['wb+'] : [];
 	return {
 		purpose,
-		multiple: purpose !== 'cineform' && value?.multiple === true,
+		multiple: purpose !== 'cineform' && purpose !== 'audacity-recovery' && value?.multiple === true,
 		filters: definition.filters.map((filter) => ({ ...filter, extensions: [...filter.extensions, ...extraExtensions] })),
 		extensions: extraExtensions.length ? [...definition.extensions, ...extraExtensions] : definition.extensions,
 	};
@@ -318,6 +322,11 @@ export function acceptsFile(purpose, filePath, wbPlusImportEnabled = false) {
 	if (extension === 'wb+') return wbPlusImportEnabled && WBPLUS_IMPORT_PURPOSES.has(purpose);
 	if (extension === 'zip' && ['project', 'media'].includes(purpose)) return /\.adl\.zip$/iu.test(String(filePath));
 	return definition.extensions.includes(extension);
+}
+
+export function acceptsSelectedRangePath(filePath, wbPlusImportEnabled) {
+	return ['project', 'audio', 'video', 'media', 'image', 'labels', 'lut'].some(purpose => acceptsFile(purpose, filePath, wbPlusImportEnabled))
+		&& mimeTypeForPath(filePath) !== SCAPE_PROJECT_MIME_TYPE;
 }
 
 export function validateSaveChoice(value) {

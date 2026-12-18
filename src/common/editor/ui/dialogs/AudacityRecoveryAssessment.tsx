@@ -18,8 +18,10 @@ export default function AudacityRecoveryAssessment({ inspection, copy }: Readonl
 	];
 	return <section aria-label={copy.recoverAudacityAssessment}>
 		<h3>{copy.recoverAudacityAssessment}</h3>
+		{inspection.walTailOmitted && <p>{copy.recoverAudacityWalTailOmitted}</p>}
 		<dl>{facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-		<p>{inspection.canRepair ? copy.recoverAudacityNativeAvailable : copy.recoverAudacityNativeUnavailable}</p>
+		<p>{inspection.canRepair ? copy.recoverAudacityNativeAvailable
+			: inspection.walTailOmitted && inspection.nativeCopyVerified ? copy.recoverAudacityWalCopyAvailable : copy.recoverAudacityNativeUnavailable}</p>
 		{inspection.missing.length > 0 && <details><summary>{copy.recoverAudacityMissing}</summary>
 			<table><thead><tr><th>{copy.recoverAudacityTrack}</th><th>{copy.recoverAudacityClip}</th><th>{copy.recoverAudacityTimeRange}</th></tr></thead>
 				<tbody>{inspection.missing.slice(start, start + 100).map((block, index) => <tr key={start + index}><td>{block.track}</td><td>{block.clip}</td><td>{block.startSeconds.toFixed(6)}–{block.endSeconds.toFixed(6)}</td></tr>)}</tbody></table>

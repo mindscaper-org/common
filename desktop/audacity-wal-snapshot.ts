@@ -1,16 +1,16 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { constants, type BigIntStats } from 'node:fs';
-import { lstat, mkdtemp, open, rm } from 'node:fs/promises';
+import { lstat, mkdtemp, open, rm, truncate } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { DatabaseSync } from 'node:sqlite';
-import { validateAudacityWal } from './audacity-wal-validation.ts';
+import { AUDACITY_WAL_INDEX_HEADER_BYTES, resolveAudacityWalPrefix, scanAudacityWal } from './audacity-wal-validation.ts';
 
-interface Snapshot { readonly path: string; dispose(): Promise<void> }
+interface Snapshot { readonly path: string; readonly walTailOmitted?: true; dispose(): Promise<void> }
 
 /** Only main knows the selected path. SHM is checked but rebuilt exclusively in private scratch. */
-export async function prepareAudacityWalSnapshot(original: string): Promise<Snapshot | null> {
+export async function prepareAudacityWalSnapshot(original: string, { recover = false } = {}): Promise<Snapshot | null> {
 	const paths = ['', '-wal', '-shm'].map(suffix => original + suffix);
 	const walStamp = await stamp(paths[1]!);
 	if (!walStamp?.size) return null;
@@ -21,9 +21,14 @@ export async function prepareAudacityWalSnapshot(original: string): Promise<Snap
 	const path = join(folder, basename(original));
 	const dispose = async (): Promise<void> => { await rm(folder, { recursive: true, force: true }); };
 	try {
+		const originalIndex = await readIndexHeader(paths[2]!, shmStamp);
 		await copy(paths[0]!, path, stamps[0]);
 		await copy(paths[1]!, path + '-wal', stamps[1]!);
-		const wal = await validateAudacityWal(path + '-wal');
+		const wal = await scanAudacityWal(path + '-wal');
+		const latestIndex = wal.failure && originalIndex ? await readIndexHeader(paths[2]!, shmStamp) : null;
+		const index = latestIndex && originalIndex?.equals(latestIndex) ? latestIndex : null;
+		const prefix = wal.failure ? resolveAudacityWalPrefix(wal, index, recover) : null;
+		if (prefix) await truncate(path + '-wal', prefix.bytes);
 		const main = await open(path, 'r');
 		try {
 			const header = Buffer.alloc(100);
@@ -34,15 +39,35 @@ export async function prepareAudacityWalSnapshot(original: string): Promise<Snap
 		try {
 			database.exec('PRAGMA trusted_schema=OFF; PRAGMA cache_size=-8192; PRAGMA mmap_size=0;');
 			const checkpoint = database.prepare('PRAGMA wal_checkpoint(FULL)').get();
-			if (!checkpoint || Number(checkpoint.busy) !== 0 || Number(checkpoint.log) !== wal.committedFrames
-				|| Number(checkpoint.checkpointed) !== wal.committedFrames) throw new Error('The Audacity WAL could not be fully checkpointed in the recovery copy.');
+			if (!checkpoint || Number(checkpoint.busy) !== 0 || Number(checkpoint.log) !== wal.commit.frames
+				|| Number(checkpoint.checkpointed) !== wal.commit.frames) throw new Error('The Audacity WAL could not be fully checkpointed in the recovery copy.');
 			if (Number(database.prepare('PRAGMA wal_checkpoint(TRUNCATE)').get()?.busy) !== 0) throw new Error('The Audacity WAL copy could not be finalized.');
+			if (prefix?.walTailOmitted && database.prepare('PRAGMA quick_check(1)').get()?.quick_check !== 'ok') {
+				throw new Error('The recovered Audacity WAL commit failed SQLite integrity verification.');
+			}
 		} finally { database.close(); }
 		for (const [index, source] of paths.entries()) {
 			if (!same(stamps[index] ?? null, await stamp(source))) throw new Error('The Audacity project or its companions changed during recovery. Close Audacity and try again.');
 		}
-		return { path, dispose };
+		return { path, dispose, ...(prefix?.walTailOmitted ? { walTailOmitted: true } : {}) };
 	} catch (error) { await dispose(); throw error; }
+}
+
+async function readIndexHeader(path: string, expected: BigIntStats | null): Promise<Buffer | null> {
+	if (!expected || expected.size < BigInt(AUDACITY_WAL_INDEX_HEADER_BYTES)) return null;
+	try {
+		const file = await open(path, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
+		try {
+			if (!same(expected, await file.stat({ bigint: true }))) return null;
+			const bytes = Buffer.alloc(AUDACITY_WAL_INDEX_HEADER_BYTES);
+			if ((await file.read(bytes, 0, bytes.length, 0)).bytesRead !== bytes.length
+				|| !same(expected, await file.stat({ bigint: true }))) return null;
+			// Compare commit and checkpoint data across the copy. Read marks and
+			// lock bytes can change independently of the committed database.
+			bytes.fill(0, 100, 128);
+			return bytes;
+		} finally { await file.close(); }
+	} catch { return null; }
 }
 
 async function stamp(path: string): Promise<BigIntStats | null> {

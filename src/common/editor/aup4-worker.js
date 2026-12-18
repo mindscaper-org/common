@@ -89,10 +89,14 @@ async function handle(type, args, context) {
 		const { inspectAudacityRecovery } = await import('./audacity-recovery-inspection.ts');
 		const entry = requireProject(args.projectId);
 		context.checkCancelled();
-		if (type === 'inspect-recovery') return inspectAudacityRecovery(entry.database);
+		if (type === 'inspect-recovery') return {
+			...inspectAudacityRecovery(entry.database), ...(entry.audacityWalTailOmitted ? { walTailOmitted: true } : {}),
+		};
 		if (entry.openedSize > portableLimit(args, Boolean(entry.pool))) throw operationError('The native copy exceeds the admitted save limit.', 'PROJECT_TOO_LARGE');
-		const { repairAudacityNativeCopy } = await import('./audacity-native-repair.ts');
-		repairAudacityNativeCopy(entry.database);
+		if (!(entry.audacityWalTailOmitted && inspectAudacityRecovery(entry.database).nativeCopyVerified)) {
+			const { repairAudacityNativeCopy } = await import('./audacity-native-repair.ts');
+			repairAudacityNativeCopy(entry.database);
+		}
 		const sqlite = await initializeSqlite();
 		const bytes = sqlite.capi.sqlite3_js_db_export(entry.database.pointer);
 		context.checkCancelled();
@@ -262,7 +266,8 @@ async function openFile(args, context) {
 	try {
 		entry.sourceGeneration = sourceGeneration;
 		entry.targetGeneration = 'aup4';
-		const recovery = args.recover === true
+		entry.audacityWalTailOmitted = args.desktopRange?.audacityWalTailOmitted === true;
+		const recovery = args.recover === true || entry.audacityWalTailOmitted
 			? await (await import('./audacity-project-page-recovery.ts')).recoverAudacityProjectWithPages(entry.database, file, context) : null;
 		const recovered = recovery?.validation ?? null;
 		const migration = recovered ? { upgraded: false, validation: recovered }

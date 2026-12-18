@@ -9,6 +9,7 @@ import { registerVideoTimingReadAuthority } from './video-timing-header-cache.ts
 export interface DesktopSelectedRangeDescriptor {
 	readonly id: string; readonly url: string; readonly name: string;
 	readonly size: number; readonly mimeType: string; readonly readProfile: string; readonly lastModified: number;
+	readonly audacityWalTailOmitted?: true;
 }
 
 interface Lifetime { released: boolean; }

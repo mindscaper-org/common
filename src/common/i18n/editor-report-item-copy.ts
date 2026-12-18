@@ -7,6 +7,7 @@ export const REPORT_ITEM_COPY: Readonly<Record<string, string>> = Object.freeze(
 	"reportItem.AUDACITY_LABELS_BEFORE_ZERO_OMITTED": "Labels entirely before the timeline origin were omitted.",
 	"reportItem.AUDACITY_LABELS_BEFORE_ZERO_TRIMMED": "Label regions crossing the timeline origin were trimmed to start at zero.",
 	"reportItem.AUDACITY_RECOVERY_COPY": "Audacity recovery copy",
+	"reportItem.AUDACITY_WAL_TAIL_OMITTED": "Opened the last verified write-ahead log commit. Edits in the damaged tail may be missing.",
 	"reportItem.AUDIO_WARP_MAPS_OMITTED": "Warped timing was rendered into clips; editable warp maps were omitted.",
 	"reportItem.AUDIO_WARP_RENDERED": "Audio warp rendered",
 	"reportItem.AUP3_CUT_LINE_AUDIO_OMITTED": "AUP3 cut line audio omitted",

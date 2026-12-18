@@ -50,6 +50,76 @@ test('an Audacity unsaved project is recoverable through the existing recovery m
 	await expect(editor).toHaveAttribute('data-clip-count', '1');
 });
 
+test('desktop Audacity recovery reports omitted WAL edits before saving or opening the verified commit', async ({ page }) => {
+	const bytes = await createAup3Fixture();
+	const id = 'a'.repeat(64), name = 'interrupted.aup3', mimeType = 'application/x-audacity-project';
+	const url = `soundscaper-app://bundle/_desktop/read/selected-range-v1/${id}/${name}`;
+	await page.addInitScript(descriptor => {
+		const state = { choices: [], savedBytes: [], target: null };
+		globalThis.__testWalRecovery = state;
+		globalThis.soundscaperDesktop = { v1: {
+			chooseFiles: async ({ purpose }) => {
+				state.choices.push(purpose);
+				return purpose === 'audacity-recovery' ? [descriptor] : [];
+			},
+			releaseRead: async () => true,
+			chooseSaveTarget: async request => { state.target = request; return { id: 'output', name: request.suggestedName }; },
+			releaseSaveTarget: async () => true,
+			beginWrite: async () => { state.savedBytes = []; return { writeId: 'native-copy' }; },
+			writeChunk: async ({ offset, bytes }) => {
+				state.savedBytes.push(...bytes);
+				return { nextOffset: offset + bytes.length };
+			},
+			finishWrite: async () => ({ byteLength: state.savedBytes.length }),
+		} };
+	}, { id, url, name, mimeType, readProfile: 'selected-range-v1', lastModified: 1, size: bytes.length, audacityWalTailOmitted: true });
+	await page.route(/\/assets\/aup4-worker-[^/?]+\.js(?:\?.*)?$/u, async route => {
+		const response = await route.fetch();
+		// The protocol handler is native. Serve its already verified snapshot to the real worker.
+		const prelude = `
+			const savedCommit = Uint8Array.from(atob(${JSON.stringify(Buffer.from(bytes).toString('base64'))}), c => c.charCodeAt(0));
+			const fetchOther = globalThis.fetch.bind(globalThis);
+			globalThis.fetch = async (input, init) => {
+				if (input !== ${JSON.stringify(url)}) return fetchOther(input, init);
+				const [, start, end] = /^bytes=(\\d+)-(\\d+)$/.exec(new Headers(init.headers).get('Range'));
+				const body = savedCommit.slice(Number(start), Number(end) + 1);
+				return new Response(body, { status: 206, headers: {
+					'Content-Type': ${JSON.stringify(mimeType)}, 'Content-Length': body.length, 'Accept-Ranges': 'bytes',
+					'Content-Range': 'bytes ' + start + '-' + end + '/' + savedCommit.length,
+				} });
+			};`;
+		return route.fulfill({ response, body: `${prelude}\n${await response.text()}` });
+	});
+
+	const editor = await bootEditor(page, '/embed/en/');
+	const chooseSnapshot = async () => {
+		await chooseNestedCommandAction(page, editor, 'File', ['Project management', 'Recover Audacity project']);
+		const dialog = page.getByRole('dialog', { name: 'Recover Audacity project', exact: true });
+		await dialog.getByRole('button', { name: 'Audacity project file', exact: true }).click();
+		await expect(dialog.getByRole('region', { name: 'Recovery assessment', exact: true })).toContainText('Edits in the damaged tail may be missing.');
+		return dialog;
+	};
+	const saving = await chooseSnapshot();
+	await saving.getByRole('button', { name: 'Save repaired Audacity copy', exact: true }).click();
+	await expect(saving).toBeHidden();
+	const { target, savedBytes } = await page.evaluate(() => globalThis.__testWalRecovery);
+	expect(target).toMatchObject({ purpose: 'audacity-recovery', suggestedName: 'interrupted (Recovered).aup3' });
+	const SQL = await initSqlJs();
+	const source = new SQL.Database(bytes), saved = new SQL.Database(Uint8Array.from(savedBytes));
+	try {
+		expect(saved.exec('SELECT dict, doc FROM project')).toEqual(source.exec('SELECT dict, doc FROM project'));
+		expect(saved.exec('SELECT samples FROM sampleblocks')).toEqual(source.exec('SELECT samples FROM sampleblocks'));
+	} finally { source.close(); saved.close(); }
+
+	const editing = await chooseSnapshot();
+	await editing.getByRole('button', { name: 'Recover project file', exact: true }).click();
+	await expect(editing).toBeHidden();
+	await expect(editor).toHaveAttribute('data-clip-count', '1');
+	await editor.getByRole('region', { name: 'AUP3 Compatibility Report', exact: true }).getByRole('button', { name: 'View report', exact: true }).click();
+	await expect(page.getByRole('dialog', { name: 'AUP3 Compatibility Report', exact: true })).toContainText('Edits in the damaged tail may be missing.');
+	expect(await page.evaluate(() => globalThis.__testWalRecovery.choices)).toEqual(['audacity-recovery', 'audacity-recovery']);
+});
+
 test('recovery assessment pages every missing location without importing the project', async ({ page }) => {
 	const editor = await bootEditor(page, '/embed/en/');
 	const bytes = await createAup3Fixture({ tracks: [{ name: 'Voice', clips: Array.from({ length: 101 }, (_, index) => ({

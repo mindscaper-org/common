@@ -10,7 +10,10 @@ function fixture(cancelSave = false, failOpen = false) {
 	const file = new File(['project'], 'unsaved.aup4unsaved');
 	const files: AudacityRecoveryFiles = {
 		isDesktop: true,
-		chooseFiles: async () => [{ id: 'selected', name: file.name }],
+		chooseFiles: async request => {
+			assert.deepEqual(request, { purpose: 'audacity-recovery', multiple: false });
+			return [{ id: 'selected', name: file.name }];
+		},
 		withReadDescriptors: async (_descriptors, options, consume) => {
 			assert.equal(options.retainReads, true); events.push('read'); return consume([file]);
 		},

@@ -385,11 +385,16 @@ destination.
 
 Desktop selected Audacity files check for a nonempty WAL before inspecting SHM.
 A nonempty WAL is copied with its main file into private scratch, checked
-for frame identity and checksums, then checkpointed there. SHM is rebuilt in the
-copy. Original identities are rechecked before admission, and the selected
-capability owns scratch cleanup through release and renderer revocation. Recovery
-save targets refuse the original input path and hard-link aliases. Browsers
-continue to accept a single project file without companion discovery.
+for frame identity and checksums, then checkpointed there. A stable WAL index
+can confirm that recycled or incomplete bytes are outside the current commit.
+The recovery menu can also stop at an earlier verified commit when the index
+rules out a checkpoint beyond it. The assessment and import report disclose
+the damaged tail. A verified recovered commit can be saved as a native copy.
+SHM is rebuilt in scratch. Original identities are rechecked before admission,
+and the selected capability owns scratch cleanup through release and renderer
+revocation. Recovery save targets refuse the original input path and hard-link
+aliases. Browsers continue to accept a single project file without companion
+discovery.
 
 Legacy Audacity `.aup` Open admits `.au` blocks and external WAV or AIFF PCM
 from the selected companion folder. Import can also receive the project and

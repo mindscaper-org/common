@@ -53,6 +53,8 @@ export const PROJECT_RECOVERY_COPY_BY_LOCALE = Object.freeze({
 		recoverAudacityMissing: 'Missing audio ranges',
 		recoverAudacityNativeAvailable: 'A native Audacity copy can be repaired by replacing missing blocks with silence. Other native metadata is retained. You can also recover an editing project.',
 		recoverAudacityNativeUnavailable: 'Native copy repair is available only for an intact database and active document with missing audio blocks. Editing-project recovery can try other damage.',
+		recoverAudacityWalTailOmitted: 'The recovery copy ends at the last verified write-ahead log commit. Edits in the damaged tail may be missing.',
+		recoverAudacityWalCopyAvailable: 'You can save the verified commit as an Audacity project.',
 		recoverAudacityTrack: 'Track',
 		recoverAudacityClip: 'Clip',
 		recoverAudacityTimeRange: 'Audio range in seconds (before clip trims)',

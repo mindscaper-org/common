@@ -30,7 +30,8 @@ export function registerSelectedReadCapability(store, filePath, options = {}) {
 	if (/\.sd2$/iu.test(filePath)) return registerSd2(store, filePath, owner, sd2Files, assertCurrent);
 	const profile = readProfileForSelectedPath(purpose, filePath, wbPlusImportEnabled);
 	const registered = profile === READ_PROFILE_SELECTED_RANGE_V1
-		? store.registerSelectedRangePath(filePath, { owner }, wbPlusImportEnabled) : profile === READ_PROFILE_SCAPE_RANGE_V1
+		? store.registerSelectedRangePath(filePath, purpose === 'audacity-recovery' ? { owner, recoverAudacity: true } : { owner }, wbPlusImportEnabled)
+		: profile === READ_PROFILE_SCAPE_RANGE_V1
 		? store.registerScapeRangePath(filePath, { owner })
 		: store.registerMaterializedPath(filePath, { owner });
 	return originalFiles ? Promise.resolve(registered).then(async (descriptor) => {

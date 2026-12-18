@@ -16,6 +16,7 @@ export interface AudacityMissingRange {
 export interface AudacityRecoveryInspection {
 	readonly integrity: string; readonly integrityMessages: readonly string[];
 	readonly activeDocument: string; readonly canRepair: boolean; readonly tracks: number; readonly clips: number;
+	readonly nativeCopyVerified: boolean; readonly walTailOmitted?: true;
 	readonly blockRows: number; readonly orphanBlocks: number;
 	readonly documents: readonly Readonly<{ source: string; readable: boolean; missingBlocks: number }>[];
 	readonly missing: readonly AudacityMissingRange[];
@@ -100,5 +101,6 @@ export function inspectAudacityRecovery(database: unknown): AudacityRecoveryInsp
 		}
 	}
 	return { integrity, integrityMessages, activeDocument, canRepair: canRepair && missing.length > 0, tracks, clips,
+		nativeCopyVerified: canRepair && missing.length === 0 && documents.some(item => item.source === activeDocument && item.readable),
 		blockRows: blockFrames.size, orphanBlocks: [...blockFrames.keys()].filter(id => !referenced.has(id)).length, documents, missing };
 }

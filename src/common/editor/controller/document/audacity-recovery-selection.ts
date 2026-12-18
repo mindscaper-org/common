@@ -57,7 +57,7 @@ export function createAudacityRecoverySelection(files: AudacityRecoveryFiles, cl
 	return {
 		async choose(): Promise<string | null> {
 			assertActive();
-			const descriptors = await files.chooseFiles({ purpose: 'project', multiple: false });
+			const descriptors = await files.chooseFiles({ purpose: 'audacity-recovery', multiple: false });
 			if (disposed || descriptors.length !== 1 || !/\.aup(?:[34]|4unsaved)$/iu.test(descriptors[0]!.name)) {
 				await Promise.all(descriptors.map(async descriptor => files.releaseRead(descriptor.id)));
 				assertActive();

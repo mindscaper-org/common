@@ -9,7 +9,7 @@ import {
 	decodeAudacityBinaryXml,
 } from '../src/common/editor/audacity-binary-xml.js';
 import { decodeAudacityProjectTree } from '../src/common/editor/aup4-conversion.js';
-import { mergeCompatibilityReports } from '../src/common/editor/aup4-worker-values.js';
+import { mergeCompatibilityReports, portableValidation } from '../src/common/editor/aup4-worker-values.js';
 import { createAup3ProjectDocument } from '../src/common/editor/aup3-profile.ts';
 import { createAup3ProjectData } from './aup3-fixture.js';
 
@@ -20,6 +20,16 @@ test('AUP3 plan-import report merging preserves its source generation', () => {
 	);
 	assert.equal(report.format, 'audacity-project');
 	assert.equal(report.sourceGeneration, 'aup3');
+});
+
+test('Audacity import carries a dropped WAL tail into the merged compatibility report', () => {
+	const entry = { audacityWalTailOmitted: true, pool: {} };
+	const opened = portableValidation({ compatible: true }, entry);
+	const report = mergeCompatibilityReports(opened.compatibilityReport, { direction: 'open', sourceGeneration: 'aup3', items: [] });
+	assert.equal(report.sourceGeneration, 'aup3');
+	assert.equal(report.items.find((item: { code: string }) => item.code === 'AUDACITY_WAL_TAIL_OMITTED')?.disposition, 'omitted');
+	assert.ok(opened.issues.some((issue: { code: string }) => issue.code === 'AUDACITY_WAL_TAIL_OMITTED'));
+	assert.equal(portableValidation({ compatibilityReport: { direction: 'save' } }, entry).compatibilityReport.items.length, 0);
 });
 
 test('AUP3 import records cut-line loss for a later compatibility report', async () => {

@@ -154,6 +154,11 @@ export function serializeError(error) {
 	};
 }
 
+/**
+ * @param {{ discardedCloudMetadata?: unknown, pool?: unknown, targetGeneration?: string,
+ * backend?: string, portableLimit?: number, openedSize?: number, omittedUnreadableDocuments?: number,
+ * audacityWalTailOmitted?: boolean, readOnly?: boolean } | null} [entry]
+ */
 export function portableValidation(validation, entry = null) {
 	const discardedCloudMetadata = mergeSanitizationReport(
 		validation.compatibilityReport?.discardedCloudMetadata,
@@ -197,6 +202,14 @@ export function portableValidation(validation, entry = null) {
 		issues.push({ level: 'warning', code, message });
 		addAup4CompatibilityItem(compatibilityReport, {
 			code, severity: 'warning', disposition: 'omitted', data: { documentCount }, message,
+		});
+	}
+	if (entry?.audacityWalTailOmitted && compatibilityReport.direction === 'open') {
+		const code = 'AUDACITY_WAL_TAIL_OMITTED';
+		const message = 'Opened the last verified write-ahead log commit. Edits in the damaged tail may be missing.';
+		issues.push({ level: 'warning', code, message });
+		addAup4CompatibilityItem(compatibilityReport, {
+			code, severity: 'warning', disposition: 'omitted', scope: { kind: 'project' }, message,
 		});
 	}
 	if (entry?.targetGeneration === 'aup3') {

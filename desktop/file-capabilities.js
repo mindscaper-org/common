@@ -35,7 +35,7 @@ import {
 } from './read-capability-support.js';
 import { createReadCapabilityRequestQueue, acquireReadCapabilityRequestLease } from './read-capability-request-lease.js';
 import { resolveReadCapabilityHelperGrant, resolveReadCapabilityOriginalFileGrant } from './read-capability-helper-grant.ts';
-import { acceptsFile, mimeTypeForPath } from './validation.js';
+import { acceptsSelectedRangePath, mimeTypeForPath } from './validation.js';
 import { assertRecoveryOutputPath } from './recovery-output-path.ts';
 
 export { throwAfterReadCapabilityRollback } from './read-capability-support.js';
@@ -98,11 +98,12 @@ export class ReadCapabilityStore {
 		return this.#admitPath(filePath, { owner, mimeType, displayName }, READ_PROFILE_MATERIALIZED_V1);
 	}
 
-	registerSelectedRangePath(filePath, { owner, expectedIdentity } = {}, wbPlusImportEnabled = false) {
+	/** @param {{ owner?: object, expectedIdentity?: unknown, recoverAudacity?: boolean }} [options] */
+	registerSelectedRangePath(filePath, options = {}, wbPlusImportEnabled = false) {
+		const { owner, expectedIdentity, recoverAudacity = false } = options;
 		try {
-			if (!['project', 'audio', 'video', 'media', 'image', 'labels', 'lut'].some((purpose) => acceptsFile(purpose, filePath, wbPlusImportEnabled))
-				|| mimeTypeForPath(filePath) === SCAPE_PROJECT_MIME_TYPE) throw new TypeError('Selected range requires an accepted non-Scape path');
-			return this.#admitPath(filePath, { owner, ...(expectedIdentity ? { expectedIdentity: normalizeReadCapabilityFileIdentity(expectedIdentity) } : {}) }, READ_PROFILE_SELECTED_RANGE_V1);
+			if (!acceptsSelectedRangePath(filePath, wbPlusImportEnabled)) throw new TypeError('Selected range requires an accepted non-Scape path');
+			return this.#admitPath(filePath, { owner, recoverAudacity, ...(expectedIdentity ? { expectedIdentity: normalizeReadCapabilityFileIdentity(expectedIdentity) } : {}) }, READ_PROFILE_SELECTED_RANGE_V1);
 		} catch (error) { return Promise.reject(error); }
 	}
 
@@ -157,7 +158,7 @@ export class ReadCapabilityStore {
 		}
 	}
 
-	#admitPath(filePath, { owner, mimeType, displayName, expectedIdentity = null, ownedSnapshot = null }, readProfile) {
+	#admitPath(filePath, { owner, mimeType, displayName, expectedIdentity = null, ownedSnapshot = null, recoverAudacity = false }, readProfile) {
 		let state;
 		const rangeAdmission = this.#rangeAdmission(readProfile);
 		let rangeTicket = null;
@@ -180,7 +181,7 @@ export class ReadCapabilityStore {
 			return Promise.reject(error);
 		}
 		return this.#trackOperation(() => this.#registerPath(filePath, {
-			owner, mimeType, displayName, expectedIdentity, ownedSnapshot, readProfile, rangeAdmission, rangeTicket,
+			owner, mimeType, displayName, expectedIdentity, ownedSnapshot, readProfile, rangeAdmission, rangeTicket, recoverAudacity,
 		}, state), state);
 	}
 
@@ -258,7 +259,7 @@ export class ReadCapabilityStore {
 		return this.#disposePromise;
 	}
 
-	async #registerPath(filePath, { owner, mimeType, displayName, expectedIdentity, ownedSnapshot,
+	async #registerPath(filePath, { owner, mimeType, displayName, expectedIdentity, ownedSnapshot, recoverAudacity,
 		readProfile, rangeAdmission, rangeTicket }, state) {
 		let handle = null;
 		let snapshot = ownedSnapshot;
@@ -266,7 +267,7 @@ export class ReadCapabilityStore {
 		let accountedBytes = 0;
 		try {
 			if (!snapshot && readProfile === READ_PROFILE_SELECTED_RANGE_V1 && /\.aup(?:3|4|4unsaved)$/iu.test(filePath)) {
-				snapshot = await (await import('./audacity-wal-snapshot.ts')).prepareAudacityWalSnapshot(filePath);
+				snapshot = await (await import('./audacity-wal-snapshot.ts')).prepareAudacityWalSnapshot(filePath, { recover: recoverAudacity === true });
 				if (snapshot) filePath = snapshot.path;
 			}
 			handle = await this.#open(filePath, 'r');

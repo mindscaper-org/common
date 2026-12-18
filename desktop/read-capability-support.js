@@ -57,6 +57,7 @@ export function readCapabilityDescriptor(entry) {
 		mimeType: entry.mimeType,
 		readProfile: entry.readProfile,
 		lastModified: entry.lastModified,
+		...(entry.snapshot?.walTailOmitted === true ? { audacityWalTailOmitted: true } : {}),
 	});
 }
 
