@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import type { EditorTaskProgressHandle } from '../../../shared/task-progress.ts';
+import type { EditorTaskProgressCoordinator, EditorTaskProgressHandle } from '../../../shared/task-progress.ts';
 
 export interface AudioEncodingProgressRange {
 	readonly start: number;
@@ -13,6 +13,25 @@ export const NO_AUDIO_EXPORT_PROGRESS = Object.freeze({
 	update: () => false,
 	finish: () => false,
 });
+
+type AudioExportProgress = Pick<EditorTaskProgressHandle, 'setPhase' | 'setCancellation' | 'update' | 'finish'>;
+
+/** Export can still publish when its foreground progress UI cannot start. */
+export function beginAudioExportProgress(
+	coordinator: Pick<EditorTaskProgressCoordinator, 'begin'> | null | undefined,
+	label: string,
+	cancel: () => void,
+): AudioExportProgress {
+	let progress: AudioExportProgress = NO_AUDIO_EXPORT_PROGRESS;
+	try {
+		progress = coordinator?.begin('export', label, 0, { key: 'rendering' }) ?? NO_AUDIO_EXPORT_PROGRESS;
+		setAudioExportCancellation(progress, cancel);
+		return progress;
+	} catch {
+		try { progress.finish(); } catch { /* The failed presentation owns no destination. */ }
+		return NO_AUDIO_EXPORT_PROGRESS;
+	}
+}
 
 /** Cancellation retires the foreground presentation even if an admitted write is still settling. */
 export function setAudioExportCancellation(

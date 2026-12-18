@@ -95,3 +95,55 @@ test('failed capture of live state wakes a delivery waiting for export ownership
 	await exporting;
 	assert.equal(await Promise.race([available.then(() => true), setImmediate(false)]), true);
 });
+
+test('a failed export progress setup still publishes and releases ownership', async () => {
+	const fixture = createFixture();
+	const failure = new Error('progress setup failed');
+	let begins = 0;
+	const service = createEditorExportService({
+		...fixture.runtime,
+		taskProgress: { begin() { if (++begins === 1) throw failure; return null; } },
+	});
+	assert.equal((await service.handleExportAction('start', { format: 'wav' })).fileName, 'mix.wav');
+	assert.deepEqual(fixture.errors, []);
+	assert.equal(fixture.state.exportAbort, null);
+	assert.equal(service.persistentAudioDeliveryAvailable(), true);
+	assert.equal((await service.handleExportAction('start', { format: 'wav' })).fileName, 'mix.wav');
+});
+
+test('export progress cleanup cannot keep the export task or its ownership alive', async () => {
+	const fixture = createFixture();
+	const failure = new Error('progress cleanup failed');
+	let begins = 0;
+	const service = createEditorExportService({
+		...fixture.runtime,
+		taskProgress: {
+			begin() {
+				if (++begins > 1) return null;
+				return { setPhase() {}, setCancellation() {}, update() {}, finish() { throw failure; } };
+			},
+		},
+	});
+	assert.equal((await service.handleExportAction('start', { format: 'wav' })).fileName, 'mix.wav');
+	assert.ok(fixture.calls.includes('finish-task'));
+	assert.equal(fixture.state.exportAbort, null);
+	assert.equal(service.persistentAudioDeliveryAvailable(), true);
+	assert.equal((await service.handleExportAction('start', { format: 'wav' })).fileName, 'mix.wav');
+});
+
+test('failed export activation rolls back its task before the next request', async () => {
+	const fixture = createFixture();
+	const failure = new Error('export activation failed');
+	let activations = 0;
+	const service = createEditorExportService({
+		...fixture.runtime,
+		toggleExport(active: boolean) {
+			if (active && ++activations === 1) throw failure;
+		},
+	});
+	await assert.rejects(service.handleExportAction('start', { format: 'wav' }), failure);
+	assert.ok(fixture.calls.includes('finish-task'));
+	assert.equal(fixture.state.exportAbort, null);
+	assert.equal(service.persistentAudioDeliveryAvailable(), true);
+	assert.equal((await service.handleExportAction('start', { format: 'wav' })).fileName, 'mix.wav');
+});

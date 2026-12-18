@@ -57,15 +57,23 @@ export function beginExportTask(options: ExportTaskOptions): ExportTaskOperation
 	const finish = (progress?: Readonly<{ finish(): unknown }>): void => {
 		if (finished) return;
 		finished = true;
-		if (generation === options.state.exportGeneration) {
-			options.state.exportAbort = null;
-			options.toggleExport(false);
-		}
-		progress?.finish();
-		task.finish();
+		try {
+			if (generation === options.state.exportGeneration) {
+				options.state.exportAbort = null;
+				options.toggleExport(false);
+			}
+			try { progress?.finish(); } catch { /* Retiring presentation does not change delivery. */ }
+		} finally { task.finish(); }
 	};
 	options.state.exportAbort = abort;
-	options.toggleExport(true);
+	try { options.toggleExport(true); }
+	catch (error) {
+		try { finish(); }
+		catch (retirementError) {
+			throw new AggregateError([error, retirementError], 'Export activation and retirement both failed.', { cause: retirementError });
+		}
+		throw error;
+	}
 	return Object.freeze({ generation, abort, signal: abort.signal, assertCurrent, finish });
 }
 

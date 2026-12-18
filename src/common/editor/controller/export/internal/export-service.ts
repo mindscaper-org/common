@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { admitAudioExportBlob, prepareAudioExportBlobWithWarning as prepareAudioExportBlob } from '../../../audio-export-output.ts'; import { setLocalizedStatus } from '../../../../i18n/presentation-message.ts';
-import { audioExportPublicationProgress, setAudioExportCancellation, NO_AUDIO_EXPORT_PROGRESS as NO_TASK_PROGRESS } from './audio/audio-export-progress.ts';
+import { audioExportPublicationProgress, beginAudioExportProgress, NO_AUDIO_EXPORT_PROGRESS as NO_TASK_PROGRESS } from './audio/audio-export-progress.ts';
 import { isVideoExportRequestFormat } from '../../../video-export-request-format.ts';
 import { inheritTrackFolderMediaStateProjectionV12 } from '../../../track-folder-media-runtime.ts';
 import { createExportRenderProject, exportReplacementTrackIds } from '../export-render-project.ts';
@@ -143,21 +143,22 @@ export function createEditorExportService(runtime: ExportServiceRuntime) {
 		finally { if (!prepared) releaseExportOwner(executionOwner); }
 		if (!prepared) return;
 		const { admission: { canonicalProject, delivery, deliveredProject, settings }, exportOperation } = prepared;
-		const overwriteOriginal = isOriginalOverwriteSettings(requestedSettings);
 		const { abort, assertCurrent: assertExportCurrent } = exportOperation;
-		const progressTask = taskProgress?.begin?.('export', copy.rendering, 0, { key: 'rendering' }) || NO_TASK_PROGRESS;
-		setAudioExportCancellation(progressTask, () => { void handleExportAction('cancel', null, null, executionOwner); });
-		let exportProject = createExportRenderProject(deliveredProject, exportReplacementTrackIds(delivery));
+		let progressTask: ReturnType<typeof beginAudioExportProgress> = NO_TASK_PROGRESS;
 		let exportRenderSources: ExportRenderSources;
 		let pendingCleanup = null;
 		let pendingDirectDestination: DirectPcmDestination | DirectCompressedDestination | null = null;
 		let directStemArchive = false;
 		let directCompressed = false;
-		const browserMaximumOutputBytes = requestedSettings && typeof requestedSettings === 'object'
-			? requestedSettings.maximumOutputBytes
-			: undefined;
 		try {
 			assertExportCurrent();
+			progressTask = beginAudioExportProgress(taskProgress, copy.rendering, () => {
+				void handleExportAction('cancel', null, null, executionOwner);
+			});
+			const overwriteOriginal = isOriginalOverwriteSettings(requestedSettings);
+			let exportProject = createExportRenderProject(deliveredProject, exportReplacementTrackIds(delivery));
+			const browserMaximumOutputBytes = requestedSettings && typeof requestedSettings === 'object'
+				? requestedSettings.maximumOutputBytes : undefined;
 			const fallbackProvider = await admitAudioRenderedFallbackExport(canonicalProject, delivery, {
 				store, verifyProjectFallbackIntegrity,
 			}, { signal: abort.signal, assertCurrent: assertExportCurrent });
@@ -416,8 +417,8 @@ export function createEditorExportService(runtime: ExportServiceRuntime) {
 				handleError,
 			});
 		} finally {
-			exportOperation.finish(progressTask);
-			releaseExportOwner(executionOwner);
+			try { exportOperation.finish(progressTask); }
+			finally { releaseExportOwner(executionOwner); }
 		}
 	}
 
