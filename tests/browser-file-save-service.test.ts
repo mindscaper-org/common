@@ -71,6 +71,24 @@ test('picker dismissal is a cancelled target while explicit cancellation joins t
 	await assert.rejects(observed, { name: 'AbortError' });
 });
 
+test('a blocked browser picker uses the normal download destination', async () => {
+	const downloaded: string[] = [];
+	const service = createBrowserFileSaveService({
+		scope: { showSaveFilePicker: () => Promise.reject(new DOMException('Picker blocked', 'SecurityError')) },
+		document: { createElement: () => ({ href: '', download: '', hidden: false,
+			click() { downloaded.push(this.download); },
+		}) },
+		urlApi: { createObjectURL: () => 'blob:export' },
+	});
+	const request = { purpose: 'interchange', suggestedName: 'Session.dawproject', useFileSystemAccess: true };
+	const prepared = await service.prepareSave(request);
+	assert.equal(prepared.mode, 'blob');
+	assert.deepEqual(await service.saveFile({ ...request, text: 'data' }), {
+		method: 'download', fileName: 'Session.dawproject', size: 4,
+	});
+	assert.deepEqual(downloaded, ['Session.dawproject']);
+});
+
 test('invalid purpose and already cancelled saves never invoke a picker or initiate download', async () => {
 	let picks = 0;
 	const service = createBrowserFileSaveService({ scope: { showSaveFilePicker() { picks += 1; return Promise.resolve({}); } } });

@@ -113,6 +113,20 @@ test.describe('direct Scape save publication', () => {
 		expect(errors).toEqual([]);
 	});
 
+	test('downloads a Scape project when the browser blocks the native save picker', async ({ page }) => {
+		const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
+		await page.evaluate(() => Object.defineProperty(globalThis, 'showSaveFilePicker', {
+			configurable: true,
+			value: async () => { throw new DOMException('Picker blocked', 'SecurityError'); },
+		}));
+		const [download] = await Promise.all([
+			page.waitForEvent('download'),
+			chooseExportProjectFileAction(page, editor),
+		]);
+		expect(download.suggestedFilename()).toMatch(/\.sscape$/u);
+		expect((await readFile(await download.path())).subarray(0, 4)).toEqual(Buffer.from([0x50, 0x4b, 3, 4]));
+	});
+
 	test('retains the bounded browser-download fallback when File System Access is unavailable', async ({ page }) => {
 		const errors = collectClientErrors(page);
 		const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });

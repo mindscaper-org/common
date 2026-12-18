@@ -81,8 +81,13 @@ export function createBrowserFileSaveService(options: BrowserFileSaveServiceOpti
 		assertSavePurpose(request.purpose);
 		const suggestedName = sanitizeSuggestedSaveName(request.suggestedName || request.fileName);
 		if (request.useFileSystemAccess && typeof scope.showSaveFilePicker === 'function') {
-			return scope.showSaveFilePicker({ suggestedName,
-				...(Array.isArray(request.types) ? { types: request.types } : {}), excludeAcceptAllOption: false });
+			try {
+				return await scope.showSaveFilePicker({ suggestedName,
+					...(Array.isArray(request.types) ? { types: request.types } : {}), excludeAcceptAllOption: false });
+			} catch (error) {
+				if (!(error instanceof DOMException) || error.name !== 'SecurityError') throw error;
+				throwIfAborted(request.signal);
+			}
 		}
 		return Object.freeze({ browserDownload: true, name: suggestedName });
 	}
