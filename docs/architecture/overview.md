@@ -362,6 +362,8 @@ Editing recovery chooses the newest readable snapshot with complete timeline
 audio. Damaged waveform summaries and cut lines are excluded from this choice.
 When the sequence establishes an exact span for an invalid silent-block ID,
 editing recovery fills that span with silence and preserves neighbouring audio.
+Editing import and recovery reuse block starts established by sequence validation
+when the native document omits them.
 
 The Audacity recovery menu inspects the original native documents, full SQLite
 integrity, referenced and unreferenced blocks, and named missing audio ranges

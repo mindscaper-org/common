@@ -43,7 +43,7 @@ const INITIAL_POOL_CAPACITY = 12;
 // Editing import reads PCM ranges directly and builds its own waveform previews.
 const IMPORT_VALIDATION_OPTIONS = {
 	...WORKER_VALIDATION_OPTIONS,
-	references: { ...WORKER_VALIDATION_OPTIONS.references, validateSampleSummaries: false },
+	references: { ...WORKER_VALIDATION_OPTIONS.references, validateSampleSummaries: false, fillImplicitBlockStarts: true },
 };
 const projects = new Map();
 const snapshots = createAup4SnapshotWrites({ requireWritableProject });

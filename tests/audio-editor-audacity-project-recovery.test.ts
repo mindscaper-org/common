@@ -5,13 +5,60 @@ import test from 'node:test';
 import { audacityXmlChildren, encodeAudacityBinaryXml } from '../src/common/editor/audacity-binary-xml.js';
 import { recoverAudacityProjectDatabase } from '../src/common/editor/audacity-project-recovery.ts';
 import { decodeAudacityProjectTree } from '../src/common/editor/aup4-conversion.js';
-import { initializeAup4Database, insertAup4SampleBlock, writeAup4Document } from '../src/common/editor/aup4-database.js';
+import { initializeAup4Database, insertAup4SampleBlock, readAup4SampleBlock, writeAup4Document } from '../src/common/editor/aup4-database.js';
 import { streamAup4SourceAudio } from '../src/common/editor/aup4-import-audio.ts';
 import type { Aup4ImportSourcePlan } from '../src/common/editor/aup4-import-plan.ts';
 import { readRecoveredAudacitySamples } from '../src/common/editor/audacity-project-recovery-audio.ts';
 import { AUP4_USER_VERSION, createAup4SampleBlock } from '../src/common/editor/aup4-profile.js';
 import { createAup3Fixture } from './aup3-fixture.js';
-import { SQL, documentBytes, projectTreeWithBlocks, projectWithBlocks } from './helpers/aup4-database-harness.js';
+import { SQL, documentBytes, firstSequence, projectTreeWithBlocks, projectWithBlocks } from './helpers/aup4-database-harness.js';
+
+test('Audacity editing recovery and direct decoding accept implicit block starts', async () => {
+	const database = new SQL.Database();
+	try {
+		initializeAup4Database(database);
+		const first = insertAup4SampleBlock(database, createAup4SampleBlock(Float32Array.of(0.25, -0.5)));
+		const second = insertAup4SampleBlock(database, createAup4SampleBlock(Float32Array.of(0.75)));
+		const root = projectTreeWithBlocks([{ blockId: first, start: 0, sampleCount: 2 }, { blockId: second, start: 2, sampleCount: 1 }]);
+		const blocks = audacityXmlChildren(firstSequence(root), 'waveblock');
+		blocks[0].content = blocks[0].content.filter((entry: { name?: string }) => entry.name !== 'length');
+		blocks[1].content = blocks[1].content.filter((entry: { name?: string }) => entry.name !== 'start');
+		writeAup4Document(database, encodeAudacityBinaryXml(root), { autosave: false });
+		const before = database.export();
+		const recovered = recoverAudacityProjectDatabase(database);
+		const decoded = await decodeAudacityProjectTree(recovered.document.root, () => assert.fail('planning reads no PCM'), { planAudio: true });
+		assert.equal(decoded.project.clips.length, 1);
+		assert.deepEqual(await samples(database, recovered, decoded.sources[0] as Aup4ImportSourcePlan), [0.25, -0.5, 0.75]);
+		const direct = await decodeAudacityProjectTree(root, (id: number) => readAup4SampleBlock(database, id));
+		const directPcm = direct.sources[0]?.channels?.[0];
+		assert.ok(directPcm);
+		assert.deepEqual(Array.from(directPcm), [0.25, -0.5, 0.75]);
+		assert.deepEqual(database.export(), before);
+	} finally { database.close(); }
+});
+
+test('Audacity recovery retains a damaged block with an implied start and repairs its effective ID', async () => {
+	const database = new SQL.Database();
+	try {
+		initializeAup4Database(database);
+		const good = insertAup4SampleBlock(database, createAup4SampleBlock(Float32Array.of(0.25, -0.5)));
+		const root = projectTreeWithBlocks([
+			{ blockId: good, start: 0, sampleCount: 2 }, { blockId: 0, start: 2, sampleCount: 3 },
+			{ blockId: good, start: 5, sampleCount: 2 },
+		]);
+		const damaged = audacityXmlChildren(firstSequence(root), 'waveblock')[1];
+		damaged.content = damaged.content.filter((entry: { name?: string }) => entry.name !== 'start');
+		damaged.content.unshift({ kind: 'attribute', name: 'blockid', type: 'long-long', value: good });
+		writeAup4Document(database, encodeAudacityBinaryXml(root), { autosave: false });
+		const before = database.export();
+		const recovered = recoverAudacityProjectDatabase(database);
+		const decoded = await decodeAudacityProjectTree(recovered.document.root, () => assert.fail('planning reads no PCM'), { planAudio: true });
+		assert.equal(decoded.project.clips.length, 1);
+		assert.deepEqual(await samples(database, recovered, decoded.sources[0] as Aup4ImportSourcePlan), [0.25, -0.5, 0, 0, 0, 0.25, -0.5]);
+		assert.equal(recovered.compatibilityReport.items.find(item => item.code === 'RECOVERED_AUDIO_SILENCE')?.data.silentFrames, 3);
+		assert.deepEqual(database.export(), before);
+	} finally { database.close(); }
+});
 
 test('recovery chooses the last saved project after corrupt autosave without modifying input', () => {
 	const database = new SQL.Database();

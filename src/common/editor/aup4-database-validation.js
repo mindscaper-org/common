@@ -145,12 +145,15 @@ export function validateAup4References(database, root, options = {}) {
 		sequenceCount += 1;
 		const expectedSamples = xmlSafeInteger(audacityXmlAttribute(sequence, 'numsamples', 0), 'sequence numsamples', 0, profileName);
 		const maxSamples = xmlSafeInteger(audacityXmlAttribute(sequence, 'maxsamples', AUP4_MAX_BLOCK_SAMPLES), 'sequence maxsamples', 1, profileName);
+		const implicitStarts = options.fillImplicitBlockStarts === true ? [] : null;
 		let sequenceSamples = 0;
 		for (const waveBlock of audacityXmlChildren(sequence, 'waveblock')) {
 			blockReferenceCount += 1;
 			if (blockReferenceCount > maxReferences) throw new Aup4Error(`The ${profileName} document contains too many sample-block references.`, 'REFERENCE_LIMIT');
-			const start = xmlSafeInteger(audacityXmlAttribute(waveBlock, 'start', sequenceSamples), 'waveblock start', 0, profileName);
+			const authoredStart = audacityXmlAttribute(waveBlock, 'start', null);
+			const start = xmlSafeInteger(authoredStart ?? sequenceSamples, 'waveblock start', 0, profileName);
 			if (start !== sequenceSamples) throw new Aup4Error(`An ${profileName} sequence has non-contiguous sample blocks.`, 'CORRUPT_SEQUENCE');
+			if (authoredStart === null) implicitStarts?.push({ waveBlock, start });
 			const blockId = xmlSafeInteger(audacityXmlAttribute(waveBlock, 'blockid', 0), 'waveblock blockid', Number.MIN_SAFE_INTEGER, profileName);
 			const declaredLengthValue = audacityXmlAttribute(waveBlock, 'length', null);
 			let sampleCount;
@@ -188,6 +191,10 @@ export function validateAup4References(database, root, options = {}) {
 			if (!Number.isSafeInteger(sequenceSamples)) throw new Aup4Error(`An ${profileName} sequence sample count is too large.`, 'CORRUPT_SEQUENCE');
 		}
 		if (sequenceSamples !== expectedSamples) throw new Aup4Error(`An ${profileName} sequence sample count does not match its blocks.`, 'CORRUPT_SEQUENCE');
+		// Editing readers share the same offsets as validation without rewriting the native document.
+		for (const { waveBlock, start } of implicitStarts ?? []) {
+			waveBlock.content.unshift({ kind: 'attribute', name: 'start', type: 'long-long', value: start });
+		}
 	}
 	return {
 		sequenceCount,

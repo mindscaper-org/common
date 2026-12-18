@@ -65,7 +65,9 @@ function inspectRecoveryDatabase(database: unknown, overrides: ReadonlyMap<numbe
 			readable.push({ candidate, document });
 			try {
 				// Editing recovery reconstructs the audible arrangement and rebuilds previews.
-				validateAup4References(database, document.root, { validateSampleSummaries: false, allowMissingSampleBlocks: false });
+				validateAup4References(database, document.root, {
+					validateSampleSummaries: false, allowMissingSampleBlocks: false, fillImplicitBlockStarts: true,
+				});
 				return recoverDocument(database, { candidate, document }, { applicationId, userVersion, schemaObjects, failures, sqliteIssue }, overrides);
 			} catch (error: unknown) { failures.push(failure(candidate, error)); }
 		} catch (error: unknown) {
@@ -130,12 +132,19 @@ function recoverDocument(database: unknown,
 					const frames = integer(attribute(sequence, 'numsamples', 0), 0);
 					const blocks = children(sequence, 'waveblock');
 					if (frames > 0 && !blocks.length) throw new Error('Sequence has no sample-block references.');
+					let expectedStart = 0;
 					for (const [index, block] of blocks.entries()) {
 						if (++references > 1_000_000) throw new Aup4Error('Too many Audacity recovery block references.', 'REFERENCE_LIMIT');
-						const start = integer(attribute(block, 'start', 0), 0);
-						const end = index + 1 < blocks.length ? integer(attribute(blocks[index + 1]!, 'start', 0), 0) : frames;
-						if (index === 0 && start !== 0 || end <= start || end > frames) throw new Error('Block positions cannot reconstruct the original clip duration.');
-						const count = end - start, blockId = integer(attribute(block, 'blockid', 0), Number.MIN_SAFE_INTEGER);
+						const authoredStart = attribute(block, 'start', null);
+						const start = integer(authoredStart ?? expectedStart, 0);
+						const blockId = integer(attribute(block, 'blockid', 0), Number.MIN_SAFE_INTEGER);
+						const next = blocks[index + 1];
+						const nextStart = next ? attribute(next, 'start', null) : frames;
+						const end = nextStart === null ? start + integer(attribute(block, 'length', -blockId), 1) : integer(nextStart, 0);
+						if (start !== expectedStart || end <= start || end > frames) throw new Error('Block positions cannot reconstruct the original clip duration.');
+						expectedStart = end;
+						const count = end - start;
+						if (authoredStart === null) setAttribute(block, 'start', start);
 						setAttribute(block, 'length', count);
 						if (blockId === -count) continue;
 						let recovered = audio.get(blockId);
@@ -170,7 +179,7 @@ function recoverDocument(database: unknown,
 }
 
 function setAttribute(node: XmlNode, name: string, value: number): void {
-	const entry = node.content.find((item) => item.kind === 'attribute' && item.name === name);
+	const entry = node.content.filter((item) => item.kind === 'attribute' && item.name === name).at(-1);
 	if (entry) { entry.value = value; entry.type = 'long-long'; }
 	else node.content.unshift({ kind: 'attribute', name, type: 'long-long', value });
 }

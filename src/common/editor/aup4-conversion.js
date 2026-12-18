@@ -421,7 +421,7 @@ async function decodeClipSequence(clipNode, state) {
 	let expectedStart = 0;
 	for (const waveBlock of audacityXmlChildren(sequence, 'waveblock')) {
 		const blockId = Number(audacityXmlAttribute(waveBlock, 'blockid', 0));
-		const start = nonNegativeInteger(audacityXmlAttribute(waveBlock, 'start', 0), 0);
+		const start = nonNegativeInteger(audacityXmlAttribute(waveBlock, 'start', expectedStart), 0);
 		const declaredLengthValue = audacityXmlAttribute(waveBlock, 'length', null);
 		const declaredLength = nonNegativeInteger(
 			declaredLengthValue ?? (blockId < 0 ? -blockId : -1),
