@@ -49,11 +49,6 @@
       "count": 2
     }
   },
-  "desktop/linked-video-locator-store.ts": {
-    "preserve-caught-error": {
-      "count": 3
-    }
-  },
   "desktop/local-model-garbage-collection.ts": {
     "no-useless-assignment": {
       "count": 1

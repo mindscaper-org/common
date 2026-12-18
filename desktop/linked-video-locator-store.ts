@@ -105,6 +105,7 @@ export interface DesktopLinkedVideoLocatorStoreOptions {
 	readonly confirmFileSizeWarning?: (warning: Readonly<DesktopSaveSizeWarning>) => Promise<boolean>;
 	readonly randomBytes?: (size: number) => Uint8Array;
 	readonly registry?: DesktopLinkedVideoLocatorRegistry | null;
+	readonly reportDirectorySyncFailure?: (error: AggregateError) => void;
 	readonly stat?: (path: string) => PromiseLike<LinkedVideoFileStat> | LinkedVideoFileStat;
 }
 
@@ -118,6 +119,7 @@ export class DesktopLinkedVideoLocatorStore {
 	readonly #randomBytes: (size: number) => Uint8Array;
 	readonly #readCapabilities: DesktopLinkedVideoReadCapabilityStore;
 	readonly #registry: DesktopLinkedVideoLocatorRegistry | null;
+	readonly #reportDirectorySyncFailure: DesktopLinkedVideoLocatorStoreOptions['reportDirectorySyncFailure'];
 	readonly #stat: (path: string) => PromiseLike<LinkedVideoFileStat> | LinkedVideoFileStat;
 	readonly #startupEntries = new Map<string, LocatorEntry>();
 	readonly #startupReconciledKinds = new Set<LinkedOriginalMediaKind>();
@@ -141,6 +143,7 @@ export class DesktopLinkedVideoLocatorStore {
 			MAX_LINKED_VIDEO_LOCATOR_BYTES, 'Linked-video locator bytes');
 		this.#randomBytes = options.randomBytes ?? nodeRandomBytes;
 		this.#registry = options.registry ?? null;
+		this.#reportDirectorySyncFailure = options.reportDirectorySyncFailure;
 		this.#stat = options.stat ?? nodeStat;
 	}
 
@@ -206,26 +209,8 @@ export class DesktopLinkedVideoLocatorStore {
 				path: absolutePath,
 				identity,
 			});
-			this.#add(entry);
-			try {
-				await this.#persist();
-			} catch (error) {
-				this.#drop(entry);
-				throw error;
-			}
-			if (state.revoked) {
-				this.#drop(entry);
-				const error = new Error('The linked-video locator owner was revoked before publication.');
-				try {
-					await this.#persist();
-				} catch (cleanupError) {
-					throw new AggregateError(
-						[error, cleanupError],
-						'Linked-video locator revocation cleanup failed.',
-						{ cause: error },
-					);
-				}
-				throw error;
+			if (!await this.#publishChange([entry], [], state)) {
+				throw new Error('The linked-video locator owner was revoked before publication.');
 			}
 			return publicLocator(entry);
 		});
@@ -343,28 +328,7 @@ export class DesktopLinkedVideoLocatorStore {
 			if (entry.kind !== expectedKind) {
 				throw new Error(`A linked-${entry.kind} locator cannot be released as linked-${expectedKind}.`);
 			}
-			this.#drop(entry);
-			try {
-				await this.#persist();
-			} catch (error) {
-				this.#add(entry);
-				throw error;
-			}
-			if (state.revoked) {
-				this.#add(entry);
-				const error = new Error('The linked-video locator owner was revoked during release.');
-				try {
-					await this.#persist();
-				} catch (cleanupError) {
-					throw new AggregateError(
-						[error, cleanupError],
-						'Linked-video locator release revocation rollback failed.',
-						{ cause: error },
-					);
-				}
-				return false;
-			}
-			return true;
+			return this.#publishChange([], [entry], state);
 		});
 	}
 
@@ -398,32 +362,10 @@ export class DesktopLinkedVideoLocatorStore {
 				referencedRevisions.set(reference.locatorId, reference.locatorRevision);
 			}
 			const candidates = [...this.#startupEntries.values()].filter((entry) => pendingKinds.includes(entry.kind));
-			const removed: LocatorEntry[] = [];
-			for (const entry of candidates) {
-				if (this.#entries.get(entry.locatorId) !== entry
-					|| referencedRevisions.get(entry.locatorId) === entry.locatorRevision) continue;
-				this.#drop(entry);
-				removed.push(entry);
-			}
-			try {
-				if (removed.length) await this.#persist();
-			} catch (error) {
-				for (const entry of removed) this.#add(entry);
-				throw error;
-			}
-			if (state.revoked) {
-				const error = new Error('The linked-video locator owner was revoked during reconciliation.');
-				for (const entry of removed) this.#add(entry);
-				try {
-					if (removed.length) await this.#persist();
-				} catch (cleanupError) {
-					throw new AggregateError(
-						[error, cleanupError],
-						'Linked-video reconciliation revocation rollback failed.',
-						{ cause: error },
-					);
-				}
-				throw error;
+			const removed = candidates.filter((entry) => this.#entries.get(entry.locatorId) === entry
+				&& referencedRevisions.get(entry.locatorId) !== entry.locatorRevision);
+			if (removed.length && !await this.#publishChange([], removed, state)) {
+				throw new Error('The linked-video locator owner was revoked during reconciliation.');
 			}
 			for (const entry of candidates) this.#startupEntries.delete(entry.locatorId);
 			for (const kind of pendingKinds) this.#startupReconciledKinds.add(kind);
@@ -476,8 +418,40 @@ export class DesktopLinkedVideoLocatorStore {
 		return result;
 	}
 
-	#persist(): PromiseLike<void> | void {
-		return this.#registry?.write([...this.#entries.values()].map(persistedEntry));
+	async #publishChange(
+		added: readonly LocatorEntry[], removed: readonly LocatorEntry[], owner: OwnerState,
+	): Promise<boolean> {
+		const previous = [...this.#entries.values()];
+		this.#applyChange(added, removed);
+		try {
+			await this.#persist();
+		} catch (error) {
+			this.#applyChange(removed, added);
+			throw error;
+		}
+		if (!owner.revoked) return true;
+		try {
+			await this.#persist(previous);
+		} catch (error) {
+			throw new AggregateError([new Error('The linked-original locator owner was revoked.'), error],
+				'Linked-original locator rollback failed after owner revocation.', { cause: error });
+		}
+		this.#applyChange(removed, added);
+		return false;
+	}
+
+	#applyChange(added: readonly LocatorEntry[], removed: readonly LocatorEntry[]): void {
+		for (const entry of removed) this.#drop(entry);
+		for (const entry of added) this.#add(entry);
+	}
+
+	async #persist(entries = [...this.#entries.values()]): Promise<void> {
+		const publication = await this.#registry?.write(entries.map(persistedEntry));
+		if (publication) {
+			try {
+				this.#reportDirectorySyncFailure?.(publication.directorySyncFailure);
+			} catch { /* Reporting cannot undo the published registry. */ }
+		}
 	}
 
 	#newToken(): string {

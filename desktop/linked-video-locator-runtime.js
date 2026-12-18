@@ -10,6 +10,7 @@ export function createDesktopLinkedVideoLocatorRuntime({ readCapabilities, regis
 	const store = new DesktopLinkedVideoLocatorStore({
 		readCapabilities,
 		confirmFileSizeWarning,
+		reportDirectorySyncFailure: (failure) => console.warn(failure.message),
 		registry: new FileDesktopLinkedVideoLocatorRegistry(registryPath),
 	});
 	return Object.freeze({

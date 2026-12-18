@@ -13,6 +13,7 @@ import {
 import { dirname, isAbsolute, resolve } from 'node:path';
 
 import { readBoundedRegularFile } from './bounded-regular-file.ts';
+import { syncDirectory } from './desktop-directory-durability.ts';
 
 import {
 	linkedOriginalMediaKind,
@@ -79,16 +80,22 @@ export interface PersistedLinkedVideoLocator {
 	readonly identity: PersistedLinkedVideoFileIdentity;
 }
 
+export interface LinkedLocatorRegistryPublicationWarning {
+	readonly directorySyncFailure: AggregateError;
+}
+
 export interface DesktopLinkedVideoLocatorRegistry {
 	read(): PromiseLike<readonly PersistedLinkedVideoLocator[]> | readonly PersistedLinkedVideoLocator[];
+	/** Reject only when the replacement was not published. */
 	write(
 		entries: readonly PersistedLinkedVideoLocator[],
-	): PromiseLike<void> | void;
+	): PromiseLike<LinkedLocatorRegistryPublicationWarning | void> | LinkedLocatorRegistryPublicationWarning | void;
 }
 
 export interface FileDesktopLinkedVideoLocatorRegistryOptions {
 	readonly randomBytes?: (size: number) => Uint8Array;
 	readonly openReadFile?: (path: string, flags: number) => Promise<FileHandle>;
+	readonly syncParentDirectory?: (path: string) => Promise<void>;
 }
 
 /** Private, product-local atomic persistence for opaque locator metadata. */
@@ -96,6 +103,7 @@ export class FileDesktopLinkedVideoLocatorRegistry implements DesktopLinkedVideo
 	readonly #path: string;
 	readonly #randomBytes: (size: number) => Uint8Array;
 	readonly #openReadFile: NonNullable<FileDesktopLinkedVideoLocatorRegistryOptions['openReadFile']>;
+	readonly #syncParentDirectory: NonNullable<FileDesktopLinkedVideoLocatorRegistryOptions['syncParentDirectory']>;
 
 	constructor(path: string, options: FileDesktopLinkedVideoLocatorRegistryOptions = {}) {
 		if (typeof path !== 'string' || !isAbsolute(path)) {
@@ -104,6 +112,7 @@ export class FileDesktopLinkedVideoLocatorRegistry implements DesktopLinkedVideo
 		this.#path = resolve(path);
 		this.#randomBytes = options.randomBytes ?? nodeRandomBytes;
 		this.#openReadFile = options.openReadFile ?? open;
+		this.#syncParentDirectory = options.syncParentDirectory ?? syncDirectory;
 	}
 
 	async read(): Promise<readonly PersistedLinkedVideoLocator[]> {
@@ -157,7 +166,7 @@ export class FileDesktopLinkedVideoLocatorRegistry implements DesktopLinkedVideo
 		}
 	}
 
-	async write(entries: readonly PersistedLinkedVideoLocator[]): Promise<void> {
+	async write(entries: readonly PersistedLinkedVideoLocator[]): Promise<LinkedLocatorRegistryPublicationWarning | void> {
 		const normalized = normalizeEntries(entries, false);
 		const document = Object.freeze({
 			schemaVersion: LINKED_VIDEO_LOCATOR_REGISTRY_SCHEMA_VERSION,
@@ -169,22 +178,47 @@ export class FileDesktopLinkedVideoLocatorRegistry implements DesktopLinkedVideo
 		}
 		const parent = dirname(this.#path);
 		await mkdir(parent, { recursive: true, mode: 0o700 });
-		const temporaryPath = `${this.#path}.${this.#temporaryToken()}.tmp`;
+		const staged = await this.#openStagingFile();
+		let handle: FileHandle | null = staged.handle;
 		let published = false;
-		let handle = null;
 		try {
-			handle = await open(temporaryPath, 'wx', 0o600);
 			await handle.writeFile(bytes);
 			await handle.sync();
 			await handle.close();
 			handle = null;
-			await rename(temporaryPath, this.#path);
+			await rename(staged.path, this.#path);
 			published = true;
-			await syncDirectory(parent);
 		} finally {
 			await handle?.close().catch(() => undefined);
-			if (!published) await rm(temporaryPath, { force: true }).catch(() => undefined);
+			if (!published) await rm(staged.path, { force: true }).catch(() => undefined);
 		}
+		return this.#confirmPublication(parent);
+	}
+
+	async #openStagingFile(): Promise<Readonly<{ path: string; handle: FileHandle }>> {
+		let path = `${this.#path}.${this.#temporaryToken()}.tmp`;
+		try {
+			return { path, handle: await open(path, 'wx', 0o600) };
+		} catch (error) {
+			if (errorCode(error) !== 'EEXIST') throw error;
+		}
+		path = `${this.#path}.${this.#temporaryToken()}.tmp`;
+		return { path, handle: await open(path, 'wx', 0o600) };
+	}
+
+	async #confirmPublication(parent: string): Promise<LinkedLocatorRegistryPublicationWarning | void> {
+		const failures: unknown[] = [];
+		for (let attempt = 0; attempt < 2; attempt += 1) {
+			try {
+				await this.#syncParentDirectory(parent);
+				return;
+			} catch (error) {
+				failures.push(error);
+			}
+		}
+		return Object.freeze({
+			directorySyncFailure: new AggregateError(failures, 'Linked-original registry was published but directory sync failed.'),
+		});
 	}
 
 	#temporaryToken(): string {
@@ -380,16 +414,4 @@ function errorCode(error: unknown): string | null {
 	return error && typeof error === 'object' && 'code' in error
 		? String((error as Readonly<{ code?: unknown }>).code ?? '')
 		: null;
-}
-
-async function syncDirectory(path: string): Promise<void> {
-	let handle = null;
-	try {
-		handle = await open(path, 'r');
-		await handle.sync();
-	} catch (error) {
-		if (!['EINVAL', 'ENOTSUP', 'EISDIR', 'EPERM'].includes(errorCode(error) ?? '')) throw error;
-	} finally {
-		await handle?.close().catch(() => undefined);
-	}
 }

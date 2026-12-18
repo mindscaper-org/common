@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { LinkedOriginalRegistryUnavailableError } from '../src/common/editor/storage/linked-original-registry-unavailable.ts';
+import { deferred } from './helpers/async-test-control.ts';
 
 import {
 	FileDesktopLinkedVideoLocatorRegistry,
@@ -43,6 +44,159 @@ test('file locator registry atomically persists a private closed v2 document', a
 	assert.deepEqual(JSON.parse(await readFile(registryPath, 'utf8')), { schemaVersion: 2, entries: [] });
 	assert.deepEqual(await registry.read(), []);
 	assert.equal((await stat(targetPath)).isFile(), true, 'forgetting metadata never deletes the external file');
+});
+
+test('registry publication retries directory sync without allocating a second locator', async (context) => {
+	const root = await temporaryRoot(context, 'soundscaper-linked-registry-sync-retry-');
+	const targetPath = join(root, 'selected.mp4');
+	await writeFile(targetPath, 'video fixture');
+	let syncCalls = 0;
+	const registry = new FileDesktopLinkedVideoLocatorRegistry(join(root, 'registry.json'), {
+		async syncParentDirectory() {
+			syncCalls += 1;
+			if (syncCalls === 1) throw new Error('injected transient directory sync failure');
+		},
+	});
+	const reports: unknown[] = [];
+	const store = new DesktopLinkedVideoLocatorStore({
+		readCapabilities: readCapabilities(),
+		registry,
+		reportDirectorySyncFailure: (failure) => { reports.push(failure); },
+	});
+	context.after(async () => { await store.dispose(); });
+
+	const locator = await store.registerPath(targetPath, {
+		owner: {}, mimeType: 'video/mp4', displayName: 'selected.mp4',
+	});
+	assert.equal(syncCalls, 2);
+	assert.deepEqual(reports, []);
+	assert.deepEqual((await registry.read()).map((entry) => entry.locatorId), [locator.locatorId]);
+});
+
+test('registration, release and scoped cleanup keep the published metadata when directory sync keeps failing', async (context) => {
+	const root = await temporaryRoot(context, 'soundscaper-linked-registry-visible-');
+	const registryPath = join(root, 'registry.json');
+	const paths = [join(root, 'released.wav'), join(root, 'retained.wav'), join(root, 'orphan.mp4')] as const;
+	await Promise.all(paths.map((path) => writeFile(path, 'external fixture body')));
+	const failure = new Error('injected directory sync failure');
+	const reports: AggregateError[] = [];
+	let syncCalls = 0;
+	const registry = new FileDesktopLinkedVideoLocatorRegistry(registryPath, {
+		async syncParentDirectory() { syncCalls += 1; throw failure; },
+	});
+	const owner = {};
+	const createStore = () => new DesktopLinkedVideoLocatorStore({
+		readCapabilities: readCapabilities(),
+		registry,
+		reportDirectorySyncFailure: (error) => { reports.push(error); },
+	});
+	const first = createStore();
+	const reopened = createStore();
+	context.after(async () => { await Promise.all([first.dispose(), reopened.dispose()]); });
+	const audio = { kind: 'audio' as const, owner, mimeType: 'audio/wav' };
+	const released = await first.registerPath(paths[0], { ...audio, displayName: 'released.wav' });
+	const retained = await first.registerPath(paths[1], { ...audio, displayName: 'retained.wav' });
+	const orphan = await first.registerPath(paths[2], { owner, mimeType: 'video/mp4', displayName: 'orphan.mp4' });
+	const exactRelease = { owner, expectedKind: 'audio' as const, expectedRevision: released.locatorRevision };
+
+	assert.equal(await first.release(released.locatorId, exactRelease), true);
+	await assert.rejects(first.load(released.locatorId, exactRelease), { name: 'InvalidStateError' });
+	assert.equal(await first.release(released.locatorId, exactRelease), false);
+	await first.dispose();
+
+	assert.equal(await reopened.reconcileStartup([], { owner, kind: 'video' }), 1);
+	assert.equal(await reopened.reconcileStartup([], { owner, kind: 'video' }), 0);
+	await assert.rejects(reopened.load(orphan.locatorId, {
+		owner, expectedRevision: orphan.locatorRevision,
+	}), { name: 'InvalidStateError' });
+	assert.ok(await reopened.load(retained.locatorId, {
+		owner, expectedKind: 'audio', expectedRevision: retained.locatorRevision,
+	}));
+	assert.deepEqual((await registry.read()).map((entry) => entry.locatorId), [retained.locatorId]);
+	assert.equal(syncCalls, 10);
+	assert.equal(reports.length, 5);
+	assert.deepEqual(reports.map((report) => report.errors), Array.from({ length: 5 }, () => [failure, failure]));
+	assert.deepEqual(await Promise.all(paths.map((path) => readFile(path, 'utf8'))),
+		Array.from({ length: 3 }, () => 'external fixture body'));
+});
+
+test('registry staging uses a fresh name after a collision and never removes the occupied file', async (context) => {
+	const root = await temporaryRoot(context, 'soundscaper-linked-registry-stage-');
+	const registryPath = join(root, 'registry.json');
+	const occupied = `${registryPath}.${'07'.repeat(16)}.tmp`;
+	await writeFile(occupied, 'another writer owns this file');
+	let tokenCalls = 0;
+	const registry = new FileDesktopLinkedVideoLocatorRegistry(registryPath, {
+		randomBytes: () => new Uint8Array(16).fill(7 + tokenCalls++),
+	});
+
+	await registry.write([]);
+	assert.equal(tokenCalls, 2);
+	assert.deepEqual(await registry.read(), []);
+	assert.equal(await readFile(occupied, 'utf8'), 'another writer owns this file');
+});
+
+test('registry staging leaves an occupied file intact when the collision retry also fails', async (context) => {
+	const root = await temporaryRoot(context, 'soundscaper-linked-registry-stage-exhausted-');
+	const registryPath = join(root, 'registry.json');
+	const occupied = `${registryPath}.${'07'.repeat(16)}.tmp`;
+	await writeFile(occupied, 'another writer owns this file');
+	const registry = new FileDesktopLinkedVideoLocatorRegistry(registryPath, {
+		randomBytes: () => new Uint8Array(16).fill(7),
+	});
+
+	await assert.rejects(registry.write([]), { code: 'EEXIST' });
+	assert.equal(await readFile(occupied, 'utf8'), 'another writer owns this file');
+});
+
+test('a failed release compensation keeps the last published metadata after owner revocation', async (context) => {
+	const root = await temporaryRoot(context, 'soundscaper-linked-registry-compensate-');
+	const registryPath = join(root, 'registry.json');
+	const path = join(root, 'selected.mp4');
+	await writeFile(path, 'video fixture');
+	const file = new FileDesktopLinkedVideoLocatorRegistry(registryPath);
+	const existing = await persistedLocator(path, 'a', 'b');
+	await file.write([existing]);
+	const owner = {};
+	let writes = 0;
+	const compensationStarted = deferred<void>();
+	const failCompensation = deferred<void>();
+	const store = new DesktopLinkedVideoLocatorStore({
+		readCapabilities: readCapabilities(),
+		registry: {
+			read: () => file.read(),
+			async write(entries) {
+				writes += 1;
+				if (writes > 1) {
+					compensationStarted.resolve();
+					await failCompensation.promise;
+					throw new Error('injected compensation failure before rename');
+				}
+				await file.write(entries);
+				store.revokeOwner(owner);
+			},
+		},
+	});
+	context.after(async () => { await store.dispose(); });
+
+	const result = assert.rejects(store.release(existing.locatorId, {
+		owner, expectedRevision: existing.locatorRevision,
+	}), (error: unknown) => error instanceof AggregateError
+		&& error.errors.some((cause: unknown) => cause instanceof Error && /compensation failure/iu.test(cause.message)));
+	await compensationStarted.promise;
+	try {
+		await assert.rejects(store.load(existing.locatorId, {
+			owner: {}, expectedRevision: existing.locatorRevision,
+		}), { name: 'InvalidStateError' });
+	} finally {
+		failCompensation.resolve();
+		await result;
+	}
+	assert.equal(writes, 2);
+	assert.deepEqual(await file.read(), []);
+	await assert.rejects(store.load(existing.locatorId, {
+		owner: {}, expectedRevision: existing.locatorRevision,
+	}), { name: 'InvalidStateError' });
 });
 
 test('file locator registry rejects symbolic, malformed, open, and duplicate state', async (context) => {
