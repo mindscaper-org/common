@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { audacityXmlChildren, encodeAudacityBinaryXml } from '../src/common/editor/audacity-binary-xml.js';
 import { recoverAudacityProjectDatabase } from '../src/common/editor/audacity-project-recovery.ts';
 import { decodeAudacityProjectTree } from '../src/common/editor/aup4-conversion.js';
 import { initializeAup4Database, insertAup4SampleBlock, writeAup4Document } from '../src/common/editor/aup4-database.js';
@@ -10,7 +11,7 @@ import type { Aup4ImportSourcePlan } from '../src/common/editor/aup4-import-plan
 import { readRecoveredAudacitySamples } from '../src/common/editor/audacity-project-recovery-audio.ts';
 import { AUP4_USER_VERSION, createAup4SampleBlock } from '../src/common/editor/aup4-profile.js';
 import { createAup3Fixture } from './aup3-fixture.js';
-import { SQL, documentBytes, projectWithBlocks } from './helpers/aup4-database-harness.js';
+import { SQL, documentBytes, projectTreeWithBlocks, projectWithBlocks } from './helpers/aup4-database-harness.js';
 
 test('recovery chooses the last saved project after corrupt autosave without modifying input', () => {
 	const database = new SQL.Database();
@@ -93,6 +94,35 @@ test('truncated PCM keeps its readable prefix, repairs the silent tail, and igno
 		assert.ok(recovered.compatibilityReport.items.some((item) => item.data.silentFrames === 2));
 	} finally { database.close(); }
 });
+
+for (const damage of ['waveform summaries', 'nested cut line']) {
+	test(`editing recovery keeps the latest playable Audacity edit with damaged ${damage}`, async () => {
+		const database = new SQL.Database();
+		try {
+			initializeAup4Database(database);
+			writeAup4Document(database, documentBytes(44_100), { autosave: false });
+			const id = insertAup4SampleBlock(database, createAup4SampleBlock(Float32Array.of(0.25, -0.5)));
+			const tree = projectTreeWithBlocks([{ blockId: id, start: 0, sampleCount: 2 }]);
+			if (damage === 'waveform summaries') database.run("UPDATE sampleblocks SET summary256 = x'00', sumrms = NULL");
+			else {
+				const broken = projectTreeWithBlocks([{ blockId: id, start: 1, sampleCount: 2 }]);
+				const firstClip = (root: typeof tree) => audacityXmlChildren(audacityXmlChildren(root, 'wavetrack')[0], 'waveclip')[0];
+				firstClip(tree).content.push({ kind: 'node', node: firstClip(broken) });
+			}
+			writeAup4Document(database, encodeAudacityBinaryXml(tree));
+			const before = database.export();
+			const recovered = recoverAudacityProjectDatabase(database);
+			assert.equal(recovered.source, 'autosave');
+			const decoded = await decodeAudacityProjectTree(recovered.document.root, () => assert.fail('planning reads no PCM'), { planAudio: true });
+			assert.equal(decoded.project.clips.length, 1);
+			assert.deepEqual(await samples(database, recovered, decoded.sources[0] as Aup4ImportSourcePlan), [0.25, -0.5]);
+			if (damage === 'nested cut line') {
+				assert.ok(decoded.compatibilityReport.items.some((item: { code: string }) => item.code === 'UNSUPPORTED_NESTED_WAVECLIP'));
+			}
+			assert.deepEqual(database.export(), before);
+		} finally { database.close(); }
+	});
+}
 
 test('unreconstructable clip structure is omitted without shifting an intact later clip', async () => {
 	const bytes = await createAup3Fixture({ SQL, tracks: [{ clips: [

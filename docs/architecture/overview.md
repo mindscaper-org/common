@@ -355,6 +355,8 @@ inventory; unreadable tails remain timed silence in the existing compatibility
 report. Import pulls recheck recovered block identity and keep one block cached.
 The original selected file is never modified. Browser Files and desktop selected
 range capabilities use the same worker path.
+Editing recovery chooses the newest readable snapshot with complete timeline
+audio. Damaged waveform summaries and cut lines are excluded from this choice.
 
 The Audacity recovery menu inspects the original native documents, full SQLite
 integrity, referenced and unreferenced blocks, and named missing audio ranges

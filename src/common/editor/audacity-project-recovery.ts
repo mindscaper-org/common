@@ -64,7 +64,8 @@ function inspectRecoveryDatabase(database: unknown, overrides: ReadonlyMap<numbe
 			if (!profile.compatible) throw new Aup4Error(profile.issues[0]?.message, profile.issues[0]?.code);
 			readable.push({ candidate, document });
 			try {
-				validateAup4References(database, document.root, { includeNestedWaveClips: true, allowMissingSampleBlocks: false });
+				// Editing recovery reconstructs the audible arrangement and rebuilds previews.
+				validateAup4References(database, document.root, { validateSampleSummaries: false, allowMissingSampleBlocks: false });
 				return recoverDocument(database, { candidate, document }, { applicationId, userVersion, schemaObjects, failures, sqliteIssue }, overrides);
 			} catch (error: unknown) { failures.push(failure(candidate, error)); }
 		} catch (error: unknown) {
@@ -125,7 +126,7 @@ function recoverDocument(database: unknown,
 	for (const [trackIndex, track] of children(root, 'wavetrack').entries()) {
 		for (const [clipIndex, clip] of children(track, 'waveclip').entries()) {
 			try {
-				recoverClip(clip, (sequence) => {
+				for (const sequence of children(clip, 'sequence')) {
 					const frames = integer(attribute(sequence, 'numsamples', 0), 0);
 					const blocks = children(sequence, 'waveblock');
 					if (frames > 0 && !blocks.length) throw new Error('Sequence has no sample-block references.');
@@ -150,7 +151,7 @@ function recoverDocument(database: unknown,
 							data: { blockId, startFrame: start, originalFrames: count, silentFrames: Math.min(count, missingFrames), sampleRate: Number(attribute(track, 'rate', 0)) },
 							message: `Audio block ${String(blockId)}: ${String(Math.min(count, missingFrames))} of ${String(count)} samples were replaced with silence. Clip placement and duration were preserved.` });
 					}
-				});
+				}
 			} catch (error: unknown) {
 				if (error instanceof Aup4Error && error.code === 'REFERENCE_LIMIT') throw error;
 				track.content = track.content.filter((entry) => entry.node !== clip);
@@ -169,10 +170,6 @@ function recoverDocument(database: unknown,
 		issues: report.items.map((item) => ({ code: item.code, level: 'warning', message: item.message })) };
 }
 
-function recoverClip(clip: XmlNode, recover: (sequence: XmlNode) => void): void {
-	for (const sequence of children(clip, 'sequence')) recover(sequence);
-	for (const nested of children(clip, 'waveclip')) recoverClip(nested, recover);
-}
 function setAttribute(node: XmlNode, name: string, value: number): void {
 	const entry = node.content.find((item) => item.kind === 'attribute' && item.name === name);
 	if (entry) { entry.value = value; entry.type = 'long-long'; }
