@@ -40,3 +40,27 @@ test('renderer ownership is revoked synchronously and repeated drains share one 
 	release();
 	assert.equal(await first, true);
 });
+
+test('a synchronous cleanup failure still invalidates later locator and file authorities immediately', async () => {
+	const owner = {};
+	const captureFailure = new Error('injected synchronous capture cleanup failure');
+	const saveFailure = new Error('injected asynchronous save cleanup failure');
+	const called = [];
+	const cleanup = new DesktopRendererOwnershipCleanup({
+		ownership: { revoke: () => owner },
+		revokeCapture() { throw captureFailure; },
+		linkedVideoLocators: () => ({ revokeOwner(value) { assert.equal(value, owner); called.push('linked'); } }),
+		projectLibraryIpc: () => null,
+		readCapabilities: { revokeOwner(value) { assert.equal(value, owner); called.push('reads'); } },
+		saves: { async revokeOwner(value) { assert.equal(value, owner); called.push('saves'); throw saveFailure; } },
+	});
+
+	const pending = cleanup.drain({});
+	const observed = assert.rejects(pending, (error) => error instanceof AggregateError
+		&& error.errors.length === 2 && error.errors[0] === captureFailure && error.errors[1] === saveFailure);
+	try {
+		assert.deepEqual(called, ['linked', 'reads', 'saves']);
+	} finally {
+		await observed;
+	}
+});

@@ -60,21 +60,26 @@ export class DesktopRendererOwnershipCleanup {
 	}
 
 	async #drainOwner(owner) {
-		const results = await Promise.allSettled([
-			this.#revokeCapture?.(owner),
-			this.#revokeBlender?.(owner),
-			this.#revokeAssistanceSemanticSearch?.(owner),
-			this.#revokeDesktopCodecs?.(owner),
-			this.#revokeSoundscaperDelivery?.(owner),
-			this.#revokeNativeServices?.(owner),
-			this.#revokeNativeTier?.(owner),
-			this.#linkedVideoLocators()?.revokeOwner(owner),
-			this.#projectLibraryIpc()?.revokeOwner(owner),
-			this.#readCapabilities.revokeOwner(owner),
-			this.#originalFiles?.revokeOwner(owner),
-			this.#sesxMediaSessions?.revokeOwner(owner),
-			this.#saves.revokeOwner(owner),
-		]);
+		const operations = [
+			() => this.#revokeCapture?.(owner),
+			() => this.#revokeBlender?.(owner),
+			() => this.#revokeAssistanceSemanticSearch?.(owner),
+			() => this.#revokeDesktopCodecs?.(owner),
+			() => this.#revokeSoundscaperDelivery?.(owner),
+			() => this.#revokeNativeServices?.(owner),
+			() => this.#revokeNativeTier?.(owner),
+			() => this.#linkedVideoLocators()?.revokeOwner(owner),
+			() => this.#projectLibraryIpc()?.revokeOwner(owner),
+			() => this.#readCapabilities.revokeOwner(owner),
+			() => this.#originalFiles?.revokeOwner(owner),
+			() => this.#sesxMediaSessions?.revokeOwner(owner),
+			() => this.#saves.revokeOwner(owner),
+		];
+		// Revocation starts synchronously, including when a peer throws before returning a promise.
+		const results = await Promise.allSettled(operations.map((operation) => {
+			try { return operation(); }
+			catch (error) { return Promise.reject(error); }
+		}));
 		const failures = results.filter(({ status }) => status === 'rejected').map(({ reason }) => reason);
 		if (failures.length === 1) throw failures[0];
 		if (failures.length > 1) throw new AggregateError(failures, 'Desktop renderer ownership cleanup failed');
