@@ -289,16 +289,23 @@ test('a clip that overruns its file is shortened, a disabled clip is dropped, an
 	assert.equal(extent?.data.looped, false);
 	const disabled = plan.report.items.find((item) => item.code === 'dawproject.disabled-clips-omitted');
 	assert.deepEqual(disabled?.data, { count: 1 });
-	assert.equal((plan.project.clips as unknown[]).length, 3, 'Riff, Tail, and the alias clip');
+	assert.equal((plan.project.clips as unknown[]).length, 4, 'Riff, Tail, the alias clip, and the offline clip');
 });
 
-test('external media is missing, not imported silently, and its track still exists', () => {
+test('external media retains an offline clip without requesting PCM', () => {
 	const plan = importSeconds();
 	const missing = plan.report.items.find((item) => item.code === 'dawproject.media-missing');
 	assert.deepEqual(missing?.data, { path: 'abs/ext.wav', external: true });
 	assert.equal(missing?.disposition, 'missing');
 	const ext = (plan.project.tracks as Record<string, unknown>[]).find((track) => track.name === 'Ext');
-	assert.deepEqual(ext?.clipIds, []);
+	const edits = (plan.project.clips as Record<string, unknown>[]).filter(clip => (ext?.clipIds as string[]).includes(String(clip.id)));
+	assert.equal(edits.length, 1);
+	assert.equal(edits[0]?.durationFrames, 88_200);
+	const source = (plan.project.sources as Record<string, unknown>[]).find(item => item.id === edits[0]?.sourceId);
+	assert.equal(source?.sampleRate, 48_000);
+	assert.equal(source?.frameCount, 96_000);
+	assert.deepEqual(source?.opaqueExtensions, { 'soundscaper.interchange': { format: 'dawproject', path: 'abs/ext.wav', external: true, offline: true } });
+	assert.ok(!plan.media.some(binding => binding.sourceId === source?.id));
 });
 
 test('an alias clip plays the referenced timeline and an open-ended clip runs to the end of its audio', () => {

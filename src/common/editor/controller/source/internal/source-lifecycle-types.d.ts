@@ -24,6 +24,7 @@ export interface SourceLifecycleAudioBuffer {
 export interface SourceLifecycleSource {
 	readonly id: string;
 	readonly kind?: string;
+	readonly opaqueExtensions?: unknown;
 	readonly name?: string;
 	readonly storageKey?: string;
 	readonly frameCount?: number;

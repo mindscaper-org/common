@@ -360,8 +360,9 @@ media uses the existing desktop folder authority or selected browser companions.
 
 DAWproject XML import accepts UTF-8 and BOM-marked UTF-16. Archive paths prefer
 exact matches, with case-insensitive lookup for unique matches. Ambiguous media
-references appear as missing in the import report while the rest of the project
-opens. Project and metadata XML must resolve unambiguously.
+references appear as missing in the import report. Missing, external, and
+undecodable media retain their timeline edits with offline audio sources. Project
+and metadata XML must resolve unambiguously.
 
 DAWproject is project exchange, not a rendered edit list. Muted tracks are
 exported as muted rather than omitted. Exact sample positions, beat-positioned

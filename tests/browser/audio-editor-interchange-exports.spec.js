@@ -146,6 +146,30 @@ test.describe('label and interchange exporters', () => {
 		await expect(editor.getByRole('tab', { name: title, exact: true })).toHaveAttribute('aria-selected', 'true');
 	});
 
+	test('DAWproject File Open retains an offline edit across reload', async ({ page }) => {
+		let editor = await bootEditor(page, '/embed/en/');
+		const project = `<Project version="1.0">
+			<Structure><Track id="t1" name="Dialogue" contentType="audio"><Channel id="c1" role="regular"/></Track></Structure>
+			<Arrangement><Lanes timeUnit="seconds"><Lanes track="t1"><Clips>
+				<Clip time="0.5" duration="0.25" name="Offline Take"><Audio channels="1" duration="1" sampleRate="48000">
+					<File path="audio/missing.wav"/>
+				</Audio></Clip>
+			</Clips></Lanes></Lanes></Arrangement>
+		</Project>`;
+		const choosing = page.waitForEvent('filechooser');
+		await chooseFileAction(page, editor, 'Open');
+		await (await choosing).setFiles({ name: 'Offline.dawproject', mimeType: 'application/zip',
+			buffer: Buffer.from(zipSync({ 'project.xml': Buffer.from(project) })),
+		});
+		await expect(editor.locator('[data-status]')).toHaveText('DAWproject imported.');
+		await expect(editor).toHaveAttribute('data-clip-count', '1');
+		await expect(editor.locator('[data-save-state]')).toHaveAttribute('data-state', 'saved');
+		await page.reload();
+		editor = await waitForEditor(page);
+		await expect(editor).toHaveAttribute('data-clip-count', '1');
+		await expect(trackNameText(editor).first()).toHaveText('Dialogue');
+	});
+
 	test('EDL, OpenTimelineIO and FCPXML write the visible video clip and its timing', async ({ page }) => {
 		const caseTimeout = 60_000;
 		test.setTimeout(caseTimeout * 3);

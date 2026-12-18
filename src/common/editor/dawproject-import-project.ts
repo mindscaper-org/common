@@ -8,21 +8,22 @@ import {
 } from './delivery-report.ts';
 import { DAWPROJECT_DELIVERY_FORMAT, clamp, entryBaseName } from './dawproject-format.ts';
 import { isAudioEditorProjectSampleRate, normalizeProjectSampleRate } from './project-sample-rate.ts';
-import type { DawprojectDocument, DawprojectTrack } from './dawproject-import.ts';
-import type { SourceProvenanceV1 } from './source-provenance.ts';
-import { buildSignatureMap, buildTempoMap } from './dawproject-import-maps.ts';
 import { dawprojectImportedClipFades } from './dawproject-import-fades.ts';
+import { dawprojectImportColor } from './dawproject-colors.ts';
+import type { SourceProvenanceV1 } from './source-provenance.ts';
+import type { DawprojectDocument } from './dawproject-import.ts';
+import { buildSignatureMap, buildTempoMap } from './dawproject-import-maps.ts';
 import { dawprojectMarkerExtensions } from './dawproject-marker-metadata.ts';
 import { appendDawprojectMidi, type DawprojectMidiSource } from './dawproject-import-midi-project.ts';
 import { appendDawprojectDevices } from './dawproject-import-devices.ts';
 import { dawprojectImportedFinishing } from './dawproject-import-finishing.ts';
 import { applyAutomation } from './dawproject-import-automation.ts';
-import { dawprojectImportColor } from './dawproject-colors.ts';
 import {
 	type Build,
 	type DataRecord,
 	type DawprojectImportRoutingContext,
 	resolveRouting,
+	reportTrackChannelWidths,
 	stripRecord,
 	trackForEvent,
 	walkTrack,
@@ -58,13 +59,13 @@ export interface DawprojectDecodedMediaInfo {
 
 export interface DawprojectImportOptions {
 	readonly fileName?: string;
+	readonly createStableId: (prefix: string) => string;
 	/**
 	 * Decoded geometry per normalized entry path. An absent entry is media the
 	 * archive does not hold; a null entry is media it holds but nothing could
 	 * decode. The report tells the two apart.
 	 */
 	readonly media: ReadonlyMap<string, DawprojectDecodedMediaInfo | null>;
-	readonly createStableId: (prefix: string) => string;
 	/** IDs already committed while each archive entry was decoded. */
 	readonly stagedSourceIds?: ReadonlyMap<string, string>;
 	readonly sourceProvenance?: ReadonlyMap<string, SourceProvenanceV1>;
@@ -111,59 +112,7 @@ export function buildDawprojectProject(document: DawprojectDocument, options: Da
 	const resolver = createDawprojectTimeResolver(tempoMap, sampleRate);
 	const flattened = flattenDawprojectArrangement(document, resolver);
 
-	const sources: DataRecord[] = [];
-	const clips: DataRecord[] = [];
-	const media: DawprojectImportMediaBinding[] = [];
-	const sourceByPath = new Map<string, DataRecord>();
-	const missingPaths = new Set<string>();
-	const trackWidths = new Map<string, number>();
-	let disabledClips = 0;
-	for (const event of flattened.audio) {
-		if (!event.enabled) {
-			disabledClips += 1;
-			continue;
-		}
-		const info = event.external ? null : options.media.get(event.path);
-		if (!info) {
-			if (!missingPaths.has(event.path)) {
-				missingPaths.add(event.path);
-				const undecodable = !event.external && options.media.has(event.path);
-				addDeliveryReportItem(draft, {
-					code: undecodable ? 'dawproject.media-undecodable' : 'dawproject.media-missing',
-					disposition: 'missing',
-					severity: 'error',
-					scope: { kind: 'media', id: event.path },
-					data: { path: event.path, external: event.external },
-					message: event.external
-						? 'The clip plays a file outside the archive; DAWproject import embeds only what the archive holds, so the clip is not imported.'
-						: undecodable
-							? 'The archive holds the clip\'s audio file but no decoder could read it, so the clip is not imported.'
-							: 'The archive has no entry for the clip\'s audio file, so the clip is not imported.',
-				});
-			}
-			continue;
-		}
-		let source = sourceByPath.get(event.path);
-		const newSource = !source;
-		if (!source) {
-			source = createSource(event, info, build, options.stagedSourceIds?.get(event.path));
-			const provenance = options.sourceProvenance?.get(event.path);
-			if (provenance) source.provenance = provenance;
-		}
-		const clip = createClip(event, info, source, build);
-		if (!clip) continue;
-		if (newSource) {
-			sourceByPath.set(event.path, source);
-			sources.push(source);
-			media.push({ path: event.path, sourceId: String(source.id) });
-			reportImportedSource(event, info, String(source.id), build);
-		}
-		const track = trackForEvent(event, build, document);
-		track.clipIds.push(String(clip.id));
-		clips.push(clip);
-		// The regular native width is the maximum physical source width, as in audioTrackChannelCount.
-		trackWidths.set(track.id, Math.max(trackWidths.get(track.id) ?? 0, info.channelCount));
-	}
+	const { sources, clips, media, trackWidths, disabledClips } = buildDawprojectAudio(flattened.audio, options, build, document);
 	const midiSources = appendDawprojectMidi(flattened.midi, build, document, sources, clips, trackWidths);
 	reportTrackChannelWidths(document.tracks, build, trackWidths);
 	appendDawprojectDevices(document, build, options.deviceStates);
@@ -260,6 +209,119 @@ function chooseSampleRate(options: DawprojectImportOptions): number {
 		}
 	}
 	return chosen;
+}
+
+function buildDawprojectAudio(
+	events: readonly DawprojectAudioEvent[], options: DawprojectImportOptions, build: Build, document: DawprojectDocument,
+) {
+	const { draft } = build;
+	const sources: DataRecord[] = [];
+	const clips: DataRecord[] = [];
+	const media: DawprojectImportMediaBinding[] = [];
+	const offline = collectOfflineAudio(events, options);
+	const sourceByPath = new Map<string, DataRecord>();
+	const trackWidths = new Map<string, number>();
+	let disabledClips = 0;
+	for (const event of events) {
+		if (!event.enabled) {
+			disabledClips += 1;
+			continue;
+		}
+		const pathKey = audioPathKey(event);
+		const decoded = decodedAudio(event, options);
+		const unavailable = offline.get(pathKey);
+		const info = decoded ?? offlineGeometry(unavailable, build.sampleRate);
+		if (!info) continue;
+		let source = sourceByPath.get(pathKey);
+		const newSource = !source;
+		if (!source) {
+			source = createSource(event, info, build, decoded ? options.stagedSourceIds?.get(event.path) : undefined);
+			if (decoded) {
+				const provenance = options.sourceProvenance?.get(event.path);
+				if (provenance) source.provenance = provenance;
+			} else {
+				source.opaqueExtensions = { 'soundscaper.interchange': {
+					format: DAWPROJECT_DELIVERY_FORMAT, path: event.path, external: event.external, offline: true,
+				} };
+			}
+		}
+		const clip = createClip(event, info, source, build);
+		if (!clip) continue;
+		if (newSource) {
+			sourceByPath.set(pathKey, source);
+			sources.push(source);
+			if (decoded) {
+				media.push({ path: event.path, sourceId: String(source.id) });
+				reportImportedSource(event, info, String(source.id), build);
+			}
+		}
+		const track = trackForEvent(event, build, document);
+		track.clipIds.push(String(clip.id));
+		clips.push(clip);
+		// The regular native width is the maximum physical source width, as in audioTrackChannelCount.
+		trackWidths.set(track.id, Math.max(trackWidths.get(track.id) ?? 0, info.channelCount));
+	}
+	for (const [pathKey, { path, external }] of offline) {
+		const undecodable = !external && options.media.has(path);
+		const reason = external ? 'The project references audio outside the archive.'
+			: undecodable ? 'The archive audio could not be decoded.' : 'The referenced audio is unavailable in the archive.';
+		addDeliveryReportItem(draft, {
+			code: undecodable ? 'dawproject.media-undecodable' : 'dawproject.media-missing',
+			disposition: 'missing', severity: 'warning', scope: { kind: 'media', id: path }, data: { path, external },
+			message: sourceByPath.has(pathKey) ? `${reason} The timeline retains an offline source.` : reason,
+		});
+	}
+	return { sources, clips, media, trackWidths, disabledClips };
+}
+
+interface OfflineAudio {
+	readonly path: string;
+	readonly external: boolean;
+	authoredSeconds: number | null;
+	referencedSeconds: number;
+	sampleRate: number | null;
+	channelCount: number | null;
+}
+
+function audioPathKey({ path, external }: DawprojectAudioEvent): string {
+	return `${external ? 'external' : 'archive'}:${path}`;
+}
+
+function decodedAudio(event: DawprojectAudioEvent, options: DawprojectImportOptions) {
+	return event.external ? null : options.media.get(event.path);
+}
+
+function collectOfflineAudio(events: readonly DawprojectAudioEvent[], options: DawprojectImportOptions): Map<string, OfflineAudio> {
+	const offline = new Map<string, OfflineAudio>();
+	for (const event of events) {
+		if (!event.enabled || decodedAudio(event, options)) continue;
+		const key = audioPathKey(event);
+		let info = offline.get(key);
+		if (!info) {
+			info = { path: event.path, external: event.external, authoredSeconds: null, referencedSeconds: 0, sampleRate: null, channelCount: null };
+			offline.set(key, info);
+		}
+		const { fileSampleRate, fileChannels, fileDurationSeconds } = event;
+		if (isAudioEditorProjectSampleRate(fileSampleRate)) info.sampleRate ??= fileSampleRate;
+		if (fileChannels !== null && fileChannels >= 1 && fileChannels <= 64) info.channelCount ??= fileChannels;
+		if (fileDurationSeconds !== null && fileDurationSeconds > 0) {
+			info.authoredSeconds = Math.max(info.authoredSeconds ?? 0, fileDurationSeconds);
+		}
+		const end = event.sourceOffsetSeconds + event.contentSpanSeconds;
+		if (Number.isFinite(end) && event.contentSpanSeconds > 0) info.referencedSeconds = Math.max(info.referencedSeconds, end);
+	}
+	return offline;
+}
+
+function offlineGeometry(info: OfflineAudio | undefined, projectRate: number): DawprojectDecodedMediaInfo | null {
+	if (!info) return null;
+	const sampleRate = info.sampleRate ?? projectRate;
+	const authoredFrames = Math.round((info.authoredSeconds ?? 0) * sampleRate);
+	// An extent inferred from cuts must include the last cut after rounding both endpoints.
+	const referencedFrames = Math.ceil(info.referencedSeconds * sampleRate) + 1;
+	const frameCount = authoredFrames > 0 && Number.isSafeInteger(authoredFrames) ? authoredFrames : referencedFrames;
+	if (!Number.isSafeInteger(frameCount)) return null;
+	return { sampleRate, channelCount: info.channelCount ?? 2, frameCount };
 }
 
 function createSource(event: DawprojectAudioEvent, info: DawprojectDecodedMediaInfo, build: Build, stagedId?: string): DataRecord {
@@ -424,27 +486,6 @@ function createMarkers(markers: readonly DawprojectMarkerEvent[], build: Build):
 		});
 	}
 	return annotations;
-}
-
-/** Regular native strip widths come from their sources, not a separately authored mixer width. */
-function reportTrackChannelWidths(
-	tracks: readonly DawprojectTrack[], build: Build, trackWidths: ReadonlyMap<string, number>,
-): void {
-	for (const declared of tracks) {
-		reportTrackChannelWidths(declared.children, build, trackWidths);
-		// Folder and bus widths retain their existing routing conversion policy.
-		if (declared.id === null || build.folderByDawId.has(declared.id)) continue;
-		const imported = build.trackByDawId.get(declared.id);
-		const declaredChannels = declared.channel?.audioChannels;
-		if (!imported?.clipIds.length || declaredChannels == null || declaredChannels < 1) continue;
-		const importedChannels = trackWidths.get(imported.id);
-		if (importedChannels === undefined || declaredChannels === importedChannels) continue;
-		addDeliveryReportItem(build.draft, {
-			code: 'dawproject.track-channel-width-converted', disposition: 'converted', severity: 'warning',
-			scope: { kind: 'track', id: imported.id }, data: { declaredChannels, importedChannels },
-			message: `Track "${imported.name}" declares a channel count of ${String(declaredChannels)}, but the imported count is ${String(importedChannels)}, derived from its retained audio sources. The authored mixer-channel width is not preserved.`,
-		});
-	}
 }
 
 function reportOmissions(

@@ -16,13 +16,20 @@ import type { VideoDerivativeInput } from '../../storage/video-derivative-reposi
 
 /** Missing-source checks need only timeline references and source kinds. */
 export interface TimelineSourceInventory {
-	readonly sources: readonly Readonly<{ id: string; kind?: unknown }>[];
+	readonly sources: readonly Readonly<{ id: string; kind?: unknown; opaqueExtensions?: unknown }>[];
 	readonly clips: readonly Readonly<{ sourceId: string; kind?: unknown }>[];
+}
+
+export interface MissingTimelineSourceOptions {
+	readonly audioOnly?: boolean;
+	readonly excludedSourceIds?: ReadonlySet<string>;
+	readonly allowOfflineAudio?: boolean;
 }
 
 export interface ProjectVisualSource {
 	readonly id: string;
 	readonly kind?: string;
+	readonly opaqueExtensions?: unknown;
 	readonly storageKey?: string;
 	readonly frameCount?: number;
 	readonly channelCount?: number;
@@ -209,7 +216,7 @@ export interface ProjectVisualService {
 	allProjectClips(project?: ProjectVisualProject | null): readonly ProjectVisualClip[];
 	hasMissingTimelineSources(
 		project?: TimelineSourceInventory | null,
-		options?: Readonly<{ audioOnly?: boolean; excludedSourceIds?: ReadonlySet<string> }>,
+		options?: MissingTimelineSourceOptions,
 	): boolean;
 	getVisibleClips(options?: Readonly<{
 		startFrame?: number;

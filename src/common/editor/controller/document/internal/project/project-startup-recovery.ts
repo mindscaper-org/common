@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { offerProjectOpenRecovery, withProjectOpenRecovery, type ProjectOpenRecoveryRuntime } from '../../project-open-recovery.ts';
+import type { ProjectVisualService } from '../../project-visual-types.ts';
 
 interface StartupProjectRuntime<Project> extends ProjectOpenRecoveryRuntime {
 	readonly store: { loadProject(id: string, options: { signal: AbortSignal }): Promise<Project | null> };
@@ -8,7 +9,7 @@ interface StartupProjectRuntime<Project> extends ProjectOpenRecoveryRuntime {
 	openProject(project: Project): Promise<unknown>;
 	newProject(options?: { skipFlush?: boolean }): Promise<unknown>;
 	isDisposedError(error: unknown): boolean;
-	hasMissingTimelineSources?(): boolean;
+	hasMissingTimelineSources?: ProjectVisualService['hasMissingTimelineSources'];
 }
 
 class MissingStartupProjectError extends Error {
@@ -28,7 +29,7 @@ export async function openStartupProject<Project>(
 			: null;
 		if (saved) {
 			await guard(runtime.openProject(saved));
-			if (runtime.hasMissingTimelineSources?.()) throw new Error('The opened project contains missing or unreadable media.');
+			if (runtime.hasMissingTimelineSources?.(undefined, { allowOfflineAudio: true })) throw new Error('The opened project contains missing or unreadable media.');
 		}
 		else {
 			if (projectId && runtime.onProjectOpenFailure) {

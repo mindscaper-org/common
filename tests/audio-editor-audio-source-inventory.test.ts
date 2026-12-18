@@ -98,3 +98,19 @@ test('audio-only missing-source checks exclude images and preserve legacy audio'
 		assert.equal(service.hasMissingTimelineSources(inventory, { audioOnly: true }), kind === 'audio' || kind === undefined);
 	}
 });
+
+test('opening a working project can tolerate its declared offline audio while delivery still checks it', () => {
+	const service = createProjectVisualService({
+		getProject: () => null, captureProject: id => id, assertProject() {},
+		missingSourceIds: new Set(['offline', 'missing']), sourceBuffers: new Map(), sourcePeaks: new Map(), waveformPcmWindows: new Map(),
+		store: { loadMediaAsset: async () => null, listVideoDerivatives: async () => [], loadVideoDerivative: async () => null },
+		projectDurationFrames: () => 0, url: { createObjectURL: () => null, revokeObjectURL() {} },
+	});
+	const offline = { id: 'offline', kind: 'audio', opaqueExtensions: { 'soundscaper.interchange': { format: 'dawproject', offline: true } } };
+	const offlineOnly = { sources: [offline], clips: [{ sourceId: offline.id }] };
+	assert.equal(service.hasMissingTimelineSources(offlineOnly), true);
+	assert.equal(service.hasMissingTimelineSources(offlineOnly, { allowOfflineAudio: true }), false);
+	assert.equal(service.hasMissingTimelineSources({
+		sources: [offline, { id: 'missing', kind: 'audio' }], clips: [...offlineOnly.clips, { sourceId: 'missing' }],
+	}, { allowOfflineAudio: true }), true);
+});

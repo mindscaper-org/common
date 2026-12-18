@@ -307,7 +307,7 @@ test('a compressed decoder failure aborts partial staging and reports undecodabl
 	const result = await createNativeProjectService(fixture.runtime).openDawproject(archive as Blob & { name: string });
 	assert.ok(result);
 	assert.deepEqual(events, ['write', 'abort', 'dispose']);
-	assert.equal(result.project.sources.length, 0);
+	assert.equal(result.project.clips.length, 1);
 	assert.ok((result.report as { items: { code: string }[] }).items.some((item) => item.code === 'dawproject.media-undecodable'));
 });
 
@@ -342,7 +342,7 @@ test('a compressed staging write failure aborts import instead of reporting an o
 	assert.deepEqual(fixture.switched, []);
 });
 
-test('an archive whose audio cannot be decoded imports the structure and reports the media', async () => {
+test('undecodable DAWproject media keeps the authored edit without writing audio', async () => {
 	const archive = await writeDawprojectArchive({
 		projectXml: PROJECT_XML, metadataXml: '',
 		files: [{ path: 'audio/take.wav', blob: new Blob(['not audio at all']) }],
@@ -356,8 +356,12 @@ test('an archive whose audio cannot be decoded imports the structure and reports
 	});
 	const service = createNativeProjectService(fixture.runtime);
 	const result = await service.openDawproject(archive as Blob & { name: string });
-	assert.equal(written.length, 0);
-	assert.equal((result?.project as unknown as { clips: unknown[] }).clips.length, 0);
+	assert.ok(result);
+	const clip = result.project.clips[0];
+	const source = result.project.sources[0];
+	assert.ok(clip && source && 'sourceId' in clip && 'frameCount' in source);
+	assert.deepEqual([clip.sourceId, clip.timelineStartFrame, clip.durationFrames, source.frameCount], [source.id, SAMPLE_RATE / 2, 480, FRAMES]);
+	assert.deepEqual(written, []);
 	const report = (fixture.state as { deliveryReport?: unknown }).deliveryReport as { items: { code: string }[] };
 	assert.ok(report.items.some((item) => item.code === 'dawproject.media-undecodable'));
 });
@@ -370,14 +374,17 @@ test('DAWproject imports the rest of the session when a media path is case-ambig
 		files: ['Audio/take.wav', 'audio/Take.wav', 'audio/room.wav', 'Audio/Room.wav'].map(path => ({ path, blob: wavBlob() })),
 	});
 	const { written, store } = writerCapture();
-	const fixture = createFixture({ store });
+	let nextId = 0;
+	const fixture = createFixture({ store, createStableId: prefix => `${prefix}-${++nextId}` });
 	const result = await createNativeProjectService(fixture.runtime).openDawproject(new File([archive], 'Ambiguous.dawproject'));
 	assert.ok(result);
 	assert.equal(written.length, 1);
-	assert.equal(result.project.clips.length, 1);
-	const clip = result.project.clips[0];
-	assert.ok(clip && 'timelineStartFrame' in clip);
-	assert.equal(clip.timelineStartFrame, SAMPLE_RATE);
+	assert.equal(result.project.clips.length, 2);
+	const [offline, decoded] = result.project.clips;
+	assert.ok(offline && decoded && 'sourceId' in offline && 'sourceId' in decoded);
+	assert.deepEqual([offline.timelineStartFrame, decoded.timelineStartFrame], [SAMPLE_RATE / 2, SAMPLE_RATE]);
+	assert.equal(written[0]?.sourceId, decoded.sourceId);
+	assert.notEqual(offline.sourceId, decoded.sourceId);
 	const report = result.report as { items: { code: string; data?: unknown }[] };
 	assert.deepEqual(report.items.find(item => item.code === 'dawproject.media-missing')?.data, { path: 'audio/take.wav', external: false });
 });

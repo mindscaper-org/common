@@ -138,7 +138,7 @@ export interface ProjectBootstrapServiceRuntime<
 	readonly publishProjectState: () => void;
 	readonly saveNow: () => PromiseLike<unknown> | unknown;
 	readonly refreshStorageUsage: () => PromiseLike<unknown> | unknown;
-	readonly hasMissingTimelineSources: () => boolean;
+	readonly hasMissingTimelineSources: import('../../project-visual-types.ts').ProjectVisualService['hasMissingTimelineSources'];
 	readonly setStatus: (message: string, state: 'error' | 'success', localization?: import('../../../../../i18n/presentation-message.ts').LocalizedPresentationMessage) => void;
 	readonly handleError: (error: unknown) => void;
 	readonly isDisposed: () => boolean;
@@ -337,7 +337,7 @@ export function createProjectBootstrapService<
 		));
 		await guard(runtime.refreshStorageUsage());
 		if (recovering) setLocalizedStatus(runtime.setStatus, runtime.copy, 'projectStartupRecoveryNeeded', undefined, 'error');
-		else if (runtime.hasMissingTimelineSources()) setLocalizedStatus(runtime.setStatus, runtime.copy, "missingSourcesBlocked", undefined, 'error');
+		else if (runtime.hasMissingTimelineSources(undefined, { allowOfflineAudio: true })) setLocalizedStatus(runtime.setStatus, runtime.copy, "missingSourcesBlocked", undefined, 'error');
 		else if (!runtime.state.readOnly && !runtime.state.takeCycleRecovery
 			&& !runtime.state.takeCycleRecoveryInspecting) setLocalizedStatus(runtime.setStatus, runtime.copy, "ready", undefined, 'success');
 	}

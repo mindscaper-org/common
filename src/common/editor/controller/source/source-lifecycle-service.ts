@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isOfflineInterchangeAudioSource } from '../../audio-media-kind.ts';
 import { raceAbortableRead } from '../../../foundation/abort-race.ts';
 import { isGeneratedMidiSource } from '../../storage/midi-source.ts';
 import { loadOptionalWaveformPeaks, saveOptionalWaveformPeaks } from './internal/optional-waveform-cache.ts';
@@ -178,6 +179,10 @@ export function createSourceLifecycleService<
 				);
 				throwIfSourceLoadAborted(options.signal);
 				if (required) assertRequiredSourceMetadata(source, metadata);
+				if (metadata == null && isOfflineInterchangeAudioSource(source)) {
+					state.missingSourceIds.add(source.id);
+					continue;
+				}
 				if (isGeneratedMidiSource(metadata)) {
 					if (!registerStoredChunkProvider(source, metadata)) throw new Error(`MIDI source ${source.id} has no playable chunk provider.`);
 					sourceBuffers.delete(source.id);

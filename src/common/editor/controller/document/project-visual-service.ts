@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { isAudioMediaKind } from '../../audio-media-kind.ts';
+import { isAudioMediaKind, isOfflineInterchangeAudioSource } from '../../audio-media-kind.ts';
 import { hasProjectBinMediaAuthority } from '../../project-schema-version.ts';
 import { isMissingMediaAssetError } from '../../storage/media-asset-load-repository.ts';
 import { createProjectVisualFrequencyReaders } from './internal/project-visual-frequency-readers.ts';
@@ -16,6 +16,7 @@ import { registerVideoTimingIndex, unregisterVideoTimingIndex } from '../../vide
 export type * from './project-visual-types.ts';
 import type {
 	ClipVisualData,
+	MissingTimelineSourceOptions,
 	TimelineSourceInventory,
 	LinkedVideoPlaybackLease,
 	ProjectVisualClip,
@@ -339,16 +340,17 @@ export function createProjectVisualService(
 
 	function hasMissingTimelineSources(
 		project: TimelineSourceInventory | null = dependencies.getProject(),
-		options: Readonly<{ audioOnly?: boolean; excludedSourceIds?: ReadonlySet<string> }> = {},
+		options: MissingTimelineSourceOptions = {},
 	): boolean {
 		if (!dependencies.missingSourceIds.size) return false;
-		const sourceById = options.audioOnly
+		const sourceById = options.audioOnly || options.allowOfflineAudio
 			? new Map((project?.sources || []).map((source) => [source.id, source]))
 			: null;
 		return (project?.clips || []).some((clip) => (
 			(!options.audioOnly || (isAudioMediaKind(clip.kind) && isAudioMediaKind(sourceById?.get(clip.sourceId)?.kind)))
 			&& !options.excludedSourceIds?.has(clip.sourceId)
 			&& dependencies.missingSourceIds.has(clip.sourceId)
+			&& (!options.allowOfflineAudio || !isOfflineInterchangeAudioSource(sourceById?.get(clip.sourceId)))
 			&& videoVisuals.get(clip.sourceId)?.visual.mediaKind !== 'composition'
 		));
 	}

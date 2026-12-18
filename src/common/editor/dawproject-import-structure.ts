@@ -355,3 +355,24 @@ function panOf(parameter: Readonly<{ value: number | null; unit: string | null }
 	if (!parameter || parameter.value === null) return 0;
 	return parameterToPan(parameter.value, parameter.unit) ?? 0;
 }
+
+/** Regular native strip widths come from their sources, not a separately authored mixer width. */
+export function reportTrackChannelWidths(
+	tracks: readonly DawprojectTrack[], build: Build, trackWidths: ReadonlyMap<string, number>,
+): void {
+	for (const declared of tracks) {
+		reportTrackChannelWidths(declared.children, build, trackWidths);
+		// Folder and bus widths retain their existing routing conversion policy.
+		if (declared.id === null || build.folderByDawId.has(declared.id)) continue;
+		const imported = build.trackByDawId.get(declared.id);
+		const declaredChannels = declared.channel?.audioChannels;
+		if (!imported?.clipIds.length || declaredChannels == null || declaredChannels < 1) continue;
+		const importedChannels = trackWidths.get(imported.id);
+		if (importedChannels === undefined || declaredChannels === importedChannels) continue;
+		addDeliveryReportItem(build.draft, {
+			code: 'dawproject.track-channel-width-converted', disposition: 'converted', severity: 'warning',
+			scope: { kind: 'track', id: imported.id }, data: { declaredChannels, importedChannels },
+			message: `Track "${imported.name}" declares a channel count of ${String(declaredChannels)}, but the imported count is ${String(importedChannels)}, derived from its retained audio sources. The authored mixer-channel width is not preserved.`,
+		});
+	}
+}
