@@ -6,9 +6,8 @@ import { readSchemaObjects, validateAup4References, validatePinnedColumns, valid
 import { AUP4_HISTORY_DEPTH, Aup4Error, addAup4CompatibilityItem, createAup4CompatibilityReport, inspectAup4Header, readAup4ProjectSummary, validateAup4SchemaObjects } from './aup4-profile.js';
 import { sanitizeAup4Document } from './aup4-sanitization.js';
 import { inspectRecoverableAudacityBlock, type RecoveredAudacityBlock } from './audacity-project-recovery-audio.ts';
+import { resolveAudacityRecoverySpans, type AudacityRecoveryNode as XmlNode } from './audacity-recovery-spans.ts';
 
-interface XmlEntry { kind: string; name?: string; type?: string; value?: unknown; node?: XmlNode }
-interface XmlNode { name: string; content: XmlEntry[] }
 interface Adapter {
 	exec(sql: string): unknown;
 	rows(sql: string): unknown[][];
@@ -109,6 +108,18 @@ function recoverDocument(database: unknown,
 	const document = sanitized.document;
 	const root = document.root as XmlNode;
 	const audio = new Map<number, RecoveredAudacityBlock>();
+	const readBlock = (blockId: number): RecoveredAudacityBlock | undefined => {
+		if (blockId <= 0) return undefined;
+		const block = audio.get(blockId) ?? overrides.get(blockId) ?? inspectRecoverableAudacityBlock(database, blockId) ?? undefined;
+		if (block) audio.set(blockId, block);
+		return block;
+	};
+	const storedSamples = (blockId: number): number | undefined => {
+		if (context.sqliteIssue) return undefined;
+		const block = readBlock(blockId);
+		if (!block || block.byteLength % (block.sampleFormat >>> 16)) return undefined;
+		return block.usableFrames || undefined;
+	};
 	const report = createAup4CompatibilityReport('open', { discardedCloudMetadata: sanitized.report }) as {
 		items: RecoveryItem[]; [key: string]: unknown;
 	};
@@ -129,27 +140,15 @@ function recoverDocument(database: unknown,
 		for (const [clipIndex, clip] of children(track, 'waveclip').entries()) {
 			try {
 				for (const sequence of children(clip, 'sequence')) {
-					const frames = integer(attribute(sequence, 'numsamples', 0), 0);
 					const blocks = children(sequence, 'waveblock');
-					if (frames > 0 && !blocks.length) throw new Error('Sequence has no sample-block references.');
-					let expectedStart = 0;
-					for (const [index, block] of blocks.entries()) {
-						if (++references > 1_000_000) throw new Aup4Error('Too many Audacity recovery block references.', 'REFERENCE_LIMIT');
-						const authoredStart = attribute(block, 'start', null);
-						const start = integer(authoredStart ?? expectedStart, 0);
-						const blockId = integer(attribute(block, 'blockid', 0), Number.MIN_SAFE_INTEGER);
-						const next = blocks[index + 1];
-						const nextStart = next ? attribute(next, 'start', null) : frames;
-						const end = nextStart === null ? start + integer(attribute(block, 'length', -blockId), 1) : integer(nextStart, 0);
-						if (start !== expectedStart || end <= start || end > frames) throw new Error('Block positions cannot reconstruct the original clip duration.');
-						expectedStart = end;
-						const count = end - start;
-						if (authoredStart === null) setAttribute(block, 'start', start);
+					references += blocks.length;
+					if (references > 1_000_000) throw new Aup4Error('Too many Audacity recovery block references.', 'REFERENCE_LIMIT');
+					const spans = resolveAudacityRecoverySpans(blocks, Number(attribute(sequence, 'numsamples', 0)), storedSamples);
+					for (const { block, blockId, start, samples: count } of spans) {
+						if (attribute(block, 'start', null) === null) setAttribute(block, 'start', start);
 						setAttribute(block, 'length', count);
 						if (blockId === -count) continue;
-						let recovered = audio.get(blockId);
-						if (!recovered && blockId > 0) recovered = overrides.get(blockId) ?? inspectRecoverableAudacityBlock(database, blockId) ?? undefined;
-						if (recovered) audio.set(blockId, recovered);
+						const recovered = readBlock(blockId);
 						const missingFrames = recovered ? Math.max(0, count - recovered.usableFrames)
 							+ recovered.unreadableRanges.reduce((sum, range) => sum + Math.max(0, Math.min(count, range.end) - range.start), 0)
 							+ recovered.nonFiniteSamples : count;
@@ -182,11 +181,6 @@ function setAttribute(node: XmlNode, name: string, value: number): void {
 	const entry = node.content.filter((item) => item.kind === 'attribute' && item.name === name).at(-1);
 	if (entry) { entry.value = value; entry.type = 'long-long'; }
 	else node.content.unshift({ kind: 'attribute', name, type: 'long-long', value });
-}
-function integer(value: unknown, minimum: number): number {
-	const result = Number(value);
-	if (!Number.isSafeInteger(result) || result < minimum) throw new Error('Invalid Audacity sequence length or block position.');
-	return result;
 }
 function failure(candidate: Candidate, error: unknown): Failure {
 	return { source: candidate.source, generation: candidate.generation,

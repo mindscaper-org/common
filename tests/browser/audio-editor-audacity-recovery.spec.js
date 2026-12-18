@@ -12,11 +12,11 @@ import { createAup4SampleBlock } from '../../src/common/editor/aup4-profile.js';
 import { firstSequence, projectTreeWithBlocks, projectWithBlocks } from '../helpers/aup4-database-harness.js';
 import { createAudacityDamagedOverflowFixture } from '../helpers/audacity-damaged-overflow-fixture.ts';
 
-test('recovery assesses missing audio before saving a native copy with its original document metadata', async ({ page }) => {
+test('recovery assesses missing audio at an implicit offset and preserves native document metadata', async ({ page }) => {
 	await disableNativeSavePicker(page);
 	const editor = await bootEditor(page, '/embed/en/');
 	const original = await createAup3Fixture({ autosave: true, tracks: [{ name: 'Voice', clips: [{ name: 'Take', offset: 2,
-		blocks: [{ id: 1, samples: [0.25] }, { id: 2, samples: [0.5, -0.5], missing: true }] }] }] });
+		blocks: [{ id: 1, samples: [0.25] }, { id: 2, samples: [0.5, -0.5], missing: true, omitStart: true }] }] }] });
 	await chooseNestedCommandAction(page, editor, 'File', ['Project management', 'Recover Audacity project']);
 	const dialog = page.getByRole('dialog', { name: 'Recover Audacity project', exact: true });
 	await dialog.locator('input[type="file"]').setInputFiles({ name: 'broken.aup3', mimeType: 'application/x-audacity-project', buffer: Buffer.from(original) });
@@ -35,8 +35,10 @@ test('recovery assesses missing audio before saving a native copy with its origi
 		expect(repaired.exec('SELECT dict, doc FROM project')[0].values).toEqual(source.exec('SELECT dict, doc FROM project')[0].values);
 		expect(repaired.exec('SELECT dict FROM autosave')[0].values).toEqual(source.exec('SELECT dict FROM autosave')[0].values);
 		const [[dictionary, document]] = repaired.exec('SELECT dict, doc FROM autosave')[0].values;
-		const blocks = decodeAudacityBinaryXml(dictionary, document).documentTokens.filter(token => token.name === 'blockid');
+		const tokens = decodeAudacityBinaryXml(dictionary, document).documentTokens;
+		const blocks = tokens.filter(token => token.name === 'blockid');
 		expect(blocks.map(token => token.value)).toEqual([1, -2]);
+		expect(tokens.filter(token => token.name === 'start').map(token => token.value)).toEqual([0]);
 	} finally { source.close(); repaired.close(); }
 	await expect(dialog).toBeHidden();
 });
@@ -151,15 +153,16 @@ test('File Open keeps an Audacity project editable after its temporary OPFS writ
 	await expect(editor.locator('[data-save-state]')).toHaveAttribute('data-state', 'saved');
 });
 
-test('File Open recovers missing AUP3 audio as timed silence and exports an editable repaired copy', async ({ page }) => {
+test('File Open recovers missing AUP3 audio at implicit offsets and exports an editable repaired copy', async ({ page }) => {
 	test.setTimeout(90_000);
 	await disableNativeSavePicker(page);
 	await observeWorkerRecovery(page);
 	const errors = collectClientErrors(page);
 	const editor = await bootEditor(page, '/embed/en/');
 	const bytes = await createAup3Fixture({ tracks: [{ name: 'Recoverable recording', clips: [{ offset: 2,
-		blocks: [{ id: 1, samples: [0.25, -0.5] }, { id: 2, samples: [0.75, 0.5, 0.25], missing: true },
-			{ id: 3, samples: [-0.25] }] }] }] });
+		blocks: [{ id: 1, samples: [0.25, -0.5], omitStart: true },
+			{ id: 2, samples: [0.75, 0.5, 0.25], missing: true, omitStart: true },
+			{ id: 3, samples: [-0.25], omitStart: true }] }] }] });
 	await openThroughMenu(page, editor, 'missing-block.aup3', bytes);
 	await expect(editor.locator('[data-status]')).toContainText('Audacity project opened', { timeout: 30_000 });
 	await expect(editor).toHaveAttribute('data-clip-count', '1');

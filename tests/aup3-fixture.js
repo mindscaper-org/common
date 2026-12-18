@@ -93,7 +93,7 @@ export function createAup3ProjectData(options = {}) {
 				const samples = Array.from(configured.samples || []);
 				const length = id <= 0 ? -id : samples.length;
 				const node = xmlNode('waveblock', {
-					start: configured.start ?? cumulative,
+					...(configured.omitStart === true ? {} : { start: configured.start ?? cumulative }),
 					blockid: id,
 				});
 				if (id > 0) sampleBlocks.push({

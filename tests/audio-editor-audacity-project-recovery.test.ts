@@ -108,10 +108,10 @@ test('recovery rejects future profiles instead of downgrading to a readable olde
 	} finally { database.close(); }
 });
 
-test('missing AUP3 blocks become exactly timed silence while adjacent audio and clip placement survive', async () => {
+for (const omitStart of [false, true]) test(`missing AUP3 blocks become exactly timed silence with ${omitStart ? 'implicit' : 'explicit'} starts`, async () => {
 	const bytes = await createAup3Fixture({ SQL, tracks: [{ name: 'Damaged recording', clips: [{ offset: 2,
-		blocks: [{ id: 1, samples: [0.25, -0.5] }, { id: 2, samples: [0.75, 0.5, 0.25], missing: true },
-			{ id: 3, samples: [-0.25] }] }] }] });
+		blocks: [{ id: 1, samples: [0.25, -0.5], omitStart }, { id: 2, samples: [0.75, 0.5, 0.25], missing: true, omitStart },
+			{ id: 3, samples: [-0.25], omitStart }] }] }] });
 	const database = new SQL.Database(bytes);
 	try {
 		const before = database.export();

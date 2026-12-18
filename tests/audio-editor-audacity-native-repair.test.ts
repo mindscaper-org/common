@@ -4,11 +4,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { repairAudacityNativeCopy } from '../src/common/editor/audacity-native-repair.ts';
 import { inspectAudacityRecovery } from '../src/common/editor/audacity-recovery-inspection.ts';
-import { decodeAudacityBinaryXml } from '../src/common/editor/audacity-binary-xml.js';
+import { audacityXmlChildren, decodeAudacityBinaryXml, encodeAudacityBinaryXml } from '../src/common/editor/audacity-binary-xml.js';
 import { createAup3Fixture } from './aup3-fixture.js';
-import { SQL } from './helpers/aup4-database-harness.js';
-import { projectWithBlocks } from './helpers/aup4-database-harness.js';
-import { initializeAup4Database, writeAup4Document } from '../src/common/editor/aup4-database.js';
+import { firstSequence, projectTreeWithBlocks, projectWithBlocks, SQL } from './helpers/aup4-database-harness.js';
+import { initializeAup4Database, insertAup4SampleBlock, writeAup4Document } from '../src/common/editor/aup4-database.js';
+import { createAup4SampleBlock } from '../src/common/editor/aup4-profile.js';
 
 test('inspection reports named missing ranges before repair without changing the database', async () => {
 	const db = new SQL.Database(await createAup3Fixture({ tracks: [{ name: 'Voice', clips: [{ name: 'Take', offset: 2,
@@ -89,5 +89,53 @@ test('shared missing blocks are reported at every clip and patched with each ref
 		const row = db.exec('SELECT dict, doc FROM project')[0]!.values[0]!;
 		const tokens = decodeAudacityBinaryXml(row[0], row[1]).documentTokens as Array<{ name?: string; value?: unknown }>;
 		assert.deepEqual(tokens.filter(token => token.name === 'blockid').map(token => token.value), [-2, -3]);
+	} finally { db.close(); }
+});
+
+test('native repair infers one missing span between implicit offsets and patches only its block ID', () => {
+	const db = new SQL.Database();
+	try {
+		initializeAup4Database(db);
+		const first = insertAup4SampleBlock(db, createAup4SampleBlock(Float32Array.of(0.25, -0.5)));
+		const last = insertAup4SampleBlock(db, createAup4SampleBlock(Float32Array.of(0.75)));
+		const tree = projectTreeWithBlocks([
+			{ blockId: first, start: 0, sampleCount: 2 },
+			{ blockId: 99, start: 2, sampleCount: 3 },
+			{ blockId: last, start: 5, sampleCount: 1 },
+		]);
+		for (const block of audacityXmlChildren(firstSequence(tree), 'waveblock')) {
+			block.content = block.content.filter((entry: { name?: string }) => entry.name !== 'start' && entry.name !== 'length');
+		}
+		writeAup4Document(db, encodeAudacityBinaryXml(tree), { autosave: false });
+		const before = db.export();
+		const report = inspectAudacityRecovery(db);
+		assert.ok(report.canRepair);
+		assert.deepEqual(report.missing.map(item => [item.blockId, item.startSeconds, item.endSeconds]), [[99, 2 / 44100, 5 / 44100]]);
+		assert.deepEqual(db.export(), before);
+		const original = db.exec('SELECT dict, doc FROM project')[0]!.values[0]!;
+		const blocks = db.exec('SELECT blockid, samples FROM sampleblocks ORDER BY blockid')[0]!.values;
+		assert.equal(repairAudacityNativeCopy(db).repairedReferences, 1);
+		const repaired = db.exec('SELECT dict, doc FROM project')[0]!.values[0]!;
+		const expected = (original[1] as Uint8Array).slice();
+		new DataView(expected.buffer).setBigInt64(report.missing[0]!.valueOffset, -3n, true);
+		assert.deepEqual(repaired, [original[0], expected]);
+		assert.deepEqual(db.exec('SELECT blockid, samples FROM sampleblocks ORDER BY blockid')[0]!.values, blocks);
+		assert.ok(inspectAudacityRecovery(db).documents.find(item => item.source === 'project')?.readable);
+	} finally { db.close(); }
+});
+
+test('native repair leaves ambiguous implicit offsets alone when two block lengths are unknown', () => {
+	const db = new SQL.Database();
+	try {
+		initializeAup4Database(db);
+		const tree = projectTreeWithBlocks([{ blockId: 91, start: 0, sampleCount: 2 }, { blockId: 92, start: 2, sampleCount: 3 }]);
+		for (const block of audacityXmlChildren(firstSequence(tree), 'waveblock')) {
+			block.content = block.content.filter((entry: { name?: string }) => entry.name !== 'start' && entry.name !== 'length');
+		}
+		writeAup4Document(db, encodeAudacityBinaryXml(tree), { autosave: false });
+		const before = db.export();
+		assert.equal(inspectAudacityRecovery(db).canRepair, false);
+		assert.throws(() => repairAudacityNativeCopy(db));
+		assert.deepEqual(db.export(), before);
 	} finally { db.close(); }
 });

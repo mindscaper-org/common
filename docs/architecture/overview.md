@@ -366,7 +366,8 @@ audio. Damaged waveform summaries and cut lines are excluded from this choice.
 When the sequence establishes an exact span for an invalid silent-block ID,
 editing recovery fills that span with silence and preserves neighbouring audio.
 Editing import and recovery reuse block starts established by sequence validation
-when the native document omits them.
+when the native document omits them. Authored offsets and exact PCM lengths can
+also bound an omitted offset when they determine one unique missing span.
 Legacy AUP linked channels retain separate mono tracks when their sample clocks,
 clip timing, source ranges, or envelopes differ. The layout is selected before
 PCM admission so only a merged stereo track is charged for its silent padding.
@@ -376,7 +377,8 @@ integrity, referenced and unreferenced blocks, and named missing audio ranges
 before importing. Its separate native-copy action is restricted to missing
 blocks in an otherwise readable active document and intact database. It patches
 only those block-ID bytes, retains the native dictionary and unrelated rows,
-and verifies the private copy before publication. Editing-copy recovery remains
+and verifies the private copy before publication. The assessment uses the same
+implicit span reconstruction as editing recovery. Editing-copy recovery remains
 available for damage outside that narrower repair. Unsaved `.aup4unsaved`
 projects are admitted and produce `.aup4` native copies in a separate save
 destination.

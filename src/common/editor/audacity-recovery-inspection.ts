@@ -2,10 +2,11 @@
 
 import { decodeAudacityBinaryXml, audacityXmlAttribute, audacityXmlChildren } from './audacity-binary-xml.js';
 import { createAup4DatabaseAdapter } from './aup4-database-sql.js';
-import { validateAup4References } from './aup4-database-validation.js';
+import { SAMPLE_BYTES, validateAup4References } from './aup4-database-validation.js';
 import { recoverAudacityProjectDatabase } from './audacity-project-recovery.ts';
 import { inspectRecoverableAudacityBlock } from './audacity-project-recovery-audio.ts';
 import { AUP4_HISTORY_DEPTH } from './aup4-profile-values.js';
+import { resolveAudacityRecoverySpans, type AudacityRecoveryNode as Node } from './audacity-recovery-spans.ts';
 
 export interface AudacityMissingRange {
 	readonly blockId: number; readonly samples: number; readonly track: string; readonly clip: string;
@@ -20,8 +21,6 @@ export interface AudacityRecoveryInspection {
 	readonly missing: readonly AudacityMissingRange[];
 }
 
-interface Entry { kind: string; name?: string; type?: string; value?: unknown; valueOffset?: number; node?: Node }
-interface Node { name: string; content: Entry[] }
 const attr = audacityXmlAttribute as (node: Node, name: string, fallback?: unknown) => unknown;
 const children = audacityXmlChildren as unknown as (node: Node, name: string) => Node[];
 
@@ -31,7 +30,12 @@ export function inspectAudacityRecovery(database: unknown): AudacityRecoveryInsp
 	const sql = createAup4DatabaseAdapter(database);
 	const integrityMessages = sql.rows('PRAGMA integrity_check(100)').map((row: unknown[]) => String(row[0]));
 	const integrity = integrityMessages.length === 1 && integrityMessages[0] === 'ok' ? 'ok' : 'failed';
-	const ids = new Set<number>(sql.rows('SELECT blockid FROM sampleblocks').map((row: unknown[]) => Number(row[0])));
+	const blockFrames = new Map<number, number | undefined>();
+	for (const [id, format, bytes] of sql.rows(`SELECT blockid, sampleformat,
+		CASE WHEN typeof(samples) = 'blob' THEN length(samples) ELSE 0 END FROM sampleblocks`) as unknown[][]) {
+		const frames = Number(bytes) / SAMPLE_BYTES[Number(format) as keyof typeof SAMPLE_BYTES];
+		blockFrames.set(Number(id), Number.isSafeInteger(frames) && frames > 0 ? frames : undefined);
+	}
 	const activeDocument = Number(sql.value('SELECT count(*) FROM autosave WHERE id=1')) ? 'autosave' : 'project';
 	const referenced = new Set<number>(), missing: AudacityMissingRange[] = [], documents: Array<{ source: string; readable: boolean; missingBlocks: number }> = [];
 	let canRepair = integrity === 'ok', tracks = 0, clips = 0;
@@ -68,15 +72,12 @@ export function inspectAudacityRecovery(database: unknown): AudacityRecoveryInsp
 					if (rawTempo > 0 && tempo > 0) stretch *= rawTempo / tempo;
 					if (!Number.isFinite(offset) || !Number.isFinite(stretch) || stretch <= 0) throw new Error('Invalid clip timing.');
 					for (const sequence of children(clip, 'sequence')) {
-						const length = Number(attr(sequence, 'numsamples', 0)), blocks = children(sequence, 'waveblock');
-						if (!Number.isSafeInteger(length) || length < 0 || length > 0 && !blocks.length) throw new Error('Invalid sequence.');
-						for (const [index, block] of blocks.entries()) {
-							const start = Number(attr(block, 'start', 0)), end = index + 1 < blocks.length ? Number(attr(blocks[index + 1]!, 'start', 0)) : length;
-							const blockId = Number(attr(block, 'blockid', 0)), samples = end - start;
-							if (![start, end, blockId].every(Number.isSafeInteger) || index === 0 && start !== 0 || samples <= 0 || end > length || blockId === 0) throw new Error('Invalid block geometry.');
-							if (blockId < 0) { if (-blockId !== samples) throw new Error('Invalid silent block.'); continue; }
+						const spans = resolveAudacityRecoverySpans(children(sequence, 'waveblock'), Number(attr(sequence, 'numsamples', 0)), id => blockFrames.get(id));
+						for (const { block, blockId, start, samples } of spans) {
+							if (blockId === 0 || blockId < 0 && -blockId !== samples) throw new Error('Invalid silent block.');
+							if (blockId < 0) continue;
 							referenced.add(blockId);
-							if (ids.has(blockId)) {
+							if (blockFrames.has(blockId)) {
 								if (active) {
 									const audio = inspectRecoverableAudacityBlock(database, blockId);
 									if (!audio || audio.usableFrames < samples || audio.nonFiniteSamples || audio.unreadableRanges.length) canRepair = false;
@@ -88,7 +89,7 @@ export function inspectAudacityRecovery(database: unknown): AudacityRecoveryInsp
 							const entry = block.content.filter(item => item.kind === 'attribute' && item.name === 'blockid').at(-1);
 							if (!entry || !['int', 'long', 'long-long'].includes(entry.type ?? '') || entry.valueOffset == null || entry.type !== 'long-long' && samples > 0x7fffffff) canRepair = false;
 							missing.push({ blockId, samples, track: String(attr(track, 'name', '')), clip: String(attr(clip, 'name', '')),
-								startSeconds: offset + start * stretch / rate, endSeconds: offset + end * stretch / rate,
+								startSeconds: offset + start * stretch / rate, endSeconds: offset + (start + samples) * stretch / rate,
 								valueOffset: entry?.valueOffset ?? -1, type: entry?.type ?? '' });
 							if (entry) entry.value = -samples;
 						}
@@ -99,5 +100,5 @@ export function inspectAudacityRecovery(database: unknown): AudacityRecoveryInsp
 		}
 	}
 	return { integrity, integrityMessages, activeDocument, canRepair: canRepair && missing.length > 0, tracks, clips,
-		blockRows: ids.size, orphanBlocks: [...ids].filter(id => !referenced.has(id)).length, documents, missing };
+		blockRows: blockFrames.size, orphanBlocks: [...blockFrames.keys()].filter(id => !referenced.has(id)).length, documents, missing };
 }
