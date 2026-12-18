@@ -83,3 +83,44 @@ test('cancelling while the recovery client loads disposes it without opening the
 	await inspected;
 	assert.deepEqual(events, ['dispose']);
 });
+
+test('closing during a desktop recovery file replacement releases both reads', async () => {
+	const { files } = fixture();
+	const releasing = deferred<void>(), releasedCurrent = deferred<void>();
+	const released: string[] = [];
+	let next = 0;
+	const selection = createAudacityRecoverySelection({
+		...files,
+		chooseFiles: async () => [{ id: String(++next), name: `file-${next}.aup3` }],
+		releaseRead: async id => {
+			released.push(id);
+			if (id === '1') { releasing.resolve(undefined); await releasedCurrent.promise; }
+		},
+	});
+	assert.equal(await selection.choose(), 'file-1.aup3');
+	const replacing = assert.rejects(selection.choose(), { name: 'AbortError' });
+	await releasing.promise;
+	await selection.dispose();
+	releasedCurrent.resolve(undefined);
+	await replacing;
+	assert.deepEqual(released, ['1', '2']);
+});
+
+test('failed cleanup of the previous Audacity recovery selection also releases the new read', async () => {
+	const { files } = fixture();
+	const released: string[] = [];
+	const failure = new Error('Temporary file cleanup failed.');
+	let next = 0;
+	const selection = createAudacityRecoverySelection({
+		...files,
+		chooseFiles: async () => [{ id: String(++next), name: `file-${next}.aup3` }],
+		releaseRead: async id => {
+			released.push(id);
+			if (id === '1') throw failure;
+		},
+	});
+	assert.equal(await selection.choose(), 'file-1.aup3');
+	await assert.rejects(selection.choose(), error => error === failure);
+	await selection.dispose();
+	assert.deepEqual(released, ['1', '2']);
+});

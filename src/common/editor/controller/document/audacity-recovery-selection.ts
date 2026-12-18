@@ -64,7 +64,18 @@ export function createAudacityRecoverySelection(files: AudacityRecoveryFiles, cl
 				if (descriptors.length) throw new TypeError('Choose an Audacity project (.aup3, .aup4 or .aup4unsaved).');
 				return null;
 			}
-			await release(); selection = descriptors[0]!; return selection.name;
+			const next = descriptors[0]!;
+			try {
+				await release();
+				assertActive();
+			} catch (error) {
+				try { await files.releaseRead(next.id); }
+				catch (cleanupError) {
+					throw new AggregateError([error, cleanupError], 'Audacity recovery selection and temporary file cleanup both failed.', { cause: cleanupError });
+				}
+				throw error;
+			}
+			selection = next; return next.name;
 		},
 		async setFile(file: File): Promise<string> {
 			assertActive(); await release(); assertActive(); selection = file; return file.name;
