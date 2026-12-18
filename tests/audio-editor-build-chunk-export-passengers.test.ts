@@ -77,3 +77,7 @@ test('the detached export projection is eager, because an eagerly composed strat
 		['src/common/editor/track-folder-media-runtime.ts', 'editor-domain'],
 	] as const) assert.equal(chunkGroupForModulePath(path), owner, path);
 });
+
+test('audio export source preparation stays in the deferred execution chunk', () => {
+	assert.equal(chunkGroupForModulePath('src/common/editor/controller/export/internal/audio/audio-export-preparation.ts'), 'editor-optional-export');
+});

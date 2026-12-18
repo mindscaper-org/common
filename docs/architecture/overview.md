@@ -480,8 +480,10 @@ registry failure carries no evidence that the underlying media is missing.
 If native lookup fails while opening a linked timeline source, the current
 working copy keeps its edits and binding. A playback request retries verified
 admission for offline linked sources in the open timeline. Stopping or switching
-projects cancels pending transport recovery. Offline sources still require a
-verified read for export.
+projects cancels pending transport recovery. WAV and other audio deliveries
+retry only the sources required by the delivered projection. AUP3 and AUP4
+export retry referenced audio before asking for a destination. Both reuse the
+verified linked-source reader under their project task's cancellation scope.
 Immutable linked-media ranges retry transient transport and filesystem errors
 within cancellable deadlines; changed source identities, malformed ranges and
 digest failures remain terminal. Whole-file verification can continue while

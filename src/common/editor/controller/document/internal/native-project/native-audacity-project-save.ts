@@ -87,8 +87,7 @@ export function createNativeAudacityProjectSave(
 		if (!hasCoreEditingProjectAuthority(snapshot)) {
 			throw createLocalizedError(Error, runtime.copy, target.onlyV2Key);
 		}
-		if (runtime.hasMissingTimelineSources(snapshot, { audioOnly: true })
-			|| runtime.reportHasMissingPcm(runtime.sessionTab(snapshot.id)?.metadata?.aup4CompatibilityReport)) {
+		if (runtime.reportHasMissingPcm(runtime.sessionTab(snapshot.id)?.metadata?.aup4CompatibilityReport)) {
 			throw createLocalizedError(Error, runtime.copy, 'missingSourcesPreventSave');
 		}
 		if (runtime.state.readOnly && !options.saveCopy) {
@@ -104,6 +103,14 @@ export function createNativeAudacityProjectSave(
 		let nativeId: string | null = null;
 		let nativeCreated = false;
 		try {
+			if (runtime.hasMissingTimelineSources(snapshot, { audioOnly: true })) {
+				try { await runtime.recoverOfflineTimelineSources?.(signal, new Set(referencedAudacityAudioSources(snapshot).map(source => source.id))); }
+				catch (error) { if (isAbortError(error)) return { cancelled: true }; throw error; }
+				dependencies.assertOwnership(operation.task, operation.projectToken);
+				if (runtime.hasMissingTimelineSources(snapshot, { audioOnly: true })) {
+					throw createLocalizedError(Error, runtime.copy, 'missingSourcesPreventSave');
+				}
+			}
 			if (!options.saveFile && runtime.fileService.isDesktop && saveDestination === undefined) {
 				try {
 					saveDestination = await runtime.fileService.chooseSaveTarget({
@@ -133,11 +140,7 @@ export function createNativeAudacityProjectSave(
 			client = await dependencies.getClient();
 			dependencies.assertOwnership(operation.task, operation.projectToken);
 			nativeId = sanitizeNativeId(runtime.createStableId(target.idPrefix));
-			const referencedSourceIds = new Set(exportSnapshot.clips.filter(clip => isAudioMediaKind(clip.kind)).map(clip => clip.sourceId));
-			const referencedSources = exportSnapshot.sources.filter((source): source is NativeProjectAudioSource => (
-				isAudioMediaKind(source.kind)
-					&& referencedSourceIds.has(source.id)
-			));
+			const referencedSources = referencedAudacityAudioSources(exportSnapshot);
 			const sourceBytes = referencedSources.reduce(
 				(total, source) => total + runtime.sourcePcmBytes(source), 0,
 			);
@@ -258,6 +261,13 @@ export function createNativeAudacityProjectSave(
 	}
 
 	return Object.freeze({ saveAup3, saveAup4 });
+}
+
+function referencedAudacityAudioSources(project: NativeProjectDocument): readonly NativeProjectAudioSource[] {
+	const referenced = new Set(project.clips.filter(clip => isAudioMediaKind(clip.kind)).map(clip => clip.sourceId));
+	return project.sources.filter((source): source is NativeProjectAudioSource => (
+		isAudioMediaKind(source.kind) && referenced.has(source.id)
+	));
 }
 
 async function* readAudacitySourceAudio(

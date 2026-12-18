@@ -1,9 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
+import { writeFile } from 'node:fs/promises';
+import { DatabaseSync } from 'node:sqlite';
 import { expect, test, toneA, toneB } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseCommandAction, chooseNestedCommandAction, chooseDropdown, closeDialog, openExportDialog, waitForEditor, waitForProjectActivation } from './audio-editor-test-helpers.js';
 import { installLinkedAudioBridge } from './helpers/linked-audio-relink-fixture.js';
 import { persistedProject } from './helpers/complex-editing-workflows.js';
 import { encodeAiff } from '../../src/common/editor/aiff.js';
+import { decodeAudacitySampleBlock } from '../../src/common/editor/audacity-sample-block.js';
+import { assertPcmChannelsEqual } from '../helpers/assert-pcm-samples.ts';
+import { readWavePcm } from '../helpers/read-wave-pcm.ts';
 import { encodeWav } from '../../src/common/editor/wav.js';
 import { inspectWavBlobPcm } from '../../src/common/editor/wav-import.js';
 
@@ -75,6 +80,61 @@ test('a linked timeline can play after the registry recovers in the same project
 	expect(await exportPcm(offline, active)).toEqual(reference);
 	await offline.close();
 });
+
+for (const format of ['wav', 'aup3', 'aup4']) test(
+	`${format.toUpperCase()} export retries a restored linked original before opening its destination`, async ({ page, context }, testInfo) => {
+		test.setTimeout(90_000);
+		await installLinkedAudioBridge(page, undefined, { audioOnly: true });
+		const editor = await bootEditor(page, '/embed/en/');
+		await chooseCommandAction(page, editor, 'File', 'Link WAV');
+		await editor.locator('[data-project-bin-item]').first().getByRole('button', { name: /Add to timeline/u }).click();
+		await expect(editor).toHaveAttribute('data-clip-count', '1');
+		const reference = format === 'wav' ? await exportPcm(page, editor) : null;
+		const projectId = await editor.getAttribute('data-project-id');
+		const projectUrl = page.url();
+		await expect(editor.locator('[data-save-state]')).toHaveAttribute('data-state', 'saved');
+
+		const offline = await context.newPage();
+		await page.close();
+		await installLinkedAudioBridge(offline, undefined, { registryUnavailable: true, audioOnly: true });
+		await offline.goto(projectUrl);
+		const reopened = await waitForEditor(offline);
+		await expect(reopened).toHaveAttribute('data-project-id', projectId);
+		await waitForProjectActivation(reopened);
+		await expect(reopened).toHaveAttribute('data-clip-count', '1');
+		await offline.evaluate(() => { globalThis.__projectBinLinkedAudioFixture.registryUnavailable = false; });
+		if (format === 'wav') {
+			expect(await exportPcm(offline, reopened)).toEqual(reference);
+		} else {
+			await chooseNestedCommandAction(offline, reopened, 'File', ['Export other', `Export ${format.toUpperCase()}`]);
+			await expect.poll(() => offline.evaluate(() => globalThis.__projectBinLinkedAudioFixture.exports.length), { timeout: 25_000 }).toBe(1);
+			const bytes = Uint8Array.from(await offline.evaluate(() => Array.from(globalThis.__projectBinLinkedAudioFixture.exports[0])));
+			expect(new TextDecoder().decode(bytes.subarray(0, 16))).toBe('SQLite format 3\0');
+			expect(new DataView(bytes.buffer).getUint32(60)).toBe(format === 'aup3' ? 0x03070000 : 0x04000001);
+			// Compare the source blocks before any round-trip rendering applies clip envelopes.
+			const archive = testInfo.outputPath(`recovered-original.${format}`);
+			await writeFile(archive, bytes);
+			const database = new DatabaseSync(archive, { readOnly: true });
+			try {
+				const blocks = database.prepare('SELECT sampleformat, samples FROM sampleblocks ORDER BY blockid').all();
+				assertPcmChannelsEqual(blocks.map(row => decodeAudacitySampleBlock(row.samples, row.sampleformat)),
+					readWavePcm(toneA.buffer).channels, format);
+			} finally { database.close(); }
+			await reopened.locator('[data-aup4-input]').setInputFiles({
+				name: `recovered-original.${format}`, mimeType: 'application/x-audacity-project', buffer: Buffer.from(bytes),
+			});
+			await expect(reopened.locator('[data-status]')).toContainText('Audacity project opened', { timeout: 30_000 });
+			await expect(reopened).toHaveAttribute('data-clip-count', '1');
+			await waitForProjectActivation(reopened);
+			await expect(reopened).not.toHaveAttribute('data-project-id', projectId);
+			const openedId = await reopened.getAttribute('data-project-id');
+			await expect.poll(async () => (await persistedProject(offline, openedId))?.sources[0]?.frameCount).toBe(38_400);
+		}
+		const firstChoice = await offline.evaluate(() => globalThis.__projectBinLinkedAudioFixture.destinations[0]);
+		expect(firstChoice.rangeRequests).toBeGreaterThan(0);
+		await offline.close();
+	},
+);
 
 for (const [extension, mimeType] of [['bw64', 'audio/bw64'], ['aifc', 'audio/aiff']]) test(
 	`Link WAV in the File menu reopens a linked .${extension} with the same PCM`, async ({ page, context }) => {

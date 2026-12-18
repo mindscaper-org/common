@@ -190,6 +190,7 @@ export function createTrackAudioComposition(dependencies: TrackAudioCompositionD
 		projectSampleRate: dependencies.projectSampleRate,
 		publishDocumentSnapshot: dependencies.publishDocumentSnapshot,
 		prepareProjectForExport: dependencies.export.prepareProjectForExport,
+		recoverOfflineTimelineSources: dependencies.export.recoverOfflineTimelineSources,
 		resampleBuffer,
 		setStatus: dependencies.setStatus,
 		sourceBuffers: dependencies.sourceBuffers,

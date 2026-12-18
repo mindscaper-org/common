@@ -51,7 +51,7 @@ export async function installLinkedAudioBridge(page, media = { original: toneA, 
 	});
 	await installDesktopSpeedWarmupManifest(page);
 	await page.addInitScript(({ fixtures, ids, unavailable, failReconciliation, registryUnavailable, audioOnly }) => {
-		const state = { next: 'initial', choices: [], released: [], rangeRequests: [], exports: [], reconciliations: 0, registryUnavailable };
+		const state = { next: 'initial', choices: [], released: [], rangeRequests: [], exports: [], destinations: [], reconciliations: 0, registryUnavailable };
 		const writes = new Map();
 		let nextWriteId = 0;
 		const details = {
@@ -130,7 +130,10 @@ export async function installLinkedAudioBridge(page, media = { original: toneA, 
 				releaseLinkedVideoOriginal: async () => true,
 			} : {}),
 			releaseRead: async () => true,
-			chooseSaveTarget: async ({ suggestedName }) => ({ id: 'linked-audio-export', name: suggestedName }),
+			chooseSaveTarget: async ({ suggestedName }) => {
+				state.destinations.push({ rangeRequests: state.rangeRequests.length });
+				return { id: 'linked-audio-export', name: suggestedName };
+			},
 			beginWrite: async () => {
 				const writeId = `linked-audio-write-${++nextWriteId}`;
 				writes.set(writeId, { chunks: [], length: 0, prefix: null });

@@ -17,17 +17,19 @@ export function createOfflineTimelineSourceRecovery<Metadata>(
 	{ activateVideoSource, offlineLinkedSourceIds, sourceBuffers, state, store }: OfflineSourcePorts<Metadata>,
 	registerStoredChunkProvider: (source: SourceLifecycleSource, metadata: Metadata | null | undefined) => unknown,
 ) {
-	return async (project: SourceLifecycleProject, signal: AbortSignal, assertProject: () => void): Promise<boolean> => {
+	return async (
+		project: SourceLifecycleProject, signal: AbortSignal, assertProject: () => void,
+		sourceIds: ReadonlySet<string> = new Set(project.clips.map((clip) => clip.sourceId)),
+	): Promise<boolean> => {
 		if (!offlineLinkedSourceIds?.size) return false;
 		const assertCurrent = () => {
 			signal.throwIfAborted();
 			assertProject();
 		};
-		const timelineSourceIds = new Set(project.clips.map((clip) => clip.sourceId));
 		let restored = false;
 		for (const source of project.sources) {
 			if (!offlineLinkedSourceIds.has(source.id) || !state.missingSourceIds.has(source.id)
-				|| !timelineSourceIds.has(source.id)) continue;
+				|| !sourceIds.has(source.id)) continue;
 			assertCurrent();
 			try {
 				if (source.kind === 'video') {
@@ -43,6 +45,7 @@ export function createOfflineTimelineSourceRecovery<Metadata>(
 					if (!session) continue;
 					await session.release();
 					assertCurrent();
+					if (!offlineLinkedSourceIds.has(source.id)) continue;
 					if (!registerStoredChunkProvider(source, metadata)) continue;
 					sourceBuffers.delete(source.id);
 				}

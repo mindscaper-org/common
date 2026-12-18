@@ -7,6 +7,8 @@ import { projectForRuntimeConsumers } from '../../project-current-runtime.ts';
 import type { RuntimeClipProject } from '../../runtime-clip-projection.ts';
 import type { EditorExportSettings } from './export-settings.ts';
 
+export type RecoverOfflineExportSources = (signal: AbortSignal, sourceIds: ReadonlySet<string>) => Promise<void>;
+
 interface SourceInventoryProject extends RuntimeClipProject {
 	readonly sources?: readonly Readonly<{ id: unknown; sampleRate?: unknown }>[];
 }

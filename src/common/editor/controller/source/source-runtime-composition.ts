@@ -409,14 +409,14 @@ export function createSourceRuntimeComposition<RenderEngine extends ClipTimePitc
 		projectVisual,
 		timePitchCaches,
 		sourceLifecycle,
-		async recoverOfflineTimelineSources(signal: AbortSignal): Promise<void> {
+		async recoverOfflineTimelineSources(signal: AbortSignal, sourceIds?: ReadonlySet<string>): Promise<void> {
 			const project = requireProject();
 			const token = captureProject(project.id);
 			const restored = await sourceLifecycle.restoreOfflineTimelineSources(project, signal, () => {
 				lifetime.assertActive();
 				assertProject(token);
 				if (dependencies.getProject() !== project) throw new DOMException('The project changed during linked media recovery.', 'AbortError');
-			});
+			}, sourceIds);
 			if (restored && !signal.aborted && dependencies.getProject() === project) dependencies.publishDocumentSnapshot({ force: true });
 		},
 		frequencyWaveforms,

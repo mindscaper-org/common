@@ -408,6 +408,7 @@ export interface NativeProjectServiceRuntime {
 		project: NativeProjectDocument,
 		options?: Readonly<{ audioOnly?: boolean }>,
 	) => boolean;
+	readonly recoverOfflineTimelineSources?: (signal: AbortSignal, sourceIds: ReadonlySet<string>) => Promise<void>;
 	readonly estimateStorageForPreflight: (
 		requiredBytes: number,
 		operation: 'export' | 'import',

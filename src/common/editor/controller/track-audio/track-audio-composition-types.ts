@@ -79,6 +79,7 @@ export type TrackAudioExportPorts = Readonly<{
 	readonly playbackProjects: unknown;
 	readonly productName: string;
 	readonly prepareProjectForExport: unknown;
+	readonly recoverOfflineTimelineSources?: import('../export/audio-export-source-inventory.ts').RecoverOfflineExportSources;
 	readonly normalizeExportSettings: (value?: unknown) => unknown;
 	readonly getPerformanceOptimizationMode?: () => string | undefined;
 	readonly toggleExport: (active: boolean) => void;

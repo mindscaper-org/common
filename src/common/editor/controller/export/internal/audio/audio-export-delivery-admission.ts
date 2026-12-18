@@ -5,6 +5,7 @@ import { exportSequenceProject } from '../../../../export-sequence-project.ts';
 import { assertSequenceMixerDependencies } from '../../../../export-sequence-mixer.ts';
 import { exportReplacementTrackIds } from '../../export-render-project.ts';
 import { audioExportSourceInventory } from '../../audio-export-source-inventory.ts';
+import type { RuntimeClipProject } from '../../../../runtime-clip-projection.ts';
 import {
 	assertAudioRenderedFallbackExportSettings,
 	projectForAudioRenderedFallbackExport,
@@ -24,6 +25,7 @@ export interface AudioExportAdmission {
 	readonly delivery: RuntimeValue;
 	readonly settings: RuntimeValue;
 	readonly deliveredProject: RuntimeValue;
+	readonly sourceInventory: RuntimeClipProject | null;
 	/** Whether the delivered project has any material to render. */
 	readonly hasMaterial: boolean;
 	/** Whether the render needs local sources the project cannot currently reach. */
@@ -58,15 +60,16 @@ export function admitAudioExportDelivery(
 		exportSequenceProject(sequenceProject, undefined, exportReplacementTrackIds(delivery)));
 	assertSequenceMixerDependencies(sequenceProject, new Set(deliveredProject.tracks.map((track: Readonly<{ id: string }>) => track.id)));
 	assertAudioRenderedFallbackExportSettings(delivery, settings);
+	// A verified full-mix fallback renders alone. Track fallbacks still mix native lanes.
+	const sourceInventory = delivery.audioRenderedFallback?.role === 'project-audio-mix-v1'
+		? null : audioExportSourceInventory(deliveredProject, settings);
 	return Object.freeze({
 		canonicalProject,
 		delivery,
 		settings,
 		deliveredProject,
 		hasMaterial: Boolean(deliveredProject.clips.length),
-		// The whole-mix role renders from its verified provider alone; the track role still
-		// mixes native lanes, so their sources must be present.
-		localSourcesMissing: delivery.audioRenderedFallback?.role !== 'project-audio-mix-v1'
-			&& Boolean(hasMissingTimelineSources(audioExportSourceInventory(deliveredProject, settings))),
+		sourceInventory,
+		localSourcesMissing: sourceInventory !== null && Boolean(hasMissingTimelineSources(sourceInventory)),
 	});
 }

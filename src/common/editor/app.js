@@ -405,7 +405,7 @@ export function createAudioEditorController(_root = null, options = {}) {
 		switchProject: bindings.switchProject,
 		editingBlocked,
 		flushProject: bindings.flushProject,
-		hasMissingTimelineSources: bindings.hasMissingTimelineSources,
+		hasMissingTimelineSources: bindings.hasMissingTimelineSources, recoverOfflineTimelineSources: sources.recoverOfflineTimelineSources,
 		estimateStorageForPreflight: bindings.estimateStorageForPreflight, preflightStorage: bindings.preflightStorage,
 		projectFileExtension: product.projectFileExtension, currentProjectSchemaFamily: product.id,
 		initialAup4Client: options.aup4Client || null,
@@ -507,7 +507,7 @@ export function createAudioEditorController(_root = null, options = {}) {
 		recording: recordingPort,
 		export: {
 			state: createEditorExportStateAccess(state),
-			ffmpeg, fileService, playbackProjects: playbackProjectService, productName: product.name, prepareProjectForExport: options.prepareProjectForExport,
+			ffmpeg, fileService, playbackProjects: playbackProjectService, productName: product.name, prepareProjectForExport: options.prepareProjectForExport, recoverOfflineTimelineSources: sources.recoverOfflineTimelineSources,
 			normalizeExportSettings, getPerformanceOptimizationMode: () => state.preferences.performance.optimizeFor, toggleExport: bindings.toggleExport, updateExportProgress: bindings.updateExportProgress, setPersistentExportProgressObserver: (observer) => { persistentExportProgressObserver = observer; },
 		},
 		createRenderEngine: bindings.createCacheAwareRenderEngine, createPreviewEngine: (previewOptions) => playbackPreviews.create(previewOptions), stopProjectBinPreview: bindings.projectBin.stopPreview, prepareCommittedTimePitchCaches: bindings.prepareCommittedTimePitchCaches,

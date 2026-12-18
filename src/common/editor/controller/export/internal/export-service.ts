@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
-import { admitAudioExportBlob, prepareAudioExportBlobWithWarning as prepareAudioExportBlob } from '../../../audio-export-output.ts'; import { createLocalizedError, setLocalizedStatus } from '../../../../i18n/presentation-message.ts';
+import { admitAudioExportBlob, prepareAudioExportBlobWithWarning as prepareAudioExportBlob } from '../../../audio-export-output.ts'; import { setLocalizedStatus } from '../../../../i18n/presentation-message.ts';
 import { audioExportPublicationProgress, setAudioExportCancellation, NO_AUDIO_EXPORT_PROGRESS as NO_TASK_PROGRESS } from './audio/audio-export-progress.ts';
 import { isVideoExportRequestFormat } from '../../../video-export-request-format.ts';
 import { inheritTrackFolderMediaStateProjectionV12 } from '../../../track-folder-media-runtime.ts';
@@ -15,10 +15,9 @@ import {
 	audioRenderedFallbackRenderSources,
 } from './audio/audio-rendered-fallback-export.ts';
 import { createPersistentExportProgressReporter } from './delivery/persistent-export-progress.ts';
-import {
-	admitAudioExportDelivery,
-	type AudioExportAdmission,
-} from './audio/audio-export-delivery-admission.ts';
+import { admitAudioExportDelivery } from './audio/audio-export-delivery-admission.ts';
+import { prepareAudioExport, verifyAudioDeliveryPlanSources } from './audio/audio-export-preparation.ts';
+import type { RecoverOfflineExportSources } from '../audio-export-source-inventory.ts';
 import { renderAndEncodeAudioExport, type ExportRenderSources } from './audio/audio-export-render-orchestration.ts';
 import { createRealtimeEncodedAudioExport } from './audio/audio-realtime-encoded-export.ts';
 import { directPcmContainerLabel, prepareDirectPcmExportDestination } from './direct/direct-export-dispatch.ts';
@@ -31,7 +30,7 @@ import { commitDirectPcmDestination, type DirectPcmDestination } from './direct/
 import { commitPreparedDirectStemArchiveDestination, directStemArchiveTemporaryBytes, prepareDirectStemArchiveDestination } from './direct/direct-stem-archive-export.ts';
 import { createEditorVideoExportAction } from './video/video-export-service.ts';
 import { createExportOperationAvailability } from './export-operation-availability.ts';
-import { beginExportTask, handleExportFailure } from './export-task-lifecycle.ts';
+import { handleExportFailure } from './export-task-lifecycle.ts';
 import { createExportSnapshotRenderer } from '../export-snapshot-renderer.ts';
 import type { EditorExportState } from '../export-state.ts';
 import { isCurrentAssertion } from '../../shared/lifecycle.ts';
@@ -54,6 +53,7 @@ import {
 } from './delivery/persistent-audio-delivery-execution.ts';
 export interface ExportServiceRuntime {
 	readonly state: EditorExportState;
+	readonly recoverOfflineTimelineSources?: RecoverOfflineExportSources;
 	// Legacy JavaScript ports are narrowed as their owning services migrate.
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	readonly [name: string]: any;
@@ -63,25 +63,24 @@ type RuntimeValue = ExportServiceRuntime[string];
 const PERSISTENT_EXPORT_BUSY = Object.freeze({ busy: true as const });
 
 export function createEditorExportService(runtime: ExportServiceRuntime) {
-	let audioExportPreparing = false;
 	let exportOwner: 'direct' | 'persistent' | null = null;
 	const persistentProgressReporter = createPersistentExportProgressReporter();
 	const reportPersistentProgress = persistentProgressReporter.report;
 	const {
-		abortError, applyMediaChannelMapping, audioBufferChannels,
+		applyMediaChannelMapping, audioBufferChannels,
 		copy, createAiffStreamEncoder, createCacheAwareRenderEngine, createExportPlan,
 		createStableId, createStreamingStemArchive, createStreamingWindowedSincResampler, createTemporaryFileSink,
 		createWavStreamEncoder, encodeAiff, encodeWav,
 		ffmpeg, fileService,
-		handleError, lifetime,
+		handleError,
 		normalizeProjectSampleRate, options, preflightStorage, prepareCommittedTimePitchCaches, productName,
-		projectGeneration, publishDocumentSnapshot,
+		publishDocumentSnapshot,
 		resampleBuffer, setStatus, sourceBuffers, sourceChunkProviders, state,
 		stemProject, store, throwIfAborted, toggleExport,
 		updateExportProgress, taskProgress, verifyProjectFallbackIntegrity,
 	} = runtime;
 	const persistentAvailability = createExportOperationAvailability(
-		() => !state.exportAbort && !audioExportPreparing && exportOwner === null,
+		() => !state.exportAbort && exportOwner === null,
 	);
 	const persistentAudioDeliveryAvailable = persistentAvailability.available;
 	const releaseExportOwner = (owner: 'direct' | 'persistent') => {
@@ -135,47 +134,16 @@ export function createEditorExportService(runtime: ExportServiceRuntime) {
 		if (isVideoExportRequestFormat(requestedSettings?.format)) {
 			return exportVideo(requestedSettings);
 		}
-		if (state.exportAbort || audioExportPreparing || exportOwner !== null) {
+		if (state.exportAbort || exportOwner !== null) {
 			return executionOwner === 'persistent' ? PERSISTENT_EXPORT_BUSY : undefined;
 		}
-		const preparationGeneration = state.exportGeneration;
-		const preparationProject = typeof runtime.prepareProjectForExport === 'function' ? projectGeneration.capture() : null;
-		audioExportPreparing = true;
 		exportOwner = executionOwner;
-		try {
-			if (typeof runtime.prepareProjectForExport === 'function') {
-				await runtime.prepareProjectForExport('audio-export');
-			}
-		} catch (error) {
-			releaseExportOwner(executionOwner);
-			throw error;
-		} finally {
-			audioExportPreparing = false;
-		}
-		if (state.exportAbort || state.exportGeneration !== preparationGeneration || state.disposed
-			|| (preparationProject && !isCurrentAssertion(() => projectGeneration.assertCurrent(preparationProject)))) {
-			releaseExportOwner(executionOwner);
-			return;
-		}
-		let admission: AudioExportAdmission;
+		let prepared: Awaited<ReturnType<typeof prepareAudioExport>> = null;
+		try { prepared = await prepareAudioExport(runtime, requestedSettings, executionOwner); }
+		finally { if (!prepared) releaseExportOwner(executionOwner); }
+		if (!prepared) return;
+		const { admission: { canonicalProject, delivery, deliveredProject, settings }, exportOperation } = prepared;
 		const overwriteOriginal = isOriginalOverwriteSettings(requestedSettings);
-		try {
-			admission = admitAudioExportDelivery(runtime, sd2ExportTransportSettings(requestedSettings, fileService.isDesktop === true && executionOwner === 'direct'));
-		} catch (error) {
-			handleError(error);
-			releaseExportOwner(executionOwner);
-			return;
-		}
-		const { canonicalProject, delivery, deliveredProject, settings } = admission;
-		if (!admission.hasMaterial) { releaseExportOwner(executionOwner); return; }
-		if (admission.localSourcesMissing) {
-			releaseExportOwner(executionOwner);
-			throw createLocalizedError(Error, copy, 'localSourcesMissing');
-		}
-		const exportOperation = beginExportTask({
-			state, lifetime, projectGeneration, projectId: canonicalProject.id,
-			throwIfAborted, abortError, toggleExport,
-		});
 		const { abort, assertCurrent: assertExportCurrent } = exportOperation;
 		const progressTask = taskProgress?.begin?.('export', copy.rendering, 0, { key: 'rendering' }) || NO_TASK_PROGRESS;
 		setAudioExportCancellation(progressTask, () => { void handleExportAction('cancel', null, null, executionOwner); });
@@ -189,6 +157,7 @@ export function createEditorExportService(runtime: ExportServiceRuntime) {
 			? requestedSettings.maximumOutputBytes
 			: undefined;
 		try {
+			assertExportCurrent();
 			const fallbackProvider = await admitAudioRenderedFallbackExport(canonicalProject, delivery, {
 				store, verifyProjectFallbackIntegrity,
 			}, { signal: abort.signal, assertCurrent: assertExportCurrent });
@@ -458,7 +427,7 @@ export function createEditorExportService(runtime: ExportServiceRuntime) {
 		}
 		const admission = admitAudioExportDelivery(runtime, sd2ExportTransportSettings(requestedSettings, false));
 		if (!admission.hasMaterial) throw new Error('Persistent delivery requires audible project material.');
-		if (admission.localSourcesMissing) throw createLocalizedError(Error, copy, 'localSourcesMissing');
+		await verifyAudioDeliveryPlanSources(runtime, admission);
 		const { settings } = admission;
 		const exportProject = createExportRenderProject(admission.deliveredProject, exportReplacementTrackIds(admission.delivery));
 		const exportPlan = createExportPlan(exportProject, {
@@ -477,7 +446,7 @@ export function createEditorExportService(runtime: ExportServiceRuntime) {
 
 	async function executePersistentAudioDeliveryPlan(value: RuntimeValue) {
 		const request = exactPersistentAudioDeliveryExecution(value);
-		if (state.exportAbort || audioExportPreparing || exportOwner !== null) return PERSISTENT_EXPORT_BUSY;
+		if (state.exportAbort || exportOwner !== null) return PERSISTENT_EXPORT_BUSY;
 		const progress = request.onProgress ?? null;
 		persistentProgressReporter.observe(progress);
 		try {
