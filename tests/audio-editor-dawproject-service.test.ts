@@ -359,7 +359,7 @@ test('undecodable DAWproject media keeps the authored edit without writing audio
 	assert.ok(result);
 	const clip = result.project.clips[0];
 	const source = result.project.sources[0];
-	assert.ok(clip && source && 'sourceId' in clip && 'frameCount' in source);
+	assert.ok(clip && source && 'sourceId' in clip && 'timelineStartFrame' in clip && 'durationFrames' in clip && 'frameCount' in source);
 	assert.deepEqual([clip.sourceId, clip.timelineStartFrame, clip.durationFrames, source.frameCount], [source.id, SAMPLE_RATE / 2, 480, FRAMES]);
 	assert.deepEqual(written, []);
 	const report = (fixture.state as { deliveryReport?: unknown }).deliveryReport as { items: { code: string }[] };
@@ -381,7 +381,7 @@ test('DAWproject imports the rest of the session when a media path is case-ambig
 	assert.equal(written.length, 1);
 	assert.equal(result.project.clips.length, 2);
 	const [offline, decoded] = result.project.clips;
-	assert.ok(offline && decoded && 'sourceId' in offline && 'sourceId' in decoded);
+	assert.ok(offline && decoded && 'sourceId' in offline && 'sourceId' in decoded && 'timelineStartFrame' in offline && 'timelineStartFrame' in decoded);
 	assert.deepEqual([offline.timelineStartFrame, decoded.timelineStartFrame], [SAMPLE_RATE / 2, SAMPLE_RATE]);
 	assert.equal(written[0]?.sourceId, decoded.sourceId);
 	assert.notEqual(offline.sourceId, decoded.sourceId);
