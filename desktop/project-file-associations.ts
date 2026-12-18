@@ -12,6 +12,7 @@ type Entry = Readonly<{ baseline: string } & ({ path: string; identity: Record<s
 /** Paths remain in main; renderer sessions receive only newly minted permissions. */
 export class ProjectFileAssociations {
 	#entries: Record<string, Entry> = Object.create(null) as Record<string, Entry>;
+	#loading: Promise<void> | null = null;
 	#tail: Promise<unknown> = Promise.resolve();
 	#archiveDigests = new WeakMap<Entry, Promise<string | null>>();
 	readonly references: ScapeFileReferences;
@@ -19,22 +20,35 @@ export class ProjectFileAssociations {
 		this.references = new ScapeFileReferences(`${filePath}.references`);
 	}
 	async load(): Promise<void> {
+		// Working copies can open even when their saved-file metadata is unavailable.
+		await this.#loadOnce().catch(() => undefined);
+	}
+	#loadOnce(): Promise<void> {
+		return this.#loading ??= this.#readEntries().catch(error => {
+			this.#loading = null;
+			throw error;
+		});
+	}
+	async #readEntries(): Promise<void> {
+		const entries = Object.create(null) as Record<string, Entry>;
 		try {
 			const parsed: unknown = JSON.parse(await readFile(this.filePath, 'utf8'));
 			if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return;
 			for (const [id, entry] of Object.entries(parsed)) {
-				if (validId(id) && validEntry(entry)) this.#entries[id] = entry;
+				if (validId(id) && validEntry(entry)) entries[id] = entry;
 			}
 		} catch (error) { if (!(error instanceof SyntaxError) && (error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; }
-		const saved = Object.values(this.#entries).filter(entry => entry.path !== null);
+		const saved = Object.values(entries).filter(entry => entry.path !== null);
 		saved.sort((left, right) => Number(BigInt(right.identity.mtimeNs!) - BigInt(left.identity.mtimeNs!)));
 		await this.references.seedRecent(saved.map(entry => entry.path));
+		this.#entries = entries;
 	}
 	async remember(projectId: string, originalId: string | null, baseline: string, owner: object): Promise<void> {
 		if (!validId(projectId) || !/^[a-f0-9]{64}$/u.test(baseline)) throw new TypeError('Invalid project file association');
 		const reference = originalId === null ? { path: null } : this.originals.projectReference(originalId, { owner });
 		const entry = { ...reference, baseline };
 		const operation = this.#tail.catch(() => undefined).then(async () => {
+			await this.#loadOnce();
 			const next = { ...this.#entries, [projectId]: entry };
 			await mkdir(dirname(this.filePath), { recursive: true, mode: 0o700 });
 			const temporary = `${this.filePath}.${randomUUID()}.tmp`;
@@ -52,6 +66,7 @@ export class ProjectFileAssociations {
 	/** Hash the exact saved archive; a working copy alone cannot authorize a delivery. */
 	async deliveryDigest(projectId: string): Promise<string | null> {
 		await this.#tail.catch(() => undefined);
+		await this.load();
 		if (!validId(projectId) || !Object.hasOwn(this.#entries, projectId)) return null;
 		const entry = this.#entries[projectId];
 		if (!entry || entry.path === null) return null;
@@ -75,6 +90,7 @@ export class ProjectFileAssociations {
 	async restore(projectId: string, owner: object): Promise<Readonly<{ baseline: string; originalFile: Readonly<{ id: string; name: string }> | null }> | null> {
 		if (!validId(projectId)) throw new TypeError('Invalid project identity');
 		await this.#tail.catch(() => undefined);
+		await this.load();
 		if (!Object.hasOwn(this.#entries, projectId)) return null;
 		const entry = this.#entries[projectId]!;
 		if (entry.path === null) return { baseline: entry.baseline, originalFile: null };

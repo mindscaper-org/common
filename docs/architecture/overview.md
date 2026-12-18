@@ -257,8 +257,10 @@ a separate Scape file. The document file-saving owner compares a content
 fingerprint with the last successfully published file, independently of
 the library's dirty state. Desktop retains opaque original-file capabilities
 and persists path/identity associations exclusively in main; renderer restart
-restores permission only if the exact original remains current. File writes
-use the existing atomic publisher and refresh permission after commit. A
+restores permission only if the exact original remains current. The working
+copy can still open when the saved-file association registry cannot be read.
+The main process retries the read before restoring or updating an association.
+File writes use the existing atomic publisher and refresh permission after commit. A
 completed publication advances the file fingerprint even if the permission
 refresh fails. The next explicit save then asks for a destination. Browser
 file handles require granted write permission. Download-only contexts retain

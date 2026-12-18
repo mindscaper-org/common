@@ -41,6 +41,37 @@ test('failed association persistence does not poison restoration of committed en
 	assert.equal(await files.restore('failed', owner), null);
 });
 
+test('startup can defer unreadable associations without overwriting them or granting access', {
+	skip: process.platform === 'win32' || process.getuid?.() === 0,
+}, async context => {
+	const root = await mkdtemp(join(tmpdir(), 'scape-association-startup-'));
+	context.after(() => rm(root, { recursive: true, force: true }));
+	const { files, originals, owner, originalId } = await associationFixture(root);
+	context.after(() => originals.dispose());
+	const savedBaseline = 'a'.repeat(64);
+	const newBaseline = 'b'.repeat(64);
+	await files.remember('saved', originalId, savedBaseline, owner);
+	const previous = await readFile(files.filePath, 'utf8');
+	const restarted = new ProjectFileAssociations(files.filePath, originals);
+	await chmod(files.filePath, 0o000);
+	try {
+		await restarted.load();
+		assert.equal(await restarted.restore('saved', {}), null);
+		assert.equal(await restarted.deliveryDigest('saved'), null);
+		await assert.rejects(restarted.remember('new', null, newBaseline, owner), { code: 'EACCES' });
+	} finally {
+		await chmod(files.filePath, 0o600);
+	}
+	assert.equal(await readFile(files.filePath, 'utf8'), previous);
+	await restarted.remember('new', null, newBaseline, owner);
+	assert.equal((await restarted.restore('saved', {}))?.originalFile?.name, 'project.sscape');
+	assert.equal((await restarted.restore('saved', {}))?.baseline, savedBaseline);
+	assert.match(await restarted.deliveryDigest('saved') ?? '', /^[a-f0-9]{64}$/u);
+	const reopened = new ProjectFileAssociations(files.filePath, originals);
+	assert.deepEqual(await reopened.restore('new', {}), { baseline: newBaseline, originalFile: null });
+	assert.equal((await reopened.restore('saved', {}))?.baseline, savedBaseline);
+});
+
 test('a saved project keeps its association and rejoins Open Recent after the registry recovers', async context => {
 	const root = await mkdtemp(join(tmpdir(), 'scape-recents-recovery-'));
 	context.after(() => rm(root, { recursive: true, force: true }));
