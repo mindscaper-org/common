@@ -233,6 +233,7 @@ export function createWorkspaceApplicationMenus({
 				openRecentProject: (id) => run(() => desktopProjectFiles
 						? openScapeReference?.(id)
 						: controller.actions.project.openRecent(id)),
+				refreshRecentProjects: fileService.scapeFiles?.refreshRecent,
 				switchProject: (projectId) => run(() => controller.actions.project.openById(projectId)),
 				clearRecentProjects: () => run(() => desktopProjectFiles ? fileService.scapeFiles?.clear() : controller.actions.project.clearRecent()),
 				closeProject: () => run(() => controller.actions.project.close()),

@@ -271,6 +271,7 @@ when it loads the recent list or records another recent file. A legacy profile
 without a registry can show the migrated list in memory until its profile is
 writable. A registry that appears during migration takes precedence, including
 an explicitly cleared list. Clearing recents also discards pending updates.
+Opening the desktop File menu reloads the list.
 Explicit Scape recovery starts with a file picker. The temporary catalog
 remains available for working-copy and crash recovery.
 

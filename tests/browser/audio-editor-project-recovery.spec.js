@@ -3,11 +3,32 @@ import { BlobReader, Uint8ArrayWriter, ZipReader } from '@zip.js/zip.js';
 import { createHash } from 'node:crypto';
 import { makeStoredZip } from '../helpers/stored-zip.js';
 import { bootEditor, chooseFileAction, chooseExportProjectFileAction, chooseNestedCommandAction,
-	commitInput, disableNativeSavePicker, downloadBytes, importFiles, registerAudioEditorHooks } from './audio-editor-test-helpers.js';
+	commitInput, disableNativeSavePicker, downloadBytes, importFiles, openNestedCommandMenu, registerAudioEditorHooks } from './audio-editor-test-helpers.js';
 import { SOUNDSCAPER_DATABASE_NAME } from './helpers/editor-databases.js';
 
 test.describe('damaged local project recovery', () => {
 	registerAudioEditorHooks();
+
+	test('opening the desktop File menu refreshes Open Recent after the registry returns', async ({ page }) => {
+		await page.addInitScript(() => {
+			const registry = { readable: false, failures: 0 };
+			globalThis.__recentRegistry = registry;
+			globalThis.soundscaperDesktop = { v1: { scapeFiles: {
+				async recent() {
+					if (!registry.readable) {
+						registry.failures++;
+						throw new Error('The saved project registry is unavailable.');
+					}
+					return [{ id: 'a'.repeat(48), title: 'Recovered recent.sscape' }];
+				},
+			} } };
+		});
+		const editor = await bootEditor(page, '/embed/en/');
+		await expect.poll(() => page.evaluate(() => globalThis.__recentRegistry.failures)).toBeGreaterThan(0);
+		await page.evaluate(() => { globalThis.__recentRegistry.readable = true; });
+		const recents = await openNestedCommandMenu(page, editor, 'File', ['Open recent']);
+		await expect(recents.getByRole('menuitem', { name: 'Recovered recent.sscape', exact: true })).toBeVisible();
+	});
 
 	test('Open Recent offers recovery repeatedly while preserving the current workspace and damaged original', async ({ page }) => {
 		const editor = await bootEditor(page, '/embed/en/');

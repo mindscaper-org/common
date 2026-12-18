@@ -123,6 +123,7 @@ export default function AudioEditorMenuBar({
 		onAssistanceSearchClose?.();
 		setActiveIndex(index);
 		const menu = orderedMenus[index];
+		if (openMenuRef.current?.id !== menu.id) menu.onOpen?.();
 		setOpenMenu({
 			id: menu.id,
 			index,

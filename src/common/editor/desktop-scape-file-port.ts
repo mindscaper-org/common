@@ -29,6 +29,7 @@ export function createDesktopScapeFilePort(bridge: ScapeFileBridge | undefined) 
 		},
 		port: bridge ? Object.freeze({
 			recent: () => bridge.recent(),
+			refreshRecent: changed,
 			clear: async () => { await bridge.clear(); changed(); },
 			open: (id: string, edit = false) => bridge.open(id, edit),
 			version: (id: string) => bridge.version(id),

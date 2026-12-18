@@ -191,6 +191,7 @@ export default function createApplicationMenus({
 		{
 			id: 'file',
 			label: copy.fileMenu,
+			onOpen: actions.refreshRecentProjects,
 			items: [
 				{ id: 'new-project', label: copy.newProject, shortcut: 'Ctrl+N', disabled: blocked, onClick: actions.newProject },
 				{ id: 'open-project', label: copy.open, shortcut: 'Ctrl+O', disabled: blocked, onClick: actions.openFile },
