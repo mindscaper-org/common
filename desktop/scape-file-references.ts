@@ -36,6 +36,7 @@ export class ScapeFileReferences {
 	#state: Promise<Registry> | null = null;
 	#tail: Promise<unknown> = Promise.resolve();
 	#pendingRecent = new Set<string>();
+	#legacySeed: Registry | null = null;
 
 	constructor(readonly filePath: string) {
 	}
@@ -73,16 +74,34 @@ export class ScapeFileReferences {
 	}
 
 	async seedRecent(paths: readonly string[]): Promise<void> {
-		const existing = await lstat(this.filePath).catch(error => {
-			if (isMissing(error)) return null;
-			throw error;
-		});
-		if (existing) return;
 		const files = [...new Set(paths)].filter(isScapePath).slice(0, MAX_RECENT)
 			.map(path => ({ id: randomBytes(24).toString('hex'), path }));
-		if (files.length) await this.#update(state => [
-			state.files.length ? state : { files, recent: files.map(file => file.id) }, undefined,
-		]);
+		if (!files.length) return;
+		await this.#enqueue(async () => {
+			this.#legacySeed ??= { files, recent: files.map(file => file.id) };
+			await this.#migrateRecent();
+		});
+	}
+
+	async #migrateRecent(): Promise<void> {
+		const seed = this.#legacySeed;
+		if (seed === null) return;
+		try {
+			const existing = await lstat(this.filePath).catch(error => {
+				if (isMissing(error)) return null;
+				throw error;
+			});
+			if (existing) {
+				this.#legacySeed = null;
+				this.#state = null;
+				return;
+			}
+			// Keep stable, usable references for this process while migration is pending.
+			this.#state = Promise.resolve(seed);
+			await this.#persist(seed);
+		} catch {
+			// The profile can be opened even when the optional migration cannot write.
+		}
 	}
 
 	recent(): Promise<readonly { id: string; title: string }[]> {
@@ -121,9 +140,8 @@ export class ScapeFileReferences {
 		}
 	}
 
-	async #current(): Promise<Registry> {
-		await this.#tail.catch(() => undefined);
-		return await this.#loadState();
+	#current(): Promise<Registry> {
+		return this.#enqueue(() => this.#loadState());
 	}
 
 	#update<Result>(transform: (state: Registry) => readonly [Registry, Result]): Promise<Result> {
@@ -163,13 +181,15 @@ export class ScapeFileReferences {
 			await rm(temporary, { force: true }).catch(() => undefined);
 		}
 		this.#state = Promise.resolve(next);
+		this.#legacySeed = null;
 	}
 
-	#loadState(): Promise<Registry> {
-		return this.#state ??= this.#load().catch(error => {
+	async #loadState(): Promise<Registry> {
+		await this.#migrateRecent();
+		return await (this.#state ??= this.#load().catch(error => {
 			this.#state = null;
 			throw error;
-		});
+		}));
 	}
 
 	async #load(): Promise<Registry> {

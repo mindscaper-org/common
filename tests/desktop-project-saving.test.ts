@@ -279,4 +279,10 @@ test('the open-project bridge can defer a recent entry without returning a file 
 	await rmdir(files.references.filePath);
 	await port.clear();
 	assert.deepEqual(await port.recent(), []);
+
+	// Recording an already opened project needs no new file reference when the read grant has retired.
+	grants.delete(readId);
+	assert.equal(await port.remember(readId, true), null);
+	await assert.rejects(port.remember(readId, false), /selection is unavailable/i);
+	assert.deepEqual(await port.recent(), []);
 });

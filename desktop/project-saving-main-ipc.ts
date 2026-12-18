@@ -39,7 +39,10 @@ export function registerProjectSavingIpc(d: Options): void {
 			case 'clear': return await refs.clearRecent();
 			case 'remember': {
 				const grant = await reads.resolve(opaque(request.id, 64), owner);
-				if (grant === null) throw new Error('The Scape file selection is unavailable.');
+				if (grant === null) {
+					if (request.recent === true) return null;
+					throw new Error('The Scape file selection is unavailable.');
+				}
 				return request.recent === true ? await refs.rememberRecent(grant.path, grant.identity)
 					: await refs.remember(grant.path, false, grant.identity);
 			}

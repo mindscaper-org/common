@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { watch } from 'node:fs';
-import { lstat, mkdir, mkdtemp, readdir, readFile, rename, rm, symlink, utimes, writeFile } from 'node:fs/promises';
+import { chmod, lstat, mkdir, mkdtemp, readdir, readFile, rename, rm, symlink, utimes, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -85,6 +85,47 @@ test('clearing deferred recents on a new profile survives desktop restart', asyn
 	assert.deepEqual(await restarted.references.recent(), []);
 	assert.equal((await restarted.restore('saved', owner))?.baseline, 'a'.repeat(64));
 });
+
+for (const existing of ['absent', 'cleared'] as const) {
+	test(`startup serves migrated recents when the registry is read-only and respects a subsequently ${existing} registry`, {
+		skip: process.platform === 'win32' || process.getuid?.() === 0,
+	}, async context => {
+		const root = await mkdtemp(join(tmpdir(), 'scape-recents-readonly-migration-'));
+		context.after(() => rm(root, { recursive: true, force: true }));
+		const { files, originals, owner, originalId } = await associationFixture(root);
+		context.after(() => originals.dispose());
+		const baseline = 'a'.repeat(64);
+		await files.remember('saved', originalId, baseline, owner);
+		const registry = files.references.filePath;
+		await rm(registry);
+
+		const restarted = new ProjectFileAssociations(files.filePath, originals);
+		await chmod(root, 0o500);
+		let id: string;
+		try {
+			await restarted.load();
+			assert.equal((await restarted.restore('saved', owner))?.baseline, baseline);
+			const rows = await restarted.references.recent();
+			assert.deepEqual(rows.map(row => row.title), ['project.sscape']);
+			id = rows[0]!.id;
+			assert.deepEqual(await restarted.references.recent(), rows);
+			assert.equal((await restarted.references.resolve(id))?.path, join(root, 'project.sscape'));
+			await assert.rejects(readFile(registry), { code: 'ENOENT' });
+		} finally {
+			await chmod(root, 0o700);
+		}
+
+		if (existing === 'cleared') {
+			await new ProjectFileAssociations(files.filePath, originals).references.clearRecent();
+			assert.deepEqual(await restarted.references.recent(), []);
+		} else {
+			assert.deepEqual(await restarted.references.recent(), [{ id, title: 'project.sscape' }]);
+			const fresh = new ProjectFileAssociations(files.filePath, originals);
+			await fresh.load();
+			assert.deepEqual(await fresh.references.recent(), [{ id, title: 'project.sscape' }]);
+		}
+	});
+}
 
 test('restoring an unassociated project returns no record even when its ID names an inherited property', async context => {
 	const root = await mkdtemp(join(tmpdir(), 'scape-association-project-id-'));
