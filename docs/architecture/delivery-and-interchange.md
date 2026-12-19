@@ -370,6 +370,11 @@ retains the original native gain. AUP3 and AUP4 export restore representable
 native values while the track is empty and its fader stays at the imported
 editing value.
 
+When linked Audacity channels contain clips with independent placements or
+edit settings, import places the channels on separate tracks. Each track keeps
+its stored pan, and its clips retain their source handles and playback settings.
+The compatibility report identifies the change in track layout.
+
 DAWproject XML import accepts UTF-8 and BOM-marked UTF-16. Archive paths prefer
 exact matches, with case-insensitive lookup for unique matches. Ambiguous media
 references appear as missing in the import report. Missing, external, and

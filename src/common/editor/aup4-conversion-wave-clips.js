@@ -13,48 +13,73 @@ import { readAup4ClipStretch } from './aup4-clip-timing.ts';
 import { aup4ClipFadesMatch } from './aup4-clip-fades.ts';
 import { createStreamingWindowedSincResampler } from './resample.js';
 import { addAup4CompatibilityItem } from './aup4-profile.js';
-import { scaleSampleFrame } from './timeline-time.ts';
+import { scaleSampleFrame, secondsToSampleFrame } from './timeline-time.ts';
 import { readPitchAndSpeedPreset } from './aup4-conversion-settings.js';
 import {
 	finite,
 	nonNegative,
 	nonNegativeInteger,
+	positiveRate,
 	warn,
 } from './aup4-conversion-values.js';
 
-export function groupWaveTracks(nodes, state) {
-	const groups = [];
+export function* planWaveTracks(nodes, projectRate, projectTempo, state) {
+	let trackIndex = 0;
 	for (let index = 0; index < nodes.length; index += 1) {
 		const first = nodes[index];
 		const linked = Number(audacityXmlAttribute(first, 'linked', 0)) !== 0;
 		const channel = Number(audacityXmlAttribute(first, 'channel', 0));
 		const nextChannel = Number(audacityXmlAttribute(nodes[index + 1], 'channel', -1));
+		const trackRate = positiveRate(audacityXmlAttribute(first, 'rate', projectRate));
 		if (linked && nodes[index + 1] && channel === 0 && nextChannel === 1) {
-			groups.push([first, nodes[++index]]);
+			const group = [first, nodes[++index]];
+			const channelRates = [trackRate, positiveRate(audacityXmlAttribute(group[1], 'rate', trackRate))];
+			const { rows, clipsByChannel, independentEdits, padded } = alignWaveClips(group, channelRates, projectTempo, projectRate);
+			if (independentEdits || padded) {
+				const message = independentEdits
+					? 'Linked channels had independent clip edits and were imported as separate tracks.'
+					: 'Linked channels had mismatched clip timelines. Absent channel regions were replaced with silence.';
+				warn(state, `Track ${trackIndex + 1}. ${message}`);
+				addAup4CompatibilityItem(state.compatibilityReport, {
+					code: 'LINKED_CHANNEL_MISMATCH',
+					severity: 'warning',
+					disposition: 'converted',
+					scope: { kind: 'track', trackIndex },
+					data: { reason: independentEdits ? 'independent-clip-edits' : 'silence-padding',
+						leaderClipCount: clipsByChannel[0].length, followerClipCount: clipsByChannel[1].length },
+					message,
+				});
+			}
+			if (independentEdits) {
+				for (const [channelIndex, node] of group.entries()) {
+					yield { group: [node], channelRates: [channelRates[channelIndex]],
+						rows: clipsByChannel[channelIndex].map((clip) => [clip]), trackIndex: trackIndex++ };
+				}
+			} else yield { group, channelRates, rows, trackIndex: trackIndex++ };
 			continue;
 		}
 		if (linked) {
-			warn(state, `Audacity wave track ${index + 1} declares a linked channel without a matching follower and was imported separately.`);
+			warn(state, `Audacity wave track ${trackIndex + 1} declares a linked channel without a matching follower and was imported separately.`);
 			addAup4CompatibilityItem(state.compatibilityReport, {
 				code: 'LINKED_CHANNEL_MISMATCH',
 				severity: 'warning',
 				disposition: 'converted',
-				scope: { kind: 'track', trackIndex: index },
+				scope: { kind: 'track', trackIndex },
 				data: { reason: 'missing-follower', channel, nextChannel },
 			});
 		}
-		groups.push([first]);
+		yield { group: [first], channelRates: [trackRate],
+			rows: audacityXmlChildren(first, 'waveclip').map((clip) => [clip]), trackIndex: trackIndex++ };
 	}
-	return groups;
 }
 
-export function alignWaveClips(group, channelRates, state, trackIndex, projectTempo) {
+export function alignWaveClips(group, channelRates, projectTempo, projectRate) {
 	const clipsByChannel = group.map((node) => audacityXmlChildren(node, 'waveclip'));
-	if (group.length === 1) return clipsByChannel[0].map((node) => [node]);
 	const rows = clipsByChannel[0].map((node) => [node, null]);
 	const leaderTimelines = clipsByChannel[0].map((node) => waveClipTimeline(node, channelRates[0], projectTempo));
 	const unmatchedLeaderIndexes = new Set(rows.map((_row, index) => index));
-	let mismatch = clipsByChannel[0].length !== clipsByChannel[1].length;
+	let independentEdits = false;
+	let padded = clipsByChannel[0].length !== clipsByChannel[1].length;
 	for (const follower of clipsByChannel[1]) {
 		const followerTimeline = waveClipTimeline(follower, channelRates[1], projectTempo);
 		const candidates = [...unmatchedLeaderIndexes]
@@ -66,34 +91,24 @@ export function alignWaveClips(group, channelRates, state, trackIndex, projectTe
 		const rowIndex = candidates[0];
 		if (rowIndex == null) {
 			rows.push([null, follower]);
-			mismatch = true;
+			padded = true;
 		} else {
 			unmatchedLeaderIndexes.delete(rowIndex);
 			rows[rowIndex][1] = follower;
 			const leaderTimeline = leaderTimelines[rowIndex];
 			const tolerance = clipTimelineTolerance(leaderTimeline, followerTimeline);
-			if (Math.abs(leaderTimeline.duration - followerTimeline.duration) > tolerance
+			if (Math.abs(leaderTimeline.duration - followerTimeline.duration) > tolerance) padded = true;
+			if (secondsToSampleFrame(leaderTimeline.start, projectRate) !== secondsToSampleFrame(followerTimeline.start, projectRate)
 				|| waveClipSemanticKey(rows[rowIndex][0], projectTempo) !== waveClipSemanticKey(follower, projectTempo)
 				|| !aup4ClipFadesMatch(rows[rowIndex][0], follower)) {
-				mismatch = true;
+				independentEdits = true;
 			}
 		}
 	}
-	if (rows.some((row) => !row[0] || !row[1])) mismatch = true;
-	if (mismatch) {
-		warn(state, `Linked channels in track ${trackIndex + 1} had mismatched clip timelines; absent channel regions were replaced with silence.`);
-		addAup4CompatibilityItem(state.compatibilityReport, {
-			code: 'LINKED_CHANNEL_MISMATCH',
-			severity: 'warning',
-			disposition: 'converted',
-			scope: { kind: 'track', trackIndex },
-			data: {
-				leaderClipCount: clipsByChannel[0].length,
-				followerClipCount: clipsByChannel[1].length,
-			},
-		});
-	}
-	return rows;
+	// Unpaired clips on two populated channels must play independently of the
+	// editor's automatic crossfades between clips on the same track.
+	if (clipsByChannel.every((clips) => clips.length) && rows.some((row) => row.includes(null))) independentEdits = true;
+	return { rows, clipsByChannel, independentEdits, padded };
 }
 
 function waveClipTimeline(node, rate, projectTempo) {

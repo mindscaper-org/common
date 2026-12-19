@@ -29,6 +29,7 @@ export const REPORT_ITEM_COPY: Readonly<Record<string, string>> = Object.freeze(
 	"reportItem.IMMERSIVE_ADM_OMITTED": "The immersive ADM programme, routing and object positions were omitted.",
 	"reportItem.INERT_REALTIME_EFFECT_RECORD": "Inert realtime effect record",
 	"reportItem.INVERTED_CLIP_RENDERED": "Inverted clip rendered",
+	"reportItem.LINKED_CHANNEL_MISMATCH": "Linked channel layout converted",
 	"reportItem.LINKED_CHANNEL_RATE_CONVERTED": "Linked channel rate converted",
 	"reportItem.LINKED_PITCH_TEMPO_RENDERED": "Linked pitch tempo rendered",
 	"reportItem.LITERAL_JSON_KEYS_PRESERVED": "Literal JSON keys preserved",

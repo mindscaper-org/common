@@ -125,6 +125,53 @@ test.describe('Audacity project worker client workflows', () => {
 		}
 	});
 
+	test('round-trips an independently trimmed Audacity channel through both native exports', async ({ page }) => {
+		test.setTimeout(60_000);
+		const left = [0.125, 0.25, 0.375, 0.5, 0.625, 0.75];
+		const right = left.map(sample => -sample);
+		const SQL = await initSqlJs();
+		const bytes = await createAup3Fixture({ SQL, tracks: [
+			{ name: 'Channel edit', channel: 0, linked: true, pan: -1, clips: [{ samples: left }] },
+			{ name: 'Channel edit', channel: 1, pan: 1, clips: [{ samples: right, trimRight: 2 / 48_000 }] },
+		] });
+		await disableNativeSavePicker(page);
+		const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
+		const chooser = page.waitForEvent('filechooser');
+		await chooseFileAction(page, editor, 'Open');
+		await (await chooser).setFiles({ name: 'Channel edit.aup3', mimeType: 'application/x-audacity-project', buffer: Buffer.from(bytes) });
+		await expect(editor.getByRole('status', { name: /Audacity project opened/ })).toBeVisible();
+		await expect(trackNameText(editor)).toHaveText(['Channel edit', 'Channel edit']);
+		await expect(editor).toHaveAttribute('data-clip-count', '2');
+		await editor.getByRole('region', { name: 'AUP3 Compatibility Report', exact: true })
+			.getByRole('button', { name: 'View report', exact: true }).click();
+		const report = page.getByRole('dialog', { name: 'AUP3 Compatibility Report', exact: true });
+		const item = report.getByRole('listitem').filter({ hasText: 'Linked channel layout converted' });
+		await item.getByText('Original diagnostic', { exact: true }).click();
+		await expect(item.locator('details[open]')).toContainText('Linked channels had independent clip edits and were imported as separate tracks.');
+		await closeAup4CompatibilityReport(report);
+
+		for (const [generation, validate] of [['AUP3', validateAup3Database], ['AUP4', validateAup4Database]]) {
+			const [download] = await Promise.all([
+				page.waitForEvent('download'),
+				chooseNestedCommandAction(page, editor, 'File', ['Export other', `Export ${generation}`]),
+			]);
+			const database = new SQL.Database(prepareAudacitySerializedDatabase(await downloadBytes(download)));
+			try {
+				const tracks = audacityXmlChildren(validate(database).document.root, 'wavetrack');
+				expect(tracks.map(track => audacityXmlAttribute(track, 'linked'))).toEqual([0, 0]);
+				expect(tracks.map(track => audacityXmlAttribute(track, 'pan'))).toEqual([-1, 1]);
+				for (const [index, track] of tracks.entries()) {
+					const [clip] = audacityXmlChildren(track, 'waveclip');
+					expect(audacityXmlAttribute(clip, 'trimRight')).toBeCloseTo(index * 2 / 48_000, 10);
+					const [sequence] = audacityXmlChildren(clip, 'sequence');
+					const [block] = audacityXmlChildren(sequence, 'waveblock');
+					const [[format, pcm]] = database.exec('SELECT sampleformat, samples FROM sampleblocks WHERE blockid = ?', [audacityXmlAttribute(block, 'blockid')])[0].values;
+					expect(decodeAudacitySampleBlock(pcm, format)).toEqual(Float32Array.from(index === 0 ? left : right));
+				}
+			} finally { database.close(); }
+		}
+	});
+
 	test('opens streamed AUP4 audio with opaque binary state and exports through the File menu', async ({ page }) => {
 		test.setTimeout(90_000);
 		await installAup4BrowserProbe(page);

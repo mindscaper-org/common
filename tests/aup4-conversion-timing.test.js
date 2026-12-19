@@ -5,8 +5,10 @@ import {
 	audacityXmlAttributes,
 	audacityXmlChildren,
 	createAudacityXmlNode,
+	decodeAudacityBinaryXml,
 } from '../src/common/editor/audacity-binary-xml.js';
 import {
+	decodeAudacityProjectTree,
 	decodeAup4ProjectTree,
 } from '../src/common/editor/aup4-conversion.js';
 import { createAup4ProjectTree, createAup4SampleBlock } from '../src/common/editor/aup4-profile.js';
@@ -16,6 +18,31 @@ import {
 	createAudioTrack,
 } from '../src/common/editor/project-media-factory.ts';
 import { createCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
+import { createAup3ProjectData } from './aup3-fixture.js';
+
+for (const [edit, attributes, timing] of [
+	['right trim', { trimRight: 2 / 48_000 }, [0, 4, 2]],
+	['one-frame offset', { offset: 1 / 48_000 }, [1, 6, 0]],
+	['partially overlapping offset', { offset: 3 / 48_000 }, [3, 6, 0]],
+]) {
+	test(`Audacity import retains the follower clip ${edit} and each channel’s stored pan`, async () => {
+		const left = [0.125, 0.25, 0.375, 0.5, 0.625, 0.75];
+		const right = left.map((sample) => -sample);
+		const { dictionary, document } = createAup3ProjectData({ tracks: [
+			{ name: 'Linked', channel: 0, linked: true, pan: -1, clips: [{ samples: left }] },
+			{ name: 'Linked', channel: 1, pan: 1, clips: [{ samples: right, ...attributes }] },
+		] });
+		const { root } = decodeAudacityBinaryXml(dictionary, document);
+		const decoded = await decodeAudacityProjectTree(root, async (id) => (
+			createAup4SampleBlock(Float32Array.from(id === 1 ? left : right))
+		), { sourceGeneration: 'aup3' });
+		assert.deepEqual(decoded.project.tracks.map((track) => track.pan), [-1, 1]);
+		assert.deepEqual(decoded.project.tracks.map((track) => track.clipIds), decoded.project.clips.map((clip) => [clip.id]));
+		assert.deepEqual(decoded.project.clips.map((clip) => [clip.timelineStartFrame, clip.durationFrames, clip.trimEndFrames]), [[0, 6, 0], timing]);
+		assert.deepEqual(decoded.sources.map((source) => source.channels), [[Float32Array.from(left)], [Float32Array.from(right)]]);
+		assert.equal(decoded.compatibilityReport.items.find((item) => item.code === 'LINKED_CHANNEL_MISMATCH')?.data.reason, 'independent-clip-edits');
+	});
+}
 
 test('AUP4 conversion reconciles mixed-rate and structurally mismatched linked-channel timelines', async () => {
 	const source = createAudioSource({

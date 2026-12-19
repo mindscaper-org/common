@@ -8,7 +8,6 @@ import {
 	readAup4ClipTiming,
 } from '../src/common/editor/aup4-clip-timing.ts';
 import { alignWaveClips } from '../src/common/editor/aup4-conversion-wave-clips.js';
-import { createAup4CompatibilityReport } from '../src/common/editor/aup4-profile.js';
 
 type AudacityXmlNode = ReturnType<typeof createAudacityXmlNode>;
 
@@ -96,17 +95,14 @@ test('linked-channel alignment compares inherited-tempo effective durations', ()
 	const leaderB = clip('B', 188 / 130, 260);
 	const followerA = clip('A', 1);
 	const followerB = clip('B', 2);
-	const state = {
-		warnings: [] as string[],
-		compatibilityReport: createAup4CompatibilityReport('open'),
-	};
-	const aligned = alignWaveClips([
+	const { rows, independentEdits } = alignWaveClips([
 		track(0, [leaderA, leaderB]),
 		track(1, [followerB, followerA]),
-	], [48_000, 48_000], state, 0, 188) as Array<Array<AudacityXmlNode | null>>;
+	], [48_000, 48_000], 188, 48_000);
 
-	assert.deepEqual(aligned.map((row) => row.map((node) => audacityXmlAttribute(node, 'name'))), [
+	assert.deepEqual(rows.map((row: Array<AudacityXmlNode | null>) => row.map((node) => audacityXmlAttribute(node, 'name'))), [
 		['A', 'A'],
 		['B', 'B'],
 	]);
+	assert.equal(independentEdits, true);
 });

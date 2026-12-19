@@ -28,7 +28,7 @@ import { secondsToSampleFrame } from './timeline-time.ts';
 import { aup4ImportSourceKey, planAup4ClipAudio } from './aup4-import-plan.ts';
 import { confirmFileSizeWarning } from './controller/shared/file-size-warning.ts';
 
-const DEFAULT_MAX_DECODED_BYTES = 512 * 1024 * 1024;import {
+import {
 	booleanValue,
 	clamp,
 	conversionError,
@@ -48,10 +48,9 @@ const DEFAULT_MAX_DECODED_BYTES = 512 * 1024 * 1024;import {
 	warn,
 } from './aup4-conversion-values.js';
 import {
-	alignWaveClips,
 	countUnsupportedWaveClips,
 	countWaveBlocks,
-	groupWaveTracks,
+	planWaveTracks,
 	resampleMono,
 } from './aup4-conversion-wave-clips.js';
 import {
@@ -70,6 +69,7 @@ import {
 	readSpectrogram,
 } from './aup4-conversion-settings.js';
 
+const DEFAULT_MAX_DECODED_BYTES = 512 * 1024 * 1024;
 
 export async function decodeAudacityProjectTree(root, loadBlock, options = {}) {
 	if (!root || root.name !== 'project') throw conversionError('The Audacity document has no project root.', 'INVALID_PROJECT_XML');
@@ -129,11 +129,9 @@ export async function decodeAudacityProjectTree(root, loadBlock, options = {}) {
 	const selectedClipIds = [];
 	const annotationTracks = readAup4AnnotationTracks(root, compatibilityReport, opaqueNode);
 	const waveTracks = audacityXmlChildren(root, 'wavetrack');
-	const channelGroups = groupWaveTracks(waveTracks, state);
 	const trackIdByRootNode = new Map();
 
-	for (let trackIndex = 0; trackIndex < channelGroups.length; trackIndex += 1) {
-		const group = channelGroups[trackIndex];
+	for (const { group, channelRates, rows: alignedClipNodes, trackIndex } of planWaveTracks(waveTracks, projectRate, importedTempoBpm, state)) {
 		const trackId = idFactory('track');
 		const clipIds = [];
 		const requestedGain = finite(lastAttribute(group[0], 'gain', 1), 1);
@@ -141,15 +139,13 @@ export async function decodeAudacityProjectTree(root, loadBlock, options = {}) {
 		const trackGain = Math.min(AUP4_EDITOR_TRACK_GAIN_LIMIT, importedGain);
 		const clipGain = importedGain > trackGain ? importedGain / trackGain : 1;
 		const requiresRackGain = clipGain !== 1 && group.some((node) => audacityXmlChildren(audacityXmlChildren(node, 'effects')[0], 'effect').length);
-		const trackRate = positiveRate(audacityXmlAttribute(group[0], 'rate', projectRate));
+		const [trackRate] = channelRates;
 		const firstSequence = audacityXmlChildren(audacityXmlChildren(group[0], 'waveclip')[0], 'sequence')[0];
 		const sourceSampleFormat = sampleFormatName(audacityXmlAttribute(
 			group[0],
 			'sampleformat',
 			audacityXmlAttribute(firstSequence, 'sampleformat', 0),
 		));
-		const channelRates = group.map((node) => positiveRate(audacityXmlAttribute(node, 'rate', trackRate)));
-		const alignedClipNodes = alignWaveClips(group, channelRates, state, trackIndex, importedTempoBpm);
 		if (channelRates.some((rate) => rate !== trackRate)) {
 			warn(state, `Linked channels in track ${trackIndex + 1} use different sample rates; the first channel rate was used.`);
 			addAup4CompatibilityItem(compatibilityReport, {
