@@ -8,7 +8,7 @@ import {
 	normalizeAudioSelectionEffectParams,
 } from './effects.js';
 import { processParametricEqChannelsWasm } from './parametric-eq/destructive.js';
-import { selectionParametricEqCoreRate } from './selection-effect-eq-sample-rate.ts';
+import { selectionParametricEqConfiguration } from './selection-effect-eq-sample-rate.ts';
 import { applySpectralReplacement } from './spectral-edit.js';
 import { initializePffft } from './pffft.js';
 import {
@@ -80,10 +80,9 @@ export async function applyAudioSelectionEffectAsync(type, channels, sampleRate,
 	const input = assertAudacityEffectOutput(channels);
 	const normalized = normalizeAudioSelectionEffectParams(type, params);
 	const contextual = prependContextChannels(input, context.beforeChannels);
+	const configuration = selectionParametricEqConfiguration(sampleRate, normalized);
 	const contextualOutput = assertAudacityEffectOutput(await processParametricEqChannelsWasm(
-		contextual.channels,
-		selectionParametricEqCoreRate(sampleRate, normalized),
-		normalized,
+		contextual.channels, configuration.sampleRate, configuration.params,
 		{ wasmModule: context.wasmModule, effectId: context.effectId },
 	));
 	if (contextualOutput.length !== input.length

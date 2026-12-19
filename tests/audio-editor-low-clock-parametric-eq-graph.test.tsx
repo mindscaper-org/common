@@ -10,7 +10,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 
-test('the Source Editor EQ graph shows gain-only response at the native clock and tracks band enablement', async (context) => {
+test('the Source Editor EQ graph shows native gain and active filter response at physical frequencies', async (context) => {
 	const { controller } = await controllerSession(context);
 	const bytes = Uint8Array.from(encodeWav([new Float32Array(4000).fill(0.25)], { sampleRate: 4000, float: true }));
 	await controller.actions.project.importFiles([new File([bytes], '4000 Hz.wav', { type: 'audio/wav' })]);
@@ -40,13 +40,14 @@ test('the Source Editor EQ graph shows gain-only response at the native clock an
 	const graph = () => dom.one('[data-parametric-eq]');
 	const curve = () => graph().querySelector('.audio-editor-parametric-eq__response');
 	const alert = () => graph().querySelector('[role="alert"]');
+	const frequencyLabels = () => dom.one('.audio-editor-parametric-eq__frequency-labels').querySelectorAll('span').map(label => label.textContent);
+	const expectedLabels = ['10', '100', '1k', '1.96k'];
 	const expectGainOnlyCurve = () => {
 		assert.equal(alert(), null);
 		const points = curve()?.getAttribute('points')?.split(' ') ?? [];
 		assert.equal(points.length, 320);
 		assert.ok(points.every((point) => point.endsWith(',216.00')), 'the full curve represents -6 dB');
-		const frequencyLabels = dom.one('.audio-editor-parametric-eq__frequency-labels').querySelectorAll('span');
-		assert.deepEqual(frequencyLabels.map((label) => label.textContent), ['10', '100', '1k', '1.96k']);
+		assert.deepEqual(frequencyLabels(), expectedLabels);
 	};
 	try {
 		await loadParametricEqWasmModule();
@@ -65,9 +66,19 @@ test('the Source Editor EQ graph shows gain-only response at the native clock an
 		const enabled = dom.one('.audio-editor-parametric-eq__check').querySelector('input');
 		assert.ok(enabled);
 		await act(async () => { reactProps(enabled).onChange({ currentTarget: { checked: true } }); });
-		assert.equal(dom.one('[data-band-id="cut"]').getAttribute('data-enabled'), 'true');
-		assert.equal(curve(), null);
-		assert.match(alert()?.textContent ?? '', /Parametric EQ sampleRate must be an integer between 8000 and 768000/u);
+		const band = dom.one('[data-band-id="cut"]');
+		assert.equal(band.getAttribute('data-enabled'), 'true');
+		assert.match(band.getAttribute('aria-label') ?? '', /250/u);
+		assert.equal(alert(), null);
+		assert.deepEqual(frequencyLabels(), expectedLabels);
+		assert.equal(controller.actions.effects.readSourceSelectionSampleRate(), 4000);
+		const points = curve()?.getAttribute('points')?.split(' ') ?? [];
+		assert.equal(points.length, 320);
+		const cutoffIndex = Math.round(Math.log(250 / 10) / Math.log(1960 / 10) * 319);
+		const cutoffY = Number(points[cutoffIndex]?.split(',')[1]);
+		assert.ok(cutoffY > 233 && cutoffY < 238, 'the physical 250 Hz cutoff is about 3 dB below the −6 dB output gain');
+		assert.ok(points[0]?.endsWith(',360.00'), 'the cut attenuates the bottom of the physical scale');
+		assert.ok(Number(points.at(-1)?.split(',')[1]) < 217, 'the top of the band recovers to the output gain');
 	} finally {
 		await act(async () => { root.unmount(); });
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;

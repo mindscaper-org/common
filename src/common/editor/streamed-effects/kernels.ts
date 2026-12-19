@@ -14,7 +14,7 @@ import { createBitcrusherProcessor } from '../first-party-effects/bitcrusher/dsp
 import { createDeesserProcessor } from '../first-party-effects/deesser/dsp.ts';
 import { createMultibandCompressorProcessor } from '../first-party-effects/multiband-compressor/dsp.ts';
 import { ParametricEqWasmRuntime, PARAMETRIC_EQ_WASM_MAXIMUM_BLOCK_SIZE } from '../parametric-eq/wasm-runtime.js';
-import { selectionParametricEqCoreRate } from '../selection-effect-eq-sample-rate.ts';
+import { selectionParametricEqConfiguration } from '../selection-effect-eq-sample-rate.ts';
 
 export interface StreamedKernel { readonly latencyFrames?: number; process(input: Float32Array[], output: Float32Array[], control?: Float32Array[]): void; dispose?(): void; finish?(): void }
 export function createStreamedKernel(type: string, params: Readonly<Record<string, unknown>>, sampleRate: number, channelCount: number,
@@ -27,8 +27,9 @@ export function createStreamedKernel(type: string, params: Readonly<Record<strin
 	}
 	if (type === 'eq') {
 		if (!wasmModule) throw new TypeError('Streamed EQ requires its compiled WASM module.');
-		const runtime = new ParametricEqWasmRuntime(wasmModule, { sampleRate: selectionParametricEqCoreRate(sampleRate, params), channelCount });
-		runtime.configure(params, { mode: 'immediate' });
+		const configuration = selectionParametricEqConfiguration(sampleRate, params);
+		const runtime = new ParametricEqWasmRuntime(wasmModule, { sampleRate: configuration.sampleRate, channelCount });
+		runtime.configure(configuration.params, { mode: 'immediate' });
 		return { process(input, output) { for (let offset = 0; offset < input[0]!.length; offset += PARAMETRIC_EQ_WASM_MAXIMUM_BLOCK_SIZE) {
 			const end = Math.min(input[0]!.length, offset + PARAMETRIC_EQ_WASM_MAXIMUM_BLOCK_SIZE);
 			runtime.process(input.map(channel => channel.subarray(offset, end)), output.map(channel => channel.subarray(offset, end)));

@@ -13,7 +13,7 @@ import {
 	loadParametricEqWasmModule,
 	normalizeParametricEqParams,
 } from '../parametric-eq/index.js';
-import { selectionParametricEqCoreRate } from '../selection-effect-eq-sample-rate.ts';
+import { selectionParametricEqConfiguration } from '../selection-effect-eq-sample-rate.ts';
 import EditorControlLabel from './EditorControlLabel.tsx';
 
 const MIN_FREQUENCY = 10;
@@ -89,14 +89,14 @@ export function ParametricEqEditor({
 		void loadParametricEqWasmModule()
 			.then((module) => {
 				if (!current) return;
-				const responseSampleRate = selectionParametricEqCoreRate(sampleRate, draft);
+				const { sampleRate: responseSampleRate, params: responseParams, frequencyScale } = selectionParametricEqConfiguration(sampleRate, draft);
 				let runtime = responseRuntimeRef.current;
 				if (!runtime || runtime.sampleRate !== responseSampleRate) {
 					runtime = new ParametricEqWasmRuntime(module, { sampleRate: responseSampleRate, channelCount: 1 });
 					responseRuntimeRef.current = runtime;
 				}
-				runtime.configure(draft, { mode: 'immediate', effectId });
-				setResponse(runtime.evaluateResponse(frequencies));
+				runtime.configure(responseParams, { mode: 'immediate', effectId });
+				setResponse(runtime.evaluateResponse(frequencyScale === 1 ? frequencies : frequencies.map(frequency => frequency * frequencyScale)));
 				setResponseError('');
 			})
 			.catch((error) => {
