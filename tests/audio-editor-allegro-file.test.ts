@@ -13,6 +13,20 @@ test('Allegro reads Audacity numeric seconds, track names, channel, velocity, an
 	]);
 });
 
+test('Allegro preserves note timing across classic carriage-return line endings', () => {
+	const lines = ['#offset 0.125', '#track 0 Melody', 'T0 -tempor:120', 'T0 V0 P60 U0.5', ''];
+	const expected = parseAllegroFile(lines.join('\n'));
+	assert.deepEqual(parseAllegroFile(lines.join('\r')), expected);
+	assert.deepEqual(parseAllegroFile(lines.join('\r\n')), expected);
+});
+
+test('Allegro accepts equivalent offsets and identical event times while rejecting conflicts', () => {
+	const expected = parseAllegroFile('#offset 0.125\nT0 V0 P60 U0.5\n');
+	assert.deepEqual(parseAllegroFile('#offset .125\n#offset 0.125\nT0 T0 V0 P60 U0.5\n'), expected);
+	assert.throws(() => parseAllegroFile('#offset .125\n#offset .25\nT0 V0 P60 U0.5\n'), /offset is specified twice/u);
+	assert.throws(() => parseAllegroFile('T0 T1 V0 P60 U0.5\n'), /time is specified twice/u);
+});
+
 test('Allegro reads beat notation, sticky defaults, named pitches, triplets, and multiple tracks', () => {
 	const parsed = parseAllegroFile('#track 0 Melody\nT0 -tempor:120\nTQ0 V0 C4 Q Lmf\nD4 I\nE4 IT\n#track 1 Bass\nT0 V1 C3 H\n', { sampleRate: 48_000 });
 	assert.deepEqual(parsed.tracks[0]?.notes.map(n => [n.pitch, n.startFrame, n.durationFrames, n.velocity]), [

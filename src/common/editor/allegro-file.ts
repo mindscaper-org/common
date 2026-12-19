@@ -24,7 +24,7 @@ interface AllegroParseResult { readonly document: MidiFileDocument | null; reado
 export function parseAllegroFile(text: string, options: MidiFileReadOptions = {}): MidiFileDocument {
 	if (text.length > MIDI_FILE_MAX_BYTES || new TextEncoder().encode(text).length > MIDI_FILE_MAX_BYTES) throw new RangeError('Allegro file exceeds the 16 MiB import limit.');
 	const sampleRate = midiFileSampleRate(options.sampleRate);
-	const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/);
+	const lines = text.replace(/^\uFEFF/, '').split(/\r\n?|\n/);
 	const discovery = allegroTempoDiscoveryPlan(lines);
 	const eventClock = createAllegroEventClockValidation();
 	// Read the time map before notes, including files whose tempo declarations follow notes.
@@ -99,9 +99,10 @@ function parseLines(lines: readonly string[], sampleRate: number, knownTempos: r
 			}
 			const offsetMatch = /^#offset\s+(.+)$/i.exec(line);
 			if (offsetMatch) {
-				if (offsetSeen) throw new RangeError('Allegro offset is specified twice.');
+				const nextOffset = allegroNumber(offsetMatch[1]!, 'offset') * sampleRate;
+				if (offsetSeen && nextOffset !== offset) throw new RangeError('Allegro offset is specified twice.');
 				offsetSeen = true;
-				offset = allegroNumber(offsetMatch[1]!, 'offset') * sampleRate;
+				offset = nextOffset;
 				continue;
 			}
 			if (line.startsWith('#')) continue;
@@ -117,7 +118,7 @@ function parseLines(lines: readonly string[], sampleRate: number, knownTempos: r
 			const keys: AllegroKeyPart[] = [];
 			const hasEventField = tokens.some(token => /^[A-GKLPUSIQHW-]/iu.test(token));
 			const timeTokens = tokens.filter(token => /^T/i.test(token));
-			if (timeTokens.length > 1) throw new RangeError('Allegro time is specified twice.');
+			if (timeTokens.some(token => token !== timeTokens[0])) throw new RangeError('Allegro time is specified twice.');
 			for (const token of tokens) {
 				const initial = token[0]!.toUpperCase();
 				const value = token.slice(1);

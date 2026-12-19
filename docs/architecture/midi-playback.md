@@ -18,6 +18,9 @@ A complete Standard MIDI File track chunk can end at its final event when the
 end-of-track marker is missing. Import preserves explicit end-of-track timing
 when present, and export writes the marker for every track.
 
+Allegro import accepts LF, CRLF, and CR line endings. Equivalent global offsets
+and identical event position fields describe one position.
+
 The menu-opened Vamp analyzer can publish explicit duration-bearing note outputs
 through the same MIDI import action. pYIN `notes` carries Hz; Chordino
 `chordnotes` carries MIDI units. `vamp-analysis-midi.ts` validates these semantics
