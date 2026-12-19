@@ -201,7 +201,7 @@ test('a beats arrangement resolves through the imported tempo map, tempo change 
 	assert.ok(Math.abs(Number(clip?.speedRatio) - 1 / 3) < 1e-6, 'two seconds of source over six seconds of timeline');
 	assert.equal(clip?.fadeInFrames, 24_000, 'a one-beat fade at 120 BPM is half a second');
 	assert.equal(clip?.title, 'Drumfunk');
-	assert.ok(codes(plan).includes('dawproject.speed-change-converted'));
+	assert.ok(codes(plan).includes('dawproject.warp-points-preserved'));
 	assert.equal(codes(plan).includes('dawproject.clip-extent-converted'), false, 'a loop region equal to the clip is not a loop');
 });
 

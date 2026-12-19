@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readClipLoop } from '../src/common/editor/audio-clip-loop.ts';
 import { assertPcmSamplesEqual } from './helpers/assert-pcm-samples.ts';
 import { createNativeProjectService } from '../src/common/editor/controller/document/native-project-service.ts';
 import { writeDawprojectArchive } from '../src/common/editor/dawproject-archive.ts';
@@ -10,12 +11,13 @@ import { importSoundscaperAudacityProject } from '../src/soundscaper/editor-auda
 import { validateSoundscaperProject } from '../src/soundscaper/editor-project-validation.ts';
 import { createFixture } from './helpers/native-project-service-fixture.ts';
 
-for (const [name, attributes, expectedStart, expectedDuration, converted, contentUnit] of [
-	['internal loop boundary', 'duration="2" loopStart="0" loopEnd="1"', 0, 48_000, true, 'seconds'],
-	['offset first pass shorter than the loop period', 'duration=".5" playStart=".75" loopStart="0" loopEnd="1"', 36_000, 12_000, true, 'seconds'],
-	['one complete pass', 'duration="1" loopStart="0" loopEnd="1"', 0, 48_000, false, 'seconds'],
-	['ordinary unlooped content', 'duration="2"', 0, 96_000, false, 'seconds'],
-	['loop boundary on the content beat clock', 'duration="2" loopStart="0" loopEnd="2"', 0, 48_000, true, 'beats'],
+for (const [name, attributes, expectedStart, expectedDuration, loop, contentUnit] of [
+	['internal loop boundary', 'duration="2" loopStart="0" loopEnd="1"', 0, 96_000, { periodFrames: 48_000, offsetFrames: 0 }, 'seconds'],
+	['offset first pass shorter than the loop period', 'duration=".5" playStart=".75" loopStart="0" loopEnd="1"', 0, 24_000, { periodFrames: 48_000, offsetFrames: 36_000 }, 'seconds'],
+	['nonzero loop and take offsets', 'duration="3" playStart="1.25" loopStart="1" loopEnd="2"', 48_000, 144_000, { periodFrames: 48_000, offsetFrames: 12_000 }, 'seconds'],
+	['one complete pass', 'duration="1" loopStart="0" loopEnd="1"', 0, 48_000, null, 'seconds'],
+	['ordinary unlooped content', 'duration="2"', 0, 96_000, null, 'seconds'],
+	['loop boundary on the content beat clock', 'duration="2" loopStart="0" loopEnd="2"', 0, 96_000, { periodFrames: 48_000, offsetFrames: 0 }, 'beats'],
 ] as const) test(`File Open DAWproject respects ${name}`, async () => {
 	const samples = Float32Array.from({ length: 192_000 }, (_, frame) => frame < 48_000 ? .25 : -.5);
 	const audio = new Blob([Uint8Array.from(encodeWav([samples], { sampleRate: 48_000, float: true }))]);
@@ -34,11 +36,12 @@ for (const [name, attributes, expectedStart, expectedDuration, converted, conten
 	const opened = await createNativeProjectService(fixture.runtime).openDawproject(new File([archive], 'Loop boundary.dawproject'));
 	assert.ok(opened); assert.ok(validateSoundscaperProject(opened.project));
 	const clip = opened.project.clips[0]; assert.ok(clip?.kind === 'audio');
-	assert.equal(clip.sourceStartFrame, expectedStart); assert.equal(clip.sourceDurationFrames, expectedDuration);
+	assert.equal(clip.sourceStartFrame, expectedStart); assert.equal(clip.sourceDurationFrames, loop?.periodFrames ?? expectedDuration);
 	assert.equal(clip.durationFrames, expectedDuration); assert.equal(clip.speedRatio, 1);
+	assert.deepEqual(readClipLoop(clip), loop);
 	assertPcmSamplesEqual(written, [...samples], 'the complete immutable media remains available for later edits');
 	const report = opened.report;
 	assert.ok(report && typeof report === 'object' && 'items' in report && Array.isArray(report.items));
 	assert.equal(report.items.some((item: unknown) => item !== null && typeof item === 'object'
-		&& 'code' in item && typeof item.code === 'string' && /loop/iu.test(item.code)), converted);
+		&& 'code' in item && item.code === 'dawproject.clip-loops-converted'), false);
 });

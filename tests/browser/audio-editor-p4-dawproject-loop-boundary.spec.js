@@ -11,7 +11,7 @@ test('DAWproject authored loop and unlooped content retain native boundaries', a
 	await disableNativeSavePicker(page);
 	const editor = await bootEditor(page, '/embed/en/', { defaultWorkspace: true });
 	for (const looped of [true, false]) {
-		await test.step(`DAWproject File Open delivers ${looped ? 'only the authored first loop pass' : 'ordinary unlooped content'}`, async () => {
+		await test.step(`DAWproject File Open delivers ${looped ? 'the complete authored loop' : 'ordinary unlooped content'}`, async () => {
 			const samples = Float32Array.from({ length: 192_000 }, (_, frame) => frame < 48_000 ? .25 : -.5);
 			const audio = new Blob([encodeWav([samples], { sampleRate: 48_000, float: true })]);
 			const archive = await writeDawprojectArchive({ metadataXml: '<MetaData><Title>Loop boundary</Title></MetaData>',
@@ -28,14 +28,14 @@ test('DAWproject authored loop and unlooped content retain native boundaries', a
 			await waitForProjectActivation(editor); await expect(editor).toHaveAttribute('data-clip-count', '1');
 			await chooseFileAction(page, editor, 'Delivery Report');
 			const report = page.getByRole('dialog', { name: 'Delivery Report', exact: true });
-			if (looped) await expect(report).toContainText('only the first pass up to the authored loop end is retained');
-			else await expect(report).not.toContainText('Clip looping is not imported');
+			await expect(report).not.toContainText('only the first pass up to the authored loop end is retained');
 			await page.keyboard.press('Escape'); await expect(report).toBeHidden();
 			const delivered = await exportSamples(page, editor);
 			if (looped) expect(delivered[delivered.length - 2400]).toBeGreaterThan(.17);
-			expect(delivered).toHaveLength(looped ? 48_000 : 96_000);
+			expect(delivered).toHaveLength(96_000);
 			expect(delivered[24_000]).toBeGreaterThan(.17);
-			if (!looped) expect(delivered[72_000]).toBeLessThan(-.34);
+			if (looped) expect(delivered[72_000]).toBeGreaterThan(.17);
+			else expect(delivered[72_000]).toBeLessThan(-.34);
 		}, { timeout: 60_000 });
 	}
 });

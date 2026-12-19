@@ -428,8 +428,19 @@ if the switch fails. When temporary storage refuses an archive member, the
 importer retires its partial file and reads the member under the ordinary
 in-memory import budget. Both paths check archive CRC and exact size. A
 temporary file that is busy during cleanup gets one retry.
+Tempo steps and linear ramps use their authored beats or seconds to resolve
+audio cuts, notes, markers, and automated controls. The editable grid represents
+ramps with held events at sample-locked anchors. If the grid has to simplify a
+curve further, the imported edits retain their source-clock placement.
+Fixed-period audio loops retain their source window, phase, and programme
+duration. Forward warps retain their breakpoints through trims and the available
+source range. If a repeat needs a variable-speed or unavailable source window,
+the import retains the readable first pass and reports the limitation.
 Channel gain, pan and mute automation and individual send
 levels become absolute-sample automation lanes; held segments remain held.
+Disjoint timelines for one control share a lane that holds the previous value
+between ranges. In overlapping groups, the last authored list supplies the
+conflicting range and the report records the choice.
 Musical anchors are resolved at import and do not move with later tempo edits;
 this clock conversion is reported.
 Linear dB curves are sampled in linear gain to a bounded error, rather than

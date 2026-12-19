@@ -1,7 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { beatToSampleFrame, type HoldTempoMap } from './timeline-time.ts';
-import { sampleFrameToBeat } from './timeline-tempo-inverse.ts';
 import {
 	attribute,
 	booleanAttribute,
@@ -13,15 +11,14 @@ import {
 } from './dawproject-xml.ts';
 import {
 	normalizeEntryPath,
-	rationalFromDouble,
-	rationalToNumber,
-	type DawprojectTimeUnit,
 } from './dawproject-format.ts';
 import type { DawprojectDocument } from './dawproject-import.ts';
-import { warpInverse, warpValue, type Warp } from './dawproject-import-warps.ts';
+import { collectDawprojectWarpAnchors, projectDawprojectWarpLoop, warpInverse, warpValue, type DawprojectWarpClocks, type Warp } from './dawproject-import-warps.ts';
+import { dawprojectLoopWindow, type DawprojectAudioLoop, type DawprojectLoopWindow } from './dawproject-import-loops.ts';
 import type { DawprojectFadeLayer } from './dawproject-import-fades.ts';
 import { readDawprojectNotes, type DawprojectMidiEvent } from './dawproject-import-midi.ts';
 import { readDawprojectAutomationPoints } from './dawproject-import-points.ts';
+import { anchoredScope, frameOf, intersect, localTimeOf, rebase, rootScope, timeUnit, type Scope } from './dawproject-import-scope.ts';
 
 /**
  * The reading half of DAWproject, part two: the arrangement flattened into
@@ -44,6 +41,7 @@ import { readDawprojectAutomationPoints } from './dawproject-import-points.ts';
 export interface DawprojectTimeResolver {
 	readonly sampleRate: number;
 	readonly tempoChangeBeats?: readonly number[];
+	tempoVaries?(fromBeat: number, toBeat: number): boolean;
 	frameAtBeat(beat: number): number;
 	beatAtFrame(frame: number): number;
 }
@@ -72,8 +70,11 @@ export interface DawprojectAudioEvent {
 	readonly color: string | null;
 	readonly enabled: boolean;
 	readonly looped: boolean;
+	readonly loop?: DawprojectAudioLoop;
 	/** 0 when the content plays unwarped; otherwise the Warp events consulted. */
 	readonly warpPoints: number;
+	/** Absolute programme samples to native source seconds within the surviving warp window. */
+	readonly warpAnchors?: readonly Warp[];
 	readonly contentInBeats: boolean;
 }
 
@@ -115,22 +116,6 @@ export interface DawprojectFlattenedArrangement {
 	readonly omitted: DawprojectFlattenedOmissions;
 }
 
-interface Window {
-	readonly start: number;
-	readonly end: number | null;
-}
-
-interface Scope {
-	readonly unit: DawprojectTimeUnit;
-	readonly trackId: string | null;
-	/** The frame at local time zero. Always in step with `originBeat`. */
-	readonly originFrame: number;
-	readonly originBeat: number;
-	readonly window: Window | null;
-	readonly depth: number;
-	readonly expanding: ReadonlySet<string>;
-}
-
 interface ClipInfo {
 	readonly contentStopFrame: number | null;
 	readonly name: string | null;
@@ -140,6 +125,7 @@ interface ClipInfo {
 	readonly fadeOutFrames: number;
 	readonly crossfade: boolean;
 	readonly looped: boolean;
+	readonly loop?: DawprojectLoopWindow;
 	readonly fadeLayers: readonly DawprojectFadeLayer[];
 }
 
@@ -157,26 +143,6 @@ interface WalkState {
 }
 
 export const DAWPROJECT_MAXIMUM_TIMELINE_DEPTH = 48;
-
-export function createDawprojectTimeResolver(tempoMap: HoldTempoMap, sampleRate: number): DawprojectTimeResolver {
-	const first = tempoMap.events[0];
-	if (!first) throw new RangeError('A tempo map requires a root event.');
-	const rootBpm = rationalToNumber(first.bpm);
-	return Object.freeze({
-		sampleRate,
-		tempoChangeBeats: Object.freeze(tempoMap.events.slice(1).map(event => rationalToNumber(event.beat))),
-		frameAtBeat(beat: number): number {
-			if (!Number.isFinite(beat)) throw new RangeError('A beat position must be finite.');
-			return beatToSampleFrame(rationalFromDouble(beat), tempoMap, sampleRate);
-		},
-		beatAtFrame(frame: number): number {
-			if (!Number.isFinite(frame)) throw new RangeError('A frame position must be finite.');
-			// Before the origin there is no map to walk; the root tempo extends backwards.
-			if (frame < 0) return frame / sampleRate * rootBpm / 60;
-			return rationalToNumber(sampleFrameToBeat(Math.round(frame), tempoMap, sampleRate));
-		},
-	});
-}
 
 export function flattenDawprojectArrangement(
 	document: DawprojectDocument,
@@ -205,10 +171,6 @@ export function flattenDawprojectArrangement(
 			unsupportedContent: state.unsupportedContent,
 		}),
 	});
-}
-
-function rootScope(unit: DawprojectTimeUnit): Scope {
-	return { unit, trackId: null, originFrame: 0, originBeat: 0, window: null, depth: 0, expanding: new Set() };
 }
 
 function visitTimeline(
@@ -304,12 +266,19 @@ function visitClip(
 	const fadeStartFrame = startFrame - crossfadeHead;
 	const loopStart = numberAttribute(clip, 'loopStart');
 	const loopEnd = numberAttribute(clip, 'loopEnd');
-	const loopEndFrame = loopStart !== null && loopEnd !== null && loopEnd > loopStart
-		? frameOf(inner, loopEnd, resolver) : null;
-	const looped = loopEndFrame !== null && (endFrame === null || endFrame > loopEndFrame);
+	const bounds = loopStart !== null && loopEnd !== null && loopEnd > loopStart
+		? { start: frameOf(inner, loopStart, resolver), end: frameOf(inner, loopEnd, resolver) } : null;
 	const enabled = booleanAttribute(clip, 'enable') !== false && (inherited?.enabled ?? true);
-	if (looped && enabled) state.loopedClips += 1;
-	const window = intersect(scope.window, { start: fadeStartFrame, end: looped ? loopEndFrame : endFrame });
+	const fullWindow = intersect(scope.window, { start: fadeStartFrame, end: endFrame });
+	if (!fullWindow) return;
+	const looped = bounds !== null && (fullWindow.end === null || fullWindow.end > bounds.end);
+	const content = resolveContent(clip, scope, state, document);
+	if (!content) return;
+	const audio = content.element.name === 'Audio' || content.element.name === 'Warps' && childElement(content.element, 'Audio');
+	const loop = looped && !inherited?.looped && audio
+		? dawprojectLoopWindow(fullWindow, bounds, inner, resolver) : undefined;
+	if (looped && enabled && !loop) state.loopedClips += 1;
+	const window = looped && !loop ? intersect(fullWindow, { start: fadeStartFrame, end: bounds.end }) : fullWindow;
 	if (!window) return;
 	const fadeInFrames = fadeIn !== 0 ? (fadeIn < 0 ? crossfadeHead : fadeFrames(fadeIn)) : (inherited?.fadeInFrames ?? 0);
 	const fadeOutFrames = fadeOut !== 0 ? (fadeUnit === 'beats' && endFrame !== null
@@ -324,12 +293,11 @@ function visitClip(
 		fadeInFrames, fadeOutFrames,
 		crossfade: fadeIn < 0 || inherited?.crossfade === true,
 		looped: looped || inherited?.looped === true,
+		loop,
 		fadeLayers: [...(inherited?.fadeLayers ?? []), ...(fadeIn || fadeOut ? [{
 			startFrame: fadeStartFrame, endFrame, fadeInFrames: fadeIn ? fadeInFrames : 0, fadeOutFrames: fadeOut ? fadeOutFrames : 0,
 		}] : [])],
 	};
-	const content = resolveContent(clip, scope, state, document);
-	if (!content) return;
 	const expanding = content.reference ? new Set([...scope.expanding, content.reference]) : scope.expanding;
 	visitTimeline(content.element, { ...inner, window, depth: scope.depth + 1, expanding }, info, state, document, resolver);
 }
@@ -380,6 +348,18 @@ function visitWarps(
 		? value
 		: (resolver.frameAtBeat(warpScope.originBeat + value) - warpScope.originFrame) / resolver.sampleRate);
 	const window = scope.window;
+	const clocks: DawprojectWarpClocks = { frameAt: time => frameOf(warpScope, time, resolver), contentSeconds,
+		outerBreaks: warpScope.unit === 'beats' ? resolver.tempoChangeBeats?.map(beat => beat - warpScope.originBeat) : undefined,
+		contentBreaks: contentUnit === 'beats' ? resolver.tempoChangeBeats?.map(beat => beat - warpScope.originBeat) : undefined };
+	if (clip.loop) {
+		const start = Math.max(0, window.start);
+		const projected = projectDawprojectWarpLoop(warps, clip.loop, start, frame => localTimeOf(warpScope, frame, resolver), clocks);
+		if (clip.enabled && !projected.loop && clip.loop.endFrame > clip.loop.firstEndFrame) state.loopedClips += 1;
+		visitAudio(content, { ...scope, window: { start, end: clip.loop.firstEndFrame } }, clip, state, resolver, {
+			...projected, warpPoints: warps.length, contentInBeats: contentUnit === 'beats',
+		});
+		return;
+	}
 	const localStart = localTimeOf(warpScope, window.start, resolver);
 	let end = window.end;
 	if (end === null) {
@@ -396,11 +376,13 @@ function visitWarps(
 	const retainedStart = window.start < 0 && end > 0 ? localTimeOf(warpScope, 0, resolver) : localStart;
 	const epsilon = 1e-9;
 	const interior = warps.some((warp) => warp.time > retainedStart + epsilon && warp.time < localEnd - epsilon);
+	const warpAnchors = collectDawprojectWarpAnchors(warps, localStart, localEnd, clocks);
 	visitAudio(content, { ...scope, window: { start: window.start, end } }, clip, state, resolver, {
 		sourceOffsetSeconds: contentStart,
 		contentSpanSeconds: contentEnd - contentStart,
 		...(retainedStart !== localStart ? { sourceAtProgrammeOriginSeconds: contentSeconds(warpValue(warps, retainedStart)) } : {}),
 		warpPoints: interior ? warps.length : 2,
+		warpAnchors,
 		contentInBeats: contentUnit === 'beats',
 	});
 }
@@ -411,7 +393,7 @@ function visitAudio(
 	clip: ClipInfo | null,
 	state: WalkState,
 	resolver: DawprojectTimeResolver,
-	warped: Pick<DawprojectAudioEvent, 'sourceOffsetSeconds' | 'contentSpanSeconds' | 'sourceAtProgrammeOriginSeconds' | 'warpPoints' | 'contentInBeats'> | null,
+	warped: Pick<DawprojectAudioEvent, 'sourceOffsetSeconds' | 'contentSpanSeconds' | 'sourceAtProgrammeOriginSeconds' | 'warpPoints' | 'warpAnchors' | 'contentInBeats' | 'loop'> | null,
 ): void {
 	if (!clip || !scope.window) {
 		state.unsupportedContent += 1;
@@ -429,10 +411,21 @@ function visitAudio(
 	let sourceOffsetSeconds: number;
 	let contentSpanSeconds: number;
 	let end = window.end;
+	let start = window.start;
+	let loop: DawprojectAudioLoop | undefined;
 	if (warped) {
 		sourceOffsetSeconds = warped.sourceOffsetSeconds;
 		contentSpanSeconds = warped.contentSpanSeconds;
+		loop = warped.loop;
 		if (end === null) end = window.start + 1;
+	} else if (clip.loop) {
+		const { firstEndFrame, phaseFrames, periodFrames, sourceStartSeconds, endFrame } = clip.loop;
+		start = Math.max(0, window.start);
+		sourceOffsetSeconds = sourceStartSeconds + phaseFrames / resolver.sampleRate;
+		end = firstEndFrame;
+		contentSpanSeconds = (end - start) / resolver.sampleRate;
+		if (endFrame > firstEndFrame) loop = { sourceStartSeconds, sourceDurationSeconds: periodFrames / resolver.sampleRate,
+			periodFrames, offsetFrames: phaseFrames, endFrame };
 	} else {
 		sourceOffsetSeconds = (window.start - scope.originFrame) / resolver.sampleRate;
 		if (end === null) {
@@ -443,7 +436,7 @@ function visitAudio(
 	}
 	state.audio.push(Object.freeze({
 		trackId: scope.trackId,
-		startFrame: window.start,
+		startFrame: start,
 		endFrame: end,
 		path: normalizeEntryPath(path),
 		external: booleanAttribute(file, 'external') === true,
@@ -463,7 +456,9 @@ function visitAudio(
 		color: clip.color,
 		enabled: clip.enabled,
 		looped: clip.looped,
+		loop,
 		warpPoints: warped?.warpPoints ?? 0,
+		warpAnchors: warped?.warpAnchors,
 		contentInBeats: warped ? warped.contentInBeats : audioUnit === 'beats',
 	}));
 }
@@ -490,54 +485,4 @@ function visitMarkers(element: XmlElement, scope: Scope, state: WalkState, resol
 			comment: attribute(marker, 'comment'),
 		}));
 	}
-}
-
-/** The same origin read in another unit; both coordinates are kept in step. */
-function rebase(scope: Scope, unit: DawprojectTimeUnit, resolver: DawprojectTimeResolver): Scope {
-	if (unit === scope.unit) return scope;
-	return unit === 'seconds'
-		? { ...scope, unit, originFrame: resolver.frameAtBeat(scope.originBeat) }
-		: { ...scope, unit, originBeat: resolver.beatAtFrame(scope.originFrame) };
-}
-
-/** A scope in `unit` whose local time `anchorTime` falls on `anchorFrame`. */
-function anchoredScope(
-	scope: Scope,
-	unit: DawprojectTimeUnit,
-	anchorFrame: number,
-	anchorBeat: number,
-	anchorTime: number,
-	resolver: DawprojectTimeResolver,
-): Scope {
-	if (unit === 'seconds') {
-		const originFrame = anchorFrame - Math.round(anchorTime * resolver.sampleRate);
-		return { ...scope, unit, originFrame, originBeat: resolver.beatAtFrame(originFrame) };
-	}
-	const originBeat = anchorBeat - anchorTime;
-	return { ...scope, unit, originBeat, originFrame: resolver.frameAtBeat(originBeat) };
-}
-
-function frameOf(scope: Scope, time: number, resolver: DawprojectTimeResolver): number {
-	return scope.unit === 'seconds'
-		? scope.originFrame + Math.round(time * resolver.sampleRate)
-		: resolver.frameAtBeat(scope.originBeat + time);
-}
-
-function localTimeOf(scope: Scope, frame: number, resolver: DawprojectTimeResolver): number {
-	return scope.unit === 'seconds'
-		? (frame - scope.originFrame) / resolver.sampleRate
-		: resolver.beatAtFrame(frame) - scope.originBeat;
-}
-
-function intersect(outer: Window | null, inner: Window): Window | null {
-	const start = outer ? Math.max(outer.start, inner.start) : inner.start;
-	const end = outer?.end === null || outer?.end === undefined
-		? inner.end
-		: inner.end === null ? outer.end : Math.min(outer.end, inner.end);
-	if (end !== null && end <= start) return null;
-	return { start, end };
-}
-
-function timeUnit(value: string | null): DawprojectTimeUnit | null {
-	return value === 'beats' || value === 'seconds' ? value : null;
 }

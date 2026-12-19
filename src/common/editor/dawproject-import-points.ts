@@ -30,14 +30,19 @@ export function readDawprojectAutomationPoints(element: XmlElement, options: Rea
 	if (!points.length) return null;
 	points.sort((left, right) => left.time - right.time);
 	const flattened: DawprojectAutomationPoint[] = [];
+	const tempoChanges = options.resolver.tempoChangeBeats ?? [];
+	let tempoIndex = 0;
 	for (const [index, point] of points.entries()) {
 		flattened.push({ frame: point.frame, value: point.value, interpolation: point.interpolation });
 		const next = points[index + 1];
 		if (!options.beatTimebase || point.interpolation !== 'linear' || !next || next.time <= point.time
 			|| !Number.isFinite(point.value) || !Number.isFinite(next.value)) continue;
-		for (const beat of options.resolver.tempoChangeBeats ?? []) {
+		while (tempoIndex < tempoChanges.length) {
+			const beat = tempoChanges[tempoIndex]!;
 			const time = beat - options.originBeat;
-			if (time <= point.time || time >= next.time) continue;
+			if (time >= next.time) break;
+			tempoIndex++;
+			if (time <= point.time) continue;
 			flattened.push({ frame: options.resolver.frameAtBeat(beat), interpolation: 'linear',
 				value: point.value + (next.value - point.value) * (time - point.time) / (next.time - point.time) });
 		}

@@ -6,13 +6,12 @@ import {
 	createDeliveryReport,
 	sealDeliveryReport,
 } from './delivery-report.ts';
-import { DAWPROJECT_DELIVERY_FORMAT, DAWPROJECT_METADATA_ENTRY, clamp, entryBaseName, type DawprojectMetadataIssue } from './dawproject-format.ts';
+import { DAWPROJECT_DELIVERY_FORMAT, DAWPROJECT_METADATA_ENTRY, entryBaseName, type DawprojectMetadataIssue } from './dawproject-format.ts';
 import { isAudioEditorProjectSampleRate, normalizeProjectSampleRate } from './project-sample-rate.ts';
-import { dawprojectImportedClipFades } from './dawproject-import-fades.ts';
-import { dawprojectImportColor } from './dawproject-colors.ts';
+import { createDawprojectAudioClip } from './dawproject-import-audio-clip.ts';
 import type { SourceProvenanceV1 } from './source-provenance.ts';
 import type { DawprojectDocument } from './dawproject-import.ts';
-import { buildSignatureMap, buildTempoMap } from './dawproject-import-maps.ts';
+import { buildDawprojectTempo, buildSignatureMap } from './dawproject-import-maps.ts';
 import { dawprojectMarkerExtensions } from './dawproject-marker-metadata.ts';
 import { appendDawprojectMidi, type DawprojectMidiSource } from './dawproject-import-midi-project.ts';
 import { appendDawprojectDevices } from './dawproject-import-devices.ts';
@@ -29,7 +28,6 @@ import {
 	walkTrack,
 } from './dawproject-import-structure.ts';
 import {
-	createDawprojectTimeResolver,
 	flattenDawprojectArrangement,
 	type DawprojectAudioEvent,
 	type DawprojectMarkerEvent,
@@ -108,11 +106,10 @@ export function buildDawprojectProject(document: DawprojectDocument, options: Da
 		master: { id: 'master', name: 'Master', gain: 1, pan: 0, mute: false, solo: false, envelope: [] },
 		omittedTracks: 0, omittedNodes: 0, devices: 0,
 	};
-	const tempoMap = buildTempoMap(document, draft);
-	const signatureMap = buildSignatureMap(document, draft, tempoMap, sampleRate);
+	const { map: tempoMap, resolver, beatAtSecond } = buildDawprojectTempo(document, draft, sampleRate);
+	const signatureMap = buildSignatureMap(document, draft, beatAtSecond);
 	for (const track of document.tracks) walkTrack(track, null, build, document);
 	resolveRouting(document, build);
-	const resolver = createDawprojectTimeResolver(tempoMap, sampleRate);
 	const flattened = flattenDawprojectArrangement(document, resolver);
 
 	const { sources, clips, media, trackWidths, disabledClips } = buildDawprojectAudio(flattened.audio, options, build, document);
@@ -253,7 +250,7 @@ function buildDawprojectAudio(
 				} };
 			}
 		}
-		const clip = createClip(event, info, source, build);
+		const clip = createDawprojectAudioClip(event, info, source, build);
 		if (!clip) continue;
 		if (newSource) {
 			sourceByPath.set(pathKey, source);
@@ -317,7 +314,8 @@ function collectOfflineAudio(events: readonly DawprojectAudioEvent[], options: D
 		if (fileDurationSeconds !== null && fileDurationSeconds > 0) {
 			info.authoredSeconds = Math.max(info.authoredSeconds ?? 0, fileDurationSeconds);
 		}
-		const end = event.sourceOffsetSeconds + event.contentSpanSeconds;
+		const end = event.loop ? event.loop.sourceStartSeconds + event.loop.sourceDurationSeconds
+			: event.sourceOffsetSeconds + event.contentSpanSeconds;
 		if (Number.isFinite(end) && event.contentSpanSeconds > 0) info.referencedSeconds = Math.max(info.referencedSeconds, end);
 	}
 	return offline;
@@ -355,108 +353,6 @@ function reportImportedSource(event: DawprojectAudioEvent, info: DawprojectDecod
 		data: { path: event.path, frames: info.frameCount, channels: info.channelCount, sampleRate: info.sampleRate },
 		message: 'The embedded audio file is decoded once and stored as a float32 source at its own sample rate.',
 	});
-}
-
-function createClip(event: DawprojectAudioEvent, info: DawprojectDecodedMediaInfo, source: DataRecord, build: Build): DataRecord | null {
-	const { sampleRate, draft } = build;
-	const sourceRate = info.sampleRate;
-	const clipId = build.createStableId('clip');
-	let startFrame = event.startFrame;
-	let sourceOffset = event.sourceOffsetSeconds;
-	let span = event.contentSpanSeconds;
-	const timelineSeconds = (event.endFrame - startFrame) / sampleRate;
-	if (startFrame < 0) {
-		// The clip begins before the timeline does; its head is trimmed away.
-		const trimmed = -startFrame / sampleRate;
-		const speed = timelineSeconds > 0 ? span / timelineSeconds : 1;
-		const retainedOffset = event.sourceAtProgrammeOriginSeconds;
-		const lostSpan = retainedOffset === undefined ? trimmed * speed : retainedOffset - sourceOffset;
-		span -= lostSpan;
-		sourceOffset = retainedOffset ?? sourceOffset + lostSpan;
-		startFrame = 0;
-		addDeliveryReportItem(draft, {
-			code: 'dawproject.clip-head-trimmed', disposition: 'converted', severity: 'warning',
-			scope: { kind: 'clip', id: clipId }, data: { seconds: trimmed },
-			message: 'The clip started before the arrangement origin; the part before it is not imported.',
-		});
-	}
-	if (sourceOffset < 0 && span > 0) {
-		const missing = -sourceOffset;
-		startFrame += Math.round((event.endFrame - startFrame) * missing / span);
-		span -= missing;
-		sourceOffset = 0;
-	}
-	const durationCandidate = event.endFrame - startFrame;
-	if (durationCandidate <= 0 || span <= 0) return null;
-	const sourceStartFrame = Math.max(0, Math.round(sourceOffset * sourceRate));
-	const available = info.frameCount - sourceStartFrame;
-	if (available <= 0) {
-		addDeliveryReportItem(draft, {
-			code: 'dawproject.clip-out-of-range', disposition: 'omitted', severity: 'warning',
-			scope: { kind: 'clip', id: clipId }, data: { sourceStartFrame, frameCount: info.frameCount },
-			message: 'The clip starts beyond the end of its audio file and is omitted.',
-		});
-		return null;
-	}
-	const requested = Math.max(1, Math.round((sourceOffset + span) * sourceRate) - sourceStartFrame);
-	let durationFrames = durationCandidate;
-	let sourceDurationFrames = requested;
-	if (requested > available) {
-		sourceDurationFrames = available;
-		durationFrames = Math.max(1, Math.round(durationCandidate * available / requested));
-		addDeliveryReportItem(draft, {
-			code: 'dawproject.clip-extent-converted', disposition: 'converted', severity: 'warning',
-			scope: { kind: 'clip', id: clipId }, data: { looped: event.looped, requestedFrames: requested, availableFrames: available },
-			message: event.looped
-				? 'The clip loops its content; clips here play their source once, so the clip ends where the audio does.'
-				: 'The clip runs past the end of its audio file; it is shortened to the audio that exists.',
-		});
-	}
-	const speed = (sourceDurationFrames * sampleRate / sourceRate) / durationFrames;
-	const naturalDurationFrames = Math.max(1, Math.round(sourceDurationFrames * sampleRate / sourceRate));
-	let speedRatio = 1;
-	if (durationFrames !== naturalDurationFrames) {
-		speedRatio = clamp(speed, 0.001, 1000);
-		addDeliveryReportItem(draft, {
-			code: 'dawproject.speed-change-converted', disposition: 'converted', severity: 'info',
-			scope: { kind: 'clip', id: clipId }, data: { speedRatio, warpPoints: event.warpPoints },
-			message: 'The clip\'s warp becomes a time stretch at its average speed, rendered by the editor\'s own algorithm.',
-		});
-	}
-	if (event.warpPoints > 2) {
-		addDeliveryReportItem(draft, {
-			code: 'dawproject.warp-points-converted', disposition: 'converted', severity: 'warning',
-			scope: { kind: 'clip', id: clipId }, data: { warpPoints: event.warpPoints },
-			message: 'Only the clip\'s overall stretch is kept; the interior Warp points that varied its speed are not.',
-		});
-	}
-	if (event.contentInBeats) {
-		addDeliveryReportItem(draft, {
-			code: 'dawproject.content-beats-converted', disposition: 'converted', severity: 'info',
-			scope: { kind: 'clip', id: clipId }, data: {},
-			message: 'The clip\'s audio content is positioned in beats; it is read as seconds at the tempo of its origin.',
-		});
-	}
-	if (event.crossfade) {
-		addDeliveryReportItem(draft, {
-			code: 'dawproject.crossfade-converted', disposition: 'converted', severity: 'info',
-			scope: { kind: 'clip', id: clipId }, data: {},
-			message: 'A negative fade-in marks an earlier crossfade head; its available source audio and fade timing are retained.',
-		});
-	}
-	const color = dawprojectImportColor(event.color, draft, { kind: 'clip', id: clipId });
-	return {
-		id: clipId,
-		sourceId: String(source.id),
-		title: event.name?.trim() ? event.name : event.mediaName?.trim() ? event.mediaName : String(source.name),
-		...(color ? { color } : {}),
-		timelineStartFrame: startFrame,
-		sourceStartFrame,
-		sourceDurationFrames,
-		durationFrames,
-		...dawprojectImportedClipFades(event, startFrame, durationFrames),
-		speedRatio,
-	};
 }
 
 function createMarkers(markers: readonly DawprojectMarkerEvent[], build: Build): DataRecord[] {
@@ -508,7 +404,7 @@ function reportOmissions(
 	if (omitted.loopedClips > 0) addDeliveryReportItem(draft, {
 		code: 'dawproject.clip-loops-converted', disposition: 'converted', severity: 'warning',
 		data: { clips: omitted.loopedClips },
-		message: 'Clip looping is not imported; only the first pass up to the authored loop end is retained.',
+		message: 'Some loop periods could not be reproduced as a native loop; only the first pass up to the authored loop end is retained.',
 	});
 	const items: [string, number, string][] = [
 		['dawproject.notes-omitted', omitted.notes, 'Note events have no instrument to play here and are not imported.'],

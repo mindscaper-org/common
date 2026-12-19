@@ -26,7 +26,7 @@ for (const at of [-4, 0, null]) test(`File Open uses the tempo held at the arran
 
 test('preroll tempo uses the final held point while explicit zero and future points retain precedence', async () => {
 	const { parseDawprojectDocument } = await import('../src/common/editor/dawproject-import.ts');
-	const { buildTempoMap } = await import('../src/common/editor/dawproject-import-maps.ts');
+	const { buildDawprojectTempo } = await import('../src/common/editor/dawproject-import-maps.ts');
 	const { createDeliveryReport } = await import('../src/common/editor/delivery-report.ts');
 	for (const [points, bpm] of [
 		['<RealPoint time="-8" value="90"/><RealPoint time="-4" value="60"/>', 60],
@@ -34,7 +34,7 @@ test('preroll tempo uses the final held point while explicit zero and future poi
 		['<RealPoint time="4" value="60"/>', 120],
 	] as const) {
 		const document = parseDawprojectDocument(`<Project version="1.0"><Application name="Preroll" version="1"/><Transport><Tempo unit="bpm" value="120" id="tempo"/></Transport><Arrangement><TempoAutomation unit="bpm"><Target parameter="tempo"/>${points}</TempoAutomation></Arrangement></Project>`);
-		const map = buildTempoMap(document, createDeliveryReport({ format: 'dawproject' }));
+		const { map } = buildDawprojectTempo(document, createDeliveryReport({ format: 'dawproject' }), 48_000);
 		assert.deepEqual(map.events[0]?.beat, { num: 0, den: 1 }); assert.equal(map.events[0]?.bpm.num, bpm);
 		assert.equal(map.events.filter(event => event.beat.num < 0).length, 0);
 	}
