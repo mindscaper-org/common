@@ -44,17 +44,27 @@ test('ADL offline sources retain their channel count and editable cuts', async (
 	assert.ok(result.report.items.some(item => item.disposition === 'missing'));
 });
 
-test('ADL import rejects unavailable source channels and rolls back failed activation', async () => {
-	for (const unavailable of [true, false]) {
-		const deleted: string[] = [];
-		const fixture = createFixture({ createStableId: ids(), switchProject: async () => { throw new Error('activation failed'); } });
-		fixture.runtime.store.deleteSource = async id => { deleted.push(id); };
-		const input = unavailable ? text.replace('0001 2 3', '0001 3 3') : text;
-		await assert.rejects(createNativeProjectService(fixture.runtime).openInterchange(new File([input], 'Voice.adl'), { mediaFiles: [companion()] }),
-			unavailable ? /channel selection/iu : /activation failed/iu);
-		assert.equal(deleted.length, unavailable ? 0 : 1);
-		assert.equal(fixture.state.importing, false);
-	}
+test('ADL retains a cut offline when its requested source channel is unavailable', async () => {
+	const fixture = createFixture({ createStableId: ids() });
+	fixture.runtime.store.beginSourceWrite = async () => assert.fail('A companion without the authored channel must not be stored.');
+	const input = new File([text.replace('0001 2 3', '0001 3 3')], 'Voice.adl');
+	const result = await createNativeProjectService(fixture.runtime).openInterchange(input, { mediaFiles: [companion()] });
+	assert.ok(result);
+	const clip = result.project.clips[0] as AudioClipLeaf;
+	assert.deepEqual([clip.timelineStartFrame, clip.sourceStartFrame, clip.durationFrames], [7, 17, 48_003]);
+	const report = result.report.items.find(item => item.code === 'adl.media-missing');
+	assert.equal(report?.severity, 'warning');
+	assert.equal(report?.data.availableChannelCount, 2);
+	assert.deepEqual(report?.data.requestedChannelIndices, [2]);
+	assert.equal(fixture.state.importing, false);
+});
+
+test('ADL import rolls back audio when activation fails', async () => {
+	const fixture = createFixture({ createStableId: ids(), switchProject: async () => { throw new Error('activation failed'); } });
+	await assert.rejects(createNativeProjectService(fixture.runtime).openInterchange(new File([text], 'Voice.adl'), { mediaFiles: [companion()] }),
+		/activation failed/iu);
+	assert.equal(fixture.deletedSources.length, 1);
+	assert.equal(fixture.state.importing, false);
 });
 
 test('ADL channel selection also applies to streamed decoded companion audio', async () => {

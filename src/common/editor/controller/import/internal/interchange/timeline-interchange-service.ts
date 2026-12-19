@@ -9,7 +9,7 @@ import { buildTimelineInterchangeProject } from '../../../../timeline-interchang
 import { createCurrentAudioEditorProject } from '../../../../project-current.ts';
 import type { NativeProjectServiceRuntime, NativeProjectDocument, NativeProjectFile } from '../../../document/native-project-types.ts';
 import type { SesxServiceHelpers } from '../sesx/sesx-service.ts';
-import { timelineInterchangeMediaName, type TimelineInterchangeClip, type TimelineInterchangeMedia } from '../../../../timeline-interchange-types.ts';
+import { timelineInterchangeMediaName, type TimelineInterchangeClip, type TimelineInterchangeFormat, type TimelineInterchangeMedia } from '../../../../timeline-interchange-types.ts';
 import { decodeBomMarkedUtf16 } from '../../../../bom-marked-text.ts';
 import { stageTimelineInterchangeMedia } from './timeline-interchange-media.ts';
 import { readResolvedSessionMedia } from '../resolved-session-media-read.ts';
@@ -24,6 +24,7 @@ import { persistInterchangeMidiSources, withInterchangeMidiSourceLayouts } from 
 const MAXIMUM_TEXT_BYTES = 32 * 1024 * 1024;
 const MAXIMUM_BINARY_BYTES = 512 * 1024 * 1024;
 const MAXIMUM_MIDI_COMPANION_BYTES = 64 * 1024 * 1024;
+const AUDIO_SOURCE_EXTENT_RETRY_FORMATS = new Set<TimelineInterchangeFormat>(['aaf', 'adl', 'edl', 'fcpxml', 'hindenburg', 'omf', 'otio', 'protools']);
 
 export interface TimelineInterchangeOpenOptions {
 	readonly mediaFiles?: readonly File[];
@@ -70,7 +71,8 @@ export function createTimelineInterchangeService(runtime: NativeProjectServiceRu
 			const media = new Map<string, Readonly<Record<string, unknown>>>();
 			const channelMismatches = new Map<string, number>();
 			const audioEndsBeforeCuts = new Set<string>();
-			const firstOtioAudioStarts = new Map<string, Rational>();
+			const firstAudioStarts = new Map<string, Rational>();
+			const retryShortAudio = AUDIO_SOURCE_EXTENT_RETRY_FORMATS.has(document.format);
 			const companionFiles = new Set<File>();
 			const stagedSourceIds = new Map<string, string>();
 			const midiFiles = new Map<string, Uint8Array>();
@@ -80,9 +82,9 @@ export function createTimelineInterchangeService(runtime: NativeProjectServiceRu
 			for (const { clips, kind } of document.tracks) for (const clip of clips) {
 				if (clip.midi) inlineMidi.add(clip.mediaId);
 				if (clip.midiFileTiming && !midiClocks.has(clip.mediaId)) midiClocks.set(clip.mediaId, clip.midiFileTiming);
-				if (document.format === 'otio' && kind === 'audio') {
-					const first = firstOtioAudioStarts.get(clip.mediaId);
-					if (!first || compareRationals(clip.sourceStart, first) < 0) firstOtioAudioStarts.set(clip.mediaId, clip.sourceStart);
+				if (retryShortAudio && kind === 'audio') {
+					const first = firstAudioStarts.get(clip.mediaId);
+					if (!first || compareRationals(clip.sourceStart, first) < 0) firstAudioStarts.set(clip.mediaId, clip.sourceStart);
 				}
 			}
 			let midiBytes = 0;
@@ -114,7 +116,7 @@ export function createTimelineInterchangeService(runtime: NativeProjectServiceRu
 						return true;
 					}
 					const decoded = await stageTimelineInterchangeMedia(runtime, helpers, operation, { ...reference, name }, blob, persisted,
-						finalizers, firstOtioAudioStarts.get(reference.id));
+						finalizers, firstAudioStarts.get(reference.id));
 					if (!decoded) return false;
 					if (decoded.kind === 'channel-mismatch') {
 						if (!channelMismatches.has(reference.id)) channelMismatches.set(reference.id, decoded.availableChannelCount);

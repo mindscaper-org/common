@@ -29,7 +29,7 @@ export interface TimelineInterchangeImportOptions {
 	readonly midiSourceProblems?: ReadonlyMap<string, string>;
 	/** Channel count discovered on the first incompatible companion for an offline media ID. */
 	readonly channelMismatches?: ReadonlyMap<string, number>;
-	/** Decoded OTIO candidates ended before the earliest source offset. */
+	/** Decoded candidates ended before the earliest source offset. */
 	readonly audioEndsBeforeCuts?: ReadonlySet<string>;
 }
 export interface TimelineInterchangeImportPlan {
@@ -92,7 +92,9 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 		const authoredExtent = sourceExtent.get(item.id);
 		const midiProblem = midi.problems.get(item.id);
 		const audioEndsBeforeCuts = options.audioEndsBeforeCuts?.has(item.id) === true;
-		const extent = item.duration && (!(midiProblem || audioEndsBeforeCuts) || !authoredExtent || compareRationals(item.duration, authoredExtent) >= 0)
+		// Offline NHSX pool durations can be stale. The cut geometry still supplies a valid lower bound.
+		const keepAuthoredExtent = midiProblem || audioEndsBeforeCuts || (!info && document.format === 'hindenburg' && item.kind === 'audio');
+		const extent = item.duration && (!keepAuthoredExtent || !authoredExtent || compareRationals(item.duration, authoredExtent) >= 0)
 			? item.duration : authoredExtent ?? { num: 1, den: 1 };
 		const sourceRate = Number(info?.sampleRate ?? item.sampleRate ?? sampleRate);
 		const frameRate = typeof info?.frameRate === 'number' ? rationalFromDouble(info.frameRate)
