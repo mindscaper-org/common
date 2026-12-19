@@ -3,7 +3,6 @@
 import { readSampleEditChunks } from './sample-edit-chunk-reader.ts';
 import type { SampleEditSource, SampleEditStore, SampleEditStoredChunk, SampleReplacementChunk, SampleSmoothingSegment } from './sample-edit-types.ts';
 
-
 /** Yield each touched chunk once, even when wrapped selection pieces share it. */
 export function* smoothingChunkIndices(
 	segments: readonly SampleSmoothingSegment[], source: SampleEditSource, radius = 0,
@@ -46,16 +45,20 @@ export async function* smoothSampleReplacementChunks(
 			if (!original) throw missingSourceRange();
 			const channels = original.map(samples => samples.slice());
 			for (let channelIndex = channel ?? 0; channelIndex < (channel === null ? channelCount : channel + 1); channelIndex += 1) {
-				const previous = originals.get(index - 1)?.[channelIndex];
-				const next = originals.get(index + 1)?.[channelIndex];
 				const input = original[channelIndex]!;
 				const output = channels[channelIndex]!;
+				const readFrame = (frame: number): number | undefined => {
+					const local = frame - start;
+					if (local >= 0 && local < input.length) return input[local];
+					const owner = Math.floor(frame / chunkFrames);
+					return originals.get(owner)?.[channelIndex]?.[frame - owner * chunkFrames];
+				};
 				for (let segmentIndex = firstSegment; segmentIndex < afterLast; segmentIndex += 1) {
 					const segment = segments[segmentIndex]!;
 					const from = Math.max(start, segment.startFrame);
 					const to = Math.min(end, segment.endFrame);
 					for (let frame = from; frame < to; frame += 1) {
-						output[frame - start] = triangle(input, previous, next, frame - start, start, frameCount, radius);
+						output[frame - start] = triangle(readFrame, frame, frameCount, radius);
 						if (frame % 2_048 === 0 && performance.now() >= nextYield) {
 							await new Promise<void>(resolve => setTimeout(resolve, 0));
 							signal?.throwIfAborted();
@@ -71,18 +74,13 @@ export async function* smoothSampleReplacementChunks(
 }
 
 /** Kernels always read original PCM, including at the edges of a replacement chunk. */
-function triangle(
-	input: Float32Array, previous: Float32Array | undefined, next: Float32Array | undefined,
-	frame: number, chunkStart: number, sourceFrames: number, radius: number,
-): number {
+function triangle(readFrame: (frame: number) => number | undefined, frame: number, sourceFrames: number, radius: number): number {
 	let sum = 0;
 	let weights = 0;
-	const first = Math.max(-radius, -chunkStart - frame);
-	const last = Math.min(radius, sourceFrames - chunkStart - frame - 1);
+	const first = Math.max(-radius, -frame);
+	const last = Math.min(radius, sourceFrames - frame - 1);
 	for (let offset = first; offset <= last; offset += 1) {
-		const sample = frame + offset;
-		const value = sample < 0 ? previous?.[previous.length + sample]
-			: sample >= input.length ? next?.[sample - input.length] : input[sample];
+		const value = readFrame(frame + offset);
 		if (value === undefined) throw missingSourceRange();
 		const weight = radius + 1 - Math.abs(offset);
 		sum += value * weight;

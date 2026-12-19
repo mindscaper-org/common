@@ -1,7 +1,7 @@
 import { withoutExternalMedia } from './desktop-external-media.ts';
 import { AUDACITY_WAVEFORM_STEM_PIXELS_PER_SAMPLE } from './audacity-waveform-renderer.js';
 import { createStableId } from './project.js';
-import { AUDIO_EDITOR_SOURCE_CHUNK_FRAMES } from './project-audio-factory.js';
+import { normalizePcmChunkFrames } from './storage/pcm-chunk-geometry.ts';
 import { createLoopPencilSampleEdits } from './sample-pencil-loop-projection.ts';
 import { loopSampleSmoothingSegments, sampleSmoothingSegments } from './sample-smoothing-loop-ranges.ts';
 import { createWarpPencilSampleEdits, warpedSampleSourceFrame } from './sample-pencil-warp-projection.ts';
@@ -155,9 +155,7 @@ export async function persistImmutableSampleEdit({
 } = {}) {
 	validateStore(store);
 	validateSource(source);
-	if (source.chunkFrames !== AUDIO_EDITOR_SOURCE_CHUNK_FRAMES) {
-		throw new RangeError(`Sample editing requires ${AUDIO_EDITOR_SOURCE_CHUNK_FRAMES}-frame immutable sources.`);
-	}
+	normalizePcmChunkFrames(source.chunkFrames);
 	if ((edits == null) === (smooth == null)) throw new TypeError('Choose either pencil edits or a smoothing range.');
 	const stableSourceId = nonEmptyString(sourceId, 'sourceId');
 	const revision = Number(source.opaqueExtensions?.sampleEditRevision || 0) + 1;
