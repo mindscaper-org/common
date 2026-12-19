@@ -27,7 +27,9 @@ function importWarp({ time = 0, sourceFrames = 88_200, points = [[0, 0], [.5, .2
 	const project = createCurrentAudioEditorProject(plan.project);
 	const clip = project.clips[0];
 	assert.ok(clip && clip.kind === 'audio');
-	return { project, clip, report: plan.report };
+	const { timelineStartFrame, durationFrames } = clip;
+	assert.ok(typeof timelineStartFrame === 'number' && typeof durationFrames === 'number');
+	return { project, clip: { ...clip, timelineStartFrame, durationFrames }, report: plan.report };
 }
 
 test('DAWproject retains an interior audio warp anchor in the native source and programme clocks', () => {

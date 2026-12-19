@@ -35,7 +35,7 @@ function importTempo({ unit = 'beats', points, beat, tempo = 60, markerBeat = be
 
 function markerFrame(project: ReturnType<typeof createCurrentAudioEditorProject>): number {
 	const marker = project.timelineAnnotations[0];
-	assert.ok(marker?.kind === 'marker');
+	assert.ok(marker?.kind === 'marker' && marker.anchor === 'sample');
 	return marker.positionFrame;
 }
 
@@ -45,7 +45,10 @@ test('DAWproject integrates seconds-based tempo steps and retains authored secon
 	assert.equal(project.clips[0]?.timelineStartFrame, 144_000);
 	assert.equal(project.clips[0]?.durationFrames, 48_000);
 	assert.equal(markerFrame(project), 96_000);
-	assert.equal(project.signatureMap.events[1]?.bar, 1);
+	assert.deepEqual(project.signatureMap.events, [
+		{ id: 'signature-1', bar: 0, numerator: 4, denominator: 4 },
+		{ id: 'signature-2', bar: 1, numerator: 3, denominator: 4 },
+	]);
 	assert.equal(beatToSampleFrame(4, project.tempoMap, sampleRate), 96_000);
 	assert.ok(!report.items.some(item => item.code === 'dawproject.tempo-automation-omitted'));
 });
@@ -61,7 +64,7 @@ for (const [from, to] of [[60, 120], [120, 60]] as const) test(`DAWproject beat-
 	assert.equal(project.tempoMap.mode, 'sampleLocked');
 	assert.ok(project.tempoMap.events.length > 2);
 	assert.equal(beatToSampleFrame(4, project.tempoMap, sampleRate), frameAt(4));
-	const lane = lanes[0]; assert.ok(lane);
+	const lane = lanes?.[0]; assert.ok(lane);
 	assert.ok(Math.abs(evaluateAutomationLaneAtFrameV21(lane, frameAt(2), { sampleRate }) - .5) < .001);
 	assert.ok(report.items.some(item => item.code === 'dawproject.tempo-ramps-converted'));
 });
