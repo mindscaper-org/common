@@ -11,10 +11,10 @@ import { createFramescaperProject } from '../src/framescaper/editor-project.ts';
 import { evaluateAutomationLaneAtFrameV21 } from '../src/common/editor/automation-lane-v21.ts';
 import { ardourSession, soundcraftSession } from './helpers/native-daw-import-fixtures.ts';
 
-function read(name: string, text: string) {
+function read(name: string, text: string, sampleRate?: number) {
 	let ordinal = 0;
 	const document = parseTimelineInterchange(name, text);
-	const plan = buildTimelineInterchangeProject(document, { createStableId: prefix => `${prefix}-${++ordinal}` });
+	const plan = buildTimelineInterchangeProject(document, { createStableId: prefix => `${prefix}-${++ordinal}`, sampleRate });
 	return { document, plan, project: createSoundscaperProject({ ...plan.project, mixer: plan.production.mixer }) };
 }
 
@@ -52,6 +52,49 @@ test('Ardour imports track gain/pan/mute automation, region envelopes, bus routi
 	assert.equal((project.tracks[0] as unknown as AudioTrackLeaf).effects[0]?.type, 'missing');
 	assert.equal((project.clips[0] as unknown as AudioClipLeaf).envelope[0]?.value, .1);
 	assert.ok(project.mixer.edges.some(edge => edge.source.kind === 'track' && edge.destination.kind === 'mixer-node'));
+});
+
+function ardourTrimAndFader(trimEvents: string, interpolation = 'Linear') {
+	return ardourSession().replace('<Processor type="amp"><Controllable name="gaincontrol" value="0.5"/></Processor>', `
+		<IO direction="Input" gain=".8"/>
+		<Processor type="trim"><Controllable name="gaincontrol" value=".125"/>
+			<Automation><AutomationList automation-id="trim" interpolation-style="${interpolation}" state="Play"><events>${trimEvents}</events></AutomationList></Automation></Processor>
+		<Processor type="amp"><Controllable name="gaincontrol" value=".5"/>
+			<Automation><AutomationList automation-id="gain" state="Play"><events>0 .25\n48000 .75</events></AutomationList></Automation></Processor>`);
+}
+
+for (const held of [false, true]) test(`Ardour combines active ${held ? 'held' : 'linear'} trim and fader automation`, () => {
+	const { project, plan } = read('Mix.ardour', ardourTrimAndFader(held ? '0 .5\n24000 1' : '0 .5\n48000 1', held ? 'Discrete' : 'Linear'));
+	assert.equal(project.tracks[0]?.gain, .05);
+	assert.equal(project.automationLanes.length, 1);
+	const lane = project.automationLanes[0]!;
+	assert.equal(lane.address.kind, 'strip');
+	assert.equal(lane.address.parameterId, 'gain');
+	for (const frame of [0, 12005, 23999, 24000, 36011, 48000]) {
+		const trim = held ? frame < 24000 ? .5 : 1 : .5 + frame / 96000;
+		const fader = .25 + frame / 96000;
+		assert.ok(Math.abs(evaluateAutomationLaneAtFrameV21(lane, frame, { sampleRate: 48000 })! - .8 * trim * fader) < 1e-5, `frame ${String(frame)}`);
+	}
+	assert.ok(!plan.report.items.some(item => item.code === 'ardour.combined-gain-automation-omitted'));
+});
+
+test('Ardour combined gain retains a discrete jump on a higher-rate project grid', () => {
+	const { project } = read('Mix.ardour', ardourTrimAndFader('0 .5\n24000 1', 'Discrete'), 96000);
+	const lane = project.automationLanes[0]!;
+	assert.ok(Math.abs(evaluateAutomationLaneAtFrameV21(lane, 47999, { sampleRate: 96000 })! - .2) < 1e-5);
+	assert.ok(Math.abs(evaluateAutomationLaneAtFrameV21(lane, 48000, { sampleRate: 96000 })! - .4) < 1e-5);
+});
+
+test('Ardour retains readable fader automation when trim automation has no usable clock', () => {
+	const xml = ardourTrimAndFader('b0 .5\nb1920 1').replace('</Pannable>', '<Automation><AutomationList automation-id="pan-azimuth" state="Play"><events>0 .25\n48000 .75</events></AutomationList></Automation></Pannable>');
+	const { project, plan } = read('Mix.ardour', xml);
+	assert.equal(project.automationLanes.length, 2);
+	const gain = project.automationLanes.find(lane => lane.address.parameterId === 'gain')!;
+	assert.deepEqual(gain.points.map(point => point.position), [0, 48000]);
+	assert.ok(Math.abs(gain.points[0]!.value - .025) < 1e-8);
+	assert.ok(Math.abs(gain.points[1]!.value - .075) < 1e-8);
+	assert.ok(plan.report.items.some(item => item.code === 'ardour.automation-clock-unsupported'));
+	assert.ok(!plan.report.items.some(item => item.code === 'ardour.combined-gain-automation-omitted'));
 });
 
 test('Framescaper retains the same native mix graph and automation during product construction', () => {

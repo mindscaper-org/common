@@ -3,23 +3,29 @@ import type { InterchangeAutomationPoint } from './interchange-automation.ts';
 
 export interface ArdourGainFactor { readonly gain: number; readonly points: readonly InterchangeAutomationPoint[] }
 
-/** Multiply independently automated input trim and send controls on their sample clock. */
+/** Multiply independently automated gain controls on their sample clock. */
 export function composeArdourGainCurves(factors: readonly ArdourGainFactor[]): readonly InterchangeAutomationPoint[] | null {
 	const curves = factors.map(factor => ({ ...factor, points: [...new Map([...factor.points].sort((a, b) => a.frame - b.frame)
 		.map(point => [point.frame, point])).values()] }));
 	const positions = new Set<number>();
+	const holdPositions = new Set<number>();
 	for (const curve of curves) for (const [index, point] of curve.points.entries()) {
 		positions.add(point.frame);
-		if (index && curve.points[index - 1]!.interpolation === 'hold' && point.frame > curve.points[index - 1]!.frame) positions.add(point.frame - 1);
+		const previous = curve.points[index - 1];
+		if (previous?.interpolation === 'hold' && previous.value !== point.value) {
+			// Keep the discontinuity after rescaling to a faster project sample clock.
+			positions.add(point.frame - 1);
+			holdPositions.add(point.frame - 1);
+		}
 	}
 	if (!positions.size) return null;
 	const valueAt = (frame: number) => curves.reduce((gain, curve) => gain * evaluate(curve, frame), 1);
 	const sorted = [...positions].sort((a, b) => a - b), output: InterchangeAutomationPoint[] = [];
 	const append = (frame: number) => {
 		const value = valueAt(frame);
-		if (!Number.isFinite(value)) throw new RangeError('Ardour composed send gain must be finite.');
-		if (output.length >= 100000) throw new RangeError('Ardour composed send automation exceeds its point limit.');
-		output.push({ frame, value, interpolation: 'linear' });
+		if (!Number.isFinite(value)) throw new RangeError('Ardour composed gain must be finite.');
+		if (output.length >= 100000) throw new RangeError('Ardour composed gain automation exceeds its point limit.');
+		output.push({ frame, value, interpolation: holdPositions.has(frame) ? 'hold' : 'linear' });
 	};
 	const subdivide = (left: number, right: number): void => {
 		if (right - left <= 1) return;

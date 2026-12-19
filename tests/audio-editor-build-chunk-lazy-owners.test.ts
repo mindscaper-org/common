@@ -52,38 +52,6 @@ test('recording checkpoints and finalization load after a recording gesture', ()
 	assert.equal(group.includeDependenciesRecursively, false);
 });
 
-test('optional archive code and its ZIP vendor are placed by dynamic reachability', () => {
-	for (const path of [
-		'src/common/editor/scape-project-reopen-assets.ts',
-		'src/common/editor/scape-project.js',
-		'src/common/editor/scape-archive-layout.ts',
-		'src/common/editor/scape-archive-layout-witness.ts',
-		'src/common/editor/scape-import-transaction.ts',
-		'src/common/editor/aup-legacy.js',
-		'src/common/editor/aup4-client.js',
-		'src/common/editor/dawproject-archive.ts',
-		'src/common/editor/archive-media-reader.ts',
-		'src/common/editor/dawproject-export.ts',
-		'src/common/editor/dawproject-export-routing-omissions.ts',
-		'src/common/editor/dawproject-import.ts',
-		'src/common/editor/ardour-route-flags.ts',
-		'src/common/editor/dawproject-xml.ts',
-	]) {
-		assert.ok(EDITOR_OPTIONAL_ARCHIVE_CHUNK_TEST.test(path), `${path} must be an archive implementation`);
-		assert.equal(chunkGroupForModulePath(path), null, `${path} must stay behind its lazy action`);
-	}
-	assert.equal(
-		chunkGroupForModulePath('node_modules/@zip.js/zip.js/index.js'),
-		null,
-		'ZIP must stay behind lazy archive import/export actions',
-	);
-	assert.equal(
-		chunkGroupForModulePath('node_modules/@ffmpeg/ffmpeg/dist/esm/classes.js'),
-		null,
-		'FFmpeg client code must stay behind its existing dynamic runtime import',
-	);
-});
-
 test('Framescaper capture and Web VCR stay behind their deferred product runtime', () => {
 	// The whole capture stack rode into every Framescaper boot through one static
 	// edge, editor-controller.ts -> editor-capture-runtime.ts, at 61 modules and

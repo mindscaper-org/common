@@ -55,9 +55,12 @@ export function createArdourTempoClock(points: readonly ArdourTempoPoint[]) {
 
 export type ArdourTempoClock = ReturnType<typeof createArdourTempoClock>;
 
+export class ArdourBeatClockUnavailableError extends RangeError {}
+
 function tempoPoints(root: XmlElement): readonly ArdourTempoPoint[] {
 	const map = childElement(root, 'TempoMap');
-	if (map?.attributes['superclocks-per-second'] !== String(ARDOUR_SUPERCLOCK_RATE)
+	if (!map) throw new RangeError('The Ardour session has no tempo map.');
+	if (map.attributes['superclocks-per-second'] !== String(ARDOUR_SUPERCLOCK_RATE)
 		|| childElement(map, 'MusicTimes')?.children.length) throw new RangeError('Unsupported Ardour tempo map or music-time anchors.');
 	const nodes = childElements(childElement(map, 'Tempos') ?? map, 'Tempo');
 	const values = nodes.map(({ attributes }) => {
@@ -105,7 +108,7 @@ export function createArdourSessionTime(root: XmlElement, sampleRate: number) {
 		tempoProblem = error.message;
 	}
 	const beatClock = () => {
-		if (!tempo) throw new RangeError(tempoProblem ?? 'Ardour beat positions require a tempo map.');
+		if (!tempo) throw new ArdourBeatClockUnavailableError(tempoProblem ?? 'Ardour beat positions require a tempo map.');
 		return tempo;
 	};
 	const position = (value: string | undefined): Rational => {

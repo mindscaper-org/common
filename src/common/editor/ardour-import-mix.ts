@@ -7,7 +7,7 @@ import { ARDOUR_SUPERCLOCK_RATE, type ArdourSessionTime } from './ardour-tempo-c
 import { secondsToSampleFrame, type Rational } from './timeline-time.ts';
 import type { InterchangeAutomationPoint } from './interchange-automation.ts';
 import { ardourRouteHasFlag } from './ardour-route-flags.ts';
-import { composeArdourGainCurves } from './ardour-import-gain-curves.ts';
+import { composeArdourGainCurves, type ArdourGainFactor } from './ardour-import-gain-curves.ts';
 import { ardourSendMuteFactor, projectArdourMuteRouting, type ArdourMixStrip } from './ardour-import-mute-routing.ts';
 
 function ardourAutomationPoints(list: XmlElement, time: ArdourSessionTime, sampleRate: number, origin?: Rational): readonly InterchangeAutomationPoint[] {
@@ -59,15 +59,33 @@ export function ardourMixStrip(route: XmlElement, root: XmlElement, time: Ardour
 	const add = (node: XmlElement, parameter: TimelineInterchangeAutomation['parameter'], convert?: (value: number) => number) => {
 		automation.push(...curves(node, parameter, convert));
 	};
+	const gainFactor = (node: XmlElement): ArdourGainFactor => {
+		const lanes = curves(node, 'gain');
+		if (lanes.length > 1) issues.push(timelineImportIssue('ardour', 'gain-automation-ambiguous',
+			'An Ardour gain processor has several automation curves. Its saved static gain is retained.', 'omitted', { routeId }));
+		return { gain: control(node, 'gaincontrol', 1), points: lanes.length === 1 ? lanes[0]!.points : [] };
+	};
+	const addGainCurve = (parameter: 'gain' | Readonly<{ sendId: string }>, factors: readonly ArdourGainFactor[]) => {
+		const animated = factors.filter(factor => factor.points.length > 0);
+		if (!animated.length) return;
+		try {
+			const staticGain = factors.filter(factor => !factor.points.length).reduce((gain, factor) => gain * factor.gain, 1);
+			const points = animated.length === 1 ? animated[0]!.points.map(point => ({ ...point, value: point.value * staticGain }))
+				: composeArdourGainCurves([{ gain: staticGain, points: [] }, ...animated]);
+			if (points?.length) automation.push({ parameter, points });
+		} catch (error) {
+			if (!(error instanceof RangeError)) throw error;
+			issues.push(timelineImportIssue('ardour', 'combined-gain-automation-omitted',
+				'The combined Ardour gain curve exceeds the supported range or point budget. The saved static gain is retained.', 'omitted',
+				{ routeId, parameter, reason: error.message }));
+		}
+	};
 	const gainProcessors = processors.filter(node => ['amp', 'trim'].includes(node.attributes.type ?? '')
 		&& !['0', 'no', 'false'].includes(node.attributes.active ?? ''));
 	const ioGain = childElement(route, 'IO')?.attributes.gain;
 	const legacyGain = ioGain === undefined ? 1 : finite(ioGain);
-	const automated = gainProcessors.filter(node => [...walkXml(node)].some(child => child.name === 'AutomationList' && childElement(child, 'events')?.text.trim() && !['Off', '0'].includes(child.attributes.state ?? '')));
-	if (automated.length === 1) {
-		const multiplier = gainProcessors.filter(node => node !== automated[0]).reduce((gain, node) => gain * control(node, 'gaincontrol', 1), legacyGain);
-		add(automated[0]!, 'gain', value => value * multiplier);
-	} else if (automated.length > 1) issues.push(timelineImportIssue('ardour', 'combined-gain-automation-omitted', 'Simultaneously automated trim and fader require curve composition; the static gain is retained.'));
+	const stripGains = new Map(gainProcessors.map(processor => [processor, gainFactor(processor)] as const));
+	addGainCurve('gain', [{ gain: legacyGain, points: [] }, ...stripGains.values()]);
 	const pannable = childElement(route, 'Pannable');
 	const mainOut = processors.find(node => node.attributes.type === 'main-outs');
 	const panBypassed = flag(mainOut && childElement(mainOut, 'PannerShell')?.attributes.bypassed);
@@ -95,14 +113,10 @@ export function ardourMixStrip(route: XmlElement, root: XmlElement, time: Ardour
 			const id = `${routeId}:send:${index}`;
 			const amp = childElement(processor, 'Amplifier') ?? processor;
 			const prefix = position === 'pre-fader' ? gainProcessors.filter(node => processors.indexOf(node) < index) : [];
-			const factors = [...[amp, ...prefix].map(node => {
-				const lanes = curves(node, { sendId: id });
-				if (lanes.length > 1) throw new RangeError('An Ardour gain processor has ambiguous automation.');
-				return { gain: control(node, 'gaincontrol', 1), points: lanes[0]?.points ?? [] };
-			}), ...ardourSendMuteFactor(mutePoint, position, nativeMute, muteAutomation, routeInactive)];
+			const factors = [gainFactor(amp), ...prefix.map(node => stripGains.get(node)!),
+				...ardourSendMuteFactor(mutePoint, position, nativeMute, muteAutomation, routeInactive)];
 			sends.push({ id, target, level: factors.reduce((gain, factor) => gain * factor.gain, 1), enabled: processor.attributes.active !== '0', position });
-			const points = composeArdourGainCurves(factors);
-			if (points) automation.push({ parameter: { sendId: id }, points });
+			addGainCurve({ sendId: id }, factors);
 		} else if (!['amp', 'trim', 'meter', 'main-outs', 'diskreader', 'diskwriter', 'intreturn', 'capture'].includes(type)) {
 			effects.push(interchangeMissingEffect('ardour', `${routeId}:processor:${index}`, processor.attributes.name ?? type, processor, processor.attributes.active !== '0'));
 			issues.push(timelineImportIssue('ardour', 'effect-state-preserved', 'An Ardour processor retains its parameters, automation and serialized state as a bypassed rack entry.', 'converted'));
@@ -118,7 +132,7 @@ export function ardourMixStrip(route: XmlElement, root: XmlElement, time: Ardour
 		if (target && !ardourRouteHasFlag(target, 'MasterOut')) output = target.attributes.id;
 		else if (!target && !name.startsWith('system:')) issues.push(timelineImportIssue('ardour', 'output-routing-converted', 'An external output is routed to the main output.', 'converted'));
 	} else if (destinations.size > 1) issues.push(timelineImportIssue('ardour', 'output-fanout-converted', 'Several output destinations are replaced by main output.', 'converted'));
-	const strip = { gain: gainProcessors.reduce((gain, node) => gain * control(node, 'gaincontrol', 1), legacyGain),
+	const strip = { gain: [...stripGains.values()].reduce((gain, factor) => gain * factor.gain, legacyGain),
 		pan: panBypassed ? 0 : control(pannable ?? route, 'pan-azimuth', oldPanners.length === 1 ? finite(oldPanners[0]!.attributes.x ?? '.5') : .5) * 2 - 1,
 		mute: nativeMute || routeInactive,
 		solo: control(route, 'solo', 0) !== 0 || flag(route.attributes['self-solo'] ?? route.attributes.soloed),

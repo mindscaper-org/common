@@ -458,6 +458,9 @@ physical channels in region source order. Regions can share the file through
 separate source views. If a candidate lacks a requested channel, the importer
 tries eligible aliases and authorized session media. A view with no compatible
 recording keeps its cut timing offline and reports the channel mismatch.
+Missing audio source records also retain the cut timing offline. In a split
+stereo region the available channel plays on its authored side. A placeholder
+without an authored locator can be reassigned to a source in the editor.
 Stretched and pitch-shifted Ardour regions use the rendered recordings named
 by their region sources. Missing renders keep the cuts offline.
 Overlapping Ardour layers remain additive cuts with a
@@ -478,7 +481,10 @@ clip gain envelopes, bus/send routing and master controls are imported.
 SoundCraft sends retain their pre/post-fader taps and mute.
 Ardour pre-fader sends retain upstream active input trim. Their trim and send
 automation curves are multiplied on the sample clock with bounded interpolation
-error, while bypassed trim contributes unity.
+error, while bypassed trim contributes unity. The same composition combines
+automated trim and fader gain for the main signal and preserves discrete jumps.
+An unreadable gain curve falls back to its saved static value when composing
+with the other readable controls.
 Saved Ardour track and auxiliary-bus mute points gate main, pre-fader and
 post-fader deliveries independently, including mute automation. A separate main gate becomes an
 auxiliary strip when post-fader sends must stay audible. Inactive routes gate
@@ -491,7 +497,9 @@ Markers, ranges, modern tempo anchors and bar-aligned meter changes are
 retained. Ardour beat-domain cuts, locations, and automation points use the
 session's superclock projection, including tempo ramps. The editable grid
 represents ramps with held tempos between sample-locked anchors and reports the
-conversion. Alternate playlists, unsupported clocks, independent channel panners,
+conversion. If the tempo map cannot resolve a region's beat timing, other
+regions remain editable. If only a clip control needs that clock, the cut and
+its other controls are retained. Alternate playlists, unsupported clocks, independent channel panners,
 hardware routing and unsupported automation targets are reported. These readers and their helpers
 belong to the deferred archive closure, outside the product startup graph.
 

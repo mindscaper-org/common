@@ -74,6 +74,33 @@ test('File Import retains a shared Ardour stereo strip instead of automating bot
 	expect(project.automationLanes[0].address.strip).toEqual({ kind: 'mixer-node', id: bus.id });
 });
 
+test('Ardour opens a partially recoverable stereo session and saves the offline channel cut', async ({ page }) => {
+	let editor = await bootEditor(page, '/embed/en/', { defaultWorkspace: true });
+	const xml = ardourSession().replace('source-0="10" channels="1"', 'source-0="99" source-1="10" channels="2"')
+		.replace('</Playlist>', '<Region id="41" name="Unknown beat timing" source-0="10" position="b1920" start="0" length="12000"/></Playlist>');
+	const wav = Buffer.from(encodeWav([new Float32Array(48000).fill(.25)], { sampleRate: 48000, float: true }));
+	await importFiles(editor, [{ name: 'Incomplete.ardour', mimeType: 'application/xml', buffer: Buffer.from(xml) },
+		{ name: 'voice.wav', mimeType: 'audio/wav', buffer: wav }]);
+	await expect(editor).toHaveAttribute('data-clip-count', '2');
+	await expect(editor.locator('[data-save-state]')).toHaveAttribute('data-state', 'saved');
+	await chooseCommandAction(page, editor, 'File', 'Delivery Report');
+	const report = page.getByRole('dialog', { name: 'Delivery Report', exact: true });
+	await expect(report.getByText(/session refers to a missing source record/u)).toBeVisible();
+	await expect(report.getByText(/an audio region needs a usable session tempo map/iu)).toBeVisible();
+	const projectId = await editor.getAttribute('data-project-id');
+	await page.reload(); editor = await waitForEditor(page); await waitForProjectActivation(editor);
+	await expect(editor).toHaveAttribute('data-project-id', projectId);
+	const project = await persistedProject(page, projectId);
+	const offline = project.sources.find(source => source.name === 'Missing Ardour audio source 99');
+	const voice = project.sources.find(source => source.name === 'voice.wav');
+	expect(offline.opaqueExtensions['soundscaper.interchange']).toMatchObject({ missingSourceRecord: true, path: '' });
+	expect(project.tracks.map(track => track.pan)).toEqual([-1, 1]);
+	expect(project.clips.map(({ sourceId, timelineStartFrame, sourceStartFrame, durationFrames }) =>
+		[sourceId, timelineStartFrame, sourceStartFrame, durationFrames])).toEqual([
+		[offline.id, 24_000, 12_000, 24_000], [voice.id, 24_000, 12_000, 24_000],
+	]);
+});
+
 test('File Import opens Ardour and SoundCraft audio sessions and File Open restores a SoundCraft bundle', async ({ page }) => {
 	await disableNativeSavePicker(page);
 	const editor = await bootEditor(page, '/embed/en/', { defaultWorkspace: true });

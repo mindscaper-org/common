@@ -4,11 +4,12 @@ import { parseXmlDocument, childElement, childElements, type XmlElement } from '
 import { addRationals, compareRationals, type Rational } from './timeline-time.ts';
 import { createArdourSessionTime } from './ardour-tempo-clock.ts';
 import { ardourMetadata } from './native-daw-import-metadata.ts';
-import { ardourMixStrip, ardourRegionEnvelope } from './ardour-import-mix.ts';
-import { readArdourAudioViews } from './ardour-import-audio-views.ts';
+import { ardourMixStrip } from './ardour-import-mix.ts';
+import { ardourAudioMedia, readArdourAudioViews } from './ardour-import-audio-views.ts';
+import { readArdourAudioRegion } from './ardour-import-audio-regions.ts';
 import { readArdourMidiTrack } from './ardour-import-midi.ts';
 import { ardourRouteHasFlag } from './ardour-route-flags.ts';
-import { timelineImportIssue, timelineInterchangeMediaName, TIMELINE_INTERCHANGE_MAXIMUM_BYTES,
+import { timelineImportIssue, TIMELINE_INTERCHANGE_MAXIMUM_BYTES,
 	TIMELINE_INTERCHANGE_MAXIMUM_ITEMS, type TimelineInterchangeDocument, type TimelineInterchangeTrack,
 	type TimelineInterchangeClip, type TimelineInterchangeMedia, type TimelineInterchangeStrip } from './timeline-interchange-types.ts';
 
@@ -76,33 +77,24 @@ export function parseArdourDocument(text: string): TimelineInterchangeDocument {
 		if (playlist.attributes.type === 'midi') { omit('midi-omitted', 'MIDI playlists are not imported.'); continue; }
 		const clips: TimelineInterchangeClip[] = [];
 		const splitTracks = new Map<number, TimelineInterchangeClip[]>();
-		for (const region of childElements(playlist, 'Region')) {
+		for (const [regionIndex, region] of childElements(playlist, 'Region').entries()) {
 			if (region.attributes.type === 'midi') { omit('midi-omitted', 'MIDI regions are not imported.'); continue; }
-			if (numeric(region.attributes.stretch, 1) !== 1 || numeric(region.attributes.shift, 1) !== 1) {
+			const edit = readArdourAudioRegion(region, region.attributes.id ?? `region-${regionIndex}`, time, sampleRate, issues);
+			if (!edit) continue;
+			const views = readArdourAudioViews(region, sourceNodes);
+			if (views.some(view => 'path' in view) && (numeric(region.attributes.stretch, 1) !== 1 || numeric(region.attributes.shift, 1) !== 1)) {
 				issues.push(timelineImportIssue('ardour', 'rendered-region-converted',
 					'A stretched or pitch-shifted region uses its rendered Ardour recording as an audio cut.', 'converted'));
 			}
-			const views = readArdourAudioViews(region, sourceNodes);
-			const start = time.position(required(region, 'position')), duration = time.duration(required(region, 'length'), start);
-			if (duration.num <= 0) throw new RangeError('Ardour region length must be positive.');
-			const end = addRationals(start, duration);
-			for (const [index, { path, channelIndices, gain }] of views.entries()) {
-				const mediaId = `ardour-audio:${JSON.stringify([path, channelIndices])}`;
-				if (!media.has(mediaId)) media.set(mediaId, { id: mediaId, path: mediaPath(path, title), channelIndices,
-					name: timelineInterchangeMediaName(path), kind: 'audio', aliases: [path, `sounds/${path}`] });
-				const clip: TimelineInterchangeClip = { id: region.attributes.id ?? `region-${clips.length}`, name: region.attributes.name ?? '',
-					mediaId, start, duration, sourceStart: time.duration(required(region, 'start'), start, 'before'),
-					gain: numeric(region.attributes['scale-amplitude'] ?? region.attributes['scale-gain'], 1) * gain,
-					muted: flag(region.attributes.muted) || (region.attributes.flags ?? '').split(',').includes('Muted'),
-					envelope: ardourRegionEnvelope(region, time, start, Math.round(duration.num / duration.den * sampleRate), sampleRate, issues),
-					fadeIn: fadeLength(region, 'FadeIn', value => time.duration(value, start)),
-					fadeOut: fadeLength(region, 'FadeOut', value => time.duration(value, end, 'before')) };
+			for (const [index, view] of views.entries()) {
+				const source = ardourAudioMedia(view, title, id, regionIndex, index);
+				if (!media.has(source.id)) media.set(source.id, source);
+				const clip: TimelineInterchangeClip = { ...edit, mediaId: source.id, gain: edit.gain * view.gain };
 				if (views.length === 1) clips.push(clip);
 				else { if (!splitTracks.has(index)) splitTracks.set(index, []); splitTracks.get(index)!.push(clip); }
 			}
 			if (views.length > 1) issues.push(timelineImportIssue('ardour', 'split-stereo-converted', 'Separate stereo source channels become parallel left and right audio tracks.', 'converted'));
 			if (views.some(view => view.gain !== 1)) issues.push(timelineImportIssue('ardour', 'source-gain-converted', 'Source gain is retained in each clip; independent stereo channel gains use parallel left and right tracks.', 'converted'));
-			if (childElement(region, 'FadeIn') || childElement(region, 'FadeOut')) issues.push(timelineImportIssue('ardour', 'fade-curve-converted', 'Explicit fade lengths use the editor default curve; implicit Ardour fades are omitted.', 'converted'));
 		}
 		if ([clips, ...splitTracks.values()].some(hasOverlaps)) omit('layering-omitted', 'Region layer priorities and crossfades are omitted; overlapping cuts play additively.');
 		const { gain = 1, pan = 0 } = mix;
@@ -137,19 +129,6 @@ function required(node: XmlElement, name: string): string {
 	if (!value) throw new SyntaxError(`Ardour ${node.name} requires ${name}.`);
 	return value;
 }
-function flag(value: string | undefined): boolean { return value === '1' || value === 'yes' || value === 'true'; }
-function mediaPath(path: string, title: string): string {
-	return /[\\/]/u.test(path) ? path : `interchange/${title}/audiofiles/${path}`;
-}
-function fadeLength(region: XmlElement, name: string, time: (value: string) => Rational): Rational {
-	if (['0', 'no', 'false'].includes(region.attributes[name === 'FadeIn' ? 'fade-in-active' : 'fade-out-active'] ?? '')) return { num: 0, den: 1 };
-	const fade = childElement(region, name), events = fade && childElement(childElement(fade, 'AutomationList') ?? fade, 'events');
-	if (['0', 'no', 'false'].includes(fade?.attributes.active ?? '')) return { num: 0, den: 1 };
-	if (!events?.text.trim()) return { num: 0, den: 1 };
-	const lines = events.text.trim().split(/\r?\n/u);
-	return time(lines.at(-1)!.trim().split(/\s+/u)[0]!);
-}
-
 function hasOverlaps(clips: readonly TimelineInterchangeClip[]): boolean {
 	let end: Rational = { num: 0, den: 1 };
 	for (const clip of [...clips].sort((a, b) => compareRationals(a.start, b.start))) {

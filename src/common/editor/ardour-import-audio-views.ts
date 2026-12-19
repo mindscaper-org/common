@@ -1,42 +1,54 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import type { XmlElement } from './dawproject-xml.ts';
+import { timelineInterchangeMediaName, type TimelineInterchangeMedia } from './timeline-interchange-types.ts';
 
 export interface ArdourAudioView {
 	readonly path: string;
 	readonly channelIndices: readonly number[];
 	readonly gain: number;
 }
+type MissingAudioView = Readonly<{ missingRef: string | undefined; gain: number }>;
 
 /** File identity and channel gain are independent in Ardour's source records. */
-export function readArdourAudioViews(region: XmlElement, sources: ReadonlyMap<string, XmlElement>): readonly ArdourAudioView[] {
-	const refs = Object.entries(region.attributes).filter(([key]) => /^source-\d+$/u.test(key))
-		.sort(([a], [b]) => Number(a.slice(7)) - Number(b.slice(7))).map(([, value]) => value);
-	if (!refs.length) throw new ReferenceError('Ardour audio region has no source.');
-	const nodes = refs.map(ref => {
-		const source = sources.get(ref);
-		if (!source || source.attributes.type === 'midi') throw new ReferenceError('Ardour region references an unavailable audio source.');
-		return source;
-	});
-	const paths = nodes.map(sourcePath), distinctPaths = new Set(paths);
-	const channels = nodes.map(node => integer(node.attributes.channel ?? '0', 'source channel'));
-	if (refs.length > 2 || (region.attributes.channels && integer(region.attributes.channels, 'channel count', 1) !== refs.length)) {
-		throw new RangeError('An Ardour audio region requires one or two source channels matching its declared channel count.');
+export function readArdourAudioViews(region: XmlElement, sources: ReadonlyMap<string, XmlElement>): readonly (ArdourAudioView | MissingAudioView)[] {
+	const refs = new Map<number, string>();
+	for (const [key, ref] of Object.entries(region.attributes)) {
+		const slot = /^source-(0|[1-9]\d*)$/u.exec(key);
+		if (!slot) continue;
+		const index = integer(slot[1], 'source slot');
+		refs.set(index, ref);
 	}
-	const gains = nodes.map(node => {
-		const text = node.attributes.gain;
+	const inferredWidth = [...refs.keys()].reduce((width, index) => Math.max(width, index + 1), 1);
+	const width = region.attributes.channels ? integer(region.attributes.channels, 'channel count', 1) : inferredWidth;
+	if (width > 2 || inferredWidth > width) throw new RangeError('An Ardour audio region requires one or two source channels matching its declared channel count.');
+	const views = Array.from({ length: width }, (_, index): ArdourAudioView | MissingAudioView => {
+		const ref = refs.get(index) || undefined, source = ref === undefined ? undefined : sources.get(ref);
+		if (!source || source.attributes.type === 'midi') return { missingRef: ref, gain: 1 };
+		const { name, origin, gain: text } = source.attributes;
+		const path = origin && /^(?:[\\/]|[a-z]:[\\/])/iu.test(origin) ? origin : name;
 		const value = text === undefined ? 1 : Number(text);
 		if (text?.trim() === '' || !Number.isFinite(value) || value < 0) throw new RangeError('Ardour source gain must be finite and non-negative.');
-		return value;
+		if (!path?.trim()) return { missingRef: ref, gain: value };
+		return { path, channelIndices: [integer(source.attributes.channel ?? '0', 'source channel')], gain: value };
 	});
-	return distinctPaths.size > 1 || gains.some(value => value !== gains[0])
-		? paths.map((path, index) => ({ path, channelIndices: [channels[index]!], gain: gains[index]! }))
-		: [{ path: paths[0]!, channelIndices: channels, gain: gains[0]! }];
+	const [left, right] = views;
+	return left && right && 'path' in left && 'path' in right && left.path === right.path && left.gain === right.gain
+		? [{ ...left, channelIndices: [...left.channelIndices, ...right.channelIndices] }]
+		: views;
 }
 
-function sourcePath(source: XmlElement): string {
-	const name = source.attributes.name, origin = source.attributes.origin;
-	if (!name) throw new SyntaxError('Ardour Source requires name.');
-	return origin && /^(?:[\\/]|[a-z]:[\\/])/iu.test(origin) ? origin : name;
+export function ardourAudioMedia(view: ArdourAudioView | MissingAudioView, title: string, trackId: string,
+	regionIndex: number, channelIndex: number): TimelineInterchangeMedia {
+	if ('path' in view) {
+		const { path, channelIndices } = view;
+		return { id: `ardour-audio:${JSON.stringify([path, channelIndices])}`, kind: 'audio', channelIndices,
+			path: /[\\/]/u.test(path) ? path : `interchange/${title}/audiofiles/${path}`,
+			name: timelineInterchangeMediaName(path), aliases: [path, `sounds/${path}`] };
+	}
+	const { missingRef } = view;
+	return { id: `ardour-audio-missing:${JSON.stringify(missingRef ?? [trackId, regionIndex, channelIndex])}`, kind: 'audio',
+		path: '', missingSourceRecord: true, channelCount: 1,
+		name: missingRef ? `Missing Ardour audio source ${missingRef}` : 'Missing Ardour audio source' };
 }
 
 function integer(value: string | undefined, label: string, minimum = 0): number {

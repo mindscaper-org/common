@@ -112,6 +112,42 @@ test('Ardour stereo regions stage physical channels in the authored order', asyn
 	assert.equal(source.channelCount, 2);
 });
 
+for (const missingLeft of [true, false]) test(`Ardour keeps the missing ${missingLeft ? 'left' : 'right'} source record offline and stages the other channel`, async () => {
+	const xml = ardourSession(true).replace('source-0="10" channels="1"',
+		`source-0="${missingLeft ? 99 : 10}" source-1="${missingLeft ? 10 : 99}" channels="2"`);
+	const fixture = createFixture({ createStableId: ids() });
+	const samples: number[][] = [];
+	fixture.runtime.store.beginSourceWrite = async () => ({
+		write: async channels => { samples.push(channels.map(channel => channel[0]!)); },
+		commit: async () => undefined, abort: async () => undefined,
+	});
+	const voice = audio();
+	const unrelated = channelCompanion('Missing Ardour audio source 99', [.625]);
+	const result = await createNativeProjectService(fixture.runtime).openInterchange(new File([xml], 'incomplete.ardour'), {
+		mediaFiles: [unrelated, voice],
+	});
+	assert.ok(result);
+	assert.deepEqual(result.companionFiles, [voice]);
+	assert.deepEqual(samples, [[.25]]);
+	const imported = result.project;
+	assert.ok(validateCurrentAudioEditorProject(imported));
+	const { clips, tracks, sources } = imported;
+	assert.deepEqual(tracks.map(track => track.pan), [-1, 1]);
+	const offline = sources.find(source => source.name === unrelated.name);
+	assert.ok(offline?.kind === 'audio');
+	assert.equal(offline.channelCount, 1);
+	assert.equal(offline.frameCount, 36_000);
+	assert.deepEqual(clips.map(clip => {
+		assert.ok('timelineStartFrame' in clip && 'sourceStartFrame' in clip && 'durationFrames' in clip);
+		return [clip.sourceId === offline.id, clip.timelineStartFrame, clip.sourceStartFrame, clip.durationFrames, clip.gain];
+	}), [[missingLeft, 24_000, 12_000, 24_000, .75], [!missingLeft, 24_000, 12_000, 24_000, .75]]);
+	const diagnostic = result.report.items.find(item => item.code === 'ardour.media-missing');
+	assert.ok(diagnostic);
+	assert.equal(diagnostic.severity, 'warning');
+	assert.equal(diagnostic.data.path, '');
+	assert.equal(diagnostic.data.missingSourceRecord, true);
+});
+
 function channelCompanion(name: string, values: readonly number[]) {
 	return new File([Uint8Array.from(encodeWav(values.map(value => new Float32Array(4_800).fill(value)),
 		{ sampleRate: 48_000, float: true }))], name, { type: 'audio/wav' });

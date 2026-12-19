@@ -116,10 +116,30 @@ test('SoundCraft rejects unknown versions, unsafe samples, duplicate sources and
 	assert.throws(() => read(session), /safe|sample/iu);
 });
 
-test('Ardour refuses unsafe XML and beat positions that require a tempo conversion', () => {
+test('Ardour refuses unsafe XML', () => {
 	assert.throws(() => parseTimelineInterchange('voice.ardour', '<!DOCTYPE Session SYSTEM "file:///etc/passwd"><Session/>'), /doctype|declaration/iu);
-	assert.throws(() => parseTimelineInterchange('voice.ardour', ardourSession().replace('position="24000"', 'position="b1920"')), /beat|tempo/iu);
-	assert.throws(() => parseTimelineInterchange('voice.ardour', ardourSession().replace('source-0="10"', 'source-0="missing"')), /source/iu);
+});
+
+test('Ardour keeps sample-timed audio when another region has unresolvable beat timing', () => {
+	const xml = ardourSession().replace('</Playlist>', '<Region id="41" name="Beat cut" source-0="10" position="b1920" start="0" length="12000"/></Playlist>');
+	const result = project('voice.ardour', xml);
+	assert.deepEqual(result.project.clips.map(clip => [clip.title, clip.timelineStartFrame, clip.sourceStartFrame, clip.durationFrames]),
+		[['Phrase', 24_000, 12_000, 24_000]]);
+	const issue = result.plan.report.items.find(item => item.code === 'ardour.audio-region-clock-omitted');
+	assert.equal(issue?.data.regionId, '41');
+});
+
+test('Ardour keeps sample-timed fades and cuts when beat-timed clip controls cannot be projected', () => {
+	const xml = ardourSession().replace('muted="0"/>', `muted="0">
+		<FadeIn><AutomationList><events>0 0\n1200 1</events></AutomationList></FadeIn>
+		<FadeOut><AutomationList><events>b0 1\nb960 0</events></AutomationList></FadeOut>
+		<Envelope><AutomationList><events>b0 0.5\nb1920 0.75</events></AutomationList></Envelope>
+		</Region>`);
+	const result = project('voice.ardour', xml);
+	assert.deepEqual(result.project.clips.map(clip => [clip.timelineStartFrame, clip.durationFrames, clip.fadeInFrames, clip.fadeOutFrames]),
+		[[24_000, 24_000, 1_200, 0]]);
+	assert.deepEqual(result.plan.report.items.filter(item => item.code === 'ardour.audio-control-clock-omitted').map(item => item.data.control).sort(),
+		['envelope', 'fade-out']);
 });
 
 test('Ardour resolves beat-authored audio, gain automation and locations through the session ramp', () => {
@@ -187,10 +207,20 @@ test('legacy Ardour diskstream playlists use IO identity and sample trims', () =
 	assert.equal(result.project.tracks[0]!.solo, true);
 });
 
-test('Ardour keeps a mono region’s physical channel and validates its declared width', () => {
+test('Ardour keeps the selected physical channel when another declared channel has no reference', () => {
 	const selected = ardourSession().replace('channel="0"', 'channel="1"');
 	assert.deepEqual(project('voice.ardour', selected).document.media[0]?.channelIndices, [1]);
-	assert.throws(() => project('voice.ardour', selected.replace('channels="1"', 'channels="2"')), /channel/iu);
+	const recovered = project('voice.ardour', selected.replace('source-0="10" channels="1"', 'source-1="10" channels="2"'));
+	assert.deepEqual(recovered.document.media.map(media => [media.missingSourceRecord, media.path, media.channelIndices]),
+		[[true, '', undefined], [undefined, 'interchange/Native session/audiofiles/voice.wav', [1]]]);
+	assert.deepEqual(recovered.project.tracks.map(track => track.pan), [-1, 1]);
+});
+
+test('Ardour retains the crop of an audio region without any source reference', () => {
+	const result = project('voice.ardour', ardourSession().replace('source-0="10" channels="1"', ''));
+	assert.equal(result.document.media[0]?.missingSourceRecord, true);
+	assert.equal(result.document.media[0]?.path, '');
+	assert.deepEqual(result.project.clips.map(clip => [clip.timelineStartFrame, clip.sourceStartFrame, clip.durationFrames]), [[24_000, 12_000, 24_000]]);
 });
 
 test('legacy Ardour empty diskstream playlists remain empty tracks', () => {
