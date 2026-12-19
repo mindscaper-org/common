@@ -15,11 +15,20 @@ test('modern Ardour master and monitor routes retain their roles when opening a 
 		const attribute = (flag: string) => modern ? '' : ` flags="${flag}"`;
 		const input = ardourSession(modern).replace('</Pannable></Route>', '</Pannable><IO direction="Output"><Port><Connection other="Master/audio_in 1"/></Port></IO></Route>')
 			.replace('</Routes>', `<Route id="master" name="Master" default-type="audio"${attribute('MasterOut')}>${flags('MasterOut')}<Processor type="amp"><Controllable name="gaincontrol" value=".25"/></Processor></Route>
-			<Route id="monitor" name="Monitor" default-type="audio"${attribute('MonitorOut')}>${flags('MonitorOut')}</Route></Routes>`);
+			<Route id="monitor" name="Monitor" default-type="audio"${attribute('MonitorOut')}>${flags('MonitorOut')}<IO direction="Output"><Port/></IO></Route></Routes>`);
 		const document = parseArdourDocument(input);
 		assert.equal(document.master?.gain, .25);
 		assert.equal(document.buses?.length, 0);
 		assert.equal(document.tracks[0]?.output, undefined, 'the master is the programme output, not an auxiliary destination');
+		assert.ok(!document.issues.some(({ code }) => code === 'ardour.monitor-processing-omitted'));
+		for (const monitor of [
+			'<IO direction="Output" gain="0.5"><Port/></IO>',
+			'<Processor type="amp"><Controllable name="gaincontrol" value=".5"/></Processor>',
+		]) {
+			const configured = parseArdourDocument(input.replace('<IO direction="Output"><Port/></IO>', monitor));
+			assert.deepEqual(configured.tracks, document.tracks);
+			assert.ok(configured.issues.some(({ code }) => code === 'ardour.monitor-processing-omitted'));
+		}
 		let ordinal = 0;
 		const plan = buildTimelineInterchangeProject(document, { createStableId: prefix => `${prefix}-${++ordinal}` });
 		const project = createSoundscaperProject({ ...plan.project, mixer: plan.production.mixer });

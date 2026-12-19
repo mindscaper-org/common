@@ -51,7 +51,13 @@ export function parseArdourDocument(text: string): TimelineInterchangeDocument {
 		const id = route.attributes.id ?? required(io ?? route, 'id');
 		if (routeIds.has(id)) throw new SyntaxError('Duplicate Ardour route ID.');
 		routeIds.add(id);
-		if (ardourRouteHasFlag(route, 'MonitorOut')) { omit('monitor-processing-omitted', 'Monitor processing is not imported.'); continue; }
+		if (ardourRouteHasFlag(route, 'MonitorOut')) {
+			const hasMonitorProcessing = route.children.some(({ name }) => !['PresentationInfo', 'IO', 'Comment'].includes(name))
+				|| (io?.attributes.gain !== undefined && Number(io.attributes.gain) !== 1)
+				|| io?.children.some(({ name }) => name === 'Panner' || name === 'StreamPanner');
+			if (hasMonitorProcessing) omit('monitor-processing-omitted', 'Monitor processing is not imported.');
+			continue;
+		}
 		const { mainMuteBus, ...mix } = ardourMixStrip(route, root, time, sampleRate, issues);
 		if (mainMuteBus) buses.push(mainMuteBus);
 		if (ardourRouteHasFlag(route, 'MasterOut')) { master = mix; continue; }
