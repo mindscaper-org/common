@@ -322,10 +322,20 @@ test('sample edit failure preserves provider cleanup errors and leaves backing d
 	]);
 });
 
-function sampleEditServiceFixture({ activationFailure, cleanupFailure = null }) {
+test('sample editing rolls back when source activation races with a clip replacement', async () => {
+	const fixture = sampleEditServiceFixture({ replaceClipDuringActivation: true });
+	const pending = assert.rejects(fixture.service.applySamplePencil({ points: [] }), /The clip changed/u);
+	await fixture.cleanupStarted;
+	fixture.resolveCleanup();
+	await pending;
+	assert.equal(fixture.providers.has('sample-edit-source'), false);
+	assert.equal(fixture.events.at(-1), 'backing-rollback');
+});
+
+function sampleEditServiceFixture({ activationFailure, cleanupFailure = null, replaceClipDuringActivation = false }) {
 	const derivedSourceId = 'sample-edit-source';
 	const track = { id: 'track', displayMode: 'waveform', clipIds: [CLIP.id] };
-	const project = {
+	let project = {
 		id: 'project',
 		schemaFamily: 'soundscaper',
 		schemaVersion: 1,
@@ -365,7 +375,11 @@ function sampleEditServiceFixture({ activationFailure, cleanupFailure = null }) 
 					if (cleanupFailure) throw cleanupFailure;
 				},
 			});
-			if (activationFailure.name === 'AbortError') {
+			if (replaceClipDuringActivation) {
+				project = { ...project, clips: [{ ...CLIP, sourceId: 'replacement' }] };
+				return;
+			}
+			if (activationFailure?.name === 'AbortError') {
 				state.sampleEditAbort.abort(activationFailure);
 				return;
 			}

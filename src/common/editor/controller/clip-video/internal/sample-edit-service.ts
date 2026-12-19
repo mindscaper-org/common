@@ -226,9 +226,14 @@ export function createSampleEditService<Project extends ControllerRuntimeProject
 	async function applyImmutableSampleEdit({
 		clip, source, edits = null, smooth = null, radius = 2,
 	}: ImmutableSampleEditRequest): Promise<PersistedSampleEdit | null> {
-		if (editingBlocked()) return null;
-		if (!sampleEditingAvailable(clip.id)) throw createLocalizedError(Error, copy, 'sampleEditZoomRequired');
 		const projectAtStart = getProject();
+		if (editingBlocked() || !hasCoreEditingProjectAuthority(projectAtStart)) return null;
+		if (edits && !sampleEditingAvailable(clip.id)) throw createLocalizedError(Error, copy, 'sampleEditZoomRequired');
+		const assertClipUnchanged = () => {
+			const project = getProject();
+			const liveClip = project === projectAtStart ? findClip(project, clip.id) : null;
+			if (!liveClip || liveClip.sourceId !== source.id) throw new Error('The clip changed while its sample edit was being prepared.');
+		};
 		const sourceId = createStableId('sample-edit');
 		// startTask replaces any sample edit still in flight and enrols this one
 		// in the project scope, so a project switch cancels it without the switch
@@ -252,18 +257,17 @@ export function createSampleEditService<Project extends ControllerRuntimeProject
 				signal: abort.signal,
 			});
 			throwIfAborted(abort.signal);
-			const project = getProject();
-			const liveClip = project === projectAtStart ? findClip(project, clip.id) : null;
-			if (!liveClip || liveClip.sourceId !== source.id) throw new Error('The clip changed while its sample edit was being prepared.');
+			assertClipUnchanged();
 			await activateStoredSource(persisted.source, persisted.metadata);
 			throwIfAborted(abort.signal);
+			assertClipUnchanged();
 			commit({
 				type: 'batch',
 				commands: [
 					createAddSourceCommand(persisted.source),
 					createReplaceClipSourceCommand(clip.id, sourceId),
 				],
-			}, { selectTrackId: findClipTrack(project, clip.id)?.id, selectClipId: clip.id });
+			}, { selectTrackId: findClipTrack(projectAtStart, clip.id)?.id, selectClipId: clip.id });
 			published = true;
 			setLocalizedStatus(setStatus, copy, "sampleEditDone", undefined, 'success');
 			return persisted;

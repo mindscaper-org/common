@@ -82,6 +82,14 @@ export function TimelineMenus({
 		outputMenuTarget,
 		outputMenuItems,
 	} = menuModel;
+	const selection = snapshot.selection;
+	const showSmoothSelection = snapshot.capabilities?.audioSampleEditing && menuClip?.kind === 'audio';
+	const clipTrack = showSmoothSelection && project.tracks.find(({ clipIds }) => clipIds?.includes(menuClip.id));
+	const smoothSelectionBlocked = !selection || !menuClip
+		|| selection.endFrame <= menuClip.timelineStartFrame
+		|| selection.startFrame >= menuClip.timelineStartFrame + menuClip.durationFrames
+		|| mutationsBlocked || clipTrack?.locked || snapshot.sampleEdit?.processing
+		|| snapshot.missingSourceIds?.includes(menuClip.sourceId);
 	const trackMenuPlacement = trackMenu && menuTrack
 		? viewportMenuPlacement(trackMenu.anchor, trackMenuItems)
 		: null;
@@ -306,6 +314,12 @@ export function TimelineMenus({
 					})}
 					onClose={() => setClipMenu(null)}
 				/>
+				{showSmoothSelection ? <ContextMenuItem
+					label={copy.sampleSmooth}
+					disabled={Boolean(smoothSelectionBlocked)}
+					onClick={() => run(() => controller.actions.sampleEdit.smooth({ clipId: menuClip.id }))}
+					onClose={() => setClipMenu(null)}
+				/> : null}
 				<ManifestContextMenuItem
 					actionId={AUDACITY_CLIP_CONTEXT_ACTION_IDS.reverse}
 					label={copy.reverse}
