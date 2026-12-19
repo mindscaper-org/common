@@ -18,6 +18,7 @@ import {
 	DAWPROJECT_METADATA_ENTRY,
 	DAWPROJECT_MIME_TYPE,
 	DAWPROJECT_PROJECT_ENTRY,
+	type DawprojectMetadataIssue,
 	normalizeEntryPath,
 } from './dawproject-format.ts';
 import { createArchiveMediaReader } from './archive-media-reader.ts';
@@ -62,8 +63,8 @@ export interface DawprojectArchiveReadOptions extends DawprojectArchiveOptions {
 	readonly maximumEntries?: number;
 	readonly maximumEntryBytes?: number;
 	readonly temporaryDirectory?: FileSystemDirectoryHandle;
-	/** Open without metadata when its ZIP payload fails integrity checks. */
-	readonly onDamagedMetadata?: () => void;
+	/** Report unavailable metadata while retaining the required project document. */
+	readonly onMetadataIssue?: (issue: DawprojectMetadataIssue) => void;
 }
 
 interface DawprojectEntryReadOptions {
@@ -185,17 +186,18 @@ async function readDawprojectArchiveInput(
 			const lower = path.toLowerCase();
 			byLowerPath.set(lower, byLowerPath.has(lower) ? null : entry);
 		}
-		const find = (path: string, documentEntry = false): ArchiveEntry | null => {
+		const find = (path: string): ArchiveEntry | null | undefined => {
 			const normalized = normalizeEntryPath(path);
-			const exact = byPath.get(normalized);
-			if (exact) return exact;
-			const fallback = byLowerPath.get(normalized.toLowerCase());
-			if (fallback === null && documentEntry) throw new Error(`Ambiguous DAWproject entry path: ${path}.`);
-			return fallback ?? null;
+			return byPath.get(normalized) ?? byLowerPath.get(normalized.toLowerCase());
 		};
 		let xmlMaximumBytes = DAWPROJECT_XML_LIMITS.maximumBytes;
-		const readText = async (path: string, required: boolean, onDamagedPayload?: () => void): Promise<string | null> => {
-			const entry = find(path, true);
+		const readText = async (path: string, required: boolean, onMetadataIssue?: DawprojectArchiveReadOptions['onMetadataIssue']): Promise<string | null> => {
+			const entry = find(path);
+			if (entry === null) {
+				if (!onMetadataIssue) throw new Error(`Ambiguous DAWproject entry path: ${path}.`);
+				onMetadataIssue('ambiguous');
+				return null;
+			}
 			if (!entry) {
 				if (required) throw new Error(`The DAWproject archive has no ${path} entry.`);
 				return null;
@@ -205,14 +207,21 @@ async function readDawprojectArchiveInput(
 			if (!entry.getData) throw new Error(`${path} cannot be read from the archive.`);
 			const blob = await entry.getData<Blob>(new BlobWriter(), { signal, checkSignature: true }).catch(error => {
 				throwIfAborted(signal);
-				return discardDamagedPayload(entry, error, onDamagedPayload);
+				return discardDamagedPayload(entry, error, onMetadataIssue && (() => { onMetadataIssue('integrity'); }));
 			});
 			if (!blob) return null;
 			const bytes = await blob.arrayBuffer();
-			return stripByteOrderMark(decodeBomMarkedUtf16(bytes) ?? new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+			throwIfAborted(signal);
+			try {
+				return stripByteOrderMark(decodeBomMarkedUtf16(bytes) ?? new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+			} catch (error) {
+				if (!onMetadataIssue || !(error instanceof TypeError)) throw error;
+				onMetadataIssue('encoding');
+				return null;
+			}
 		};
 		const projectXml = await readText(DAWPROJECT_PROJECT_ENTRY, true);
-		const metadataXml = await readText(DAWPROJECT_METADATA_ENTRY, false, options.onDamagedMetadata);
+		const metadataXml = await readText(DAWPROJECT_METADATA_ENTRY, false, options.onMetadataIssue);
 		let closed = false;
 		const temporaryNames = new Map<string, Set<string>>();
 		const assertReadable = (): void => {

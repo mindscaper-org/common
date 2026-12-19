@@ -362,11 +362,12 @@ DAWproject XML import accepts UTF-8 and BOM-marked UTF-16. Archive paths prefer
 exact matches, with case-insensitive lookup for unique matches. Ambiguous media
 references appear as missing in the import report. Missing, external, and
 undecodable media retain their timeline edits with offline audio sources. The
-same recovery applies when a media member fails ZIP payload validation. Project
-and metadata XML must resolve unambiguously. A failed ZIP payload check on the
-required project XML stops import. A failed check on optional metadata instead
-opens the arrangement using the filename as the title and itemizes the loss in
-the Delivery Report.
+same recovery applies when a media member fails ZIP payload validation. The
+required project XML must resolve unambiguously and pass integrity, decoding,
+and parsing checks. File Open can omit optional metadata if its member name is
+ambiguous, its ZIP payload or text fails validation, or its XML has an
+unexpected root or exceeds structural limits. The arrangement opens with the
+filename as its title and the Delivery Report identifies the metadata loss.
 
 DAWproject is project exchange, not a rendered edit list. Muted tracks are
 exported as muted rather than omitted. Exact sample positions, beat-positioned

@@ -137,11 +137,21 @@ interface OpenElement {
 	text: string[];
 }
 
-export function parseXmlDocument(text: string, limits: XmlParseLimits = DAWPROJECT_XML_LIMITS,
-	options: Readonly<{ preserveTextWhitespace?: boolean; allowedSimpleDoctype?: string }> = {}): XmlElement {
+type XmlParseOptions = Readonly<{ preserveTextWhitespace?: boolean; allowedSimpleDoctype?: string }>;
+type XmlDocumentResult = { readonly root: XmlElement; readonly error?: never } | { readonly root?: never; readonly error: Error };
+
+export function parseXmlDocument(text: string, limits?: XmlParseLimits, options?: XmlParseOptions): XmlElement {
+	const result = parseXmlDocumentResult(text, limits, options);
+	if (result.error) throw result.error;
+	return result.root;
+}
+
+/** Report input rejection separately from exceptions raised while operating the parser. */
+export function parseXmlDocumentResult(text: string, limits: XmlParseLimits = DAWPROJECT_XML_LIMITS,
+	options: XmlParseOptions = {}): XmlDocumentResult {
 	if (typeof text !== 'string') throw new TypeError('An XML document must be a string.');
 	if (utf8ByteLength(text) > limits.maximumBytes) {
-		throw new RangeError(`The XML document exceeds the ${String(limits.maximumBytes)}-byte limit.`);
+		return { error: new RangeError(`The XML document exceeds the ${String(limits.maximumBytes)}-byte limit.`) };
 	}
 	const parser = new SaxesParser({ xmlns: false, position: true });
 	const stack: OpenElement[] = [];
@@ -204,9 +214,8 @@ export function parseXmlDocument(text: string, limits: XmlParseLimits = DAWPROJE
 		else root = element;
 	});
 	parser.write(text).close();
-	if (failure) throw failure;
-	if (!root) throw new SyntaxError('The XML document has no root element.');
-	return root;
+	if (failure) return { error: failure };
+	return root ? { root } : { error: new SyntaxError('The XML document has no root element.') };
 }
 
 export function childElement(element: XmlElement, name: string): XmlElement | null {

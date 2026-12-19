@@ -21,6 +21,7 @@ export const DAWPROJECT_MIME_TYPE = 'application/zip';
 export const DAWPROJECT_DELIVERY_FORMAT = 'dawproject';
 
 export type DawprojectTimeUnit = 'beats' | 'seconds';
+export type DawprojectMetadataIssue = 'ambiguous' | 'encoding' | 'integrity' | 'root' | 'xml';
 export type DawprojectInterpolation = 'hold' | 'linear';
 export type DawprojectMixerRole = 'regular' | 'master' | 'effect' | 'submix' | 'vca';
 export type DawprojectParameterUnit =

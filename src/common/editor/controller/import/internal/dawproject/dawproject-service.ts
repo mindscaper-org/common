@@ -5,6 +5,7 @@ import { createDawprojectExport, type DawprojectExportResult } from '../../../..
 import {
 	DAWPROJECT_FILE_EXTENSION,
 	DAWPROJECT_MIME_TYPE,
+	type DawprojectMetadataIssue,
 	entryBaseName,
 	isDawprojectFileName,
 } from '../../../../dawproject-format.ts';
@@ -115,12 +116,13 @@ export function createDawprojectService(runtime: NativeProjectServiceRuntime, he
 					.then((directory) => directory.getDirectoryHandle('soundscaper-dawproject-import', { create: true }))
 					.catch(() => undefined)
 				: undefined;
-			let metadataDamaged = false;
+			let metadataIssue: DawprojectMetadataIssue | undefined;
+			const onMetadataIssue = (issue: DawprojectMetadataIssue): void => { metadataIssue = issue; };
 			archive = await readDawprojectArchive(file, { signal, confirmFileSizeWarning: runtime.confirmFileSizeWarning,
-				onDamagedMetadata: () => { metadataDamaged = true; },
+				onMetadataIssue,
 				...(temporaryDirectory ? { temporaryDirectory, maximumEntryBytes: Number.MAX_SAFE_INTEGER } : {}) });
 			assertReady();
-			const document = parseDawprojectDocument(archive.projectXml, archive.metadataXml, { maximumBytes: archive.xmlMaximumBytes });
+			const document = parseDawprojectDocument(archive.projectXml, archive.metadataXml, { maximumBytes: archive.xmlMaximumBytes, onMetadataIssue });
 			const references = dawprojectArrangementAudioReferences(document);
 			const media = new Map<string, DawprojectDecodedMediaInfo | null>();
 			const damagedMedia = new Set<string>();
@@ -200,7 +202,7 @@ export function createDawprojectService(runtime: NativeProjectServiceRuntime, he
 			}
 			const { states: deviceStates, damagedPaths: damagedDeviceStates } = await readDawprojectDeviceStates(document, archive, assertReady);
 			const plan = buildDawprojectProject(document, {
-				deviceStates, damagedDeviceStates, damagedMedia, metadataDamaged,
+				deviceStates, damagedDeviceStates, damagedMedia, metadataIssue,
 				fileName: String(file.name), media, stagedSourceIds, sourceProvenance, createStableId: runtime.createStableId,
 			});
 			const layouts = await persistInterchangeMidiSources(runtime, helpers, operation, plan.midiSources, persistedSourceIds);

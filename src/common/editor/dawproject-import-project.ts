@@ -6,7 +6,7 @@ import {
 	createDeliveryReport,
 	sealDeliveryReport,
 } from './delivery-report.ts';
-import { DAWPROJECT_DELIVERY_FORMAT, DAWPROJECT_METADATA_ENTRY, clamp, entryBaseName } from './dawproject-format.ts';
+import { DAWPROJECT_DELIVERY_FORMAT, DAWPROJECT_METADATA_ENTRY, clamp, entryBaseName, type DawprojectMetadataIssue } from './dawproject-format.ts';
 import { isAudioEditorProjectSampleRate, normalizeProjectSampleRate } from './project-sample-rate.ts';
 import { dawprojectImportedClipFades } from './dawproject-import-fades.ts';
 import { dawprojectImportColor } from './dawproject-colors.ts';
@@ -73,7 +73,7 @@ export interface DawprojectImportOptions {
 	readonly deviceStates?: ReadonlyMap<string, string>;
 	readonly damagedDeviceStates?: ReadonlySet<string>;
 	readonly damagedMedia?: ReadonlySet<string>;
-	readonly metadataDamaged?: boolean;
+	readonly metadataIssue?: DawprojectMetadataIssue;
 }
 
 export interface DawprojectImportMediaBinding {
@@ -122,9 +122,10 @@ export function buildDawprojectProject(document: DawprojectDocument, options: Da
 	applyAutomation(flattened.automation, build);
 	const annotations = createMarkers(flattened.markers, build);
 	reportOmissions(document, flattened.omitted, disabledClips, build);
-	if (options.metadataDamaged) addDeliveryReportItem(draft, {
-		code: 'dawproject.metadata-damaged', disposition: 'missing', severity: 'warning', data: { path: DAWPROJECT_METADATA_ENTRY },
-		message: 'The archive metadata failed its integrity check. The project uses the file name as its title.',
+	if (options.metadataIssue) addDeliveryReportItem(draft, {
+		code: options.metadataIssue === 'integrity' ? 'dawproject.metadata-damaged' : 'dawproject.metadata-unavailable',
+		disposition: 'missing', severity: 'warning', data: { path: DAWPROJECT_METADATA_ENTRY, reason: options.metadataIssue },
+		message: 'The archive metadata could not be read. The project uses the file name as its title.',
 	});
 	const title = document.metadata.title ?? stripExtension(options.fileName ?? '') ?? 'DAWproject';
 	addDeliveryReportItem(draft, {

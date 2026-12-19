@@ -151,6 +151,48 @@ test.describe('label and interchange exporters', () => {
 		await expect(editor.getByRole('tab', { name: title, exact: true })).toHaveAttribute('aria-selected', 'true');
 	});
 
+	test('DAWproject File Open keeps the arrangement when optional metadata cannot be parsed', async ({ page }) => {
+		await disableNativeSavePicker(page);
+		const editor = await bootEditor(page, '/embed/en/');
+		const project = `<Project version="1.0">
+			<Structure><Track id="t1" name="Dialogue" contentType="audio"><Channel id="c1" role="regular"/></Track></Structure>
+			<Arrangement><Lanes timeUnit="seconds"><Lanes track="t1"><Clips>
+				<Clip time="0.25" duration="0.5" name="Verified Take"><Audio channels="1" duration="0.8" sampleRate="48000">
+					<File path="audio/voice.wav"/>
+				</Audio></Clip>
+			</Clips></Lanes></Lanes></Arrangement>
+		</Project>`;
+		const choosing = page.waitForEvent('filechooser');
+		await chooseFileAction(page, editor, 'Open');
+		await (await choosing).setFiles({ name: 'Dialogue recovery.dawproject', mimeType: 'application/zip',
+			buffer: Buffer.from(zipSync({ 'project.xml': Buffer.from(project), 'audio/voice.wav': toneA.buffer,
+				'metadata.xml': Buffer.from('<MetaData><Title>Unfinished metadata') })),
+		});
+		await expect(editor.getByRole('tab', { name: 'Dialogue recovery', exact: true })).toHaveAttribute('aria-selected', 'true');
+		await waitForProjectActivation(editor);
+		const id = await editor.getAttribute('data-project-id');
+		await expect.poll(async () => (await persistedClipsByName(page, id, 'Verified Take'))
+			.map(({ timelineStartFrame, durationFrames }) => [timelineStartFrame, durationFrames])).toEqual([[12_000, 24_000]]);
+
+		await chooseCommandAction(page, editor, 'File', 'Delivery Report');
+		const report = page.getByRole('dialog', { name: 'Delivery Report', exact: true });
+		await expect(report.getByText('path: metadata.xml, reason: xml', { exact: true })).toBeVisible();
+		await report.getByLabel('Close', { exact: true }).click();
+
+		const downloading = page.waitForEvent('download');
+		await chooseNestedCommandAction(page, editor, 'File', ['Export other', 'Export DAWproject']);
+		const bytes = await readFile(await (await downloading).path());
+		const archive = await readDawprojectArchive(new Blob([bytes]));
+		try {
+			const document = parseDawprojectDocument(archive.projectXml, archive.metadataXml);
+			expect(document.metadata.title).toBe('Dialogue recovery');
+			const [reference] = dawprojectMediaReferences(document);
+			const wave = await archive.readEntry(reference.path);
+			assertPcmChannelsEqual(readWavePcm(new Uint8Array(await wave.arrayBuffer())).channels,
+				readWavePcm(toneA.buffer).channels, 'DAWproject optional metadata recovery');
+		} finally { await archive.close(); }
+	});
+
 	for (const offline of ['missing', 'damaged']) test(`DAWproject File Open and Export retain a ${offline} edit alongside embedded audio`, async ({ page }) => {
 		await disableNativeSavePicker(page);
 		let editor = await bootEditor(page, '/embed/en/');

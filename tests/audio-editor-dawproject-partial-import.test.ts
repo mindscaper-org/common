@@ -16,7 +16,13 @@ configure({ useWebWorkers: false });
 const SAMPLE_RATE = 48_000;
 const FRAMES = 64;
 
-async function twoSourceArchive(damaged?: 'audio/first.wav' | 'metadata.xml' | 'project.xml' | 'devices/foreign.bin'): Promise<Blob & { name: string }> {
+interface ArchiveFixtureOptions {
+	readonly damaged?: 'audio/first.wav' | 'metadata.xml' | 'project.xml' | 'devices/foreign.bin';
+	readonly metadataEntries?: Readonly<Record<string, Uint8Array>>;
+	readonly projectEntries?: Readonly<Record<string, Uint8Array>>;
+}
+
+async function twoSourceArchive({ damaged, metadataEntries, projectEntries }: ArchiveFixtureOptions = {}): Promise<Blob & { name: string }> {
 	const projectXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Project version="1.0">
   <Application name="Other DAW" version="9"/>
@@ -34,20 +40,22 @@ async function twoSourceArchive(damaged?: 'audio/first.wav' | 'metadata.xml' | '
 	const wav = (value: number): Blob => new Blob([
 		encodeWav([new Float32Array(FRAMES).fill(value)], { sampleRate: SAMPLE_RATE, float: true }) as Uint8Array<ArrayBuffer>,
 	], { type: 'audio/wav' });
-	if (damaged) {
+	if (damaged || metadataEntries || projectEntries) {
 		const members: Record<string, Uint8Array> = {
-			'project.xml': Buffer.from(projectXml),
-			'metadata.xml': Buffer.from('<MetaData><Title>Two stems</Title></MetaData>'),
+			...(projectEntries ?? { 'project.xml': Buffer.from(projectXml) }),
+			...(metadataEntries ?? { 'metadata.xml': Buffer.from('<MetaData><Title>Two stems</Title></MetaData>') }),
 			'audio/first.wav': new Uint8Array(await wav(0.25).arrayBuffer()),
 			'audio/second.wav': new Uint8Array(await wav(-0.5).arrayBuffer()),
 			'devices/foreign.bin': Uint8Array.from([91, 24, 85, 7, 45, 99, 17, 2]),
 		};
 		const zip = Buffer.from(zipSync(members, { level: 0 }));
-		const payload = members[damaged]!;
-		const start = zip.indexOf(payload);
-		assert.ok(start >= 0);
-		const sample = start + Math.floor(payload.length / 2);
-		zip[sample] = zip[sample]! ^ 1;
+		if (damaged) {
+			const payload = members[damaged]!;
+			const start = zip.indexOf(payload);
+			assert.ok(start >= 0);
+			const sample = start + Math.floor(payload.length / 2);
+			zip[sample] = zip[sample]! ^ 1;
+		}
 		return new File([zip], 'two-stems.dawproject');
 	}
 	const archive = await writeDawprojectArchive({
@@ -76,7 +84,7 @@ for (const damage of ['audio/first.wav', 'metadata.xml', 'devices/foreign.bin'] 
 		},
 		deleteSource: async (id: string) => { committed.delete(id); },
 	} });
-	const result = await createNativeProjectService(fixture.runtime).openDawproject(await twoSourceArchive(damage));
+	const result = await createNativeProjectService(fixture.runtime).openDawproject(await twoSourceArchive({ damaged: damage }));
 	assert.ok(result);
 	const { project, report } = result;
 	assert.deepEqual(fixture.switched, [project.id]);
@@ -101,7 +109,51 @@ for (const damage of ['audio/first.wav', 'metadata.xml', 'devices/foreign.bin'] 
 test('a damaged required project document leaves the current project active', async () => {
 	const fixture = createFixture();
 	const previous = fixture.runtime.getProject();
-	await assert.rejects(createNativeProjectService(fixture.runtime).openDawproject(await twoSourceArchive('project.xml')), /CRC32/u);
+	await assert.rejects(createNativeProjectService(fixture.runtime).openDawproject(await twoSourceArchive({ damaged: 'project.xml' })), /CRC32/u);
+	assert.deepEqual(fixture.switched, []);
+	assert.equal(fixture.runtime.getProject(), previous);
+});
+
+const METADATA_ONE = Buffer.from('<MetaData><Title>First title</Title></MetaData>');
+const METADATA_TWO = Buffer.from('<MetaData><Title>Second title</Title></MetaData>');
+
+const metadataCases: readonly { name: string; issue?: string; members: NonNullable<ArchiveFixtureOptions['metadataEntries']>; title?: string }[] = [
+	{ name: 'malformed markup', issue: 'xml', members: { 'metadata.xml': Buffer.from('<MetaData><Title>unclosed') } },
+	{ name: 'invalid text encoding', issue: 'encoding', members: { 'metadata.xml': Uint8Array.of(0xff, 0x41) } },
+	{ name: 'invalid BOM-marked UTF-16', issue: 'encoding', members: { 'metadata.xml': Uint8Array.of(0xff, 0xfe, 0x3c) } },
+	{ name: 'ambiguous case variants', issue: 'ambiguous', members: { 'METADATA.XML': METADATA_ONE, 'Metadata.xml': METADATA_TWO } },
+	{ name: 'unsupported root', issue: 'root', members: { 'metadata.xml': Buffer.from('<Export><Title>Wrong title</Title></Export>') } },
+	{ name: 'oversized text node', issue: 'xml', members: { 'metadata.xml': Buffer.from(`<MetaData><Comment>${'x'.repeat(1_048_577)}</Comment></MetaData>`) } },
+	{ name: 'exact path alongside other case variants', members: { 'metadata.xml': METADATA_ONE, 'METADATA.XML': METADATA_TWO, 'Metadata.xml': METADATA_TWO }, title: 'First title' },
+	{ name: 'unique case variant', members: { 'METADATA.XML': METADATA_TWO }, title: 'Second title' },
+	{ name: 'no metadata member', members: {}, title: 'two-stems' },
+];
+
+for (const { name, issue, members, title } of metadataCases) test(`DAWproject optional metadata handles ${name}`, async () => {
+	let nextId = 0;
+	const fixture = createFixture({ createStableId: prefix => `${prefix}-${++nextId}` });
+	const service = createNativeProjectService(fixture.runtime);
+	const result = await service.openDawproject(await twoSourceArchive({ metadataEntries: members }));
+	assert.ok(result);
+	assert.equal(result.project.title, title ?? 'two-stems');
+	assert.equal(result.project.sources.length, 2);
+	assert.equal(result.project.clips.length, 2);
+	assert.deepEqual(fixture.switched, [result.project.id]);
+	const report = result.report as { items: { code: string; data: { path?: string; reason?: string } }[] };
+	assert.deepEqual(report.items.filter(item => item.code.startsWith('dawproject.metadata-')).map(item => item.data),
+		issue ? [{ path: 'metadata.xml', reason: issue }] : []);
+});
+
+const requiredProjectCases: readonly { reason: string; members: NonNullable<ArchiveFixtureOptions['projectEntries']>; diagnostic: RegExp }[] = [
+	{ reason: 'malformed', members: { 'project.xml': Buffer.from('<Project><Structure>') }, diagnostic: /unclosed/u },
+	{ reason: 'undecodable', members: { 'project.xml': Uint8Array.of(0xff, 0x41) }, diagnostic: /UTF-8|encoded data/iu },
+	{ reason: 'ambiguous', members: { 'PROJECT.XML': Buffer.from('<Project/>'), 'Project.xml': Buffer.from('<Project/>') }, diagnostic: /Ambiguous DAWproject entry path: project\.xml/u },
+];
+
+for (const { reason, members, diagnostic } of requiredProjectCases) test(`a required DAWproject document with ${reason} input leaves the current project active`, async () => {
+	const fixture = createFixture();
+	const previous = fixture.runtime.getProject();
+	await assert.rejects(createNativeProjectService(fixture.runtime).openDawproject(await twoSourceArchive({ projectEntries: members })), diagnostic);
 	assert.deepEqual(fixture.switched, []);
 	assert.equal(fixture.runtime.getProject(), previous);
 });

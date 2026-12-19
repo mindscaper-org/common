@@ -11,10 +11,11 @@ import {
 	integerAttribute,
 	numberAttribute,
 	parseXmlDocument,
+	parseXmlDocumentResult,
 	walkXml,
 	type XmlElement,
 } from './dawproject-xml.ts';
-import { normalizeEntryPath } from './dawproject-format.ts';
+import { normalizeEntryPath, type DawprojectMetadataIssue } from './dawproject-format.ts';
 
 /**
  * The reading half of DAWproject, part one: `project.xml` and `metadata.xml`
@@ -117,12 +118,18 @@ export interface DawprojectDocument {
 }
 
 function parseDawprojectDocumentInput(projectXml: string, metadataXml?: string | null,
-	options: Readonly<{ maximumBytes?: number }> = {}): DawprojectDocument {
+	options: Readonly<{ maximumBytes?: number; onMetadataIssue?: (issue: DawprojectMetadataIssue) => void }> = {}): DawprojectDocument {
 	const limits = { ...DAWPROJECT_XML_LIMITS, maximumBytes: options.maximumBytes ?? DAWPROJECT_XML_LIMITS.maximumBytes };
 	const root = parseXmlDocument(projectXml, limits);
-	const metadataRoot = typeof metadataXml === 'string' && metadataXml.trim()
-		? parseXmlDocument(metadataXml, limits, { preserveTextWhitespace: true }) : null;
-	return parseDawprojectProjectElement(root, metadataRoot);
+	if (typeof metadataXml !== 'string' || !metadataXml.trim()) return parseDawprojectProjectElement(root);
+	const metadata = parseXmlDocumentResult(metadataXml, limits, { preserveTextWhitespace: true });
+	if (metadata.error) {
+		if (!options.onMetadataIssue) throw metadata.error;
+		options.onMetadataIssue('xml');
+	} else if (metadata.root.name !== 'MetaData') {
+		options.onMetadataIssue?.('root');
+	}
+	return parseDawprojectProjectElement(root, metadata.root);
 }
 
 export function parseDawprojectProjectElement(root: XmlElement, metadataRoot: XmlElement | null = null): DawprojectDocument {
