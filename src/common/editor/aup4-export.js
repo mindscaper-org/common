@@ -14,6 +14,7 @@ import { editableAup4ClipFades } from './aup4-clip-fades.ts';
 import { normalizeMaterialTransform } from './aup4-export-material.js';
 import { aup4ClipLoopMaterial, aup4LoopMaterialFrameCount } from './aup4-clip-loop-material.ts';
 import { withoutClipLoop } from './audio-clip-loop.ts';
+import { planAudacityMasterControlProjection } from './aup4-master-controls.ts';
 import { aup4LinkedSamplePlaybackRate, neutralizeAup4RenderedTimePitch } from './aup4-linked-speed-export.ts';
 import { aup4WarpMaterial, aup4WarpMaterialFrameCount } from './aup4-warp-material.ts';
 import {
@@ -94,7 +95,8 @@ export function createAup4ExportPlan(project, { editableFades = false } = {}) {
 		missingAudio: [],
 		networkAccessAttempted: false,
 	});
-	reportOmittedProjectFeatures(project, normalizedProject, compatibilityReport);
+	const masterProjection = planAudacityMasterControlProjection(project);
+	reportOmittedProjectFeatures(project, normalizedProject, compatibilityReport, masterProjection);
 	// The backstop: anything the document declares that AUP4 cannot carry and
 	// nothing above has already reported.
 	reportAup4OwnedFeatureOmissions(project, compatibilityReport, addAup4CompatibilityItem);
@@ -110,6 +112,8 @@ export function createAup4ExportPlan(project, { editableFades = false } = {}) {
 			if (!clip) throw exportError(`Audacity-project track ${track.id} references missing clip ${clipId}.`, 'INVALID_SNAPSHOT');
 			return clip;
 		});
+		if (clips.length && masterProjection.gain !== undefined) normalizedTrack.gain = (track.gain ?? 1) * masterProjection.gain;
+		if (clips.length && masterProjection.mute) normalizedTrack.mute = true;
 		const overlapLanes = assignAup4OverlapLanes(clips);
 		const automaticCrossfades = automaticAup4CrossfadeRanges(clips);
 		const referencedSources = clips.map((clip) => {

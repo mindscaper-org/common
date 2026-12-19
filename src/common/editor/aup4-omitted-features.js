@@ -23,7 +23,8 @@ export function aup4WaveformDisplayConversionCode(displayMode) {
  * for.
  */
 
-export function reportOmittedProjectFeatures(project, normalizedProject, report) {
+/** @param {import('./aup4-master-controls.ts').AudacityMasterControlProjection} [masterProjection] */
+export function reportOmittedProjectFeatures(project, normalizedProject, report, masterProjection = {}) {
 	const clipById = new Map((project.clips || []).map((clip) => [String(clip.id), clip]));
 	for (const track of project.tracks || []) {
 		const owner = readMidiTrack(track);
@@ -135,6 +136,8 @@ export function reportOmittedProjectFeatures(project, normalizedProject, report)
 	for (const [field, nativeDefault] of masterFields) {
 		const value = project.master?.[field] ?? nativeDefault;
 		if (value === nativeDefault) continue;
+		normalizedProject.master[field] = nativeDefault;
+		if ((field === 'gain' && masterProjection.gain !== undefined) || (field === 'mute' && masterProjection.mute)) continue;
 		addAup4CompatibilityItem(report, {
 			code: `MASTER_${field.toUpperCase()}_OMITTED`,
 			severity: 'warning',
@@ -142,8 +145,15 @@ export function reportOmittedProjectFeatures(project, normalizedProject, report)
 			scope: { kind: 'master' },
 			data: { value },
 		});
-		normalizedProject.master[field] = nativeDefault;
 	}
+	if (masterProjection.gain !== undefined) addAup4CompatibilityItem(report, {
+		code: 'MASTER_GAIN_CONVERTED', severity: 'info', disposition: 'converted', scope: { kind: 'master' }, data: { value: masterProjection.gain },
+		message: 'Master gain was applied to the exported track faders. The source audio remains editable.',
+	});
+	if (masterProjection.mute) addAup4CompatibilityItem(report, {
+		code: 'MASTER_MUTE_CONVERTED', severity: 'info', disposition: 'converted', scope: { kind: 'master' }, data: { value: true },
+		message: 'Master mute was applied to the exported audio tracks. The source audio remains available.',
+	});
 	if (Array.isArray(project.master?.envelope) && project.master.envelope.length) {
 		addAup4CompatibilityItem(report, {
 			code: 'MASTER_ENVELOPE_OMITTED',
