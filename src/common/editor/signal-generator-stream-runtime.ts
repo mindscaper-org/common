@@ -2,10 +2,10 @@
 
 import { serializeGeneratorFailure } from './generator-validation-failure.ts';
 import { createAudioEditorSignalRenderer } from './generators.js';
-import { createWaveformPeakBuilder, type WaveformPeakBuilder } from './waveform-peak-builder.ts';
+import { createWaveformPeakBuilder, type WaveformPeakBuilder, type WaveformPeakPyramid } from './waveform-peak-builder.ts';
 
 /** One renderer owns phase, RNG and keying state until its last acknowledged block. */
-export function createSignalGeneratorStreamRuntime() {
+export function createSignalGeneratorStreamRuntime(buildPeaks = createWaveformPeakBuilder) {
 	let renderer: ReturnType<typeof createAudioEditorSignalRenderer> | null = null;
 	let peaks: WaveformPeakBuilder | null = null;
 	let frames = 0;
@@ -26,14 +26,22 @@ export function createSignalGeneratorStreamRuntime() {
 			}
 			if (!renderer) throw new Error('The generator stream has not started.');
 			if (request.operation === 'next') {
-				peaks ??= createWaveformPeakBuilder(renderer);
 				const channels = renderer.next(65_536);
-				if (channels) { peaks.append(channels); frames += channels[0]!.length; }
+				if (channels) {
+					try {
+						if (frames === 0) peaks = buildPeaks(renderer);
+						peaks?.append(channels);
+					} catch { peaks = null; }
+					frames += channels[0]!.length;
+				}
 				return { type: 'result' as const, requestId, result: { channels } };
 			}
 			if (request.operation === 'finish') {
-				if (frames !== renderer.frameCount || !peaks) throw new Error('The generator stream is incomplete.');
-				const result = peaks.finish(); renderer = null; peaks = null;
+				if (frames !== renderer.frameCount) throw new Error('The generator stream is incomplete.');
+				let result: WaveformPeakPyramid | null = null;
+				try { result = peaks?.finish() ?? null; }
+				catch { /* The complete PCM is available without its waveform. */ }
+				renderer = null; peaks = null;
 				return { type: 'result' as const, requestId, result };
 			}
 			throw new RangeError('Unknown generator stream operation.');

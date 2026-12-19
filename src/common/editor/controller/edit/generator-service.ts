@@ -146,7 +146,7 @@ export interface AudioGeneratorServiceDependencies<Context = unknown, Target ext
 	createEmptyBuffer?(channelCount: number, frames: number, sampleRate: number, context: Context): Promise<AudioBufferLike>;
 	writeBuffer(writer: AudioGeneratorWriter, buffer: AudioBufferLike, signal: AbortSignal): Promise<unknown>;
 	cacheSourceBuffer(sourceId: string, buffer: AudioBufferLike): unknown;
-	generatePeaks(channels: readonly Float32Array[]): Promise<unknown>;
+	generatePeaks(channels: readonly Float32Array[], signal: AbortSignal): Promise<unknown>;
 	peakCacheKey(sourceId: string): string;
 	createId(prefix?: string): string;
 	commit(command: AudioEditorCommand, selection?: CommitSelection): unknown;

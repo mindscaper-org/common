@@ -131,7 +131,7 @@ export function createEditComposition<History extends ControllerRuntimeHistory>(
 			createEmptyBuffer: (channelCount, frames, sampleRate, context) => createAudioBuffer(channelCount, frames, sampleRate, context, copy),
 			writeBuffer,
 			cacheSourceBuffer: dependencies.cacheSourceBuffer,
-			generatePeaks: (channels) => generateWaveformPeaks([...channels], copy),
+			generatePeaks: (channels, signal) => generateWaveformPeaks([...channels], copy, undefined, signal),
 			peakCacheKey,
 			createId: createStableId,
 			commit: dependencies.commit,

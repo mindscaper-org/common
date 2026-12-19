@@ -37,7 +37,7 @@ interface GeneratedAudioSourcePublisherDependencies<Context> {
 	createEmptyBuffer?(channelCount: number, frames: number, sampleRate: number, context: Context): Promise<AudioBufferLike>;
 	writeBuffer(writer: AudioGeneratorWriter, buffer: AudioBufferLike, signal: AbortSignal): Promise<unknown>;
 	cacheSourceBuffer(sourceId: string, buffer: AudioBufferLike): unknown;
-	generatePeaks(channels: readonly Float32Array[]): Promise<unknown>;
+	generatePeaks(channels: readonly Float32Array[], signal: AbortSignal): Promise<unknown>;
 	peakCacheKey(sourceId: string): string;
 	createId(prefix?: string): string;
 }
@@ -128,11 +128,18 @@ export async function publishGeneratedAudioSource<Context, Prepared, Result>(
 		};
 		const prepared = request.prepare(source);
 		if (buffer) dependencies.cacheSourceBuffer(sourceId, buffer);
-		const peaks = request.stream ? await request.stream.finish() : await dependencies.generatePeaks(request.channels!);
+		let peaks: unknown;
+		try {
+			peaks = request.stream ? await request.stream.finish() : await dependencies.generatePeaks(request.channels!, request.ownership.signal);
+		} catch { /* The waveform can be rebuilt from the stored PCM. */ }
 		request.ownership.assertCurrent();
-		dependencies.sourcePeaks.set(sourceId, peaks);
-		await dependencies.store.saveAnalysis(dependencies.peakCacheKey(sourceId), peaks).catch(() => undefined);
-		request.ownership.assertCurrent();
+		if (peaks != null) {
+			try {
+				dependencies.sourcePeaks.set(sourceId, peaks);
+				await dependencies.store.saveAnalysis(dependencies.peakCacheKey(sourceId), peaks);
+			} catch { /* Waveform caches are optional. */ }
+			request.ownership.assertCurrent();
+		}
 		return await request.accept(source, prepared);
 	} catch (error) {
 		return rollbackGeneratedAudioSource(dependencies, writer, sourceId, error);

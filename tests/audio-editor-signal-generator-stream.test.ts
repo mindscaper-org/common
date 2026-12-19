@@ -12,9 +12,12 @@ type Listener = Parameters<OneShotWorkerPort['addEventListener']>[1];
 class StreamWorker implements OneShotWorkerPort {
 	readonly listeners = new Map<string, Set<Listener>>();
 	readonly requests: unknown[] = [];
-	readonly handle = createSignalGeneratorStreamRuntime();
+	readonly handle: ReturnType<typeof createSignalGeneratorStreamRuntime>;
 	terminated = false;
 	stalled = false;
+	constructor(buildPeaks?: typeof createWaveformPeakBuilder) {
+		this.handle = createSignalGeneratorStreamRuntime(buildPeaks);
+	}
 	addEventListener(type: string, listener: Listener): void {
 		const entries = this.listeners.get(type) ?? new Set(); entries.add(listener); this.listeners.set(type, entries);
 	}
@@ -26,7 +29,7 @@ class StreamWorker implements OneShotWorkerPort {
 			if (this.terminated) return;
 			const response = this.handle(structuredClone(request));
 			const transfer: ArrayBuffer[] = [];
-			if (response.type === 'result' && 'channels' in response.result) {
+			if (response.type === 'result' && response.result && 'channels' in response.result) {
 				for (const channel of response.result.channels ?? []) transfer.push(channel.buffer as ArrayBuffer);
 			}
 			const delivered = structuredClone(response, { transfer });
@@ -59,6 +62,38 @@ for (const type of ['silence', 'tone', 'chirp', 'noise', 'dtmf', 'morse']) {
 		assert.deepEqual(await stream.finish(), builder.finish());
 		assert.equal(worker.terminated, true);
 		assert.ok([...worker.listeners.values()].every(listeners => listeners.size === 0));
+	});
+}
+
+for (const stage of ['allocate', 'append', 'finish'] as const) {
+	test(`the generator streams exact PCM when waveform ${stage} fails`, async () => {
+		let attempts = 0;
+		const worker = new StreamWorker((geometry) => {
+			attempts += 1;
+			if (stage === 'allocate') throw new Error('waveform allocation failed');
+			const builder = createWaveformPeakBuilder(geometry);
+			return {
+				append(channels) {
+					if (stage === 'append') throw new Error('waveform accumulation failed');
+					builder.append(channels);
+				},
+				finish() { throw new Error('waveform finalization failed'); },
+			};
+		});
+		const options = { sampleRate: 48_000, channelCount: 2, durationSeconds: 1.5 };
+		const expected = generateAudioEditorSignal('tone', options);
+		const stream = await generateAudioEditorSignalStream('tone', options, { workerFactory: () => worker });
+		const actual = expected.channels.map((channel) => new Float32Array(channel.length));
+		let frames = 0;
+		for await (const channels of stream.chunks()) {
+			channels.forEach((channel, index) => actual[index]!.set(channel, frames));
+			frames += channels[0]!.length;
+		}
+		assert.equal(frames, stream.frameCount);
+		assert.deepEqual(actual, expected.channels);
+		assert.ok((await stream.finish()) === null, 'unavailable peaks remain unset after complete PCM');
+		assert.equal(attempts, 1, 'a failed builder is not restarted midway through the source');
+		assert.equal(worker.terminated, true);
 	});
 }
 

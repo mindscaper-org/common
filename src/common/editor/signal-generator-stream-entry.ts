@@ -10,7 +10,7 @@ const scope = globalThis as unknown as {
 scope.onmessage = (event): void => {
 	const response = handle(event.data);
 	const buffers: Transferable[] = [];
-	if (response.type === 'result') {
+	if (response.type === 'result' && response.result) {
 		if ('channels' in response.result) {
 			for (const channel of response.result.channels ?? []) buffers.push(channel.buffer);
 		} else if ('levels' in response.result) {

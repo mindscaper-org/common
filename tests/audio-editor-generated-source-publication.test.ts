@@ -6,7 +6,7 @@ import test from 'node:test';
 import { publishGeneratedAudioSource } from '../src/common/editor/controller/edit/internal/generated-source-publication.ts';
 import type { AudioBufferLike } from '../src/common/editor/controller/source/source-audio.ts';
 
-type FailureStage = 'commit' | 'cache' | 'analysis';
+type FailureStage = 'commit' | 'cache' | 'peaks' | 'peak-cache' | 'analysis';
 
 function publicationFixture(options: Readonly<{
 	failureStage?: FailureStage;
@@ -78,8 +78,10 @@ function publicationFixture(options: Readonly<{
 			if (options.failureStage === 'cache') throw primary;
 			buffers.set(sourceId, value);
 		},
-		generatePeaks: async () => {
+		generatePeaks: async (_channels: readonly Float32Array[], receivedSignal: AbortSignal) => {
+			assert.equal(receivedSignal, signal);
 			events.push('peaks');
+			if (options.failureStage === 'peaks') throw primary;
 			return { maximum: 0.5 };
 		},
 		peakCacheKey: (sourceId: string) => `peaks:${sourceId}`,
@@ -93,6 +95,7 @@ function publicationFixture(options: Readonly<{
 		sourcePeaks: {
 			set(sourceId: string, value: unknown) {
 				events.push('peak-cache');
+				if (options.failureStage === 'peak-cache') throw primary;
 				peaks.set(sourceId, value);
 			},
 			delete(sourceId: string) {
@@ -182,6 +185,44 @@ test('generated audio publication retains committed PCM when optional analysis p
 	assert.equal(fixture.peaks.has('generator-1'), true);
 	assert.equal(fixture.events.includes('source-delete'), false);
 });
+
+for (const failureStage of ['peaks', 'peak-cache'] as const) {
+	test(`waveform ${failureStage === 'peaks' ? 'computation' : 'cache insertion'} failure leaves generated audio committed and playable`, async () => {
+		const fixture = publicationFixture({ failureStage });
+		assert.equal(await publishGeneratedAudioSource(fixture.dependencies, fixture.request), 'accepted');
+		assert.equal(fixture.acceptedSource()?.frameCount, 2);
+		assert.equal(fixture.buffers.has('generator-1'), true);
+		assert.equal(fixture.peaks.size, 0);
+		assert.equal(fixture.events.includes('source-delete'), false);
+	});
+}
+
+for (const cancelled of [false, true]) {
+	test(`a lost stream waveform reply ${cancelled ? 'still rolls back an obsolete edit' : 'retains the completed PCM'}`, async () => {
+		const fixture = publicationFixture();
+		const controller = new AbortController();
+		const failure = new DOMException('Project replaced', 'AbortError');
+		const stream = {
+			type: 'tone', sampleRate: 48_000, channelCount: 1, frameCount: 2,
+			async *chunks() { yield fixture.channels; },
+			async finish(): Promise<never> {
+				assert.ok(fixture.events.includes('commit'));
+				if (cancelled) controller.abort(failure);
+				throw new Error('Waveform reply was lost');
+			},
+			close() {},
+		};
+		const published = publishGeneratedAudioSource(fixture.dependencies, {
+			...fixture.request, channels: undefined, stream,
+			ownership: { signal: controller.signal, assertCurrent() { controller.signal.throwIfAborted(); } },
+		});
+		if (cancelled) await assert.rejects(published, error => error === failure);
+		else assert.equal(await published, 'accepted');
+		assert.equal(fixture.events.includes('source-delete'), cancelled);
+		assert.equal(fixture.acceptedSource()?.frameCount, cancelled ? undefined : 2);
+		assert.equal(fixture.peaks.size, 0);
+	});
+}
 
 test('generated audio rollback attempts every cleanup and aggregates its failures after the primary', async () => {
 	const fixture = publicationFixture({ failureStage: 'commit', rollbackFailures: true });

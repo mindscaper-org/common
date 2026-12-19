@@ -10,7 +10,7 @@ export interface GeneratedSignalStream {
 	readonly channelCount: number;
 	readonly frameCount: number;
 	chunks(): AsyncIterable<readonly Float32Array[]>;
-	finish(): Promise<WaveformPeakPyramid>;
+	finish(): Promise<WaveformPeakPyramid | null>;
 	close(): void;
 }
 
@@ -84,9 +84,9 @@ export async function generateAudioEditorSignalStream(
 					complete = true;
 				} finally { if (!complete) close(); }
 			},
-			async finish(): Promise<WaveformPeakPyramid> {
+			async finish(): Promise<WaveformPeakPyramid | null> {
 				if (!complete) throw new Error('Generator stream is incomplete.');
-				try { return await call<WaveformPeakPyramid>({ operation: 'finish' }); } finally { close(); }
+				try { return await call<WaveformPeakPyramid | null>({ operation: 'finish' }); } finally { close(); }
 			},
 		});
 	} catch (error) { close(); throw error; }
