@@ -266,10 +266,10 @@ export async function mountedMacroManagerFixture(initialDraft: MacroEntry = {
 		},
 		menuItems: () => dom.container.querySelectorAll('[role="menuitem"]').map(({ textContent }) => textContent),
 		menuItem: (name: string) => {
-			const item = dom.container.querySelectorAll('[role="menuitem"]').find((candidate) => (
+			const item = dom.container.ownerDocument.body.querySelectorAll('[role="menuitem"]').find((candidate) => (
 				candidate.textContent === name
 			));
-			assert.ok(item, `Missing ${name} in the effect flyout.`);
+			assert.ok(item, `Missing ${name} menu item.`);
 			return item;
 		},
 		message: () => dom.find('[role="status"]')?.textContent

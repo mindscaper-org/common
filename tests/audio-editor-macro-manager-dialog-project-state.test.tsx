@@ -150,10 +150,12 @@ test('a stale macro export cannot replace the current project completion message
 	try {
 		await fixture.render(macroSnapshot('project-a'));
 		await click(fixture.button(ENGLISH_COPY.exportMacro));
+		await click(fixture.menuItem('Audacity text macro (.txt)'));
 		assert.equal(fixture.exports.length, 1);
 
 		await fixture.render(macroSnapshot('project-b'));
 		await click(fixture.button(ENGLISH_COPY.exportMacro));
+		await click(fixture.menuItem('Audacity text macro (.txt)'));
 		assert.equal(fixture.exports.length, 2);
 		await act(async () => {
 			fixture.exports[1]!.settlement.resolve({ cancelled: false });
