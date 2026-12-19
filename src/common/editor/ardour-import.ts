@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { parseXmlDocument, childElement, childElements, type XmlElement } from './dawproject-xml.ts';
-import { addRationals, compareRationals, divideRationals, type Rational } from './timeline-time.ts';
+import { addRationals, compareRationals, type Rational } from './timeline-time.ts';
+import { createArdourSessionTime } from './ardour-tempo-clock.ts';
 import { ardourMetadata } from './native-daw-import-metadata.ts';
 import { ardourMixStrip, ardourRegionEnvelope } from './ardour-import-mix.ts';
 import { readArdourAudioViews } from './ardour-import-audio-views.ts';
@@ -11,14 +12,14 @@ import { timelineImportIssue, timelineInterchangeMediaName, TIMELINE_INTERCHANGE
 	TIMELINE_INTERCHANGE_MAXIMUM_ITEMS, type TimelineInterchangeDocument, type TimelineInterchangeTrack,
 	type TimelineInterchangeClip, type TimelineInterchangeMedia, type TimelineInterchangeStrip } from './timeline-interchange-types.ts';
 
-/** Ardour's sample-clock and superclock audio Session snapshots. */
+/** Ardour Session snapshots with audio and musical timing. */
 export function parseArdourDocument(text: string): TimelineInterchangeDocument {
 	const root = parseXmlDocument(text, { maximumBytes: TIMELINE_INTERCHANGE_MAXIMUM_BYTES, maximumDepth: 64,
 		maximumElements: TIMELINE_INTERCHANGE_MAXIMUM_ITEMS, maximumTextBytes: 2 * 1024 * 1024 }, { allowedSimpleDoctype: 'Session' });
 	if (root.name !== 'Session') throw new SyntaxError('An Ardour session must start with <Session>.');
 	const sampleRate = integer(root.attributes['sample-rate'], 'sample rate', 1);
 	const title = root.attributes.name ?? '';
-	const time = (value: string | undefined): Rational => ardourTime(value, sampleRate);
+	const time = createArdourSessionTime(root, sampleRate);
 	const issues: TimelineInterchangeDocument['issues'][number][] = [];
 	const omit = (code: string, message: string) => { issues.push(timelineImportIssue('ardour', code, message)); };
 	const sourceNodes = new Map<string, XmlElement>();
@@ -50,11 +51,11 @@ export function parseArdourDocument(text: string): TimelineInterchangeDocument {
 		if (routeIds.has(id)) throw new SyntaxError('Duplicate Ardour route ID.');
 		routeIds.add(id);
 		if (ardourRouteHasFlag(route, 'MonitorOut')) { omit('monitor-processing-omitted', 'Monitor processing is not imported.'); continue; }
-		const { mainMuteBus, ...mix } = ardourMixStrip(route, root, sampleRate, issues);
+		const { mainMuteBus, ...mix } = ardourMixStrip(route, root, time, sampleRate, issues);
 		if (mainMuteBus) buses.push(mainMuteBus);
 		if (ardourRouteHasFlag(route, 'MasterOut')) { master = mix; continue; }
 		if (route.attributes['default-type'] === 'midi') {
-			tracks.push({ ...readArdourMidiTrack(root, route, playlists, sourceNodes, media, selectedPlaylists, issues), ...mix }); continue;
+			tracks.push({ ...readArdourMidiTrack(root, route, playlists, sourceNodes, media, selectedPlaylists, time, issues), ...mix }); continue;
 		}
 		const disk = childElement(route, 'Diskstream') ?? childElements(childElement(root, 'DiskStreams') ?? root, 'AudioDiskstream')
 			.find(node => node.attributes.id === route.attributes['diskstream-id']);
@@ -81,18 +82,20 @@ export function parseArdourDocument(text: string): TimelineInterchangeDocument {
 				omit('stretch-region-omitted', 'A stretched or pitch shifted region cannot be represented by an unprocessed audio cut.'); continue;
 			}
 			const views = readArdourAudioViews(region, sourceNodes);
-			const start = time(required(region, 'position')), duration = time(required(region, 'length'));
+			const start = time.position(required(region, 'position')), duration = time.duration(required(region, 'length'), start);
 			if (duration.num <= 0) throw new RangeError('Ardour region length must be positive.');
+			const end = addRationals(start, duration);
 			for (const [index, { path, channelIndices, gain }] of views.entries()) {
 				const mediaId = `ardour-audio:${JSON.stringify([path, channelIndices])}`;
 				if (!media.has(mediaId)) media.set(mediaId, { id: mediaId, path: mediaPath(path, title), channelIndices,
 					name: timelineInterchangeMediaName(path), kind: 'audio', aliases: [path, `sounds/${path}`] });
 				const clip: TimelineInterchangeClip = { id: region.attributes.id ?? `region-${clips.length}`, name: region.attributes.name ?? '',
-					mediaId, start, duration, sourceStart: time(required(region, 'start')),
+					mediaId, start, duration, sourceStart: time.duration(required(region, 'start'), start, 'before'),
 					gain: numeric(region.attributes['scale-amplitude'] ?? region.attributes['scale-gain'], 1) * gain,
 					muted: flag(region.attributes.muted) || (region.attributes.flags ?? '').split(',').includes('Muted'),
-					envelope: ardourRegionEnvelope(region, root, Math.round(duration.num / duration.den * sampleRate), sampleRate, issues),
-					fadeIn: fadeLength(region, 'FadeIn', time), fadeOut: fadeLength(region, 'FadeOut', time) };
+					envelope: ardourRegionEnvelope(region, time, start, Math.round(duration.num / duration.den * sampleRate), sampleRate, issues),
+					fadeIn: fadeLength(region, 'FadeIn', value => time.duration(value, start)),
+					fadeOut: fadeLength(region, 'FadeOut', value => time.duration(value, end, 'before')) };
 				if (views.length === 1) clips.push(clip);
 				else { if (!splitTracks.has(index)) splitTracks.set(index, []); splitTracks.get(index)!.push(clip); }
 			}
@@ -116,15 +119,9 @@ export function parseArdourDocument(text: string): TimelineInterchangeDocument {
 	if (playlists.length > selectedPlaylists.size) omit('alternate-playlists-omitted', 'Only active audio and MIDI playlists are imported.');
 	for (const name of ['RouteGroups']) if (childElement(root, name)?.children.length) omit(`${name.toLowerCase()}-omitted`, `Ardour ${name} authoring is not imported.`);
 	return { format: 'ardour', title, sampleRate, ...ardourSequenceClock(root, issues),
-		tracks, buses, master, ...ardourMetadata(root, sampleRate, issues), media: [...media.values()], issues };
+		tracks, buses, master, ...ardourMetadata(root, time, sampleRate, issues), media: [...media.values()], issues };
 }
 
-function ardourTime(value: string | undefined, sampleRate: number): Rational {
-	if (value?.startsWith('b')) throw new RangeError('Ardour beat-domain regions require tempo-map conversion; use audio-time regions.');
-	const match = /^(a)?(\d+)(?:@a\d+)?$/u.exec(value ?? '');
-	if (!match) throw new SyntaxError('Invalid Ardour audio time.');
-	return divideRationals(integer(match[2], 'audio time'), match[1] ? 282240000 : sampleRate);
-}
 function integer(value: string | undefined, label: string, minimum = 0): number {
 	if (!value || !/^\d+$/u.test(value) || !Number.isSafeInteger(Number(value)) || Number(value) < minimum) throw new RangeError(`Ardour ${label} must be a safe integer.`);
 	return Number(value);

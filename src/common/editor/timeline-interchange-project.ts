@@ -7,9 +7,11 @@ import { resolveVideoSourceTimingViews } from './video-source-timing-views.ts';
 import { videoSourceTimingView, sourceTimeToVideoBoundary, videoBoundaryTime, compareSourceTimes, sourceTimeDifference, shiftSourceTime, type ExactSourceTime, type VideoSourceTimingView } from './video-source-timing-view.ts';
 import { rationalFromDouble } from './dawproject-format.ts';
 import { normalizeProjectSampleRate } from './project-sample-rate.ts';
-import type { TimelineInterchangeDocument, TimelineInterchangeClip } from './timeline-interchange-types.ts';
+import { timelineImportIssue, type TimelineInterchangeDocument, type TimelineInterchangeClip } from './timeline-interchange-types.ts';
 import { interchangeClipControls, interchangeTrackControls } from './timeline-interchange-audio-controls.ts';
 import { prepareTimelineInterchangeMidi, type TimelineInterchangeMidiSource } from './timeline-interchange-midi.ts';
+import { createArdourTempoClock } from './ardour-tempo-clock.ts';
+import { projectArdourTempo } from './ardour-tempo-projection.ts';
 import { timelineInterchangeMix } from './timeline-interchange-mix.ts';
 import { timelineInterchangeTrackTree } from './timeline-interchange-track-tree.ts';
 import { midiScoreChannels } from './midi-track-channels.ts';
@@ -49,6 +51,22 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 	const draft = createDeliveryReport({ format: document.format, container: document.format.toUpperCase(),
 		sampleRate, channelCount: document.masterChannels });
 	for (const issue of document.issues) addDeliveryReportItem(draft, issue);
+	let tempoMap = document.tempoMap;
+	if (document.ardourTempoPoints) {
+		try {
+			const grid = projectArdourTempo(createArdourTempoClock(document.ardourTempoPoints), sampleRate);
+			tempoMap = grid.map;
+			if (grid.conversion) addDeliveryReportItem(draft, timelineImportIssue('ardour', 'tempo-ramp-converted',
+				grid.conversion === 'subdivided'
+					? 'The project grid approximates Ardour tempo ramps with held tempos. Imported cuts and notes use the original ramps.'
+					: 'The project grid keeps the Ardour tempo anchors with held tempos between them. Imported cuts and notes use the original ramps.',
+				'converted', { tempoEvents: tempoMap.events.length }));
+		} catch (error) {
+			if (!(error instanceof RangeError)) throw error;
+			addDeliveryReportItem(draft, timelineImportIssue('ardour', 'tempomap-omitted',
+				'The project grid uses its default tempo. Imported cuts and notes retain their resolved timing.', 'omitted', { reason: error.message }));
+		}
+	}
 	const sources: Record<string, unknown>[] = [], clips: Record<string, unknown>[] = [], tracks: Record<string, unknown>[] = [];
 	const bindings: { mediaId: string; sourceId: string }[] = [];
 	const trackIds = new Map<string, string>();
@@ -159,7 +177,7 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 		id: options.createStableId('project'), title, sampleRate, metadata: { title }, sources, clips, tracks,
 		...(document.masterChannels === undefined ? {} : { masterChannels: document.masterChannels }),
 		master: { ...interchangeTrackControls({ ...document.master, id: 'master', name: 'Master', kind: 'audio', clips: [] }, document.format, draft), effects: document.master?.effects ?? [] },
-		...(document.tempoMap ? { tempoMap: document.tempoMap } : {}),
+		...(tempoMap ? { tempoMap } : {}),
 		...(document.signatureMap ? { signatureMap: document.signatureMap } : {}),
 		automationLanes: production.automationLanes, finishing: { mixer: production.mixer, automationLanes: production.automationLanes },
 		timelineAnnotations: document.markers?.map(marker => ({ id: options.createStableId('marker'), sequenceId: 'main-sequence', anchor: 'sample', ...(marker.endFrame === undefined ? { kind: 'marker', positionFrame: scaleSampleFrame(marker.frame, document.sampleRate, sampleRate, 'point') } : { kind: 'region', startFrame: scaleSampleFrame(marker.frame, document.sampleRate, sampleRate, 'point'), endFrame: scaleSampleFrame(marker.endFrame, document.sampleRate, sampleRate, 'point') }), name: marker.name, color: 'auto', batchId: null, opaqueExtensions: {} })),

@@ -6,6 +6,7 @@ import { parseTimelineInterchange } from '../src/common/editor/timeline-intercha
 import { buildTimelineInterchangeProject } from '../src/common/editor/timeline-interchange-project.ts';
 import { createCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
 import { ardourSession, soundcraftSession } from './helpers/native-daw-import-fixtures.ts';
+import { ardourTempoRamp } from './helpers/project-midi-import-fixtures.ts';
 
 function project(fileName: string, text: string) {
 	let next = 0;
@@ -119,6 +120,20 @@ test('Ardour refuses unsafe XML and beat positions that require a tempo conversi
 	assert.throws(() => parseTimelineInterchange('voice.ardour', '<!DOCTYPE Session SYSTEM "file:///etc/passwd"><Session/>'), /doctype|declaration/iu);
 	assert.throws(() => parseTimelineInterchange('voice.ardour', ardourSession().replace('position="24000"', 'position="b1920"')), /beat|tempo/iu);
 	assert.throws(() => parseTimelineInterchange('voice.ardour', ardourSession().replace('source-0="10"', 'source-0="missing"')), /source/iu);
+});
+
+test('Ardour resolves beat-authored audio, gain automation and locations through the session ramp', () => {
+	const xml = ardourSession(true)
+		.replace('</Sources>', `</Sources><TempoMap superclocks-per-second="282240000"><Tempos>${ardourTempoRamp()}</Tempos></TempoMap>`)
+		.replace('position="a141120000"', 'position="b3840"')
+		.replace('length="a141120000@a141120000"', 'length="b3840@b3840"')
+		.replace('</Processor>', '<Automation><AutomationList state="Play"><events>b3840 0.5\nb5760 0.75</events></AutomationList></Automation></Processor>')
+		.replace('</Session>', '<Locations><Location name="Cue" start="b5760" end="b5760"/></Locations></Session>');
+	const result = project('ramp.ardour', xml);
+	const clip = result.project.clips[0]!;
+	assert.deepEqual([clip.timelineStartFrame, clip.sourceStartFrame, clip.durationFrames], [55235, 12000, 77849]);
+	assert.deepEqual(result.document.markers, [{ name: 'Cue', frame: 90241 }]);
+	assert.deepEqual(result.document.tracks[0]?.automation?.[0]?.points.map(point => [point.frame, point.value]), [[55235, 0.5], [90241, 0.75]]);
 });
 
 test('Ardour split stereo preserves both source files on left and right tracks', () => {

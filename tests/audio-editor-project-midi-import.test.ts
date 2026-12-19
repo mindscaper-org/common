@@ -7,7 +7,8 @@ import { buildTimelineInterchangeProject } from '../src/common/editor/timeline-i
 import { prepareTimelineInterchangeMidi } from '../src/common/editor/timeline-interchange-midi.ts';
 import { createCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
 import { readMidiClip, readMidiTrack } from '../src/common/editor/midi-model.ts';
-import { soundcraftMidiSession, ardourMidiSession, ardourMidiBytes, ardourMultitrackMidiBytes } from './helpers/project-midi-import-fixtures.ts';
+import { beatToSampleFrame } from '../src/common/editor/timeline-time.ts';
+import { soundcraftMidiSession, ardourMidiSession, ardourMidiBytes, ardourMultitrackMidiBytes, ardourTempoRamp } from './helpers/project-midi-import-fixtures.ts';
 
 function ids() { let id = 0; return (prefix: string) => `${prefix}-${++id}`; }
 
@@ -42,11 +43,34 @@ test('Ardour active MIDI playlists retain beat-domain trims and report a missing
 	assert.ok(plan.report.items.some(item => item.code === 'ardour.media-missing'));
 });
 
-test('Ardour tempo ramps omit MIDI with a report while retaining the rest of the session', () => {
+test('Ardour omits beat-domain MIDI when the tempo ramp has no usable end or rate', () => {
 	const document = parseTimelineInterchange('notes.ardour', ardourMidiSession('<Tempo npm="120" enpm="60" note-type="4" quarters="0:0" sclock="0"/>'));
 	assert.equal(document.tracks.length, 1);
 	assert.equal(document.tracks[0]?.clips.length, 0);
 	assert.ok(document.issues.some(item => item.code === 'ardour.midi-timing-omitted'));
+});
+
+for (const accelerating of [false, true]) test(`Ardour preserves editable MIDI across a ${accelerating ? 'rising' : 'falling'} tempo ramp`, () => {
+	const document = parseTimelineInterchange('ramp.ardour', ardourMidiSession(ardourTempoRamp(accelerating)));
+	const plan = buildTimelineInterchangeProject(document, { createStableId: ids(), midiFiles: new Map([[document.media[0]?.id ?? 'keys', ardourMidiBytes()]]) });
+	const project = createCurrentAudioEditorProject(plan.project);
+	const clip = project.clips[0]!;
+	const [start, trim, duration, noteDuration, releaseControl] = accelerating
+		? [77849, 35006, 55235, 29597, 90241] : [55235, 29597, 77849, 35006, 107446];
+	assert.deepEqual([clip.timelineStartFrame, clip.sourceStartFrame, clip.durationFrames], [start, trim, duration]);
+	const midi = readMidiClip(clip);
+	assert.deepEqual(midi?.notes.map(note => [note.startFrame, note.durationFrames, note.pitch]), [[trim, noteDuration, 64]]);
+	assert.equal(midi?.interchange?.events.at(-1)?.frame, releaseControl);
+	assert.equal(project.tempoMap.mode, 'sampleLocked');
+	assert.equal(beatToSampleFrame({ num: 4, den: 1 }, project.tempoMap, 48000, 'point'), 133084);
+	assert.ok(plan.report.items.some(item => item.code === 'ardour.tempo-ramp-converted'));
+	assert.ok(!plan.report.items.some(item => item.code === 'ardour.midi-timing-omitted'));
+});
+
+test('Ardour omits beat-domain MIDI when a saved tempo anchor conflicts with the ramp', () => {
+	const document = parseTimelineInterchange('ramp.ardour', ardourMidiSession(ardourTempoRamp().replace('782535441', '700000000')));
+	assert.equal(document.tracks[0]?.clips.length, 0);
+	assert.match(String(document.issues.find(item => item.code === 'ardour.midi-timing-omitted')?.data?.reason), /anchor/u);
 });
 
 for (const [label, bytes] of [['single-track', ardourMidiBytes], ['multi-track', ardourMultitrackMidiBytes]] as const) test(`Ardour ${label} MIDI companions use the session tempo across a trimmed region`, () => {

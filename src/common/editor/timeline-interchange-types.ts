@@ -5,7 +5,7 @@ import type { VideoSourceAspectRatio, VideoSourceStartTimecode } from './video-s
 import type { Rational, HoldTempoMap } from './timeline-time.ts';
 import type { DeliveryReportItem } from './delivery-report.ts';
 import type { MidiClipData } from './midi-model.ts';
-import type { InterchangeMidiTempo } from './interchange-midi-clock.ts';
+import type { ArdourTempoPoint } from './ardour-tempo-clock.ts';
 import type { InterchangeAutomationPoint } from './interchange-automation.ts';
 
 export interface TimelineInterchangeAutomation {
@@ -43,7 +43,7 @@ export interface TimelineInterchangeClip {
 	/** Inline notes use the document sample rate and source-local coordinates. */
 	readonly midi?: MidiClipData;
 	/** A containing session owns this beat clock; ordinary SMF references use their file clock. */
-	readonly midiFileTiming?: Readonly<{ sourceBeat: number; tempos: readonly InterchangeMidiTempo[] }>;
+	readonly midiFileTiming?: Readonly<{ sourceTick: number; tempos: readonly ArdourTempoPoint[] }>;
 	/** Clip-relative document sample frames, evaluated linearly. */
 	readonly envelope?: readonly Readonly<{ frame: number; value: number }>[];
 }
@@ -100,6 +100,8 @@ export interface TimelineInterchangeDocument {
 	readonly folders?: readonly Readonly<{ id: string; name: string; parentFolderId: string | null; mute: boolean; solo: boolean }>[];
 	readonly markers?: readonly Readonly<{ frame: number; endFrame?: number; name: string }>[];
 	readonly tempoMap?: HoldTempoMap;
+	/** Native musical anchors, projected onto the target sample grid at project admission. */
+	readonly ardourTempoPoints?: readonly ArdourTempoPoint[];
 	readonly signatureMap?: Readonly<{ events: readonly Readonly<{ id: string; bar: number; numerator: number; denominator: number }>[] }>;
 	/** Whole standard MIDI files, co-timed with sequence origin (AAF AS-01 §9.2). */
 	readonly midiAttachments?: readonly Readonly<{ trackId: string; mediaId: string; name: string }>[];

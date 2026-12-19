@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { createInterchangeMidiClock } from './interchange-midi-clock.ts';
+import { ARDOUR_TICKS_PER_QUARTER, createArdourTempoClock } from './ardour-tempo-clock.ts';
 import { parseMidiFile } from './midi-file.ts';
 import { midiFileImportTracks } from './midi-file-import-tracks.ts';
 import type { MidiFileReadOptions } from './midi-file-types.ts';
@@ -20,10 +20,9 @@ export function readTimelineInterchangeMidiFile(bytes: Uint8Array, sampleRate: n
 	timing?: TimelineInterchangeClip['midiFileTiming']): ReadMidiResult {
 	let options: MidiFileReadOptions = { sampleRate };
 	if (timing) {
-		const clock = createInterchangeMidiClock(timing.tempos);
-		const origin = clock.atBeat(timing.sourceBeat);
+		const clock = createArdourTempoClock(timing.tempos);
 		options = { sampleRate, mergeSessionTracks: true,
-			tickToFrame: (tick, ppq) => clock.frameAt(timing.sourceBeat + tick / ppq, sampleRate, origin) };
+			tickToFrame: (tick, ppq) => clock.frameAt(timing.sourceTick + Math.round(tick * ARDOUR_TICKS_PER_QUARTER / ppq), sampleRate, timing.sourceTick) };
 	}
 	try {
 		const file = parseMidiFile(bytes, options);

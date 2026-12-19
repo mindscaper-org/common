@@ -485,8 +485,11 @@ Disconnected or unresolved strip outputs use silent main assignments to retain a
 graph while preserving the absence of programme audio.
 SoundCraft aux/master strips and arrangement folders retain their identities;
 folder mute/solo stays a structural gate rather than a duplicate bus gate.
-Markers, ranges, modern stepped tempo maps and bar-aligned meter changes are
-retained. Alternate playlists, unsupported clocks, independent channel panners,
+Markers, ranges, modern tempo anchors and bar-aligned meter changes are
+retained. Ardour beat-domain cuts, locations, and automation points use the
+session's superclock projection, including tempo ramps. The editable grid
+represents ramps with held tempos between sample-locked anchors and reports the
+conversion. Alternate playlists, unsupported clocks, independent channel panners,
 hardware routing and unsupported automation targets are reported. These readers and their helpers
 belong to the deferred archive closure, outside the product startup graph.
 
@@ -496,13 +499,13 @@ release velocities, program changes and supported channel controllers. Their
 Modern Ardour active MIDI playlists read PPQ SMFs from `midifiles`, using the
 session tempo. The importer combines tracks from one companion in tick order
 before pairing notes and applying channel events, as Ardour does. Beat and superclock
-region positions, durations and source trims are retained across stepped tempo
-changes. Tempo ramps, music-time anchors and legacy MIDI clocks are reported as
-omitted. Missing MIDI source records retain offline edits with their authored
+region positions, durations and source trims are retained across stepped and
+ramped tempo changes. Music-time anchors and legacy MIDI clocks without a
+usable session clock are reported as omitted. Missing MIDI source records retain offline edits with their authored
 timing. Invalid MIDI companions give way to a valid authorized alternative
 when available. Otherwise their cuts stay offline, and a whole-file attachment
-without an authored cut retains its empty track. Supported stepped tempo and meter maps also become editable
-project metadata; imported notes retain their resolved sample timing.
+without an authored cut retains its empty track. Supported tempo and meter maps
+become editable project metadata. Imported notes retain their resolved sample timing.
 
 Both readers create editable MIDI carriers with the triangle instrument and
 report the instrument substitution. Generated recipes or streamed synthesis

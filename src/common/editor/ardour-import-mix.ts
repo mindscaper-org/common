@@ -3,39 +3,39 @@ import { childElement, childElements, walkXml, type XmlElement } from './dawproj
 import { interchangeMissingEffect } from './interchange-effect-state.ts';
 import { interchangeClipEnvelope } from './interchange-clip-envelope.ts';
 import { timelineImportIssue, type TimelineInterchangeStrip, type TimelineInterchangeAutomation, type TimelineInterchangeDocument } from './timeline-interchange-types.ts';
-import { ardourMidiTempos } from './ardour-import-midi.ts';
-import { createInterchangeMidiClock } from './interchange-midi-clock.ts';
+import { ARDOUR_SUPERCLOCK_RATE, type ArdourSessionTime } from './ardour-tempo-clock.ts';
+import { secondsToSampleFrame, type Rational } from './timeline-time.ts';
 import type { InterchangeAutomationPoint } from './interchange-automation.ts';
 import { ardourRouteHasFlag } from './ardour-route-flags.ts';
 import { composeArdourGainCurves } from './ardour-import-gain-curves.ts';
 import { ardourSendMuteFactor, projectArdourMuteRouting, type ArdourMixStrip } from './ardour-import-mute-routing.ts';
 
-export function ardourAutomationPoints(list: XmlElement, root: XmlElement, sampleRate: number): readonly InterchangeAutomationPoint[] {
+function ardourAutomationPoints(list: XmlElement, time: ArdourSessionTime, sampleRate: number, origin?: Rational): readonly InterchangeAutomationPoint[] {
 	const interpolation = list.attributes['interpolation-style'] ?? 'Linear';
 	if (!['Linear', 'Discrete', 'Curved', 'Exponential', 'Logarithmic'].includes(interpolation)) throw new RangeError('Unknown Ardour automation interpolation.');
 	const events = childElement(list, 'events')?.text.trim();
 	if (!events) return [];
 	return events.split(/\r?\n/u).map(line => {
-		const [time, value] = line.trim().split(/\s+/u);
-		let frame: number;
-		if (time?.startsWith('b')) frame = createInterchangeMidiClock(ardourMidiTempos(root)).frameAt(finite(time.slice(1)) / 1920, sampleRate);
-		else frame = Math.round(finite(time?.replace(/^a/u, '')) * (time?.startsWith('a') ? sampleRate / 282240000 : 1));
+		const [position, value] = line.trim().split(/\s+/u);
+		const frame = position?.startsWith('b')
+			? secondsToSampleFrame(origin ? time.duration(position, origin) : time.position(position), sampleRate, 'point')
+			: Math.round(finite(position?.replace(/^a/u, '')) * (position?.startsWith('a') ? sampleRate / ARDOUR_SUPERCLOCK_RATE : 1));
 		return { frame, value: finite(value), interpolation: interpolation === 'Discrete' ? 'hold' as const : 'linear' as const };
 	});
 }
 
-export function ardourRegionEnvelope(region: XmlElement, root: XmlElement, durationFrames: number, sampleRate: number,
+export function ardourRegionEnvelope(region: XmlElement, time: ArdourSessionTime, origin: Rational, durationFrames: number, sampleRate: number,
 	issues: TimelineInterchangeDocument['issues'][number][]) {
 	const envelope = childElement(region, 'Envelope'), list = envelope && (childElement(envelope, 'AutomationList') ?? envelope);
 	if (!list || ['0', 'no', 'false'].includes(region.attributes['envelope-active'] ?? envelope?.attributes.active ?? '')) return [];
 	if (!['Linear', 'Discrete', undefined].includes(list.attributes['interpolation-style'])) issues.push(timelineImportIssue('ardour', 'envelope-interpolation-converted', 'The region envelope retains its control points with linear interpolation.', 'converted'));
 	let clamped = false;
-	const result = interchangeClipEnvelope(ardourAutomationPoints(list, root, sampleRate), durationFrames, value => value, () => { clamped = true; });
+	const result = interchangeClipEnvelope(ardourAutomationPoints(list, time, sampleRate, origin), durationFrames, value => value, () => { clamped = true; });
 	if (clamped) issues.push(timelineImportIssue('ardour', 'envelope-gain-clamped', 'Region envelope gain is limited to the clip gain range.', 'converted'));
 	return result;
 }
 
-export function ardourMixStrip(route: XmlElement, root: XmlElement, sampleRate: number,
+export function ardourMixStrip(route: XmlElement, root: XmlElement, time: ArdourSessionTime, sampleRate: number,
 	issues: TimelineInterchangeDocument['issues'][number][]): ArdourMixStrip {
 	const automation: TimelineInterchangeAutomation[] = [], effects: Readonly<Record<string, unknown>>[] = [], sends: NonNullable<TimelineInterchangeStrip['sends']>[number][] = [];
 	const routeId = route.attributes.id ?? childElement(route, 'IO')?.attributes.id ?? '';
@@ -49,7 +49,7 @@ export function ardourMixStrip(route: XmlElement, root: XmlElement, sampleRate: 
 			if (list.name !== 'AutomationList' || !childElement(list, 'events')?.text.trim()) continue;
 			if (['Off', '0'].includes(list.attributes.state ?? '')) continue;
 			try {
-				const points = ardourAutomationPoints(list, root, sampleRate).map(point => ({ ...point, value: convert(point.value) }));
+				const points = ardourAutomationPoints(list, time, sampleRate).map(point => ({ ...point, value: convert(point.value) }));
 				result.push({ parameter, points });
 				if (!['Linear', 'Discrete', undefined].includes(list.attributes['interpolation-style'])) issues.push(timelineImportIssue('ardour', 'automation-interpolation-converted', 'Ardour curved interpolation retains its points with linear interpolation.', 'converted'));
 			} catch (error) { issues.push(timelineImportIssue('ardour', 'automation-clock-unsupported', 'An unsupported automation clock was omitted.', 'omitted', { reason: String(error) })); }

@@ -8,7 +8,7 @@ import { chooseTrackMenuAction } from './helpers/track-menu.js';
 import { ardourSession, soundcraftSession } from '../helpers/native-daw-import-fixtures.ts';
 import { hindenburgSession } from '../helpers/hindenburg-import-fixture.ts';
 import { encodeWav } from '../../src/common/editor/wav.js';
-import { ardourMidiBytes, ardourMidiSession, ardourMidiSessionWithSecondSource, ardourMultitrackMidiBytes, soundcraftMidiSession } from '../helpers/project-midi-import-fixtures.ts';
+import { ardourMidiBytes, ardourMidiSession, ardourMidiSessionWithSecondSource, ardourMultitrackMidiBytes, ardourTempoRamp, soundcraftMidiSession } from '../helpers/project-midi-import-fixtures.ts';
 import { persistedProject } from './helpers/complex-editing-workflows.js';
 import { readMidiClip } from '../../src/common/editor/midi-model.ts';
 import { soundcraftNestedFolderSession } from '../helpers/soundcraft-folder-import-fixture.ts';
@@ -158,6 +158,29 @@ test('Ardour imports a multi-track MIDI companion and keeps the corrupt companio
 	await chooseCommandAction(page, editor, 'File', 'Delivery Report');
 	const report = page.getByRole('dialog', { name: 'Delivery Report', exact: true });
 	await expect(report.getByText(/MIDI source could not be imported/u)).toBeVisible();
+});
+
+test('Ardour tempo ramps preserve MIDI timing after import and reload', async ({ page }) => {
+	let editor = await bootEditor(page, '/embed/en/', { defaultWorkspace: true });
+	await importFiles(editor, [
+		{ name: 'Ramped MIDI.ardour', mimeType: 'application/xml', buffer: Buffer.from(ardourMidiSession(ardourTempoRamp())) },
+		{ name: 'keys.mid', mimeType: 'audio/midi', buffer: Buffer.from(ardourMidiBytes()) },
+	]);
+	await expect(editor).toHaveAttribute('data-clip-count', '1');
+	await expect(editor.locator('[data-save-state]')).toHaveAttribute('data-state', 'saved');
+	const projectId = await editor.getAttribute('data-project-id');
+	await chooseCommandAction(page, editor, 'File', 'Delivery Report');
+	const report = page.getByRole('dialog', { name: 'Delivery Report', exact: true });
+	await expect(report.getByText(/project grid approximates Ardour tempo ramps/u)).toBeVisible();
+	await page.reload({ waitUntil: 'domcontentloaded' });
+	editor = await waitForEditor(page);
+	await expect(editor).toHaveAttribute('data-project-id', projectId);
+	await expect(editor).toHaveAttribute('data-clip-count', '1');
+	const project = await persistedProject(page, projectId);
+	expect(project.clips[0]).toMatchObject({ timelineStartFrame: 55235, sourceStartFrame: 29597, durationFrames: 77849 });
+	expect(readMidiClip(project.clips[0])?.notes).toMatchObject([{ pitch: 64, startFrame: 29597, durationFrames: 35006 }]);
+	expect(project.tempoMap).toMatchObject({ mode: 'sampleLocked' });
+	expect(project.tempoMap.events.at(-1)).toMatchObject({ beat: { num: 4, den: 1 }, samplePosition: 133084 });
 });
 
 test('imported automation remains editable and foreign realtime effect state survives reload', async ({ page }) => {

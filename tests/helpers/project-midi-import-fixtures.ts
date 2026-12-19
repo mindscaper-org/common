@@ -24,6 +24,13 @@ export function ardourMidiSession(tempo = '<Tempo npm="120" enpm="120" note-type
 	 source-0="10" position="b3840" start="b1920" length="b3840@b3840"/></Playlist></Playlists></Session>`;
 }
 
+/** Four quarters between separately calculated native superclock anchors. */
+export function ardourTempoRamp(accelerating = false): string {
+	const [start, end, omega] = accelerating ? [60, 120, '8.857709750566893e-10'] : [120, 60, '-8.857709750566893e-10'];
+	return `<Tempo npm="${start}" enpm="${end}" note-type="4" quarters="0:0" sclock="0" omega="${omega}"/>`
+		+ `<Tempo npm="${end}" enpm="${end}" note-type="4" quarters="4:0" sclock="782535441" omega="0"/>`;
+}
+
 /** Independently encoded SMF: 480 PPQ, program, sustain, one note and release. */
 export function ardourMidiBytes(): Uint8Array<ArrayBuffer> {
 	const track = [0, 0xc2, 12, 0, 0xb2, 64, 127, 0x83, 0x60, 0x92, 64, 100, 0x83, 0x60, 0x82, 64, 32,
