@@ -48,6 +48,7 @@ export const PROJECT_COMMAND_COPY_BY_LOCALE = Object.freeze({
 			importHint: 'AUP/AUP3/AUP4, WAV, MP3, FLAC, Opus, OGG, M4A, AIFF, or WebM',
 			aupImporting: 'Importing the legacy Audacity project and block files',
 			aupImported: 'Imported the legacy AUP tracks, clips, and labels.',
+			aupRecoveredMissingAudio: 'The recovered edit uses silence for {count} missing audio samples.',
 			v2Required: 'This feature requires Audio Editor V2.',
 			localProject: 'Local to this device',
 			projectSaved: 'All changes saved',

@@ -194,6 +194,7 @@ export class LegacyAupBlockBudget {
 export function decodeAuBlockFile(
 	bytes: unknown,
 	overrides: Partial<LegacyAupBlockLimits> = {},
+	{ allowTruncatedPayload = false }: Readonly<{ allowTruncatedPayload?: boolean }> = {},
 ): Float32Array {
 	const limits = resolveLegacyAupBlockLimits(overrides);
 	if (!(bytes instanceof Uint8Array) || bytes.byteLength < AU_HEADER_BYTES) {
@@ -225,20 +226,20 @@ export function decodeAuBlockFile(
 	}
 	const bytesPerSample = bytesPerAuSample(encoding);
 	const available = bytes.byteLength - dataOffset;
-	const dataBytes = declaredBytes === 0xffff_ffff ? available : declaredBytes;
-	if (dataBytes > available || dataBytes % bytesPerSample) {
+	const expectedBytes = declaredBytes === 0xffff_ffff ? available : declaredBytes;
+	if (!allowTruncatedPayload && (expectedBytes > available || expectedBytes % bytesPerSample)) {
 		throw new LegacyAupError('Audacity AU block sample data is truncated.', 'CORRUPT_BLOCK_FILE');
 	}
-	if (dataBytes > limits.maximumBlockPayloadBytes) {
+	if (expectedBytes > limits.maximumBlockPayloadBytes) {
 		throw limitError(
 			'Audacity AU block sample payload exceeds its byte limit.',
 			'PROJECT_BLOCK_DATA_TOO_LARGE',
 			'maximumBlockPayloadBytes',
 			limits.maximumBlockPayloadBytes,
-			dataBytes,
+			expectedBytes,
 		);
 	}
-	const frameCount = dataBytes / bytesPerSample;
+	const frameCount = Math.floor(Math.min(expectedBytes, available) / bytesPerSample);
 	if (frameCount > limits.maximumBlockFrames) {
 		throw limitError(
 			'Audacity AU block sample payload exceeds its frame limit.',

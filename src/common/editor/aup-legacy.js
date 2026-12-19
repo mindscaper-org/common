@@ -25,6 +25,7 @@ export {
  */
 export async function decodeLegacyAupProject(projectFile, dataFiles, options = {}) {
 	const assertCurrent = () => { options.signal?.throwIfAborted(); options.assertCurrent?.(); };
+	const recoverMissingAudio = options.recoverMissingAudio === true;
 	assertCurrent();
 	const blockLimits = resolveLegacyAupBlockLimits(options.blockLimits);
 	const root = await readLegacyAupXml(projectFile, options.parseLimits, options);
@@ -37,6 +38,7 @@ export async function decodeLegacyAupProject(projectFile, dataFiles, options = {
 	const waveTracks = children(project, 'wavetrack');
 	const missing = new Set();
 	const missingAliases = new Set();
+	let missingAudioSamples = 0;
 	const aliasedFiles = new Map();
 	const aliasMatches = new Map();
 	let aliasReader;
@@ -80,7 +82,11 @@ export async function decodeLegacyAupProject(projectFile, dataFiles, options = {
 					const aliasPath = normalizedPath(range.filename);
 					if (!aliasMatches.has(aliasPath)) aliasMatches.set(aliasPath, files.findAlias(range.filename));
 					const file = aliasMatches.get(aliasPath);
-					if (!file) { missingAliases.add(range.filename); continue; }
+					if (!file) {
+						missingAliases.add(range.filename);
+						missingAudioSamples += range.frameCount;
+						continue;
+					}
 					const placements = aliasedFiles.get(file) ?? [];
 					if (placements.length && normalizedPath(placements[0].filename) !== aliasPath) {
 						throw new LegacyAupError(`Multiple Audacity aliases match the same selected audio file: ${file.name}.`,
@@ -97,7 +103,11 @@ export async function decodeLegacyAupProject(projectFile, dataFiles, options = {
 				const file = files.findBlock(filename);
 				const destinationOffset = clipPlan.frameCount;
 				clipPlan.frameCount = checkedFrameSum(clipPlan.frameCount, length);
-				if (!file) { missing.add(filename); continue; }
+				if (!file) {
+					missing.add(filename);
+					missingAudioSamples += length;
+					continue;
+				}
 				let referenced = referencedFiles.get(file);
 				if (!referenced) {
 					referenced = { file, filename, placements: [] };
@@ -117,9 +127,11 @@ export async function decodeLegacyAupProject(projectFile, dataFiles, options = {
 		}
 		physicalPlans.push({ clipPlans, trackIndex, trackNode, trackRate });
 	}
-	if (missing.size) throw new LegacyAupError(`Missing legacy Audacity block files: ${[...missing].join(', ')}.`, 'MISSING_BLOCK_FILES', { filenames: [...missing] });
-	if (missingAliases.size) throw new LegacyAupError(`Select the original audio files referenced by this Audacity project: ${[...missingAliases].join(', ')}.`,
-		'MISSING_ALIAS_FILES', { filenames: [...missingAliases] });
+	if (!recoverMissingAudio || (!referencedFiles.size && !aliasedFiles.size)) {
+		if (missing.size) throw new LegacyAupError(`Missing legacy Audacity block files: ${[...missing].join(', ')}.`, 'MISSING_BLOCK_FILES', { filenames: [...missing] });
+		if (missingAliases.size) throw new LegacyAupError(`Select the original audio files referenced by this Audacity project: ${[...missingAliases].join(', ')}.`,
+			'MISSING_ALIAS_FILES', { filenames: [...missingAliases] });
+	}
 	for (const referenced of referencedFiles.values()) {
 		referenced.declaredSize = referenced.file.size;
 		budget.admitReferencedFile(referenced.filename, referenced.declaredSize);
@@ -131,6 +143,7 @@ export async function decodeLegacyAupProject(projectFile, dataFiles, options = {
 	const totalBlocks = [...referencedFiles.values()].reduce((sum, entry) => sum + entry.placements.length, 0)
 		+ [...aliasedFiles.values()].reduce((sum, placements) => sum + placements.length, 0);
 	const corrupt = [];
+	let readableSamples = 0;
 	let completed = 0;
 	const finishPlacement = (filename) => {
 		completed += 1;
@@ -144,21 +157,26 @@ export async function decodeLegacyAupProject(projectFile, dataFiles, options = {
 			assertCurrent();
 			if (!(buffer instanceof ArrayBuffer)) throw new TypeError(`${filename} did not return an ArrayBuffer.`);
 			budget.assertActualFileSize(filename, declaredSize, buffer.byteLength);
-			decoded = decodeAuBlockFile(new Uint8Array(buffer), blockLimits);
-			const truncated = placements.find((placement) => decoded.length < placement.length);
-			if (truncated) throw new LegacyAupError(`${truncated.filename} is truncated.`, 'CORRUPT_BLOCK_FILE');
+			decoded = decodeAuBlockFile(new Uint8Array(buffer), blockLimits, { allowTruncatedPayload: recoverMissingAudio });
+			if (!recoverMissingAudio && placements.some(({ length }) => decoded.length < length)) {
+				throw new LegacyAupError(`${filename} is truncated.`, 'CORRUPT_BLOCK_FILE');
+			}
 		} catch (error) {
 			assertCurrent();
 			if (error?.name === 'AbortError') throw error;
 			if (isBlockAdmissionError(error)) throw error;
-			corrupt.push({ filename, code: error?.code || 'CORRUPT_BLOCK_FILE', message: error?.message || String(error) });
-			continue;
+			if (recoverMissingAudio && error instanceof LegacyAupError && error.code === 'CORRUPT_BLOCK_FILE') decoded = null;
+			else {
+				corrupt.push({ filename, code: error?.code || 'CORRUPT_BLOCK_FILE', message: error?.message || String(error) });
+				continue;
+			}
 		}
 		for (const placement of placements) {
-			placement.clipPlan.samples.set(
-				decoded.subarray(0, placement.length),
-				placement.destinationOffset,
-			);
+			const samples = decoded?.subarray(0, placement.length);
+			if (samples) placement.clipPlan.samples.set(samples, placement.destinationOffset);
+			const copied = samples?.length ?? 0;
+			readableSamples += copied;
+			missingAudioSamples += placement.length - copied;
 			finishPlacement(placement.filename);
 		}
 	}
@@ -168,8 +186,12 @@ export async function decodeLegacyAupProject(projectFile, dataFiles, options = {
 			signal: options.signal, assertCurrent: options.assertCurrent, onPlacement: finishPlacement,
 			admitReadBytes: bytes => budget.admitReadBytes(bytes, file.name),
 		});
+		for (const placement of placements) readableSamples += placement.frameCount;
 	}
 	assertCurrent();
+	if (missingAudioSamples && !readableSamples) {
+		throw new LegacyAupError('No readable legacy Audacity audio samples were found in the selected files.', 'CORRUPT_BLOCK_FILES');
+	}
 	for (const [index, trackNode] of children(project, 'labeltrack').entries()) tracks.push({
 		type: 'label',
 		selected: booleanAttribute(trackNode, 'isSelected', false),
@@ -194,6 +216,7 @@ export async function decodeLegacyAupProject(projectFile, dataFiles, options = {
 		tracks,
 		metadata: readLegacyMetadata(project, projectFile.name),
 		warnings,
+		missingAudioSamples,
 		opaqueExtensions: { legacyAupProject: cloneNode(project) },
 	};
 }

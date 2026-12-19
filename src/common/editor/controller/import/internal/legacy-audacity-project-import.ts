@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { setLocalizedStatus } from '../../../../i18n/presentation-message.ts';
+import { formatPresentationMessage, setLocalizedStatus, type LocalizedPresentationMessage } from '../../../../i18n/presentation-message.ts';
 import { percentagePresentationMessage } from '../../../../i18n/presentation-progress.ts';
 import { isCurrentAssertion } from '../../shared/lifecycle.ts';
 
@@ -67,7 +67,8 @@ export function createLegacyAudacityProjectImport(runtime: LegacyAudacityImportR
 		assertImportProjectCurrent();
 		setLocalizedStatus(setStatus, copy, "aupImporting");
 		const structure = await decodeLegacyAupProject(file, legacyDataFiles, { onProgress: updateProgress,
-			confirmFileSizeWarning: runtime.confirmFileSizeWarning, signal: options.signal, assertCurrent: assertImportProjectCurrent });
+			confirmFileSizeWarning: runtime.confirmFileSizeWarning, signal: options.signal, assertCurrent: assertImportProjectCurrent,
+			recoverMissingAudio: true });
 		assertImportProjectCurrent();
 		const decoded = await convertLegacyAupToProject(structure, {
 			title: stripExtension(file.name),
@@ -87,12 +88,19 @@ export function createLegacyAudacityProjectImport(runtime: LegacyAudacityImportR
 			switchProject,
 		});
 		const detail = decoded.warnings.map(formatLegacyAupWarning).filter(Boolean).join(' ');
+		const missingSamples: unknown = structure.missingAudioSamples;
+		const noticeLocalization: LocalizedPresentationMessage = {
+			key: 'aupImported', fallback: copy.aupImported, ...(detail ? { suffix: ` ${detail}` } : {}),
+			...(typeof missingSamples === 'number' && missingSamples > 0 ? {
+				append: [' ', { key: 'aupRecoveredMissingAudio', parameters: { count: missingSamples } }],
+			} : {}),
+		};
 		return {
 			project: importedProject,
 			consumedDataFiles: Array.isArray(structure.consumedDataFiles) ? structure.consumedDataFiles : null,
 			warnings: decoded.warnings,
-			notice: detail ? `${copy.aupImported} ${detail}` : copy.aupImported,
-			noticeLocalization: { key: 'aupImported', fallback: copy.aupImported, ...(detail ? { suffix: ` ${detail}` } : {}) },
+			notice: formatPresentationMessage(copy, noticeLocalization),
+			noticeLocalization,
 		};
 	};
 }

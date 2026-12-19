@@ -165,6 +165,7 @@ export function convertLegacyAupToProject(structure, options = {}) {
 		opaqueExtensions: {
 			legacyAupProject: structure.opaqueExtensions?.legacyAupProject || null,
 			legacyAupWarnings: warnings,
+			...(structure.missingAudioSamples > 0 ? { legacyAupMissingAudioSamples: structure.missingAudioSamples } : {}),
 		},
 	});
 	return { project, sources: sourceAudio, warnings };
