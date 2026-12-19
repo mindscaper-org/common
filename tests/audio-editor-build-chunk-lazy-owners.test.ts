@@ -182,9 +182,11 @@ test('CUE parsing and staging stay behind file import admission', () => {
 	]) assert.equal(chunkGroupForModulePath(`src/common/editor/${path}`), 'editor-import-admission', path);
 });
 
-test('converted EQ audition loads with optional effect execution', () => {
-	const path = 'src/common/editor/controller/effects/internal/converted-eq-preview.ts';
-	assert.equal(chunkGroupForModulePath(path), 'editor-optional-execution');
+test('audio Preview support loads with optional effect execution', () => {
+	for (const name of ['effect-preview-buffer', 'buffered-eq-preview', 'buffered-eq-audition-render', 'converted-eq-preview']) {
+		const path = `src/common/editor/controller/effects/internal/${name}.ts`;
+		assert.equal(chunkGroupForModulePath(path), 'editor-optional-execution', path);
+	}
 });
 
 test('optional effect and analysis implementations have a dedicated lazy owner', () => {
