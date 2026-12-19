@@ -405,10 +405,13 @@ export async function bufferFromChannels(
 	context: AudioBufferContext | null | undefined,
 	copy: AudioCopy,
 ): Promise<AudioBufferLike> {
-	if (!channels?.length || !channels[0]?.length) throw createLocalizedError(Error, copy, 'decodedAudioEmpty');
-	const buffer = await createAudioBuffer(channels.length, channels[0].length, sampleRate, context, copy);
+	const length = channels?.[0]?.length;
+	if (!length) throw createLocalizedError(Error, copy, 'decodedAudioEmpty');
+	for (const channel of channels) {
+		if (channel?.length !== length) throw createLocalizedError(Error, copy, 'decodedChannelLengthsMismatch');
+	}
+	const buffer = await createAudioBuffer(channels.length, length, sampleRate, context, copy);
 	for (let channel = 0; channel < channels.length; channel += 1) {
-		if (channels[channel]!.length !== channels[0].length) throw createLocalizedError(Error, copy, 'decodedChannelLengthsMismatch');
 		if (buffer.copyToChannel) buffer.copyToChannel(channels[channel]!, channel);
 		else buffer.getChannelData(channel).set(channels[channel]!);
 	}

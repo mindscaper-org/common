@@ -391,7 +391,7 @@ test('channel buffers validate shape and support both copy APIs', async () => {
 	await assert.rejects(bufferFromChannels(
 		[Float32Array.of(1, 2), Float32Array.of(1)],
 		48_000,
-		audioContextFixture(),
+		{ createBuffer: () => assert.fail('Mismatched channels must be rejected before buffer allocation.') },
 		copy,
 	), /lengths differ/u);
 	const copied = await bufferFromChannels(
