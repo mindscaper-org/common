@@ -13,3 +13,9 @@ test('project MIDI readers remain in the deferred archive closure', () => {
 		assert.equal(chunkGroupForModulePath(path), null, name);
 	}
 });
+
+test('Ardour port maps stay with their deferred import parser', () => {
+	const path = 'src/common/editor/ardour-output-port-map.ts';
+	assert.equal(EDITOR_OPTIONAL_ARCHIVE_CHUNK_TEST.test(path), true);
+	assert.equal(chunkGroupForModulePath(path), null);
+});
