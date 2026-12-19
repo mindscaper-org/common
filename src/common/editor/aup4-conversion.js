@@ -12,7 +12,7 @@ import {
 } from './aup4-profile.js';
 import { readAup4ClipTiming } from './aup4-clip-timing.ts';
 import { readAup4ClipFades } from './aup4-clip-fades.ts';
-import { AUP4_EDITOR_POST_RACK_GAIN_LIMIT, AUP4_EDITOR_TRACK_GAIN_LIMIT } from './aup4-profile-values.js';
+import { AUP4_EDITOR_POST_RACK_GAIN_LIMIT, AUP4_EDITOR_TRACK_AND_CLIP_GAIN_LIMIT, AUP4_EDITOR_TRACK_GAIN_LIMIT } from './aup4-profile-values.js';
 import { aup4GroupId } from './aup4-group-id.ts';
 import { sanitizeAup4ProjectRoot } from './aup4-sanitization.js';
 import { createAudacityEditingProject } from './audacity-recovery-document-budget.ts';
@@ -193,7 +193,7 @@ export async function decodeAudacityProjectTree(root, loadBlock, options = {}) {
 				sourceDurationFrames, timelineStartFrame, durationFrames,
 			} = readAup4ClipTiming(clipNode, frameCount, trackRate, projectRate, importedTempoBpm);
 			if (sourceDurationFrames <= 0 || durationFrames <= 0) continue;
-			if (importedGain > AUP4_EDITOR_POST_RACK_GAIN_LIMIT) throw conversionError(requiresRackGain && !whollyBeforeZero
+			if (importedGain > (requiresRackGain ? AUP4_EDITOR_POST_RACK_GAIN_LIMIT : AUP4_EDITOR_TRACK_AND_CLIP_GAIN_LIMIT)) throw conversionError(requiresRackGain
 				? 'Audacity fader gain exceeds the supported post-rack track and mixer-group gain range.'
 				: 'Audacity fader gain exceeds the supported combined track and clip gain range.', 'UNSUPPORTED_TRACK_GAIN');
 			if (whollyBeforeZero) warn(state, `Audio ${String(audacityXmlAttribute(clipNode, 'name', `Audio ${clipIndex + 1}`))} lies before time zero and is retained in Project Bin instead of the timeline.`);
@@ -285,20 +285,21 @@ export async function decodeAudacityProjectTree(root, loadBlock, options = {}) {
 			id: idFactory('group-bus'), name: name.trim() || `Track ${trackIndex + 1}`, gain: groupGain,
 			...(outputLevel > 1 ? { envelope: [{ frame: 0, value: outputLevel }] } : {}),
 		} : null;
+		const followingGroupId = faderGroup && outputLevel > AUP4_EDITOR_TRACK_GAIN_LIMIT ? idFactory('group-bus') : null;
 		if (faderGroup) {
 			mixerGroups.push(faderGroup);
 			mixerRoutes[trackId] = { groupId: faderGroup.id, sends: {} };
 		}
 		if (clipGain !== 1) {
 			warn(state, retainEmptyTrackGain ? `Track ${trackIndex + 1} retains its original empty-track fader in project metadata.`
-				: faderGroup ? `Track ${trackIndex + 1} retains its fader above the native range after the realtime rack through a mixer group.`
+				: faderGroup ? `Track ${trackIndex + 1} retains its fader above the native range through post-effect mixer routing.`
 				: `Track ${trackIndex + 1} fader gain above the native range is retained in clip gain.`);
 			addAup4CompatibilityItem(compatibilityReport, {
 				code: 'TRACK_FADER_GAIN_CONVERTED', severity: 'warning', disposition: 'converted',
 				scope: { kind: 'track', trackId, trackIndex }, data: { authoredGain: importedGain, trackGain,
 					...(retainEmptyTrackGain ? {} : faderGroup ? { groupGain, ...(outputLevel > 1 ? { outputLevel } : {}) } : { clipGain }) },
 				message: retainEmptyTrackGain ? 'The empty track uses the editor fader limit. Its original fader is retained in project metadata.'
-					: faderGroup ? 'Track gain above the editor fader range is preserved after the realtime rack through a gain-only mixer group.'
+					: faderGroup ? 'Track gain above the editor fader range is preserved after the realtime rack through gain-only mixer routing.'
 					: 'Track gain above the native fader range is preserved by combining track and clip gains.',
 			});
 		}
@@ -334,7 +335,7 @@ export async function decodeAudacityProjectTree(root, loadBlock, options = {}) {
 			opaqueExtensions: {
 				...(retainEmptyTrackGain ? { aup4EmptyTrackGain: importedGain } : {}),
 				...(faderGroup ? { aup4PostRackFader: { ownerTrackId: trackId, groupId: faderGroup.id, groupName: faderGroup.name,
-					...(outputLevel > 1 ? { outputLevel } : {}) } } : {}),
+					...(outputLevel > 1 ? { outputLevel } : {}), ...(followingGroupId ? { followingGroupId } : {}) } } : {}),
 				aup4WaveTracks: group.map(opaqueWaveTrackNode),
 				aup4TrackColor: {
 					value: integerInRange(audacityXmlAttribute(group[0], 'colorindex', 0), 0, 0x7fff_ffff, 0),

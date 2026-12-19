@@ -126,7 +126,7 @@ export function createAup4ExportPlan(project, { editableFades = false, targetGen
 			addAup4CompatibilityItem(compatibilityReport, {
 				code: 'TRACK_FADER_GAIN_CONVERTED', severity: 'info', disposition: 'converted',
 				scope: { kind: 'track', trackId: track.id, trackIndex }, data: { authoredGain: nativeFader },
-				message: 'The imported gain-only mixer group was restored to the native post-effect track fader.',
+				message: 'The static gain from the imported post-effect mixer routing was written to the native track fader.',
 			});
 		}
 		const invertEffectIndex = trackInvert?.get(track.id);

@@ -7,8 +7,10 @@ import { audacityXmlAttribute, audacityXmlAttributes, audacityXmlChildren, encod
 import { decodeAudacityProjectTree } from '../src/common/editor/aup4-conversion.js';
 import { initializeAup4Database, prepareAup4PortableExport, readAup4SampleBlock, writeAup4Document } from '../src/common/editor/aup4-database.js';
 import { createAup4ExportPlan } from '../src/common/editor/aup4-export.js';
+import { applyAudacityPostRackFaderStages } from '../src/common/editor/aup4-post-rack-faders.ts';
 import { createAup4SnapshotWrites } from '../src/common/editor/aup4-worker-snapshot.js';
 import { createEffect } from '../src/common/editor/effects.js';
+import { createDefaultMixerGraphV21, MIXER_GRAPH_V21_MAX_ITEMS, validateMixerGraphV21 } from '../src/common/editor/mixer-graph-v21.ts';
 import { projectForRuntimeConsumers } from '../src/common/editor/project-current-runtime.ts';
 import { importSoundscaperAudacityProject } from '../src/soundscaper/editor-audacity-project-import.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
@@ -73,6 +75,8 @@ for (const { generation, width, gain, pan } of [
 	{ generation: 'aup3', width: 1, gain: 16, pan: .3 },
 	{ generation: 'aup4', width: 2, gain: 17, pan: 0 },
 	{ generation: 'aup3', width: 1, gain: 10 ** (36 / 20), pan: -.3 },
+	{ generation: 'aup4', width: 2, gain: 65, pan: 0 },
+	{ generation: 'aup3', width: 1, gain: 256, pan: .3 },
 ] as const) test(`${generation} round trips fader ${gain} after a nonlinear track rack`, async context => {
 	const source = Array.from({ length: width }, (_, channel) => Float32Array.from({ length: frames }, (_, frame) => (
 		.028 * Math.sin(2 * Math.PI * (750 + 690 * channel) * frame / sampleRate)
@@ -107,7 +111,8 @@ for (const { generation, width, gain, pan } of [
 	assert.deepEqual(product.automationLanes, []);
 	const groupOutput = product.mixer.edges.find(edge => edge.source.kind === 'mixer-node' && edge.source.id === group.id);
 	assert.ok(groupOutput);
-	assert.equal(groupOutput.level, outputLevel);
+	assert.equal(groupOutput.level, Math.min(outputLevel, 4));
+	assert.equal(product.mixer.groups.length, outputLevel > 4 ? 2 : 1);
 	const exportPcm = new Map<string, Float32Array[]>(imported.sources.flatMap(row => row.channels ? [[row.sourceId, row.channels]] : []));
 	const legacyExported = await reopen(generation, write(generation, imported.project, exportPcm).bytes);
 	assert.deepEqual(legacyExported.gains, imported.gains);
@@ -124,13 +129,33 @@ for (const { generation, width, gain, pan } of [
 	const editedPlan = createAup4ExportPlan(edited);
 	assert.equal(editedPlan.project.tracks[0]?.gain, 4);
 	assert.ok(editedPlan.compatibilityReport.items.some((item: { code: string }) => item.code === 'MIXER_GROUPS_OMITTED'));
-	if (outputLevel > 1) for (const change of [{ level: 1 }, { channelMap: [1, 0] }]) {
+	if (outputLevel > 1) for (const change of [{ enabled: false }, { channelMap: [1, 0] }]) {
 		const edges = product.mixer.edges.map(edge => edge === groupOutput ? { ...edge, ...change } : edge);
 		const changedOutput = createAup4ExportPlan({ ...product, mixer: { ...product.mixer, edges } });
 		assert.equal(changedOutput.project.tracks[0]?.gain, 4);
 		assert.ok(changedOutput.compatibilityReport.items.some((item: { code: string }) => item.code === 'MIXER_GROUPS_OMITTED'));
 	}
-	await assert.rejects(() => reopen(generation, editNativeFaders(generation, controlFile.bytes, 65)), { code: 'UNSUPPORTED_TRACK_GAIN' });
+	await assert.rejects(() => reopen(generation, editNativeFaders(generation, controlFile.bytes, 257)), { code: 'UNSUPPORTED_TRACK_GAIN' });
+	let editedLevel: ReturnType<typeof importSoundscaperAudacityProject> | undefined;
+	let editedRoundTrip: Awaited<ReturnType<typeof reopen>> | undefined;
+	if (outputLevel > 1 && outputLevel <= 4) {
+		const edges = product.mixer.edges.map(edge => edge === groupOutput ? { ...edge, level: .5 } : edge);
+		editedLevel = { ...product, mixer: { ...product.mixer, edges } };
+		const updated = await reopen(generation, write(generation, editedLevel, exportPcm).bytes);
+		assert.deepEqual(updated.gains, Array.from({ length: width }, () => 8));
+		assert.deepEqual(updated.sources[0]?.channels, source);
+	} else if (gain === 65) {
+		const next = groupOutput.destination;
+		assert.ok(next.kind === 'mixer-node');
+		const editFollowingOutput = (level: number) => ({ ...product, mixer: { ...product.mixer, edges: product.mixer.edges.map(edge =>
+			edge.source.kind === 'mixer-node' && edge.source.id === next.id ? { ...edge, level } : edge) } });
+		editedLevel = editFollowingOutput(1.3);
+		editedRoundTrip = await reopen(generation, write(generation, editedLevel, exportPcm).bytes);
+		assert.deepEqual(editedRoundTrip.gains, [84.5, 84.5]);
+		assert.deepEqual(editedRoundTrip.sources[0]?.channels, source);
+		const underflow = createAup4ExportPlan(editFollowingOutput(2 ** -151));
+		assert.ok(underflow.compatibilityReport.items.some((item: { code: string }) => item.code === 'MIXER_GROUPS_OMITTED'));
+	}
 
 	const native = createNodeWebAudioEngineFactory(context);
 	const engine = native.createEngine();
@@ -147,6 +172,15 @@ for (const { generation, width, gain, pan } of [
 		}
 		const reference = await render(control.project, control.sources[0]!.sourceId);
 		const expected = reference.map(channel => channel.map(value => value * Math.fround(gain / 4)));
+		if (editedLevel) {
+			const edited = await render(editedLevel, imported.sources[0]!.sourceId);
+			if (editedRoundTrip) {
+				const reopenedEdited = await render(importSoundscaperAudacityProject(editedRoundTrip.project), editedRoundTrip.sources[0]!.sourceId);
+				for (const [channelIndex, channel] of edited.entries()) for (const [frame, sample] of channel.entries()) {
+					assert.ok(Math.abs(sample - reopenedEdited[channelIndex]![frame]!) <= Math.abs(sample) * 2 ** -22);
+				}
+			} else assert.deepEqual(edited, reference.map(channel => channel.map(value => value * 2)));
+		}
 		if (outputLevel > 1) {
 			const preRack = { ...control.project, clips: control.project.clips.map(clip => ({ ...clip, gain: gain / 4 })) };
 			const misplaced = await render(preRack, control.sources[0]!.sourceId);
@@ -159,4 +193,29 @@ for (const { generation, width, gain, pan } of [
 		assert.deepEqual(await render(product, imported.sources[0]!.sourceId, product.tracks[0]!.id), expected);
 		assert.deepEqual(await render(importSoundscaperAudacityProject(reopened.project), reopened.sources[0]!.sourceId), expected);
 	} finally { await native.dispose(); }
+});
+
+test('Audacity extra fader group uses exactly the remaining production assignment slot', () => {
+	const group = { id: 'authored-fader-group', name: 'Saturating voice', gain: 4, color: '#4f87c8', pan: 0,
+		mute: false, solo: false, collapsed: true, effectsActive: true, effects: [], channelCount: 2 };
+	const stages = new Map([[group.id, { level: 65 / 16, followingGroupId: 'authored-fader-stage' }]]);
+	for (const trackCount of [MIXER_GRAPH_V21_MAX_ITEMS - 3, MIXER_GRAPH_V21_MAX_ITEMS - 2]) {
+		const audioTracks = Array.from({ length: trackCount }, (_, index) => ({ id: `track-${index}`, channelCount: 2 }));
+		const base = createDefaultMixerGraphV21(audioTracks, 2);
+		const groupEndpoint = { kind: 'mixer-node', id: group.id } as const;
+		const [input, ...edges] = base.edges;
+		assert.ok(input);
+		const mixer = { ...base, groups: [group], edges: [{ ...input, destination: groupEndpoint }, ...edges, {
+			...input, id: 'assignment:fader-group:master', source: groupEndpoint, destination: { kind: 'master' } as const,
+		}] };
+		assert.ok(validateMixerGraphV21(mixer, { audioTracks, masterChannels: 2 }));
+		if (mixer.edges.length === MIXER_GRAPH_V21_MAX_ITEMS) {
+			assert.throws(() => applyAudacityPostRackFaderStages(mixer, stages), { code: 'UNSUPPORTED_TRACK_GAIN' });
+		} else {
+			const projected = applyAudacityPostRackFaderStages(mixer, stages);
+			assert.equal(projected.groups.length, 2);
+			assert.equal(projected.edges.length, MIXER_GRAPH_V21_MAX_ITEMS);
+			assert.ok(validateMixerGraphV21(projected, { audioTracks, masterChannels: 2 }));
+		}
+	}
 });

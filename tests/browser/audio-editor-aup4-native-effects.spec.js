@@ -139,7 +139,7 @@ test.describe('native AUP4 effect settings', () => {
 		const choosing = page.waitForEvent('filechooser');
 		await chooseFileAction(page, editor, 'Import');
 		await (await choosing).setFiles({ name: 'Native post-rack fader.aup4', mimeType: 'application/x-audacity-project',
-			buffer: await nativeEffectProject(17) });
+			buffer: await nativeEffectProject(65) });
 		await expect(editor.locator('[data-status]')).toContainText('Audacity project opened', { timeout: 30_000 });
 		const downloading = page.waitForEvent('download');
 		await chooseNestedCommandAction(page, editor, 'File', ['Export other', 'Export AUP4']);
@@ -149,7 +149,7 @@ test.describe('native AUP4 effect settings', () => {
 			const { dictionary, document } = readAup4Document(database);
 			const { root } = decodeAudacityBinaryXml(dictionary, document);
 			const [track] = audacityXmlChildren(root, 'wavetrack');
-			expect(audacityXmlAttributes(track, 'gain').at(-1)?.value).toBe(17);
+			expect(audacityXmlAttributes(track, 'gain').at(-1)?.value).toBe(65);
 			const rack = audacityXmlChildren(track, 'effects')[0];
 			const ids = audacityXmlChildren(rack, 'effect').map(node => audacityXmlAttribute(node, 'id', ''));
 			for (const effect of NATIVE_EFFECTS) expect(ids.some(id => id.includes(`Built-in Effect: ${effect.symbol}`))).toBe(true);
