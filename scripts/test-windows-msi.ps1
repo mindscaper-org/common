@@ -14,7 +14,8 @@ if ((Test-Path -LiteralPath $application) -or $null -ne [Microsoft.Win32.Registr
     throw "An existing $ProductName installation must not be modified by this test"
 }
 if ($ExeArtifact) { $ExeArtifact = (Resolve-Path -LiteralPath $ExeArtifact).Path }
-$logRoot = Join-Path $env:TEMP ("scape-msi-test-" + [guid]::NewGuid())
+$logParent = if ($env:RUNNER_TEMP) { $env:RUNNER_TEMP } else { $env:TEMP }
+$logRoot = Join-Path $logParent ("scape-msi-test-" + [guid]::NewGuid())
 [void][IO.Directory]::CreateDirectory($logRoot)
 $profile = Join-Path $env:APPDATA $ProductName
 [void][IO.Directory]::CreateDirectory($profile)
@@ -25,7 +26,13 @@ function Invoke-Installer($operation, $label) {
     $log = Join-Path $logRoot "$label.log"
     $arguments = @($operation, ('"' + $Artifact + '"'), '/qn', '/norestart', '/l*v', ('"' + $log + '"'))
     $process = Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\msiexec.exe') -ArgumentList $arguments -Wait -PassThru
-    if ($process.ExitCode -notin @(0, 3010)) { throw "MSI $label failed with exit code $($process.ExitCode); log: $log" }
+    if ($process.ExitCode -notin @(0, 3010)) {
+        if (Test-Path -LiteralPath $log) {
+            Select-String -LiteralPath $log -SimpleMatch 'Return value 3' -Context 12,2 |
+                Select-Object -First 1 | ForEach-Object { Write-Host $_.ToString() }
+        }
+        throw "MSI $label failed with exit code $($process.ExitCode); log: $log"
+    }
 }
 try {
     Invoke-Installer '/i' 'install'
