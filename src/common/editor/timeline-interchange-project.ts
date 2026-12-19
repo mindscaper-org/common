@@ -24,6 +24,7 @@ export interface TimelineInterchangeImportOptions {
 	readonly media?: ReadonlyMap<string, Readonly<Record<string, unknown>> | null>;
 	readonly stagedSourceIds?: ReadonlyMap<string, string>;
 	readonly midiFiles?: ReadonlyMap<string, Uint8Array>;
+	readonly midiSourceProblems?: ReadonlyMap<string, string>;
 	/** Channel count discovered on the first incompatible companion for an offline media ID. */
 	readonly channelMismatches?: ReadonlyMap<string, number>;
 }
@@ -67,7 +68,10 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 		const info = options.media?.get(item.id);
 		const sourceId = options.stagedSourceIds?.get(item.id) ?? (info?.id ? String(info.id) : options.createStableId('source'));
 		if (info && info.kind !== undefined && info.kind !== item.kind) throw new TypeError('Decoded interchange media has a different kind.');
-		const extent = item.duration ?? sourceExtent.get(item.id) ?? { num: 1, den: 1 };
+		const authoredExtent = sourceExtent.get(item.id);
+		const midiProblem = midi.problems.get(item.id);
+		const extent = item.duration && (!midiProblem || !authoredExtent || compareRationals(item.duration, authoredExtent) >= 0)
+			? item.duration : authoredExtent ?? { num: 1, den: 1 };
 		const sourceRate = Number(info?.sampleRate ?? item.sampleRate ?? sampleRate);
 		const frameRate = typeof info?.frameRate === 'number' ? rationalFromDouble(info.frameRate)
 			: info?.frameRate as Rational | undefined ?? item.rate ?? document.rate;
@@ -100,10 +104,13 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 			source.opaqueExtensions = { 'soundscaper.interchange': { format: document.format, mediaId: item.id, path: item.path,
 				...(item.channelIndices ? { channelIndices: item.channelIndices } : {}), ...missingRecord, offline: true } };
 			addDeliveryReportItem(draft, { code: `${document.format}.media-missing`, disposition: 'missing',
-				severity: item.missingSourceRecord || availableChannelCount !== undefined ? 'warning' : 'error',
+				severity: item.missingSourceRecord || availableChannelCount !== undefined || midiProblem ? 'warning' : 'error',
 				scope: { kind: 'source', id: sourceId },
-				data: { mediaId: item.id, path: item.path, placeholderGeometry: item.kind === 'video' || item.missingSourceRecord === true, ...missingRecord, ...mismatch },
-				message: item.missingSourceRecord
+				data: { mediaId: item.id, path: item.path, placeholderGeometry: item.kind === 'video' || item.missingSourceRecord === true,
+					...missingRecord, ...mismatch, ...(midiProblem ? { midiProblem } : {}) },
+				message: midiProblem
+					? `The MIDI source could not be imported. ${midiProblem} Affected cuts retain their timing offline.`
+					: item.missingSourceRecord
 					? 'The session refers to a missing source record. Its clips retain their timing and can be assigned a source in the editor.'
 					: availableChannelCount !== undefined
 					? 'The edit requires channels absent from the matched audio. Its clips retain their timing offline.'

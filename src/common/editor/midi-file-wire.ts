@@ -20,6 +20,13 @@ export function readMidiWire(bytes: Uint8Array) {
 	return { format: header.format, division, tracks: tracks.map(readTrack) };
 }
 
+/** Merge channel and system events before pairing notes or applying controllers. */
+export function mergeMidiSessionTracks(tracks: readonly TickTrack[]): readonly TickTrack[] {
+	if (tracks.length < 2) return tracks;
+	const events = tracks.flatMap(track => track.events.filter(event => event.status !== 255)).sort((a, b) => a.tick - b.tick);
+	return [{ ...tracks[0]!, events, endTick: Math.max(...tracks.map(track => track.endTick)) }];
+}
+
 function readTrack(source: readonly MidiEvent[], index: number): TickTrack {
 	const events: MidiPortTickEvent[] = [];
 	let tick = 0;

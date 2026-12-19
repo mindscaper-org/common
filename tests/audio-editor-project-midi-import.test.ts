@@ -4,9 +4,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { parseTimelineInterchange } from '../src/common/editor/timeline-interchange-import.ts';
 import { buildTimelineInterchangeProject } from '../src/common/editor/timeline-interchange-project.ts';
+import { prepareTimelineInterchangeMidi } from '../src/common/editor/timeline-interchange-midi.ts';
 import { createCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
 import { readMidiClip, readMidiTrack } from '../src/common/editor/midi-model.ts';
-import { soundcraftMidiSession, ardourMidiSession, ardourMidiBytes } from './helpers/project-midi-import-fixtures.ts';
+import { soundcraftMidiSession, ardourMidiSession, ardourMidiBytes, ardourMultitrackMidiBytes } from './helpers/project-midi-import-fixtures.ts';
 
 function ids() { let id = 0; return (prefix: string) => `${prefix}-${++id}`; }
 
@@ -48,11 +49,11 @@ test('Ardour tempo ramps omit MIDI with a report while retaining the rest of the
 	assert.ok(document.issues.some(item => item.code === 'ardour.midi-timing-omitted'));
 });
 
-test('Ardour MIDI companions use the session tempo across a trimmed region, ignoring SMF default tempo', () => {
+for (const [label, bytes] of [['single-track', ardourMidiBytes], ['multi-track', ardourMultitrackMidiBytes]] as const) test(`Ardour ${label} MIDI companions use the session tempo across a trimmed region`, () => {
 	const document = parseTimelineInterchange('notes.ardour', ardourMidiSession(
 		'<Tempo npm="120" enpm="120" note-type="4" quarters="0:0" sclock="0"/>'
 		+ '<Tempo npm="60" enpm="60" note-type="4" quarters="2:0" sclock="282240000"/>'));
-	const plan = buildTimelineInterchangeProject(document, { createStableId: ids(), midiFiles: new Map([[document.media[0]!.id, ardourMidiBytes()]]) });
+	const plan = buildTimelineInterchangeProject(document, { createStableId: ids(), midiFiles: new Map([[document.media[0]!.id, bytes()]]) });
 	const project = createCurrentAudioEditorProject(plan.project);
 	const clip = project.clips[0]!;
 	assert.equal(clip.timelineStartFrame, 48000);
@@ -75,4 +76,28 @@ test('SoundCraft malformed MIDI values fail admission before source staging', ()
 		const text = JSON.stringify(session).replace(`"pitch":${note.pitch}`, `"pitch":${pitch}`);
 		assert.throws(() => parseTimelineInterchange('notes.scraft', text), /pitch/iu);
 	}
+});
+
+test('exceeding the editable MIDI event limit keeps later cuts offline and preserves earlier MIDI', () => {
+	const document = parseTimelineInterchange('mixed.scraft', JSON.stringify(soundcraftMidiSession()));
+	const track = document.tracks[1]!;
+	const clip = track.clips[0]!;
+	const events = Array.from({ length: 125_000 }, (_, frame) => ({ frame, status: 0xb2, data: [64, 0] }));
+	const data = { ...clip.midi!, interchange: { events, tempos: [], signatures: [] } };
+	const later = { ...clip, id: 'later', start: { num: 3, den: 1 } };
+	const prepared = prepareTimelineInterchangeMidi({ ...document, tracks: [
+		{ ...track, clips: [{ ...clip, midi: data }, { ...later, midi: data }, { ...clip, id: 'small', start: { num: 6, den: 1 } }] },
+	] }, { createStableId: ids() }, document.sampleRate);
+	assert.equal(prepared.midiSources.length, 2);
+	assert.equal(prepared.midiSources[0]?.data.interchange?.events.length, events.length);
+	const [online, offline, smaller] = prepared.document.tracks[0]!.clips;
+	assert.ok(online?.midi);
+	assert.ok(smaller?.midi);
+	assert.deepEqual(offline?.start, later.start);
+	assert.deepEqual(offline?.duration, later.duration);
+	assert.deepEqual(offline?.sourceStart, later.sourceStart);
+	assert.equal(offline?.midi, undefined);
+	assert.equal(offline?.mediaId, clip.mediaId);
+	assert.ok(prepared.document.media.some(source => source.id === clip.mediaId));
+	assert.match(prepared.problems.get(clip.mediaId) ?? '', /event limit/u);
 });

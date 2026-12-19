@@ -10,7 +10,7 @@ import {
 import { createMidiFileWriteClock } from './midi-file-write-clock.ts';
 import { midiFileNoteReleaseId, midiFileNoteReleases } from './midi-file-note-releases.ts';
 import { createMidiFileNoteOrderGuard } from './midi-file-note-order.ts';
-import { midiWireEvent, readMidiWire } from './midi-file-wire.ts';
+import { mergeMidiSessionTracks, midiWireEvent, readMidiWire } from './midi-file-wire.ts';
 import { roundRational } from './timeline-time.ts';
 import { assertMidiFileProgramOrder, assertMidiFileWrittenProgramOrder, midiFileNoteDestinations } from './midi-file-destinations.ts';
 import { midiPortEvents, midiTextChannelEvents, type MidiPortTickEvent as TickEvent } from './midi-file-port-events.ts';
@@ -21,7 +21,9 @@ export function parseMidiFile(input: Uint8Array | ArrayBuffer, options: MidiFile
 	const bytes = input instanceof Uint8Array ? input : new Uint8Array(input);
 	if (bytes.length > MIDI_FILE_MAX_BYTES) throw new RangeError('MIDI file exceeds the 16 MiB import limit.');
 	const sampleRate = midiFileSampleRate(options.sampleRate);
-	const { format, division, tracks } = readMidiWire(bytes);
+	const wire = readMidiWire(bytes);
+	const { format, division } = wire;
+	const tracks = options.mergeSessionTracks ? mergeMidiSessionTracks(wire.tracks) : wire.tracks;
 	if (!division) throw new RangeError('Invalid MIDI time division.');
 	if (options.tickToFrame && division & 0x8000) throw new RangeError('A session MIDI source must use PPQ timing.');
 	if (division & 0x8000) smpteFrame(0, division, sampleRate);

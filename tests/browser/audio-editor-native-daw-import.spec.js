@@ -8,7 +8,7 @@ import { chooseTrackMenuAction } from './helpers/track-menu.js';
 import { ardourSession, soundcraftSession } from '../helpers/native-daw-import-fixtures.ts';
 import { hindenburgSession } from '../helpers/hindenburg-import-fixture.ts';
 import { encodeWav } from '../../src/common/editor/wav.js';
-import { ardourMidiBytes, ardourMidiSession, soundcraftMidiSession } from '../helpers/project-midi-import-fixtures.ts';
+import { ardourMidiBytes, ardourMidiSession, ardourMidiSessionWithSecondSource, ardourMultitrackMidiBytes, soundcraftMidiSession } from '../helpers/project-midi-import-fixtures.ts';
 import { persistedProject } from './helpers/complex-editing-workflows.js';
 import { readMidiClip } from '../../src/common/editor/midi-model.ts';
 import { soundcraftNestedFolderSession } from '../helpers/soundcraft-folder-import-fixture.ts';
@@ -138,6 +138,26 @@ test('File Import makes Ardour and SoundCraft MIDI editable through Window Piano
 		await selectMidiOption(page, restored.getByRole('combobox', { name: 'Selected note', exact: true }), 1);
 		await expect(restored.getByRole('spinbutton', { name: 'Pitch (MIDI number)', exact: true })).toHaveValue('67');
 	}
+});
+
+test('Ardour imports a multi-track MIDI companion and keeps the corrupt companion cut offline', async ({ page }) => {
+	const editor = await bootEditor(page, '/embed/en/', { defaultWorkspace: true });
+	await importFiles(editor, [
+		{ name: 'Mixed MIDI.ardour', mimeType: 'application/xml', buffer: Buffer.from(ardourMidiSessionWithSecondSource()) },
+		{ name: 'keys.mid', mimeType: 'audio/midi', buffer: Buffer.from(ardourMultitrackMidiBytes()) },
+		{ name: 'other.mid', mimeType: 'audio/midi', buffer: Buffer.from(ardourMidiBytes().subarray(0, 20)) },
+	]);
+	await expect(editor).toHaveAttribute('data-clip-count', '2');
+	await expect(editor.locator('[data-save-state]')).toHaveAttribute('data-state', 'saved');
+	const project = await persistedProject(page, await editor.getAttribute('data-project-id'));
+	const playable = project.clips.find(clip => clip.title === 'MIDI phrase');
+	const offline = project.clips.find(clip => clip.title === 'Second phrase');
+	expect(readMidiClip(playable)?.notes).toMatchObject([{ pitch: 64, durationFrames: 24000, releaseVelocity: 32 }]);
+	expect(readMidiClip(offline)).toBeNull();
+	expect(offline).toMatchObject({ timelineStartFrame: 96000, sourceStartFrame: 24000, durationFrames: 48000 });
+	await chooseCommandAction(page, editor, 'File', 'Delivery Report');
+	const report = page.getByRole('dialog', { name: 'Delivery Report', exact: true });
+	await expect(report.getByText(/MIDI source could not be imported/u)).toBeVisible();
 });
 
 test('imported automation remains editable and foreign realtime effect state survives reload', async ({ page }) => {

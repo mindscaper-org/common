@@ -9,7 +9,7 @@ import { buildTimelineInterchangeProject } from '../../../../timeline-interchang
 import { createCurrentAudioEditorProject } from '../../../../project-current.ts';
 import type { NativeProjectServiceRuntime, NativeProjectDocument, NativeProjectFile } from '../../../document/native-project-types.ts';
 import type { SesxServiceHelpers } from '../sesx/sesx-service.ts';
-import { timelineInterchangeMediaName, type TimelineInterchangeMedia } from '../../../../timeline-interchange-types.ts';
+import { timelineInterchangeMediaName, type TimelineInterchangeClip, type TimelineInterchangeMedia } from '../../../../timeline-interchange-types.ts';
 import { decodeBomMarkedUtf16 } from '../../../../bom-marked-text.ts';
 import { stageTimelineInterchangeMedia } from './timeline-interchange-media.ts';
 import { readResolvedSessionMedia } from '../resolved-session-media-read.ts';
@@ -17,10 +17,12 @@ import type { TimelineInterchangeFinalizer } from './timeline-interchange-video.
 import type { SoundcraftBundle } from '../../../../soundcraft-bundle.ts';
 import { PROTOOLS_MAXIMUM_BYTES } from '../../../../protools-binary.ts';
 import { MIDI_FILE_MAX_BYTES } from '../../../../midi-file-types.ts';
+import { readTimelineInterchangeMidiFile } from '../../../../timeline-interchange-midi-read.ts';
 import { persistInterchangeMidiSources, withInterchangeMidiSourceLayouts } from './persist-interchange-midi-sources.ts';
 
 const MAXIMUM_TEXT_BYTES = 32 * 1024 * 1024;
 const MAXIMUM_BINARY_BYTES = 512 * 1024 * 1024;
+const MAXIMUM_MIDI_COMPANION_BYTES = 64 * 1024 * 1024;
 
 export interface TimelineInterchangeOpenOptions {
 	readonly mediaFiles?: readonly File[];
@@ -69,8 +71,14 @@ export function createTimelineInterchangeService(runtime: NativeProjectServiceRu
 			const companionFiles = new Set<File>();
 			const stagedSourceIds = new Map<string, string>();
 			const midiFiles = new Map<string, Uint8Array>();
+			const midiSourceProblems = new Map<string, string>();
+			const midiClocks = new Map<string, TimelineInterchangeClip['midiFileTiming']>();
+			const inlineMidi = new Set<string>();
+			for (const { clips } of document.tracks) for (const clip of clips) {
+				if (clip.midi) inlineMidi.add(clip.mediaId);
+				if (clip.midiFileTiming && !midiClocks.has(clip.mediaId)) midiClocks.set(clip.mediaId, clip.midiFileTiming);
+			}
 			let midiBytes = 0;
-			const inlineMidi = new Set(document.tracks.flatMap(track => track.clips.filter(clip => clip.midi).map(clip => clip.mediaId)));
 			let mediaRootId: string | undefined;
 			let folderRequested = false;
 			for (const reference of document.media) {
@@ -81,11 +89,21 @@ export function createTimelineInterchangeService(runtime: NativeProjectServiceRu
 						&& String.fromCharCode(...new Uint8Array(await blob.slice(0, 4).arrayBuffer())) === 'MThd';
 					assertCurrent();
 					if (midi) {
-						if (blob.size > MIDI_FILE_MAX_BYTES) throw new RangeError('MIDI files cannot exceed 16 MiB.');
-						midiBytes += blob.size;
-						if (midiBytes > 64 * 1024 * 1024) throw new RangeError('Session MIDI companions exceed the 64 MiB working limit.');
+						const skip = (reason: string): false => {
+							if (!midiSourceProblems.has(reference.id)) midiSourceProblems.set(reference.id, reason);
+							return false;
+						};
+						if (blob.size > MIDI_FILE_MAX_BYTES) return skip('The MIDI file exceeds the 16 MiB companion limit.');
+						if (blob.size > MAXIMUM_MIDI_COMPANION_BYTES - midiBytes) return skip('The MIDI file exceeds the remaining 64 MiB session companion budget.');
 						const bytes = new Uint8Array(await blob.arrayBuffer());
-						assertCurrent(); midiFiles.set(reference.id, bytes); return true;
+						assertCurrent();
+						const result = readTimelineInterchangeMidiFile(bytes, document.sampleRate, midiClocks.get(reference.id));
+						assertCurrent();
+						if (result.kind === 'unavailable') return skip(result.reason);
+						midiBytes += bytes.byteLength;
+						midiSourceProblems.delete(reference.id);
+						midiFiles.set(reference.id, bytes);
+						return true;
 					}
 					const decoded = await stageTimelineInterchangeMedia(runtime, helpers, operation, { ...reference, name }, blob, persisted, finalizers);
 					if (decoded?.kind === 'channel-mismatch') {
@@ -96,6 +114,7 @@ export function createTimelineInterchangeService(runtime: NativeProjectServiceRu
 						media.set(reference.id, decoded.source);
 						stagedSourceIds.set(reference.id, String(decoded.source.id));
 						channelMismatches.delete(reference.id);
+						midiSourceProblems.delete(reference.id);
 					}
 					return true;
 				};
@@ -139,7 +158,7 @@ export function createTimelineInterchangeService(runtime: NativeProjectServiceRu
 			}
 			assertCurrent();
 			const plan = buildTimelineInterchangeProject(document, { fileName: file.name, createStableId: runtime.createStableId,
-				media, stagedSourceIds, midiFiles, channelMismatches });
+				media, stagedSourceIds, midiFiles, midiSourceProblems, channelMismatches });
 			const layouts = await persistInterchangeMidiSources(runtime, helpers, operation, plan.midiSources, persisted);
 			const projectOptions = withInterchangeMidiSourceLayouts(plan.project, layouts);
 			assertCurrent();

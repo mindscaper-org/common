@@ -493,12 +493,15 @@ belong to the deferred archive closure, outside the product startup graph.
 SoundCraft MIDI and instrument tracks retain inline notes, channels, attack and
 release velocities, program changes and supported channel controllers. Their
 960-PPQ events use the session's stepped tempo map at each clip's sample origin.
-Modern Ardour active MIDI playlists read single-track PPQ SMFs from `midifiles`, using
-the session tempo rather than the SMF's default tempo. Beat and superclock
+Modern Ardour active MIDI playlists read PPQ SMFs from `midifiles`, using the
+session tempo. The importer combines tracks from one companion in tick order
+before pairing notes and applying channel events, as Ardour does. Beat and superclock
 region positions, durations and source trims are retained across stepped tempo
 changes. Tempo ramps, music-time anchors and legacy MIDI clocks are reported as
-omitted. Missing or ambiguous MIDI companions retain offline edits without
-inventing notes. Supported stepped tempo and meter maps also become editable
+omitted. Missing MIDI source records retain offline edits with their authored
+timing. Invalid MIDI companions give way to a valid authorized alternative
+when available. Otherwise their cuts stay offline, and a whole-file attachment
+without an authored cut retains its empty track. Supported stepped tempo and meter maps also become editable
 project metadata; imported notes retain their resolved sample timing.
 
 Both readers create editable MIDI carriers with the triangle instrument and
@@ -507,7 +510,10 @@ are persisted before activation through the same helper as DAWproject; canonical
 source chunk geometry comes from the persisted layout so Scape export/reopen
 retains playable sources. Browser companion selection and desktop folder grants
 also admit `.mid`/`.midi`. MIDI companions are bounded to 16 MiB each and 64 MiB
-in total; expanded session MIDI is limited to 250,000 notes and channel events.
+in total. A companion that exceeds those byte limits leaves its edits offline
+when no eligible alternative fits. Expanded session MIDI is limited to 250,000
+notes and channel events. A clip that exceeds the remaining event budget
+keeps its placement offline, and subsequent clips can use the remaining budget.
 These same limits and persistence rules apply to referenced interchange MIDI
 and AAF MIDI attachments.
 

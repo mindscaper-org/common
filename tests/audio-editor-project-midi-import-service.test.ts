@@ -5,7 +5,7 @@ import test from 'node:test';
 import { createNativeProjectService } from '../src/common/editor/controller/document/native-project-service.ts';
 import { readMidiClip } from '../src/common/editor/midi-model.ts';
 import { createFixture } from './helpers/native-project-service-fixture.ts';
-import { soundcraftMidiSession, ardourMidiSession, ardourMidiBytes } from './helpers/project-midi-import-fixtures.ts';
+import { soundcraftMidiSession, ardourMidiSession, ardourMidiBytes, ardourMidiSessionWithSecondSource } from './helpers/project-midi-import-fixtures.ts';
 import type { MidiSourceRecipe } from '../src/common/editor/storage/midi-source.ts';
 
 function ids() { let id = 0; return (prefix: string) => `${prefix}-${++id}`; }
@@ -53,4 +53,58 @@ test('ambiguous MIDI companion filenames retain offline edits without inventing 
 	assert.ok('sourceStartFrame' in clip);
 	assert.equal(clip.sourceStartFrame, 24000);
 	assert.ok(result.report.items.some(item => item.disposition === 'missing'));
+});
+
+test('a malformed matching Ardour MIDI companion can be resolved through a valid declared alias', async () => {
+	const fixture = createFixture({ createStableId: ids() });
+	fixture.runtime.store.writeMidiSource = async () => ({ channelCount: 1, chunkFrames: 1024 });
+	const malformed = new File([ardourMidiBytes().subarray(0, 20)], 'keys.mid');
+	const alias = new File([ardourMidiBytes()], 'midifiles/keys.mid');
+	const result = await createNativeProjectService(fixture.runtime).openInterchange(new File([ardourMidiSession()], 'notes.ardour'), { mediaFiles: [malformed, alias] });
+	assert.ok(result);
+	assert.deepEqual(result.companionFiles, [malformed, alias]);
+	assert.equal(readMidiClip(result.project.clips[0])?.notes[0]?.pitch, 64);
+	assert.ok(!result.report.items.some(item => item.disposition === 'missing'));
+});
+
+for (const kind of ['malformed', 'too large'] as const) test(`an Ardour session opens with one ${kind} MIDI companion and one playable companion`, async () => {
+	const fixture = createFixture({ createStableId: ids() });
+	const sources: MidiSourceRecipe[] = [];
+	fixture.runtime.store.writeMidiSource = async (_id, recipe) => {
+		sources.push(recipe);
+		return { channelCount: 1, chunkFrames: 1024 };
+	};
+	const unavailable = kind === 'malformed' ? ardourMidiBytes().subarray(0, 20) : new Uint8Array(16 * 1024 * 1024 + 1);
+	const result = await createNativeProjectService(fixture.runtime).openInterchange(
+		new File([ardourMidiSessionWithSecondSource()], 'notes.ardour'), {
+			mediaFiles: [new File([unavailable], 'keys.mid'), new File([ardourMidiBytes()], 'other.mid')],
+		});
+	assert.ok(result);
+	assert.equal(sources.length, 1);
+	const [offline, playable] = result.project.clips;
+	assert.ok(offline && 'timelineStartFrame' in offline && 'sourceStartFrame' in offline && 'durationFrames' in offline);
+	assert.deepEqual([offline.timelineStartFrame, offline.sourceStartFrame, offline.durationFrames], [48000, 24000, 48000]);
+	assert.equal(readMidiClip(offline), null);
+	assert.equal(readMidiClip(playable)?.notes[0]?.pitch, 64);
+	const diagnostic = result.report.items.find(item => item.code === 'ardour.media-missing');
+	assert.equal(diagnostic?.scope.id, offline.sourceId);
+	assert.equal(diagnostic?.severity, 'warning');
+});
+
+test('a missing Ardour MIDI source record preserves the cut without opening an unrelated matching filename', async () => {
+	const fixture = createFixture({ createStableId: ids() });
+	fixture.runtime.store.writeMidiSource = async () => ({ channelCount: 1, chunkFrames: 1024 });
+	const xml = ardourMidiSessionWithSecondSource().replace('<Source id="10" name="keys.mid" type="midi"/>', '');
+	const unrelated = new File([ardourMidiBytes()], 'Missing Ardour MIDI source 10');
+	const companion = new File([ardourMidiBytes()], 'other.mid');
+	const result = await createNativeProjectService(fixture.runtime).openInterchange(
+		new File([xml], 'notes.ardour'), { mediaFiles: [unrelated, companion] });
+	assert.ok(result);
+	assert.deepEqual(result.companionFiles, [companion]);
+	const [offline, playable] = result.project.clips;
+	assert.ok(offline && 'timelineStartFrame' in offline && 'sourceStartFrame' in offline && 'durationFrames' in offline);
+	assert.deepEqual([offline.timelineStartFrame, offline.sourceStartFrame, offline.durationFrames], [48000, 24000, 48000]);
+	assert.equal(readMidiClip(offline), null);
+	assert.equal(readMidiClip(playable)?.notes[0]?.pitch, 64);
+	assert.equal(result.report.items.find(item => item.scope.id === offline.sourceId)?.data.missingSourceRecord, true);
 });

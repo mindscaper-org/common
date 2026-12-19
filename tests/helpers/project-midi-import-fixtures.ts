@@ -30,3 +30,20 @@ export function ardourMidiBytes(): Uint8Array<ArrayBuffer> {
 		0x83, 0x60, 0xb2, 64, 0, 0x83, 0x60, 0xff, 0x2f, 0];
 	return Uint8Array.from([77, 84, 104, 100, 0, 0, 0, 6, 0, 0, 0, 1, 1, 224, 77, 84, 114, 107, 0, 0, 0, track.length, ...track]);
 }
+
+/** The key press and release are in separate SMF tracks on the same MIDI channel. */
+export function ardourMultitrackMidiBytes(): Uint8Array<ArrayBuffer> {
+	const tracks = [
+		[0, 0xff, 0x51, 3, 0x0f, 0x42, 0x40, 0, 0xc2, 12, 0, 0xb2, 64, 127,
+			0x87, 0x40, 0x82, 64, 32, 0x83, 0x60, 0xb2, 64, 0, 0, 0xff, 0x2f, 0],
+		[0x83, 0x60, 0x92, 64, 100, 0, 0xff, 0x2f, 0],
+	];
+	return Uint8Array.from([77, 84, 104, 100, 0, 0, 0, 6, 0, 1, 0, tracks.length, 1, 224,
+		...tracks.flatMap(track => [77, 84, 114, 107, 0, 0, 0, track.length, ...track])]);
+}
+
+export function ardourMidiSessionWithSecondSource(): string {
+	return ardourMidiSession()
+		.replace('</Sources>', '<Source id="11" name="other.mid" type="midi"/></Sources>')
+		.replace('</Playlist>', '<Region id="41" name="Second phrase" type="midi" source-0="11" position="b7680" start="b1920" length="b3840@b7680"/></Playlist>');
+}

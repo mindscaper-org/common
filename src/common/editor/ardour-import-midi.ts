@@ -47,9 +47,10 @@ export function readArdourMidiTrack(root: XmlElement, route: XmlElement, playlis
 		return match[1] === 'b' ? clock.atBeat(count / 1920) : divideRationals(count, 282240000);
 	};
 	for (const region of childElements(playlist, 'Region')) {
-		const source = sources.get(required(region, 'source-0'));
-		if (!source || source.attributes.type !== 'midi') throw new ReferenceError('Ardour MIDI region references an unavailable MIDI source.');
-		const path = required(source, 'name'), mediaId = `midi:${required(source, 'id')}`;
+		const sourceId = region.attributes['source-0'];
+		const source = sourceId ? sources.get(sourceId) : undefined;
+		const path = source?.attributes.type === 'midi' ? source.attributes.name : undefined;
+		const mediaId = sourceId ? `midi:${sourceId}` : `midi-unbound:${id}:${clips.length}`;
 		const start = time(required(region, 'position'));
 		const length = /^([ab]\d+)@([ab]\d+)$/u.exec(required(region, 'length'));
 		if (!length) throw new RangeError('Unsupported Ardour MIDI length.');
@@ -61,8 +62,11 @@ export function readArdourMidiTrack(root: XmlElement, route: XmlElement, playlis
 			: clock.beatAt(subtractRationals(start, time(sourceStart)));
 		const trim = subtractRationals(start, clock.atBeat(sourceBeat));
 		if (duration.num <= 0 || trim.num < 0 || compareRationals(time(length[2]!), start) !== 0) throw new RangeError('Invalid Ardour MIDI region range or anchor.');
-		if (!media.has(mediaId)) media.set(mediaId, { id: mediaId, name: timelineInterchangeMediaName(path), kind: 'audio', midi: true,
-			path: /[\\/]/u.test(path) ? path : `interchange/${root.attributes.name ?? ''}/midifiles/${path}`, aliases: [path, `midifiles/${path}`] });
+		if (!media.has(mediaId)) media.set(mediaId, path
+			? { id: mediaId, name: timelineInterchangeMediaName(path), kind: 'audio', midi: true,
+				path: /[\\/]/u.test(path) ? path : `interchange/${root.attributes.name ?? ''}/midifiles/${path}`, aliases: [path, `midifiles/${path}`] }
+			: { id: mediaId, name: sourceId ? `Missing Ardour MIDI source ${sourceId}` : 'Missing Ardour MIDI source',
+				kind: 'audio', midi: true, path: '', missingSourceRecord: true });
 		clips.push({ id: region.attributes.id ?? `midi-${clips.length}`, name: region.attributes.name ?? '', mediaId, start, duration, sourceStart: trim,
 			muted: flag(region.attributes.muted), midiFileTiming: { sourceBeat, tempos } });
 	}

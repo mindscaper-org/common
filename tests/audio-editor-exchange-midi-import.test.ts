@@ -46,6 +46,43 @@ test('missing OTIO MIDI companions retain offline edits and do not invent notes'
 	assert.ok(plan.report.items.some(item => item.disposition === 'missing'));
 });
 
+function midiWithUnrepresentableEvent(): Uint8Array {
+	const payloadLength = 1_048_577;
+	const trackLength = payloadLength + 10;
+	const bytes = new Uint8Array(22 + trackLength);
+	bytes.set([77, 84, 104, 100, 0, 0, 0, 6, 0, 0, 0, 1, 1, 224, 77, 84, 114, 107]);
+	new DataView(bytes.buffer).setUint32(18, trackLength);
+	bytes.set([0, 255, 1, 0xc0, 0x80, 1], 22);
+	bytes.set([0, 255, 47, 0], bytes.length - 4);
+	return bytes;
+}
+
+for (const [label, bytes] of [
+	['malformed', () => exchangeMidiBytes().subarray(0, 20)],
+	['with an unrepresentable event', midiWithUnrepresentableEvent],
+] as const) test(`OTIO MIDI companions ${label} retain the declared placement and trim offline`, () => {
+	const document = parseOtioTimeline(midiReferenceOtio());
+	const plan = buildTimelineInterchangeProject(document, {
+		createStableId: ids(), midiFiles: new Map([[document.media[0]!.id, bytes()]]),
+	});
+	const project = createCurrentAudioEditorProject(plan.project);
+	assert.ok(readMidiTrack(project.tracks[0]));
+	assert.equal(readMidiClip(project.clips[0]), null);
+	assert.deepEqual(project.clips.map(clip => [clip.timelineStartFrame, clip.sourceStartFrame, clip.durationFrames]), [[48000, 24000, 48000]]);
+	assert.equal(plan.report.items.find(item => item.code === 'otio.media-missing')?.severity, 'warning');
+});
+
+test('malformed AAF MIDI attachments retain the empty authored track', () => {
+	const document = parseAafDocument(midiAttachmentAaf());
+	const plan = buildTimelineInterchangeProject(document, {
+		createStableId: ids(), midiFiles: new Map([[document.media[0]!.id, exchangeMidiBytes().subarray(0, 20)]]),
+	});
+	const project = createCurrentAudioEditorProject(plan.project);
+	assert.ok(readMidiTrack(project.tracks[0]));
+	assert.equal(project.clips.length, 0);
+	assert.equal(plan.report.items.find(item => item.code === 'aaf.media-missing')?.severity, 'warning');
+});
+
 test('AAF auxiliary MIDI does not silently apply an unsupported source offset', () => {
 	const document = parseAafDocument(midiAttachmentAaf({ offset: 5 }));
 	assert.ok(document.issues.some(item => item.code === 'aaf.midi-offset-omitted'));

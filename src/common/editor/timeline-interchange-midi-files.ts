@@ -1,35 +1,36 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { parseMidiFile } from './midi-file.ts';
-import { midiFileImportTracks } from './midi-file-import-tracks.ts';
-import { normalizeMidiClipData, type MidiClipData } from './midi-model.ts';
 import { divideRationals } from './timeline-time.ts';
 import { timelineImportIssue, type TimelineInterchangeDocument, type TimelineInterchangeTrack, type TimelineInterchangeClip } from './timeline-interchange-types.ts';
+import { readTimelineInterchangeMidiFile, type InterchangeMidiPart } from './timeline-interchange-midi-read.ts';
 
 /** File-owned MIDI clocks and SMF track identities survive a containing edit list. */
-export function expandTimelineInterchangeMidiFiles(document: TimelineInterchangeDocument, bytes: ReadonlyMap<string, Uint8Array> = new Map()): TimelineInterchangeDocument {
+export function expandTimelineInterchangeMidiFiles(document: TimelineInterchangeDocument, bytes: ReadonlyMap<string, Uint8Array> = new Map(),
+	problems = new Map<string, string>()): TimelineInterchangeDocument {
 	const media = new Map(document.media.map(item => [item.id, item]));
 	const attachments = new Map(document.midiAttachments?.map(item => [item.trackId, item]));
-	const parsed = new Map<string, readonly { name: string; durationFrames: number; data: MidiClipData }[]>();
+	const parsed = new Map<string, readonly InterchangeMidiPart[]>();
 	const issues = [...document.issues];
 	const read = (id: string) => {
 		if (parsed.has(id)) return parsed.get(id)!;
 		const data = bytes.get(id);
-		if (!data) return null;
-		const file = parseMidiFile(data, { sampleRate: document.sampleRate });
+		if (!data || problems.has(id)) return null;
+		const result = readTimelineInterchangeMidiFile(data, document.sampleRate);
+		if (result.kind === 'unavailable') {
+			problems.set(id, result.reason);
+			return null;
+		}
 		const reference = media.get(id);
-		if (reference) media.set(id, { ...reference, duration: divideRationals(Math.max(1, ...file.tracks.map(track => track.durationFrames ?? 0)), document.sampleRate) });
-		const tracks = midiFileImportTracks(file).map(track => ({ name: track.name, durationFrames: track.durationFrames,
-			data: normalizeMidiClipData({ version: 1, notes: track.notes, interchange: { events: track.events ?? [], tempos: file.tempos, signatures: file.signatures } }) }));
-		parsed.set(id, tracks);
-		return tracks;
+		if (reference) media.set(id, { ...reference, duration: divideRationals(result.durationFrames, document.sampleRate) });
+		parsed.set(id, result.parts);
+		return result.parts;
 	};
 	const tracks = document.tracks.flatMap(track => {
 		const attachment = attachments.get(track.id);
 		if (attachment) {
 			const parts = read(attachment.mediaId);
 			if (!parts) {
-				issues.push(timelineImportIssue(document.format, 'midi-attachment-missing', 'The MIDI attachment is unavailable; an empty MIDI track and offline source are retained without inventing note timing.', 'missing'));
+				if (!problems.has(attachment.mediaId)) issues.push(timelineImportIssue(document.format, 'midi-attachment-missing', 'The MIDI attachment is unavailable; an empty MIDI track and offline source are retained without inventing note timing.', 'missing'));
 				return [track];
 			}
 			return parts.map((part, index) => ({ ...track, id: `${track.id}:${index}`, name: part.name || attachment.name,
@@ -39,7 +40,8 @@ export function expandTimelineInterchangeMidiFiles(document: TimelineInterchange
 		const regular: TimelineInterchangeClip[] = [], lanes = new Map<string, { track: TimelineInterchangeTrack; clips: TimelineInterchangeClip[] }>();
 		for (const clip of track.clips) {
 			const reference = media.get(clip.mediaId);
-			if (track.kind !== 'audio' || clip.midi || clip.midiFileTiming || !reference?.midi && !bytes.has(clip.mediaId)) { regular.push(clip); continue; }
+			if (track.kind !== 'audio' || clip.midi || clip.midiFileTiming
+				|| !reference?.midi && !bytes.has(clip.mediaId) && !problems.has(clip.mediaId)) { regular.push(clip); continue; }
 			const parts = read(clip.mediaId);
 			for (const [index, part] of (parts ?? [null]).entries()) {
 				const key = `${clip.mediaId}:${index}`;
