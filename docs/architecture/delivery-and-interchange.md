@@ -358,6 +358,12 @@ admit at most 10,000 entries and 512 MiB of expanded
 bytes, validate paths and CRCs, and require exactly one ADL. Standalone linked
 media uses the existing desktop folder authority or selected browser companions.
 
+Audacity label import retains the original title alongside the editable
+annotation name. AUP3 and AUP4 export use that original title when the name
+still matches its imported form. Renamed annotations export their current
+names. The compatibility report itemizes other annotation metadata losses.
+Length-prefixed Audacity text preserves an initial U+FEFF in the field value.
+
 DAWproject XML import accepts UTF-8 and BOM-marked UTF-16. Archive paths prefer
 exact matches, with case-insensitive lookup for unique matches. Ambiguous media
 references appear as missing in the import report. Missing, external, and

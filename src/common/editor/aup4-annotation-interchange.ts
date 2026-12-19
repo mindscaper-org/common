@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { addAup4CompatibilityItem } from './aup4-profile.js';
+import { audacityAnnotationExportTitle } from './audacity-annotation-interchange.ts';
 import { projectForRuntimeConsumers } from './project-current-runtime.ts';
 import { isTimelineAnnotationProjectSchema } from './project-schema-version.ts';
 import { timelineMarkerGroupId } from './timeline-marker-groups.ts';
@@ -42,7 +43,7 @@ export function flattenAup4TimelineAnnotations(
 	const selectedIds = new Set(stringArray(recordOrNull(project.selection)?.annotationIds));
 	const labels = retained.map((annotation) => ({
 		id: `aup4-annotation-${annotation.id}`,
-		title: annotation.name,
+		title: audacityAnnotationExportTitle(annotation),
 		startFrame: annotation.timelineStartFrame,
 		endFrame: annotation.timelineEndFrame,
 		color: 'auto',
@@ -111,7 +112,7 @@ function reportLosses(
 		code: 'TIMELINE_ANNOTATION_OPAQUE_EXTENSIONS_OMITTED',
 		severity: 'warning',
 		disposition: 'omitted',
-		message: 'Audacity labels cannot retain Soundscaper timeline annotation opaque extensions.',
+		message: 'Audacity labels omit additional timeline annotation data that has no native label field.',
 		scope: { kind: 'project' },
 		data: { count: opaqueCount },
 	});

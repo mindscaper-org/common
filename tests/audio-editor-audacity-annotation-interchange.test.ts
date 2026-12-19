@@ -8,8 +8,11 @@ import {
 	audacityXmlAttribute,
 	audacityXmlChildren,
 	createAudacityXmlNode,
+	decodeAudacityBinaryXml,
+	encodeAudacityBinaryXml,
 } from '../src/common/editor/audacity-binary-xml.js';
 import { convertLegacyAupToProject } from '../src/common/editor/aup-legacy-conversion.js';
+import { createAup3ProjectDocument } from '../src/common/editor/aup3-profile.ts';
 import { decodeAudacityProjectTree } from '../src/common/editor/aup4-conversion.js';
 import { createAup4ExportPlan } from '../src/common/editor/aup4-export.js';
 import { createAup4ProjectTree } from '../src/common/editor/aup4-profile.js';
@@ -221,6 +224,37 @@ test('AUP4 export adds a distinct projected annotation label track and reports s
 	assert.deepEqual(xmlChildren(tree, 'labeltrack').map((node) => (
 		String(xmlAttribute(node, 'name', ''))
 	)), ['Internal labels', 'Timeline annotations']);
+});
+
+test('AUP3 and AUP4 export preserve original text for unchanged Audacity labels and honor renamed labels', () => {
+	const original = '\uFEFF  Speaker\nchanges\there 🎤  ';
+	const blank = ' \t\n ';
+	let nextId = 0;
+	const imported = createAudacityAnnotationImport([{ name: 'Imported', labels: [
+		{ title: original, startSeconds: 0.25, endSeconds: 0.5 },
+		{ title: '  Old\ttitle  ', startSeconds: 0.625, endSeconds: 0.625 },
+		{ title: blank, startSeconds: 1.25, endSeconds: 1.25 },
+	] }], { sampleRate: 48_000, tempoMap: MUSICAL_ROOT, sequenceId: 'main-sequence', idFactory: prefix => `${prefix}-${++nextId}` });
+	const [unchanged, renamed, whitespaceOnly] = imported.annotations;
+	assert.ok(unchanged && renamed && whitespaceOnly);
+	assert.equal(unchanged.name, 'Speaker changes here 🎤');
+	assert.equal(whitespaceOnly.name, '');
+	const sourceProject = createCurrentAudioEditorProject({ id: 'audacity-label-text', now: NOW, sampleRate: 48_000,
+		timelineAnnotations: [unchanged, { ...renamed, name: 'New title' }, whitespaceOnly,
+			annotation({ id: 'new-label', name: 'Authored here', kind: 'marker', anchor: 'sample', positionFrame: 72_000 })],
+	});
+	const plan = createAup4ExportPlan(sourceProject);
+	const xmlChildren = audacityXmlChildren as unknown as (node: unknown, name: string) => unknown[];
+	const xmlAttribute = audacityXmlAttribute as unknown as (node: unknown, name: string) => unknown;
+	for (const document of [createAup3ProjectDocument(plan.project, new Map()).document, createAup4ProjectTree(plan.project)]) {
+		const { dictionary, document: bytes } = encodeAudacityBinaryXml(document);
+		const { root } = decodeAudacityBinaryXml(dictionary, bytes);
+		const [track] = xmlChildren(root, 'labeltrack');
+		assert.deepEqual(xmlChildren(track, 'label').map(label => [xmlAttribute(label, 'title'), xmlAttribute(label, 't'), xmlAttribute(label, 't1')]),
+			[[original, 0.25, 0.5], ['New title', 0.625, 0.625], [blank, 1.25, 1.25], ['Authored here', 1.5, 1.5]]);
+	}
+	assert.equal(sourceProject.timelineAnnotations[0]?.name, 'Speaker changes here 🎤');
+	assert.ok(plan.compatibilityReport.items.some(({ code }: { code: string }) => code === 'TIMELINE_ANNOTATION_OPAQUE_EXTENSIONS_OMITTED'));
 });
 
 test('AUP4 export projects inherited timeline annotations from exact Soundscaper v1', () => {

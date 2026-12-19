@@ -31,8 +31,9 @@ export function encodeString(value: unknown, charSize: number): Uint8Array<Array
 export function decodeString(bytes: Uint8Array, charSize: number): string {
 	if (bytes.byteLength % charSize !== 0) throw new AudacityBinaryXmlError('Audacity string length is not aligned to its character width.', 'INVALID_STRING');
 	try {
-		if (charSize === 1) return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-		if (charSize === 2) return new TextDecoder('utf-16le', { fatal: true }).decode(bytes);
+		// The document declares the character width separately. A leading U+FEFF belongs to the field value.
+		if (charSize === 1) return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
+		if (charSize === 2) return new TextDecoder('utf-16le', { fatal: true, ignoreBOM: true }).decode(bytes);
 	} catch (error) {
 		throw new AudacityBinaryXmlError('Audacity binary XML contains invalid Unicode.', 'INVALID_STRING', { cause: error });
 	}

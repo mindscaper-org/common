@@ -166,6 +166,14 @@ export function createAudacityAnnotationImport(
 	});
 }
 
+/** Use the native label text while its editable annotation name still matches the import. */
+export function audacityAnnotationExportTitle(annotation: Pick<TimelineAnnotationV11, 'name' | 'opaqueExtensions'>): string {
+	const label = annotation.opaqueExtensions.audacityLabel;
+	if (label && typeof label === 'object' && 'originalTitle' in label && typeof label.originalTitle === 'string'
+		&& canonicalAnnotationName(label.originalTitle) === annotation.name) return label.originalTitle;
+	return annotation.name;
+}
+
 function canonicalAnnotationName(value: string): string {
 	return value.replace(INVALID_ANNOTATION_NAME_TEXT, ' ')
 		.slice(0, AUDIO_EDITOR_TIMELINE_ANNOTATION_LIMITS.maximumNameCodeUnits)

@@ -13,12 +13,13 @@ import {
 	chooseFileAction,
 	chooseNestedCommandAction,
 	collectClientErrors,
+	disableNativeSavePicker,
 	downloadBytes,
 	trackNameText,
 } from './audio-editor-test-helpers.js';
-import { decodeAudacityBinaryXml, encodeAudacityBinaryXml } from '../../src/common/editor/audacity-binary-xml.js';
+import { audacityXmlAttribute, audacityXmlChildren, createAudacityXmlNode, decodeAudacityBinaryXml, encodeAudacityBinaryXml } from '../../src/common/editor/audacity-binary-xml.js';
 import { decodeAudacitySampleBlock } from '../../src/common/editor/audacity-sample-block.js';
-import { validateAup3Database } from '../../src/common/editor/aup3-database.ts';
+import { validateAup3Database, writeAup3Document } from '../../src/common/editor/aup3-database.ts';
 import { AUP3_USER_VERSION } from '../../src/common/editor/aup3-profile.ts';
 import {
 	prepareAudacitySerializedDatabase,
@@ -32,6 +33,58 @@ import { createSoundscaperProject } from '../../src/soundscaper/editor-project.t
 import { createAup3Fixture } from '../aup3-fixture.js';
 
 test.describe('Audacity project worker client workflows', () => {
+	test('exports original imported label text and renamed labels through AUP3 and AUP4', async ({ page }) => {
+		test.setTimeout(60_000);
+		const original = '\uFEFF  Speaker\nchanges\there 🎤  ';
+		const SQL = await initSqlJs();
+		const source = new SQL.Database(await createAup3Fixture({ SQL }));
+		let bytes;
+		try {
+			const { dictionary, document } = readAup4Document(source);
+			const { root } = decodeAudacityBinaryXml(dictionary, document);
+			const labels = [[original, 0.25, 0.5], ['  Old\ttitle  ', 0.625, 0.625]].map(([title, start, end]) => ({
+				kind: 'node', node: createAudacityXmlNode('label', [
+					{ kind: 'attribute', name: 'title', type: 'string', value: title },
+					{ kind: 'attribute', name: 't', type: 'double', value: start },
+					{ kind: 'attribute', name: 't1', type: 'double', value: end },
+				]),
+			}));
+			root.content.push({ kind: 'node', node: createAudacityXmlNode('labeltrack', [], labels) });
+			writeAup3Document(source, encodeAudacityBinaryXml(root), { autosave: false });
+			bytes = Buffer.from(source.export());
+		} finally { source.close(); }
+
+		await disableNativeSavePicker(page);
+		const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
+		const chooser = page.waitForEvent('filechooser');
+		await chooseFileAction(page, editor, 'Open');
+		await (await chooser).setFiles({ name: 'Interview.aup3', mimeType: 'application/x-audacity-project', buffer: bytes });
+		await expect(editor.getByRole('status', { name: /Audacity project opened/ })).toBeVisible();
+		await chooseNestedCommandAction(page, editor, 'Window', ['Markers']);
+		const markers = editor.getByRole('region', { name: 'Markers', exact: true });
+		await expect(markers.getByRole('button', { name: /Speaker changes here/u })).toBeVisible();
+		await markers.getByRole('button', { name: /Old title/u }).press('Enter');
+		const name = markers.getByRole('group', { name: 'Edit marker', exact: true }).getByRole('textbox', { name: 'Name', exact: true });
+		await name.fill('New title');
+		await name.press('Enter');
+		await expect(markers.getByRole('button', { name: /New title/u })).toBeVisible();
+
+		for (const [generation, validate] of [['AUP3', validateAup3Database], ['AUP4', validateAup4Database]]) {
+			const [download] = await Promise.all([
+				page.waitForEvent('download'),
+				chooseNestedCommandAction(page, editor, 'File', ['Export other', `Export ${generation}`]),
+			]);
+			const database = new SQL.Database(prepareAudacitySerializedDatabase(await downloadBytes(download)));
+			try {
+				const root = validate(database).document.root;
+				const [track] = audacityXmlChildren(root, 'labeltrack');
+				expect(audacityXmlChildren(track, 'label').map(label => [
+					audacityXmlAttribute(label, 'title'), audacityXmlAttribute(label, 't'), audacityXmlAttribute(label, 't1'),
+				])).toEqual([[original, 0.25, 0.5], ['New title', 0.625, 0.625]]);
+			} finally { database.close(); }
+		}
+	});
+
 	test('opens streamed AUP4 audio with opaque binary state and exports through the File menu', async ({ page }) => {
 		test.setTimeout(90_000);
 		await installAup4BrowserProbe(page);

@@ -76,6 +76,21 @@ test('Audacity binary XML retains imported name scopes for an exact rewrite', ()
 	assert.deepEqual(encodeAudacityBinaryXml(decoded, { reuseOriginal: true }), { dictionary, document });
 });
 
+for (const [width, encoding] of [[1, 'utf8'], [2, 'utf16le']]) test(`Audacity ${encoding} fields retain a leading U+FEFF within the declared string`, () => {
+	const fields = AUDACITY_BINARY_XML_FIELDS;
+	const title = '\uFEFFSpoken introduction';
+	const dictionary = [fields.CHAR_SIZE, width];
+	for (const [id, name] of ['project', 'title'].entries()) {
+		const bytes = Buffer.from(name, encoding);
+		dictionary.push(fields.NAME, id, 0, bytes.byteLength, 0, ...bytes);
+	}
+	const encoded = Buffer.from(title, encoding);
+	const length = Buffer.alloc(4);
+	length.writeUInt32LE(encoded.byteLength);
+	const document = Uint8Array.of(fields.START_TAG, 0, 0, fields.STRING, 1, 0, ...length, ...encoded, fields.END_TAG, 0, 0);
+	assert.equal(audacityXmlAttribute(decodeAudacityBinaryXml(Uint8Array.from(dictionary), document).root, 'title'), title);
+});
+
 test('Audacity binary XML can reuse the exact imported token streams', () => {
 	const encoded = encodeAudacityBinaryXml(createAudacityXmlNode('project', [
 		{ kind: 'attribute', name: 'rate', type: 'int', value: 48_000 },
