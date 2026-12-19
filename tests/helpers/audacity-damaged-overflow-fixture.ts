@@ -21,6 +21,12 @@ export async function createAudacityDamagedOverflowFixture(missingBlocks?: 'afte
 	return breakOverflowChains(bytes, 1);
 }
 
+export async function createAudacityDamagedNonfiniteFixture(clipFrames: number): Promise<Uint8Array<ArrayBuffer>> {
+	const samples = Array.from({ length: 8192 }, (_, index) => index < clipFrames ? (index % 2 ? -Infinity : Infinity) : 0.25);
+	const bytes = await createAup3Fixture({ tracks: [{ clips: [{ offset: 2, declaredSamples: clipFrames, samples }] }] });
+	return breakOverflowChains(bytes, 1);
+}
+
 /** Two live rows surround an intact middle block whose position must be proved. */
 export async function createAudacityDamagedNeighborsFixture(authoredMiddleLength: boolean): Promise<Uint8Array<ArrayBuffer>> {
 	const bytes = await createAup3Fixture({ SQL, tracks: [{ name: 'Damaged neighbors', clips: [{ offset: 2, blocks: [

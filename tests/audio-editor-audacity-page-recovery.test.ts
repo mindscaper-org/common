@@ -11,7 +11,7 @@ import { estimateProjectRevisionPublication } from '../src/common/editor/project
 import { importSoundscaperAudacityProject } from '../src/soundscaper/editor-audacity-project-import.ts';
 import { createAup3Fixture } from './aup3-fixture.js';
 import { SQL } from './helpers/aup4-database-harness.js';
-import { createAudacityDamagedNeighborsFixture, createAudacityDamagedOverflowFixture } from './helpers/audacity-damaged-overflow-fixture.ts';
+import { createAudacityDamagedNeighborsFixture, createAudacityDamagedNonfiniteFixture, createAudacityDamagedOverflowFixture } from './helpers/audacity-damaged-overflow-fixture.ts';
 
 test('normal Audacity recovery salvages broken overflow prefixes and streams exact silence for their tails', async () => {
 	const damaged = await createAudacityDamagedOverflowFixture();
@@ -35,6 +35,29 @@ test('normal Audacity recovery salvages broken overflow prefixes and streams exa
 		assert.equal(loss?.data.silentFrames, 8192 - firstSilent);
 		assert.ok(recovered.validation.compatibilityReport.items.some(item => item.code === 'RECOVERED_SQLITE_PAGE_AUDIO'));
 		assert.deepEqual(damaged, before);
+	} finally { database.close(); }
+});
+
+for (const clipFrames of [8192, 64]) test(`Audacity recovery does not claim recovered audio when all ${clipFrames} referenced samples are unavailable`, async () => {
+	const bytes = await createAudacityDamagedNonfiniteFixture(clipFrames);
+	const before = bytes.slice();
+	const database = new SQL.Database(bytes);
+	try {
+		const recovered = await recoverAudacityProjectWithPages(database, new Blob([bytes]));
+		const decoded = await decodeAudacityProjectTree(recovered.validation.document.root,
+			() => assert.fail('planning must not read PCM'), { planAudio: true, recover: true });
+		assert.deepEqual([decoded.project.clips[0].timelineStartFrame, decoded.project.clips[0].durationFrames], [96_000, clipFrames]);
+		const plan = decoded.sources[0]!;
+		assert.ok('channelPlans' in plan);
+		let count = 0;
+		for await (const chunk of streamAup4SourceAudio(plan, recovered.readSamples)) {
+			assert.ok(chunk[0]!.every(sample => sample === 0));
+			count += chunk[0]!.length;
+		}
+		assert.equal(count, clipFrames);
+		assert.equal(recovered.validation.compatibilityReport.items.find(item => item.code === 'RECOVERED_AUDIO_SILENCE')?.data.silentFrames, clipFrames);
+		assert.ok(!recovered.validation.compatibilityReport.items.some(item => item.code === 'RECOVERED_SQLITE_PAGE_AUDIO'));
+		assert.deepEqual(bytes, before);
 	} finally { database.close(); }
 });
 

@@ -67,7 +67,7 @@ export async function recoverAudacityProjectWithPages(database: unknown, file: R
 					if (block.readableBytes || needsExtent) verified.set(blockId, inventory);
 				} else if (needsExtent && inventory && existing && inventory.sampleFormat === existing.sampleFormat
 					&& inventory.byteLength === existing.byteLength) {
-					verified.set(blockId, { ...existing, verifiedPageExtent: 'extent' });
+					verified.set(blockId, { ...existing, verifiedPageExtent: { firstFiniteAudioFrame: null } });
 				}
 			}
 			context.progress(++completed / damaged.size, 'recovering');
@@ -108,11 +108,16 @@ function inspectPageBlock(blockId: number, block: AudacityPageSamples): Recovere
 	if (!block.samples.byteLength) return null;
 	const width = block.sampleFormat >>> 16, usableFrames = block.samples.byteLength / width, prefix = block.readableBytes / width;
 	let nonFiniteSamples = 0;
+	let firstFiniteAudioFrame = prefix ? 0 : null;
 	if (block.sampleFormat === 0x0004000f) {
+		firstFiniteAudioFrame = null;
 		const view = new DataView(block.samples.buffer, block.samples.byteOffset, block.readableBytes);
-		for (let offset = 0; offset < block.readableBytes; offset += 4) if (!Number.isFinite(view.getFloat32(offset, true))) nonFiniteSamples++;
+		for (let offset = 0; offset < block.readableBytes; offset += 4) {
+			if (Number.isFinite(view.getFloat32(offset, true))) firstFiniteAudioFrame ??= offset / 4;
+			else nonFiniteSamples++;
+		}
 	}
 	return { blockId, sampleFormat: block.sampleFormat, byteLength: block.samples.byteLength, usableFrames, nonFiniteSamples,
-		verifiedPageExtent: prefix ? 'audio' : 'extent',
+		verifiedPageExtent: { firstFiniteAudioFrame },
 		unreadableRanges: prefix < usableFrames ? [{ start: prefix, end: usableFrames }] : [] };
 }

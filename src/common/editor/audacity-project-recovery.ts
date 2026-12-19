@@ -170,7 +170,8 @@ function recoverDocument(database: unknown,
 						}
 						if (blockId === -count) continue;
 						const recovered = readBlock(blockId);
-						if (recovered?.verifiedPageExtent === 'audio') clipPageBlocks.add(blockId);
+						const firstFiniteAudioFrame = recovered?.verifiedPageExtent?.firstFiniteAudioFrame;
+						if (typeof firstFiniteAudioFrame === 'number' && firstFiniteAudioFrame < count) clipPageBlocks.add(blockId);
 						const missingFrames = recovered ? Math.max(0, count - recovered.usableFrames)
 							+ recovered.unreadableRanges.reduce((sum, range) => sum + Math.max(0, Math.min(count, range.end) - range.start), 0)
 							+ recovered.nonFiniteSamples : count;

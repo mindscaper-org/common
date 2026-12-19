@@ -10,7 +10,7 @@ export interface RecoveredAudacityBlock {
 	readonly sampleFormat: number;
 	readonly byteLength: number;
 	readonly usableFrames: number;
-	readonly verifiedPageExtent?: 'audio' | 'extent';
+	readonly verifiedPageExtent?: Readonly<{ firstFiniteAudioFrame: number | null }>;
 	readonly unreadableRanges: readonly Readonly<{ start: number; end: number }>[];
 	readonly nonFiniteSamples: number;
 }
