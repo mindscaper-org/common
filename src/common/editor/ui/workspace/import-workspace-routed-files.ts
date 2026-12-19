@@ -2,8 +2,7 @@
 
 import { withWebFileLoadLimitContext } from '../../web-file-limit-failure.ts';
 import { partitionWorkspaceFiles } from './workspace-file-routing.js';
-import { planSelectedCueProgram, type SelectedCuePlan, type SelectedCueProgram } from '../../cue-companion-program.ts';
-import { AudioEditorCueImportError } from '../../cue-import.ts';
+import type { SelectedCuePlan, SelectedCueProgram } from '../../cue-companion-program.ts';
 import { isTimelineInterchangeFile } from '../../timeline-interchange-file.ts';
 import { scaleSampleFrame } from '../../timeline-time.ts';
 import { isLegacyAupFile } from '../../controller/shared/app-helpers.ts';
@@ -64,35 +63,39 @@ export function importWorkspaceRoutedFiles({
 		};
 		const available = routed.media.filter(file => !companionMedia.has(file));
 		const cuePlans = new Map<File, SelectedCuePlan>();
-		const cueClaims = new Map<File, number>();
-		if (available.length) for (const file of routed.cues) {
-			const plan = await planSelectedCueProgram(file, available);
+		if (available.length && routed.cues.length) {
+			const { planSelectedCueProgram, sharedCueCompanionError } = await import('../../cue-companion-program.ts');
 			assertCurrent();
-			if ('program' in plan && !plan.program) continue;
-			cuePlans.set(file, plan);
-			for (const companion of plan.companions) {
-				companionMedia.add(companion);
-				cueClaims.set(companion, (cueClaims.get(companion) ?? 0) + 1);
-			}
-		}
-		for (const [file, plan] of cuePlans) {
-			assertCurrent();
-			try {
-				if ('error' in plan) throw plan.error;
-				if (!plan.program) continue;
-				if (plan.companions.some(companion => (cueClaims.get(companion) ?? 0) > 1)) {
-					throw new AudioEditorCueImportError('A selected audio file belongs to more than one CUE programme.', 'CUE_COMPANION_AMBIGUOUS');
+			const cueClaims = new Map<File, number>();
+			for (const file of routed.cues) {
+				const plan = await planSelectedCueProgram(file, available);
+				assertCurrent();
+				if ('program' in plan && !plan.program) continue;
+				cuePlans.set(file, plan);
+				for (const companion of plan.companions) {
+					companionMedia.add(companion);
+					cueClaims.set(companion, (cueClaims.get(companion) ?? 0) + 1);
 				}
-				const placement = session === outgoing ? importOptions : rebaseImportPlacement(importOptions, outgoingRate, controller.project?.sampleRate);
-				const program = typeof placement.timelineStartFrame === 'number'
-					? { ...plan.program, timelineStartFrame: placement.timelineStartFrame } : plan.program;
-				const result = await requestCueImport(file, program);
+			}
+			for (const [file, plan] of cuePlans) {
 				assertCurrent();
-				if (result === null || importWasCancelled(result)) return 0;
-			} catch (error) {
-				assertCurrent();
-				if (isExpectedWorkspaceCancellation(error)) throw error;
-				failures.push(error);
+				try {
+					if ('error' in plan) throw plan.error;
+					if (!plan.program) continue;
+					if (plan.companions.some(companion => (cueClaims.get(companion) ?? 0) > 1)) {
+						throw sharedCueCompanionError();
+					}
+					const placement = session === outgoing ? importOptions : rebaseImportPlacement(importOptions, outgoingRate, controller.project?.sampleRate);
+					const program = typeof placement.timelineStartFrame === 'number'
+						? { ...plan.program, timelineStartFrame: placement.timelineStartFrame } : plan.program;
+					const result = await requestCueImport(file, program);
+					assertCurrent();
+					if (result === null || importWasCancelled(result)) return 0;
+				} catch (error) {
+					assertCurrent();
+					if (isExpectedWorkspaceCancellation(error)) throw error;
+					failures.push(error);
+				}
 			}
 		}
 		const looseMedia = routed.media.filter(file => !companionMedia.has(file));

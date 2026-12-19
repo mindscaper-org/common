@@ -8,11 +8,7 @@ import { resolveRuntimeProjectProjection } from '../../../runtime-clip-projectio
 import type { HoldTempoMap } from '../../../timeline-time.ts';
 import { claimImportBusyState } from '../../shared/import-busy-state.ts';
 import { raceAbortableRead } from '../../../../foundation/abort-race.ts';
-import {
-	parseAudioEditorCueSheet,
-	type CueImportDestination,
-} from '../../../cue-import.ts';
-import { prepareCueAnnotations } from '../../../cue-annotation-commands.ts';
+import type { CueImportDestination } from '../../../cue-import.ts';
 import { parseAudioEditorLabels, serializeAudioEditorLabels, timedLabelTextDropsBlankLines } from '../../../label-io.js';
 import { AUDIO_EDITOR_LABEL_MAX_INPUT_BYTES } from '../../../label-input-limits.ts';
 import {
@@ -209,7 +205,10 @@ export function createLabelService(dependencies: LabelServiceDependencies): Read
 		dependencies.publish();
 		setLocalizedStatus(dependencies.setStatus, dependencies.copy, "labelsImporting");
 		try {
-			const data = await raceAbortableRead(() => readLabelFile(file), ownership.task.signal);
+			const [data, { parseAudioEditorCueSheet }, { prepareCueAnnotations }] = await Promise.all([
+				raceAbortableRead(() => readLabelFile(file), ownership.task.signal),
+				import('../../../cue-import.ts'), import('../../../cue-annotation-commands.ts'),
+			]);
 			assertOwnership(ownership);
 			const parsed = parseAudioEditorCueSheet(data, {
 				sampleRate: openProject ? normalizeProjectSampleRate(undefined) : ownership.project.sampleRate, legacyTextEncoding: 'windows-1252',
