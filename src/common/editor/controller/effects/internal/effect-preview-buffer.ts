@@ -43,3 +43,14 @@ export async function bufferForAudition(
 	const converted = resampleChannelsWindowedSinc(channels, sampleRate, playbackRate, frames);
 	return await bufferFromChannels(converted, playbackRate, context, copy);
 }
+
+export function playbackBufferAllowance(buffer: AudioBuffer): number {
+	return 4 * buffer.length * buffer.numberOfChannels * Float32Array.BYTES_PER_ELEMENT;
+}
+
+export function startableBufferSource(context: AudioContext, buffer: AudioBuffer, destination: AudioNode): AudioBufferSourceNode {
+	const source = context.createBufferSource();
+	source.buffer = buffer;
+	source.connect(destination);
+	return source;
+}

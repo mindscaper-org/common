@@ -9,10 +9,9 @@ import { autoTuneSelectionContext } from '../../../first-party-effects/auto-tune
 import type { PhaseCorrectionPreviewReport } from '../../../first-party-effects/phase-correction/preview-contract.ts';
 import { levelMatchEqPreview, type MatchEqPreviewReport } from '../../../first-party-effects/match-eq/preview-contract.ts';
 import { sourceClickRemovalContext } from './source-click-removal-context.ts';
-import { bufferForAudition, tryNativeAuditionBuffer, type AuditionConversion } from './effect-preview-buffer.ts';
+import type { AuditionConversion } from './effect-preview-buffer.ts';
 import type { EngineParametricEqPreview } from '../../../engine/public-api.ts';
-import { createBufferedEqPreview } from './buffered-eq-preview.ts';
-import { bufferedEqSelectionKey, renderBufferedEqAudition, type BufferedEqTarget } from './buffered-eq-audition-render.ts';
+import type { BufferedEqTarget } from './buffered-eq-audition-render.ts';
 
 export interface SelectionEffectPreviewRuntime {
 	readonly effectPreviewProject?: () => PreviewGeometryProject;
@@ -22,6 +21,7 @@ export interface SelectionEffectPreviewRuntime {
 }
 
 type RuntimeValue = SelectionEffectPreviewRuntime[string];
+type PreviewBuffers = typeof import('./effect-preview-buffer.ts');
 type CreateConvertedEqPreview = typeof import('./converted-eq-preview.ts')['createConvertedEqPreview'];
 type BufferedEqAudition = { context: AudioContext; conversion?: AuditionConversion };
 
@@ -167,6 +167,12 @@ export function createSelectionEffectPreviewService(runtime: SelectionEffectPrev
 		setLocalizedStatus(setStatus, copy, (copy.audacityPreviewProcessing ? "audacityPreviewProcessing" : "audacityProcessing"));
 		publishDocumentSnapshot();
 		try {
+			const [buffers, eq] = await Promise.all([
+				import('./effect-preview-buffer.ts'),
+				type === 'eq' ? Promise.all([import('./buffered-eq-preview.ts'), import('./buffered-eq-audition-render.ts')]) : null,
+			]);
+			requireCurrentPreview();
+			const [eqPlayback, eqAudition] = eq ?? [];
 			const fullChannelSets = resolveFromFullSelection
 				? await renderTargetChannels(fullTargets, renderDryTrackRange, requireCurrentPreview)
 				: null;
@@ -192,7 +198,7 @@ export function createSelectionEffectPreviewService(runtime: SelectionEffectPrev
 				(fullChannelSets ?? previewChannelSets).flat(),
 			);
 			let bufferedEq: BufferedEqAudition | null = null;
-			if (type === 'eq') {
+			if (eqAudition) {
 				const livePreview = await previewEqualizer(
 					mixNyquistPreviewChannels(targets.map(({ offsetFrames }, index) => (
 						alignPreviewChannels(previewChannelSets[index], offsetFrames, previewFrameCount)
@@ -201,9 +207,10 @@ export function createSelectionEffectPreviewService(runtime: SelectionEffectPrev
 					sampleRate,
 					requireCurrentPreview,
 					runtime,
+					buffers,
 					(initial, context, dryBuffer, createConverted) => {
-						if (!params.bands.length || estimatedPeakBytes + playbackBufferAllowance(dryBuffer) > AUDACITY_EFFECT_PEAK_MEMORY_LIMIT_BYTES) return null;
-						const project = getProject(), selectionKey = bufferedEqSelectionKey(fullTargets);
+						if (!params.bands.length || estimatedPeakBytes + buffers.playbackBufferAllowance(dryBuffer) > AUDACITY_EFFECT_PEAK_MEMORY_LIMIT_BYTES) return null;
+						const project = getProject(), selectionKey = eqAudition.bufferedEqSelectionKey(fullTargets);
 						const input = targets.map(({ preview, offsetFrames }, index): BufferedEqTarget => ({
 							channels: previewChannelSets[index], offset: offsetFrames,
 							readBeforeChannels: preview.startFrame > 0 ? signal => renderDryTrackRange(preview.track.id,
@@ -212,12 +219,12 @@ export function createSelectionEffectPreviewService(runtime: SelectionEffectPrev
 						const owner: ReturnType<CreateConvertedEqPreview> = createConverted({
 							context, dryBuffer, initial, params, destination: engine.getPlaybackDestination(),
 							isCurrent: () => state.audacityPreviewSource === owner && state.audacityEffectType === type
-								&& context.state !== 'closed' && project === getProject() && selectionKey === bufferedEqSelectionKey(audacityEffectTargets()),
+								&& context.state !== 'closed' && project === getProject() && selectionKey === eqAudition.bufferedEqSelectionKey(audacityEffectTargets()),
 							prepareLive: next => engine.createParametricEqPreview(dryBuffer, next, { effectId: 'selection-preview-eq' }),
 							renderBand: async (current, bandId, signal) => {
-								const channels = await renderBufferedEqAudition({ targets: input, worker: runSelectionEffectWorker,
+								const channels = await eqAudition.renderBufferedEqAudition({ targets: input, worker: runSelectionEffectWorker,
 									bandId, params: current, sampleRate, frames: previewFrameCount, signal });
-								return bufferForAudition({ playbackRate: dryBuffer.sampleRate }, channels, sampleRate, context, runtime, () => signal.throwIfAborted());
+								return buffers.bufferForAudition({ playbackRate: dryBuffer.sampleRate }, channels, sampleRate, context, runtime, () => signal.throwIfAborted());
 							},
 							cancelPreview: () => { if (state.audacityPreviewSource === owner) cancelAudacityEffectPreview(); },
 							publish: publishDocumentSnapshot,
@@ -335,8 +342,8 @@ export function createSelectionEffectPreviewService(runtime: SelectionEffectPrev
 			const context = bufferedEq?.context ?? await engine.getAudioContext({ resume: true });
 			await context.resume?.();
 			requireCurrentPreview();
-			const native = bufferedEq?.conversion ?? await tryNativeAuditionBuffer(mixedChannels, sampleRate, context, runtime);
-			const buffer = await bufferForAudition(native, mixedChannels, sampleRate, context, runtime, requireCurrentPreview);
+			const native = bufferedEq?.conversion ?? await buffers.tryNativeAuditionBuffer(mixedChannels, sampleRate, context, runtime);
+			const buffer = await buffers.bufferForAudition(native, mixedChannels, sampleRate, context, runtime, requireCurrentPreview);
 			requireCurrentPreview();
 			const staleEqParams = (value: unknown) => JSON.stringify(value) !== bufferedEqParams;
 			if (bufferedEqParams !== null && (state.audacityEffectType !== type || staleEqParams(currentAudacityEffectParams()))) {
@@ -344,22 +351,23 @@ export function createSelectionEffectPreviewService(runtime: SelectionEffectPrev
 				return false;
 			}
 			const destination = engine.getPlaybackDestination();
-			const retainAudition = bufferedEq && params.bands.length
-				&& estimatedPeakBytes + playbackBufferAllowance(buffer) <= AUDACITY_EFFECT_PEAK_MEMORY_LIMIT_BYTES;
-			const selectionKey = retainAudition ? bufferedEqSelectionKey(fullTargets) : null;
-			const project = retainAudition ? getProject() : null;
-			const source: RuntimeValue = retainAudition ? createBufferedEqPreview({
+			const audition = bufferedEq && eqPlayback && eqAudition && params.bands.length
+				&& estimatedPeakBytes + buffers.playbackBufferAllowance(buffer) <= AUDACITY_EFFECT_PEAK_MEMORY_LIMIT_BYTES
+				? { playback: eqPlayback, renderer: eqAudition } : null;
+			const selectionKey = audition?.renderer.bufferedEqSelectionKey(fullTargets);
+			const project = audition ? getProject() : null;
+			const source: RuntimeValue = audition ? audition.playback.createBufferedEqPreview({
 				context, destination, fullBuffer: buffer, bandIds: new Set(params.bands.map((band: { id: string }) => band.id)),
 				isCurrent: () => state.audacityPreviewSource === source && state.audacityEffectType === type
-					&& project === getProject() && selectionKey === bufferedEqSelectionKey(audacityEffectTargets()),
+					&& project === getProject() && selectionKey === audition.renderer.bufferedEqSelectionKey(audacityEffectTargets()),
 				renderBand: async (bandId, signal) => {
-					const channels = await renderBufferedEqAudition({ targets: auditionTargets, worker: runSelectionEffectWorker,
+					const channels = await audition.renderer.renderBufferedEqAudition({ targets: auditionTargets, worker: runSelectionEffectWorker,
 						bandId, params, sampleRate, frames: resultFrameCount, signal });
 					return buffer.sampleRate === sampleRate ? runtime.bufferFromChannels(channels, sampleRate, context, copy)
-						: bufferForAudition({ playbackRate: buffer.sampleRate }, channels, sampleRate, context, runtime, () => signal.throwIfAborted());
+						: buffers.bufferForAudition({ playbackRate: buffer.sampleRate }, channels, sampleRate, context, runtime, () => signal.throwIfAborted());
 				},
 				publish: publishDocumentSnapshot,
-			}) : startableBufferSource(context, buffer, destination);
+			}) : buffers.startableBufferSource(context, buffer, destination);
 			if (bufferedEqParams !== null) Object.assign(source, { configure: (next: unknown) => {
 				if (state.audacityPreviewSource === source && staleEqParams(next)) cancelAudacityEffectPreview();
 			} });
@@ -453,6 +461,7 @@ async function previewEqualizer(
 	sampleRate: number,
 	requireCurrent: (source?: RuntimeValue) => void,
 	runtime: SelectionEffectPreviewRuntime,
+	buffers: PreviewBuffers,
 	prepareConverted: (initial: EngineParametricEqPreview, context: AudioContext, buffer: AudioBuffer,
 		createConverted: CreateConvertedEqPreview) => ReturnType<CreateConvertedEqPreview> | null,
 ): Promise<boolean | BufferedEqAudition> {
@@ -461,7 +470,7 @@ async function previewEqualizer(
 	const context = await engine.getAudioContext({ resume: true });
 	requireCurrent();
 	if (typeof engine.createParametricEqPreview !== 'function') return { context };
-	const native = await tryNativeAuditionBuffer(channels, sampleRate, context, runtime);
+	const native = await buffers.tryNativeAuditionBuffer(channels, sampleRate, context, runtime);
 	const conversion = 'playbackRate' in native ? native : null;
 	requireCurrent();
 	const converted = conversion ? await import('./converted-eq-preview.ts') : null;
@@ -472,7 +481,7 @@ async function previewEqualizer(
 			return { context, conversion };
 		}
 	}
-	const buffer = await bufferForAudition(native, channels, sampleRate, context, runtime, requireCurrent);
+	const buffer = await buffers.bufferForAudition(native, channels, sampleRate, context, runtime, requireCurrent);
 	requireCurrent();
 	const live = await engine.createParametricEqPreview(buffer, params, {
 		effectId: 'selection-preview-eq',
@@ -518,10 +527,6 @@ async function previewEqualizer(
 	return true;
 }
 
-function playbackBufferAllowance(buffer: AudioBuffer): number {
-	return 4 * buffer.length * buffer.numberOfChannels * Float32Array.BYTES_PER_ELEMENT;
-}
-
 function attachPreviewSource(source: RuntimeValue, runtime: SelectionEffectPreviewRuntime): void {
 	const { copy, publishDocumentSnapshot, setStatus, state } = runtime;
 	source.onended = () => {
@@ -531,13 +536,6 @@ function attachPreviewSource(source: RuntimeValue, runtime: SelectionEffectPrevi
 		setLocalizedStatus(setStatus, copy, (copy.audacityPreviewComplete ? "audacityPreviewComplete" : "ready"), undefined, 'success');
 		publishDocumentSnapshot();
 	};
-}
-
-function startableBufferSource(context: AudioContext, buffer: AudioBuffer, destination: AudioNode): AudioBufferSourceNode {
-	const source = context.createBufferSource();
-	source.buffer = buffer;
-	source.connect(destination);
-	return source;
 }
 
 function stopStaleSource(source: RuntimeValue): void {
