@@ -6,6 +6,7 @@ import { desktopReadCapabilityIdFor } from '../../../../desktop-read-capability-
 import { decodeBomMarkedUtf16 } from '../../../../bom-marked-text.ts';
 import { SESX_XML_MAXIMUM_BYTES } from '../../../../sesx-format.ts';
 import { SES_BINARY_MAXIMUM_BYTES } from '../../../../ses-format.ts';
+import { annotateFormatFileFailure } from '../../../../format-file-parser-failure.ts';
 import { parseSesDocument } from '../../../../ses-import.ts';
 import { buildSesProject } from '../../../../ses-import-project.ts';
 import { sesxAudioReferences, parseSesxDocument, type SesxAudioReference } from '../../../../sesx-import.ts';
@@ -34,7 +35,7 @@ export interface SesxOpenResult extends Readonly<Record<string, unknown>> {
 	readonly report: unknown;
 }
 
-/** Desktop Audition XML or legacy binary open with scoped media access and staged PCM. */
+/** Audition session open with scoped desktop media access and staged PCM. */
 export function createSesxService(runtime: NativeProjectServiceRuntime, helpers: SesxServiceHelpers) {
 	return Object.freeze({ openSesx });
 
@@ -44,16 +45,10 @@ export function createSesxService(runtime: NativeProjectServiceRuntime, helpers:
 		}
 		const legacy = /\.ses$/iu.test(file.name);
 		const files = runtime.fileService;
-		if (!files.isDesktop) throw new Error(`Adobe Audition ${legacy ? 'SES' : 'SESX'} import requires the desktop app.`);
-		const sessionReadId = desktopReadCapabilityIdFor(file);
-		if (!sessionReadId) throw new Error(`Open the ${legacy ? 'SES' : 'SESX'} session through desktop File > Open to grant media access.`);
+		const sessionReadId = files.isDesktop ? desktopReadCapabilityIdFor(file) : null;
+		if (files.isDesktop && !sessionReadId) throw new Error(`Open the ${legacy ? 'SES' : 'SESX'} session through desktop File > Open to grant media access.`);
 		try {
-			const resolveMedia = files.resolveSesxMedia;
-			const chooseFolder = files.chooseSesxMediaFolder;
-			const withRead = files.withReadDescriptors;
-			if (!resolveMedia || !chooseFolder || !withRead || !files.releaseSesxSession) {
-				throw new Error('Desktop SESX media access is unavailable.');
-			}
+			const desktopMedia = sessionReadId ? requireDesktopMedia(files, sessionReadId) : null;
 			if (runtime.editingBlocked(true)) return undefined;
 			const operation = helpers.beginProjectTask('native-project-open');
 			const signal = operation.task.signal;
@@ -69,13 +64,18 @@ export function createSesxService(runtime: NativeProjectServiceRuntime, helpers:
 				const ses = legacy ? parseSesDocument(new Uint8Array(await file.arrayBuffer()), { maximumBytes }) : null;
 				const document = ses?.document ?? parseSesxDocument(await readSesxText(file), { maximumBytes });
 				assertReady();
+				if (!desktopMedia && document.tracks.some(track => track.clips.some(clip => !clip.offline))) {
+					throw annotateFormatFileFailure(new Error('Open this Audition session in the desktop app to find its referenced audio.'),
+						'sesx', 'EXTERNAL_MEDIA_REQUIRED');
+				}
 				const references = sesxAudioReferences(document);
 				const media = new Map<string, SesxDecodedMediaInfo | null>();
 				const resolutionIssues = new Map<string, 'ambiguous' | 'scan-limited'>();
 				const stagedSourceIds = new Map<string, string>();
 				const sourceProvenance = new Map<string, SourceProvenanceV1>();
 				let progress = 0;
-				await resolveReferences(sessionReadId, references, resolveMedia, chooseFolder, assertReady,
+				const withRead = desktopMedia?.withRead;
+				if (desktopMedia && withRead) await resolveReferences(desktopMedia.sessionReadId, references, desktopMedia.resolveMedia, desktopMedia.chooseFolder, assertReady,
 					async (reference, descriptor, index) => {
 					await readResolvedSessionMedia(files, descriptor, assertReady, () => withRead([descriptor], { signal }, async (blobs) => {
 						const blob = blobs[0];
@@ -177,9 +177,17 @@ export function createSesxService(runtime: NativeProjectServiceRuntime, helpers:
 				operation.task.finish();
 			}
 		} finally {
-			await files.releaseSesxSession?.(sessionReadId);
+			if (sessionReadId) await files.releaseSesxSession?.(sessionReadId);
 		}
 	}
+}
+
+function requireDesktopMedia(files: NativeProjectFileService, sessionReadId: string) {
+	const { resolveSesxMedia: resolveMedia, chooseSesxMediaFolder: chooseFolder, withReadDescriptors: withRead } = files;
+	if (!resolveMedia || !chooseFolder || !withRead || !files.releaseSesxSession) {
+		throw new Error('Desktop SESX media access is unavailable.');
+	}
+	return { sessionReadId, resolveMedia, chooseFolder, withRead };
 }
 
 async function readSesxText(file: NativeProjectFile): Promise<string> {

@@ -34,7 +34,6 @@ async function routeWorkspaceProjectFile(
 	file: File,
 	openScape: (file: File) => unknown,
 	openLegacyAup?: (file: File) => unknown,
-	desktopSesx = false,
 	openCueFile?: (file: File, prepareProject: OpenLabelProject) => unknown,
 ): Promise<unknown> {
 	// The file picker and drop target mount before the initial project exists.
@@ -48,10 +47,6 @@ async function routeWorkspaceProjectFile(
 	if (/\.dawproject$/iu.test(file.name)) return controller.actions.project.openDawproject(file);
 	if (/\.sesx?$/iu.test(file.name)) {
 		const format = /\.ses$/iu.test(file.name) ? 'SES' : 'SESX';
-		if (!desktopSesx) {
-			const error = new Error(`Adobe Audition ${format} import requires the desktop app.`);
-			throw format === 'SESX' ? annotateFormatFileFailure(error, 'sesx', 'DESKTOP_REQUIRED') : error;
-		}
 		if (!controller.actions.project.openSesx) {
 			const error = new Error(`Adobe Audition ${format} import is unavailable.`);
 			throw format === 'SESX' ? annotateFormatFileFailure(error, 'sesx', 'UNAVAILABLE') : error;

@@ -40,7 +40,7 @@ test('actual DAWproject XML/archive, Scape layout and SESX capability failures r
 	assertLocalized(await failure(() => readScapeArchiveEnvelope([])), 'scape', 'scapeArchive');
 	const unavailable = () => { throw new Error('must not execute desktop import'); };
 	const controller = { ready: Promise.resolve(), actions: { project: { openDawproject: unavailable, openAudacityProject: unavailable } } };
-	assertLocalized(await failure(() => openWorkspaceProjectFile(controller, new File(['<sesx/>'], 'session.sesx'), unavailable)), 'sesx', 'sesxDesktopRequired');
+	assertLocalized(await failure(() => openWorkspaceProjectFile(controller, new File(['<sesx/>'], 'session.sesx'), unavailable)), 'sesx', 'sesxUnavailable');
 });
 
 test('actual binary and legacy Audacity admission keeps typed codes and localizes direct and import-summary feedback', async () => {

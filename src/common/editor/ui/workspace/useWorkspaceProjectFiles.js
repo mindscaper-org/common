@@ -16,15 +16,15 @@ export function useWorkspaceProjectFiles({ controller, fileService, requestScape
 		if (result && typeof result === 'object' && result.cancelled !== true) await fileService.scapeFiles?.remember(file, true);
 		return result;
 	}, [controller, fileService, requestScapeOpenDecision]);
-	const openProjectFile = useCallback((file, desktopSesx = false) => openWorkspaceProjectFile(
+	const openProjectFile = useCallback(file => openWorkspaceProjectFile(
 		controller, file, openScapeProjectFile, legacyProjectSelection.choose,
-		desktopSesx, (cueFile, prepareProject) => requestCueImport(cueFile, currentProjectSession(), prepareProject)), [controller, currentProjectSession, legacyProjectSelection, openScapeProjectFile, requestCueImport]);
+		(cueFile, prepareProject) => requestCueImport(cueFile, currentProjectSession(), prepareProject)), [controller, currentProjectSession, legacyProjectSelection, openScapeProjectFile, requestCueImport]);
 	const admitFileChoice = useWorkspaceFileAdmission(controller);
 	const openChosenProjectFile = useCallback(async file => { await admitFileChoice(); return openProjectFile(file); }, [admitFileChoice, openProjectFile]);
 	const openDesktopProjectDescriptor = useCallback((descriptor, admit, recoverOnly = false) => withDesktopProjectReadDescriptor(
 		fileService,
 		descriptor,
-		{ openMaterialized: (file) => openProjectFile(file, true), openScape: (file) => openScapeProjectFile(file, { recoverOnly }) },
+		{ openMaterialized: openProjectFile, openScape: (file) => openScapeProjectFile(file, { recoverOnly }) },
 		admit,
 	), [fileService, openProjectFile, openScapeProjectFile]);
 	const openScapeReference = useCallback(async (id) => {

@@ -17,7 +17,7 @@ test('desktop File Open waits for readiness before dispatching a legacy SES sess
 		openAudacityProject: unexpected, openDawproject: unexpected,
 		openSesx: (input: File) => { assert.equal(input, file); calls.push('ses'); return 'opened'; },
 	} } };
-	const opening = openWorkspaceProjectFile(controller, file, unexpected, unexpected, true);
+	const opening = openWorkspaceProjectFile(controller, file, unexpected);
 	await Promise.resolve();
 	assert.deepEqual(calls, []);
 	ready.resolve();
@@ -26,21 +26,23 @@ test('desktop File Open waits for readiness before dispatching a legacy SES sess
 	assert.deepEqual(partitionWorkspaceFiles([file]).projects, [file]);
 });
 
-test('browser SES routes reject without creating or importing into a project', async () => {
-	const unexpected = () => assert.fail('browser SES rejection must preserve the open project');
+test('browser File Open advertises SES and dispatches to the session importer', async () => {
+	const file = new File(['COOLNESS'], 'Legacy.ses');
+	const unexpected = () => assert.fail('the legacy session must use its own project import');
 	const controller = { ready: Promise.resolve(), actions: { project: {
-		openAudacityProject: unexpected, openDawproject: unexpected, openSesx: unexpected,
+		openAudacityProject: unexpected, openDawproject: unexpected,
+		openSesx: (input: File) => { assert.equal(input, file); return 'opened'; },
 		create: unexpected, importFiles: unexpected,
 	} } };
-	await assert.rejects(openWorkspaceProjectFile(controller, new File(['COOLNESS'], 'Legacy.ses'), unexpected), /SES.*desktop/iu);
-	assert.ok(!WORKSPACE_OPEN_FILE_ACCEPT.split(',').includes('.ses'));
+	assert.equal(await openWorkspaceProjectFile(controller, file, unexpected), 'opened');
+	assert.ok(WORKSPACE_OPEN_FILE_ACCEPT.split(',').includes('.ses'));
 });
 
 test('an unavailable desktop SES importer reports the session format', async () => {
 	const unexpected = () => assert.fail('legacy SES must not use another importer');
 	await assert.rejects(openWorkspaceProjectFile({ ready: Promise.resolve(), actions: { project: {
 		openAudacityProject: unexpected, openDawproject: unexpected,
-	} } }, new File(['COOLNESS'], 'Legacy.ses'), unexpected, unexpected, true), /SES.*unavailable/iu);
+	} } }, new File(['COOLNESS'], 'Legacy.ses'), unexpected), /SES.*unavailable/iu);
 });
 
 test('an oversized SES descriptor is rejected before binary materialization and retires both grants', async () => {

@@ -2,7 +2,7 @@
 export const FORMAT_FILE_FAILURE_COPY = Object.freeze({
 	dawprojectArchive: 'The DAWproject archive is damaged, incomplete, or unsupported. Choose a complete .dawproject file.',
 	dawprojectXml: 'The DAWproject XML is invalid or unsupported. Export the project again from its original application.',
-	sesxDesktopRequired: 'Adobe Audition SESX import requires the desktop app.',
+	sesxExternalMediaRequired: 'Open this Audition session in the desktop app to find its referenced audio.',
 	sesxUnavailable: 'Adobe Audition SESX import is unavailable in this build.',
 	scapeReimport: 'This Scape archive uses an older format. Re-import its source media to create a current project.',
 	scapeArchive: 'The Scape project archive is damaged, incomplete, or unsupported. Choose a complete .sscape or .fscape file.',

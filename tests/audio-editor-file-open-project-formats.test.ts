@@ -13,12 +13,11 @@ import {
 } from '../src/common/editor/ui/workspace/workspace-file-routing.js';
 import { deferred } from './helpers/async-test-control.ts';
 
-test('the ordinary project picker advertises legacy and current Audacity projects alongside Scape and DAWproject', () => {
+test('the ordinary project picker advertises Audacity and Audition sessions alongside Scape and DAWproject', () => {
 	const accepted = new Set(WORKSPACE_PROJECT_FILE_ACCEPT.split(','));
-	for (const extension of [...ACCEPTED_PROJECT_FILE_EXTENSIONS, '.aup', '.aup3', '.aup4', '.dawproject']) {
+	for (const extension of [...ACCEPTED_PROJECT_FILE_EXTENSIONS, '.aup', '.aup3', '.aup4', '.dawproject', '.ses', '.sesx']) {
 		assert.ok(accepted.has(extension), `File > Open must allow ${extension} files`);
 	}
-	assert.ok(!accepted.has('.sesx'), 'the browser project picker must not offer desktop SESX import');
 });
 
 test('File Open also offers every file type offered by File Import', () => {
@@ -26,7 +25,6 @@ test('File Open also offers every file type offered by File Import', () => {
 	for (const token of [...WORKSPACE_PROJECT_FILE_ACCEPT.split(','), ...WORKSPACE_IMPORT_FILE_ACCEPT.split(',')]) {
 		assert.ok(accepted.has(token), `File > Open must allow ${token}`);
 	}
-	assert.ok(!accepted.has('.sesx'), 'the browser project picker must not offer desktop SESX import');
 });
 
 test('File Import offers AUP3 and AUP4 and routes the selected files as projects', () => {
@@ -38,7 +36,7 @@ test('File Import offers AUP3 and AUP4 and routes the selected files as projects
 	assert.deepEqual(partitionWorkspaceFiles(files), { projects: files, media: [], labels: [], cues: [] });
 });
 
-test('desktop File > Open dispatches SESX after startup; the browser route rejects it', async () => {
+test('File > Open dispatches SESX only after startup', async () => {
 	const file = new File(['<sesx/>'], 'session.SESX');
 	const ready = deferred<void>();
 	const calls: string[] = [];
@@ -51,13 +49,12 @@ test('desktop File > Open dispatches SESX after startup; the browser route rejec
 			openSesx: (input: File) => { assert.equal(input, file); calls.push('sesx'); return 'opened-sesx'; },
 		} },
 	};
-	const opening = openWorkspaceProjectFile(controller, file, unexpected, unexpected, true);
+	const opening = openWorkspaceProjectFile(controller, file, unexpected);
 	await Promise.resolve();
 	assert.deepEqual(calls, []);
 	ready.resolve();
 	assert.equal(await opening, 'opened-sesx');
 	assert.deepEqual(calls, ['sesx']);
-	await assert.rejects(openWorkspaceProjectFile(controller, file, unexpected), /desktop/i);
 });
 
 test('legacy dropped AUP projects stay grouped with AU and AUF blocks for batch import', () => {

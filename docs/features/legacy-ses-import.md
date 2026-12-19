@@ -1,6 +1,8 @@
 # Legacy Cool Edit / Audition SES import
 
-The desktop edition accepts `.ses` through File → Open. The binary reader
+File → Open accepts `.ses` in both editions. The browser opens sessions
+without audio that needs locating, including SESX clips saved offline. Use the
+desktop edition for sessions whose clips need external audio. The binary reader
 normalizes recognized `COOLNESS` sessions into the existing Audition import
 model. Audio staging, bounded media decoding, missing-media search, project
 activation, rollback and renderer-scoped read capabilities use the same path

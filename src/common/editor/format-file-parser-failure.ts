@@ -41,7 +41,7 @@ export function annotateFormatFileFailure<Failure>(error: Failure,
 function reasonKey(family: FormatFileFailureFamily, reason: string): keyof typeof FORMAT_FILE_FAILURE_COPY {
 	switch (family) {
 		case 'dawproject': return reason === 'XML' ? 'dawprojectXml' : 'dawprojectArchive';
-		case 'sesx': return reason === 'DESKTOP_REQUIRED' ? 'sesxDesktopRequired' : 'sesxUnavailable';
+		case 'sesx': return reason === 'EXTERNAL_MEDIA_REQUIRED' ? 'sesxExternalMediaRequired' : 'sesxUnavailable';
 		case 'scape': return reason === 'REIMPORT_REQUIRED' ? 'scapeReimport' : 'scapeArchive';
 		case 'cue': return cueReasons[reason] ?? 'cueInvalid';
 		case 'legacy-aup': return legacyReasons[reason] ?? (reason.endsWith('_LIMIT') || reason.endsWith('_TOO_LARGE') ? 'legacyLimit' : 'legacyRead');

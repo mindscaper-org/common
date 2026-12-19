@@ -102,7 +102,7 @@ test('File Open creates a new project before opening labels or CUE sheets', asyn
 				},
 				labels: { importFile: async (input, options) => { assert.equal(input, file); await options.openProject(); calls.push('labels'); } },
 			},
-		}, file, unexpected, undefined, false, async (input, prepare) => { assert.equal(input, file); await prepare(); calls.push('cue'); });
+		}, file, unexpected, undefined, async (input, prepare) => { assert.equal(input, file); await prepare(); calls.push('cue'); });
 		assert.deepEqual(calls, ['create', expected]);
 	}
 });
