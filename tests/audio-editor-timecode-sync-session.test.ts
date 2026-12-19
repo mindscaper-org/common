@@ -122,6 +122,23 @@ test('invalid settings and incompatible receive state never acquire devices; adm
 	await f.session.dispose();
 });
 
+test('unused invalid LTC lanes retain the last valid position without blocking MTC', async () => {
+	const f = fixture();
+	const lanes = { inputChannel: 3, outputChannel: 5 };
+	const rejected = { inputChannel: NaN, outputChannel: 32 };
+	try {
+		await f.session.configure({ ...DEFAULT_TIMECODE_SYNC_SETTINGS, ...lanes });
+		await f.session.configure({ ...DEFAULT_TIMECODE_SYNC_SETTINGS, ...rejected, sendMtc: true, midiOutput: 'out' });
+		assert.equal(f.session.getSnapshot().active, true);
+		assert.equal(f.session.getSnapshot().settings.inputChannel, lanes.inputChannel);
+		assert.equal(f.session.getSnapshot().settings.outputChannel, lanes.outputChannel);
+		assert.equal(f.midi.length, 1);
+		await assert.rejects(f.session.configure({ ...DEFAULT_TIMECODE_SYNC_SETTINGS, ...rejected, receive: 'ltc' }), /Invalid timecode/u);
+		await assert.rejects(f.session.configure({ ...DEFAULT_TIMECODE_SYNC_SETTINGS, ...rejected, sendLtc: true }), /Invalid timecode/u);
+		assert.equal(f.session.getSnapshot().active, true);
+	} finally { await f.session.dispose(); }
+});
+
 test('MTC receive locates without autoplay, chases moving timecode with offset, and pauses on signal loss', async () => {
 	const f = fixture();
 	await f.session.configure({ ...DEFAULT_TIMECODE_SYNC_SETTINGS, receive: 'mtc', midiInput: 'in', offsetSeconds: 3600 });

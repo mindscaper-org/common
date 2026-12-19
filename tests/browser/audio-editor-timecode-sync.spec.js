@@ -96,6 +96,29 @@ test('MTC input locates, chases quarter frames, and pauses on signal loss', asyn
 	await dialog.getByRole('button', { name: 'Disable synchronization' }).click();
 });
 
+test('unused LTC channel edits do not prevent an explicit MTC connection', async ({ page }) => {
+	await installMidi(page);
+	const editor = await bootEditor(page, '/embed/en/');
+	await importFiles(editor, [audio]);
+	const dialog = await openSync(page, editor);
+	const receive = dialog.getByLabel('Receive timecode', { exact: true });
+	await receive.selectOption('ltc');
+	await dialog.getByLabel('LTC input channel', { exact: true }).fill('');
+	await receive.selectOption('off');
+	const sendLtc = dialog.getByRole('checkbox', { name: 'Send LTC', exact: true });
+	await sendLtc.check();
+	await dialog.getByLabel('LTC output channel', { exact: true }).fill('33');
+	await sendLtc.uncheck();
+	await expect(dialog.getByLabel('LTC output channel', { exact: true })).toHaveCount(0);
+	await dialog.getByRole('checkbox', { name: 'Send MTC', exact: true }).check();
+	await dialog.getByRole('button', { name: 'Connect MIDI devices' }).click();
+	await dialog.getByLabel('MTC MIDI output', { exact: true }).selectOption('tc-out');
+	await dialog.getByRole('button', { name: 'Apply synchronization' }).click();
+	await expect(dialog.getByRole('status')).toHaveText('Sending timecode with playback.');
+	await expect(dialog.getByRole('alert')).toHaveCount(0);
+	expect(await page.evaluate(() => globalThis.__timecode.probe.messages[0]?.bytes)).toEqual([240, 127, 127, 1, 1, 32, 0, 0, 0, 247]);
+});
+
 test('MTC receives a one-shot locate while the selected send port opens', async ({ page }) => {
 	await installMidi(page, { holdOutput: true });
 	const editor = await bootEditor(page, '/embed/en/');

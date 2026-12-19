@@ -36,6 +36,10 @@ interface ReceivedTimecode {
 	readonly timestamp: number;
 }
 
+function validLtcChannel(channel: number): boolean {
+	return Number.isInteger(channel) && channel >= 0 && channel < 32;
+}
+
 /** Own one opt-in sync session; permissions, timers and asynchronous chase share a generation. */
 export function createTimecodeSyncSession(d: Dependencies) {
 	const now = d.now ?? (() => performance.now());
@@ -91,13 +95,16 @@ export function createTimecodeSyncSession(d: Dependencies) {
 		const position = d.read();
 		return position.projectId === ownedProjectId && !position.blocked && !position.receiveBlocked;
 	}
-	async function configure(settings: TimecodeSyncSettings, retainError = false): Promise<void> {
+	async function configure(requestedSettings: TimecodeSyncSettings, retainError = false): Promise<void> {
 		if (disposed) return;
+		const settings = { ...requestedSettings };
+		if (settings.receive !== 'ltc' && !validLtcChannel(settings.inputChannel)) settings.inputChannel = snapshot.settings.inputChannel;
+		if (!settings.sendLtc && !validLtcChannel(settings.outputChannel)) settings.outputChannel = snapshot.settings.outputChannel;
 		if (!TIMECODE_RATES.includes(settings.rate) || !Number.isFinite(settings.offsetSeconds) || Math.abs(settings.offsetSeconds) > 86400
-			|| ![settings.inputChannel, settings.outputChannel].every(channel => Number.isInteger(channel) && channel >= 0 && channel < 32)
+			|| ![settings.inputChannel, settings.outputChannel].every(validLtcChannel)
 			|| !['off', 'mtc', 'ltc'].includes(settings.receive)) throw new RangeError('Invalid timecode synchronization settings.');
 		const ownGeneration = ++generation;
-		publish({ settings: Object.freeze({ ...settings }), active: false, locked: false, ...(retainError ? {} : { error: '' }) });
+		publish({ settings: Object.freeze(settings), active: false, locked: false, ...(retainError ? {} : { error: '' }) });
 		let releasePreparation: (() => Promise<void>) | undefined;
 		try {
 			releasePreparation = settings.sendLtc || settings.receive === 'ltc' ? d.io.prepare?.(settings) : undefined;
