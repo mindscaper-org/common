@@ -13,6 +13,11 @@ export interface TimelineInterchangeAutomation {
 	readonly unit?: 'linear' | 'decibel' | 'normalized';
 	readonly points: readonly InterchangeAutomationPoint[];
 }
+export interface TimelineInterchangeOutputPortMap {
+	readonly sourceChannels: number;
+	/** Null identifies the programme master. Channel indices are destination-indexed. */
+	readonly assignments: readonly Readonly<{ target: string | null; channelMap: readonly number[] }>[];
+}
 export interface TimelineInterchangeStrip {
 	readonly opaqueExtensions?: Readonly<Record<string, unknown>>;
 	readonly gain?: number;
@@ -22,8 +27,7 @@ export interface TimelineInterchangeStrip {
 	readonly effects?: readonly Readonly<Record<string, unknown>>[];
 	readonly automation?: readonly TimelineInterchangeAutomation[];
 	readonly output?: string | null;
-	/** Exact destination-indexed audio port patch and its declared source width. */
-	readonly outputPortMap?: Readonly<{ sourceChannels: number; channelMap: readonly number[]; inputOnlyTarget?: string | null }>;
+	readonly outputPortMap?: TimelineInterchangeOutputPortMap;
 	readonly sends?: readonly Readonly<{ id: string; target: string; level: number; enabled: boolean; position: 'pre-fader' | 'post-fader' }>[];
 }
 

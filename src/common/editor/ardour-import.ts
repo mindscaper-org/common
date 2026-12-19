@@ -60,7 +60,7 @@ export function parseArdourDocument(text: string): TimelineInterchangeDocument {
 			if (hasMonitorProcessing) omit('monitor-processing-omitted', 'Monitor processing is not imported.');
 			continue;
 		}
-		const { mainMuteBus, ...mix } = ardourMixStrip(route, root, time, sampleRate, issues, outputPorts);
+		const { mainMuteBus, ...mix } = ardourMixStrip(route, time, sampleRate, issues, outputPorts);
 		if (mainMuteBus) buses.push(mainMuteBus);
 		if (ardourRouteHasFlag(route, 'MasterOut')) { master = mix; continue; }
 		if (route.attributes['default-type'] === 'midi') {

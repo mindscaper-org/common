@@ -39,7 +39,7 @@ export function ardourRegionEnvelope(region: XmlElement, time: ArdourSessionTime
 	return result;
 }
 
-export function ardourMixStrip(route: XmlElement, root: XmlElement, time: ArdourSessionTime, sampleRate: number,
+export function ardourMixStrip(route: XmlElement, time: ArdourSessionTime, sampleRate: number,
 	issues: TimelineInterchangeDocument['issues'][number][], outputPorts: ReturnType<typeof indexArdourOutputPorts>): ArdourMixStrip {
 	const automation: TimelineInterchangeAutomation[] = [], effects: Readonly<Record<string, unknown>>[] = [], sends: NonNullable<TimelineInterchangeStrip['sends']>[number][] = [];
 	const routeId = ardourRouteId(route) ?? '';
@@ -130,17 +130,19 @@ export function ardourMixStrip(route: XmlElement, root: XmlElement, time: Ardour
 	const connections = outputs.flatMap(io => [...walkXml(io)].filter(node => node.name === 'Connection').map(node => node.attributes.other ?? '').filter(Boolean));
 	const destinations = new Set(connections.map(connection => connection.split('/')[0]!));
 	let output: string | null | undefined = outputs.length > 0 && connections.length === 0 ? null : undefined;
-	let outputPortMap: TimelineInterchangeStrip['outputPortMap'];
+	let outputPortMap = outputPorts.readOutputPortMap(route);
 	if (destinations.size === 1) {
 		const name = [...destinations][0]!;
-		const targets = childElements(childElement(root, 'Routes') ?? root, 'Route').filter(node => (node.attributes.name ?? '') === name);
+		const targets = outputPorts.routesNamed(name);
 		const target = targets.at(-1);
 		if (target) {
 			if (!ardourRouteHasFlag(target, 'MasterOut')) output = ardourRouteId(target);
-			if (targets.length === 1) outputPortMap = outputPorts.readOutputPortMap(route, target);
+			if (targets.length !== 1) outputPortMap = undefined;
 		} else if (!name.startsWith('system:')) issues.push(timelineImportIssue('ardour', 'output-routing-converted', 'An external output is routed to the main output.', 'converted'));
-	} else if (destinations.size > 1) issues.push(timelineImportIssue('ardour', 'output-fanout-converted', 'Several output destinations are replaced by main output.', 'converted'));
-	else if (output === null) outputPortMap = outputPorts.readInputOnlyOutputPortMap(route);
+	} else if (destinations.size > 1 && (!outputPortMap || outputPortMap.assignments.length < 2)) {
+		outputPortMap = undefined;
+		issues.push(timelineImportIssue('ardour', 'output-fanout-converted', 'Several output destinations are replaced by main output.', 'converted'));
+	}
 	const strip = { gain: [...stripGains.values()].reduce((gain, factor) => gain * factor.gain, legacyGain),
 		pan: panBypassed ? 0 : control(pannable ?? route, 'pan-azimuth', oldPanners.length === 1 ? finite(oldPanners[0]!.attributes.x ?? '.5') : .5) * 2 - 1,
 		mute: nativeMute || routeInactive,

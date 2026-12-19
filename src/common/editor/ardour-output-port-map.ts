@@ -2,11 +2,17 @@
 
 import { ardourRouteHasFlag } from './ardour-route-flags.ts';
 import { childElement, childElements, type XmlElement } from './dawproject-xml.ts';
-import type { TimelineInterchangeStrip } from './timeline-interchange-types.ts';
+import type { TimelineInterchangeOutputPortMap } from './timeline-interchange-types.ts';
 
 interface InputPort {
 	readonly route: XmlElement;
 	readonly port: XmlElement;
+}
+
+interface TargetPatch {
+	readonly target: string | null;
+	readonly channelMap: number[];
+	readonly inputIndex: ReadonlyMap<XmlElement, number>;
 }
 
 export function ardourRouteId(route: XmlElement): string | undefined {
@@ -19,9 +25,26 @@ export function indexArdourOutputPorts(routes: readonly XmlElement[], playlists:
 	const inputsBySource = new Map<string, InputPort[]>();
 	const outputNames = new Set<string>();
 	const repeatedOutputNames = new Set<string>();
+	const routesByName = new Map<string, XmlElement[]>();
+	const targetInputs = new Map<XmlElement, Readonly<{ target: string | null; index: ReadonlyMap<XmlElement, number> }>>();
 	const playlistRouteIds = new Set(playlists.map(playlist => playlist.attributes['orig-track-id']).filter(Boolean));
 	const playlistNames = new Set(playlists.map(playlist => playlist.attributes.name).filter(Boolean));
-	for (const route of routes) for (const io of childElements(route, 'IO')) {
+	for (const route of routes) {
+		const routeName = route.attributes.name ?? '';
+		const named = routesByName.get(routeName) ?? [];
+		named.push(route);
+		routesByName.set(routeName, named);
+		const id = ardourRouteId(route);
+		const master = ardourRouteHasFlag(route, 'MasterOut');
+		const isTrack = route.attributes['default-type'] === 'midi' || route.attributes['audio-playlist']
+			|| route.attributes['diskstream-id'] || childElement(route, 'Diskstream') || (id && playlistRouteIds.has(id)) || playlistNames.has(routeName);
+		const inputs = id && !ardourRouteHasFlag(route, 'MonitorOut') && (master || !isTrack) ? namedAudioPorts(route, 'Input') : undefined;
+		if (id && inputs) targetInputs.set(route, { target: master ? null : id, index: new Map(inputs.map((port, index) => [port, index])) });
+		for (const io of childElements(route, 'IO')) indexIO(route, io);
+	}
+	return { readOutputPortMap, routesNamed: (name: string): readonly XmlElement[] => routesByName.get(name) ?? [] };
+
+	function indexIO(route: XmlElement, io: XmlElement): void {
 		for (const port of childElements(io, 'Port')) {
 			const name = port.attributes.name;
 			if (io.attributes.direction === 'Input') {
@@ -40,41 +63,32 @@ export function indexArdourOutputPorts(routes: readonly XmlElement[], playlists:
 			}
 		}
 	}
-	return { readOutputPortMap, readInputOnlyOutputPortMap };
 
-	function readInputOnlyOutputPortMap(source: XmlElement): TimelineInterchangeStrip['outputPortMap'] {
+	function readOutputPortMap(source: XmlElement): TimelineInterchangeOutputPortMap | undefined {
 		const outputs = namedAudioPorts(source, 'Output');
-		if (!outputs) return undefined;
-		const targets = new Set(outputs.flatMap(port => (inputsBySource.get(port.attributes.name!) ?? []).map(input => input.route)));
-		const [target] = targets;
-		const targetId = target && ardourRouteId(target);
-		if (!target || !targetId || targets.size !== 1) return undefined;
-		const patch = readOutputPortMap(source, target);
-		return patch && { ...patch, inputOnlyTarget: ardourRouteHasFlag(target, 'MasterOut') ? null : targetId };
-	}
-
-	function readOutputPortMap(source: XmlElement, target: XmlElement): TimelineInterchangeStrip['outputPortMap'] {
-		const targetId = ardourRouteId(target);
-		if (!targetId || source === target || ardourRouteHasFlag(target, 'MonitorOut')) return undefined;
-		if (!ardourRouteHasFlag(target, 'MasterOut') && (target.attributes['default-type'] === 'midi'
-			|| target.attributes['audio-playlist'] || target.attributes['diskstream-id'] || childElement(target, 'Diskstream')
-			|| playlistRouteIds.has(targetId) || playlistNames.has(target.attributes.name))) return undefined;
-		const outputs = namedAudioPorts(source, 'Output'), inputs = namedAudioPorts(target, 'Input');
-		if (!outputs || !inputs) return undefined;
-		const inputIndex = new Map(inputs.map((port, index) => [port, index]));
-		const channelMap = inputs.map(() => -1);
+		if (!outputs || ardourRouteHasFlag(source, 'MasterOut')) return undefined;
+		const patches = new Map<XmlElement, TargetPatch>();
 		for (const [sourceChannel, port] of outputs.entries()) {
 			const name = port.attributes.name!;
 			if (repeatedOutputNames.has(name) || port.children.some(child => child.name !== 'Connection')) return undefined;
 			const inputPorts = [...port.children.map(child => inputsByName.get(child.attributes.other ?? '')), ...(inputsBySource.get(name) ?? [])];
 			for (const input of inputPorts) {
-				if (!input || input.route !== target || !inputsByName.get(input.port.attributes.name ?? '')) return undefined;
-				const destinationChannel = inputIndex.get(input.port);
-				if (destinationChannel === undefined || (channelMap[destinationChannel] !== -1 && channelMap[destinationChannel] !== sourceChannel)) return undefined;
-				channelMap[destinationChannel] = sourceChannel;
+				if (!input || input.route === source || !inputsByName.get(input.port.attributes.name ?? '')) return undefined;
+				let patch = patches.get(input.route);
+				if (!patch) {
+					const target = targetInputs.get(input.route);
+					if (!target) return undefined;
+					patch = { target: target.target, channelMap: new Array<number>(target.index.size).fill(-1), inputIndex: target.index };
+					patches.set(input.route, patch);
+				}
+				const destinationChannel = patch.inputIndex.get(input.port);
+				if (destinationChannel === undefined || (patch.channelMap[destinationChannel] !== -1 && patch.channelMap[destinationChannel] !== sourceChannel)) return undefined;
+				patch.channelMap[destinationChannel] = sourceChannel;
 			}
 		}
-		return channelMap.some(channel => channel >= 0) ? { sourceChannels: outputs.length, channelMap } : undefined;
+		const assignments = [...patches.values()].map(({ target, channelMap }) => ({ target, channelMap }));
+		if (!assignments.length || new Set(assignments.map(assignment => assignment.target)).size !== assignments.length) return undefined;
+		return { sourceChannels: outputs.length, assignments };
 	}
 }
 
