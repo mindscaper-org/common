@@ -222,6 +222,11 @@ test('CUE parsing and staging stay behind file import admission', () => {
 	]) assert.equal(chunkGroupForModulePath(`${EDITOR_DIRECTORY}${path}`), 'editor-import-admission', path);
 });
 
+test('converted EQ audition loads with optional effect execution', () => {
+	const path = 'controller/effects/internal/converted-eq-preview.ts';
+	assert.equal(chunkGroupForModulePath(`${EDITOR_DIRECTORY}${path}`), 'editor-optional-execution');
+});
+
 test('only a wholly type-only import clause is absent from the eager graph', () => {
 	assert.equal(importsOnlyTypes('{ type LazyShape, type LazyOptions as Options }'), true);
 	assert.equal(importsOnlyTypes('LazyRuntime, { type LazyShape }'), false);
