@@ -13,6 +13,7 @@ export const AUP4_BINARY_XML_VERSION = '2.0.0';
 export const AUP4_AUDACITY_VERSION = '4.0.0';
 export const AUP4_SAMPLE_FORMAT_FLOAT32 = 0x0004000f;
 export const AUP4_MAX_BLOCK_SAMPLES = 262_144;
+export const AUP4_EDITOR_TRACK_GAIN_LIMIT = 4;
 export const AUP4_HISTORY_DEPTH = 10;
 export const AUP4_UPSTREAM_COMMIT = '4c177d436e48c1d20f231eada44035593cb26292';
 
@@ -58,6 +59,13 @@ export function positiveRate(value) {
 
 export function finite(value, fallback) { const number = Number(value); return Number.isFinite(number) ? number : fallback; }
 export function finiteInRange(value, minimum, maximum, fallback) { const number = Number(value); return Number.isFinite(number) && number >= minimum && number <= maximum ? number : fallback; }
+/** Restore an imported fader while the track is empty and its editing value is unchanged. */
+export function aup4TrackGainForExport(track) {
+	const importedGain = track.opaqueExtensions?.aup4EmptyTrackGain;
+	if (track.clipIds?.length === 0 && track.gain === AUP4_EDITOR_TRACK_GAIN_LIMIT && typeof importedGain === 'number'
+		&& importedGain > AUP4_EDITOR_TRACK_GAIN_LIMIT && Number.isFinite(Math.fround(importedGain))) return importedGain;
+	return finiteInRange(track.gain, 0, AUP4_EDITOR_TRACK_GAIN_LIMIT, 1);
+}
 export function optionalFiniteInRange(value, minimum, maximum) { const number = Number(value); return value != null && value !== '' && Number.isFinite(number) && number >= minimum && number <= maximum ? number : null; }
 export function integerInRange(value, minimum, maximum, fallback) { const number = Number(value); return Number.isSafeInteger(number) && number >= minimum && number <= maximum ? number : fallback; }
 export function nonNegativeInteger(value, fallback) { const number = Number(value); return Number.isSafeInteger(number) && number >= 0 ? number : fallback; }

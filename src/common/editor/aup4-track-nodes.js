@@ -26,6 +26,7 @@ import {
 import {
 	AUP4_MAX_BLOCK_SAMPLES,
 	AUP4_SAMPLE_FORMAT_FLOAT32,
+	aup4TrackGainForExport,
 	colorIndex,
 	displayType,
 	finite,
@@ -78,7 +79,7 @@ export function createWaveTrackNode(project, track, channel, channelBlocks, proj
 		attribute('mute', 'bool', Boolean(track.mute)),
 		attribute('solo', 'bool', Boolean(track.solo)),
 		attribute('rate', 'double', trackRate, -1),
-		attribute('gain', 'double', finiteInRange(track.gain, 0, 4, 1), -1),
+		attribute('gain', 'double', aup4TrackGainForExport(track), -1),
 		attribute('pan', 'double', finiteInRange(track.pan, -1, 1, 0), -1),
 		attribute('sampleformat', 'long', AUP4_SAMPLE_FORMAT_FLOAT32),
 	], opaqueTrack?.content);

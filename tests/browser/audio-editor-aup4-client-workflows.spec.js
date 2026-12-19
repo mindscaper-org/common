@@ -12,12 +12,13 @@ import {
 	bootEditor,
 	chooseFileAction,
 	chooseNestedCommandAction,
+	closeAup4CompatibilityReport,
 	collectClientErrors,
 	disableNativeSavePicker,
 	downloadBytes,
 	trackNameText,
 } from './audio-editor-test-helpers.js';
-import { audacityXmlAttribute, audacityXmlChildren, createAudacityXmlNode, decodeAudacityBinaryXml, encodeAudacityBinaryXml } from '../../src/common/editor/audacity-binary-xml.js';
+import { audacityXmlAttribute, audacityXmlAttributes, audacityXmlChildren, createAudacityXmlNode, decodeAudacityBinaryXml, encodeAudacityBinaryXml } from '../../src/common/editor/audacity-binary-xml.js';
 import { decodeAudacitySampleBlock } from '../../src/common/editor/audacity-sample-block.js';
 import { validateAup3Database, writeAup3Document } from '../../src/common/editor/aup3-database.ts';
 import { AUP3_USER_VERSION } from '../../src/common/editor/aup3-profile.ts';
@@ -81,6 +82,45 @@ test.describe('Audacity project worker client workflows', () => {
 				expect(audacityXmlChildren(track, 'label').map(label => [
 					audacityXmlAttribute(label, 'title'), audacityXmlAttribute(label, 't'), audacityXmlAttribute(label, 't1'),
 				])).toEqual([[original, 0.25, 0.5], ['New title', 0.625, 0.625]]);
+			} finally { database.close(); }
+		}
+	});
+
+	test('opens an empty Audacity track with a high fader and re-exports its gain in both formats', async ({ page }) => {
+		test.setTimeout(60_000);
+		const samples = [0.25, -0.5, 0.75];
+		const SQL = await initSqlJs();
+		const bytes = await createAup3Fixture({ SQL, tracks: [
+			{ name: 'Playable audio', samples }, { name: 'Empty with high fader', gain: 5 },
+		] });
+		await disableNativeSavePicker(page);
+		const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
+		const chooser = page.waitForEvent('filechooser');
+		await chooseFileAction(page, editor, 'Open');
+		await (await chooser).setFiles({ name: 'Empty fader.aup3', mimeType: 'application/x-audacity-project', buffer: Buffer.from(bytes) });
+		await expect(editor.getByRole('status', { name: /Audacity project opened/ })).toBeVisible();
+		await expect(trackNameText(editor)).toHaveText(['Playable audio', 'Empty with high fader']);
+		await editor.getByRole('region', { name: 'AUP3 Compatibility Report', exact: true })
+			.getByRole('button', { name: 'View report', exact: true }).click();
+		const report = page.getByRole('dialog', { name: 'AUP3 Compatibility Report', exact: true });
+		await expect(report.getByText('Track fader gain converted', { exact: true })).toBeVisible();
+		await closeAup4CompatibilityReport(report);
+
+		for (const [generation, validate] of [['AUP3', validateAup3Database], ['AUP4', validateAup4Database]]) {
+			const [download] = await Promise.all([
+				page.waitForEvent('download'),
+				chooseNestedCommandAction(page, editor, 'File', ['Export other', `Export ${generation}`]),
+			]);
+			const database = new SQL.Database(prepareAudacitySerializedDatabase(await downloadBytes(download)));
+			try {
+				const validation = validate(database);
+				const [playable, empty] = audacityXmlChildren(validation.document.root, 'wavetrack');
+				expect(audacityXmlAttributes(playable, 'gain').at(-1)?.value).toBe(1);
+				expect(audacityXmlAttributes(empty, 'gain').at(-1)?.value).toBe(5);
+				expect(audacityXmlChildren(empty, 'waveclip')).toHaveLength(0);
+				expect(validation.references.distinctSampleBlockCount).toBe(1);
+				const [[format, pcm]] = database.exec('SELECT sampleformat, samples FROM sampleblocks')[0].values;
+				expect(decodeAudacitySampleBlock(pcm, format)).toEqual(Float32Array.from(samples));
 			} finally { database.close(); }
 		}
 	});

@@ -12,6 +12,7 @@ import {
 } from './aup4-profile.js';
 import { readAup4ClipTiming } from './aup4-clip-timing.ts';
 import { readAup4ClipFades } from './aup4-clip-fades.ts';
+import { AUP4_EDITOR_TRACK_GAIN_LIMIT } from './aup4-profile-values.js';
 import { aup4GroupId } from './aup4-group-id.ts';
 import { sanitizeAup4ProjectRoot } from './aup4-sanitization.js';
 import { createAudacityEditingProject } from './audacity-recovery-document-budget.ts';
@@ -137,11 +138,9 @@ export async function decodeAudacityProjectTree(root, loadBlock, options = {}) {
 		const clipIds = [];
 		const requestedGain = finite(lastAttribute(group[0], 'gain', 1), 1);
 		const importedGain = requestedGain >= 0 ? requestedGain : 1;
-		if (importedGain > 64) throw conversionError('Audacity fader gain exceeds the supported combined track and clip gain range.', 'UNSUPPORTED_TRACK_GAIN');
-		const clipGain = importedGain > 4 ? importedGain / 4 : 1;
-		if (clipGain !== 1 && group.some((node) => audacityXmlChildren(audacityXmlChildren(node, 'effects')[0], 'effect').length)) {
-			throw conversionError('Audacity fader gain above the native fader range cannot be retained with a realtime rack.', 'UNSUPPORTED_TRACK_GAIN');
-		}
+		const trackGain = Math.min(AUP4_EDITOR_TRACK_GAIN_LIMIT, importedGain);
+		const clipGain = importedGain > trackGain ? importedGain / trackGain : 1;
+		const requiresRackGain = clipGain !== 1 && group.some((node) => audacityXmlChildren(audacityXmlChildren(node, 'effects')[0], 'effect').length);
 		const trackRate = positiveRate(audacityXmlAttribute(group[0], 'rate', projectRate));
 		const firstSequence = audacityXmlChildren(audacityXmlChildren(group[0], 'waveclip')[0], 'sequence')[0];
 		const sourceSampleFormat = sampleFormatName(audacityXmlAttribute(
@@ -197,6 +196,8 @@ export async function decodeAudacityProjectTree(root, loadBlock, options = {}) {
 				sourceDurationFrames, timelineStartFrame, durationFrames,
 			} = readAup4ClipTiming(clipNode, frameCount, trackRate, projectRate, importedTempoBpm);
 			if (sourceDurationFrames <= 0 || durationFrames <= 0) continue;
+			if (importedGain > 64) throw conversionError('Audacity fader gain exceeds the supported combined track and clip gain range.', 'UNSUPPORTED_TRACK_GAIN');
+			if (requiresRackGain) throw conversionError('Audacity fader gain above the native fader range cannot be retained with a realtime rack.', 'UNSUPPORTED_TRACK_GAIN');
 			if (whollyBeforeZero) warn(state, `Audio ${String(audacityXmlAttribute(clipNode, 'name', `Audio ${clipIndex + 1}`))} lies before time zero and is retained in Project Bin instead of the timeline.`);
 			const sourceId = reusedSource?.id || idFactory('source');
 			const clipId = idFactory('clip');
@@ -278,13 +279,15 @@ export async function decodeAudacityProjectTree(root, loadBlock, options = {}) {
 			trackIndex,
 			name: String(audacityXmlAttribute(group[0], 'name', `Track ${trackIndex + 1}`)),
 		}, idFactory, (active) => { effectsActive = active; });
+		const retainEmptyTrackGain = clipGain !== 1 && clipIds.length === 0;
 		if (clipGain !== 1) {
-			if (!clipIds.length) throw conversionError('Audacity fader gain above the native fader range requires playable clips to retain its gain.', 'UNSUPPORTED_TRACK_GAIN');
-			warn(state, `Track ${trackIndex + 1} fader gain above the native range is retained in clip gain.`);
+			warn(state, retainEmptyTrackGain ? `Track ${trackIndex + 1} retains its original empty-track fader in project metadata.`
+				: `Track ${trackIndex + 1} fader gain above the native range is retained in clip gain.`);
 			addAup4CompatibilityItem(compatibilityReport, {
 				code: 'TRACK_FADER_GAIN_CONVERTED', severity: 'warning', disposition: 'converted',
-				scope: { kind: 'track', trackId, trackIndex }, data: { authoredGain: importedGain, trackGain: 4, clipGain },
-				message: 'Track gain above the native fader range is preserved by combining track and clip gains.',
+				scope: { kind: 'track', trackId, trackIndex }, data: { authoredGain: importedGain, trackGain, ...(retainEmptyTrackGain ? {} : { clipGain }) },
+				message: retainEmptyTrackGain ? 'The empty track uses the editor fader limit. Its original fader is retained in project metadata.'
+					: 'Track gain above the native fader range is preserved by combining track and clip gains.',
 			});
 		}
 		for (let channel = 1; channel < group.length; channel += 1) {
@@ -301,7 +304,7 @@ export async function decodeAudacityProjectTree(root, loadBlock, options = {}) {
 			id: trackId,
 			name: String(audacityXmlAttribute(group[0], 'name', `Track ${trackIndex + 1}`)),
 			color: trackColor(audacityXmlAttribute(group[0], 'colorindex', 0)),
-			gain: Math.min(4, importedGain),
+			gain: trackGain,
 			pan: finiteInRange(audacityXmlAttribute(group[0], 'pan', 0), -1, 1, 0),
 			mute: Boolean(audacityXmlAttribute(group[0], 'mute', false)),
 			solo: Boolean(audacityXmlAttribute(group[0], 'solo', false)),
@@ -317,6 +320,7 @@ export async function decodeAudacityProjectTree(root, loadBlock, options = {}) {
 			),
 			height: Math.max(40, Math.round(positive(audacityXmlAttribute(group[0], 'height', 160), 160))),
 			opaqueExtensions: {
+				...(retainEmptyTrackGain ? { aup4EmptyTrackGain: importedGain } : {}),
 				aup4WaveTracks: group.map(opaqueWaveTrackNode),
 				aup4TrackColor: {
 					value: integerInRange(audacityXmlAttribute(group[0], 'colorindex', 0), 0, 0x7fff_ffff, 0),

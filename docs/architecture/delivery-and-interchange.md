@@ -364,6 +364,12 @@ still matches its imported form. Renamed annotations export their current
 names. The compatibility report itemizes other annotation metadata losses.
 Length-prefixed Audacity text preserves an initial U+FEFF in the field value.
 
+An empty Audacity track can import with a fader above the editor limit. The
+compatibility report identifies the capped editing value and the project
+retains the original native gain. AUP3 and AUP4 export restore representable
+native values while the track is empty and its fader stays at the imported
+editing value.
+
 DAWproject XML import accepts UTF-8 and BOM-marked UTF-16. Archive paths prefer
 exact matches, with case-insensitive lookup for unique matches. Ambiguous media
 references appear as missing in the import report. Missing, external, and
