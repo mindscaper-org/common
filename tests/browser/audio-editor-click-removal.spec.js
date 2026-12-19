@@ -2,9 +2,9 @@
 
 import { expect, test, createWavFixture, readFile } from './audio-editor-test-fixtures.js';
 import {
-	addRackEffect, bootEditor, chooseCommandAction, chooseNestedCommandAction,
+	addRackEffect, bootEditor, chooseCommandAction, chooseNestedCommandAction, clipByName,
 	closeDialog, closeEffectsPanel, collectClientErrors,
-	disableNativeSavePicker, importFiles, openEffectsForTrack, openExportDialog,
+	disableNativeSavePicker, importFiles, openEffectsForTrack, openExportDialog, openSourceMonitor,
 	registerAudioEditorHooks, waitForEditor,
 } from './audio-editor-test-helpers.js';
 import { chooseExportFormat } from './helpers/export-format-selection.js';
@@ -83,6 +83,44 @@ test.describe('Click Removal', () => {
 		const redone = await exportAudio(page, editor);
 		expect(redone.peak).toBeCloseTo(repaired.peak, 4);
 		expect(errors).toEqual([]);
+	});
+
+	test('previews and repairs clicks in a short Source Editor selection', async ({ page }) => {
+		await page.addInitScript(() => {
+			const start = AudioBufferSourceNode.prototype.start;
+			AudioBufferSourceNode.prototype.start = function (...args) {
+				if (this.buffer && this.context instanceof AudioContext) {
+					window.shortClickAudition = {
+						duration: this.buffer.duration,
+						peak: this.buffer.getChannelData(0).reduce((max, value) => Math.max(max, Math.abs(value)), 0),
+					};
+				}
+				return Reflect.apply(start, this, args);
+			};
+		});
+		const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
+		const recording = clickedTone();
+		await importFiles(editor, [recording]);
+		const monitor = await openSourceMonitor(page, editor, clipByName(editor, recording.name));
+		const waveform = monitor.getByRole('region', { name: 'Source waveform', exact: true });
+		const bounds = await waveform.boundingBox();
+		expect(bounds).not.toBeNull();
+		await page.mouse.move(bounds.x + bounds.width * .39, bounds.y + 80);
+		await page.mouse.down();
+		await page.mouse.move(bounds.x + bounds.width * .445, bounds.y + 80, { steps: 4 });
+		await page.mouse.up();
+		await chooseNestedCommandAction(page, editor, 'Effect', ['Noise removal and repair', 'Click Removal']);
+		const effect = page.getByRole('dialog', { name: 'Apply effect', exact: true });
+		await effect.getByRole('button', { name: 'Preview', exact: true }).click();
+		await expect.poll(() => page.evaluate(() => window.shortClickAudition?.duration ?? 0)).toBeCloseTo(.0275, 2);
+		const audition = await page.evaluate(() => window.shortClickAudition);
+		expect(audition.peak).toBeGreaterThan(.005);
+		expect(audition.peak).toBeLessThan(.05);
+		await effect.getByRole('button', { name: 'Apply to selection', exact: true }).click();
+		await expect(effect).toBeHidden();
+		const repaired = await exportAudio(page, editor);
+		expect(repaired.peak).toBeLessThan(.05);
+		expect(repaired.duration).toBeCloseTo(.5, 3);
 	});
 
 	test('closing changed controls leaves the original audio untouched', async ({ page }) => {
