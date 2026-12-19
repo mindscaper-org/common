@@ -47,11 +47,17 @@ export default function NyquistGetEffectsDialog({ copy, onClose }) {
 
 	const filtered = useMemo(() => {
 		const needle = query.trim().toLocaleLowerCase();
-		const artifacts = manifest?.artifacts ?? (error ? installed.map(plugin => ({
-			fileName: plugin.fileName, title: plugin.name, description: plugin.description,
-		})) : []);
-		return artifacts.filter((artifact) => (
-			[artifact.title, artifact.description, artifact.fileName].some((value) => value.toLocaleLowerCase().includes(needle))
+		const installedByFile = new Map(installed.map(plugin => [plugin.fileName, plugin]));
+		const artifacts = (manifest?.artifacts ?? (error ? installed : [])).map(artifact => {
+			const saved = installedByFile.get(artifact.fileName);
+			return {
+				artifact,
+				title: artifact.title ?? saved?.name ?? artifact.fileName,
+				description: artifact.description ?? saved?.description ?? '',
+			};
+		});
+		return artifacts.filter(({ artifact, title, description }) => (
+			[title, description, artifact.fileName].some((value) => value.toLocaleLowerCase().includes(needle))
 		)).sort((left, right) => left.title.localeCompare(right.title)) ?? [];
 	}, [manifest, query, error, installed]);
 	const installedIds = useMemo(() => new Set(installed.map((plugin) => plugin.id)), [installed]);
@@ -104,19 +110,19 @@ export default function NyquistGetEffectsDialog({ copy, onClose }) {
 			<p>{archiveCopy.effectCount.replace('{count}', String(filtered.length))}</p>
 			<div style={{ maxHeight: 400, overflowY: 'auto' }}>
 				<ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-					{filtered.map((artifact) => {
+					{filtered.map(({ artifact, title, description }) => {
 						const id = `nyquist:archive:${artifact.fileName}`;
 						return <li key={artifact.fileName} style={{ display: 'flex', alignItems: 'center', gap: 16, justifyContent: 'space-between', padding: '10px 0' }}>
 							<div style={{ minWidth: 0, flex: 1 }}>
-								<strong>{artifact.title}</strong>
-								<p style={{ margin: '4px 0 0' }}>{artifact.description}</p>
+								<strong>{title}</strong>
+								{description && <p style={{ margin: '4px 0 0' }}>{description}</p>}
 							</div>
 							{installedIds.has(id)
 								? <Button variant="secondary" disabled={Boolean(busy)} onClick={() => remove(id)}>
-									{archiveCopy.removeEffect}<span className="kw-audio-editor-sr-only"> {artifact.title}</span>
+									{archiveCopy.removeEffect}<span className="kw-audio-editor-sr-only"> {title}</span>
 								</Button>
 								: <Button variant="secondary" disabled={Boolean(busy)} onClick={() => { void install(artifact); }}>
-									{busy === artifact.fileName ? copy.loading : archiveCopy.installEffect}<span className="kw-audio-editor-sr-only"> {artifact.title}</span>
+									{busy === artifact.fileName ? copy.loading : archiveCopy.installEffect}<span className="kw-audio-editor-sr-only"> {title}</span>
 								</Button>}
 						</li>;
 					})}

@@ -84,7 +84,9 @@ export function createNyquistArchiveStore(storage) {
 			announceInstalledChange();
 		},
 		updateCatalogMetadata(artifacts) {
-			const metadata = new Map(artifacts.map((artifact) => [artifact.fileName, artifact]));
+			const metadata = new Map(artifacts
+				.filter((artifact) => typeof artifact.title === 'string' && typeof artifact.description === 'string')
+				.map((artifact) => [artifact.fileName, artifact]));
 			const next = records.map((record) => {
 				const artifact = metadata.get(record.fileName);
 				return artifact && (record.catalogTitle !== artifact.title || record.catalogDescription !== artifact.description)

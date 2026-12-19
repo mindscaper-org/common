@@ -4,6 +4,22 @@ import { expect, test } from './audio-editor-test-fixtures.js';
 import { bootEditor, openNestedCommandMenu } from './audio-editor-test-helpers.js';
 import { registerNyquistArchivePublication } from './helpers/nyquist-archive-publication.js';
 
+test('Nyquist effects stay available when only catalog descriptions are offline', async ({ page }) => {
+	await registerNyquistArchivePublication(page, ['HQ-Tone.ny']);
+	await page.route('**/plugins/nyquist/audacityteam.org/**/catalog-metadata-*.json', route => route.abort('internetdisconnected'));
+	const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
+	const menu = await openNestedCommandMenu(page, editor, 'Effect', ['Nyquist']);
+	await menu.getByRole('menuitem', { name: 'Get effects', exact: true }).click();
+	const catalog = page.getByRole('dialog', { name: 'Get effects', exact: true });
+	await catalog.getByRole('searchbox', { name: 'Search effects' }).fill('HQ-Tone');
+	await catalog.getByRole('button', { name: 'Install HQ-Tone.ny', exact: true }).click();
+	const remove = catalog.getByRole('button', { name: 'Remove HQ-Tone', exact: true });
+	await expect(remove).toBeVisible();
+	await expect(catalog.getByRole('alert')).toHaveCount(0);
+	await remove.click();
+	await expect(catalog.getByRole('button', { name: 'Install HQ-Tone.ny', exact: true })).toBeVisible();
+});
+
 test('installed Nyquist effects can be removed when the remote catalog is unavailable', async ({ page }) => {
 	await registerNyquistArchivePublication(page, ['HQ-Tone.ny']);
 	const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });

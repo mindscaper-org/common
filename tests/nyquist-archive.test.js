@@ -4,6 +4,7 @@ import test from 'node:test';
 
 import { createNyquistArchiveStore } from '../src/common/editor/nyquist/archive-store.js';
 import {
+	fetchNyquistArchiveManifest,
 	parseNyquistArchiveManifest,
 	parseNyquistArchiveMetadata,
 	installNyquistArchivePlugin,
@@ -57,6 +58,45 @@ test('archive refuses substituted bytes, unsafe URLs, and controls unavailable i
 test('archive rejects a modified manifest', async () => {
 	const bytes = new TextEncoder().encode(JSON.stringify(manifest));
 	await assert.rejects(() => parseNyquistArchiveManifest(bytes, '0'.repeat(64)), /digest/i);
+});
+
+test('a verified archive stays installable without verified descriptive metadata', async () => {
+	const manifestBytes = gunzipSync(readFileSync(new URL('./fixtures/nyquist-archive/manifest.json.gz', import.meta.url)));
+	const sourceBytes = gunzipSync(readFileSync(new URL('./fixtures/nyquist-archive/HQ-Tone.ny.gz', import.meta.url)));
+	for (const metadataResponse of [
+		() => new Response(null, { status: 503 }),
+		() => new Response(new Uint8Array(36_845)),
+	]) {
+		const catalog = await fetchNyquistArchiveManifest({
+			fetchImpl: async (url) => url.endsWith('/manifest.json') ? new Response(manifestBytes) : metadataResponse(),
+		});
+		const effect = catalog.artifacts.find(({ fileName }) => fileName === 'HQ-Tone.ny');
+		assert.ok(effect);
+		assert.equal(effect.title, undefined);
+		const store = createNyquistArchiveStore(memoryStorage());
+		const plugin = await installNyquistArchivePlugin(store, {
+			...effect, title: 'Previously verified title', description: 'Previously verified description.',
+		}, { fetchImpl: async () => new Response(sourceBytes) });
+		store.updateCatalogMetadata(catalog.artifacts);
+		assert.equal(store.list()[0].name, 'Previously verified title');
+		assert.equal(store.source(plugin.id), sourceBytes.toString('utf8'));
+	}
+
+	const damagedManifest = Buffer.from(manifestBytes);
+	damagedManifest[0] = 0;
+	await assert.rejects(() => fetchNyquistArchiveManifest({
+		fetchImpl: async (url) => url.endsWith('/manifest.json')
+			? new Response(damagedManifest) : new Response(null, { status: 503 }),
+	}), /manifest digest/u);
+	const controller = new AbortController();
+	await assert.rejects(() => fetchNyquistArchiveManifest({
+		signal: controller.signal,
+		fetchImpl: async (url) => {
+			if (url.endsWith('/manifest.json')) return new Response(manifestBytes);
+			controller.abort();
+			throw controller.signal.reason;
+		},
+	}), { name: 'AbortError' });
 });
 
 test('pinned catalog metadata supplies titles and descriptions for every archived file', async () => {

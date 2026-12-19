@@ -104,15 +104,21 @@ export async function parseNyquistArchiveMetadata(bytes, manifest, expectedSha25
 }
 
 export async function fetchNyquistArchiveManifest({ fetchImpl = globalThis.fetch, signal } = {}) {
-	const [response, metadataResponse] = await Promise.all([
-		fetchNyquistArchiveResponse(fetchImpl, `${NYQUIST_ARCHIVE_BASE_URL}manifest.json`, { signal }),
-		fetchNyquistArchiveResponse(fetchImpl, NYQUIST_ARCHIVE_METADATA_URL, { signal }),
-	]);
+	const metadata = fetchNyquistArchiveResponse(fetchImpl, NYQUIST_ARCHIVE_METADATA_URL, { signal })
+		.then((response) => boundedResponseBytes(response, METADATA_BYTES))
+		.catch(() => null);
+	const response = await fetchNyquistArchiveResponse(fetchImpl, `${NYQUIST_ARCHIVE_BASE_URL}manifest.json`, { signal });
 	const bytes = await boundedResponseBytes(response, MANIFEST_BYTES);
 	if (bytes.byteLength !== MANIFEST_BYTES) throw failure(new Error('Nyquist archive manifest length mismatch.'), 'integrity');
-	const metadataBytes = await boundedResponseBytes(metadataResponse, METADATA_BYTES);
-	if (metadataBytes.byteLength !== METADATA_BYTES) throw failure(new Error('Nyquist archive metadata length mismatch.'), 'integrity');
-	return parseNyquistArchiveMetadata(metadataBytes, await parseNyquistArchiveManifest(bytes));
+	const manifest = await parseNyquistArchiveManifest(bytes);
+	const metadataBytes = await metadata;
+	let catalog = manifest;
+	if (metadataBytes?.byteLength === METADATA_BYTES) {
+		try { catalog = await parseNyquistArchiveMetadata(metadataBytes, manifest); }
+		catch { /* The verified manifest is sufficient to install effects by file name. */ }
+	}
+	signal?.throwIfAborted();
+	return catalog;
 }
 
 /** @param {{ fetchImpl?: typeof globalThis.fetch, signal?: AbortSignal }} [options] */
