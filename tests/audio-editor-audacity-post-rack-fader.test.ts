@@ -70,14 +70,16 @@ async function reopen(generation: Generation, bytes: Uint8Array) {
 	} finally { database.close(); }
 }
 
-for (const { generation, width, gain, pan } of [
-	{ generation: 'aup4', width: 2, gain: 8, pan: 0 },
-	{ generation: 'aup3', width: 1, gain: 16, pan: .3 },
-	{ generation: 'aup4', width: 2, gain: 17, pan: 0 },
-	{ generation: 'aup3', width: 1, gain: 10 ** (36 / 20), pan: -.3 },
-	{ generation: 'aup4', width: 2, gain: 65, pan: 0 },
-	{ generation: 'aup3', width: 1, gain: 256, pan: .3 },
-] as const) test(`${generation} round trips fader ${gain} after a nonlinear track rack`, async context => {
+for (const { generation, width, gain, pan, rack } of [
+	{ generation: 'aup4', width: 2, gain: 8, pan: 0, rack: true },
+	{ generation: 'aup3', width: 1, gain: 16, pan: .3, rack: true },
+	{ generation: 'aup4', width: 2, gain: 17, pan: 0, rack: true },
+	{ generation: 'aup3', width: 1, gain: 10 ** (36 / 20), pan: -.3, rack: true },
+	{ generation: 'aup4', width: 2, gain: 65, pan: 0, rack: true },
+	{ generation: 'aup3', width: 1, gain: 256, pan: .3, rack: true },
+	{ generation: 'aup4', width: 2, gain: 65, pan: .15, rack: false },
+	{ generation: 'aup3', width: 1, gain: 256, pan: -.3, rack: false },
+] as const) test(`${generation} round trips fader ${gain} ${rack ? 'after a nonlinear track rack' : 'without a track rack'}`, async context => {
 	const source = Array.from({ length: width }, (_, channel) => Float32Array.from({ length: frames }, (_, frame) => (
 		.028 * Math.sin(2 * Math.PI * (750 + 690 * channel) * frame / sampleRate)
 	)));
@@ -87,7 +89,7 @@ for (const { generation, width, gain, pan } of [
 	const project = createSoundscaperProject({ id: 'master-direct-mix', sampleRate,
 		sources: [{ id: 'pcm', channelCount: width, sampleRate, frameCount: frames }],
 		clips: [{ id: 'cut', sourceId: 'pcm', durationFrames: frames, sourceDurationFrames: frames }],
-		tracks: [{ id: 'track', name: 'Saturating voice', clipIds: ['cut'], gain: 4, pan, effects: [distortion] }],
+		tracks: [{ id: 'track', name: 'Voice', clipIds: ['cut'], gain: 4, pan, effects: rack ? [distortion] : [] }],
 	});
 	const controlFile = write(generation, project, new Map([['pcm', source]]));
 	const control = await reopen(generation, controlFile.bytes);
@@ -100,7 +102,7 @@ for (const { generation, width, gain, pan } of [
 	assert.ok(importedTrack?.type === 'audio' && Array.isArray(importedTrack.effects));
 	assert.equal(importedTrack.gain, 4);
 	assert.equal(importedTrack.pan, pan);
-	assert.equal(importedTrack.effects[0]?.type, 'audacity-distortion');
+	assert.deepEqual(importedTrack.effects.map(effect => effect.type), rack ? ['audacity-distortion'] : []);
 	const group = imported.project.mixer.groups[0];
 	assert.ok(group);
 	assert.equal(group.gain, Math.min(gain / 4, 4));
@@ -124,7 +126,7 @@ for (const { generation, width, gain, pan } of [
 	assert.deepEqual(reopened.sources[0]?.channels, source);
 	const [exportedTrack] = reopened.project.tracks;
 	assert.ok(exportedTrack?.type === 'audio' && Array.isArray(exportedTrack.effects));
-	assert.equal(exportedTrack.effects[0]?.type, 'audacity-distortion');
+	assert.deepEqual(exportedTrack.effects.map(effect => effect.type), rack ? ['audacity-distortion'] : []);
 	const edited = { ...product, mixer: { ...product.mixer, groups: product.mixer.groups.map(group => ({ ...group, pan: .25 })) } };
 	const editedPlan = createAup4ExportPlan(edited);
 	assert.equal(editedPlan.project.tracks[0]?.gain, 4);
@@ -182,9 +184,11 @@ for (const { generation, width, gain, pan } of [
 			} else assert.deepEqual(edited, reference.map(channel => channel.map(value => value * 2)));
 		}
 		if (outputLevel > 1) {
-			const preRack = { ...control.project, clips: control.project.clips.map(clip => ({ ...clip, gain: gain / 4 })) };
-			const misplaced = await render(preRack, control.sources[0]!.sourceId);
-			assert.ok(misplaced.some((channel, index) => channel.some((sample, frame) => Math.abs(sample - expected[index]![frame]!) > .05)));
+			if (rack) {
+				const preRack = { ...control.project, clips: control.project.clips.map(clip => ({ ...clip, gain: gain / 4 })) };
+				const misplaced = await render(preRack, control.sources[0]!.sourceId);
+				assert.ok(misplaced.some((channel, index) => channel.some((sample, frame) => Math.abs(sample - expected[index]![frame]!) > .05)));
+			}
 			const muted = { ...product, tracks: product.tracks.map(track => ({ ...track, mute: true })) };
 			assert.ok((await render(muted, imported.sources[0]!.sourceId)).every(channel => channel.every(value => value === 0)));
 		}

@@ -46,7 +46,7 @@ function exportedFaders(project: unknown): readonly unknown[][] {
 	});
 }
 
-for (const [authoredGain, withRack] of [[5, false], [100, true]] as const) test(`an empty Audacity track retains a gain of ${authoredGain} without blocking healthy audio`, async () => {
+for (const [authoredGain, withRack] of [[5, false], [100, true], [257, false]] as const) test(`an empty Audacity track retains a gain of ${authoredGain} without blocking healthy audio`, async () => {
 	const result = await nativeProject(authoredGain, { withRack });
 	const [healthy, empty] = result.project.tracks;
 	assert.ok(healthy?.type === 'audio' && empty?.type === 'audio');
@@ -67,12 +67,16 @@ for (const [authoredGain, withRack] of [[5, false], [100, true]] as const) test(
 		[[1, 4], [1, 4]]);
 });
 
-test('playable Audacity tracks retain the existing fader split and keep track-rack gain downstream', async () => {
+test('playable Audacity tracks use gain-only groups when clip gain cannot retain their fader', async () => {
 	const playing = await nativeProject(5, { withClips: true });
 	assert.equal(playing.project.tracks[1].gain, 4);
 	assert.equal(playing.project.clips[1].gain, 1.25);
 	assert.deepEqual(exportedFaders(playing.project), [[1, 4], [1, 4]]);
-	await assert.rejects(nativeProject(100, { withClips: true }), { code: 'UNSUPPORTED_TRACK_GAIN', message: /combined track and clip gain/u });
+	const larger = await nativeProject(100, { withClips: true });
+	assert.equal(larger.project.tracks[1]?.gain, 4);
+	assert.equal(larger.project.clips[1]?.gain, 1);
+	assert.equal(larger.project.mixer.groups[0]?.gain, 4);
+	assert.deepEqual(exportedFaders(larger.project), [[1, 100], [1, 100]]);
 	const rack = await nativeProject(5, { withClips: true, withRack: true });
 	assert.equal(rack.project.tracks[1]?.gain, 4);
 	assert.equal(rack.project.clips[1]?.gain, 1);

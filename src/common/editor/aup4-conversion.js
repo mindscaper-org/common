@@ -139,7 +139,8 @@ export async function decodeAudacityProjectTree(root, loadBlock, options = {}) {
 		const importedGain = requestedGain >= 0 ? requestedGain : 1;
 		const trackGain = Math.min(AUP4_EDITOR_TRACK_GAIN_LIMIT, importedGain);
 		const clipGain = importedGain > trackGain ? importedGain / trackGain : 1;
-		const requiresRackGain = clipGain !== 1 && group.some((node) => audacityXmlChildren(audacityXmlChildren(node, 'effects')[0], 'effect').length);
+		const usesMixerGain = importedGain > AUP4_EDITOR_TRACK_AND_CLIP_GAIN_LIMIT
+			|| (clipGain !== 1 && group.some((node) => audacityXmlChildren(audacityXmlChildren(node, 'effects')[0], 'effect').length));
 		const [trackRate] = channelRates;
 		const firstSequence = audacityXmlChildren(audacityXmlChildren(group[0], 'waveclip')[0], 'sequence')[0];
 		const sourceSampleFormat = sampleFormatName(audacityXmlAttribute(
@@ -193,9 +194,9 @@ export async function decodeAudacityProjectTree(root, loadBlock, options = {}) {
 				sourceDurationFrames, timelineStartFrame, durationFrames,
 			} = readAup4ClipTiming(clipNode, frameCount, trackRate, projectRate, importedTempoBpm);
 			if (sourceDurationFrames <= 0 || durationFrames <= 0) continue;
-			if (importedGain > (requiresRackGain ? AUP4_EDITOR_POST_RACK_GAIN_LIMIT : AUP4_EDITOR_TRACK_AND_CLIP_GAIN_LIMIT)) throw conversionError(requiresRackGain
-				? 'Audacity fader gain exceeds the supported post-rack track and mixer-group gain range.'
-				: 'Audacity fader gain exceeds the supported combined track and clip gain range.', 'UNSUPPORTED_TRACK_GAIN');
+			if (importedGain > AUP4_EDITOR_POST_RACK_GAIN_LIMIT && (!whollyBeforeZero || !Number.isFinite(Math.fround(importedGain)))) {
+				throw conversionError('Audacity fader gain exceeds the supported track and mixer-group gain range.', 'UNSUPPORTED_TRACK_GAIN');
+			}
 			if (whollyBeforeZero) warn(state, `Audio ${String(audacityXmlAttribute(clipNode, 'name', `Audio ${clipIndex + 1}`))} lies before time zero and is retained in Project Bin instead of the timeline.`);
 			const sourceId = reusedSource?.id || idFactory('source');
 			const clipId = idFactory('clip');
@@ -233,7 +234,7 @@ export async function decodeAudacityProjectTree(root, loadBlock, options = {}) {
 				durationFrames,
 				trimStartFrames,
 				trimEndFrames,
-				gain: requiresRackGain ? 1 : clipGain,
+				gain: usesMixerGain ? 1 : clipGain,
 				envelope,
 				groupId: aup4GroupId(audacityXmlAttribute(clipNode, 'groupId', -1)),
 				...readAup4ClipFades(clipNode, projectRate, durationFrames),
@@ -281,7 +282,7 @@ export async function decodeAudacityProjectTree(root, loadBlock, options = {}) {
 		const groupGain = Math.min(clipGain, AUP4_EDITOR_TRACK_GAIN_LIMIT);
 		const outputLevel = clipGain / groupGain;
 		const name = String(audacityXmlAttribute(group[0], 'name', `Track ${trackIndex + 1}`));
-		const faderGroup = requiresRackGain && clipIds.length ? {
+		const faderGroup = usesMixerGain && clipIds.length ? {
 			id: idFactory('group-bus'), name: name.trim() || `Track ${trackIndex + 1}`, gain: groupGain,
 			...(outputLevel > 1 ? { envelope: [{ frame: 0, value: outputLevel }] } : {}),
 		} : null;
@@ -292,14 +293,14 @@ export async function decodeAudacityProjectTree(root, loadBlock, options = {}) {
 		}
 		if (clipGain !== 1) {
 			warn(state, retainEmptyTrackGain ? `Track ${trackIndex + 1} retains its original empty-track fader in project metadata.`
-				: faderGroup ? `Track ${trackIndex + 1} retains its fader above the native range through post-effect mixer routing.`
+				: faderGroup ? `Track ${trackIndex + 1} retains its fader above the editor range through gain-only mixer routing.`
 				: `Track ${trackIndex + 1} fader gain above the native range is retained in clip gain.`);
 			addAup4CompatibilityItem(compatibilityReport, {
 				code: 'TRACK_FADER_GAIN_CONVERTED', severity: 'warning', disposition: 'converted',
 				scope: { kind: 'track', trackId, trackIndex }, data: { authoredGain: importedGain, trackGain,
 					...(retainEmptyTrackGain ? {} : faderGroup ? { groupGain, ...(outputLevel > 1 ? { outputLevel } : {}) } : { clipGain }) },
 				message: retainEmptyTrackGain ? 'The empty track uses the editor fader limit. Its original fader is retained in project metadata.'
-					: faderGroup ? 'Track gain above the editor fader range is preserved after the realtime rack through gain-only mixer routing.'
+					: faderGroup ? 'Track gain above the editor fader range is preserved after the track fader and any track effects through gain-only mixer routing.'
 					: 'Track gain above the native fader range is preserved by combining track and clip gains.',
 			});
 		}

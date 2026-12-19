@@ -42,7 +42,7 @@ for (const rack of ['active', 'bypassed', 'disabled-effect'] as const) for (cons
 	let reads = 0;
 	const operation = decodeAudacityProjectTree(root, () => { reads += 1; return createAup4SampleBlock(Float32Array.of(.002)); }, { planAudio: true });
 	if (gain > 256) {
-		await assert.rejects(operation, /fader.*post-rack track and mixer-group gain range/u);
+		await assert.rejects(operation, /fader.*track and mixer-group gain range/u);
 		assert.equal(reads, 0, 'the known incompatible control is refused before reading source PCM');
 	}
 	else {
@@ -57,9 +57,9 @@ for (const rack of ['active', 'bypassed', 'disabled-effect'] as const) for (cons
 });
 
 test('an unrepresentable Audacity fader refuses instead of silently replacing the authored value', async () => {
-	const fixture = createAup3ProjectData({ tracks: [{ gain: 65, clips: [{ samples: [.002] }] }] });
+	const fixture = createAup3ProjectData({ tracks: [{ gain: 257, clips: [{ samples: [.002] }] }] });
 	const root = decodeAudacityBinaryXml(fixture.dictionary, fixture.document).root;
-	await assert.rejects(decodeAudacityProjectTree(root, () => null, { planAudio: true }), /combined track and clip gain range/u);
+	await assert.rejects(decodeAudacityProjectTree(root, () => null, { planAudio: true }), { code: 'UNSUPPORTED_TRACK_GAIN' });
 });
 
 for (const gain of [8, 4]) test(`an empty track with fader ${gain} uses the fader and its native metadata`, async () => {
