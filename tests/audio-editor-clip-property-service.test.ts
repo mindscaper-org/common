@@ -13,6 +13,7 @@ import {
 } from '../src/common/editor/controller/shared/lifecycle.ts';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 import { AUDIO_EDITOR_PROJECT_CURRENT_SCHEMA_VERSION } from '../src/common/editor/project-schema-version.ts';
+import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import {
 	brandRuntimeProjectProjection,
 	RUNTIME_CLIP_PROJECTION_VERSION,
@@ -55,6 +56,17 @@ test('Reset clears stored independent pitch while retaining linked pitch mode', 
 	assert.equal(command.transforms[0]?.changes.pitchCents, 0);
 	assert.equal(command.transforms[0]?.changes.speedRatio, 1);
 	assert.equal(command.transforms[0]?.changes.linkPitchAndTempo, undefined);
+});
+
+test('a positive speed outside the supported range reports the actual boundaries', () => {
+	const { service, commits } = createHarness(projectFixture());
+	for (const speedRatio of [0.0009, 1_001]) {
+		assert.throws(() => service.setClipTimePitch('active', { speedRatio }), /between 0\.001 and 1000/u);
+	}
+	assert.equal(commits.length, 0);
+	service.setClipTimePitch('active', { speedRatio: 0.001 });
+	service.setClipTimePitch('active', { speedRatio: 1_000 });
+	assert.equal(commits.length, 2);
 });
 
 test('time/pitch edits and grouped stretching preserve render revisions and envelopes', () => {
@@ -232,8 +244,8 @@ test('clip property validation, blocking, defaults, and single-clip paths are ex
 
 	assert.throws(() => harness.service.setClipTimePitch('active', { pitchCents: -1_201 }), /Pitch/);
 	assert.throws(() => harness.service.setClipTimePitch('active', { pitchCents: 1_201 }), /Pitch/);
-	assert.throws(() => harness.service.setClipTimePitch('active', { speedRatio: Number.NaN }), /Speed/);
-	assert.throws(() => harness.service.setClipTimePitch('active', { speedRatio: 0 }), /Speed/);
+	assert.throws(() => harness.service.setClipTimePitch('active', { speedRatio: Number.NaN }), /Clip speed/u);
+	assert.throws(() => harness.service.setClipTimePitch('active', { speedRatio: 0 }), /Clip speed/u);
 	harness.service.setClipTimePitch('active');
 	harness.service.resetClipPitchSpeed('active');
 	harness.service.stretchClip('active');
@@ -323,7 +335,7 @@ function createHarness(
 		copy: {
 			audioClipNotFound: 'Audio clip not found.',
 			clipPitchRange: 'Pitch out of range.',
-			clipSpeedPositive: 'Speed must be positive.',
+			clipSpeedPositive: String(ENGLISH_COPY.clipSpeedPositive),
 			timelineFramesFinite: 'Timeline frames must be finite.',
 		},
 		getProject: () => project,

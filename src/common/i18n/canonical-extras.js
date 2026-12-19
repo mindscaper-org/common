@@ -264,7 +264,7 @@ const COPY_ENTRIES = Object.freeze([
 	["clipPitchUnitPercent","Percent change"],
 	["clipPitchSemitones","Pitch (semitones, −12 to +12)"],
 	["clipPitchPercent","Pitch (percent, −50 to +100)"],
-	["clipSpeedPositive","Clip speed must be finite and positive."],
+	["clipSpeedPositive","Clip speed must be between 0.001 and 1000 times the original speed."],
 	["spectralGainInvalid","Spectral gain must be between -120 dB and 120 dB."],
 	["recordingAssignInput","Assign an input to at least one armed track before recording."],
 	["recordingPreparedInputClosed","The prepared recording input closed before the timer was armed."],

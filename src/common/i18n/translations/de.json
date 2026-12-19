@@ -607,7 +607,7 @@
 		"clipSpan": ["machine","Span","Zeitspanne"],
 		"clipSpeedField": ["machine","Speed","Geschwindigkeit"],
 		"clipSpeedIndicator": ["machine","Clip speed","Clip-Geschwindigkeit"],
-		"clipSpeedPositive": ["machine","Clip speed must be finite and positive.","Die Clip-Geschwindigkeit muss endlich und positiv sein."],
+		"clipSpeedPositive": ["human","Clip speed must be between 0.001 and 1000 times the original speed.","Die Clip-Geschwindigkeit muss zwischen dem 0,001-Fachen und dem 1000-Fachen der Originalgeschwindigkeit liegen."],
 		"clipSpeedRatio": ["machine","Speed ratio","Geschwindigkeitsverhältnis"],
 		"clipStart": ["machine","Start","Start"],
 		"clipStyle": ["machine","Clip style","Clip-Stil"],
