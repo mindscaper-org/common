@@ -12,6 +12,7 @@ test('optional archive code and its ZIP vendor are placed by dynamic reachabilit
 		'src/common/editor/scape-archive-layout-witness.ts',
 		'src/common/editor/scape-import-transaction.ts',
 		'src/common/editor/aup-legacy.js',
+		'src/common/editor/aup-legacy-file-index.ts',
 		'src/common/editor/aup4-client.js',
 		'src/common/editor/dawproject-archive.ts',
 		'src/common/editor/archive-media-reader.ts',
