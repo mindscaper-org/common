@@ -5,6 +5,7 @@ import { addRationals, compareRationals, type Rational } from './timeline-time.t
 import { createArdourSessionTime } from './ardour-tempo-clock.ts';
 import { ardourMetadata } from './native-daw-import-metadata.ts';
 import { ardourMixStrip } from './ardour-import-mix.ts';
+import { indexArdourOutputPorts } from './ardour-output-port-map.ts';
 import { ardourAudioMedia, readArdourAudioViews } from './ardour-import-audio-views.ts';
 import { readArdourAudioRegion } from './ardour-import-audio-regions.ts';
 import { readArdourMidiTrack } from './ardour-import-midi.ts';
@@ -38,6 +39,7 @@ export function parseArdourDocument(text: string): TimelineInterchangeDocument {
 	}
 	const media = new Map<string, TimelineInterchangeMedia>();
 	const routes = childElements(childElement(root, 'Routes') ?? root, 'Route');
+	const outputPorts = indexArdourOutputPorts(routes, playlists);
 	const tracks: TimelineInterchangeTrack[] = [];
 	const buses: NonNullable<TimelineInterchangeDocument['buses']>[number][] = [];
 	let master: TimelineInterchangeStrip | undefined;
@@ -58,7 +60,7 @@ export function parseArdourDocument(text: string): TimelineInterchangeDocument {
 			if (hasMonitorProcessing) omit('monitor-processing-omitted', 'Monitor processing is not imported.');
 			continue;
 		}
-		const { mainMuteBus, ...mix } = ardourMixStrip(route, root, time, sampleRate, issues);
+		const { mainMuteBus, ...mix } = ardourMixStrip(route, root, time, sampleRate, issues, outputPorts);
 		if (mainMuteBus) buses.push(mainMuteBus);
 		if (ardourRouteHasFlag(route, 'MasterOut')) { master = mix; continue; }
 		if (route.attributes['default-type'] === 'midi') {

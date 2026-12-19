@@ -27,9 +27,10 @@ export function projectArdourMuteRouting(strip: TimelineInterchangeStrip, routeI
 	const remaining = strip.automation?.filter(lane => lane.parameter !== 'mute') ?? [];
 	if (!separateMain) return { ...strip, mute: mainMute, automation: [...remaining, ...mainAutomation] };
 	const id = `ardour-main-mute:${routeId}`;
-	return { ...strip, mute: false, automation: remaining, output: id,
+	const { outputPortMap, ...upstreamStrip } = strip;
+	return { ...upstreamStrip, mute: false, automation: remaining, output: id,
 		mainMuteBus: { id, name: `${name} (main output)`, channelCount: 2, gain: 1, pan: 0, mute: mainMute,
-			automation: mainAutomation, ...(strip.output === undefined ? {} : { output: strip.output }) } };
+			automation: mainAutomation, ...(strip.output === undefined ? {} : { output: strip.output }), ...(outputPortMap ? { outputPortMap } : {}) } };
 }
 
 function affects(point: string | undefined, target: MutePoint): boolean {

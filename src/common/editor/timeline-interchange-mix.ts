@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
-import { createDefaultMixerGraphV21, defaultMixerChannelMapV21, normalizeMixerGraphV21, type MixerEdgeV21, type MixerStripV21 } from './mixer-graph-v21.ts';
+import { createDefaultMixerGraphV21, defaultMixerChannelMapV21, mixerEndpointKeyV21, normalizeMixerGraphV21, type MixerEdgeV21, type MixerEndpointV21, type MixerStripV21 } from './mixer-graph-v21.ts';
+import { createMixerSignalTopologyV21 } from './mixer-signal-topology-v21.ts';
 import { interchangeAutomationLane } from './interchange-automation.ts';
 import { canonicalParameterAddressKey, type ParameterAddress, type StripRef } from './parameter-address.ts';
 import { stripParameterDescriptor, effectParameterInventory } from './effect-parameter-descriptors.ts';
@@ -28,16 +29,29 @@ export function timelineInterchangeMix(document: TimelineInterchangeDocument, tr
 	const edges: MixerEdgeV21[] = [...base.edges.filter(edge => edge.source.kind === 'master')];
 	const widths = new Map([...trackWidths, ...groups.map(bus => [bus.id, bus.channelCount] as const)]);
 	const lanes = new Map<string, AutomationLaneV21>();
+	const inputOnlyAssignments = new Map<number, { destination: Extract<MixerEndpointV21, { kind: 'master' | 'mixer-node' }>; channelMap: readonly number[] }>();
 	const append = (strip: TimelineInterchangeStrip, owner: StripRef) => {
 		const edgeIds = new Map<string, string>();
 		if (owner.kind !== 'master') {
 			const target = strip.output ? busIds.get(strip.output) : undefined;
 			const connected = strip.output !== null && (!strip.output || Boolean(target));
 			if (strip.output && !target) issues.push(timelineImportIssue(document.format, 'routing-target-missing', 'An unresolved output is retained as a silent assignment.', 'missing', { target: strip.output }));
-			if (strip.output === null) issues.push(timelineImportIssue(document.format, 'disconnected-output-converted', 'An unassigned output is represented by a silent main assignment.', 'converted'));
+			const sourceChannels = widths.get(owner.id) ?? 2;
+			const destinationChannels = target ? widths.get(target)! : masterChannels;
+			const portMap = strip.outputPortMap;
+			if (strip.output === null) {
+				const inputTarget = portMap?.inputOnlyTarget;
+				const inputBus = typeof inputTarget === 'string' ? busIds.get(inputTarget) : undefined;
+				if (portMap?.sourceChannels === sourceChannels && (inputBus || inputTarget === null)
+					&& portMap.channelMap.length === (inputBus ? widths.get(inputBus) : masterChannels)) {
+					inputOnlyAssignments.set(edges.length, { destination: inputBus ? { kind: 'mixer-node', id: inputBus } : { kind: 'master' }, channelMap: portMap.channelMap });
+				} else issues.push(timelineImportIssue(document.format, 'disconnected-output-converted', 'An unassigned output is represented by a silent main assignment.', 'converted'));
+			}
+			const channelMap = connected && portMap?.sourceChannels === sourceChannels && portMap.channelMap.length === destinationChannels
+				? [...portMap.channelMap] : defaultMixerChannelMapV21(sourceChannels, destinationChannels);
 			edges.push({ id: createId('assignment'), kind: 'assignment', source: owner,
 				destination: target ? { kind: 'mixer-node', id: target } : { kind: 'master' }, position: 'post-fader', level: connected ? 1 : 0,
-				enabled: true, channelMap: defaultMixerChannelMapV21(widths.get(owner.id) ?? 2, target ? widths.get(target)! : masterChannels) });
+				enabled: true, channelMap });
 		}
 		for (const send of strip.sends ?? []) {
 			const target = busIds.get(send.target);
@@ -88,6 +102,17 @@ export function timelineInterchangeMix(document: TimelineInterchangeDocument, tr
 	const folderParents = new Map(document.folders?.map(folder => [folder.id, folder.parentFolderId]));
 	for (const bus of document.buses ?? []) append({ ...bus, ...(bus.output === undefined && folderParents.get(bus.id) ? { output: folderParents.get(bus.id)! } : {}) }, { kind: 'mixer-node', id: busIds.get(bus.id)! });
 	append(document.master ?? {}, { kind: 'master' });
+	for (const [index, assignment] of inputOnlyAssignments) {
+		const edge = edges[index]!;
+		// Timeline import emits assignments and sends with signal-capable maps. The
+		// existing graph traversal can check a newly discovered connection for cycles.
+		if (edge.source.kind !== 'track' && createMixerSignalTopologyV21({ edges }, { includeOutputs: false })
+			.reaches(mixerEndpointKeyV21(assignment.destination), mixerEndpointKeyV21(edge.source))) {
+			issues.push(timelineImportIssue(document.format, 'disconnected-output-converted', 'An input-side connection would create a routing cycle. Its main assignment remains silent.', 'converted'));
+			continue;
+		}
+		edges[index] = { ...edge, ...assignment, level: 1 };
+	}
 	automationLanes.push(...lanes.values());
 	const mixer = normalizeMixerGraphV21({ ...base, groups, edges });
 	if (clampedValues) issues.push(timelineImportIssue(document.format, 'mix-value-clamped', 'Mix controls outside their destination ranges are limited to those ranges.', 'converted', { values: clampedValues }));

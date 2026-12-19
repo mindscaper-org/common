@@ -22,6 +22,8 @@ export interface TimelineInterchangeStrip {
 	readonly effects?: readonly Readonly<Record<string, unknown>>[];
 	readonly automation?: readonly TimelineInterchangeAutomation[];
 	readonly output?: string | null;
+	/** Exact destination-indexed audio port patch and its declared source width. */
+	readonly outputPortMap?: Readonly<{ sourceChannels: number; channelMap: readonly number[]; inputOnlyTarget?: string | null }>;
 	readonly sends?: readonly Readonly<{ id: string; target: string; level: number; enabled: boolean; position: 'pre-fader' | 'post-fader' }>[];
 }
 
