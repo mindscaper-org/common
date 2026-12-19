@@ -121,7 +121,7 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 			const availableChannelCount = options.channelMismatches?.get(item.id);
 			const mismatch = availableChannelCount === undefined ? {} : { availableChannelCount, requestedChannelIndices: item.channelIndices };
 			const unlocatedReason = availableChannelCount !== undefined ? 'The embedded audio lacks the channels required by the edit.'
-				: item.blob ? 'The embedded audio could not be imported.' : 'The session supplies no filename or path for the audio.';
+				: item.blob ? 'The embedded audio could not be imported.' : 'The session supplies no filename or path for this media.';
 			source.opaqueExtensions = { 'soundscaper.interchange': { format: document.format, mediaId: item.id, path: item.path,
 				...(item.channelIndices ? { channelIndices: item.channelIndices } : {}), ...locatorState, offline: true } };
 			addDeliveryReportItem(draft, { code: `${document.format}.media-missing`, disposition: 'missing',

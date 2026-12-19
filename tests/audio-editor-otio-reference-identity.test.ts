@@ -23,6 +23,7 @@ test('ordinary pathless OTIO placeholders keep the identity and name of each dis
 	const missing = { OTIO_SCHEMA: 'MissingReference.1', name: '' };
 	const document = timeline({ name: 'Exterior', mediaReference: missing }, { name: 'Interior', mediaReference: missing });
 	assert.deepEqual(document.media.map(({ name }) => name), ['Exterior', 'Interior']);
+	assert.ok(document.media.every(({ noAuthoredLocator }) => noAuthoredLocator));
 	let ordinal = 0;
 	const { project } = buildTimelineInterchangeProject(document, { createStableId: prefix => `${prefix}-${++ordinal}` });
 	const [outside, inside] = project.clips as ReadonlyArray<{ sourceId: string }>;
@@ -33,11 +34,14 @@ test('ordinary pathless OTIO placeholders keep the identity and name of each dis
 test('a known common source ID still joins missing OTIO clips in this editor’s files', () => {
 	const result = createOtioExport({ sequenceRate: { num: 25, den: 1 }, project: { sampleRate: 48_000,
 		tracks: [{ id: 'picture', type: 'video', clipIds: ['one', 'two'] }],
-		clips: ['one', 'two'].map((id, index) => ({ id, kind: 'video', sourceId: 'camera', timelineStartFrame: index * 48_000,
+		clips: ['one', 'two'].map((id, index) => ({ id, kind: 'video', sourceId: 'camera.mov', timelineStartFrame: index * 48_000,
 			durationFrames: 48_000, sourceStartFrame: 0 })),
 	} });
 	const document = parseTimelineInterchange(result.fileName, result.text);
 	assert.equal(document.media.length, 1);
+	assert.equal(document.media[0]?.name, 'camera.mov');
+	assert.equal(document.media[0]?.noAuthoredLocator, true);
+	assert.deepEqual(document.media[0]?.aliases, []);
 	const [first, second] = document.tracks[0]?.clips ?? [];
 	assert.ok(first && second);
 	assert.equal(first.mediaId, second.mediaId);

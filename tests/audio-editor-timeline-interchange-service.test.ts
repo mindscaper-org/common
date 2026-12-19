@@ -33,6 +33,16 @@ function companion(name = 'voice.wav'): File {
 }
 function uniqueIds() { let id = 0; return (prefix: string) => `${prefix}-${++id}`; }
 
+function pathlessOtio(mediaReference: Readonly<Record<string, unknown>>) {
+	return new File([JSON.stringify({ OTIO_SCHEMA: 'Timeline.1', name: 'Offline dialogue',
+		tracks: { OTIO_SCHEMA: 'Stack.1', children: [{ OTIO_SCHEMA: 'Track.1', kind: 'Audio', children: [
+			{ OTIO_SCHEMA: 'Clip.1', name: 'Voice.wav', source_range: { OTIO_SCHEMA: 'TimeRange.1',
+				start_time: { OTIO_SCHEMA: 'RationalTime.1', value: 12_000, rate: 48_000 },
+				duration: { OTIO_SCHEMA: 'RationalTime.1', value: 24_000, rate: 48_000 } },
+			media_reference: mediaReference },
+		] }] } })], 'offline.otio');
+}
+
 function omfWithoutLocator(name: string, embedded?: Uint8Array): File {
 	const writer = new OmfObjectWriter();
 	const head = writer.object('HEAD', 1), kind = writer.object('DDEF');
@@ -324,6 +334,44 @@ test('a generated OMF source name cannot identify a selected companion or author
 	assert.equal(missing.length, 1);
 	assert.deepEqual([missing[0]?.severity, missing[0]?.scope.id, missing[0]?.data.path], ['warning', source.id, '']);
 	assert.match(missing[0]?.message ?? '', /assigned a source in the editor/u);
+});
+
+test('a nameless OTIO MissingReference cannot associate a file using the clip title', async () => {
+	const input = pathlessOtio({ OTIO_SCHEMA: 'MissingReference.1' }), readId = 'c'.repeat(64);
+	registerDesktopReadCapability(input, readId);
+	const fixture = createFixture({ createStableId: uniqueIds() });
+	fixture.runtime.fileService.resolveSesxMedia = async () => assert.fail('A clip title cannot identify a file to look up.');
+	fixture.runtime.fileService.withReadDescriptors = async () => assert.fail('A clip title cannot authorize a read.');
+	const released: string[] = [];
+	fixture.runtime.fileService.releaseSesxSession = async id => { released.push(id); return true; };
+	const result = await createNativeProjectService(fixture.runtime).openInterchange(input, { mediaFiles: [companion('Voice.wav')] });
+	assert.ok(result);
+	assert.deepEqual(result.companionFiles, []);
+	assert.deepEqual(released, [readId]);
+	const source = result.project.sources[0]!, clip = result.project.clips[0]!;
+	assert.equal(source.name, 'Voice.wav');
+	assert.equal(clip.sourceId, source.id);
+	assert.ok('timelineStartFrame' in clip && 'sourceStartFrame' in clip && 'durationFrames' in clip);
+	assert.deepEqual([clip.timelineStartFrame, clip.sourceStartFrame, clip.durationFrames], [0, 12_000, 24_000]);
+	const missing = result.report.items.find(item => item.code === 'otio.media-missing');
+	assert.equal(missing?.severity, 'warning');
+	assert.equal(missing?.scope.id, source.id);
+	assert.equal(missing?.data.noAuthoredLocator, true);
+});
+
+for (const mediaReference of [
+	{ OTIO_SCHEMA: 'MissingReference.1', name: 'recording.wav' },
+	{ OTIO_SCHEMA: 'MissingReference.1', metadata: { 'media.kw.soundscaper': { sourceName: 'recording.wav' } } },
+]) test(`an OTIO companion matches its authored ${'name' in mediaReference ? 'reference' : 'metadata'} name when no URL is present`, async () => {
+	const fixture = createFixture({ createStableId: uniqueIds() });
+	const authored = companion('recording.wav');
+	const result = await createNativeProjectService(fixture.runtime).openInterchange(pathlessOtio(mediaReference), {
+		mediaFiles: [companion('Voice.wav'), authored],
+	});
+	assert.ok(result);
+	assert.deepEqual(result.companionFiles, [authored]);
+	assert.equal(result.project.sources[0]?.name, authored.name);
+	assert.equal(result.report.items.some(item => item.disposition === 'missing'), false);
 });
 
 test('OMF retains an offline cut with one source warning when embedded audio cannot be decoded and has no locator', async () => {

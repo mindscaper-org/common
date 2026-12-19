@@ -58,7 +58,7 @@ export function parseOtioTimeline(text: string): TimelineInterchangeDocument {
 			const availableStart = available.start_time ? time(record(available.start_time)) : ZERO;
 			const relativeSourceStart = range.start_time ? subtractRationals(sourceStart, availableStart) : ZERO;
 			if (relativeSourceStart.num < 0) throw new RangeError('An OTIO source range begins before its media origin.');
-			const path = String(reference.target_url ?? '');
+			const path = typeof reference.target_url === 'string' ? reference.target_url : '';
 			// Our writer uses the source ID as the name of a missing reference.
 			const savedSourceId = !path && metadata.schema === 1 && schema(reference) === 'MissingReference'
 				&& typeof record(record(node.metadata)[NAMESPACE]).clipId === 'string'
@@ -78,12 +78,15 @@ export function parseOtioTimeline(text: string): TimelineInterchangeDocument {
 					? interchangeSourceStartTimecode(availableStart, sourceRate, sourceDropFrame) : null;
 				const audioGeometry = kind === 'audio' ? record(sourceMetadata.audioGeometry) : {};
 				const sampleRate = Number(audioGeometry.sampleRate), channelCount = Number(audioGeometry.channelCount);
-				const authoredName = String(sourceMetadata.sourceName ?? '');
+				const authoredName = typeof sourceMetadata.sourceName === 'string' ? sourceMetadata.sourceName : '';
+				const referenceName = !savedSourceId && typeof reference.name === 'string' ? reference.name : '';
+				const companionName = authoredName || referenceName;
 				const name = sourceMetadata.addressing === 'managed-storage-key' && authoredName
-					? authoredName : timelineInterchangeMediaName(path, String(reference.name || node.name || ''));
+					? authoredName : timelineInterchangeMediaName(path, referenceName || authoredName || savedSourceId || String(node.name ?? ''));
 				entry = { id, path, name, kind,
 					...(kind === 'audio' && (midi || /\.midi?(?:$|[?#])/iu.test(path)) ? { midi: true as const } : {}),
-					aliases: [String(sourceMetadata.sourceName ?? reference.name ?? '')].filter(Boolean),
+					aliases: companionName ? [companionName] : [],
+					...(path || companionName ? {} : { noAuthoredLocator: true }),
 					...(sourceRate ? { rate: sourceRate } : {}), ...(startTimecode ? { startTimecode } : {}),
 					...(isAudioEditorProjectSampleRate(sampleRate) ? { sampleRate } : {}),
 					...(Number.isSafeInteger(channelCount) && channelCount > 0 && channelCount <= 64 ? { channelCount } : {}),
