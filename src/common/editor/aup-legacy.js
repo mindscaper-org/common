@@ -10,6 +10,7 @@ import {
 	resolveLegacyAupBlockLimits,
 } from './aup-legacy-block-budget.ts';
 import { legacyAupDataFileCustody } from './aup-legacy-file-custody.ts';
+import { indexLegacyAupFiles, normalizedPath } from './aup-legacy-file-index.ts';
 
 export {
 	decodeAuBlockFile,
@@ -23,12 +24,15 @@ export {
  * files into the structured representation consumed by the legacy AUP converter.
  */
 export async function decodeLegacyAupProject(projectFile, dataFiles, options = {}) {
+	const assertCurrent = () => { options.signal?.throwIfAborted(); options.assertCurrent?.(); };
+	assertCurrent();
 	const blockLimits = resolveLegacyAupBlockLimits(options.blockLimits);
 	const root = await readLegacyAupXml(projectFile, options.parseLimits, options);
+	assertCurrent();
 	const project = root.name === 'project' ? root : findDescendant(root, 'project');
 	if (!project) throw new LegacyAupError('The AUP file has no project element.', 'INVALID_PROJECT_XML');
 	const budget = new LegacyAupBlockBudget(blockLimits);
-	const files = indexLegacyFiles(dataFiles || [], budget);
+	const files = indexLegacyAupFiles(dataFiles || [], projectFile, attribute(project, 'projname'), budget);
 	const projectRate = positiveRate(attribute(project, 'rate', 44_100));
 	const waveTracks = children(project, 'wavetrack');
 	const missing = new Set();
@@ -67,13 +71,14 @@ export async function decodeLegacyAupProject(projectFile, dataFiles, options = {
 				const alias = children(waveBlock, 'pcmaliasblockfile')[0];
 				if (alias) {
 					aliasReader ??= await import('./aup-legacy-aliases.ts');
+					assertCurrent();
 					const range = aliasReader.readLegacyAliasRange(attribute(alias, 'aliasfile'), attribute(alias, 'aliasstart'),
 						attribute(alias, 'aliaslen'), attribute(alias, 'aliaschannel'));
 					budget.admitReference(range.frameCount);
 					const destinationOffset = clipPlan.frameCount;
 					clipPlan.frameCount = checkedFrameSum(clipPlan.frameCount, range.frameCount);
 					const aliasPath = normalizedPath(range.filename);
-					if (!aliasMatches.has(aliasPath)) aliasMatches.set(aliasPath, findLegacyFile(files, range.filename, true));
+					if (!aliasMatches.has(aliasPath)) aliasMatches.set(aliasPath, files.findAlias(range.filename));
 					const file = aliasMatches.get(aliasPath);
 					if (!file) { missingAliases.add(range.filename); continue; }
 					const placements = aliasedFiles.get(file) ?? [];
@@ -89,7 +94,7 @@ export async function decodeLegacyAupProject(projectFile, dataFiles, options = {
 				const filename = String(attribute(block, 'filename', '')).trim();
 				const length = positiveBlockLength(attribute(block, 'len', undefined));
 				budget.admitReference(length);
-				const file = findLegacyFile(files, filename);
+				const file = files.findBlock(filename);
 				const destinationOffset = clipPlan.frameCount;
 				clipPlan.frameCount = checkedFrameSum(clipPlan.frameCount, length);
 				if (!file) { missing.add(filename); continue; }
@@ -132,15 +137,19 @@ export async function decodeLegacyAupProject(projectFile, dataFiles, options = {
 		options.onProgress?.({ progress: completed / totalBlocks, phase: 'reading-blocks', filename });
 	};
 	for (const { file, filename, declaredSize, placements } of referencedFiles.values()) {
+		assertCurrent();
 		let decoded;
 		try {
 			const buffer = await file.arrayBuffer();
+			assertCurrent();
 			if (!(buffer instanceof ArrayBuffer)) throw new TypeError(`${filename} did not return an ArrayBuffer.`);
 			budget.assertActualFileSize(filename, declaredSize, buffer.byteLength);
 			decoded = decodeAuBlockFile(new Uint8Array(buffer), blockLimits);
 			const truncated = placements.find((placement) => decoded.length < placement.length);
 			if (truncated) throw new LegacyAupError(`${truncated.filename} is truncated.`, 'CORRUPT_BLOCK_FILE');
 		} catch (error) {
+			assertCurrent();
+			if (error?.name === 'AbortError') throw error;
 			if (isBlockAdmissionError(error)) throw error;
 			corrupt.push({ filename, code: error?.code || 'CORRUPT_BLOCK_FILE', message: error?.message || String(error) });
 			continue;
@@ -160,6 +169,7 @@ export async function decodeLegacyAupProject(projectFile, dataFiles, options = {
 			admitReadBytes: bytes => budget.admitReadBytes(bytes, file.name),
 		});
 	}
+	assertCurrent();
 	for (const [index, trackNode] of children(project, 'labeltrack').entries()) tracks.push({
 		type: 'label',
 		selected: booleanAttribute(trackNode, 'isSelected', false),
@@ -175,7 +185,8 @@ export async function decodeLegacyAupProject(projectFile, dataFiles, options = {
 	});
 	options.onProgress?.({ progress: 1, phase: 'complete' });
 	return {
-		consumedDataFiles: legacyAupDataFileCustody(dataFiles || [], [...referencedFiles.keys(), ...aliasedFiles.keys()]),
+		consumedDataFiles: legacyAupDataFileCustody(dataFiles || [], [...referencedFiles.keys(), ...aliasedFiles.keys()],
+			referencedFiles.size ? files.managedDataFiles : null),
 		sampleRate: projectRate,
 		tempo: { bpm: positive(attribute(project, 'time_signature_tempo', 120), 120), timeSignature: { numerator: 4, denominator: 4 } },
 		selection: { startSeconds: nonNegative(attribute(project, 'sel0', 0)), endSeconds: nonNegative(attribute(project, 'sel1', 0)) },
@@ -208,68 +219,6 @@ function legacyTrackClips(trackNode) {
 		attributes: { ...trackNode.attributes },
 		children: trackNode.children,
 	}];
-}
-
-function indexLegacyFiles(values, budget) {
-	if (!values || typeof values[Symbol.iterator] !== 'function') throw new TypeError('Legacy AUP block files must be iterable.');
-	const exact = new Map();
-	const basename = new Map();
-	for (const file of values) {
-		budget.admitSelectedFile();
-		if (!file || typeof file.arrayBuffer !== 'function') continue;
-		const paths = [...new Set([file.name, file.webkitRelativePath]
-			.filter(Boolean)
-			.map(normalizedPath))];
-		for (const path of paths) {
-			addLegacyFileMatch(exact, path, file);
-			addLegacyFileMatch(basename, path.split('/').at(-1), file);
-		}
-	}
-	return { basename, exact };
-}
-
-function findLegacyFile(files, filename, alias = false) {
-	const normalized = normalizedPath(filename);
-	const exact = files.exact.get(normalized);
-	if (exact?.size) return oneLegacyFile(exact, filename, alias);
-	const fallback = files.basename.get(normalized.split('/').at(-1));
-	if (!fallback?.size) return null;
-	return oneLegacyFile(alias && fallback.size > 1 ? longestAliasPathMatches(fallback, normalized) : fallback, filename, alias);
-}
-
-function longestAliasPathMatches(candidates, reference) {
-	const expected = reference.split('/').reverse();
-	const matches = new Set();
-	let best = 0;
-	for (const file of candidates) {
-		const actual = normalizedPath(file.webkitRelativePath || file.name).split('/').reverse();
-		let length = 0;
-		while (length < actual.length && actual[length] === expected[length]) length += 1;
-		if (length < best) continue;
-		if (length > best) { matches.clear(); best = length; }
-		matches.add(file);
-	}
-	return matches;
-}
-
-function addLegacyFileMatch(index, key, file) {
-	let matches = index.get(key);
-	if (!matches) {
-		matches = new Set();
-		index.set(key, matches);
-	}
-	matches.add(file);
-}
-
-function oneLegacyFile(matches, filename, alias) {
-	if (matches.size > 1) {
-		throw new LegacyAupError(
-			`Multiple selected files match ${alias ? 'the Audacity audio alias' : 'legacy block'} ${filename}.`,
-			alias ? 'AMBIGUOUS_ALIAS_FILE' : 'AMBIGUOUS_BLOCK_FILE',
-			{ filename, matches: matches.size },
-		);
-	}
-	return matches.values().next().value;
 }
 
 function readLegacyClipGeometry({ clipNode, frameCount, trackRate }) {
@@ -405,7 +354,6 @@ function appendPending(pending, values) { for (let index = (values?.length || 0)
 function attribute(node, name, fallback) { const expected = normalizedName(name); for (const [key, value] of Object.entries(node?.attributes || {})) if (normalizedName(key) === expected) return value; return fallback; }
 function booleanAttribute(node, name, fallback) { const value = attribute(node, name, fallback); return value === true || value === 1 || value === '1' || String(value).toLowerCase() === 'true'; }
 function normalizedName(value) { return String(value || '').trim().toLowerCase(); }
-function normalizedPath(value) { return String(value || '').replaceAll('\\', '/').toLowerCase(); }
 function cloneNode(node) { return JSON.parse(JSON.stringify(node)); }
 function positiveRate(value) { const number = Math.round(Number(value)); if (!Number.isSafeInteger(number) || number <= 0 || number > 768_000) throw new LegacyAupError('Legacy project sample rate is invalid.', 'INVALID_SAMPLE_RATE'); return number; }
 function nonNegativeInteger(value) { const number = Number(value); if (!Number.isSafeInteger(number) || number < 0) throw new LegacyAupError('Legacy block length is invalid.', 'CORRUPT_BLOCK_FILE'); return number; }

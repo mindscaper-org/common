@@ -7,9 +7,13 @@ interface LegacySelectedFile {
 
 /** Keep referenced blocks and orphan blocks from their actual selected data directories together. */
 export function legacyAupDataFileCustody<File extends LegacySelectedFile>(
-	selected: readonly File[], referenced: readonly File[],
+	selected: readonly File[], referenced: readonly File[], managedDataFiles: readonly File[] | null = null,
 ): readonly File[] {
 	const consumed = new Set(referenced);
+	if (managedDataFiles) {
+		for (const file of managedDataFiles) if (isAuBlock(file)) consumed.add(file);
+		return Object.freeze([...consumed]);
+	}
 	const directories = new Set<string>();
 	for (const file of referenced) for (const path of paths(file)) {
 		for (const prefix of directoryPrefixes(path)) {
@@ -17,11 +21,13 @@ export function legacyAupDataFileCustody<File extends LegacySelectedFile>(
 		}
 	}
 	for (const file of selected) {
-		if (consumed.has(file) || !/\.auf?$/iu.test(String(file.name ?? ''))) continue;
+		if (consumed.has(file) || !isAuBlock(file)) continue;
 		if (paths(file).some(path => directoryPrefixes(path).some(prefix => directories.has(prefix)))) consumed.add(file);
 	}
 	return Object.freeze([...consumed]);
 }
+
+function isAuBlock(file: LegacySelectedFile): boolean { return /\.auf?$/iu.test(String(file.name ?? '')); }
 
 function paths(file: LegacySelectedFile): readonly string[] {
 	return [file.name, file.webkitRelativePath].filter((value): value is string => typeof value === 'string' && value.length > 0)

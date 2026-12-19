@@ -38,13 +38,16 @@ test('opening a legacy AUP folder imports only its referenced audio', async ({ p
 	const { projectFile, dataFile } = legacyAupFiles('utf-8');
 	await writeFile(join(blocks, dataFile.name), new Uint8Array(await dataFile.arrayBuffer()));
 	await writeFile(join(blocks, 'orphan.au'), new Uint8Array(await dataFile.arrayBuffer()));
+	const unrelatedBlock = new Uint8Array(await dataFile.arrayBuffer());
+	new DataView(unrelatedBlock.buffer).setFloat32(24, 0.75);
+	await writeFile(join(independentDirectory, dataFile.name), unrelatedBlock);
 	const independent = createWavFixture({ name: 'Independent.au', frequency: 330, duration: .2, channelCount: 1 });
 	await writeFile(join(independentDirectory, independent.name), independent.buffer);
 	await disableNativeSavePicker(page);
 	const editor = await bootEditor(page, '/embed/en/');
 	const choosing = page.waitForEvent('filechooser');
 	await editor.locator('[data-aup4-input]').setInputFiles({ name: projectFile.name, mimeType: projectFile.type,
-		buffer: Buffer.from(await projectFile.arrayBuffer()) });
+		buffer: Buffer.from((await projectFile.text()).replace(/projname="[^"]+"/u, 'projname="Session_data"')) });
 	await (await choosing).setFiles(root);
 	await expect(editor.locator('.audio-editor-track-row').filter({ hasText: 'Voix 日本語 🎙' })).toBeVisible();
 	await expect(editor).toHaveAttribute('data-clip-count', '1');
