@@ -1,8 +1,30 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { expect, test, toneA } from './audio-editor-test-fixtures.js';
-import { bootEditor, importFiles, waitForProjectActivation } from './audio-editor-test-helpers.js';
+import { bootEditor, clipByName, importFiles, waitForProjectActivation } from './audio-editor-test-helpers.js';
 
 const bytes = Buffer.from('4d546864000000060000000101e04d54726b0000001400ff510307a12000903c648360803c0000ff2f00', 'hex');
+
+test('mixed File Import keeps readable MIDI and WAV beside a failed signature read', async ({ page }) => {
+	await page.addInitScript(() => {
+		const slice = File.prototype.slice;
+		File.prototype.slice = function (...args) {
+			if (this.name === 'Unreadable.bin' && args[0] === 0 && args[1] === 4) {
+				throw new DOMException('The selected file could not be read.', 'NotReadableError');
+			}
+			return slice.apply(this, args);
+		};
+	});
+	const editor = await bootEditor(page, '/embed/en/');
+	await editor.locator('[data-import-input]').setInputFiles([
+		{ name: 'Unreadable.bin', mimeType: 'application/octet-stream', buffer: bytes },
+		{ name: 'Readable.mid', mimeType: 'audio/midi', buffer: bytes },
+		{ ...toneA, name: 'Readable take.wav' },
+	]);
+	await expect(clipByName(editor, 'MIDI 1')).toBeVisible();
+	await expect(clipByName(editor, 'Readable take.wav')).toBeVisible();
+	await expect(editor.locator('[data-editor-toast="workspace-error"]')).toContainText('The selected file could not be read.');
+});
+
 // Both terminal decisions retain the production workspace routing, task cancellation and archive custody in audio-editor-midi-batch-import-archive-custody.test.ts.
 for (const cancel of [true]) test(`mixed File Import retains its Cancel decision with MIDI and labels, cancel=${cancel}`, async ({ page }) => {
 	await page.addInitScript(() => {

@@ -21,6 +21,11 @@ interface MidiImportFile {
 	slice?(start: number, end: number): Readonly<{ arrayBuffer(): Promise<ArrayBuffer> }>;
 }
 
+type MidiImportEntry =
+	| Readonly<{ kind: 'midi' | 'allegro'; files: readonly [MidiImportFile] }>
+	| Readonly<{ kind: 'other'; files: readonly MidiImportFile[] }>
+	| Readonly<{ kind: 'unreadable'; error: unknown }>;
+
 type ImportProject = Readonly<{ id: string; sampleRate: number }>;
 
 interface MidiImportRuntime {
@@ -43,23 +48,29 @@ export function createMidiImportFiles(scope: MidiImportRuntime,
 		try {
 			const files = [...(fileList ?? [])];
 			if (options.legacyCompanionsOnly === true) return await scope.importFiles(files, options);
-			const kinds = await Promise.all(files.map(async file => {
+			const entries = await Promise.all(files.map(async (file): Promise<MidiImportEntry> => {
 				options.signal?.throwIfAborted();
-				if (/\.gro$/iu.test(file.name ?? '')) return 'allegro';
-				if (/\.midi?$/iu.test(file.name ?? '')) return 'midi';
+				if (/\.gro$/iu.test(file.name ?? '')) return { kind: 'allegro', files: [file] };
+				if (/\.midi?$/iu.test(file.name ?? '')) return { kind: 'midi', files: [file] };
 				// Preserve existing media admission, progress and native-read cancellation.
-				if (isImportFileName(file.name) || typeof file.slice !== 'function') return 'other';
-				const part = file.slice(0, 4);
-				const header = new Uint8Array(await raceAbortableRead(() => part.arrayBuffer(), options.signal));
-				return String.fromCharCode(...header) === 'MThd' ? 'midi' : 'other';
+				if (isImportFileName(file.name) || typeof file.slice !== 'function') return { kind: 'other', files: [file] };
+				try {
+					const part = file.slice(0, 4);
+					const header = new Uint8Array(await raceAbortableRead(() => part.arrayBuffer(), options.signal));
+					return { kind: String.fromCharCode(...header) === 'MThd' ? 'midi' : 'other', files: [file] };
+				} catch (error) {
+					options.signal?.throwIfAborted();
+					if (terminatesImportBatch(error)) throw error;
+					return { kind: 'unreadable', error };
+				}
 			}));
 			assertCurrent(context);
-			if (!kinds.some(kind => kind !== 'other')) return scope.importFiles(files, options);
-			const entries = files.map((file, index) => ({ kind: kinds[index]!, files: [file] }));
+			if (entries.every(entry => entry.kind === 'other')) return scope.importFiles(files, options);
 			const ordinary = entries.filter(entry => entry.kind === 'other');
 			// A legacy document and its selected block files form one ordinary import.
 			// Open that document before appending MIDI, regardless of picker order.
-			const queue = ordinary.some(entry => isLegacyAupFile(entry.files[0]))
+			const hasMidi = entries.some(entry => entry.kind === 'midi' || entry.kind === 'allegro');
+			const queue: readonly MidiImportEntry[] = ordinary.length > 0 && (!hasMidi || ordinary.some(entry => isLegacyAupFile(entry.files[0])))
 				? [{ kind: 'other', files: ordinary.flatMap(entry => entry.files) }, ...entries.filter(entry => entry.kind !== 'other')]
 				: entries;
 			let result: unknown;
@@ -69,7 +80,10 @@ export function createMidiImportFiles(scope: MidiImportRuntime,
 			for (const entry of queue) {
 				options.signal?.throwIfAborted();
 				assertCurrent(context);
-				const file = entry.files[0]!;
+				if (entry.kind === 'unreadable') {
+					failure ??= entry;
+					continue;
+				}
 				if (entry.kind === 'other') {
 					result = await scope.importFiles(entry.files, retainsTrackPlacement ? { ...options, fileIndexOffset: placedFiles } : options);
 					if (result && typeof result === 'object' && 'cancelled' in result && result.cancelled === true) return result;
@@ -77,6 +91,7 @@ export function createMidiImportFiles(scope: MidiImportRuntime,
 						&& typeof result.importedFileCount === 'number' && Number.isSafeInteger(result.importedFileCount) && result.importedFileCount > 0) placedFiles += result.importedFileCount;
 					context.project = scope.getProject(); continue;
 				}
+				const file = entry.files[0]!;
 				try {
 					const { MIDI_FILE_MAX_BYTES } = await import('../../../midi-file-types.ts');
 					if (file.size !== undefined && file.size > MIDI_FILE_MAX_BYTES) throw new RangeError('MIDI files cannot exceed 16 MiB.');

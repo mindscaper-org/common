@@ -118,6 +118,18 @@ test('ambiguous files use only a bounded four-byte read to detect MIDI signature
 	assert.equal(f.imported.length, 1);
 });
 
+test('a failed MIDI signature read leaves the rest of the selected files importable', async () => {
+	const f = fixture();
+	const error = new DOMException('The selected file could not be read.', 'NotReadableError');
+	const unreadable = { name: 'unknown.bin', slice: () => ({ arrayBuffer: async () => { throw error; } }) };
+	const audio = new File(['RIFF'], 'recording.wav');
+	const midi = new File([writeMidiFile(document)], 'score.mid');
+	await assert.rejects(f.route([unreadable, midi, audio]), error);
+	assert.deepEqual(f.audio, [[audio]]);
+	assert.equal(f.imported.length, 1);
+	assert.equal(f.imported[0]?.tracks.find(track => track.notes.length)?.notes[0]?.pitch, 60);
+});
+
 test('unreadable named MIDI and Allegro ports fail clearly without reaching the audio decoder', async () => {
 	const f = fixture();
 	for (const name of ['score.mid', 'score.midi', 'score.gro']) await assert.rejects(f.route([{ name }]), /requires readable/iu);
