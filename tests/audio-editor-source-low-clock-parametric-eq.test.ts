@@ -6,6 +6,7 @@ import { processParametricEqChannelsWasm } from '../src/common/editor/parametric
 import { normalizeParametricEqParams } from '../src/common/editor/parametric-eq/parameters.js';
 import { loadParametricEqWasmModule } from '../src/common/editor/parametric-eq/wasm-loader.js';
 import { applyAudioSelectionEffectAsync } from '../src/common/editor/selection-effects-runtime.js';
+import { encodeWav } from '../src/common/editor/wav.js';
 import { assertPcmSamplesEqual } from './helpers/assert-pcm-samples.ts';
 import { lowClockPcmFixture } from './helpers/low-clock-pcm-fixture.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
@@ -130,4 +131,42 @@ test('buffered Parametric EQ retains matched filter shape and effective cutoff n
 		assert.ok(filtered[0]!.some((sample, frame) => Math.abs(sample - channels[0]![frame]! * gainMultiplier) > 0.015));
 	}
 	assert.deepEqual(params, untouched);
+});
+
+for (const { rate, coreRate, effectiveCutoff } of [
+	{ rate: 500, coreRate: 8_000, effectiveCutoff: 2_000 },
+	{ rate: 100, coreRate: 12_800, effectiveCutoff: 6_272 },
+	{ rate: 19, coreRate: 9_728, effectiveCutoff: 4_766.72 },
+	{ rate: 1, coreRate: 8_192, effectiveCutoff: 4_014.08 },
+]) test(`Source Editor Parametric EQ retains valid ${rate} Hz stored WAV geometry and active-filter PCM`, async context => {
+	const { controller, store } = await controllerSession(context);
+	const sourcePcm = Float32Array.from({ length: 64 }, (_, frame) => (frame % 23 - 11) / 32);
+	const encoded = Uint8Array.from(encodeWav([sourcePcm], { sampleRate: rate, float: true }));
+	await controller.actions.project.importFiles([new File([encoded], `${rate} Hz source.wav`, { type: 'audio/wav' })]);
+	const clip = controller.project?.clips[0];
+	assert.ok(clip?.kind === 'audio');
+	const source = controller.project?.sources.find(candidate => candidate.id === clip.sourceId);
+	assert.ok(source?.kind === 'audio');
+	assert.equal(source.sampleRate, rate);
+	assert.equal(source.frameCount, sourcePcm.length);
+	const startFrame = 4;
+	const endFrame = 32;
+	controller.actions.effects.setSourceSelection({ clipId: clip.id, startFrame, endFrame });
+	await controller.actions.effects.setSelectionType('eq');
+	await controller.actions.effects.applySelection({ type: 'eq', params: { outputGain, bands: [filter] } });
+	const updated = controller.project?.clips[0];
+	assert.ok(updated?.kind === 'audio');
+	const rendered = controller.project?.sources.find(candidate => candidate.id === updated.sourceId);
+	assert.ok(rendered?.kind === 'audio');
+	assert.notEqual(rendered.id, source.id);
+	assert.deepEqual([rendered.sampleRate, rendered.frameCount, updated.durationFrames], [rate, source.frameCount, clip.durationFrames]);
+	const wasmModule = await loadParametricEqWasmModule();
+	const [reference] = await processParametricEqChannelsWasm([sourcePcm], coreRate, {
+		outputGain, bands: [{ ...filter, frequency: effectiveCutoff }],
+	}, { wasmModule });
+	assert.ok(reference);
+	const chunk = await store.readSourceChunk(rendered.storageKey, 0);
+	assertPcmSamplesEqual(chunk?.channels[0], Float32Array.from(sourcePcm, (sample, frame) => (
+		frame >= startFrame && frame < endFrame ? reference[frame]! : sample
+	)));
 });

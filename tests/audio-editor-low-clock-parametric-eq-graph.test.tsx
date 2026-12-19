@@ -5,20 +5,34 @@ import test from 'node:test';
 import React, { act } from 'react';
 import { loadParametricEqWasmModule } from '../src/common/editor/parametric-eq/wasm-loader.js';
 import { SelectionEffectsDialog } from '../src/common/editor/ui/inspector/SelectionEffectsDialog.jsx';
+import { createSpectrumIntervalCache } from '../src/common/editor/ui/spectrum-bin-intervals.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 
-test('the Source Editor EQ graph shows native gain and active filter response at physical frequencies', async (context) => {
+test('the EQ analyser projects native bins on the physical axis below the authored band minimum', () => {
+	const intervals = createSpectrumIntervalCache()(800, 20, 20, 2048);
+	const visibleBin = 1000;
+	const plottedPixel = intervals.findIndex(([first, end]) => first <= visibleBin && end > visibleBin) * 2;
+	const expectedPixel = Math.log10((visibleBin * 10 / 2048) / .98) * 799;
+	assert.ok(Math.abs(plottedPixel - expectedPixel) < 4);
+});
+
+for (const { sampleRate, expectedLabels, cutoffIndex } of [
+	{ sampleRate: 4000, expectedLabels: ['10', '100', '1k', '1.96k'], cutoffIndex: Math.round(Math.log(250 / 10) / Math.log(1960 / 10) * 319) },
+	{ sampleRate: 21, expectedLabels: ['10', '10.3'], cutoffIndex: 319 },
+	{ sampleRate: 20, expectedLabels: ['0.98', '9.8'], cutoffIndex: 319 },
+	{ sampleRate: 1, expectedLabels: ['0.049', '0.49'], cutoffIndex: 319 },
+]) test(`the Source Editor EQ graph shows native gain and active filter response at ${sampleRate} Hz`, async (context) => {
 	const { controller } = await controllerSession(context);
-	const bytes = Uint8Array.from(encodeWav([new Float32Array(4000).fill(0.25)], { sampleRate: 4000, float: true }));
-	await controller.actions.project.importFiles([new File([bytes], '4000 Hz.wav', { type: 'audio/wav' })]);
+	const bytes = Uint8Array.from(encodeWav([new Float32Array(64).fill(0.25)], { sampleRate, float: true }));
+	await controller.actions.project.importFiles([new File([bytes], `${sampleRate} Hz.wav`, { type: 'audio/wav' })]);
 	const clip = controller.project?.clips[0];
 	assert.ok(clip?.kind === 'audio');
-	controller.actions.effects.setSourceSelection({ clipId: clip.id, startFrame: 100, endFrame: 3500 });
+	controller.actions.effects.setSourceSelection({ clipId: clip.id, startFrame: 2, endFrame: 62 });
 	await controller.actions.effects.setSelectionType('eq');
-	assert.equal(controller.actions.effects.readSourceSelectionSampleRate(), 4000);
+	assert.equal(controller.actions.effects.readSourceSelectionSampleRate(), sampleRate);
 
 	const dom = installReactTestDom();
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
@@ -41,7 +55,6 @@ test('the Source Editor EQ graph shows native gain and active filter response at
 	const curve = () => graph().querySelector('.audio-editor-parametric-eq__response');
 	const alert = () => graph().querySelector('[role="alert"]');
 	const frequencyLabels = () => dom.one('.audio-editor-parametric-eq__frequency-labels').querySelectorAll('span').map(label => label.textContent);
-	const expectedLabels = ['10', '100', '1k', '1.96k'];
 	const expectGainOnlyCurve = () => {
 		assert.equal(alert(), null);
 		const points = curve()?.getAttribute('points')?.split(' ') ?? [];
@@ -68,17 +81,17 @@ test('the Source Editor EQ graph shows native gain and active filter response at
 		await act(async () => { reactProps(enabled).onChange({ currentTarget: { checked: true } }); });
 		const band = dom.one('[data-band-id="cut"]');
 		assert.equal(band.getAttribute('data-enabled'), 'true');
+		assert.equal(band.getAttribute('data-nyquist-limited'), sampleRate === 4000 ? 'false' : 'true');
 		assert.match(band.getAttribute('aria-label') ?? '', /250/u);
 		assert.equal(alert(), null);
 		assert.deepEqual(frequencyLabels(), expectedLabels);
-		assert.equal(controller.actions.effects.readSourceSelectionSampleRate(), 4000);
+		assert.equal(controller.actions.effects.readSourceSelectionSampleRate(), sampleRate);
 		const points = curve()?.getAttribute('points')?.split(' ') ?? [];
 		assert.equal(points.length, 320);
-		const cutoffIndex = Math.round(Math.log(250 / 10) / Math.log(1960 / 10) * 319);
 		const cutoffY = Number(points[cutoffIndex]?.split(',')[1]);
-		assert.ok(cutoffY > 233 && cutoffY < 238, 'the physical 250 Hz cutoff is about 3 dB below the −6 dB output gain');
-		assert.ok(points[0]?.endsWith(',360.00'), 'the cut attenuates the bottom of the physical scale');
-		assert.ok(Number(points.at(-1)?.split(',')[1]) < 217, 'the top of the band recovers to the output gain');
+		assert.ok(cutoffY > 233 && cutoffY < 238, 'the effective physical cutoff is about 3 dB below the −6 dB output gain');
+		assert.ok(Number(points[0]?.split(',')[1]) > cutoffY, 'the cut attenuates the bottom of the physical scale');
+		if (sampleRate === 4000) assert.ok(Number(points.at(-1)?.split(',')[1]) < 217, 'the top of the band recovers to the output gain');
 	} finally {
 		await act(async () => { root.unmount(); });
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;

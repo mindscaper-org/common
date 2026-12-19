@@ -5,6 +5,7 @@ import { Button } from '@soundscaper/design-system/Button';
 import { ParametricEqNumericInput } from './ParametricEqNumericInput.jsx';
 import { ParametricEqOutputRange } from './ParametricEqOutputRange.tsx';
 import { useParametricEqSpectrum } from './useParametricEqSpectrum.ts';
+import { parametricEqPlotFrequencyRange } from './spectrum-bin-intervals.ts';
 import { useParametricEqBandDeletionFocus } from './useParametricEqBandDeletionFocus.ts';
 import { useParametricEqAuthoredState } from './useParametricEqAuthoredState.ts';
 import { useNonPassiveWheel } from './useNonPassiveWheel.js';
@@ -80,10 +81,10 @@ export function ParametricEqEditor({
 		if (gesture) cancelCallbackRef.current?.(gesture.start);
 		auditionCallbackRef.current?.(null);
 	}, []);
-	const effectiveMaximum = Math.max(MIN_FREQUENCY, Math.min(MAX_FREQUENCY, sampleRate * 0.49));
+	const [graphMinimum, effectiveMaximum] = parametricEqPlotFrequencyRange(sampleRate);
 	const frequencies = useMemo(() => Float64Array.from({ length: 320 }, (_, index) => (
-		MIN_FREQUENCY * (effectiveMaximum / MIN_FREQUENCY) ** (index / 319)
-	)), [effectiveMaximum]);
+		graphMinimum * (effectiveMaximum / graphMinimum) ** (index / 319)
+	)), [effectiveMaximum, graphMinimum]);
 	useEffect(() => {
 		let current = true;
 		void loadParametricEqWasmModule()
@@ -190,12 +191,12 @@ export function ParametricEqEditor({
 			if (completed) finishDrag(event);
 			return;
 		}
-		const changes = event.shiftKey
+		const changes = effectiveMaximum <= MIN_FREQUENCY ? {} : event.shiftKey
 			? {
-				frequency: drag.startBand.frequency * (effectiveMaximum / MIN_FREQUENCY)
+				frequency: drag.startBand.frequency * (effectiveMaximum / graphMinimum)
 					** ((event.clientX - drag.startX) / rect.width * 0.1),
 			}
-			: { frequency: MIN_FREQUENCY * (effectiveMaximum / MIN_FREQUENCY) ** x };
+			: { frequency: graphMinimum * (effectiveMaximum / graphMinimum) ** x };
 		if (bandUsesGain(band.type)) {
 			changes.gain = event.shiftKey
 				? drag.startBand.gain - (event.clientY - drag.startY) / rect.height * (MAX_GAIN - MIN_GAIN) * 0.1
@@ -254,7 +255,7 @@ export function ParametricEqEditor({
 			id,
 			enabled: true,
 			type: 'peaking',
-			frequency: MIN_FREQUENCY * (effectiveMaximum / MIN_FREQUENCY) ** x,
+			frequency: Math.max(MIN_FREQUENCY, graphMinimum * (effectiveMaximum / graphMinimum) ** x),
 			gain: MAX_GAIN - y * (MAX_GAIN - MIN_GAIN),
 			q: 1,
 			slope: 12,
@@ -387,7 +388,7 @@ export function ParametricEqEditor({
 						{[20, 50, 100, 200, 500, 1_000, 2_000, 5_000, 10_000, 20_000]
 							.filter((frequency) => frequency <= effectiveMaximum)
 							.map((frequency) => {
-								const x = frequencyToFraction(frequency, effectiveMaximum) * GRAPH_WIDTH;
+								const x = frequencyToFraction(frequency, graphMinimum, effectiveMaximum) * GRAPH_WIDTH;
 								return <line key={frequency} x1={x} x2={x} y1="0" y2={GRAPH_HEIGHT} />;
 							})}
 					</g>
@@ -396,7 +397,7 @@ export function ParametricEqEditor({
 				</svg>
 				{draft.bands.map((band, index) => {
 					const effectiveFrequency = Math.min(band.frequency, effectiveMaximum);
-					const left = frequencyToFraction(effectiveFrequency, effectiveMaximum) * 100;
+					const left = frequencyToFraction(effectiveFrequency, graphMinimum, effectiveMaximum) * 100;
 					const top = bandUsesGain(band.type) ? (MAX_GAIN - band.gain) / (MAX_GAIN - MIN_GAIN) * 100 : 50;
 					const nyquistLimited = band.frequency > effectiveMaximum;
 					return (
@@ -424,7 +425,7 @@ export function ParametricEqEditor({
 					);
 				})}
 				<div className="audio-editor-parametric-eq__frequency-labels" aria-hidden="true">
-					{[10, 100, 1_000, 10_000].filter((frequency) => frequency < effectiveMaximum)
+					{[graphMinimum, 100, 1_000, 10_000].filter((frequency) => frequency < effectiveMaximum)
 						.map((frequency) => <span key={frequency}>{formatFrequency(frequency)}</span>)}
 					<span>{formatFrequency(effectiveMaximum)}</span>
 				</div>
@@ -524,8 +525,8 @@ function createBandId(effectId, bands) {
 	return id;
 }
 
-function frequencyToFraction(frequency, maximum) {
-	return clamp(Math.log(Math.max(MIN_FREQUENCY, frequency) / MIN_FREQUENCY) / Math.log(maximum / MIN_FREQUENCY), 0, 1);
+function frequencyToFraction(frequency, minimum, maximum) {
+	return clamp(Math.log(Math.max(minimum, frequency) / minimum) / Math.log(maximum / minimum), 0, 1);
 }
 
 function gainToGraphY(gain) {
@@ -535,6 +536,7 @@ function gainToGraphY(gain) {
 
 function formatFrequency(value) {
 	const frequency = Number(value) || 0;
+	if (frequency < 100) return String(Number(frequency.toPrecision(3)));
 	return frequency >= 1_000 ? `${(frequency / 1_000).toFixed(frequency >= 10_000 ? 1 : 2).replace(/\.0+$/, '')}k` : `${Math.round(frequency)}`;
 }
 

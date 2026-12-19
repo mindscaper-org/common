@@ -8,6 +8,12 @@ interface Projection {
 	readonly intervals: readonly (readonly [number, number])[];
 }
 
+/** Use one physical frequency axis for both the analyser and the filter response. */
+export function parametricEqPlotFrequencyRange(sampleRate: number): readonly [minimum: number, maximum: number] {
+	const maximum = Math.min(24_000, sampleRate * 0.49);
+	return [maximum <= 10 ? maximum / 10 : 10, maximum];
+}
+
 /** Two active analyser clocks share geometry while retaining bounded view-owned state. */
 export function createSpectrumIntervalCache() {
 	const projections: Projection[] = [];
@@ -15,8 +21,8 @@ export function createSpectrumIntervalCache() {
 		const retained = projections.find(entry => entry.width === width && entry.sampleRate === sampleRate
 			&& entry.nativeRate === nativeRate && entry.binCount === binCount);
 		if (retained) return retained.intervals;
-		const maximum = Math.min(24_000, sampleRate * 0.49);
-		const binAt = (pixel: number) => 10 * (maximum / 10) ** (pixel / Math.max(1, width - 1)) / (nativeRate / 2) * binCount;
+		const [minimum, maximum] = parametricEqPlotFrequencyRange(sampleRate);
+		const binAt = (pixel: number) => minimum * (maximum / minimum) ** (pixel / Math.max(1, width - 1)) / (nativeRate / 2) * binCount;
 		const intervals: Array<readonly [number, number]> = [];
 		for (let pixel = 0; pixel < width; pixel += 2) {
 			intervals.push([Math.max(0, Math.floor(binAt(pixel - 1))), Math.min(binCount, Math.ceil(binAt(pixel + 1)) + 1)]);
