@@ -171,7 +171,7 @@ function buildAudioClip(clip: DataRecord, context: DawprojectExportContext): Xml
 		sampleRate: sourceRate,
 		timeUnit: 'seconds',
 		id: context.ids.id('audio', clipId),
-	}, [xmlElement('File', { path: entry.path, external: false })]);
+	}, [xmlElement('File', { path: entry.path, external: entry.external === true })]);
 
 	const timeEffect = interchangeClipTimeEffect(clip);
 	const warpPoints = records(record(clip.warpMap).points);

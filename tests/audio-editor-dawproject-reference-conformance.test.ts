@@ -218,3 +218,12 @@ test('standard MIDI Notes and application comment metadata conform to the publis
 	validate('Project', exported.projectXml);
 	validate('MetaData', exported.metadataXml);
 });
+
+test('external offline audio references conform to the published schema and retain both uses of one source', () => {
+	const exported = createDawprojectExport({ project: fullProject(), offlineAudioSourceIds: new Set(['src-a']) });
+	assert.equal((exported.projectXml.match(/path="offline-audio\/001-Take-1\.wav" external="true"/gu) ?? []).length, 2);
+	assert.equal(exported.media.length, 1);
+	assert.equal(exported.media[0]?.sourceId, 'src-b');
+	assert.equal(exported.report.items.filter(item => item.code === 'dawproject.audio-offline').length, 1);
+	validate('Project', exported.projectXml);
+});

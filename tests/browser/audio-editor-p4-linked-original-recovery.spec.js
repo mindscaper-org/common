@@ -7,6 +7,7 @@ import { installLinkedAudioBridge } from './helpers/linked-audio-relink-fixture.
 import { persistedProject } from './helpers/complex-editing-workflows.js';
 import { encodeAiff } from '../../src/common/editor/aiff.js';
 import { decodeAudacitySampleBlock } from '../../src/common/editor/audacity-sample-block.js';
+import { readDawprojectArchive } from '../../src/common/editor/dawproject-archive.ts';
 import { assertPcmChannelsEqual } from '../helpers/assert-pcm-samples.ts';
 import { readWavePcm } from '../helpers/read-wave-pcm.ts';
 import { encodeWav } from '../../src/common/editor/wav.js';
@@ -153,7 +154,7 @@ test('a scrub drag moves the cursor offline and auditions a restored linked orig
 });
 
 for (const [format, label] of [['wav', 'WAV export'], ['aup3', 'AUP3 export'], ['aup4', 'AUP4 export'],
-	['scape-save', 'Save project'], ['scape-copy', 'Export project file']]) test(
+	['scape-save', 'Save project'], ['scape-copy', 'Export project file'], ['dawproject', 'DAWproject export']]) test(
 	`${label} retries a restored linked original before opening its destination`, async ({ page, context }, testInfo) => {
 		test.setTimeout(90_000);
 		await installLinkedAudioBridge(page, undefined, { audioOnly: true });
@@ -177,6 +178,18 @@ for (const [format, label] of [['wav', 'WAV export'], ['aup3', 'AUP3 export'], [
 		await offline.evaluate(() => { globalThis.__projectBinLinkedAudioFixture.registryUnavailable = false; });
 		if (format === 'wav') {
 			expect(await exportPcm(offline, reopened)).toEqual(reference);
+		} else if (format === 'dawproject') {
+			await chooseNestedCommandAction(offline, reopened, 'File', ['Export other', 'Export DAWproject']);
+			await expect.poll(() => offline.evaluate(() => globalThis.__projectBinLinkedAudioFixture.exports.length)).toBe(1);
+			const bytes = Uint8Array.from(await offline.evaluate(() => Array.from(globalThis.__projectBinLinkedAudioFixture.exports[0])));
+			const archive = await readDawprojectArchive(new Blob([bytes]));
+			try {
+				const path = archive.entryNames.find(name => name.startsWith('audio/') && name.endsWith('.wav'));
+				expect(path).toBeTruthy();
+				const wav = await archive.readEntry(path);
+				assertPcmChannelsEqual(readWavePcm(new Uint8Array(await wav.arrayBuffer())).channels,
+					readWavePcm(toneA.buffer).channels, format);
+			} finally { await archive.close(); }
 		} else if (format.startsWith('scape-')) {
 			if (format === 'scape-save') await chooseCommandAction(offline, reopened, 'File', 'Save project');
 			else await chooseExportProjectFileAction(offline, reopened);

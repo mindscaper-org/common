@@ -367,6 +367,12 @@ and metadata XML must resolve unambiguously.
 DAWproject is project exchange, not a rendered edit list. Muted tracks are
 exported as muted rather than omitted. Exact sample positions, beat-positioned
 tempo and signature maps, and float32 WAV media preserve the maintained scope.
+Media admission follows the archive's arrangement. Export retries verified
+linked originals before opening a destination. Audio that remains offline keeps
+its clips and source geometry through a relative external file reference. The
+Delivery Report identifies each source whose samples were unavailable. Healthy
+companions remain embedded at their own sample rates. [DAWproject file references](https://github.com/bitwig/dawproject/blob/main/Reference.html#filereference)
+
 MIDI clips exchange editable standard Notes. Soundscaper comment metadata
 retains auxiliary MIDI messages and instrument/program settings; receiving
 applications must assign their own instrument. Imported notes also receive a

@@ -13,6 +13,7 @@ const DAWPROJECT_COPY_ENTRIES = Object.freeze([
 	['dawprojectOpened', 'DAWproject imported.'],
 	['dawprojectSaving', 'Exporting DAWproject'],
 	['dawprojectSaved', 'DAWproject exported.'],
+	['dawprojectSavedOfflineAudio', 'DAWproject exported with offline audio. See the Delivery Report for details.'],
 ]);
 
 export const DAWPROJECT_COPY_BY_LOCALE = Object.freeze({

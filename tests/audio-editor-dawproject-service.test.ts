@@ -526,7 +526,7 @@ test('DAWproject browser download requires confirmation above its size warning b
 	assert.equal(read, false);
 });
 
-test('a cancelled save keeps the report readable and a missing source refuses the export', async () => {
+test('a cancelled save keeps the report readable', async () => {
 	const fixture = createFixture({
 		getProject: () => exportableProject(),
 		loadStoredSourceChannels: async () => [new Float32Array(FRAMES), new Float32Array(FRAMES)],
@@ -540,8 +540,4 @@ test('a cancelled save keeps the report readable and a missing source refuses th
 	const service = createNativeProjectService(fixture.runtime);
 	await assert.rejects(service.saveDawproject(), /cancelled/u);
 	assert.equal(((fixture.state as { deliveryReport?: unknown }).deliveryReport as { subject: { format: string } }).subject.format, 'dawproject');
-
-	const missing = createFixture({ getProject: () => exportableProject(), hasMissingTimelineSources: () => true });
-	await assert.rejects(createNativeProjectService(missing.runtime).saveDawproject(), /Missing sources/u);
-	assert.equal((missing.state as { deliveryReport?: unknown }).deliveryReport, undefined);
 });

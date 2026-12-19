@@ -2,13 +2,17 @@
 
 import { expect, test, toneA, captionLabels, readFile } from './audio-editor-test-fixtures.js';
 import {
-	bootEditor, chooseFileAction, chooseNestedCommandAction,
+	bootEditor, chooseCommandAction, chooseFileAction, chooseNestedCommandAction,
 	collectClientErrors, disableNativeSavePicker, importFiles, registerAudioEditorHooks,
 	trackNameText, waitForEditor, waitForProjectActivation,
 } from './audio-editor-test-helpers.js';
 import { chooseExportFormat } from './helpers/export-format-selection.js';
+import { persistedClipsByName } from './helpers/complex-editing-workflows.js';
 import { createDeterministicAvFixture } from './fixtures/deterministic-av-media.js';
 import { readDawprojectArchive } from '../../src/common/editor/dawproject-archive.ts';
+import { dawprojectMediaReferences, parseDawprojectDocument } from '../../src/common/editor/dawproject-import.ts';
+import { assertPcmChannelsEqual } from '../helpers/assert-pcm-samples.ts';
+import { readWavePcm } from '../helpers/read-wave-pcm.ts';
 import { zipSync } from 'fflate';
 
 test.describe('label and interchange exporters', () => {
@@ -146,7 +150,8 @@ test.describe('label and interchange exporters', () => {
 		await expect(editor.getByRole('tab', { name: title, exact: true })).toHaveAttribute('aria-selected', 'true');
 	});
 
-	test('DAWproject File Open retains an offline edit across reload', async ({ page }) => {
+	test('DAWproject File Open and Export retain an offline edit alongside embedded audio', async ({ page }) => {
+		await disableNativeSavePicker(page);
 		let editor = await bootEditor(page, '/embed/en/');
 		const project = `<Project version="1.0">
 			<Structure><Track id="t1" name="Dialogue" contentType="audio"><Channel id="c1" role="regular"/></Track></Structure>
@@ -154,20 +159,55 @@ test.describe('label and interchange exporters', () => {
 				<Clip time="0.5" duration="0.25" name="Offline Take"><Audio channels="1" duration="1" sampleRate="48000">
 					<File path="audio/missing.wav"/>
 				</Audio></Clip>
+				<Clip time="1" duration="0.25" name="Healthy Take"><Audio channels="1" duration="0.8" sampleRate="48000">
+					<File path="audio/present.wav"/>
+				</Audio></Clip>
 			</Clips></Lanes></Lanes></Arrangement>
 		</Project>`;
 		const choosing = page.waitForEvent('filechooser');
 		await chooseFileAction(page, editor, 'Open');
 		await (await choosing).setFiles({ name: 'Offline.dawproject', mimeType: 'application/zip',
-			buffer: Buffer.from(zipSync({ 'project.xml': Buffer.from(project) })),
+			buffer: Buffer.from(zipSync({ 'project.xml': Buffer.from(project), 'audio/present.wav': toneA.buffer })),
 		});
 		await expect(editor.locator('[data-status]')).toHaveText('DAWproject imported.');
-		await expect(editor).toHaveAttribute('data-clip-count', '1');
+		await expect(editor).toHaveAttribute('data-clip-count', '2');
 		await expect(editor.locator('[data-save-state]')).toHaveAttribute('data-state', 'saved');
 		await page.reload();
 		editor = await waitForEditor(page);
-		await expect(editor).toHaveAttribute('data-clip-count', '1');
+		await expect(editor).toHaveAttribute('data-clip-count', '2');
 		await expect(trackNameText(editor).first()).toHaveText('Dialogue');
+		await waitForProjectActivation(editor);
+		const downloading = page.waitForEvent('download');
+		await chooseNestedCommandAction(page, editor, 'File', ['Export other', 'Export DAWproject']);
+		const bytes = await readFile(await (await downloading).path());
+		await expect(editor.locator('[data-status]')).toHaveText('DAWproject exported with offline audio. See the Delivery Report for details.');
+		await chooseCommandAction(page, editor, 'File', 'Delivery Report');
+		const report = page.getByRole('dialog', { name: 'Delivery Report', exact: true });
+		await expect(report).toContainText('Offline audio was kept as an external file reference.');
+		await report.getByLabel('Close', { exact: true }).click();
+		await expect(report).toBeHidden();
+
+		const archive = await readDawprojectArchive(new Blob([bytes]));
+		try {
+			const [external, embedded] = dawprojectMediaReferences(parseDawprojectDocument(archive.projectXml));
+			expect(external.external).toBe(true);
+			expect(external.path).toMatch(/^offline-audio\//u);
+			expect(archive.entryNames).not.toContain(external.path);
+			expect(embedded.external).toBe(false);
+			const wave = await archive.readEntry(embedded.path);
+			assertPcmChannelsEqual(readWavePcm(new Uint8Array(await wave.arrayBuffer())).channels,
+				readWavePcm(toneA.buffer).channels, 'DAWproject re-export');
+		} finally { await archive.close(); }
+
+		const reopening = page.waitForEvent('filechooser');
+		await chooseFileAction(page, editor, 'Open');
+		await (await reopening).setFiles({ name: 'Offline roundtrip.dawproject', mimeType: 'application/zip', buffer: bytes });
+		await expect(editor.locator('[data-status]')).toHaveText('DAWproject imported.');
+		await expect(editor).toHaveAttribute('data-clip-count', '2');
+		await expect(editor.getByRole('group', { name: /Offline Take clip, starts at 0\.5 seconds/u })).toBeVisible();
+		const reopenedId = await editor.getAttribute('data-project-id');
+		await expect.poll(async () => (await persistedClipsByName(page, reopenedId, 'Offline Take'))
+			.map(({ timelineStartFrame, durationFrames }) => [timelineStartFrame, durationFrames])).toEqual([[24_000, 12_000]]);
 	});
 
 	test('EDL, OpenTimelineIO and FCPXML write the visible video clip and its timing', async ({ page }) => {

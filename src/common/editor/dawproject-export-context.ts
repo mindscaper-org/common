@@ -24,6 +24,10 @@ export interface DawprojectMediaEntry {
 	readonly kind: 'audio' | 'video';
 }
 
+interface DawprojectFileReference extends DawprojectMediaEntry {
+	readonly external?: true;
+}
+
 export interface DawprojectStructureNode {
 	readonly kind: 'folder' | 'track';
 	readonly id: string;
@@ -81,26 +85,38 @@ export interface DawprojectExportContext {
 	readonly consumedLaneIds: Set<string>;
 }
 
-/** One embedded file per source, however many clips play it. */
+/** One file reference per source, however many clips play it. */
 export class DawprojectMediaRegistry {
-	readonly #entries = new Map<string, DawprojectMediaEntry>();
+	readonly #entries = new Map<string, DawprojectFileReference>();
+	readonly #offlineAudioSourceIds: ReadonlySet<string>;
 
-	register(source: DataRecord, kind: 'audio' | 'video'): DawprojectMediaEntry {
+	constructor(offlineAudioSourceIds: ReadonlySet<string> = new Set()) {
+		this.#offlineAudioSourceIds = offlineAudioSourceIds;
+	}
+
+	register(source: DataRecord, kind: 'audio' | 'video'): DawprojectFileReference {
 		const sourceId = String(source.id);
 		const existing = this.#entries.get(sourceId);
 		if (existing) return existing;
 		const extension = kind === 'audio' ? '.wav' : videoExtension(source);
-		const entry: DawprojectMediaEntry = Object.freeze({
-			path: mediaEntryName(kind, this.#entries.size, String(source.name ?? sourceId), extension),
+		const path = mediaEntryName(kind, this.#entries.size, String(source.name ?? sourceId), extension);
+		const external = kind === 'audio' && this.#offlineAudioSourceIds.has(sourceId);
+		const entry: DawprojectFileReference = Object.freeze({
+			path: external ? `offline-${path}` : path,
 			sourceId,
 			kind,
+			...(external ? { external: true as const } : {}),
 		});
 		this.#entries.set(sourceId, entry);
 		return entry;
 	}
 
 	entries(): readonly DawprojectMediaEntry[] {
-		return Object.freeze([...this.#entries.values()]);
+		return Object.freeze([...this.#entries.values()].filter(entry => !entry.external));
+	}
+
+	offlineAudio(): readonly DawprojectMediaEntry[] {
+		return [...this.#entries.values()].filter(entry => entry.external);
 	}
 }
 

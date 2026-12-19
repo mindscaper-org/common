@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { readDawprojectArchive, type DawprojectArchive, type DawprojectArchiveFile, writeDawprojectArchive, writeDawprojectArchiveToStream } from '../../../../dawproject-archive.ts'; import { createLocalizedError, setLocalizedStatus, type LocalizedPresentationMessage } from '../../../../../i18n/presentation-message.ts';
-import { createDawprojectExport } from '../../../../dawproject-export.ts';
+import { createDawprojectExport, type DawprojectExportResult } from '../../../../dawproject-export.ts';
 import {
 	DAWPROJECT_FILE_EXTENSION,
 	DAWPROJECT_MIME_TYPE,
@@ -28,7 +28,7 @@ import type { PreparedStreamedAudioImport } from '../../../../browser-streamed-a
 import { confirmFileSizeWarning } from '../../../shared/file-size-warning.ts';
 import type { SourceProvenanceV1 } from '../../../../source-provenance.ts';
 
-import type { EditorProjectToken, EditorTaskScope } from '../../../shared/lifecycle.ts';
+import { EDITOR_PROJECT_TASK_SCOPE, isCurrentAssertion, type EditorProjectToken, type EditorTaskOptions, type EditorTaskScope } from '../../../shared/lifecycle.ts';
 import type {
 	NativeProgress,
 	NativeProjectAudioSource,
@@ -57,7 +57,7 @@ export interface DawprojectServiceOperation {
 }
 
 export interface DawprojectServiceHelpers {
-	beginProjectTask(name: string, expectedProjectId?: string): DawprojectServiceOperation;
+	beginProjectTask(name: string, expectedProjectId?: string, options?: EditorTaskOptions): DawprojectServiceOperation;
 	assertOwnership(task: EditorTaskScope, token: EditorProjectToken): void;
 	beginImport(task: EditorTaskScope): void;
 	finishImport(task: EditorTaskScope): void;
@@ -236,10 +236,8 @@ export function createDawprojectService(runtime: NativeProjectServiceRuntime, he
 		report: unknown;
 	}>> {
 		const snapshot = helpers.requireProject();
-		if (runtime.hasMissingTimelineSources(snapshot, { audioOnly: true })) {
-			throw createLocalizedError(Error, runtime.copy, 'missingSourcesPreventSave');
-		}
-		const operation = helpers.beginProjectTask('dawproject-export', snapshot.id);
+		const operation = helpers.beginProjectTask('dawproject-export', snapshot.id, { scope: EDITOR_PROJECT_TASK_SCOPE });
+		const { signal } = operation.task;
 		const assertReady = (): void => { helpers.assertOwnership(operation.task, operation.projectToken); };
 		const saving = runtime.copy.dawprojectSaving ?? 'Exporting DAWproject';
 		try {
@@ -253,7 +251,7 @@ export function createDawprojectService(runtime: NativeProjectServiceRuntime, he
 			const embeddableVideoSourceIds = typeof runtime.store.loadMediaAsset === 'function'
 				? snapshot.sources.filter((source) => source.kind === 'video').map((source) => source.id)
 				: [];
-			const generated = createDawprojectExport({
+			const exportRequest = {
 				project: delivered,
 				title: snapshot.title,
 				application: {
@@ -261,7 +259,15 @@ export function createDawprojectService(runtime: NativeProjectServiceRuntime, he
 					version: runtime.applicationVersion ?? 'unknown',
 				},
 				embeddableVideoSourceIds,
-			});
+			};
+			const planned = createDawprojectExport(exportRequest);
+			let offlineAudioSourceIds = missingDawprojectAudioSources(runtime, snapshot, planned.media);
+			if (offlineAudioSourceIds.size && runtime.recoverOfflineTimelineSources) {
+				await runtime.recoverOfflineTimelineSources(signal, offlineAudioSourceIds);
+				assertReady();
+				offlineAudioSourceIds = missingDawprojectAudioSources(runtime, snapshot, planned.media);
+			}
+			const generated = offlineAudioSourceIds.size ? createDawprojectExport({ ...exportRequest, offlineAudioSourceIds }) : planned;
 			const exported = { ...generated, report: reportInterchangeMulticameraConversion(
 				reportInterchangeVisualOmissions(generated.report, admission.omissions), snapshot, delivered,
 			) };
@@ -269,20 +275,17 @@ export function createDawprojectService(runtime: NativeProjectServiceRuntime, he
 			runtime.state.deliveryReport = exported.report;
 			runtime.publishDocumentSnapshot();
 			const fileName = options.fileName ? withDawprojectExtension(options.fileName) : exported.fileName;
-			const prepared = await runtime.fileService.prepareSave({
-				purpose: 'interchange', suggestedName: fileName, mimeType: DAWPROJECT_MIME_TYPE,
-				types: [{ description: 'DAWproject', accept: { [DAWPROJECT_MIME_TYPE]: [DAWPROJECT_FILE_EXTENSION] } }],
-				useFileSystemAccess: true, signal: operation.task.signal,
-			});
 			assertReady();
-			if (prepared.mode === 'cancelled') throw new DOMException('The file save was cancelled.', 'AbortError');
 			const sourceById = new Map(snapshot.sources.map((source) => [source.id, source]));
+			const media = exported.media.map(entry => {
+				const source = sourceById.get(entry.sourceId);
+				if (!source) throw new Error(`DAWproject export has no source for ${entry.path}.`);
+				return { entry, source };
+			});
 			let maximumArchiveBytes = new TextEncoder().encode(exported.projectXml).byteLength
 				+ new TextEncoder().encode(exported.metadataXml).byteLength
-				+ (exported.media.length + 2) * 1024 + 1024 * 1024;
-			for (const entry of exported.media) {
-				const source = sourceById.get(entry.sourceId);
-				if (!source) continue;
+				+ (media.length + 2) * 1024 + 1024 * 1024;
+			for (const { entry, source } of media) {
 				const bytes = entry.kind === 'audio'
 					? dawprojectWavByteLength(source as NativeProjectAudioSource)
 					: (await mediaBlob(source)).size;
@@ -290,56 +293,72 @@ export function createDawprojectService(runtime: NativeProjectServiceRuntime, he
 				if (!Number.isSafeInteger(maximumArchiveBytes)) {
 					throw new RangeError('The DAWproject archive exceeds the supported byte count.');
 				}
+				assertReady();
 			}
-			assertReady();
+			const prepared = await runtime.fileService.prepareSave({
+				purpose: 'interchange', suggestedName: fileName, mimeType: DAWPROJECT_MIME_TYPE,
+				types: [{ description: 'DAWproject', accept: { [DAWPROJECT_MIME_TYPE]: [DAWPROJECT_FILE_EXTENSION] } }],
+				useFileSystemAccess: true, signal,
+			});
+			if (prepared.mode === 'cancelled') throw new DOMException('The file save was cancelled.', 'AbortError');
 			async function* files(): AsyncGenerator<DawprojectArchiveFile> {
-				for (const [index, entry] of exported.media.entries()) {
+				for (const [index, { entry, source }] of media.entries()) {
 					assertReady();
-					const source = sourceById.get(entry.sourceId);
-					if (!source) continue;
 					yield entry.kind === 'audio'
-						? { path: entry.path, stream: dawprojectWavStream(runtime, source as NativeProjectAudioSource, operation.task.signal) }
+						? { path: entry.path, stream: dawprojectWavStream(runtime, source as NativeProjectAudioSource, signal) }
 						: { path: entry.path, blob: await mediaBlob(source) };
 					assertReady();
 					helpers.updateNativeProjectProgress(
-						{ value: (index + 1) / exported.media.length }, saving, operation.task, operation.projectToken, undefined, { key: 'dawprojectSaving', fallback: saving },
+						{ value: (index + 1) / media.length }, saving, operation.task, operation.projectToken, undefined, { key: 'dawprojectSaving', fallback: saving },
 					);
 				}
 			}
 			let saved: NativeSavedFile;
 			if (prepared.mode === 'stream') {
 				try {
+					assertReady();
 					const writable = await prepared.createWritable(maximumArchiveBytes);
+					assertReady();
 					await writeDawprojectArchiveToStream(
 						{ projectXml: exported.projectXml, metadataXml: exported.metadataXml, files: files() },
-						writable, { signal: operation.task.signal },
+						writable, { signal },
 					);
 					assertReady();
 					saved = await prepared.commit();
 				} catch (error) {
-					await prepared.abort(error);
+					try { await prepared.abort(error); }
+					catch (cleanupError) {
+						throw new AggregateError([error, cleanupError], 'The DAWproject export and destination cleanup both failed.', { cause: cleanupError });
+					}
 					throw error;
 				}
 			} else {
-				await confirmFileSizeWarning(maximumArchiveBytes, DAWPROJECT_BLOB_EXPORT_BYTE_LIMIT, 'DAWproject export', { signal: operation.task.signal, assertCurrent: assertReady, confirmFileSizeWarning: runtime.confirmFileSizeWarning });
+				assertReady();
+				await confirmFileSizeWarning(maximumArchiveBytes, DAWPROJECT_BLOB_EXPORT_BYTE_LIMIT, 'DAWproject export', { signal, assertCurrent: assertReady, confirmFileSizeWarning: runtime.confirmFileSizeWarning });
 				await runtime.preflightStorage(maximumArchiveBytes, 'export');
 				assertReady();
 				const blob = await writeDawprojectArchive(
 					{ projectXml: exported.projectXml, metadataXml: exported.metadataXml, files: files() },
-					{ signal: operation.task.signal },
+					{ signal },
 				);
 				assertReady();
 				saved = await runtime.fileService.saveFile({
 					purpose: 'interchange', suggestedName: fileName, mimeType: DAWPROJECT_MIME_TYPE,
 					blob, target: prepared.target, useFileSystemAccess: false,
-					signal: operation.task.signal,
+					signal,
 				});
 			}
 			if (saved.cancelled) throw new DOMException('The file save was cancelled.', 'AbortError');
-			assertReady();
-			setLocalizedStatus(runtime.setStatus, runtime.copy, 'dawprojectSaved', undefined, 'success', { fallback: 'DAWproject exported.' });
-			runtime.publishDocumentSnapshot();
-			return Object.freeze({ ...saved, fileName: exported.fileName, report: exported.report });
+			if (isCurrentAssertion(assertReady)) {
+				if (offlineAudioSourceIds.size) {
+					setLocalizedStatus(runtime.setStatus, runtime.copy, 'dawprojectSavedOfflineAudio', undefined, 'info', {
+						fallback: 'DAWproject exported with offline audio. See the Delivery Report for details.',
+					});
+				} else setLocalizedStatus(runtime.setStatus, runtime.copy, 'dawprojectSaved', undefined, 'success', { fallback: 'DAWproject exported.' });
+				runtime.publishDocumentSnapshot();
+			}
+			const savedFileName = typeof saved.fileName === 'string' && saved.fileName ? saved.fileName : fileName;
+			return Object.freeze({ ...saved, fileName: savedFileName, report: exported.report });
 		} finally {
 			operation.task.finish();
 		}
@@ -351,6 +370,18 @@ export function createDawprojectService(runtime: NativeProjectServiceRuntime, he
 		if (!blob) throw unavailable();
 		return blob;
 	}
+}
+
+/** Use the actual member plan, including media reached through the arrangement projection. */
+function missingDawprojectAudioSources(
+	runtime: Pick<NativeProjectServiceRuntime, 'hasMissingTimelineSources'>,
+	snapshot: NativeProjectDocument,
+	media: DawprojectExportResult['media'],
+): ReadonlySet<string> {
+	const clips = media.filter(entry => entry.kind === 'audio')
+		.map(({ sourceId }) => ({ id: sourceId, sourceId, kind: 'audio' }));
+	if (!runtime.hasMissingTimelineSources({ ...snapshot, clips })) return new Set();
+	return new Set(clips.filter(clip => runtime.hasMissingTimelineSources({ ...snapshot, clips: [clip] })).map(clip => clip.sourceId));
 }
 
 async function inspectPcmWav(blob: Blob, signal: AbortSignal): Promise<WavPcmDescriptor | null> {

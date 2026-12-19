@@ -74,6 +74,8 @@ export interface DawprojectExportRequest {
 	readonly application?: Readonly<{ name: string; version: string }>;
 	/** Video sources whose original container the caller can embed; others are reported. */
 	readonly embeddableVideoSourceIds?: Iterable<string>;
+	/** Known offline audio retains its editable clips through external file references. */
+	readonly offlineAudioSourceIds?: ReadonlySet<string>;
 }
 
 export interface DawprojectExportResult {
@@ -133,7 +135,7 @@ export function createDawprojectExport(request: DawprojectExportRequest): Dawpro
 		readAudioTrackChannels: createDawprojectAudioWidthReader(project, clipById, sourceById),
 		readStripAutomationLanes: createDawprojectStripLaneReader(project),
 		readAdditionalFolderBusIds,
-		media: new DawprojectMediaRegistry(),
+		media: new DawprojectMediaRegistry(request.offlineAudioSourceIds),
 		routing,
 		routingLookup: indexDawprojectRouting(routing),
 		separateOutputMaster: routing.masterDisconnected === true || dawprojectHasMainOutputBypass({ project, routing, readAdditionalFolderBusIds }, structure),
@@ -158,6 +160,12 @@ export function createDawprojectExport(request: DawprojectExportRequest): Dawpro
 	const metadataDocument = buildMetadata(project, title);
 	reportProjectOmissions(context, request.sequenceId);
 	reportOmittedDawprojectRouting(context);
+	for (const { sourceId, path } of context.media.offlineAudio()) {
+		addDeliveryReportItem(draft, { code: 'dawproject.audio-offline', disposition: 'missing', severity: 'warning',
+			scope: { kind: 'source', id: sourceId }, data: { path },
+			message: 'Offline audio was kept as an external file reference. Its samples were unavailable for export.',
+		});
+	}
 	addDeliveryReportItem(draft, {
 		code: 'dawproject.project-preserved',
 		disposition: 'preserved',
