@@ -9,7 +9,7 @@ import {
 } from '../../../clip-spreadsheet-insert.ts';
 import type { AudioEditorCommand } from '../../../commands/protocol.ts';
 import type { ImportBusyClaim } from '../../shared/import-busy-state.ts';
-import { peakCacheKey } from '../../../source-analysis-cache.ts';
+import { discardStagedAudioImport } from './discard-staged-audio-import.ts';
 import { isAudioEditorVideoFile } from '../../../video-media.js';
 import { resolveMediaImportVideoRoute } from './media-import-video-route.ts';
 import { setImportFileProgress } from './import-file-progress.ts';
@@ -169,7 +169,7 @@ export function createClipSpreadsheetPasteService(dependencies: ClipSpreadsheetP
 			const result = command ? dependencies.commit(command) : null;
 			return result;
 		} catch (error) {
-			const cleanupErrors = await discardSources(stagedSourceIds, dependencies);
+			const cleanupErrors = await discardStagedAudioImport(stagedSourceIds, dependencies);
 			if (cleanupErrors.length) throw new AggregateError([error, ...cleanupErrors], 'Spreadsheet paste and imported-source cleanup failed.', { cause: error });
 			throw error;
 		} finally {
@@ -213,20 +213,4 @@ async function validatedFiles(files: readonly ClipSpreadsheetImportFile[]): Prom
 function combineCommands(...commands: readonly (AudioEditorCommand | null)[]): AudioEditorCommand | null {
 	const selected = commands.filter(command => command !== null);
 	return selected.length ? { type: 'batch', commands: selected } : null;
-}
-
-async function discardSources(sourceIds: ReadonlySet<string>, dependencies: ClipSpreadsheetPasteDependencies): Promise<unknown[]> {
-	const failures: unknown[] = [];
-	for (const id of sourceIds) {
-		try { await dependencies.retireSourceChunkProvider(id); }
-		catch (error) { failures.push(error); continue; }
-		dependencies.sourceBuffers.delete(id);
-		dependencies.sourcePeaks.delete(id);
-		dependencies.missingSourceIds.delete(id);
-		try { await dependencies.store.deleteAnalysis?.(peakCacheKey(id)); }
-		catch (error) { failures.push(error); }
-		try { await dependencies.store.deleteSource(id); }
-		catch (error) { failures.push(error); }
-	}
-	return failures;
 }

@@ -176,6 +176,7 @@ export function createGroupedEditorActions(scope: EditorActionRuntime) {
 			remove: deleteProject,
 			clear: clearLocalData,
 			importFiles: createInterchangeFileImport(midi.importFiles, openInterchange),
+			importCueProgram: afterMidiEdits(scope.importCueProgram),
 			cancelTask: () => scope.taskProgress?.cancelActive() ?? false,
 			setTempo: (bpm: number) => commit({ type: 'tempo/set', bpm }),
 			setTimeSignature: (numerator: number, denominator: number) => commit({ type: 'tempo/set', numerator, denominator }),

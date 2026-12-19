@@ -3,6 +3,7 @@
 import { readFile } from 'node:fs/promises';
 
 import {
+	createWavFixture,
 	expect,
 	test,
 	toneA,
@@ -25,6 +26,8 @@ import {
 	waitForEditor,
 } from './audio-editor-test-helpers.js';
 import { chooseExportFormat } from './helpers/export-format-selection.js';
+import { persistedProject } from './helpers/complex-editing-workflows.js';
+import { projectForRuntimeConsumers } from '../../src/common/editor/project-current-runtime.ts';
 
 const SCAPE_MIME_TYPE = 'application/vnd.soundscaper.scape+zip';
 
@@ -57,6 +60,34 @@ test.describe('native timeline annotations', () => {
 		await dialog.getByRole('button', { name: 'Labels', exact: true }).click();
 		await expect(editor.locator('[data-status]')).toHaveText('Imported 2 label(s).');
 		await expect(editor.locator('[data-label-track] [data-label-id]')).toHaveCount(2);
+	});
+
+	test('File Import places selected CUE companions and their markers in FILE order', async ({ page }) => {
+		const editor = await bootEditor(page, '/embed/en/');
+		const first = createWavFixture({ name: 'Disc A.wav', duration: 1.25, sampleRate: 44_100, channelCount: 1 });
+		const second = createWavFixture({ name: 'Disc B.wav', duration: .75, sampleRate: 32_000, channelCount: 1 });
+		const cue = { name: 'Two discs.cue', mimeType: 'application/x-cue', buffer: Buffer.from(
+			'TITLE "Two disc fixture"\nFILE "Disc A.wav" WAVE\nTRACK 01 AUDIO\n TITLE "Opening"\n INDEX 01 00:00:15\n'
+			+ 'FILE "Disc B.wav" WAVE\nTRACK 02 AUDIO\n TITLE "Answer"\n INDEX 01 00:00:30\n',
+		) };
+		const choosingFile = page.waitForEvent('filechooser');
+		await chooseFileAction(page, editor, 'Import');
+		await (await choosingFile).setFiles([second, cue, first]);
+		const dialog = page.getByRole('dialog', { name: 'Import', exact: true });
+		await expect(dialog).toContainText('Two discs.cue');
+		await expect(editor).toHaveAttribute('data-clip-count', '0');
+		await dialog.getByRole('button', { name: 'Markers', exact: true }).click();
+		await expect(editor.locator('[data-status]')).toHaveText('Markers: 2');
+		const id = await editor.getAttribute('data-project-id');
+		await expect.poll(async () => {
+			const saved = await persistedProject(page, id);
+			if (!saved) return null;
+			const project = projectForRuntimeConsumers(saved);
+			return { clips: project.clips.map(clip => [clip.title, clip.timelineStartFrame, clip.durationFrames]),
+				markers: project.timelineAnnotations.map(marker => [marker.name, marker.timelineStartFrame]) };
+		}).toEqual({ clips: [['Disc A', 0, 60_000], ['Disc B', 60_000, 36_000]], markers: [['Opening', 9_600], ['Answer', 79_200]] });
+		await editor.getByRole('button', { name: 'Undo', exact: true }).click();
+		await expect(editor).toHaveAttribute('data-clip-count', '0');
 	});
 
 	test('round-trips authored markers and regions through rendered WAV cue metadata', async ({

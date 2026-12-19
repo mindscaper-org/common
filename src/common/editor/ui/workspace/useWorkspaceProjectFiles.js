@@ -34,7 +34,7 @@ export function useWorkspaceProjectFiles({ controller, fileService, requestScape
 	}, [admitFileChoice, fileService, openDesktopProjectDescriptor]);
 	const importRoutedFiles = useCallback((files, importOptions = {}) => importWorkspaceRoutedFiles({
 		controller, files, importOptions, openProjectFile,
-		projectBinVisible: projectBinEffectivelyOpen, requestCueImport: file => requestCueImport(file, currentProjectSession()),
+		projectBinVisible: projectBinEffectivelyOpen, requestCueImport: (file, program) => requestCueImport(file, currentProjectSession(), undefined, program),
 	}), [controller, currentProjectSession, openProjectFile, projectBinEffectivelyOpen, requestCueImport]);
 	useLaunchedFileImports({
 		controller, importFiles: importRoutedFiles, onError, desktop: fileService.isDesktop,

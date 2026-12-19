@@ -2,7 +2,6 @@
 
 import {
 	createAddLabelTrackCommand,
-	createAddTimelineAnnotationCommand,
 } from '../../../commands/factories.ts'; import { publishedCopyFor } from '../../shared/presentation-localization.ts'; import { createLocalizedError, setLocalizedStatus } from '../../../../i18n/presentation-message.ts';
 import type { AudioEditorCommand } from '../../../commands/protocol.ts';
 import { resolveRuntimeProjectProjection } from '../../../runtime-clip-projection.ts';
@@ -13,9 +12,9 @@ import {
 	parseAudioEditorCueSheet,
 	type CueImportDestination,
 } from '../../../cue-import.ts';
+import { prepareCueAnnotations } from '../../../cue-annotation-commands.ts';
 import { parseAudioEditorLabels, serializeAudioEditorLabels, timedLabelTextDropsBlankLines } from '../../../label-io.js';
 import { AUDIO_EDITOR_LABEL_MAX_INPUT_BYTES } from '../../../label-input-limits.ts';
-import { AUDIO_EDITOR_TIMELINE_ANNOTATION_LIMITS } from '../../../timeline-annotation.ts';
 import {
 	labelExportFileName,
 	labelMimeType,
@@ -217,48 +216,21 @@ export function createLabelService(dependencies: LabelServiceDependencies): Read
 			});
 			if (!parsed.cues.length) throw createLocalizedError(Error, dependencies.copy, 'labelsImportEmpty');
 			const target = openProject ? await openDestination(ownership, openProject) : ownership;
+			const prepared = prepareCueAnnotations(parsed, destination, target.project,
+				parsed.title.trim() ? parsed.title : stripExtension(file.name).trim() || publishedCopyFor(dependencies.copy).labels,
+				dependencies.createId);
+			assertOwnership(target);
+			const count = parsed.cues.length;
 			if (destination === 'labels') {
-				const labels = parsed.cues.map((cue) => ({
-					id: dependencies.createId('label'),
-					title: cue.title,
-					startFrame: cue.positionFrame,
-					endFrame: cue.positionFrame,
-					color: 'auto',
-				}));
-				const trackId = dependencies.createId('label-track');
-				assertOwnership(target);
-				dependencies.commit(createAddLabelTrackCommand({
-					id: trackId,
-					name: parsed.title.trim() ? parsed.title : stripExtension(file.name).trim() || publishedCopyFor(dependencies.copy).labels,
-					labels,
-				}), { selectTrackId: trackId });
+				dependencies.commit(prepared.commands[0]!, { selectTrackId: prepared.trackId });
 				const omittedPerformers = Boolean(parsed.performer || parsed.cues.some(({ performer }) => performer));
 				setLocalizedStatus(dependencies.setStatus, dependencies.copy, omittedPerformers
-					? 'cueLabelsImportedWithoutPerformers' : 'labelsImported', { count: String(labels.length) }, omittedPerformers ? 'info' : 'success');
-				return Object.freeze({ destination, count: labels.length, trackId });
+					? 'cueLabelsImportedWithoutPerformers' : 'labelsImported', { count: String(count) }, omittedPerformers ? 'info' : 'success');
+				return Object.freeze({ destination, count, trackId: prepared.trackId });
 			}
-			if (!target.project.primarySequenceId || !Array.isArray(target.project.timelineAnnotations)) {
-				throw new Error('This project does not support timeline markers.');
-			}
-			if (target.project.timelineAnnotations.length + parsed.cues.length
-				> AUDIO_EDITOR_TIMELINE_ANNOTATION_LIMITS.maximumAnnotations) {
-				throw new RangeError('The CUE sheet exceeds the remaining timeline marker capacity.');
-			}
-			const commands = parsed.cues.map((cue) => createAddTimelineAnnotationCommand({
-				id: dependencies.createId('annotation'),
-				sequenceId: target.project.primarySequenceId,
-				name: cue.title,
-				color: 'auto',
-				batchId: null,
-				opaqueExtensions: {},
-				kind: 'marker',
-				anchor: 'sample',
-				positionFrame: cue.positionFrame,
-			}));
-			assertOwnership(target);
-			dependencies.commit({ type: 'batch', commands });
-			setLocalizedStatus(dependencies.setStatus, dependencies.copy, 'panelMarkers', undefined, 'success', { suffix: `: ${String(commands.length)}` });
-			return Object.freeze({ destination, count: commands.length });
+			dependencies.commit({ type: 'batch', commands: prepared.commands });
+			setLocalizedStatus(dependencies.setStatus, dependencies.copy, 'panelMarkers', undefined, 'success', { suffix: `: ${String(count)}` });
+			return Object.freeze({ destination, count });
 		} finally {
 			ownership.task.finish();
 			if (importing.finish()) {

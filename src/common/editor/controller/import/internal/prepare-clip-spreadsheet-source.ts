@@ -8,6 +8,7 @@ import { resolveMediaImportVideoRoute } from './media-import-video-route.ts';
 
 export interface ClipSpreadsheetSourcePreparationOptions {
 	readonly signal: AbortSignal;
+	unsupportedFileError?(): Error;
 	onSourcePrepared(sourceId: string): void;
 }
 
@@ -21,7 +22,7 @@ export function createClipSpreadsheetSourcePreparer(
 	return async (file: File, options: ClipSpreadsheetSourcePreparationOptions): Promise<ClipSpreadsheetInsertSource> => {
 		options.signal.throwIfAborted();
 		if (runtime.isLegacyAupFile(file)) {
-			throw new RangeError('Spreadsheet rows can import only audio files.');
+			throw options.unsupportedFileError?.() ?? new RangeError('Spreadsheet rows can import only audio files.');
 		}
 		const project = runtime.getProject();
 		if (!project) throw new Error('Audio source preparation requires an open project.');
@@ -31,7 +32,7 @@ export function createClipSpreadsheetSourcePreparer(
 			if (runtime.getProject() !== project) throw new Error('The project changed during audio source preparation.');
 		};
 		if (await resolveMediaImportVideoRoute(file, runtime.isAudioEditorVideoFile(file), options.signal, assertCurrent)) {
-			throw new RangeError('Spreadsheet rows can import only audio files.');
+			throw options.unsupportedFileError?.() ?? new RangeError('Spreadsheet rows can import only audio files.');
 		}
 		const rejectDocumentMutation = (): never => {
 			throw new Error('Document changes are unavailable during audio source preparation.');

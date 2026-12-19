@@ -8,6 +8,9 @@ const cueReasons: Readonly<Record<string, keyof typeof FORMAT_FILE_FAILURE_COPY>
 	CUE_LIMIT: 'cueLimit', INPUT_LIMIT: 'cueLimit', NON_CHRONOLOGICAL_INDEX: 'cueOrder', INVALID_TRACK: 'cueTrack',
 	INVALID_INDEX: 'cueIndex', DUPLICATE_INDEX: 'cueDuplicateIndex', INVALID_UTF8: 'cueUtf8', INVALID_CHARACTER: 'cueCharacter',
 	INVALID_FILE: 'cueFile', INVALID_TITLE: 'cueTitle', INVALID_PERFORMER: 'cuePerformer',
+	CUE_COMPANION_MISSING: 'cueCompanionMissing', CUE_COMPANION_AMBIGUOUS: 'cueCompanionAmbiguous',
+	CUE_COMPANION_NAME: 'cueCompanionName', CUE_COMPANION_AUDIO: 'cueCompanionAudio', CUE_PROGRAM_GEOMETRY: 'cueProgramGeometry', CUE_INDEX_OUTSIDE_MEDIA: 'cueIndexOutsideMedia',
+	CUE_PROGRAM_CLOCK: 'cueProgramClock',
 };
 const legacyReasons: Readonly<Record<string, keyof typeof FORMAT_FILE_FAILURE_COPY>> = {
 	INVALID_PROJECT_XML: 'legacyXml', MISSING_BLOCK_FILES: 'legacyMissingBlocks', AMBIGUOUS_BLOCK_FILE: 'legacyAmbiguousBlocks',

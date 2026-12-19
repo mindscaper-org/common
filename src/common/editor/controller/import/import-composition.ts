@@ -45,6 +45,7 @@ import { generateStoredWaveformPeaks, generateWaveformPeaks, peakCacheKey } from
 import { createVideoImportDerivativeScheduler } from './internal/video-import-derivatives.ts';
 import { createAudioImportDerivativeScheduler } from './internal/audio-import-derivatives.ts';
 import type { createClipSpreadsheetPasteService } from './internal/clip-spreadsheet-paste-service.ts';
+import type { createCueProgramImportService } from './internal/cue-program-import-service.ts';
 
 export type {
 	ImportCompositionCopy,
@@ -287,9 +288,28 @@ export function createImportComposition(dependencies: ImportCompositionDependenc
 		if (project !== dependencies.getProject()) throw new Error('The project changed before the spreadsheet paste could begin.');
 		return paste(...args);
 	}
+	let cueProgramImport: Promise<ReturnType<typeof createCueProgramImportService>> | null = null;
+	async function importCueProgram(...args: Parameters<ReturnType<typeof createCueProgramImportService>>) {
+		const token = captureProject();
+		cueProgramImport ??= Promise.all([
+			import('./internal/cue-program-import-service.ts'), import('./internal/prepare-clip-spreadsheet-source.ts'),
+		]).then(([{ createCueProgramImportService: createImport }, { createClipSpreadsheetSourcePreparer }]) => createImport({
+			lifetime, taskProgress, copy, protectedSourceIds: dependencies.protectedSourceIds, store,
+			sourceBuffers: dependencies.sourceBuffers, sourcePeaks: dependencies.sourcePeaks, missingSourceIds: state.missingSourceIds,
+			getProject: dependencies.getProject, captureProject, assertProject, editingBlocked: dependencies.editingBlocked,
+			claimImporting: () => claimImportBusyState(state), publish: dependencies.publishDocumentSnapshot,
+			createId: createStableId, commit: dependencies.commit, setStatus: dependencies.setStatus,
+			prepareAudioSource: createClipSpreadsheetSourcePreparer(projectImportRuntime),
+			retireSourceChunkProvider: dependencies.retireSourceChunkProvider,
+		}));
+		const importProgram = await cueProgramImport;
+		assertProject(token);
+		return importProgram(...args);
+	}
 	return Object.freeze({
 		importFile: projectImport.importFile,
 		importFiles: projectImport.importFiles,
+		importCueProgram,
 		pasteSpreadsheet,
 		normalizeImportOptions: projectImport.normalizeImportOptions,
 		normalizeImportTimelineStartFrame: projectImport.normalizeImportTimelineStartFrame,

@@ -2,6 +2,8 @@
 
 import { withWebFileLoadLimitContext } from '../../web-file-limit-failure.ts';
 import { partitionWorkspaceFiles } from './workspace-file-routing.js';
+import { planSelectedCueProgram, type SelectedCuePlan, type SelectedCueProgram } from '../../cue-companion-program.ts';
+import { AudioEditorCueImportError } from '../../cue-import.ts';
 import { isTimelineInterchangeFile } from '../../timeline-interchange-file.ts';
 import { scaleSampleFrame } from '../../timeline-time.ts';
 import { isLegacyAupFile } from '../../controller/shared/app-helpers.ts';
@@ -33,7 +35,7 @@ export function importWorkspaceRoutedFiles({
 	importOptions: Readonly<Record<string, unknown>>;
 	openProjectFile(file: File): PromiseLike<unknown> | unknown;
 	projectBinVisible: boolean;
-	requestCueImport(file: File): PromiseLike<unknown> | unknown;
+	requestCueImport(file: File, program?: SelectedCueProgram): PromiseLike<unknown> | unknown;
 }>): Promise<number> {
 	return withWebFileLoadLimitContext(async () => {
 		const routed = partitionWorkspaceFiles(files);
@@ -57,6 +59,42 @@ export function importWorkspaceRoutedFiles({
 			}
 		}
 		let session = activeSession();
+		const assertCurrent = (): void => {
+			if (activeSession() !== session) throw workspaceImportRetired();
+		};
+		const available = routed.media.filter(file => !companionMedia.has(file));
+		const cuePlans = new Map<File, SelectedCuePlan>();
+		const cueClaims = new Map<File, number>();
+		if (available.length) for (const file of routed.cues) {
+			const plan = await planSelectedCueProgram(file, available);
+			assertCurrent();
+			if ('program' in plan && !plan.program) continue;
+			cuePlans.set(file, plan);
+			for (const companion of plan.companions) {
+				companionMedia.add(companion);
+				cueClaims.set(companion, (cueClaims.get(companion) ?? 0) + 1);
+			}
+		}
+		for (const [file, plan] of cuePlans) {
+			assertCurrent();
+			try {
+				if ('error' in plan) throw plan.error;
+				if (!plan.program) continue;
+				if (plan.companions.some(companion => (cueClaims.get(companion) ?? 0) > 1)) {
+					throw new AudioEditorCueImportError('A selected audio file belongs to more than one CUE programme.', 'CUE_COMPANION_AMBIGUOUS');
+				}
+				const placement = session === outgoing ? importOptions : rebaseImportPlacement(importOptions, outgoingRate, controller.project?.sampleRate);
+				const program = typeof placement.timelineStartFrame === 'number'
+					? { ...plan.program, timelineStartFrame: placement.timelineStartFrame } : plan.program;
+				const result = await requestCueImport(file, program);
+				assertCurrent();
+				if (result === null || importWasCancelled(result)) return 0;
+			} catch (error) {
+				assertCurrent();
+				if (isExpectedWorkspaceCancellation(error)) throw error;
+				failures.push(error);
+			}
+		}
 		const looseMedia = routed.media.filter(file => !companionMedia.has(file));
 		if (looseMedia.length) {
 			const placement = session === outgoing ? importOptions : rebaseImportPlacement(importOptions, outgoingRate, controller.project?.sampleRate);
@@ -72,19 +110,16 @@ export function importWorkspaceRoutedFiles({
 			// A legacy project and its selected audio blocks open through the media importer.
 			if (looseMedia.some(isLegacyAupFile)) session = activeSession();
 		}
-		const assertCurrent = (): void => {
-			if (activeSession() !== session) throw workspaceImportRetired();
-		};
 		for (const [group, consume] of [
 			[routed.labels, (file: File) => controller.actions.labels.importFile(file)],
-			[routed.cues, requestCueImport],
+			[routed.cues.filter(file => !cuePlans.has(file)), requestCueImport],
 		] as const) {
 			for (const file of group) {
 				assertCurrent();
 				try {
 					const result = await consume(file);
 					assertCurrent();
-					if (group === routed.cues && result === null) return 0;
+					if (consume === requestCueImport && result === null) return 0;
 				}
 				catch (error) {
 					assertCurrent();

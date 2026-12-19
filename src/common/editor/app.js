@@ -571,7 +571,7 @@ export function createAudioEditorController(_root = null, options = {}) {
 		exportVideo, ffmpeg, fileService, findClip, findTrack,
 		getVideoSourceVisualData: sources.projectVisual.getVideoSourceVisualData, handleEdit: edits.handleEdit,
 		handleExportAction, handlePlayAtSpeed, handleTransport, handleScrub, endScrub,
-		importFiles: imports.importFiles, pasteClipSpreadsheet: imports.pasteSpreadsheet, inspectScape,
+		importFiles: imports.importFiles, importCueProgram: imports.importCueProgram, pasteClipSpreadsheet: imports.pasteSpreadsheet, inspectScape,
 		listAudioEditorEffectPresets,
 		moveTrack, normalizePlaybackFrame, openScapeFile,
 		pauseLoudnessMeasurement,

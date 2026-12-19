@@ -5,11 +5,14 @@ import { Button } from '@soundscaper/design-system/Button';
 import { DialogFooter } from '@soundscaper/design-system/Footer';
 
 import type { CueImportDestination } from '../../cue-import.ts';
+import type { SelectedCueProgram } from '../../cue-companion-program.ts';
 import type { OpenLabelProject } from '../../controller/edit/edit-composition.ts';
 import AudioEditorDialogShell from '../AudioEditorDialogShell.tsx';
 
 interface CueImportController {
-	readonly actions: Readonly<{ readonly labels: Readonly<{
+	readonly actions: Readonly<{ readonly project?: Readonly<{
+		importCueProgram?(program: SelectedCueProgram, destination: CueImportDestination): unknown;
+	}>; readonly labels: Readonly<{
 		importCueFile(file: File, destination: CueImportDestination, openProject?: OpenLabelProject): unknown;
 	}> }>;
 }
@@ -18,6 +21,7 @@ interface PendingCueImport {
 	readonly file: File;
 	readonly projectIdentity: unknown;
 	readonly beforeImport?: OpenLabelProject;
+	readonly program?: SelectedCueProgram;
 	readonly resolve: (value: unknown) => void;
 	readonly reject: (reason: unknown) => void;
 }
@@ -35,12 +39,13 @@ export function useCueImportWorkspace(controller: CueImportController, readProje
 	const pendingRef = useRef<PendingCueImport | null>(null);
 	const [fileName, setFileName] = useState<string | null>(null);
 	// File Open defers its new project until the destination is accepted.
-	const requestCueImport = useCallback((file: File, expectedProjectIdentity: unknown = readProjectIdentity(), beforeImport?: OpenLabelProject) => new Promise<unknown>((resolve, reject) => {
+	const requestCueImport = useCallback((file: File, expectedProjectIdentity: unknown = readProjectIdentity(), beforeImport?: OpenLabelProject,
+		program?: SelectedCueProgram) => new Promise<unknown>((resolve, reject) => {
 		if (pendingRef.current) {
 			reject(new Error('Finish choosing a destination for the current CUE sheet first.'));
 			return;
 		}
-		pendingRef.current = { file, projectIdentity: expectedProjectIdentity, beforeImport, resolve, reject };
+		pendingRef.current = { file, projectIdentity: expectedProjectIdentity, beforeImport, program, resolve, reject };
 		setFileName(file.name);
 	}), [readProjectIdentity]);
 	const settle = useCallback((destination: CueImportDestination | null) => {
@@ -54,6 +59,11 @@ export function useCueImportWorkspace(controller: CueImportController, readProje
 		}
 		void Promise.resolve().then(() => {
 			if (!Object.is(pending.projectIdentity, readProjectIdentity())) return null;
+			if (pending.program) {
+				const importProgram = controller.actions.project?.importCueProgram;
+				if (!importProgram) throw new Error('CUE companion import is unavailable.');
+				return importProgram(pending.program, destination);
+			}
 			return controller.actions.labels.importCueFile(pending.file, destination, pending.beforeImport);
 		}).then(pending.resolve, pending.reject);
 	}, [controller, readProjectIdentity]);

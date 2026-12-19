@@ -55,6 +55,8 @@ export type ImportCompositionCopy =
 		readonly done: string;
 		readonly importSummary: string;
 		readonly importedSourceDescriptorMissing: string;
+		readonly labelsImported: string;
+		readonly panelMarkers: string;
 		readonly importedSourcePcmInvalid: string;
 		readonly importing: string;
 		readonly structuredProjectRequired: string;

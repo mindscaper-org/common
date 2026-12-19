@@ -5,7 +5,7 @@ import { annotateFormatFileFailure } from './format-file-parser-failure.ts';
 import { decodeBomMarkedUtf16 } from './bom-marked-text.ts';
 import { AUDIO_EDITOR_LABEL_MAX_INPUT_CHARS } from './label-input-limits.ts';
 
-const CD_FRAMES_PER_SECOND = 75;
+export const CUE_CD_FRAMES_PER_SECOND = 75;
 const DEFAULT_MAX_CUES = 4_096;
 
 export type CueImportDestination = 'markers' | 'labels';
@@ -31,6 +31,21 @@ export interface AudioEditorCueParseOptions {
 	readonly legacyTextEncoding?: 'windows-1252';
 }
 
+export interface AudioEditorCueTrack extends Omit<AudioEditorCuePoint, 'positionFrame'> {
+	readonly fileIndex: number | null;
+	readonly indexCdFrames: number;
+	readonly line: number;
+}
+
+export interface AudioEditorCueProgram {
+	readonly title: string;
+	readonly performer: string;
+	readonly files: readonly string[];
+	readonly tracks: readonly AudioEditorCueTrack[];
+	readonly hasNonAudioTrack: boolean;
+	readonly hasDeclaredGap: boolean;
+}
+
 export class AudioEditorCueImportError extends Error {
 	readonly code: string;
 	readonly details: Readonly<Record<string, unknown>>;
@@ -47,7 +62,7 @@ export class AudioEditorCueImportError extends Error {
 interface PendingTrack {
 	readonly number: number;
 	readonly audio: boolean;
-	readonly file: string | null;
+	readonly fileIndex: number | null;
 	title: string;
 	performer: string;
 	index01: number | null;
@@ -60,15 +75,49 @@ export function parseAudioEditorCueSheet(
 	options: AudioEditorCueParseOptions,
 ): AudioEditorCueSheet {
 	const sampleRate = positiveSafeInteger(options?.sampleRate, 'sampleRate');
-	const maxInputChars = positiveSafeInteger(options?.maxInputChars ?? AUDIO_EDITOR_LABEL_MAX_INPUT_CHARS, 'maxInputChars');
-	const maxCues = positiveSafeInteger(options?.maxCues ?? DEFAULT_MAX_CUES, 'maxCues');
-	const text = normalizeInput(input, maxInputChars, options.legacyTextEncoding);
-	let albumTitle = '';
-	let albumPerformer = '';
-	let activeFile: string | null = null;
-	let track: PendingTrack | null = null;
+	const program = parseAudioEditorCueProgram(input, options);
 	let audioFile: string | null | undefined;
 	const cues: AudioEditorCuePoint[] = [];
+	for (const track of program.tracks) {
+		const file = track.fileIndex === null ? null : program.files[track.fileIndex]!;
+		const location = { line: track.line, track: track.number };
+		if (audioFile === undefined) audioFile = file;
+		else if (file !== audioFile) {
+			throw cueError('Select the CUE sheet and its audio files together to place cues from multiple files.', 'MULTI_FILE_UNSUPPORTED', location);
+		}
+		const positionFrame = cueIndexToSampleFrame(track.indexCdFrames, sampleRate, location);
+		const previous = cues.at(-1);
+		if (previous && positionFrame < previous.positionFrame) {
+			throw cueError('CUE track indexes must be chronological.', 'NON_CHRONOLOGICAL_INDEX', location);
+		}
+		cues.push(Object.freeze({ number: track.number, title: track.title, performer: track.performer, positionFrame }));
+	}
+	return Object.freeze({ title: program.title, performer: program.performer, cues: Object.freeze(cues) });
+}
+
+export function cueIndexToSampleFrame(indexCdFrames: number, sampleRate: number, location: Readonly<Record<string, unknown>> = {}): number {
+	const roundedFrame = (BigInt(indexCdFrames) * BigInt(sampleRate)
+		+ BigInt(Math.floor(CUE_CD_FRAMES_PER_SECOND / 2))) / BigInt(CUE_CD_FRAMES_PER_SECOND);
+	if (roundedFrame > BigInt(Number.MAX_SAFE_INTEGER)) {
+		throw cueError('A CUE timestamp exceeds the safe sample-frame range.', 'INVALID_TIMESTAMP', location);
+	}
+	return Number(roundedFrame);
+}
+
+/** Read FILE references and keep INDEX positions on their original CD clock. */
+export function parseAudioEditorCueProgram(
+	input: string | Uint8Array | ArrayBuffer,
+	options: Omit<AudioEditorCueParseOptions, 'sampleRate'> = {},
+): AudioEditorCueProgram {
+	const maxCues = positiveSafeInteger(options?.maxCues ?? DEFAULT_MAX_CUES, 'maxCues');
+	const text = readAudioEditorCueText(input, options);
+	let albumTitle = '';
+	let albumPerformer = '';
+	let track: PendingTrack | null = null;
+	let hasNonAudioTrack = false;
+	let hasDeclaredGap = false;
+	const files: string[] = [];
+	const tracks: AudioEditorCueTrack[] = [];
 	const trackNumbers = new Set<number>();
 
 	const finishTrack = () => {
@@ -82,53 +131,24 @@ export function parseAudioEditorCueSheet(
 				track: track.number,
 			});
 		}
-		if (audioFile === undefined) audioFile = track.file;
-		else if (track.file !== audioFile) {
-			throw cueError('CUE sheets spanning multiple files cannot be placed on one timeline.', 'MULTI_FILE_UNSUPPORTED', {
-				line: track.line,
-				track: track.number,
-			});
-		}
-		if (cues.length >= maxCues) {
+		if (tracks.length >= maxCues) {
 			throw cueError('The CUE sheet exceeds the configured track limit.', 'CUE_LIMIT', { limit: maxCues });
 		}
-		const previous = cues.at(-1);
-		const roundedFrame = (BigInt(track.index01) * BigInt(sampleRate)
-			+ BigInt(Math.floor(CD_FRAMES_PER_SECOND / 2))) / BigInt(CD_FRAMES_PER_SECOND);
-		if (roundedFrame > BigInt(Number.MAX_SAFE_INTEGER)) {
-			throw cueError('A CUE timestamp exceeds the safe sample-frame range.', 'INVALID_TIMESTAMP', {
-				line: track.line,
-				track: track.number,
-			});
-		}
-		const positionFrame = Number(roundedFrame);
-		if (previous && positionFrame < previous.positionFrame) {
-			throw cueError('CUE track indexes must be chronological.', 'NON_CHRONOLOGICAL_INDEX', {
-				line: track.line,
-				track: track.number,
-			});
-		}
-		cues.push(Object.freeze({
+		tracks.push(Object.freeze({
 			number: track.number,
 			title: track.title || `Track ${String(track.number).padStart(2, '0')}`,
 			performer: track.performer || albumPerformer,
-			positionFrame,
+			fileIndex: track.fileIndex,
+			indexCdFrames: track.index01,
+			line: track.line,
 		}));
 		track = null;
 	};
 
-	const lines = text.split('\n');
-	for (let index = 0; index < lines.length; index += 1) {
-		const lineNumber = index + 1;
-		const line = lines[index]!.trim();
-		if (!line || /^REM(?:\s|$)/iu.test(line)) continue;
-		const command = line.match(/^(\S+)(?:\s+(.*))?$/u);
-		if (!command) continue;
-		const keyword = command[1]!.toUpperCase();
-		const value = command[2] ?? '';
+	for (const { keyword, value, lineNumber } of cueDirectives(text)) {
 		if (keyword === 'FILE') {
 			finishTrack();
-			activeFile = cueFileName(value, lineNumber);
+			files.push(cueFileName(value, lineNumber));
 			continue;
 		}
 		if (keyword === 'TRACK') {
@@ -146,12 +166,13 @@ export function parseAudioEditorCueSheet(
 			track = {
 				number,
 				audio: match[2]!.toUpperCase() === 'AUDIO',
-				file: activeFile,
+				fileIndex: files.length ? files.length - 1 : null,
 				title: '',
 				performer: '',
 				index01: null,
 				line: lineNumber,
 			};
+			if (!track.audio) hasNonAudioTrack = true;
 			continue;
 		}
 		if (keyword === 'TITLE') {
@@ -176,24 +197,57 @@ export function parseAudioEditorCueSheet(
 			}
 			track.index01 = frame;
 		}
+		if ((keyword === 'PREGAP' || keyword === 'POSTGAP') && !/^0+:00:00$/u.test(value.trim())) hasDeclaredGap = true;
 	}
 	finishTrack();
 	return Object.freeze({
 		title: albumTitle,
 		performer: albumPerformer,
-		cues: Object.freeze(cues),
+		files: Object.freeze(files),
+		tracks: Object.freeze(tracks),
+		hasNonAudioTrack,
+		hasDeclaredGap,
 	});
 }
 
-function normalizeInput(input: string | Uint8Array | ArrayBuffer, maximum: number, legacyTextEncoding?: 'windows-1252'): string {
+/** Scan the same FILE grammar even if a later programme directive is malformed. */
+export function readAudioEditorCueFiles(text: string): readonly string[] {
+	const files: string[] = [];
+	for (const { keyword, value, lineNumber } of cueDirectives(text)) {
+		if (keyword !== 'FILE') continue;
+		try {
+			files.push(cueFileName(value, lineNumber));
+		} catch (error) {
+			// The complete parser reports malformed FILE directives after valid claims have been collected.
+			if (!(error instanceof AudioEditorCueImportError)) throw error;
+		}
+	}
+	return files;
+}
+
+function* cueDirectives(text: string) {
+	for (const [index, rawLine] of text.split('\n').entries()) {
+		const line = rawLine.trim();
+		if (!line || /^REM(?:\s|$)/iu.test(line)) continue;
+		const command = line.match(/^(\S+)(?:\s+(.*))?$/u);
+		if (!command) continue;
+		yield { keyword: command[1]!.toUpperCase(), value: command[2] ?? '', lineNumber: index + 1 };
+	}
+}
+
+export function readAudioEditorCueText(
+	input: string | Uint8Array | ArrayBuffer,
+	options: Pick<AudioEditorCueParseOptions, 'maxInputChars' | 'legacyTextEncoding'>,
+): string {
+	const maximum = positiveSafeInteger(options.maxInputChars ?? AUDIO_EDITOR_LABEL_MAX_INPUT_CHARS, 'maxInputChars');
 	let text: string;
 	if (typeof input === 'string') text = input;
 	else if (input instanceof Uint8Array || input instanceof ArrayBuffer) {
 		try {
 			text = decodeBomMarkedUtf16(input) ?? new TextDecoder('utf-8', { fatal: true }).decode(input);
 		} catch (error) {
-			if (!legacyTextEncoding) throw cueError('CUE data is not valid UTF-8.', 'INVALID_UTF8', {}, error);
-			text = new TextDecoder(legacyTextEncoding).decode(input);
+			if (!options.legacyTextEncoding) throw cueError('CUE data is not valid UTF-8.', 'INVALID_UTF8', {}, error);
+			text = new TextDecoder(options.legacyTextEncoding).decode(input);
 		}
 	} else throw new TypeError('CUE data must be a string, Uint8Array, or ArrayBuffer.');
 	if (text.length > maximum) throw cueError('CUE data exceeds the configured input limit.', 'INPUT_LIMIT', { limit: maximum });
@@ -225,13 +279,13 @@ function cueText(value: string, line: number, directive: string): string {
 
 function parseCdFrame(value: string, line: number): number {
 	const match = value.match(/^(\d+):([0-5]\d):([0-7]\d)$/u);
-	if (!match || Number(match[3]) >= CD_FRAMES_PER_SECOND) {
+	if (!match || Number(match[3]) >= CUE_CD_FRAMES_PER_SECOND) {
 		throw cueError('A CUE timestamp must use MM:SS:FF with 75 frames per second.', 'INVALID_TIMESTAMP', {
 			line,
 			value,
 		});
 	}
-	const frames = (Number(match[1]) * 60 + Number(match[2])) * CD_FRAMES_PER_SECOND + Number(match[3]);
+	const frames = (Number(match[1]) * 60 + Number(match[2])) * CUE_CD_FRAMES_PER_SECOND + Number(match[3]);
 	if (!Number.isSafeInteger(frames)) throw cueError('A CUE timestamp is too large.', 'INVALID_TIMESTAMP', { line, value });
 	return frames;
 }
