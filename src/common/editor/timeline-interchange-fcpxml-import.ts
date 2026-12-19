@@ -5,6 +5,8 @@ import { addRationals, subtractRationals, divideRationals, compareRationals, mul
 import { timelineImportIssue, timelineInterchangeMediaName, TIMELINE_INTERCHANGE_MAXIMUM_DEPTH, TIMELINE_INTERCHANGE_MAXIMUM_ITEMS,
 	type TimelineInterchangeDocument, type TimelineInterchangeMedia, type TimelineInterchangeTrack, type TimelineInterchangeClip } from './timeline-interchange-types.ts';
 import { fcpxmlChildWindows, fcpxmlVisibleMediaRange, type FcpxmlImportRanges, type FcpxmlImportWindows } from './fcpxml-import-ranges.ts';
+import { createFcpxmlMarkerCollector, fcpxmlItemHasMarkerClock } from './fcpxml-import-markers.ts';
+import { parseFcpxmlTime as xmlTime } from './fcpxml-rational-time.ts';
 import { nativeInterchangePictureOrder } from './interchange-painter-order.ts';
 import { fcpxmlAudioChannelSelection, fcpxmlAudioComponentState, type FcpxmlAudioComponentState } from './fcpxml-import-audio-components.ts';
 import { isAudioEditorProjectSampleRate } from './project-sample-rate.ts';
@@ -40,11 +42,12 @@ export function parseFcpxmlTimeline(text: string): TimelineInterchangeDocument {
 	const startFrameCount = roundRational(start.num, start.den, 'point');
 	const sampleRate = sequence.attributes.audioRate ? audioRate(sequence.attributes.audioRate) : 48000;
 	const masterChannels = AUDIO_LAYOUT_CHANNELS.get(sequence.attributes.audioLayout ?? 'stereo') ?? 2;
+	const markerCollector = createFcpxmlMarkerCollector(sampleRate);
 	const media = new Map<string, TimelineInterchangeMedia>();
 	const tracks = new Map<string, { id: string; name: string; kind: 'audio' | 'video'; clips: TimelineInterchangeClip[] }>();
 	let visited = 0;
 	let lastSpineItemEnd: Rational = ZERO;
-	const walk = (container: XmlElement, parentSourceStart: Rational, depth: number, inheritedLane: string, parentRanges: FcpxmlImportRanges, ancestorWindows: FcpxmlImportWindows, inheritedAudio: FcpxmlAudioComponentState = null): void => {
+	const walk = (container: XmlElement, parentSourceStart: Rational, depth: number, inheritedLane: string, parentRanges: FcpxmlImportRanges, ancestorWindows: FcpxmlImportWindows, inheritedAudio: FcpxmlAudioComponentState = null, ancestorMarkerClockKnown = true): void => {
 		if (depth > TIMELINE_INTERCHANGE_MAXIMUM_DEPTH) throw new RangeError('FCPXML nesting depth limit exceeded.');
 		let cursor = parentSourceStart;
 		for (const node of container.children) {
@@ -53,7 +56,7 @@ export function parseFcpxmlTimeline(text: string): TimelineInterchangeDocument {
 				const start = addRationals(parentRanges.video.start, subtractRationals(xmlTime(node.attributes.offset ?? '0s'), parentSourceStart));
 				walk(node, ZERO, depth + 1, node.attributes.lane ?? inheritedLane, { audio: { start }, video: { start } },
 					fcpxmlChildWindows(ancestorWindows, parentRanges, !node.attributes.lane || node.attributes.lane === '0'),
-					!node.attributes.lane || node.attributes.lane === '0' ? inheritedAudio : null);
+					!node.attributes.lane || node.attributes.lane === '0' ? inheritedAudio : null, ancestorMarkerClockKnown);
 				continue;
 			}
 			if (!TIMED_ELEMENTS.has(node.name)) continue;
@@ -130,20 +133,24 @@ export function parseFcpxmlTimeline(text: string): TimelineInterchangeDocument {
 			} else if (!['clip', 'sync-clip', 'gap'].includes(node.name)) {
 				issues.push(timelineImportIssue('fcpxml', 'item-omitted', `FCPXML ${node.name} is omitted; its duration remains a gap.`));
 			}
+			const markerClockKnown = ancestorMarkerClockKnown && fcpxmlItemHasMarkerClock(node);
 			for (const child of node.children) {
 				if (child.name === 'note' || child.name === 'keyword') {
 					issues.push(timelineImportIssue('fcpxml', `${child.name}-omitted`, `An FCPXML clip ${child.name} was omitted.`));
-				} else if (['timeMap', 'marker', 'chapter-marker', 'fadeIn', 'fadeOut'].includes(child.name) || child.name.startsWith('adjust-') || child.name.startsWith('filter-')) {
+				} else if (child.name === 'marker' || child.name === 'chapter-marker') {
+					markerCollector.add(child, markerClockKnown ? { sourceStart, timelineStart, window: fcpxmlChildWindows(windows, ranges, true).video } : null);
+				} else if (['timeMap', 'fadeIn', 'fadeOut'].includes(child.name) || child.name.startsWith('adjust-') || child.name.startsWith('filter-')) {
 					issues.push(timelineImportIssue('fcpxml', child.name === 'timeMap' ? 'time-map-omitted' : 'effect-omitted', `FCPXML ${child.name} is omitted; clips use unity playback and default presentation.`));
 				}
 			}
-			walk(node, sourceStart, depth + 1, lane, ranges, windows, audioState);
+			walk(node, sourceStart, depth + 1, lane, ranges, windows, audioState, markerClockKnown);
 		}
 	};
 	const spine = childElement(sequence, 'spine');
 	if (!spine) throw new TypeError('FCPXML sequence has no spine.');
 	const sequenceWindow = { start: ZERO, ...(sequence.attributes.duration ? { end: xmlTime(sequence.attributes.duration) } : {}) };
 	walk(spine, origin, 0, '0', { audio: { start: ZERO }, video: { start: ZERO } }, { audio: sequenceWindow, video: sequenceWindow });
+	markerCollector.appendIssues(issues);
 	const sequenceEnd = sequenceWindow.end ?? lastSpineItemEnd;
 	if (sequenceEnd.num > 0) {
 		let retainedEnd = ZERO as Rational;
@@ -153,7 +160,8 @@ export function parseFcpxmlTimeline(text: string): TimelineInterchangeDocument {
 	}
 	return { format: 'fcpxml', title: project?.attributes.name ?? 'FCPXML timeline', sampleRate, masterChannels, rate,
 		dropFrame: sequence.attributes.tcFormat === 'DF', startFrameCount,
-		tracks: nativeInterchangePictureOrder([...tracks.values()], (a, b) => Number(b.id.split(':')[1]) - Number(a.id.split(':')[1])) as TimelineInterchangeTrack[], media: [...media.values()], issues };
+		tracks: nativeInterchangePictureOrder([...tracks.values()], (a, b) => Number(b.id.split(':')[1]) - Number(a.id.split(':')[1])) as TimelineInterchangeTrack[], media: [...media.values()],
+		...(markerCollector.markers.length ? { markers: markerCollector.markers } : {}), issues };
 }
 
 function assetClipKinds(node: XmlElement, asset: XmlElement, lane: string): ('video' | 'audio')[] {
@@ -187,11 +195,6 @@ function fcpxmlPixelAspectRatio(format: XmlElement | undefined): Rational | unde
 	return normalizeRational({ num, den });
 }
 
-function xmlTime(value: string): Rational {
-	const match = value.match(/^(-?\d+)(?:\/(\d+))?s$/u);
-	if (!match) throw new TypeError('FCPXML time must be rational seconds.');
-	return normalizeRational({ num: Number(match[1]), den: Number(match[2] ?? 1) });
-}
 function audioRate(value: string): number {
 	const rate = Number(value.endsWith('k') ? Number(value.slice(0, -1)) * 1000 : value);
 	if (!Number.isSafeInteger(rate) || rate < 1) throw new RangeError('FCPXML audio rate must be positive.');
