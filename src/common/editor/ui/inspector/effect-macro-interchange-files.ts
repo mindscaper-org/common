@@ -7,14 +7,17 @@ import { macroFileName } from './inspector-helpers.ts';
 export async function readEffectMacroInterchangeFile(file: File, fallbackName: string) {
 	if (file.size > 1024 * 1024) throw audacityMacroFileLimitError();
 	const source = await file.text();
-	if (/\.aumacro$/iu.test(file.name)) {
+	const first = source.trimStart()[0];
+	const namedNative = /\.aumacro$/iu.test(file.name);
+	const hasTextCommand = /^[ \t]*[A-Za-z][A-Za-z0-9_-]*[ \t]*:/mu.test(source);
+	if ((namedNative || first === '{') && (!hasTextCommand || first === '[')) {
 		const { parseAudacity41Macro } = await import('../../macro-script/audacity-41-macro.ts');
 		const parsed = parseAudacity41Macro(source);
 		return { ...parsed, warning: parsed.unavailableCommands.length
 			? { key: 'macroUnavailableCommands', parameters: { commands: parsed.unavailableCommands.join(', ') } } : null };
 	}
 	const parsed = parseAudacityEffectMacro(source);
-	return { ...parsed, name: file.name.replace(/\.txt$/iu, '').trim() || fallbackName, warning: parsed.ignoredCommands.length
+	return { ...parsed, name: file.name.replace(/\.(?:txt|aumacro)$/iu, '').trim() || fallbackName, warning: parsed.ignoredCommands.length
 		? { key: 'macroUnsupportedCommands', parameters: { commands: parsed.ignoredCommands.join(', ') } } : null };
 }
 

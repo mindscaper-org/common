@@ -38,10 +38,10 @@ async function openManager(page, editor) {
 	return manager;
 }
 
-async function importNativeMacro(page, manager, name, steps) {
+async function importNativeMacro(page, manager, name, steps, filename = 'from-audacity.aumacro') {
 	const choosing = page.waitForEvent('filechooser');
 	await manager.getByRole('button', { name: 'Import macro', exact: true }).click();
-	await (await choosing).setFiles({ name: 'from-audacity.aumacro', mimeType: 'application/json',
+	await (await choosing).setFiles({ name: filename, mimeType: filename.endsWith('.txt') ? 'text/plain' : 'application/json',
 		buffer: Buffer.from(JSON.stringify({ metadata: { fileVersion: '1.0' }, name, steps })) });
 	await expect(manager.getByLabel('Macro name', { exact: true })).toHaveValue(name);
 }
@@ -76,13 +76,13 @@ function macrosPaletteStyleLoaded(page) {
 }
 
 test.describe('macro manager libraries', () => {
-	test('imports and exports Audacity 4.1 macros through the library', async ({ page }) => {
+	test('imports a renamed Audacity 4.1 macro and exports its native document', async ({ page }) => {
 		await disableNativeSavePicker(page);
 		const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
 		const manager = await openManager(page, editor);
 		const steps = [{ command: 'command://trackedit/select-all', params: {} }, { macro: 'Other macro' },
 			{ custom: 'unavailable-plug-in', data: { amount: 0.2 } }];
-		await importNativeMacro(page, manager, 'Editorial pass', steps);
+		await importNativeMacro(page, manager, 'Editorial pass', steps, 'from-audacity.txt');
 		await expect(manager).toContainText('Other macro');
 		await expect(manager.getByRole('status')).toContainText('unavailable-plug-in');
 		await manager.getByRole('button', { name: 'Export macro', exact: true }).click();

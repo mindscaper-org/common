@@ -3,10 +3,29 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { parseAudacity41Macro, serializeAudacity41Macro } from '../src/common/editor/macro-script/audacity-41-macro.ts';
+import { readEffectMacroInterchangeFile } from '../src/common/editor/ui/inspector/effect-macro-interchange-files.ts';
 
 const echoCommand = 'command://effects/apply/Effect_Audacity_Audacity_Echo_Built-in%20Effect%3A%20Echo';
 const selectTime = 'command://trackedit/select-time';
 const idFactory = (prefix: string, index = 0) => prefix + '-' + String(index);
+
+test('renamed Audacity macro files are imported using the document format', async () => {
+	const native = {
+		metadata: { fileVersion: '1.0' }, name: 'Editorial pass',
+		steps: [{ command: 'command://trackedit/select-all', params: {} }, { macro: 'Cleanup' }],
+	};
+	const renamedNative = await readEffectMacroInterchangeFile(new File([JSON.stringify(native)], 'Editorial.txt'), 'Fallback');
+	assert.deepEqual(JSON.parse(serializeAudacity41Macro(renamedNative.name, renamedNative.effects)), native);
+
+	const renamedText = await readEffectMacroInterchangeFile(new File(['\nNewMonoTrack:\n'], 'Track setup.aumacro'), 'Fallback');
+	assert.equal(renamedText.name, 'Track setup');
+	assert.deepEqual(JSON.parse(serializeAudacity41Macro(renamedText.name, renamedText.effects)).steps,
+		[{ command: 'command://trackedit/new-mono-track', params: {} }]);
+	const textWithHeading = await readEffectMacroInterchangeFile(new File(['{Track setup}\nNewMonoTrack:\n'], 'Track setup.txt'), 'Fallback');
+	assert.equal(serializeAudacity41Macro(textWithHeading.name, textWithHeading.effects),
+		serializeAudacity41Macro(renamedText.name, renamedText.effects));
+	await assert.rejects(readEffectMacroInterchangeFile(new File(['{ "steps": [] }'], 'Missing metadata.txt'), 'Fallback'), /macro metadata/u);
+});
 
 test('preserves references and unavailable steps in Audacity 4.1 document order', () => {
 	const retained = [{ macro: 'Cleanup' }, { custom: 'future-command', data: { mode: ['one', 2, null] } },

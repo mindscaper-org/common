@@ -381,6 +381,10 @@ recognized storage version use the document version when it identifies a
 known format. Compatibility reports and recovery save names follow that
 format even when the selected filename has the other Audacity extension.
 
+The Macro Manager recognizes Audacity 4.1 JSON and legacy text command
+documents from their content when the selected file uses the other macro
+extension. The chosen parser verifies the full document before import.
+
 DAWproject XML import accepts UTF-8 and BOM-marked UTF-16. Archive paths prefer
 exact matches, with case-insensitive lookup for unique matches. Ambiguous media
 references appear as missing in the import report. Missing, external, and
