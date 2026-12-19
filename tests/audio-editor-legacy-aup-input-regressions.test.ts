@@ -6,6 +6,7 @@ import test from 'node:test';
 import { decodeLegacyAupProject } from '../src/common/editor/aup-legacy.js';
 import { convertLegacyAupToProject } from '../src/common/editor/aup-legacy-conversion.js';
 import { createLegacyAudacityProjectImport } from '../src/common/editor/controller/import/internal/legacy-audacity-project-import.ts';
+import { encodeWav } from '../src/common/editor/wav.js';
 
 function convert(clips: Record<string, unknown>[]) {
 	let id = 0;
@@ -31,12 +32,22 @@ test('out-of-order legacy AUP clips do not become unnecessary separate tracks', 
 	assert.equal(clipIds.length, 2);
 });
 
-test('legacy AUP stereo channels with unequal sample rates are refused before changing pitch', async () => {
+test('legacy AUP keeps independent PCM rates and panning for linked channels with unequal sample rates', async () => {
+	const left = Float32Array.of(0.25, -0.5, 0.125, -0.25);
+	const right = Float32Array.of(-0.25, 0.5, -0.125, 0.25);
 	const xml = `<project rate="48000"><wavetrack linked="1" channel="0" rate="48000">
-		<waveclip><sequence><waveblock><silentblockfile len="4"/></waveblock></sequence></waveclip></wavetrack>
-		<wavetrack channel="1" rate="44100"><waveclip><sequence><waveblock><silentblockfile len="4"/></waveblock></sequence></waveclip>
+		<waveclip offset="1"><sequence><waveblock><pcmaliasblockfile aliasfile="left.wav" aliasstart="0" aliaslen="4" aliaschannel="0"/>
+		</waveblock></sequence></waveclip></wavetrack>
+		<wavetrack channel="1" rate="24000"><waveclip offset="1"><sequence><waveblock>
+		<pcmaliasblockfile aliasfile="right.wav" aliasstart="0" aliaslen="4" aliaschannel="0"/></waveblock></sequence></waveclip>
 		</wavetrack></project>`;
-	await assert.rejects(decodeLegacyAupProject(new File([xml], 'stereo.aup'), []), /sample rates/iu);
+	const recordings = [new File([Uint8Array.from(encodeWav([left], { sampleRate: 48_000, float: true, bitDepth: 32, dither: false }))], 'left.wav'),
+		new File([Uint8Array.from(encodeWav([right], { sampleRate: 24_000, float: true, bitDepth: 32, dither: false }))], 'right.wav')];
+	const imported = convertLegacyAupToProject(await decodeLegacyAupProject(new File([xml], 'stereo.aup'), recordings));
+	assert.deepEqual(imported.sources.map(source => source.sampleRate), [48_000, 24_000]);
+	assert.deepEqual(imported.sources.map(source => source.channels), [[left], [right]]);
+	assert.deepEqual(imported.project.tracks.map(track => track.pan), [-1, 1]);
+	assert.deepEqual(imported.project.clips.map(clip => [clip.timelineStartFrame, clip.durationFrames]), [[48_000, 4], [48_000, 8]]);
 });
 
 test('legacy AUP rejects inconsistent block positions and declared sequence lengths', async () => {
