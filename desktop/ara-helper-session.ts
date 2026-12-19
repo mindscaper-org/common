@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { randomBytes } from 'node:crypto'
+import { setTimeout as delay } from 'node:timers/promises'
 import { openNativePersistentPluginSession, type NativePluginHostSupervisor } from './native-plugin-helper-adapter.ts'
 import type { NativeMainMessageChannel, NativeMainMessagePort } from './native-audio-helper-adapter.ts'
 import type { HelperPluginHostJobGrant } from './helper-job-grant.ts'
@@ -26,9 +27,14 @@ export async function openAraHelperSession(options: Readonly<{
 	let closed = false
 	let failure: Error | null = null
 	let editorCapability: string | null = null
+	const analysisWait = new AbortController()
 	const fail = (error: Error): void => {
-		if (!failure && !closed) options.onFault?.(error)
-		failure = error; pending?.reject(error); pending = null
+		if (failure) return
+		failure = error
+		pending?.reject(error)
+		pending = null
+		analysisWait.abort(error)
+		if (!closed) options.onFault?.(error)
 	}
 	const listener = (event: unknown): void => {
 		const value = event && typeof event === 'object' && 'data' in event ? event.data : event
@@ -52,7 +58,7 @@ export async function openAraHelperSession(options: Readonly<{
 			const requestId = randomBytes(16).toString('hex')
 			const timer = setTimeout(() => {
 				fail(Object.assign(new Error('ARA helper operation timed out.'), { code: 'hang' }))
-				void close()
+				void close().catch(() => undefined)
 			}, 30_000)
 			pending = { requestId, kind: kind.endsWith('vendor-ui') ? 'vendor-ui' : kind,
 				resolve: (answer) => { clearTimeout(timer); resolve(answer) },
@@ -94,12 +100,17 @@ export async function openAraHelperSession(options: Readonly<{
 		},
 		render: async (render) => {
 			await closeEditor()
-			const deadline = Date.now() + 120_000
-			let answer = await request('ara-render', { startFrame: render.startFrame, frameCount: render.frameCount })
+			const range = { startFrame: render.startFrame, frameCount: render.frameCount }
+			let pollDelay = 100
+			let answer = await request('ara-render', range)
+			// Pending analysis is a live reply. Each request and the supervised session still have their own deadlines.
 			while (answer.analysisPending === true) {
-				if (Date.now() >= deadline) throw new Error('The ARA plug-in has not finished analyzing the audio. Try a shorter clip.')
-				await new Promise<void>((resolve) => { setTimeout(resolve, 100) })
-				answer = await request('ara-render', { startFrame: render.startFrame, frameCount: render.frameCount })
+				await delay(pollDelay, undefined, { signal: analysisWait.signal }).catch((error: unknown) => {
+					analysisWait.signal.throwIfAborted()
+					throw error
+				})
+				pollDelay = Math.min(1_000, pollDelay * 2)
+				answer = await request('ara-render', range)
 			}
 			if (answer.kind !== 'ara-render' || answer.startFrame !== render.startFrame) throw new Error('ARA render response is invalid.')
 			const channels = admitAraPcm({ startFrame: answer.startFrame, channels: answer.channels }, options.source).channels

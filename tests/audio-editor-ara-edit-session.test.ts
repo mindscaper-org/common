@@ -92,6 +92,25 @@ test('ARA stale clip and malformed renders close native authority without publis
 	assert.equal(malformed.calls.includes('close'), true)
 })
 
+test('changing the selection during an ARA render closes the pending native operation', async () => {
+	const f = fixture()
+	let finish = (): void => { throw new Error('The render has not started.') }
+	f.bridge.render = () => new Promise(resolve => {
+		finish = () => resolve({ startFrame: 0, channels: [new Float32Array(3).fill(0.5)] })
+	})
+	await f.session.open('installation')
+	const applying = f.session.apply()
+	assert.equal(f.session.getSnapshot().phase, 'rendering')
+	f.stale()
+	await f.session.reconcile()
+	try {
+		assert.equal(f.session.getSnapshot().phase, 'error')
+		assert.equal(f.session.getSnapshot().failureCode, 'selection-changed')
+		assert.deepEqual(f.calls, ['start', 'write', 'bind', 'close', 'cancel'])
+	} finally { finish(); await applying }
+	assert.equal(f.calls.includes('apply'), false)
+})
+
 test('ARA cancellation closes a native session acquired after the dialog was dismissed', async () => {
 	const fixtureValue = fixture()
 	let release: ((value: { sessionId: string }) => void) | undefined

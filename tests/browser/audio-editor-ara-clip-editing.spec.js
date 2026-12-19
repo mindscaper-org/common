@@ -105,6 +105,31 @@ test('ARA opens a clip whose title exceeds the native byte limit', async ({ page
 	await expect(clip).toBeVisible();
 });
 
+for (const cancel of [false, true]) test(`ARA ${cancel ? 'can cancel' : 'automatically publishes after'} a delayed render`, async ({ page }) => {
+	await installAraFixture(page, { holdRender: true });
+	const editor = await bootEditor(page, '/embed/en/');
+	await importFiles(editor, [AUDIO]);
+	const clip = clipByName(editor, AUDIO.name);
+	await clip.focus();
+	await clip.press('Enter');
+	const tracks = editor.locator('[data-track-row]');
+	const initialTracks = await tracks.count();
+	await chooseCommandAction(page, editor, 'Effect', MENU_LABEL);
+	const dialog = page.getByRole('dialog', { name: DIALOG_TITLE, exact: true });
+	await dialog.getByRole('combobox', { name: 'VST3 plug-in', exact: true }).selectOption('iaaaaaaaaaaaaaaa');
+	await dialog.getByRole('button', { name: 'Open clip', exact: true }).click();
+	const render = dialog.getByRole('button', { name: 'Render to new muted track', exact: true });
+	await render.click();
+	await expect(dialog.getByRole('progressbar', { name: 'Rendering edited audio', exact: true })).not.toHaveAttribute('value', /\d/u);
+	await expect(render).toBeDisabled();
+	await expect.poll(() => page.evaluate(() => globalThis.__araCalls.filter(([method]) => method === 'render').length)).toBe(1);
+	if (cancel) await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+	await page.evaluate(() => { globalThis.__finishAraRender(); });
+	await expect(dialog).toHaveCount(0);
+	await expect(tracks).toHaveCount(cancel ? initialTracks : initialTracks + 1);
+	await expect.poll(() => page.evaluate(() => globalThis.__araCalls.filter(([method]) => method === 'close').length)).toBe(1);
+});
+
 for (const condition of ['locked', 'four-channel']) test(`ARA menu refuses an ordinary ${condition} recording before its existing preparation refuses it`, async ({ page }) => {
 	const errors = collectClientErrors(page);
 	await installAraFixture(page);
@@ -155,10 +180,11 @@ for (const condition of ['locked', 'four-channel']) test(`ARA menu refuses an or
 	expect(errors).toEqual([]);
 });
 
-async function installAraFixture(page) {
+async function installAraFixture(page, { holdRender = false } = {}) {
 	await installDesktopSpeedWarmupManifest(page);
-	await page.addInitScript(() => {
+	await page.addInitScript(({ holdRender }) => {
 		const calls = [];
+		const renderGate = new Promise((resolve) => { globalThis.__finishAraRender = resolve; });
 		let source = null;
 		const chunks = [];
 		const sessionId = 'ara-browser-session';
@@ -181,6 +207,7 @@ async function installAraFixture(page) {
 				openEditor: async () => { calls.push(['openEditor']); return true; },
 				render: async ({ startFrame, frameCount }) => {
 					calls.push(['render', { startFrame, frameCount }]);
+					if (holdRender) await renderGate;
 					return { startFrame, channels: Array.from({ length: source.channelCount }, (_, channel) => {
 						const output = new Float32Array(frameCount);
 						for (let frame = 0; frame < frameCount; frame++) {
@@ -198,7 +225,7 @@ async function installAraFixture(page) {
 		const envelope = Object.freeze({ v1: Object.freeze(bridge) });
 		globalThis.scapeDesktop = envelope;
 		globalThis.soundscaperDesktop = envelope;
-	});
+	}, { holdRender });
 }
 
 async function storedProject(page, productId, projectId) {

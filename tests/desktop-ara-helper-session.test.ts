@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { setImmediate as nextTurn } from 'node:timers/promises'
 
 import { openAraHelperSession } from '../desktop/ara-helper-session.ts'
 import type { NativeMainMessagePort } from '../desktop/native-audio-helper-adapter.ts'
@@ -12,7 +13,7 @@ const source = Object.freeze({ sourceId: 'clip-1', name: 'Voice', sampleRate: 48
 const grant: HelperPluginHostJobGrant = { binaryPath: '/effects/voice.vst3', binaryBytes: 10,
 	binarySha256: 'd'.repeat(64), format: 'vst3', stableId: 'vst3:voice', identity: { dev: 1, ino: 2 } }
 
-function fixture(answer: (request: Record<string, unknown>) => Record<string, unknown>) {
+function fixture(answer: (request: Record<string, unknown>) => Record<string, unknown> | undefined) {
 	const listeners = new Set<(event: unknown) => void>()
 	const calls: string[] = []
 	const faults: Error[] = []
@@ -27,9 +28,11 @@ function fixture(answer: (request: Record<string, unknown>) => Record<string, un
 			const request = value as Record<string, unknown>
 			calls.push(String(request.kind))
 			const response = request.kind === 'configure'
-				? { protocolVersion: 1, kind: 'configured', status: 'opened', format: 'vst3', reportedLatencyFrames: 0 }
-				: { protocolVersion: 1, requestId: request.requestId, ...answer(request) }
-			queueMicrotask(() => { for (const listener of listeners) listener({ data: response }) })
+				? { kind: 'configured', status: 'opened', format: 'vst3', reportedLatencyFrames: 0 }
+				: answer(request)
+			if (!response) return
+			const data = { protocolVersion: 1, requestId: request.requestId, ...response }
+			queueMicrotask(() => { for (const listener of listeners) listener({ data }) })
 		},
 	}
 	return { calls, faults, disposed: () => disposed,
@@ -78,6 +81,56 @@ test('ARA helper waits for analysis and refuses truncated native rendering', asy
 	await assert.rejects(backend.render({ startFrame: 0, frameCount: 4, channelCount: 1 }), /frame count/u)
 	assert.equal(renders, 2)
 	await backend.close()
+})
+
+test('ARA renders the same edited region when healthy analysis runs past two minutes', async (context) => {
+	context.mock.timers.enable({ apis: ['Date'], now: 0 })
+	const frames: unknown[] = []
+	const f = fixture((request) => {
+		if (request.kind !== 'ara-render') return reply(request)
+		frames.push([request.startFrame, request.frameCount])
+		if (frames.length === 1) {
+			context.mock.timers.tick(120_001)
+			return { kind: 'ara-render', analysisPending: true }
+		}
+		return reply(request)
+	})
+	const backend = await f.open()
+	try {
+		await backend.configure(source)
+		await backend.write({ startFrame: 0, channels: [new Float32Array(4)] })
+		await backend.bind()
+		const result = await backend.render({ startFrame: 1, frameCount: 2, channelCount: 1 })
+		assert.deepEqual(result, [new Float32Array([0.5, 0.5])])
+		assert.deepEqual(frames, [[1, 2], [1, 2]])
+		assert.equal(f.faults.length, 0)
+	} finally { await backend.close() }
+})
+
+test('closing ARA interrupts the pending analysis delay without another helper request', async () => {
+	const f = fixture((request) => request.kind === 'ara-render'
+		? { kind: 'ara-render', analysisPending: true } : reply(request))
+	const backend = await f.open()
+	const pending = assert.rejects(backend.render({ startFrame: 0, frameCount: 4, channelCount: 1 }), /session is closed/u)
+	await nextTurn()
+	await backend.close()
+	const outcome = await Promise.race([pending.then(() => 'closed'), nextTurn('still waiting')])
+	assert.equal(outcome, 'closed')
+	assert.equal(f.calls.filter(call => call === 'ara-render').length, 1)
+	assert.equal(f.faults.length, 0)
+})
+
+test('an unresponsive ARA render still hits its individual RPC deadline', async (context) => {
+	context.mock.timers.enable({ apis: ['setTimeout'] })
+	const f = fixture((request) => request.kind === 'ara-render' ? undefined : reply(request))
+	const backend = await f.open()
+	const pending = assert.rejects(backend.render({ startFrame: 0, frameCount: 4, channelCount: 1 }), /timed out/u)
+	await nextTurn()
+	context.mock.timers.tick(30_000)
+	await pending
+	await backend.close()
+	assert.equal(f.disposed(), 1)
+	assert.equal(f.faults.length, 1)
 })
 
 test('ARA helper rejects a matching request ID with the wrong operation response', async () => {

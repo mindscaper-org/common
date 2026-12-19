@@ -190,7 +190,8 @@ export function AraClipEditorDialog({ bridge, clipEditing, controller, copy: hos
 				: state.phase === 'rendering' ? copy.rendering : editing ? copy.editing
 					: plugins.length === 0 ? availability?.payload.status === 'unavailable' ? copy.unavailable : copy.noPlugins : '')}</p>
 			{(Boolean(error) || state.message) && <details><summary>{hostCopy?.reportItemDiagnostic || 'Original diagnostic'}</summary>{error ? araFailureInfo(error).diagnostic : state.message}</details>}
-			{busy && <progress max={1} value={state.progress} aria-label={state.phase === 'rendering' ? copy.rendering : copy.opening} />}
+			{busy && <progress max={1} value={state.phase === 'rendering' && state.progress === 0 ? undefined : state.progress}
+				aria-label={state.phase === 'rendering' ? copy.rendering : copy.opening} />}
 			<div className="audio-editor-dialog-buttons">
 				<Button disabled={busy || editing} onClick={() => perform(refresh)}>{copy.refresh}</Button>
 				<Button disabled={busy || editing} onClick={() => perform(signal => scan(false, signal))}>{copy.scan}</Button>

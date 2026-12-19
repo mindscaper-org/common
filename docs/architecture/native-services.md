@@ -359,6 +359,10 @@ ARA clip editing sends a 511-byte UTF-8 display name derived from the clip
 title. The renderer keeps the authored title for project editing. The clip's
 playback position can extend through the native host's one-year bound, with
 PCM uploads indexed from the start of the prepared clip.
+During a render, a helper reporting pending analysis keeps the edited document
+open and Soundscaper polls it until it can render the requested interval.
+Individual RPC requests and the supervised helper retain their own deadlines.
+Cancelling the edit or changing the selected clip releases the waiting session.
 
 The Windows x64 package builds `runtime/soundscaper_vst2_x86_peer.exe` from the
 same authenticated sources with a separate Win32 build and VST2 fixture. It is

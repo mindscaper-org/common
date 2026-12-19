@@ -19,6 +19,7 @@ export function createAraEditSession(options: Readonly<{ bridge: AraBridge; clip
 	let sessionId: string | null = null
 	let generation = 0
 	let disposed = false
+	let publishing = false
 	let abort: AbortController | null = null
 	const publish = (phase: AraEditSnapshot['phase'], message = '', progress = 0, failureCode: AraFailureCode | null = null): void => {
 		snapshot = Object.freeze({ phase, message, progress, failureCode })
@@ -109,13 +110,16 @@ export function createAraEditSession(options: Readonly<{ bridge: AraBridge; clip
 					publish('rendering', '', (startFrame + frameCount) / clip.frameCount)
 				}
 				current(token)
-				await clip.apply({ channels, sampleRate: clip.sampleRate, name: `${clip.name} (ARA)` })
+				publishing = true
+				try { await clip.apply({ channels, sampleRate: clip.sampleRate, name: `${clip.name} (ARA)` }) }
+				finally { publishing = false }
 				try { await release() } catch { /* The new track has already been published. */ }
 				if (!disposed && token === generation) publish('applied')
 			} catch (error) { await failure(error, token, 'render-failed') }
 		},
 		async reconcile(): Promise<void> {
-			if (prepared === null || disposed || snapshot.phase === 'rendering') return
+			// Applying the edit can itself change the project's selection.
+			if (prepared === null || disposed || publishing) return
 			try { current(generation) } catch (error) { await failure(error, generation, 'selection-changed') }
 		},
 		async dispose(): Promise<void> {
