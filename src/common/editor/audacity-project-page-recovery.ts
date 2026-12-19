@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { recoverAudacityProjectDatabase } from './audacity-project-recovery.ts';
-import { readRecoveredAudacitySamples, type RecoveredAudacityBlock } from './audacity-project-recovery-audio.ts';
+import { inspectRecoverableAudacityBlock, readRecoveredAudacitySamples, type RecoveredAudacityBlock } from './audacity-project-recovery-audio.ts';
 import { AudacitySqlitePageError, createAudacitySqlitePageReader, type AudacityPageSamples } from './audacity-sqlite-page-reader.ts';
 import { createAup4DatabaseAdapter } from './aup4-database-sql.js';
 import { addAup4CompatibilityItem } from './aup4-profile.js';
@@ -27,7 +27,10 @@ export async function recoverAudacityProjectWithPages(database: unknown, file: R
 	let validation = recoverAudacityProjectDatabase(database);
 	const damaged = new Set(validation.compatibilityReport.items.filter(item => item.code === 'RECOVERED_AUDIO_SILENCE')
 		.flatMap(({ data }) => Array.isArray(data.blockIds) ? data.blockIds : [data.blockId]).map(Number).filter(id => id > 0));
+	const { unresolvedPageExtents } = validation.recovery;
+	for (const id of unresolvedPageExtents) damaged.add(id);
 	const pages = new Map<number, PageBlock>();
+	const verified = new Map<number, RecoveredAudacityBlock>();
 	let raw: Awaited<ReturnType<typeof createAudacitySqlitePageReader>> | undefined;
 	let cached: { blockId: number; block: AudacityPageSamples } | undefined;
 	if (damaged.size) {
@@ -49,23 +52,30 @@ export async function recoverAudacityProjectWithPages(database: unknown, file: R
 		let completed = 0;
 		for (const blockId of damaged) {
 			context.checkCancelled();
-			const existing = validation.audio.get(blockId);
-			if (raw && (!existing || existing.unreadableRanges.length)) {
+			const needsExtent = unresolvedPageExtents.has(blockId);
+			const existing = validation.audio.get(blockId) ?? (raw && needsExtent ? inspectRecoverableAudacityBlock(database, blockId) : undefined);
+			if (raw && (needsExtent || !existing || existing.unreadableRanges.length)) {
 				const block = await raw.readSampleBlock(blockId);
 				const inventory = block ? inspectPageBlock(blockId, block) : null;
 				// Never discard surviving SQL ranges to substitute a raw-page prefix.
 				const sqlFrames = existing ? existing.usableFrames - existing.unreadableRanges.reduce((sum, gap) => sum + gap.end - gap.start, 0) : 0;
 				if (block && inventory && sqlFrames === 0) {
-					pages.set(blockId, { inventory, checksum: crc32(block.samples), readableBytes: block.readableBytes });
-					cached = { blockId, block };
+					if (block.readableBytes) {
+						pages.set(blockId, { inventory, checksum: crc32(block.samples), readableBytes: block.readableBytes });
+						cached = { blockId, block };
+					}
+					if (block.readableBytes || needsExtent) verified.set(blockId, inventory);
+				} else if (needsExtent && inventory && existing && inventory.sampleFormat === existing.sampleFormat
+					&& inventory.byteLength === existing.byteLength) {
+					verified.set(blockId, { ...existing, verifiedPageExtent: 'extent' });
 				}
 			}
 			context.progress(++completed / damaged.size, 'recovering');
 		}
 	}
-	if (pages.size) {
+	if (verified.size) {
 		const inventories = new Map(validation.audio);
-		for (const [id, page] of pages) inventories.set(id, page.inventory);
+		for (const [id, inventory] of verified) inventories.set(id, inventory);
 		validation = recoverAudacityProjectDatabase(database, inventories);
 		const blocks = validation.recovery.usedPageBlocks;
 		if (blocks) addAup4CompatibilityItem(validation.compatibilityReport, { code: 'RECOVERED_SQLITE_PAGE_AUDIO', severity: 'warning', disposition: 'converted',
@@ -95,13 +105,14 @@ export async function recoverAudacityProjectWithPages(database: unknown, file: R
 }
 
 function inspectPageBlock(blockId: number, block: AudacityPageSamples): RecoveredAudacityBlock | null {
-	if (!block.readableBytes) return null;
+	if (!block.samples.byteLength) return null;
 	const width = block.sampleFormat >>> 16, usableFrames = block.samples.byteLength / width, prefix = block.readableBytes / width;
 	let nonFiniteSamples = 0;
 	if (block.sampleFormat === 0x0004000f) {
 		const view = new DataView(block.samples.buffer, block.samples.byteOffset, block.readableBytes);
 		for (let offset = 0; offset < block.readableBytes; offset += 4) if (!Number.isFinite(view.getFloat32(offset, true))) nonFiniteSamples++;
 	}
-	return { blockId, sampleFormat: block.sampleFormat, byteLength: block.samples.byteLength, usableFrames, nonFiniteSamples, verifiedPageExtent: true,
+	return { blockId, sampleFormat: block.sampleFormat, byteLength: block.samples.byteLength, usableFrames, nonFiniteSamples,
+		verifiedPageExtent: prefix ? 'audio' : 'extent',
 		unreadableRanges: prefix < usableFrames ? [{ start: prefix, end: usableFrames }] : [] };
 }

@@ -11,7 +11,7 @@ import { estimateProjectRevisionPublication } from '../src/common/editor/project
 import { importSoundscaperAudacityProject } from '../src/soundscaper/editor-audacity-project-import.ts';
 import { createAup3Fixture } from './aup3-fixture.js';
 import { SQL } from './helpers/aup4-database-harness.js';
-import { createAudacityDamagedOverflowFixture } from './helpers/audacity-damaged-overflow-fixture.ts';
+import { createAudacityDamagedNeighborsFixture, createAudacityDamagedOverflowFixture } from './helpers/audacity-damaged-overflow-fixture.ts';
 
 test('normal Audacity recovery salvages broken overflow prefixes and streams exact silence for their tails', async () => {
 	const damaged = await createAudacityDamagedOverflowFixture();
@@ -71,6 +71,56 @@ test('raw-page recovery reports an unplaceable readable middle block without cla
 		const recovered = await recoverAudacityProjectWithPages(database, new Blob([damaged]));
 		assert.ok(recovered.validation.compatibilityReport.items.some(item => item.code === 'RECOVERY_CLIP_OMITTED' && /Readable audio between unavailable blocks/u.test(item.message)));
 		assert.ok(!recovered.validation.compatibilityReport.items.some(item => item.code === 'RECOVERED_SQLITE_PAGE_AUDIO'));
+	} finally { database.close(); }
+});
+
+for (const authoredMiddleLength of [true, false]) test(`ordinary Audacity recovery verifies missing extents around PCM with ${authoredMiddleLength ? 'authored' : 'live-page'} middle geometry`, async () => {
+	const bytes = await createAudacityDamagedNeighborsFixture(authoredMiddleLength);
+	const before = bytes.slice();
+	const database = new SQL.Database(bytes);
+	try {
+		const preliminary = recoverAudacityProjectDatabase(database);
+		assert.ok(preliminary.compatibilityReport.items.some(item => item.code === 'RECOVERY_CLIP_OMITTED'));
+		const recovered = await recoverAudacityProjectWithPages(database, new Blob([bytes]));
+		const decoded = await decodeAudacityProjectTree(recovered.validation.document.root,
+			() => assert.fail('planning must not read PCM'), { planAudio: true, recover: true });
+		const clip = decoded.project.clips[0];
+		assert.ok(clip);
+		assert.deepEqual([clip.timelineStartFrame, clip.durationFrames], [96_000, 18_195]);
+		assert.ok(!recovered.validation.compatibilityReport.items.some(item => item.code === 'RECOVERY_CLIP_OMITTED'));
+		assert.equal(recovered.validation.compatibilityReport.items.find(item => item.code === 'RECOVERED_SQLITE_PAGE_AUDIO')?.data.blocks, 2);
+		const plan = decoded.sources[0]!;
+		assert.ok('channelPlans' in plan);
+		const samples: number[] = [];
+		for await (const channels of streamAup4SourceAudio(plan, recovered.readSamples)) samples.push(...channels[0]!);
+		assert.equal(samples.length, 18_195);
+		assert.equal(samples[0], 0);
+		assert.deepEqual(samples.slice(8193, 8195), [0.125, -0.125]);
+		const leftPrefix = samples.indexOf(0, 1);
+		const rightPrefix = samples.indexOf(0, 8195);
+		assert.ok(leftPrefix > 1 && leftPrefix < 8193);
+		assert.ok(rightPrefix > 8195 && rightPrefix < samples.length);
+		assert.deepEqual(samples.slice(1, leftPrefix), Array.from({ length: leftPrefix - 1 }, (_, index) => index % 2 ? -0.5 : 0.25));
+		assert.deepEqual(samples.slice(8195, rightPrefix), Array.from({ length: rightPrefix - 8195 }, (_, index) => index % 2 ? 0.5 : -0.25));
+		assert.ok(samples.slice(leftPrefix, 8193).every(sample => sample === 0));
+		assert.ok(samples.slice(rightPrefix).every(sample => sample === 0));
+		assert.deepEqual(bytes, before);
+	} finally { database.close(); }
+});
+
+test('editing recovery checks separate ambiguous ranges and leaves genuinely absent row positions unresolved', async () => {
+	const bytes = await createAup3Fixture({ tracks: [{ clips: [{ blocks: [
+		{ id: 1, samples: [0.25, 0.25], missing: true }, { id: 2, samples: [0.125], omitStart: true },
+		{ id: 3, samples: [0.25], missing: true, omitStart: true },
+		{ id: 4, samples: [-0.25], missing: true }, { id: 5, samples: [-0.125], omitStart: true },
+		{ id: 6, samples: [-0.25, -0.25], missing: true, omitStart: true },
+	] }] }] });
+	const database = new SQL.Database(bytes);
+	try {
+		const recovered = await recoverAudacityProjectWithPages(database, new Blob([bytes]));
+		assert.deepEqual([...recovered.validation.recovery.unresolvedPageExtents], [1, 3, 4, 6]);
+		assert.ok(recovered.validation.compatibilityReport.items.some(item => item.code === 'RECOVERY_CLIP_OMITTED'));
+		assert.ok(!recovered.validation.compatibilityReport.items.some(item => ['RECOVERED_AUDIO_SILENCE', 'RECOVERED_SQLITE_PAGE_AUDIO'].includes(item.code)));
 	} finally { database.close(); }
 });
 

@@ -142,6 +142,8 @@ function recoverDocument(database: unknown,
 		data: { discardedEntries: sanitized.report.discardedEntries }, message: 'Cloud and account metadata was excluded from the recovered editing copy.' });
 	let references = 0;
 	const usedPageBlocks = new Set<number>();
+	const unresolvedPageExtents = new Set<number>();
+	const editing = { blockUnavailable: fullyUnavailable, unresolvedPageExtents };
 	for (const [trackIndex, track] of children(root, 'wavetrack').entries()) {
 		for (const [clipIndex, clip] of children(track, 'waveclip').entries()) {
 			try {
@@ -153,7 +155,7 @@ function recoverDocument(database: unknown,
 					const blocks = children(sequence, 'waveblock');
 					references += blocks.length;
 					if (references > 1_000_000) throw new Aup4Error('Too many Audacity recovery block references.', 'REFERENCE_LIMIT');
-					const spans = resolveAudacityRecoverySpans(blocks, Number(attribute(sequence, 'numsamples', 0)), storedSamples, fullyUnavailable);
+					const spans = resolveAudacityRecoverySpans(blocks, Number(attribute(sequence, 'numsamples', 0)), storedSamples, editing);
 					const removedBlocks = new Set<XmlNode>();
 					for (const { block, blockId, start, samples: count, aggregate } of spans) {
 						if (attribute(block, 'start', null) === null) setAttribute(block, 'start', start);
@@ -168,7 +170,7 @@ function recoverDocument(database: unknown,
 						}
 						if (blockId === -count) continue;
 						const recovered = readBlock(blockId);
-						if (recovered?.verifiedPageExtent) clipPageBlocks.add(blockId);
+						if (recovered?.verifiedPageExtent === 'audio') clipPageBlocks.add(blockId);
 						const missingFrames = recovered ? Math.max(0, count - recovered.usableFrames)
 							+ recovered.unreadableRanges.reduce((sum, range) => sum + Math.max(0, Math.min(count, range.end) - range.start), 0)
 							+ recovered.nonFiniteSamples : count;
@@ -195,7 +197,8 @@ function recoverDocument(database: unknown,
 	return { compatible: true, readOnly: false, applicationId: context.applicationId, userVersion: context.userVersion,
 		xmlVersion: summary.xmlVersion, source: selected.candidate.source, generation: selected.candidate.generation,
 		document, summary, schemaObjects: context.schemaObjects, references: null, audio,
-		compatibilityReport: report, recovery: { failures: context.failures, source: selected.candidate.source, generation: selected.candidate.generation, usedPageBlocks: usedPageBlocks.size },
+		compatibilityReport: report, recovery: { failures: context.failures, source: selected.candidate.source, generation: selected.candidate.generation,
+			usedPageBlocks: usedPageBlocks.size, unresolvedPageExtents },
 		issues: report.items.map((item) => ({ code: item.code, level: 'warning', message: item.message })) };
 }
 

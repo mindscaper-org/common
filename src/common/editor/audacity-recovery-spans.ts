@@ -19,12 +19,16 @@ interface BlockSpan {
 	};
 }
 interface BlockReference { readonly block: AudacityRecoveryNode; readonly blockId: number; readonly start: number | null }
+interface EditingRecovery {
+	readonly blockUnavailable: (id: number) => boolean;
+	readonly unresolvedPageExtents: Set<number>;
+}
 const attribute = audacityXmlAttribute as (node: AudacityRecoveryNode, name: string, fallback?: unknown) => unknown;
 
 /** Reconstruct spans without changing authored XML attributes or their byte offsets. */
 export function resolveAudacityRecoverySpans(
 	blocks: readonly AudacityRecoveryNode[], length: number, storedSamples: (id: number) => number | undefined,
-	editingBlockUnavailable?: (id: number) => boolean,
+	editing?: EditingRecovery,
 ): BlockSpan[] {
 	const references = blocks.map(block => {
 		const blockId = Number(attribute(block, 'blockid', 0));
@@ -39,6 +43,7 @@ export function resolveAudacityRecoverySpans(
 		|| (references[0]?.start ?? 0) !== 0) throw new Error('Invalid Audacity sequence length or first block position.');
 
 	const spans: BlockSpan[] = [];
+	let ambiguous = false;
 	let regionIndex = 0, position = 0;
 	for (let index = 1; index <= references.length; index++) {
 		const boundary = index === references.length ? length : references[index]!.start;
@@ -62,7 +67,7 @@ export function resolveAudacityRecoverySpans(
 			const samples = declared !== null ? Number(declared)
 				: blockId < 0 ? -blockId : blockId > 0 ? storedSamples(blockId) : undefined;
 			if (samples === undefined) {
-				if (unknown.length && !editingBlockUnavailable) throw new Error('Ambiguous implicit Audacity block positions.');
+				if (unknown.length && !editing) throw new Error('Ambiguous implicit Audacity block positions.');
 				unknown.push(blockIndex - regionIndex);
 			} else {
 				if (!Number.isSafeInteger(samples) || samples < 1) throw new Error('Invalid Audacity block length.');
@@ -72,11 +77,18 @@ export function resolveAudacityRecoverySpans(
 		}
 		if (remaining < unknown.length || !unknown.length && remaining !== 0) throw new Error('Audacity block lengths do not match their sequence positions.');
 		const firstUnknown = unknown[0]!, lastUnknown = unknown.at(-1)!;
-		const aggregate = unknown.length > 1 && editingBlockUnavailable
+		const aggregate = unknown.length > 1 && editing
 			? resolveUnavailableRun(references.slice(regionIndex + firstUnknown, regionIndex + lastUnknown + 1),
-				counts.slice(firstUnknown, lastUnknown + 1), remaining, editingBlockUnavailable) : undefined;
+				counts.slice(firstUnknown, lastUnknown + 1), remaining, editing.blockUnavailable) : undefined;
 		if (!aggregate && unknown.length > 1 && remaining !== unknown.length) {
-			throw new Error('Ambiguous implicit Audacity block positions. Readable audio between unavailable blocks could not be placed.');
+			for (const offset of unknown) {
+				const { blockId } = references[regionIndex + offset]!;
+				if (blockId > 0) editing?.unresolvedPageExtents.add(blockId);
+			}
+			ambiguous = true;
+			position = boundary;
+			regionIndex = index;
+			continue;
 		}
 		for (let offset = 0; offset < counts.length; offset++) {
 			const { block, blockId } = references[regionIndex + offset]!;
@@ -93,6 +105,7 @@ export function resolveAudacityRecoverySpans(
 		}
 		regionIndex = index;
 	}
+	if (ambiguous) throw new Error('Ambiguous implicit Audacity block positions. Readable audio between unavailable blocks could not be placed.');
 	return spans;
 }
 
