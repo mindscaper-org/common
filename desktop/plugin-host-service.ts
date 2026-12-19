@@ -243,6 +243,13 @@ export class DesktopPluginHostService {
 	}
 
 	restoreState(owner: object, value: unknown): Readonly<NativePluginProjectStateProjection> {
+		return this.restoreStateForRuntime(owner, value).projectState
+	}
+
+	restoreStateForRuntime(owner: object, value: unknown): Readonly<{
+		projectState: NativePluginProjectStateProjection
+		bytes: Uint8Array
+	}> {
 		const request = closedRecord(
 			value,
 			['instanceId', 'generation', 'stateBody'],
@@ -254,28 +261,22 @@ export class DesktopPluginHostService {
 		if (!record || record.sha256 !== stateBody.sha256 || record.byteLength !== stateBody.byteLength) {
 			throw new Error('The native plug-in state body is unavailable or failed identity validation.')
 		}
+		let bytes = record.bytes
 		const outcome = this.#states.persist({
 			instanceId: entry.instanceId,
 			generation: nonNegativeInteger(request.generation, 'plug-in state generation'),
-			bytes: record.bytes,
+			bytes,
+		}, admitted => {
+			if (admitted.sha256 !== stateBody.sha256 || admitted.byteLength !== stateBody.byteLength) {
+				throw new Error('The native plug-in state body is unavailable or failed identity validation.')
+			}
+			// Use the checked snapshot supplied by retention for the renderer reply.
+			bytes = admitted.bytes
 		})
 		if (outcome.status !== 'persisted') throw new Error(outcome.message)
 		entry.generation = outcome.retained.generation
 		entry.stateBody = stateBody
-		return this.#projectState(entry)
-	}
-
-	restoreStateForRuntime(owner: object, value: unknown): Readonly<{
-		projectState: NativePluginProjectStateProjection
-		bytes: Uint8Array
-	}> {
-		const projectState = this.restoreState(owner, value)
-		const record = this.#stateBodies.read(projectState.stateBody.bodyId)
-		if (!record || record.sha256 !== projectState.stateBody.sha256
-			|| record.byteLength !== projectState.stateBody.byteLength) {
-			throw new Error('The restored native plug-in state body changed before runtime delivery.')
-		}
-		return Object.freeze({ projectState, bytes: Uint8Array.from(record.bytes) })
+		return Object.freeze({ projectState: this.#projectState(entry), bytes })
 	}
 
 	openVendorUi(owner: object, instanceId: unknown): PluginVendorUiOutcome {

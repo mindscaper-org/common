@@ -23,7 +23,7 @@ function installationId(admission: PluginRegistryAdmission): string {
 	return admission.installationId
 }
 
-function harness(options: { unstableLatency?: boolean } = {}) {
+function harness(options: { unstableLatency?: boolean; maximumStateReads?: number } = {}) {
 	const launches: PluginHostLaunch[] = []
 	const opened: unknown[] = []
 	const closed: string[] = []
@@ -56,6 +56,7 @@ function harness(options: { unstableLatency?: boolean } = {}) {
 	})
 	const bodies = new Map<string, Uint8Array>()
 	let stateWriteFailure: Error | undefined
+	let stateReads = 0
 	const service = new DesktopPluginHostService({
 		registry,
 		isolation,
@@ -69,6 +70,8 @@ function harness(options: { unstableLatency?: boolean } = {}) {
 				return Object.freeze({ kind: 'native-plugin-state' as const, bodyId, byteLength: copy.byteLength, sha256 })
 			},
 			read(bodyId) {
+				stateReads += 1
+				if (stateReads > (options.maximumStateReads ?? Infinity)) throw new Error('The library state read failed.')
 				const bytes = bodies.get(bodyId)
 				if (!bytes) return null
 				const sha256 = bodyId.slice('native-plugin-state:'.length)
@@ -85,6 +88,7 @@ function harness(options: { unstableLatency?: boolean } = {}) {
 		onLatencyChanged: (_instanceId, latency) => { pdc.push(latency) },
 	})
 	return { service, installation, launches, opened, closed, killed, pdc, bodies,
+		stateReadCount: () => stateReads,
 		setStateWriteFailure(error?: Error) { stateWriteFailure = error } }
 }
 
@@ -161,6 +165,42 @@ test('a failed plug-in state write leaves the previous settings restorable and p
 	assert.equal(persisted.outcome.status, 'persisted')
 	assert.ok(persisted.projectState)
 	assert.deepEqual(fixture.bodies.get(persisted.projectState.stateBody.bodyId), next.bytes)
+})
+
+test('native plug-in restore delivers the same verified snapshot from one library read', async () => {
+	const fixture = harness({ maximumStateReads: 1 })
+	const { instanceId } = await fixture.service.instantiate(OWNER, {
+		installationId: fixture.installation, instanceId: null, sampleRate: 48_000,
+	})
+	const bytes = Uint8Array.of(3, 5, 8)
+	const saved = fixture.service.persistState(OWNER, { instanceId, generation: 1, bytes })
+	assert.ok(saved.projectState)
+	const restored = fixture.service.restoreStateForRuntime(OWNER, {
+		instanceId, generation: 2, stateBody: saved.projectState.stateBody,
+	})
+	assert.equal(fixture.stateReadCount(), 1)
+	assert.equal((await fixture.service.runOffline(OWNER, instanceId)).instance.opaqueState.retained?.generation, 2)
+	assert.deepEqual(restored.projectState.stateBody, saved.projectState.stateBody)
+	assert.deepEqual(restored.bytes, bytes)
+	assert.notEqual(restored.bytes, fixture.bodies.get(saved.projectState.stateBody.bodyId))
+})
+
+test('a read with matching state metadata but different bytes leaves the saved generation intact', async () => {
+	const fixture = harness()
+	const { instanceId } = await fixture.service.instantiate(OWNER, {
+		installationId: fixture.installation, instanceId: null, sampleRate: 48_000,
+	})
+	const bytes = Uint8Array.of(3, 5, 8)
+	const saved = fixture.service.persistState(OWNER, { instanceId, generation: 1, bytes })
+	assert.ok(saved.projectState)
+	const { stateBody } = saved.projectState
+	fixture.bodies.set(stateBody.bodyId, Uint8Array.of(1, 2, 3))
+	assert.throws(() => fixture.service.restoreStateForRuntime(OWNER, {
+		instanceId, generation: 2, stateBody,
+	}), /failed identity validation/u)
+	fixture.bodies.set(stateBody.bodyId, bytes)
+	const restored = fixture.service.restoreStateForRuntime(OWNER, { instanceId, generation: 1, stateBody })
+	assert.deepEqual(restored.bytes, bytes)
 })
 
 test('a vendor window closes only through the instance that owns it', async () => {
