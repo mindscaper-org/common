@@ -8,6 +8,7 @@ import {
 } from './audio-editor-test-helpers.js';
 import { chooseExportFormat } from './helpers/export-format-selection.js';
 import { persistedClipsByName } from './helpers/complex-editing-workflows.js';
+import { installLinkedAudioBridge } from './helpers/linked-audio-relink-fixture.js';
 import { createDeterministicAvFixture } from './fixtures/deterministic-av-media.js';
 import { readDawprojectArchive } from '../../src/common/editor/dawproject-archive.ts';
 import { dawprojectMediaReferences, parseDawprojectDocument } from '../../src/common/editor/dawproject-import.ts';
@@ -208,6 +209,67 @@ test.describe('label and interchange exporters', () => {
 		const reopenedId = await editor.getAttribute('data-project-id');
 		await expect.poll(async () => (await persistedClipsByName(page, reopenedId, 'Offline Take'))
 			.map(({ timelineStartFrame, durationFrames }) => [timelineStartFrame, durationFrames])).toEqual([[24_000, 12_000]]);
+	});
+
+	test('DAWproject File Open retains exact PCM after temporary storage refuses a writer', async ({ page }) => {
+		const project = `<Project version="1.0">
+			<Structure><Track id="voice" name="Dialogue" contentType="audio"><Channel id="main" role="regular"/></Track></Structure>
+			<Arrangement><Lanes timeUnit="seconds"><Lanes track="voice"><Clips>
+				<Clip time="0.25" duration="0.5" name="Voice"><Audio channels="1" duration="0.8" sampleRate="48000">
+					<File path="audio/voice.wav"/>
+				</Audio></Clip>
+			</Clips></Lanes></Lanes></Arrangement>
+		</Project>`;
+		const input = Buffer.from(zipSync({ 'project.xml': Buffer.from(project), 'audio/voice.wav': toneA.buffer }));
+		const inputPath = '/__e2e-dawproject-temporary-storage.dawproject';
+		await page.route(`**${inputPath}`, route => route.fulfill({ contentType: 'application/zip', body: input }));
+		await installLinkedAudioBridge(page, undefined, { audioOnly: true, projectRead: {
+			id: 'd'.repeat(48), name: 'Temporary storage fallback.dawproject', size: input.byteLength,
+			mimeType: 'application/zip', url: inputPath, readProfile: 'materialized-v1',
+		} });
+		await page.addInitScript(() => {
+			const state = { refusals: 0, removed: 0 };
+			Object.defineProperty(globalThis, '__dawprojectTemporaryStorage', { value: state, configurable: true });
+			const getDirectory = FileSystemDirectoryHandle.prototype.getDirectoryHandle;
+			FileSystemDirectoryHandle.prototype.getDirectoryHandle = async function (name, options) {
+				const directory = await getDirectory.call(this, name, options);
+				if (name !== 'soundscaper-dawproject-import') return directory;
+				return {
+					async getFileHandle(fileName, fileOptions) {
+						await directory.getFileHandle(fileName, fileOptions);
+						return { async createWritable() {
+							state.refusals++;
+							throw new DOMException('The temporary import disk is full.', 'QuotaExceededError');
+						} };
+					},
+					async removeEntry(fileName) {
+						await directory.removeEntry(fileName);
+						state.removed++;
+					},
+				};
+			};
+		});
+		const editor = await bootEditor(page, '/embed/en/');
+		await chooseFileAction(page, editor, 'Open');
+		await expect(editor.locator('[data-status]')).toHaveText('DAWproject imported.');
+		await expect(editor).toHaveAttribute('data-clip-count', '1');
+		await waitForProjectActivation(editor);
+		expect(await page.evaluate(() => globalThis.__dawprojectTemporaryStorage)).toEqual({ refusals: 1, removed: 1 });
+		const id = await editor.getAttribute('data-project-id');
+		await expect.poll(async () => (await persistedClipsByName(page, id, 'Voice'))
+			.map(({ timelineStartFrame, durationFrames }) => [timelineStartFrame, durationFrames])).toEqual([[12_000, 24_000]]);
+
+		await chooseNestedCommandAction(page, editor, 'File', ['Export other', 'Export DAWproject']);
+		await expect.poll(() => page.evaluate(() => globalThis.__projectBinLinkedAudioFixture.exports.length)).toBe(1);
+		const bytes = Uint8Array.from(await page.evaluate(() => Array.from(globalThis.__projectBinLinkedAudioFixture.exports[0])));
+		const archive = await readDawprojectArchive(new Blob([bytes]));
+		try {
+			const [reference] = dawprojectMediaReferences(parseDawprojectDocument(archive.projectXml));
+			expect(reference.external).toBe(false);
+			const wave = await archive.readEntry(reference.path);
+			assertPcmChannelsEqual(readWavePcm(new Uint8Array(await wave.arrayBuffer())).channels,
+				readWavePcm(toneA.buffer).channels, 'DAWproject temporary storage fallback');
+		} finally { await archive.close(); }
 	});
 
 	test('EDL, OpenTimelineIO and FCPXML write the visible video clip and its timing', async ({ page }) => {

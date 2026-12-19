@@ -19,6 +19,7 @@ import {
 } from './dawproject-format.ts';
 import { createArchiveMediaReader } from './archive-media-reader.ts';
 import type { BlobLike } from './storage/media-records.ts';
+import { memoryFallbackReason } from './storage/status.ts';
 import { DAWPROJECT_XML_LIMITS } from './dawproject-xml.ts';
 import { confirmFileSizeWarning, type FileSizeWarningConfirmation } from './controller/shared/file-size-warning.ts';
 
@@ -60,13 +61,18 @@ export interface DawprojectArchiveReadOptions extends DawprojectArchiveOptions {
 	readonly temporaryDirectory?: FileSystemDirectoryHandle;
 }
 
+interface DawprojectEntryReadOptions {
+	/** The caller owns memory admission, including downstream decoding costs. */
+	readonly admitMemoryFallback?: (uncompressedBytes: number) => void | Promise<void>;
+}
+
 export interface DawprojectArchive {
 	readonly xmlMaximumBytes: number;
 	readonly projectXml: string;
 	readonly metadataXml: string | null;
 	readonly entryNames: readonly string[];
 	/** The entry's bytes, or null when the archive has no such entry. */
-	readEntry(path: string): Promise<Blob | null>;
+	readEntry(path: string, options?: DawprojectEntryReadOptions): Promise<Blob | null>;
 	entrySize(path: string): number | null;
 	releaseEntry(path: string): Promise<void>;
 	close(): Promise<void>;
@@ -197,11 +203,23 @@ async function readDawprojectArchiveInput(
 		const metadataXml = await readText(DAWPROJECT_METADATA_ENTRY, false);
 		let closed = false;
 		const temporaryNames = new Map<string, Set<string>>();
+		const assertReadable = (): void => {
+			throwIfAborted(signal);
+			if (closed) throw new Error('The DAWproject archive is closed.');
+		};
+		const rememberTemporary = (key: string, name: string): void => {
+			if (!temporaryNames.has(key)) temporaryNames.set(key, new Set());
+			temporaryNames.get(key)!.add(name);
+		};
 		const removeTemporary = async (path: string): Promise<void> => {
 			const key = normalizeEntryPath(find(path)?.filename ?? path);
 			const names = temporaryNames.get(key);
-			temporaryNames.delete(key);
-			if (names && temporaryDirectory) await Promise.all([...names].map((name) => temporaryDirectory.removeEntry(name)));
+			if (!names || !temporaryDirectory) return;
+			await Promise.all([...names].map(async name => {
+				await removeTemporaryFile(temporaryDirectory, name);
+				names.delete(name);
+			}));
+			if (!names.size) temporaryNames.delete(key);
 		};
 		return Object.freeze({
 			xmlMaximumBytes,
@@ -209,31 +227,65 @@ async function readDawprojectArchiveInput(
 			metadataXml,
 			entryNames: Object.freeze([...byPath.keys()]),
 			entrySize: (path: string) => withFormatFileParserFailure('dawproject', 'ARCHIVE', () => find(path)?.uncompressedSize ?? null),
-			async readEntry(path: string): Promise<Blob | null> {
+			async readEntry(path: string, entryOptions: DawprojectEntryReadOptions = {}): Promise<Blob | null> {
 				return withFormatFileParserFailureAsync('dawproject', 'ARCHIVE', async () => {
-					throwIfAborted(signal);
-					if (closed) throw new Error('The DAWproject archive is closed.');
+					assertReadable();
 					const entry = find(path);
-					if (!entry?.getData) return null;
+					const inflate = entry?.getData?.bind(entry);
+					if (!entry || !inflate) return null;
 					await confirmFileSizeWarning(entry.uncompressedSize, maximumEntryBytes, path,
 						{ confirmFileSizeWarning: options.confirmFileSizeWarning, signal });
+					assertReadable();
+					const inflateOptions = { signal, checkSignature: true };
 					if (temporaryDirectory) {
 						const name = crypto.randomUUID();
-						const handle = await temporaryDirectory.getFileHandle(name, { create: true });
+						const key = normalizeEntryPath(entry.filename);
+						let created = false;
+						let storageRefused = false;
+						// Archive read errors can have the same names as destination errors.
+						const temporaryIo = async <Value>(action: () => Promise<Value>): Promise<Value> => {
+							try { return await action(); }
+							catch (error) {
+								storageRefused = Boolean(memoryFallbackReason(error)) || isMissingTemporaryFile(error);
+								throw error;
+							}
+						};
 						try {
-							await entry.getData<WritableStream<Uint8Array>>(await handle.createWritable(), { signal, checkSignature: true });
-							const file = await handle.getFile();
-							if (file.size !== entry.uncompressedSize) throw new Error('DAWproject temporary media has an inexact size.');
-							const key = normalizeEntryPath(entry.filename);
-							if (!temporaryNames.has(key)) temporaryNames.set(key, new Set());
-							temporaryNames.get(key)!.add(name);
+							const handle = await temporaryIo(() => temporaryDirectory.getFileHandle(name, { create: true }));
+							created = true;
+							assertReadable();
+							if (typeof handle.createWritable !== 'function') {
+								storageRefused = true;
+								throw new TypeError('DAWproject temporary storage cannot open a writable stream.');
+							}
+							const writable = await temporaryIo(() => handle.createWritable());
+							await inflateToTemporaryWriter(writable, stream => inflate(stream, inflateOptions), temporaryIo);
+							assertReadable();
+							const file = await temporaryIo(() => handle.getFile());
+							assertReadable();
+							if (file.size !== entry.uncompressedSize) {
+								storageRefused = true;
+								throw new Error('DAWproject temporary media has an inexact size.');
+							}
+							rememberTemporary(key, name);
 							return file;
 						} catch (error) {
-							await temporaryDirectory.removeEntry(name).catch(() => undefined);
-							throw error;
+							if (created) {
+								try { await removeTemporaryFile(temporaryDirectory, name); }
+								catch (cleanupError) {
+									rememberTemporary(key, name);
+									throw new AggregateError([error, cleanupError], 'DAWproject staging and temporary cleanup both failed.', { cause: cleanupError });
+								}
+							}
+							assertReadable();
+							if (!storageRefused || !entryOptions.admitMemoryFallback) throw error;
+							await entryOptions.admitMemoryFallback(entry.uncompressedSize);
 						}
 					}
-					return entry.getData<Blob>(new BlobWriter(), { signal, checkSignature: true });
+					assertReadable();
+					const blob = await inflate<Blob>(new BlobWriter(), inflateOptions);
+					assertReadable();
+					return blob;
 				});
 			},
 			releaseEntry: removeTemporary,
@@ -248,6 +300,43 @@ async function readDawprojectArchiveInput(
 	} catch (error) {
 		await reader.close().catch(() => undefined);
 		throw error;
+	}
+}
+
+/** Identify destination write and close refusals without classifying ZIP input errors. */
+async function inflateToTemporaryWriter(
+	writable: WritableStream<Uint8Array>,
+	inflate: (destination: WritableStream<Uint8Array>) => Promise<unknown>,
+	temporaryIo: <Value>(action: () => Promise<Value>) => Promise<Value>,
+): Promise<void> {
+	const writer = writable.getWriter();
+	try {
+		await inflate(new WritableStream<Uint8Array>({
+			write: chunk => temporaryIo(() => writer.write(chunk)),
+			close: () => temporaryIo(() => writer.close()),
+			abort: reason => writer.abort(reason),
+		}));
+	} catch (error) {
+		await writer.abort(error).catch(() => undefined);
+		throw error;
+	} finally {
+		writer.releaseLock();
+	}
+}
+
+function isMissingTemporaryFile(error: unknown): boolean {
+	return error instanceof DOMException && error.name === 'NotFoundError';
+}
+
+async function removeTemporaryFile(directory: FileSystemDirectoryHandle, name: string): Promise<void> {
+	const remove = async (): Promise<void> => {
+		try { await directory.removeEntry(name); }
+		catch (error) { if (!isMissingTemporaryFile(error)) throw error; }
+	};
+	try { await remove(); }
+	catch (error) {
+		if (!memoryFallbackReason(error)) throw error;
+		await remove();
 	}
 }
 

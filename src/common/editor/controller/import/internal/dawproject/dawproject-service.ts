@@ -20,7 +20,7 @@ import { projectForRuntimeConsumers } from '../../../../project-current-runtime.
 import { projectInterchangeMulticamera, reportInterchangeMulticameraConversion } from '../../../../interchange-multicamera-delivery.ts';
 import { admitInterchangeVisualProject, reportInterchangeVisualOmissions } from '../../../../interchange-visual-admission.ts';
 import { DAWPROJECT_BLOB_EXPORT_BYTE_LIMIT, dawprojectWavByteLength, dawprojectWavStream } from './dawproject-export-audio.ts';
-import { assertDawprojectCompressedWorkingBudget, stageDawprojectCompressedSource } from './dawproject-import-compressed.ts';
+import { assertDawprojectCompressedWorkingBudget, COMPRESSED_DECODER_RESERVE_BYTES, stageDawprojectCompressedSource } from './dawproject-import-compressed.ts';
 import { inspectWavBlobPcm } from '../../../../wav-import.js';
 import { createWavBlobPcmChunkReader, type WavBlobPcmChunkReader, type WavPcmDescriptor } from '../../../../wav-pcm-chunk-reader.ts';
 import type { BlobLike } from '../../../../storage/media-records.ts';
@@ -109,8 +109,9 @@ export function createDawprojectService(runtime: NativeProjectServiceRuntime, he
 		helpers.beginImport(operation.task);
 		setLocalizedStatus(runtime.setStatus, runtime.copy, "importing");
 		try {
-			const temporaryDirectory = runtime.fileService.isDesktop && globalThis.navigator?.storage?.getDirectory
-				? await globalThis.navigator.storage.getDirectory()
+			const storage = globalThis.navigator?.storage;
+			const temporaryDirectory = runtime.fileService.isDesktop && storage?.getDirectory
+				? await Promise.resolve().then(() => storage.getDirectory())
 					.then((directory) => directory.getDirectoryHandle('soundscaper-dawproject-import', { create: true }))
 					.catch(() => undefined)
 				: undefined;
@@ -124,22 +125,25 @@ export function createDawprojectService(runtime: NativeProjectServiceRuntime, he
 			const sourceProvenance = new Map<string, SourceProvenanceV1>();
 			for (const [index, reference] of references.entries()) {
 				const entrySize = archive.entrySize(reference.path);
+				let usesMemory = !temporaryDirectory;
 				let admittedWorkingBytes = DAWPROJECT_IMPORT_WORKING_BYTE_LIMIT;
-				if (!temporaryDirectory && entrySize !== null) admittedWorkingBytes = await confirmFileSizeWarning(entrySize + 64 * 1024 * 1024,
-					admittedWorkingBytes, `DAWproject media ${reference.path}`, {
-						confirmFileSizeWarning: runtime.confirmFileSizeWarning, signal, assertCurrent: assertReady });
-				const blob = await archive.readEntry(reference.path);
+				const admitMemory = async (bytes: number) => {
+					admittedWorkingBytes = await confirmFileSizeWarning(bytes + COMPRESSED_DECODER_RESERVE_BYTES,
+						admittedWorkingBytes, `DAWproject media ${reference.path}`, {
+							confirmFileSizeWarning: runtime.confirmFileSizeWarning, signal, assertCurrent: assertReady });
+					usesMemory = true;
+				};
+				if (usesMemory && entrySize !== null) await admitMemory(entrySize);
+				const blob = await archive.readEntry(reference.path, { admitMemoryFallback: admitMemory });
 				assertReady();
 				if (!blob) continue;
 				if (blob.size === 0) { media.set(reference.path, null); continue; }
-				if (!temporaryDirectory) admittedWorkingBytes = await confirmFileSizeWarning(blob.size + 64 * 1024 * 1024,
-					admittedWorkingBytes, `DAWproject media ${reference.path}`, { confirmFileSizeWarning: runtime.confirmFileSizeWarning,
-						signal, assertCurrent: assertReady });
+				if (usesMemory) await admitMemory(blob.size);
 				const wav = await inspectPcmWav(blob, signal);
 				let prepared: PreparedStreamedAudioImport | null = null;
 				try {
 					if (!wav && runtime.prepareDawprojectAudio) {
-						if (!temporaryDirectory) assertDawprojectCompressedWorkingBudget(blob.size, admittedWorkingBytes, reference.path);
+						if (usesMemory) assertDawprojectCompressedWorkingBudget(blob.size, admittedWorkingBytes, reference.path);
 						try { prepared = await runtime.prepareDawprojectAudio(blob, entryBaseName(reference.path), signal); }
 						catch (error) {
 							if (error instanceof RangeError || (error instanceof Error && error.name === 'AbortError')) throw error;
@@ -158,7 +162,7 @@ export function createDawprojectService(runtime: NativeProjectServiceRuntime, he
 						throw new RangeError(`DAWproject media ${reference.path} exceeds the supported source byte count.`);
 					}
 					const chunkFrames = Math.min(runtime.sourceChunkFrames, AUDIO_EDITOR_PCM_CHUNK_FRAMES);
-					if (!temporaryDirectory && wav) await confirmFileSizeWarning(blob.size + Math.min(info.frameCount, chunkFrames)
+					if (usesMemory && wav) await confirmFileSizeWarning(blob.size + Math.min(info.frameCount, chunkFrames)
 						* (wav.blockAlign + info.channelCount * Float32Array.BYTES_PER_ELEMENT), admittedWorkingBytes,
 						`DAWproject media ${reference.path}`, { confirmFileSizeWarning: runtime.confirmFileSizeWarning,
 							signal, assertCurrent: assertReady });

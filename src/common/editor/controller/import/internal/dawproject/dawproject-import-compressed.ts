@@ -4,7 +4,7 @@ import type { PreparedStreamedAudioImport } from '../../../../browser-streamed-a
 import type { NativeProjectAudioSource, NativeProjectStore } from '../../../document/native-project-types.ts';
 
 /** Decoder cache, decoded sample, PCM packet, and storage write stay under this reserve. */
-const COMPRESSED_DECODER_RESERVE_BYTES = 64 * 1024 * 1024;
+export const COMPRESSED_DECODER_RESERVE_BYTES = 64 * 1024 * 1024;
 
 export function assertDawprojectCompressedWorkingBudget(
 	entryBytes: number, limitBytes: number, path: string,

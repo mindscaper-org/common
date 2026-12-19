@@ -15,7 +15,8 @@ export async function readDawprojectDeviceStates(document: DawprojectDocument, a
 		if (cached !== undefined) { states.set(node.attributes.path, cached); continue; }
 		const size = archive.entrySize(path);
 		if (size === null || size > 16 * 1024 * 1024 || total + size > 64 * 1024 * 1024) continue;
-		const blob = await archive.readEntry(path); assertCurrent();
+		const blob = await archive.readEntry(path, { admitMemoryFallback: assertCurrent });
+		assertCurrent();
 		try {
 			if (!blob || blob.size !== size) continue;
 			const bytes = new Uint8Array(await blob.arrayBuffer()); assertCurrent();

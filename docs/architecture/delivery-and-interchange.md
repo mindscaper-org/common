@@ -381,7 +381,11 @@ Audacity exports report when only the MIDI carrier's PCM is delivered.
 
 DAWproject import validates and decodes before constructing the project,
 persists sources before switching documents, and removes newly persisted bodies
-if the switch fails. Channel gain, pan and mute automation and individual send
+if the switch fails. When temporary storage refuses an archive member, the
+importer retires its partial file and reads the member under the ordinary
+in-memory import budget. Both paths check archive CRC and exact size. A
+temporary file that is busy during cleanup gets one retry.
+Channel gain, pan and mute automation and individual send
 levels become absolute-sample automation lanes; held segments remain held.
 Musical anchors are resolved at import and do not move with later tempo edits;
 this clock conversion is reported.

@@ -40,7 +40,7 @@ export async function clearSourceProvenance(page, projectId) {
 	}, { databaseName: SOUNDSCAPER_DATABASE_NAME, id: projectId });
 }
 
-export async function installLinkedAudioBridge(page, media = { original: toneA, changed: toneB }, { unavailable = false, failReconciliation = false, registryUnavailable = false, audioOnly = false } = {}) {
+export async function installLinkedAudioBridge(page, media = { original: toneA, changed: toneB }, { unavailable = false, failReconciliation = false, registryUnavailable = false, audioOnly = false, projectRead = null } = {}) {
 	await page.route(/\/__e2e-project-bin-linked\/(original|changed)\.wav$/u, (route) => {
 		const kind = /\/(original|changed)\.wav$/u.exec(route.request().url())?.[1];
 		return route.fulfill({
@@ -50,7 +50,7 @@ export async function installLinkedAudioBridge(page, media = { original: toneA, 
 		});
 	});
 	await installDesktopSpeedWarmupManifest(page);
-	await page.addInitScript(({ fixtures, ids, unavailable, failReconciliation, registryUnavailable, audioOnly }) => {
+	await page.addInitScript(({ fixtures, ids, unavailable, failReconciliation, registryUnavailable, audioOnly, projectRead }) => {
 		const state = { next: 'initial', choices: [], released: [], rangeRequests: [], exports: [], destinations: [], reconciliations: 0, registryUnavailable };
 		const writes = new Map();
 		let nextWriteId = 0;
@@ -88,6 +88,8 @@ export async function installLinkedAudioBridge(page, media = { original: toneA, 
 			} });
 		};
 		const bridge = Object.freeze({
+			...(projectRead ? { chooseFiles: async ({ purpose }) => purpose === 'project'
+				? [{ ...projectRead, url: new URL(projectRead.url, location.origin).href }] : [] } : {}),
 			chooseLinkedAudioOriginal: async () => {
 				const selected = state.next;
 				state.choices.push(selected);
@@ -177,6 +179,7 @@ export async function installLinkedAudioBridge(page, media = { original: toneA, 
 		unavailable,
 		failReconciliation,
 		registryUnavailable,
+		projectRead,
 		audioOnly,
 	});
 }

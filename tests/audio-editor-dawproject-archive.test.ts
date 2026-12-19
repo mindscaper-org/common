@@ -5,8 +5,11 @@ import test from 'node:test';
 import { zipSync } from 'fflate';
 
 import { readDawprojectArchive, writeDawprojectArchive } from '../src/common/editor/dawproject-archive.ts';
+import { parseDawprojectDocument } from '../src/common/editor/dawproject-import.ts';
+import { readDawprojectDeviceStates } from '../src/common/editor/dawproject-import-device-states.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
 import { inspectWavBlobPcm } from '../src/common/editor/wav-import.js';
+import { deferred } from './helpers/async-test-control.ts';
 
 const PROJECT_XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Project version="1.0"><Application name="t" version="1"/></Project>\n';
 const METADATA_XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<MetaData><Title>T</Title></MetaData>\n';
@@ -47,6 +50,7 @@ test('desktop archive streams embedded media to a temporary disk-backed File and
 	const archive = await writeDawprojectArchive({ projectXml: PROJECT_XML, metadataXml: '',
 		files: [{ path: 'audio/take.wav', blob: media }] });
 	const files = new Map<string, ArrayBuffer[]>();
+	let removals = 0;
 	const directory = {
 		async getFileHandle(name: string) {
 			files.set(name, []);
@@ -54,7 +58,10 @@ test('desktop archive streams embedded media to a temporary disk-backed File and
 				write(chunk) { files.get(name)!.push(chunk.slice().buffer as ArrayBuffer); },
 			}), getFile: async () => new File(files.get(name)!, name) };
 		},
-		async removeEntry(name: string) { files.delete(name); },
+		async removeEntry(name: string) {
+			if (removals++ === 0) throw new DOMException('Temporary file busy', 'InvalidStateError');
+			files.delete(name);
+		},
 	} as unknown as FileSystemDirectoryHandle;
 	const read = await readDawprojectArchive(archive, { temporaryDirectory: directory });
 	const entry = await read.readEntry('audio/take.wav');
@@ -62,9 +69,153 @@ test('desktop archive streams embedded media to a temporary disk-backed File and
 	assert.deepEqual(new Uint8Array(await entry.arrayBuffer()), new Uint8Array(await media.arrayBuffer()));
 	assert.equal(files.size, 1);
 	await read.releaseEntry('audio/take.wav');
+	assert.equal(removals, 2);
 	assert.equal(files.size, 0);
 	await read.close();
 	assert.equal(files.size, 0);
+});
+
+for (const stage of ['file', 'unsupported', 'writer', 'write', 'close', 'readback', 'missing', 'extent'] as const) test(`a temporary ${stage} storage failure uses the admitted memory reader`, async () => {
+	const media = wavBlob(1_000), path = 'audio/take.wav';
+	const input = await writeDawprojectArchive({ projectXml: PROJECT_XML, metadataXml: '', files: [{ path, blob: media }] });
+	const present = new Set<string>();
+	const failure = new DOMException('Temporary storage unavailable', 'QuotaExceededError');
+	let admissions = 0;
+	const directory = {
+		async getFileHandle(name: string) {
+			if (stage === 'file') throw failure;
+			present.add(name);
+			if (stage === 'unsupported') return {};
+			return {
+				async createWritable() {
+					if (stage === 'writer') throw failure;
+					return new WritableStream<Uint8Array>({
+						write() { if (stage === 'write') throw failure; },
+						close() { if (stage === 'close') throw failure; },
+					});
+				},
+				async getFile() {
+					if (stage === 'extent') return new File([], name);
+					if (stage === 'missing') { present.delete(name); throw new DOMException('Temporary file vanished', 'NotFoundError'); }
+					throw failure;
+				},
+			};
+		},
+		async removeEntry(name: string) {
+			if (!present.delete(name)) throw new DOMException('Already gone', 'NotFoundError');
+		},
+	} as unknown as FileSystemDirectoryHandle;
+	const archive = await readDawprojectArchive(input, { temporaryDirectory: directory });
+	try {
+		const entry = await archive.readEntry(path, {
+			admitMemoryFallback(bytes: number) {
+				admissions++;
+				assert.equal(bytes, media.size);
+				assert.equal(present.size, 0, 'retire a partial file before selecting a memory reader');
+			},
+		});
+		assert.ok(entry);
+		assert.deepEqual(new Uint8Array(await entry.arrayBuffer()), new Uint8Array(await media.arrayBuffer()));
+		assert.equal(admissions, 1);
+	} finally { await archive.close(); }
+});
+
+test('closing a DAWproject archive retires a temporary file granted by a pending request', async () => {
+	const path = 'audio/take.wav';
+	const input = await writeDawprojectArchive({ projectXml: PROJECT_XML, metadataXml: '', files: [{ path, blob: wavBlob(12) }] });
+	const requested = deferred<string>();
+	const grant = deferred<void>();
+	const removed: string[] = [];
+	const directory = {
+		async getFileHandle(name: string) {
+			requested.resolve(name);
+			await grant.promise;
+			return { async createWritable() { assert.fail('A closed archive cannot start a writer'); } };
+		},
+		async removeEntry(name: string) { removed.push(name); },
+	} as unknown as FileSystemDirectoryHandle;
+	const archive = await readDawprojectArchive(input, { temporaryDirectory: directory });
+	const settled = assert.rejects(archive.readEntry(path), /archive is closed/u);
+	const name = await requested.promise;
+	await archive.close();
+	grant.resolve();
+	await settled;
+	assert.deepEqual(removed, [name]);
+});
+
+test('DAWproject fallback requires memory admission and honors cancellation after admission', async () => {
+	const path = 'audio/take.wav';
+	const input = await writeDawprojectArchive({ projectXml: PROJECT_XML, metadataXml: '', files: [{ path, blob: wavBlob(12) }] });
+	const controller = new AbortController();
+	const storageError = new DOMException('Temporary storage unavailable', 'QuotaExceededError');
+	const canceled = new DOMException('Import canceled', 'AbortError');
+	const directory = { async getFileHandle() { throw storageError; } } as unknown as FileSystemDirectoryHandle;
+	const archive = await readDawprojectArchive(input, { temporaryDirectory: directory, signal: controller.signal });
+	try {
+		await assert.rejects(archive.readEntry(path), error => error === storageError);
+		const tooLarge = new RangeError('The source exceeds the admitted memory window');
+		await assert.rejects(archive.readEntry(path, { admitMemoryFallback() { throw tooLarge; } }), error => error === tooLarge);
+		await assert.rejects(archive.readEntry(path, { async admitMemoryFallback() { controller.abort(canceled); } }), error => error === canceled);
+	} finally { await archive.close(); }
+});
+
+test('DAWproject keeps both errors when discarding a failed temporary write and retries cleanup on close', async () => {
+	const path = 'audio/take.wav';
+	const input = await writeDawprojectArchive({ projectXml: PROJECT_XML, metadataXml: '', files: [{ path, blob: wavBlob(12) }] });
+	const quota = new DOMException('Temporary storage unavailable', 'QuotaExceededError');
+	const busy = new DOMException('Temporary file busy', 'InvalidStateError');
+	let cleanups = 0;
+	const directory = {
+		async getFileHandle() { return { async createWritable() { throw quota; } }; },
+		async removeEntry() { if (++cleanups <= 2) throw busy; },
+	} as unknown as FileSystemDirectoryHandle;
+	const archive = await readDawprojectArchive(input, { temporaryDirectory: directory });
+	try {
+		await assert.rejects(archive.readEntry(path, { admitMemoryFallback() { assert.fail('Temporary cleanup is pending'); } }), error => {
+			assert.ok(error instanceof AggregateError);
+			assert.deepEqual(error.errors, [quota, busy]);
+			return true;
+		});
+		assert.equal(cleanups, 2);
+	} finally { await archive.close(); }
+	assert.equal(cleanups, 3);
+});
+
+test('a same-named archive input failure retains its cause without switching readers', async () => {
+	const path = 'audio/take.wav';
+	const input = await writeDawprojectArchive({ projectXml: PROJECT_XML, metadataXml: '', files: [{ path, blob: wavBlob(12) }] });
+	const unreadable = new DOMException('The archive member became unreadable', 'QuotaExceededError');
+	let failInput = false, cleanups = 0;
+	const archiveBlob = new class extends Blob {
+		override slice(start?: number, end?: number, type?: string): Blob {
+			if (failInput) throw unreadable;
+			return super.slice(start, end, type);
+		}
+	}([input]);
+	const directory = {
+		async getFileHandle() { return { async createWritable() { return new WritableStream<Uint8Array>(); } }; },
+		async removeEntry() { cleanups++; },
+	} as unknown as FileSystemDirectoryHandle;
+	const archive = await readDawprojectArchive(archiveBlob, { temporaryDirectory: directory });
+	try {
+		failInput = true;
+		await assert.rejects(archive.readEntry(path, { admitMemoryFallback() { assert.fail('Input failures are terminal'); } }),
+			error => error === unreadable);
+		assert.equal(cleanups, 1);
+	} finally { await archive.close(); }
+});
+
+test('embedded DAWproject device state keeps its bytes when temporary storage is unavailable', async () => {
+	const projectXml = '<Project version="1.0"><Structure><Track><Channel><Devices><ClapPlugin deviceName="Echo">'
+		+ '<State path="presets/echo.state"/></ClapPlugin></Devices></Channel></Track></Structure></Project>';
+	const input = await writeDawprojectArchive({ projectXml, metadataXml: '',
+		files: [{ path: 'presets/echo.state', blob: new Blob([Uint8Array.of(0, 3, 255)]) }] });
+	const directory = { async getFileHandle() { throw new DOMException('Storage exhausted', 'QuotaExceededError'); } } as unknown as FileSystemDirectoryHandle;
+	const archive = await readDawprojectArchive(input, { temporaryDirectory: directory });
+	try {
+		const states = await readDawprojectDeviceStates(parseDawprojectDocument(projectXml), archive, () => undefined);
+		assert.equal(states.get('presets/echo.state'), 'AAP/');
+	} finally { await archive.close(); }
 });
 
 test('entry lookups tolerate the path spellings other applications write', async () => {
