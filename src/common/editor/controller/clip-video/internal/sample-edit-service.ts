@@ -5,6 +5,7 @@ import { AUDIO_EDITOR_SAMPLE_EDIT_MAX_FRAMES } from '../../../sample-edit.js';
 import type { AudioEditorCommand } from '../../../commands/protocol.ts';
 import type { AudioTrackLeaf } from '../../../project-media-types.ts';
 import { readClipLoop } from '../../../audio-clip-loop.ts';
+import { stableSerialize } from '../../../clip-time-pitch-cache-values.ts';
 import type { AudioWarpRuntimeProject } from '../../../audio-warp-runtime.ts';
 import type {
 	PersistedSampleEdit,
@@ -19,6 +20,7 @@ import type { ClipTransformSelection } from './clip/clip-domain-types.ts';
 import {
 	EDITOR_PROJECT_TASK_SCOPE,
 	type EditorControllerLifetime,
+	type EditorProjectGeneration,
 } from '../../shared/lifecycle.ts';
 import type { ControllerRuntimeProject } from '../../document/project-runtime.ts';
 import type { ControllerWorkspaceState } from '../../composition/workspace-state-types.ts';
@@ -41,7 +43,7 @@ export type {
 	SmoothSampleRange,
 } from '../../../sample-edit-types.ts';
 
-export type SampleEditTrack = Pick<AudioTrackLeaf, 'id' | 'displayMode'>;
+export type SampleEditTrack = Pick<AudioTrackLeaf, 'id' | 'displayMode'> & Readonly<{ locked?: boolean }>;
 
 export type SampleEditServiceState = Pick<ControllerWorkspaceState<unknown, unknown>,
 	| 'pixelsPerSecond' | 'sampleEditAbort' | 'sampleEditAvailable' | 'sampleEditMode'
@@ -67,11 +69,6 @@ export interface SmoothSelectedSamplesOptions {
 	readonly clipId?: string | null;
 	readonly channel?: number | null;
 	readonly radius?: number;
-}
-
-export interface SampleEditCommitSelection {
-	readonly selectTrackId?: string | null;
-	readonly selectClipId?: string | null;
 }
 
 interface ImmutableSampleEditRequest {
@@ -102,7 +99,7 @@ export interface SampleEditServiceRuntime<Project extends ControllerRuntimeProje
 		options?: Readonly<{ signal?: AbortSignal }>,
 	) => PromiseLike<unknown> | unknown;
 	readonly canEditAudioSamplesAtZoom: (pixelsPerSecond: number, sampleRate: number) => boolean;
-	readonly commit: (command: AudioEditorCommand, selection?: SampleEditCommitSelection) => unknown;
+	readonly commit: (command: AudioEditorCommand) => unknown;
 	readonly copy: SampleEditServiceCopy;
 	readonly createAddSourceCommand: (source: SampleEditSource) => AudioEditorCommand;
 	readonly createPencilSampleEdits: (request: Readonly<{
@@ -132,6 +129,7 @@ export interface SampleEditServiceRuntime<Project extends ControllerRuntimeProje
 		request: PersistSampleEditRequest,
 	) => PromiseLike<PersistedSampleEdit> | PersistedSampleEdit;
 	readonly preflightStorage: (requiredBytes: number, purpose: 'effect', signal?: AbortSignal) => PromiseLike<unknown> | unknown;
+	readonly projectGeneration: Pick<EditorProjectGeneration, 'capture' | 'assertCurrent'>;
 	readonly projectSampleRate: () => number;
 	readonly retireSourceChunkProvider: (sourceId: string) => PromiseLike<unknown> | unknown;
 	readonly publishDocumentSnapshot: () => void;
@@ -229,13 +227,24 @@ export function createSampleEditService<Project extends ControllerRuntimeProject
 		clip, source, edits = null, smooth = null, radius = 2,
 	}: ImmutableSampleEditRequest): Promise<PersistedSampleEdit | null> {
 		const projectAtStart = getProject();
-		if (editingBlocked() || !hasCoreEditingProjectAuthority(projectAtStart)) return null;
+		if (editingBlocked() || !projectAtStart || !hasCoreEditingProjectAuthority(projectAtStart)) return null;
 		if (edits && !sampleEditingAvailable(clip.id)) throw createLocalizedError(Error, copy, 'sampleEditZoomRequired');
+		const projectToken = runtime.projectGeneration.capture(projectAtStart.id);
+		const ownerId = findClipTrack(projectAtStart, clip.id)?.id;
+		const mapping = sampleEditMapping(projectAtStart, clip, source, edits !== null);
 		const assertClipUnchanged = () => {
+			runtime.projectGeneration.assertCurrent(projectToken);
 			const project = getProject();
-			const liveClip = project === projectAtStart ? findClip(project, clip.id) : null;
-			if (!liveClip || liveClip.sourceId !== source.id) throw new Error('The clip changed while its sample edit was being prepared.');
+			const liveClip = project ? findClip(project, clip.id) : null;
+			const liveSource = liveClip ? findSource(project, liveClip.sourceId) : null;
+			const liveTrack = liveClip ? findClipTrack(project, clip.id) : null;
+			if (!project || !liveClip || !liveSource || liveTrack?.id !== ownerId
+				|| sampleEditMapping(project, liveClip, liveSource, edits !== null) !== mapping) {
+				throw new Error('The clip changed while its sample edit was being prepared.');
+			}
+			if (liveTrack?.locked) throw new RangeError(`Track ${liveTrack.id} is locked.`);
 		};
+		assertClipUnchanged();
 		const sourceId = createStableId('sample-edit');
 		// startTask replaces any sample edit still in flight and enrols this one
 		// in the project scope, so a project switch cancels it without the switch
@@ -270,7 +279,7 @@ export function createSampleEditService<Project extends ControllerRuntimeProject
 					createAddSourceCommand(persisted.source),
 					createReplaceClipSourceCommand(clip.id, sourceId),
 				],
-			}, { selectTrackId: findClipTrack(projectAtStart, clip.id)?.id, selectClipId: clip.id });
+			});
 			published = true;
 			setLocalizedStatus(setStatus, copy, "sampleEditDone", undefined, 'success');
 			return persisted;
@@ -342,4 +351,19 @@ export function createSampleEditService<Project extends ControllerRuntimeProject
 		smoothSelectedSamples,
 		synchronizeAutomaticSampleEditMode,
 	});
+}
+
+/** Record the complete source correspondence independently of the current selection. */
+function sampleEditMapping(project: ControllerRuntimeProject, clip: SampleEditClip, source: SampleEditSource, pencil: boolean): string {
+	return stableSerialize([
+		project.sampleRate,
+		clip.anchor === 'musical' ? project.tempoMap : null,
+		[clip.kind, clip.sourceId, clip.anchor, clip.timelineStartFrame, clip.durationFrames, clip.musicalStartBeat,
+			clip.musicalExtent, clip.musicalDurationBeats, clip.sourceStartFrame, clip.sourceDurationFrames,
+			clip.trimStartFrames, clip.trimEndFrames, clip.reversed, clip.speedRatio, clip.stretchToTempo,
+			clip.linkPitchAndTempo, readClipLoop(clip), clip.warpMap],
+		[source.kind, source.id, source.storageKey, source.frameCount, source.sampleRate, source.channelCount,
+			source.sampleFormat, source.chunkFrames, source.opaqueExtensions?.sampleEditRevision],
+		pencil ? [clip.gain, clip.inverted, clip.fadeInFrames, clip.fadeOutFrames, clip.fadeInShape, clip.fadeOutShape, clip.envelope] : null,
+	]);
 }

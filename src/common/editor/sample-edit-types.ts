@@ -13,7 +13,12 @@ export interface SampleEditClip extends AudioWarpRuntimeClip, RenderedPencilClip
 	readonly sourceStartFrame: number;
 	readonly sourceDurationFrames: number;
 	readonly durationFrames: number;
+	readonly trimStartFrames?: number;
+	readonly trimEndFrames?: number;
 	readonly reversed?: boolean;
+	readonly speedRatio?: number;
+	readonly stretchToTempo?: boolean;
+	readonly linkPitchAndTempo?: boolean;
 	readonly opaqueExtensions?: unknown;
 }
 

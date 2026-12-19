@@ -18,7 +18,7 @@ import {
 	createAddSourceCommand,
 	createReplaceClipSourceCommand,
 } from '../src/common/editor/commands.js';
-import { EditorControllerLifetime } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createSampleEditService } from '../src/common/editor/controller/clip-video/internal/sample-edit-service.ts';
 import { SourceChunkProviderRegistry } from '../src/common/editor/controller/source/source-chunk-provider-registry.ts';
 import {
@@ -362,6 +362,8 @@ function sampleEditServiceFixture({ activationFailure, cleanupFailure = null, re
 		metadata: { id: derivedSourceId },
 		async rollback() { events.push('backing-rollback'); },
 	};
+	const projectGeneration = new EditorProjectGeneration();
+	projectGeneration.activate(project.id);
 	const service = createSampleEditService({
 		lifetime: new EditorControllerLifetime(),
 		activeSelection: () => null,
@@ -408,6 +410,7 @@ function sampleEditServiceFixture({ activationFailure, cleanupFailure = null, re
 		peakCacheKey: (sourceId) => `peaks:${sourceId}`,
 		persistImmutableSampleEdit: async () => persisted,
 		preflightStorage: async () => undefined,
+		projectGeneration,
 		projectSampleRate: () => 48_000,
 		publishDocumentSnapshot() {},
 		async retireSourceChunkProvider(sourceId) {

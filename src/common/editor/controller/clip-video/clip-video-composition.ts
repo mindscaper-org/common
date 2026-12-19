@@ -193,6 +193,7 @@ export function createClipVideoComposition(dependencies: ClipVideoCompositionDep
 		peakCacheKey,
 		persistImmutableSampleEdit,
 		preflightStorage: dependencies.preflightStorage,
+		projectGeneration: dependencies.projectGeneration,
 		projectSampleRate: dependencies.projectSampleRate,
 		publishDocumentSnapshot: dependencies.publishDocumentSnapshot,
 		setStatus: dependencies.setStatus,
