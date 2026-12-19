@@ -315,8 +315,20 @@ export function createClipboardRuntimeOwner(owner) {
 			mode,
 			pasteGeometry,
 		);
+		const insertionSpansByTrackId = new Map();
+		if (mode === 'insert-track' || mode === 'insert-all') {
+			const tracks = mode === 'insert-all' ? project.tracks.filter((track) => Array.isArray(track.clipIds)) : [...targetTracks];
+			// A take-only target may have no clips to list in prepared collision work.
+			const trackIds = new Set(command.collisionTrackIds);
+			for (const { id } of tracks) trackIds.add(id);
+			for (const trackId of trackIds) {
+				insertionSpansByTrackId.set(trackId, pasteSpanForTrack(
+					project, trackId, atFrame, pastedDurationFrames, conformsToVideoGrid, sequenceAt ?? undefined,
+				));
+			}
+		}
 		const commitTakePaste = stageTakes(
-			project, clipboard, command, mode, scale, pasteGeometry,
+			project, clipboard, command, scale, { ...pasteGeometry, insertionSpansByTrackId },
 		);
 		if (mode === 'overlap' && !hasCoreEditingProjectAuthority(project)) {
 			const range = normalizeFrameRange(atFrame, atFrame + pastedDurationFrames, 'paste overlap range');
@@ -353,24 +365,11 @@ export function createClipboardRuntimeOwner(owner) {
 				}, 'none');
 			}
 		} else if (mode === 'insert-track' || mode === 'insert-all') {
-			const tracks = command.collisionTrackIds?.length
-				? command.collisionTrackIds.map((trackId) => requireIndexedTrack(trackById, trackId))
-				: mode === 'insert-all'
-					? project.tracks.filter((track) => Array.isArray(track.clipIds))
-					: [...targetTracks];
 			const affectedClipIds = command.collisionClipIds?.length ? new Set(command.collisionClipIds) : null;
-			for (const track of tracks) {
-				const span = pasteSpanForTrack(
-					project,
-					track.id,
-					atFrame,
-					pastedDurationFrames,
-					conformsToVideoGrid,
-					sequenceAt ?? undefined,
-				);
+			for (const [trackId, span] of insertionSpansByTrackId) {
 				insertSpaceOnTrack(
 					project,
-					track,
+					requireIndexedTrack(trackById, trackId),
 					span.startFrame,
 					span.durationFrames,
 					command.splitClipIds || {},

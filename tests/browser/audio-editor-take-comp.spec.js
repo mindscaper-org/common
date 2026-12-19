@@ -1,6 +1,7 @@
 import { expect, test } from './audio-editor-test-fixtures.js';
 
 import {
+	createAudioClip,
 	createAudioSource,
 	createAudioTrack,
 } from '../../src/common/editor/project-media-factory.ts';
@@ -11,11 +12,13 @@ import {
 	assertAccessibleBasics,
 	assertNoSeriousAxeViolations,
 	bootEditor,
+	chooseCommandAction,
 	chooseNestedCommandAction,
 	clipByName,
 	collectClientErrors,
 	registerAudioEditorHooks,
 	stubStorageEstimate,
+	waitForProjectActivation,
 } from './audio-editor-test-helpers.js';
 import { TRACK_MENU_TRIGGER, chooseTrackMenuAction } from './helpers/track-menu.js';
 
@@ -74,6 +77,35 @@ test.describe('take lane and comp workflow', () => {
 		await expectPlayhead(4_900);
 		await skip('end');
 		await expectPlayhead(10_000);
+	});
+
+	test('Insert Paste moves a later take comp with its track and supports Undo and Redo', async ({ page }) => {
+		const editor = await bootEditor(page, '/embed/en/');
+		const leadInFrames = 2_400;
+		await openTakeCompArchive(editor, createTakeCompArchive({ offset: 12_000, leadInFrames }));
+		await expect(editor).toHaveAttribute('data-project-id', PROJECT_ID);
+		await waitForProjectActivation(editor);
+		const copied = clipByName(editor, 'Lead in');
+		await copied.focus();
+		await copied.press('Enter');
+		await chooseCommandAction(page, editor, 'Edit', 'Copy');
+		await editor.getByRole('slider', { name: 'Playhead', exact: true }).press('Home');
+		await chooseNestedCommandAction(page, editor, 'Edit', ['Paste', 'Insert']);
+		await expect(editor).toHaveAttribute('data-clip-count', '2');
+
+		async function expectFirstCompRegion(startSample, endSample) {
+			const dialog = await openTakeCompDialog(page, editor);
+			await expectCompRegion(dialog.getByRole('row', { name: /region-a take-a/iu }), startSample, endSample);
+			await dismissTakeCompDialog(page, dialog);
+		}
+
+		await expectFirstCompRegion(14_500, 19_400);
+		await chooseCommandAction(page, editor, 'Edit', 'Undo');
+		await expect(editor).toHaveAttribute('data-clip-count', '1');
+		await expectFirstCompRegion(12_100, 17_000);
+		await chooseCommandAction(page, editor, 'Edit', 'Redo');
+		await expect(editor).toHaveAttribute('data-clip-count', '2');
+		await expectFirstCompRegion(14_500, 19_400);
 	});
 
 	test('Soundscaper reaches every comp edit through its menu and publishes flattened PCM', async ({ browserName, page }) => {
@@ -226,7 +258,7 @@ async function openTakeCompArchive(editor, archive = takeCompArchive()) {
 let archivePromise;
 function takeCompArchive() { return archivePromise ||= createTakeCompArchive(); }
 
-async function createTakeCompArchive({ offset = 0, activeEnd = 10_000 } = {}) {
+async function createTakeCompArchive({ offset = 0, activeEnd = 10_000, leadInFrames = 0 } = {}) {
 	const store = createProjectStore({
 		indexedDB: null,
 		databaseName: `browser-take-comp-fixture-${String(Date.now())}`,
@@ -247,6 +279,19 @@ async function createTakeCompArchive({ offset = 0, activeEnd = 10_000 } = {}) {
 			persistTone(store, sources[0], 330),
 			persistTone(store, sources[1], 660),
 		]);
+		let leadIn = null;
+		if (leadInFrames) {
+			const source = createAudioSource({
+				id: 'lead-in-source', storageKey: 'lead-in-source', name: 'Lead in',
+				frameCount: FRAME_COUNT, channelCount: 1, sampleRate: SAMPLE_RATE,
+			});
+			await persistTone(store, source, 440);
+			sources.push(source);
+			leadIn = createAudioClip({
+				id: 'lead-in', sourceId: source.id, title: 'Lead in',
+				durationFrames: leadInFrames, sourceDurationFrames: leadInFrames,
+			});
+		}
 		const project = createSoundscaperProject({
 			id: PROJECT_ID,
 			title: 'Browser take comp project',
@@ -254,7 +299,8 @@ async function createTakeCompArchive({ offset = 0, activeEnd = 10_000 } = {}) {
 			sampleRate: SAMPLE_RATE,
 			masterChannels: 1,
 			sources,
-			tracks: [createAudioTrack({ id: TRACK_ID, name: 'Vocal', clipIds: [] })],
+			clips: leadIn ? [leadIn] : [],
+			tracks: [createAudioTrack({ id: TRACK_ID, name: 'Vocal', clipIds: leadIn ? [leadIn.id] : [] })],
 			sequences: [{ id: 'main-sequence', trackIds: [TRACK_ID] }],
 			primarySequenceId: 'main-sequence',
 			takeGroups: [{

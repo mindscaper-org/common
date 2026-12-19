@@ -1,6 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import type { TakeCompDocumentGroup } from '../take-comp-document-v17.ts';
+
 type DataRecord = Record<string, unknown>;
+
+export interface TakeGraphInsertion {
+	readonly startFrame: number;
+	readonly durationFrames: number;
+}
 
 interface TakeGraphRange {
 	readonly startFrame: number;
@@ -18,9 +25,8 @@ interface TakeGraphRange {
  *
  * A fully enclosed group is removed. A partially covered group cannot be
  * trimmed: that means splitting takes and comp regions and minting the
- * identities for the halves. The clipboard already refuses the mirror image of
- * that ("Insert paste cannot move an existing take graph without explicit split
- * identities"), so this refuses in the same terms rather than inventing them.
+ * identities for the halves. Inserting in the interior of a group needs the
+ * same split identities.
  */
 export function planTakeGraphRangeDelete(
 	project: DataRecord,
@@ -50,6 +56,25 @@ export function planTakeGraphRangeRipple(
 	delta: number,
 ): (() => void) | null {
 	return planTakeGraphRangeShift(project, trackRanges, () => delta);
+}
+
+/** Use the same insertion span as the ordinary clips on each affected track. */
+export function takeGroupsAfterInsert(
+	groups: readonly TakeCompDocumentGroup[],
+	trackSpans: ReadonlyMap<string, TakeGraphInsertion>,
+): readonly unknown[] | null {
+	if (!trackSpans.size) return null;
+	let moved = false;
+	const next = groups.map((group) => {
+		const span = trackSpans.get(group.trackId);
+		if (!span || span.startFrame >= group.endSample) return group;
+		if (span.startFrame > group.startSample) {
+			throw new RangeError('Insert paste cannot split an existing take graph without explicit split identities.');
+		}
+		moved = true;
+		return shiftGroup(group, span.durationFrames);
+	});
+	return moved ? next : null;
 }
 
 /**
@@ -160,7 +185,7 @@ export function planTakeGraphClipRipple(
 	return () => { project.takeGroups = next; };
 }
 
-function shiftGroup(group: DataRecord, delta: number): DataRecord {
+function shiftGroup(group: DataRecord | TakeCompDocumentGroup, delta: number): DataRecord {
 	return {
 		...group,
 		startSample: Number(group.startSample) + delta,

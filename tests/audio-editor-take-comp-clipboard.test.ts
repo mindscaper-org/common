@@ -39,6 +39,10 @@ function project() {
 				id: 'take-source-b', storageKey: 'take-source-b', name: 'Take B',
 				frameCount: 2_000, channelCount: 1, sampleRate: 48_000,
 			}),
+			createAudioSource({
+				id: 'plain-source', storageKey: 'plain-source', name: 'Plain clip',
+				frameCount: 2_000, channelCount: 1, sampleRate: 48_000,
+			}),
 		],
 		tracks: [createAudioTrack({ id: 'track-a', name: 'Vocal', clipIds: [] })],
 		sequences: [{ id: 'main-sequence', trackIds: ['track-a'] }],
@@ -141,25 +145,98 @@ test('one serializable paste restores a canonical, independently identified take
 	assert.deepEqual(source.takeGroups.map(({ id }) => id), ['group-a']);
 });
 
-test('insert paste refuses to ripple an existing take graph when the clipboard carries no takes', () => {
+function plainClipClipboard() {
 	const base = project();
 	const source = {
 		...base,
 		takeGroups: [],
 		clips: [createAudioClip({
-			id: 'plain-clip', sourceId: 'take-source-a', title: 'Plain clip',
+			id: 'plain-clip', sourceId: 'plain-source', title: 'Plain clip',
 			timelineStartFrame: 0, durationFrames: 100,
 			sourceStartFrame: 0, sourceDurationFrames: 100,
 		})],
 		tracks: base.tracks.map((track) => ({ ...track, clipIds: ['plain-clip'] })),
 	};
-	const clipboard = createClipboardDescriptor(source, {
+	return createClipboardDescriptor(source, {
 		startFrame: 0, endFrame: 100, trackIds: ['track-a'],
 	});
+}
+
+test('insert paste shifts a later take graph by the inserted frames without changing its source windows', () => {
+	const clipboard = plainClipClipboard();
 	assert.deepEqual(clipboard.takeGroups, []);
 	const target = project();
 	const command = preparePasteCommand(clipboard, {
-		atFrame: 50, mode: 'insert-track', project: target,
+		atFrame: 100, mode: 'insert-track', project: target,
+	}, idFactory());
+	const pasted = applyEditorCommand(target, command as AudioEditorCommand, { now: NOW });
+	assert.equal(pasted.revision, target.revision + 1);
+	assert.deepEqual(pasted.clips.map(({ timelineStartFrame, durationFrames }) => [timelineStartFrame, durationFrames]), [[100, 100]]);
+	const group = pasted.takeGroups[0]!;
+	assert.deepEqual([group.id, group.startSample, group.endSample], ['group-a', 200, 600]);
+	assert.deepEqual(group.laneOrder, ['lane-a', 'lane-b']);
+	assert.deepEqual(group.takes.map(({ id, laneId, startSample, endSample, sourceStartSample }) =>
+		[id, laneId, startSample, endSample, sourceStartSample]), [
+		['take-a', 'lane-a', 200, 600, 10],
+		['take-b', 'lane-b', 225, 575, 20],
+	]);
+	assert.deepEqual(group.compRegions.map(({ id, takeId, startSample, endSample }) => [id, takeId, startSample, endSample]), [
+		['region-a', 'take-a', 200, 400],
+		['region-b', 'take-b', 400, 575],
+	]);
+	assert.equal(target.takeGroups[0]!.startSample, 100);
+});
+
+test('insert paste after the end of a take graph leaves it at the same samples', () => {
+	const target = project();
+	const command = preparePasteCommand(plainClipClipboard(), {
+		atFrame: 500, mode: 'insert-track', project: target,
+	}, idFactory());
+	const pasted = applyEditorCommand(target, command as AudioEditorCommand, { now: NOW });
+	assert.deepEqual(pasted.takeGroups, target.takeGroups);
+	assert.equal(pasted.clips[0]?.timelineStartFrame, 500);
+});
+
+test('all-track insert ripples take-only tracks alongside tracks with ordinary clips', () => {
+	const base = project();
+	const target = createAudioEditorProjectV17({
+		...base,
+		clips: [createAudioClip({
+			id: 'existing', sourceId: 'take-source-a', title: 'Existing',
+			timelineStartFrame: 700, durationFrames: 100, sourceStartFrame: 0, sourceDurationFrames: 100,
+		})],
+		tracks: [...base.tracks, createAudioTrack({ id: 'track-b', name: 'Keys', clipIds: ['existing'] })],
+		sequences: [{ id: 'main-sequence', trackIds: ['track-a', 'track-b'] }],
+	});
+	for (const [mode, expectedCompStart] of [['insert-all', 200], ['insert-track', 100]] as const) {
+		const command = preparePasteCommand(plainClipClipboard(), {
+			atFrame: 75, mode, project: target, trackMap: { 'track-a': 'track-b' },
+		}, idFactory());
+		assert.deepEqual(command.collisionTrackIds, ['track-b'], 'the take-only track has no ordinary collision clips');
+		const pasted = applyEditorCommand(target, command as AudioEditorCommand, { now: NOW });
+		assert.equal(pasted.takeGroups[0]?.startSample, expectedCompStart, mode);
+		assert.equal(pasted.clips.find(({ id }) => id === 'existing')?.timelineStartFrame, 800, mode);
+	}
+});
+
+test('insert paste stages its copied takes together with the displaced take graph', () => {
+	const target = project();
+	const clipboard = createClipboardDescriptor(target, { startFrame: 100, endFrame: 200, trackIds: ['track-a'] });
+	const command = preparePasteCommand(clipboard, {
+		atFrame: 100, mode: 'insert-track', project: target,
+	}, idFactory());
+	const pasted = applyEditorCommand(target, command as AudioEditorCommand, { now: NOW });
+	assert.deepEqual(pasted.takeGroups.map(({ id, startSample, endSample }) => [id, startSample, endSample]), [
+		['take-group-copy-1', 100, 200],
+		['group-a', 200, 600],
+	]);
+});
+
+test('insert paste cannot cut through a take graph without separate split identities', () => {
+	const target = project();
+	const clipboard = plainClipClipboard();
+	const command = preparePasteCommand(clipboard, {
+		atFrame: 250, mode: 'insert-track', project: target,
 	}, idFactory());
 
 	assert.throws(
@@ -200,16 +277,18 @@ test('a take comp is not pasted into a project at another sample rate', () => {
 	prepareTakeCompClipboardPasteIds(clipboard, command, idFactory());
 	const before = structuredClone(target.takeGroups);
 
-	assert.throws(() => stageTakeCompClipboardPaste(target, clipboard, command, 'reject', 1 / 12, {
+	assert.throws(() => stageTakeCompClipboardPaste(target, clipboard, command, 1 / 12, {
 		placementFrameBySequenceId: new Map([['main-sequence', 600]]),
+		insertionSpansByTrackId: new Map(),
 	}), /another sample rate/iu);
 	assert.deepEqual(target.takeGroups, before, 'the refusal happens before any mutation');
 
 	// At the project's own rate the same paste lands, unscaled.
 	const pasted: Record<string, unknown> = {};
 	prepareTakeCompClipboardPasteIds(clipboard, pasted, idFactory());
-	stageTakeCompClipboardPaste(target, clipboard, pasted, 'reject', 1, {
+	stageTakeCompClipboardPaste(target, clipboard, pasted, 1, {
 		placementFrameBySequenceId: new Map([['main-sequence', 600]]),
+		insertionSpansByTrackId: new Map(),
 	})();
 	assert.deepEqual((target.takeGroups as readonly Record<string, unknown>[])[1], {
 		id: 'take-group-copy-1', sequenceId: 'main-sequence', trackId: 'track-a',

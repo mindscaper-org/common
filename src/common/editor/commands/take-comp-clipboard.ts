@@ -3,12 +3,14 @@
 import { isTakeCompProjectSchema } from '../project-schema-version.ts';
 import {
 	createTakeCompDocumentGroupsV17,
+	type TakeCompDocumentGroup,
 } from '../take-comp-document-v17.ts';
 import {
 	normalizeTakeCompGroup,
 	TAKE_COMP_MAXIMUM_ENTITIES,
 } from '../take-comp-domain.ts';
 import type { AudioEditorClipboard, CommandObject } from './protocol.ts';
+import { takeGroupsAfterInsert, type TakeGraphInsertion } from './take-graph-range-edit.ts';
 
 type DataRecord = Record<string, unknown>;
 type IdFactory = (prefix: string) => string;
@@ -55,7 +57,6 @@ interface ClipboardCopyOptions {
 interface MutablePasteCommand extends DataRecord {
 	trackMap?: Record<string, string>;
 	sequenceMap?: Record<string, string>;
-	collisionTrackIds?: readonly string[];
 	takeGroupIds?: Record<string, string>;
 	takeLaneIds?: Record<string, string>;
 	takeIds?: Record<string, string>;
@@ -64,6 +65,7 @@ interface MutablePasteCommand extends DataRecord {
 
 interface PasteGeometry {
 	readonly placementFrameBySequenceId: ReadonlyMap<string, number>;
+	readonly insertionSpansByTrackId: ReadonlyMap<string, TakeGraphInsertion>;
 }
 
 const GROUP_KEYS = new Set([
@@ -226,7 +228,6 @@ export function stageTakeCompClipboardPaste(
 	projectValue: unknown,
 	clipboard: AudioEditorClipboard,
 	commandValue: unknown,
-	mode: string,
 	scale: number,
 	geometry: PasteGeometry,
 ): () => void {
@@ -236,15 +237,16 @@ export function stageTakeCompClipboardPaste(
 		for (const field of PASTE_MAP_FIELDS) {
 			if (Object.hasOwn(command, field)) throw new TypeError(`Legacy clipboard paste cannot contain ${field}.`);
 		}
-		return () => undefined;
+		if (!geometry.insertionSpansByTrackId.size || !isTakeCompProjectSchema(project)) return () => undefined;
+		return stageTakeGroups(project, createTakeCompDocumentGroupsV17(project.takeGroups, project), [], geometry);
 	}
-	return stageTakeCompClipboardPasteFromAdmittedContent(project, clipboard, command, mode, scale, geometry);
+	return stageTakeCompClipboardPasteFromAdmittedContent(project, clipboard, command, scale, geometry);
 }
 
 /** The current wrapper joins the same take capability and projected publication. */
 export function stageTakeCompClipboardPasteFromAdmittedContent(
 	projectValue: unknown, clipboard: AdmittedClipboardTakeContent, commandValue: unknown,
-	mode: string, scale: number, geometry: PasteGeometry,
+	scale: number, geometry: PasteGeometry,
 ): () => void {
 	const project = record(projectValue, 'project');
 	const command = record(commandValue, 'clipboard paste command') as MutablePasteCommand;
@@ -252,27 +254,31 @@ export function stageTakeCompClipboardPasteFromAdmittedContent(
 		throw new RangeError('Take-comp clipboard paste requires schema 17.');
 	}
 	const groups = normalizeTakeCompClipboardGroups(clipboard.takeGroups);
-	const maps = validatePasteMaps(project, groups, command);
-	if (groups.length === 0) {
-		assertInsertPreservesTakeGroups(project, clipboard, command, mode);
-		return () => undefined;
-	}
+	const existing = createTakeCompDocumentGroupsV17(project.takeGroups, project);
+	const maps = validatePasteMaps(existing, groups, command);
 	// A take states no source length of its own: what it reads is defined by its
 	// timeline extent. Scaling that extent for a project at another sample rate
 	// therefore rewrites which audio the comp covers — silently when the scaled
 	// span still fits the source, and as an internal "exceeds source bounds"
 	// failure of the whole paste when it does not. Conforming the take's media is
 	// a larger contract than a paste, so this refuses and says so.
-	if (scale !== 1) {
+	if (groups.length && scale !== 1) {
 		throw new RangeError(
 			'A take comp cannot be pasted into a project at another sample rate; '
 			+ 'flatten the comp first, or paste into a project at its own rate.',
 		);
 	}
-	assertInsertPreservesTakeGroups(project, clipboard, command, mode);
 	const additions = groups.map((group) => pastedGroup(group, command, maps, scale, geometry));
+	return stageTakeGroups(project, existing, additions, geometry);
+}
+
+function stageTakeGroups(
+	project: DataRecord, existing: readonly TakeCompDocumentGroup[], additions: readonly CommandObject[], geometry: PasteGeometry,
+): () => void {
+	const shifted = takeGroupsAfterInsert(existing, geometry.insertionSpansByTrackId);
+	if (!additions.length && !shifted) return () => undefined;
 	const next = createTakeCompDocumentGroupsV17([
-		...denseArray(project.takeGroups, 'project.takeGroups', TAKE_COMP_MAXIMUM_ENTITIES),
+		...(shifted ?? existing),
 		...additions,
 	], project);
 	return () => { project.takeGroups = next; };
@@ -354,7 +360,7 @@ function normalizeGroup(
 }
 
 function validatePasteMaps(
-	project: DataRecord,
+	existing: readonly TakeCompDocumentGroup[],
 	groups: readonly ClipboardTakeGroup[],
 	command: MutablePasteCommand,
 ): Readonly<Record<(typeof PASTE_MAP_FIELDS)[number], Readonly<Record<string, string>>>> {
@@ -365,7 +371,10 @@ function validatePasteMaps(
 		compRegionIds: groups.flatMap(({ compRegions }) => compRegions.map(({ key }) => key)),
 	};
 	const maps = {} as Record<(typeof PASTE_MAP_FIELDS)[number], Readonly<Record<string, string>>>;
-	const used = new Set<string>(existingIdentities(project));
+	const used = new Set<string>(existing.flatMap((group) => [
+		group.id, ...group.lanes.map(({ id }) => id), ...group.takes.map(({ id }) => id),
+		...group.compRegions.map(({ id }) => id),
+	]));
 	for (const field of PASTE_MAP_FIELDS) {
 		const map = closedIdMap(command[field], `paste.${field}`, expected[field]);
 		for (const id of Object.values(map)) {
@@ -436,39 +445,6 @@ function scaledTakeBoundaries(
 		previous = result;
 	}
 	return scaled;
-}
-
-function assertInsertPreservesTakeGroups(
-	project: DataRecord,
-	clipboard: AdmittedClipboardTakeContent,
-	command: MutablePasteCommand,
-	mode: string,
-): void {
-	if (mode !== 'insert-track' && mode !== 'insert-all') return;
-	const groups = createTakeCompDocumentGroupsV17(project.takeGroups, project);
-	if (mode === 'insert-all' && groups.length > 0) {
-		throw new RangeError('Insert paste cannot move an existing take graph without explicit split identities.');
-	}
-	const targetIds = new Set<string>();
-	for (const track of clipboard.tracks) {
-		targetIds.add(stableId(
-			command.trackMap?.[track.sourceTrackId] || track.sourceTrackId,
-			'target take track ID',
-		));
-	}
-	for (const [index, trackId] of (command.collisionTrackIds ?? []).entries()) {
-		targetIds.add(stableId(trackId, `collisionTrackIds[${String(index)}]`));
-	}
-	if (groups.some(({ trackId }) => targetIds.has(trackId))) {
-		throw new RangeError('Insert paste cannot move an existing take graph without explicit split identities.');
-	}
-}
-
-function existingIdentities(project: DataRecord): readonly string[] {
-	return createTakeCompDocumentGroupsV17(project.takeGroups, project).flatMap((group) => [
-		group.id, ...group.lanes.map(({ id }) => id), ...group.takes.map(({ id }) => id),
-		...group.compRegions.map(({ id }) => id),
-	]);
 }
 
 function closedIdMap(value: unknown, name: string, expectedKeys: readonly string[]): Readonly<Record<string, string>> {
