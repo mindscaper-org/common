@@ -6,6 +6,7 @@ import { RulerFlyout } from '@soundscaper/design-system/RulerFlyout';
 import { TimelineRulerContextMenu } from '@soundscaper/design-system/TimelineRulerContextMenu';
 
 import { resolveTrackWaveformOptions } from '../../track-display-mode.ts';
+import { resolveSampleSmoothingTimelineRange } from '../../selection-range.ts';
 import { AUDACITY_CLIP_CONTEXT_ACTION_IDS } from '../../audacity-context-menu.js';
 import { AUDIO_EDITOR_TRACK_COLORS } from '../../project-audio-factory.js';
 import {
@@ -85,9 +86,7 @@ export function TimelineMenus({
 	const selection = snapshot.selection;
 	const showSmoothSelection = snapshot.capabilities?.audioSampleEditing && menuClip?.kind === 'audio';
 	const clipTrack = showSmoothSelection && project.tracks.find(({ clipIds }) => clipIds?.includes(menuClip.id));
-	const smoothSelectionBlocked = !selection || !menuClip
-		|| selection.endFrame <= menuClip.timelineStartFrame
-		|| selection.startFrame >= menuClip.timelineStartFrame + menuClip.durationFrames
+	const smoothSelectionBlocked = !menuClip || !resolveSampleSmoothingTimelineRange(menuClip, selection, project.selection)
 		|| mutationsBlocked || clipTrack?.locked || snapshot.sampleEdit?.processing
 		|| snapshot.missingSourceIds?.includes(menuClip.sourceId);
 	const trackMenuPlacement = trackMenu && menuTrack

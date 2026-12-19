@@ -529,7 +529,7 @@ export function TimelineWorkspaceView({
 				onOpenEffects={onOpenEffects}
 			/>}
 
-			<AudioEditorSampleTools controller={controller} snapshot={snapshot} copy={copy} run={run} />
+			<AudioEditorSampleTools controller={controller} snapshot={snapshot} projectIndex={projectIndex} copy={copy} run={run} />
 			<TimelineMenus
 				controller={controller}
 				snapshot={snapshot}

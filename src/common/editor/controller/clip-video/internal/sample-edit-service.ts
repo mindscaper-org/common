@@ -2,6 +2,7 @@
 
 import { hasCoreEditingProjectAuthority } from '../../../project-schema-version.ts'; import { createLocalizedError, setLocalizedStatus } from '../../../../i18n/presentation-message.ts';
 import { AUDIO_EDITOR_SAMPLE_EDIT_MAX_FRAMES } from '../../../sample-edit.js';
+import { resolveSampleSmoothingTimelineRange } from '../../../selection-range.ts';
 import type { AudioEditorCommand } from '../../../commands/protocol.ts';
 import type { AudioTrackLeaf } from '../../../project-media-types.ts';
 import { readClipLoop } from '../../../audio-clip-loop.ts';
@@ -209,8 +210,8 @@ export function createSampleEditService<Project extends ControllerRuntimeProject
 		const clipId = options.clipId || state.selectedClipId;
 		const clip = clipId ? findClip(project, clipId) : null;
 		const source = clip ? findSource(project, clip.sourceId) : null;
-		const selection = activeSelection();
 		if (!clip || !source) throw createLocalizedError(Error, copy, 'audioClipNotFound');
+		const selection = activeSelection() ?? resolveSampleSmoothingTimelineRange(clip, null, project?.selection);
 		if (!selection) throw createLocalizedError(Error, copy, 'timeSelectionRequired');
 		const smooth = createSmoothSampleRange({
 			clip,

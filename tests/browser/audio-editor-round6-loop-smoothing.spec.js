@@ -5,6 +5,23 @@ import { bootEditor, chooseCommandAction, chooseNestedCommandAction, clickClipIn
 	clipByName, disableNativeSavePicker, importFiles } from './audio-editor-test-helpers.js';
 import { exportSamples } from './helpers/round2-audio-export.js';
 
+test('the Clip menu smooths an explicitly selected clip without a drawn time range', async ({ page }) => {
+	await disableNativeSavePicker(page);
+	const editor = await bootEditor(page, '/embed/en/');
+	const recording = createWavFixture({ name: 'selected-clip.wav', frequency: 8000, duration: 0.02, channelCount: 1 });
+	await importFiles(editor, [recording]);
+	const original = await exportSamples(page, editor);
+	const clip = clipByName(editor, recording.name);
+	await clip.locator('.clip-header').click();
+	await clip.getByRole('button', { name: 'Clip menu', exact: true }).click();
+	const smooth = page.getByRole('menuitem', { name: 'Smooth selection', exact: true });
+	await expect(smooth).toBeEnabled();
+	await smooth.click();
+	await expect(editor.locator('[data-status]')).toHaveText('Edited samples.');
+	const smoothed = await exportSamples(page, editor);
+	expect(smoothed[121]).toBeCloseTo(original[121] * (4 / 9), 4);
+});
+
 test('the Clip menu smooths a long time selection at ordinary zoom and supports Undo', async ({ page }) => {
 	await disableNativeSavePicker(page);
 	const editor = await bootEditor(page, '/embed/en/');

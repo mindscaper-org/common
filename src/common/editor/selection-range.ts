@@ -16,6 +16,23 @@ export interface SelectionRange {
 	readonly clipIds: readonly string[];
 }
 
+/** Use the time-range intersection, or the bounds of a single explicitly selected clip. */
+export function resolveSampleSmoothingTimelineRange(
+	clip: Readonly<{ id: string; timelineStartFrame: number; durationFrames: number }>,
+	timeRange: Pick<SelectionRange, 'startFrame' | 'endFrame'> | null,
+	selection: unknown,
+): Pick<SelectionRange, 'startFrame' | 'endFrame'> | null {
+	const clipEnd = clip.timelineStartFrame + clip.durationFrames;
+	if (timeRange) {
+		const startFrame = Math.max(clip.timelineStartFrame, timeRange.startFrame);
+		const endFrame = Math.min(clipEnd, timeRange.endFrame);
+		return endFrame > startFrame ? { startFrame, endFrame } : null;
+	}
+	const clipIds = selection && typeof selection === 'object' && 'clipIds' in selection ? selection.clipIds : null;
+	return Array.isArray(clipIds) && clipIds.length === 1 && clipIds[0] === clip.id && clipEnd > clip.timelineStartFrame
+		? { startFrame: clip.timelineStartFrame, endFrame: clipEnd } : null;
+}
+
 /** A time selection without exactly one named audio track leaves the mix in scope. */
 export function singleSelectedAudioTrackId(
 	project: Readonly<{ tracks?: readonly unknown[] }> | null | undefined,

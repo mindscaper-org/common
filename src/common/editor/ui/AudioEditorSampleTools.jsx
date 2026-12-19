@@ -2,13 +2,18 @@ import { Button } from '@soundscaper/design-system/Button';
 import { Icon } from '@soundscaper/design-system/Icon';
 import { ToggleToolButton } from '@soundscaper/design-system/ToggleToolButton';
 import { selectAudioEditorEditBlock } from './edit-blocking.ts';
+import { resolveSampleSmoothingTimelineRange } from '../selection-range.ts';
 
-export default function AudioEditorSampleTools({ controller, snapshot, copy, run }) {
+export default function AudioEditorSampleTools({ controller, snapshot, projectIndex, copy, run }) {
 	const sampleEdit = snapshot.sampleEdit;
 	if (!sampleEdit?.available) return null;
 	const editBlock = selectAudioEditorEditBlock(snapshot);
 	const blocked = editBlock.blocked;
-	const smoothingDisabled = blocked || !snapshot.selectedClipId || !snapshot.selection;
+	const clip = projectIndex.clipById.get(snapshot.selectedClipId);
+	const track = projectIndex.trackByClipId.get(snapshot.selectedClipId);
+	const smoothingDisabled = blocked || sampleEdit.processing || clip?.kind !== 'audio' || track?.locked
+		|| snapshot.missingSourceIds?.includes(clip.sourceId)
+		|| !resolveSampleSmoothingTimelineRange(clip, snapshot.selection, snapshot.project?.selection);
 	return (
 		<div
 			className="audio-editor-sample-tools"

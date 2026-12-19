@@ -8,6 +8,29 @@ import { clipboardProject } from './helpers/clipboard-source-custody.ts';
 import { readCustodyPcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 
+test('Smooth uses the full extent of one explicitly selected audio clip', async context => {
+	const { controller, store } = await controllerSession(context);
+	const input = new Float32Array(96);
+	input[32] = 1;
+	const bytes = Uint8Array.from(encodeWav([input], { sampleRate: 48_000, float: true }));
+	await controller.actions.project.importFiles([new File([bytes], 'Click.wav', { type: 'audio/wav' })]);
+	const { clips: [clip], sources: [source] } = clipboardProject(controller.project);
+	assert.ok(clip?.kind === 'audio' && source?.kind === 'audio');
+	controller.actions.timeline.selectClip(clip.id);
+	assert.equal(controller.getSnapshot().selection, null);
+	assert.deepEqual(controller.project?.selection.clipIds, [clip.id]);
+
+	const result = await controller.actions.sampleEdit.smooth({ clipId: clip.id });
+	assert.ok(result);
+	const expected = new Float32Array(input);
+	expected.set([1 / 9, 2 / 9, 3 / 9, 2 / 9, 1 / 9], 30);
+	assertPcmChannelsEqual(await readCustodyPcm(store, result.source), [expected]);
+	assertPcmChannelsEqual(await readCustodyPcm(store, source), [input]);
+	assert.deepEqual(controller.project?.selection.clipIds, [clip.id]);
+	controller.actions.edit.undo();
+	assert.equal(clipboardProject(controller.project).clips[0]?.sourceId, source.id);
+});
+
 for (const view of ['waveform', 'spectrogram'] as const) test(`exact sample smoothing works in the zoomed-out ${view} view`, async context => {
 	const { controller, store } = await controllerSession(context);
 	const input = new Float32Array(96);
