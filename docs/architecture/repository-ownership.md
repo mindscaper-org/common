@@ -51,8 +51,10 @@ the common source checkout directly because it commits translations there.
 Update a dependency by recording its full commit ID in `.scape-workspace.json`.
 When updating common in a product checkout, commit the matching `.scape/common`
 gitlink with the pin. Pins select only the repository’s own tracked files, so the
-five owners can update each other without recursively resolving pins. Run the
-receiving product’s qualification after updating a pin.
+five owners can update each other without recursively resolving pins. Publish
+the dependency commit to its owning repository before pushing the pin update.
+Release and CI runners fetch dependency commits by exact SHA from a clean Git
+database. Run the receiving product’s qualification after updating a pin.
 
 Quality runs in each product repository. Common runs combined coverage and
 cross-product workflows. Framescaper app and handbook publication use
