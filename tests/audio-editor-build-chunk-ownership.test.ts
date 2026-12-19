@@ -213,20 +213,6 @@ test('Freesound and imported metadata stay behind import admission', () => {
 	]) assert.equal(chunkGroupForModulePath(path), 'editor-import-admission', path);
 });
 
-test('CUE parsing and staging stay behind file import admission', () => {
-	for (const path of [
-		'cue-import.ts', 'cue-companion-program.ts', 'cue-annotation-commands.ts',
-		'controller/import/internal/cue-program-import-service.ts',
-		'controller/import/internal/cue-program-clock.ts',
-		'controller/import/internal/discard-staged-audio-import.ts',
-	]) assert.equal(chunkGroupForModulePath(`${EDITOR_DIRECTORY}${path}`), 'editor-import-admission', path);
-});
-
-test('converted EQ audition loads with optional effect execution', () => {
-	const path = 'controller/effects/internal/converted-eq-preview.ts';
-	assert.equal(chunkGroupForModulePath(`${EDITOR_DIRECTORY}${path}`), 'editor-optional-execution');
-});
-
 test('only a wholly type-only import clause is absent from the eager graph', () => {
 	assert.equal(importsOnlyTypes('{ type LazyShape, type LazyOptions as Options }'), true);
 	assert.equal(importsOnlyTypes('LazyRuntime, { type LazyShape }'), false);

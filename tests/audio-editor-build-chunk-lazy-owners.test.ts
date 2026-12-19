@@ -173,6 +173,20 @@ test('the DAWproject exchange stays behind its deferred controller facade', () =
 	assert.doesNotMatch(composition, /^import\s+(?!type\b)[^\n]*'\.\/dawproject-service\.ts'/mu);
 });
 
+test('CUE parsing and staging stay behind file import admission', () => {
+	for (const path of [
+		'cue-import.ts', 'cue-companion-program.ts', 'cue-annotation-commands.ts',
+		'controller/import/internal/cue-program-import-service.ts',
+		'controller/import/internal/cue-program-clock.ts',
+		'controller/import/internal/discard-staged-audio-import.ts',
+	]) assert.equal(chunkGroupForModulePath(`src/common/editor/${path}`), 'editor-import-admission', path);
+});
+
+test('converted EQ audition loads with optional effect execution', () => {
+	const path = 'src/common/editor/controller/effects/internal/converted-eq-preview.ts';
+	assert.equal(chunkGroupForModulePath(path), 'editor-optional-execution');
+});
+
 test('optional effect and analysis implementations have a dedicated lazy owner', () => {
 	for (const path of [
 		'src/common/editor/analysis.js',
