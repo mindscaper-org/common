@@ -13,6 +13,7 @@ import {
 	loadParametricEqWasmModule,
 	normalizeParametricEqParams,
 } from '../parametric-eq/index.js';
+import { selectionParametricEqCoreRate } from '../selection-effect-eq-sample-rate.ts';
 import EditorControlLabel from './EditorControlLabel.tsx';
 
 const MIN_FREQUENCY = 10;
@@ -88,9 +89,10 @@ export function ParametricEqEditor({
 		void loadParametricEqWasmModule()
 			.then((module) => {
 				if (!current) return;
+				const responseSampleRate = selectionParametricEqCoreRate(sampleRate, draft);
 				let runtime = responseRuntimeRef.current;
-				if (!runtime || runtime.sampleRate !== sampleRate) {
-					runtime = new ParametricEqWasmRuntime(module, { sampleRate, channelCount: 1 });
+				if (!runtime || runtime.sampleRate !== responseSampleRate) {
+					runtime = new ParametricEqWasmRuntime(module, { sampleRate: responseSampleRate, channelCount: 1 });
 					responseRuntimeRef.current = runtime;
 				}
 				runtime.configure(draft, { mode: 'immediate', effectId });
@@ -422,7 +424,9 @@ export function ParametricEqEditor({
 					);
 				})}
 				<div className="audio-editor-parametric-eq__frequency-labels" aria-hidden="true">
-					<span>10</span><span>100</span><span>1k</span><span>10k</span><span>{formatFrequency(effectiveMaximum)}</span>
+					{[10, 100, 1_000, 10_000].filter((frequency) => frequency < effectiveMaximum)
+						.map((frequency) => <span key={frequency}>{formatFrequency(frequency)}</span>)}
+					<span>{formatFrequency(effectiveMaximum)}</span>
 				</div>
 			</div>
 			{responseError && <p className="audio-editor-field-error" role="alert">{responseError}</p>}

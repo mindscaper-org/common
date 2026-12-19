@@ -650,7 +650,7 @@
   },
   "src/common/editor/ui/ParametricEqEditor.jsx": {
     "no-restricted-syntax": {
-      "count": 7
+      "count": 5
     },
     "no-unused-vars": {
       "count": 1
