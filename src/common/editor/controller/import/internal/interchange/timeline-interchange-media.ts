@@ -3,6 +3,7 @@
 import { inspectWavBlobPcm } from '../../../../wav-import.js';
 import { createWavBlobPcmChunkReader } from '../../../../wav-pcm-chunk-reader.ts';
 import { dawprojectImportedAudioMimeType } from '../../../../dawproject-import-project.ts';
+import { secondsToSampleFrame, type Rational } from '../../../../timeline-time.ts';
 import { stageDawprojectCompressedSource } from '../dawproject/dawproject-import-compressed.ts';
 import type { NativeProjectServiceRuntime, NativeProjectDocument, NativeProjectAudioSource } from '../../../document/native-project-types.ts';
 import type { SesxServiceHelpers } from '../sesx/sesx-service.ts';
@@ -13,12 +14,13 @@ import type { PreparedStreamedAudioImport } from '../../../../browser-streamed-a
 type TimelineInterchangeMediaStageResult =
 	| { readonly kind: 'source'; readonly source: Readonly<Record<string, unknown>> }
 	| { readonly kind: 'channel-mismatch'; readonly availableChannelCount: number }
+	| { readonly kind: 'audio-ends-before-cuts' }
 	| null;
 
 /** Decode one source at a time and publish only after the entire project is ready. */
 export async function stageTimelineInterchangeMedia(runtime: NativeProjectServiceRuntime, helpers: SesxServiceHelpers,
 	operation: ReturnType<SesxServiceHelpers['beginProjectTask']>, reference: TimelineInterchangeMedia, blob: Blob, stagedIds: string[],
-	finalizers: TimelineInterchangeFinalizer[] = [],
+	finalizers: TimelineInterchangeFinalizer[] = [], firstAudioCut?: Rational,
 ): Promise<TimelineInterchangeMediaStageResult> {
 	const signal = operation.task.signal;
 	const assertCurrent = () => helpers.assertOwnership(operation.task, operation.projectToken);
@@ -48,6 +50,9 @@ export async function stageTimelineInterchangeMedia(runtime: NativeProjectServic
 		const selected = reference.channelIndices;
 		if (selected?.some(channel => !Number.isInteger(channel) || channel < 0 || channel >= info.channelCount)) {
 			return { kind: 'channel-mismatch', availableChannelCount: info.channelCount };
+		}
+		if (firstAudioCut && secondsToSampleFrame(firstAudioCut, info.sampleRate) >= info.frameCount) {
+			return { kind: 'audio-ends-before-cuts' };
 		}
 		const select = (channels: readonly Float32Array[]) => selected ? selected.map(channel => channels[channel]!) : channels;
 		const channelCount = selected?.length ?? info.channelCount;

@@ -18,6 +18,7 @@ import type { SoundcraftBundle } from '../../../../soundcraft-bundle.ts';
 import { PROTOOLS_MAXIMUM_BYTES } from '../../../../protools-binary.ts';
 import { MIDI_FILE_MAX_BYTES } from '../../../../midi-file-types.ts';
 import { readTimelineInterchangeMidiFile } from '../../../../timeline-interchange-midi-read.ts';
+import { compareRationals, type Rational } from '../../../../timeline-time.ts';
 import { persistInterchangeMidiSources, withInterchangeMidiSourceLayouts } from './persist-interchange-midi-sources.ts';
 
 const MAXIMUM_TEXT_BYTES = 32 * 1024 * 1024;
@@ -68,15 +69,21 @@ export function createTimelineInterchangeService(runtime: NativeProjectServiceRu
 			assertCurrent();
 			const media = new Map<string, Readonly<Record<string, unknown>>>();
 			const channelMismatches = new Map<string, number>();
+			const audioEndsBeforeCuts = new Set<string>();
+			const firstOtioAudioStarts = new Map<string, Rational>();
 			const companionFiles = new Set<File>();
 			const stagedSourceIds = new Map<string, string>();
 			const midiFiles = new Map<string, Uint8Array>();
 			const midiSourceProblems = new Map<string, string>();
 			const midiClocks = new Map<string, TimelineInterchangeClip['midiFileTiming']>();
 			const inlineMidi = new Set<string>();
-			for (const { clips } of document.tracks) for (const clip of clips) {
+			for (const { clips, kind } of document.tracks) for (const clip of clips) {
 				if (clip.midi) inlineMidi.add(clip.mediaId);
 				if (clip.midiFileTiming && !midiClocks.has(clip.mediaId)) midiClocks.set(clip.mediaId, clip.midiFileTiming);
+				if (document.format === 'otio' && kind === 'audio') {
+					const first = firstOtioAudioStarts.get(clip.mediaId);
+					if (!first || compareRationals(clip.sourceStart, first) < 0) firstOtioAudioStarts.set(clip.mediaId, clip.sourceStart);
+				}
 			}
 			let midiBytes = 0;
 			let mediaRootId: string | undefined;
@@ -102,18 +109,25 @@ export function createTimelineInterchangeService(runtime: NativeProjectServiceRu
 						if (result.kind === 'unavailable') return skip(result.reason);
 						midiBytes += bytes.byteLength;
 						midiSourceProblems.delete(reference.id);
+						audioEndsBeforeCuts.delete(reference.id);
 						midiFiles.set(reference.id, bytes);
 						return true;
 					}
-					const decoded = await stageTimelineInterchangeMedia(runtime, helpers, operation, { ...reference, name }, blob, persisted, finalizers);
+					const decoded = await stageTimelineInterchangeMedia(runtime, helpers, operation, { ...reference, name }, blob, persisted,
+						finalizers, firstOtioAudioStarts.get(reference.id));
 					if (!decoded) return false;
 					if (decoded.kind === 'channel-mismatch') {
 						if (!channelMismatches.has(reference.id)) channelMismatches.set(reference.id, decoded.availableChannelCount);
 						return false;
 					}
+					if (decoded.kind === 'audio-ends-before-cuts') {
+						audioEndsBeforeCuts.add(reference.id);
+						return false;
+					}
 					media.set(reference.id, decoded.source);
 					stagedSourceIds.set(reference.id, String(decoded.source.id));
 					channelMismatches.delete(reference.id);
+					audioEndsBeforeCuts.delete(reference.id);
 					midiSourceProblems.delete(reference.id);
 					return true;
 				};
@@ -158,7 +172,7 @@ export function createTimelineInterchangeService(runtime: NativeProjectServiceRu
 			}
 			assertCurrent();
 			const plan = buildTimelineInterchangeProject(document, { fileName: file.name, createStableId: runtime.createStableId,
-				media, stagedSourceIds, midiFiles, midiSourceProblems, channelMismatches });
+				media, stagedSourceIds, midiFiles, midiSourceProblems, channelMismatches, audioEndsBeforeCuts });
 			const layouts = await persistInterchangeMidiSources(runtime, helpers, operation, plan.midiSources, persisted);
 			const projectOptions = withInterchangeMidiSourceLayouts(plan.project, layouts);
 			assertCurrent();

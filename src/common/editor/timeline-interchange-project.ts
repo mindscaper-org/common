@@ -29,6 +29,8 @@ export interface TimelineInterchangeImportOptions {
 	readonly midiSourceProblems?: ReadonlyMap<string, string>;
 	/** Channel count discovered on the first incompatible companion for an offline media ID. */
 	readonly channelMismatches?: ReadonlyMap<string, number>;
+	/** Decoded OTIO candidates ended before the earliest source offset. */
+	readonly audioEndsBeforeCuts?: ReadonlySet<string>;
 }
 export interface TimelineInterchangeImportPlan {
 	readonly title: string;
@@ -89,7 +91,8 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 		if (info && info.kind !== undefined && info.kind !== item.kind) throw new TypeError('Decoded interchange media has a different kind.');
 		const authoredExtent = sourceExtent.get(item.id);
 		const midiProblem = midi.problems.get(item.id);
-		const extent = item.duration && (!midiProblem || !authoredExtent || compareRationals(item.duration, authoredExtent) >= 0)
+		const audioEndsBeforeCuts = options.audioEndsBeforeCuts?.has(item.id) === true;
+		const extent = item.duration && (!(midiProblem || audioEndsBeforeCuts) || !authoredExtent || compareRationals(item.duration, authoredExtent) >= 0)
 			? item.duration : authoredExtent ?? { num: 1, den: 1 };
 		const sourceRate = Number(info?.sampleRate ?? item.sampleRate ?? sampleRate);
 		const frameRate = typeof info?.frameRate === 'number' ? rationalFromDouble(info.frameRate)
@@ -126,12 +129,14 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 			source.opaqueExtensions = { 'soundscaper.interchange': { format: document.format, mediaId: item.id, path: item.path,
 				...(item.channelIndices ? { channelIndices: item.channelIndices } : {}), ...locatorState, offline: true } };
 			addDeliveryReportItem(draft, { code: `${document.format}.media-missing`, disposition: 'missing',
-				severity: item.missingSourceRecord || item.noAuthoredLocator || availableChannelCount !== undefined || midiProblem ? 'warning' : 'error',
+				severity: item.missingSourceRecord || item.noAuthoredLocator || availableChannelCount !== undefined || midiProblem || audioEndsBeforeCuts ? 'warning' : 'error',
 				scope: { kind: 'source', id: sourceId },
-				data: { mediaId: item.id, path: item.path, placeholderGeometry: item.kind === 'video' || item.missingSourceRecord === true,
-					...locatorState, ...mismatch, ...(midiProblem ? { midiProblem } : {}) },
+				data: { mediaId: item.id, path: item.path, placeholderGeometry: item.kind === 'video' || item.missingSourceRecord === true || audioEndsBeforeCuts,
+					...locatorState, ...mismatch, ...(midiProblem ? { midiProblem } : {}), ...(audioEndsBeforeCuts ? { audioEndsBeforeCuts } : {}) },
 				message: midiProblem
 					? `The MIDI source could not be imported. ${midiProblem} Affected cuts retain their timing offline.`
+					: audioEndsBeforeCuts
+					? 'Matched audio ends before its first cut. The cuts retain their timing offline. Assign a complete copy of the source to recover playback.'
 					: item.missingSourceRecord
 					? 'The session refers to a missing source record. Its clips retain their timing and can be assigned a source in the editor.'
 					: item.noAuthoredLocator
