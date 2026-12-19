@@ -31,15 +31,15 @@ export function parseArdourDocument(text: string): TimelineInterchangeDocument {
 		sourceNodes.set(id, source);
 	}
 	const playlists = childElements(childElement(root, 'Playlists') ?? root, 'Playlist');
-	const playlistIds = new Set<string>();
+	const playlistsById = new Map<string, XmlElement>();
 	for (const playlist of playlists) {
 		if (!playlist.attributes.id) continue;
-		if (playlistIds.has(playlist.attributes.id)) throw new SyntaxError('Duplicate Ardour playlist ID.');
-		playlistIds.add(playlist.attributes.id);
+		if (playlistsById.has(playlist.attributes.id)) throw new SyntaxError('Duplicate Ardour playlist ID.');
+		playlistsById.set(playlist.attributes.id, playlist);
 	}
 	const media = new Map<string, TimelineInterchangeMedia>();
 	const routes = childElements(childElement(root, 'Routes') ?? root, 'Route');
-	const outputPorts = indexArdourOutputPorts(routes, playlists);
+	const outputPorts = indexArdourOutputPorts(routes, playlists, playlistsById);
 	const tracks: TimelineInterchangeTrack[] = [];
 	const buses: NonNullable<TimelineInterchangeDocument['buses']>[number][] = [];
 	let master: TimelineInterchangeStrip | undefined;
@@ -70,7 +70,9 @@ export function parseArdourDocument(text: string): TimelineInterchangeDocument {
 			.find(node => node.attributes.id === route.attributes['diskstream-id']);
 		if (!disk && route.attributes['diskstream-id']) throw new ReferenceError('Ardour diskstream is unavailable.');
 		const modernPlaylistId = route.attributes['audio-playlist'], playlistId = modernPlaylistId ?? disk?.attributes.playlist;
-		const candidates = playlistId ? playlists.filter(node => (modernPlaylistId === undefined ? node.attributes.name : node.attributes.id) === playlistId)
+		const modernPlaylist = modernPlaylistId ? playlistsById.get(modernPlaylistId) : undefined;
+		const candidates = playlistId ? modernPlaylistId ? (modernPlaylist ? [modernPlaylist] : [])
+			: playlists.filter(node => node.attributes.name === playlistId)
 			: playlists.filter(node => node.attributes['orig-track-id'] === id || node.attributes.name === route.attributes.name);
 		if (candidates.length > 1) throw new SyntaxError('Ardour active playlist is ambiguous.');
 		const selectedPlaylist = candidates[0];
@@ -110,6 +112,16 @@ export function parseArdourDocument(text: string): TimelineInterchangeDocument {
 		if (oldPanners.length > 1) omit('channel-pan-omitted', 'Independent legacy channel panners are replaced by centered stereo balance.');
 		if (pan < -1 || pan > 1 || gain < 0) throw new RangeError('Ardour track gain or pan is invalid.');
 		const name = route.attributes.name ?? io?.attributes.name ?? playlist.attributes.name ?? '';
+		const monitorReceiver = outputPorts.inputMonitorReceiver(route);
+		if (monitorReceiver) {
+			buses.push({ id: monitorReceiver, name, channelCount: 2, ...mix });
+			tracks.push({ id, name: `${name} (edit lane)`, kind: 'audio', clips, output: monitorReceiver, passThroughRouteChannels: true,
+				opaqueExtensions: mix.opaqueExtensions });
+			issues.push(timelineImportIssue('ardour', 'input-monitoring-converted',
+				'The input-monitored audio track uses a mixer group for its saved controls. Its empty edit lane is routed to that group.',
+				'converted', { routeId: id }));
+			continue;
+		}
 		if (splitTracks.size) buses.push({ id, name, channelCount: 2, ...mix });
 		const leafMix = splitTracks.size ? { gain: 1, pan: 0, mute: false, solo: false, output: id } : mix;
 		if (clips.length || !splitTracks.size) tracks.push({ id: splitTracks.size ? `${id}:mono` : id, name, kind: 'audio', clips, ...leafMix });

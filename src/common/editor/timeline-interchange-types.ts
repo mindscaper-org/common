@@ -61,6 +61,8 @@ export interface TimelineInterchangeTrack extends TimelineInterchangeStrip {
 	readonly name: string;
 	readonly kind: 'audio' | 'video';
 	readonly clips: readonly TimelineInterchangeClip[];
+	/** Use the playable channel layout for an edit lane initially imported without media. */
+	readonly passThroughRouteChannels?: true;
 	readonly hidden?: boolean;
 	readonly mute?: boolean;
 	readonly solo?: boolean;

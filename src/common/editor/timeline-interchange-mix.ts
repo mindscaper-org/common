@@ -11,7 +11,7 @@ import type { DeliveryReportItem } from './delivery-report.ts';
 
 type OutputDestination = Extract<MixerEndpointV21, { kind: 'master' | 'mixer-node' }>;
 interface OutputAssignment { readonly destination: OutputDestination; readonly channelMap: readonly number[] }
-interface OutputReplacement { readonly assignments: readonly OutputAssignment[]; readonly fallback?: DeliveryReportItem }
+interface OutputReplacement { readonly assignments: readonly OutputAssignment[]; readonly fallbacks: readonly DeliveryReportItem[] }
 
 /** Materialize native graph identities before resolving sends and automation addresses. */
 export function timelineInterchangeMix(document: TimelineInterchangeDocument, trackIds: ReadonlyMap<string, string>,
@@ -33,21 +33,22 @@ export function timelineInterchangeMix(document: TimelineInterchangeDocument, tr
 	const widths = new Map([...trackWidths, ...groups.map(bus => [bus.id, bus.channelCount] as const)]);
 	const lanes = new Map<string, AutomationLaneV21>();
 	const outputReplacements = new Map<number, OutputReplacement>();
-	const append = (strip: TimelineInterchangeStrip, owner: StripRef) => {
+	const append = (strip: TimelineInterchangeStrip, owner: StripRef, passThroughRouteChannels = false) => {
 		const edgeIds = new Map<string, string>();
 		if (owner.kind !== 'master') {
 			const target = strip.output ? busIds.get(strip.output) : undefined;
 			const connected = strip.output !== null && (!strip.output || Boolean(target));
-			if (strip.output && !target) issues.push(timelineImportIssue(document.format, 'routing-target-missing', 'An unresolved output is retained as a silent assignment.', 'missing', { target: strip.output }));
+			const fallbacks: DeliveryReportItem[] = [];
+			if (strip.output && !target) fallbacks.push(timelineImportIssue(document.format, 'routing-target-missing', 'An unresolved output is retained as a silent assignment.', 'missing', { target: strip.output }));
 			const sourceChannels = widths.get(owner.id) ?? 2;
 			const destinationChannels = target ? widths.get(target)! : masterChannels;
 			const destination: OutputDestination = target ? { kind: 'mixer-node', id: target } : { kind: 'master' };
 			const portMap = strip.outputPortMap;
-			const fallback = portMap && portMap.assignments.length > 1 ? timelineImportIssue(document.format, 'output-fanout-converted',
-				'Several output destinations could not be restored. The fallback assignment is retained.', 'converted')
-				: strip.output === null ? timelineImportIssue(document.format, 'disconnected-output-converted',
-					'An unassigned output is represented by a silent main assignment.', 'converted') : undefined;
-			let channelMap = defaultMixerChannelMapV21(sourceChannels, destinationChannels);
+			if (portMap && portMap.assignments.length > 1) fallbacks.push(timelineImportIssue(document.format, 'output-fanout-converted',
+				'Several output destinations could not be restored. The fallback assignment is retained.', 'converted'));
+			else if (strip.output === null) fallbacks.push(timelineImportIssue(document.format, 'disconnected-output-converted',
+				'An unassigned output is represented by a silent main assignment.', 'converted'));
+			let channelMap = passThroughRouteChannels ? [] : defaultMixerChannelMapV21(sourceChannels, destinationChannels);
 			const assignments: OutputAssignment[] = [];
 			if (portMap?.sourceChannels === sourceChannels) for (const assignment of portMap.assignments) {
 				const bus = assignment.target === null ? undefined : busIds.get(assignment.target);
@@ -58,8 +59,8 @@ export function timelineInterchangeMix(document: TimelineInterchangeDocument, tr
 				const first = assignments[0]!;
 				if (connected && assignments.length === 1 && mixerEndpointKeyV21(first.destination) === mixerEndpointKeyV21(destination)) {
 					channelMap = [...first.channelMap];
-				} else outputReplacements.set(edges.length, { assignments, fallback });
-			} else if (fallback) issues.push(fallback);
+				} else outputReplacements.set(edges.length, { assignments, fallbacks });
+			} else issues.push(...fallbacks);
 			edges.push({ id: createId('assignment'), kind: 'assignment', source: owner,
 				destination, position: 'post-fader', level: connected ? 1 : 0,
 				enabled: true, channelMap });
@@ -109,7 +110,7 @@ export function timelineInterchangeMix(document: TimelineInterchangeDocument, tr
 			lanes.set(key, admitted);
 		}
 	};
-	for (const track of document.tracks) { const id = trackIds.get(track.id); if (id && track.kind === 'audio') append({ ...track, ...(track.output === undefined && track.folderId ? { output: track.folderId } : {}) }, { kind: 'track', id }); }
+	for (const track of document.tracks) { const id = trackIds.get(track.id); if (id && track.kind === 'audio') append({ ...track, ...(track.output === undefined && track.folderId ? { output: track.folderId } : {}) }, { kind: 'track', id }, track.passThroughRouteChannels); }
 	const folderParents = new Map(document.folders?.map(folder => [folder.id, folder.parentFolderId]));
 	for (const bus of document.buses ?? []) append({ ...bus, ...(bus.output === undefined && folderParents.get(bus.id) ? { output: folderParents.get(bus.id)! } : {}) }, { kind: 'mixer-node', id: busIds.get(bus.id)! });
 	append(document.master ?? {}, { kind: 'master' });
@@ -140,11 +141,11 @@ function replaceOutputAssignments(edges: readonly MixerEdgeV21[], replacements: 
 	for (const edge of edges) addEdge(edge, 1);
 	let edgeCount = edges.length;
 	const admitted = new Map<number, readonly MixerEdgeV21[]>();
-	for (const [index, { assignments, fallback }] of replacements) {
+	for (const [index, { assignments, fallbacks }] of replacements) {
 		const edge = edges[index]!;
 		const nextCount = edgeCount + assignments.length - 1;
 		if (nextCount > MIXER_GRAPH_V21_MAX_ITEMS || wouldCycle(edge, assignments)) {
-			if (fallback) issues.push(fallback);
+			issues.push(...fallbacks);
 			continue;
 		}
 		const next = assignments.map((assignment, position) => ({ ...edge, ...assignment, level: 1, id: position === 0 ? edge.id : createId('assignment') }));
