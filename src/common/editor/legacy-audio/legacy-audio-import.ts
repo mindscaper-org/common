@@ -17,11 +17,11 @@ const MIME_TYPES: Readonly<Record<LegacyAudioImportFormat, string>> = Object.fre
 });
 
 export async function openLegacyAudioImport(file: Blob, format: LegacyAudioImportFormat, signal?: AbortSignal): Promise<StreamedAudioImportSession> {
-	if (format !== 'ape' || file.size <= PCM_WORKER_COPIED_INPUT_LIMIT_BYTES || !selectedRangeDescriptorForBlob(file)) {
+	if (file.size <= PCM_WORKER_COPIED_INPUT_LIMIT_BYTES || !selectedRangeDescriptorForBlob(file)) {
 		return openLegacyAudioWorker(await makePcmWorkerInput(file, signal), format, signal);
 	}
-	const { stageSelectedApeAudio } = await import('./ape-audio-staging.ts');
-	const staged = await stageSelectedApeAudio(file, signal);
+	const { stageSelectedLegacyAudio } = await import('./legacy-audio-staging.ts');
+	const staged = await stageSelectedLegacyAudio(file, signal);
 	try {
 		return await openLegacyAudioWorker(staged.blob, format, signal, () => { void staged.remove().catch(() => undefined); });
 	} catch (error) {

@@ -6,11 +6,11 @@ import { DESKTOP_LINKED_ORIGINAL_RANGE_MAXIMUM_BYTES } from '../storage/desktop-
 import { createTemporaryFileSink } from '../storage/temporary-export-sink.ts';
 import type { TemporaryFileSink } from '../controller/export/temporary-export.ts';
 
-type ApeStagingSink = Pick<TemporaryFileSink, 'persistent' | 'write' | 'close' | 'remove' | 'abort'>;
+type LegacyAudioStagingSink = Pick<TemporaryFileSink, 'persistent' | 'write' | 'close' | 'remove' | 'abort'>;
 
 /** Copy a desktop range capability into a worker-cloneable disk-backed Blob. */
-export async function stageSelectedApeAudio(file: Blob, signal?: AbortSignal,
-	createSink: () => Promise<ApeStagingSink> = () => createTemporaryFileSink('ape-import.tmp', {
+export async function stageSelectedLegacyAudio(file: Blob, signal?: AbortSignal,
+	createSink: () => Promise<LegacyAudioStagingSink> = () => createTemporaryFileSink('legacy-audio-import.tmp', {
 		temporaryExportClosed: 'Temporary file storage is closed.',
 		largeStemsStorageRequired: 'Large files require temporary storage.',
 		stemArchiveClosed: 'The archive is closed.',
@@ -21,7 +21,7 @@ export async function stageSelectedApeAudio(file: Blob, signal?: AbortSignal,
 	if (size > LARGE_AUDIO_FILE_BYTES) throw new RangeError('The built-in audio decoder accepts up to 1 GB.');
 	const sink = await createSink();
 	try {
-		if (!sink.persistent) throw new Error('Large Monkey’s Audio imports require temporary file storage.');
+		if (!sink.persistent) throw new Error('Large audio imports require temporary file storage.');
 		for (let offset = 0; offset < size;) {
 			const end = Math.min(size, offset + DESKTOP_LINKED_ORIGINAL_RANGE_MAXIMUM_BYTES);
 			const chunk = await raceAbortableRead(() => file.slice(offset, end).arrayBuffer(), signal);
@@ -30,7 +30,7 @@ export async function stageSelectedApeAudio(file: Blob, signal?: AbortSignal,
 			offset = end;
 		}
 		signal?.throwIfAborted();
-		const blob = await sink.close('audio/ape');
+		const blob = await sink.close(file.type);
 		signal?.throwIfAborted();
 		if (blob.size !== size) throw new RangeError('The staged audio does not match the selected file size.');
 		let removal: Promise<void> | undefined;
