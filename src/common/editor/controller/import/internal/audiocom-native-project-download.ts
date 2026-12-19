@@ -8,13 +8,14 @@ import { decodeDedicatedAudioFile } from '../../../browser-dedicated-audio-codec
 import { AUDIOCOM_CLOUD_BLOCK_BYTES, AUDIOCOM_CLOUD_BYTES, AUDIOCOM_CLOUD_METADATA_BYTES } from '../../../audiocom-resource-ids.ts';
 import { AUP4_MAX_BLOCK_SAMPLES, AUP4_SAMPLE_FORMAT_FLOAT32 } from '../../../aup4-profile-values.js';
 
-type ReadPart = (kind: 'metadata' | 'block', url: string, maximumBytes: number) => Promise<Blob>;
+export type NativeCloudPart = { readonly kind: 'metadata' } | { readonly kind: 'block'; readonly hash: string };
+type ReadPart = (part: NativeCloudPart, maximumBytes: number) => Promise<Blob>;
 type Format = 'aup3' | 'aup4';
 export async function restoreAudiocomCloudProject(
-	plan: Readonly<{ metadataUrl: string; blocks: readonly Readonly<{ hash: string; url: string }>[] }>,
+	blockHashes: Iterable<string>,
 	read: ReadPart, signal: AbortSignal,
 ): Promise<Readonly<{ bytes: Uint8Array<ArrayBuffer>; format: Format }>> {
-	const metadata = new Uint8Array(await (await read('metadata', plan.metadataUrl, AUDIOCOM_CLOUD_METADATA_BYTES)).arrayBuffer());
+	const metadata = new Uint8Array(await (await read({ kind: 'metadata' }, AUDIOCOM_CLOUD_METADATA_BYTES)).arrayBuffer());
 	const { format } = nativeCloudDocument(metadata);
 	signal.throwIfAborted();
 	const projectId = `cloud-open-${crypto.randomUUID()}`;
@@ -22,8 +23,8 @@ export async function restoreAudiocomCloudProject(
 	try {
 		await archive.call('create', { projectId, targetGeneration: format }, { signal });
 		let totalBytes = metadata.byteLength;
-		for (const { hash, url } of plan.blocks) {
-			const block = await decodeCloudBlock(await read('block', url, AUDIOCOM_CLOUD_BLOCK_BYTES), hash, signal);
+		for (const hash of blockHashes) {
+			const block = await decodeCloudBlock(await read({ kind: 'block', hash }, AUDIOCOM_CLOUD_BLOCK_BYTES), hash, signal);
 			totalBytes += block.samples.byteLength;
 			if (totalBytes > AUDIOCOM_CLOUD_BYTES) throw new RangeError('The restored cloud project exceeds the transfer limit.');
 			await archive.call('cloud-restore-block', { projectId, block }, { signal });

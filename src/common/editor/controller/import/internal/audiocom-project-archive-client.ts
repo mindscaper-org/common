@@ -80,7 +80,8 @@ async function dataResponse(response: Response): Promise<unknown> {
 		const parsed = record(JSON.parse(await body.text()) as unknown);
 		if (!response.ok) {
 			const error = parsed.error && typeof parsed.error === 'object' ? record(parsed.error) : {};
-			throw new AudiocomApiError(response.status, typeof error.message === 'string' ? error.message : 'The project archive request failed.');
+			throw new AudiocomApiError(response.status, typeof error.message === 'string' ? error.message : 'The project archive request failed.',
+				typeof error.code === 'string' ? error.code : undefined);
 		}
 		return parsed.data;
 	} catch (error) {

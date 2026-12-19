@@ -97,6 +97,36 @@ for (const origin of ['https://api.audio.com', 'http://127.0.0.1:8088']) {
 		const cancelled = await handleAudiocomProjectsRequest(context(`?project=123&snapshot=${SNAPSHOT}`, { method: 'DELETE' }), dependencies);
 		assert.equal(cancelled.status, 409); assert.equal(deleted, false);
 	});
+	test(`${origin}: completion confirms the exact snapshot after a newer head appears`, async () => {
+		const newer = 'bbbbbbbb-1234-4234-8234-123456789abc';
+		for (const outcome of ['confirmed', 'pending', 'different snapshot', 'different project'] as const) {
+			const repository = await session();
+			let syncs = 0;
+			const dependencies = { repository, now: () => NOW, fetchImpl: (async (input, init) => {
+				const url = new URL(String(input));
+				if (url.pathname === `/project/123/snapshot/${SNAPSHOT}/sync`) {
+					assert.equal(init?.method, 'POST');
+					syncs++;
+					return new Response(null, { status: 204 });
+				}
+				if (url.pathname === `/project/123/snapshot/${SNAPSHOT}`) {
+					return Response.json({ id: syncs && outcome === 'different snapshot' ? newer : SNAPSHOT,
+						date_synced: syncs && outcome !== 'pending' ? 123 : 0 });
+				}
+				assert.equal(url.pathname, '/project/123');
+				if (!syncs) return Response.json(project);
+				return Response.json({ ...project, id: outcome === 'different project' ? 456 : 123,
+					head: { id: newer }, latest_synced_snapshot_id: newer });
+			}) as typeof fetch };
+			const response = await handleAudiocomProjectsRequest(context(`?phase=complete&project=123&snapshot=${SNAPSHOT}`, { method: 'POST' }), dependencies);
+			if (outcome === 'confirmed') {
+				assert.equal(response.status, 201, await response.clone().text());
+				assert.equal((await response.json()).data.snapshotId, SNAPSHOT);
+			} else assert.equal(response.status, 502);
+			assert.equal(syncs, 1);
+		}
+	});
+
 	test(`${origin}: older public-only connections require consent before any project request`, async () => {
 		const repository = await session(); const grant = repository.grants.get(GRANT)!;
 		repository.grants.set(GRANT, { ...grant, provider: { ...grant.provider!, scope: 'public' } });
@@ -121,6 +151,7 @@ for (const origin of ['https://api.audio.com', 'http://127.0.0.1:8088']) {
 			: `${origin}/media/${UPLOAD}?expires=2000000000&signature=${TOKEN}`;
 		const calls: string[] = [];
 		let contentType = 'application/octet-stream';
+		let storageStatus = 200;
 		const dependencies = { repository, now: () => NOW, fetchImpl: (async (input, init) => {
 			const url = new URL(String(input));
 			calls.push(url.pathname);
@@ -128,7 +159,7 @@ for (const origin of ['https://api.audio.com', 'http://127.0.0.1:8088']) {
 			if (url.href === partUrl) {
 				assert.equal(authorization, null);
 				assert.equal(init?.redirect, 'manual');
-				return new Response(Uint8Array.of(1, 2, 3), { headers: { 'Content-Type': contentType } });
+				return new Response(Uint8Array.of(1, 2, 3), { status: storageStatus, headers: { 'Content-Type': contentType } });
 			}
 			assert.equal(authorization, 'Bearer provider-secret');
 			assert.equal(url.origin, origin);
@@ -150,9 +181,18 @@ for (const origin of ['https://api.audio.com', 'http://127.0.0.1:8088']) {
 		assert.equal((await part('metadata')).status, 502);
 		contentType = 'audio/mpeg';
 		assert.equal((await part('block')).status, 502);
+		for (storageStatus of [401, 403, 410]) {
+			const unavailable = await part('block');
+			assert.equal(unavailable.status, 410);
+			assert.equal((await unavailable.json()).error.code, 'project_download_link_unavailable');
+		}
+		storageStatus = 503;
+		const interrupted = await part('block');
+		assert.equal(interrupted.status, 502);
+		assert.equal((await interrupted.json()).error.code, 'download_unavailable');
 		const rejected = await handleAudiocomProjectsRequest(context('?phase=download-part&kind=block&url=https%3A%2F%2Fexample.test'), dependencies);
 		assert.equal(rejected.status, 502);
-		assert.equal(calls.length, 7);
+		assert.equal(calls.length, 11);
 	});
 }
 

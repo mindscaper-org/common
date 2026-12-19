@@ -12,7 +12,7 @@ const PREFIX = '/api/audiocom/';
 const DESKTOP_PREFIX = 'soundscaper-app://bundle/_desktop/audiocom';
 
 export class AudiocomApiError extends Error {
-	constructor(readonly status: number, message: string) { super(message); this.name = 'AudiocomApiError'; }
+	constructor(readonly status: number, message: string, readonly code?: string) { super(message); this.name = 'AudiocomApiError'; }
 }
 
 interface ClientOptions {

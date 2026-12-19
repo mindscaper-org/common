@@ -136,23 +136,29 @@ test.describe('macro manager libraries', () => {
 		await file.delete();
 	});
 
-	test('runs Audacity 4.1 cloud audio and project steps with the selected provider', async ({ page, browserName }) => {
-		const frames = 4800, sampleRate = 48000, projectId = '123',
+	test('Audacity 4.1 cloud project macro renews a link and keeps downloaded audio blocks', async ({ page, browserName }) => {
+		const amplitudes = [0.25, -0.5, 0.125];
+		const blockFrames = 1600, frames = blockFrames * amplitudes.length, sampleRate = 48000, projectId = '123',
 			snapshotId = 'a4d5e989-afa3-4f06-997e-c72844e20a18';
 		const source = createAudioSource({ id: 'source', storageKey: 'source', channelCount: 1, frameCount: frames, sampleRate });
 		const clip = createAudioClip({ id: 'clip', title: 'Snapshot tone', sourceId: source.id, durationFrames: frames, sourceDurationFrames: frames });
 		const track = createAudioTrack({ id: 'track', name: 'Snapshot tone', clipIds: [clip.id] });
 		const project = createCurrentAudioEditorProject({ id: 'project', sampleRate, sources: [source], clips: [clip], tracks: [track] });
-		const tree = createAup4ProjectDocument(project, new Map([['source:0', [{ blockId: 42, start: 0, sampleCount: frames }]]]));
+		const tree = createAup4ProjectDocument(project, new Map([['source:0', amplitudes.map((_, index) => ({
+			blockId: 42 + index, start: blockFrames * index, sampleCount: blockFrames,
+		}))]]));
 		const { dictionary, document } = encodeAudacityBinaryXml(tree);
-		const pcm = new Uint8Array(new Float32Array(frames).fill(0.25).buffer);
-		const hash = await nativeCloudHash(42, pcm);
 		const runtime = await loadWavPackWasm(await readFile(new URL('../../src/common/editor/wavpack/wavpack.wasm', import.meta.url)));
-		const compressed = runtime.encode(pcm, { frames, channelCount: 1, sampleRate,
-			maximumOutputBytes: maximumWavPackPayloadBytes(frames, 1) });
+		const blocks = await Promise.all(amplitudes.map(async (amplitude, index) => {
+			const pcm = new Uint8Array(new Float32Array(blockFrames).fill(amplitude).buffer);
+			const hash = await nativeCloudHash(42 + index, pcm);
+			const compressed = runtime.encode(pcm, { frames: blockFrames, channelCount: 1, sampleRate,
+				maximumOutputBytes: maximumWavPackPayloadBytes(blockFrames, 1) });
+			return { index, hash, body: Buffer.from(tagNativeCloudBlock(new Uint8Array(compressed), 42 + index, hash)) };
+		}));
 		const metadata = Buffer.from(nativeCloudMetadata(dictionary, document));
-		const block = Buffer.from(tagNativeCloudBlock(new Uint8Array(compressed), 42, hash));
 		const calls = [];
+		let planCount = 0;
 		await page.route('**/api/audiocom/library?*', route => {
 			const request = route.request();
 			expect(request.headers()['x-audiocom-api-origin']).toBe('https://api.audio.com');
@@ -168,13 +174,19 @@ test.describe('macro manager libraries', () => {
 			if (params.get('phase') === 'download') {
 				expect(params.get('project')).toBe(projectId);
 				expect(params.get('snapshot')).toBe(snapshotId);
-				calls.push('project');
+				const generation = ++planCount === 1 ? 'original' : 'renewed';
+				calls.push(generation);
+				const inventory = generation === 'original' ? blocks : [...blocks].reverse();
 				return route.fulfill({ json: { data: { name: 'Cloud revision', snapshotId,
-					metadataUrl: 'https://storage.example/project', blocks: [{ url: 'https://storage.example/block', hash }] } } });
+					metadataUrl: `https://storage.example/${generation}/metadata`, blocks: inventory.map(({ index, hash }) => ({
+						url: `https://storage.example/${generation}/${index}`, hash,
+					})) } } });
 			}
-			const kind = params.get('kind');
-			calls.push(kind);
-			return route.fulfill({ contentType: 'application/octet-stream', body: kind === 'metadata' ? metadata : block });
+			const part = new URL(params.get('url')).pathname;
+			calls.push(part);
+			if (part === '/original/1') return route.fulfill({ status: 410, json: { error: { code: 'project_download_link_unavailable' } } });
+			return route.fulfill({ contentType: 'application/octet-stream',
+				body: params.get('kind') === 'metadata' ? metadata : blocks[Number(part.split('/').at(-1))].body });
 		});
 		await disableNativeSavePicker(page);
 		const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
@@ -185,12 +197,14 @@ test.describe('macro manager libraries', () => {
 			{ custom: 'importexport/export/audio', data: { format: 'wav', channels: 'Mono', fileName: 'Restored revision' } },
 		]);
 		const file = await runMacroDownload(page, manager, 'Restored revision.wav', browserName);
-		expect(calls).toEqual(['audio', 'project', 'metadata', 'block']);
+		expect(calls).toEqual(['audio', 'original', '/original/metadata', '/original/0', '/original/1', 'renewed', '/renewed/1', '/renewed/2']);
 		const delivered = Buffer.from(await downloadBytes(file));
 		const data = delivered.indexOf('data', 12, 'ascii');
 		expect(delivered.readUInt32LE(data + 4)).toBe(frames * 2);
-		const centerPanSample = Math.round(0.25 * Math.SQRT1_2 * 32767);
-		expect(delivered.readInt16LE(data + 8 + 100)).toBeCloseTo(centerPanSample, -1);
+		for (const [index, amplitude] of amplitudes.entries()) {
+			const centerPanSample = Math.round(amplitude * Math.SQRT1_2 * 32767);
+			expect(delivered.readInt16LE(data + 8 + (index * blockFrames + 100) * 2)).toBeCloseTo(centerPanSample, -1);
+		}
 		await file.delete();
 	});
 

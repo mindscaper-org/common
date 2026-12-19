@@ -14,6 +14,10 @@ export async function audiocomDownloadResponse(
 	maximum: number, part: DownloadPart,
 ): Promise<Response> {
 	const response = await providerFetch(context, dependencies, url, { method: 'GET' }, true);
+	if (part.kind !== 'audio' && [401, 403, 410].includes(response.status)) {
+		await response.body?.cancel();
+		throw new OAuthHttpError(410, 'project_download_link_unavailable', 'The cloud project download link is no longer available.');
+	}
 	const fileName = part.kind === 'audio' ? part.fileName : null;
 	const length = response.headers.get('Content-Length');
 	if (response.status !== 200 || !response.body || length !== null

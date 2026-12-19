@@ -78,8 +78,15 @@ export function handleAudiocomProjectsRequest(context: AudiocomOAuthFunctionCont
 		if (phase === 'complete') {
 			await control(`${base}/sync`, { method: 'POST' });
 			const completed = nativeProject(await control(`/project/${project}`));
-			if (completed.snapshotId !== snapshot) throw invalid('Project synchronization did not complete.');
-			return oauthJson({ data: completed }, 201, admission);
+			if (completed.id.toLowerCase() !== project.toLowerCase()) throw invalid('Project synchronization did not complete.');
+			if (completed.snapshotId?.toLowerCase() !== snapshot.toLowerCase()) {
+				const revision = record(await control(base));
+				if (typeof revision.id !== 'string' || revision.id.toLowerCase() !== snapshot.toLowerCase()
+					|| typeof revision.date_synced !== 'number' || !Number.isFinite(revision.date_synced) || revision.date_synced <= 0) {
+					throw invalid('Project synchronization did not complete.');
+				}
+			}
+			return oauthJson({ data: { ...completed, snapshotId: snapshot } }, 201, admission);
 		}
 		const size = context.request.headers.get('X-Audiocom-Content-Length') ?? '';
 		if (!/^[1-9]\d{0,8}$/u.test(size) || Number(size) > MAX_UPLOAD_BYTES || !context.request.body

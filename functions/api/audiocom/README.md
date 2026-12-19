@@ -199,6 +199,9 @@ in D1. Refresh-token rotation is serialized with a D1 lease.
   `application/octet-stream`.
   The editor reads each part up to its media byte limit and retries interrupted
   reads before handing a complete file to the project opener.
+  If signed storage refuses a project part link, the editor can obtain one new
+  plan for the same completed revision. A renewed plan keeps the original
+  transport and block inventory, so completed part reads can be retained.
 - `GET /preview?url=...` streams approved playback URLs. The proxy pins exact
   HTTPS CDN hosts and path prefixes (`s3.audio.com/audio/` and
   `s3.ustatik.com/audio.com.audio/`), blocks redirects, validates audio content,
@@ -240,6 +243,8 @@ in D1. Refresh-token rotation is serialized with a D1 lease.
   after all parts are confirmed. `DELETE /projects?project=...&snapshot=...`
   retires only an unfinished snapshot. Completed snapshots cannot be deleted
   through this cancellation route, including after a lost completion response.
+  If the project head has advanced during synchronization, completion checks
+  the requested revision directly and reports that revision's ID once synced.
 
 The project adapter uses Soundscaper's existing AUP3 serializer, SQLite and
 WavPack workers. It keeps one decoded block in memory and uploads only missing
