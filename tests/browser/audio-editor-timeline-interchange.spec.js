@@ -38,7 +38,7 @@ test('File Import binds a valid OTIO alias when the exact companion is corrupt',
 	await expect(editor.getByRole('tab', { name: 'Interchange voice', exact: true })).toHaveAttribute('aria-selected', 'true');
 	await expect(editor.getByRole('group', { name: /^Phrase clip,/u })).toBeVisible();
 	const projectId = await editor.getAttribute('data-project-id');
-	await expect.poll(async () => (await persistedProject(page, projectId)).sources).toMatchObject([
+	await expect.poll(async () => (await persistedProject(page, projectId))?.sources).toMatchObject([
 		{ name: alias.name, channelCount: 1, frameCount: 48_000 },
 	]);
 });
