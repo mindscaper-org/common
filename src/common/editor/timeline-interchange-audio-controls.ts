@@ -8,6 +8,7 @@ import { addDeliveryReportItem, type createDeliveryReport } from './delivery-rep
 import type { TimelineInterchangeClip, TimelineInterchangeTrack, TimelineInterchangeFormat } from './timeline-interchange-types.ts';
 
 type Draft = ReturnType<typeof createDeliveryReport>;
+const MAXIMUM_CLIP_GAIN = 16;
 
 /** Use the playback cache's own bounds before retaining a pitch-preserving cut. */
 export function admitInterchangePitchPreservation(clip: Readonly<Record<string, unknown>>, source: Readonly<Record<string, unknown>>,
@@ -49,7 +50,16 @@ export function interchangeClipControls(clip: TimelineInterchangeClip, sampleRat
 		else addDeliveryReportItem(draft, { code: `${format}.envelope-capacity-omitted`, disposition: 'omitted', severity: 'warning',
 			data: { clipId: clip.id }, message: 'The cropped fade exceeded the editable envelope point limit. The audio cut and existing gain envelope are retained.' });
 	}
-	return { ...(envelope ? { envelope } : {}), gain: clip.muted ? 0 : boundedGain(clip.gain ?? 1, 16, format, draft), fadeInFrames, fadeOutFrames };
+	let gain = clip.muted ? 0 : clip.gain ?? 1;
+	if (format === 'soundcraft' && Number.isFinite(gain) && gain > MAXIMUM_CLIP_GAIN) {
+		const ratio = gain / MAXIMUM_CLIP_GAIN;
+		const points = envelope?.length ? envelope : [{ frame: 0, value: 1 }, { frame: duration, value: 1 }];
+		if (points.every(point => point.value * ratio <= 16)) {
+			envelope = points.map(point => ({ ...point, value: point.value * ratio }));
+			gain = MAXIMUM_CLIP_GAIN;
+		}
+	}
+	return { ...(envelope ? { envelope } : {}), gain: boundedGain(gain, MAXIMUM_CLIP_GAIN, format, draft), fadeInFrames, fadeOutFrames };
 }
 
 function boundedGain(value: number, maximum: number, format: TimelineInterchangeFormat, draft: Draft): number {
