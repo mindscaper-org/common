@@ -5,7 +5,8 @@ import test from 'node:test';
 import { EditorControllerLifetime } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createScapeOpenRequestService } from '../src/common/editor/controller/document/scape-open-request-service.ts';
 import { hasMatchingScapeProjectDigests } from '../src/common/editor/scape-project-reopen.ts';
-import { reuseUnchangedScapeProject, ScapeProjectReopenConflictError } from '../src/common/editor/scape-project-canonical-inspection.ts';
+import { reuseUnchangedScapeProject } from '../src/common/editor/scape-project-canonical-inspection.ts';
+import { ScapeProjectReopenConflictError } from '../src/common/editor/scape-project-reopen.ts';
 
 const digest = 'a'.repeat(64);
 const unchanged = { exists: true, projectCanonicalSha256: digest, existingProjectCanonicalSha256: digest };

@@ -3,15 +3,9 @@
 import { canonicalJsonRootSha256, canonicalJsonSha256 } from '../canonical-json-sha256.ts';
 import { readCrossProductHandoffProvenance } from
 	'../transfer/cross-product-handoff-provenance.ts';
+import { ScapeProjectReopenConflictError } from './scape-project-reopen.ts';
 
-/** A library change between inspection and activation must return to the decision flow. */
-export class ScapeProjectReopenConflictError extends Error {
-	readonly code = 'PROJECT_CHANGED';
-	constructor() {
-		super('The working project changed while reopening its saved file.');
-		this.name = 'ScapeProjectReopenConflictError';
-	}
-}
+export { ScapeProjectReopenConflictError };
 
 /** Recheck after pending edits have been flushed; reuse never publishes archive state. */
 export function reuseUnchangedScapeProject<Project>(archived: Project, existing: Project | null | undefined): Project {

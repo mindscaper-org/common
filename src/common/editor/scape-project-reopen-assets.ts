@@ -9,7 +9,7 @@ import { extractScapeAudio, scapeAudioSourceStream, type ScapeAudioSource } from
 import { ScapeAudioChunkBudget } from './scape-expanded-byte-budget.ts';
 import { SCAPE_VIDEO_MAXIMUM_CHUNK_BYTES } from './scape-archive-video.ts';
 import { EXTERNAL_MEDIA_ENCODING } from './desktop-external-media.ts';
-import { ScapeProjectReopenConflictError } from './scape-project-canonical-inspection.ts';
+import { ScapeProjectReopenConflictError } from './scape-project-reopen.ts';
 import type { MediaAssetVerificationSnapshot } from './storage/media-repository.ts';
 import type { BlobLike } from './storage/media-records.ts';
 import { isStoredPcmReadDamage } from './storage/source-read-recovery.ts';

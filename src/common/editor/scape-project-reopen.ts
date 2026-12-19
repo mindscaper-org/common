@@ -1,6 +1,15 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-/** Recognize archive-side conflicts without eagerly loading the archive digest implementation. */
+/** A library change between inspection and activation returns to the reopen decision. */
+export class ScapeProjectReopenConflictError extends Error {
+	readonly code = 'PROJECT_CHANGED';
+	constructor() {
+		super('The working project changed while reopening its saved file.');
+		this.name = 'ScapeProjectReopenConflictError';
+	}
+}
+
+/** Recognize archive-side conflicts across runtime boundaries. */
 export function isScapeProjectReopenConflict(error: unknown): boolean {
 	return error instanceof Error && error.name === 'ScapeProjectReopenConflictError'
 		&& 'code' in error && error.code === 'PROJECT_CHANGED';
