@@ -7,6 +7,7 @@ import { createFixture } from './helpers/native-project-service-fixture.ts';
 import { createOtioExport } from '../src/common/editor/otio-export.ts';
 import { OmfObjectWriter, omfWaveSummary } from '../src/common/editor/omf-object-writer.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
+import { prepareStreamedAudioImport } from '../src/common/editor/browser-streamed-audio-import.ts';
 import { validateCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
 import { createFramescaperProject } from '../src/framescaper/editor-project.ts';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
@@ -227,6 +228,23 @@ test('a corrupt exact OTIO companion gives way to a valid authored alias', async
 	assert.equal(result.report.items.some(item => item.disposition === 'missing'), false);
 });
 
+test('an empty exact OTIO companion gives way to a valid authored alias before decoder admission', async () => {
+	const preparedSizes: number[] = [];
+	const fixture = createFixture({ createStableId: uniqueIds(), prepareDawprojectAudio(blob, _name, signal) {
+		preparedSizes.push(blob.size);
+		return prepareStreamedAudioImport(blob, { signal });
+	} });
+	const empty = new File([], 'original.wav'), alias = companion();
+	const result = await createNativeProjectService(fixture.runtime).openInterchange(timeline('media/original.wav'), {
+		mediaFiles: [empty, alias],
+	});
+	assert.ok(result);
+	assert.deepEqual(preparedSizes, []);
+	assert.deepEqual(result.companionFiles, [empty, alias]);
+	assert.equal(result.project.sources[0]?.name, alias.name);
+	assert.equal(result.report.items.some(item => item.disposition === 'missing'), false);
+});
+
 test('a corrupt OTIO companion found beside the session gives way to a copy in the chosen folder', async () => {
 	const input = timeline(), readId = 'c'.repeat(64);
 	registerDesktopReadCapability(input, readId);
@@ -305,7 +323,7 @@ test('a generated OMF source name cannot identify a selected companion or author
 	const missing = result.report.items.filter(item => item.code === 'omf.media-missing');
 	assert.equal(missing.length, 1);
 	assert.deepEqual([missing[0]?.severity, missing[0]?.scope.id, missing[0]?.data.path], ['warning', source.id, '']);
-	assert.match(missing[0]!.message, /assigned a source in the editor/u);
+	assert.match(missing[0]?.message ?? '', /assigned a source in the editor/u);
 });
 
 test('OMF retains an offline cut with one source warning when embedded audio cannot be decoded and has no locator', async () => {
@@ -319,8 +337,8 @@ test('OMF retains an offline cut with one source warning when embedded audio can
 	const missing = result.report.items.filter(item => item.code === 'omf.media-missing');
 	assert.equal(missing.length, 1);
 	assert.equal(missing[0]?.severity, 'warning');
-	assert.match(missing[0]!.message, /embedded audio could not be imported/iu);
-	assert.match(missing[0]!.message, /assigned a source in the editor/u);
+	assert.match(missing[0]?.message ?? '', /embedded audio could not be imported/iu);
+	assert.match(missing[0]?.message ?? '', /assigned a source in the editor/u);
 });
 
 test('a selected OMF companion can still match the authored source name when its locator is absent', async () => {

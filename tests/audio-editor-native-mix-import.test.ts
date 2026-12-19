@@ -126,8 +126,13 @@ test('Ardour imports the remaining mix and preserves an irreducible bus curve in
 	const warning = plan.report.items.find(item => item.code === 'ardour.automation-capacity-omitted');
 	assert.equal(warning?.severity, 'warning');
 	assert.equal(warning?.data.retainedCurve, true);
-	const retained = project.opaqueExtensions['soundscaper.interchange-automation'] as { curves: { points: string }[] };
-	const retainedPoints = JSON.parse(retained.curves[0]!.points) as { frame: number; value: number; interpolation: string }[];
+	const extensions = project.opaqueExtensions;
+	assert.ok(extensions && typeof extensions === 'object' && 'soundscaper.interchange-automation' in extensions);
+	const retained = extensions['soundscaper.interchange-automation'];
+	assert.ok(retained && typeof retained === 'object' && 'curves' in retained && Array.isArray(retained.curves));
+	const curve: unknown = retained.curves[0];
+	assert.ok(curve && typeof curve === 'object' && 'points' in curve && typeof curve.points === 'string');
+	const retainedPoints = JSON.parse(curve.points) as { frame: number; value: number; interpolation: string }[];
 	assert.equal(retainedPoints.length, 4200);
 	assert.deepEqual(retainedPoints.at(-1), { frame: 16796, value: .25, interpolation: 'hold' });
 	const reopened = loadSoundscaperProject(parseScapeProjectDocument(serializeScapeProjectDocument(project)));

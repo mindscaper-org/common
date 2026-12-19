@@ -23,6 +23,7 @@ export async function stageTimelineInterchangeMedia(runtime: NativeProjectServic
 	const signal = operation.task.signal;
 	const assertCurrent = () => helpers.assertOwnership(operation.task, operation.projectToken);
 	signal.throwIfAborted();
+	if (blob.size === 0) return null;
 	const id = runtime.createStableId('source');
 	if (reference.kind === 'video') {
 		const { stageTimelineInterchangeVideo } = await import('./timeline-interchange-video.ts');

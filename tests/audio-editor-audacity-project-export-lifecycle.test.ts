@@ -123,7 +123,10 @@ for (const generation of ['aup3', 'aup4'] as const) {
 						});
 						assert.deepEqual(decoded.project.clips.map(({ timelineStartFrame, sourceStartFrame, durationFrames }) =>
 							[timelineStartFrame, sourceStartFrame, durationFrames]), replacementPresent ? [[48_000, 2, 3]] : []);
-						assert.deepEqual(decoded.sources.flatMap(source => source.channels.map((pcm: Float32Array) => Array.from(pcm))),
+						assert.deepEqual(decoded.sources.flatMap(source => {
+							assert.ok(source.channels);
+							return source.channels.map(pcm => Array.from(pcm));
+						}),
 							replacementPresent ? [[.125, -.125, .25, -.25, .5, -.5]] : []);
 						return { bytes: database.export(), validation: { ...validation } };
 					},
@@ -134,7 +137,9 @@ for (const generation of ['aup3', 'aup4'] as const) {
 			const result = generation === 'aup3' ? await service.saveAup3({ useFileSystemAccess: false })
 				: await service.saveAup4({ useFileSystemAccess: false });
 			assert.ok(!('cancelled' in result));
-			assert.match(result.fileName ?? '', new RegExp(`\\.${generation}$`, 'u'));
+			const { fileName } = result;
+			assert.ok(typeof fileName === 'string');
+			assert.match(fileName, new RegExp(`\\.${generation}$`, 'u'));
 		} finally { database.close(); }
 	});
 
