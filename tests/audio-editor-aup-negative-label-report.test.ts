@@ -19,9 +19,10 @@ function labelCount(item: Readonly<Record<string, unknown>> | undefined): unknow
 }
 
 for (const geometry of [
-	{ start: -2, end: -1, expected: 0, code: 'AUDACITY_LABELS_BEFORE_ZERO_OMITTED', disposition: 'omitted' },
-	{ start: -1, end: 1, expected: 1, code: 'AUDACITY_LABELS_BEFORE_ZERO_TRIMMED', disposition: 'converted' },
-	{ start: 0, end: 1, expected: 1, code: null, disposition: null },
+	{ start: -2, end: -1, expected: 0, code: 'AUDACITY_LABELS_BEFORE_ZERO_OMITTED', disposition: 'omitted', severity: 'warning' },
+	{ start: -1, end: 0, expected: 0, code: 'AUDACITY_LABELS_BEFORE_ZERO_OMITTED', disposition: 'omitted', severity: 'warning' },
+	{ start: -1, end: 1, expected: 1, code: 'AUDACITY_LABELS_BEFORE_ZERO_TRIMMED', disposition: 'converted', severity: 'info' },
+	{ start: 0, end: 1, expected: 1, code: null, disposition: null, severity: null },
 ] as const) test(`saved Audacity label ${geometry.start}..${geometry.end} reports its actual timeline conversion`, async () => {
 	const bytes = await createAup3Fixture({ SQL, sampleRate: 8000 });
 	const native = createAup3ProjectData({ sampleRate: 8000 }).project;
@@ -43,7 +44,7 @@ for (const geometry of [
 		const matching = itemsWithCode(items, geometry.code);
 		assert.equal(matching.length, geometry.code ? 1 : 0);
 		if (geometry.code) {
-			assert.equal(matching[0]?.severity, 'warning');
+			assert.equal(matching[0]?.severity, geometry.severity);
 			assert.equal(matching[0]?.disposition, geometry.disposition);
 			assert.equal(labelCount(matching[0]), 1);
 		}
