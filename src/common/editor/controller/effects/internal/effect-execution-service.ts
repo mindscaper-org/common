@@ -292,7 +292,7 @@ export function createSelectionEffectExecutionService(runtime: SelectionEffectEx
 	async function runNyquistEvaluation(request: RuntimeValue = {}) {
 		if (state.audacityEffectProcessing) return null;
 		const source = String(request.source || '');
-		if (!source.trim()) throw createLocalizedError(TypeError, { nyquistSource: copy.nyquistSource || 'Nyquist source is required.' }, 'nyquistSource');
+		if (!source.trim()) throw createLocalizedError(TypeError, copy, 'nyquistSourceRequired', undefined, { fallback: 'Enter a Nyquist expression before running it.' });
 		const role = normalizeNyquistRole(request.role || request.pluginType || request.type);
 		const preview = Boolean(request.preview);
 		const selection = activeSelection();

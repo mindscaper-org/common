@@ -389,7 +389,7 @@ export function createRackEffectService(runtime: RackEffectServiceRuntime) {
 		trackId: string | null = state.selectedTrackId,
 	): ControllerRackEffect[] | null {
 		if (editingBlocked()) return null;
-		if (state.effectClipboard === null) throw createLocalizedError(Error, copy, copy.pasteEffects ? 'pasteEffects' : 'paste');
+		if (state.effectClipboard === null) throw createLocalizedError(Error, copy, 'pasteEffectsClipboardRequired', undefined, { fallback: 'Copy an effect stack before pasting.' });
 		const current = effectStack(scope, trackId);
 		const effects = state.effectClipboard.map((effect) => materializeRackEffect(effect, scope, trackId, { requireProjectNoiseProfile: true }));
 		const commands: AudioEditorCommand[] = [
