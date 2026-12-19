@@ -291,7 +291,12 @@ export function createEffectSelectionService(runtime: EffectSelectionServiceRunt
 		const frequencyRange = runtime.activeSelection()?.frequencyRange;
 		if (target.sourceId) return null;
 		if (!frequencyRange || runtime.state.audacityEffectType === 'eq') return null;
-		if (definition.fullSpectrumOnly) throw createLocalizedError(Error, runtime.copy, runtime.state.audacityEffectType === 'match-eq' ? 'effectMatchEqFullSpectrumRequired' : 'effectPhaseCorrectionFullSpectrumRequired');
+		if (definition.fullSpectrumOnly) {
+			// Timeline renders use the project rate even when the source rates differ.
+			if (frequencyRange.minimumFrequency === 0 && frequencyRange.maximumFrequency === runtime.projectSampleRate() / 2) return null;
+			throw createLocalizedError(Error, runtime.copy, runtime.state.audacityEffectType === 'match-eq'
+				? 'effectMatchEqFullSpectrumRequired' : 'effectPhaseCorrectionFullSpectrumRequired');
+		}
 		if (definition.lengthChanging) throw createLocalizedError(Error, runtime.copy, 'spectralEffectLengthChanging');
 		return {
 			minimumFrequency: frequencyRange.minimumFrequency,
