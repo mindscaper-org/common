@@ -53,6 +53,32 @@ test('an Audacity unsaved project is recoverable through the existing recovery m
 	await expect(editor).toHaveAttribute('data-clip-count', '1');
 });
 
+test('Audacity editing-copy recovery retains the exact cut around adjacent missing blocks', async ({ page }) => {
+	await disableNativeSavePicker(page);
+	const editor = await bootEditor(page, '/embed/en/');
+	const bytes = await createAup3Fixture({ tracks: [{ name: 'Voice', clips: [{ name: 'Take', offset: 2, blocks: [
+		{ id: 1, samples: [0.25, -0.5] }, { id: 2, samples: [0.5, 0.75], missing: true },
+		{ id: 3, samples: [-0.75], missing: true, omitStart: true }, { id: 4, samples: [-0.25] },
+	] }] }] });
+	await chooseNestedCommandAction(page, editor, 'File', ['Project management', 'Recover Audacity project']);
+	const dialog = page.getByRole('dialog', { name: 'Recover Audacity project', exact: true });
+	await dialog.locator('input[type="file"]').setInputFiles({ name: 'Adjacent missing blocks.aup3', mimeType: 'application/x-audacity-project', buffer: Buffer.from(bytes) });
+	await expect(dialog.getByRole('region', { name: 'Recovery assessment', exact: true })).toBeVisible();
+	await expect(dialog.getByRole('button', { name: 'Save repaired Audacity copy', exact: true })).toBeDisabled();
+	await dialog.getByRole('button', { name: 'Recover project file', exact: true }).click();
+	await expect(dialog).toBeHidden();
+	await expect(editor).toHaveAttribute('data-clip-count', '1');
+	await editor.getByRole('region', { name: 'AUP3 Compatibility Report', exact: true })
+		.getByRole('button', { name: 'View report', exact: true }).click();
+	const report = page.getByRole('dialog', { name: 'AUP3 Compatibility Report', exact: true });
+	await expect(report).toContainText('3 unavailable audio samples were replaced with silence');
+	await closeAup4CompatibilityReport(report);
+	const copy = await exportAudacityCopy(page, editor);
+	expect(copy.project.clips[0].timelineStartFrame).toBe(96_000);
+	expect(copy.project.clips[0].durationFrames).toBe(6);
+	expect(Array.from(copy.sources[0].channels[0])).toEqual([0.25, -0.5, 0, 0, 0, -0.25]);
+});
+
 for (const [generation, suffix, validate] of [['aup3', 'aup4', validateAup3Database], ['aup4', 'aup3', validateAup4Database]]) {
 	test(`renamed ${generation.toUpperCase()} projects use their native profile for Open and recovery`, async ({ page }) => {
 		const SQL = await initSqlJs();

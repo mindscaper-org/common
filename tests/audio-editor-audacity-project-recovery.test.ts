@@ -4,6 +4,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { audacityXmlChildren, encodeAudacityBinaryXml } from '../src/common/editor/audacity-binary-xml.js';
 import { recoverAudacityProjectDatabase } from '../src/common/editor/audacity-project-recovery.ts';
+import { recoverAudacityProjectWithPages } from '../src/common/editor/audacity-project-page-recovery.ts';
+import { inspectAudacityRecovery } from '../src/common/editor/audacity-recovery-inspection.ts';
+import { repairAudacityNativeCopy } from '../src/common/editor/audacity-native-repair.ts';
 import { decodeAudacityProjectTree } from '../src/common/editor/aup4-conversion.js';
 import { initializeAup4Database, insertAup4SampleBlock, readAup4SampleBlock, writeAup4Document } from '../src/common/editor/aup4-database.js';
 import { streamAup4SourceAudio } from '../src/common/editor/aup4-import-audio.ts';
@@ -123,7 +126,112 @@ for (const omitStart of [false, true]) test(`missing AUP3 blocks become exactly 
 		const loss = recovered.compatibilityReport.items.find((item) => item.code === 'RECOVERED_AUDIO_SILENCE');
 		assert.equal(loss?.data.blockId, 2);
 		assert.equal(loss?.data.silentFrames, 3);
+		assert.equal(inspectAudacityRecovery(database).canRepair, true);
 		assert.deepEqual(database.export(), before);
+	} finally { database.close(); }
+});
+
+test('AUP3 editing-copy recovery retains two independently anchored losses and a readable middle block', async () => {
+	const bytes = await createAup3Fixture({ SQL, tracks: [{ name: 'Interrupted recording', clips: [{ offset: 2, trimLeft: 1 / 48_000, trimRight: 1 / 48_000,
+		blocks: [{ id: 1, samples: [0.25, -0.5] },
+			{ id: 2, samples: [0.5, 0.75], missing: true }, { id: 3, samples: [0.25], missing: true, omitStart: true },
+			{ id: 4, samples: [0.125, -0.125] },
+			{ id: 5, samples: [0.75], missing: true }, { id: 6, samples: [-0.75, -0.5], missing: true, omitStart: true },
+			{ id: 7, samples: [-0.25], omitStart: true }],
+	}] }] });
+	const database = new SQL.Database(bytes);
+	try {
+		const before = database.export();
+		const recovered = await recoverAudacityProjectWithPages(database, new Blob([before]));
+		const decoded = await decodeAudacityProjectTree(recovered.validation.document.root, () => assert.fail('planning reads no PCM'), { planAudio: true });
+		const clip = decoded.project.clips[0];
+		assert.ok(clip);
+		assert.deepEqual([clip.timelineStartFrame, clip.sourceStartFrame, clip.durationFrames, clip.sourceDurationFrames], [96_001, 1, 9, 9]);
+		const plan = decoded.sources[0] as Aup4ImportSourcePlan;
+		assert.deepEqual(plan.channelPlans[0]?.blocks.map(({ blockId, start, frameCount }) => [blockId, start, frameCount]),
+			[[1, 0, 2], [-3, 2, 3], [4, 5, 2], [-3, 7, 3], [7, 10, 1]]);
+		assert.deepEqual(await samples(database, recovered.validation, plan), [0.25, -0.5, 0, 0, 0, 0.125, -0.125, 0, 0, 0, -0.25]);
+		const losses = recovered.validation.compatibilityReport.items.filter(item => item.code === 'RECOVERED_AUDIO_SILENCE');
+		assert.deepEqual(losses.map(item => [item.data.blockIds, item.data.startFrame, item.data.silentFrames]),
+			[[[2, 3], 2, 3], [[5, 6], 7, 3]]);
+		const native = inspectAudacityRecovery(database);
+		assert.equal(native.canRepair, false);
+		assert.equal(native.nativeCopyVerified, false);
+		assert.throws(() => repairAudacityNativeCopy(database), /Use editing-copy recovery/u);
+		assert.deepEqual(database.export(), before);
+	} finally { database.close(); }
+});
+
+test('AUP4 editing-copy recovery keeps implicit adjacent audio around an unavailable run', async () => {
+	const database = new SQL.Database();
+	try {
+		initializeAup4Database(database);
+		const prefix = insertAup4SampleBlock(database, createAup4SampleBlock(Float32Array.of(0.25, -0.5)));
+		const suffix = insertAup4SampleBlock(database, createAup4SampleBlock(Float32Array.of(0.5, -0.125)));
+		const root = projectTreeWithBlocks([
+			{ blockId: prefix, start: 0, sampleCount: 2 }, { blockId: 31, start: 2, sampleCount: 2 },
+			{ blockId: 32, start: 4, sampleCount: 1 }, { blockId: suffix, start: 5, sampleCount: 2 },
+		]);
+		for (const block of audacityXmlChildren(firstSequence(root), 'waveblock')) {
+			block.content = block.content.filter((entry: { name?: string }) => entry.name !== 'start' && entry.name !== 'length');
+		}
+		writeAup4Document(database, encodeAudacityBinaryXml(root), { autosave: false });
+		const before = database.export();
+		const recovered = recoverAudacityProjectDatabase(database);
+		const decoded = await decodeAudacityProjectTree(recovered.document.root, () => assert.fail('planning reads no PCM'), { planAudio: true });
+		assert.equal(decoded.project.clips[0]?.durationFrames, 7);
+		assert.deepEqual(await samples(database, recovered, decoded.sources[0] as Aup4ImportSourcePlan), [0.25, -0.5, 0, 0, 0, 0.5, -0.125]);
+		const loss = recovered.compatibilityReport.items.find(item => item.code === 'RECOVERED_AUDIO_SILENCE');
+		assert.deepEqual([loss?.data.blockIds, loss?.data.startFrame, loss?.data.silentFrames], [[31, 32], 2, 3]);
+		assert.deepEqual(database.export(), before);
+	} finally { database.close(); }
+});
+
+test('Audacity editing-copy recovery keeps the ambiguity diagnostic when readable middle PCM cannot be placed', async () => {
+	const bytes = await createAup3Fixture({ SQL, tracks: [{ clips: [{ offset: 2, blocks: [
+		{ id: 1, samples: [0.25], omitStart: true }, { id: 2, samples: [0.5], missing: true, omitStart: true },
+		{ id: 3, samples: [0.125], omitStart: true }, { id: 4, samples: [-0.25, 0.25], missing: true, omitStart: true },
+		{ id: 5, samples: [-0.125], omitStart: true },
+	] }] }] });
+	const database = new SQL.Database(bytes);
+	try {
+		const before = database.export();
+		const recovered = recoverAudacityProjectDatabase(database);
+		assert.ok(recovered.compatibilityReport.items.some(item => item.code === 'RECOVERY_CLIP_OMITTED' && /Ambiguous implicit/u.test(item.message)));
+		assert.ok(!recovered.compatibilityReport.items.some(item => item.code === 'RECOVERED_AUDIO_SILENCE'));
+		assert.deepEqual(database.export(), before);
+	} finally { database.close(); }
+});
+
+test('one frame per unavailable reference can prove the position of a readable middle block', async () => {
+	const bytes = await createAup3Fixture({ SQL, tracks: [{ clips: [{ blocks: [
+		{ id: 1, samples: [0.25], omitStart: true }, { id: 2, samples: [0.5], missing: true, omitStart: true },
+		{ id: 3, samples: [0.125], omitStart: true }, { id: 4, samples: [-0.25], missing: true, omitStart: true },
+		{ id: 5, samples: [-0.125], omitStart: true },
+	] }] }] });
+	const database = new SQL.Database(bytes);
+	try {
+		const recovered = recoverAudacityProjectDatabase(database);
+		const decoded = await decodeAudacityProjectTree(recovered.document.root, () => assert.fail('planning reads no PCM'), { planAudio: true });
+		assert.deepEqual(await samples(database, recovered, decoded.sources[0] as Aup4ImportSourcePlan), [0.25, 0, 0.125, 0, -0.125]);
+		assert.deepEqual(recovered.compatibilityReport.items.filter(item => item.code === 'RECOVERED_AUDIO_SILENCE').map(item => item.data.startFrame), [1, 3]);
+		assert.equal(inspectAudacityRecovery(database).canRepair, false);
+	} finally { database.close(); }
+});
+
+test('aggregate recovery does not count existing authored silence as newly lost audio', async () => {
+	const bytes = await createAup3Fixture({ SQL, tracks: [{ clips: [{ blocks: [
+		{ id: 1, samples: [0.25] }, { id: 2, samples: [0.5], missing: true },
+		{ id: -2, omitStart: true }, { id: 3, samples: [-0.25, 0.25], missing: true, omitStart: true },
+		{ id: 4, samples: [-0.125] },
+	] }] }] });
+	const database = new SQL.Database(bytes);
+	try {
+		const recovered = recoverAudacityProjectDatabase(database);
+		const decoded = await decodeAudacityProjectTree(recovered.document.root, () => assert.fail('planning reads no PCM'), { planAudio: true });
+		assert.deepEqual(await samples(database, recovered, decoded.sources[0] as Aup4ImportSourcePlan), [0.25, 0, 0, 0, 0, 0, -0.125]);
+		const loss = recovered.compatibilityReport.items.find(item => item.code === 'RECOVERED_AUDIO_SILENCE');
+		assert.deepEqual([loss?.data.blockIds, loss?.data.originalFrames, loss?.data.silentFrames], [[2, 3], 5, 3]);
 	} finally { database.close(); }
 });
 

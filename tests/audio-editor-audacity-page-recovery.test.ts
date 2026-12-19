@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { recoverAudacityProjectWithPages } from '../src/common/editor/audacity-project-page-recovery.ts';
+import { recoverAudacityProjectDatabase } from '../src/common/editor/audacity-project-recovery.ts';
 import { decodeAudacityProjectTree } from '../src/common/editor/aup4-conversion.js';
 import { upgradeAudacityProjectDatabase } from '../src/common/editor/aup4-database.js';
 import { streamAup4SourceAudio } from '../src/common/editor/aup4-import-audio.ts';
@@ -34,6 +35,42 @@ test('normal Audacity recovery salvages broken overflow prefixes and streams exa
 		assert.equal(loss?.data.silentFrames, 8192 - firstSilent);
 		assert.ok(recovered.validation.compatibilityReport.items.some(item => item.code === 'RECOVERED_SQLITE_PAGE_AUDIO'));
 		assert.deepEqual(damaged, before);
+	} finally { database.close(); }
+});
+
+test('raw-page recovery restores readable audio inside an originally grouped loss with a verified extent', async () => {
+	const damaged = await createAudacityDamagedOverflowFixture('after');
+	const before = damaged.slice();
+	const database = new SQL.Database(damaged);
+	try {
+		const preliminary = recoverAudacityProjectDatabase(database);
+		const missing = preliminary.compatibilityReport.items.find(item => item.code === 'RECOVERED_AUDIO_SILENCE');
+		assert.deepEqual([missing?.data.blockIds, missing?.data.silentFrames], [[1, 2], 8195]);
+		const recovered = await recoverAudacityProjectWithPages(database, new Blob([damaged]));
+		const decoded = await decodeAudacityProjectTree(recovered.validation.document.root,
+			() => assert.fail('planning must not read PCM'), { planAudio: true, recover: true });
+		assert.equal(decoded.project.clips[0]?.durationFrames, 8195);
+		const plan = decoded.sources[0]!;
+		assert.ok('channelPlans' in plan);
+		assert.deepEqual(plan.channelPlans[0]?.blocks.map(({ blockId, start, frameCount }) => [blockId, start, frameCount]), [[1, 0, 8192], [-3, 8192, 3]]);
+		const samples: number[] = [];
+		for await (const channels of streamAup4SourceAudio(plan, recovered.readSamples)) samples.push(...channels[0]!);
+		const firstSilent = samples.indexOf(0);
+		assert.ok(firstSilent > 0 && firstSilent < 8192);
+		assert.deepEqual(samples.slice(0, firstSilent), Array.from({ length: firstSilent }, (_, index) => index % 2 ? -0.5 : 0.25));
+		assert.deepEqual(samples.slice(firstSilent), new Array(8195 - firstSilent).fill(0));
+		assert.ok(recovered.validation.compatibilityReport.items.some(item => item.code === 'RECOVERED_SQLITE_PAGE_AUDIO'));
+		assert.deepEqual(damaged, before);
+	} finally { database.close(); }
+});
+
+test('raw-page recovery reports an unplaceable readable middle block without claiming it was recovered into the edit', async () => {
+	const damaged = await createAudacityDamagedOverflowFixture('around');
+	const database = new SQL.Database(damaged);
+	try {
+		const recovered = await recoverAudacityProjectWithPages(database, new Blob([damaged]));
+		assert.ok(recovered.validation.compatibilityReport.items.some(item => item.code === 'RECOVERY_CLIP_OMITTED' && /Readable audio between unavailable blocks/u.test(item.message)));
+		assert.ok(!recovered.validation.compatibilityReport.items.some(item => item.code === 'RECOVERED_SQLITE_PAGE_AUDIO'));
 	} finally { database.close(); }
 });
 

@@ -8,12 +8,16 @@ import { DatabaseSync } from 'node:sqlite';
 import { createAup3Fixture } from '../aup3-fixture.js';
 
 /** Damage a real SQLite overflow link without changing its readable payload prefix. */
-export async function createAudacityDamagedOverflowFixture(): Promise<Uint8Array<ArrayBuffer>> {
+export async function createAudacityDamagedOverflowFixture(missingBlocks?: 'after' | 'around'): Promise<Uint8Array<ArrayBuffer>> {
 	const directory = mkdtempSync(join(tmpdir(), 'scape-page-recovery-'));
 	try {
 		const source = join(directory, 'damaged.aup3');
+		const samples = Array.from({ length: 8192 }, (_, index) => index % 2 ? -0.5 : 0.25);
+		const before = missingBlocks === 'around' ? [{ id: 3, samples: [0.25], missing: true }] : [];
+		const blocks = [...before, { id: 1, samples, omitStart: before.length > 0 },
+			{ id: 2, samples: [0.25, 0.5, 0.75], missing: true, omitStart: true }];
 		writeFileSync(source, await createAup3Fixture({ tracks: [{ name: 'Damaged music', clips: [{ offset: 2,
-			samples: Array.from({ length: 8192 }, (_, index) => index % 2 ? -0.5 : 0.25),
+			...(missingBlocks ? { blocks } : { samples }),
 		}] }] }));
 		const native = new DatabaseSync(source);
 		let overflow;

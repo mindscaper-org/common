@@ -12,12 +12,19 @@ interface BlockSpan {
 	readonly blockId: number;
 	readonly start: number;
 	readonly samples: number;
+	readonly aggregate?: {
+		readonly removedBlocks: readonly AudacityRecoveryNode[];
+		readonly blockIds: readonly number[];
+		readonly silentFrames: number;
+	};
 }
+interface BlockReference { readonly block: AudacityRecoveryNode; readonly blockId: number; readonly start: number | null }
 const attribute = audacityXmlAttribute as (node: AudacityRecoveryNode, name: string, fallback?: unknown) => unknown;
 
 /** Reconstruct spans without changing authored XML attributes or their byte offsets. */
 export function resolveAudacityRecoverySpans(
 	blocks: readonly AudacityRecoveryNode[], length: number, storedSamples: (id: number) => number | undefined,
+	editingBlockUnavailable?: (id: number) => boolean,
 ): BlockSpan[] {
 	const references = blocks.map(block => {
 		const blockId = Number(attribute(block, 'blockid', 0));
@@ -44,32 +51,63 @@ export function resolveAudacityRecoverySpans(
 			regionIndex = index;
 			continue;
 		}
-		// Authored starts and the sequence end bound each region. Only a
-		// single unknown block length can be derived from its remaining frames.
+		// Native inspection needs an exact duration for each original reference.
+		// An editing copy can replace a wholly unavailable interval as a unit.
 		const counts: Array<number | undefined> = [];
-		let remaining = boundary - position, unknownLength = false;
+		const unknown: number[] = [];
+		let remaining = boundary - position;
 		for (let blockIndex = regionIndex; blockIndex < index; blockIndex++) {
 			const { block, blockId } = references[blockIndex]!;
 			const declared = attribute(block, 'length', null);
 			const samples = declared !== null ? Number(declared)
 				: blockId < 0 ? -blockId : blockId > 0 ? storedSamples(blockId) : undefined;
 			if (samples === undefined) {
-				if (unknownLength) throw new Error('Ambiguous implicit Audacity block positions.');
-				unknownLength = true;
+				if (unknown.length && !editingBlockUnavailable) throw new Error('Ambiguous implicit Audacity block positions.');
+				unknown.push(blockIndex - regionIndex);
 			} else {
 				if (!Number.isSafeInteger(samples) || samples < 1) throw new Error('Invalid Audacity block length.');
 				remaining -= samples;
 			}
 			counts.push(samples);
 		}
-		if (unknownLength ? remaining <= 0 : remaining !== 0) throw new Error('Audacity block lengths do not match their sequence positions.');
-		for (const [offset, samples] of counts.entries()) {
+		if (remaining < unknown.length || !unknown.length && remaining !== 0) throw new Error('Audacity block lengths do not match their sequence positions.');
+		const firstUnknown = unknown[0]!, lastUnknown = unknown.at(-1)!;
+		const aggregate = unknown.length > 1 && editingBlockUnavailable
+			? resolveUnavailableRun(references.slice(regionIndex + firstUnknown, regionIndex + lastUnknown + 1),
+				counts.slice(firstUnknown, lastUnknown + 1), remaining, editingBlockUnavailable) : undefined;
+		if (!aggregate && unknown.length > 1 && remaining !== unknown.length) {
+			throw new Error('Ambiguous implicit Audacity block positions. Readable audio between unavailable blocks could not be placed.');
+		}
+		for (let offset = 0; offset < counts.length; offset++) {
 			const { block, blockId } = references[regionIndex + offset]!;
-			const span = samples ?? remaining;
+			if (aggregate && offset === firstUnknown) {
+				spans.push({ block, blockId: -aggregate.samples, start: position, samples: aggregate.samples, aggregate: aggregate.details });
+				position += aggregate.samples;
+				offset = lastUnknown;
+				continue;
+			}
+			// With more than one unknown, an exact lower bound assigns one frame to each.
+			const span = counts[offset] ?? (unknown.length > 1 ? 1 : remaining);
 			spans.push({ block, blockId, start: position, samples: span });
 			position += span;
 		}
 		regionIndex = index;
 	}
 	return spans;
+}
+
+function resolveUnavailableRun(references: readonly BlockReference[], counts: readonly (number | undefined)[],
+	remaining: number, isUnavailable: (blockId: number) => boolean,
+): Readonly<{ samples: number; details: NonNullable<BlockSpan['aggregate']> }> | undefined {
+	const blockIds: number[] = [], removedBlocks: AudacityRecoveryNode[] = [];
+	let samples = remaining, authoredSilence = 0;
+	for (const [index, { block, blockId }] of references.entries()) {
+		if (blockId > 0 && !isUnavailable(blockId)) return undefined;
+		if (index) removedBlocks.push(block);
+		const count = counts[index] ?? 0;
+		samples += count;
+		if (blockId < 0 && count === -blockId) authoredSilence += count;
+		else blockIds.push(blockId);
+	}
+	return { samples, details: { blockIds, removedBlocks, silentFrames: samples - authoredSilence } };
 }

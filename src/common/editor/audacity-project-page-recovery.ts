@@ -26,7 +26,7 @@ export async function recoverAudacityProjectWithPages(database: unknown, file: R
 	context.checkCancelled();
 	let validation = recoverAudacityProjectDatabase(database);
 	const damaged = new Set(validation.compatibilityReport.items.filter(item => item.code === 'RECOVERED_AUDIO_SILENCE')
-		.map(item => Number(item.data.blockId)).filter(id => id > 0));
+		.flatMap(({ data }) => Array.isArray(data.blockIds) ? data.blockIds : [data.blockId]).map(Number).filter(id => id > 0));
 	const pages = new Map<number, PageBlock>();
 	let raw: Awaited<ReturnType<typeof createAudacitySqlitePageReader>> | undefined;
 	let cached: { blockId: number; block: AudacityPageSamples } | undefined;
@@ -67,9 +67,10 @@ export async function recoverAudacityProjectWithPages(database: unknown, file: R
 		const inventories = new Map(validation.audio);
 		for (const [id, page] of pages) inventories.set(id, page.inventory);
 		validation = recoverAudacityProjectDatabase(database, inventories);
-		addAup4CompatibilityItem(validation.compatibilityReport, { code: 'RECOVERED_SQLITE_PAGE_AUDIO', severity: 'warning', disposition: 'converted',
-			scope: { kind: 'project' }, data: { blocks: pages.size },
-			message: `Readable audio prefixes in ${String(pages.size)} damaged SQLite blocks were recovered from live database pages. Unreadable tails remain silence; the original file is unchanged.` });
+		const blocks = validation.recovery.usedPageBlocks;
+		if (blocks) addAup4CompatibilityItem(validation.compatibilityReport, { code: 'RECOVERED_SQLITE_PAGE_AUDIO', severity: 'warning', disposition: 'converted',
+			scope: { kind: 'project' }, data: { blocks },
+			message: `Readable audio prefixes in ${String(blocks)} damaged SQLite blocks were recovered from live database pages. Unreadable tails remain silence; the original file is unchanged.` });
 	}
 	context.checkCancelled();
 	return { validation, readSamples };
@@ -101,6 +102,6 @@ function inspectPageBlock(blockId: number, block: AudacityPageSamples): Recovere
 		const view = new DataView(block.samples.buffer, block.samples.byteOffset, block.readableBytes);
 		for (let offset = 0; offset < block.readableBytes; offset += 4) if (!Number.isFinite(view.getFloat32(offset, true))) nonFiniteSamples++;
 	}
-	return { blockId, sampleFormat: block.sampleFormat, byteLength: block.samples.byteLength, usableFrames, nonFiniteSamples,
+	return { blockId, sampleFormat: block.sampleFormat, byteLength: block.samples.byteLength, usableFrames, nonFiniteSamples, verifiedPageExtent: true,
 		unreadableRanges: prefix < usableFrames ? [{ start: prefix, end: usableFrames }] : [] };
 }

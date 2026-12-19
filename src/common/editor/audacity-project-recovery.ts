@@ -108,16 +108,21 @@ function recoverDocument(database: unknown,
 	const document = sanitized.document;
 	const root = document.root as XmlNode;
 	const audio = new Map<number, RecoveredAudacityBlock>();
+	const unavailable = new Set<number>();
 	const readBlock = (blockId: number): RecoveredAudacityBlock | undefined => {
-		if (blockId <= 0) return undefined;
+		if (blockId <= 0 || unavailable.has(blockId)) return undefined;
 		const block = audio.get(blockId) ?? overrides.get(blockId) ?? inspectRecoverableAudacityBlock(database, blockId) ?? undefined;
 		if (block) audio.set(blockId, block);
+		else unavailable.add(blockId);
 		return block;
 	};
-	const storedSamples = (blockId: number): number | undefined => {
-		if (context.sqliteIssue) return undefined;
+	const fullyUnavailable = (blockId: number): boolean => {
 		const block = readBlock(blockId);
-		if (!block || block.byteLength % (block.sampleFormat >>> 16)) return undefined;
+		return !block || block.nonFiniteSamples + block.unreadableRanges.reduce((total, range) => total + range.end - range.start, 0) >= block.usableFrames;
+	};
+	const storedSamples = (blockId: number): number | undefined => {
+		const block = context.sqliteIssue ? overrides.get(blockId) : readBlock(blockId);
+		if (!block || context.sqliteIssue && !block.verifiedPageExtent || block.byteLength % (block.sampleFormat >>> 16)) return undefined;
 		return block.usableFrames || undefined;
 	};
 	const report = createAup4CompatibilityReport('open', { discardedCloudMetadata: sanitized.report }) as {
@@ -136,29 +141,46 @@ function recoverDocument(database: unknown,
 	if (sanitized.report.discardedEntries) add({ code: 'EXCLUDED_CLOUD_METADATA', severity: 'warning', disposition: 'omitted', scope: { kind: 'project' },
 		data: { discardedEntries: sanitized.report.discardedEntries }, message: 'Cloud and account metadata was excluded from the recovered editing copy.' });
 	let references = 0;
+	const usedPageBlocks = new Set<number>();
 	for (const [trackIndex, track] of children(root, 'wavetrack').entries()) {
 		for (const [clipIndex, clip] of children(track, 'waveclip').entries()) {
 			try {
+				const losses: RecoveryItem[] = [];
+				const clipPageBlocks = new Set<number>();
+				const scope = { kind: 'clip', trackIndex, clipIndex, name: String(attribute(track, 'name', 'Audio')) };
+				const sampleRate = Number(attribute(track, 'rate', 0));
 				for (const sequence of children(clip, 'sequence')) {
 					const blocks = children(sequence, 'waveblock');
 					references += blocks.length;
 					if (references > 1_000_000) throw new Aup4Error('Too many Audacity recovery block references.', 'REFERENCE_LIMIT');
-					const spans = resolveAudacityRecoverySpans(blocks, Number(attribute(sequence, 'numsamples', 0)), storedSamples);
-					for (const { block, blockId, start, samples: count } of spans) {
+					const spans = resolveAudacityRecoverySpans(blocks, Number(attribute(sequence, 'numsamples', 0)), storedSamples, fullyUnavailable);
+					const removedBlocks = new Set<XmlNode>();
+					for (const { block, blockId, start, samples: count, aggregate } of spans) {
 						if (attribute(block, 'start', null) === null) setAttribute(block, 'start', start);
 						setAttribute(block, 'length', count);
+						if (aggregate) {
+							setAttribute(block, 'blockid', blockId);
+							for (const removed of aggregate.removedBlocks) removedBlocks.add(removed);
+							losses.push({ code: 'RECOVERED_AUDIO_SILENCE', severity: 'warning', disposition: 'converted', scope,
+								data: { blockIds: aggregate.blockIds, startFrame: start, originalFrames: count, silentFrames: aggregate.silentFrames, sampleRate },
+								message: `${String(aggregate.silentFrames)} unavailable audio samples were replaced with silence across blocks whose individual lengths could not be verified. Clip placement and duration were preserved.` });
+							continue;
+						}
 						if (blockId === -count) continue;
 						const recovered = readBlock(blockId);
+						if (recovered?.verifiedPageExtent) clipPageBlocks.add(blockId);
 						const missingFrames = recovered ? Math.max(0, count - recovered.usableFrames)
 							+ recovered.unreadableRanges.reduce((sum, range) => sum + Math.max(0, Math.min(count, range.end) - range.start), 0)
 							+ recovered.nonFiniteSamples : count;
 						if (!recovered || recovered.usableFrames === 0) setAttribute(block, 'blockid', -count);
-						if (missingFrames) add({ code: 'RECOVERED_AUDIO_SILENCE', severity: 'warning', disposition: 'converted',
-							scope: { kind: 'clip', trackIndex, clipIndex, name: String(attribute(track, 'name', 'Audio')) },
-							data: { blockId, startFrame: start, originalFrames: count, silentFrames: Math.min(count, missingFrames), sampleRate: Number(attribute(track, 'rate', 0)) },
+						if (missingFrames) losses.push({ code: 'RECOVERED_AUDIO_SILENCE', severity: 'warning', disposition: 'converted', scope,
+							data: { blockId, startFrame: start, originalFrames: count, silentFrames: Math.min(count, missingFrames), sampleRate },
 							message: `Audio block ${String(blockId)}: ${String(Math.min(count, missingFrames))} of ${String(count)} samples were replaced with silence. Clip placement and duration were preserved.` });
 					}
+					if (removedBlocks.size) sequence.content = sequence.content.filter(entry => !entry.node || !removedBlocks.has(entry.node));
 				}
+				for (const loss of losses) add(loss);
+				for (const id of clipPageBlocks) usedPageBlocks.add(id);
 			} catch (error: unknown) {
 				if (error instanceof Aup4Error && error.code === 'REFERENCE_LIMIT') throw error;
 				track.content = track.content.filter((entry) => entry.node !== clip);
@@ -173,7 +195,7 @@ function recoverDocument(database: unknown,
 	return { compatible: true, readOnly: false, applicationId: context.applicationId, userVersion: context.userVersion,
 		xmlVersion: summary.xmlVersion, source: selected.candidate.source, generation: selected.candidate.generation,
 		document, summary, schemaObjects: context.schemaObjects, references: null, audio,
-		compatibilityReport: report, recovery: { failures: context.failures, source: selected.candidate.source, generation: selected.candidate.generation },
+		compatibilityReport: report, recovery: { failures: context.failures, source: selected.candidate.source, generation: selected.candidate.generation, usedPageBlocks: usedPageBlocks.size },
 		issues: report.items.map((item) => ({ code: item.code, level: 'warning', message: item.message })) };
 }
 
