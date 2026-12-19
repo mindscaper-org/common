@@ -50,19 +50,17 @@ test('held MIDI note placement follows source time after a wheel pan', async ({ 
 	const panel = editor.getByLabel('Piano roll (beta)', { exact: true });
 	const grid = panel.locator('.kw-audio-editor__piano-roll-notes > [tabindex="0"]');
 	const position = { x: 150, y: 100 };
-	await grid.hover({ position });
 	const bounds = await grid.boundingBox(); if (!bounds) throw new Error('Piano-roll grid is not visible');
+	const clientX = bounds.x + position.x, clientY = bounds.y + position.y;
 	const preview = grid.locator('.note-rect[data-note-id="-1"]').locator('..');
-	await page.mouse.down();
+	// Keep the full gesture on the same input path when the runner is under load.
+	await grid.dispatchEvent('mousedown', { button: 0, buttons: 1, clientX, clientY });
 	await expect(preview).toHaveCSS('left', '150px');
-	// Send each queued event to the grid so headless Chromium delivers the full held gesture.
 	await grid.dispatchEvent('wheel', { deltaY: 50, shiftKey: true });
 	await expect(panel.locator('.note-rect[data-note-id="1"]')).toHaveCSS('left', '-50px');
-	const clientX = bounds.x + position.x + 25, clientY = bounds.y + position.y;
-	await grid.dispatchEvent('mousemove', { buttons: 1, clientX, clientY });
+	await grid.dispatchEvent('mousemove', { buttons: 1, clientX: clientX + 25, clientY });
 	await expect(preview).toHaveCSS('left', '175px');
-	await grid.dispatchEvent('mouseup', { button: 0, clientX, clientY });
-	await page.mouse.up();
+	await grid.dispatchEvent('mouseup', { button: 0, clientX: clientX + 25, clientY });
 	const fields = panel.getByRole('group', { name: 'Note editor', exact: true });
 	await expectMidiOptionCount(page, fields.getByRole('combobox', { name: 'Selected note', exact: true }), 3);
 	await expect(fields.getByRole('spinbutton', { name: 'Note start (seconds)', exact: true })).toHaveValue('2.25');
