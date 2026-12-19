@@ -175,6 +175,7 @@ export const DESKTOP_EXPECTED_RUNTIME_FILES = Object.freeze([
 	'src/common/editor/commands/mastering-sequence.js',
 	'src/common/editor/commands/protocol.js',
 	'src/common/editor/commands/protocol-values.js',
+	'src/common/editor/commands/take-graph-range-edit.js',
 	'src/common/editor/ear/layouts.js',
 	'src/common/editor/export-chapter-track.js',
 	'src/common/editor/export-embedded-chapter-encoding.js',
