@@ -8,7 +8,10 @@ export function soundcraftClipEnvelope(clip: Readonly<Record<string, unknown>>, 
 	let clamped = false;
 	const result = interchangeClipEnvelope(dawArray(clip.gain_env ?? []).map(value => {
 		const pair = dawArray(value); return { frame: dawInteger(pair[0], 'clip envelope frame'), value: dawNumber(pair[1], 0), interpolation: 'linear' as const };
-	}), dawInteger(clip.length, 'clip length', 1), value => 10 ** (value / 20), () => { clamped = true; });
+	}), dawInteger(clip.length, 'clip length', 1), value => 10 ** (value / 20), {
+		onClamped: () => { clamped = true; },
+		onCapacity: () => { issues.push(timelineImportIssue('soundcraft', 'envelope-capacity-omitted', 'A clip envelope exceeded the project point limit. Its audio cut and static gain are retained.')); },
+	});
 	if (clamped) issues.push(timelineImportIssue('soundcraft', 'envelope-gain-clamped', 'Clip envelope gain is limited to the clip gain range.', 'converted'));
 	return result;
 }

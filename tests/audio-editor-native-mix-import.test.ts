@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { parseTimelineInterchange } from '../src/common/editor/timeline-interchange-import.ts';
 import { buildTimelineInterchangeProject } from '../src/common/editor/timeline-interchange-project.ts';
-import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
+import { createSoundscaperProject, loadSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import type { SignatureMap } from '../src/common/editor/musical-grid.ts';
 import type { AudioTrackLeaf, AudioClipLeaf } from '../src/common/editor/project-media-types.ts';
 import type { AutomationLaneV21 } from '../src/common/editor/automation-lane-v21.ts';
 import { createFramescaperProject } from '../src/framescaper/editor-project.ts';
 import { evaluateAutomationLaneAtFrameV21 } from '../src/common/editor/automation-lane-v21.ts';
+import { parseScapeProjectDocument, serializeScapeProjectDocument } from '../src/common/editor/scape-project-document.ts';
 import { ardourSession, soundcraftSession } from './helpers/native-daw-import-fixtures.ts';
 
 function read(name: string, text: string, sampleRate?: number) {
@@ -95,6 +96,64 @@ test('Ardour retains readable fader automation when trim automation has no usabl
 	assert.ok(Math.abs(gain.points[1]!.value - .075) < 1e-8);
 	assert.ok(plan.report.items.some(item => item.code === 'ardour.automation-clock-unsupported'));
 	assert.ok(!plan.report.items.some(item => item.code === 'ardour.combined-gain-automation-omitted'));
+});
+
+function denseArdourEvents(repeat: number, count = 4200) {
+	return Array.from({ length: count }, (_, index) => `${index * 4} ${Math.floor(index / repeat) % 2 ? '.25' : '.75'}`).join('\n');
+}
+
+test('Ardour imports a dense held gain curve when redundant held points can be removed exactly', () => {
+	const list = `<Automation><AutomationList automation-id="gain" interpolation-style="Discrete" state="Play"><events>${denseArdourEvents(2)}</events></AutomationList></Automation>`;
+	const { project, plan } = read('Mix.ardour', ardourSession().replace('</Processor>', `${list}</Processor>`));
+	const lane = project.automationLanes[0]!;
+	assert.ok(lane.points.length <= 4096);
+	for (let frame = 0; frame < 16804; frame += 1) {
+		const heldPoint = Math.min(2099, Math.floor(frame / 8));
+		assert.equal(evaluateAutomationLaneAtFrameV21(lane, frame, { sampleRate: 48000 }), heldPoint % 2 ? .25 : .75);
+	}
+	assert.ok(!plan.report.items.some(item => item.code === 'ardour.automation-capacity-omitted'));
+});
+
+test('Ardour imports the remaining mix and preserves an irreducible bus curve in inactive project data', () => {
+	const list = `<Automation><AutomationList automation-id="gain" interpolation-style="Discrete" state="Play"><events>${denseArdourEvents(1)}</events></AutomationList></Automation>`;
+	const xml = ardourSession().replace('</Processor>', '<Automation><AutomationList state="Play"><events>0 .25\n48000 .5</events></AutomationList></Automation></Processor>')
+		.replace('</Routes>', `<Route id="21" name="Dense bus" default-type="audio"><Processor type="amp"><Controllable name="gaincontrol" value=".125"/>${list}</Processor></Route></Routes>`);
+	const { project, plan } = read('Mix.ardour', xml);
+	assert.equal(project.clips.length, 1);
+	const bus = project.mixer.groups.find(strip => strip.name === 'Dense bus')!;
+	assert.equal(bus.gain, .125);
+	assert.deepEqual(project.automationLanes.map(lane => lane.address), [{ kind: 'strip', strip: { kind: 'track', id: project.tracks[0]!.id }, parameterId: 'gain' }]);
+	const warning = plan.report.items.find(item => item.code === 'ardour.automation-capacity-omitted');
+	assert.equal(warning?.severity, 'warning');
+	assert.equal(warning?.data.retainedCurve, true);
+	const retained = project.opaqueExtensions['soundscaper.interchange-automation'] as { curves: { points: string }[] };
+	const retainedPoints = JSON.parse(retained.curves[0]!.points) as { frame: number; value: number; interpolation: string }[];
+	assert.equal(retainedPoints.length, 4200);
+	assert.deepEqual(retainedPoints.at(-1), { frame: 16796, value: .25, interpolation: 'hold' });
+	const reopened = loadSoundscaperProject(parseScapeProjectDocument(serializeScapeProjectDocument(project)));
+	assert.deepEqual(reopened.project.opaqueExtensions, project.opaqueExtensions);
+});
+
+test('a dense Ardour clip envelope uses the existing clip envelope representation', () => {
+	const envelope = `<Envelope><AutomationList interpolation-style="Discrete"><events>${denseArdourEvents(1)}</events></AutomationList></Envelope>`;
+	const { project } = read('Mix.ardour', ardourSession().replace('muted="0"/>', `muted="0">${envelope}</Region>`));
+	const points = (project.clips[0] as unknown as AudioClipLeaf).envelope;
+	assert.equal(points.length, 8400);
+	assert.deepEqual(points.slice(0, 4), [{ frame: 0, value: .75 }, { frame: 3, value: .75 }, { frame: 4, value: .25 }, { frame: 7, value: .25 }]);
+	assert.deepEqual(points.at(-1), { frame: 24000, value: .25 });
+	const reopened = loadSoundscaperProject(parseScapeProjectDocument(serializeScapeProjectDocument(project)));
+	assert.deepEqual((reopened.project as typeof project).clips[0]?.envelope, points);
+});
+
+test('Ardour preserves a cut when its envelope alone exceeds the project traversal budget', () => {
+	const envelope = `<Envelope><AutomationList interpolation-style="Discrete"><events>${denseArdourEvents(1, 17000)}</events></AutomationList></Envelope>`;
+	const xml = ardourSession().replace('length="24000"', 'length="80000"').replace('muted="0"/>', `muted="0">${envelope}</Region>`);
+	const { project, plan } = read('Mix.ardour', xml);
+	const clip = project.clips[0] as unknown as AudioClipLeaf;
+	assert.equal(clip.durationFrames, 80000);
+	assert.equal(clip.gain, .75);
+	assert.deepEqual(clip.envelope, []);
+	assert.ok(plan.report.items.some(item => item.code === 'ardour.envelope-capacity-omitted'));
 });
 
 test('Framescaper retains the same native mix graph and automation during product construction', () => {

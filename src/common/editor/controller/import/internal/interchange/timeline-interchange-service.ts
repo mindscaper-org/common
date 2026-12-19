@@ -106,19 +106,19 @@ export function createTimelineInterchangeService(runtime: NativeProjectServiceRu
 						return true;
 					}
 					const decoded = await stageTimelineInterchangeMedia(runtime, helpers, operation, { ...reference, name }, blob, persisted, finalizers);
-					if (decoded?.kind === 'channel-mismatch') {
+					if (!decoded) return false;
+					if (decoded.kind === 'channel-mismatch') {
 						if (!channelMismatches.has(reference.id)) channelMismatches.set(reference.id, decoded.availableChannelCount);
 						return false;
 					}
-					if (decoded?.kind === 'source') {
-						media.set(reference.id, decoded.source);
-						stagedSourceIds.set(reference.id, String(decoded.source.id));
-						channelMismatches.delete(reference.id);
-						midiSourceProblems.delete(reference.id);
-					}
+					media.set(reference.id, decoded.source);
+					stagedSourceIds.set(reference.id, String(decoded.source.id));
+					channelMismatches.delete(reference.id);
+					midiSourceProblems.delete(reference.id);
 					return true;
 				};
 				if (reference.blob && await consume(reference.blob)) continue;
+				if (reference.noAuthoredLocator) continue;
 				const embedded = bundle ? await bundle.readMedia(reference.path) : null;
 				if (embedded && await consume(embedded)) continue;
 				let selectedHandled = false;
@@ -140,7 +140,7 @@ export function createTimelineInterchangeService(runtime: NativeProjectServiceRu
 							if (resolved.status !== 'found') continue;
 							const descriptor = resolved.descriptor;
 							const handled = await readResolvedSessionMedia(runtime.fileService, descriptor, assertCurrent,
-								() => runtime.fileService.withReadDescriptors!([descriptor], { signal }, files => files[0] ? consume(files[0], descriptor.name) : true));
+								() => runtime.fileService.withReadDescriptors!([descriptor], { signal }, files => files[0] ? consume(files[0], descriptor.name) : false));
 							if (handled) return true;
 						}
 						return false;

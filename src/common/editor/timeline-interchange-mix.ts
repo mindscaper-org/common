@@ -3,15 +3,18 @@ import { createDefaultMixerGraphV21, defaultMixerChannelMapV21, normalizeMixerGr
 import { interchangeAutomationLane } from './interchange-automation.ts';
 import { canonicalParameterAddressKey, type ParameterAddress, type StripRef } from './parameter-address.ts';
 import { stripParameterDescriptor, effectParameterInventory } from './effect-parameter-descriptors.ts';
-import { normalizeAutomationLaneV21, type AutomationLaneV21 } from './automation-lane-v21.ts';
+import { AUTOMATION_LANE_MAXIMUM_CAPTURE_POINTS_V21, AUTOMATION_LANE_MAXIMUM_POINTS_V21, normalizeAutomationLaneV21, type AutomationLaneV21 } from './automation-lane-v21.ts';
+import { AutomationLaneCapacityError } from './automation-lane-thinning-v21.ts';
 import { scaleSampleFrame } from './timeline-time.ts';
-import { timelineImportIssue, type TimelineInterchangeDocument, type TimelineInterchangeStrip } from './timeline-interchange-types.ts';
+import { timelineImportIssue, type TimelineInterchangeAutomation, type TimelineInterchangeDocument, type TimelineInterchangeStrip } from './timeline-interchange-types.ts';
 import type { DeliveryReportItem } from './delivery-report.ts';
 
 /** Materialize native graph identities before resolving sends and automation addresses. */
 export function timelineInterchangeMix(document: TimelineInterchangeDocument, trackIds: ReadonlyMap<string, string>,
 	tracks: readonly Record<string, unknown>[], sampleRate: number, createId: (prefix: string) => string, trackWidths: ReadonlyMap<string, number> = new Map(), folderIds: ReadonlyMap<string, string> = new Map()) {
 	const issues: DeliveryReportItem[] = [], automationLanes: AutomationLaneV21[] = [];
+	const unadmittedCurves: { address: ParameterAddress; unit: NonNullable<TimelineInterchangeAutomation['unit']>; points: string }[] = [];
+	let retainedPoints = 0;
 	let clampedValues = 0;
 	const busIds = new Map((document.buses ?? []).map(bus => [bus.id, folderIds.get(bus.id) ?? createId('bus')]));
 	const groups: MixerStripV21[] = (document.buses ?? []).map(bus => ({
@@ -57,8 +60,23 @@ export function timelineInterchangeMix(document: TimelineInterchangeDocument, tr
 				: stripParameterDescriptor(address);
 			if (!descriptor?.automatable) { issues.push(timelineImportIssue(document.format, 'automation-target-unavailable', 'Automation for an unavailable effect parameter is retained in its opaque effect state.')); continue; }
 			const points = curve.points.map(point => ({ ...point, ...(parameter === 'mute' ? { interpolation: 'hold' as const } : {}), frame: scaleSampleFrame(point.frame, document.sampleRate, sampleRate, 'point') }));
-			const lane = interchangeAutomationLane(points, address, createId, value => bounded(curve.unit === 'decibel' ? 10 ** (value / 20)
-				: curve.unit === 'normalized' ? value * 2 - 1 : value, descriptor.minimum, descriptor.maximum));
+			let lane: AutomationLaneV21 | null;
+			try {
+				lane = interchangeAutomationLane(points, address, createId, value => bounded(curve.unit === 'decibel' ? 10 ** (value / 20)
+					: curve.unit === 'normalized' ? value * 2 - 1 : value, descriptor.minimum, descriptor.maximum));
+			} catch (error) {
+				if (!(error instanceof AutomationLaneCapacityError)) throw error;
+				const retainedCurve = curve.points.length <= AUTOMATION_LANE_MAXIMUM_CAPTURE_POINTS_V21 - retainedPoints;
+				if (retainedCurve) {
+					// Store source-clock points as inert text within the existing project structure budget.
+					unadmittedCurves.push({ address, unit: curve.unit ?? 'linear', points: JSON.stringify(curve.points) });
+					retainedPoints += curve.points.length;
+				}
+				issues.push(timelineImportIssue(document.format, 'automation-capacity-omitted',
+					'The automation curve could not fit the editable point limit. The control keeps its saved static setting.', 'omitted',
+					{ address, authoredPoints: curve.points.length, maximumPoints: AUTOMATION_LANE_MAXIMUM_POINTS_V21, retainedCurve }));
+				continue;
+			}
 			if (!lane) continue;
 			const admitted = normalizeAutomationLaneV21(lane, { descriptor });
 			const key = canonicalParameterAddressKey(address);
@@ -76,7 +94,9 @@ export function timelineInterchangeMix(document: TimelineInterchangeDocument, tr
 	if (automationLanes.length || groups.length || document.tracks.some(track => track.effects?.length)) issues.push(timelineImportIssue(document.format,
 		'mix-preserved', 'Supported mix routing, automation and effect records were imported. Foreign processors remain bypassed.', 'preserved',
 		{ automationLanes: automationLanes.length, buses: groups.length, sends: edges.filter(edge => edge.kind === 'send').length }));
-	return { mixer, automationLanes, issues };
+	return { mixer, automationLanes, issues, ...(unadmittedCurves.length ? {
+		unadmittedAutomation: { format: document.format, sampleRate: document.sampleRate, curves: unadmittedCurves },
+	} : {}) };
 
 	function bounded(value: number, minimum: number, maximum: number): number {
 		if (!Number.isFinite(value)) throw new RangeError('Imported mix controls must be finite.');

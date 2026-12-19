@@ -23,6 +23,8 @@ export interface AutomationLaneThinningOptionsV21 extends AutomationLaneNormaliz
 	readonly automationTolerance?: number;
 }
 
+export class AutomationLaneCapacityError extends RangeError {}
+
 interface IntervalCandidate {
 	readonly left: number;
 	readonly right: number;
@@ -49,7 +51,7 @@ export function thinAutomationLaneCaptureV21(
 	const metric = errorMetric(options);
 	const kept = protectedPointIndexes(capture);
 	if (kept.size > maximumPoints) {
-		throw new RangeError(
+		throw new AutomationLaneCapacityError(
 			`Automation capture has ${String(kept.size)} irreducible discontinuity or shape points above its cap.`,
 		);
 	}
@@ -59,7 +61,7 @@ export function thinAutomationLaneCaptureV21(
 		const selected = candidates[selectedOffset]!;
 		if (selected.error <= metric.tolerance) break;
 		if (kept.size >= maximumPoints) {
-			throw new RangeError(
+			throw new AutomationLaneCapacityError(
 				'Automation capture cannot meet its automation tolerance within the persisted point cap.',
 			);
 		}

@@ -38,7 +38,7 @@ export async function stageTimelineInterchangeMedia(runtime: NativeProjectServic
 			if (!runtime.prepareDawprojectAudio) return null;
 			try { prepared = await runtime.prepareDawprojectAudio(blob, reference.name, signal); }
 			catch (error) {
-				if (error instanceof RangeError || signal.aborted) throw error;
+				if (error instanceof RangeError || signal.aborted || (error instanceof Error && error.name === 'AbortError')) throw error;
 				assertCurrent(); return null;
 			}
 		}

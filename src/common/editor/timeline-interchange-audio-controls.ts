@@ -18,7 +18,10 @@ export function interchangeClipControls(clip: TimelineInterchangeClip, sampleRat
 		const frames = multiplyRationals(value, sampleRate);
 		return Math.min(duration, roundRational(frames.num, frames.den, 'point'));
 	};
-	const envelope = clip.envelope?.length ? interchangeClipEnvelope(clip.envelope.map(point => ({ frame: scaleSampleFrame(point.frame, sourceSampleRate, sampleRate, 'point'), value: point.value, interpolation: 'linear' as const })), duration) : undefined;
+	const envelope = clip.envelope?.length ? interchangeClipEnvelope(clip.envelope.map(point => ({ frame: scaleSampleFrame(point.frame, sourceSampleRate, sampleRate, 'point'), value: point.value, interpolation: 'linear' as const })), duration, undefined, {
+		onCapacity: () => { addDeliveryReportItem(draft, { code: `${format}.envelope-capacity-omitted`, disposition: 'omitted', severity: 'warning',
+			data: { clipId: clip.id }, message: 'A clip envelope exceeded the project point limit. Its audio cut and static gain are retained.' }); },
+	}) : undefined;
 	return { ...(envelope ? { envelope: envelope.filter(point => point.frame <= duration) } : {}), gain: clip.muted ? 0 : boundedGain(clip.gain ?? 1, 16, format, draft), fadeInFrames: fade(clip.fadeIn), fadeOutFrames: fade(clip.fadeOut) };
 }
 

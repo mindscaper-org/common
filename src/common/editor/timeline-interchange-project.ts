@@ -116,20 +116,25 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 				startTimecode: startTimecode ?? null, pixelAspectRatio: pixelAspectRatio ?? null,
 				...(pixelAspectRatio && width && height ? { codedWidth: width, codedHeight: height } : {}),
 			};
-			const missingRecord = item.missingSourceRecord ? { missingSourceRecord: true } : {};
+			const locatorState = { ...(item.missingSourceRecord ? { missingSourceRecord: true } : {}),
+				...(item.noAuthoredLocator ? { noAuthoredLocator: true } : {}) };
 			const availableChannelCount = options.channelMismatches?.get(item.id);
 			const mismatch = availableChannelCount === undefined ? {} : { availableChannelCount, requestedChannelIndices: item.channelIndices };
+			const unlocatedReason = availableChannelCount !== undefined ? 'The embedded audio lacks the channels required by the edit.'
+				: item.blob ? 'The embedded audio could not be imported.' : 'The session supplies no filename or path for the audio.';
 			source.opaqueExtensions = { 'soundscaper.interchange': { format: document.format, mediaId: item.id, path: item.path,
-				...(item.channelIndices ? { channelIndices: item.channelIndices } : {}), ...missingRecord, offline: true } };
+				...(item.channelIndices ? { channelIndices: item.channelIndices } : {}), ...locatorState, offline: true } };
 			addDeliveryReportItem(draft, { code: `${document.format}.media-missing`, disposition: 'missing',
-				severity: item.missingSourceRecord || availableChannelCount !== undefined || midiProblem ? 'warning' : 'error',
+				severity: item.missingSourceRecord || item.noAuthoredLocator || availableChannelCount !== undefined || midiProblem ? 'warning' : 'error',
 				scope: { kind: 'source', id: sourceId },
 				data: { mediaId: item.id, path: item.path, placeholderGeometry: item.kind === 'video' || item.missingSourceRecord === true,
-					...missingRecord, ...mismatch, ...(midiProblem ? { midiProblem } : {}) },
+					...locatorState, ...mismatch, ...(midiProblem ? { midiProblem } : {}) },
 				message: midiProblem
 					? `The MIDI source could not be imported. ${midiProblem} Affected cuts retain their timing offline.`
 					: item.missingSourceRecord
 					? 'The session refers to a missing source record. Its clips retain their timing and can be assigned a source in the editor.'
+					: item.noAuthoredLocator
+					? `${unlocatedReason} Its clips retain their timing and can be assigned a source in the editor.`
 					: availableChannelCount !== undefined
 					? 'The edit requires channels absent from the matched audio. Its clips retain their timing offline.'
 					: 'Referenced media is unavailable. The edit and an offline source reference are retained; source extent and placeholder geometry describe the imported edit rather than a media probe.' });
@@ -175,6 +180,7 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 	for (const issue of production.issues) addDeliveryReportItem(draft, issue);
 	const project: Record<string, unknown> = {
 		id: options.createStableId('project'), title, sampleRate, metadata: { title }, sources, clips, tracks,
+		...(production.unadmittedAutomation ? { opaqueExtensions: { 'soundscaper.interchange-automation': production.unadmittedAutomation } } : {}),
 		...(document.masterChannels === undefined ? {} : { masterChannels: document.masterChannels }),
 		master: { ...interchangeTrackControls({ ...document.master, id: 'master', name: 'Master', kind: 'audio', clips: [] }, document.format, draft), effects: document.master?.effects ?? [] },
 		...(tempoMap ? { tempoMap } : {}),

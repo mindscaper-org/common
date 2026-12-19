@@ -30,7 +30,10 @@ export function ardourRegionEnvelope(region: XmlElement, time: ArdourSessionTime
 	if (!list || ['0', 'no', 'false'].includes(region.attributes['envelope-active'] ?? envelope?.attributes.active ?? '')) return [];
 	if (!['Linear', 'Discrete', undefined].includes(list.attributes['interpolation-style'])) issues.push(timelineImportIssue('ardour', 'envelope-interpolation-converted', 'The region envelope retains its control points with linear interpolation.', 'converted'));
 	let clamped = false;
-	const result = interchangeClipEnvelope(ardourAutomationPoints(list, time, sampleRate, origin), durationFrames, value => value, () => { clamped = true; });
+	const result = interchangeClipEnvelope(ardourAutomationPoints(list, time, sampleRate, origin), durationFrames, value => value, {
+		onClamped: () => { clamped = true; },
+		onCapacity: () => { issues.push(timelineImportIssue('ardour', 'envelope-capacity-omitted', 'A region envelope exceeded the project point limit. Its audio cut and static gain are retained.')); },
+	});
 	if (clamped) issues.push(timelineImportIssue('ardour', 'envelope-gain-clamped', 'Region envelope gain is limited to the clip gain range.', 'converted'));
 	return result;
 }

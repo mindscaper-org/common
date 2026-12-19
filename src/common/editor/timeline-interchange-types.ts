@@ -77,6 +77,8 @@ export interface TimelineInterchangeMedia {
 	readonly blob?: Blob;
 	/** The edit references a missing source record, so there is no authored locator to resolve. */
 	readonly missingSourceRecord?: true;
+	/** The source record has no authored path or name for external lookup. Embedded media can still be read. */
+	readonly noAuthoredLocator?: true;
 	/** Original filenames retained when the interchange URL is a managed key. */
 	readonly aliases?: readonly string[];
 	/** Zero-based source channels materialized into a derived PCM source. */

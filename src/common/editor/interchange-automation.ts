@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
-import { normalizeAutomationLaneV21, type AutomationLaneV21 } from './automation-lane-v21.ts';
-import { thinAutomationLaneCaptureV21 } from './automation-lane-thinning-v21.ts';
+import { AUTOMATION_LANE_MAXIMUM_CAPTURE_POINTS_V21, AUTOMATION_LANE_MAXIMUM_POINTS_V21, normalizeAutomationLaneV21, type AutomationLaneV21 } from './automation-lane-v21.ts';
+import { AutomationLaneCapacityError, thinAutomationLaneCaptureV21 } from './automation-lane-thinning-v21.ts';
 import type { InterpolationShape } from './interpolation-curve.ts';
 import type { ParameterAddress } from './parameter-address.ts';
 
@@ -13,6 +13,20 @@ export interface InterchangeAutomationPoint {
 /** Convert units before admission, sampling nonlinear unit conversions to a bounded error. */
 export function interchangeAutomationLane(points: readonly InterchangeAutomationPoint[], address: ParameterAddress,
 	createId: (prefix: string) => string, convert: (value: number) => number = value => value): AutomationLaneV21 | null {
+	const projected = interchangeAutomationPoints(points, convert);
+	if (!projected.length) return null;
+	const output = projected.length <= AUTOMATION_LANE_MAXIMUM_POINTS_V21 ? projected : projected.filter((point, index) => {
+		const previous = projected[index - 1];
+		return index === projected.length - 1 || previous?.interpolation !== 'hold' || point.interpolation !== 'hold' || previous.value !== point.value;
+	});
+	const lane = { id: createId('automation'), address, timebase: 'absolute-samples',
+		points: output.map(point => ({ id: createId('point'), position: point.frame, value: point.value })),
+		segments: output.slice(0, -1).map((point): InterpolationShape => ({ kind: point.interpolation })) };
+	return output.length > AUTOMATION_LANE_MAXIMUM_POINTS_V21 ? thinAutomationLaneCaptureV21(lane, { automationTolerance: 1e-5 }) : normalizeAutomationLaneV21(lane);
+}
+
+export function interchangeAutomationPoints(points: readonly InterchangeAutomationPoint[],
+	convert: (value: number) => number): readonly InterchangeAutomationPoint[] {
 	const sorted = [...points].sort((a, b) => a.frame - b.frame);
 	const unique: InterchangeAutomationPoint[] = [];
 	for (const point of sorted) {
@@ -28,7 +42,6 @@ export function interchangeAutomationLane(points: readonly InterchangeAutomation
 			? previous.value + (next.value - previous.value) * -previous.frame / (next.frame - previous.frame) : previous.value;
 		visible.unshift({ frame: 0, value, interpolation: previous.interpolation });
 	}
-	if (!visible.length) return null;
 	const output: InterchangeAutomationPoint[] = [];
 	for (const [index, point] of visible.entries()) {
 		append(point.frame, convert(point.value), point.interpolation);
@@ -37,14 +50,11 @@ export function interchangeAutomationLane(points: readonly InterchangeAutomation
 		const valueAt = (frame: number) => convert(point.value + (next.value - point.value) * (frame - point.frame) / (next.frame - point.frame));
 		subdivide(point.frame, next.frame, convert(point.value), convert(next.value), valueAt);
 	}
-	const lane = { id: createId('automation'), address, timebase: 'absolute-samples',
-		points: output.map(point => ({ id: createId('point'), position: point.frame, value: point.value })),
-		segments: output.slice(0, -1).map((point): InterpolationShape => ({ kind: point.interpolation })) };
-	return output.length > 4096 ? thinAutomationLaneCaptureV21(lane, { automationTolerance: 1e-5 }) : normalizeAutomationLaneV21(lane);
+	return output;
 
 	function append(frame: number, value: number, interpolation: 'hold' | 'linear'): void {
 		if (!Number.isFinite(value)) throw new RangeError('Converted automation must be finite.');
-		if (output.length >= 100_000) throw new RangeError('Imported automation exceeds its point budget.');
+		if (output.length >= AUTOMATION_LANE_MAXIMUM_CAPTURE_POINTS_V21) throw new AutomationLaneCapacityError('Imported automation exceeds its point budget.');
 		output.push({ frame, value, interpolation });
 	}
 	function subdivide(a: number, b: number, av: number, bv: number, valueAt: (frame: number) => number): void {

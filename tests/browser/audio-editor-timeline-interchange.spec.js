@@ -6,11 +6,12 @@ import { createOtioExport } from '../../src/common/editor/otio-export.ts';
 import { encodeWav } from '../../src/common/editor/wav.js';
 import { createDeterministicAvFixture } from './fixtures/deterministic-av-media.js';
 import { pausedIntraVideoFile } from './fixtures/video-paused-preview-media.js';
+import { persistedProject } from './helpers/complex-editing-workflows.js';
 
-function fixtures() {
+function fixtures(storageKey = 'voice.wav') {
 	const { text } = createOtioExport({ sequenceRate: { num: 25, den: 1 }, project: {
 		id: 'timeline', title: 'Interchange voice', sampleRate: 48_000,
-		sources: [{ id: 'source', name: 'voice.wav', storageKey: 'voice.wav', kind: 'audio' }],
+		sources: [{ id: 'source', name: 'voice.wav', storageKey, kind: 'audio' }],
 		clips: [{ id: 'clip', kind: 'audio', sourceId: 'source', title: 'Phrase', timelineStartFrame: 24_000, durationFrames: 24_000, sourceStartFrame: 12_000 }],
 		tracks: [{ id: 'voice', type: 'audio', name: 'Dialogue', clipIds: ['clip'] }],
 	} });
@@ -27,6 +28,19 @@ test('a timeline and its media companion can be imported with a separate recordi
 	await expect(clipByName(editor, recording.name)).toHaveCount(1);
 	await expect(editor.getByRole('group', { name: /^Phrase clip,/u })).toHaveCount(1);
 	await expect(editor).toHaveAttribute('data-clip-count', '2');
+});
+
+test('File Import binds a valid OTIO alias when the exact companion is corrupt', async ({ page }) => {
+	const editor = await bootEditor(page, '/embed/en/', { defaultWorkspace: true });
+	const [timeline, alias] = fixtures('media/original.wav');
+	const corrupt = { name: 'original.wav', mimeType: 'audio/wav', buffer: Buffer.from('RIFF') };
+	await importFiles(editor, [timeline, corrupt, alias]);
+	await expect(editor.getByRole('tab', { name: 'Interchange voice', exact: true })).toHaveAttribute('aria-selected', 'true');
+	await expect(editor.getByRole('group', { name: /^Phrase clip,/u })).toBeVisible();
+	const projectId = await editor.getAttribute('data-project-id');
+	await expect.poll(async () => (await persistedProject(page, projectId)).sources).toMatchObject([
+		{ name: alias.name, channelCount: 1, frameCount: 48_000 },
+	]);
 });
 
 test('shared Import binds OTIO media, Export Other downloads embedded OMF, and shared Open restores it', async ({ page }) => {
