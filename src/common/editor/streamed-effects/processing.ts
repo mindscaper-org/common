@@ -72,6 +72,11 @@ export async function runStreamedSelectionProcessing(request: StreamedProcessing
 	if (written !== frameCount) throw new RangeError('Streamed output ended before the selection.');
 
 	async function* process(input: AsyncGenerator<Float32Array[]>, type: string, params: Readonly<Record<string, unknown>>, context?: Readonly<Record<string, unknown>> | null): AsyncGenerator<Float32Array[]> {
+		if (type === 'audacity-noise-reduction' && params.reductionDb === 0) {
+			if (params.output === 'residue') for await (const channels of input) yield channels.map(channel => new Float32Array(channel.length));
+			else yield* input;
+			return;
+		}
 		if (type === 'audacity-echo' && (Number(params.decay) === 0 || Math.floor(Number(params.delaySeconds) * sampleRate) >= frameCount)
 			|| type === 'tremolo' && params.depth === 0 || type === 'noise-gate' && params.rangeDb === 0) { yield* input; return; }
 		const processor = createStreamedKernel(type, params, sampleRate, channelCount, request.wasmModule, frameCount, context);

@@ -58,7 +58,7 @@ import {
 
 let defaultStaffPadRuntimePromise;
 const FFT_EFFECT_TYPES = new Set([
-	'audacity-filter-curve-eq', 'audacity-graphic-eq', 'audacity-noise-reduction', 'audacity-paulstretch',
+	'audacity-filter-curve-eq', 'audacity-graphic-eq', 'audacity-paulstretch',
 ]);
 
 export class AudacityStaffPadError extends Error {
@@ -131,7 +131,8 @@ export function applyAudacityEffect(type, channels, sampleRate, params = {}, con
 
 export async function applyAudacityEffectAsync(type, channels, sampleRate, params = {}, context = {}) {
 	const staffPad = isAudacityStaffPadEffect(type);
-	if (FFT_EFFECT_TYPES.has(type) || context?.spectralSelection) await initializePffft();
+	const needsNoiseAnalysis = type === 'audacity-noise-reduction' && normalizeAudacityEffectParams(type, params).reductionDb !== 0;
+	if (FFT_EFFECT_TYPES.has(type) || needsNoiseAnalysis || context?.spectralSelection) await initializePffft();
 	if (!staffPad) {
 		return applyAudacitySpectralContext(
 			channels,

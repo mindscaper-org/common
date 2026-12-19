@@ -148,13 +148,13 @@ export function captureAudacityNoiseProfile(channels, sampleRate, params = {}) {
 export function applyAudacityNoiseReduction(channels, sampleRate, params = {}, profile) {
 	validateChannels(channels, sampleRate);
 	const normalized = normalizeAudacityEffectParams('audacity-noise-reduction', params);
-	validateNoiseProfile(profile, sampleRate);
 	const attenuation = dbToLinear(-normalized.reductionDb);
 	if (attenuation === 1) {
 		return normalized.output === 'residue'
 			? channels.map((channel) => new Float32Array(channel.length))
 			: copyChannels(channels);
 	}
+	validateNoiseProfile(profile, sampleRate);
 
 	const window = periodicHann(NOISE_WINDOW_SIZE);
 	const normalization = noiseReductionNormalization(window);

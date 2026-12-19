@@ -120,7 +120,7 @@ export function createSelectionEffectPreviewService(runtime: SelectionEffectPrev
 			&& fullTargets.some((full: RuntimeValue) => (
 				full.startFrame < previewStartFrame || full.endFrame > previewEndFrame
 			));
-		if (definition.requiresNoiseProfile && !state.audacityNoiseProfile) throw createLocalizedError(Error, copy, 'noiseProfileMissing');
+		if (definition.requiresNoiseProfile && params.reductionDb !== 0 && !state.audacityNoiseProfile) throw createLocalizedError(Error, copy, 'noiseProfileMissing');
 		if (definition.requiresControlTrack && !state.audacityControlTrackId) throw createLocalizedError(Error, copy, 'autoDuckControlTrack');
 		const contextFrames = definition.preRollSeconds
 			? Math.ceil(definition.preRollSeconds * sampleRate)
