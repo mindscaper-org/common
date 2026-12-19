@@ -92,8 +92,10 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 		const authoredExtent = sourceExtent.get(item.id);
 		const midiProblem = midi.problems.get(item.id);
 		const audioEndsBeforeCuts = options.audioEndsBeforeCuts?.has(item.id) === true;
-		// Offline NHSX pool durations can be stale. The cut geometry still supplies a valid lower bound.
-		const keepAuthoredExtent = midiProblem || audioEndsBeforeCuts || (!info && document.format === 'hindenburg' && item.kind === 'audio');
+		// An offline pool duration can be stale. These profiles use the authored cuts as a lower bound.
+		const cachedOfflineExtent = !info && ((document.format === 'hindenburg' && item.kind === 'audio')
+			|| (document.format === 'soundcraft' && item.kind === 'video'));
+		const keepAuthoredExtent = midiProblem || audioEndsBeforeCuts || cachedOfflineExtent;
 		const extent = item.duration && (!keepAuthoredExtent || !authoredExtent || compareRationals(item.duration, authoredExtent) >= 0)
 			? item.duration : authoredExtent ?? { num: 1, den: 1 };
 		const sourceRate = Number(info?.sampleRate ?? item.sampleRate ?? sampleRate);
@@ -176,7 +178,12 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 			}
 		}
 		trackWidths.set(id, width);
-		const importedTrack = { id, type: track.kind, name: track.name, ...(track.hidden ? { hidden: true } : {}), ...(track.opaqueExtensions ? { opaqueExtensions: track.opaqueExtensions } : {}), effects: track.effects ?? [], ...(track.color ? { color: track.color } : {}), ...interchangeTrackControls(track, document.format, draft), clipIds };
+		const controls = track.kind === 'audio'
+			? { effects: track.effects ?? [], ...(track.color ? { color: track.color } : {}), ...interchangeTrackControls(track, document.format, draft) }
+			: { mute: Boolean(track.mute), solo: Boolean(track.solo) };
+		const importedTrack = { id, type: track.kind, name: track.name, clipIds, ...controls,
+			...(track.hidden ? { hidden: true } : {}),
+			...(track.opaqueExtensions ? { opaqueExtensions: track.opaqueExtensions } : {}) };
 		const channel = track.clips.flatMap(({ midi }) => midi ? midiScoreChannels(midi.notes, midi.interchange?.events) : [])[0] ?? 0;
 		tracks.push(track.midi ? withMidiTrackData({ ...importedTrack, height: 142 }, { version: 1, instrument: 'triangle', channel }) : importedTrack);
 		if (track.midi) addDeliveryReportItem(draft, { code: `${document.format}.midi-instrument-converted`, disposition: 'converted', severity: 'warning',

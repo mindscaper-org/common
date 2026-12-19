@@ -7,6 +7,7 @@ import { encodeWav } from '../../src/common/editor/wav.js';
 import { createDeterministicAvFixture } from './fixtures/deterministic-av-media.js';
 import { pausedIntraVideoFile } from './fixtures/video-paused-preview-media.js';
 import { persistedProject } from './helpers/complex-editing-workflows.js';
+import { editorDatabaseName } from './helpers/editor-databases.js';
 
 function fixtures(storageKey = 'voice.wav') {
 	const { text } = createOtioExport({ sequenceRate: { num: 25, den: 1 }, project: {
@@ -94,6 +95,27 @@ test('Framescaper binds selected OTIO camera media through its exact source cloc
 	expect(otio.tracks.children[0].children[0].media_reference.metadata['media.kw.soundscaper'].sourceName).toBe('camera.webm');
 	await download.delete();
 });
+
+for (const [product, path] of [['soundscaper', '/embed/en/'], ['framescaper', '/framescaper/embed/en/']]) {
+	test(`${product} imports a SoundCraft picture cut with measured companion timing`, async ({ page }) => {
+		const editor = await bootEditor(page, path, { defaultWorkspace: true });
+		const session = {
+			format_version: 1, name: 'Camera edit', sample_rate: 48_000, frame_rate: 'Fps25', sources: [],
+			videos: [{ id: 1, name: 'Camera', path: 'camera.mp4', width: 64, height: 64, frame_rate: 25, duration: 1 }],
+			tracks: [{ id: 2, name: 'Picture', kind: 'Video', active_playlist: 0,
+				playlists: [{ name: 'Active', clips: [{ id: 3, name: 'Camera cut', start: 48_000, length: 3840,
+					content: { Video: { source: 1, offset: 1920 } } }] }] }],
+		};
+		await importFiles(editor, [{ name: 'Camera.scraft', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(session)) },
+			{ ...pausedIntraVideoFile, name: 'camera.mp4' }]);
+		await expect(editor.getByRole('group', { name: 'Video clip: Camera cut', exact: true })).toBeVisible();
+		const projectId = await editor.getAttribute('data-project-id');
+		await expect.poll(() => persistedProject(page, projectId, editorDatabaseName(product))).toMatchObject({
+			clips: [{ kind: 'video', sequenceStartFrame: 25, sequenceFrameCount: 2, sourceInFrame: 1, sourceFrameCount: 2 }],
+			sources: [{ kind: 'video', name: 'camera.mp4', sourceFrameCount: 4, timingDecision: { mode: 'exact' } }],
+		});
+	});
+}
 
 const timeRange = (value, duration) => ({ start_time: { value, rate: 25 }, duration: { value: duration, rate: 25 } });
 const cameraCut = (name, path, sourceStart = 0, mediaStart = 0) => ({ OTIO_SCHEMA: 'Clip.1', name,
