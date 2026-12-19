@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
 import test from 'node:test';
+import { resampleChannelsWindowedSinc } from '../src/common/editor/controller/source/source-audio.ts';
 import { PARAMETRIC_EQ_SPECTRUM_FFT_SIZE } from '../src/common/editor/engine/effect-spectrum.ts';
 import { normalizeParametricEqParams } from '../src/common/editor/parametric-eq/parameters.js';
 import { encodeWav } from '../src/common/editor/wav.js';
@@ -82,7 +83,6 @@ for (const rate of [1000, 4000]) test(`live gain-only selection EQ previews a ${
 		controller.actions.effects.setSelectionParams({ bands: params.bands });
 		if (rate === 1000) {
 			assert.equal(controller.getSnapshot().effects.previewing, false);
-			await assert.rejects(controller.actions.effects.previewSelection({ type: 'eq', params }), { name: 'NotSupportedError' });
 		} else {
 			assert.equal(controller.getSnapshot().effects.previewing, true, 'the native buffer path still supports live band changes');
 			assert.ok(controller.actions.effects.auditionSelectionParametricEq(filter.id));
@@ -97,6 +97,96 @@ for (const rate of [1000, 4000]) test(`live gain-only selection EQ previews a ${
 		output.disconnect(merger);
 		merger.disconnect();
 		tap.disconnect();
+		await controller.dispose();
+		await render.dispose();
+	}
+});
+
+const activeFallbacks = [
+	{ nativeRate: 1_000, reason: 'browser clock floor' },
+	{ nativeRate: 16_000, reason: 'browser refusal at a supported EQ rate' },
+	{ nativeRate: 16_000, reason: 'missing live EQ port' },
+] as const;
+
+for (const { nativeRate, reason } of activeFallbacks) test(`active selection EQ previews native-rate PCM with ${reason}`, async context => {
+	const render = createNodeWebAudioEngineFactory(context);
+	const engine = render.createEngine();
+	const { controller, store } = await controllerSession(context, { engine, engineFactory: render.createEngine });
+	try {
+		const frequency = nativeRate * .48;
+		const channel = Float32Array.from({ length: 3 * nativeRate }, (_, frame) => .25 * Math.sin(2 * Math.PI * frequency * frame / nativeRate));
+		const file = new File([Uint8Array.from(encodeWav([channel], { sampleRate: nativeRate, float: true }))], 'Native-rate tone.wav', { type: 'audio/wav' });
+		await controller.actions.project.importFiles([file]);
+		const [clip] = controller.project?.clips ?? [];
+		const original = controller.project?.sources.find(source => source.id === clip?.sourceId);
+		assert.ok(clip?.kind === 'audio' && original?.kind === 'audio');
+		assert.equal(original.sampleRate, nativeRate);
+		const startFrame = nativeRate / 4, endFrame = 9 * nativeRate / 4;
+		controller.actions.effects.setSourceSelection({ clipId: clip.id, startFrame, endFrame });
+		const playback = await engine.getAudioContext({ resume: true });
+		assert.ok(playback instanceof AudioContext);
+		if (reason === 'browser clock floor') {
+			assert.throws(() => playback.createBuffer(1, 2000, nativeRate), { name: 'NotSupportedError' });
+		} else {
+			assert.equal(playback.createBuffer(1, 2000, nativeRate).sampleRate, nativeRate);
+			if (reason === 'missing live EQ port') Object.defineProperty(engine, 'createParametricEqPreview', { value: undefined });
+			else {
+				const createBuffer = playback.createBuffer.bind(playback);
+				context.mock.method(playback, 'createBuffer', (channels: number, frames: number, rate: number) => {
+					if (rate === nativeRate) throw new DOMException('This device refuses this buffer rate.', 'NotSupportedError');
+					return createBuffer(channels, frames, rate);
+				});
+			}
+		}
+		const expectedRate = reason === 'missing live EQ port' ? nativeRate : playback.sampleRate;
+		const played: AudioBufferSourceNode[] = [];
+		const createBufferSource = playback.createBufferSource.bind(playback);
+		context.mock.method(playback, 'createBufferSource', () => {
+			const node = createBufferSource();
+			played.push(node);
+			return node;
+		});
+		const params = normalizeParametricEqParams({ outputGain: 0,
+			bands: [{ ...filter, type: 'lowpass', frequency: nativeRate / 4, slope: 48 }] });
+		assert.equal(await controller.actions.effects.previewSelection({ type: 'eq', params }), true);
+		const initial = played.at(-1)?.buffer;
+		assert.ok(initial);
+		assert.equal(initial.sampleRate, expectedRate);
+		assert.equal(initial.duration, 2);
+		assert.equal(controller.getSnapshot().effects.previewing, true);
+		assert.equal(controller.actions.effects.auditionSelectionParametricEq(filter.id), false);
+		assert.equal(controller.actions.effects.readSelectionParametricEqSpectrum('output', new Float32Array(2048)), null);
+		controller.actions.effects.setSelectionParams(params);
+		assert.equal(controller.getSnapshot().effects.previewing, true, 'unchanged settings retain the playing buffer');
+		const revised = normalizeParametricEqParams({ ...params, bands: [{ ...params.bands[0], frequency: nativeRate * .35 }] });
+		controller.actions.effects.setSelectionParams(revised);
+		assert.equal(controller.getSnapshot().effects.previewing, false, 'a stale filtered buffer is retired');
+		assert.equal(await controller.actions.effects.previewSelection({ type: 'eq' }), true);
+		const audition = played.at(-1)?.buffer;
+		assert.ok(audition);
+		assert.equal(played.length, 2);
+		assert.equal(audition.duration, 2);
+		assert.equal(audition.sampleRate, expectedRate);
+		assert.equal(controller.project?.clips[0]?.sourceId, original.id);
+		assert.deepEqual((await store.readSourceChunk(original.storageKey, 0))?.channels[0], channel);
+
+		await controller.actions.effects.applySelection({ type: 'eq', params: revised });
+		const result = controller.project?.sources.find(source => source.id === controller.project?.clips[0]?.sourceId);
+		assert.ok(result?.kind === 'audio');
+		assert.notEqual(result.id, original.id);
+		assert.equal(result.sampleRate, nativeRate);
+		assert.equal(result.frameCount, original.frameCount);
+		const processed = (await store.readSourceChunk(result.storageKey, 0))?.channels[0];
+		assert.ok(processed);
+		assert.deepEqual(processed.subarray(0, startFrame), channel.subarray(0, startFrame));
+		assert.deepEqual(processed.subarray(endFrame), channel.subarray(endFrame));
+		const nativeSelection = processed.subarray(startFrame, endFrame);
+		const [expected] = expectedRate === nativeRate ? [nativeSelection]
+			: resampleChannelsWindowedSinc([nativeSelection], nativeRate, expectedRate, audition.length);
+		assert.deepEqual(audition.getChannelData(0), expected);
+		const energy = (pcm: Float32Array) => pcm.subarray(pcm.length / 4, pcm.length / 2).reduce((sum, value) => sum + value * value, 0);
+		assert.ok(energy(audition.getChannelData(0)) > 2 * energy(initial.getChannelData(0)), `a higher cutoff keeps more of the ${frequency} Hz tone`);
+	} finally {
 		await controller.dispose();
 		await render.dispose();
 	}

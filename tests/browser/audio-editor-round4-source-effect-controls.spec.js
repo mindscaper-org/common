@@ -64,14 +64,18 @@ test('Parametric EQ draws the active cut and flat response at a low source sampl
 	await expect(eq.getByRole('alert')).toHaveCount(0);
 });
 
-test('Source Editor previews gain-only Parametric EQ on a 1 kHz recording', async ({ page }) => {
+test('Source Editor previews gain and active Parametric EQ on a 1 kHz recording', async ({ page }) => {
 	await page.addInitScript(() => {
 		window.__sourceEqPreviewStarts = [];
 		const start = AudioBufferSourceNode.prototype.start;
 		AudioBufferSourceNode.prototype.start = function (...args) {
 			const result = start.apply(this, args);
-			if (this.buffer) window.__sourceEqPreviewStarts.push({ duration: this.buffer.duration,
-				bufferRate: this.buffer.sampleRate, playbackRate: this.context.sampleRate });
+			if (this.buffer?.duration === 6) {
+				const bufferRate = this.buffer.sampleRate;
+				const samples = this.buffer.getChannelData(0).subarray(bufferRate / 4, bufferRate / 2);
+				const energy = samples.reduce((sum, value) => sum + value * value, 0) / samples.length;
+				window.__sourceEqPreviewStarts.push({ bufferRate, playbackRate: this.context.sampleRate, energy });
+			}
 			return result;
 		};
 	});
@@ -89,13 +93,37 @@ test('Source Editor previews gain-only Parametric EQ on a 1 kHz recording', asyn
 	await commitInput(output, '-6');
 	const preview = dialog.getByRole('button', { name: 'Preview', exact: true });
 	const stop = dialog.getByRole('button', { name: 'Stop preview', exact: true });
+	const band = dialog.getByRole('region', { name: 'Selected band', exact: true });
+	const audition = band.getByRole('button', { name: 'Audition', exact: true });
+	await expect(audition).toBeDisabled();
 	await preview.click();
 	await expect(stop).toBeVisible();
-	await expect.poll(() => page.evaluate(() => window.__sourceEqPreviewStarts.some(({ duration, bufferRate, playbackRate }) => (
-		duration === 6 && bufferRate === playbackRate && playbackRate > 1_000
+	await expect.poll(() => page.evaluate(() => window.__sourceEqPreviewStarts.some(({ bufferRate, playbackRate }) => (
+		bufferRate === playbackRate && playbackRate > 1_000
 	)))).toBe(true);
+	await audition.click();
+	await expect(band.getByRole('button', { name: 'Stop audition', exact: true })).toBeVisible();
 	await commitInput(output, '0');
 	await expect(stop).toBeVisible();
 	await stop.click();
 	await expect(preview).toBeVisible();
+	await expect(audition).toBeDisabled();
+
+	await band.getByRole('combobox', { name: 'Type', exact: true }).selectOption('lowpass');
+	await band.getByRole('combobox', { name: 'Slope', exact: true }).selectOption('48');
+	const frequency = band.getByLabel('Frequency (Hz)', { exact: true });
+	await commitInput(frequency, '60');
+	await preview.click();
+	await expect(stop).toBeVisible();
+	await expect(audition).toBeDisabled();
+	const firstEnergy = await page.evaluate(() => window.__sourceEqPreviewStarts.at(-1)?.energy);
+	expect(firstEnergy).toBeGreaterThan(0);
+	await commitInput(frequency, '230');
+	await expect(preview).toBeVisible();
+	await preview.click();
+	await expect(stop).toBeVisible();
+	const revisedEnergy = await page.evaluate(() => window.__sourceEqPreviewStarts.at(-1)?.energy);
+	expect(revisedEnergy).toBeGreaterThan(firstEnergy * 5);
+	await expect(dialog.getByRole('alert')).toHaveCount(0);
+	await stop.click();
 });

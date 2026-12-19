@@ -353,7 +353,7 @@ export function SelectionEffectsDialog({ isOpen, controller, snapshot, copy, fil
 					readParametricEqSpectrum={selectionType === 'eq'
 						? controller.actions.effects.readSelectionParametricEqSpectrum
 						: undefined}
-					onParametricEqAudition={selectionType === 'eq'
+					onParametricEqAudition={selectionType === 'eq' && snapshot.effects?.canAuditionParametricEqPreview
 						? controller.actions.effects.auditionSelectionParametricEq
 						: undefined}
 					onChange={(changes) => changes.params && updateSelectionParams(changes.params)}

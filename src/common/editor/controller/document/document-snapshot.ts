@@ -415,6 +415,7 @@ export function createEditorDocumentSnapshot<Project extends SnapshotProject>(
 			canRepeatLast: Boolean(state.lastAudacityEffect),
 			lastSelectionType: lastSelectionEffectType(state.lastAudacityEffect),
 			previewing: Boolean(state.audacityPreviewSource),
+			canAuditionParametricEqPreview: typeof (state.audacityPreviewSource as { readonly audition?: unknown } | null)?.audition === 'function',
 			presets: publishStableValue(runtime.getEffectPresets(), PUBLISHED_LIBRARIES),
 		}),
 		macros: Object.freeze({

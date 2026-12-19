@@ -51,7 +51,8 @@ export function ParametricEqEditor({
 	);
 	const [draft, setDraft] = useState(normalized);
 	const [selectedId, setSelectedId] = useState(normalized.bands[0]?.id || null);
-	const [auditionedId, setAuditionedId] = useState(null);
+	const [activeAudition, setAuditionedId] = useState(null);
+	const auditionedId = onAudition ? activeAudition : null;
 	const [showInput, setShowInput] = useState(true);
 	const [showOutput, setShowOutput] = useState(true);
 	const [response, setResponse] = useState(null);
@@ -70,6 +71,9 @@ export function ParametricEqEditor({
 	});
 	auditionCallbackRef.current = onAudition;
 	cancelCallbackRef.current = onCancel;
+	useEffect(() => {
+		if (!onAudition) setAuditionedId(null);
+	}, [onAudition]);
 	const authoredEpoch = useParametricEqAuthoredState(normalized, { dragRef, outputGestureRef,
 		previewFrameRef, pendingPreviewRef, graphRef, setDraft, setSelectedId, onCancel, parameterAutomation });
 	useEffect(() => () => {
@@ -457,10 +461,9 @@ export function ParametricEqEditor({
 					{bandUsesQ(selectedBand.type) && <label><EditorControlLabel>Q</EditorControlLabel><ParametricEqNumericInput disabled={disabled} min={MIN_Q} max={MAX_Q} step="0.01" value={selectedBand.q} onCommit={(value) => setSelectedValue('q', value)} /></label>}
 					{bandUsesSlope(selectedBand.type) && <label><EditorControlLabel>{copy.eqSlope || 'Slope'}</EditorControlLabel><select disabled={disabled} value={selectedBand.slope} onChange={(event) => setSelectedValue('slope', event.currentTarget.value)}>{CUT_SLOPES.map((slope) => <option key={slope} value={slope}>{slope} dB/oct</option>)}</select></label>}
 					<label className="audio-editor-parametric-eq__check"><input disabled={disabled} type="checkbox" checked={selectedBand.enabled} onChange={(event) => setSelectedValue('enabled', event.currentTarget.checked)} /> <EditorControlLabel>{copy.eqBandEnabled || 'Band enabled'}</EditorControlLabel></label>
-					<Button variant="secondary" disabled={disabled} onClick={() => {
+					<Button variant="secondary" disabled={disabled || !onAudition} onClick={() => {
 						const next = auditionedId === selectedBand.id ? null : selectedBand.id;
-						setAuditionedId(next);
-						onAudition?.(next);
+						if (onAudition?.(next) !== false) setAuditionedId(next);
 					}}>{auditionedId === selectedBand.id ? (copy.eqStopAudition || 'Stop audition') : (copy.eqAudition || 'Audition')}</Button>
 				</section>
 			)}

@@ -222,6 +222,9 @@ test.describe('Parametric EQ graph interactions', () => {
 		await expect.poll(async () => Number(await frequency.inputValue())).toBe(frequencyBeforeCancel);
 		await expect.poll(async () => Number(await gain.inputValue())).toBe(gainBeforeCancel);
 
+		await expect(selectedBand.getByRole('button', { name: 'Audition', exact: true })).toBeDisabled();
+		await dialog.getByRole('button', { name: 'Preview', exact: true }).click();
+		await expect(stopPreview).toBeVisible();
 		await selectedBand.getByRole('button', { name: 'Audition', exact: true }).click();
 		await expect(selectedBand.getByRole('button', { name: 'Stop audition', exact: true })).toBeVisible();
 		await selectedBand.getByRole('button', { name: 'Stop audition', exact: true }).click();
@@ -229,6 +232,7 @@ test.describe('Parametric EQ graph interactions', () => {
 		await eq.getByRole('button', { name: 'Delete band', exact: true }).click();
 		await expect(handles).toHaveCount(4);
 		await expect(selectedBand.getByRole('button', { name: 'Audition', exact: true })).toBeVisible();
+		await stopPreview.click();
 
 		await eq.getByRole('button', { name: 'Add band', exact: true }).click();
 		await expect(handles).toHaveCount(5);
