@@ -41,7 +41,7 @@ export function ardourRegionEnvelope(region: XmlElement, time: ArdourSessionTime
 export function ardourMixStrip(route: XmlElement, root: XmlElement, time: ArdourSessionTime, sampleRate: number,
 	issues: TimelineInterchangeDocument['issues'][number][]): ArdourMixStrip {
 	const automation: TimelineInterchangeAutomation[] = [], effects: Readonly<Record<string, unknown>>[] = [], sends: NonNullable<TimelineInterchangeStrip['sends']>[number][] = [];
-	const routeId = route.attributes.id ?? childElement(route, 'IO')?.attributes.id ?? '';
+	const routeId = ardourRouteId(route) ?? '';
 	const routeInactive = ['0', 'no', 'false'].includes(route.attributes.active ?? childElement(route, 'IO')?.attributes.active ?? '');
 	const muteMaster = childElement(route, 'MuteMaster'), mutePoint = muteMaster?.attributes['mute-point'];
 	const nativeMute = control(route, 'mute', 0) !== 0 || flag(route.attributes.muted) || flag(muteMaster?.attributes.muted);
@@ -132,7 +132,7 @@ export function ardourMixStrip(route: XmlElement, root: XmlElement, time: Ardour
 	let output: string | null | undefined = outputs.length > 0 && connections.length === 0 ? null : undefined;
 	if (destinations.size === 1) {
 		const name = [...destinations][0]!, target = names.get(name);
-		if (target && !ardourRouteHasFlag(target, 'MasterOut')) output = target.attributes.id;
+		if (target && !ardourRouteHasFlag(target, 'MasterOut')) output = ardourRouteId(target);
 		else if (!target && !name.startsWith('system:')) issues.push(timelineImportIssue('ardour', 'output-routing-converted', 'An external output is routed to the main output.', 'converted'));
 	} else if (destinations.size > 1) issues.push(timelineImportIssue('ardour', 'output-fanout-converted', 'Several output destinations are replaced by main output.', 'converted'));
 	const strip = { gain: [...stripGains.values()].reduce((gain, factor) => gain * factor.gain, legacyGain),
@@ -143,6 +143,10 @@ export function ardourMixStrip(route: XmlElement, root: XmlElement, time: Ardour
 	if (mutePoint !== undefined && (nativeMute || muteAutomation.length)) issues.push(timelineImportIssue('ardour', 'mute-points-converted',
 		'The saved main and send mute points become destination gates; an independent main gate uses an auxiliary strip when needed.', 'converted'));
 	return projectArdourMuteRouting(strip, routeId, route.attributes.name ?? '', mutePoint, nativeMute, muteAutomation, routeInactive, ardourRouteHasFlag(route, 'MasterOut'));
+}
+
+function ardourRouteId(route: XmlElement): string | undefined {
+	return route.attributes.id ?? childElement(route, 'IO')?.attributes.id;
 }
 
 function flag(value: string | undefined): boolean { return ['1', 'yes', 'true'].includes(value ?? ''); }
