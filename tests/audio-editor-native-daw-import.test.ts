@@ -97,7 +97,8 @@ test('SoundCraft retains an empty track when its selected playlist is missing', 
 	const session = soundcraftSession();
 	session.tracks.push({ ...session.tracks[0]!, id: 21, name: 'Unavailable take', active_playlist: 9 });
 	const result = project('voice.scraft', JSON.stringify(session));
-	assert.deepEqual(result.project.tracks.map(track => [track.name, track.clipIds?.length]), [['Dialogue', 1], ['Unavailable take', 0]]);
+	assert.deepEqual(result.document.tracks.map(track => [track.name, track.clips.length]), [['Dialogue', 1], ['Unavailable take', 0]]);
+	assert.equal(result.project.clips.length, 1);
 	assert.ok(Math.abs(Number(result.project.tracks[1]!.gain) - 10 ** (-6 / 20)) < 1e-6);
 	assert.ok(result.plan.report.items.some(item => item.code === 'soundcraft.active-playlist-unavailable' && item.data.trackId === '21'));
 });
@@ -144,7 +145,8 @@ for (const kind of ['audio', 'midi'] as const) test(`Ardour retains an empty ${k
 		`<Route id="21" name="Unavailable take" default-type="${kind}" ${kind}-playlist="999">
 		<Processor type="amp"><Controllable name="gaincontrol" value="0.25"/></Processor></Route></Routes>`);
 	const result = project('voice.ardour', xml);
-	assert.deepEqual(result.project.tracks.map(track => [track.name, track.clipIds?.length]), [['Dialogue', 1], ['Unavailable take', 0]]);
+	assert.deepEqual(result.document.tracks.map(track => [track.name, track.clips.length]), [['Dialogue', 1], ['Unavailable take', 0]]);
+	assert.equal(result.project.clips.length, 1);
 	assert.equal(result.document.tracks[1]?.midi === true, kind === 'midi');
 	assert.equal(result.project.tracks[1]?.gain, 0.25);
 	assert.ok(result.plan.report.items.some(item => item.code === `ardour.${kind}-playlist-unavailable` && item.data.playlistId === '999'));
