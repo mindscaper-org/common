@@ -21,6 +21,29 @@ import { waitForCurrentWaveformPaint } from './helpers/performance-paint-readine
 test.describe('audio editor React/design-system workflows', () => {
 	registerAudioEditorHooks();
 
+	test('opens Audio setup and selects display audio without a microphone API', async ({ page, browserName }) => {
+		test.skip(browserName === 'firefox', 'Firefox does not expose display audio in this workflow.');
+		await stubDisplayCapture(page);
+		await page.addInitScript(() => {
+			Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { value: undefined });
+		});
+		const editor = await bootEditor(page, '/embed/en/');
+		const setup = editor.getByRole('button', { name: 'Audio setup', exact: true });
+		await setup.click();
+		const dialog = editor.getByRole('dialog', { name: 'Audio setup', exact: true });
+		await expect(dialog).toBeVisible();
+		await expect(dialog.getByRole('button', { name: 'Enable microphones', exact: true })).toHaveCount(0);
+		await expect(editor.getByText('Hardware audio recording is not supported in this browser.', { exact: false })).toHaveCount(0);
+		await dialog.getByRole('combobox', { name: 'Microphone', exact: true }).selectOption('display');
+		await dialog.getByRole('button', { name: 'Choose display source', exact: true }).click();
+		await expect(dialog.getByRole('button', { name: 'Choose a different display source', exact: true })).toBeVisible();
+		await expect.poll(() => page.evaluate(() => globalThis.__soundscaperDisplayCaptureRequests)).toBe(1);
+		await page.keyboard.press('Escape');
+		await setup.click();
+		await expect(dialog.getByRole('combobox', { name: 'Microphone', exact: true })).toHaveValue('display');
+		await expect(editor.getByText('Hardware audio recording is not supported in this browser.', { exact: false })).toHaveCount(0);
+	});
+
 	test('opens Audacity microphone and speaker flyouts', async ({ page }) => {
 		test.setTimeout(60_000);
 		await page.addInitScript(() => {

@@ -208,8 +208,9 @@ function ActionBarAudioDevicesButton({ copy, snapshot, controller, run, displayA
 			close();
 			return;
 		}
-		if (!framescaper && ['browser', 'electron'].includes(snapshot.audioDevices?.host ?? 'browser')
-			&& !snapshot.audioDevices?.inputAccess
+		const devices = snapshot.audioDevices;
+		if (!framescaper && ['browser', 'electron'].includes(devices?.host ?? 'browser')
+			&& devices?.microphoneInputSupported && !devices.inputAccess && devices.preferredInputDeviceId !== 'display'
 			&& typeof controller.actions.recording.requestInputAccess === 'function') {
 			run(() => controller.actions.recording.requestInputAccess());
 		}

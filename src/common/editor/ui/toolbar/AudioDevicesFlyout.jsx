@@ -86,7 +86,7 @@ export function AudioDevicesFlyout({
 					disabled={busy || !devices.inputSupported}
 					onChange={(event) => run(() => controller.actions.audioDevices.setPreferredInput(event.currentTarget.value))}
 				>
-					<option value="default">{copy.audioDeviceSystemDefault}</option>
+					<option value="default" disabled={devices.microphoneInputSupported === false}>{copy.audioDeviceSystemDefault}</option>
 					{missingInput && !(displayInputSelected && firefoxDisplayUnsupported) && <option value={preferredInput}>{copy.audioDevicePreferredUnavailable}</option>}
 					{inputs
 						.filter((device) => device.deviceId !== 'default')
@@ -165,7 +165,8 @@ export function AudioDevicesFlyout({
 			</label>
 			{outputMessage && <p className="kw-audio-editor__audio-devices-note" role="status">{outputMessage}</p>}
 			<div className="kw-audio-editor__audio-devices-actions">
-				{!desktop && !snapshot.recordingInputs?.hasOpenInputs && typeof controller.actions.recording.requestInputAccess === 'function' && <Button
+				{!native && devices.microphoneInputSupported && !snapshot.recordingInputs?.hasOpenInputs
+					&& typeof controller.actions.recording.requestInputAccess === 'function' && <Button
 					variant="secondary"
 					disabled={snapshot.recording || snapshot.recordingStarting || snapshot.recordingScheduling || snapshot.scheduledRecording}
 					onClick={() => run(() => controller.actions.recording.requestInputAccess())}
