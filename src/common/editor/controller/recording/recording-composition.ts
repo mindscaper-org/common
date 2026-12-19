@@ -352,6 +352,7 @@ export function createRecordingComposition(dependencies: RecordingCompositionDep
 		beginRecording: async (options, scope) => {
 			if (state.audioHost !== 'browser' && state.audioHost !== 'electron'
 				&& !state.audioInputDevices.some(device => device.deviceId === state.preferredInputDeviceId)
+				&& !options.punch?.requiresAssignedInputs
 				&& !hasOnlyExplicitNativeRecordingRoutes(requireProject(), options, state.recordingRouting.routes)) {
 				throw new Error('The selected native audio input is unavailable.');
 			}
@@ -360,7 +361,8 @@ export function createRecordingComposition(dependencies: RecordingCompositionDep
 					const route = recordingTrackRoute(state.recordingRouting.routes, options.trackId);
 					const routed = route && (route.kind === 'display' || route.deviceId !== RECORDING_DEFAULT_DEVICE_ID
 						|| route.channelStart > 0 || route.channelCount !== 2);
-					return options.trackId && !routed ? legacyCapture.capture(options, scope) : routedCapture.capture(options, scope);
+					return options.trackId && !routed && !options.punch?.requiresAssignedInputs
+						? legacyCapture.capture(options, scope) : routedCapture.capture(options, scope);
 				},
 				abandon: ordinaryRecovery.abandon });
 		},

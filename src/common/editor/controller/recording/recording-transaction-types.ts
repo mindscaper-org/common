@@ -274,7 +274,7 @@ export interface RecordingCaptureMessages {
 }
 
 export interface RecordingCaptureCommonRuntime {
-	readonly rememberPunch?: (startFrame: number, selection: RecordingSelection | null, trackIds: readonly string[], transportRate?: number) => void;
+	readonly rememberPunch?: (startFrame: number, selection: RecordingSelection | null, trackIds: readonly string[], transportRate?: number, requiresAssignedInputs?: true) => void;
 	readonly state: RecordingCaptureMutableState;
 	readonly engine: RecordingEnginePort;
 	readonly capturePool: RecordingCapturePool;

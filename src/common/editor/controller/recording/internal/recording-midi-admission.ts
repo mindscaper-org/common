@@ -32,7 +32,7 @@ export function createRecordingMidiAdmission<Project extends RecordingProject>(r
 		if (!pendingMidi && !previousStart) return undefined;
 		const project = runtime.getProject();
 		const route = options.trackId ? recordingTrackRoute(runtime.getRoutes(), options.trackId) : null;
-		const legacy = options.trackId && (!route || (route.kind === 'device' && route.deviceId === 'default'
+		const legacy = options.trackId && !options.punch?.requiresAssignedInputs && (!route || (route.kind === 'device' && route.deviceId === 'default'
 			&& route.channelStart === 0 && route.channelCount === 2));
 		const preferred = runtime.getPreferredInput();
 		const sources: readonly Readonly<{ route: RecordingRoute; channels: number }>[] = mode === 'new-track'

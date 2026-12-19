@@ -91,3 +91,37 @@ test('Record options edits lead-in with the standard time formats and retries a 
 	await expect(options.getByRole('button', { name: 'Punch again', exact: true })).toBeDisabled();
 	expect(errors).toEqual([]);
 });
+
+test('Punch again identifies an unassigned recording track and retries its restored input', async ({ page }) => {
+	await installOscillatorMicrophone(page);
+	const editor = await bootEditor(page, '/embed/en/');
+	await chooseCommandAction(page, editor, 'View', 'Enable multi-track recording');
+	const source = editor.getByRole('combobox', { name: 'Recording source: Track 1', exact: true });
+	await source.selectOption('device:default');
+	const width = editor.getByRole('combobox', { name: 'Track channels: Track 1', exact: true });
+	await width.selectOption('1');
+	const arm = editor.getByRole('button', { name: 'Arm for recording: Track 1', exact: true });
+	if (await arm.getAttribute('aria-pressed') !== 'true') await arm.click();
+	await editor.getByRole('button', { name: 'Record onto the armed track', exact: true }).click();
+	await expect(editor.getByRole('button', { name: 'Pause recording', exact: true })).toBeVisible();
+	const preview = editor.getByRole('group', { name: /^Recording clip, starts at .+, (?:0\.[1-9]\d*|[1-9]\d*(?:\.\d+)?) seconds? long$/u });
+	await expect(preview).toBeVisible();
+	const stop = editor.getByRole('button', { name: 'Stop', exact: true });
+	await stop.click();
+	await expect(editor).toHaveAttribute('data-clip-count', '1');
+	const retry = async () => {
+		await editor.getByRole('button', { name: 'Record options', exact: true }).click();
+		await page.getByRole('dialog', { name: 'Record options', exact: true }).getByRole('button', { name: 'Punch again', exact: true }).click();
+	};
+	await source.selectOption('');
+	await expect(source).toHaveValue('');
+	await retry();
+	await expect(editor.getByRole('alert').filter({ hasText: 'Assign an input to Track 1 before punching again.' })).toBeVisible();
+	await expect(editor).toHaveAttribute('data-clip-count', '1');
+	await source.selectOption('device:default');
+	await expect(source).toHaveValue('device:default');
+	await retry();
+	await expect(editor.getByRole('button', { name: 'Pause recording', exact: true })).toBeVisible();
+	await expect(preview).toBeVisible();
+	await stop.click();
+});

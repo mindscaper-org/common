@@ -16,6 +16,7 @@ import {
 import { compactSoundActivationSegments } from './sound-activation/sound-activated-recording-chunk.ts';
 import { secondsToSampleFrame } from '../../../timeline-time.ts';
 import { planRoutedRecordingSources, routedRecordingTargetTracks } from './routed-recording-source-plan.ts';
+import { createPunchInputAdmission, dropFailedRoutedRecordingSources } from './routed-recording-admission.ts';
 import { timedRecordingStopFrame } from '../recording-model.ts';
 import { acquireRecordingHardwareInput } from './recording-hardware-admission.ts';
 import { audibleRecordingStartTime, planRecordingStartTiming } from './recording-start-timing.ts';
@@ -61,7 +62,9 @@ export function createRoutedRecordingCaptureService(runtime: RoutedRecordingCapt
 		);
 		assertRecordingTargetsUnlocked(plan.assigned.map(entry => entry.track));
 		for (const trackId of plan.skippedTrackIds) state.recordingRouteHealth[trackId] = 'skipped';
-		if (!plan.assigned.length || (options.punch && plan.skippedTrackIds.length > 0)) throw createLocalizedError(Error, { ['recordingAssignInput']: runtime.messages.assignInput }, 'recordingAssignInput');
+		const punchInputs = options.punch ? createPunchInputAdmission(project, armedTracks) : undefined;
+		punchInputs?.assertAssignments(plan.skippedTrackIds);
+		if (!plan.assigned.length) throw createLocalizedError(Error, { ['recordingAssignInput']: runtime.messages.assignInput }, 'recordingAssignInput');
 
 		state.recordingStarting = true;
 		state.recordingFatalError = null;
@@ -76,13 +79,14 @@ export function createRoutedRecordingCaptureService(runtime: RoutedRecordingCapt
 		>();
 		let routedRecorder: ReturnType<RoutedRecordingCaptureRuntime['createRoutedController']> | null = null;
 		let finalizationRequested = false;
+		let punchStarted = false;
 		const ownsGeneration = () => scope.generation === state.recordingStartGeneration;
 		const isCurrent = () => {
 			if (!ownsGeneration()) return false;
 			return isCurrentAssertion(() => scope.assertCurrent());
 		};
 		const maybeFinalizeDisconnectedSession = () => {
-			if (isCurrent() && state.recorder === routedRecorder
+			if ((!punchInputs || punchStarted) && isCurrent() && state.recorder === routedRecorder
 				&& routedRecorder?.state !== 'ready'
 				&& sourceSessions.length
 				&& sourceSessions.every((source) => source.stopped)
@@ -107,18 +111,9 @@ export function createRoutedRecordingCaptureService(runtime: RoutedRecordingCapt
 			});
 		};
 		const dropFailedSourceSessions = async () => {
-			for (const session of [...sourceSessions]) {
-				if (!session.disconnected && !session.failed) continue;
-				for (const remove of session.listeners) remove();
-				await Promise.resolve(session.controller?.dispose?.({ stopTracks: false })).catch(() => undefined);
-				for (const entry of session.entries) await entry.writer.abort().catch(() => undefined);
-				soundActivationSessions.get(session)?.cancel();
-				soundActivationSessions.delete(session);
-				for (let index = entries.length - 1; index >= 0; index -= 1) {
-					if (session.entries.includes(entries[index])) entries.splice(index, 1);
-				}
-				sourceSessions.splice(sourceSessions.indexOf(session), 1);
-			}
+			await dropFailedRoutedRecordingSources(sourceSessions, entries, soundActivationSessions);
+			scope.assertCurrent();
+			punchInputs?.assertAvailable(sourceSessions);
 		};
 
 		try {
@@ -135,6 +130,7 @@ export function createRoutedRecordingCaptureService(runtime: RoutedRecordingCapt
 					? runtime.capturePool.getDisplay?.()
 					: runtime.capturePool.getHardware?.(firstRoute.deviceId);
 				const reusable = retained
+					&& (!punchInputs || runtime.recordingStreamIsLive(retained, firstRoute.kind))
 					&& (firstRoute.kind === 'display' || runtime.streamAudioChannelCount(retained) >= requiredChannels);
 				let promise: Promise<RecordingMediaStream>;
 				if (reusable && retained) promise = Promise.resolve(retained);
@@ -191,7 +187,6 @@ export function createRoutedRecordingCaptureService(runtime: RoutedRecordingCapt
 				if (!runtime.recordingStreamIsLive(stream, session.kind)) disconnectSession(session);
 			}
 			await dropFailedSourceSessions();
-			scope.assertCurrent();
 			runtime.syncRecordingPoolSnapshot();
 			if (!sourceSessions.length) {
 				runtime.releaseUnretainedRecordingInputs();
@@ -207,7 +202,6 @@ export function createRoutedRecordingCaptureService(runtime: RoutedRecordingCapt
 			await Promise.all([context.resume(), runtime.soundActivation?.settled?.(scope.signal)]);
 			scope.assertCurrent();
 			await dropFailedSourceSessions();
-			scope.assertCurrent();
 			if (!sourceSessions.length) throw createLocalizedError(Error, { ['recordingNoInputsAvailable']: runtime.messages.noInputsAvailable }, 'recordingNoInputsAvailable');
 			const captureSampleRate = context.sampleRate || sampleRate;
 			const selection = options.punch ? options.punch.selection : runtime.activeSelection(project);
@@ -221,7 +215,6 @@ export function createRoutedRecordingCaptureService(runtime: RoutedRecordingCapt
 			const prepared = fixedStartFrame === undefined ? null : alignSources(fixedStartFrame);
 			if (prepared?.skippedTrackIds.length) {
 				await dropFailedSourceSessions();
-				scope.assertCurrent();
 			}
 			await runtime.preflightStorage(
 				captureSampleRate * countRoutedRecordingChannels(sourceSessions) * Float32Array.BYTES_PER_ELEMENT * 60,
@@ -301,7 +294,6 @@ export function createRoutedRecordingCaptureService(runtime: RoutedRecordingCapt
 				}
 			}
 			await dropFailedSourceSessions();
-			scope.assertCurrent();
 			if (!sourceSessions.length) throw createLocalizedError(Error, { ['recordingNoInputsAvailable']: runtime.messages.noInputsAvailable }, 'recordingNoInputsAvailable');
 			const selectedMeterEntry = entries.find((entry) => entry.trackId === state.selectedTrackId)
 				|| entries[0]
@@ -410,7 +402,6 @@ export function createRoutedRecordingCaptureService(runtime: RoutedRecordingCapt
 				}
 			}
 			await dropFailedSourceSessions();
-			scope.assertCurrent();
 			const readySessions = sourceSessions.filter(hasController);
 			if (!readySessions.length) throw sourceFailures[0] ?? createLocalizedError(Error, { ['recordingNoInputsAvailable']: runtime.messages.noInputsAvailable }, 'recordingNoInputsAvailable');
 
@@ -477,6 +468,7 @@ export function createRoutedRecordingCaptureService(runtime: RoutedRecordingCapt
 					scheduledTime,
 					timing.seekFrame,
 					async (candidate) => {
+						punchInputs?.assertAvailable(sourceSessions);
 						const audible = audibleRecordingStartTime(candidate, scheduledTime,
 							runtime.engine.getPlaybackGraphLatencyFrames?.() ?? 0, context.sampleRate);
 						setRecorderSchedule(audible);
@@ -491,7 +483,6 @@ export function createRoutedRecordingCaptureService(runtime: RoutedRecordingCapt
 				);
 				scope.assertCurrent();
 				await dropFailedSourceSessions();
-				scope.assertCurrent();
 				if (!sourceSessions.length) throw createLocalizedError(Error, { ['recordingNoInputsAvailable']: runtime.messages.noInputsAvailable }, 'recordingNoInputsAvailable');
 				if (!recorderArmed) setRecorderSchedule(audibleRecordingStartTime(
 					playbackStartTime, scheduledTime, runtime.engine.getPlaybackGraphLatencyFrames?.() ?? 0, context.sampleRate));
@@ -499,9 +490,10 @@ export function createRoutedRecordingCaptureService(runtime: RoutedRecordingCapt
 				state.recordingPreviews = entries.map((entry) => entry.preview);
 				state.recordingPreview = state.recordingPreviews[0] || null;
 				if (!recorderArmed) routedRecorder.start();
+				punchStarted = Boolean(punchInputs);
 				state.recordingPaused = false;
 				publishLocalizedStatus(runtime.setStatus, runtime.messages.recording, { key: 'recording' });
-				if (state.recordingKind === 'ordinary') runtime.rememberPunch?.(requestedStartFrame, selection, entries.map(entry => entry.trackId), options.transportRate);
+				if (state.recordingKind === 'ordinary') runtime.rememberPunch?.(requestedStartFrame, selection, entries.map(entry => entry.trackId), options.transportRate, true);
 				runtime.updateTransportState('recording');
 			}
 		} catch (error) {

@@ -1,8 +1,16 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+export const PUNCH_INPUT_COPY = Object.freeze({
+	punchInputAssignmentRequired: 'Assign an input to every track in the previous punch.',
+	punchInputAssignmentNamed: 'Assign an input to {tracks} before punching again.',
+	punchInputUnavailable: 'Make the assigned inputs for every track in the previous punch available and try again.',
+	punchInputUnavailableNamed: 'Recording input is unavailable for {tracks}. Reconnect or reassign the input before punching again.',
+});
+
 /** Copy for recording: input routing and status, latency compensation, and timed recording. */
 export const RECORDING_COPY_BY_LOCALE = Object.freeze({
 	en: Object.freeze({
+			...PUNCH_INPUT_COPY,
 			latencyOffset: 'Recording offset (ms)',
 			recordingOffset: 'Recording offset',
 			recordingOffsetSource: 'Recording source',

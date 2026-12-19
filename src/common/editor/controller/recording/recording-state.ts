@@ -18,6 +18,7 @@ export interface RecordingPunchTarget {
 	readonly startFrame: number;
 	readonly selection: RecordingSelection | null;
 	readonly trackIds: readonly string[];
+	readonly requiresAssignedInputs?: true;
 	readonly transportRate?: number;
 }
 
