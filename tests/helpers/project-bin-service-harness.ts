@@ -17,6 +17,7 @@ import type {
 } from '../../src/common/editor/controller/import/project-bin-types.ts';
 
 interface HarnessOptions {
+	readonly recoverOfflineSources?: (signal: AbortSignal, sourceIds: ReadonlySet<string>) => Promise<void>;
 	readonly commit?: ProjectBinServiceDependencies['commit'];
 	readonly replacementSaves?: ProjectBinServiceDependencies['replacementSaves'];
 	readonly importProjectBinFile?: ProjectBinServiceDependencies['importProjectBinFile'];
@@ -83,6 +84,7 @@ export function createHarness(initialProject: ProjectBinProject, options: Harnes
 		}),
 		sourcePeaks: new Map<string, unknown>(),
 		missingSourceIds,
+		recoverOfflineSources: options.recoverOfflineSources,
 		store: {
 			deleteSource: async (sourceId) => { deletedSources.push(sourceId); },
 			deleteMediaAsset: async (sourceId) => { deletedMedia.push(sourceId); },

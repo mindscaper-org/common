@@ -202,6 +202,7 @@ export function createImportComposition(dependencies: ImportCompositionDependenc
 		sourceChunkProviders: dependencies.sourceChunkProviders,
 		sourcePeaks: dependencies.sourcePeaks,
 		missingSourceIds: state.missingSourceIds,
+		recoverOfflineSources: dependencies.recoverOfflineSources,
 		sourceResolver: dependencies.sourceResolver,
 		prepareTimePitchCaches: dependencies.prepareTimePitchCaches,
 		store,

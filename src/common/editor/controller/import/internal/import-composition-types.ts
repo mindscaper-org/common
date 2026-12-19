@@ -112,6 +112,7 @@ export interface ImportCompositionDependencies {
 	readonly sourcePeaks: ProjectBinServiceDependencies['sourcePeaks'];
 	readonly sourceResolver: ProjectBinServiceDependencies['sourceResolver'];
 	readonly prepareTimePitchCaches?: ProjectBinServiceDependencies['prepareTimePitchCaches'];
+	readonly recoverOfflineSources?: ProjectBinServiceDependencies['recoverOfflineSources'];
 	readonly sourceChunkFrames: number;
 	/** Shared with project retention so staged bin imports stay live until they settle. */
 	readonly protectedSourceIds: ProjectBinServiceDependencies['protectedSourceIds'];

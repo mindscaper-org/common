@@ -120,6 +120,11 @@ export function createProjectVisualService(
 			...(frequencyWindow ? { frequencyWindow } : {}),
 			available: Boolean(source && (!dependencies.missingSourceIds.has(source.id)
 				|| video?.mediaKind !== undefined)),
+			...(source && dependencies.offlineLinkedSourceIds?.size
+				&& itemClips.some(({ sourceId }) => dependencies.missingSourceIds.has(sourceId))
+				&& itemClips.every(({ sourceId }) => !dependencies.missingSourceIds.has(sourceId)
+					|| dependencies.offlineLinkedSourceIds?.has(sourceId))
+				? { canRecoverOfflineMedia: true } : {}),
 			...(videoClip ? {
 				itemClips: Object.freeze(itemClips),
 				videoClip,

@@ -164,6 +164,7 @@ export interface ClipVisualData {
 	readonly pcmWindow?: unknown;
 	readonly peakWindow?: unknown;
 	readonly itemClips?: readonly ProjectVisualClip[];
+	readonly canRecoverOfflineMedia?: boolean;
 	readonly videoClip?: ProjectVisualClip;
 }
 

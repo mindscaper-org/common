@@ -10,6 +10,8 @@ import {
 } from '../../../../commands/clip-basic-runtime.js';
 import { createAddTrackCommand } from '../../../../commands/factories.ts';
 import { projectBinTrackPlacement } from './project-bin-track-placement.ts';
+import { missingProjectBinSourceIds, type RecoverOfflineProjectBinSources } from './project-bin-source-availability.ts';
+import { EDITOR_PROJECT_TASK_SCOPE, EditorProjectChangedError } from '../../../shared/lifecycle.ts';
 import type { AudioEditorCommand } from '../../../../commands/protocol.ts';
 import {
 	createProjectBinPreviewService,
@@ -25,12 +27,13 @@ import {
 } from './project-bin-replacement-service.ts';
 import {
 	findProjectBinClip,
-	findProjectBinSource,
 	findProjectBinTrack,
 	projectBinClips,
+	type ProjectBinClip,
 	type ProjectBinCopy,
 	type ProjectBinPreview,
 	type ProjectBinProject,
+	type ProjectBinTrack,
 	type ProjectBinVisualData,
 } from '../../project-bin-types.ts';
 import type { EngineChunkSourceInput, EngineSourceBufferInput } from '../../../../engine/public-api.ts';
@@ -74,6 +77,7 @@ export interface ProjectBinServiceDependencies extends ProjectBinReplacementDepe
 	readonly sourceChunkProviders: ProjectBinChunkProviderCachePort;
 	readonly sourcePeaks: Map<string, unknown>;
 	readonly missingSourceIds: Set<string>;
+	readonly recoverOfflineSources?: RecoverOfflineProjectBinSources;
 	readonly sourceResolver?: EngineSourceResolver | null;
 	readonly prepareTimePitchCaches?: ProjectBinPreviewDependencies['prepareTimePitchCaches'];
 	readonly previewBlocked?: ProjectBinPreviewDependencies['previewBlocked'];
@@ -187,18 +191,43 @@ export function createProjectBinService(
 		const itemClips = hasProjectBinMediaAuthority(project)
 			? projectBinClips(project).filter((clip) => clip.binItemId === binClip.binItemId)
 			: [binClip];
-		for (const itemClip of itemClips) {
-			const source = findProjectBinSource(project, itemClip.sourceId);
-			if (!source || dependencies.missingSourceIds.has(source.id)) {
-				throw createLocalizedError(Error, dependencies.copy, 'localSourcesMissing');
+		const isSourceMissing = (sourceId: string) => dependencies.missingSourceIds.has(sourceId);
+		const missing = missingProjectBinSourceIds(project, itemClips, isSourceMissing, dependencies.copy);
+		const requestedTrack = findProjectBinTrack(project, placement.trackId ?? dependencies.getSelectedTrackId());
+		const timelineStartFrame = dependencies.normalizeTimelineStartFrame(
+			placement.timelineStartFrame ?? dependencies.getPositionFrames(),
+		);
+		if (!missing.size) return placeReadyProjectBinClip(project, binClip, itemClips, requestedTrack, timelineStartFrame);
+		const recover = dependencies.recoverOfflineSources;
+		if (!recover) throw createLocalizedError(Error, dependencies.copy, 'localSourcesMissing');
+		const recoverAndPlace = async (): Promise<string> => {
+			const token = dependencies.captureProject();
+			const task = dependencies.lifetime.startTask(dependencies.createId('project-bin-placement'), { scope: EDITOR_PROJECT_TASK_SCOPE });
+			try {
+				await recover(task.signal, missing);
+				task.assertCurrent();
+				dependencies.assertProject(token);
+				if (dependencies.getProject() !== project || dependencies.editingBlocked()) throw new EditorProjectChangedError();
+				if (itemClips.some(({ sourceId }) => isSourceMissing(sourceId))) {
+					throw createLocalizedError(Error, dependencies.copy, 'localSourcesMissing');
+				}
+				return await placeReadyProjectBinClip(project, binClip, itemClips, requestedTrack, timelineStartFrame);
+			} finally {
+				task.finish();
 			}
-		}
+		};
+		return recoverAndPlace();
+	}
+
+	function placeReadyProjectBinClip(
+		project: ProjectBinProject,
+		binClip: ProjectBinClip,
+		itemClips: readonly ProjectBinClip[],
+		requestedTrack: ProjectBinTrack | null,
+		timelineStartFrame: number,
+	): string | Promise<string> {
 		const videoClip = itemClips.find((clip) => clip.kind === 'video') ?? null;
 		const audioClip = itemClips.find((clip) => clip.kind !== 'video') ?? null;
-		const requestedTrack = findProjectBinTrack(
-			project,
-			placement.trackId ?? dependencies.getSelectedTrackId(),
-		);
 		const commands: AudioEditorCommand[] = [];
 		let videoTrack = requestedTrack?.type === 'video' ? requestedTrack : null;
 		let audioTrack = requestedTrack?.type === 'audio' ? requestedTrack : null;
@@ -252,9 +281,6 @@ export function createProjectBinService(
 			}, project.sampleRate), ...projectBinTrackPlacement(project, requestedTrack?.id ?? null) });
 			audioTrack = { id: audioTrackId, type: 'audio', laneGroupId: null, clipIds: [] };
 		}
-		const timelineStartFrame = dependencies.normalizeTimelineStartFrame(
-			placement.timelineStartFrame ?? dependencies.getPositionFrames(),
-		);
 		const placements = itemClips.map((itemClip) => ({
 			binClipId: itemClip.id,
 			trackId: itemClip.kind === 'video' ? videoTrack?.id : audioTrack?.id,
@@ -483,6 +509,7 @@ function previewDependencies(
 		getPreview: dependencies.getPreview,
 		setPreview: dependencies.setPreview,
 		isSourceMissing: (sourceId) => dependencies.missingSourceIds.has(sourceId),
+		recoverOfflineSources: dependencies.recoverOfflineSources,
 		getVisualData: dependencies.getVisualData,
 		publish: dependencies.publish,
 	};

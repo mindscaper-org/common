@@ -3,6 +3,7 @@
 import { createLocalizedError } from '../../../../../i18n/presentation-message.ts';
 import { createProjectBinAudioPreviewProject } from './project-bin-preview-project.ts';
 import { hasProjectBinMediaAuthority } from '../../../../project-schema-version.ts';
+import { missingProjectBinSourceIds, type RecoverOfflineProjectBinSources } from './project-bin-source-availability.ts';
 
 import type {
 	EngineChunkSourceInput,
@@ -12,6 +13,7 @@ import type {
 import type { EngineProject, EngineSourceResolver } from '../../../../engine/types.ts';
 import {
 	EDITOR_PROJECT_TASK_SCOPE,
+	EditorProjectChangedError,
 	type EditorControllerLifetime,
 	type EditorProjectToken,
 	type EditorTaskScope,
@@ -27,6 +29,7 @@ import {
 } from '../../project-bin-types.ts';
 
 const PROJECT_BIN_PREVIEW_TASK = 'project-bin-preview';
+const PROJECT_BIN_PREVIEW_RECOVERY_TASK = 'project-bin-preview-recovery';
 
 export interface ProjectBinPlaybackEngine {
 	getState(): Readonly<{ state: string }>;
@@ -66,6 +69,7 @@ export interface ProjectBinPreviewDependencies {
 	getPreview(): ProjectBinPreview | null;
 	setPreview(preview: ProjectBinPreview | null): void;
 	isSourceMissing(sourceId: string): boolean;
+	readonly recoverOfflineSources?: RecoverOfflineProjectBinSources;
 	getVisualData(clipId: string): ProjectBinVisualData | null;
 	publish(): void;
 }
@@ -101,15 +105,34 @@ export function createProjectBinPreviewService(
 			: [clip];
 		const videoClip = itemClips.find((candidate) => candidate.kind === 'video') ?? null;
 		const audioClip = itemClips.find((candidate) => candidate.kind !== 'video') ?? (videoClip ? null : clip);
+		pendingStart = null;
+		dependencies.lifetime.cancelTask(PROJECT_BIN_PREVIEW_RECOVERY_TASK);
 		const active = dependencies.getPreview();
 		const videoOnly = Boolean(videoClip) && !active?.audioSourceId;
 		if (active?.clipId === clipId && active.state === 'playing') return toggleActivePreview(active, videoOnly, project);
 		assertPreviewAvailable();
-		if (videoClip) requirePreviewSource(project, videoClip.sourceId);
-		const source = audioClip && requirePreviewSource(project, audioClip.sourceId);
-		if (active?.clipId === clipId) return toggleActivePreview(active, videoOnly, project);
-
+		const missing = missingProjectBinSourceIds(project, itemClips, dependencies.isSourceMissing, dependencies.copy);
 		const projectToken = dependencies.captureProject();
+		if (missing.size) {
+			const recover = dependencies.recoverOfflineSources;
+			if (!recover) throw createLocalizedError(Error, dependencies.copy, 'localSourcesMissing');
+			const task = dependencies.lifetime.startTask(PROJECT_BIN_PREVIEW_RECOVERY_TASK, { scope: EDITOR_PROJECT_TASK_SCOPE });
+			try {
+				await recover(task.signal, missing);
+				assertCurrent(task, projectToken);
+				if (dependencies.getProject() !== project) throw new EditorProjectChangedError();
+				assertPreviewAvailable();
+				if (itemClips.some(({ sourceId }) => dependencies.isSourceMissing(sourceId))) {
+					throw createLocalizedError(Error, dependencies.copy, 'localSourcesMissing');
+				}
+			} finally {
+				task.finish();
+			}
+		} else if (active?.clipId === clipId) {
+			return toggleActivePreview(active, videoOnly, project);
+		}
+		const source = audioClip && findProjectBinSource(project, audioClip.sourceId);
+
 		const start = {};
 		pendingStart = start;
 		try {
@@ -120,6 +143,7 @@ export function createProjectBinPreviewService(
 		}
 		dependencies.lifetime.assertActive();
 		dependencies.assertProject(projectToken);
+		if (missing.size && dependencies.getProject() !== project) throw new EditorProjectChangedError();
 		assertPreviewAvailable();
 		dependencies.retireTimelinePlayback();
 		if (videoClip && !audioClip) {
@@ -242,6 +266,7 @@ export function createProjectBinPreviewService(
 
 	function stopProjectBinPreview(options?: Readonly<{ dispose?: boolean }>): Promise<boolean> {
 		pendingStart = null;
+		dependencies.lifetime.cancelTask(PROJECT_BIN_PREVIEW_RECOVERY_TASK);
 		return retirePreview(options);
 	}
 
@@ -294,14 +319,6 @@ export function createProjectBinPreviewService(
 	function assertCurrent(task: EditorTaskScope, projectToken: EditorProjectToken): void {
 		task.assertCurrent();
 		dependencies.assertProject(projectToken);
-	}
-
-	function requirePreviewSource(project: ProjectBinProject, sourceId: string) {
-		const source = findProjectBinSource(project, sourceId);
-		if (!source || dependencies.isSourceMissing(sourceId)) {
-			throw createLocalizedError(Error, dependencies.copy, 'localSourcesMissing');
-		}
-		return source;
 	}
 
 	function assertPreviewAvailable(): void {

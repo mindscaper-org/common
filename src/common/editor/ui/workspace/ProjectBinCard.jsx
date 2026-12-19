@@ -28,7 +28,7 @@ export default function ProjectBinCard({ preview, ...properties }) {
 	}
 	const previewActive = preview?.clipId === clip.id;
 	return <ProjectBinCardContent {...properties}
-		available={visual?.available} buffer={visual?.buffer} peaks={visual?.peaks}
+		available={visual?.available} canRecoverOfflineMedia={visual?.canRecoverOfflineMedia} buffer={visual?.buffer} peaks={visual?.peaks}
 		posterUrl={visual?.posterUrl || visual?.thumbnails?.[0]?.url || null} mediaUrl={visual?.mediaUrl}
 		previewActive={previewActive} previewState={previewActive ? preview.state : null}
 		previewSession={previewActive ? preview.videoPlaybackSession : undefined}
@@ -50,7 +50,7 @@ const ProjectBinCardContent = memo(function ProjectBinCardContent({
 	previewBlocked = false,
 	missing,
 	selectedMediaTrack,
-	available, buffer, peaks, posterUrl, mediaUrl, timingToken,
+	available, canRecoverOfflineMedia, buffer, peaks, posterUrl, mediaUrl, timingToken,
 	previewActive, previewState, previewSession, previewAudioSourceId,
 	playbackGain = 1,
 	run,
@@ -62,7 +62,8 @@ const ProjectBinCardContent = memo(function ProjectBinCardContent({
 	const retimePlaybackRef = useRef(null);
 	const initialRetimePosition = useRef(0);
 	const unavailable = Boolean(missing || !source || available === false);
-	const disabled = mutationBlocked || unavailable;
+	const sourceActionsBlocked = unavailable && !canRecoverOfflineMedia;
+	const disabled = mutationBlocked || sourceActionsBlocked;
 	const name = clip.title || source?.name || copy.clip;
 	const transformBadges = useProjectBinTransformBadges(itemClips, sources, copy);
 	const format = useMemo(() => formatProjectBinSource(source, copy), [source, copy]);
@@ -347,7 +348,7 @@ const ProjectBinCardContent = memo(function ProjectBinCardContent({
 						type="button"
 						className="kw-audio-editor__project-bin-icon-button"
 						data-bin-action="insert"
-						disabled={disabled || !hasVideoEditTarget}
+						disabled={mutationBlocked || unavailable || !hasVideoEditTarget}
 						aria-label={`${copy.editInsert}: ${name}`}
 						onClick={() => run(() => controller.actions.video.insert({ binItemId: clip.binItemId || clip.id }))}
 					>
@@ -357,7 +358,7 @@ const ProjectBinCardContent = memo(function ProjectBinCardContent({
 						type="button"
 						className="kw-audio-editor__project-bin-icon-button"
 						data-bin-action="overwrite"
-						disabled={disabled || !hasVideoEditTarget}
+						disabled={mutationBlocked || unavailable || !hasVideoEditTarget}
 						aria-label={`${copy.editOverwrite}: ${name}`}
 						onClick={() => run(() => controller.actions.video.overwrite({ binItemId: clip.binItemId || clip.id }))}
 					>
@@ -375,7 +376,7 @@ const ProjectBinCardContent = memo(function ProjectBinCardContent({
 					{!visualClip && <button
 						type="button"
 						className="kw-audio-editor__project-bin-icon-button"
-							disabled={unavailable || retimeUnavailable || (previewBlocked && !previewPlaying)}
+							disabled={sourceActionsBlocked || retimeUnavailable || (previewBlocked && !previewPlaying)}
 						aria-label={`${previewPlaying ? copy.pause : copy.play}: ${name}`}
 						aria-pressed={previewPlaying}
 						onClick={() => run(() => controller.actions.projectBin.playPause(clip.id))}
