@@ -539,6 +539,36 @@ test.describe('audio editor React/design-system workflows', () => {
 		expect(errors).toEqual([]);
 	});
 
+	test('renders the selected frequency waveform after an unreadable worker response', async ({ page }) => {
+		await page.addInitScript(() => {
+			const NativeWorker = globalThis.Worker;
+			globalThis.__unreadableWaveforms = 0;
+			globalThis.Worker = new Proxy(NativeWorker, {
+				construct(target, args, receiver) {
+					if (!String(args[0]).includes('frequency-waveform-worker')) return Reflect.construct(target, args, receiver);
+					return {
+						postMessage() {
+							globalThis.__unreadableWaveforms += 1;
+							queueMicrotask(() => this.onmessageerror?.(new MessageEvent('messageerror')));
+						},
+						terminate() {},
+					};
+				},
+			});
+		});
+		const errors = collectClientErrors(page);
+		const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
+		await importFiles(editor, [toneA]);
+		const clip = clipByName(editor, toneA.name);
+		const track = clip.locator('xpath=ancestor::div[@data-track-row]');
+		await chooseTrackMenuAction(page, editor, track, ['Track visualization', 'Rainbow waveform']);
+		const waveform = clip.locator('canvas.clip-body__waveform');
+		await expect(waveform).toHaveAttribute('data-frequency-waveform-mode', 'waveform-rainbow');
+		await expect(waveform).toHaveAttribute('data-waveform-source', 'frequency-analysis');
+		expect(await page.evaluate(() => globalThis.__unreadableWaveforms)).toBeGreaterThan(0);
+		expect(errors).toEqual([]);
+	});
+
 	test('keeps the Audacity waveform canvas intact across viewport overscan', async ({ page }) => {
 		const errors = collectClientErrors(page);
 		const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });

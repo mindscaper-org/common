@@ -60,6 +60,16 @@ interface FrequencyWorkerLike {
 	terminate(): void;
 }
 
+class FrequencyWorkerUnavailableError extends Error {}
+
+function createFrequencyWorker(): FrequencyWorkerLike {
+	try {
+		return new Worker(new URL('./frequency-waveform-worker.ts', import.meta.url), { type: 'module' });
+	} catch (cause) {
+		throw new FrequencyWorkerUnavailableError('Frequency waveform worker could not start.', { cause });
+	}
+}
+
 export async function generateStoredFrequencyWaveformAnalysis(
 	store: FrequencyWaveformStore,
 	source: FrequencyWaveformSource,
@@ -67,21 +77,17 @@ export async function generateStoredFrequencyWaveformAnalysis(
 ): Promise<FrequencyWaveformAnalysis> {
 	throwIfAborted(options.signal);
 	if (typeof Worker !== 'function') return generateStoredFrequencyWaveformAnalysisFallback(store, source, options);
-	const worker: FrequencyWorkerLike = new Worker(
-		new URL('./frequency-waveform-worker.ts', import.meta.url),
-		{ type: 'module' },
-	);
 	const visualChannelCount = frequencyWaveformVisualChannelCount(source.channelCount);
+	let worker: FrequencyWorkerLike | undefined;
 	let framesProcessed = 0;
 	try {
-		const ready = waitForFrequencyWorker(worker, 'ready', options.signal);
-		worker.postMessage({ type: 'start', options: {
+		worker = createFrequencyWorker();
+		await requestFrequencyWorker(worker, { type: 'start', options: {
 			channelCount: source.channelCount,
 			crossovers: options.crossovers,
 			frameCount: source.frameCount,
 			sampleRate: source.sampleRate,
-		} });
-		await ready;
+		} }, 'ready', options.signal);
 		for await (const chunk of store.readSourceChunks(
 			source.storageKey || source.id,
 			{ signal: options.signal },
@@ -90,22 +96,25 @@ export async function generateStoredFrequencyWaveformAnalysis(
 			validateChunk(chunk, source.channelCount);
 			const channels = chunk.channels.slice(0, visualChannelCount)
 				.map((channel) => channel.slice());
-			const acknowledged = waitForFrequencyWorker(worker, 'ack', options.signal);
 			const buffers = channels.map((channel) => channel.buffer as ArrayBuffer);
-			worker.postMessage({ type: 'chunk', channels: buffers }, buffers);
-			await acknowledged;
+			await requestFrequencyWorker(worker, { type: 'chunk', channels: buffers }, 'ack', options.signal, buffers);
 			framesProcessed += chunk.frames;
 			progress(options, framesProcessed, source.frameCount);
 		}
 		validateProcessedFrames(framesProcessed, source.frameCount);
-		const completed = waitForFrequencyWorker(worker, 'result', options.signal);
-		worker.postMessage({ type: 'finish' });
-		const response = await completed;
+		const response = await requestFrequencyWorker(worker, { type: 'finish' }, 'result', options.signal);
 		if (response.type !== 'result') throw new Error('Frequency waveform worker returned no analysis.');
 		return validateFrequencyWaveformAnalysis(response.result);
+	} catch (error) {
+		if (!(error instanceof FrequencyWorkerUnavailableError)) throw error;
 	} finally {
-		worker.terminate();
+		worker?.terminate();
 	}
+	const reached = framesProcessed / Math.max(1, source.frameCount);
+	return generateStoredFrequencyWaveformAnalysisFallback(store, source, {
+		...options,
+		onProgress: options.onProgress && (value => { if (value > reached) options.onProgress?.(value); }),
+	});
 }
 
 export async function generateStoredFrequencyWaveformAnalysisFallback(
@@ -181,45 +190,35 @@ export async function generateFrequencyWaveformWindowInWorker(
 		...requestedWindowOptions,
 		sourceChannelCount,
 	};
-	if (typeof Worker !== 'function') {
-		await initializePffft();
-		throwIfAborted(signal);
-		return validateFrequencyWaveformWindow(generateFrequencyWaveformWindowWithFft(
-			channels,
-			sampleRate,
-			windowOptions,
-			fft,
-		));
-	}
-	const worker: FrequencyWorkerLike = new Worker(
-		new URL('./frequency-waveform-worker.ts', import.meta.url),
-		{ type: 'module' },
-	);
-	try {
+	if (typeof Worker === 'function') {
+		let worker: FrequencyWorkerLike | undefined;
+		try {
+			worker = createFrequencyWorker();
 			const copies = channels.slice(0, visualChannelCount).map((channel) => channel.slice());
-		const buffers = copies.map((channel) => channel.buffer as ArrayBuffer);
-		const completed = waitForFrequencyWorker(worker, 'window-result', signal);
-		worker.postMessage({
-			type: 'window',
-			channels: buffers,
-			sampleRate,
-			options: windowOptions,
-		}, buffers);
-		const response = await completed;
-		if (response.type !== 'window-result') {
-			throw new Error('Frequency waveform worker returned no bounded window.');
+			const buffers = copies.map((channel) => channel.buffer as ArrayBuffer);
+			const response = await requestFrequencyWorker(worker, {
+				type: 'window', channels: buffers, sampleRate, options: windowOptions,
+			}, 'window-result', signal, buffers);
+			if (response.type !== 'window-result') throw new Error('Frequency waveform worker returned no bounded window.');
+			return validateFrequencyWaveformWindow(response.result);
+		} catch (error) {
+			if (!(error instanceof FrequencyWorkerUnavailableError)) throw error;
+		} finally {
+			worker?.terminate();
 		}
-		return validateFrequencyWaveformWindow(response.result);
-	} finally {
-		worker.terminate();
 	}
+	throwIfAborted(signal);
+	await initializePffft();
+	throwIfAborted(signal);
+	return validateFrequencyWaveformWindow(generateFrequencyWaveformWindowWithFft(channels, sampleRate, windowOptions, fft));
 }
 
-function waitForFrequencyWorker(
+function requestFrequencyWorker(
 	worker: FrequencyWorkerLike,
+	request: FrequencyWaveformWorkerRequest,
 	expectedType: FrequencyWaveformWorkerResponse['type'],
 	signal?: AbortSignal,
-	timeoutMs = 120_000,
+	transfer?: ArrayBuffer[],
 ): Promise<FrequencyWaveformWorkerResponse> {
 	return new Promise((resolve, reject) => {
 		let settled = false;
@@ -244,16 +243,23 @@ function waitForFrequencyWorker(
 		};
 		const abort = (): void => rejectOnce(abortError(signal));
 		const timeout = globalThis.setTimeout(() => rejectOnce(
-			Object.assign(new Error('Frequency waveform worker timed out.'), { code: 'WORKER_TIMEOUT' }),
-		), timeoutMs);
+			new FrequencyWorkerUnavailableError('Frequency waveform worker timed out.'),
+		), 120_000);
+		const unreadable = (): void => rejectOnce(new FrequencyWorkerUnavailableError('Frequency waveform worker response could not be read.'));
 		worker.onmessage = ({ data }) => {
-			if (data.type === 'error') rejectOnce(new Error(data.message));
+			if (!data || typeof data.type !== 'string') unreadable();
+			else if (data.type === 'error') rejectOnce(new Error(data.message));
 			else if (data.type === expectedType) resolveOnce(data);
 		};
-		worker.onerror = (event) => rejectOnce(event.error || new Error(event.message));
-		worker.onmessageerror = () => rejectOnce(new Error('Frequency waveform worker response could not be read.'));
-		if (signal?.aborted) abort();
-		else signal?.addEventListener('abort', abort, { once: true });
+		worker.onerror = (event) => {
+			event.preventDefault?.();
+			rejectOnce(new FrequencyWorkerUnavailableError(event.message || 'Frequency waveform worker failed.', { cause: event.error }));
+		};
+		worker.onmessageerror = unreadable;
+		if (signal?.aborted) { abort(); return; }
+		signal?.addEventListener('abort', abort, { once: true });
+		try { worker.postMessage(request, transfer); }
+		catch (cause) { rejectOnce(new FrequencyWorkerUnavailableError('Frequency waveform request could not be sent.', { cause })); }
 	});
 }
 
