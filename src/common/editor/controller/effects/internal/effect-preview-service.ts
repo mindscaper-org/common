@@ -437,6 +437,7 @@ async function previewEqualizer(
 		effectId: 'selection-preview-eq',
 	});
 	requireCurrent(preview);
+	if (preview === null) return converted ? { context, conversion: native } : { context };
 	if (converted && typeof preview.configure === 'function') {
 		const configure = preview.configure.bind(preview);
 		preview.configure = (next: unknown) => {

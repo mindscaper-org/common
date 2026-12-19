@@ -106,6 +106,8 @@ const activeFallbacks = [
 	{ nativeRate: 1_000, reason: 'browser clock floor' },
 	{ nativeRate: 16_000, reason: 'browser refusal at a supported EQ rate' },
 	{ nativeRate: 16_000, reason: 'missing live EQ port' },
+	{ nativeRate: 16_000, reason: 'missing AudioWorklet module loader' },
+	{ nativeRate: 16_000, reason: 'missing AudioWorkletNode constructor' },
 ] as const;
 
 for (const { nativeRate, reason } of activeFallbacks) test(`active selection EQ previews native-rate PCM with ${reason}`, async context => {
@@ -130,7 +132,7 @@ for (const { nativeRate, reason } of activeFallbacks) test(`active selection EQ 
 		} else {
 			assert.equal(playback.createBuffer(1, 2000, nativeRate).sampleRate, nativeRate);
 			if (reason === 'missing live EQ port') Object.defineProperty(engine, 'createParametricEqPreview', { value: undefined });
-			else {
+			else if (reason === 'browser refusal at a supported EQ rate') {
 				const createBuffer = playback.createBuffer.bind(playback);
 				context.mock.method(playback, 'createBuffer', (channels: number, frames: number, rate: number) => {
 					if (rate === nativeRate) throw new DOMException('This device refuses this buffer rate.', 'NotSupportedError');
@@ -138,7 +140,8 @@ for (const { nativeRate, reason } of activeFallbacks) test(`active selection EQ 
 				});
 			}
 		}
-		const expectedRate = reason === 'missing live EQ port' ? nativeRate : playback.sampleRate;
+		const rateRefused = reason === 'browser clock floor' || reason === 'browser refusal at a supported EQ rate';
+		const expectedRate = rateRefused ? playback.sampleRate : nativeRate;
 		const played: AudioBufferSourceNode[] = [];
 		const createBufferSource = playback.createBufferSource.bind(playback);
 		context.mock.method(playback, 'createBufferSource', () => {
@@ -148,6 +151,19 @@ for (const { nativeRate, reason } of activeFallbacks) test(`active selection EQ 
 		});
 		const params = normalizeParametricEqParams({ outputGain: 0,
 			bands: [{ ...filter, type: 'lowpass', frequency: nativeRate / 4, slope: 48 }] });
+		if (reason === 'missing AudioWorklet module loader') {
+			assert.equal(typeof engine.createParametricEqPreview, 'function');
+			const failure = new DOMException('The processor module could not load.', 'NetworkError');
+			const rejectModule = context.mock.method(playback.audioWorklet, 'addModule', () => Promise.reject(failure));
+			await assert.rejects(controller.actions.effects.previewSelection({ type: 'eq', params }), error => error === failure);
+			assert.equal(controller.getSnapshot().effects.previewing, false);
+			assert.equal(played.length, 0);
+			rejectModule.mock.restore();
+			Object.defineProperty(playback.audioWorklet, 'addModule', { value: undefined });
+		} else if (reason === 'missing AudioWorkletNode constructor') {
+			assert.equal(typeof engine.createParametricEqPreview, 'function');
+			Object.defineProperty(globalThis, 'AudioWorkletNode', { value: undefined });
+		}
 		assert.equal(await controller.actions.effects.previewSelection({ type: 'eq', params }), true);
 		const initial = played.at(-1)?.buffer;
 		assert.ok(initial);

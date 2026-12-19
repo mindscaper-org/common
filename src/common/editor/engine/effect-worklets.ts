@@ -201,8 +201,12 @@ export function warmAudacityWorklet(
 	});
 }
 
+export function supportsParametricEqWorklet(context: BaseAudioContext): boolean {
+	return typeof context.audioWorklet?.addModule === 'function' && typeof globalThis.AudioWorkletNode === 'function';
+}
+
 export async function ensureParametricEqWorklet(context: BaseAudioContext): Promise<WebAssembly.Module> {
-	if (!context.audioWorklet?.addModule || typeof globalThis.AudioWorkletNode !== 'function') {
+	if (!supportsParametricEqWorklet(context)) {
 		throw new Error('This browser cannot run the parametric EQ without bypassing it.');
 	}
 	let module = parametricEqWasmModules.get(context);

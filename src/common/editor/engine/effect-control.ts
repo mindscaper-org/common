@@ -21,6 +21,7 @@ import {
 } from './effect-rack.ts';
 import {
 	ensureParametricEqWorklet,
+	supportsParametricEqWorklet,
 } from './effect-worklets.ts';
 import {
 	cloneMessageValue,
@@ -184,6 +185,7 @@ async createParametricEqPreview(buffer, params, { effectId = 'selection-preview-
 			throw new RangeError('Parametric EQ preview requires an AudioBuffer with between one and 32 channels.');
 		}
 		const context = await this.getAudioContext({ resume: true });
+		if (!supportsParametricEqWorklet(context)) return null;
 		const wasmModule = await ensureParametricEqWorklet(context);
 		const nodes: AudioNode[] = [];
 		const effectNodes = new Map();

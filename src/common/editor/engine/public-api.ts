@@ -303,7 +303,8 @@ export interface EnginePublicApi {
 	readParametricEqSpectrum(scope: EngineEffectScope, targetId: unknown, effectId: string, which: 'input' | 'output', target: Float32Array): EffectSpectrumMetadata | null;
 	/** Newest live reading from one dynamics effect, or null when it is not running. */
 	readDynamicsAnalysis(scope: EngineEffectScope, targetId: unknown, effectId: string): DynamicsAnalysisWindow | null;
-	createParametricEqPreview(buffer: AudioBuffer, params: UnknownRecord, options?: Readonly<{ effectId?: string }>): Promise<EngineParametricEqPreview>;
+	/** Returns null when the browser lacks the AudioWorklet facility. */
+	createParametricEqPreview(buffer: AudioBuffer, params: UnknownRecord, options?: Readonly<{ effectId?: string }>): Promise<EngineParametricEqPreview | null>;
 	renderMix(options?: EngineRenderMixOptions): Promise<AudioBuffer | PlanarPcm>;
 	renderMixRealtime(options?: EngineRealtimeRenderOptions): Promise<EngineRenderResult>;
 	renderMixToSink(options?: EngineRenderToSinkOptions): Promise<EngineRenderResult>;
