@@ -29,8 +29,8 @@ export async function renderSpecializedAnalysis(
 	const { type, scope, range, options, signal } = request;
 	const createReport = async (reportScope: string, trackId?: string | null, includeVisuals = false) => {
 		const { channels, sampleRate } = await render(reportScope, trackId);
-		if (type === 'spectrum' && (channels[0]?.length ?? 0) < Number(options.size)) {
-			throw createLocalizedError(RangeError, dependencies.copy, 'spectrumSelectionTooShort', { samples: Number(options.size) });
+		if (type === 'spectrum' && !channels[0]?.length) {
+			throw createLocalizedError(RangeError, dependencies.copy, 'decodedAudioEmpty');
 		}
 		const visuals = includeVisuals ? dependencies.createVisuals(channels, sampleRate) : null;
 		const report = dependencies.createSpecializedReport

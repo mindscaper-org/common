@@ -13,9 +13,9 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { localizedErrorMessage } from '../src/common/i18n/presentation-message.ts';
 
-function fixture(frames: number, copy = ENGLISH_COPY) {
+function fixture(frames: number, copy = ENGLISH_COPY, renderedFrames = frames) {
 	const sampleRate = 48_000;
-	const channels = Array.from({ length: 2 }, () => Float32Array.from({ length: frames },
+	const channels = Array.from({ length: 2 }, () => Float32Array.from({ length: renderedFrames },
 		(_, frame) => 0.5 * Math.sin(2 * Math.PI * 750 * frame / sampleRate)));
 	const source = createAudioSource({ id: 'source', storageKey: 'source', name: 'Recording',
 		sampleRate, channelCount: 2, frameCount: frames });
@@ -39,7 +39,7 @@ function fixture(frames: number, copy = ENGLISH_COPY) {
 		getActiveSelection: () => range, getSpectrumWindowSize: () => 2048,
 		getContrastSelections: () => ({ foreground: null, background: null }), setContrastSelections() {},
 		loadAnalysis: async () => null, saveAnalysis: async () => undefined,
-		renderAudio: async () => ({ sampleRate, numberOfChannels: channels.length, length: frames,
+		renderAudio: async () => ({ sampleRate, numberOfChannels: channels.length, length: renderedFrames,
 			getChannelData: channel => channels[channel]! }),
 		analyzeChannels: async () => { analyses++; return analyzeAudioChannels(channels, sampleRate); },
 		createVisuals: () => null,
@@ -55,18 +55,19 @@ function fixture(frames: number, copy = ENGLISH_COPY) {
 		analyses: () => analyses, reportJobs: () => reportJobs };
 }
 
-test('short Plot Spectrum refuses its incomplete window before report publication', async () => {
-	const f = fixture(480);
-	assert.equal(await f.service.plotSpectrum(), null);
-	assert.deepEqual(f.shown, []);
+test('short Plot Spectrum measures the selected audio at the requested transform size', async () => {
+	const f = fixture(512);
+	const report = await f.service.plotSpectrum();
+	assert.partialDeepStrictEqual(report, { startFrame: 0, endFrame: 512, size: 2048, peak: { frequency: 750 } });
+	assert.ok(report && typeof report === 'object' && 'peak' in report);
+	const peak = report.peak as { db: number };
+	assert.ok(Math.abs(peak.db - 20 * Math.log10(0.5)) < 0.001);
+	assert.deepEqual(f.shown, [report]);
 	assert.equal(f.analyses(), 0);
-	assert.equal(f.reportJobs(), 0);
+	assert.equal(f.reportJobs(), 1);
 	assert.deepEqual(f.processing, [true, false]);
-	assert.deepEqual(f.state.lastAnalysisRequest, { type: 'levels', scope: 'master' });
-	assert.equal(f.errors.length, 1);
-	assert.ok(f.errors[0] instanceof RangeError);
-	assert.match(f.errors[0].message, /at least 2048 samples/u);
-	assert.deepEqual(localizedErrorMessage(f.errors[0]), { key: 'spectrumSelectionTooShort', parameters: { samples: 2048 } });
+	assert.deepEqual(f.state.lastAnalysisRequest, { type: 'spectrum', scope: 'master', options: {} });
+	assert.deepEqual(f.errors, []);
 });
 
 test('one full Plot Spectrum window keeps its exact calibration and repeat', async () => {
@@ -92,10 +93,12 @@ test('short levels and clipping reports retain their ordinary valid analysis pat
 	assert.deepEqual(f.state.lastAnalysisRequest, { type: 'clipping', scope: 'master', options: {} });
 });
 
-test('short Plot Spectrum publishes the same sample requirement in German', async () => {
-	const f = fixture(480, GERMAN_COPY);
+test('empty Plot Spectrum still publishes a localized error in German', async () => {
+	const f = fixture(480, GERMAN_COPY, 0);
 	assert.equal(await f.service.plotSpectrum(), null);
 	assert.ok(f.errors[0] instanceof RangeError);
-	assert.match(f.errors[0].message, /mindestens 2048 Samples/u);
+	assert.match(f.errors[0].message, /Audiosignal ist leer/u);
+	assert.deepEqual(localizedErrorMessage(f.errors[0]), { key: 'decodedAudioEmpty' });
 	assert.equal(f.shown.length, 0);
+	assert.equal(f.reportJobs(), 0);
 });
