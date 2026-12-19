@@ -17,6 +17,7 @@ import {
 	closeWorkspacePanel,
 	collectClientErrors,
 	commitInput,
+	disableNativeSavePicker,
 	downloadBytes,
 	openEffectsForTrack,
 	registerAudioEditorHooks,
@@ -133,6 +134,7 @@ test.describe('native AUP4 effect settings', () => {
 	});
 
 	test('File Import and Export preserve a native high fader after the realtime rack', async ({ page }) => {
+		await disableNativeSavePicker(page);
 		const editor = await bootEditor(page, '/embed/en/');
 		const choosing = page.waitForEvent('filechooser');
 		await chooseFileAction(page, editor, 'Import');
