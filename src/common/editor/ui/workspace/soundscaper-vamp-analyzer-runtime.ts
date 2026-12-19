@@ -92,8 +92,12 @@ export function createSoundscaperVampAnalyzerSession(
 	const projectId = project.id;
 	const projectRevision = project.revision;
 	let catalogOperation: Promise<readonly Readonly<VampAnalyzerDescriptor>[]> | null = null;
+	const readCatalog = (): Promise<unknown> => Promise.resolve().then(() => port.list());
 	const loadCatalog = (): Promise<readonly Readonly<VampAnalyzerDescriptor>[]> => {
-		catalogOperation ??= Promise.resolve().then(() => port.list()).then(normalizeVampAnalyzerCatalog);
+		catalogOperation ??= readCatalog().catch(readCatalog).then(normalizeVampAnalyzerCatalog).catch((error: unknown) => {
+			catalogOperation = null;
+			throw error;
+		});
 		return catalogOperation;
 	};
 	const assertCurrent = (): VampWorkspaceProject => {

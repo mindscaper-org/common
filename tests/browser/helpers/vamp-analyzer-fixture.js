@@ -4,9 +4,9 @@ import { expect, toneA } from '../audio-editor-test-fixtures.js';
 import { bootEditor, chooseCommandAction, clipByName, importFiles } from '../audio-editor-test-helpers.js';
 import { installDesktopSpeedWarmupManifest } from './desktop-speed-warmup-fixture.js';
 
-export async function openVampAnalyzer(page, { features = [], noteOutput = null } = {}) {
+export async function openVampAnalyzer(page, { features = [], noteOutput = null, catalogReadFailures = 0 } = {}) {
 	await installDesktopSpeedWarmupManifest(page);
-	await page.addInitScript(({ features, noteOutput }) => {
+	await page.addInitScript(({ features, noteOutput, catalogReadFailures }) => {
 		const analyzerId = 'onsets';
 		const stableId = 'example-onsets';
 		const binarySha256 = 'ab'.repeat(32);
@@ -37,13 +37,19 @@ export async function openVampAnalyzer(page, { features = [], noteOutput = null 
 				consent: { scanningEnabled: false, formats: [] },
 				quarantine: { loaded: true, degraded: false, records: [], pendingFaults: 0 } }),
 			listNativePlugins: async () => ({ entries: [] }),
-			listNativeVampAnalyzers: async () => [{ analyzerId, stableId, binarySha256,
-				name: 'Onsets', maker: 'Fixture', programs: ['Sensitive'], parameters: [{ id: 'threshold',
-					name: 'Threshold', description: '', unit: '', minValue: 0, maxValue: 1,
-					defaultValue: 0.5, quantizeStep: null }], outputs: [{ id: output.identifier, name: output.name,
-						description: '', unit: output.unit, sampleType: 'variable-sample-rate', sampleRate: null, hasDuration: output.hasDuration }],
-				configuration: { inputDomain: 'time', minimumChannels: 1, maximumChannels: 2,
-					preferredStepSize: 512, preferredBlockSize: 1024 } }],
+			listNativeVampAnalyzers: async () => {
+				if (catalogReadFailures > 0) {
+					catalogReadFailures -= 1;
+					throw new Error('Temporary catalog read failure');
+				}
+				return [{ analyzerId, stableId, binarySha256,
+					name: 'Onsets', maker: 'Fixture', programs: ['Sensitive'], parameters: [{ id: 'threshold',
+						name: 'Threshold', description: '', unit: '', minValue: 0, maxValue: 1,
+						defaultValue: 0.5, quantizeStep: null }], outputs: [{ id: output.identifier, name: output.name,
+							description: '', unit: output.unit, sampleType: 'variable-sample-rate', sampleRate: null, hasDuration: output.hasDuration }],
+					configuration: { inputDomain: 'time', minimumChannels: 1, maximumChannels: 2,
+						preferredStepSize: 512, preferredBlockSize: 1024 } }];
+			},
 			startNativeVampAnalyzer: async () => ({ sessionId: 'fixture-session' }),
 			configureNativeVampAnalyzer: async request => {
 				globalThis.__moreVampConfigurations.push(request);
@@ -56,7 +62,7 @@ export async function openVampAnalyzer(page, { features = [], noteOutput = null 
 			cancelNativeVampAnalyzer: async () => true,
 		});
 		Object.defineProperty(globalThis, 'soundscaperDesktop', { configurable: true, value: { v1: bridge } });
-	}, { features, noteOutput });
+	}, { features, noteOutput, catalogReadFailures });
 	const editor = await bootEditor(page, '/embed/en/');
 	await importFiles(editor, [toneA]);
 	await clipByName(editor, toneA.name).click();

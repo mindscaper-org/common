@@ -4,6 +4,15 @@ import { expect, test } from './audio-editor-test-fixtures.js';
 import { chooseCommandAction, collectClientErrors } from './audio-editor-test-helpers.js';
 import { openVampAnalyzer } from './helpers/vamp-analyzer-fixture.js';
 
+test('Vamp analysis can run after a temporary catalog failure', async ({ page }) => {
+	const errors = collectClientErrors(page);
+	const dialog = await openVampAnalyzer(page, { catalogReadFailures: 1, features: [{ outputId: 'onsets',
+		timestamp: { seconds: 0, nanoseconds: 50_000_000 }, duration: null, values: [], label: 'Detected onset' }] });
+	await dialog.getByRole('button', { name: 'Analyze', exact: true }).click();
+	await expect(dialog.getByRole('button', { name: 'Publish labels', exact: true })).toBeEnabled();
+	expect(errors).toEqual([]);
+});
+
 test('publishing Vamp labels closes the completed dialog and keeps one undoable result', async ({ page }) => {
 	const errors = collectClientErrors(page);
 	const dialog = await openVampAnalyzer(page, { features: [{ outputId: 'onsets',
