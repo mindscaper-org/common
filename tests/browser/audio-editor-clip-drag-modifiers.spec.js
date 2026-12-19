@@ -1,4 +1,4 @@
-import { expect, test, toneA, toneB } from './audio-editor-test-fixtures.js';
+import { expect, monoTone, test, toneA, toneB } from './audio-editor-test-fixtures.js';
 import {
 	bootEditor, clickClipInterior, clipByName, clipField, collectClientErrors,
 	importFiles, openClipProperties, registerAudioEditorHooks,
@@ -117,5 +117,24 @@ test.describe('clip header drag modifiers', () => {
 		await move.getByRole('menuitem').first().click();
 		const properties = await openClipProperties(page, editor, clip);
 		await expect(clipField(properties, 'startFrame')).toHaveValue('0');
+	});
+
+	test('a time-preserving move skips destinations where a selected companion cannot fit', async ({ page }) => {
+		const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
+		await importFiles(editor, [toneA, toneB, monoTone]);
+		const first = clipByName(editor, toneB.name);
+		const second = clipByName(editor, monoTone.name);
+		await first.locator('.clip-header').click();
+		await second.locator('.clip-header').click({ modifiers: ['Shift'] });
+		await expect(first.locator('.clip-display')).toHaveAttribute('data-selected', 'true');
+		await expect(second.locator('.clip-display')).toHaveAttribute('data-selected', 'true');
+		await first.getByRole('button', { name: 'Clip menu', exact: true }).click();
+		const move = page.getByRole('menuitem', { name: /^Move to track \(preserve time\)/u });
+		await move.hover();
+		const trackName = clip => clip.locator('xpath=ancestor::div[@data-track-row][1]').locator('.track-control-panel__track-name-text').textContent();
+		const upper = await trackName(clipByName(editor, toneA.name));
+		const lower = await trackName(second);
+		await expect(move.getByRole('menuitem', { name: upper.trim(), exact: true })).toBeEnabled();
+		await expect(move.getByRole('menuitem', { name: lower.trim(), exact: true })).toBeDisabled();
 	});
 });

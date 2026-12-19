@@ -74,3 +74,37 @@ test('clip move menu respects live track locks and preserves time on an editable
 	assert.equal(lockedMove?.disabled, true);
 	assert.ok(lockedMove?.items?.every(item => item.disabled && !item.onClick));
 });
+
+test('a time-preserving move offers only destinations that fit the whole selected group', async context => {
+	const { controller, open } = await createClipboardCustody(context);
+	const project = createSoundscaperProject({ id: 'preserve-time-group-menu', sampleRate: 48_000,
+		sources: [{ id: 'audio', kind: 'audio', storageKey: 'audio', sampleRate: 48_000, frameCount: 128, channelCount: 1 }],
+		tracks: [
+			{ id: 'spare', type: 'audio', name: 'Upper', clipIds: [] },
+			{ id: 'middle', type: 'audio', name: 'Middle', clipIds: ['first'] },
+			{ id: 'lower', type: 'audio', name: 'Lower', clipIds: ['second'] },
+		],
+		clips: [
+			{ id: 'first', sourceId: 'audio', timelineStartFrame: 42, sourceStartFrame: 0, durationFrames: 64 },
+			{ id: 'second', sourceId: 'audio', timelineStartFrame: 80, sourceStartFrame: 0, durationFrames: 32 },
+		],
+	});
+	await open(project, new Map([['audio', [new Float32Array(128)]]]));
+	controller.actions.timeline.selectClip('first');
+	controller.actions.timeline.setExactSelection(42, 112, { trackIds: ['middle', 'lower'], clipIds: ['first', 'second'] });
+	const menu = () => createClipDragMenuItems({
+		project: projectForRuntimeConsumers(clipboardProject(controller.project)), clipId: 'first', blocked: false,
+		copy: { selectTrackClips: 'Select all clips on this track', moveClipPreserveTime: 'Move to track (preserve time)' },
+		select: () => undefined,
+		move: (clipId, trackId) => controller.actions.clip.move(clipId, trackId, 42, { preserveTime: true }),
+	})[1];
+	assert.deepEqual(menu()?.items?.map(item => [item.label, item.disabled]), [['Upper', false], ['Lower', true]]);
+	assert.equal(menu()?.items?.[1]?.onClick, undefined);
+	controller.actions.track.update('lower', { locked: true });
+	assert.equal(menu()?.disabled, true, 'the group includes a locked source track');
+	controller.actions.track.update('lower', { locked: false });
+	await menu()?.items?.[0]?.onClick?.();
+	const moved = clipboardProject(controller.project);
+	assert.deepEqual(moved.tracks.map(track => track.clipIds), [['first'], ['second'], []]);
+	assert.deepEqual(moved.clips.map(clip => clip.timelineStartFrame), [42, 80]);
+});
