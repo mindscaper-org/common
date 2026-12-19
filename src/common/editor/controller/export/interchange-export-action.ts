@@ -135,7 +135,7 @@ async function deliver<T extends {
 }>(runtime: InterchangeRuntime, result: T, omissions: readonly InterchangeVisualOmission[], project: Readonly<Record<string, unknown>>, original: Readonly<Record<string, unknown>>): Promise<T> {
 	const report = reportInterchangeMidiConversion(reportInterchangeMulticameraConversion(reportInterchangePictureOmissions(
 		reportInterchangeAudioOmissions(reportInterchangeVisualOmissions(result.report, omissions), project), project), original, project, runtime.sequenceId,
-	), original);
+	), project);
 	const delivered = report !== result.report
 		? Object.freeze({ ...result, report })
 		: result;
