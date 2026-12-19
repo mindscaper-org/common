@@ -495,7 +495,6 @@ export interface NativeProjectServiceRuntime {
 		report: unknown,
 		direction: 'open' | 'save',
 	) => NativeCompatibilityReport;
-	readonly reportHasMissingPcm: (report: unknown) => boolean;
 	readonly sessionTab: (projectId: string) => NativeSessionTab | null;
 	readonly updateProjectMetadata: (projectId: string, metadata: Readonly<Record<string, unknown>>) => void;
 	readonly setStatus: (message: string, state?: NativeStatusState, localization?: LocalizedPresentationMessage) => void;

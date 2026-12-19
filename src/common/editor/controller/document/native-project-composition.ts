@@ -7,7 +7,7 @@ import { createStableId } from '../../project.js';
 import { SCAPE_MIME_TYPE } from '../../scape-project-format.ts';
 import { loadStoredSourceChannels } from '../../clip-time-pitch-cache-channels.js';
 import { applicationVersion } from '../../application-version.ts';
-import { aup4ReportHasMissingPcm, ensureAup3FileName, ensureAup4FileName, normalizeAup4CompatibilityReport } from '../shared/app-helpers.ts';
+import { ensureAup3FileName, ensureAup4FileName, normalizeAup4CompatibilityReport } from '../shared/app-helpers.ts';
 import type { ProjectSchemaFamily } from '../../project-schema-identity.ts';
 import { deferredArchiveRuntime } from './deferred-archive-runtime.ts';
 import { createNativeProjectService, type NativeProjectServiceRuntime } from './native-project-service.ts';
@@ -18,7 +18,7 @@ type DefaultPort =
 	| 'createStableId' | 'ensureAup3FileName' | 'ensureAup4FileName' | 'ensureProjectFileName' | 'sourcePcmBytes'
 	| 'loadStoredSourceChannels' | 'requestAup3FileHandle' | 'requestAup4FileHandle'
 	| 'saveAup3Result' | 'saveAup4Result' | 'createAup4Client'
-	| 'normalizeCompatibilityReport' | 'reportHasMissingPcm' | 'sourceChunkFrames'
+	| 'normalizeCompatibilityReport' | 'sourceChunkFrames'
 	| 'scapeMimeType' | 'applicationVersion';
 
 export type NativeProjectCompositionDependencies = Omit<NativeProjectServiceRuntime, DefaultPort | 'taskProgress' | 'copy' | 'copyFutureScapeArchive'> & Readonly<{
@@ -49,7 +49,6 @@ export function createNativeProjectComposition(dependencies: NativeProjectCompos
 		saveAup3Result: deferredArchiveRuntime.saveAup3Result,
 		createAup4Client: deferredArchiveRuntime.createAup4Client,
 		normalizeCompatibilityReport: normalizeAup4CompatibilityReport,
-		reportHasMissingPcm: aup4ReportHasMissingPcm,
 		sourceChunkFrames: SOURCE_CHUNK_FRAMES, scapeMimeType: SCAPE_MIME_TYPE,
 		applicationVersion: applicationVersion(),
 	});

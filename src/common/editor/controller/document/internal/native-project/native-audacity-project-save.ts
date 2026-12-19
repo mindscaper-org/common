@@ -87,9 +87,6 @@ export function createNativeAudacityProjectSave(
 		if (!hasCoreEditingProjectAuthority(snapshot)) {
 			throw createLocalizedError(Error, runtime.copy, target.onlyV2Key);
 		}
-		if (runtime.reportHasMissingPcm(runtime.sessionTab(snapshot.id)?.metadata?.aup4CompatibilityReport)) {
-			throw createLocalizedError(Error, runtime.copy, 'missingSourcesPreventSave');
-		}
 		if (runtime.state.readOnly && !options.saveCopy) {
 			throw createLocalizedError(Error, runtime.copy, 'projectReadOnly');
 		}

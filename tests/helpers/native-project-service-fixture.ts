@@ -132,7 +132,6 @@ export function createFixture(overrides: Partial<NativeProjectServiceRuntime> = 
 			...((report && typeof report === 'object') ? report : {}),
 			direction,
 		}),
-		reportHasMissingPcm: () => false,
 		sessionTab: (projectId) => metadata.has(projectId) ? { metadata: metadata.get(projectId) } : null,
 		updateProjectMetadata: (projectId, update) => {
 			metadata.set(projectId, { ...metadata.get(projectId), ...update });

@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import {
-	aup4ReportHasMissingPcm,
 	ensureAup4FileName,
 	formatBytes,
 	historyEntrySummary,
@@ -181,7 +180,6 @@ test('controller file helpers preserve formats, summaries, and compatibility cou
 		items: [{ disposition: 'preserved' }, { disposition: 'missing', code: 'MISSING_LOCAL_AUDIO' }],
 	}, 'open');
 	assert.deepEqual(report.counts, { preserved: 1, converted: 0, missing: 1, omitted: 0 });
-	assert.equal(aup4ReportHasMissingPcm(report), true);
 });
 
 test('temporary ZIP export streams bytes without requiring persistent storage', async () => {

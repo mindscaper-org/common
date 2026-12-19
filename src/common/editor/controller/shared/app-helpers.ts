@@ -208,13 +208,6 @@ export function normalizeAup4CompatibilityReport(report: unknown, direction: unk
 	});
 }
 
-export function aup4ReportHasMissingPcm(report: unknown): boolean {
-	const value = objectRecord(report);
-	if (Array.isArray(value.missingAudio) && value.missingAudio.length) return true;
-	return Array.isArray(value.items)
-		&& value.items.some((item) => objectRecord(item).code === 'MISSING_LOCAL_AUDIO');
-}
-
 export async function saveLabelExport(
 	result: LabelExportResult,
 	customSaver: ((value: LabelExportResult & { readonly blob: Blob }) => unknown) | null | undefined,
