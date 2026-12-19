@@ -51,7 +51,7 @@ export async function downloadAudiocomAudio(
 		if (url.hostname === 's3.eu-central-1.wasabisys.com' && !url.searchParams.get('X-Amz-Signature')) throw invalidDownload();
 	} else url = trustedAssetUrl(part.url, provider);
 	const name = [...audio.title.replace(/[\\/\p{Cc}]/gu, '_').trim()].slice(0, 128).join('').replace(/\p{Cs}/gu, '\uFFFD');
-	return audiocomDownloadResponse(context, dependencies, url, origin, size, `${name}.${format}`);
+	return audiocomDownloadResponse(context, dependencies, url, origin, size, { kind: 'audio', fileName: `${name}.${format}` });
 }
 
 function invalidDownload(): OAuthHttpError {

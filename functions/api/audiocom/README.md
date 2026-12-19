@@ -195,6 +195,8 @@ in D1. Refresh-token rotation is serialized with a D1 lease.
 - `GET /projects?phase=download&project=...` returns a bounded plan for the
   latest completed revision. Add `snapshot=...` to request a specific revision.
   `phase=download-part` streams only admitted signed project storage URLs.
+  Block downloads accept `audio/wavpack` and `audio/x-wavpack` alongside
+  `application/octet-stream`.
 - `GET /preview?url=...` streams approved playback URLs. The proxy pins exact
   HTTPS CDN hosts and path prefixes (`s3.audio.com/audio/` and
   `s3.ustatik.com/audio.com.audio/`), blocks redirects, validates audio content,

@@ -120,6 +120,7 @@ for (const origin of ['https://api.audio.com', 'http://127.0.0.1:8088']) {
 			? `https://s3.eu-central-1.wasabisys.com/audio.com.projects/projects/123/${OLD}/sample.wv?X-Amz-Signature=${'b'.repeat(64)}`
 			: `${origin}/media/${UPLOAD}?expires=2000000000&signature=${TOKEN}`;
 		const calls: string[] = [];
+		let contentType = 'application/octet-stream';
 		const dependencies = { repository, now: () => NOW, fetchImpl: (async (input, init) => {
 			const url = new URL(String(input));
 			calls.push(url.pathname);
@@ -127,7 +128,7 @@ for (const origin of ['https://api.audio.com', 'http://127.0.0.1:8088']) {
 			if (url.href === partUrl) {
 				assert.equal(authorization, null);
 				assert.equal(init?.redirect, 'manual');
-				return new Response(Uint8Array.of(1, 2, 3), { headers: { 'Content-Type': 'application/octet-stream' } });
+				return new Response(Uint8Array.of(1, 2, 3), { headers: { 'Content-Type': contentType } });
 			}
 			assert.equal(authorization, 'Bearer provider-secret');
 			assert.equal(url.origin, origin);
@@ -139,12 +140,19 @@ for (const origin of ['https://api.audio.com', 'http://127.0.0.1:8088']) {
 		const plan = await handleAudiocomProjectsRequest(context(`?phase=download&project=123&snapshot=${OLD}`), dependencies);
 		assert.equal(plan.status, 200, await plan.clone().text());
 		assert.deepEqual(await plan.json(), { data: { name: 'Session', snapshotId: OLD, metadataUrl: partUrl, blocks: [{ hash: HASH, url: partUrl }] } });
-		const part = await handleAudiocomProjectsRequest(context(`?phase=download-part&kind=block&url=${encodeURIComponent(partUrl)}`), dependencies);
-		assert.equal(part.status, 200);
-		assert.deepEqual(new Uint8Array(await part.arrayBuffer()), Uint8Array.of(1, 2, 3));
+		const part = (kind: 'block' | 'metadata'): Promise<Response> => handleAudiocomProjectsRequest(
+			context(`?phase=download-part&kind=${kind}&url=${encodeURIComponent(partUrl)}`), dependencies);
+		for (contentType of ['application/octet-stream', 'audio/wavpack', 'audio/x-wavpack']) {
+			const response = await part('block');
+			assert.equal(response.status, 200, contentType);
+			assert.deepEqual(new Uint8Array(await response.arrayBuffer()), Uint8Array.of(1, 2, 3));
+		}
+		assert.equal((await part('metadata')).status, 502);
+		contentType = 'audio/mpeg';
+		assert.equal((await part('block')).status, 502);
 		const rejected = await handleAudiocomProjectsRequest(context('?phase=download-part&kind=block&url=https%3A%2F%2Fexample.test'), dependencies);
 		assert.equal(rejected.status, 502);
-		assert.equal(calls.length, 3);
+		assert.equal(calls.length, 7);
 	});
 }
 

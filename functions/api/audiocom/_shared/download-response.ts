@@ -5,12 +5,16 @@ import { oauthResponseHeaders, OAuthHttpError, type AudiocomOAuthFunctionContext
 import { providerFetch } from './provider-fetch.ts';
 import { limitedPreviewStream } from './streams.ts';
 
+type DownloadPart = { readonly kind: 'audio'; readonly fileName: string }
+	| { readonly kind: 'block' | 'metadata' | 'archive' };
+
 /** Storage receives only its own signed capability, and the proxy streams bounded bytes. */
 export async function audiocomDownloadResponse(
 	context: AudiocomOAuthFunctionContext, dependencies: OAuthHandlerDependencies, url: URL, origin: string | null,
-	maximum: number, fileName?: string,
+	maximum: number, part: DownloadPart,
 ): Promise<Response> {
 	const response = await providerFetch(context, dependencies, url, { method: 'GET' }, true);
+	const fileName = part.kind === 'audio' ? part.fileName : null;
 	const length = response.headers.get('Content-Length');
 	if (response.status !== 200 || !response.body || length !== null
 		&& (!/^[1-9]\d{0,15}$/u.test(length) || Number(length) > maximum || fileName && Number(length) !== maximum)) {
@@ -19,8 +23,9 @@ export async function audiocomDownloadResponse(
 	}
 	const type = response.headers.get('Content-Type')?.split(';')[0]?.trim().toLowerCase();
 	const audioType = fileName && (type?.startsWith('audio/') || type === 'application/ogg' || type === 'video/webm');
+	const blockType = part.kind === 'block' && (type === 'audio/wavpack' || type === 'audio/x-wavpack');
 	const projectType = !fileName && (type === 'text/xml' || type === 'application/xml' || type === 'application/x-audacity-project');
-	if (type && type !== 'application/octet-stream' && !audioType && !projectType) {
+	if (type && type !== 'application/octet-stream' && !audioType && !projectType && !blockType) {
 		await response.body.cancel();
 		throw new OAuthHttpError(502, 'invalid_upstream_response', 'The audio provider returned an unsupported download type.');
 	}

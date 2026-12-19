@@ -56,7 +56,7 @@ export function fetchAudiocomProjectPart(
 	}
 	const url = nativeDownloadUrl(query.get('url'), provider);
 	return audiocomDownloadResponse(context, dependencies, url, origin,
-		kind === 'metadata' ? AUDIOCOM_CLOUD_METADATA_BYTES : kind === 'block' ? AUDIOCOM_CLOUD_BLOCK_BYTES : AUDIOCOM_CLOUD_BYTES);
+		kind === 'metadata' ? AUDIOCOM_CLOUD_METADATA_BYTES : kind === 'block' ? AUDIOCOM_CLOUD_BLOCK_BYTES : AUDIOCOM_CLOUD_BYTES, { kind });
 }
 
 function invalidSnapshot(): OAuthHttpError {
