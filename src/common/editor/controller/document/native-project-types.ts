@@ -261,6 +261,7 @@ export interface Aup4Validation extends Readonly<Record<string, unknown>> {
 
 export interface Aup4OpenedProject {
 	readonly readOnly: boolean;
+	readonly sourceGeneration?: AudacityProjectGeneration;
 	readonly validation?: Aup4Validation;
 }
 

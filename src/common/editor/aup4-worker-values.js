@@ -8,10 +8,12 @@
 // no behaviour changes here.
 
 import {
+	AUP4_BINARY_XML_VERSION,
 	addAup4CompatibilityItem,
 	createAup4CompatibilityReport,
 	effectiveAup4SaveLimit,
 } from './aup4-profile.js';
+import { AUP3_BINARY_XML_VERSION } from './aup3-profile.ts';
 
 // The worker never recovers a project from history and never opens one whose
 // sample blocks are incomplete; both are surfaced to the renderer instead.
@@ -21,6 +23,16 @@ export const WORKER_VALIDATION_OPTIONS = Object.freeze({
 });
 
 export function projectPath(projectId) { return `/project-${normalizeProjectId(projectId)}.aup4`; }
+
+/** Use the original SQLite profile, including when a newer database carries older XML. */
+export function audacitySourceGeneration(userVersion, xmlVersion) {
+	const major = userVersion >>> 24;
+	if (major === 3) return 'aup3';
+	if (major === 4) return 'aup4';
+	if (xmlVersion === AUP3_BINARY_XML_VERSION) return 'aup3';
+	if (xmlVersion === AUP4_BINARY_XML_VERSION) return 'aup4';
+	return null;
+}
 
 export function normalizeProjectId(value) {
 	const id = String(value || '').trim();

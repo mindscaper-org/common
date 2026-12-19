@@ -5,10 +5,13 @@ import initSqlJs from 'sql.js';
 import { createAup3Fixture, expect, test } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseFileAction, chooseNestedCommandAction, closeAup4CompatibilityReport,
 	collectClientErrors, disableNativeSavePicker, downloadBytes } from './audio-editor-test-helpers.js';
-import { audacityXmlChildren, decodeAudacityBinaryXml, encodeAudacityBinaryXml } from '../../src/common/editor/audacity-binary-xml.js';
+import { audacityXmlAttributes, audacityXmlChildren, decodeAudacityBinaryXml, encodeAudacityBinaryXml } from '../../src/common/editor/audacity-binary-xml.js';
+import { validateAup3Database, writeAup3Document } from '../../src/common/editor/aup3-database.ts';
+import { AUP3_AUDACITY_VERSION, AUP3_USER_VERSION } from '../../src/common/editor/aup3-profile.ts';
 import { decodeAudacityProjectTree } from '../../src/common/editor/aup4-conversion.js';
-import { initializeAup4Database, insertAup4SampleBlock, readAup4SampleBlock, writeAup4Document } from '../../src/common/editor/aup4-database.js';
+import { initializeAup4Database, insertAup4SampleBlock, readAup4Document, readAup4SampleBlock, upgradeAudacityProjectDatabase, validateAup4Database, writeAup4Document } from '../../src/common/editor/aup4-database.js';
 import { createAup4SampleBlock } from '../../src/common/editor/aup4-profile.js';
+import { AUP4_AUDACITY_VERSION, AUP4_BINARY_XML_VERSION } from '../../src/common/editor/aup4-profile-values.js';
 import { firstSequence, projectTreeWithBlocks, projectWithBlocks } from '../helpers/aup4-database-harness.js';
 import { createAudacityDamagedOverflowFixture } from '../helpers/audacity-damaged-overflow-fixture.ts';
 
@@ -49,6 +52,60 @@ test('an Audacity unsaved project is recoverable through the existing recovery m
 	await expect(editor.locator('[data-status]')).toContainText('Audacity project opened');
 	await expect(editor).toHaveAttribute('data-clip-count', '1');
 });
+
+for (const [generation, suffix, validate] of [['aup3', 'aup4', validateAup3Database], ['aup4', 'aup3', validateAup4Database]]) {
+	test(`renamed ${generation.toUpperCase()} projects use their native profile for Open and recovery`, async ({ page }) => {
+		const SQL = await initSqlJs();
+		const database = new SQL.Database(await createAup3Fixture({ tracks: [
+			{ name: 'Audio', clips: [{ blocks: [{ samples: [0.25, -0.5] }, { samples: [0.75] }] }] },
+			{ name: 'Empty with high fader', gain: 5 },
+		] }));
+		let bytes, damaged, originalVersion, remainingPcm;
+		try {
+			database.exec('PRAGMA page_size = 65536; VACUUM');
+			const { dictionary, document } = readAup4Document(database);
+			const { root } = decodeAudacityBinaryXml(dictionary, document);
+			if (generation === 'aup3') {
+				database.exec(`PRAGMA user_version = ${AUP3_USER_VERSION}`);
+				audacityXmlAttributes(root, 'audacityversion')[0].value = AUP3_AUDACITY_VERSION;
+				writeAup3Document(database, encodeAudacityBinaryXml(root), { autosave: false });
+			} else {
+				upgradeAudacityProjectDatabase(database);
+				audacityXmlAttributes(root, 'version')[0].value = AUP4_BINARY_XML_VERSION;
+				audacityXmlAttributes(root, 'audacityversion')[0].value = AUP4_AUDACITY_VERSION;
+				writeAup4Document(database, encodeAudacityBinaryXml(root), { autosave: false });
+			}
+			originalVersion = validate(database).userVersion;
+			bytes = database.export();
+			remainingPcm = database.exec('SELECT samples FROM sampleblocks WHERE blockid = 1')[0].values;
+			database.exec('DELETE FROM sampleblocks WHERE blockid = 2');
+			damaged = database.export();
+		} finally { database.close(); }
+
+		await disableNativeSavePicker(page);
+		const editor = await bootEditor(page, '/embed/en/');
+		const name = `Renamed.${suffix}`;
+		await openThroughMenu(page, editor, name, bytes);
+		await expect(editor.getByRole('status', { name: /Audacity project opened/ })).toBeVisible();
+		await expect(editor.getByRole('region', { name: `${generation.toUpperCase()} Compatibility Report`, exact: true })).toBeVisible();
+
+		await chooseNestedCommandAction(page, editor, 'File', ['Project management', 'Recover Audacity project']);
+		const dialog = page.getByRole('dialog', { name: 'Recover Audacity project', exact: true });
+		await dialog.locator('input[type="file"]').setInputFiles({ name, mimeType: 'application/x-audacity-project', buffer: Buffer.from(damaged) });
+		const [download] = await Promise.all([
+			page.waitForEvent('download'),
+			dialog.getByRole('button', { name: 'Save repaired Audacity copy', exact: true }).click(),
+		]);
+		expect(download.suggestedFilename().replaceAll('_', ' ')).toBe(`Renamed (Recovered).${generation}`);
+		const repaired = new SQL.Database(await downloadBytes(download));
+		try {
+			expect(validate(repaired).userVersion).toBe(originalVersion);
+			expect(repaired.exec('SELECT samples FROM sampleblocks')[0].values).toEqual(remainingPcm);
+			const { dictionary, document } = readAup4Document(repaired);
+			expect(decodeAudacityBinaryXml(dictionary, document).documentTokens.filter(token => token.name === 'blockid').map(token => token.value)).toEqual([1, -1]);
+		} finally { repaired.close(); }
+	});
+}
 
 test('desktop Audacity recovery reports omitted WAL edits before saving or opening the verified commit', async ({ page }) => {
 	const bytes = await createAup3Fixture();

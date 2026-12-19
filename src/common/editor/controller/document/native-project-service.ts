@@ -412,7 +412,7 @@ export function createNativeProjectService(runtime: NativeProjectServiceRuntime)
 				? rawCompatibilityValue as Readonly<Record<string, unknown>>
 				: {};
 			const compatibilityReport = rememberAup4CompatibilityReport(
-				{ ...rawCompatibilityReport, format: 'audacity-project', sourceGeneration,
+				{ ...rawCompatibilityReport, format: 'audacity-project', sourceGeneration: opened.sourceGeneration ?? sourceGeneration,
 					...(omission ? { counts: null, items: [...(Array.isArray(rawCompatibilityReport.items) ? rawCompatibilityReport.items : []), omission] } : {}) },
 				'open',
 				importedProject.id,

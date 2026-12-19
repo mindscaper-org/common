@@ -5,7 +5,7 @@ import test from 'node:test';
 import { deferred } from './helpers/async-test-control.ts';
 import { createAudacityRecoverySelection, type AudacityRecoveryFiles } from '../src/common/editor/controller/document/audacity-recovery-selection.ts';
 
-function fixture(cancelSave = false, failOpen = false) {
+function fixture(cancelSave = false, failOpen = false, sourceGeneration: 'aup3' | 'aup4' = 'aup4') {
 	const events: string[] = [];
 	const file = new File(['project'], 'unsaved.aup4unsaved');
 	const files: AudacityRecoveryFiles = {
@@ -20,14 +20,18 @@ function fixture(cancelSave = false, failOpen = false) {
 		releaseRead: async id => { events.push(`release:${id}`); },
 		chooseSaveTarget: async request => {
 			assert.equal(request.purpose, 'audacity-recovery');
-			assert.equal(request.suggestedName, 'unsaved (Recovered).aup4');
+			assert.equal(request.suggestedName, `unsaved (Recovered).${sourceGeneration}`);
 			events.push('choose-output'); return cancelSave ? null : { id: 'output' };
 		},
 		saveFile: async request => { assert.deepEqual(request.bytes, Uint8Array.of(42)); events.push('save'); },
 		releaseSaveTarget: () => { events.push('release-output'); },
 	};
 	const selection = createAudacityRecoverySelection(files, () => ({
-		openFile: async (_id, selected, options) => { assert.equal(selected, file); assert.equal(options.recover, true); events.push('open'); if (failOpen) throw new Error('Source read failed'); },
+		openFile: async (_id, selected, options) => {
+			assert.equal(selected, file); assert.equal(options.recover, true); events.push('open');
+			if (failOpen) throw new Error('Source read failed');
+			return { sourceGeneration };
+		},
 		call: async type => { events.push(type); return type === 'repair-native-copy' ? { bytes: Uint8Array.of(42), mimeType: 'application/x-audacity-project' } : {}; },
 		dispose: () => { events.push('dispose-worker'); },
 	}));
@@ -44,6 +48,15 @@ test('desktop recovery retains its read capability across preview and native-cop
 	await selection.dispose(); await selection.dispose();
 	assert.equal(events.filter(event => event === 'release:selected').length, 1);
 	assert.ok(events.includes('release-output'));
+});
+
+test('native-copy recovery uses the reopened Audacity format for its save destination', async () => {
+	const { selection, events } = fixture(false, false, 'aup3');
+	try {
+		await selection.choose();
+		assert.equal(await selection.saveCopy(), true);
+		assert.deepEqual(events, ['read', 'open', 'choose-output', 'repair-native-copy', 'save', 'release-output', 'delete', 'dispose-worker']);
+	} finally { await selection.dispose(); }
 });
 
 test('cancelled native-copy save does no repair and retains the input for editing recovery', async () => {

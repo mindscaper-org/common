@@ -27,6 +27,7 @@ import { stageAudacityImportInPool } from './aup4-worker-import-storage.ts';
 import { createAup4SnapshotWrites } from './aup4-worker-snapshot.js';
 import {
 	WORKER_VALIDATION_OPTIONS,
+	audacitySourceGeneration,
 	mergeCompatibilityReports,
 	normalizeProjectId,
 	operationError,
@@ -222,8 +223,8 @@ async function openFile(args, context) {
 	const projectId = normalizeProjectId(args.projectId);
 	const file = args.desktopRange ? createAup4DesktopRangeFile(args.desktopRange) : args.file;
 	if (!file || typeof file.size !== 'number' || typeof file.slice !== 'function') throw operationError('A File is required to open an Audacity project.', 'INVALID_FILE');
-	const sourceGeneration = /\.aup3$/i.test(String(file.name || '')) ? 'aup3' : /\.aup4(?:unsaved)?$/i.test(String(file.name || '')) ? 'aup4' : null;
-	if (!sourceGeneration) throw operationError('Choose an Audacity project file (.aup3 or .aup4).', 'INVALID_FILE');
+	const namedGeneration = /\.aup3$/i.test(String(file.name || '')) ? 'aup3' : /\.aup4(?:unsaved)?$/i.test(String(file.name || '')) ? 'aup4' : null;
+	if (!namedGeneration) throw operationError('Choose an Audacity project file (.aup3 or .aup4).', 'INVALID_FILE');
 	context.checkCancelled();
 	const header = new Uint8Array(await file.slice(0, Math.min(file.size, 100)).arrayBuffer());
 	context.checkCancelled();
@@ -264,13 +265,12 @@ async function openFile(args, context) {
 		entry = { projectId, path: ':memory:', database: deserializeMemoryDatabase(sqlite, bytes), backend: 'memory', pool: null };
 	}
 	try {
-		entry.sourceGeneration = sourceGeneration;
 		entry.targetGeneration = 'aup4';
 		entry.audacityWalTailOmitted = args.desktopRange?.audacityWalTailOmitted === true;
 		const recovery = args.recover === true || entry.audacityWalTailOmitted
 			? await (await import('./audacity-project-page-recovery.ts')).recoverAudacityProjectWithPages(entry.database, file, context) : null;
 		const recovered = recovery?.validation ?? null;
-		const migration = recovered ? { upgraded: false, validation: recovered }
+		const migration = recovered ? { upgraded: false, fromVersion: recovered.userVersion, validation: recovered }
 			: upgradeAudacityProjectDatabase(entry.database, IMPORT_VALIDATION_OPTIONS);
 		const cleanup = recovered ? null : discardExcludedAup4Metadata(entry.database, { activeSource: migration.validation.source });
 		entry.discardedCloudMetadata = cleanup ?? recovered.compatibilityReport.discardedCloudMetadata;
@@ -278,6 +278,7 @@ async function openFile(args, context) {
 		const validation = cleanup?.discardedEntries
 			? validateAudacityProjectDatabase(entry.database, IMPORT_VALIDATION_OPTIONS)
 			: migration.validation;
+		entry.sourceGeneration = audacitySourceGeneration(migration.fromVersion, validation.xmlVersion) ?? namedGeneration;
 		entry.recoveredImportValidation = recovered ? validation : null;
 		entry.recoveryRead = recovery?.readSamples ?? null;
 		entry.portableLimit = entry.pool ? limit : memoryLimit;

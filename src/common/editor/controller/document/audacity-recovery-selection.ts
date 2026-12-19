@@ -38,16 +38,16 @@ export function createAudacityRecoverySelection(files: AudacityRecoveryFiles, cl
 			return consume(selected[0]!);
 		});
 	}
-	async function withClient<T>(consume: (client: Client) => Promise<T>): Promise<T> {
+	async function withClient<T>(consume: (client: Client, project: unknown, file: File) => Promise<T>): Promise<T> {
 		return withFile(async file => {
 			const client = await clientFactory();
 			let opened = false;
 			try {
 				assertActive();
-				await client.openFile(projectId, file, { recover: true, signal: cancellation.signal });
+				const project = await client.openFile(projectId, file, { recover: true, signal: cancellation.signal });
 				opened = true;
 				assertActive();
-				return await consume(client);
+				return await consume(client, project, file);
 			} finally {
 				try { if (opened) await client.call('delete', { projectId }, {}); }
 				finally { client.dispose(); }
@@ -87,21 +87,21 @@ export function createAudacityRecoverySelection(files: AudacityRecoveryFiles, cl
 			await withFile(async file => { await open(file, { recover: true }); });
 		},
 		async saveCopy(): Promise<boolean> {
-			assertActive();
-			if (!selection) throw new Error('Choose an Audacity project first.');
-			const extension = /\.aup3$/iu.test(selection.name) ? '.aup3' : '.aup4';
-			const suggestedName = selection.name.replace(/\.aup(?:[34]|4unsaved)$/iu, '') + ' (Recovered)' + extension;
-			const purpose = 'audacity-recovery';
-			const target = await files.chooseSaveTarget({ purpose, suggestedName });
-			if (!target) return false;
-			try {
-				assertActive();
-				return await withClient(async client => {
+			return withClient(async (client, project, file) => {
+				const generation = project && typeof project === 'object' && 'sourceGeneration' in project ? project.sourceGeneration : null;
+				if (generation !== 'aup3' && generation !== 'aup4') throw new Error('The opened Audacity project did not identify its recovery format.');
+				const stem = file.name.replace(/\.aup(?:[34]|4unsaved)$/iu, '');
+				const suggestedName = `${stem} (Recovered).${generation}`;
+				const purpose = 'audacity-recovery';
+				const target = await files.chooseSaveTarget({ purpose, suggestedName });
+				if (!target) return false;
+				try {
+					assertActive();
 					const result = await client.call('repair-native-copy', { projectId }, { signal: cancellation.signal }) as { bytes: Uint8Array; mimeType: string };
 					assertActive();
 					await files.saveFile({ purpose, target, suggestedName, ...result, signal: cancellation.signal }); return true;
-				});
-			} finally { await files.releaseSaveTarget(target); }
+				} finally { await files.releaseSaveTarget(target); }
+			});
 		},
 		async dispose(): Promise<void> {
 			if (disposed) return;

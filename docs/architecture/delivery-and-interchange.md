@@ -375,6 +375,12 @@ edit settings, import places the channels on separate tracks. Each track keeps
 its stored pan, and its clips retain their source handles and playback settings.
 The compatibility report identifies the change in track layout.
 
+Audacity File Open and native recovery use the validated input's original
+database version to distinguish AUP3 and AUP4. Older databases without a
+recognized storage version use the document version when it identifies a
+known format. Compatibility reports and recovery save names follow that
+format even when the selected filename has the other Audacity extension.
+
 DAWproject XML import accepts UTF-8 and BOM-marked UTF-16. Archive paths prefer
 exact matches, with case-insensitive lookup for unique matches. Ambiguous media
 references appear as missing in the import report. Missing, external, and

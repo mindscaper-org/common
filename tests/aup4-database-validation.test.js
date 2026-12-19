@@ -7,6 +7,8 @@ import {
 	encodeAudacityBinaryXml,
 } from '../src/common/editor/audacity-binary-xml.js';
 import { readAup4ImportSamples } from '../src/common/editor/aup4-import-sample-reader.ts';
+import { audacitySourceGeneration } from '../src/common/editor/aup4-worker-values.js';
+import { AUP3_BINARY_XML_VERSION, AUP3_USER_VERSION } from '../src/common/editor/aup3-profile.ts';
 import {
 	commitAup4Autosave,
 	initializeAup4Database,
@@ -17,6 +19,7 @@ import {
 } from '../src/common/editor/aup4-database.js';
 import {
 	AUP4_SCHEMA_SQL,
+	AUP4_BINARY_XML_VERSION,
 	AUP4_USER_VERSION,
 	createAup4SampleBlock,
 } from '../src/common/editor/aup4-profile.js';
@@ -32,6 +35,15 @@ import {
 	projectTreeWithBlocks,
 	projectWithBlocks,
 } from './helpers/aup4-database-harness.js';
+
+test('Audacity format uses the original database profile before consulting unversioned documents', () => {
+	assert.equal(audacitySourceGeneration(AUP3_USER_VERSION, AUP3_BINARY_XML_VERSION), 'aup3');
+	assert.equal(audacitySourceGeneration(AUP4_USER_VERSION, AUP3_BINARY_XML_VERSION), 'aup4');
+	assert.equal(audacitySourceGeneration(AUP4_NATIVE_LEGACY_USER_VERSION, null), 'aup4');
+	assert.equal(audacitySourceGeneration(0, AUP3_BINARY_XML_VERSION), 'aup3');
+	assert.equal(audacitySourceGeneration(0, AUP4_BINARY_XML_VERSION), 'aup4');
+	assert.equal(audacitySourceGeneration(0, null), null);
+});
 
 test('legacy AUP4 migration refuses unsafe schemas before publishing an upgrade', () => {
 	const database = new SQL.Database(aup4NativeLegacyFixture());
