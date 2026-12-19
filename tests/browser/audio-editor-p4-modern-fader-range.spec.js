@@ -37,11 +37,11 @@ test('an unrepresentable high post-rack fader refuses without replacing the work
 	await disableNativeSavePicker(page);
 	const editor = await bootEditor(page, '/embed/en/', { defaultWorkspace: true });
 	const originalId = await editor.getAttribute('data-project-id');
-	await openRack(8);
-	await expect(editor.locator('[data-editor-toast="workspace-error"]')).toContainText('This Audacity project uses an unsupported or unsafe database format.', { timeout: 30_000 });
+	await openRack(65);
+	await expect(editor.locator('[data-editor-toast="workspace-error"]')).toContainText('An Audacity track fader exceeds the gain range supported for its effects and routing.', { timeout: 30_000 });
 	await expect(editor).toHaveAttribute('data-project-id', originalId);
 	await expect(editor).toHaveAttribute('data-clip-count', '0');
-	await openRack(4);
+	await openRack(64);
 	await expect(editor.locator('[data-status]')).toContainText('Audacity project opened', { timeout: 30_000 });
 	await expect(editor).toHaveAttribute('data-clip-count', '1'); await waitForProjectActivation(editor);
 	await expect(editor.locator('[data-save-state]')).toHaveAttribute('data-state', 'saved');
@@ -49,6 +49,9 @@ test('an unrepresentable high post-rack fader refuses without replacing the work
 	expect(saved.tracks.find(track => track.type === 'audio').effects[0].type).toBe('audacity-distortion');
 	expect(saved.tracks.find(track => track.type === 'audio').gain).toBe(4);
 	expect(saved.clips[0].gain).toBe(1);
+	const group = saved.mixer.groups[0];
+	expect(group.gain).toBe(4);
+	expect(saved.mixer.edges.find(edge => edge.source.kind === 'mixer-node' && edge.source.id === group.id).level).toBe(4);
 	expect(await exportSamples(page, editor)).toHaveLength(4800);
 
 	async function openRack(gain) {

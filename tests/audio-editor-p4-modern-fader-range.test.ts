@@ -33,7 +33,7 @@ for (const sourceGeneration of ['aup3', 'aup4'] as const) for (const gain of [8,
 	});
 }
 
-for (const rack of ['active', 'bypassed', 'disabled-effect'] as const) for (const gain of [17, 8, 4]) test(`a retained ${rack} nonlinear rack with fader ${gain} preserves its post-effect gain authority`, async () => {
+for (const rack of ['active', 'bypassed', 'disabled-effect'] as const) for (const gain of [65, 64, 17, 8, 4]) test(`a retained ${rack} nonlinear rack with fader ${gain} preserves its post-effect gain authority`, async () => {
 	const fixture = createAup3ProjectData({ tracks: [{ name: 'Distorted voice', gain, clips: [{ samples: [.002] }] }] });
 	const root = decodeAudacityBinaryXml(fixture.dictionary, fixture.document).root;
 	const children = audacityXmlChildren as unknown as (node: unknown, name: string) => { content: unknown[] }[];
@@ -41,7 +41,7 @@ for (const rack of ['active', 'bypassed', 'disabled-effect'] as const) for (cons
 	track.content.push({ kind: 'node', node: createAup4EffectsNode([createEffect('audacity-distortion', { enabled: rack !== 'disabled-effect' })], null, { effectsActive: rack !== 'bypassed' }) });
 	let reads = 0;
 	const operation = decodeAudacityProjectTree(root, () => { reads += 1; return createAup4SampleBlock(Float32Array.of(.002)); }, { planAudio: true });
-	if (gain > 16) {
+	if (gain > 64) {
 		await assert.rejects(operation, /fader.*post-rack track and mixer-group gain range/u);
 		assert.equal(reads, 0, 'the known incompatible control is refused before reading source PCM');
 	}
@@ -50,7 +50,8 @@ for (const rack of ['active', 'bypassed', 'disabled-effect'] as const) for (cons
 		const project: unknown = decoded.project; assert.ok(validateAudioEditorProjectV17(project));
 		const owner = project.tracks[0]; assert.ok(owner?.type === 'audio');
 		assert.equal(owner.gain, 4); assert.equal(owner.effects[0]?.type, 'audacity-distortion');
-		assert.equal(project.mixer.groups[0]?.gain ?? 1, gain / 4);
+		const group = project.mixer.groups[0];
+		assert.equal((group?.gain ?? 1) * (group?.envelope[0]?.value ?? 1), gain / 4);
 		const clip = project.clips[0]; assert.ok(clip?.kind === 'audio'); assert.equal(clip.gain, 1);
 	}
 });

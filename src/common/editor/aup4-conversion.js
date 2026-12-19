@@ -193,8 +193,9 @@ export async function decodeAudacityProjectTree(root, loadBlock, options = {}) {
 				sourceDurationFrames, timelineStartFrame, durationFrames,
 			} = readAup4ClipTiming(clipNode, frameCount, trackRate, projectRate, importedTempoBpm);
 			if (sourceDurationFrames <= 0 || durationFrames <= 0) continue;
-			if (importedGain > 64) throw conversionError('Audacity fader gain exceeds the supported combined track and clip gain range.', 'UNSUPPORTED_TRACK_GAIN');
-			if (requiresRackGain && !whollyBeforeZero && importedGain > AUP4_EDITOR_POST_RACK_GAIN_LIMIT) throw conversionError('Audacity fader gain exceeds the supported post-rack track and mixer-group gain range.', 'UNSUPPORTED_TRACK_GAIN');
+			if (importedGain > AUP4_EDITOR_POST_RACK_GAIN_LIMIT) throw conversionError(requiresRackGain && !whollyBeforeZero
+				? 'Audacity fader gain exceeds the supported post-rack track and mixer-group gain range.'
+				: 'Audacity fader gain exceeds the supported combined track and clip gain range.', 'UNSUPPORTED_TRACK_GAIN');
 			if (whollyBeforeZero) warn(state, `Audio ${String(audacityXmlAttribute(clipNode, 'name', `Audio ${clipIndex + 1}`))} lies before time zero and is retained in Project Bin instead of the timeline.`);
 			const sourceId = reusedSource?.id || idFactory('source');
 			const clipId = idFactory('clip');
@@ -277,9 +278,13 @@ export async function decodeAudacityProjectTree(root, loadBlock, options = {}) {
 			name: String(audacityXmlAttribute(group[0], 'name', `Track ${trackIndex + 1}`)),
 		}, idFactory, (active) => { effectsActive = active; });
 		const retainEmptyTrackGain = clipGain !== 1 && clipIds.length === 0;
-		const groupGain = requiresRackGain && clipIds.length ? clipGain : null;
+		const groupGain = Math.min(clipGain, AUP4_EDITOR_TRACK_GAIN_LIMIT);
+		const outputLevel = clipGain / groupGain;
 		const name = String(audacityXmlAttribute(group[0], 'name', `Track ${trackIndex + 1}`));
-		const faderGroup = groupGain === null ? null : { id: idFactory('group-bus'), name: name.trim() || `Track ${trackIndex + 1}`, gain: groupGain };
+		const faderGroup = requiresRackGain && clipIds.length ? {
+			id: idFactory('group-bus'), name: name.trim() || `Track ${trackIndex + 1}`, gain: groupGain,
+			...(outputLevel > 1 ? { envelope: [{ frame: 0, value: outputLevel }] } : {}),
+		} : null;
 		if (faderGroup) {
 			mixerGroups.push(faderGroup);
 			mixerRoutes[trackId] = { groupId: faderGroup.id, sends: {} };
@@ -291,7 +296,7 @@ export async function decodeAudacityProjectTree(root, loadBlock, options = {}) {
 			addAup4CompatibilityItem(compatibilityReport, {
 				code: 'TRACK_FADER_GAIN_CONVERTED', severity: 'warning', disposition: 'converted',
 				scope: { kind: 'track', trackId, trackIndex }, data: { authoredGain: importedGain, trackGain,
-					...(retainEmptyTrackGain ? {} : faderGroup ? { groupGain } : { clipGain }) },
+					...(retainEmptyTrackGain ? {} : faderGroup ? { groupGain, ...(outputLevel > 1 ? { outputLevel } : {}) } : { clipGain }) },
 				message: retainEmptyTrackGain ? 'The empty track uses the editor fader limit. Its original fader is retained in project metadata.'
 					: faderGroup ? 'Track gain above the editor fader range is preserved after the realtime rack through a gain-only mixer group.'
 					: 'Track gain above the native fader range is preserved by combining track and clip gains.',
@@ -328,7 +333,8 @@ export async function decodeAudacityProjectTree(root, loadBlock, options = {}) {
 			height: Math.max(40, Math.round(positive(audacityXmlAttribute(group[0], 'height', 160), 160))),
 			opaqueExtensions: {
 				...(retainEmptyTrackGain ? { aup4EmptyTrackGain: importedGain } : {}),
-				...(faderGroup ? { aup4PostRackFader: { ownerTrackId: trackId, groupId: faderGroup.id, groupName: faderGroup.name } } : {}),
+				...(faderGroup ? { aup4PostRackFader: { ownerTrackId: trackId, groupId: faderGroup.id, groupName: faderGroup.name,
+					...(outputLevel > 1 ? { outputLevel } : {}) } } : {}),
 				aup4WaveTracks: group.map(opaqueWaveTrackNode),
 				aup4TrackColor: {
 					value: integerInRange(audacityXmlAttribute(group[0], 'colorindex', 0), 0, 0x7fff_ffff, 0),

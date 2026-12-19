@@ -31,8 +31,24 @@ export interface ProjectDocumentMixer {
 	readonly cues?: readonly Readonly<{ id: string; name: string; gain: number; mute: boolean; solo: boolean }>[];
 }
 
+interface ProjectDocumentLegacyBus {
+	readonly id: string;
+	readonly name: string;
+	readonly color: string;
+	readonly gain: number;
+	readonly pan: number;
+	readonly mute: boolean;
+	readonly solo: boolean;
+	readonly collapsed: boolean;
+	readonly effectsActive: boolean;
+	readonly effects: readonly PersistedAudioEffect[];
+	readonly envelope: readonly Readonly<{ frame: number; value: number }>[];
+}
+
 /** Legacy documents validate direct track routes; graph-based products own their edges. */
 export interface ProjectDocumentLegacyMixer extends ProjectDocumentMixer {
+	readonly groups: readonly ProjectDocumentLegacyBus[];
+	readonly sends: readonly ProjectDocumentLegacyBus[];
 	readonly routes: Readonly<Record<string, Readonly<{
 		groupId: string | null;
 		sends: Readonly<Record<string, number>>;

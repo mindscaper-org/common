@@ -71,6 +71,8 @@ async function reopen(generation: Generation, bytes: Uint8Array) {
 for (const { generation, width, gain, pan } of [
 	{ generation: 'aup4', width: 2, gain: 8, pan: 0 },
 	{ generation: 'aup3', width: 1, gain: 16, pan: .3 },
+	{ generation: 'aup4', width: 2, gain: 17, pan: 0 },
+	{ generation: 'aup3', width: 1, gain: 10 ** (36 / 20), pan: -.3 },
 ] as const) test(`${generation} round trips fader ${gain} after a nonlinear track rack`, async context => {
 	const source = Array.from({ length: width }, (_, channel) => Float32Array.from({ length: frames }, (_, frame) => (
 		.028 * Math.sin(2 * Math.PI * (750 + 690 * channel) * frame / sampleRate)
@@ -93,11 +95,23 @@ for (const { generation, width, gain, pan } of [
 	const [importedTrack] = imported.project.tracks;
 	assert.ok(importedTrack?.type === 'audio' && Array.isArray(importedTrack.effects));
 	assert.equal(importedTrack.gain, 4);
+	assert.equal(importedTrack.pan, pan);
 	assert.equal(importedTrack.effects[0]?.type, 'audacity-distortion');
-	assert.equal(imported.project.mixer.groups[0]?.gain, gain / 4);
+	const group = imported.project.mixer.groups[0];
+	assert.ok(group);
+	assert.equal(group.gain, Math.min(gain / 4, 4));
+	const outputLevel = gain > 16 ? gain / 16 : 1;
+	assert.equal(group.envelope[0]?.value ?? 1, outputLevel);
 
 	const product = importSoundscaperAudacityProject(imported.project);
+	assert.deepEqual(product.automationLanes, []);
+	const groupOutput = product.mixer.edges.find(edge => edge.source.kind === 'mixer-node' && edge.source.id === group.id);
+	assert.ok(groupOutput);
+	assert.equal(groupOutput.level, outputLevel);
 	const exportPcm = new Map<string, Float32Array[]>(imported.sources.flatMap(row => row.channels ? [[row.sourceId, row.channels]] : []));
+	const legacyExported = await reopen(generation, write(generation, imported.project, exportPcm).bytes);
+	assert.deepEqual(legacyExported.gains, imported.gains);
+	assert.deepEqual(legacyExported.sources[0]?.channels, source);
 	const exported = write(generation, product, exportPcm);
 	assert.ok(!exported.compatibilityReport?.items.some((item: { code?: string }) => ['MIXER_GROUPS_OMITTED', 'MIXER_ROUTES_OMITTED'].includes(item.code ?? '')));
 	const reopened = await reopen(generation, exported.bytes);
@@ -110,7 +124,13 @@ for (const { generation, width, gain, pan } of [
 	const editedPlan = createAup4ExportPlan(edited);
 	assert.equal(editedPlan.project.tracks[0]?.gain, 4);
 	assert.ok(editedPlan.compatibilityReport.items.some((item: { code: string }) => item.code === 'MIXER_GROUPS_OMITTED'));
-	await assert.rejects(() => reopen(generation, editNativeFaders(generation, controlFile.bytes, 17)), { code: 'UNSUPPORTED_TRACK_GAIN' });
+	if (outputLevel > 1) for (const change of [{ level: 1 }, { channelMap: [1, 0] }]) {
+		const edges = product.mixer.edges.map(edge => edge === groupOutput ? { ...edge, ...change } : edge);
+		const changedOutput = createAup4ExportPlan({ ...product, mixer: { ...product.mixer, edges } });
+		assert.equal(changedOutput.project.tracks[0]?.gain, 4);
+		assert.ok(changedOutput.compatibilityReport.items.some((item: { code: string }) => item.code === 'MIXER_GROUPS_OMITTED'));
+	}
+	await assert.rejects(() => reopen(generation, editNativeFaders(generation, controlFile.bytes, 65)), { code: 'UNSUPPORTED_TRACK_GAIN' });
 
 	const native = createNodeWebAudioEngineFactory(context);
 	const engine = native.createEngine();
@@ -126,8 +146,16 @@ for (const { generation, width, gain, pan } of [
 			return [mixed.getChannelData(0).slice(), mixed.getChannelData(1).slice()];
 		}
 		const reference = await render(control.project, control.sources[0]!.sourceId);
-		const expected = reference.map(channel => channel.map(value => value * gain / 4));
+		const expected = reference.map(channel => channel.map(value => value * Math.fround(gain / 4)));
+		if (outputLevel > 1) {
+			const preRack = { ...control.project, clips: control.project.clips.map(clip => ({ ...clip, gain: gain / 4 })) };
+			const misplaced = await render(preRack, control.sources[0]!.sourceId);
+			assert.ok(misplaced.some((channel, index) => channel.some((sample, frame) => Math.abs(sample - expected[index]![frame]!) > .05)));
+			const muted = { ...product, tracks: product.tracks.map(track => ({ ...track, mute: true })) };
+			assert.ok((await render(muted, imported.sources[0]!.sourceId)).every(channel => channel.every(value => value === 0)));
+		}
 		assert.deepEqual(await render(imported.project, imported.sources[0]!.sourceId), expected);
+		assert.deepEqual(await render(product, imported.sources[0]!.sourceId), expected);
 		assert.deepEqual(await render(product, imported.sources[0]!.sourceId, product.tracks[0]!.id), expected);
 		assert.deepEqual(await render(importSoundscaperAudacityProject(reopened.project), reopened.sources[0]!.sourceId), expected);
 	} finally { await native.dispose(); }
