@@ -103,7 +103,6 @@ export function createScapeOpenRequestService<
 			};
 			if (snapshot.recoverOnly) {
 				const inspected = await awaitWithSignal(runtime.inspectScape(file, { ...ownedOptions, recover: true }), signal);
-				if (!inspected.recoveryChanges?.length) throw new Error('This Scape file has no recoverable damage.');
 				return await openInspected(inspected);
 			}
 			return await withProjectOpenRecovery(

@@ -59,6 +59,26 @@ test('an unchanged closed project resumes when another project is active', async
 	assert.equal(controller.project?.title, 'LP side A');
 });
 
+test('Recover a project opens an intact archive and still asks before replacing newer work', async context => {
+	const { controller, store, project, file, source } = await fixture(context);
+	const before = await store.listProjects();
+	await controller.actions.project.openScapeFile(file, () => assert.fail('The unchanged original needs no recovery confirmation.'), { recoverOnly: true });
+	assert.equal(controller.project?.id, project.id);
+	assert.deepEqual(await store.listProjects(), before);
+	assert.deepEqual(await readPcm(store, source.storageKey), [[0.5, -0.5, 0.25, -0.25]]);
+
+	await controller.actions.project.rename('Newer work');
+	const choices: string[] = [];
+	const result = await controller.actions.project.openScapeFile(file, request => {
+		choices.push(request.kind);
+		return 'cancel';
+	}, { recoverOnly: true });
+	assert.deepEqual(result, { cancelled: true });
+	assert.deepEqual(choices, ['collision']);
+	assert.equal(controller.project?.title, 'Newer work');
+	assert.equal((await store.loadProject(project.id))?.title, 'Newer work');
+});
+
 test('ordinary unchanged reopens preserve opaque handoff data without admitting it as a transfer', async context => {
 	const opaque = { [CROSS_PRODUCT_HANDOFF_PROVENANCE_KEY]: { kind: 'future-handoff', version: 99 } };
 	const { controller, file } = await fixture(context, opaque);
