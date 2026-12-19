@@ -46,7 +46,7 @@ export interface SesxImportPlan {
 type DataRecord = Record<string, unknown>;
 type Draft = ReturnType<typeof createDeliveryReport>;
 
-export function buildSesxProject(document: SesxDocument, options: SesxImportOptions): SesxImportPlan {
+export function buildSesxProject(document: SesxDocument, options: SesxImportOptions, format: 'sesx' | 'ses' = 'sesx'): SesxImportPlan {
 	if (typeof options?.createStableId !== 'function') throw new TypeError('An SESX import requires an id factory.');
 	if (!options.media || typeof options.media.get !== 'function') throw new TypeError('An SESX import requires decoded media geometry.');
 	const { sampleRate } = document;
@@ -61,6 +61,7 @@ export function buildSesxProject(document: SesxDocument, options: SesxImportOpti
 	const trackNodes: DataRecord[] = [];
 	const media: SesxImportMediaBinding[] = [];
 	const sourceByFileId = new Map<string, DataRecord>();
+	const offlineByFileId = new Map<string, DataRecord>();
 	const rejectedFileIds = new Set<string>();
 	const hasSolo = document.tracks.some(track => track.solo);
 	for (const track of document.tracks) {
@@ -77,18 +78,40 @@ export function buildSesxProject(document: SesxDocument, options: SesxImportOpti
 		trackNodes.push({ kind: 'track', id: trackId, parentFolderId: null });
 		const overlapEntries: SesxOverlapEntry[] = [];
 		for (const clip of track.clips) {
+			const info = clip.offline ? null : usableMedia(document, options, clip, rejectedFileIds, draft);
+			const offline = !info || clip.sourceInFrame >= info.frameCount;
+			const imported = buildClip(clip, track, info, draft, options.createStableId);
 			if (clip.offline) {
 				addDeliveryReportItem(draft, {
-					code: 'sesx.offline-clip-omitted', disposition: 'omitted', severity: 'warning',
-					scope: { kind: 'clip', id: clip.id ?? '', track: track.name },
-					message: 'An offline Audition clip is not imported.',
+					code: 'sesx.offline-clip-retained', disposition: 'preserved', severity: 'info',
+					scope: { kind: 'clip', id: imported.id, track: track.name },
+					message: 'The Audition clip was saved offline. Its position and source range are retained.',
 				});
+			}
+			if (offline) {
+				const reference = document.files.get(clip.fileId);
+				const source = offlineByFileId.get(clip.fileId);
+				if (source) {
+					source.frameCount = Math.max(Number(source.frameCount), clip.sourceOutFrame);
+					imported.sourceId = String(source.id);
+				} else {
+					const id = options.createStableId('source');
+					const path = reference?.relativePath ?? reference?.absolutePath ?? null;
+					const name = (path ? reference?.name : clip.name) || id;
+					const placeholder = {
+						id, name, mimeType: dawprojectImportedAudioMimeType(name), storageKey: id,
+						frameCount: clip.sourceOutFrame, channelCount: info?.channelCount ?? track.channelCount,
+						sampleRate, originalSampleRate: sampleRate, sampleFormat: 'float32',
+						opaqueExtensions: { 'soundscaper.interchange': { format, mediaId: clip.fileId, path, offline: true,
+							...(reference ? {} : { missingSourceRecord: true }), ...(path ? {} : { noAuthoredLocator: true }) } },
+					};
+					offlineByFileId.set(clip.fileId, placeholder);
+					sources.push(placeholder);
+					imported.sourceId = id;
+				}
+				overlapEntries.push({ clip: imported, authored: clip, position: overlapEntries.length, offline });
 				continue;
 			}
-			const info = usableMedia(document, options, clip, rejectedFileIds, draft);
-			if (!info) continue;
-			const imported = buildClip(clip, track, info, draft, options.createStableId);
-			if (!imported) continue;
 			let source = sourceByFileId.get(clip.fileId);
 			if (!source) {
 				const id = options.stagedSourceIds?.get(clip.fileId) ?? options.createStableId('source');
@@ -116,14 +139,14 @@ export function buildSesxProject(document: SesxDocument, options: SesxImportOpti
 			message: 'Audition overlap order is preserved by importing only each clip’s audible source spans.',
 		});
 	}
-	const audibleSources = new Set(clips.map((clip) => String(clip.sourceId)));
-	const retainedSources = sources.filter((source) => audibleSources.has(String(source.id)));
-	const retainedMedia = media.filter(({ sourceId }) => audibleSources.has(sourceId));
+	const referencedSources = new Set(clips.map((clip) => clip.sourceId));
+	const retainedSources = sources.filter((source) => referencedSources.has(String(source.id)));
+	const retainedMedia = media.filter(({ sourceId }) => referencedSources.has(sourceId));
 	reportOmissions(document, draft);
 	addDeliveryReportItem(draft, {
 		code: 'sesx.project-imported', disposition: 'preserved', severity: 'info',
 		data: { tracks: tracks.length, clips: clips.length, sources: retainedSources.length, sampleRate, applicationVersion: document.applicationVersion },
-		message: 'Audition audio tracks and playable clips were imported into a local project.',
+		message: 'Audition audio tracks and clips were imported into a local project.',
 	});
 	const project: DataRecord = {
 		id: options.createStableId('project'), title, sampleRate, masterChannels: document.channelCount,
@@ -163,10 +186,10 @@ function usableMedia(
 				disposition: 'missing', severity: 'error',
 				scope: { kind: 'media', id: clip.fileId },
 				data: { path: document.files.get(clip.fileId)?.relativePath ?? document.files.get(clip.fileId)?.absolutePath ?? null },
-				message: undecodable ? 'The referenced audio could not be decoded, so its clips are omitted.'
-					: resolutionIssue === 'ambiguous' ? 'Several audio files match this reference, so its clips are omitted.'
-					: resolutionIssue === 'scan-limited' ? 'The media folder search reached its safety limit before resolving this reference, so its clips are omitted.'
-					: 'The referenced audio file was not found, so its clips are omitted.',
+				message: undecodable ? 'The referenced audio could not be decoded. Its clips are retained offline.'
+					: resolutionIssue === 'ambiguous' ? 'Several audio files match this reference. Its clips are retained offline.'
+					: resolutionIssue === 'scan-limited' ? 'The media folder search reached its safety limit. Unresolved clips are retained offline.'
+					: 'The referenced audio file was not found. Its clips are retained offline.',
 			});
 		}
 		return null;
@@ -178,11 +201,11 @@ function usableMedia(
 			const mismatch = info.sampleRate !== document.sampleRate;
 			addDeliveryReportItem(draft, {
 				code: mismatch ? 'sesx.sample-rate-mismatch' : 'sesx.media-unsupported',
-				disposition: 'omitted', severity: 'warning', scope: { kind: 'media', id: clip.fileId },
+				disposition: 'missing', severity: 'warning', scope: { kind: 'media', id: clip.fileId },
 				data: { sampleRate: info.sampleRate, sessionSampleRate: document.sampleRate, channels: info.channelCount },
 				message: mismatch
-					? 'The decoded file has a different sample rate from the SESX session; its source offsets cannot be verified, so its clips are omitted.'
-					: 'The decoded file has unsupported audio geometry, so its clips are omitted.',
+					? 'The decoded file has a different sample rate from the SESX session. Its clips are retained offline because their source offsets cannot be verified.'
+					: 'The decoded file has unsupported audio geometry. Its clips are retained offline.',
 			});
 		}
 		return null;
@@ -193,24 +216,24 @@ function usableMedia(
 function buildClip(
 	clip: SesxClip,
 	track: SesxTrack,
-	info: SesxDecodedMediaInfo,
+	info: SesxDecodedMediaInfo | null,
 	draft: Draft,
 	createStableId: (prefix: string) => string,
-): SesxImportedClip | null {
+): SesxImportedClip {
 	const id = createStableId('clip');
 	const requested = clip.endFrame - clip.startFrame;
 	const sourceSpan = clip.sourceOutFrame - clip.sourceInFrame;
-	const available = info.frameCount - clip.sourceInFrame;
-	if (available <= 0) {
+	const available = info ? info.frameCount - clip.sourceInFrame : 0;
+	const offline = available <= 0;
+	if (info && offline) {
 		addDeliveryReportItem(draft, {
-			code: 'sesx.clip-out-of-range', disposition: 'omitted', severity: 'warning',
+			code: 'sesx.clip-out-of-range', disposition: 'missing', severity: 'warning',
 			scope: { kind: 'clip', id }, data: { sourceInFrame: clip.sourceInFrame, frameCount: info.frameCount },
-			message: 'The clip starts beyond the end of its audio file and is omitted.',
+			message: 'The clip starts beyond the end of its audio file. Its position and source range are retained offline.',
 		});
-		return null;
 	}
-	const duration = Math.min(requested, sourceSpan, available);
-	if (duration < requested || duration < sourceSpan) {
+	const duration = offline ? requested : Math.min(requested, sourceSpan, available);
+	if (!offline && (duration < requested || duration < sourceSpan)) {
 		addDeliveryReportItem(draft, {
 			code: 'sesx.clip-extent-converted', disposition: 'converted', severity: 'warning',
 			scope: { kind: 'clip', id },
@@ -221,14 +244,15 @@ function buildClip(
 	if (clip.looped) {
 		addDeliveryReportItem(draft, {
 			code: 'sesx.loops-omitted', disposition: 'omitted', severity: 'warning', scope: { kind: 'clip', id },
-			message: 'Audition clip looping is not imported; only one pass of the source is kept.',
+			message: offline ? 'The offline clip keeps its authored range without its Audition loop settings.'
+				: 'Audition clip looping is not imported; only one pass of the source is kept.',
 		});
 	}
 	if (clip.linkedCrossfade) reportClipOmission(draft, 'sesx.crossfade-omitted', id,
 		'Audition linked crossfades are not imported; clip fades remain independent.');
 	if (clip.stretch) reportClipOmission(draft, 'sesx.stretch-omitted', id, 'Audition clip stretching is not imported.');
 	if (clip.unsupportedPan) reportClipOmission(draft, 'sesx.clip-pan-omitted', id, 'Audition clip pan is not imported.');
-	if (clip.remappedChannels || (clip.mappedChannelCount !== null && clip.mappedChannelCount !== info.channelCount)) {
+	if (clip.remappedChannels || (info && clip.mappedChannelCount !== null && clip.mappedChannelCount !== info.channelCount)) {
 		reportClipOmission(draft, 'sesx.channel-map-omitted', id, 'Audition clip channel remapping is not imported.');
 	}
 	if (clip.fadeCurvesChanged) {
@@ -241,12 +265,12 @@ function buildClip(
 		id, sourceId: '', title: clip.name || track.name,
 		timelineStartFrame: clip.startFrame,
 		sourceStartFrame: clip.sourceInFrame,
-		sourceDurationFrames: duration,
+		sourceDurationFrames: offline ? sourceSpan : duration,
 		durationFrames: duration,
 		fadeInFrames: Math.min(clip.fadeInFrames, duration),
 		fadeOutFrames: Math.min(clip.fadeOutFrames, duration),
 		gain: clip.muted ? 0 : boundedGain(clip.gain, 16, draft, { kind: 'clip', id }),
-		speedRatio: 1,
+		speedRatio: offline ? Math.min(1_000, Math.max(0.001, sourceSpan / duration)) : 1,
 	};
 }
 

@@ -6,6 +6,9 @@ import test from 'node:test';
 import { createNativeProjectService } from '../src/common/editor/controller/document/native-project-service.ts';
 import type { NativeProjectFileService } from '../src/common/editor/controller/document/native-project-types.ts';
 import { registerDesktopReadCapability } from '../src/common/editor/desktop-read-capability-registry.ts';
+import { isOfflineInterchangeAudioSource } from '../src/common/editor/audio-media-kind.ts';
+import { validateCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
+import type { SesxImportReport } from '../src/common/editor/sesx-import-project.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
 import { createFixture } from './helpers/native-project-service-fixture.ts';
 
@@ -39,22 +42,23 @@ function uniqueIds(): (prefix: string) => string {
 	return (prefix) => `${prefix}-${++next}`;
 }
 
-interface LookupCall { readonly relativePath: string; readonly mediaRootId?: string }
+interface LookupCall { readonly relativePath: string; readonly mediaRootId?: string; readonly selectedMediaRootOnly?: true }
 
 function desktopFiles(options: Readonly<{
-	secondInFolder?: boolean; cancelFolder?: boolean; secondMissing?: boolean; secondScanLimited?: boolean; audio?: Blob;
+	secondInFolder?: boolean; cancelFolder?: boolean; secondMissing?: boolean; secondScanLimited?: boolean; audio?: Blob; corruptSecondBesideSession?: boolean;
 }> = {}) {
 	const audio = options.audio ?? wav();
 	const calls: LookupCall[] = [];
 	const released: string[] = [];
 	const activeDescriptors = new Set<string>();
+	const corrupt = new Blob(['RIFF']);
 	let folders = 0;
 	const files = {
 		isDesktop: true,
-		async resolveSesxMedia(request: { sessionReadId: string; relativePath: string; mediaRootId?: string }) {
-			assert.equal(request.sessionReadId, SESSION_ID);
+		async resolveSesxMedia({ sessionReadId, ...request }: { sessionReadId: string } & LookupCall) {
+			assert.equal(sessionReadId, SESSION_ID);
 			assert.equal(activeDescriptors.size, 0, 'each read capability is retired before the next lookup');
-			calls.push({ relativePath: request.relativePath, ...(request.mediaRootId ? { mediaRootId: request.mediaRootId } : {}) });
+			calls.push(request);
 			if (request.relativePath === 'Audio/second.wav' && request.mediaRootId && options.secondScanLimited) {
 				return { status: 'scan-limited' as const };
 			}
@@ -62,10 +66,12 @@ function desktopFiles(options: Readonly<{
 				&& (options.secondMissing || options.secondScanLimited || (options.secondInFolder && !request.mediaRootId))) {
 				return { status: 'missing' as const };
 			}
-			activeDescriptors.add(request.relativePath);
+			const secondBeside = request.relativePath === 'Audio/second.wav' && !request.selectedMediaRootOnly;
+			const id = options.corruptSecondBesideSession && secondBeside ? 'corrupt-second' : request.relativePath;
+			activeDescriptors.add(id);
 			return { status: 'found' as const, descriptor: {
-				id: request.relativePath, name: request.relativePath.split('/').at(-1),
-				readProfile: 'linked-audio-range-v1', size: audio.size,
+				id, name: request.relativePath.split('/').at(-1),
+				readProfile: 'linked-audio-range-v1', size: id === 'corrupt-second' ? corrupt.size : audio.size,
 				url: `soundscaper-app://bundle/_desktop/read/linked-audio-range-v1/${request.relativePath}`,
 				mimeType: 'audio/wav',
 			} };
@@ -79,7 +85,7 @@ function desktopFiles(options: Readonly<{
 		},
 		async withReadDescriptors<Value>(descriptors: readonly { id: string }[], _request: { signal?: AbortSignal }, consume: (blobs: readonly Blob[]) => PromiseLike<Value> | Value): Promise<Value> {
 			assert.equal(descriptors.length, 1);
-			try { return await consume([audio]); }
+			try { return await consume([descriptors[0]!.id === 'corrupt-second' ? corrupt : audio]); }
 			finally { activeDescriptors.delete(descriptors[0]!.id); }
 		},
 		async releaseSesxSession(id: string) {
@@ -117,7 +123,7 @@ test('desktop SESX import finds media beside the session, retries a chosen folde
 	assert.deepEqual(desktop.calls, [
 		{ relativePath: 'Audio/first.wav' },
 		{ relativePath: 'Audio/second.wav' },
-		{ relativePath: 'Audio/second.wav', mediaRootId: 'root-1' },
+		{ relativePath: 'Audio/second.wav', mediaRootId: 'root-1', selectedMediaRootOnly: true },
 	]);
 	assert.equal(desktop.folderCount(), 1);
 	assert.deepEqual(desktop.released, [SESSION_ID]);
@@ -125,12 +131,47 @@ test('desktop SESX import finds media beside the session, retries a chosen folde
 	assert.equal(fixture.statuses.at(-1)?.state, 'success');
 });
 
+test('an undecodable SESX companion beside the session gives way to the authorized folder copy', async () => {
+	const desktop = desktopFiles({ corruptSecondBesideSession: true });
+	const fixture = createFixture({ createStableId: uniqueIds(), fileService: desktop.fileService });
+	const result = await createNativeProjectService(fixture.runtime).openSesx(sessionFile());
+	assert.ok(result);
+	assert.deepEqual(desktop.calls, [
+		{ relativePath: 'Audio/first.wav' }, { relativePath: 'Audio/second.wav' },
+		{ relativePath: 'Audio/second.wav', mediaRootId: 'root-1', selectedMediaRootOnly: true },
+	]);
+	assert.deepEqual(desktop.released, [SESSION_ID]);
+	assert.equal(result.project.clips.length, 2);
+	assert.equal(result.project.sources.filter(isOfflineInterchangeAudioSource).length, 0);
+	assert.equal((result.report as SesxImportReport).items.some(item => item.code === 'sesx.media-undecodable'), false);
+});
+
+test('an explicitly offline SESX cut keeps its authored span without masking overlapping playable audio', async () => {
+	const desktop = desktopFiles();
+	const fixture = createFixture({ createStableId: uniqueIds(), fileService: desktop.fileService });
+	const file = new File([SESX.replace('fileID="1" name="Second" startPoint="4800" endPoint="9600" sourceInPoint="0" sourceOutPoint="4800"',
+		'fileID="0" name="Second" startPoint="1800" endPoint="7800" sourceInPoint="12000" sourceOutPoint="16000" offline="true"')], 'Session.sesx');
+	registerDesktopReadCapability(file, SESSION_ID);
+	const result = await createNativeProjectService(fixture.runtime).openSesx(file);
+	assert.ok(result);
+	const imported: unknown = result.project;
+	assert.ok(validateCurrentAudioEditorProject(imported));
+	const [playable, offline] = imported.clips;
+	assert.equal(playable?.durationFrames, 4_800);
+	assert.deepEqual([offline?.timelineStartFrame, offline?.durationFrames, offline?.sourceStartFrame, offline?.sourceDurationFrames],
+		[1_800, 6_000, 12_000, 4_000]);
+	assert.notEqual(playable?.sourceId, offline?.sourceId);
+	assert.deepEqual(result.project.sources.filter(isOfflineInterchangeAudioSource).map(source => source.id), [offline?.sourceId]);
+	assert.deepEqual(desktop.calls, [{ relativePath: 'Audio/first.wav' }]);
+});
+
 test('cancelled media-folder search opens available SESX clips and reports missing media', async () => {
 	const desktop = desktopFiles({ secondMissing: true, cancelFolder: true });
 	const fixture = createFixture({ fileService: desktop.fileService, createStableId: uniqueIds() });
 	const result = await createNativeProjectService(fixture.runtime).openSesx(sessionFile());
 	assert.ok(result);
-	assert.equal(result.project.clips.length, 1);
+	assert.equal(result.project.clips.length, 2);
+	assert.deepEqual(result.project.sources.filter(isOfflineInterchangeAudioSource).map(source => source.id), [result.project.clips[1]?.sourceId]);
 	assert.deepEqual(
 		(result.report as { items: { code: string; scope: unknown; data: unknown }[] }).items
 			.filter(({ code }) => code.startsWith('sesx.media-'))
@@ -141,12 +182,13 @@ test('cancelled media-folder search opens available SESX clips and reports missi
 	assert.equal(desktop.folderCount(), 1);
 });
 
-test('a bounded folder scan reports unresolved media and keeps already imported SESX clips', async () => {
+test('a bounded folder scan keeps playable audio and the unresolved SESX clip timing', async () => {
 	const desktop = desktopFiles({ secondScanLimited: true });
 	const fixture = createFixture({ fileService: desktop.fileService, createStableId: uniqueIds() });
 	const result = await createNativeProjectService(fixture.runtime).openSesx(sessionFile());
 	assert.ok(result);
-	assert.equal(result.project.clips.length, 1);
+	assert.equal(result.project.clips.length, 2);
+	assert.deepEqual(result.project.sources.filter(isOfflineInterchangeAudioSource).map(source => source.id), [result.project.clips[1]?.sourceId]);
 	assert.deepEqual(
 		(result.report as { items: { code: string; scope: unknown; data: unknown }[] }).items
 			.filter(({ code }) => code.startsWith('sesx.media-'))
@@ -192,7 +234,7 @@ test('an unsafe SESX relative path falls back to a basename inside the granted s
 	assert.equal(desktop.calls[0]?.relativePath, 'first.wav');
 });
 
-test('compressed SESX audio uses the bounded decoder and reports a skipped surround source', async () => {
+test('compressed SESX audio uses the bounded decoder and preserves cuts referencing surround media offline', async () => {
 	const desktop = desktopFiles({ audio: new Blob(['compressed']), secondMissing: true, cancelFolder: true });
 	const dispose: string[] = [];
 	const fixture = createFixture({
@@ -214,7 +256,8 @@ test('compressed SESX audio uses the bounded decoder and reports a skipped surro
 	registerDesktopReadCapability(file, SESSION_ID);
 	const result = await createNativeProjectService(fixture.runtime).openSesx(file);
 	assert.ok(result);
-	assert.equal(result.project.sources.length, 1);
+	assert.equal(result.project.sources.length, 2);
+	assert.equal(result.project.sources.filter(isOfflineInterchangeAudioSource).length, 1);
 	assert.deepEqual(dispose, ['disposed']);
 	assert.deepEqual(desktop.released, [SESSION_ID]);
 
@@ -233,7 +276,8 @@ test('compressed SESX audio uses the bounded decoder and reports a skipped surro
 	});
 	const partial = await createNativeProjectService(other.runtime).openSesx(sessionFile());
 	assert.ok(partial);
-	assert.equal(partial.project.clips.length, 1);
+	assert.equal(partial.project.clips.length, 2);
+	assert.deepEqual(partial.project.sources.filter(isOfflineInterchangeAudioSource).map(source => source.id), [partial.project.clips[0]?.sourceId]);
 	assert.ok((partial.report as { items: { code: string }[] }).items.some((item) => item.code === 'sesx.media-unsupported'));
 	assert.deepEqual(other.switched, [partial.project.id]);
 	assert.deepEqual(surround.released, [SESSION_ID]);

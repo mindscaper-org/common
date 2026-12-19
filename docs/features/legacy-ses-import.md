@@ -6,6 +6,10 @@ model. Audio staging, bounded media decoding, missing-media search, project
 activation, rollback and renderer-scoped read capabilities use the same path
 as SESX. The legacy wrapper records `ses` as the source format and includes
 the binary reader's conversion and omission warnings in the Delivery Report.
+If an adjacent companion cannot be decoded, File → Open can retry the
+reference inside a folder you select. When the original audio remains
+unavailable, the local project retains the cut's timeline position and source
+range with an offline source reference.
 
 ## Format evidence
 

@@ -108,14 +108,19 @@ test('sample positions, source trims, fades, static controls and repeated Auditi
 	createCurrentAudioEditorProject(plan.project);
 });
 
-test('missing media and a different decoded sample rate omit only affected clips', () => {
+test('missing media and unverified sample offsets retain editable cuts offline', () => {
 	const missing = build(SESX, new Map());
-	assert.equal((missing.project.clips as unknown[]).length, 0);
+	const unloaded = createCurrentAudioEditorProject(missing.project);
+	assert.equal(unloaded.clips.length, 2);
+	assert.equal(unloaded.sources.length, 1);
+	assert.deepEqual(unloaded.sources[0]?.opaqueExtensions['soundscaper.interchange'], {
+		format: 'sesx', mediaId: '0', path: 'Imported Files/voice.wav', offline: true,
+	});
 	assert.equal(missing.report.items.find((item) => item.code === 'sesx.media-missing')?.disposition, 'missing');
 	const mismatch = build(SESX, new Map([['0', { frameCount: 100_000, channelCount: 2, sampleRate: 44_100 }]]));
-	assert.equal((mismatch.project.clips as unknown[]).length, 0);
+	assert.equal(createCurrentAudioEditorProject(mismatch.project).clips.length, 2);
 	assert.deepEqual(mismatch.media, []);
-	assert.equal(mismatch.report.items.find((item) => item.code === 'sesx.sample-rate-mismatch')?.disposition, 'omitted');
+	assert.equal(mismatch.report.items.find((item) => item.code === 'sesx.sample-rate-mismatch')?.disposition, 'missing');
 });
 
 test('source overrun, looping and offline clips are reported without invalid project clips', () => {
@@ -123,13 +128,27 @@ test('source overrun, looping and offline clips are reported without invalid pro
 		.replace('name="Again"', 'name="Again" offline="true"');
 	const plan = build(xml, new Map([['0', { frameCount: 20_000, channelCount: 2, sampleRate: 48_000 }]]));
 	const clips = plan.project.clips as Array<Record<string, unknown>>;
-	assert.equal(clips.length, 1);
+	assert.equal(clips.length, 2);
 	assert.equal(clips[0]?.sourceDurationFrames, 8_000);
 	assert.equal(clips[0]?.durationFrames, 8_000);
+	assert.deepEqual(clips.slice(1).map(clip => [clip.timelineStartFrame, clip.sourceStartFrame, clip.durationFrames, clip.sourceDurationFrames]),
+		[[48_000, 12_000, 24_000, 24_000]]);
+	assert.notEqual(clips[0]?.sourceId, clips[1]?.sourceId);
 	assert.ok(plan.report.items.some((item) => item.code === 'sesx.clip-extent-converted'));
 	assert.ok(plan.report.items.some((item) => item.code === 'sesx.loops-omitted'));
-	assert.ok(plan.report.items.some((item) => item.code === 'sesx.offline-clip-omitted'));
+	assert.ok(plan.report.items.some((item) => item.code === 'sesx.offline-clip-retained'));
 	createCurrentAudioEditorProject(plan.project);
+});
+
+test('a cut starting beyond its available companion remains editable at its authored position', () => {
+	const plan = build(SESX.replace('name="Again" startPoint="48000" endPoint="72000" sourceInPoint="12000" sourceOutPoint="36000"',
+		'name="Again" startPoint="48000" endPoint="72000" sourceInPoint="101000" sourceOutPoint="125000"'));
+	const project = createCurrentAudioEditorProject(plan.project);
+	assert.deepEqual(plan.media, [{ fileId: '0', sourceId: 'staged-source' }]);
+	assert.deepEqual(project.clips.map(clip => [clip.timelineStartFrame, clip.sourceStartFrame, clip.durationFrames]),
+		[[24_000, 12_000, 24_000], [48_000, 101_000, 24_000]]);
+	assert.equal(project.sources.find(source => source.id === project.clips[1]?.sourceId)?.frameCount, 125_000);
+	assert.equal(plan.report.items.find(item => item.code === 'sesx.clip-out-of-range')?.disposition, 'missing');
 });
 
 test('essential fields, unsafe doctypes and surround sessions are rejected', () => {
@@ -145,7 +164,7 @@ test('essential fields, unsafe doctypes and surround sessions are rejected', () 
 test('duplicate file IDs are refused and unresolved references remain reportable', () => {
 	assert.throws(() => parseSesxDocument(SESX.replace('</files>', '<file id="0" relativePath="other.wav"/></files>')), /Duplicate SESX file ID/u);
 	const plan = build(SESX.replace('fileID="0" name="Again"', 'fileID="unknown" name="Again"'));
-	assert.equal((plan.project.clips as unknown[]).length, 1);
+	assert.equal(createCurrentAudioEditorProject(plan.project).clips.length, 2);
 	assert.ok(plan.report.items.some((item) => item.code === 'sesx.media-missing'));
 });
 

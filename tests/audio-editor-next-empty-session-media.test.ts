@@ -16,11 +16,12 @@ import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { createMemoryEngine } from './helpers/audio-editor-controller-harness.js';
 import { readDawprojectImportReport } from './helpers/dawproject-archive-custody.ts';
 import { clipboardProject } from './helpers/clipboard-source-custody.ts';
-import { assertAudioProjectArchivePcm } from './helpers/audio-project-archive-pcm-custody.ts';
+import { readCustodyPcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { assertPcmChannelsEqual } from './helpers/assert-pcm-samples.ts';
 import { resolveRuntimeProjectProjection } from '../src/common/editor/runtime-clip-projection.ts';
+import { isOfflineInterchangeAudioSource } from '../src/common/editor/audio-media-kind.ts';
 
-test('exact partial DAWproject Open commits healthy PCM and its empty-media error through product storage and Scape', { timeout: 20_000 }, async context => {
+test('partial DAWproject Open stores healthy PCM and the empty-media cut in the product project', { timeout: 20_000 }, async context => {
 	type Options = NonNullable<Parameters<typeof controllerSession>[1]>;
 	const { controller, store } = await controllerSession(context, {
 		adaptAudacityProject: importSoundscaperAudacityProject,
@@ -41,26 +42,31 @@ test('exact partial DAWproject Open commits healthy PCM and its empty-media erro
 	await controller.actions.project.openDawproject(new File([archive], 'Partial.dawproject', { type: 'application/zip' }));
 	const project = clipboardProject(controller.project);
 	assert.notEqual(project.id, previousId);
-	assert.equal(project.clips.length, 1); assert.equal(project.sources.length, 1);
-	const clip = resolveRuntimeProjectProjection(project).clips[0], source = project.sources[0]; assert.ok(clip && source?.kind === 'audio');
+	assert.equal(project.clips.length, 2); assert.equal(project.sources.length, 2);
+	const clip = resolveRuntimeProjectProjection(project).clips.find(clip => clip.title === 'Healthy recording');
+	const source = project.sources.find(source => source.id === clip?.sourceId);
+	assert.ok(clip && source?.kind === 'audio');
 	assert.equal(clip.title, 'Healthy recording'); assert.equal(clip.sourceId, source.id);
 	assert.deepEqual([clip.timelineStartFrame, clip.durationFrames, clip.sourceStartFrame, clip.sourceDurationFrames], [4800, 4800, 0, 4800]);
 	assert.deepEqual([source.sampleRate, source.frameCount, source.channelCount], [48000, 4800, 1]);
 	const report = readDawprojectImportReport(controller.getSnapshot().deliveryReport);
-	const errors = report.items.filter(item => item.severity === 'error');
-	assert.equal(errors.length, 1); assert.equal(errors[0]?.code, 'dawproject.media-undecodable');
-	assert.deepEqual(errors[0]?.scope, { kind: 'media', id: 'empty.wav' });
-	assert.deepEqual(errors[0]?.data, { path: 'empty.wav', external: false });
-	assert.match(JSON.stringify(errors[0]), /no decoder could read it/u);
+	const warning = report.items.find(item => item.code === 'dawproject.media-undecodable');
+	assert.equal(warning?.severity, 'warning');
+	assert.deepEqual(warning?.scope, { kind: 'media', id: 'empty.wav' });
+	assert.deepEqual(warning?.data, { path: 'empty.wav', external: false });
+	assert.match(JSON.stringify(warning), /could not be decoded.*offline source/u);
 	assert.equal(controller.getSnapshot().history.canUndo, false, 'opening a new document establishes its baseline');
 	await controller.actions.project.flush({ forceCurrentSnapshot: true });
-	await assertAudioProjectArchivePcm(context, store, controller.project, (_name, channels) => {
-		assertPcmChannelsEqual(channels, [samples], 'all healthy DAWproject PCM, before and after fresh Scape');
-	});
+	const persisted = clipboardProject(await store.loadProject(project.id));
+	assert.deepEqual(persisted, project);
+	const offline = persisted.sources.find(isOfflineInterchangeAudioSource);
+	assert.ok(offline && offline.kind === 'audio');
+	assert.equal(await store.getSourceMetadata(offline.storageKey), null);
+	assertPcmChannelsEqual(await readCustodyPcm(store, source), [samples], 'healthy DAWproject PCM after repository reopen');
 	assert.deepEqual(controller.getSnapshot().deliveryReport, report);
 });
 
-for (const format of ['sesx', 'dawproject'] as const) for (const emptyFirst of [true, false]) test(`${format} Open skips an empty ${emptyFirst ? 'first' : 'last'} media body and retains healthy PCM`, async () => {
+for (const format of ['sesx', 'dawproject'] as const) for (const emptyFirst of [true, false]) test(`${format} Open keeps the cut for an empty ${emptyFirst ? 'first' : 'last'} media body and retains healthy PCM`, async () => {
 	const healthy = new Blob([Uint8Array.from(encodeWav([new Float32Array(4_800).fill(0.25)], { sampleRate: 48_000, float: true }))], { type: 'audio/wav' });
 	const empty = new Blob([], { type: 'audio/wav' });
 	let next = 0;
@@ -94,7 +100,7 @@ for (const format of ['sesx', 'dawproject'] as const) for (const emptyFirst of [
 			resolveSesxMedia: async ({ relativePath }) => ({ status: 'found', descriptor: { id: relativePath, name: relativePath,
 				readProfile: 'linked-audio-range-v1', lastModified: 0, size: relativePath === 'empty.wav' ? 0 : healthy.size,
 				url: `soundscaper-app://bundle/${relativePath}`, mimeType: 'audio/wav' } }),
-			chooseSesxMediaFolder: async () => { assert.fail('both files exist beside the session'); },
+			chooseSesxMediaFolder: async () => ({ status: 'cancelled' }),
 			releaseSesxSession: async () => { released = true; return true; },
 			async withReadDescriptors(descriptors, _options, consume) {
 				return consume(descriptors.map(item => item.name === 'empty.wav' ? empty : healthy));
@@ -108,8 +114,10 @@ for (const format of ['sesx', 'dawproject'] as const) for (const emptyFirst of [
 	}
 	assert.ok(opened);
 	const project = cloneSoundscaperProject(opened.project);
-	assert.equal(project.clips.length, 1);
-	assert.equal(project.sources.length, 1);
+	assert.equal(project.clips.length, 2);
+	assert.equal(project.sources.length, 2);
+	assert.deepEqual(project.sources.filter(isOfflineInterchangeAudioSource).map(source => source.id),
+		[project.clips[emptyFirst ? 0 : 1]?.sourceId]);
 	assert.equal(written, 4_800);
 	const report = fixture.runtime.state.deliveryReport;
 	assert.ok(report && typeof report === 'object' && 'items' in report && Array.isArray(report.items));

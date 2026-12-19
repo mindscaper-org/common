@@ -23,7 +23,8 @@ for (const [reference, actual] of [['Café.wav', 'Cafe\u0301.wav'], ['Cafe\u0301
 
 test('SESX normalized basename collisions remain ambiguous', async context => {
 	const result = await open(context, 'Café.wav', ['Café.wav', 'Cafe\u0301.wav']);
-	assert.equal(result.project.clips.length, 0);
+	assert.equal(result.project.clips.length, 1);
+	assert.equal(result.writtenFrames, 0);
 	assert.equal(result.granted.length, 0);
 });
 

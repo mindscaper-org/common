@@ -40,8 +40,12 @@ test('legacy session project keeps verified edit geometry and identifies the bin
 
 test('missing legacy media is reported with its original reference and never creates playable sources', () => {
 	const plan = build(new Map());
-	assert.equal((plan.project.sources as unknown[]).length, 0);
-	assert.equal((plan.project.clips as unknown[]).length, 0);
+	const project = createCurrentAudioEditorProject(plan.project);
+	assert.equal(project.sources.length, 1);
+	assert.equal(project.clips.length, 1);
+	assert.deepEqual(project.sources[0]?.opaqueExtensions['soundscaper.interchange'], {
+		format: 'ses', mediaId: '1000', path: 'C:\\media\\Voice.wav', offline: true,
+	});
 	assert.deepEqual(plan.media, []);
 	const missing = plan.report.items.find((item) => item.code === 'ses.media-missing');
 	assert.equal(missing?.disposition, 'missing');
@@ -50,11 +54,12 @@ test('missing legacy media is reported with its original reference and never cre
 
 test('legacy sample-rate mismatches use SES wording and retain partial-import warnings', () => {
 	const plan = build(new Map([['1000', { frameCount: 48_000, channelCount: 2, sampleRate: 44_100 }]]));
-	assert.equal((plan.project.clips as unknown[]).length, 0);
+	assert.equal(createCurrentAudioEditorProject(plan.project).clips.length, 1);
 	const mismatch = plan.report.items.find((item) => item.code === 'ses.sample-rate-mismatch');
+	assert.equal(mismatch?.disposition, 'missing');
 	assert.match(mismatch?.message ?? '', /SES session/u);
 	assert.doesNotMatch(mismatch?.message ?? '', /SESX/u);
-	assert.ok(plan.report.counts.omitted >= 2);
+	assert.ok(plan.report.counts.omitted >= 1);
 });
 
 test('legacy channel-balance changes are reported as conversions alongside omitted settings', () => {

@@ -18,6 +18,7 @@ export interface SesxOverlapEntry {
 	readonly clip: SesxImportedClip;
 	readonly authored: SesxClip;
 	readonly position: number;
+	readonly offline?: true;
 }
 
 /** Audition plays only the front clip in an overlap without a linked crossfade. */
@@ -63,6 +64,7 @@ function overlappingFronts(entries: readonly SesxOverlapEntry[]) {
 	const fronts = new Map<SesxOverlapEntry, SesxOverlapEntry[]>();
 	const active = new Set<SesxOverlapEntry>();
 	for (const entry of [...entries].sort((left, right) => left.clip.timelineStartFrame - right.clip.timelineStartFrame)) {
+		if (entry.offline) continue;
 		for (const previous of active) {
 			if (previous.clip.timelineStartFrame + previous.clip.durationFrames <= entry.clip.timelineStartFrame) {
 				active.delete(previous);

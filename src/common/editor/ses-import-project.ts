@@ -9,7 +9,7 @@ export function buildSesProject(session: SesImportResult, options: SesxImportOpt
 	const plan = buildSesxProject(session.document, {
 		...options,
 		fileName: options.fileName ? `${options.fileName.replace(/\.ses$/iu, '')}.sesx` : undefined,
-	});
+	}, 'ses');
 	const draft = createDeliveryReport({
 		...plan.report.subject, format: 'ses', container: 'Cool Edit / Adobe Audition SES',
 	});

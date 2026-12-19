@@ -74,12 +74,14 @@ export function createSesxService(runtime: NativeProjectServiceRuntime, helpers:
 				const resolutionIssues = new Map<string, 'ambiguous' | 'scan-limited'>();
 				const stagedSourceIds = new Map<string, string>();
 				const sourceProvenance = new Map<string, SourceProvenanceV1>();
+				let progress = 0;
 				await resolveReferences(sessionReadId, references, resolveMedia, chooseFolder, assertReady,
 					async (reference, descriptor, index) => {
 					await readResolvedSessionMedia(files, descriptor, assertReady, () => withRead([descriptor], { signal }, async (blobs) => {
 						const blob = blobs[0];
 						if (!blob) throw new Error(`SESX media ${reference.name} was not opened.`);
-						if (blob.size === 0) { media.set(reference.id, null); return; }
+						const markUndecodable = (): void => { if (!media.has(reference.id)) media.set(reference.id, null); };
+						if (blob.size === 0) { markUndecodable(); return; }
 						const wav = await inspectPcmWav(blob, signal);
 						let prepared: PreparedStreamedAudioImport | null = null;
 						try {
@@ -91,13 +93,13 @@ export function createSesxService(runtime: NativeProjectServiceRuntime, helpers:
 								}
 							}
 							assertReady();
-							if (!wav && !prepared) { media.set(reference.id, null); return; }
+							if (!wav && !prepared) { markUndecodable(); return; }
 							const info = wav ?? prepared!.descriptor;
-							if (info.channelCount !== 1 && info.channelCount !== 2) {
+							if ((info.channelCount !== 1 && info.channelCount !== 2) || info.sampleRate !== document.sampleRate
+								|| !Number.isSafeInteger(info.frameCount) || info.frameCount <= 0) {
 								media.set(reference.id, info);
 								return;
 							}
-							if (info.sampleRate !== document.sampleRate) { media.set(reference.id, info); return; }
 							const sourceBytes = info.frameCount * info.channelCount * Float32Array.BYTES_PER_ELEMENT;
 							if (!Number.isSafeInteger(sourceBytes)) throw new RangeError(`SESX media ${reference.name} is too large.`);
 							await runtime.preflightStorage(sourceBytes, 'import');
@@ -112,7 +114,7 @@ export function createSesxService(runtime: NativeProjectServiceRuntime, helpers:
 							} else if (!await stageDawprojectCompressedSource(runtime.store, prepared!,
 								staged.sources[0] as NativeProjectAudioSource, chunkFrames, signal,
 								assertReady, persistedSourceIds, 'SESX')) {
-								media.set(reference.id, null);
+								markUndecodable();
 								return;
 							}
 							assertReady();
@@ -127,12 +129,15 @@ export function createSesxService(runtime: NativeProjectServiceRuntime, helpers:
 						} finally { prepared?.dispose(); }
 					}));
 					assertReady();
+					progress = Math.max(progress, (index + 1) / references.length);
 					helpers.updateNativeProjectProgress(
-						{ value: (index + 1) / references.length }, runtime.copy.importing,
+						{ value: progress }, runtime.copy.importing,
 						operation.task, operation.projectToken, undefined, { key: 'importing' },
 					);
+					return stagedSourceIds.has(reference.id);
 				}, (reference, status) => {
-					if (status === 'ambiguous' || status === 'scan-limited') resolutionIssues.set(reference.id, status);
+					if (status === 'missing') resolutionIssues.delete(reference.id);
+					else resolutionIssues.set(reference.id, status);
 				});
 				const importOptions = {
 					fileName: String(file.name), media, resolutionIssues, stagedSourceIds, sourceProvenance, createStableId: runtime.createStableId,
@@ -192,7 +197,7 @@ async function resolveReferences(
 	resolve: NonNullable<NativeProjectFileService['resolveSesxMedia']>,
 	choose: NonNullable<NativeProjectFileService['chooseSesxMediaFolder']>,
 	assertReady: () => void,
-	consume: (reference: SesxAudioReference, descriptor: NativeSesxReadDescriptor, index: number) => Promise<void>,
+	consume: (reference: SesxAudioReference, descriptor: NativeSesxReadDescriptor, index: number) => Promise<boolean>,
 	reportUnresolved: (reference: SesxAudioReference, status: 'missing' | 'ambiguous' | 'scan-limited') => void,
 ): Promise<void> {
 	const unresolved: Array<Readonly<{ reference: SesxAudioReference; path: string; index: number }>> = [];
@@ -200,8 +205,9 @@ async function resolveReferences(
 		const path = mediaLookupPath(reference);
 		if (!path) continue;
 		const result = await resolve({ sessionReadId, relativePath: path });
-		if (result.status === 'found') await consume(reference, result.descriptor, index);
-		else {
+		if (result.status === 'found') {
+			if (!await consume(reference, result.descriptor, index)) unresolved.push({ reference, path, index });
+		} else {
 			unresolved.push({ reference, path, index });
 			reportUnresolved(reference, result.status);
 		}
@@ -213,7 +219,7 @@ async function resolveReferences(
 		if (folder.status === 'selected') {
 			for (const { reference, path, index } of unresolved) {
 				const result = await resolve({
-					sessionReadId, relativePath: path, mediaRootId: folder.mediaRootId,
+					sessionReadId, relativePath: path, mediaRootId: folder.mediaRootId, selectedMediaRootOnly: true,
 				});
 				if (result.status === 'found') await consume(reference, result.descriptor, index);
 				else reportUnresolved(reference, result.status);

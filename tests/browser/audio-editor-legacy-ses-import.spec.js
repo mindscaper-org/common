@@ -5,6 +5,7 @@ import {
 	bootEditor, chooseFileAction, importFiles, openExportDialog, trackNameText,
 } from './audio-editor-test-helpers.js';
 import { installLinkedAudioBridge } from './helpers/linked-audio-relink-fixture.js';
+import { persistedProject } from './helpers/complex-editing-workflows.js';
 import { createSesFixture } from '../helpers/ses-fixture.ts';
 import { encodeWav } from '../../src/common/editor/wav.js';
 
@@ -16,19 +17,25 @@ function sessionFixture() {
 	});
 }
 
-async function installSesBridge(page) {
+async function installSesBridge(page, { offlineCut = false } = {}) {
 	const left = new Float32Array(2400).fill(0.125), right = new Float32Array(2400).fill(0.375);
 	left.fill(0.75, 0, 240); right.fill(0.875, 0, 240);
 	const media = { name: 'Voice.wav', mimeType: 'audio/wav',
 		buffer: Buffer.from(encodeWav([left, right], { sampleRate: 48000, float: true })) };
 	await installLinkedAudioBridge(page, { original: media, changed: media });
-	const valid = sessionFixture(), malformed = valid.slice();
+	const valid = offlineCut ? new TextEncoder().encode(`<sesx><session sampleRate="48000" audioChannelType="stereo"><tracks>
+		<audioTrack><trackParameters><name>Voice</name></trackParameters>
+		<audioClip fileID="0" name="Available" startPoint="0" endPoint="1200" sourceInPoint="240" sourceOutPoint="1440"/>
+		<audioClip fileID="0" name="Offline" startPoint="4800" endPoint="6000" sourceInPoint="12000" sourceOutPoint="13200" offline="true"/>
+		</audioTrack></tracks></session><files><file id="0" relativePath="Voice.wav"/></files></sesx>`) : sessionFixture();
+	const malformed = valid.slice();
 	malformed[0] = 0;
-	await page.addInitScript(({ valid, malformed, wave }) => {
+	await page.addInitScript(({ valid, malformed, wave, offlineCut }) => {
 		const state = { nextSession: 0, releasedSessions: [], releasedReads: [], mediaRequests: [] };
 		const bodies = [valid, malformed, wave].map(bytes => Uint8Array.from(bytes));
 		const descriptors = bodies.map((body, index) => {
-			const id = String(index + 1).repeat(64), name = index === 2 ? 'Voice.wav' : index ? 'Broken.ses' : 'Legacy.ses';
+			const id = String(index + 1).repeat(64);
+			const name = index === 2 ? 'Voice.wav' : index ? 'Broken.ses' : offlineCut ? 'Offline.sesx' : 'Legacy.ses';
 			const readProfile = index === 2 ? 'linked-audio-range-v1' : 'selected-range-v1';
 			return { id, name, readProfile, size: body.length, lastModified: 0,
 				mimeType: index === 2 ? 'audio/wav' : 'application/octet-stream',
@@ -61,7 +68,7 @@ async function installSesBridge(page) {
 			releaseSesxSession: async id => { state.releasedSessions.push(id); return true; },
 			releaseRead: async id => { state.releasedReads.push(id); return true; },
 		} } });
-	}, { valid: [...valid], malformed: [...malformed], wave: [...media.buffer] });
+	}, { valid: [...valid], malformed: [...malformed], wave: [...media.buffer], offlineCut });
 }
 
 test('desktop File Open imports SES timing, source trim and gain, and exposes its limitations', async ({ page }) => {
@@ -109,6 +116,27 @@ test('browser File Open rejects SES while preserving existing audio', async ({ p
 	await expect(page.getByRole('alert')).toContainText('SES import requires the desktop app');
 	await expect(editor).toHaveAttribute('data-project-id', projectId);
 	await expect(editor).toHaveAttribute('data-clip-count', '1');
+});
+
+test('desktop SESX keeps an offline cut and its trim across a local project reopen', async ({ page }) => {
+	await installSesBridge(page, { offlineCut: true });
+	const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
+	await chooseFileAction(page, editor, 'Open');
+	await expect(editor).toHaveAttribute('data-clip-count', '2', { timeout: 20_000 });
+	const projectId = await editor.getAttribute('data-project-id');
+	await expect(editor.locator('[data-save-state]')).toHaveAttribute('data-state', 'saved');
+	await expect.poll(async () => {
+		const project = await persistedProject(page, projectId);
+		const clip = project?.clips.find(clip => clip.title === 'Offline');
+		const source = project?.sources.find(source => source.id === clip?.sourceId);
+		return { placement: clip?.timelineStartFrame, trim: clip?.sourceStartFrame, duration: clip?.durationFrames,
+			sourceDuration: clip?.sourceDurationFrames, reference: source?.opaqueExtensions?.['soundscaper.interchange'] };
+	}).toEqual({ placement: 4800, trim: 12000, duration: 1200, sourceDuration: 1200,
+		reference: { format: 'sesx', mediaId: '0', path: 'Voice.wav', offline: true } });
+	await page.reload();
+	await expect(editor).toHaveAttribute('data-editor-ready', 'true');
+	await expect(editor).toHaveAttribute('data-project-id', projectId);
+	await expect(editor).toHaveAttribute('data-clip-count', '2');
 });
 
 test('a malformed desktop SES releases its media grant and preserves the open project', async ({ page }) => {

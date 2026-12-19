@@ -12,6 +12,7 @@ import type { SesxImportReport } from '../src/common/editor/sesx-import-project.
 import { formatPresentationMessage, type LocalizedPresentationMessage } from '../src/common/i18n/presentation-message.ts';
 import { createFixture } from './helpers/native-project-service-fixture.ts';
 import { createSesFixture } from './helpers/ses-fixture.ts';
+import { isOfflineInterchangeAudioSource } from '../src/common/editor/audio-media-kind.ts';
 
 const SESSION_ID = 'b'.repeat(64);
 
@@ -81,12 +82,13 @@ test('desktop File Open imports legacy session audio with original offsets and a
 	assert.match(desktop.fixture.statuses.at(-1)?.message ?? '', /Delivery Report/u);
 });
 
-test('cancelled legacy media relinking reports missing sources without creating playable clips', async () => {
+test('cancelled legacy media relinking preserves the authored cut offline', async () => {
 	const desktop = desktopFixture({ missing: true });
 	const result = await desktop.service.openSesx(sessionFile());
 	assert.ok(result);
-	assert.equal(result.project.clips.length, 0);
-	assert.equal(result.project.sources.length, 0);
+	assert.equal(result.project.clips.length, 1);
+	assert.equal(result.project.sources.length, 1);
+	assert.ok(isOfflineInterchangeAudioSource(result.project.sources[0]));
 	assert.equal(desktop.reads(), 0);
 	assert.ok((result.report as SesxImportReport).items.some((item) => item.code === 'ses.media-missing'));
 	assert.deepEqual(desktop.released, [SESSION_ID]);
@@ -136,13 +138,14 @@ test('legacy staging failures roll back previously staged sources before releasi
 	assert.equal(desktop.fixture.state.importing, false);
 });
 
-test('legacy import requires desktop selection and skips mismatched audio with a report', async () => {
+test('legacy import requires desktop selection and retains the cut if source offsets cannot be verified', async () => {
 	const desktop = desktopFixture({ mismatch: true });
 	await assert.rejects(desktop.service.openSesx(new File(['COOLNESS'], 'Legacy.ses')), /File.*Open|capability/iu);
 	await assert.rejects(createNativeProjectService(createFixture().runtime).openSesx(sessionFile()), /desktop/iu);
 	const result = await desktop.service.openSesx(sessionFile());
 	assert.ok(result);
-	assert.equal(result.project.clips.length, 0);
+	assert.equal(result.project.clips.length, 1);
+	assert.ok(isOfflineInterchangeAudioSource(result.project.sources[0]));
 	assert.ok((result.report as SesxImportReport).items.some((item) => item.code === 'ses.sample-rate-mismatch'));
 	assert.deepEqual(desktop.released, [SESSION_ID]);
 });
