@@ -67,8 +67,17 @@ export function createRecordingCapturePool(options = {}) {
 		const normalizedDeviceId = normalizeDeviceId(deviceId);
 		const key = hardwareInputKey(normalizedDeviceId);
 		const requestedChannels = normalizeRecordingChannelCount(acquireOptions.channelCount ?? 2);
-		if (pending.has(key)) {
-			await pending.get(key);
+		const opening = pending.get(key);
+		if (opening) {
+			const generation = generationFor(key);
+			try {
+				await opening;
+			} catch (error) {
+				// A refused width probe can leave the same device open at a usable width.
+				const retained = !disposed && generation === generationFor(key) ? getLiveEntry(key, 'device') : null;
+				if (retained && retained.channelCount >= requestedChannels) return retained.stream;
+				throw error;
+			}
 			return acquireHardware(normalizedDeviceId, acquireOptions);
 		}
 		const current = getLiveEntry(key, 'device');
