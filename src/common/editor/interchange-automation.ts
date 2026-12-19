@@ -26,32 +26,42 @@ export function interchangeAutomationLane(points: readonly InterchangeAutomation
 }
 
 export function interchangeAutomationPoints(points: readonly InterchangeAutomationPoint[],
-	convert: (value: number) => number): readonly InterchangeAutomationPoint[] {
+	convert: (value: number) => number, options: { readonly allowNegativeInfinity?: boolean } = {}): readonly InterchangeAutomationPoint[] {
 	const sorted = [...points].sort((a, b) => a.frame - b.frame);
 	const unique: InterchangeAutomationPoint[] = [];
 	for (const point of sorted) {
-		if (!Number.isSafeInteger(point.frame) || !Number.isFinite(point.value)) throw new RangeError('Imported automation requires finite values and safe sample positions.');
+		if (!Number.isSafeInteger(point.frame) || !Number.isFinite(point.value) && !(options.allowNegativeInfinity && point.value === Number.NEGATIVE_INFINITY)) {
+			throw new RangeError('Imported automation requires finite values and safe sample positions.');
+		}
 		if (unique.at(-1)?.frame === point.frame) unique[unique.length - 1] = point;
 		else unique.push(point);
 	}
 	const previous = unique.filter(point => point.frame < 0).at(-1);
 	const visible = unique.filter(point => point.frame >= 0);
+	const output: InterchangeAutomationPoint[] = [];
 	if (previous && visible[0]?.frame !== 0) {
 		const next = visible[0];
-		const value = previous.interpolation === 'linear' && next
-			? previous.value + (next.value - previous.value) * -previous.frame / (next.frame - previous.frame) : previous.value;
-		visible.unshift({ frame: 0, value, interpolation: previous.interpolation });
+		if (next && previous.interpolation === 'linear') appendRamp(previous, next, 0);
+		else append(0, convert(previous.value), previous.interpolation);
 	}
-	const output: InterchangeAutomationPoint[] = [];
 	for (const [index, point] of visible.entries()) {
-		append(point.frame, convert(point.value), point.interpolation);
 		const next = visible[index + 1];
-		if (!next || point.interpolation === 'hold') continue;
-		const valueAt = (frame: number) => convert(point.value + (next.value - point.value) * (frame - point.frame) / (next.frame - point.frame));
-		subdivide(point.frame, next.frame, convert(point.value), convert(next.value), valueAt);
+		if (next && point.interpolation === 'linear') appendRamp(point, next, point.frame);
+		else append(point.frame, convert(point.value), point.interpolation);
 	}
 	return output;
 
+	function appendRamp(left: InterchangeAutomationPoint, right: InterchangeAutomationPoint, startFrame: number): void {
+		const startValue = convert(left.value), endValue = convert(right.value);
+		const interpolate = (frame: number, a: number, b: number) => a + (b - a) * (frame - left.frame) / (right.frame - left.frame);
+		// A finite ramp keeps its source unit. Only a segment touching exact silence ramps in the converted unit.
+		const valueAt = Number.isFinite(left.value) && Number.isFinite(right.value)
+			? (frame: number) => convert(interpolate(frame, left.value, right.value))
+			: (frame: number) => interpolate(frame, startValue, endValue);
+		const first = startFrame === left.frame ? startValue : valueAt(startFrame);
+		append(startFrame, first, 'linear');
+		subdivide(startFrame, right.frame, first, endValue, valueAt);
+	}
 	function append(frame: number, value: number, interpolation: 'hold' | 'linear'): void {
 		if (!Number.isFinite(value)) throw new RangeError('Converted automation must be finite.');
 		if (output.length >= AUTOMATION_LANE_MAXIMUM_CAPTURE_POINTS_V21) throw new AutomationLaneCapacityError('Imported automation exceeds its point budget.');

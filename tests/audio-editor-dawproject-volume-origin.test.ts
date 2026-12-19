@@ -18,12 +18,12 @@ test('a held pre-origin point and an authored origin retain their respective val
 	const before = { frame: -48_000, value: 0.25, interpolation: 'hold' } as const;
 	const after = { frame: 48_000, value: 1, interpolation: 'linear' } as const;
 	assert.deepEqual(dawprojectImportedVolumeCurve([after, before], 'linear', 4), [
-		{ frame: 0, value: 0.25 }, { frame: 48_000, value: 1 },
+		{ frame: 0, value: 0.25 }, { frame: 47_999, value: 0.25 }, { frame: 48_000, value: 1 },
 	]);
 	assert.deepEqual(dawprojectImportedVolumeCurve([before], 'linear', 4), [{ frame: 0, value: 0.25 }]);
 	assert.deepEqual(dawprojectImportedVolumeCurve([
 		before, { frame: 0, value: 0.75, interpolation: 'hold' }, after,
-	], 'linear', 4), [{ frame: 0, value: 0.75 }, { frame: 48_000, value: 1 }]);
+	], 'linear', 4), [{ frame: 0, value: 0.75 }, { frame: 47_999, value: 0.75 }, { frame: 48_000, value: 1 }]);
 });
 
 test('a decibel ramp from infinite silence uses the same linear gain origin as the native lane', () => {
