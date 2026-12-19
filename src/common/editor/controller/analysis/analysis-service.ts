@@ -1,5 +1,6 @@
 import { createAnalysisDocumentFingerprint } from './internal/analysis-document-fingerprint.ts';
 import { normalizeSpectrumSize } from '../../specialized-audio-analysis.ts';
+import { singleSelectedAudioTrackId } from '../../selection-range.ts';
 import { renderSpecializedAnalysis, type SpectrumTrack } from './internal/specialized-analysis-report.ts';
 import { AUDIO_CLIPPING_FULL_SCALE_THRESHOLD } from '../../audio-clipping-regions.ts';
 import type { RepeatedSoundOptions, RepeatedSoundResult } from '../../repeated-sound.ts';
@@ -149,7 +150,7 @@ export function createAudioAnalysisService(dependencies: AnalysisDependencies) {
 
 	return Object.freeze({
 		run,
-		plotSpectrum: (scope = 'master') => runSpecialized('spectrum', scope),
+		plotSpectrum: (scope?: string) => runSpecialized('spectrum', scope),
 		findClipping: (scope = 'master', options: Record<string, unknown> = {}) => runSpecialized('clipping', scope, options),
 		captureContrast,
 		measureLoudness,
@@ -164,7 +165,7 @@ export function createAudioAnalysisService(dependencies: AnalysisDependencies) {
 		if (request.type === 'loudness') return measureLoudness();
 		if (request.type === 'levels') return run(request.scope);
 		if (request.type === 'contrast') return captureContrast(request.role, request.scope, request.options);
-		return runSpecialized(request.type, request.scope, request.options);
+		return runSpecialized(request.type, request.scope, request.options, request.type === 'spectrum' && request.scope === 'track');
 	}
 
 	async function run(scope = 'master'): Promise<unknown> {
@@ -219,10 +220,14 @@ export function createAudioAnalysisService(dependencies: AnalysisDependencies) {
 		}
 	}
 
-	async function runSpecialized(type: 'spectrum' | 'clipping', scope: string, options: Record<string, unknown> = {}) {
+	async function runSpecialized(type: 'spectrum' | 'clipping', requestedScope: string | undefined,
+		options: Record<string, unknown> = {}, repeatSelectedTrack = false) {
 		const project = dependencies.getProject();
 		if (!project.clips.length) return null;
-		const request = captureRequest(project, scope, dependencies.getRange(), dependencies.getSelectedTrackId());
+		const selectedTrackId = requestedScope === undefined || repeatSelectedTrack
+			? singleSelectedAudioTrackId(project, dependencies.getActiveSelection()) : null;
+		const scope = requestedScope ?? (selectedTrackId ? 'track' : 'master');
+		const request = captureRequest(project, scope, dependencies.getRange(), selectedTrackId ?? dependencies.getSelectedTrackId());
 		const tracks = type === 'spectrum' && scope === 'master'
 			? (dependencies.getSpectrumTracks?.() ?? []).map(track => Object.freeze({ ...track })) : [];
 		const projectToken = dependencies.captureProject();

@@ -6,7 +6,8 @@ import { hasProductionMixerProjectAuthority } from '../../../project-schema-vers
 import type { AnalysisRenderProject } from './analysis-renderer.ts';
 
 /** Keep processed detector inputs alive, with no unrelated programme in the track curve. */
-export function projectAnalysisTrackDetectors<Project extends AnalysisRenderProject>(project: Project, trackId: string): Project | null {
+export function projectAnalysisTrackDetectors<Project extends AnalysisRenderProject>(project: Project, trackId: string):
+	Readonly<{ project: Project; requiredTrackIds: ReadonlySet<string> }> | null {
 	if (!hasProductionMixerProjectAuthority(project)) return null;
 	const graph = normalizeMixerGraphV21(project.mixer);
 	if (!graph.edges.some(edge => edge.destination.kind === 'effect-sidechain')) return null;
@@ -18,15 +19,17 @@ export function projectAnalysisTrackDetectors<Project extends AnalysisRenderProj
 	const feeds = graph.edges.filter(edge => edge.enabled && edge.destination.kind === 'effect-sidechain'
 		&& edge.destination.strip.kind !== 'master' && programme.strips.has(mixerEndpointKeyV21(edge.destination.strip)));
 	const controls = index.detector(feeds.map(edge => edge.source));
+	const requiredTrackIds = new Set([trackId, ...project.tracks.filter(track => track.type === 'audio'
+		&& controls.strips.has(`track:${track.id}`)).map(track => track.id)]);
 	const masterControl = controls.strips.has('master');
 	const retained = new Set([...programme.edgeIds, ...controls.edgeIds, ...feeds.map(edge => edge.id)]);
 	const isControl = (key: string) => controls.strips.has(key) && !programme.strips.has(key);
 	const strips = <Strip extends Readonly<{ id: string; mute: boolean; solo: boolean }>>(values: readonly Strip[]): Strip[] => values.map(strip => ({
 		...strip, mute: isControl(`mixer-node:${strip.id}`) ? strip.mute : false, solo: false,
 	}));
-	return { ...project,
+	const isolated = { ...project,
 		tracks: project.tracks.map(track => track.type === 'audio' ? { ...track,
-			mute: track.id === trackId ? false : controls.strips.has(`track:${track.id}`) ? Boolean(track.mute) : true,
+			mute: track.id === trackId ? false : requiredTrackIds.has(track.id) ? Boolean(track.mute) : true,
 			solo: false,
 		} : track),
 		master: masterControl ? project.master : { gain: 1, effects: [] },
@@ -42,4 +45,5 @@ export function projectAnalysisTrackDetectors<Project extends AnalysisRenderProj
 			return address.kind !== 'strip' || address.parameterId !== 'mute' || isControl(mixerEndpointKeyV21(address.strip));
 		}) } : {}),
 	};
+	return { project: isolated, requiredTrackIds };
 }

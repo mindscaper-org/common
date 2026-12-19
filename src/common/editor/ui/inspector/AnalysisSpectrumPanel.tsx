@@ -3,13 +3,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { observeLivePlaybackSpectrum, observeSelectedSpectrum, type LivePlaybackSpectrumReport, type SpectrumPlotReport } from '../../controller/analysis/live-spectrum-session.ts';
 import type { EnginePublicApi } from '../../engine/public-api.ts';
-import { resolveSelectionRange } from '../../selection-range.ts';
+import { resolveSelectionRange, singleSelectedAudioTrackId } from '../../selection-range.ts';
 import SpectrumResult from './SpectrumResult.tsx';
 
 interface Props {
 	readonly controller: {
 		readonly engine: Pick<EnginePublicApi, 'acquirePlaybackSpectrum' | 'getPositionFrames'>;
-		readonly actions: { readonly analysis: { plotSpectrum(scope: string): Promise<unknown> } };
+		readonly actions: { readonly analysis: { plotSpectrum(): Promise<unknown> } };
 	};
 	readonly snapshot?: {
 		readonly ready?: boolean;
@@ -33,23 +33,26 @@ export default function AnalysisSpectrumPanel(props: Props) {
 	const range = resolveSelectionRange(snapshot?.project, { selectedClipId: snapshot?.selectedClipId ?? null });
 	const key = JSON.stringify([snapshot?.project?.id, snapshot?.project?.revision, range,
 		snapshot?.preferences?.spectrogram?.windowSize]);
-	return <SpectrumContent key={key} {...props} selected={Boolean(range)} />;
+	return <SpectrumContent key={key} {...props} selected={Boolean(range)}
+		selectedTrack={singleSelectedAudioTrackId(snapshot?.project, range) !== null} />;
 }
 
-function SpectrumContent({ controller, snapshot, copy, selected }: Props & { readonly selected: boolean }) {
+function SpectrumContent({ controller, snapshot, copy, selected, selectedTrack }: Props & {
+	readonly selected: boolean; readonly selectedTrack: boolean;
+}) {
 	const project = snapshot?.project;
 	const tracks = useMemo(() => project?.tracks.filter(track => track.type === 'audio' && track.clipIds?.length)
 		.map(track => ({ id: track.id, name: track.name ?? track.id, color: track.color ?? 'blue' })) ?? [], [project?.tracks]);
 	const [report, setReport] = useState<SpectrumPlotReport | LivePlaybackSpectrumReport | null>(null);
 	const [error, setError] = useState('');
 	const ready = Boolean(snapshot?.ready && project?.clips.length && !snapshot.importing && !snapshot.recording
-		&& !snapshot.exporting && !snapshot.missingSourceIds?.length);
+		&& !snapshot.exporting && (selectedTrack || !snapshot.missingSourceIds?.length));
 	useEffect(() => {
 		if (!ready) return undefined;
 		const onError = () => { setReport(null); setError(copy.audioAnalysisFailed); };
 		try {
 			return selected ? observeSelectedSpectrum({
-				analyze: () => controller.actions.analysis.plotSpectrum('master'), publish: setReport, onError,
+				analyze: () => controller.actions.analysis.plotSpectrum(), publish: setReport, onError,
 				schedule: analyze => { const timer = setTimeout(analyze, 120); return () => clearTimeout(timer); },
 			}) : observeLivePlaybackSpectrum({
 				acquire: () => controller.engine.acquirePlaybackSpectrum(), tracks,

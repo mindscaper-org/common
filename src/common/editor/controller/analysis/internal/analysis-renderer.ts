@@ -1,9 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { ParameterAddress } from '../../../parameter-address.ts';
-import { createLocalizedError } from '../../../../i18n/presentation-message.ts'; import type { AnalysisAudioBuffer, AnalysisRange } from '../analysis-service.ts';
+import { createLocalizedError } from '../../../../i18n/presentation-message.ts';
+import type { AnalysisAudioBuffer, AnalysisRange } from '../analysis-service.ts';
 import { projectAnalysisTrackDetectors } from './analysis-track-detectors.ts';
 import { projectTrackFolderMediaStateV12, inheritTrackFolderMediaStateProjectionV12 } from '../../../track-folder-media-runtime.ts';
+import { projectAnalysisTrackInputs, type AnalysisRenderClip, type AnalysisSourceInventory } from './analysis-track-inputs.ts';
 
 /** Group, send and cue strips gate audibility exactly like tracks do. */
 export interface AnalysisRenderMixerStrip {
@@ -17,8 +19,11 @@ export interface AnalysisRenderMixer {
 	readonly cues?: readonly AnalysisRenderMixerStrip[];
 }
 
-export interface AnalysisRenderProject {
-	readonly tracks: readonly { readonly id: string; readonly type: string; readonly mute?: boolean; readonly solo?: boolean }[];
+export interface AnalysisRenderProject extends Readonly<Record<string, unknown>> {
+	readonly tracks: readonly Readonly<{ id: string; type: string; mute?: boolean; solo?: boolean; clipIds?: readonly string[] }>[];
+	readonly clips?: readonly AnalysisRenderClip[];
+	readonly sources?: AnalysisSourceInventory['sources'];
+	readonly sampleRate?: number;
 	readonly master: unknown;
 	readonly automationLanes?: readonly Readonly<{ readonly address: ParameterAddress }>[];
 	readonly mixer?: AnalysisRenderMixer;
@@ -29,7 +34,7 @@ export interface AnalysisRenderDependencies<Project extends AnalysisRenderProjec
 	readonly getSelectedTrackId: () => string | null;
 	readonly cloneProject: (project: Project) => Project;
 	readonly projectSampleRate: () => number;
-	readonly hasMissingTimelineSources: () => boolean;
+	readonly hasMissingTimelineSources: (inventory?: AnalysisSourceInventory) => boolean;
 	readonly sourceBuffers: Buffers;
 	readonly copy: Readonly<{ localSourcesMissing: string; audioTrackRequired: string; analysisScopeInvalid: string }>;
 	readonly renderSnapshot: (
@@ -59,20 +64,24 @@ function isolateMixer(mixer: AnalysisRenderMixer): AnalysisRenderMixer {
 export function createAnalysisRenderer<Project extends AnalysisRenderProject, Buffers>(
 	dependencies: AnalysisRenderDependencies<Project, Buffers>,
 ) {
+	const assertSourcesAvailable = (inventory?: AnalysisSourceInventory): void => {
+		if (dependencies.hasMissingTimelineSources(inventory)) throw createLocalizedError(Error, dependencies.copy, 'localSourcesMissing');
+	};
 	return async (
 		scope: string,
 		range: AnalysisRange,
 		signal: AbortSignal | null = null,
 		selectedTrackId: string | null = dependencies.getSelectedTrackId(),
 	): Promise<AnalysisAudioBuffer> => {
-		if (dependencies.hasMissingTimelineSources()) throw createLocalizedError(Error, dependencies.copy, 'localSourcesMissing');
+		if (scope === 'master') assertSourcesAvailable();
 		let snapshot = dependencies.cloneProject(dependencies.getProject());
 		if (scope === 'track') {
 			const selected = snapshot.tracks.find((track) => track.id === selectedTrackId);
 			if (!selected || selected.type !== 'audio') throw createLocalizedError(Error, dependencies.copy, 'audioTrackRequired');
 			// Resolve ancestry once, before the isolated target overrides audibility.
 			const inherited = projectTrackFolderMediaStateV12(snapshot);
-			snapshot = inheritTrackFolderMediaStateProjectionV12(inherited, projectAnalysisTrackDetectors(inherited, selected.id) ?? { ...inherited,
+			const detectors = projectAnalysisTrackDetectors(inherited, selected.id);
+			const isolated = detectors?.project ?? { ...inherited,
 				tracks: inherited.tracks.map((track) => track.type === 'audio'
 					? { ...track, mute: track.id !== selected.id, solo: false } : track),
 				master: { gain: 1, effects: [] },
@@ -80,7 +89,10 @@ export function createAnalysisRenderer<Project extends AnalysisRenderProject, Bu
 					address.kind === 'edge' || (address.strip.kind !== 'master'
 						&& !(address.kind === 'strip' && address.parameterId === 'mute'))) } : {}),
 				...(inherited.mixer ? { mixer: isolateMixer(inherited.mixer) } : {}),
-			});
+			};
+			const inputs = projectAnalysisTrackInputs(isolated, detectors?.requiredTrackIds ?? new Set([selected.id]), range.endFrame);
+			assertSourcesAvailable(inputs?.inventory);
+			snapshot = inheritTrackFolderMediaStateProjectionV12(inherited, inputs?.project ?? isolated);
 		} else if (scope !== 'master') throw createLocalizedError(RangeError, dependencies.copy, 'analysisScopeInvalid');
 		return dependencies.renderSnapshot(snapshot, {
 			startFrame: range.startFrame, endFrame: range.endFrame, includeTail: false,

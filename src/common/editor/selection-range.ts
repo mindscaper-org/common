@@ -16,6 +16,17 @@ export interface SelectionRange {
 	readonly clipIds: readonly string[];
 }
 
+/** A time selection without exactly one named audio track leaves the mix in scope. */
+export function singleSelectedAudioTrackId(
+	project: Readonly<{ tracks?: readonly unknown[] }> | null | undefined,
+	selection: Readonly<{ trackIds?: readonly string[] }> | null,
+): string | null {
+	const id = selection?.trackIds?.length === 1 ? selection.trackIds[0] : undefined;
+	if (id === undefined) return null;
+	return project?.tracks?.some(track => track && typeof track === 'object'
+		&& 'id' in track && track.id === id && 'type' in track && track.type === 'audio') ? id : null;
+}
+
 /**
  * The frame range "the selection" names, however it was made.
  *
