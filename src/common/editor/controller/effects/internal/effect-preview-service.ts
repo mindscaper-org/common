@@ -8,6 +8,9 @@ import { speedDelayPreviewInputFrames } from './speed-delay-preview-prefix.ts';
 import { autoTuneSelectionContext } from '../../../first-party-effects/auto-tune/project-control.ts';
 import type { PhaseCorrectionPreviewReport } from '../../../first-party-effects/phase-correction/preview-contract.ts';
 import { levelMatchEqPreview, type MatchEqPreviewReport } from '../../../first-party-effects/match-eq/preview-contract.ts';
+import { isUnsupportedNativeAudioBuffer } from '../../../source-pcm-contract.ts';
+import { scaleSampleFrame } from '../../../timeline-time.ts';
+import { resampleChannelsWindowedSinc } from '../../source/source-audio.ts';
 import { sourceClickRemovalContext } from './source-click-removal-context.ts';
 
 export interface SelectionEffectPreviewRuntime {
@@ -300,7 +303,17 @@ export function createSelectionEffectPreviewService(runtime: SelectionEffectPrev
 			const context = await engine.getAudioContext({ resume: true });
 			await context.resume?.();
 			requireCurrentPreview();
-			const buffer = await bufferFromChannels(mixedChannels, sampleRate, context, copy);
+			const buffer = await bufferFromChannels(mixedChannels, sampleRate, context, copy).catch((error: unknown) => {
+				const playbackRate: unknown = context.sampleRate;
+				if (!isUnsupportedNativeAudioBuffer(error) || typeof playbackRate !== 'number'
+					|| !Number.isSafeInteger(playbackRate) || playbackRate <= 0 || playbackRate === sampleRate) throw error;
+				requireCurrentPreview();
+				const frames = Math.max(1, scaleSampleFrame(mixedChannels[0]!.length, sampleRate, playbackRate, 'point'));
+				const auditionBytes = frames * mixedChannels.length * Float32Array.BYTES_PER_ELEMENT;
+				if (auditionBytes * 2 > AUDACITY_EFFECT_PEAK_MEMORY_LIMIT_BYTES) throw audacityEffectMemoryError(copy);
+				const channels = resampleChannelsWindowedSinc(mixedChannels, sampleRate, playbackRate, frames);
+				return bufferFromChannels(channels, playbackRate, context, copy);
+			});
 			requireCurrentPreview();
 			const source = context.createBufferSource();
 			source.buffer = buffer;
