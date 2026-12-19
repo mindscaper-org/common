@@ -31,7 +31,7 @@ for (const generation of ['aup3', 'aup4'] as const) test(`${generation} keeps an
 		const [cue] = project.timelineAnnotations;
 		assert.partialDeepStrictEqual(cue, { kind: 'marker', anchor: 'sample', positionFrame: 24_000, name: 'Imported cue' });
 		assert.deepEqual(project.selection.annotationIds, [cue?.id]);
-		assert.equal(result.compatibilityReport.items.some(item => item.code === 'AUDACITY_EMPTY_LABEL_TRACK_OMITTED'), false);
+		assert.equal(result.compatibilityReport.items.some((item: Readonly<{ code: string }>) => item.code === 'AUDACITY_EMPTY_LABEL_TRACK_OMITTED'), false);
 	} finally {
 		database.close();
 	}
