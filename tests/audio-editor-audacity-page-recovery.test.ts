@@ -11,7 +11,8 @@ import { estimateProjectRevisionPublication } from '../src/common/editor/project
 import { importSoundscaperAudacityProject } from '../src/soundscaper/editor-audacity-project-import.ts';
 import { createAup3Fixture } from './aup3-fixture.js';
 import { SQL } from './helpers/aup4-database-harness.js';
-import { createAudacityDamagedNeighborsFixture, createAudacityDamagedNonfiniteFixture, createAudacityDamagedOverflowFixture } from './helpers/audacity-damaged-overflow-fixture.ts';
+import { createAudacityDamagedNeighborsFixture, createAudacityDamagedNonfiniteFixture, createAudacityDamagedOverflowFixture,
+	createAudacitySharedNonfiniteTailsFixture } from './helpers/audacity-damaged-overflow-fixture.ts';
 
 test('normal Audacity recovery salvages broken overflow prefixes and streams exact silence for their tails', async () => {
 	const damaged = await createAudacityDamagedOverflowFixture();
@@ -57,6 +58,32 @@ for (const clipFrames of [8192, 64]) test(`Audacity recovery does not claim reco
 		assert.equal(count, clipFrames);
 		assert.equal(recovered.validation.compatibilityReport.items.find(item => item.code === 'RECOVERED_AUDIO_SILENCE')?.data.silentFrames, clipFrames);
 		assert.ok(!recovered.validation.compatibilityReport.items.some(item => item.code === 'RECOVERED_SQLITE_PAGE_AUDIO'));
+		assert.deepEqual(bytes, before);
+	} finally { database.close(); }
+});
+
+for (const damageOverflow of [false, true]) test(`Audacity recovery reports exact nonfinite losses inside each ${damageOverflow ? 'live-page' : 'SQL'} reference`, async () => {
+	const bytes = await createAudacitySharedNonfiniteTailsFixture(damageOverflow);
+	const before = bytes.slice();
+	const database = new SQL.Database(bytes);
+	try {
+		const recovered = await recoverAudacityProjectWithPages(database, new Blob([bytes]));
+		const decoded = await decodeAudacityProjectTree(recovered.validation.document.root,
+			() => assert.fail('planning must not read PCM'), { planAudio: true, recover: true });
+		assert.deepEqual(decoded.project.clips.map(clip =>
+			[clip.timelineStartFrame, clip.durationFrames]), [[96_000, 64], [144_000, 128], [192_000, 64], [240_000, 128]]);
+		assert.equal(decoded.sources.length, 2);
+		for (const plan of decoded.sources) {
+			assert.ok('channelPlans' in plan);
+			const pcm: number[] = [];
+			for await (const chunk of streamAup4SourceAudio(plan, recovered.readSamples)) pcm.push(...chunk[0]!);
+			assert.deepEqual(pcm, Array.from({ length: plan.frameCount }, (_, index) => index >= 64 && index % 4 === 0
+				? 0 : index % 2 ? -0.125 : 0.25));
+		}
+		const losses = recovered.validation.compatibilityReport.items.filter(item => item.code === 'RECOVERED_AUDIO_SILENCE');
+		assert.deepEqual(losses.map(item => [item.scope.clipIndex, item.data.silentFrames]), [[1, 16], [3, 16]]);
+		assert.deepEqual(recovered.validation.issues.filter(item => item.code === 'RECOVERED_AUDIO_SILENCE').map(item => item.message),
+			losses.map(item => item.message));
 		assert.deepEqual(bytes, before);
 	} finally { database.close(); }
 });

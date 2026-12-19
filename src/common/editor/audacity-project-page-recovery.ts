@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { recoverAudacityProjectDatabase } from './audacity-project-recovery.ts';
-import { inspectRecoverableAudacityBlock, readRecoveredAudacitySamples, type RecoveredAudacityBlock } from './audacity-project-recovery-audio.ts';
+import { addAudacityPartialBlockLosses, recoverAudacityProjectDatabase } from './audacity-project-recovery.ts';
+import { countAudacityNonFinitePrefixes, inspectRecoverableAudacityBlock, readRecoveredAudacitySamples, type RecoveredAudacityBlock } from './audacity-project-recovery-audio.ts';
 import { AudacitySqlitePageError, createAudacitySqlitePageReader, type AudacityPageSamples } from './audacity-sqlite-page-reader.ts';
 import { createAup4DatabaseAdapter } from './aup4-database-sql.js';
 import { addAup4CompatibilityItem } from './aup4-profile.js';
@@ -67,7 +67,7 @@ export async function recoverAudacityProjectWithPages(database: unknown, file: R
 					if (block.readableBytes || needsExtent) verified.set(blockId, inventory);
 				} else if (needsExtent && inventory && existing && inventory.sampleFormat === existing.sampleFormat
 					&& inventory.byteLength === existing.byteLength) {
-					verified.set(blockId, { ...existing, verifiedPageExtent: { firstFiniteAudioFrame: null } });
+					verified.set(blockId, { ...existing, verifiedPageExtent: { firstFiniteAudioFrame: null, rawReadableFrames: 0 } });
 				}
 			}
 			context.progress(++completed / damaged.size, 'recovering');
@@ -77,6 +77,12 @@ export async function recoverAudacityProjectWithPages(database: unknown, file: R
 		const inventories = new Map(validation.audio);
 		for (const [id, inventory] of verified) inventories.set(id, inventory);
 		validation = recoverAudacityProjectDatabase(database, inventories);
+		for (const [id, losses] of validation.recovery.pendingPageLosses) {
+			const { samples, readableBytes } = await readVerifiedPageBlock(id, pages.get(id)!);
+			const counts = countAudacityNonFinitePrefixes(losses.map(loss => loss.originalFrames), [{ start: 0, bytes: samples.subarray(0, readableBytes) }]);
+			addAudacityPartialBlockLosses(validation.compatibilityReport, losses, counts);
+		}
+		validation.recovery.pendingPageLosses.clear();
 		const blocks = validation.recovery.usedPageBlocks;
 		if (blocks) addAup4CompatibilityItem(validation.compatibilityReport, { code: 'RECOVERED_SQLITE_PAGE_AUDIO', severity: 'warning', disposition: 'converted',
 			scope: { kind: 'project' }, data: { blocks },
@@ -91,16 +97,22 @@ export async function recoverAudacityProjectWithPages(database: unknown, file: R
 		if (!page) return readRecoveredAudacitySamples(database, validation.audio, block, offset, frames);
 		if (!Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(frames) || frames < 1
 			|| frames > AUP4_IMPORT_CHUNK_FRAMES || offset + frames > block.frameCount) throw new RangeError('Invalid recovered Audacity sample range.');
-		const bytes = cached?.blockId === block.blockId ? cached.block : await raw!.readSampleBlock(block.blockId);
-		context.checkCancelled();
-		if (!bytes || bytes.sampleFormat !== page.inventory.sampleFormat || bytes.samples.byteLength !== page.inventory.byteLength
-			|| bytes.readableBytes !== page.readableBytes || crc32(bytes.samples) !== page.checksum) throw new Error('Audacity PCM changed after recovery inspection.');
-		cached = { blockId: block.blockId, block: bytes };
+		const bytes = await readVerifiedPageBlock(block.blockId, page);
 		const output = new Float32Array(frames), width = bytes.sampleFormat >>> 16;
 		const end = Math.min(offset + frames, bytes.readableBytes / width);
 		if (end > offset) output.set(decodeAudacitySampleBlock(bytes.samples.subarray(offset * width, end * width),
 			bytes.sampleFormat, { maxSamples: AUP4_IMPORT_CHUNK_FRAMES }));
 		return output;
+	}
+
+	async function readVerifiedPageBlock(blockId: number, page: PageBlock): Promise<AudacityPageSamples> {
+		context.checkCancelled();
+		const bytes = cached?.blockId === blockId ? cached.block : await raw!.readSampleBlock(blockId);
+		context.checkCancelled();
+		if (!bytes || bytes.sampleFormat !== page.inventory.sampleFormat || bytes.samples.byteLength !== page.inventory.byteLength
+			|| bytes.readableBytes !== page.readableBytes || crc32(bytes.samples) !== page.checksum) throw new Error('Audacity PCM changed after recovery inspection.');
+		cached = { blockId, block: bytes };
+		return bytes;
 	}
 }
 
@@ -118,6 +130,6 @@ function inspectPageBlock(blockId: number, block: AudacityPageSamples): Recovere
 		}
 	}
 	return { blockId, sampleFormat: block.sampleFormat, byteLength: block.samples.byteLength, usableFrames, nonFiniteSamples,
-		verifiedPageExtent: { firstFiniteAudioFrame },
+		verifiedPageExtent: { firstFiniteAudioFrame, rawReadableFrames: prefix },
 		unreadableRanges: prefix < usableFrames ? [{ start: prefix, end: usableFrames }] : [] };
 }

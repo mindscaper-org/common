@@ -5,7 +5,7 @@ import { createAup4DatabaseAdapter, toBytes } from './aup4-database-sql.js';
 import { readSchemaObjects, validateAup4References, validatePinnedColumns, validatePinnedTableDefinitions } from './aup4-database-validation.js';
 import { AUP4_HISTORY_DEPTH, Aup4Error, addAup4CompatibilityItem, createAup4CompatibilityReport, inspectAup4Header, readAup4ProjectSummary, validateAup4SchemaObjects } from './aup4-profile.js';
 import { sanitizeAup4Document } from './aup4-sanitization.js';
-import { inspectRecoverableAudacityBlock, type RecoveredAudacityBlock } from './audacity-project-recovery-audio.ts';
+import { countAudacityNonFinitePrefixes, inspectRecoverableAudacityBlock, readableSqlAudacityPcm, type RecoveredAudacityBlock } from './audacity-project-recovery-audio.ts';
 import { resolveAudacityRecoverySpans, type AudacityRecoveryNode as XmlNode } from './audacity-recovery-spans.ts';
 
 interface Adapter {
@@ -19,6 +19,15 @@ interface RecoveryItem {
 	code: string; severity: 'warning'; disposition: 'converted' | 'omitted';
 	scope: Record<string, unknown>; data: Record<string, unknown>; message: string;
 }
+interface BlockLoss {
+	readonly scope: RecoveryItem['scope'];
+	readonly blockId: number;
+	readonly startFrame: number;
+	readonly originalFrames: number;
+	readonly sampleRate: number;
+	readonly unavailableFrames: number;
+}
+type RecoveryReport = { items: RecoveryItem[]; [key: string]: unknown };
 const children = audacityXmlChildren as unknown as (node: XmlNode, name: string) => XmlNode[];
 const attribute = audacityXmlAttribute as (node: XmlNode, name: string, fallback?: unknown) => unknown;
 
@@ -125,9 +134,7 @@ function recoverDocument(database: unknown,
 		if (!block || context.sqliteIssue && !block.verifiedPageExtent || block.byteLength % (block.sampleFormat >>> 16)) return undefined;
 		return block.usableFrames || undefined;
 	};
-	const report = createAup4CompatibilityReport('open', { discardedCloudMetadata: sanitized.report }) as {
-		items: RecoveryItem[]; [key: string]: unknown;
-	};
+	const report = createAup4CompatibilityReport('open', { discardedCloudMetadata: sanitized.report }) as RecoveryReport;
 	const add = (item: RecoveryItem): void => { addAup4CompatibilityItem(report, item); };
 	add({ code: 'AUDACITY_RECOVERY_COPY', severity: 'warning', disposition: 'converted', scope: { kind: 'project' },
 		data: { originalFilePreserved: true }, message: 'A recovered editing copy was created. The original Audacity file is unchanged; review the losses before exporting a new project file.' });
@@ -142,12 +149,14 @@ function recoverDocument(database: unknown,
 		data: { discardedEntries: sanitized.report.discardedEntries }, message: 'Cloud and account metadata was excluded from the recovered editing copy.' });
 	let references = 0;
 	const usedPageBlocks = new Set<number>();
+	const partialLosses = new Map<number, BlockLoss[]>();
 	const unresolvedPageExtents = new Set<number>();
 	const editing = { blockUnavailable: fullyUnavailable, unresolvedPageExtents };
 	for (const [trackIndex, track] of children(root, 'wavetrack').entries()) {
 		for (const [clipIndex, clip] of children(track, 'waveclip').entries()) {
 			try {
 				const losses: RecoveryItem[] = [];
+				const clipPartialLosses: BlockLoss[] = [];
 				const clipPageBlocks = new Set<number>();
 				const scope = { kind: 'clip', trackIndex, clipIndex, name: String(attribute(track, 'name', 'Audio')) };
 				const sampleRate = Number(attribute(track, 'rate', 0));
@@ -172,17 +181,23 @@ function recoverDocument(database: unknown,
 						const recovered = readBlock(blockId);
 						const firstFiniteAudioFrame = recovered?.verifiedPageExtent?.firstFiniteAudioFrame;
 						if (typeof firstFiniteAudioFrame === 'number' && firstFiniteAudioFrame < count) clipPageBlocks.add(blockId);
-						const missingFrames = recovered ? Math.max(0, count - recovered.usableFrames)
-							+ recovered.unreadableRanges.reduce((sum, range) => sum + Math.max(0, Math.min(count, range.end) - range.start), 0)
-							+ recovered.nonFiniteSamples : count;
+						const unavailableFrames = recovered ? Math.max(0, count - recovered.usableFrames)
+							+ recovered.unreadableRanges.reduce((sum, range) => sum + Math.max(0, Math.min(count, range.end) - range.start), 0) : count;
 						if (!recovered || recovered.usableFrames === 0) setAttribute(block, 'blockid', -count);
-						if (missingFrames) losses.push({ code: 'RECOVERED_AUDIO_SILENCE', severity: 'warning', disposition: 'converted', scope,
-							data: { blockId, startFrame: start, originalFrames: count, silentFrames: Math.min(count, missingFrames), sampleRate },
-							message: `Audio block ${String(blockId)}: ${String(Math.min(count, missingFrames))} of ${String(count)} samples were replaced with silence. Clip placement and duration were preserved.` });
+						const nonFinite = recovered?.nonFiniteSamples ?? 0;
+						if (!unavailableFrames && !nonFinite) continue;
+						const loss = { scope, blockId, startFrame: start, originalFrames: count, sampleRate, unavailableFrames };
+						if (nonFinite && recovered && count < (recovered.verifiedPageExtent?.rawReadableFrames || recovered.usableFrames)) clipPartialLosses.push(loss);
+						else losses.push(blockLossItem(loss, nonFinite));
 					}
 					if (removedBlocks.size) sequence.content = sequence.content.filter(entry => !entry.node || !removedBlocks.has(entry.node));
 				}
 				for (const loss of losses) add(loss);
+				for (const loss of clipPartialLosses) {
+					const related = partialLosses.get(loss.blockId) ?? [];
+					related.push(loss);
+					partialLosses.set(loss.blockId, related);
+				}
 				for (const id of clipPageBlocks) usedPageBlocks.add(id);
 			} catch (error: unknown) {
 				if (error instanceof Aup4Error && error.code === 'REFERENCE_LIMIT') throw error;
@@ -194,13 +209,38 @@ function recoverDocument(database: unknown,
 			}
 		}
 	}
+	const pendingPageLosses = new Map<number, readonly BlockLoss[]>();
+	for (const [id, losses] of partialLosses) {
+		const block = audio.get(id)!;
+		if (block.verifiedPageExtent?.rawReadableFrames) pendingPageLosses.set(id, losses);
+		else {
+			const lengths = losses.map(loss => loss.originalFrames);
+			const end = lengths.reduce((maximum, length) => Math.max(maximum, length), 0);
+			const ranks = countAudacityNonFinitePrefixes(lengths, readableSqlAudacityPcm(database, block, 0, end));
+			addAudacityPartialBlockLosses(report, losses, ranks);
+		}
+	}
 	const summary = readAup4ProjectSummary(root);
 	return { compatible: true, readOnly: false, applicationId: context.applicationId, userVersion: context.userVersion,
 		xmlVersion: summary.xmlVersion, source: selected.candidate.source, generation: selected.candidate.generation,
 		document, summary, schemaObjects: context.schemaObjects, references: null, audio,
 		compatibilityReport: report, recovery: { failures: context.failures, source: selected.candidate.source, generation: selected.candidate.generation,
-			usedPageBlocks: usedPageBlocks.size, unresolvedPageExtents },
-		issues: report.items.map((item) => ({ code: item.code, level: 'warning', message: item.message })) };
+			usedPageBlocks: usedPageBlocks.size, unresolvedPageExtents, pendingPageLosses },
+		get issues() { return report.items.map(item => ({ code: item.code, level: 'warning', message: item.message })); } };
+}
+
+export function addAudacityPartialBlockLosses(report: RecoveryReport, losses: readonly BlockLoss[], nonFiniteBySpan: ReadonlyMap<number, number>): void {
+	for (const loss of losses) {
+		const nonFinite = nonFiniteBySpan.get(loss.originalFrames)!;
+		if (loss.unavailableFrames || nonFinite) addAup4CompatibilityItem(report, blockLossItem(loss, nonFinite));
+	}
+}
+
+function blockLossItem({ scope, blockId, startFrame, originalFrames, sampleRate, unavailableFrames }: BlockLoss, nonFinite: number): RecoveryItem {
+	const silentFrames = Math.min(originalFrames, unavailableFrames + nonFinite);
+	return { code: 'RECOVERED_AUDIO_SILENCE', severity: 'warning', disposition: 'converted', scope,
+		data: { blockId, startFrame, originalFrames, silentFrames, sampleRate },
+		message: `Audio block ${String(blockId)}: ${String(silentFrames)} of ${String(originalFrames)} samples were replaced with silence. Clip placement and duration were preserved.` };
 }
 
 function setAttribute(node: XmlNode, name: string, value: number): void {

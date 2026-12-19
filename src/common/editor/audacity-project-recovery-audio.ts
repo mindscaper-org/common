@@ -10,7 +10,7 @@ export interface RecoveredAudacityBlock {
 	readonly sampleFormat: number;
 	readonly byteLength: number;
 	readonly usableFrames: number;
-	readonly verifiedPageExtent?: Readonly<{ firstFiniteAudioFrame: number | null }>;
+	readonly verifiedPageExtent?: Readonly<{ firstFiniteAudioFrame: number | null; rawReadableFrames: number }>;
 	readonly unreadableRanges: readonly Readonly<{ start: number; end: number }>[];
 	readonly nonFiniteSamples: number;
 }
@@ -58,24 +58,56 @@ export function readRecoveredAudacitySamples(
 	const recovered = inventory.get(block.blockId);
 	if (!recovered) throw new Error(`Audacity sample block ${String(block.blockId)} was not inventoried for recovery.`);
 	const output = new Float32Array(frames);
-	const end = Math.min(offset + frames, recovered.usableFrames);
-	if (end <= offset) return output;
+	for (const { start, bytes } of readableSqlAudacityPcm(database, recovered, offset, offset + frames)) {
+		output.set(decodeAudacitySampleBlock(bytes, recovered.sampleFormat, { maxSamples: AUP4_IMPORT_CHUNK_FRAMES }), start - offset);
+	}
+	return output;
+}
+
+/** Count only the requested partial prefixes, scanning each readable range once. */
+export function countAudacityNonFinitePrefixes(lengths: readonly number[], ranges: Iterable<Readonly<{ start: number; bytes: Uint8Array }>>): ReadonlyMap<number, number> {
+	const requests = [...new Set(lengths)].sort((a, b) => a - b);
+	const result = new Map<number, number>();
+	const maximum = requests.at(-1) ?? 0;
+	let index = 0, count = 0;
+	for (const { start, bytes } of ranges) {
+		const end = Math.min(start + bytes.byteLength / 4, maximum);
+		const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+		let frame = start;
+		for (; index < requests.length && requests[index]! <= end; index++) {
+			const request = requests[index]!;
+			countThrough(request);
+			result.set(request, count);
+		}
+		countThrough(end);
+		if (index === requests.length) break;
+		function countThrough(boundary: number): void {
+			for (; frame < boundary; frame++) if (!Number.isFinite(view.getFloat32((frame - start) * 4, true))) count++;
+		}
+	}
+	for (; index < requests.length; index++) result.set(requests[index]!, count);
+	return result;
+}
+
+export function* readableSqlAudacityPcm(database: unknown, recovered: RecoveredAudacityBlock, offset: number, requestedEnd: number) {
+	const end = Math.min(requestedEnd, recovered.usableFrames);
+	if (end <= offset) return;
 	const adapter = createAup4DatabaseAdapter(database) as DatabaseAdapter;
+	const width = recovered.sampleFormat >>> 16;
 	let start = offset;
 	for (const gap of [...recovered.unreadableRanges, { start: end, end }]) {
 		const rangeEnd = Math.min(end, gap.start);
-		if (rangeEnd > start) {
-			const bytesPerSample = recovered.sampleFormat >>> 16;
+		for (let frame = start; frame < rangeEnd; frame += AUP4_IMPORT_CHUNK_FRAMES) {
+			const size = Math.min(rangeEnd - frame, AUP4_IMPORT_CHUNK_FRAMES) * width;
 			const row = adapter.rows('SELECT sampleformat, length(samples), substr(samples, ?, ?) FROM sampleblocks WHERE blockid = ? LIMIT 1',
-				[start * bytesPerSample + 1, (rangeEnd - start) * bytesPerSample, block.blockId])[0];
+				[frame * width + 1, size, recovered.blockId])[0];
 			if (Number(row?.[0]) !== recovered.sampleFormat || Number(row?.[1]) !== recovered.byteLength
-				|| !(row?.[2] instanceof Uint8Array) || row[2].byteLength !== (rangeEnd - start) * bytesPerSample) {
+				|| !(row?.[2] instanceof Uint8Array) || row[2].byteLength !== size) {
 				throw new Error('Audacity PCM changed after recovery inspection.');
 			}
-			output.set(decodeAudacitySampleBlock(row[2], recovered.sampleFormat, { maxSamples: AUP4_IMPORT_CHUNK_FRAMES }), start - offset);
+			yield { start: frame, bytes: row[2] };
 		}
 		start = Math.max(start, gap.end);
 		if (start >= end) break;
 	}
-	return output;
 }

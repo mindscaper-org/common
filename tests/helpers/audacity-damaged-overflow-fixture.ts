@@ -27,6 +27,16 @@ export async function createAudacityDamagedNonfiniteFixture(clipFrames: number):
 	return breakOverflowChains(bytes, 1);
 }
 
+export async function createAudacitySharedNonfiniteTailsFixture(damageOverflow: boolean): Promise<Uint8Array<ArrayBuffer>> {
+	const samples = Array.from({ length: 8192 }, (_, index) => index >= 64 && index % 4 === 0
+		? Infinity : index % 2 ? -0.125 : 0.25);
+	const clips = [64, 128, 64, 128].map((declaredSamples, index) => ({
+		declaredSamples, offset: index + 2, blocks: [{ id: 1, missing: index !== 0, samples }],
+	}));
+	const bytes = await createAup3Fixture({ tracks: [{ clips }] });
+	return damageOverflow ? breakOverflowChains(bytes, 1) : Uint8Array.from(bytes);
+}
+
 /** Two live rows surround an intact middle block whose position must be proved. */
 export async function createAudacityDamagedNeighborsFixture(authoredMiddleLength: boolean): Promise<Uint8Array<ArrayBuffer>> {
 	const bytes = await createAup3Fixture({ SQL, tracks: [{ name: 'Damaged neighbors', clips: [{ offset: 2, blocks: [
