@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { addDeliveryReportItem, createDeliveryReport, sealDeliveryReport, type DeliveryReport } from './delivery-report.ts';
-import { createInterchangeVisibility } from './interchange-track-visibility.ts';
+import { createInterchangeVisibility, silentInterchangeTrackEnds } from './interchange-track-visibility.ts';
 import { interchangeAnnotationOmission, interchangeCaptionTrackOmission, interchangeClipTimeEffect } from './interchange-omission-inventory.ts';
 import { createSerialLaneAllocator } from './interchange-serial-lane-index.ts';
 import { resolveSequenceTimingView } from './sequence-timing-model.ts';
@@ -37,6 +37,7 @@ export function createAafExport(request: AafExportRequest): AafExportResult {
 	const tracks = records(project.tracks), visibility = createInterchangeVisibility(tracks, project);
 	const sources = new Map(records(project.sources).map(source => [String(source.id), source]));
 	const clips = new Map(records(project.clips).map(clip => [String(clip.id), clip]));
+	const silentEnds = silentInterchangeTrackEnds(tracks, clips, visibility);
 	const sourceMobs = new Map<string, AafWriteObject>();
 	let embeddedBytes = 0, extent = 0;
 	function report(code: string, message: string, disposition: 'preserved' | 'converted' | 'missing' | 'omitted', scope: Data = {}, data: Data = {}): void {
@@ -77,7 +78,18 @@ export function createAafExport(request: AafExportRequest): AafExportResult {
 			if (Array.isArray(track.clipIds) && track.clipIds.length) report('track-kind-omitted', 'This AAF profile carries audio tracks only.', 'omitted', scope, { type: track.type });
 			continue;
 		}
-		if (!visibility.contributes(track)) { report('silent-track-omitted', 'An inaudible track is excluded from the delivered edit.', 'omitted', scope); continue; }
+		if (!visibility.contributes(track)) {
+			const end = silentEnds.get(String(track.id));
+			if (end !== undefined) {
+				const sequence = writer.component(0x0f, end);
+				sequence.refs(0x1001, [writer.component(0x09, end)]);
+				slots.push(writer.slot(sequence, sampleRate, slots.length + 1, String(track.name ?? 'Audio')));
+				extent = Math.max(extent, end);
+				report('silent-track-preserved', 'The inaudible track retains its name and duration as silence. Its audio edits stay in the native project.',
+					'preserved', scope, { durationFrames: end });
+			} else report('silent-track-omitted', 'An inaudible track is excluded from the delivered edit.', 'omitted', scope);
+			continue;
+		}
 		const members = (Array.isArray(track.clipIds) ? track.clipIds : []).map(id => {
 			const clip = clips.get(String(id)); if (!clip) throw new ReferenceError(`AAF track references missing clip ${String(id)}.`); return clip;
 		}).sort((a, b) => Number(a.timelineStartFrame) - Number(b.timelineStartFrame));
@@ -117,7 +129,8 @@ export function createAafExport(request: AafExportRequest): AafExportResult {
 	composition.refs(0x4403, slots); writer.content.refs(0x1901, mobs, 0x4401); writer.content.refs(0x1902, essenceObjects, 0x2701);
 	if (interchangeAnnotationOmission(project) || interchangeCaptionTrackOmission(project, request.sequenceId)) report('annotations-omitted', 'Timeline annotations, label tracks and captions are omitted from this AAF audio profile.', 'omitted');
 	reportInterchangeMixOmissions(draft, project);
-	report('timeline-preserved', 'Audio cuts, source offsets, gaps and track names are represented in AAF.', 'preserved', {}, { tracks: audioTracks, sources: sourceMobs.size });
+	report('timeline-preserved', silentEnds.size ? 'Track names and silent intervals are represented in AAF.'
+		: 'Audio cuts, source offsets, gaps and track names are represented in AAF.', 'preserved', {}, { tracks: audioTracks, sources: sourceMobs.size });
 	return { bytes: writer.finish(), fileName: `${portableFileStem(title, 'timeline')}.aaf`, mimeType: 'application/octet-stream', report: sealDeliveryReport(draft) };
 }
 

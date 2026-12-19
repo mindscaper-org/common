@@ -3,7 +3,7 @@
 import { addDeliveryReportItem, createDeliveryReport, sealDeliveryReport, type DeliveryReport } from './delivery-report.ts';
 import { interchangeClipTimeEffect, interchangeAnnotationOmission, interchangeCaptionTrackOmission } from './interchange-omission-inventory.ts';
 import { reportInterchangeMixOmissions } from './interchange-mix-omissions.ts';
-import { createInterchangeVisibility } from './interchange-track-visibility.ts';
+import { createInterchangeVisibility, silentInterchangeTrackEnds } from './interchange-track-visibility.ts';
 import { interchangeSourceInPoint } from './interchange-source-in-point.ts';
 import { createSerialLaneAllocator } from './interchange-serial-lane-index.ts';
 import { portableFileStem } from './portable-file-stem.ts';
@@ -45,6 +45,7 @@ export function createOmfExport(request: OmfExportRequest): OmfExportResult {
 	const clips = new Map(records(project.clips).map((clip) => [String(clip.id), clip]));
 	const sourceMobs = new Map<string, { id: number; kind: number; rate: number }>();
 	const tracks = records(project.tracks), visibility = createInterchangeVisibility(tracks, project);
+	const silentEnds = silentInterchangeTrackEnds(tracks, clips, visibility);
 	let embeddedSize = 0;
 	function report(code: string, message: string, disposition: 'omitted' | 'converted' | 'missing' | 'preserved', scope: Data = {}, data: Data = {}): void {
 		addDeliveryReportItem(draft, { code: `omf.${code}`, message, disposition, severity: disposition === 'preserved' ? 'info' : 'warning', scope, data });
@@ -87,7 +88,19 @@ export function createOmfExport(request: OmfExportRequest): OmfExportResult {
 			if (Array.isArray(track.clipIds) && track.clipIds.length) report('track-kind-omitted', 'The OMF profile carries audio tracks only.', 'omitted', { kind: 'track', id: String(track.id) }, { type: track.type });
 			continue;
 		}
-		if (!visibility.contributes(track)) { report('silent-track-omitted', 'An inaudible track is excluded from the delivered edit.', 'omitted', { kind: 'track', id: String(track.id) }); continue; }
+		if (!visibility.contributes(track)) {
+			const scope = { kind: 'track', id: String(track.id) };
+			const end = silentEnds.get(String(track.id));
+			if (end !== undefined) {
+				const length = integer(end, 'silent track duration', 1);
+				const sequence = writer.component('SEQU', mono, length);
+				writer.ref(sequence, 'SEQU:Components', [writer.component('FILL', mono, length)], true);
+				slots.push(writer.slot(sequence, sampleRate, slots.length + 1, String(track.name ?? 'Audio')));
+				report('silent-track-preserved', 'The inaudible track retains its name and duration as silence. Its audio edits stay in the native project.',
+					'preserved', scope, { durationFrames: length });
+			} else report('silent-track-omitted', 'An inaudible track is excluded from the delivered edit.', 'omitted', scope);
+			continue;
+		}
 		const members = (Array.isArray(track.clipIds) ? track.clipIds : []).map((id) => {
 			const clip = clips.get(String(id)); if (!clip) throw new ReferenceError(`OMF track references missing clip ${String(id)}.`); return clip;
 		}).sort((a, b) => Number(a.timelineStartFrame) - Number(b.timelineStartFrame));
@@ -142,7 +155,8 @@ export function createOmfExport(request: OmfExportRequest): OmfExportResult {
 	writer.ref(head, 'HEAD:PrimaryMobs', [composition], true); writer.ref(head, 'HEAD:MediaData', mediaObjects, true);
 	if (interchangeAnnotationOmission(project) || interchangeCaptionTrackOmission(project, request.sequenceId)) report('annotations-omitted', 'Timeline annotations, label tracks and captions are not represented by this OMF audio profile.', 'omitted');
 	reportInterchangeMixOmissions(draft, project);
-	report('timeline-preserved', 'Audio cuts, source offsets, gaps and track names are represented in OMF2.', 'preserved', {}, { tracks: audioTrackCount, sources: sourceMobs.size });
+	report('timeline-preserved', silentEnds.size ? 'Track names and silent intervals are represented in OMF2.'
+		: 'Audio cuts, source offsets, gaps and track names are represented in OMF2.', 'preserved', {}, { tracks: audioTrackCount, sources: sourceMobs.size });
 	return { bytes: writer.finish(), fileName: `${portableFileStem(title, 'timeline')}.omf`, mimeType: 'application/octet-stream', report: sealDeliveryReport(draft) };
 }
 

@@ -42,6 +42,30 @@ export interface InterchangeVisibility {
 	readonly reason: (track: TrackLike) => string;
 }
 
+/** Preserve authored track ends only when the audio edit is entirely inaudible. */
+export function silentInterchangeTrackEnds(
+	tracks: readonly TrackLike[],
+	clips: ReadonlyMap<string, Readonly<Record<string, unknown>>>,
+	visibility: InterchangeVisibility,
+): ReadonlyMap<string, number> {
+	const ends = new Map<string, number>();
+	for (const track of tracks) {
+		if (track.type !== 'audio' || !Array.isArray(track.clipIds)) continue;
+		const audible = visibility.contributes(track);
+		let trackEnd = 0;
+		for (const id of track.clipIds) {
+			const clip = clips.get(String(id));
+			if (clip?.kind !== 'audio') continue;
+			if (audible) return new Map();
+			const start = Number(clip.timelineStartFrame), duration = Number(clip.durationFrames);
+			if (Number.isSafeInteger(start) && start >= 0 && Number.isSafeInteger(duration) && duration > 0
+				&& Number.isSafeInteger(start + duration)) trackEnd = Math.max(trackEnd, start + duration);
+		}
+		if (trackEnd) ends.set(String(track.id), trackEnd);
+	}
+	return ends;
+}
+
 export function createInterchangeVisibility(
 	tracks: readonly TrackLike[],
 	project?: unknown,
