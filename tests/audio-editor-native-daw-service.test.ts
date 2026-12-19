@@ -60,6 +60,35 @@ for (const extension of ['ardour', 'scraft', 'scraftz']) {
 	});
 }
 
+for (const includeRender of [true, false]) test(`Ardour retains a stretched and shifted region ${includeRender ? 'with its rendered recording' : 'offline when only the original is available'}`, async () => {
+	const renderName = 'voice@150-90.wav';
+	const xml = ardourSession(true)
+		.replace('</Sources>', `<Source id="11" name="${renderName}" type="audio" channel="0"/></Sources>`)
+		.replace('source-0="10" channels="1"', 'source-0="11" master-source-0="10" channels="1" stretch="1.5" shift="0.9"');
+	const render = new File([Uint8Array.from(encodeWav([new Float32Array(48000).fill(.375)], {
+		sampleRate: 48000, float: true,
+	}))], renderName, { type: 'audio/wav' });
+	const fixture = createFixture({ createStableId: ids() });
+	const samples: number[] = [];
+	fixture.runtime.store.beginSourceWrite = async () => ({
+		write: async channels => { samples.push(channels[0]![0]!); },
+		commit: async () => undefined, abort: async () => undefined,
+	});
+	const result = await createNativeProjectService(fixture.runtime).openInterchange(new File([xml], 'rendered.ardour'), {
+		mediaFiles: includeRender ? [audio(), render] : [audio()],
+	});
+	assert.ok(result);
+	assert.deepEqual(result.companionFiles, includeRender ? [render] : []);
+	assert.deepEqual(samples, includeRender ? [.375] : []);
+	assert.equal(result.project.clips.length, 1);
+	const clip = result.project.clips[0]!;
+	assert.ok('timelineStartFrame' in clip && 'sourceStartFrame' in clip && 'durationFrames' in clip);
+	assert.deepEqual([clip.timelineStartFrame, clip.sourceStartFrame, clip.durationFrames], [24000, 12000, 24000]);
+	assert.equal(result.project.sources[0]?.name, renderName);
+	assert.ok(result.report.items.some(item => item.code === 'ardour.rendered-region-converted'));
+	assert.equal(result.report.items.some(item => item.disposition === 'missing'), !includeRender);
+});
+
 test('Ardour stereo regions stage physical channels in the authored order', async () => {
 	const xml = ardourSession(true)
 		.replace('</Sources>', '<Source id="11" name="voice.wav" type="audio" channel="1"/></Sources>')

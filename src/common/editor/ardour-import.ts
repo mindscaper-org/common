@@ -79,7 +79,8 @@ export function parseArdourDocument(text: string): TimelineInterchangeDocument {
 		for (const region of childElements(playlist, 'Region')) {
 			if (region.attributes.type === 'midi') { omit('midi-omitted', 'MIDI regions are not imported.'); continue; }
 			if (numeric(region.attributes.stretch, 1) !== 1 || numeric(region.attributes.shift, 1) !== 1) {
-				omit('stretch-region-omitted', 'A stretched or pitch shifted region cannot be represented by an unprocessed audio cut.'); continue;
+				issues.push(timelineImportIssue('ardour', 'rendered-region-converted',
+					'A stretched or pitch-shifted region uses its rendered Ardour recording as an audio cut.', 'converted'));
 			}
 			const views = readArdourAudioViews(region, sourceNodes);
 			const start = time.position(required(region, 'position')), duration = time.duration(required(region, 'length'), start);
