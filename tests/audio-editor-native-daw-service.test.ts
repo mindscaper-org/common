@@ -8,7 +8,9 @@ import { createFixture } from './helpers/native-project-service-fixture.ts';
 import { ardourSession, soundcraftSession } from './helpers/native-daw-import-fixtures.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
 import { validateCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
+import { registerDesktopReadCapability } from '../src/common/editor/desktop-read-capability-registry.ts';
 import { acceptsFile, mimeTypeForPath } from '../desktop/validation.js';
+import { ardourInterleavedMonoSession } from './helpers/ardour-interleaved-mono-fixture.ts';
 
 function ids() { let next = 0; return (prefix: string) => `${prefix}-${++next}`; }
 function audio(): File {
@@ -79,4 +81,89 @@ test('Ardour stereo regions stage physical channels in the authored order', asyn
 	const source = result.project.sources[0];
 	assert.ok(source?.kind === 'audio');
 	assert.equal(source.channelCount, 2);
+});
+
+function channelCompanion(name: string, values: readonly number[]) {
+	return new File([Uint8Array.from(encodeWav(values.map(value => new Float32Array(4_800).fill(value)),
+		{ sampleRate: 48_000, float: true }))], name, { type: 'audio/wav' });
+}
+
+for (const useAlias of [false, true]) test(`Ardour handles an incompatible selected channel layout with ${useAlias ? 'an authored alias' : 'offline timing'}`, async () => {
+	const fixture = createFixture({ createStableId: ids() });
+	const writtenChannels: number[][] = [];
+	fixture.runtime.store.beginSourceWrite = async () => ({
+		write: async channels => { writtenChannels.push(channels.map(channel => channel[0]!)); },
+		commit: async () => undefined, abort: async () => undefined,
+	});
+	const file = new File([ardourInterleavedMonoSession(true)], 'Channels.ardour');
+	const mono = channelCompanion('stereo.wav', [.125]);
+	const alias = channelCompanion('sounds/stereo.wav', [.25, .375]);
+	const result = await createNativeProjectService(fixture.runtime).openInterchange(file, { mediaFiles: useAlias ? [mono, alias] : [mono] });
+	assert.ok(result);
+	assert.deepEqual(result.companionFiles, useAlias ? [mono, alias] : [mono]);
+	assert.deepEqual(writtenChannels, useAlias ? [[.125], [.25, .375]] : [[.125]]);
+	assert.doesNotThrow(() => validateCurrentAudioEditorProject(result.project));
+	assert.equal(result.project.clips.length, 2);
+	const clip = result.project.clips[1];
+	assert.ok(clip && 'timelineStartFrame' in clip && 'sourceStartFrame' in clip && 'durationFrames' in clip);
+	assert.deepEqual([clip.timelineStartFrame, clip.sourceStartFrame, clip.durationFrames], [0, 0, 4_800]);
+	const report = result.report.items.filter(item => item.code === 'ardour.media-missing');
+	if (useAlias) assert.equal(report.length, 0);
+	else {
+		assert.equal(report.length, 1);
+		assert.equal(report[0]?.severity, 'warning');
+		assert.equal(report[0]?.scope.id, clip.sourceId);
+		assert.deepEqual(report[0]?.data.requestedChannelIndices, [0, 1]);
+		assert.equal(report[0]?.data.availableChannelCount, 1);
+	}
+});
+
+for (const availableBesideSession of [true, false]) test(`Ardour recovers a mismatched native channel selection ${availableBesideSession ? 'through a declared path' : 'from the chosen media folder'}`, async () => {
+	const fixture = createFixture({ createStableId: ids() });
+	const file = new File([ardourInterleavedMonoSession(false, 1)], 'Channels.ardour');
+	const sessionReadId = 'c'.repeat(64);
+	registerDesktopReadCapability(file, sessionReadId);
+	const originalPath = 'interchange/Interleaved channel views/audiofiles/stereo.wav';
+	const calls: string[] = [];
+	const released: string[] = [];
+	let activeRead: string | null = null;
+	let inspectedRightChannel: number | undefined;
+	fixture.runtime.fileService.resolveSesxMedia = async request => {
+		assert.equal(request.sessionReadId, sessionReadId);
+		assert.equal(activeRead, null);
+		calls.push(request.mediaRootId ? `${request.mediaRootId}:${request.relativePath}` : request.relativePath);
+		const compatible = Boolean(request.mediaRootId) && request.selectedMediaRootOnly === true
+			|| request.relativePath === 'stereo.wav' && availableBesideSession;
+		if (!compatible && request.relativePath !== originalPath) return { status: 'missing' };
+		const descriptor = { id: compatible ? 'stereo-read' : 'mono-read', readProfile: 'linked-audio-range-v1' as const,
+			name: 'stereo.wav', mimeType: 'audio/wav', url: 'https://example.test/owned-read', size: 40_000, lastModified: 0 };
+		activeRead = descriptor.id;
+		return { status: 'found', descriptor };
+	};
+	fixture.runtime.fileService.withReadDescriptors = async (descriptors, _options, consume) => {
+		assert.equal(descriptors[0]?.id, activeRead);
+		try {
+			return await consume([activeRead === 'stereo-read' ? channelCompanion('stereo.wav', [.25, .375]) : channelCompanion('stereo.wav', [.125])]);
+		} finally {
+			assert.ok(activeRead); released.push(activeRead); activeRead = null;
+		}
+	};
+	fixture.runtime.fileService.chooseSesxMediaFolder = async () => {
+		assert.equal(activeRead, null);
+		assert.equal(availableBesideSession, false);
+		calls.push('choose-folder');
+		return { status: 'selected', mediaRootId: 'approved-folder' };
+	};
+	fixture.runtime.fileService.releaseSesxSession = async id => { assert.equal(activeRead, null); released.push(id); return true; };
+	fixture.runtime.store.beginSourceWrite = async () => ({
+		write: async channels => { inspectedRightChannel = channels[0]?.[0]; },
+		commit: async () => undefined, abort: async () => undefined,
+	});
+	const result = await createNativeProjectService(fixture.runtime).openInterchange(file);
+	assert.ok(result);
+	assert.deepEqual(calls, availableBesideSession ? [originalPath, 'stereo.wav']
+		: [originalPath, 'stereo.wav', 'choose-folder', `approved-folder:${originalPath}`]);
+	assert.deepEqual(released, ['mono-read', 'stereo-read', sessionReadId]);
+	assert.equal(inspectedRightChannel, .375);
+	assert.equal(result.report.items.some(item => item.disposition === 'missing'), false);
 });

@@ -177,6 +177,7 @@ export function registerFileCapabilityIpc({
 			owner: ownerFor(event), sessionReadId: opaqueId(value?.sessionReadId, 64),
 			relativePath: value?.relativePath,
 			...(value?.mediaRootId === undefined ? {} : { mediaRootId: opaqueId(value.mediaRootId, 48) }),
+			...(value?.selectedMediaRootOnly === undefined ? {} : { selectedMediaRootOnly: value.selectedMediaRootOnly }),
 		}));
 		handle(channels.sesxChooseFolder, (event, value) => sesxMediaSessions.chooseFolder({
 			owner: ownerFor(event), sessionReadId: opaqueId(value?.sessionReadId, 64),

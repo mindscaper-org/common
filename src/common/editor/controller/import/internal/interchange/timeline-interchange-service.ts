@@ -65,6 +65,7 @@ export function createTimelineInterchangeService(runtime: NativeProjectServiceRu
 				: (await import('../../../../timeline-interchange-import.ts')).parseTimelineInterchange(file.name, await readTimelineText(file, readSignal, assertCurrent), { edlRate: options.edlRate });
 			assertCurrent();
 			const media = new Map<string, Readonly<Record<string, unknown>>>();
+			const channelMismatches = new Map<string, number>();
 			const companionFiles = new Set<File>();
 			const stagedSourceIds = new Map<string, string>();
 			const midiFiles = new Map<string, Uint8Array>();
@@ -75,7 +76,7 @@ export function createTimelineInterchangeService(runtime: NativeProjectServiceRu
 			for (const reference of document.media) {
 				assertCurrent();
 				if (reference.missingSourceRecord || inlineMidi.has(reference.id)) continue;
-				const consume = async (blob: Blob, name = reference.name): Promise<void> => {
+				const consume = async (blob: Blob, name = reference.name): Promise<boolean> => {
 					const midi = reference.midi || reference.kind === 'audio'
 						&& String.fromCharCode(...new Uint8Array(await blob.slice(0, 4).arrayBuffer())) === 'MThd';
 					assertCurrent();
@@ -84,53 +85,61 @@ export function createTimelineInterchangeService(runtime: NativeProjectServiceRu
 						midiBytes += blob.size;
 						if (midiBytes > 64 * 1024 * 1024) throw new RangeError('Session MIDI companions exceed the 64 MiB working limit.');
 						const bytes = new Uint8Array(await blob.arrayBuffer());
-						assertCurrent(); midiFiles.set(reference.id, bytes); return;
+						assertCurrent(); midiFiles.set(reference.id, bytes); return true;
 					}
 					const decoded = await stageTimelineInterchangeMedia(runtime, helpers, operation, { ...reference, name }, blob, persisted, finalizers);
-					if (decoded) { media.set(reference.id, decoded); stagedSourceIds.set(reference.id, String(decoded.id)); }
+					if (decoded?.kind === 'channel-mismatch') {
+						if (!channelMismatches.has(reference.id)) channelMismatches.set(reference.id, decoded.availableChannelCount);
+						return false;
+					}
+					if (decoded?.kind === 'source') {
+						media.set(reference.id, decoded.source);
+						stagedSourceIds.set(reference.id, String(decoded.source.id));
+						channelMismatches.delete(reference.id);
+					}
+					return true;
 				};
-				const selected = companionFor(reference, options.mediaFiles ?? []);
+				if (reference.blob && await consume(reference.blob)) continue;
 				const embedded = bundle ? await bundle.readMedia(reference.path) : null;
-				if (reference.blob) await consume(reference.blob);
-				else if (embedded) await consume(embedded);
-				else if (selected) {
-					await consume(selected, selected.name);
+				if (embedded && await consume(embedded)) continue;
+				let selectedHandled = false;
+				for (const selected of companionCandidates(reference, options.mediaFiles ?? [])) {
 					companionFiles.add(selected);
+					selectedHandled = await consume(selected, selected.name);
+					if (selectedHandled) break;
 				}
-				else if (sessionReadId && runtime.fileService.resolveSesxMedia && runtime.fileService.withReadDescriptors) {
+				if (selectedHandled) continue;
+				if (sessionReadId && runtime.fileService.resolveSesxMedia && runtime.fileService.withReadDescriptors) {
 					const path = lookupPath(reference, document.format === 'reaper');
 					if (!path) continue;
-					const resolve = async () => {
-						assertCurrent();
-						let result = await runtime.fileService.resolveSesxMedia!({ sessionReadId, relativePath: path, ...(mediaRootId ? { mediaRootId } : {}) });
-						for (const alias of reference.aliases ?? []) {
-							if (result.status === 'found' || !safeBasename(alias) || alias === path) continue;
+					const paths = new Set([path, ...(reference.aliases ?? []).filter(safeBasename)]);
+					const trySessionMedia = async (selectedRoot?: string): Promise<boolean> => {
+						for (const relativePath of paths) {
 							assertCurrent();
-							result = await runtime.fileService.resolveSesxMedia!({ sessionReadId, relativePath: alias, ...(mediaRootId ? { mediaRootId } : {}) });
+							const resolved = await runtime.fileService.resolveSesxMedia!({ sessionReadId, relativePath,
+								...(selectedRoot ? { mediaRootId: selectedRoot, selectedMediaRootOnly: true } : {}) });
+							if (resolved.status !== 'found') continue;
+							const descriptor = resolved.descriptor;
+							const handled = await readResolvedSessionMedia(runtime.fileService, descriptor, assertCurrent,
+								() => runtime.fileService.withReadDescriptors!([descriptor], { signal }, files => files[0] ? consume(files[0], descriptor.name) : true));
+							if (handled) return true;
 						}
-						return result;
+						return false;
 					};
-					let resolved = await resolve();
-					if (resolved.status !== 'found') {
+					if (await trySessionMedia()) continue;
+					if (!folderRequested && runtime.fileService.chooseSesxMediaFolder) {
 						assertCurrent();
-						if (!folderRequested && runtime.fileService.chooseSesxMediaFolder) {
-							folderRequested = true;
-							const folder = await runtime.fileService.chooseSesxMediaFolder({ sessionReadId });
-							assertCurrent();
-							if (folder.status === 'selected') mediaRootId = folder.mediaRootId;
-						}
-						if (mediaRootId) resolved = await resolve();
+						folderRequested = true;
+						const folder = await runtime.fileService.chooseSesxMediaFolder({ sessionReadId });
+						assertCurrent();
+						if (folder.status === 'selected') mediaRootId = folder.mediaRootId;
 					}
-					if (resolved.status === 'found') {
-						const descriptor = resolved.descriptor;
-						await readResolvedSessionMedia(runtime.fileService, descriptor, assertCurrent, () => runtime.fileService.withReadDescriptors!([descriptor], { signal }, async files => {
-							if (files[0]) await consume(files[0], descriptor.name);
-						}));
-					}
+					if (mediaRootId) await trySessionMedia(mediaRootId);
 				}
 			}
 			assertCurrent();
-			const plan = buildTimelineInterchangeProject(document, { fileName: file.name, createStableId: runtime.createStableId, media, stagedSourceIds, midiFiles });
+			const plan = buildTimelineInterchangeProject(document, { fileName: file.name, createStableId: runtime.createStableId,
+				media, stagedSourceIds, midiFiles, channelMismatches });
 			const layouts = await persistInterchangeMidiSources(runtime, helpers, operation, plan.midiSources, persisted);
 			const projectOptions = withInterchangeMidiSourceLayouts(plan.project, layouts);
 			assertCurrent();
@@ -174,11 +183,12 @@ export function createTimelineInterchangeService(runtime: NativeProjectServiceRu
 	}
 }
 
-function companionFor(reference: TimelineInterchangeMedia, files: readonly File[]): File | null {
+function companionCandidates(reference: TimelineInterchangeMedia, files: readonly File[]): readonly File[] {
 	const basename = timelineInterchangeMediaName(reference.path);
 	const exact = files.filter(file => file.name === reference.path || file.name === basename);
-	const matches = exact.length ? exact : files.filter(file => file.name === reference.name || reference.aliases?.includes(file.name));
-	return matches.length === 1 ? matches[0]! : null;
+	if (exact.length > 1) return [];
+	const aliases = files.filter(file => file !== exact[0] && (file.name === reference.name || reference.aliases?.includes(file.name)));
+	return aliases.length === 1 ? [...exact, ...aliases] : exact;
 }
 
 function lookupPath(reference: TimelineInterchangeMedia, nativePath = false): string | null {

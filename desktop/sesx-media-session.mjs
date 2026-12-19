@@ -100,15 +100,18 @@ export class SesxMediaSessionStore {
 		return Object.freeze({ status: 'selected', mediaRootId: session.mediaRootId });
 	}
 
-	async resolve({ sessionReadId, relativePath, mediaRootId, owner } = {}) {
+	async resolve({ sessionReadId, relativePath, mediaRootId, selectedMediaRootOnly, owner } = {}) {
 		const session = this.#requireSession(sessionReadId, owner);
 		const parts = normalizeSesxRelativePath(relativePath);
+		if (selectedMediaRootOnly !== undefined && (selectedMediaRootOnly !== true || mediaRootId === undefined)) {
+			throw new TypeError('Selected media root lookup requires a folder grant');
+		}
 		if (mediaRootId !== undefined && (typeof mediaRootId !== 'string' || mediaRootId !== session.mediaRootId)) {
 			throw new TypeError('SESX media folder grant does not belong to this session');
 		}
 		const sessionRoot = await verifiedDirectory(session.selectedSessionFolder, session.folder, session.folderIdentity);
 		this.#assertCurrent(sessionReadId, session);
-		let candidate = await exactCandidate(sessionRoot, parts);
+		let candidate = selectedMediaRootOnly ? null : await exactCandidate(sessionRoot, parts);
 		if (!candidate && mediaRootId !== undefined) {
 			const selectedRoot = await verifiedDirectory(session.selectedFolder, session.selectedFolder, session.selectedFolderIdentity);
 			candidate = await exactCandidate(selectedRoot, parts);

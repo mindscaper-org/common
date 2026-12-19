@@ -83,5 +83,8 @@ for (const extension of ['sesx', 'ses', 'ardour', 'scraft', 'scraftz', 'ptx', 'p
 	assert.deepEqual(await handlers.get('sesx-folder')({}, { sessionReadId: SESSION_ID }), { status: 'selected', mediaRootId: ROOT_ID });
 	assert.deepEqual(await handlers.get('sesx-resolve')({}, { sessionReadId: SESSION_ID, relativePath: 'Audio/take.wav', mediaRootId: ROOT_ID }), { status: 'missing' });
 	assert.deepEqual(calls.at(-1), ['resolve', { owner, sessionReadId: SESSION_ID, relativePath: 'Audio/take.wav', mediaRootId: ROOT_ID }]);
+	const selectedFolderRequest = { sessionReadId: SESSION_ID, relativePath: 'Audio/take.wav', mediaRootId: ROOT_ID, selectedMediaRootOnly: true };
+	assert.deepEqual(await handlers.get('sesx-resolve')({}, selectedFolderRequest), { status: 'missing' });
+	assert.deepEqual(calls.at(-1), ['resolve', { owner, ...selectedFolderRequest }]);
 	assert.equal(await handlers.get('sesx-release')({}, SESSION_ID), true);
 });

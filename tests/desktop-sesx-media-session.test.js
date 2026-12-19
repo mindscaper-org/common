@@ -91,6 +91,21 @@ test('Ardour MIDI companions use the session directory and an explicitly selecte
 	assert.equal(granted[1].filePath, join(selectedFolder, 'relocated', 'other.MIDI'));
 });
 
+test('a selected-folder-only lookup can find a compatible companion shadowed by the session directory', async (context) => {
+	const { sessionFolder, selectedFolder, store, owner, granted } = await fixture(context, { extension: 'ardour' });
+	await writeFile(join(sessionFolder, 'take.wav'), 'mono');
+	await writeFile(join(selectedFolder, 'take.wav'), 'stereo');
+	await writeFile(join(sessionFolder, 'only-beside-session.wav'), 'beside');
+	const { mediaRootId } = await store.chooseFolder({ sessionReadId: SESSION_ID, owner });
+	const request = { sessionReadId: SESSION_ID, relativePath: 'take.wav', mediaRootId, owner };
+	assert.equal((await store.resolve(request)).status, 'found');
+	assert.equal(granted[0].filePath, join(sessionFolder, 'take.wav'));
+	assert.equal((await store.resolve({ ...request, selectedMediaRootOnly: true })).status, 'found');
+	assert.equal(granted[1].filePath, join(selectedFolder, 'take.wav'));
+	assert.deepEqual(await store.resolve({ ...request, relativePath: 'only-beside-session.wav', selectedMediaRootOnly: true }), { status: 'missing' });
+	await assert.rejects(() => store.resolve({ ...request, mediaRootId: undefined, selectedMediaRootOnly: true }), /folder grant/i);
+});
+
 test('SESX folder picker cancellation and session retirement do not keep authority', async (context) => {
 	const { store, owner, chooseFolder } = await fixture(context);
 	chooseFolder(null);

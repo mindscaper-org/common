@@ -24,6 +24,8 @@ export interface TimelineInterchangeImportOptions {
 	readonly media?: ReadonlyMap<string, Readonly<Record<string, unknown>> | null>;
 	readonly stagedSourceIds?: ReadonlyMap<string, string>;
 	readonly midiFiles?: ReadonlyMap<string, Uint8Array>;
+	/** Channel count discovered on the first incompatible companion for an offline media ID. */
+	readonly channelMismatches?: ReadonlyMap<string, number>;
 }
 export interface TimelineInterchangeImportPlan {
 	readonly title: string;
@@ -93,13 +95,18 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 				...(pixelAspectRatio && width && height ? { codedWidth: width, codedHeight: height } : {}),
 			};
 			const missingRecord = item.missingSourceRecord ? { missingSourceRecord: true } : {};
+			const availableChannelCount = options.channelMismatches?.get(item.id);
+			const mismatch = availableChannelCount === undefined ? {} : { availableChannelCount, requestedChannelIndices: item.channelIndices };
 			source.opaqueExtensions = { 'soundscaper.interchange': { format: document.format, mediaId: item.id, path: item.path,
 				...(item.channelIndices ? { channelIndices: item.channelIndices } : {}), ...missingRecord, offline: true } };
-			addDeliveryReportItem(draft, { code: `${document.format}.media-missing`, disposition: 'missing', severity: item.missingSourceRecord ? 'warning' : 'error',
+			addDeliveryReportItem(draft, { code: `${document.format}.media-missing`, disposition: 'missing',
+				severity: item.missingSourceRecord || availableChannelCount !== undefined ? 'warning' : 'error',
 				scope: { kind: 'source', id: sourceId },
-				data: { mediaId: item.id, path: item.path, placeholderGeometry: item.kind === 'video' || item.missingSourceRecord === true, ...missingRecord },
+				data: { mediaId: item.id, path: item.path, placeholderGeometry: item.kind === 'video' || item.missingSourceRecord === true, ...missingRecord, ...mismatch },
 				message: item.missingSourceRecord
 					? 'The session refers to a missing source record. Its clips retain their timing and can be assigned a source in the editor.'
+					: availableChannelCount !== undefined
+					? 'The edit requires channels absent from the matched audio. Its clips retain their timing offline.'
 					: 'Referenced media is unavailable. The edit and an offline source reference are retained; source extent and placeholder geometry describe the imported edit rather than a media probe.' });
 		} else bindings.push({ mediaId: item.id, sourceId });
 		sources.push(source); sourceByMediaId.set(item.id, source);

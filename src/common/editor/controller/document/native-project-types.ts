@@ -215,7 +215,7 @@ export interface NativeProjectFileService extends ProjectFileSavingPort {
 	protectProjectCopySource?(input: object): Promise<string | null>;
 	externalMediaResolver?(input: object): ExternalMediaResolver;
 	resolveSesxMedia?(request: Readonly<{
-		sessionReadId: string; relativePath: string; mediaRootId?: string;
+		sessionReadId: string; relativePath: string; mediaRootId?: string; selectedMediaRootOnly?: true;
 	}>): Promise<Readonly<{ status: 'found'; descriptor: NativeSesxReadDescriptor } | { status: 'missing' | 'ambiguous' | 'scan-limited' }>>;
 	chooseSesxMediaFolder?(request: Readonly<{ sessionReadId: string }>): Promise<Readonly<
 		{ status: 'selected'; mediaRootId: string } | { status: 'cancelled' }

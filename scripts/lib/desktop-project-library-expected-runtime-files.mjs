@@ -41,6 +41,7 @@ export const DESKTOP_EXPECTED_RUNTIME_FILES = Object.freeze([
 	'desktop/scape-file-references.js', 'desktop/private-registry-write.js',
 	'desktop/project-saving-main-ipc.js',
 	'desktop/project-saving-preload.js',
+	'desktop/sesx-media-preload.js',
 	'desktop/save-target-preload.js',
 	'desktop/temporary-project-storage.js', 'desktop/project-library-directory-lock.js',
 	'desktop/windows-store-distribution.js',

@@ -61,3 +61,12 @@ test('preload rejects absolute and traversal SESX requests before IPC', async ()
 	}
 	assert.equal(fixture.calls.length, 0);
 });
+
+test('preload forwards selected-folder-only lookup and preserves a bounded scan status', async () => {
+	const fixture = await preload([{ status: 'scan-limited' }]);
+	const request = { sessionReadId: SESSION_ID, relativePath: 'take.wav', mediaRootId: ROOT_ID, selectedMediaRootOnly: true };
+	assert.throws(() => fixture.bridge.resolveSesxMedia({ ...request, mediaRootId: undefined }), /id|folder grant/i);
+	assert.throws(() => fixture.bridge.resolveSesxMedia({ ...request, selectedMediaRootOnly: 'true' }), /selected media root/i);
+	assert.equal((await fixture.bridge.resolveSesxMedia(request)).status, 'scan-limited');
+	assert.deepEqual(structuredClone(fixture.calls), [['soundscaper:v1:sesx:media:resolve', request]]);
+});
