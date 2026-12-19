@@ -3,20 +3,22 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createAraEditSession } from '../src/common/editor/controller/effects/ara-edit-session.ts'
-import type { AraBridge } from '../src/common/editor/ara-contract.ts'
+import { admitAraSource, type AraBridge } from '../src/common/editor/ara-contract.ts'
 import type { AraPreparedClipEdit } from '../src/common/editor/ara-clip-editing-runtime.ts'
 
-function fixture() {
+function fixture(name = 'Voice') {
 	const calls: string[] = []
+	const publicationNames: string[] = []
 	let current = true
 	const prepared: AraPreparedClipEdit = {
-		sourceId: 'clip', name: 'Voice', sampleRate: 48000, channelCount: 1, frameCount: 3,
+		sourceId: 'clip', name, sampleRate: 48000, channelCount: 1, frameCount: 3,
 		sourceStartSeconds: 0, playbackStartSeconds: 1, durationSeconds: 3 / 48000,
 		channels: [new Float32Array([0.1, 0.2, 0.3])],
 		assertCurrent: () => { if (!current) throw new Error('Selected clip changed.') },
 		cancel: () => { calls.push('cancel') },
 		apply: async (result) => {
 			calls.push('apply')
+			publicationNames.push(result.name ?? '')
 			assert.deepEqual(Array.from(result.channels[0]!), [0.5, 0.5, 0.5])
 			return { trackId: 'new-track', clipId: 'new-clip', sourceId: 'new-source' }
 		},
@@ -33,7 +35,7 @@ function fixture() {
 		close: async () => { calls.push('close'); return true },
 	}
 	const session = createAraEditSession({ bridge, clipEditing: { prepare: async () => prepared } })
-	return { session, bridge, calls, stale: () => { current = false } }
+	return { session, bridge, calls, publicationNames, stale: () => { current = false } }
 }
 
 test('ARA clip session uploads, binds, edits and publishes only verified rendered PCM', async () => {
@@ -56,6 +58,22 @@ test('ARA finishes a committed edit even if the plug-in session fails while clos
 	await session.open('installation')
 	assert.equal(calls.filter(call => call === 'apply').length, 1)
 	assert.equal(calls.filter(call => call === 'start').length, 1)
+})
+
+test('ARA uses a bounded Unicode title for the native editor and keeps the original title for publication', async () => {
+	const prefix = 'x'.repeat(509)
+	const title = `${prefix}🎵 edited voice`
+	const { session, bridge, publicationNames } = fixture(title)
+	let nativeName: string | undefined
+	bridge.start = async ({ source }) => {
+		nativeName = admitAraSource(source).name
+		return { sessionId: 'session' }
+	}
+	await session.open('installation')
+	assert.equal(session.getSnapshot().phase, 'editing')
+	assert.equal(nativeName, prefix)
+	await session.apply()
+	assert.deepEqual(publicationNames, [`${title} (ARA)`])
 })
 
 test('ARA stale clip and malformed renders close native authority without publishing', async () => {

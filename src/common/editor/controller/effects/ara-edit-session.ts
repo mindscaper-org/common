@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { araFailureInfo, AraOperationError, type AraFailureCode } from '../../ara-failure.ts'
-import { admitAraPcm, admitAraSource, ARA_CHUNK_FRAMES, type AraBridge } from '../../ara-contract.ts'
+import { admitAraPcm, admitAraSource, araSourceDisplayName, ARA_CHUNK_FRAMES, type AraBridge } from '../../ara-contract.ts'
 import type { AraClipEditingRuntime, AraPreparedClipEdit } from '../../ara-clip-editing-runtime.ts'
 
 export interface AraEditSnapshot {
@@ -59,7 +59,7 @@ export function createAraEditSession(options: Readonly<{ bridge: AraBridge; clip
 				const clip = await options.clipEditing.prepare({ signal: abort.signal })
 				if (disposed || token !== generation) { clip.cancel(); return }
 				prepared = clip
-				const source = admitAraSource({ sourceId: clip.sourceId, name: clip.name, sampleRate: clip.sampleRate,
+				const source = admitAraSource({ sourceId: clip.sourceId, name: araSourceDisplayName(clip.name, clip.sourceId), sampleRate: clip.sampleRate,
 					channelCount: clip.channelCount, frameCount: clip.frameCount, sourceStartSeconds: clip.sourceStartSeconds,
 					playbackStartSeconds: clip.playbackStartSeconds, durationSeconds: clip.durationSeconds })
 				current(token)

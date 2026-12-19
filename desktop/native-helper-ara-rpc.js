@@ -21,7 +21,7 @@ export function createAraPluginRpc(addon, instance) {
 			const sampleRate = integer(value.sampleRate, 8000, 768000);
 			if (typeof value.name !== 'string' || value.name.length === 0 || Buffer.byteLength(value.name) > 511 || value.name.includes('\0')
 				|| value.sourceStartSeconds !== 0 || !Number.isFinite(value.playbackStartSeconds)
-				|| value.playbackStartSeconds < 0 || value.playbackStartSeconds > 86400
+				|| value.playbackStartSeconds < 0 || value.playbackStartSeconds > 365 * 24 * 60 * 60
 				|| !Number.isFinite(value.durationSeconds)
 				|| Math.abs(value.durationSeconds * sampleRate - frameCount) > 0.0001) {
 				throw new TypeError('ARA source geometry is invalid.');

@@ -3,6 +3,8 @@
 /** Pathless, bounded ARA clip transport shared by the desktop and renderer. */
 export const ARA_CHUNK_FRAMES = 65_536
 export const ARA_SOURCE_MAXIMUM_BYTES = 512 * 1_024 * 1_024
+const ARA_SOURCE_NAME_MAXIMUM_BYTES = 511
+const ARA_PLAYBACK_START_MAXIMUM_SECONDS = 365 * 24 * 60 * 60
 export const ARA_CHANNELS = Object.freeze({
 	start: 'scape:v1:ara:start', write: 'scape:v1:ara:write', bind: 'scape:v1:ara:bind',
 	editor: 'scape:v1:ara:editor', render: 'scape:v1:ara:render', close: 'scape:v1:ara:close',
@@ -64,11 +66,20 @@ export function araId(value: unknown): string {
 	return value
 }
 
+/** Fit a project title to the native editor's UTF-8 display field. */
+export function araSourceDisplayName(name: string, sourceId: string): string {
+	const displayName = name.replaceAll('\0', '') || sourceId
+	const bytes = new Uint8Array(ARA_SOURCE_NAME_MAXIMUM_BYTES)
+	const { read } = new TextEncoder().encodeInto(displayName, bytes)
+	return displayName.slice(0, read)
+}
+
 export function admitAraSource(value: unknown): Readonly<AraSource> {
 	const record = araRecord(value, ['sourceId', 'name', 'sampleRate', 'channelCount', 'frameCount',
 		'sourceStartSeconds', 'playbackStartSeconds', 'durationSeconds'])
 	const sourceId = araId(record.sourceId)
-	if (typeof record.name !== 'string' || record.name.length === 0 || new TextEncoder().encode(record.name).length > 511
+	if (typeof record.name !== 'string' || record.name.length === 0
+		|| new TextEncoder().encode(record.name).length > ARA_SOURCE_NAME_MAXIMUM_BYTES
 		|| record.name.includes('\0')) throw new TypeError('ARA source name is invalid.')
 	const sampleRate = araInteger(record.sampleRate, 8_000, 768_000)
 	const channelCount = araInteger(record.channelCount, 1, 2)
@@ -76,14 +87,14 @@ export function admitAraSource(value: unknown): Readonly<AraSource> {
 	if (frameCount * channelCount * 4 > ARA_SOURCE_MAXIMUM_BYTES) {
 		throw new RangeError('ARA source exceeds its memory limit.')
 	}
-	const seconds = (value: unknown): number => {
-		if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 24 * 60 * 60) {
+	const seconds = (value: unknown, maximum = 24 * 60 * 60): number => {
+		if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > maximum) {
 			throw new RangeError('ARA time is outside its range.')
 		}
 		return value
 	}
 	const sourceStartSeconds = seconds(record.sourceStartSeconds)
-	const playbackStartSeconds = seconds(record.playbackStartSeconds)
+	const playbackStartSeconds = seconds(record.playbackStartSeconds, ARA_PLAYBACK_START_MAXIMUM_SECONDS)
 	const durationSeconds = seconds(record.durationSeconds)
 	if (Math.abs(durationSeconds * sampleRate - frameCount) > 0.0001 || sourceStartSeconds !== 0) {
 		throw new RangeError('ARA duration must describe the complete prepared clip.')

@@ -2,16 +2,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createAraPluginRpc } from '../desktop/native-helper-ara-rpc.js';
+import { admitAraSource, type AraSource } from '../src/common/editor/ara-contract.ts';
 
 const source = Object.freeze({ sourceId: 'clip-1', name: 'Voice', sampleRate: 48_000, channelCount: 2,
 	frameCount: 4, sourceStartSeconds: 0, playbackStartSeconds: 2, durationSeconds: 4 / 48_000 });
-function fixture(supported = true) {
+function fixture(supported = true, expectedSource: AraSource = source) {
 	const calls: string[] = [];
 	let analyzing = false;
 	const instance = {};
 	const rpc = createAraPluginRpc({
 		araCapabilities: (value: unknown) => { assert.equal(value, instance); calls.push('capabilities'); return { supported }; },
-		configureAra: (value: unknown, clip: unknown) => { assert.equal(value, instance); assert.deepEqual(clip, source); calls.push('configure'); return true; },
+		configureAra: (value: unknown, clip: unknown) => { assert.equal(value, instance); assert.deepEqual(clip, expectedSource); calls.push('configure'); return true; },
 		writeAraPcm: (_value: unknown, chunk: Readonly<{ startFrame: number; channels: readonly Float32Array[] }>) => {
 			calls.push(`write:${String(chunk.startFrame)}`); return true;
 		},
@@ -69,4 +70,17 @@ test('ARA helper rejects malformed geometry and unsafe PCM before invoking nativ
 		await assert.rejects(f.send('ara-write', { startFrame: 0, channels }), /ARA/u);
 	}
 	assert.deepEqual(f.calls, ['configure']);
+});
+
+test('ARA preserves clip positions past midnight through source admission and the native helper', async () => {
+	const late = { ...source, playbackStartSeconds: 30 * 60 * 60 + 0.125 };
+	const f = fixture(true, late);
+	await f.send('ara-configure', { source: admitAraSource(late) });
+	await f.send('ara-write', { startFrame: 0, channels: [new Float32Array(4), new Float32Array(4)] });
+	await f.send('ara-bind');
+	const rendered = await f.send('ara-render', { startFrame: 0, frameCount: 4 });
+	assert.deepEqual(rendered.channels, [new Float32Array(4).fill(0.25), new Float32Array(4).fill(0.25)]);
+	const overflow = { ...source, playbackStartSeconds: 365 * 24 * 60 * 60 + 1 };
+	assert.throws(() => admitAraSource(overflow), /time/u);
+	await assert.rejects(fixture().send('ara-configure', { source: overflow }), /geometry/u);
 });

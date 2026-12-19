@@ -85,6 +85,26 @@ for (const productId of ['soundscaper', 'framescaper']) {
 	});
 }
 
+test('ARA opens a clip whose title exceeds the native byte limit', async ({ page }) => {
+	const expectedNativeTitle = '声'.repeat(170);
+	const audio = { ...AUDIO, name: `${'声'.repeat(180)}.wav` };
+	await installAraFixture(page);
+	const editor = await bootEditor(page, '/embed/en/');
+	await importFiles(editor, [audio]);
+	const clip = clipByName(editor, audio.name);
+	await clip.focus();
+	await clip.press('Enter');
+	await chooseCommandAction(page, editor, 'Effect', MENU_LABEL);
+	const dialog = page.getByRole('dialog', { name: DIALOG_TITLE, exact: true });
+	await dialog.getByRole('combobox', { name: 'VST3 plug-in', exact: true }).selectOption('iaaaaaaaaaaaaaaa');
+	await dialog.getByRole('button', { name: 'Open clip', exact: true }).click();
+	await expect(dialog.getByRole('button', { name: 'Render to new muted track', exact: true })).toBeEnabled();
+	const nativeTitle = await page.evaluate(() => globalThis.__araCalls.find(([method]) => method === 'start')?.[1].source.name);
+	expect(nativeTitle).toBe(expectedNativeTitle);
+	await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+	await expect(clip).toBeVisible();
+});
+
 for (const condition of ['locked', 'four-channel']) test(`ARA menu refuses an ordinary ${condition} recording before its existing preparation refuses it`, async ({ page }) => {
 	const errors = collectClientErrors(page);
 	await installAraFixture(page);

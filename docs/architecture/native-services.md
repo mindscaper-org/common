@@ -355,6 +355,11 @@ restoration into a new instance, alongside native LADSPA ID checks.
 The state fixture requires the host's processor-construction thread; the Linux
 VST2 wrapper's private JUCE GUI thread is independent of that host dispatcher.
 
+ARA clip editing sends a 511-byte UTF-8 display name derived from the clip
+title. The renderer keeps the authored title for project editing. The clip's
+playback position can extend through the native host's one-year bound, with
+PCM uploads indexed from the start of the prepared clip.
+
 The Windows x64 package builds `runtime/soundscaper_vst2_x86_peer.exe` from the
 same authenticated sources with a separate Win32 build and VST2 fixture. It is
 a required, digest-pinned runtime artifact of the Windows x64 package, not an
