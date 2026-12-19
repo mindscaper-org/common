@@ -210,10 +210,18 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 
 function buildClip(authored: TimelineInterchangeClip, source: Readonly<Record<string, unknown>>, document: TimelineInterchangeDocument,
 	sampleRate: number, id: string, timingViews: WeakMap<Readonly<Record<string, unknown>>, VideoSourceTimingView>): Record<string, unknown> | null {
-	if (source.kind === 'video' && document.format === 'edl' && authored.sourceStartClock !== 'media') {
+	const usesCameraClock = source.kind === 'video' && document.format === 'edl' && authored.sourceStartClock !== 'media';
+	if (usesCameraClock) {
 		authored = rebaseEdlCameraOrigin(authored, source);
 	}
-	if (authored.sourceStart.num < 0) return null;
+	const sourceHeadShortened = authored.sourceStart.num < 0;
+	if (sourceHeadShortened) {
+		if (!usesCameraClock) return null;
+		// A camera clock can place the authored in-point before the available media.
+		const duration = addRationals(authored.duration, authored.sourceStart);
+		if (duration.num <= 0) return null;
+		authored = { ...authored, start: subtractRationals(authored.start, authored.sourceStart), duration, sourceStart: { num: 0, den: 1 } };
+	}
 	const end = addRationals(authored.start, authored.duration);
 	if (source.kind === 'video') {
 		const sourceRate = source.frameRate as Rational;
@@ -243,7 +251,7 @@ function buildClip(authored: TimelineInterchangeClip, source: Readonly<Record<st
 			? Math.min(sequenceEndFrame - sequenceStartFrame, Math.floor((sequenceEndFrame - sequenceStartFrame) * sourceFrameCount / statedSourceCount)) : sequenceEndFrame - sequenceStartFrame;
 		if (sequenceFrameCount <= 0 || sourceFrameCount <= 0) return null;
 		return { id, kind: 'video', title: authored.name, sourceId: source.id, sequenceId: 'main-sequence',
-			sequenceStartFrame, sequenceFrameCount, sourceInFrame, sourceFrameCount, shortened: sourceShortened || sourceFrameCount < statedSourceCount };
+			sequenceStartFrame, sequenceFrameCount, sourceInFrame, sourceFrameCount, shortened: sourceHeadShortened || sourceShortened || sourceFrameCount < statedSourceCount };
 	}
 	const timelineStartFrame = ticks(authored.start, { num: sampleRate, den: 1 });
 	const durationFrames = ticks(end, { num: sampleRate, den: 1 }) - timelineStartFrame;

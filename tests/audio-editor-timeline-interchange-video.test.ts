@@ -31,10 +31,10 @@ function memoryStore() {
 	};
 }
 
-async function fixture() {
+async function fixture(characteristics?: unknown) {
 	const blob = new Blob(['original-video'], { type: 'video/webm' });
 	const probe = await probeVideoTiming(blob, { probes: [{ id: 'fixture', async probe() { return {
-		timescale: 1000, presentationTicks: [0n, 40n, 100n, 140n], finalFrameDurationTicks: 60n, nominalRate: { num: 25, den: 1 },
+		timescale: 1000, presentationTicks: [0n, 40n, 100n, 140n], finalFrameDurationTicks: 60n, nominalRate: { num: 25, den: 1 }, characteristics,
 	}; } }] });
 	const store = memoryStore(), finalizers: TimelineInterchangeFinalizer[] = [], stagedIds: string[] = [];
 	let disposed = false;
@@ -43,6 +43,28 @@ async function fixture() {
 	const ports = { probe: async () => probe, extract: async () => ({ metadata: { width: 320, height: 180, durationSeconds: 0.2 }, dispose: () => { disposed = true; } }) };
 	return { request, ports, store, finalizers, stagedIds, disposed: () => disposed };
 }
+
+for (const [sourceOut, recordOut, mediaOffset, expected, code] of [
+	['01:00:00:01', '00:00:10:03', false, [[2, 1, 0, 1]], 'edl.clip-source-extent-converted'],
+	['01:00:00:06', '00:00:10:08', false, [[2, 5, 0, 4]], 'edl.clip-source-extent-converted'],
+	['01:00:00:00', '00:00:10:02', false, [], 'edl.clip-out-of-range'],
+	['00:59:59:24', '00:00:10:01', true, [[0, 1, 0, 1]], null],
+] as const) test(`EDL picture projects tape out ${sourceOut} with a media-relative offset of ${String(mediaOffset)}`, async () => {
+	const value = await fixture({ startTimecode: { negative: false, hours: 1, minutes: 0, seconds: 0, frames: 0, dropFrame: false } });
+	const edl = ['* FPS: 25/1', `001 CAMERA V C 00:59:59:23 ${sourceOut} 00:00:10:00 ${recordOut}`, '* SOURCE FILE: camera.webm',
+		...(mediaOffset ? ['* SCAPE SOURCE OFFSET: 0/1'] : [])].join('\n');
+	const document = parseTimelineInterchange('camera.edl', edl);
+	const reference = document.media[0]!;
+	const staged = await stageTimelineInterchangeVideo({ ...value.request, reference }, value.ports);
+	assert.ok(staged);
+	try {
+		let next = 0;
+		const plan = buildTimelineInterchangeProject(document, { createStableId: prefix => `${prefix}-${++next}`, media: new Map([[reference.id, staged]]) });
+		const project = createCurrentAudioEditorProject(plan.project);
+		assert.deepEqual(project.clips.map(clip => [clip.sequenceStartFrame, clip.sequenceFrameCount, clip.sourceInFrame, clip.sourceFrameCount]), expected);
+		assert.deepEqual(plan.report.items.filter(item => item.severity !== 'info').map(item => item.code), code ? [code] : []);
+	} finally { for (const finalize of value.finalizers) await finalize(false); }
+});
 
 test('interchange video stages original bytes with digest-bound native VFR timing and maps source trims through its index', async () => {
 	const fixtureValue = await fixture();
