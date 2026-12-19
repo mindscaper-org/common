@@ -29,3 +29,12 @@ test('recorded source provenance omits default and display input labels', () => 
 		kind: 'display', label: 'Desktop / tab audio', channelStart: 0, channelCount: 2,
 	}).extensions, undefined);
 });
+
+test('recorded source provenance can be created when the OS supplies an overlong input label', () => {
+	const provenance = recordedSourceProvenance({
+		kind: 'device', deviceId: 'private-id', deviceLabel: 'Microphone '.repeat(60),
+		channelStart: 0, channelCount: 1,
+	});
+	assert.equal(provenance.classification, 'recorded');
+	assert.equal(provenance.extensions, undefined);
+});

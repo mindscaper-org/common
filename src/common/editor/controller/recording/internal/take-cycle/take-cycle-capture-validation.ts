@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { WAVPACK_PCM_MAXIMUM_FRAMES } from '../../../../wavpack/pcm.js';
+import { recordingDeviceProvenanceLabel } from '../../../../source-provenance-extensions.ts';
 import { TAKE_CYCLE_CAPTURE_MAXIMUM_CHUNK_BYTES } from './take-cycle-capture-pcm-evidence.ts';
 import type {
 	TakeCycleLaneTarget,
@@ -41,11 +42,10 @@ export function normalizeTakeCycleCaptureSourceBase(
 	value: unknown,
 ): Omit<TakeCycleSourceDescription, 'frameCount'> {
 	const record = dataRecord(value, 'take cycle source description');
+	const recordingDeviceLabel = recordingDeviceProvenanceLabel(record.recordingDeviceLabel);
 	const source = {
 		name: stableName(record.name),
-		...(typeof record.recordingDeviceLabel === 'string' && record.recordingDeviceLabel.trim() ? {
-			recordingDeviceLabel: boundedLabel(record.recordingDeviceLabel),
-		} : {}),
+		...(recordingDeviceLabel ? { recordingDeviceLabel } : {}),
 		sampleRate: boundedPositiveInteger(record.sampleRate, 768_000, 'take cycle sampleRate'),
 		channelCount: boundedPositiveInteger(record.channelCount, 64, 'take cycle channelCount'),
 		chunkFrames: boundedPositiveInteger(record.chunkFrames, WAVPACK_PCM_MAXIMUM_FRAMES, 'take cycle chunkFrames'),
@@ -55,12 +55,6 @@ export function normalizeTakeCycleCaptureSourceBase(
 		throw new RangeError('Take cycle capture PCM chunk exceeds its strict memory bound.');
 	}
 	return Object.freeze(source);
-}
-
-function boundedLabel(value: string): string {
-	const label = value.trim();
-	if (label.length > 512) throw new RangeError('Take cycle recording device label is too long.');
-	return label;
 }
 
 function dataRecord(value: unknown, name: string): Readonly<Record<string, unknown>> {

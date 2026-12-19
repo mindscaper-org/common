@@ -6,6 +6,7 @@ import {
 	takeCycleStableName,
 } from '../src/common/editor/controller/recording/take-cycle-value-validation.ts';
 import { normalizeTakeCycleSourceDescription } from '../src/common/editor/controller/recording/internal/take-cycle/take-cycle-source-validation.ts';
+import { normalizeTakeCycleCaptureSourceBase } from '../src/common/editor/controller/recording/internal/take-cycle/take-cycle-capture-validation.ts';
 
 test('take-cycle stable IDs preserve configurable canonical bounds', () => {
 	assert.equal(takeCycleStableId('x'.repeat(256), 'capture ID'), 'x'.repeat(256));
@@ -42,4 +43,11 @@ test('take-cycle source names keep their existing compatibility contract', () =>
 	}, 1, 48_000);
 	assert.equal(source.name, 'e\u0301');
 	assert.equal(source.recordingDeviceLabel, 'Studio Microphone');
+});
+
+test('take-cycle capture retains valid sample geometry without an overlong recording device label', () => {
+	const expected = { name: 'Take', sampleRate: 48_000, channelCount: 1, chunkFrames: 256 };
+	assert.deepEqual(normalizeTakeCycleCaptureSourceBase({
+		...expected, recordingDeviceLabel: 'Microphone '.repeat(60),
+	}), expected);
 });

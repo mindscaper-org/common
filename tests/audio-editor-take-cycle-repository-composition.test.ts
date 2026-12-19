@@ -155,6 +155,21 @@ test('repository composition carries the take capture device label into source p
 	]);
 });
 
+test('repository composition publishes captured PCM without an overlong device label', async () => {
+	const fixture = await compositionFixture();
+	const composition = createComposition(fixture, {
+		describeSource: () => ({ ...sourceDescription(), recordingDeviceLabel: 'Microphone '.repeat(60) }),
+	});
+	const result = await composition.finalize(request());
+	assert.equal(result.lanes[0]?.status, 'committed');
+	const saved = await fixture.projects.load('project-cycle') as AudioEditorProjectV17;
+	const source = saved.sources.find(({ id }) => id === 'media-a');
+	assert.equal(source?.provenance?.classification, 'recorded');
+	assert.equal(source?.provenance?.extensions, undefined);
+	assert.equal(saved.takeGroups[0]?.takes[0]?.sourceId, source?.id);
+	assert.ok(await fixture.sources.getMetadata('media-a'));
+});
+
 test('two complete passes publish as deterministic independently auditionable lanes', async () => {
 	const fixture = await compositionFixture();
 	const evidence = pcmEvidence([FIRST, SECOND]);

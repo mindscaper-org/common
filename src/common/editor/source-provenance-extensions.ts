@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 export const SOUNDSCAPER_SOURCE_PROVENANCE_EXTENSION_VERSION = 1;
+const MAXIMUM_RECORDING_DEVICE_LABEL_LENGTH = 512;
 
 export interface SoundscaperSourceProvenanceExtensionV1 {
 	readonly schemaVersion: typeof SOUNDSCAPER_SOURCE_PROVENANCE_EXTENSION_VERSION;
@@ -11,11 +12,17 @@ export interface SourceProvenanceExtensionsV1 {
 	readonly soundscaper: SoundscaperSourceProvenanceExtensionV1;
 }
 
+/** Capture can proceed without this optional description. */
+export function recordingDeviceProvenanceLabel(value: unknown): string | undefined {
+	if (typeof value !== 'string') return undefined;
+	const label = value.trim();
+	return label && label.length <= MAXIMUM_RECORDING_DEVICE_LABEL_LENGTH ? label : undefined;
+}
+
 export function createRecordingDeviceProvenanceExtension(
 	value: string | null | undefined,
 ): SourceProvenanceExtensionsV1 | undefined {
-	const label = value?.trim() ?? '';
-	if (label.length > 512) throw new RangeError('The recording device label is too long.');
+	const label = recordingDeviceProvenanceLabel(value);
 	return label ? Object.freeze({
 		soundscaper: Object.freeze({
 			schemaVersion: SOUNDSCAPER_SOURCE_PROVENANCE_EXTENSION_VERSION,
@@ -43,10 +50,9 @@ export function normalizeSourceProvenanceExtensions(
 		throw new TypeError(`${name}.soundscaper.recordingDeviceLabels must be a bounded dense array.`);
 	}
 	const labels = soundscaper.recordingDeviceLabels.map((value, index) => {
-		if (typeof value !== 'string' || !value.trim() || value.trim().length > 512) {
-			throw new RangeError(`${name}.soundscaper.recordingDeviceLabels[${String(index)}] is invalid.`);
-		}
-		return value.trim();
+		const label = recordingDeviceProvenanceLabel(value);
+		if (!label) throw new RangeError(`${name}.soundscaper.recordingDeviceLabels[${String(index)}] is invalid.`);
+		return label;
 	});
 	if (labels.some((label, index) => labels.indexOf(label) !== index)) {
 		throw new RangeError(`${name}.soundscaper.recordingDeviceLabels cannot contain duplicates.`);

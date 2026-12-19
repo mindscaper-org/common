@@ -64,6 +64,34 @@ test('a bounded multitrack take keeps the input whose offset fits the selection'
 	expect(take.durationFrames).toBe(Math.round(after.sampleRate * 0.4));
 });
 
+test('recording saves the audio when the input device reports an overlong label', async ({ page }) => {
+	test.setTimeout(60_000);
+	await installOscillatorMicrophone(page);
+	await page.addInitScript(() => {
+		const media = navigator.mediaDevices;
+		const enumerate = media.enumerateDevices.bind(media);
+		media.enumerateDevices = async () => [...await enumerate(), {
+			kind: 'audioinput', deviceId: 'long-label-mic', groupId: 'test-fixture', label: 'Microphone '.repeat(60),
+		}];
+	});
+	const editor = await bootEditor(page, '/embed/en/');
+	await chooseCommandAction(page, editor, 'View', 'Enable multi-track recording');
+	await chooseNestedCommandAction(page, editor, 'Tracks', ['Add new track', 'Audio track']);
+	const track = editor.locator('[data-track-row]').last();
+	const input = track.getByRole('combobox', { name: /^Recording source:/u });
+	await input.selectOption('device:long-label-mic');
+	await expect(input).toHaveValue('device:long-label-mic');
+	const arm = track.getByRole('button', { name: /^Arm for recording:/u });
+	if (await arm.getAttribute('aria-pressed') !== 'true') await arm.click();
+	await expect(arm).toHaveAttribute('aria-pressed', 'true');
+	await recordPass(page, editor);
+	const project = await persistedProject(page, await editor.getAttribute('data-project-id'));
+	const source = project.sources.find(({ id }) => id === project.clips[0].sourceId);
+	expect(source.frameCount).toBeGreaterThan(0);
+	expect(source.provenance).toMatchObject({ classification: 'recorded' });
+	expect(source.provenance.extensions).toBeUndefined();
+});
+
 test('a negative recording offset delays the saved take instead of disappearing at zero latency', async ({ page }) => {
 	test.setTimeout(90_000);
 	await page.addInitScript(() => {
