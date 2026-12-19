@@ -63,3 +63,39 @@ test('Parametric EQ draws the active cut and flat response at a low source sampl
 	await expect(frequency).toHaveValue('250');
 	await expect(eq.getByRole('alert')).toHaveCount(0);
 });
+
+test('Source Editor previews gain-only Parametric EQ on a 1 kHz recording', async ({ page }) => {
+	await page.addInitScript(() => {
+		window.__sourceEqPreviewStarts = [];
+		const start = AudioBufferSourceNode.prototype.start;
+		AudioBufferSourceNode.prototype.start = function (...args) {
+			const result = start.apply(this, args);
+			if (this.buffer) window.__sourceEqPreviewStarts.push({ duration: this.buffer.duration,
+				bufferRate: this.buffer.sampleRate, playbackRate: this.context.sampleRate });
+			return result;
+		};
+	});
+	const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
+	const recording = createWavFixture({ name: 'one-kHz-recording.wav', sampleRate: 1_000,
+		frequency: 80, duration: 6, channelCount: 1 });
+	await importFiles(editor, [recording]);
+	const properties = await openSourceMonitor(page, editor, clipByName(editor, recording.name));
+	const waveform = properties.getByRole('region', { name: 'Source waveform', exact: true });
+	await waveform.focus();
+	await waveform.press('Control+a');
+	await expect(waveform.locator('.audio-editor-source-selection')).toBeVisible();
+	const dialog = await openParametricEqSelectionEffect(page, editor);
+	const output = dialog.locator('.audio-editor-parametric-eq__output').getByRole('spinbutton');
+	await commitInput(output, '-6');
+	const preview = dialog.getByRole('button', { name: 'Preview', exact: true });
+	const stop = dialog.getByRole('button', { name: 'Stop preview', exact: true });
+	await preview.click();
+	await expect(stop).toBeVisible();
+	await expect.poll(() => page.evaluate(() => window.__sourceEqPreviewStarts.some(({ duration, bufferRate, playbackRate }) => (
+		duration === 6 && bufferRate === playbackRate && playbackRate > 1_000
+	)))).toBe(true);
+	await commitInput(output, '0');
+	await expect(stop).toBeVisible();
+	await stop.click();
+	await expect(preview).toBeVisible();
+});
