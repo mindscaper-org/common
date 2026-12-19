@@ -13,7 +13,7 @@ import { createClipSpreadsheetPasteService } from '../src/common/editor/controll
 import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createEditorTaskProgressCoordinator } from '../src/common/editor/controller/shared/task-progress.ts';
 
-function fixture() {
+function fixture(recoverOfflineSources?: (signal: AbortSignal, sourceIds: ReadonlySet<string>) => Promise<void>) {
 	const initial = applyEditorCommand(createCurrentAudioEditorProject({ id: 'sheet', sampleRate: 48_000 }), { type: 'batch', commands: [
 		{ type: 'source/add', source: { id: 'existing', storageKey: 'existing', name: 'Existing.wav', sampleRate: 48_000, originalSampleRate: 48_000, frameCount: 480_000, channelCount: 1 } },
 		{ type: 'track/add', track: { id: 'track', name: 'Voice' } },
@@ -47,7 +47,7 @@ function fixture() {
 		return history.present;
 	};
 	const paste = createClipSpreadsheetPasteService({
-		lifetime, taskProgress, importingLabel: 'Importing', protectedSourceIds, sourceBuffers, sourcePeaks, missingSourceIds,
+		lifetime, taskProgress, importingLabel: 'Importing', protectedSourceIds, sourceBuffers, sourcePeaks, missingSourceIds, recoverOfflineSources,
 		getProject: () => history.present,
 		captureProject: () => generation.capture(), assertProject: token => generation.assertCurrent(token),
 		editingBlocked: () => blocked || importing,
@@ -91,6 +91,38 @@ test('loaded-source rows and existing edits paste as one undo entry without impo
 	assert.equal(f.history.undoStack.length, 1);
 	assert.equal(getClipSpreadsheetRows(f.history.present).length, 2);
 	assert.deepEqual(getClipSpreadsheetRows(undoEditorCommand(f.history).present), getClipSpreadsheetRows(f.initial));
+});
+
+test('paste reconnects the selected linked source before it publishes one undoable edit', async () => {
+	let recoveries = 0;
+	const f = fixture(async (signal, sourceIds) => {
+		signal.throwIfAborted();
+		assert.deepEqual([...sourceIds], ['existing']);
+		assert.equal(f.history.undoStack.length, 0);
+		f.missingSourceIds.delete('existing');
+		recoveries += 1;
+	});
+	f.missingSourceIds.add('existing');
+	f.missingSourceIds.add('unrelated');
+	await f.paste('sheet', [{ clipId: 'original', column: 'name', value: 'Renamed' }],
+		[{ source: 'Existing.wav', track: 'Voice', duration: '1' }]);
+	assert.equal(recoveries, 1);
+	assert.deepEqual([...f.missingSourceIds], ['unrelated']);
+	assert.equal(f.history.undoStack.length, 1);
+	assert.deepEqual(f.history.present.clips.map(clip => [clip.title, clip.sourceId]), [['Renamed', 'existing'], ['Existing.wav', 'existing']]);
+	assert.deepEqual(f.imports, []);
+});
+
+test('a project edit during linked-source recovery prevents a stale spreadsheet commit', async () => {
+	const f = fixture(async () => {
+		f.missingSourceIds.delete('existing');
+		f.editProject();
+	});
+	f.missingSourceIds.add('existing');
+	await assert.rejects(f.paste('sheet', [], [{ source: 'Existing.wav', duration: '1' }]), /project changed/iu);
+	assert.equal(f.history.undoStack.length, 1);
+	assert.deepEqual(f.history.present.clips.map(clip => clip.title), ['Later edit']);
+	assert.deepEqual(f.imports, []);
 });
 
 test('selected spreadsheet source files retain whitespace in the requested reference across import', async () => {

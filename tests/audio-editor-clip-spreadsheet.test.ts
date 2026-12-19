@@ -250,7 +250,10 @@ test('spreadsheet action rejects stale targets and blocked edits and commits onl
 	const project = fixture();
 	const state = { readOnly: false };
 	const commands: unknown[] = [];
-	const apply = createClipSpreadsheetAction({ getProject: () => project, state, commit: command => commands.push(command) });
+	const apply = createClipSpreadsheetAction({
+		getProject: () => project, state, commit: command => commands.push(command),
+		pasteClipSpreadsheet: () => assert.fail('Edits with available sources should commit immediately.'),
+	});
 	assert.throws(() => apply('old-project', [{ clipId: 'first', column: 'name', value: 'Renamed' }]), /project/i);
 	state.readOnly = true;
 	assert.throws(() => apply(project.id, [{ clipId: 'first', column: 'name', value: 'Renamed' }]), /editing/i);
@@ -261,19 +264,27 @@ test('spreadsheet action rejects stale targets and blocked edits and commits onl
 	assert.equal(commands.length, 1);
 });
 
-test('direct spreadsheet source edits refuse unavailable media by resolved ID before committing any cells', () => {
+test('direct spreadsheet source edits delegate offline media recovery before committing any cells', async () => {
 	const project = applyEditorCommand(fixture(), { type: 'source/add', source: {
 		id: 'missing', storageKey: 'missing', name: 'Missing.wav', sampleRate: 48_000, frameCount: 240_000, channelCount: 1,
 	} });
 	const state = { missingSourceIds: new Set(['missing']) };
 	const commands: unknown[] = [];
-	const apply = createClipSpreadsheetAction({ getProject: () => project, state, commit: command => commands.push(command) });
+	const attempts: unknown[] = [];
+	const apply = createClipSpreadsheetAction({
+		getProject: () => project, state, commit: command => commands.push(command),
+		pasteClipSpreadsheet: (projectId, edits, rows) => {
+			attempts.push({ projectId, edits, rows });
+			return Promise.reject(new Error('Source is still offline'));
+		},
+	});
 	for (const value of ['missing', 'Missing.wav']) {
-		assert.throws(() => apply(project.id, [{ clipId: 'first', column: 'source', value }]), /relink.*missing|missing.*source/i);
-		assert.throws(() => apply(project.id, [
+		const edits = [
 			{ clipId: 'second', column: 'name', value: 'Do not commit' },
 			{ clipId: 'first', column: 'source', value },
-		]), /relink.*missing|missing.*source/i);
+		] as const;
+		await assert.rejects(async () => apply(project.id, edits), /still offline/u);
+		assert.deepEqual(attempts.at(-1), { projectId: project.id, edits, rows: [] });
 	}
 	assert.deepEqual(commands, []);
 	state.missingSourceIds.clear();

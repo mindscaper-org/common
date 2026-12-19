@@ -1,9 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { createWavFixture, expect, test, monoTone, toneA, toneB } from './audio-editor-test-fixtures.js';
-import { bootEditor, chooseNestedCommandAction, clipByName, closeWorkspacePanel, collectClientErrors, dockWorkspacePanel, importFiles, waitForEditor } from './audio-editor-test-helpers.js';
+import { bootEditor, chooseCommandAction, chooseNestedCommandAction, clipByName, closeWorkspacePanel, collectClientErrors, dockWorkspacePanel, importFiles, waitForEditor, waitForProjectActivation } from './audio-editor-test-helpers.js';
 import { videoTimingProbeMedia } from './fixtures/video-timing-probe-media.js';
 import { persistedProject } from './helpers/complex-editing-workflows.js';
+import { installLinkedAudioBridge } from './helpers/linked-audio-relink-fixture.js';
 
 const firstName = toneA.name.replace(/\.[^.]+$/u, '');
 const secondName = toneB.name.replace(/\.[^.]+$/u, '');
@@ -75,6 +76,66 @@ test.describe('clip spreadsheet', () => {
 			await context.grantPermissions(['clipboard-read', 'clipboard-write']);
 		}
 	});
+
+	for (const method of ['inline edit', 'paste']) {
+		test(`recovers a linked source selected by spreadsheet ${method}`, async ({ page, context }) => {
+			test.setTimeout(60_000);
+			await installLinkedAudioBridge(page, undefined, { audioOnly: true });
+			const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
+			await importFiles(editor, [toneB]);
+			await chooseNestedCommandAction(page, editor, 'Window', ['Project bin'], { openWithKeyboard: true });
+			await chooseCommandAction(page, editor, 'File', 'Link WAV');
+			await expect(editor.getByRole('listitem', { name: `Project bin: ${firstName}`, exact: true })).toBeVisible();
+			await expect(editor.locator('[data-save-state]')).toHaveAttribute('data-state', 'saved');
+			const projectId = await editor.getAttribute('data-project-id');
+			const before = await persistedProject(page, projectId);
+			const linked = before.sources.find(({ name }) => name === toneA.name);
+			const url = page.url();
+			const reopened = await context.newPage();
+			await page.close();
+			await installLinkedAudioBridge(reopened, undefined, { audioOnly: true, registryUnavailable: true });
+			await reopened.goto(url);
+			const active = await waitForEditor(reopened);
+			await expect(active).toHaveAttribute('data-project-id', projectId);
+			await waitForProjectActivation(active);
+			const card = active.getByRole('listitem', { name: `Project bin: ${firstName}`, exact: true });
+			await expect(card).toHaveAttribute('data-unavailable', 'true');
+			const panel = await openSpreadsheet(reopened, active);
+			const grid = panel.getByRole('grid');
+			const source = cell(grid, 0, 'source');
+			await expect(source).toHaveText(before.clips[0].sourceId);
+
+			const changeSource = async () => {
+				if (method === 'inline edit') await editCell(grid, 0, 'source', 'Source file', linked.id);
+				else {
+					await source.click();
+					await pasteText(reopened, linked.id);
+				}
+			};
+			await changeSource();
+			const feedback = referencedFilesDialog(reopened);
+			await expect(feedback.getByRole('alert')).toContainText('Relink the missing source');
+			await expect(grid).toHaveAttribute('aria-readonly', 'false');
+			expect((await persistedProject(reopened, projectId)).clips[0].sourceId).toBe(before.clips[0].sourceId);
+
+			await reopened.evaluate(() => { globalThis.__projectBinLinkedAudioFixture.registryUnavailable = false; });
+			await feedback.getByRole('button', { name: 'Close', exact: true }).last().click();
+			if (method === 'inline edit') {
+				const input = grid.getByLabel('Source file', { exact: true });
+				await expect(input).toHaveValue(linked.id);
+				await input.press('Enter');
+			} else await changeSource();
+			await expect(source).toHaveText(linked.id);
+			await expect(card).toHaveAttribute('data-unavailable', 'false');
+			await expect(feedback).toHaveCount(0);
+			await expect(active.locator('[data-save-state]')).toHaveAttribute('data-state', 'saved');
+			const after = await persistedProject(reopened, projectId);
+			expect(after.clips[0].sourceId).toBe(linked.id);
+			expect(after.sources.find(({ id }) => id === linked.id)).toEqual(linked);
+			expect(after.sources.every(({ id }) => before.sources.some(source => source.id === id))).toBe(true);
+			await reopened.close();
+		});
+	}
 
 	test('opens from Window for an empty project and closes through panel controls', async ({ page }) => {
 		const errors = collectClientErrors(page);

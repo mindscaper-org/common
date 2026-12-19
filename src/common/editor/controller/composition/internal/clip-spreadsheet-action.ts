@@ -8,6 +8,7 @@ interface ClipSpreadsheetActionDependencies {
 	readonly state: AudioEditorControllerEditState & Readonly<{ missingSourceIds?: ReadonlySet<string> }>;
 	getProject(): Readonly<{ id: string }> | null;
 	commit(command: AudioEditorCommand): unknown;
+	pasteClipSpreadsheet(projectId: string, edits: readonly ClipSpreadsheetEdit[], rows: readonly []): Promise<unknown>;
 }
 
 /** A paste is one commit, with the same edit admission as every timeline mutation. */
@@ -17,21 +18,14 @@ export function createClipSpreadsheetAction(dependencies: ClipSpreadsheetActionD
 		if (!project || project.id !== projectId) throw new RangeError('The spreadsheet project is no longer open.');
 		if (selectAudioEditorControllerEditBlock(dependencies.state).blocked) throw new RangeError('Clip editing is currently unavailable.');
 		const command = planClipSpreadsheetEdits(project, edits);
-		if (command) assertSourcesAvailable(command, dependencies.state.missingSourceIds);
+		if (command && hasMissingSources(command, dependencies.state.missingSourceIds)) return dependencies.pasteClipSpreadsheet(projectId, edits, []);
 		return command ? dependencies.commit(command) : null;
 	};
 }
 
-function assertSourcesAvailable(command: AudioEditorCommand, missingSourceIds?: ReadonlySet<string>): void {
-	if (!missingSourceIds?.size) return;
-	if (command.type === 'batch') {
-		for (const child of command.commands) assertSourcesAvailable(child, missingSourceIds);
-	} else if (command.type === 'clip/transform-many') {
-		for (const { changes } of command.transforms) {
-			const sourceId = changes.sourceId;
-			if (typeof sourceId === 'string' && missingSourceIds.has(sourceId)) {
-				throw new RangeError(`Relink the missing source before editing clips: ${sourceId}`);
-			}
-		}
-	}
+function hasMissingSources(command: AudioEditorCommand, missingSourceIds?: ReadonlySet<string>): boolean {
+	if (!missingSourceIds?.size) return false;
+	if (command.type === 'batch') return command.commands.some(child => hasMissingSources(child, missingSourceIds));
+	return command.type === 'clip/transform-many' && command.transforms.some(({ changes }) =>
+		typeof changes.sourceId === 'string' && missingSourceIds.has(changes.sourceId));
 }

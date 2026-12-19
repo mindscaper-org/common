@@ -78,6 +78,7 @@ function ClipSpreadsheetSurface({ controller, snapshot, copy, fileService }: Cli
 	const [hasSelection, setHasSelection] = useState(false);
 	const [draft, setDraft] = useState<CellDraft | null>(null);
 	const draftRef = useRef<CellDraft | null>(null);
+	const failedDraft = useRef<Readonly<{ project: NonNullable<SpreadsheetSnapshot['project']>; draft: CellDraft }> | null>(null);
 	const selectDraftOnFocus = useRef(true);
 	const updateDraft = (value: CellDraft | null): void => { draftRef.current = value; setDraft(value); };
 	const [error, setError] = usePresentationFeedback(copy);
@@ -165,7 +166,7 @@ function ClipSpreadsheetSurface({ controller, snapshot, copy, fileService }: Cli
 		if (!finishEdit()) { inputRef.current?.focus(); return; }
 		setHasSelection(false); tableRef.current?.focus({ preventScroll: true });
 	}
-	function apply(edits: readonly ClipSpreadsheetEdit[]): boolean {
+	function apply(edits: readonly ClipSpreadsheetEdit[], restoreDraft?: CellDraft): boolean {
 		if (blocked || !projectId || !snapshot.project) return false;
 		try {
 			if (edits.some(edit => edit.column === 'source')) {
@@ -176,8 +177,17 @@ function ClipSpreadsheetSurface({ controller, snapshot, copy, fileService }: Cli
 					return true;
 				}
 			}
-			controller.actions.clip.editSpreadsheet(projectId, edits);
+			const project = snapshot.project;
+			const result = controller.actions.clip.editSpreadsheet(projectId, edits);
 			setError('');
+			if (result instanceof Promise) {
+				setPasting(true); liveBlocked.current = true;
+				void result.catch(cause => {
+					if (!alive.current) return;
+					if (restoreDraft) failedDraft.current = { project, draft: restoreDraft };
+					setError(feedbackFailure(cause));
+				}).finally(() => { if (alive.current) setPasting(false); });
+			}
 			return true;
 		} catch (cause) { setError(feedbackFailure(cause)); return false; }
 	}
@@ -200,7 +210,7 @@ function ClipSpreadsheetSurface({ controller, snapshot, copy, fileService }: Cli
 		if (!current) return true;
 		const column = columns[current.column];
 		draftRef.current = null;
-		if (!column || !apply([{ clipId: current.clipId, column: column.id, value: current.value }])) {
+		if (!column || !apply([{ clipId: current.clipId, column: column.id, value: current.value }], current)) {
 			draftRef.current = current;
 			return false;
 		}
@@ -334,7 +344,13 @@ function ClipSpreadsheetSurface({ controller, snapshot, copy, fileService }: Cli
 	}
 
 	liveRowActions.current = { finishEdit, selectCell, beginEdit, updateDraft, apply, selectRow: (row, extend) => headerRange('row', row, extend), isDraftActive: () => draft !== null, registerCell: cellIndex.register };
-	const closeFeedback = (): void => { if (!pasting) { setPendingPaste(null); setError(''); } };
+	const closeFeedback = (): void => {
+		if (pasting) return;
+		setPendingPaste(null); setError('');
+		const failed = failedDraft.current;
+		failedDraft.current = null;
+		if (failed && liveProject.current === failed.project) updateDraft(failed.draft);
+	};
 	return <div className="audio-editor-clip-spreadsheet" data-clip-spreadsheet>
 		<div className="audio-editor-clip-spreadsheet__content" onKeyDown={event => {
 			if (spreadsheetOwnsKeyboard(event, draft !== null) && (!['Escape', 'Tab'].includes(event.key) || draft)) event.stopPropagation();

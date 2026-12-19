@@ -188,13 +188,15 @@ export function planClipSpreadsheetEdits(projectValue: unknown, edits: readonly 
 }
 
 /** Validate edits before requesting disk files whose metadata is not available yet. */
-export function findMissingClipSpreadsheetEditSources(projectValue: unknown, edits: readonly ClipSpreadsheetEdit[]): readonly string[] {
+export function findMissingClipSpreadsheetEditSources(projectValue: unknown, edits: readonly ClipSpreadsheetEdit[],
+	onSource?: (sourceId: string, reference: string) => void): readonly string[] {
 	const missing = new Set<string>();
-	planEdits(projectValue, edits, {}, missing);
+	planEdits(projectValue, edits, {}, missing, onSource);
 	return [...missing];
 }
 
-function planEdits(projectValue: unknown, edits: readonly ClipSpreadsheetEdit[], options: ClipSpreadsheetEditOptions, missing?: Set<string>): AudioEditorCommand | null {
+function planEdits(projectValue: unknown, edits: readonly ClipSpreadsheetEdit[], options: ClipSpreadsheetEditOptions, missing?: Set<string>,
+	onSource?: (sourceId: string, reference: string) => void): AudioEditorCommand | null {
 	const project = runtimeProject(projectValue);
 	if (!edits.length) return null;
 	const sources = new Map<string, SpreadsheetSource>();
@@ -249,7 +251,10 @@ function planEdits(projectValue: unknown, edits: readonly ClipSpreadsheetEdit[],
 				if (!missing) throw new RangeError(`The source file is missing: ${reference}.`);
 				missing.add(reference);
 				source = { ...originalSource, id: reference, frameCount: Number.MAX_SAFE_INTEGER };
-			} else source = target;
+			} else {
+				source = target;
+				onSource?.(target.id, reference);
+			}
 		}
 		validateSource(source);
 		const trackId = fields.get('track')?.trim();

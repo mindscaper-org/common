@@ -35,6 +35,7 @@ export interface ClipSpreadsheetPasteDependencies {
 	readonly sourceBuffers: SourceCache;
 	readonly sourcePeaks: SourceCache;
 	readonly missingSourceIds: SourceCache & { has(id: string): boolean };
+	recoverOfflineSources?(signal: AbortSignal, sourceIds: ReadonlySet<string>): Promise<void>;
 	readonly store: {
 		deleteSource(id: string): Promise<unknown>;
 		deleteAnalysis?(key: string): Promise<unknown>;
@@ -69,24 +70,34 @@ export function createClipSpreadsheetPasteService(dependencies: ClipSpreadsheetP
 		if (dependencies.editingBlocked()) throw new RangeError('Clip editing is currently unavailable.');
 		const edits = requestedEdits.map(edit => ({ ...edit }));
 		const rows = requestedRows.map(row => ({ ...row }));
+		const referencedSources = new Map<string, string>();
+		const rememberSource = (id: string, reference: string) => { referencedSources.set(id, reference); };
 		const missing = [...new Set([
-			...findMissingClipSpreadsheetEditSources(project, edits), ...findMissingClipSpreadsheetSources(project, rows),
+			...findMissingClipSpreadsheetEditSources(project, edits, rememberSource),
+			...findMissingClipSpreadsheetSources(project, rows, rememberSource),
 		])];
-		const sourcesById = new Map(project.sources.map(source => [source.id, source]));
-		const sourcesByName = new Map(project.sources.map(source => [Reflect.get(source, 'name') as unknown, source]));
-		for (const referenceValue of [...rows.map(row => row.source), ...edits.filter(edit => edit.column === 'source').map(edit => edit.value)]) {
-			const reference = referenceValue;
-			const source = (reference ? sourcesById.get(reference) : undefined) ?? sourcesByName.get(reference)
-				?? (reference ? sourcesById.get(reference.trim()) ?? sourcesByName.get(reference.trim()) : undefined);
-			if (source && dependencies.missingSourceIds.has(source.id)) throw new RangeError(`Relink the missing source before pasting clips: ${reference ?? source.id}`);
-		}
+		const projectToken = dependencies.captureProject();
 		const fileByReference = await validatedFiles(files);
 		dependencies.lifetime.assertActive();
+		dependencies.assertProject(projectToken);
 		if (dependencies.getProject() !== project) throw new Error('The project changed before spreadsheet file admission finished.');
 		if (dependencies.editingBlocked()) throw new RangeError('Clip editing is currently unavailable.');
 		for (const reference of missing) {
 			if (!fileByReference.has(reference)) throw new RangeError(`Select the source file: ${reference}`);
 		}
+		const offline = new Set([...referencedSources.keys()].filter(id => dependencies.missingSourceIds.has(id)));
+		const recover = dependencies.recoverOfflineSources;
+		if (offline.size && recover) {
+			const recovery = dependencies.lifetime.startTask(dependencies.createId('clip-spreadsheet-recovery'), { scope: EDITOR_PROJECT_TASK_SCOPE });
+			try {
+				await recover(recovery.signal, offline);
+				recovery.assertCurrent();
+				dependencies.assertProject(projectToken);
+				if (dependencies.getProject() !== project) throw new Error('The project changed during spreadsheet source recovery.');
+				if (dependencies.editingBlocked()) throw new RangeError('Clip editing is currently unavailable.');
+			} finally { recovery.finish(); }
+		}
+		assertSourcesAvailable();
 		if (!missing.length) {
 			const editCommand = planClipSpreadsheetEdits(project, edits);
 			const insertCommand = planClipSpreadsheetInsert(project, rows, { createId: dependencies.createId });
@@ -94,7 +105,7 @@ export function createClipSpreadsheetPasteService(dependencies: ClipSpreadsheetP
 			return command ? dependencies.commit(command) : null;
 		}
 
-		const projectToken = dependencies.captureProject();
+		const sourceIds = new Set(project.sources.map(source => source.id));
 		const lifetimeToken = dependencies.lifetime.capture();
 		const task = dependencies.lifetime.startTask('clip-spreadsheet-paste', { scope: EDITOR_PROJECT_TASK_SCOPE });
 		const totalFiles = new Set(missing.map(reference => fileByReference.get(reference))).size;
@@ -127,7 +138,7 @@ export function createClipSpreadsheetPasteService(dependencies: ClipSpreadsheetP
 				const source = await dependencies.prepareAudioSource(file, {
 					signal: task.signal,
 					onSourcePrepared: sourceId => {
-						if (!sourceId || sourcesById.has(sourceId)) throw new Error('An imported spreadsheet source requires a fresh source ID.');
+						if (!sourceId || sourceIds.has(sourceId)) throw new Error('An imported spreadsheet source requires a fresh source ID.');
 						stagedSourceIds.add(sourceId);
 						releaseProtections.push(claimProtectedSources([sourceId], dependencies.protectedSourceIds));
 					},
@@ -152,6 +163,7 @@ export function createClipSpreadsheetPasteService(dependencies: ClipSpreadsheetP
 			importingHeld = false;
 			if (dependencies.editingBlocked()) throw new RangeError('Clip editing is currently unavailable.');
 			assertCurrent();
+			assertSourcesAvailable();
 			const sourceCommand: AudioEditorCommand = { type: 'batch', commands: sources.map(source => ({ type: 'source/add', source })) };
 			const command = combineCommands(sourceCommand, editCommand, insertCommand);
 			const result = command ? dependencies.commit(command) : null;
@@ -171,6 +183,11 @@ export function createClipSpreadsheetPasteService(dependencies: ClipSpreadsheetP
 		function finishImporting(): void {
 			if (importing) importing.finish();
 			else dependencies.setImporting(false);
+		}
+		function assertSourcesAvailable(): void {
+			for (const [sourceId, reference] of referencedSources) {
+				if (dependencies.missingSourceIds.has(sourceId)) throw new RangeError(`Relink the missing source before pasting clips: ${reference}`);
+			}
 		}
 	};
 }

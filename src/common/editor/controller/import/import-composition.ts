@@ -272,7 +272,7 @@ export function createImportComposition(dependencies: ImportCompositionDependenc
 			lifetime, taskProgress, importingLabel: copy.importing,
 			protectedSourceIds: dependencies.protectedSourceIds,
 			sourceBuffers: dependencies.sourceBuffers, sourcePeaks: dependencies.sourcePeaks,
-			missingSourceIds: state.missingSourceIds, store,
+			missingSourceIds: state.missingSourceIds, recoverOfflineSources: dependencies.recoverOfflineSources, store,
 			getProject: dependencies.getProject, captureProject, assertProject,
 			editingBlocked: dependencies.editingBlocked,
 			setImporting: importing => { state.importing = importing; },

@@ -48,7 +48,8 @@ interface ParsedRow {
 }
 
 /** Validate supplied values before a caller opens a file picker or reads disk media. */
-export function findMissingClipSpreadsheetSources(projectValue: unknown, rows: readonly ClipSpreadsheetNewRow[]): readonly string[] {
+export function findMissingClipSpreadsheetSources(projectValue: unknown, rows: readonly ClipSpreadsheetNewRow[],
+	onSource?: (sourceId: string, reference: string) => void): readonly string[] {
 	const project = insertProject(projectValue);
 	const sources = namedIndex(project.sources);
 	const tracks = namedIndex(project.tracks);
@@ -60,7 +61,10 @@ export function findMissingClipSpreadsheetSources(projectValue: unknown, rows: r
 		else missing.add(row.source);
 		const trackName = row.track || source?.name;
 		if (trackName) validateTrack(resolveNamed(tracks, trackName, 'track'));
-		if (source) clipFields(project, source, row);
+		if (source) {
+			clipFields(project, source, row);
+			onSource?.(source.id, row.source);
+		}
 	}
 	return [...missing];
 }
