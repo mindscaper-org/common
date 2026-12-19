@@ -4,14 +4,24 @@ import { addDeliveryReportItem, createDeliveryReport, sealDeliveryReport, type D
 import { interchangeClipTimeEffect, interchangeAnnotationOmission, interchangeCaptionTrackOmission } from './interchange-omission-inventory.ts';
 import { reportInterchangeMixOmissions } from './interchange-mix-omissions.ts';
 import { createInterchangeVisibility, silentInterchangeTrackEnds } from './interchange-track-visibility.ts';
-import { interchangeSourceInPoint } from './interchange-source-in-point.ts';
+import { interchangeSourceInTime } from './interchange-source-in-point.ts';
 import { createSerialLaneAllocator } from './interchange-serial-lane-index.ts';
 import { portableFileStem } from './portable-file-stem.ts';
 import { readMidiClip, readMidiTrack } from './midi-model.ts';
 import { OmfObjectWriter, omfWaveSummary } from './omf-object-writer.ts';
 import { resolveSequenceTimingView } from './sequence-timing-model.ts';
+import { divideRationals, roundRational } from './timeline-time.ts';
 
 type Data = Readonly<Record<string, unknown>>;
+interface SourceMob {
+	readonly id: number;
+	readonly fileMob: number;
+	readonly kind: number;
+	readonly rate: number;
+	readonly frameCount: number;
+	readonly name: string;
+	readonly shiftedMasters: Map<number, number>;
+}
 export interface OmfExportRequest {
 	readonly project: Data;
 	readonly sequenceId?: string;
@@ -43,14 +53,20 @@ export function createOmfExport(request: OmfExportRequest): OmfExportResult {
 	writer.int(composition, 'CMOB:UsageCode', 0, 'UInt32');
 	const sources = new Map(records(project.sources).map((source) => [String(source.id), source]));
 	const clips = new Map(records(project.clips).map((clip) => [String(clip.id), clip]));
-	const sourceMobs = new Map<string, { id: number; kind: number; rate: number }>();
+	const sourceMobs = new Map<string, SourceMob>();
 	const tracks = records(project.tracks), visibility = createInterchangeVisibility(tracks, project);
 	const silentEnds = silentInterchangeTrackEnds(tracks, clips, visibility);
 	let embeddedSize = 0;
 	function report(code: string, message: string, disposition: 'omitted' | 'converted' | 'missing' | 'preserved', scope: Data = {}, data: Data = {}): void {
 		addDeliveryReportItem(draft, { code: `omf.${code}`, message, disposition, severity: disposition === 'preserved' ? 'info' : 'warning', scope, data });
 	}
-	function sourceMob(sourceId: string): { id: number; kind: number; rate: number } | null {
+	function masterMob(fileMob: number, kind: number, rate: number, frameCount: number, name: string, start = 0): number {
+		const master = writer.mob('MMOB', name);
+		const cut = writer.sourceClip(kind, frameCount - start, fileMob, start);
+		writer.ref(master, 'MOBJ:Slots', [writer.slot(cut, rate, 1, name)], true);
+		return master;
+	}
+	function sourceMob(sourceId: string): SourceMob | null {
 		const known = sourceMobs.get(sourceId); if (known) return known;
 		const source = sources.get(sourceId);
 		if (!source) { report('media-missing', 'The source is unavailable; its clips are omitted.', 'missing', { kind: 'media', id: sourceId }); return null; }
@@ -80,8 +96,34 @@ export function createOmfExport(request: OmfExportRequest): OmfExportResult {
 			report('media-linked', 'Media is referenced by filename; relink the original WAV source in the receiving application.', 'converted', { kind: 'media', id: sourceId }, { name });
 		}
 		writer.ref(fileMob, 'MOBJ:Slots', [writer.slot(writer.sourceClip(kind, frameCount, 0), rate, 1, name)], true);
-		const master = writer.mob('MMOB', name); writer.ref(master, 'MOBJ:Slots', [writer.slot(writer.sourceClip(kind, frameCount, fileMob), rate, 1, name)], true);
-		mobs.push(master, fileMob); const result = { id: master, kind, rate }; sourceMobs.set(sourceId, result); return result;
+		const master = masterMob(fileMob, kind, rate, frameCount, name);
+		mobs.push(master, fileMob);
+		const result = { id: master, fileMob, kind, rate, frameCount, name, shiftedMasters: new Map<number, number>() };
+		sourceMobs.set(sourceId, result); return result;
+	}
+	function sourceLink(clip: Data, source: Data | undefined, media: SourceMob, duration: number): { mob: number; start: number } {
+		const { numerator: nativeStart, denominator: nativeRate } = interchangeSourceInTime(clip, source, sampleRate);
+		const compositionRate = BigInt(sampleRate), editStart = nativeStart * compositionRate;
+		if (editStart % nativeRate !== 0n) {
+			// A Master Mob's SourceClip uses its own edit rate. Move the part
+			// between common grid points into that native-rate link. Cuts
+			// with the same remainder share the link and the original WAV.
+			const step = divideRationals(media.rate, sampleRate);
+			const remainder = Number(nativeStart % BigInt(step.num));
+			const start = (nativeStart - BigInt(remainder)) / BigInt(step.num) * BigInt(step.den);
+			const withinMedia = editStart + BigInt(duration) * nativeRate <= BigInt(media.frameCount) * compositionRate;
+			if (withinMedia && start <= 0x7fff_ffffn) {
+				let mob = media.shiftedMasters.get(remainder);
+				if (mob === undefined) {
+					mob = masterMob(media.fileMob, media.kind, media.rate, media.frameCount, media.name, remainder);
+					media.shiftedMasters.set(remainder, mob);
+					mobs.push(mob);
+				}
+				return { mob, start: Number(start) };
+			}
+			report('source-offset-rounded', 'The source offset is rounded to the OMF composition edit-unit grid.', 'converted', { kind: 'clip', id: String(clip.id) });
+		}
+		return { mob: media.id, start: integer(roundRational(editStart, nativeRate, 'point'), 'source offset') };
 	}
 	for (const track of tracks) {
 		if (track.type !== 'audio') {
@@ -113,9 +155,7 @@ export function createOmfExport(request: OmfExportRequest): OmfExportResult {
 			const start = integer(clip.timelineStartFrame, 'clip start'), duration = integer(clip.durationFrames, 'clip duration', 1);
 			integer(start + duration, 'clip end');
 			const media = sourceMob(String(clip.sourceId)); if (!media) continue;
-			const source = sources.get(String(clip.sourceId)), sourceStart = interchangeSourceInPoint(clip, source, { num: sampleRate, den: 1 }, sampleRate);
-			integer(sourceStart, 'source offset');
-			if (Number(clip.sourceStartFrame ?? 0) * sampleRate % media.rate !== 0) report('source-offset-rounded', 'The source offset is rounded to the OMF composition edit-unit grid.', 'converted', { kind: 'clip', id: String(clip.id) });
+			const source = sources.get(String(clip.sourceId)), link = sourceLink(clip, source, media, duration);
 			let group = kinds.get(media.kind);
 			if (!group) { group = { allocate: createSerialLaneAllocator(), indices: [] }; kinds.set(media.kind, group); }
 			const localLane = group.allocate(start, start + duration);
@@ -124,7 +164,7 @@ export function createOmfExport(request: OmfExportRequest): OmfExportResult {
 			const lane = lanes[laneId]!;
 			overlapping ||= start < maximumEnd; maximumEnd = Math.max(maximumEnd, start + duration);
 			if (start > lane.end) lane.components.push(writer.component('FILL', lane.kind, start - lane.end));
-			const segment = writer.sourceClip(media.kind, duration, media.id, sourceStart); writer.text(segment, 'CPNT:Name', String(clip.title ?? source?.name ?? clip.id));
+			const segment = writer.sourceClip(media.kind, duration, link.mob, link.start); writer.text(segment, 'CPNT:Name', String(clip.title ?? source?.name ?? clip.id));
 			lane.components.push(segment); lane.end = start + duration;
 			if (interchangeClipTimeEffect(clip)) report('time-effect-omitted', 'Time effects are not represented; the cut references forward source audio at unity speed.', 'omitted', { kind: 'clip', id: String(clip.id) });
 			if (clip.mute === true || clip.gain !== undefined && clip.gain !== 1 || clip.fadeInFrames || clip.fadeOutFrames
