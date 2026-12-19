@@ -70,6 +70,57 @@ test.describe('Parametric EQ graph interactions', () => {
 		expect(errors).toEqual([]);
 	});
 
+	test('enters and leaves live single-band audition', async ({ page }) => {
+		test.setTimeout(60_000);
+		await page.addInitScript(() => {
+			window.__singleBandAuditionReplies = [];
+			const NativeNode = AudioWorkletNode;
+			window.AudioWorkletNode = class extends NativeNode {
+				constructor(...args) {
+					super(...args);
+					if (args[2]?.processorOptions?.effectId !== 'selection-preview-eq') return;
+					this.port.addEventListener('message', ({ data }) => {
+						if (data.status === 'audition' || data.type === 'error') {
+							window.__singleBandAuditionReplies.push(data.message ?? data.status);
+						}
+					});
+					this.port.start();
+				}
+			};
+		});
+		const editor = await bootEditor(page, '/embed/en/');
+		await importFiles(editor, [longTone]);
+		await chooseCommandAction(page, editor, 'Select', 'Select all');
+		const dialog = await openParametricEqSelectionEffect(page, editor);
+		const eq = dialog.locator('[data-parametric-eq]');
+		const bands = eq.locator('.audio-editor-parametric-eq__handle');
+		for (const remaining of [3, 2, 1]) {
+			await eq.getByRole('button', { name: 'Delete band', exact: true }).click();
+			await expect(bands).toHaveCount(remaining);
+		}
+		const selectedBand = eq.getByRole('region', { name: 'Selected band', exact: true });
+		const output = eq.locator('.audio-editor-parametric-eq__output input[type="number"]');
+		const curve = eq.locator('.audio-editor-parametric-eq__response');
+		await commitInput(output, '-3');
+		await expect(curve).toHaveAttribute('points', /^0\.00,198\.00 /u);
+		const flatCurve = await curve.getAttribute('points');
+		await commitInput(selectedBand.getByLabel('Gain (dB)', { exact: true }), '6');
+		await expect.poll(() => curve.getAttribute('points')).not.toBe(flatCurve);
+		const authoredCurve = await curve.getAttribute('points');
+		expect(authoredCurve).not.toBeNull();
+		await dialog.getByRole('button', { name: 'Preview', exact: true }).click();
+		await expect(dialog.getByRole('button', { name: 'Stop preview', exact: true })).toBeVisible();
+		const replies = () => page.evaluate(() => window.__singleBandAuditionReplies);
+
+		await selectedBand.getByRole('button', { name: 'Audition', exact: true }).click();
+		await expect.poll(replies).toEqual(['audition']);
+		await selectedBand.getByRole('button', { name: 'Stop audition', exact: true }).click();
+		await expect.poll(replies).toEqual(['audition', 'audition']);
+		await expect(output).toHaveValue('-3');
+		await expect(selectedBand.getByLabel('Gain (dB)', { exact: true })).toHaveValue('6');
+		await expect(curve).toHaveAttribute('points', authoredCurve);
+	});
+
 	test('edits bands through graph, keyboard, wheel, inspector, and reset controls', async ({ page }) => {
 		test.setTimeout(60_000);
 		const errors = collectClientErrors(page);

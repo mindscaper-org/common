@@ -16,9 +16,9 @@ export function designParametricEq(params, sampleRate, options = {}) {
 	const rate = normalizeSampleRate(sampleRate);
 	const packet = packParametricEqParams(params, options.effectId);
 	const auditionBandId = options.auditionBandId == null ? null : String(options.auditionBandId);
+	const bands = auditionBandId == null ? packet.bands : packet.bands.filter((band) => band.id === auditionBandId);
 	const sections = [];
-	for (const band of packet.bands) {
-		if (auditionBandId != null && band.id !== auditionBandId) continue;
+	for (const band of bands) {
 		const coefficients = auditionBandId == null
 			? designBandSections(band, rate)
 			: [designAuditionSection(band, rate)];
@@ -48,6 +48,8 @@ export function designParametricEq(params, sampleRate, options = {}) {
 		sections,
 		outputGain: auditionBandId == null ? 10 ** (packet.outputGainDb / 20) : 1,
 		outputGainDb: auditionBandId == null ? packet.outputGainDb : 0,
-		topologyKey: sections.map((section) => `${section.bandId}:${section.bandType}:${section.sectionIndex}`).join('|'),
+		// Native smoothing requires the same band roles and slopes. Audition
+		// changes the native role even when the displayed section count matches.
+		topologyKey: JSON.stringify([auditionBandId, bands.map(({ id, type, slopeDbPerOctave }) => [id, type, slopeDbPerOctave])]),
 	};
 }
