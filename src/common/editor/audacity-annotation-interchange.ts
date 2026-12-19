@@ -9,6 +9,7 @@ import { secondsToSampleFrame, type HoldTempoMap } from './timeline-time.ts';
 import { audacityXmlAttribute, audacityXmlChildren } from './audacity-binary-xml.js';
 import { addAup4CompatibilityItem } from './aup4-profile.js';
 import { aup4GroupId } from './aup4-group-id.ts';
+import { createLabelTrack } from './project-media-factory.ts';
 import { withTimelineMarkerGroup } from './timeline-marker-groups.ts';
 
 const INVALID_ANNOTATION_NAME_TEXT = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
@@ -50,6 +51,10 @@ export function readAup4AnnotationTracks(
 	root: unknown,
 	compatibilityReport: Record<string, unknown>,
 	opaqueNode: (node: unknown) => unknown,
+	context: Readonly<{
+		idFactory: (prefix: string) => string;
+		retainEmptyTrack: (node: unknown, track: ReturnType<typeof createLabelTrack>, selected: boolean) => void;
+	}>,
 ): readonly AudacityAnnotationTrackInput[] {
 	if (typeof opaqueNode !== 'function') throw new TypeError('AUP4 annotation import requires an opaque-node adapter.');
 	return xmlChildren(root, 'labeltrack').map((labelNode, index) => {
@@ -67,12 +72,10 @@ export function readAup4AnnotationTracks(
 		const omitted = labels.filter(label => label.endSeconds < 0 || label.startSeconds < 0 && label.endSeconds === 0).length;
 		const trimmed = labels.filter(label => label.startSeconds < 0 && label.endSeconds > 0).length;
 		const retained = labels.length - omitted;
-		if (retained || !labels.length) addAup4CompatibilityItem(compatibilityReport, {
-			code: retained
-				? 'AUDACITY_LABEL_TRACK_CONVERTED_TO_TIMELINE_ANNOTATIONS'
-				: 'AUDACITY_EMPTY_LABEL_TRACK_OMITTED',
-			severity: retained ? 'info' : 'warning',
-			disposition: retained ? 'converted' : 'omitted',
+		if (retained) addAup4CompatibilityItem(compatibilityReport, {
+			code: 'AUDACITY_LABEL_TRACK_CONVERTED_TO_TIMELINE_ANNOTATIONS',
+			severity: 'info',
+			disposition: 'converted',
 			scope: { kind: 'label-track', trackIndex: index },
 			data: { labelCount: retained, sharedBatchIdentity: labels.length > 1 },
 		});
@@ -81,12 +84,22 @@ export function readAup4AnnotationTracks(
 			addAup4CompatibilityItem(compatibilityReport, { code, severity: 'warning', disposition,
 				scope: { kind: 'label-track', trackIndex: index }, data: { labelCount: count } });
 		}
-		return {
+		const track = {
 			name: String(xmlAttribute(labelNode, 'name', `Labels ${String(index + 1)}`)),
 			selected: Boolean(xmlAttribute(labelNode, 'isSelected', false)),
 			labels,
 			opaqueExtensions: { aup4LabelTrack: opaqueNode(labelNode) },
 		};
+		if (!labels.length) {
+			const height = Number(xmlAttribute(labelNode, 'height', 96));
+			context.retainEmptyTrack(labelNode, createLabelTrack({
+				id: context.idFactory('track'), name: track.name,
+				height: Number.isFinite(height) && height > 0 ? Math.max(40, Math.round(height)) : 96,
+				collapsed: Boolean(xmlAttribute(labelNode, 'minimized', height === 40)),
+				labels: [], opaqueExtensions: track.opaqueExtensions,
+			}), track.selected);
+		}
+		return track;
 	});
 }
 

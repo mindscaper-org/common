@@ -127,7 +127,6 @@ export async function decodeAudacityProjectTree(root, loadBlock, options = {}) {
 	const reusedSources = new Map();
 	const selectedTrackIds = [];
 	const selectedClipIds = [];
-	const annotationTracks = readAup4AnnotationTracks(root, compatibilityReport, opaqueNode);
 	const waveTracks = audacityXmlChildren(root, 'wavetrack');
 	const trackIdByRootNode = new Map();
 
@@ -331,6 +330,14 @@ export async function decodeAudacityProjectTree(root, loadBlock, options = {}) {
 		for (const node of group) trackIdByRootNode.set(node, track.id);
 	}
 
+	const annotationTracks = readAup4AnnotationTracks(root, compatibilityReport, opaqueNode, {
+		idFactory,
+		retainEmptyTrack(node, track, selected) {
+			tracks.push(track);
+			trackIdByRootNode.set(node, track.id);
+			if (selected) selectedTrackIds.push(track.id);
+		},
+	});
 	const orderedTrackIds = [];
 	for (const entry of root.content || []) {
 		const trackId = entry.kind === 'node' ? trackIdByRootNode.get(entry.node) : null;
