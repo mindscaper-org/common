@@ -7,6 +7,7 @@ import { decodeAudacityProjectTree } from '../src/common/editor/aup4-conversion.
 import { initializeAup4Database, prepareAup4PortableExport, readAup4SampleBlock } from '../src/common/editor/aup4-database.js';
 import { createAup4ExportPlan } from '../src/common/editor/aup4-export.js';
 import { createAup4SnapshotWrites } from '../src/common/editor/aup4-worker-snapshot.js';
+import type { Aup4CompatibilityReport } from '../src/common/editor/controller/shared/app-helpers.ts';
 import { createEffect } from '../src/common/editor/effects.js';
 import { withMidiClipData, withMidiTrackData } from '../src/common/editor/midi-model.ts';
 import { projectForRuntimeConsumers } from '../src/common/editor/project-current-runtime.ts';
@@ -32,6 +33,13 @@ function programme(gain: number, mute: boolean, channels = 2) {
 	});
 }
 
+function exportPlan(project: ReturnType<typeof programme>): {
+	readonly project: Pick<ReturnType<typeof programme>, 'tracks'>;
+	readonly compatibilityReport: Aup4CompatibilityReport;
+} {
+	return createAup4ExportPlan(project);
+}
+
 async function reopenNative(project: ReturnType<typeof programme>, generation: 'aup3' | 'aup4') {
 	const database = new SQL.Database();
 	try {
@@ -48,6 +56,8 @@ async function reopenNative(project: ReturnType<typeof programme>, generation: '
 			snapshots.appendSource({ projectId: entry.projectId, snapshotId, source: { sourceId: source.id, channels: channels.slice(0, source.channelCount) } }, context);
 		}
 		const result = snapshots.finalize({ projectId: entry.projectId, snapshotId }, context);
+		const report: Aup4CompatibilityReport | null = result.compatibilityReport;
+		assert.ok(report);
 		const portable = new SQL.Database(database.export());
 		try {
 			const validation = generation === 'aup3' ? prepareAup3PortableExport(portable) : prepareAup4PortableExport(portable);
@@ -56,7 +66,7 @@ async function reopenNative(project: ReturnType<typeof programme>, generation: '
 				projectId: 'reopened', sourceGeneration: generation,
 			});
 			const converted = importSoundscaperAudacityProject(decoded.project);
-			return { project: converted, report: result.compatibilityReport,
+			return { project: converted, report,
 				pcm: new Map<string, readonly Float32Array[]>(decoded.sources.flatMap(source => source.channels ? [[source.sourceId, source.channels]] : [])) };
 		} finally { portable.close(); }
 	} finally { database.close(); }
@@ -154,12 +164,12 @@ test('master mute reaches every retained overlap lane while leaving independent 
 		tracks: [{ ...initial.tracks[0], clipIds: ['clip-a', 'overlap'] }, initial.tracks[1],
 			{ id: 'empty', clipIds: [], gain: 4, opaqueExtensions: { aup4EmptyTrackGain: 12 } }],
 	});
-	const plan = createAup4ExportPlan(project);
-	const lanes = plan.project.tracks.filter(track => track.clipIds.length);
+	const plan = exportPlan(project);
+	const lanes = plan.project.tracks.filter(track => track.type === 'audio' && track.clipIds.length);
 	assert.equal(lanes.length, 3);
 	assert.ok(lanes.every(track => track.mute && !track.solo));
 	assert.deepEqual(lanes.map(track => track.gain), [.5, .5, .75]);
-	assert.ok(plan.project.tracks.some(track => track.id === 'empty' && track.gain === 4 && !track.mute && track.opaqueExtensions.aup4EmptyTrackGain === 12));
+	assert.ok(plan.project.tracks.some(track => track.id === 'empty' && track.gain === 4 && !track.mute && track.opaqueExtensions?.aup4EmptyTrackGain === 12));
 	assert.ok(plan.compatibilityReport.items.some(item => item.code === 'MASTER_MUTE_CONVERTED'));
 });
 
@@ -187,26 +197,26 @@ test('master conversion keeps its omissions when routing, pan, processing, autom
 		createSoundscaperProject({ ...direct, clips: [midiClip, direct.clips[1]] }),
 	];
 	for (const project of restricted) {
-		const { project: copy, compatibilityReport } = createAup4ExportPlan(project);
+		const { project: copy, compatibilityReport } = exportPlan(project);
 		assert.equal(copy.tracks[0]?.gain, .5);
 		assert.equal(copy.tracks[0]?.mute, false);
 		for (const code of ['MASTER_GAIN_OMITTED', 'MASTER_MUTE_OMITTED']) assert.ok(compatibilityReport.items.some(item => item.code === code));
 	}
 	const beyondNative = createSoundscaperProject({ ...masterWith({ gain: 2, mute: false }), tracks: [{ ...direct.tracks[0], gain: 3 }, direct.tracks[1]] });
-	const gainLimited = createAup4ExportPlan(beyondNative);
+	const gainLimited = exportPlan(beyondNative);
 	assert.equal(gainLimited.project.tracks[0]?.gain, 3);
 	assert.ok(gainLimited.compatibilityReport.items.some(item => item.code === 'MASTER_GAIN_OMITTED'));
-	const solo = createAup4ExportPlan(trackWith({ solo: true }));
+	const solo = exportPlan(trackWith({ solo: true }));
 	assert.equal(solo.project.tracks[0]?.solo, true);
 	assert.equal(solo.project.tracks[0]?.mute, false);
 	assert.ok(solo.compatibilityReport.items.some(item => item.code === 'MASTER_GAIN_OMITTED'));
 	assert.ok(solo.compatibilityReport.items.some(item => item.code === 'MASTER_MUTE_OMITTED'));
-	const mono = createAup4ExportPlan(programme(.5, true, 1));
+	const mono = exportPlan(programme(.5, true, 1));
 	assert.equal(mono.project.tracks[0]?.gain, .5);
 	assert.equal(mono.project.tracks[0]?.mute, true);
 	assert.ok(mono.compatibilityReport.items.some(item => item.code === 'MASTER_GAIN_OMITTED'));
 	assert.ok(mono.compatibilityReport.items.some(item => item.code === 'MASTER_MUTE_CONVERTED'));
-	const atLimit = createAup4ExportPlan(createSoundscaperProject({ ...beyondNative, tracks: [{ ...direct.tracks[0], gain: 2 }, direct.tracks[1]] }));
+	const atLimit = exportPlan(createSoundscaperProject({ ...beyondNative, tracks: [{ ...direct.tracks[0], gain: 2 }, direct.tracks[1]] }));
 	assert.equal(atLimit.project.tracks[0]?.gain, 4);
 	assert.ok(atLimit.compatibilityReport.items.some(item => item.code === 'MASTER_GAIN_CONVERTED'));
 });
