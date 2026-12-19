@@ -21,7 +21,7 @@ export async function processParametricEqChannelsWasm(channels, sampleRate, para
 		sampleRate,
 		channelCount: channels.length,
 	});
-	runtime.configure(params, { mode: 'immediate', effectId: options.effectId });
+	runtime.configure(params, { mode: 'immediate', effectId: options.effectId, auditionBandId: options.auditionBandId });
 	const output = channels.map(() => new Float32Array(frames));
 	for (let offset = 0; offset < frames; offset += PARAMETRIC_EQ_WASM_MAXIMUM_BLOCK_SIZE) {
 		const length = Math.min(PARAMETRIC_EQ_WASM_MAXIMUM_BLOCK_SIZE, frames - offset);

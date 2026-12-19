@@ -77,13 +77,25 @@ export async function applyAudioSelectionEffectAsync(type, channels, sampleRate,
 		return applySelectionEffectSpectralContext(channels, output, sampleRate, context);
 	}
 	if (type !== 'eq') return applyAudacityEffectAsync(type, channels, sampleRate, params, context);
+	return renderParametricEq(channels, sampleRate, params, context);
+}
+
+/** An isolated listening render, with no authored parameter or spectral write. */
+export function auditionSelectionParametricEq(channels, sampleRate, params, auditionBandId, { wasmModule, beforeChannels }) {
+	if (typeof auditionBandId !== 'string' || !auditionBandId) {
+		throw new TypeError('A parametric EQ audition band ID must be a non-empty string or null.');
+	}
+	return renderParametricEq(channels, sampleRate, params, { wasmModule, beforeChannels }, auditionBandId);
+}
+
+async function renderParametricEq(channels, sampleRate, params, context, auditionBandId) {
 	const input = assertAudacityEffectOutput(channels);
-	const normalized = normalizeAudioSelectionEffectParams(type, params);
+	const normalized = normalizeAudioSelectionEffectParams('eq', params);
 	const contextual = prependContextChannels(input, context.beforeChannels);
 	const configuration = selectionParametricEqConfiguration(sampleRate, normalized);
 	const contextualOutput = assertAudacityEffectOutput(await processParametricEqChannelsWasm(
 		contextual.channels, configuration.sampleRate, configuration.params,
-		{ wasmModule: context.wasmModule, effectId: context.effectId },
+		{ wasmModule: context.wasmModule, effectId: context.effectId, auditionBandId },
 	));
 	if (contextualOutput.length !== input.length
 		|| contextualOutput.some((channel) => channel.length !== contextual.channels[0].length)) {

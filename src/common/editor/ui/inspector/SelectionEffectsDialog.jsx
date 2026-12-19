@@ -220,6 +220,8 @@ export function SelectionEffectsDialog({ isOpen, controller, snapshot, copy, fil
 	const selectionEffectDefaults = selectionType === 'multi-tap-delay'
 		? { ...audioSelectionEffectDefaults(selectionType), pitchMode: 'pitch-shift', duration: 'keep' }
 		: audioSelectionEffectDefaults(selectionType);
+	const bufferedAuditionBandId = snapshot.effects?.bufferedParametricEqAuditionBandId;
+	const audition = controller.actions.effects.auditionSelectionParametricEq;
 
 	const cancel = () => {
 		activeOperation.current = null;
@@ -354,8 +356,12 @@ export function SelectionEffectsDialog({ isOpen, controller, snapshot, copy, fil
 						? controller.actions.effects.readSelectionParametricEqSpectrum
 						: undefined}
 					onParametricEqAudition={selectionType === 'eq' && snapshot.effects?.canAuditionParametricEqPreview
-						? controller.actions.effects.auditionSelectionParametricEq
+						? bufferedAuditionBandId === undefined ? audition : (bandId) => {
+							void run(() => audition(bandId));
+							return false;
+						}
 						: undefined}
+					bufferedParametricEqAuditionBandId={bufferedAuditionBandId}
 					onChange={(changes) => changes.params && updateSelectionParams(changes.params)}
 					onParameterDraft={selectionType === 'audacity-amplify' ? (name) => {
 						if (name !== 'gainDb' || blocked || liveProjectIdentity() !== projectIdentity) return;

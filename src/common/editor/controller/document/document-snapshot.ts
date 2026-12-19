@@ -416,6 +416,7 @@ export function createEditorDocumentSnapshot<Project extends SnapshotProject>(
 			lastSelectionType: lastSelectionEffectType(state.lastAudacityEffect),
 			previewing: Boolean(state.audacityPreviewSource),
 			canAuditionParametricEqPreview: typeof (state.audacityPreviewSource as { readonly audition?: unknown } | null)?.audition === 'function',
+			bufferedParametricEqAuditionBandId: (state.audacityPreviewSource as { readonly bufferedAuditionBandId?: string | null } | null)?.bufferedAuditionBandId,
 			presets: publishStableValue(runtime.getEffectPresets(), PUBLISHED_LIBRARIES),
 		}),
 		macros: Object.freeze({

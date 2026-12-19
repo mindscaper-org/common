@@ -1,5 +1,5 @@
 import { captureAudacityNoiseProfile } from './audacity-effects/index.js';
-import { applyAudioSelectionEffectAsync } from './selection-effects.js';
+import { applyAudioSelectionEffectAsync, auditionSelectionParametricEq } from './selection-effects.js';
 import {
 	asFloat32Array,
 	normalizeSelectionEffectWorkerContext,
@@ -33,7 +33,9 @@ globalThis.onmessage = async ({ data }) => {
 		context.onMatchEqAnalysis = (analysis) => { matchEqAnalysis = analysis; };
 		context.onProgress = (progress) => globalThis.postMessage({ type: 'progress', requestId: data.requestId, ratio: progress });
 		if (data.wasmModule instanceof WebAssembly.Module) context.wasmModule = data.wasmModule;
-		const output = data.operation === 'apply-chain'
+		const output = data.operation === 'audition-eq'
+			? await auditionSelectionParametricEq(channels, data.sampleRate, data.params, data.auditionBandId, context)
+			: data.operation === 'apply-chain'
 			? await runSelectionEffectChain(data.steps, channels, data.sampleRate, applyAudioSelectionEffectAsync, context.onProgress, undefined,
 				(completed) => globalThis.postMessage({ type: 'chain-step', requestId: data.requestId, completed }))
 			: await applyAudioSelectionEffectAsync(

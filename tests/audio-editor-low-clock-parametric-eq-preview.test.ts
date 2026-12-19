@@ -174,7 +174,7 @@ for (const { nativeRate, reason } of activeFallbacks) test(`active selection EQ 
 		assert.equal(initial.sampleRate, expectedRate);
 		assert.equal(initial.duration, 2);
 		assert.equal(controller.getSnapshot().effects.previewing, true);
-		assert.equal(controller.actions.effects.auditionSelectionParametricEq(filter.id), false);
+		assert.equal(controller.getSnapshot().effects.canAuditionParametricEqPreview, true);
 		assert.equal(controller.actions.effects.readSelectionParametricEqSpectrum('output', new Float32Array(2048)), null);
 		controller.actions.effects.setSelectionParams(params);
 		assert.equal(controller.getSnapshot().effects.previewing, true, 'unchanged settings retain the playing buffer');

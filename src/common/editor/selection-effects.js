@@ -104,6 +104,11 @@ export async function applyAudioSelectionEffectAsync(type, channels, sampleRate,
 	return implementation.applyAudioSelectionEffectAsync(type, channels, sampleRate, params, context);
 }
 
+export async function auditionSelectionParametricEq(channels, sampleRate, params, bandId, context) {
+	const implementation = await import('./selection-effects-runtime.js');
+	return implementation.auditionSelectionParametricEq(channels, sampleRate, params, bandId, context);
+}
+
 function positiveInteger(value, name, maximum = Number.MAX_SAFE_INTEGER) {
 	const number = Number(value);
 	if (!Number.isSafeInteger(number) || number <= 0 || number > maximum) {

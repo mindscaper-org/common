@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { createLocalizedError } from '../../../../i18n/presentation-message.ts';
-import { prepareSelectionWorkerPayload } from './selection-worker-payload.ts';
+import { prepareSelectionWorkerPayload, renderInProcessEqAudition } from './selection-worker-payload.ts';
 import { WorkerRequestCancelledError, WorkerRequestTimeoutError } from '../../../worker-protocol.ts';
 import { loadDeferredSpectralEditAdmission } from './deferred-spectral-edit-admission.ts';
 import type { EditorProjectToken } from '../../shared/lifecycle.ts';
@@ -38,7 +38,8 @@ export interface SelectionEffectWorkerContext extends Readonly<Record<string, un
 }
 
 export interface SelectionEffectWorkerRequest extends Readonly<Record<string, unknown>> {
-	readonly operation: 'apply' | 'capture-noise-profile' | 'apply-chain' | 'analyze-phase-correction';
+	readonly operation: 'apply' | 'capture-noise-profile' | 'apply-chain' | 'analyze-phase-correction' | 'audition-eq';
+	readonly auditionBandId?: string;
 	readonly steps?: readonly SelectionEffectChainStep[];
 	readonly effectType?: string;
 	readonly channels: Float32Array[];
@@ -138,7 +139,7 @@ export function createSelectionEffectWorkerService(runtime: SelectionEffectWorke
 	): Promise<SelectionEffectWorkerResult> {
 		const projectToken = runtime.captureProject();
 		throwIfAborted(options.signal);
-		const request = payload.effectType === 'eq' && !payload.wasmModule
+		const request = (payload.effectType === 'eq' || payload.operation === 'audition-eq') && !payload.wasmModule
 			? { ...payload, wasmModule: await runtime.loadParametricEqWasmModule() }
 			: payload;
 		runtime.assertProject(projectToken);
@@ -199,7 +200,9 @@ export function createSelectionEffectWorkerService(runtime: SelectionEffectWorke
 			}
 			let phaseCorrectionAnalysis: PhaseCorrectionAnalysis | undefined;
 			let matchEqAnalysis: MatchEqAnalysis | undefined;
-			const channels = request.operation === 'apply-chain'
+			const channels = request.operation === 'audition-eq'
+				? await renderInProcessEqAudition(request, () => { runtime.assertProject(projectToken); throwIfAborted(options.signal); })
+				: request.operation === 'apply-chain'
 				? await (await import('../../../selection-effect-chain.ts')).runSelectionEffectChain(request.steps ?? [], request.channels,
 					request.sampleRate, runtime.applySelectionEffect, options.onProgress ?? runtime.onProgress,
 					() => { runtime.assertProject(projectToken); throwIfAborted(options.signal); })

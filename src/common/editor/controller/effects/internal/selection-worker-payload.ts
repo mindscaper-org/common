@@ -19,3 +19,10 @@ export function prepareSelectionWorkerPayload(request: SelectionEffectWorkerRequ
 	transfer.push(...buffers);
 	return { ...message, channels: request.channels };
 }
+
+export async function renderInProcessEqAudition(request: SelectionEffectWorkerRequest, checkCurrent: () => void): Promise<Float32Array[]> {
+	const { auditionSelectionParametricEq } = await import('../../../selection-effects.js');
+	checkCurrent();
+	return auditionSelectionParametricEq(request.channels, request.sampleRate, request.params, request.auditionBandId,
+		{ wasmModule: request.wasmModule, beforeChannels: request.context?.beforeChannels });
+}

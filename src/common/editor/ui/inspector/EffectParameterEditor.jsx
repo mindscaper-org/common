@@ -63,6 +63,7 @@ export default function EffectParameterEditor({
 	onParametricEqCommit,
 	onParametricEqCancel,
 	onParametricEqAudition,
+	bufferedParametricEqAuditionBandId = undefined,
 	readParametricEqSpectrum,
 	readDynamicsAnalysis = /** @type {null | (() => object | null)} */ (null),
 	automationRuntime,
@@ -169,6 +170,7 @@ export default function EffectParameterEditor({
 						onCommit={(params) => onParametricEqCommit ? onParametricEqCommit(params) : update({ params })}
 						onCancel={onParametricEqCancel}
 							onAudition={onParametricEqAudition}
+							bufferedAuditionBandId={bufferedParametricEqAuditionBandId}
 							readSpectrum={readParametricEqSpectrum}
 							parameterAutomation={automationStrip ? {
 								captureAvailable: (parameterId, elementId) => {

@@ -42,6 +42,7 @@ export function ParametricEqEditor({
 	onCommit,
 	onCancel,
 	onAudition,
+	bufferedAuditionBandId = undefined,
 	readSpectrum,
 	parameterAutomation,
 }) {
@@ -52,7 +53,7 @@ export function ParametricEqEditor({
 	const [draft, setDraft] = useState(normalized);
 	const [selectedId, setSelectedId] = useState(normalized.bands[0]?.id || null);
 	const [activeAudition, setAuditionedId] = useState(null);
-	const auditionedId = onAudition ? activeAudition : null;
+	const auditionedId = onAudition ? (bufferedAuditionBandId === undefined ? activeAudition : bufferedAuditionBandId) : null;
 	const [showInput, setShowInput] = useState(true);
 	const [showOutput, setShowOutput] = useState(true);
 	const [response, setResponse] = useState(null);
@@ -69,7 +70,7 @@ export function ParametricEqEditor({
 	const { inputCanvasRef, outputCanvasRef } = useParametricEqSpectrum({
 		readSpectrum, sampleRate, showInput, showOutput,
 	});
-	auditionCallbackRef.current = onAudition;
+	auditionCallbackRef.current = bufferedAuditionBandId === undefined ? onAudition : undefined;
 	cancelCallbackRef.current = onCancel;
 	useEffect(() => {
 		if (!onAudition) setAuditionedId(null);
