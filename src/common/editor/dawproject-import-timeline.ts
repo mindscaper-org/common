@@ -101,7 +101,6 @@ export interface DawprojectAutomationEvent {
 
 export interface DawprojectFlattenedOmissions {
 	readonly loopedClips: number;
-	readonly notes: number;
 	readonly video: number;
 	readonly clipAutomation: number;
 	readonly unresolvedReferences: number;
@@ -134,7 +133,6 @@ interface WalkState {
 	readonly audio: DawprojectAudioEvent[];
 	readonly markers: DawprojectMarkerEvent[];
 	readonly automation: DawprojectAutomationEvent[];
-	notes: number;
 	video: number;
 	clipAutomation: number;
 	unresolvedReferences: number;
@@ -150,7 +148,7 @@ export function flattenDawprojectArrangement(
 ): DawprojectFlattenedArrangement {
 	const state: WalkState = {
 		audio: [], midi: [], markers: [], automation: [],
-		notes: 0, video: 0, clipAutomation: 0, unresolvedReferences: 0, unsupportedContent: 0, loopedClips: 0,
+		video: 0, clipAutomation: 0, unresolvedReferences: 0, unsupportedContent: 0, loopedClips: 0,
 	};
 	const arrangement = document.arrangement;
 	if (arrangement?.lanes) visitTimeline(arrangement.lanes, rootScope('beats'), null, state, document, resolver);
@@ -164,7 +162,6 @@ export function flattenDawprojectArrangement(
 		automation: Object.freeze(state.automation),
 		omitted: Object.freeze({
 			loopedClips: state.loopedClips,
-			notes: state.notes,
 			video: state.video,
 			clipAutomation: state.clipAutomation,
 			unresolvedReferences: state.unresolvedReferences,

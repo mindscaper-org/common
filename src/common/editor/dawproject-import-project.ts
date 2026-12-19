@@ -407,7 +407,6 @@ function reportOmissions(
 		message: 'Some loop periods could not be reproduced as a native loop; only the first pass up to the authored loop end is retained.',
 	});
 	const items: [string, number, string][] = [
-		['dawproject.notes-omitted', omitted.notes, 'Note events have no instrument to play here and are not imported.'],
 		['dawproject.video-omitted', omitted.video, 'Video clips are not imported by the audio project importer.'],
 		['dawproject.clip-automation-omitted', omitted.clipAutomation, 'Automation inside clips has no clip-local envelope to become.'],
 		['dawproject.clip-references-unresolved', omitted.unresolvedReferences, 'Alias clips whose referenced timeline is missing or circular are not imported.'],
