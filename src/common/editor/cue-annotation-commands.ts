@@ -13,10 +13,11 @@ export function prepareCueAnnotations(
 	createId: (prefix: string) => string,
 ): Readonly<{ commands: readonly AudioEditorCommand[]; trackId?: string }> {
 	if (destination === 'labels') {
-		const trackId = createId('label-track');
-		return { trackId, commands: [createAddLabelTrackCommand({ id: trackId, name: trackName, labels: parsed.cues.map(cue => ({
+		const labels = parsed.cues.map(cue => ({
 			id: createId('label'), title: cue.title, startFrame: cue.positionFrame, endFrame: cue.positionFrame, color: 'auto',
-		})) })] };
+		}));
+		const trackId = createId('label-track');
+		return { trackId, commands: [createAddLabelTrackCommand({ id: trackId, name: trackName, labels })] };
 	}
 	if (!project.primarySequenceId || !Array.isArray(project.timelineAnnotations)) {
 		throw new Error('This project does not support timeline markers.');
