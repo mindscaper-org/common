@@ -13,8 +13,10 @@ activation removes newly staged sources.
 
 The reader accepts the observed Lite, PRO and Narrator XML session structure,
 including default and prefixed element namespaces. `AudioPool/File` IDs bind
-`Tracks/Track/Region` references. Pool and file paths must be bounded relative
-paths; `Location` and `MetaData/OriginalPath` never grant filesystem authority.
+`Tracks/Track/Region` references. An empty or omitted file `Path` uses the
+validated file `Name` in the audio pool. Session media lookup stays within
+bounded relative paths and existing desktop grants. `Location` and
+`MetaData/OriginalPath` remain advisory.
 Seconds, minutes:seconds and hours:minutes:seconds are parsed as exact decimal
 rationals, with omitted zero attributes defaulting to zero. Stored positions
 round once to the project sample grid. `Session/Time` is not used as an edit

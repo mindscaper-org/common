@@ -40,9 +40,8 @@ export function parseHindenburgDocument(text: string): TimelineInterchangeDocume
 		const id = hindenburgRequired(file, 'Id');
 		if (media.has(id)) throw new SyntaxError('Duplicate Hindenburg source ID.');
 		const name = hindenburgRequired(file, 'Name');
-		hindenburgMediaPath(name);
-		const relative = hindenburgMediaPath(file.attributes.Path ?? name);
-		if (!relative) throw new SyntaxError('Hindenburg media path must not be empty.');
+		const namePath = hindenburgMediaPath(name);
+		const relative = file.attributes.Path ? hindenburgMediaPath(file.attributes.Path) : namePath;
 		const path = hindenburgMediaPath([poolPath, relative].filter(Boolean).join('/'));
 		const channelCount = Number(file.attributes.Channels);
 		media.set(id, { id, name, path, kind: 'audio',

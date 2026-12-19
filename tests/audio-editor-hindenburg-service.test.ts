@@ -64,8 +64,11 @@ test('NHSX absent or ambiguous companions retain offline cuts for relinking', as
 	}
 });
 
-test('NHSX desktop relative media lookup uses and retires the selected session capability', async () => {
-	const file = session(), sessionReadId = 'a'.repeat(64), calls: string[] = [];
+for (const path of ['omitted', 'empty', 'declared'] as const) test(`NHSX desktop lookup resolves media with a path that is ${path} using the selected session capability`, async () => {
+	const attribute = path === 'omitted' ? '' : path === 'empty' ? ' Path=""' : ' Path="recordings/voice.wav"';
+	const xml = hindenburgSession().replace('Name="voice.wav"', `Name="voice.wav"${attribute}`);
+	const file = new File([xml], 'Podcast.NHSX', { type: 'application/xml' });
+	const sessionReadId = 'a'.repeat(64), calls: string[] = [];
 	registerDesktopReadCapability(file, sessionReadId);
 	const fixture = createFixture({ createStableId: ids() });
 	fixture.runtime.fileService.resolveSesxMedia = async request => {
@@ -76,7 +79,8 @@ test('NHSX desktop relative media lookup uses and retires the selected session c
 	fixture.runtime.fileService.withReadDescriptors = async () => { assert.fail('missing media must not be read'); };
 	fixture.runtime.fileService.releaseSesxSession = async id => { calls.push(id); return true; };
 	await createNativeProjectService(fixture.runtime).openInterchange(file);
-	assert.deepEqual(calls, ['Podcast Files/voice.wav', sessionReadId]);
+	const expectedPath = path === 'declared' ? 'Podcast Files/recordings/voice.wav' : 'Podcast Files/voice.wav';
+	assert.deepEqual(calls, [expectedPath, sessionReadId]);
 });
 
 test('NHSX descriptor read failures retire session grants and oversized XML is rejected before reading', async () => {
