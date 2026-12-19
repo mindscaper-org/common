@@ -100,7 +100,7 @@ export function createCrossProductHandoffReportSidecar(
 	return createCrossProductHandoffReportSidecarFromBinding({
 		entryId,
 		archiveByteLength: archive.byteLength,
-		archiveSha256: digest(archive),
+		archiveSha256: crossProductHandoffArchiveDigest(archive),
 		report: options?.report,
 	});
 }
@@ -137,7 +137,7 @@ export function admitCrossProductHandoffReportSidecar(
 	if (admitted.archiveByteLength !== archive.byteLength) {
 		throw new TypeError('The conversion report sidecar archive byte length does not match its payload.');
 	}
-	if (admitted.archiveSha256 !== digest(archive)) {
+	if (admitted.archiveSha256 !== crossProductHandoffArchiveDigest(archive)) {
 		throw new TypeError('The conversion report sidecar archive digest does not match its payload.');
 	}
 	return admitted;
@@ -148,18 +148,7 @@ export function decodeCrossProductHandoffReportSidecar(
 	bytes: Uint8Array,
 	binding: CrossProductHandoffReportArchiveBinding,
 ): Readonly<CrossProductHandoffReportSidecarV1> {
-	if (!(bytes instanceof Uint8Array) || bytes.byteLength > CROSS_PRODUCT_HANDOFF_REPORT_SIDECAR_MAX_BYTES) {
-		throw new RangeError(
-			`A conversion report sidecar must be at most ${CROSS_PRODUCT_HANDOFF_REPORT_SIDECAR_MAX_BYTES} bytes.`,
-		);
-	}
-	let decoded: unknown;
-	try {
-		decoded = JSON.parse(TEXT_DECODER.decode(bytes));
-	} catch (error) {
-		throw new SyntaxError('The conversion report sidecar is not bounded UTF-8 JSON.', { cause: error });
-	}
-	return admitCrossProductHandoffReportSidecar(decoded, binding);
+	return admitCrossProductHandoffReportSidecar(decodeSidecarBytes(bytes), binding);
 }
 
 /** Manual fallback has no trusted entry id until this closed sidecar is read. */
@@ -167,22 +156,30 @@ export function decodeCrossProductHandoffReportSidecarFile(
 	bytes: Uint8Array,
 	archive: Uint8Array,
 ): Readonly<CrossProductHandoffReportSidecarV1> {
+	const shaped = admitSidecarShape(decodeSidecarBytes(bytes));
+	return admitCrossProductHandoffReportSidecar(shaped, { entryId: shaped.entryId, archive });
+}
+
+/** Read the claimed archive identity for local file matching, without publishing any report. */
+export function readCrossProductHandoffReportSidecarArchiveIdentity(bytes: Uint8Array): Readonly<{
+	archiveByteLength: number;
+	archiveSha256: string;
+}> {
+	const { archiveByteLength, archiveSha256 } = admitSidecarShape(decodeSidecarBytes(bytes));
+	return { archiveByteLength, archiveSha256 };
+}
+
+function decodeSidecarBytes(bytes: Uint8Array): unknown {
 	if (!(bytes instanceof Uint8Array) || bytes.byteLength > CROSS_PRODUCT_HANDOFF_REPORT_SIDECAR_MAX_BYTES) {
 		throw new RangeError(
 			`A conversion report sidecar must be at most ${CROSS_PRODUCT_HANDOFF_REPORT_SIDECAR_MAX_BYTES} bytes.`,
 		);
 	}
-	let decoded: unknown;
 	try {
-		decoded = JSON.parse(TEXT_DECODER.decode(bytes));
+		return JSON.parse(TEXT_DECODER.decode(bytes));
 	} catch (error) {
 		throw new SyntaxError('The conversion report sidecar is not bounded UTF-8 JSON.', { cause: error });
 	}
-	const shaped = admitSidecarShape(decoded);
-	return admitCrossProductHandoffReportSidecar(shaped, {
-		entryId: shaped.entryId,
-		archive,
-	});
 }
 
 /** Stable JSON bytes used unchanged by download fallback. */
@@ -424,7 +421,7 @@ function archiveBytes(value: unknown): Uint8Array {
 	return value;
 }
 
-function digest(bytes: Uint8Array): string { return bytesToHex(sha256(bytes)); }
+export function crossProductHandoffArchiveDigest(bytes: Uint8Array): string { return bytesToHex(sha256(bytes)); }
 
 function admittedHash(value: unknown, label: string): string {
 	if (typeof value !== 'string' || !HASH_PATTERN.test(value)) {

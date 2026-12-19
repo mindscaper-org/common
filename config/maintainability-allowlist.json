@@ -168,7 +168,7 @@
 		"tests/offline-file-handler-launch.test.ts": 570,
 		"tests/offline-service-worker.test.js": 553,
 		"tests/project-transfer-bundle.test.ts": 598,
-		"tests/project-transfer-conversion-report-custody.test.ts": 598,
+		"tests/project-transfer-conversion-report-custody.test.ts": 557,
 		"tests/project-transfer-handshake.test.ts": 600,
 		"tests/soundscaper-soak-debug.test.js": 579,
 		"tests/staffpad-time-pitch.test.js": 583

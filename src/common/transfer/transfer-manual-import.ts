@@ -10,8 +10,10 @@
 import type * as Bundle from './project-transfer-bundle.ts';
 import {
 	archiveFileNameForCrossProductHandoffReportSidecar,
+	crossProductHandoffArchiveDigest,
 	CROSS_PRODUCT_HANDOFF_REPORT_SIDECAR_MAX_BYTES,
 	decodeCrossProductHandoffReportSidecarFile,
+	readCrossProductHandoffReportSidecarArchiveIdentity,
 } from './cross-product-handoff-report-sidecar.ts';
 import {
 	requireTransferRuntime,
@@ -27,6 +29,7 @@ const DEFAULT_MAXIMUM_ENTRY_BYTES = 512 * 1024 * 1024;
 const MAXIMUM_ADMITTED_ENTRY_BYTES = Number.MAX_SAFE_INTEGER;
 const PROJECT_FILE_NAME_PATTERN = /\.(?:sscape|fscape|liscape|scape)$/iu;
 const DUPLICATE_SIDECAR_NAME_PATTERN = /^(.*)\.conversion-report (\([1-9]\d*\))\.json$/iu;
+const DUPLICATE_ARCHIVE_NAME_PATTERN = / \([1-9]\d*\)(\.(?:sscape|fscape|liscape|scape))$/iu;
 
 export interface TransferArchiveSource {
 	readonly name: string;
@@ -56,10 +59,16 @@ export async function importTransferArchiveFiles(
 
 	async function* entries(): AsyncGenerator<unknown, void> {
 		const selected = admitManualFiles(options.files, maximumEntries, options.confirmFileSizeWarning ? Number.MAX_SAFE_INTEGER : maximumEntryBytes);
-		const sidecars = pairManualSidecars(selected);
-		for (const source of selected.archives) {
+		const confirmed = new Set<string>();
+		const confirmArchiveRead = async (archive: TransferArchiveSource): Promise<void> => {
 			options.signal?.throwIfAborted();
-			await confirmFileSizeWarning(source.byteLength, maximumEntryBytes, source.name, options);
+			if (confirmed.has(archive.name)) return;
+			await confirmFileSizeWarning(archive.byteLength, maximumEntryBytes, archive.name, options);
+			confirmed.add(archive.name);
+		};
+		const sidecars = await pairManualSidecars(selected, confirmArchiveRead, options.signal);
+		for (const source of selected.archives) {
+			await confirmArchiveRead(source);
 			const title = transferArchiveTitle(source.name);
 			const bytes = await readManualFile(source, 'archive', options.signal);
 			if (typeof bytes === 'string') {
@@ -190,25 +199,86 @@ function manualSidecarArchiveName(fileName: string): string | null {
 	return archiveName.replace(PROJECT_FILE_NAME_PATTERN, (extension) => ` ${counter}${extension}`);
 }
 
-function pairManualSidecars(selected: Readonly<{
+async function pairManualSidecars(selected: Readonly<{
 	archives: readonly TransferArchiveSource[];
 	sidecars: readonly TransferArchiveSource[];
-}>): ReadonlyMap<string, TransferArchiveSource> {
+}>, confirmArchiveRead: (archive: TransferArchiveSource) => Promise<void>, signal?: AbortSignal): Promise<ReadonlyMap<string, TransferArchiveSource>> {
 	const sidecars = new Map<string, TransferArchiveSource>();
 	const archiveNames = new Set(selected.archives.map(({ name }) => name));
-	for (const source of selected.sidecars) {
-		const archiveName = manualSidecarArchiveName(source.name);
-		if (archiveName === null || !archiveNames.has(archiveName)) {
-			throw new TransferManualImportRefusalError('malformed-entry',
-				`Conversion report sidecar ${source.name} has no matching selected archive.`);
-		}
+	const unmatched: { source: TransferArchiveSource; archiveName: string }[] = [];
+	function assign(archiveName: string, source: TransferArchiveSource): void {
 		if (sidecars.has(archiveName)) {
 			throw new TransferManualImportRefusalError('malformed-entry',
 				`Two conversion report companions were selected for archive ${archiveName}.`);
 		}
 		sidecars.set(archiveName, source);
 	}
+	for (const source of selected.sidecars) {
+		const archiveName = manualSidecarArchiveName(source.name);
+		if (archiveName === null) throw noMatchingArchive(source);
+		if (archiveNames.has(archiveName)) assign(archiveName, source);
+		else unmatched.push({ source, archiveName });
+	}
+	const unresolved = unmatched.map(({ source, archiveName }) => {
+		const baseName = archiveName.replace(DUPLICATE_ARCHIVE_NAME_PATTERN, '$1');
+		const candidates = selected.archives.filter(({ name }) => {
+			if (sidecars.has(name)) return false;
+			const archiveBaseName = name.replace(DUPLICATE_ARCHIVE_NAME_PATTERN, '$1');
+			return name === baseName || archiveBaseName === archiveName || archiveBaseName === baseName;
+		});
+		if (candidates.length === 0) throw noMatchingArchive(source);
+		return { source, candidates };
+	});
+	const digests = new Map<string, string>();
+	for (const { source, candidates } of unresolved) {
+		const archive = candidates.length === 1 ? candidates[0]! : await verifyUniqueArchive(
+			source, candidates, digests, confirmArchiveRead, signal,
+		);
+		assign(archive.name, source);
+	}
 	return sidecars;
+}
+
+async function verifyUniqueArchive(
+	source: TransferArchiveSource,
+	candidates: readonly TransferArchiveSource[],
+	digests: Map<string, string>,
+	confirmArchiveRead: (archive: TransferArchiveSource) => Promise<void>,
+	signal?: AbortSignal,
+): Promise<TransferArchiveSource> {
+	const encoded = await readManualFile(source, 'conversion report sidecar', signal);
+	if (typeof encoded === 'string') throw new TransferManualImportRefusalError('malformed-entry', encoded);
+	let identity: ReturnType<typeof readCrossProductHandoffReportSidecarArchiveIdentity>;
+	try { identity = readCrossProductHandoffReportSidecarArchiveIdentity(encoded); }
+	catch (error) {
+		throw new TransferManualImportRefusalError('malformed-entry',
+			`Conversion report sidecar ${source.name} could not be matched: ${describe(error)}`);
+	}
+	let match: TransferArchiveSource | undefined;
+	for (const archive of candidates) {
+		if (archive.byteLength !== identity.archiveByteLength) continue;
+		let digest = digests.get(archive.name);
+		if (digest === undefined) {
+			await confirmArchiveRead(archive);
+			const bytes = await readManualFile(archive, 'archive', signal);
+			if (typeof bytes === 'string') throw new TransferManualImportRefusalError('malformed-entry', bytes);
+			digest = crossProductHandoffArchiveDigest(bytes);
+			digests.set(archive.name, digest);
+		}
+		if (digest !== identity.archiveSha256) continue;
+		if (match !== undefined) {
+			throw new TransferManualImportRefusalError('malformed-entry',
+				`Conversion report sidecar ${source.name} matches more than one selected archive. Select one copy.`);
+		}
+		match = archive;
+	}
+	if (match === undefined) throw noMatchingArchive(source);
+	return match;
+}
+
+function noMatchingArchive(sidecar: TransferArchiveSource): TransferManualImportRefusalError {
+	return new TransferManualImportRefusalError('malformed-entry',
+		`Conversion report sidecar ${sidecar.name} has no matching selected archive.`);
 }
 
 async function readManualFile(

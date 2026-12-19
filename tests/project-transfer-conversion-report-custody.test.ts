@@ -32,65 +32,13 @@ import {
 	describeTransferDownload,
 	describeTransferImport,
 } from '../src/common/transfer/transfer-report-rows.ts';
-import type { CrossProductHandoffConversionReportV1 } from
-	'../src/common/transfer/cross-product-handoff-conversion.ts';
-import { crossProductHandoffRootNames } from
-	'../src/common/transfer/cross-product-handoff-root-contract.ts';
 import {
-	CROSS_PRODUCT_HANDOFF_PROVENANCE_KEY,
 	crossProductHandoffProvenanceMatchesReport,
 	crossProductHandoffReportClaimsSha256,
-	createCrossProductHandoffProvenanceFromReport,
 } from '../src/common/transfer/cross-product-handoff-provenance.ts';
-
-const ARCHIVE = new TextEncoder().encode('destination-family archive');
-const ENTRY_ID = 'destination-project';
-
-function report(entryId = ENTRY_ID): CrossProductHandoffConversionReportV1 {
-	const destinationRoots = new Set(crossProductHandoffRootNames('soundscaper'));
-	return {
-		kind: 'cross-product-editable-copy-report',
-		version: 1,
-		invocationId: 'handoff-invocation',
-		refused: false,
-		source: {
-			projectId: 'source-project', schemaFamily: 'framescaper', schemaVersion: 1,
-			sha256: '1'.repeat(64),
-		},
-		destination: {
-			projectId: entryId, schemaFamily: 'soundscaper', schemaVersion: 1,
-			sha256: '2'.repeat(64),
-		},
-		roots: crossProductHandoffRootNames('framescaper').map((root) => ({
-			root,
-			disposition: destinationRoots.has(root) ? 'copy' : 'omit-with-report',
-			reason: !destinationRoots.has(root)
-				? 'Visual-only adjustment layers are omitted.' : 'Shared family-v1 authority is copied.',
-			sourceRef: `framescaper:source-project#/${root}`,
-			destinationRef: destinationRoots.has(root) ? `soundscaper:${entryId}#/${root}` : null,
-			sourceSha256: '3'.repeat(64),
-			destinationSha256: destinationRoots.has(root) ? '3'.repeat(64) : null,
-		})),
-	};
-}
-
-function destinationRootDigests(): Readonly<Record<string, string>> {
-	return Object.freeze(Object.fromEntries(report().roots.flatMap(({ root, destinationSha256 }) => (
-		destinationSha256 === null ? [] : [[root, destinationSha256]]
-	))));
-}
-
-function sidecar(bytes = ARCHIVE): CrossProductHandoffReportSidecarV1 {
-	return createCrossProductHandoffReportSidecar({
-		entryId: ENTRY_ID,
-		archive: bytes,
-		report: report(),
-	});
-}
-
-function provenance(value = report()) {
-	return createCrossProductHandoffProvenanceFromReport(value);
-}
+import {
+	ARCHIVE, ENTRY_ID, destinationRootDigests, emptyProtocolReport, file, importRuntime, importStore, provenance, report, sidecar,
+} from './project-transfer-conversion-report-fixture.ts';
 
 function wireEntry(conversionReportSidecar: CrossProductHandoffReportSidecarV1 | null) {
 	return {
@@ -343,6 +291,62 @@ test('manual import pairs browser-renamed duplicate downloads and exposes report
 	assert.equal(describeTransferImport(failed).rows.length, 1);
 });
 
+for (const [description, archiveName, sidecarName] of [
+	['archive', 'Destination (1).sscape', 'Destination.sscape.conversion-report.json'],
+	['companion', 'Destination.sscape', 'Destination.sscape.conversion-report (1).json'],
+	['archive with an existing title counter', 'Destination (1) (2).sscape', 'Destination (1).sscape.conversion-report.json'],
+	['companion with an existing title counter', 'Destination (1).sscape', 'Destination (1).sscape.conversion-report (2).json'],
+] as const) test(`manual import pairs an independently renamed ${description}`, async () => {
+	const result = await importTransferArchiveFiles({
+		runtime: importRuntime('imported'), store: importStore(),
+		files: [file(archiveName, ARCHIVE), file(sidecarName, encodeCrossProductHandoffReportSidecar(sidecar()))],
+	});
+	assert.equal(result.completed, true);
+	assert.equal(result.entries[0]?.outcome, 'imported');
+	assert.deepEqual(result.entries[0]?.conversionReport, report());
+});
+
+test('manual import resolves multiple similarly named archives by their existing exact binding', async () => {
+	const differentArchive = ARCHIVE.slice();
+	differentArchive[0] = 0;
+	const companion = file('Destination.sscape.conversion-report.json', encodeCrossProductHandoffReportSidecar(sidecar()));
+	const result = await importTransferArchiveFiles({
+		runtime: importRuntime('imported'), store: importStore(),
+		files: [file('Destination (1).sscape', differentArchive), file('Destination (2).sscape', ARCHIVE), companion],
+	});
+	assert.equal(result.completed, true);
+	assert.deepEqual(result.entries.map(({ conversionReport }) => conversionReport), [null, report()]);
+
+	const ambiguous = await importTransferArchiveFiles({
+		runtime: importRuntime('imported'), store: importStore(),
+		files: [file('Destination (1).sscape', ARCHIVE), file('Destination (2).sscape', ARCHIVE), companion],
+	});
+	assert.equal(ambiguous.stopped?.code, 'malformed-entry');
+	assert.match(ambiguous.stopped?.reason ?? '', /more than one selected archive/u);
+	assert.equal(ambiguous.entries.length, 0);
+
+	const exact = await importTransferArchiveFiles({
+		runtime: importRuntime('imported'), store: importStore(),
+		files: [file('Destination.sscape', ARCHIVE), file('Destination (1).sscape', ARCHIVE), companion],
+	});
+	assert.equal(exact.completed, true);
+	assert.deepEqual(exact.entries.map(({ conversionReport }) => conversionReport), [report(), null]);
+});
+
+test('a same-name download candidate still needs the conversion report to bind its exact archive bytes', async () => {
+	const differentArchive = ARCHIVE.slice();
+	differentArchive[0] = 0;
+	const result = await importTransferArchiveFiles({
+		runtime: importRuntime('imported'), store: importStore(),
+		files: [file('Destination (1).sscape', differentArchive),
+			file('Destination.sscape.conversion-report.json', encodeCrossProductHandoffReportSidecar(sidecar()))],
+	});
+	assert.equal(result.completed, false);
+	assert.equal(result.stopped?.code, 'malformed-entry');
+	assert.match(result.stopped?.reason ?? '', /archive digest does not match/u);
+	assert.deepEqual(result.entries, []);
+});
+
 test('an already-present report needs exact archive evidence and matching resident invocation provenance', async () => {
 	const held = sidecar();
 	const entry = {
@@ -494,40 +498,6 @@ test('live receiving never elevates an unverified sidecar over the importer resu
 	assert.equal(received.records[0].conversionReport, null);
 });
 
-function file(name: string, bytes: Uint8Array) {
-	return { name, byteLength: bytes.byteLength, read: async () => bytes };
-}
-
-function importStore() {
-	return { loadProject: () => null };
-}
-
-function importRuntime(outcome: 'imported' | 'failed'): TransferRuntime {
-	return {
-		exportProject: () => ({ blob: new Blob() }),
-		inspectProject: () => ({
-			id: ENTRY_ID, title: 'Destination', schemaFamily: 'soundscaper', schemaVersion: 1,
-			featureRequirementsCompatibility: { compatible: true },
-			exists: false, projectCanonicalRootSha256: destinationRootDigests(),
-			projectCanonicalSha256: report().destination?.sha256,
-			existingProjectCanonicalSha256: null,
-			projectCrossProductHandoffProvenance: provenance(),
-			existingProjectCrossProductHandoffProvenance: null,
-		}),
-		importProject: () => outcome === 'imported'
-			? ({ project: {
-				id: ENTRY_ID,
-				title: 'Destination',
-				opaqueExtensions: { [CROSS_PRODUCT_HANDOFF_PROVENANCE_KEY]: provenance() },
-			} })
-			: Promise.reject(new Error('import refused')),
-		exportBundle: exportProjectTransferBundle,
-		importBundle: importProjectTransferBundle,
-		sendTransfer: async () => emptyProtocolReport(),
-		receiveTransfer: async () => emptyProtocolReport(),
-	};
-}
-
 function receiveRuntime(
 	outcome: 'imported' | 'already-present' | 'failed',
 	reportSidecar: CrossProductHandoffReportSidecarV1,
@@ -575,17 +545,6 @@ function receiveRuntime(
 				failedCount: outcome === 'failed' ? 1 : 0,
 			};
 		}) as TransferRuntime['receiveTransfer'],
-	};
-}
-
-function emptyProtocolReport() {
-	return {
-		sessionId: 'session',
-		protocolVersion: PROJECT_TRANSFER_PROTOCOL_VERSION,
-		entryCount: 0,
-		storedCount: 0,
-		failedCount: 0,
-		entries: [],
 	};
 }
 
