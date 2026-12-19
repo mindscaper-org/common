@@ -320,8 +320,8 @@ export function createTrackTransformService(
 				}]));
 				assertOwned(ownership);
 				const command = preserveProductionTrackRouting(project, { type: 'batch', commands }, [
-					{ sourceTrackId: track.id, targetTrackId: track.id },
-					{ sourceTrackId: track.id, targetTrackId: rightTrackId },
+					{ sourceTrackId: track.id, targetTrackId: track.id, preFaderSourceChannel: 0 },
+					{ sourceTrackId: track.id, targetTrackId: rightTrackId, preFaderSourceChannel: 1 },
 				], dependencies.previewCommand, dependencies.createId);
 				dependencies.commit(command, { selectTrackId: track.id }, { microfadeNewClips: false });
 				setLocalizedStatus(dependencies.setStatus, dependencies.copy, "done", undefined, 'success');

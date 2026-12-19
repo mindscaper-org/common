@@ -82,13 +82,13 @@ test('stereo splitting retains the authored group and send on both mono tracks w
 	const result = await runtime.service.splitStereoTrack();
 	assert.ok(result);
 	const project = runtime.getProject();
-	for (const trackId of [result.leftTrackId, result.rightTrackId]) {
+	for (const [channel, trackId] of [result.leftTrackId, result.rightTrackId].entries()) {
 		const routes = project.mixer.edges.filter(edge => edge.source.kind === 'track' && edge.source.id === trackId);
 		assert.deepEqual(routes.map(({ kind, destination, position, level, channelMap }) => (
 			{ kind, destination, position, level, channelMap }
 		)), [
 			{ kind: 'assignment', destination: { kind: 'mixer-node', id: 'group' }, position: 'post-fader', level: 1, channelMap: [0, 0] },
-			{ kind: 'send', destination: { kind: 'mixer-node', id: 'send' }, position: 'pre-fader', level: 0.5, channelMap: [0, 0] },
+			{ kind: 'send', destination: { kind: 'mixer-node', id: 'send' }, position: 'pre-fader', level: 0.5, channelMap: channel === 0 ? [0, -1] : [-1, 0] },
 		]);
 	}
 	assert.equal(new Set(project.mixer.edges.map(({ id }) => id)).size, project.mixer.edges.length);

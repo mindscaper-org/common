@@ -15,12 +15,30 @@ import { isSoundscaperProductionProject } from './project-schema-version.ts';
 import { resolveTerminalChannelWidths } from './terminal-channel-widths.ts';
 
 type RoutingProject = Readonly<Record<string, unknown>>;
+interface RoutingCopy {
+	readonly sourceTrackId: string;
+	readonly targetTrackId: string;
+	/** The original stereo channel this mono copy carries before its panner. */
+	readonly preFaderSourceChannel?: 0 | 1;
+}
+
+export function canProjectStereoPreFaderMap(edge: MixerEdgeV21): boolean {
+	return edge.position === 'pre-fader' && edge.kind !== 'sidechain'
+		&& edge.channelMap.length > 0 && edge.channelMap.every(channel => channel < 2);
+}
+
+function projectStereoPreFaderMap(edge: MixerEdgeV21, sourceChannel: RoutingCopy['preFaderSourceChannel'], destinationWidth: number): readonly number[] | null {
+	if (sourceChannel === undefined || edge.position !== 'pre-fader' || edge.kind === 'sidechain') return null;
+	const channels = canProjectStereoPreFaderMap(edge) ? edge.channelMap
+		: edge.channelMap.length === 0 && destinationWidth === 2 ? [0, 1] : null;
+	return channels?.map(channel => channel === sourceChannel ? 0 : -1) ?? null;
+}
 
 /** Preserve an authored track's outgoing topology when deriving replacement tracks. */
 export function preserveProductionTrackRouting<Project extends RoutingProject>(
 	project: Project,
 	command: Extract<AudioEditorCommand, { readonly type: 'batch' }>,
-	routingCopies: readonly Readonly<{ readonly sourceTrackId: string; readonly targetTrackId: string }>[],
+	routingCopies: readonly RoutingCopy[],
 	previewCommand: ((project: Project, command: AudioEditorCommand) => RoutingProject) | undefined,
 	createId: (prefix: string) => string,
 	directRoutingTrackIds: readonly string[] = [],
@@ -55,7 +73,7 @@ function restateRoutes(
 	project: RoutingProject,
 	staged: MixerGraphV21,
 	original: MixerGraphV21,
-	copies: readonly Readonly<{ readonly sourceTrackId: string; readonly targetTrackId: string }>[],
+	copies: readonly RoutingCopy[],
 	directTrackIds: readonly string[],
 	createId: (prefix: string) => string,
 ): Readonly<{ graph: MixerGraphV21; edgeCopies: readonly DerivedTrackRouteCopy[] }> {
@@ -96,9 +114,8 @@ function restateRoutes(
 				route.channelMap,
 				defaultMixerChannelMapV21(originalSourceWidth, originalDestinationWidth),
 			);
-			const channelMap = remainsValid && !wasDefault
-				? route.channelMap
-				: defaultMixerChannelMapV21(sourceWidth, targetWidth);
+			const channelMap = projectStereoPreFaderMap(route, copy.preFaderSourceChannel, targetWidth)
+				?? (remainsValid && !wasDefault ? route.channelMap : defaultMixerChannelMapV21(sourceWidth, targetWidth));
 			let id = copy.sourceTrackId === copy.targetTrackId ? route.id
 				: copiedRouteId(route, copy.sourceTrackId, copy.targetTrackId) ?? createId('mix-route');
 			while (occupiedIds.has(id)) id = createId('mix-route');
