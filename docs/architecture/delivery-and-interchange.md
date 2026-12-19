@@ -290,6 +290,10 @@ components. Mono file slots retain their saved physical channel selection when
 several cuts reference one interleaved recording. For offline WAVE audio, the
 descriptor supplies the native sample rate and channel count. The profile does not carry
 picture or editable MIDI authoring.
+An OMF source with neither an authored locator nor usable embedded media stays
+offline for explicit reassignment. Timeline import continues to eligible
+companion aliases and authorized session folders after a candidate fails to
+decode.
 
 AAF uses standard AAF 1.2 objects in a bounded Compound File Binary container.
 File > Open, Import and drop routing read audio cuts through composition,
@@ -380,6 +384,10 @@ database version to distinguish AUP3 and AUP4. Older databases without a
 recognized storage version use the document version when it identifies a
 known format. Compatibility reports and recovery save names follow that
 format even when the selected filename has the other Audacity extension.
+An import compatibility report describes the original file. AUP3 and AUP4
+export check the audio referenced by the current edit, so removing an offline
+clip or assigning it to available audio allows export. Linked source recovery
+and portable database validation still apply to the exported snapshot.
 
 The Macro Manager recognizes Audacity 4.1 JSON and legacy text command
 documents from their content when the selected file uses the other macro
@@ -485,6 +493,11 @@ error, while bypassed trim contributes unity. The same composition combines
 automated trim and fader gain for the main signal and preserves discrete jumps.
 An unreadable gain curve falls back to its saved static value when composing
 with the other readable controls.
+Shared timeline import folds redundant held automation points. If an irreducible
+mixer curve exceeds the editable lane limit, the strip keeps its static setting
+and other curves stay editable. The import report records the affected control
+and the original curve is retained as opaque data when it fits. Clip gain
+envelopes use the clip representation and its project structure budget.
 Saved Ardour track and auxiliary-bus mute points gate main, pre-fader and
 post-fader deliveries independently, including mute automation. A separate main gate becomes an
 auxiliary strip when post-fader sends must stay audible. Inactive routes gate
