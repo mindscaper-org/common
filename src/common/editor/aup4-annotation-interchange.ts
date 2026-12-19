@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { addAup4CompatibilityItem } from './aup4-profile.js';
-import { audacityAnnotationExportTitle } from './audacity-annotation-interchange.ts';
+import { audacityAnnotationExportOriginCrossing, audacityAnnotationExportTitle } from './audacity-annotation-interchange.ts';
 import { projectForRuntimeConsumers } from './project-current-runtime.ts';
 import { isTimelineAnnotationProjectSchema } from './project-schema-version.ts';
 import { timelineMarkerGroupId } from './timeline-marker-groups.ts';
@@ -46,6 +46,7 @@ export function flattenAup4TimelineAnnotations(
 		title: audacityAnnotationExportTitle(annotation),
 		startFrame: annotation.timelineStartFrame,
 		endFrame: annotation.timelineEndFrame,
+		nativeOriginCrossing: audacityAnnotationExportOriginCrossing(annotation, project.sampleRate),
 		color: 'auto',
 		selected: selectedIds.has(annotation.id),
 		groupId: timelineMarkerGroupId(annotation),

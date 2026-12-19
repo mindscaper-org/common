@@ -260,11 +260,12 @@ export function createLabelTrackNode(track, sampleRate, selectedTrackIds, groupN
 	for (const label of track.labels || []) {
 		const opaqueLabel = label.opaqueExtensions?.aup4Label?.node;
 		const groupId = groupNumbers.get(label.groupId);
+		const nativeTiming = label.nativeOriginCrossing;
 		generatedLabels.push({
 			key: 'label',
 			entry: { kind: 'node', node: createAudacityXmlNode('label', mergeAttributes([
-				attribute('t', 'double', framesToSeconds(label.startFrame, sampleRate), 10),
-				attribute('t1', 'double', framesToSeconds(label.endFrame ?? label.startFrame, sampleRate), 10),
+				attribute('t', 'double', nativeTiming?.startSeconds ?? framesToSeconds(label.startFrame, sampleRate), 10),
+				attribute('t1', 'double', nativeTiming?.endSeconds ?? framesToSeconds(label.endFrame ?? label.startFrame, sampleRate), 10),
 				attribute('title', 'string', String(label.text || label.title || '')),
 				...(groupId === undefined ? [] : [attribute('groupId', 'long', groupId)]),
 				attribute('isSelected', 'bool', label.selected == null

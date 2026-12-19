@@ -23,6 +23,7 @@ export interface AudacityAnnotationLabelInput {
 	readonly selected?: unknown;
 	readonly groupId?: string | null;
 	readonly opaqueExtensions?: unknown;
+	readonly retainCrossingTiming?: boolean;
 }
 
 export interface AudacityAnnotationTrackInput {
@@ -68,6 +69,7 @@ export function readAup4AnnotationTracks(
 			selected: Boolean(xmlAttribute(node, 'isSelected', false)),
 			groupId: aup4GroupId(xmlAttribute(node, 'groupId', -1)),
 			opaqueExtensions: { aup4Label: opaqueNode(node) },
+			retainCrossingTiming: true,
 		}));
 		const omitted = labels.filter(label => label.endSeconds < 0 || label.startSeconds < 0 && label.endSeconds === 0).length;
 		const trimmed = labels.filter(label => label.startSeconds < 0 && label.endSeconds > 0).length;
@@ -81,7 +83,7 @@ export function readAup4AnnotationTracks(
 		});
 		for (const [count, disposition, code] of [[omitted, 'omitted', 'AUDACITY_LABELS_BEFORE_ZERO_OMITTED'],
 			[trimmed, 'converted', 'AUDACITY_LABELS_BEFORE_ZERO_TRIMMED']] as const) if (count) {
-			addAup4CompatibilityItem(compatibilityReport, { code, severity: 'warning', disposition,
+			addAup4CompatibilityItem(compatibilityReport, { code, severity: disposition === 'omitted' ? 'warning' : 'info', disposition,
 				scope: { kind: 'label-track', trackIndex: index }, data: { labelCount: count } });
 		}
 		const track = {
@@ -151,6 +153,9 @@ export function createAudacityAnnotationImport(
 				color: 'auto' as const,
 				batchId,
 				opaqueExtensions: withTimelineMarkerGroup({
+					...(label.retainCrossingTiming && originalStart < 0 ? {
+						audacityOriginCrossing: { id, sequenceId, sampleRate, startSeconds: originalStart, endSeconds },
+					} : {}),
 					audacityLabel: {
 						trackName,
 						trackIndex,
@@ -185,6 +190,25 @@ export function audacityAnnotationExportTitle(annotation: Pick<TimelineAnnotatio
 	if (label && typeof label === 'object' && 'originalTitle' in label && typeof label.originalTitle === 'string'
 		&& canonicalAnnotationName(label.originalTitle) === annotation.name) return label.originalTitle;
 	return annotation.name;
+}
+
+/** Recover signed native seconds when the annotation still has its imported editing geometry. */
+export function audacityAnnotationExportOriginCrossing(annotation: TimelineAnnotationV11, sampleRate: unknown) {
+	if (annotation.kind !== 'region' || annotation.anchor !== 'sample' || annotation.startFrame !== 0
+		|| typeof sampleRate !== 'number') return null;
+	const origin = annotation.opaqueExtensions.audacityOriginCrossing;
+	if (!origin || typeof origin !== 'object' || Array.isArray(origin)) return null;
+	const { id, sequenceId, sampleRate: importedRate, startSeconds, endSeconds } = origin as Record<string, unknown>;
+	if (id !== annotation.id || sequenceId !== annotation.sequenceId || importedRate !== sampleRate
+		|| typeof startSeconds !== 'number' || !Number.isFinite(startSeconds) || startSeconds >= 0
+		|| typeof endSeconds !== 'number' || !Number.isFinite(endSeconds) || endSeconds <= 0) return null;
+	let endFrame: number;
+	try {
+		endFrame = Math.max(1, secondsToSampleFrame(endSeconds, sampleRate, 'point'));
+	} catch {
+		return null;
+	}
+	return endFrame === annotation.endFrame ? { startSeconds, endSeconds } : null;
 }
 
 function canonicalAnnotationName(value: string): string {
