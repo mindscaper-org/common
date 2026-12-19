@@ -230,16 +230,15 @@ export class DesktopPluginHostService {
 		const entry = this.#owned(owner, request.instanceId)
 		const generation = nonNegativeInteger(request.generation, 'plug-in state generation')
 		if (!(request.bytes instanceof Uint8Array)) throw new TypeError('Native plug-in state bytes are required.')
-		const outcome = this.#states.persist({ instanceId: entry.instanceId, generation, bytes: request.bytes })
+		const outcome = this.#states.persist({ instanceId: entry.instanceId, generation, bytes: request.bytes }, retained => {
+			const stateBody = this.#stateBodies.persist(retained.bytes)
+			if (stateBody.sha256 !== retained.sha256 || stateBody.byteLength !== retained.byteLength) {
+				throw new Error('Desktop library persisted a different native plug-in state body.')
+			}
+			entry.generation = retained.generation
+			entry.stateBody = stateBody
+		})
 		if (outcome.status !== 'persisted') return Object.freeze({ outcome, projectState: null })
-		const retained = this.#states.read(entry.instanceId)
-		if (!retained) throw new Error('The admitted native plug-in state was not retained.')
-		const stateBody = this.#stateBodies.persist(retained.bytes)
-		if (stateBody.sha256 !== retained.sha256 || stateBody.byteLength !== retained.byteLength) {
-			throw new Error('Desktop library persisted a different native plug-in state body.')
-		}
-		entry.generation = generation
-		entry.stateBody = stateBody
 		return Object.freeze({ outcome, projectState: this.#projectState(entry) })
 	}
 

@@ -444,9 +444,11 @@ allocation policy. The trusted process enforcement report names the selected
 allocation policy explicitly; installed plug-ins and host executables are not
 patched.
 
-Opaque state is retained exactly and capped at 16 MiB per instance. State and
-parameters survive missing, changed, crashed, revoked, or quarantined binaries;
-the live graph uses truthful bypass or an already authored, verified freeze.
+Opaque state is retained exactly and capped at 16 MiB per instance. The desktop
+library commits a new state body before the live instance advances to that
+generation. A failed write leaves the previous generation available for
+restore. State and parameters survive missing, changed, crashed, revoked, or
+quarantined binaries. The live graph uses bypass or an authored, verified freeze.
 The host never manufactures a freeze after failure.
 
 Reported latency is generation-scoped and feeds the canonical path-delay plan.

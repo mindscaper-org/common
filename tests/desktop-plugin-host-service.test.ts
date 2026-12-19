@@ -55,11 +55,13 @@ function harness(options: { unstableLatency?: boolean } = {}) {
 		},
 	})
 	const bodies = new Map<string, Uint8Array>()
+	let stateWriteFailure: Error | undefined
 	const service = new DesktopPluginHostService({
 		registry,
 		isolation,
 		stateBodies: {
 			persist(bytes) {
+				if (stateWriteFailure) throw stateWriteFailure
 				const copy = Uint8Array.from(bytes)
 				const sha256 = createHash('sha256').update(copy).digest('hex')
 				const bodyId = `native-plugin-state:${sha256}`
@@ -82,7 +84,8 @@ function harness(options: { unstableLatency?: boolean } = {}) {
 		},
 		onLatencyChanged: (_instanceId, latency) => { pdc.push(latency) },
 	})
-	return { service, installation, launches, opened, closed, killed, pdc, bodies }
+	return { service, installation, launches, opened, closed, killed, pdc, bodies,
+		setStateWriteFailure(error?: Error) { stateWriteFailure = error } }
 }
 
 test('plug-in service keeps paths private and isolates one owner plus digest host', async () => {
@@ -136,6 +139,28 @@ test('plug-in state is content addressed, survives restore, and supplies exact P
 	assert.equal(rendered.blocksRendered, 8)
 	assert.equal(rendered.instance.latencySamples, 128)
 	assert.deepEqual(fixture.pdc, [64, 128])
+})
+
+test('a failed plug-in state write leaves the previous settings restorable and permits a retry', async () => {
+	const fixture = harness()
+	const { instanceId } = await fixture.service.instantiate(OWNER, {
+		installationId: fixture.installation, instanceId: null, sampleRate: 48_000,
+	})
+	const original = fixture.service.persistState(OWNER, { instanceId, generation: 1, bytes: Uint8Array.of(1, 2) })
+	assert.ok(original.projectState)
+	const next = { instanceId, generation: 2, bytes: Uint8Array.of(3, 4) }
+	fixture.setStateWriteFailure(new Error('The library could not save plug-in settings.'))
+	assert.throws(() => fixture.service.persistState(OWNER, next), /could not save plug-in settings/u)
+	assert.equal(fixture.bodies.size, 1)
+	const restored = fixture.service.restoreStateForRuntime(OWNER, {
+		instanceId, generation: 1, stateBody: original.projectState.stateBody,
+	})
+	assert.deepEqual(restored.bytes, Uint8Array.of(1, 2))
+	fixture.setStateWriteFailure()
+	const persisted = fixture.service.persistState(OWNER, next)
+	assert.equal(persisted.outcome.status, 'persisted')
+	assert.ok(persisted.projectState)
+	assert.deepEqual(fixture.bodies.get(persisted.projectState.stateBody.bodyId), next.bytes)
 })
 
 test('a vendor window closes only through the instance that owns it', async () => {

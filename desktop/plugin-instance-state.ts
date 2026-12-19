@@ -305,7 +305,7 @@ export class PluginInstanceStateStore {
 	readonly #retained = new Map<string, PluginOpaqueStateRecord>();
 	readonly #ineligible = new Map<string, PluginInstanceStateIneligibility>();
 
-	persist(request: PluginOpaqueStatePersistRequest): PluginOpaqueStatePersistOutcome {
+	persist(request: PluginOpaqueStatePersistRequest, persistBodyBeforeRetaining?: (record: PluginOpaqueStateRecord) => void): PluginOpaqueStatePersistOutcome {
 		let instanceId: string;
 		let generation: number;
 		let admitted: Uint8Array;
@@ -334,6 +334,7 @@ export class PluginInstanceStateStore {
 			sha256: digestOf(bytes),
 			bytes,
 		});
+		persistBodyBeforeRetaining?.(Object.freeze({ ...record, bytes: new Uint8Array(record.bytes) }));
 		this.#retained.set(instanceId, record);
 		return Object.freeze({ status: 'persisted' as const, retained: summaryOf(record) });
 	}
@@ -367,9 +368,7 @@ export class PluginInstanceStateStore {
 	/** The retained bytes, copied, for persistence and project round trips. */
 	read(instanceId: string): PluginOpaqueStateRecord | null {
 		const record = this.#retained.get(instanceId);
-		return record
-			? Object.freeze({ ...record, bytes: new Uint8Array(record.bytes) })
-			: null;
+		return record ? Object.freeze({ ...record, bytes: new Uint8Array(record.bytes) }) : null;
 	}
 
 	describe(instanceId: string): PluginInstanceStateSnapshot {

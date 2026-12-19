@@ -22,7 +22,7 @@
 		"desktop/openfx-helper-job.ts": 583,
 		"desktop/openfx-main-service.ts": 592,
 		"desktop/plugin-host-isolation.ts": 577,
-		"desktop/plugin-instance-state.ts": 589,
+		"desktop/plugin-instance-state.ts": 588,
 		"desktop/project-library-exact-generation-main.ts": 550,
 		"desktop/save-targets.js": 562,
 		"desktop/soundscaper-project-library-publication-persistence.ts": 556,
