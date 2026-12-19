@@ -2,6 +2,7 @@
 
 import { SCAPE_PROJECT_BINARY_HARD_LIMITS } from './scape-project-document.ts';
 import { projectDataPropertyDescriptor } from './published-project-binary.ts';
+import { ProjectTraversalNodeLimitError } from './project-traversal-node-limit-error.ts';
 
 const ARRAY_BUFFER_BYTE_LENGTH_GETTER = requiredGetter<number>(ArrayBuffer.prototype, 'byteLength');
 const ARRAY_BUFFER_SLICE = requiredMethod(ArrayBuffer.prototype, 'slice');
@@ -279,14 +280,14 @@ function scheduleVisit(
 	}
 	budget.nodes += 1;
 	if (budget.nodes > budget.limits.maximumTraversalNodes) {
-		throw new RangeError('The audio editor project validation exceeds its structural traversal node limit.');
+		throw new ProjectTraversalNodeLimitError('The audio editor project validation exceeds its structural traversal node limit.');
 	}
 	stack.push({ kind: 'visit', value, depth });
 }
 
 function assertChildrenFit(childCount: number, budget: ValidationStructureBudget): void {
 	if (childCount > budget.limits.maximumTraversalNodes - budget.nodes) {
-		throw new RangeError('The audio editor project validation exceeds its structural traversal node limit.');
+		throw new ProjectTraversalNodeLimitError('The audio editor project validation exceeds its structural traversal node limit.');
 	}
 }
 

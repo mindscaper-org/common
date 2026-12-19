@@ -20,6 +20,7 @@ import { MIDI_FILE_MAX_BYTES } from '../../../../midi-file-types.ts';
 import { readTimelineInterchangeMidiFile } from '../../../../timeline-interchange-midi-read.ts';
 import { compareRationals, type Rational } from '../../../../timeline-time.ts';
 import { persistInterchangeMidiSources, withInterchangeMidiSourceLayouts } from './persist-interchange-midi-sources.ts';
+import { createTimelineProjectWithinEnvelopeBudget } from './timeline-import-envelope-budget.ts';
 
 const MAXIMUM_TEXT_BYTES = 32 * 1024 * 1024;
 const MAXIMUM_BINARY_BYTES = 512 * 1024 * 1024;
@@ -178,11 +179,14 @@ export function createTimelineInterchangeService(runtime: NativeProjectServiceRu
 			const layouts = await persistInterchangeMidiSources(runtime, helpers, operation, plan.midiSources, persisted);
 			const projectOptions = withInterchangeMidiSourceLayouts(plan.project, layouts);
 			assertCurrent();
-			if (runtime.createImportedProject) imported = await runtime.createImportedProject({ ...projectOptions, mixer: plan.production.mixer });
-			else {
-				const created = createCurrentAudioEditorProject(projectOptions as never);
-				imported = runtime.adaptAudacityProject ? await runtime.adaptAudacityProject(created, { sendTaps: [], automationLanes: plan.production.automationLanes, mixerGraph: plan.production.mixer }) : runtime.loadProject(created).project;
-			}
+			const completed = await createTimelineProjectWithinEnvelopeBudget(projectOptions, plan.report, { assertCurrent, load: value => runtime.loadProject(value),
+				create: (options) => {
+					if (runtime.createImportedProject) return runtime.createImportedProject({ ...options, mixer: plan.production.mixer });
+					const created = createCurrentAudioEditorProject(options as never);
+					return runtime.adaptAudacityProject ? runtime.adaptAudacityProject(created, { sendTaps: [], automationLanes: plan.production.automationLanes, mixerGraph: plan.production.mixer }) : runtime.loadProject(created).project;
+				},
+			});
+			imported = completed.project;
 			assertCurrent();
 			// Project activation retires the outgoing preparation scope itself.
 			preparation.finish();
@@ -190,12 +194,12 @@ export function createTimelineInterchangeService(runtime: NativeProjectServiceRu
 			activated = true;
 			operation.task.assertCurrent();
 			runtime.projectGeneration.capture(imported.id);
-			runtime.state.deliveryReport = plan.report;
+			runtime.state.deliveryReport = completed.report;
 			setLocalizedStatus(runtime.setStatus, runtime.copy, 'ui.interchange.imported', undefined, 'success', {
 				fallback: 'Timeline imported. Review File > Delivery Report for conversions and missing media.',
 			});
 			runtime.publishDocumentSnapshot();
-			return Object.freeze({ project: imported, report: plan.report, companionFiles: Object.freeze([...companionFiles]) });
+			return Object.freeze({ project: imported, report: completed.report, companionFiles: Object.freeze([...companionFiles]) });
 		} catch (error) {
 			if (!activated && (!imported || runtime.getProject()?.id !== imported.id)) {
 				for (const id of persisted) await Promise.resolve(runtime.store.deleteSource(id)).catch(() => undefined);

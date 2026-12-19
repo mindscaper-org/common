@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { ProjectTraversalNodeLimitError } from './project-traversal-node-limit-error.ts';
+
 export const SCAPE_BINARY_TAG = '$soundscaperOpaqueBinary';
 export const SCAPE_LITERAL_KEY_PREFIX = '$soundscaperLiteralKey:';
 export const SCAPE_LITERAL_KEYS_FEATURE = 'org.soundscaper.capability.literal-json-keys';
@@ -78,18 +80,18 @@ export function projectHasScapeLiteralKeys(project: Readonly<Record<string, unkn
 	const seen = new Set<object>();
 	let nodes = 0;
 	while (pending.length) {
-		if (++nodes > 100_000) throw new RangeError('Scape literal-key inspection exceeds the project node limit.');
+		if (++nodes > 100_000) throw new ProjectTraversalNodeLimitError('Scape literal-key inspection exceeds the project node limit.');
 		const value = pending.pop();
 		if (!value || typeof value !== 'object' || seen.has(value)) continue;
 		if (ArrayBuffer.isView(value) || value instanceof ArrayBuffer) continue;
 		seen.add(value);
 		if (Array.isArray(value) && value.length > 100_000 - nodes - pending.length) {
-			throw new RangeError('Scape literal-key inspection exceeds the project node limit.');
+			throw new ProjectTraversalNodeLimitError('Scape literal-key inspection exceeds the project node limit.');
 		}
 		const keys = Array.isArray(value) ? Array.from({ length: value.length }, (_, index) => String(index)) : Object.keys(value);
 		if (!Array.isArray(value) && keys.includes(SCAPE_BINARY_TAG)) return true;
 		if (keys.length > 100_000 - nodes - pending.length) {
-			throw new RangeError('Scape literal-key inspection exceeds the project node limit.');
+			throw new ProjectTraversalNodeLimitError('Scape literal-key inspection exceeds the project node limit.');
 		}
 		for (const key of keys) {
 			const descriptor = Object.getOwnPropertyDescriptor(value, key);
