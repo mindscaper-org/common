@@ -31,7 +31,7 @@ export function createConvertedEqPreview(options: ConvertedEqPreviewOptions) {
 	let fullParams = normalizeParametricEqParams(options.params);
 	const playback = createEqPreviewPlayback({
 		context, duration: dryBuffer.duration, isCurrent: options.isCurrent, publish: options.publish,
-		hasBand: id => fullParams.bands.some(band => band.id === id),
+		hasBand: id => fullParams.bands.some((band: { id: string }) => band.id === id),
 		createInitialSource: () => options.initial,
 		prepareFullSource: async signal => {
 			const requestedParams = fullParams;
