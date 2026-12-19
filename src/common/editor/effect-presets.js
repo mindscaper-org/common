@@ -132,15 +132,25 @@ export function importAudioEditorEffectPresets(state, input, options = {}) {
 	catch (error) { throw effectPresetImportFailure(error, 'RECORD'); }
 	if (!imported.length) throw effectPresetImportFailure(new RangeError('The effect preset file is empty.'), 'EMPTY');
 	const byId = new Map(current.presets.map((preset) => [preset.id, preset]));
+	const reservedIds = new Set([...byId.keys(), ...imported.map((preset) => preset.id)]);
 	for (const preset of imported) {
 		let id = preset.id;
 		if (isAudacityFactoryPresetId(id)
 			|| (byId.has(id) && JSON.stringify(byId.get(id)) !== JSON.stringify(preset))) {
-			id = presetId(options.idFactory);
+			id = allocateImportedPresetId(reservedIds, options.idFactory);
 		}
 		byId.set(id, normalizePreset({ ...preset, id }));
 	}
 	return freezeState([...byId.values()]);
+}
+
+function allocateImportedPresetId(reservedIds, idFactory) {
+	const candidate = presetId(idFactory);
+	const base = isAudacityFactoryPresetId(candidate) ? 'preset' : candidate;
+	let id = base;
+	for (let suffix = 2; reservedIds.has(id); suffix += 1) id = `${base}-${suffix}`;
+	reservedIds.add(id);
+	return id;
 }
 
 function looksLikeAudacityEffectPreset(input) {

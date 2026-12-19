@@ -100,6 +100,38 @@ test('Audacity text presets convert to named Soundscaper presets on import', () 
 	}]);
 });
 
+test('Audacity effect-parameter files can reference a matching factory preset', () => {
+	const imported = importAudioEditorEffectPresets(createAudioEditorEffectPresets(),
+		'Reverb:Use_Preset="Factory Preset:Acoustic"', {
+			effectType: 'audacity-reverb',
+			sourceName: 'Acoustic room.txt',
+		});
+	assert.equal(imported.presets[0].name, 'Acoustic room');
+	assert.deepEqual(imported.presets[0].params,
+		applyAudioEditorEffectPreset(imported, 'audacity-factory:audacity-reverb:acoustic').params);
+});
+
+test('importing conflicting presets reserves existing and incoming preset IDs', () => {
+	const now = '2026-09-21T12:00:00.000Z';
+	const current = createAudioEditorEffectPresets({
+		presets: ['current', 'other'].map((id) => ({
+			id, effectType: 'audacity-echo', name: id, createdAt: now, updatedAt: now,
+		})),
+	});
+	const imported = { presets: [
+		{ ...current.presets[0], name: 'Imported echo' },
+		{ ...current.presets[0], id: 'other-2', name: 'Separate echo' },
+	] };
+	const merged = importAudioEditorEffectPresets(current, imported, { idFactory: () => 'other' });
+
+	assert.deepEqual(merged.presets.map(({ id, name }) => [id, name]), [
+		['current', 'current'],
+		['other', 'other'],
+		['other-3', 'Imported echo'],
+		['other-2', 'Separate echo'],
+	]);
+});
+
 test('Audacity equalizer presets use the native curve conversion and enforce the open effect', () => {
 	const encoded = [
 		'FilterCurve:f0="20" f1="1000" f2="20000"',
