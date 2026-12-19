@@ -28,6 +28,7 @@ test('optional archive code and its ZIP vendor are placed by dynamic reachabilit
 		'src/common/editor/ardour-import-mute-routing.ts',
 		'src/common/editor/ardour-route-flags.ts',
 		'src/common/editor/dawproject-xml.ts',
+		'src/common/editor/fcpxml-import-markers.ts',
 	]) {
 		assert.ok(EDITOR_OPTIONAL_ARCHIVE_CHUNK_TEST.test(path), `${path} must be an archive implementation`);
 		assert.equal(chunkGroupForModulePath(path), null, `${path} must stay behind its lazy action`);
