@@ -44,11 +44,19 @@ export function prepareIndividualPreFaderPrint(project: ControllerProject, prepa
 		const cached = results.get(track.id)?.get(renderEffects);
 		if (cached !== undefined) return cached;
 		const width = widths.get(track.id)!;
-		const sourceWidths = new Set((track.clipIds ?? []).flatMap(id => {
+		const sourceWidths = new Set<number>();
+		// A stereo route can keep its width when every clip rack already emits stereo.
+		let uniformStereoClipOutputs = renderEffects && width === 2;
+		for (const id of track.clipIds ?? []) {
 			const clip = clips.get(id), source = clip && sources.get(clip.sourceId);
-			return source && isControllerPcmSource(source) ? [source.channelCount] : [];
-		}));
-		if (sourceWidths.size > 1) throw new RangeError('Individual Mix & Render cannot preserve pre-fader routing on a track with changing channel widths. Choose Mix down instead.');
+			if (!clip || !source || !isControllerPcmSource(source)) {
+				uniformStereoClipOutputs = false;
+				continue;
+			}
+			sourceWidths.add(source.channelCount);
+			uniformStereoClipOutputs &&= rackSignalChannelCount(clip, source.channelCount) === width;
+		}
+		if (sourceWidths.size > 1 && !uniformStereoClipOutputs) throw new RangeError('Individual Mix & Render cannot preserve pre-fader routing on a track with changing channel widths. Choose Mix down instead.');
 		if (width === 1 && renderEffects && rackSignalChannelCount(track, clipOutputWidths.get(track.id) ?? width) > 1) {
 			throw new RangeError('Individual Mix & Render cannot preserve pre-fader routing on a mono track with stereo reverb. Choose Mix down instead.');
 		}
