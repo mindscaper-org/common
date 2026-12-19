@@ -43,19 +43,20 @@ test('RPP imports offline audio edits, source trims, item and take gain, track c
 test('active takes use their own source, offset and gain while retaining item placement and trim', () => {
 	const text = reaperSession().replace('    >\n  >', `      TAKE SEL
       NAME "Selected take"
-      TAKEVOLPAN 0 0.25 -1
+      TAKEVOLPAN 0 -0.25 -1
       SOFFS 0.125
-      PLAYRATE 1 1 0 -1
+      PLAYRATE 1.5 0 0 -1
       <SOURCE FLAC
         FILE "other.flac"
       >
     >
   >`);
 	const { document, project } = imported(text);
-	assert.equal(project.clips[0]!.title, 'Selected take');
-	assert.equal(project.clips[0]!.timelineStartFrame, 24000);
-	assert.equal(project.clips[0]!.sourceStartFrame, 6000);
-	assert.equal(project.clips[0]!.gain, 0.125);
+	const [clip] = project.clips;
+	assert.ok(clip?.kind === 'audio');
+	assert.equal(clip.title, 'Selected take');
+	assert.deepEqual([clip.timelineStartFrame, clip.durationFrames, clip.sourceStartFrame, clip.sourceDurationFrames], [24000, 24000, 6000, 36000]);
+	assert.deepEqual([clip.gain, clip.inverted, clip.speedRatio, clip.linkPitchAndTempo], [.125, true, 1.5, true]);
 	assert.equal(document.media[0]!.path, 'other.flac');
 	assert.ok(document.issues.some(item => item.code === 'reaper.alternate-takes-omitted'));
 });
@@ -104,15 +105,31 @@ test('inactive takes are ignored, take selection is unambiguous and raw notes ar
 	assert.throws(() => parseReaperDocument(text.replace('TAKE\n', 'TAKE SEL\nTAKE SEL\n')), /active take/u);
 });
 
-test('non-unit rate, pitch shifts, reverse sections, channel remaps and all-takes playback are omitted explicitly', () => {
+test('unsupported rate, pitch shifts, reverse sections, channel remaps and all-takes playback are omitted explicitly', () => {
 	for (const [before, after] of [
-		['PLAYRATE 1 1 0', 'PLAYRATE 2 1 0'], ['PLAYRATE 1 1 0', 'PLAYRATE 1 1 3'],
+		['PLAYRATE 1 1 0', 'PLAYRATE 1001 1 0'], ['PLAYRATE 1 1 0', 'PLAYRATE 2 7 0'], ['PLAYRATE 1 1 0', 'PLAYRATE 1 1 3'],
 		['SOURCE WAVE', 'SOURCE SECTION'], ['CHANMODE 0', 'CHANMODE 2'], ['ALLTAKES 0', 'ALLTAKES 1'],
 		['SOFFS 0.25', 'SOFFS 0.25\nSM 0 0 0'],
 	] as const) {
 		const { document, project } = imported(reaperSession().replace(before, after));
 		assert.equal(project.clips.length, 0, after);
 		assert.ok(document.issues.some(item => item.disposition === 'omitted'), after);
+	}
+});
+
+test('offline scalar REAPER takes retain their timeline length, source extent and pitch linkage', () => {
+	for (const preservesPitch of [0, 1]) {
+		const { project, plan } = imported(reaperSession().replace('PLAYRATE 1 1 0', `PLAYRATE 2 ${preservesPitch} 0`));
+		const [clip] = project.clips;
+		assert.ok(clip?.kind === 'audio');
+		assert.deepEqual([clip.timelineStartFrame, clip.durationFrames, clip.sourceStartFrame, clip.sourceDurationFrames, clip.speedRatio],
+			[24_000, 24_000, 12_000, 48_000, 2]);
+		assert.equal(Boolean(clip.linkPitchAndTempo), preservesPitch === 0);
+		const [source] = project.sources;
+		assert.ok(source?.kind === 'audio');
+		assert.equal(source.frameCount, 60_000, 'the offline source must retain the full authored source extent');
+		assert.ok(plan.report.items.some(item => item.code === 'reaper.media-missing'));
+		assert.ok(!plan.report.items.some(item => item.code === 'reaper.transformed-item-omitted'));
 	}
 });
 

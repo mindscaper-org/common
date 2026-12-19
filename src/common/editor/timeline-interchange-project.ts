@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { addRationals, subtractRationals, divideRationals, compareRationals, multiplyRationals, roundRational, scaleSampleFrame, type Rational } from './timeline-time.ts';
+import { addRationals, subtractRationals, divideRationals, compareRationals, multiplyRationals, roundRational, scaleSampleFrame, secondsToSampleFrame, type Rational } from './timeline-time.ts';
 import { sequenceTimecodeFromFrameCount, sequenceTimecodeToFrameCount } from './sequence-timecode.ts';
 import { createDeliveryReport, addDeliveryReportItem, sealDeliveryReport, type DeliveryReport } from './delivery-report.ts';
 import { resolveVideoSourceTimingViews } from './video-source-timing-views.ts';
@@ -8,7 +8,7 @@ import { videoSourceTimingView, sourceTimeToVideoBoundary, videoBoundaryTime, co
 import { rationalFromDouble } from './dawproject-format.ts';
 import { normalizeProjectSampleRate } from './project-sample-rate.ts';
 import { timelineImportIssue, type TimelineInterchangeDocument, type TimelineInterchangeClip } from './timeline-interchange-types.ts';
-import { interchangeClipControls, interchangeTrackControls } from './timeline-interchange-audio-controls.ts';
+import { admitInterchangePitchPreservation, interchangeClipControls, interchangeTrackControls } from './timeline-interchange-audio-controls.ts';
 import { prepareTimelineInterchangeMidi, type TimelineInterchangeMidiSource } from './timeline-interchange-midi.ts';
 import { createArdourTempoClock } from './ardour-tempo-clock.ts';
 import { projectArdourTempo } from './ardour-tempo-projection.ts';
@@ -77,8 +77,9 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 	const allClips = document.tracks.flatMap(track => track.clips);
 	const sourceExtent = new Map<string, Rational>();
 	for (const clip of allClips) {
-		if (clip.start.num < 0 || clip.sourceStart.num < 0 || clip.duration.num <= 0) throw new RangeError('Imported clip ranges must be positive.');
-		const end = addRationals(clip.sourceStart, clip.duration);
+		const sourceDuration = clip.audioPlayback?.sourceDuration ?? clip.duration;
+		if (clip.start.num < 0 || clip.sourceStart.num < 0 || clip.duration.num <= 0 || sourceDuration.num <= 0) throw new RangeError('Imported clip ranges must be positive.');
+		const end = addRationals(clip.sourceStart, sourceDuration);
 		const previous = sourceExtent.get(clip.mediaId);
 		if (!previous || compareRationals(end, previous) > 0) sourceExtent.set(clip.mediaId, end);
 	}
@@ -102,7 +103,7 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 				? { mimeType: 'video/mp4', width: item.width ?? 1, height: item.height ?? 1, frameRate,
 					sampleFrameCount: Math.max(1, ticks(observedDuration ?? extent, { num: sourceRate, den: 1 }, 'enclosingEnd')),
 					sourceFrameCount: Math.max(1, ticks(observedDuration ?? extent, frameRate, 'enclosingEnd')) }
-				: { mimeType: 'audio/wav', frameCount: Math.max(1, ticks(extent, { num: sourceRate, den: 1 }, 'enclosingEnd')), channelCount: item.channelIndices?.length ?? item.channelCount ?? 2, sampleFormat: 'float32' }),
+				: { mimeType: 'audio/wav', frameCount: Math.max(1, secondsToSampleFrame(extent, sourceRate, 'enclosingEnd')), channelCount: item.channelIndices?.length ?? item.channelCount ?? 2, sampleFormat: 'float32' }),
 			...info, id: sourceId, ...(item.kind === 'video' ? { frameRate } : {}),
 		};
 		const characteristics = source.characteristics as VideoSourceCharacteristics | undefined;
@@ -157,6 +158,8 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 			}
 			const shortened = clip.shortened === true;
 			delete clip.shortened;
+			if (authored.audioPlayback && !authored.audioPlayback.linkPitchAndTempo
+				&& !admitInterchangePitchPreservation(clip, source, sampleRate, document.format, draft)) continue;
 			if (track.kind === 'audio') Object.assign(clip, interchangeClipControls(authored, sampleRate, Number(clip.durationFrames), document.format, draft, document.sampleRate));
 			if (authored.midi) Object.assign(clip, withMidiClipData(clip, authored.midi));
 			clips.push(clip); clipIds.push(clipId);
@@ -237,14 +240,19 @@ function buildClip(authored: TimelineInterchangeClip, source: Readonly<Record<st
 	}
 	const timelineStartFrame = ticks(authored.start, { num: sampleRate, den: 1 });
 	const durationFrames = ticks(end, { num: sampleRate, den: 1 }) - timelineStartFrame;
-	const sourceRate = { num: Number(source.sampleRate), den: 1 };
-	const sourceStartFrame = ticks(authored.sourceStart, sourceRate);
-	const statedSourceCount = ticks(addRationals(authored.sourceStart, authored.duration), sourceRate) - sourceStartFrame;
+	const sourceRate = Number(source.sampleRate);
+	const sourceStartFrame = secondsToSampleFrame(authored.sourceStart, sourceRate);
+	const sourceEnd = addRationals(authored.sourceStart, authored.audioPlayback?.sourceDuration ?? authored.duration);
+	const statedSourceCount = secondsToSampleFrame(sourceEnd, sourceRate) - sourceStartFrame;
 	const sourceDurationFrames = Math.min(statedSourceCount, Number(source.frameCount) - sourceStartFrame);
-	const retainedDuration = sourceDurationFrames < statedSourceCount ? Math.floor(durationFrames * sourceDurationFrames / statedSourceCount) : durationFrames;
+	const retainedDuration = sourceDurationFrames < statedSourceCount && sourceDurationFrames > 0
+		? roundRational(BigInt(durationFrames) * BigInt(sourceDurationFrames), statedSourceCount, 'enclosingStart') : durationFrames;
+	const playback = authored.audioPlayback;
 	if (retainedDuration <= 0 || sourceDurationFrames <= 0) return null;
 	return { id, kind: 'audio', title: authored.name, sourceId: source.id, timelineStartFrame, durationFrames: retainedDuration,
-		sourceStartFrame, sourceDurationFrames, shortened: sourceDurationFrames < statedSourceCount };
+		sourceStartFrame, sourceDurationFrames, ...(authored.inverted ? { inverted: true } : {}),
+		...(playback ? { speedRatio: playback.speedRatio, linkPitchAndTempo: playback.linkPitchAndTempo } : {}),
+		shortened: sourceDurationFrames < statedSourceCount };
 }
 
 function ticks(time: Rational, rate: Rational, policy: 'point' | 'enclosingEnd' = 'point'): number {

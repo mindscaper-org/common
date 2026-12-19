@@ -5,6 +5,7 @@ import { bootEditor, chooseCommandAction, chooseFileAction, disableNativeSavePic
 import { editorDatabaseName } from './helpers/editor-databases.js';
 import { reaperSession } from '../helpers/reaper-import-fixture.ts';
 import { encodeWav } from '../../src/common/editor/wav.js';
+import { persistedProject } from './helpers/complex-editing-workflows.js';
 
 for (const [product, path] of [['Soundscaper', '/embed/en/'], ['Framescaper', '/framescaper/embed/en/']]) {
 	test(`${product}: REAPER Import, Save, Open and drop preserve audio edits and report losses`, async ({ page }) => {
@@ -58,3 +59,22 @@ for (const [product, path] of [['Soundscaper', '/embed/en/'], ['Framescaper', '/
 		await expect(editor).toHaveAttribute('data-clip-count', '1');
 	});
 }
+
+test('REAPER File Import retains a negative-gain constant-rate take', async ({ page }) => {
+	const editor = await bootEditor(page, '/embed/en/', { defaultWorkspace: true });
+	const text = reaperSession().replace('PLAYRATE 1 1 0', 'PLAYRATE 2 0 0')
+		.replace('VOLPAN 0.5 0 0.5 -1', 'VOLPAN 0.5 0 -0.5 -1');
+	const session = { name: 'Retime.RPP', mimeType: 'text/plain', buffer: Buffer.from(text) };
+	const media = { name: 'voice.wav', mimeType: 'audio/wav', buffer: Buffer.from(encodeWav([new Float32Array(96000).fill(.25)], { sampleRate: 48000, float: true })) };
+	await importFiles(editor, [session, media]);
+	await expect(editor.getByRole('group', { name: /^Phrase clip,/u })).toBeVisible();
+	const id = await editor.getAttribute('data-project-id');
+	await expect.poll(async () => (await persistedProject(page, id))?.clips).toMatchObject([{
+		timelineStartFrame: 24000, durationFrames: 24000, sourceStartFrame: 12000, sourceDurationFrames: 48000,
+		gain: .25, inverted: true, speedRatio: 2, linkPitchAndTempo: true,
+	}]);
+	await chooseCommandAction(page, editor, 'File', 'Delivery Report');
+	const report = page.getByRole('dialog', { name: 'Delivery Report', exact: true });
+	await expect(report.getByText(/REAPER fade lengths use/u)).toBeVisible();
+	await expect(report.getByText(/REAPER phase inversion is omitted|the importer cannot reproduce|takes are not imported/u)).toHaveCount(0);
+});

@@ -1,11 +1,29 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { interchangeClipEnvelope } from './interchange-clip-envelope.ts';
+import { describeClipTimePitchRender } from './clip-time-pitch-cache-plan.js';
+import { ClipTimePitchCacheError } from './clip-time-pitch-cache-errors.js';
 import { multiplyRationals, roundRational, scaleSampleFrame } from './timeline-time.ts';
 import { addDeliveryReportItem, type createDeliveryReport } from './delivery-report.ts';
 import type { TimelineInterchangeClip, TimelineInterchangeTrack, TimelineInterchangeFormat } from './timeline-interchange-types.ts';
 
 type Draft = ReturnType<typeof createDeliveryReport>;
+
+/** Use the playback cache's own bounds before retaining a pitch-preserving cut. */
+export function admitInterchangePitchPreservation(clip: Readonly<Record<string, unknown>>, source: Readonly<Record<string, unknown>>,
+	sampleRate: number, format: TimelineInterchangeFormat, draft: Draft): boolean {
+	try {
+		describeClipTimePitchRender(clip, source, { projectSampleRate: sampleRate });
+		return true;
+	} catch (error) {
+		if (!(error instanceof RangeError) && (!(error instanceof ClipTimePitchCacheError)
+			|| !['OUTPUT_LIMIT_EXCEEDED', 'SPEED_RATIO_LIMIT_EXCEEDED'].includes(error.code))) throw error;
+		addDeliveryReportItem(draft, { code: `${format}.transformed-item-omitted`, disposition: 'omitted', severity: 'warning',
+			scope: { kind: 'clip', id: String(clip.id) }, data: { reason: error.message },
+			message: 'The take needs pitch preservation beyond the supported audio layout or render size.' });
+		return false;
+	}
+}
 
 export function interchangeTrackControls(track: TimelineInterchangeTrack, format: TimelineInterchangeFormat, draft: Draft) {
 	return { mute: Boolean(track.mute), solo: Boolean(track.solo), pan: track.pan ?? 0, gain: boundedGain(track.gain ?? 1, 4, format, draft) };

@@ -38,6 +38,9 @@ export interface TimelineInterchangeClip {
 	readonly sourceStartClock?: 'media';
 	readonly gain?: number;
 	readonly muted?: boolean;
+	readonly inverted?: boolean;
+	/** Scalar audio playback with a source span independent of the timeline cut length. */
+	readonly audioPlayback?: Readonly<{ sourceDuration: Rational; speedRatio: number; linkPitchAndTempo: boolean }>;
 	readonly fadeIn?: Rational;
 	readonly fadeOut?: Rational;
 	/** Inline notes use the document sample rate and source-local coordinates. */

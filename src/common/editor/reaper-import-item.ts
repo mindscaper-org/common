@@ -2,6 +2,9 @@
 
 import { reaperChildren, reaperValues, type ReaperChunk, type ReaperEntry } from './reaper-chunks.ts';
 import { reaperNumber, reaperTime, reportReaperProcessing, type ReaperReport } from './reaper-import-values.ts';
+import { rationalFromDouble } from './dawproject-format.ts';
+import { AUDIO_EDITOR_PROJECT_MAXIMUM_SAMPLE_RATE } from './project-sample-rate.ts';
+import { addRationals, multiplyRationals, secondsToSampleFrame } from './timeline-time.ts';
 import type { TimelineInterchangeClip, TimelineInterchangeMedia } from './timeline-interchange-types.ts';
 
 export function reaperItem(item: ReaperChunk, id: string, media: Map<string, TimelineInterchangeMedia>, report: ReaperReport): TimelineInterchangeClip | null {
@@ -26,10 +29,13 @@ export function reaperItem(item: ReaperChunk, id: string, media: Map<string, Tim
 	reportReaperProcessing(take, report);
 	const channelMode = reaperNumber(values('CHANMODE')?.[0]);
 	const channel = monoSourceChannel(channelMode);
-	if (reaperNumber(values('PLAYRATE')?.[0], 1) !== 1 || reaperNumber(values('PLAYRATE')?.[2]) !== 0
+	const rateControl = values('PLAYRATE');
+	const speedRatio = reaperNumber(rateControl?.[0], 1), pitchMode = rateControl?.[1];
+	if (speedRatio < 0.001 || speedRatio > 1_000 || speedRatio !== 1 && pitchMode !== '0' && pitchMode !== '1'
+		|| reaperNumber(rateControl?.[2]) !== 0
 		|| take.some(entry => /^(?:SM|STRETCHMARKER|STRETCHMARKERS)$/u.test(entry.name))
 		|| (channelMode !== 0 && channel === undefined)) {
-		report('transformed-item-omitted', 'Stretched, pitch shifted or channel-remapped REAPER takes are not imported.'); return null;
+		report('transformed-item-omitted', 'A REAPER take uses a playback rate, pitch setting, stretch marker, or channel layout the importer cannot reproduce.'); return null;
 	}
 	const sources = reaperChildren(take, 'SOURCE');
 	if (sources.length > 1) throw new SyntaxError('A REAPER take must contain one source.');
@@ -41,17 +47,28 @@ export function reaperItem(item: ReaperChunk, id: string, media: Map<string, Tim
 	if (!path || path.length > 4096 || Array.from(path).some(c => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127)) {
 		throw new SyntaxError('REAPER media requires a bounded file path.');
 	}
+	const start = reaperTime(common('POSITION')?.[0], true), duration = reaperTime(common('LENGTH')?.[0], true);
+	if (duration.num <= 0) throw new RangeError('REAPER item length must be positive.');
+	const sourceStart = reaperTime(values('SOFFS')?.[0]);
+	let audioPlayback: TimelineInterchangeClip['audioPlayback'];
+	if (speedRatio !== 1) {
+		try {
+			const sourceDuration = multiplyRationals(duration, rationalFromDouble(speedRatio));
+			secondsToSampleFrame(addRationals(sourceStart, sourceDuration), AUDIO_EDITOR_PROJECT_MAXIMUM_SAMPLE_RATE, 'enclosingEnd');
+			audioPlayback = { sourceDuration, speedRatio, linkPitchAndTempo: pitchMode === '0' };
+		} catch (error) {
+			if (!(error instanceof RangeError)) throw error;
+			report('transformed-item-omitted', 'A REAPER take rate places its source boundary outside the supported sample range.'); return null;
+		}
+	}
 	// Paths cannot contain the separator, so raw media and derived channel views have distinct identities.
 	const mediaId = channel === undefined ? path : `${path}\u0000${channel}`;
 	if (!media.has(mediaId)) media.set(mediaId, { id: mediaId, path, name: path.split(/[\\/]/u).at(-1)!, kind: 'audio',
 		...(channel === undefined ? {} : { channelIndices: [channel] }) });
-	const start = reaperTime(common('POSITION')?.[0], true), duration = reaperTime(common('LENGTH')?.[0], true);
-	if (duration.num <= 0) throw new RangeError('REAPER item length must be positive.');
 	const trim = reaperNumber(common('VOLPAN')?.[0], 1);
 	const takeControl = selected === 0 ? values('VOLPAN') : values('TAKEVOLPAN');
 	const takeGain = reaperNumber(takeControl?.[selected === 0 ? 2 : 1], 1);
 	if (trim < 0) throw new RangeError('REAPER item gain must be nonnegative.');
-	if (takeGain < 0) report('polarity-omitted', 'REAPER phase inversion is omitted; review polarity before mixing.');
 	if (reaperNumber(takeControl?.[selected === 0 ? 1 : 0]) !== 0) report('take-pan-omitted', 'REAPER take pan is omitted; track pan is retained.');
 	if (reaperNumber(common('LOOP')?.[0]) !== 0) report('looping-omitted', 'REAPER source looping is omitted; edits beyond available source media are shortened to one source pass.');
 	const fadeIn = reaperTime(common('FADEIN')?.[1]), fadeOut = reaperTime(common('FADEOUT')?.[1]);
@@ -60,8 +77,9 @@ export function reaperItem(item: ReaperChunk, id: string, media: Map<string, Tim
 		report('auto-fades-omitted', 'REAPER automatic crossfades are omitted; explicit fade lengths are retained.');
 	}
 	if (reaperNumber(common('MUTE')?.[1]) !== 0) report('item-solo-omitted', 'REAPER item solo overrides are omitted; stored item mute is retained.');
-	return { id, name: values('NAME')?.[0] ?? '', mediaId, start, duration, sourceStart: reaperTime(values('SOFFS')?.[0]),
-		gain: trim * Math.abs(takeGain), muted: reaperNumber(common('MUTE')?.[0]) !== 0, fadeIn, fadeOut };
+	return { id, name: values('NAME')?.[0] ?? '', mediaId, start, duration, sourceStart,
+		gain: trim * Math.abs(takeGain), ...(takeGain < 0 ? { inverted: true } : {}), ...(audioPlayback ? { audioPlayback } : {}),
+		muted: reaperNumber(common('MUTE')?.[0]) !== 0, fadeIn, fadeOut };
 }
 
 function monoSourceChannel(mode: number): number | undefined {
