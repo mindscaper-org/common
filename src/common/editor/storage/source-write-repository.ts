@@ -403,10 +403,11 @@ export class SourceWriteRepository {
 	writeDerived(
 		sourceId: string,
 		baseSourceId: string,
-		replacementChunks: readonly unknown[],
+		replacementChunks: readonly unknown[] | AsyncIterable<unknown>,
 		metadata: Record<string, unknown> = {},
+		signal?: AbortSignal,
 	): Promise<StorageRecord> {
-		return writeDerivedSource(this.#options, sourceId, baseSourceId, replacementChunks, metadata);
+		return writeDerivedSource(this.#options, sourceId, baseSourceId, replacementChunks, metadata, signal);
 	}
 
 	async writeAudioBuffer(

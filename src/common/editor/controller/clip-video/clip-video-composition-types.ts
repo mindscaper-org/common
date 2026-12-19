@@ -125,7 +125,7 @@ export interface ClipVideoCompositionDependencies {
 	readonly activateStoredSource: SampleEditServiceRuntime['activateStoredSource'];
 	readonly activeSelection: ClipTransformServiceDependencies['activeSelection'];
 	readonly snapTimelineFrame: (frame: unknown) => number;
-	readonly preflightStorage: (bytes: number, purpose: 'effect') => Promise<unknown>;
+	readonly preflightStorage: (bytes: number, purpose: 'effect', signal?: AbortSignal) => Promise<unknown>;
 	readonly projectSampleRate: () => number;
 	readonly cacheSourceBuffer: ClipTimePitchRenderServiceDependencies['cacheSourceBuffer'];
 	readonly setEffectProcessing: (processing: boolean) => void;

@@ -5,10 +5,10 @@ import { bootEditor, chooseCommandAction, chooseNestedCommandAction, clickClipIn
 	clipByName, disableNativeSavePicker, importFiles } from './audio-editor-test-helpers.js';
 import { exportSamples } from './helpers/round2-audio-export.js';
 
-test('the Clip menu smooths a time selection at ordinary zoom and supports Undo', async ({ page }) => {
+test('the Clip menu smooths a long time selection at ordinary zoom and supports Undo', async ({ page }) => {
 	await disableNativeSavePicker(page);
 	const editor = await bootEditor(page, '/embed/en/');
-	const recording = createWavFixture({ name: 'smooth-at-ordinary-zoom.wav', frequency: 8000, duration: 0.1, channelCount: 1 });
+	const recording = createWavFixture({ name: 'smooth-at-ordinary-zoom.wav', frequency: 8000, duration: 6, channelCount: 1 });
 	await importFiles(editor, [recording]);
 	await chooseCommandAction(page, editor, 'Select', 'Select all');
 	await expect(editor.getByRole('toolbar', { name: 'Sample tools', exact: true })).toHaveCount(0);
@@ -18,10 +18,12 @@ test('the Clip menu smooths a time selection at ordinary zoom and supports Undo'
 	await page.getByRole('menuitem', { name: 'Smooth selection', exact: true }).click();
 	await expect(editor.locator('[data-status]')).toHaveText('Edited samples.', { timeout: 20_000 });
 	const smoothed = await exportSamples(page, editor);
-	expect(smoothed[1201]).toBeCloseTo(original[1201] * (4 / 9), 4);
+	for (const frame of [1201, 65_536, 270_001]) {
+		expect(smoothed[frame]).toBeCloseTo(original[frame] * (4 / 9), 4);
+	}
 	await chooseCommandAction(page, editor, 'Edit', 'Undo');
 	const undone = await exportSamples(page, editor);
-	expect(undone[1201]).toBeCloseTo(original[1201], 4);
+	expect(undone[270_001]).toBeCloseTo(original[270_001], 4);
 });
 
 test('smoothing a loop fragment leaves its unselected source phase unchanged', async ({ page }) => {

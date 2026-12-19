@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { hasCoreEditingProjectAuthority } from '../../../project-schema-version.ts'; import { createLocalizedError, setLocalizedStatus } from '../../../../i18n/presentation-message.ts';
+import { AUDIO_EDITOR_SAMPLE_EDIT_MAX_FRAMES } from '../../../sample-edit.js';
 import type { AudioEditorCommand } from '../../../commands/protocol.ts';
 import type { AudioTrackLeaf } from '../../../project-media-types.ts';
 import { readClipLoop } from '../../../audio-clip-loop.ts';
@@ -98,6 +99,7 @@ export interface SampleEditServiceRuntime<Project extends ControllerRuntimeProje
 	readonly activateStoredSource: (
 		source: SampleEditSource,
 		metadata: Readonly<Record<string, unknown>>,
+		options?: Readonly<{ signal?: AbortSignal }>,
 	) => PromiseLike<unknown> | unknown;
 	readonly canEditAudioSamplesAtZoom: (pixelsPerSecond: number, sampleRate: number) => boolean;
 	readonly commit: (command: AudioEditorCommand, selection?: SampleEditCommitSelection) => unknown;
@@ -129,7 +131,7 @@ export interface SampleEditServiceRuntime<Project extends ControllerRuntimeProje
 	readonly persistImmutableSampleEdit: (
 		request: PersistSampleEditRequest,
 	) => PromiseLike<PersistedSampleEdit> | PersistedSampleEdit;
-	readonly preflightStorage: (requiredBytes: number, purpose: 'effect') => PromiseLike<unknown> | unknown;
+	readonly preflightStorage: (requiredBytes: number, purpose: 'effect', signal?: AbortSignal) => PromiseLike<unknown> | unknown;
 	readonly projectSampleRate: () => number;
 	readonly retireSourceChunkProvider: (sourceId: string) => PromiseLike<unknown> | unknown;
 	readonly publishDocumentSnapshot: () => void;
@@ -246,7 +248,8 @@ export function createSampleEditService<Project extends ControllerRuntimeProject
 		let persisted: PersistedSampleEdit | null = null;
 		let published = false;
 		try {
-			await preflightStorage(sampleEditStorageBytes(source, edits, smooth), 'effect');
+			await preflightStorage(sampleEditStorageBytes(source, edits, smooth), 'effect', abort.signal);
+			throwIfAborted(abort.signal);
 			persisted = await persistImmutableSampleEdit({
 				store,
 				source,
@@ -258,7 +261,7 @@ export function createSampleEditService<Project extends ControllerRuntimeProject
 			});
 			throwIfAborted(abort.signal);
 			assertClipUnchanged();
-			await activateStoredSource(persisted.source, persisted.metadata);
+			await activateStoredSource(persisted.source, persisted.metadata, { signal: abort.signal });
 			throwIfAborted(abort.signal);
 			assertClipUnchanged();
 			commit({
@@ -309,14 +312,25 @@ export function createSampleEditService<Project extends ControllerRuntimeProject
 		edits: readonly SamplePencilEdit[] | null,
 		smooth: SmoothSampleRange | null,
 	): number {
-		const chunkIndices = new Set<number>();
-		for (const edit of edits || []) chunkIndices.add(Math.floor(edit.frame / source.chunkFrames));
-		for (const segment of smooth?.segments ?? (smooth ? [smooth] : [])) {
-			const first = Math.floor(segment.startFrame / source.chunkFrames);
-			const last = Math.floor((segment.endFrame - 1) / source.chunkFrames);
-			for (let index = first; index <= last; index += 1) chunkIndices.add(index);
+		const bytesPerFrame = source.channelCount * Float32Array.BYTES_PER_ELEMENT;
+		const segments = smooth?.segments ?? (smooth ? [smooth] : []);
+		const frames = segments.reduce((count, segment) => count + (segment.endFrame - segment.startFrame), 0);
+		const writeSparse = frames > AUDIO_EDITOR_SAMPLE_EDIT_MAX_FRAMES ? store.writeDerivedSourceChunks : store.writeDerivedSource;
+		if (typeof writeSparse !== 'function') return source.frameCount * bytesPerFrame;
+		if (edits?.length) {
+			const chunks = new Set(edits.map(edit => Math.floor(edit.frame / source.chunkFrames)));
+			return chunks.size * source.chunkFrames * bytesPerFrame;
 		}
-		return Math.max(1, chunkIndices.size) * source.chunkFrames * source.channelCount * Float32Array.BYTES_PER_ELEMENT;
+		let allocatedFrames = 0;
+		let nextChunk = 0;
+		for (const segment of segments) {
+			const first = Math.max(nextChunk, Math.floor(segment.startFrame / source.chunkFrames));
+			const end = Math.ceil(segment.endFrame / source.chunkFrames);
+			if (first >= end) continue;
+			allocatedFrames += Math.min(end * source.chunkFrames, source.frameCount) - first * source.chunkFrames;
+			nextChunk = end;
+		}
+		return Math.max(1, allocatedFrames) * bytesPerFrame;
 	}
 
 	return Object.freeze({

@@ -7,7 +7,7 @@ import type { SourcePcmReadSession } from './storage/source-read-repository.ts';
 export async function* readSampleEditChunks(
 	store: SampleEditStore,
 	source: SampleEditSource,
-	indices: readonly number[],
+	indices: Iterable<number>,
 	signal: AbortSignal | null,
 ): AsyncGenerator<Readonly<{ index: number; chunk: SampleEditStoredChunk }>> {
 	signal?.throwIfAborted();

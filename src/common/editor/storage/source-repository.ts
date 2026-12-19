@@ -79,11 +79,12 @@ export class SourceRepository {
 	writeDerived(
 		sourceId: string,
 		baseSourceId: string,
-		replacementChunks: readonly unknown[],
+		replacementChunks: readonly unknown[] | AsyncIterable<unknown>,
 		metadata: Record<string, unknown> = {},
+		signal?: AbortSignal,
 	): Promise<StorageRecord> {
 		return this.#writeLifecycle.runPublication(
-			() => this.#options.writer.writeDerived(sourceId, baseSourceId, replacementChunks, metadata),
+			() => this.#options.writer.writeDerived(sourceId, baseSourceId, replacementChunks, metadata, signal),
 		);
 	}
 

@@ -62,6 +62,11 @@ export interface CreateSmoothSampleRangeRequest {
 
 export type SampleEditStoredChunk = SourcePcmChunk;
 
+export interface SampleReplacementChunk {
+	readonly index: number;
+	readonly channels: Float32Array[];
+}
+
 export interface SampleEditSourceWriter {
 	write(channels: Float32Array[]): PromiseLike<unknown> | unknown;
 	commit(
@@ -86,6 +91,13 @@ export interface SampleEditStore {
 			readonly channels: readonly Float32Array[];
 		}>[],
 		metadata: Readonly<Record<string, unknown>>,
+	): PromiseLike<Readonly<Record<string, unknown>>> | Readonly<Record<string, unknown>>;
+	writeDerivedSourceChunks?(
+		sourceId: string,
+		baseSourceId: string,
+		replacementChunks: AsyncIterable<SampleReplacementChunk>,
+		metadata: Readonly<Record<string, unknown>>,
+		signal?: AbortSignal,
 	): PromiseLike<Readonly<Record<string, unknown>>> | Readonly<Record<string, unknown>>;
 	deleteAnalysis?(key: string): PromiseLike<unknown> | unknown;
 	deleteSource(sourceId: string): PromiseLike<unknown> | unknown;

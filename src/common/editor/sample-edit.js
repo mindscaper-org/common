@@ -8,6 +8,7 @@ import { createWarpPencilSampleEdits, warpedSampleSourceFrame } from './sample-p
 import { createPencilValueInterpolator } from './sample-pencil-amplitude.ts';
 import { loadSourceProvenanceDerivation } from './source-provenance-derivation-loader.ts';
 import { readSampleEditChunks } from './sample-edit-chunk-reader.ts';
+import { smoothSampleReplacementChunks, validateStoredSampleEditChunk } from './sample-smoothing-chunks.ts';
 import {
 	createImmutablePcmChunks,
 	editImmutablePcmSamples,
@@ -112,7 +113,7 @@ export function createPencilSampleEdits({ clip, source, project, channel = 0, po
  * Map a project selection to the selected clip's source interval.
  * @param {CreateSmoothSampleRangeRequest} [request]
  */
-export function createSmoothSampleRange({ clip, source, project, startFrame, endFrame, channel = null, maximumFrames = AUDIO_EDITOR_SAMPLE_EDIT_MAX_FRAMES } = {}) {
+export function createSmoothSampleRange({ clip, source, project, startFrame, endFrame, channel = null, maximumFrames = source?.frameCount } = {}) {
 	validateClipAndSource(clip, source);
 	const start = safeInteger(startFrame, 'startFrame');
 	const end = safeInteger(endFrame, 'endFrame');
@@ -159,10 +160,15 @@ export async function persistImmutableSampleEdit({
 	}
 	if ((edits == null) === (smooth == null)) throw new TypeError('Choose either pencil edits or a smoothing range.');
 	const stableSourceId = nonEmptyString(sourceId, 'sourceId');
-	let normalizedEdits = edits == null ? null : normalizeSourceEdits(edits, source);
-	if (smooth != null) normalizedEdits = await createSmoothingEdits(store, source, smooth, radius, signal);
-	const editsByChunk = groupEditsByChunk(normalizedEdits, source.chunkFrames);
 	const revision = Number(source.opaqueExtensions?.sampleEditRevision || 0) + 1;
+	const segments = smooth == null ? [] : sampleSmoothingSegments(smooth, source.frameCount, source.frameCount);
+	const smoothFrames = segments.reduce((frames, segment) => frames + (segment.endFrame - segment.startFrame), 0);
+	if (smoothFrames > AUDIO_EDITOR_SAMPLE_EDIT_MAX_FRAMES) {
+		return persistLongSampleSmoothing({ store, source, smooth, segments, radius, signal, sourceId: stableSourceId, revision });
+	}
+	const normalizedEdits = smooth == null ? normalizeSourceEdits(edits, source)
+		: await createSmoothingEdits(store, source, smooth, segments, radius, signal);
+	const editsByChunk = groupEditsByChunk(normalizedEdits, source.chunkFrames);
 	const { deriveSourceProvenance } = await loadSourceProvenanceDerivation();
 	throwIfAborted(signal);
 	if (typeof store.writeDerivedSource === 'function') {
@@ -171,7 +177,7 @@ export async function persistImmutableSampleEdit({
 		for await (const { index: chunkCount, chunk: storedChunk } of readSampleEditChunks(store, source, [...pendingChunkIndices], signal)) {
 			throwIfAborted(signal);
 			const frameOffset = chunkCount * source.chunkFrames;
-			const channels = validateStoredChunk(storedChunk, source, chunkCount, frameOffset);
+			const channels = validateStoredSampleEditChunk(storedChunk, source, chunkCount);
 			const localEdits = editsByChunk.get(chunkCount);
 			if (localEdits?.length) {
 				replacementChunks.push({
@@ -210,7 +216,7 @@ export async function persistImmutableSampleEdit({
 		let chunkCount = 0;
 		for await (const storedChunk of store.readSourceChunks(source.id)) {
 			throwIfAborted(signal);
-			const channels = validateStoredChunk(storedChunk, source, chunkCount, frameOffset);
+			const channels = validateStoredSampleEditChunk(storedChunk, source, chunkCount);
 			const localEdits = editsByChunk.get(chunkCount) || [];
 			let outputChannels = channels;
 			if (localEdits.length) outputChannels = editStoredChunk(channels, localEdits, frameOffset, source.chunkFrames);
@@ -271,8 +277,56 @@ function createPersistedSampleEditResult(
 	});
 }
 
-async function createSmoothingEdits(store, source, options, requestedRadius, signal) {
-	const segments = sampleSmoothingSegments(options, source.frameCount, AUDIO_EDITOR_SAMPLE_EDIT_MAX_FRAMES);
+/** Stream replacements privately before publishing the single immutable source. */
+async function persistLongSampleSmoothing({ store, source, smooth, segments, radius, signal, sourceId, revision }) {
+	const channel = smooth.channel == null ? null : boundedInteger(smooth.channel, 0, source.channelCount - 1, 'smooth.channel');
+	const checkedRadius = boundedInteger(radius, 1, 32, 'radius');
+	const { deriveSourceProvenance } = await loadSourceProvenanceDerivation();
+	throwIfAborted(signal);
+	const changedChunks = new Set();
+	async function* replacements() {
+		for await (const chunk of smoothSampleReplacementChunks(store, source, segments, channel, checkedRadius, signal)) {
+			changedChunks.add(chunk.index);
+			yield chunk;
+		}
+	}
+	const sourceMetadata = {
+		name: source.name, mimeType: source.mimeType, sampleRate: source.sampleRate,
+		channelCount: source.channelCount, chunkFrames: source.chunkFrames, sampleEditRevision: revision,
+	};
+	const metadata = typeof store.writeDerivedSourceChunks === 'function'
+		? await store.writeDerivedSourceChunks(sourceId, source.id, replacements(), sourceMetadata, signal ?? undefined)
+		: await writeLongSmoothingWithoutSparseStorage(store, source, sourceId, sourceMetadata, replacements(), signal);
+	return createPersistedSampleEditResult(store, source, sourceId, metadata, changedChunks, revision, deriveSourceProvenance);
+}
+
+async function writeLongSmoothingWithoutSparseStorage(store, source, sourceId, metadata, replacements, signal) {
+	if (typeof store.beginSourceWrite !== 'function') throw new Error('The project store requires a source writer for this smoothing selection.');
+	const writer = await store.beginSourceWrite(sourceId, { ...metadata, derivedFromSourceId: source.id });
+	try {
+		let replacement = await replacements.next();
+		let index = 0;
+		let writtenFrames = 0;
+		for await (const chunk of store.readSourceChunks(source.id)) {
+			throwIfAborted(signal);
+			const original = validateStoredSampleEditChunk(chunk, source, index);
+			if (!replacement.done && replacement.value.index === index) {
+				await writer.write(replacement.value.channels);
+				replacement = await replacements.next();
+			} else await writer.write(original);
+			writtenFrames += original[0].length;
+			index += 1;
+		}
+		if (!replacement.done || writtenFrames !== source.frameCount) throw new Error('The stored source ended before its declared frame count.');
+		throwIfAborted(signal);
+		return await writer.commit(metadata);
+	} catch (error) {
+		await Promise.resolve(writer.abort()).catch(() => undefined);
+		throw error;
+	} finally { await replacements.return(undefined); }
+}
+
+async function createSmoothingEdits(store, source, options, segments, requestedRadius, signal) {
 	const edits = [];
 	for (const segment of segments) {
 		for (const edit of await createSmoothingSegmentEdits(store, source, { ...options, ...segment }, requestedRadius, signal)) edits.push(edit);
@@ -317,7 +371,7 @@ async function readStoredSourceRange(store, source, startFrame, endFrame, signal
 	for await (const { index: chunkIndex, chunk: storedChunk } of readSampleEditChunks(store, source, indices, signal)) {
 		throwIfAborted(signal);
 		const sourceOffset = chunkIndex * source.chunkFrames;
-		const channels = validateStoredChunk(storedChunk, source, chunkIndex, sourceOffset);
+		const channels = validateStoredSampleEditChunk(storedChunk, source, chunkIndex);
 		const chunkEnd = sourceOffset + channels[0].length;
 		const copyStart = Math.max(startFrame, sourceOffset);
 		const copyEnd = Math.min(endFrame, chunkEnd);
@@ -385,25 +439,6 @@ function validateStore(store) {
 	if (typeof store?.writeDerivedSource !== 'function' && typeof store?.beginSourceWrite !== 'function') {
 		throw new TypeError('The project store must implement writeDerivedSource() or beginSourceWrite().');
 	}
-}
-
-function validateStoredChunk(chunk, source, expectedIndex, frameOffset) {
-	if (Number(chunk?.index) !== expectedIndex) throw new Error('Stored source chunks must be contiguous and ordered.');
-	if (!Array.isArray(chunk.channels) || chunk.channels.length !== source.channelCount) {
-		throw new Error('A stored source chunk has the wrong channel count.');
-	}
-	const channels = chunk.channels.map((channel) => {
-		if (!(channel instanceof Float32Array)) throw new Error('Stored source chunks must contain Float32 PCM.');
-		return channel;
-	});
-	const frames = Number(chunk.frames);
-	if (!Number.isSafeInteger(frames) || frames < 1 || frames > source.chunkFrames) throw new Error('A stored source chunk has an invalid frame count.');
-	if (channels.some((channel) => channel.length !== frames)) throw new Error('Stored source channel lengths do not match.');
-	if (expectedIndex < Math.ceil(source.frameCount / source.chunkFrames) - 1 && frames !== source.chunkFrames) {
-		throw new Error('Only the final immutable source chunk may be short.');
-	}
-	if (frameOffset + frames > source.frameCount) throw new Error('Stored source chunks exceed the declared frame count.');
-	return channels;
 }
 
 function throwIfAborted(signal) {

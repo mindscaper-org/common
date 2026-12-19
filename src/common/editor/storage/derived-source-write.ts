@@ -31,15 +31,17 @@ export async function writeDerivedSource(
 	options: DerivedSourceWriteOptions,
 	sourceId: string,
 	baseSourceId: string,
-	replacementChunks: readonly unknown[],
+	replacementChunks: readonly unknown[] | AsyncIterable<unknown>,
 	metadata: Record<string, unknown> = {},
+	signal?: AbortSignal,
 ): Promise<StorageRecord> {
 	if (!sourceId || !baseSourceId || sourceId === baseSourceId) throw new Error('Distinct source and base source ids are required.');
-	if (!Array.isArray(replacementChunks) || !replacementChunks.length) throw new Error('At least one replacement source chunk is required.');
-	const incomingChunks = replacementChunks.map((value) => {
-		const input = asRecord(value);
-		return { index: input?.index, channels: normalizeChannels(input?.channels).map((channel) => channel.slice()) };
-	});
+	// Array callers retain their synchronous snapshot. Streaming callers transfer one chunk at a time.
+	const incomingChunks = Array.isArray(replacementChunks) ? replacementChunks.map(snapshotReplacementChunk) : null;
+	if (incomingChunks?.length === 0 || !incomingChunks && !(Symbol.asyncIterator in Object(replacementChunks))) {
+		throw new Error('At least one replacement source chunk is required.');
+	}
+	signal?.throwIfAborted();
 	const base = await options.records.getMetadata(baseSourceId);
 	if (!base) throw new Error('The immutable base source could not be found.');
 	if (await options.records.getMetadata(sourceId)) throw new Error('Immutable source ids cannot be overwritten.');
@@ -52,15 +54,16 @@ export async function writeDerivedSource(
 	const expectedChunkCount = Math.ceil(frameCount / chunkFrames);
 	const token = `${sourceId}:cow:${createId('write')}`;
 	const seenIndices = new Set<number>();
-	const chunks = incomingChunks.map((input, replacementIndex) => {
+	const admitChunk = (input: ReturnType<typeof snapshotReplacementChunk>, replacementIndex: number) => {
 		const index = nonNegativeInteger(input.index, -1);
 		if (index < 0 || index >= expectedChunkCount || seenIndices.has(index)) throw new Error('A derived source contains an invalid replacement chunk index.');
 		seenIndices.add(index);
 		if (input.channels.length !== channelCount) throw new Error('A derived source replacement has the wrong channel count.');
 		const expectedFrames = index === expectedChunkCount - 1 ? frameCount - index * chunkFrames : chunkFrames;
-		if (input.channels[0]?.length !== expectedFrames) throw new Error('A derived source replacement has the wrong frame count.');
+		if (input.channels.some(channel => channel.length !== expectedFrames)) throw new Error('A derived source replacement has the wrong frame count.');
 		return { ...input, index, frames: expectedFrames, createdAt: Date.now() + replacementIndex };
-	});
+	};
+	const chunks = incomingChunks?.map(admitChunk);
 	const database = await options.database();
 	let uncompressedBytes = 0;
 	let storedBytes = 0;
@@ -70,6 +73,7 @@ export async function writeDerivedSource(
 		const writeChunk = async (
 			chunk: Readonly<{ index: number; frames: number; channels: readonly Float32Array[]; createdAt: number }>,
 		): Promise<void> => {
+			signal?.throwIfAborted();
 			let record: SourceChunkRecord;
 			if (database) {
 				const stored = await options.pcm.encode(packPlanarFloat32(chunk.channels), {
@@ -96,15 +100,26 @@ export async function writeDerivedSource(
 				storedBytes += rawBytes;
 				rawChunkCount += 1;
 			}
+			signal?.throwIfAborted();
 			await options.records.writeChunk(record);
 		};
-		for (const chunk of chunks) await writeChunk(chunk);
+		if (chunks) {
+			for (const chunk of chunks) await writeChunk(chunk);
+		} else {
+			for await (const input of replacementChunks) {
+				signal?.throwIfAborted();
+				await writeChunk(admitChunk(snapshotReplacementChunk(input), seenIndices.size));
+			}
+			if (!seenIndices.size) throw new Error('At least one replacement source chunk is required.');
+		}
 		if (materialize) {
 			for (const owner of dependencies) {
+				signal?.throwIfAborted();
 				if (owner.storage !== 'copy-on-write') break;
 				if (!owner.sourceToken) throw new Error('A derived source has no storage token.');
 				const ownerIndices = new Set<number>();
 				for await (const stored of options.records.chunks(owner.sourceToken)) {
+					signal?.throwIfAborted();
 					const index = nonNegativeInteger(stored.index, -1);
 					if (index < 0 || index >= expectedChunkCount || ownerIndices.has(index)) {
 						throw new Error('A derived source contains an invalid stored replacement chunk index.');
@@ -129,7 +144,8 @@ export async function writeDerivedSource(
 			}
 		}
 	} catch (error) {
-		await options.records.deleteChunks(token);
+		try { await options.records.deleteChunks(token); }
+		catch (cleanupError) { throw cleanupFailure(error, cleanupError); }
 		throw error;
 	}
 	const record: StorageRecord = {
@@ -152,6 +168,7 @@ export async function writeDerivedSource(
 	};
 	let definitelyRefused = false;
 	try {
+		signal?.throwIfAborted();
 		const publication = await options.records.putDerivedMetadataIfBaseCurrent(
 			record, base, materialize ? dependencies : undefined,
 		);
@@ -163,6 +180,7 @@ export async function writeDerivedSource(
 			definitelyRefused = true;
 			throw new Error('The immutable base source changed or could not be found before derived source publication.');
 		}
+		signal?.throwIfAborted();
 	} catch (error) {
 		try {
 			if (!definitelyRefused) await options.records.deleteMetadataIfCurrent(record);
@@ -214,6 +232,11 @@ function chunkRecord(
 
 function chunkKey(token: string, index: number): string {
 	return `${token}:${String(index).padStart(10, '0')}`;
+}
+
+function snapshotReplacementChunk(value: unknown) {
+	const input = asRecord(value);
+	return { index: input?.index, channels: normalizeChannels(input?.channels).map(channel => channel.slice()) };
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {

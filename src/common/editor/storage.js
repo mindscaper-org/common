@@ -207,7 +207,7 @@ export class AudioEditorProjectStore {
 	async writeMidiSource(sourceId, recipe, metadata) { return this.sourceRepository.writeMidi(sourceId, recipe, metadata); }
 
 	async writeDerivedSource(sourceId, baseSourceId, replacementChunks, metadata = {}) { return this.sourceRepository.writeDerived(sourceId, baseSourceId, replacementChunks, metadata); }
-
+	async writeDerivedSourceChunks(sourceId, baseSourceId, chunks, metadata, signal) { return this.sourceRepository.writeDerived(sourceId, baseSourceId, chunks, metadata, signal); }
 	async writeSampleBlockSource(sourceId, baseSourceId, channels, metadata = {}) { return this.sourceRepository.writeSampleBlocks(sourceId, baseSourceId, channels, metadata); }
 
 	async writeAudioBuffer(sourceId, audioBuffer, metadata = {}, { chunkFrames = 65_536 } = {}) { return this.sourceRepository.writeAudioBuffer(sourceId, audioBuffer, metadata, { chunkFrames }); }
