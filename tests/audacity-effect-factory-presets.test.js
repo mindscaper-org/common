@@ -15,6 +15,7 @@ import {
 	audacityEffectDefaults,
 	normalizeAudacityEffectParams,
 } from '../src/common/editor/audacity-effects/manifest.js';
+import { parseAudacityEffectMacro, serializeAudacityEffectMacro } from '../src/common/editor/effect-macros.js';
 import { canonicalCopyValue } from '../src/common/i18n/canonical-extras.js';
 
 const byName = (effectType, name) => audacityFactoryPresets(effectType).find((preset) => preset.name === name);
@@ -160,4 +161,17 @@ test('graphic EQ offers the curves upstream shares, read onto its sliders', () =
 	for (const gain of [...bassCut, ...byName('audacity-graphic-eq', 'RIAA').params.gains]) {
 		assert.equal(gain * 2, Math.round(gain * 2), `${gain} is not a half-decibel step`);
 	}
+});
+
+test('legacy Audacity macros resolve factory presets and defaults for their own effects', () => {
+	const macro = parseAudacityEffectMacro([
+		'Echo:Use_Preset="<Factory Defaults>" Delay="0.25"',
+		'Reverb:Use_Preset="Factory Preset:Acoustic"',
+	].join('\n'));
+	assert.deepEqual(macro.effects.map(effect => effect.type), ['audacity-echo', 'audacity-reverb']);
+	assert.deepEqual(macro.effects[0].params, { delaySeconds: 1, decay: 0.5 });
+	assert.deepEqual(macro.effects[1].params, audacityFactoryPresets('audacity-reverb').find(preset => preset.name === 'Acoustic').params);
+	assert.doesNotMatch(serializeAudacityEffectMacro(macro.effects), /Use_Preset/u);
+	assert.throws(() => parseAudacityEffectMacro('Echo:Use_Preset="Factory Preset:Acoustic"'), /unresolved Audacity preset/u);
+	assert.throws(() => parseAudacityEffectMacro('Reverb:Use_Preset="<Current Settings>"'), /unresolved Audacity preset/u);
 });

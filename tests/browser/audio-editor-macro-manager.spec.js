@@ -3,6 +3,7 @@
 import { capturePassingScreenshot } from './helpers/passing-screenshots.js';
 import { expect, monoTone, readFile, test } from './audio-editor-test-fixtures.js';
 import { encodeAudacityBinaryXml } from '../../src/common/editor/audacity-binary-xml.js';
+import { nativeEffectId } from '../../src/common/editor/aup4-effect-profiles.js';
 import { createAup4ProjectDocument } from '../../src/common/editor/aup4-profile.js';
 import { nativeCloudHash, nativeCloudMetadata, tagNativeCloudBlock } from '../../src/common/editor/audiocom-native-project.ts';
 import { createCurrentAudioEditorProject } from '../../src/common/editor/project-current.ts';
@@ -94,6 +95,36 @@ test.describe('macro manager libraries', () => {
 			metadata: { fileVersion: '1.0' }, name: 'Editorial pass', steps,
 		});
 		await file.delete();
+	});
+
+	test('imports Audacity factory presets as editable macro settings and runs them', async ({ page, browserName }) => {
+		await disableNativeSavePicker(page);
+		const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
+		await importFiles(editor, [monoTone]);
+		const manager = await openManager(page, editor);
+		const effectCommand = symbol => `command://effects/apply/${encodeURIComponent(String(nativeEffectId(symbol)))}`;
+		const defaults = { command: effectCommand('Echo'), params: { 'Use Preset': '<Factory Defaults>' } };
+		const acoustic = { command: effectCommand('Reverb'), params: { Use_Preset: 'Factory Preset:Acoustic' } };
+		await importNativeMacro(page, manager, 'Apply factory presets', [
+			{ command: 'command://trackedit/select-all', params: {} }, defaults, acoustic,
+			{ custom: 'importexport/export/audio', data: { format: 'wav', channels: 'Mono', fileName: 'Factory preset output' } },
+		]);
+		await manager.getByRole('button', { name: 'Export macro', exact: true }).click();
+		const downloading = page.waitForEvent('download');
+		await page.getByRole('menuitem', { name: 'Audacity 4.1 macro (.aumacro)', exact: true }).click();
+		const document = await downloading;
+		const { steps } = JSON.parse(Buffer.from(await downloadBytes(document)).toString('utf8'));
+		expect(steps[1]).toEqual({ command: defaults.command, params: { Delay: '1', Decay: '0.5' } });
+		expect(steps[2].command).toBe(acoustic.command);
+		expect(steps[2].params).toMatchObject({ RoomSize: '50', Reverberance: '75', WetGain: '-14' });
+		expect(steps[2].params).not.toHaveProperty('Use_Preset');
+		await document.delete();
+		const wav = await runMacroDownload(page, manager, 'Factory preset output.wav', browserName);
+		const bytes = Buffer.from(await downloadBytes(wav));
+		expect(bytes.subarray(8, 12).toString('ascii')).toBe('WAVE');
+		const data = bytes.indexOf('data', 12, 'ascii');
+		expect(bytes.subarray(data + 8).some(value => value !== 0)).toBe(true);
+		await wav.delete();
 	});
 
 	test('runs nested Audacity 4.1 Select and Export Audio steps from the library', async ({ page, browserName }) => {

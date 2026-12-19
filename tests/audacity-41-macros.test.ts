@@ -4,10 +4,28 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { parseAudacity41Macro, serializeAudacity41Macro } from '../src/common/editor/macro-script/audacity-41-macro.ts';
 import { readEffectMacroInterchangeFile } from '../src/common/editor/ui/inspector/effect-macro-interchange-files.ts';
+import { nativeEffectId } from '../src/common/editor/aup4-effect-profiles.js';
 
 const echoCommand = 'command://effects/apply/Effect_Audacity_Audacity_Echo_Built-in%20Effect%3A%20Echo';
 const selectTime = 'command://trackedit/select-time';
 const idFactory = (prefix: string, index = 0) => prefix + '-' + String(index);
+
+test('Audacity JSON macros resolve known factory choices and retain unresolved preset steps', () => {
+	const reverb = `command://effects/apply/${encodeURIComponent(String(nativeEffectId('Reverb')))}`;
+	const unresolved = { command: reverb, params: { Use_Preset: 'User Preset:Acoustic' } };
+	const result = parseAudacity41Macro(JSON.stringify({ metadata: { fileVersion: '1.0' }, name: 'Presets', steps: [
+		{ command: echoCommand, params: { 'Use Preset': '<Factory Defaults>' } },
+		{ command: reverb, params: { Use_Preset: 'Factory Preset:Acoustic' } },
+		unresolved,
+	] }), { idFactory });
+	assert.deepEqual(result.effects[0]?.params, { delaySeconds: 1, decay: 0.5 });
+	assert.partialDeepStrictEqual(result.effects[1]?.params, { roomSize: 50, reverberance: 75, wetGainDb: -14 });
+	assert.deepEqual(result.unavailableCommands, [reverb]);
+	const exported = JSON.parse(serializeAudacity41Macro(result.name, result.effects));
+	assert.deepEqual(exported.steps[2], unresolved);
+	assert.doesNotMatch(JSON.stringify(exported.steps.slice(0, 2)), /Use[_ ]Preset/u);
+	assert.deepEqual(parseAudacity41Macro(JSON.stringify(exported), { idFactory }), result);
+});
 
 test('renamed Audacity macro files are imported using the document format', async () => {
 	const native = {

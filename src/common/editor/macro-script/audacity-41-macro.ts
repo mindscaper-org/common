@@ -14,7 +14,7 @@ import { audacity41NyquistStep } from '../audacity-41-nyquist-step.ts';
 import { audacity41StepForCommand, createMacroCommandStep, isMacroCommandStep } from '../macro-command-steps.ts';
 import { normalizeEffectMacroStep } from '../effect-macro-steps.ts';
 import { createStableId } from '../project.js';
-import { formatMacroLine, parseAudacityEffectMacro, serializeAudacityEffectMacro } from '../effect-macros.js';
+import { createAudacityMacroPresetStep, formatMacroLine, parseAudacityEffectMacro, serializeAudacityEffectMacro } from '../effect-macros.js';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 type Scalar = string | number | boolean;
@@ -91,16 +91,24 @@ export function parseAudacity41Macro(text: string, options: { idFactory?: (prefi
 	const drafts = root.steps.map((raw, index) => {
 		const step = readAudacity41NativeStep(raw);
 		const codec = 'command' in step ? BY_NATIVE.get(step.command.toLowerCase()) : undefined;
-		if (!codec || !('command' in step) || Object.hasOwn(step.params, 'Use_Preset') || Object.hasOwn(step.params, 'Use Preset')) {
-			if ('custom' in step && step.custom === AUDACITY_41_SELECT_HANDLER) audacity41SelectCommand(step.data, 1);
-			else if (isAudacity41ExportStep(step)) audacity41ExportSettings(step, {});
-			else if (!('macro' in step) && !audacity41GeneratorStep(step) && !audacity41EditorAction(step) && !audacity41NyquistStep(step)) {
-				unavailableCommands.add(audacity41NativeStepName(step));
+		if (codec && 'command' in step) {
+			const underscored = Object.hasOwn(step.params, 'Use_Preset');
+			const spaced = Object.hasOwn(step.params, 'Use Preset');
+			if (!underscored && !spaced) {
+				const fields = nativeFields(codec, step.params, index);
+				return parseAudacityEffectMacro(formatMacroLine(codec.legacy, fields), { idFactory: () => 'native-validation' }).effects[0];
 			}
-			return createMacroCommandStep(AUDACITY_41_NATIVE_STEP, { id: 'native-validation', params: { step } });
+			if (!underscored || !spaced || step.params.Use_Preset === step.params['Use Preset']) {
+				const resolved = createAudacityMacroPresetStep(codec.legacy, underscored ? step.params.Use_Preset : step.params['Use Preset']);
+				if (resolved) return resolved;
+			}
 		}
-		const fields = nativeFields(codec, step.params, index);
-		return parseAudacityEffectMacro(formatMacroLine(codec.legacy, fields), { idFactory: () => 'native-validation' }).effects[0];
+		if ('custom' in step && step.custom === AUDACITY_41_SELECT_HANDLER) audacity41SelectCommand(step.data, 1);
+		else if (isAudacity41ExportStep(step)) audacity41ExportSettings(step, {});
+		else if (!('macro' in step) && !audacity41GeneratorStep(step) && !audacity41EditorAction(step) && !audacity41NyquistStep(step)) {
+			unavailableCommands.add(audacity41NativeStepName(step));
+		}
+		return createMacroCommandStep(AUDACITY_41_NATIVE_STEP, { id: 'native-validation', params: { step } });
 	});
 	const effects = drafts.map((draft, index) => {
 		const id = options.idFactory?.('effect', index) ?? String(createStableId('effect'));

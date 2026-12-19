@@ -1,6 +1,7 @@
 import { parseMacroParameters } from './audacity-macro-parameter-parser.ts';
 import { audacityMacroParserFailure, macroSyntaxError } from './audacity-macro-parser-failure.ts';
 import { normalizeCommandParameterName } from './audacity-command-parameters.js';
+import { audacityFactoryPresets } from './audacity-effects/factory-presets.js';
 import { importedAudacitySelectionParameters } from './audacity-macro-select-commands.ts';
 import {
 	AUDACITY_EFFECT_MACRO_COMMANDS,
@@ -259,6 +260,8 @@ function parseMacroCommand(command, profile, fields) {
 function parseAudacityEffect(type, command, fields) {
 	if (fields.has('Use_Preset')) {
 		const preset = fields.get('Use_Preset');
+		const resolved = createAudacityMacroPresetStep(command, preset);
+		if (resolved) return resolved;
 		throw new RangeError(`${command} references unresolved Audacity preset ${JSON.stringify(preset)}; its settings are not stored in the macro text.`);
 	}
 	const profile = audacityMacroEffectProfile(type);
@@ -284,7 +287,22 @@ function parseAudacityEffect(type, command, fields) {
 		throw new RangeError(`Unsupported ${command} parameter: ${name}.`);
 	}
 	validateEqualizationParameters(type, profile, native);
-	const params = decodeAudacityMacroEffectParameters(type, native);
+	return createParsedAudacityEffect(type, decodeAudacityMacroEffectParameters(type, native));
+}
+
+/** Resolve only built-in settings whose identity can be verified without Audacity's profile. */
+export function createAudacityMacroPresetStep(command, reference) {
+	const type = EFFECT_TYPE_BY_COMMAND.get(command);
+	if (!type || typeof reference !== 'string') return null;
+	if (reference === '<Factory Defaults>') return createParsedAudacityEffect(type, {});
+	const prefix = 'Factory Preset:';
+	if (!reference.startsWith(prefix)) return null;
+	const name = reference.slice(prefix.length);
+	const preset = audacityFactoryPresets(type).find((candidate) => candidate.name === name);
+	return preset ? createParsedAudacityEffect(type, preset.params) : null;
+}
+
+function createParsedAudacityEffect(type, params) {
 	// A fixed temporary ID validates defaults, ranges, live constraints, enums,
 	// and curves before any caller-provided ID factory is touched.
 	return createEffectMacroStep(type, {
