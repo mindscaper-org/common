@@ -191,7 +191,6 @@ export function createClipTimePitchRenderService(
 				frameCount: buffer.length,
 				channelCount: buffer.numberOfChannels,
 				chunkFrames: dependencies.sourceChunkFrames,
-				includeWaveformPeaks: true,
 			});
 			await dependencies.preflightStorage(
 				publication.binaryPayload.bytes,
@@ -200,7 +199,6 @@ export function createClipTimePitchRenderService(
 			assertOwned(task, projectToken, fingerprint);
 			const { deriveSourceProvenance } = await loadSourceProvenanceDerivation();
 			assertOwned(task, projectToken, fingerprint);
-			const channels = audioBufferChannels(buffer).map((channel) => channel.slice());
 			renderedSourceId = dependencies.createId('rendered-clip');
 			const name = `${source.name || clip.title || track.name} — ${publishedCopyFor(dependencies.copy).renderPitchSpeed}`;
 			writer = await dependencies.store.beginSourceWrite(renderedSourceId, {
@@ -224,11 +222,16 @@ export function createClipTimePitchRenderService(
 			);
 			const nextClip = renderedClip(clip, renderedSourceId, buffer, project.sampleRate);
 			dependencies.cacheSourceBuffer(renderedSourceId, buffer);
-			const peaks = await dependencies.generateWaveformPeaks(channels, task.signal);
+			let peaks: unknown;
+			try { peaks = await dependencies.generateWaveformPeaks(audioBufferChannels(buffer), task.signal); }
+			catch { /* The waveform is a disposable view of the committed PCM. */ }
 			assertOwned(task, projectToken, fingerprint);
-			dependencies.sourcePeaks.set(renderedSourceId, peaks);
-			await dependencies.store.saveAnalysis(dependencies.peakCacheKey(renderedSourceId), peaks).catch(() => undefined);
-			assertOwned(task, projectToken, fingerprint);
+			if (peaks != null) {
+				dependencies.sourcePeaks.set(renderedSourceId, peaks);
+				try { await dependencies.store.saveAnalysis(dependencies.peakCacheKey(renderedSourceId), peaks); }
+				catch { /* The in-memory waveform remains available. */ }
+				assertOwned(task, projectToken, fingerprint);
+			}
 			dependencies.commit({
 				type: 'batch',
 				commands: [

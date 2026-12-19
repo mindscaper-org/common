@@ -24,7 +24,7 @@ test('rendering commits persisted StaffPad output as one source/clip replacement
 	assert.deepEqual(harness.statuses, [
 		['Rendering…', undefined], ['Done', 'success'],
 	]);
-	assert.deepEqual(harness.preflights, [{ bytes: 212, purpose: 'effect' }]);
+	assert.deepEqual(harness.preflights, [{ bytes: 104, purpose: 'effect' }]);
 	assert.deepEqual(harness.writerEvents, ['write:4', 'commit']);
 	assert.deepEqual(harness.savedAnalysis, ['peaks:rendered-clip-1']);
 	assert.equal(harness.commits.length, 1);
@@ -91,7 +91,7 @@ test('publication preflight rejects before permanent channel snapshots or output
 		harness.service.renderClipPitchSpeed('clip'),
 		/preflight failed/u,
 	);
-	assert.deepEqual(harness.preflights, [{ bytes: 212, purpose: 'effect' }]);
+	assert.deepEqual(harness.preflights, [{ bytes: 104, purpose: 'effect' }]);
 	assert.deepEqual(harness.writerEvents, []);
 	assert.deepEqual(harness.savedAnalysis, []);
 	assert.deepEqual(harness.deletedSources, []);
@@ -133,18 +133,44 @@ test('render prerequisites, blocking, and already-rendered clips have determinis
 	await assert.rejects(missingSource.service.renderClipPitchSpeed('clip'), /Audio clip/);
 });
 
-test('post-commit analysis failures roll back durable data without aborting a committed writer', async () => {
+test('a peak computation failure preserves the rendered audio and publishes its replacement clip', async () => {
 	const project = projectFixture({
 		clips: [clipFixture({ title: '' })],
 		sources: [sourceFixture({ name: '' })],
 	});
-	const harness = createHarness(project, { failPeaks: true });
+	const harness = createHarness(project, { generatePeaks: async () => { throw new Error('peaks failed'); } });
 
-	await assert.rejects(harness.service.renderClipPitchSpeed('clip'), /peaks failed/);
+	assert.equal(await harness.service.renderClipPitchSpeed('clip'), 'clip');
 
+	assert.deepEqual(harness.writerEvents, ['write:4', 'commit']);
+	assert.equal(addedClip(harness.commits).sourceId, 'rendered-clip-1');
+	assert.deepEqual(harness.deletedSources, []);
+	assert.deepEqual(harness.savedAnalysis, []);
+	assert.equal(harness.sourceBuffers.has('rendered-clip-1'), true);
+	assert.equal(harness.sourcePeaks.has('rendered-clip-1'), false);
+	assert.deepEqual(harness.statuses.at(-1), ['Done', 'success']);
+});
+
+test('a failed peak computation cannot publish after the clip changes', async () => {
+	const peakStarted = deferred<void>();
+	const finishPeaks = deferred<void>();
+	const harness = createHarness(projectFixture(), {
+		generatePeaks: async () => {
+			peakStarted.resolve(undefined);
+			await finishPeaks.promise;
+			throw new Error('peaks failed');
+		},
+	});
+	const pending = harness.service.renderClipPitchSpeed('clip');
+	await peakStarted.promise;
+	harness.replaceWithinProject(projectFixture({ clips: [clipFixture({ pitchCents: 480 })] }));
+	finishPeaks.resolve(undefined);
+
+	await assert.rejects(pending, { name: 'AbortError' });
 	assert.deepEqual(harness.writerEvents, ['write:4', 'commit']);
 	assert.deepEqual(harness.deletedSources, ['rendered-clip-1']);
 	assert.deepEqual(harness.deletedAnalysis, ['peaks:rendered-clip-1']);
+	assert.deepEqual(harness.commits, []);
 });
 
 test('rendering a linked clip bakes naive playback and clears its per-clip link after publication', async () => {
@@ -279,7 +305,7 @@ function createHarness(
 		materialize?: () => Promise<ClipTimePitchCacheEntry>;
 		renderLinked?: () => Promise<AudioBufferLike>;
 		failCommit?: boolean;
-		failPeaks?: boolean;
+		generatePeaks?: () => Promise<unknown>;
 		failPreflight?: boolean;
 	}> = {},
 ) {
@@ -351,10 +377,7 @@ function createHarness(
 				{ length: buffer.numberOfChannels }, (_, channel) => buffer.getChannelData(channel),
 			));
 		},
-		generateWaveformPeaks: async () => {
-			if (options.failPeaks) throw new Error('peaks failed');
-			return { version: 1 };
-		},
+		generateWaveformPeaks: options.generatePeaks ?? (async () => ({ version: 1 })),
 		peakCacheKey: (sourceId) => `peaks:${sourceId}`,
 		cacheSourceBuffer: (sourceId, buffer) => { sourceBuffers.set(sourceId, buffer); },
 		commit: (command, selection) => {

@@ -281,7 +281,7 @@ export function createClipVideoComposition(dependencies: ClipVideoCompositionDep
 		preflightStorage: dependencies.preflightStorage,
 		createId: createStableId,
 		writeBuffer,
-		generateWaveformPeaks: (channels) => generateWaveformPeaks([...channels], copy),
+		generateWaveformPeaks: (channels, signal) => generateWaveformPeaks([...channels], copy, undefined, signal),
 		peakCacheKey,
 		cacheSourceBuffer: dependencies.cacheSourceBuffer,
 		commit: dependencies.commit,
