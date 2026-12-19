@@ -106,6 +106,26 @@ test('source-rate promotion and receiving timeline placement are independent con
 	assert.match(promoted.rawXml, /<DIGITIZER_SAMPLE_RATE>32000<\/DIGITIZER_SAMPLE_RATE>/u);
 });
 
+test('resampling a single-word recorder sync point adds its high word when the sample count crosses 32 bits', () => {
+	const recorderPoint = '<SYNC_POINT><SYNC_POINT_TYPE>RELATIVE</SYNC_POINT_TYPE><SYNC_POINT_LOW>2147483649</SYNC_POINT_LOW>'
+		+ '<SYNC_POINT_FUNCTION>SLATE_GENERIC</SYNC_POINT_FUNCTION><VENDOR_SYNC_LABEL>Wide slate</VENDOR_SYNC_LABEL></SYNC_POINT>';
+	const xml = sourceIxml.rawXml.replace('</SYNC_POINT_LIST>', `${recorderPoint}</SYNC_POINT_LIST>`);
+	const source = parseIxmlPayload(new TextEncoder().encode(xml));
+	const delivered = ixmlForDeliveryRange(source, { startFrame: 0, endFrame: 2_147_483_650 }, 48_000, 96_000, 24)!;
+	assert.match(delivered.rawXml, /<SYNC_POINT_LOW>2<\/SYNC_POINT_LOW><SYNC_POINT_HIGH>1<\/SYNC_POINT_HIGH><SYNC_POINT_FUNCTION>SLATE_GENERIC<\/SYNC_POINT_FUNCTION><VENDOR_SYNC_LABEL>Wide slate<\/VENDOR_SYNC_LABEL>/u);
+	assert.deepEqual(delivered.syncPoints.map(point => point.sampleCount), ['48000', '4294967298']);
+	assert.equal(source.rawXml, xml);
+});
+
+test('placing recorder metadata on a long timeline promotes a single-word sync point', () => {
+	const xml = sourceIxml.rawXml.replace('<SYNC_POINT_HIGH>0</SYNC_POINT_HIGH>', '');
+	const source = parseIxmlPayload(new TextEncoder().encode(xml));
+	assert.doesNotMatch(source.rawXml, /<SYNC_POINT_HIGH>/u);
+	const promoted = ixmlAtImportOrigin(source, 48_000, 48_000, 0x1_0000_0000);
+	assert.match(promoted.rawXml, /<SYNC_POINT_LOW>24000<\/SYNC_POINT_LOW><SYNC_POINT_HIGH>1<\/SYNC_POINT_HIGH>/u);
+	assert.equal(promoted.syncPoints[0]?.sampleCount, '4294991296');
+});
+
 test('a repeated mastering segment gets an independent file-relative slate after each gap', () => {
 	const delivered = ixmlForDeliveryRange(sourceIxml, { startFrame: 0, endFrame: 48_000 }, 48_000, 96_000, 24, {
 		sequenceId: 'production', totalFrames: 200_000,

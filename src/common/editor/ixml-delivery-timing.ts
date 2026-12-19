@@ -140,9 +140,12 @@ function transform(
 			const copies = mapped.map(value => {
 				const fields: Replacement[] = [];
 				if (low) {
+					const highWord = value.position >> 32n;
 					replaceField(low, String(value.position & 0xffff_ffffn), fields);
-					if (high) replaceField(high, String(value.position >> 32n), fields);
-					else if (value.position > 0xffff_ffffn) throw new RangeError('An iXML sync point needs its high sample-count word.');
+					if (high) replaceField(high, String(highWord), fields);
+					else if (highWord !== 0n) {
+						fields.push({ start: low.end, end: low.end, text: `<SYNC_POINT_HIGH>${highWord}</SYNC_POINT_HIGH>` });
+					}
 				} else replaceField(legacy!, String(value.position), fields);
 				if (durationField && value.duration !== null) replaceField(durationField, String(value.duration), fields);
 				return applyReplacements(xml.slice(point.start, point.end), fields.map(field => ({ ...field, start: field.start - point.start, end: field.end - point.start })));
