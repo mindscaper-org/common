@@ -14,7 +14,7 @@ interface TickTrack {
 
 export function readMidiWire(bytes: Uint8Array) {
 	const { header, tracks } = parseMidi(bytes, {
-		rawMeta: true, maxEvents: MIDI_FILE_MAX_EVENTS, maxTracks: MIDI_FILE_MAX_TRACKS,
+		rawMeta: true, maxEvents: MIDI_FILE_MAX_EVENTS, maxTracks: MIDI_FILE_MAX_TRACKS, allowMissingEndOfTrack: true,
 	});
 	const division = header.ticksPerBeat ?? ((256 - (header.framesPerSecond ?? 0)) << 8) | (header.ticksPerFrame ?? 0);
 	return { format: header.format, division, tracks: tracks.map(readTrack) };
@@ -33,7 +33,7 @@ function readTrack(source: readonly MidiEvent[], index: number): TickTrack {
 		if (event.metaType === 32 && event.data.length === 1 && event.data[0]! <= 15) textChannel = event.data[0]!;
 		if (event.metaType === 47) {
 			if (event.data.length) throw new RangeError('Invalid MIDI end-of-track event.');
-			return { name, events, endTick: tick, named };
+			break;
 		}
 		if (event.metaType === 3) {
 			if (textChannel !== null) throw new RangeError('A channel-scoped MIDI track name cannot retain its association. Use an unscoped track name.');
@@ -41,7 +41,7 @@ function readTrack(source: readonly MidiEvent[], index: number): TickTrack {
 			named = true;
 		} else if (event.status !== 247 || event.data.length) events.push(event);
 	}
-	throw new RangeError('MIDI track is missing its end-of-track event.');
+	return { name, events, endTick: tick, named };
 }
 
 function readEvent(event: MidiEvent, tick: number): MidiPortTickEvent {

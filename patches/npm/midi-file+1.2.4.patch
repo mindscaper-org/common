@@ -1,7 +1,7 @@
 diff --git a/node_modules/midi-file/index.d.ts b/node_modules/midi-file/index.d.ts
 --- a/node_modules/midi-file/index.d.ts
 +++ b/node_modules/midi-file/index.d.ts
-@@ -145,9 +145,15 @@
+@@ -145,9 +145,16 @@
    tracks: Array<MidiEvent[]>;
  }
  
@@ -10,6 +10,7 @@ diff --git a/node_modules/midi-file/index.d.ts b/node_modules/midi-file/index.d.
 +  rawMeta?: boolean;
 +  maxEvents?: number;
 +  maxTracks?: number;
++  allowMissingEndOfTrack?: boolean;
 +}
 +export function parseMidi(data: ArrayLike<number>, opts?: MidiReadOption): MidiData;
  
@@ -53,7 +54,7 @@ diff --git a/node_modules/midi-file/lib/midi-parser.js b/node_modules/midi-file/
 +    if (trackChunk.id !== 'MTrk') continue
 +    if (tracks.length >= header.numTracks)
 +      throw new RangeError('MIDI file contains more tracks than its header declares.')
-+    var track = parseTrack(trackChunk.data, options.rawMeta, remainingEvents)
++    var track = parseTrack(trackChunk.data, options.rawMeta, remainingEvents, options.allowMissingEndOfTrack === true)
      tracks.push(track)
 -  }
 +    remainingEvents -= track.length
@@ -62,12 +63,12 @@ diff --git a/node_modules/midi-file/lib/midi-parser.js b/node_modules/midi-file/
  
    return {
      header: header,
-@@ -46,18 +58,21 @@
+@@ -46,18 +58,22 @@
    return result
  }
  
 -function parseTrack(data) {
-+function parseTrack(data, rawMeta, remainingEvents) {
++function parseTrack(data, rawMeta, remainingEvents, allowMissingEndOfTrack) {
    var p = new Parser(data)
  
    var events = []
@@ -86,11 +87,12 @@ diff --git a/node_modules/midi-file/lib/midi-parser.js b/node_modules/midi-file/
 +      return events
 +    }
 +  }
++  if (allowMissingEndOfTrack) return events
 +  throw new RangeError('MIDI track is missing its end-of-track event.')
  
    function readEvent() {
      var event = {}
-@@ -66,12 +81,20 @@
+@@ -66,12 +82,20 @@
      var eventTypeByte = p.readUInt8()
  
      if ((eventTypeByte & 0xf0) === 0xf0) {
@@ -111,7 +113,7 @@ diff --git a/node_modules/midi-file/lib/midi-parser.js b/node_modules/midi-file/
          switch (metatypeByte) {
            case 0x00:
              event.type = 'sequenceNumber'
-@@ -177,7 +200,7 @@
+@@ -177,7 +201,7 @@
          event.data = p.readBytes(length)
          return event
        } else {
@@ -120,7 +122,7 @@ diff --git a/node_modules/midi-file/lib/midi-parser.js b/node_modules/midi-file/
        }
      } else {
        // channel event
-@@ -186,12 +209,12 @@
+@@ -186,12 +210,12 @@
          // running status - reuse lastEventTypeByte as the event type.
          // eventTypeByte is actually the first parameter
          if (lastEventTypeByte === null)
@@ -135,7 +137,7 @@ diff --git a/node_modules/midi-file/lib/midi-parser.js b/node_modules/midi-file/
          lastEventTypeByte = eventTypeByte
        }
        var eventType = eventTypeByte >> 4
-@@ -200,10 +223,10 @@
+@@ -200,10 +224,10 @@
          case 0x08:
            event.type = 'noteOff'
            event.noteNumber = param1
@@ -148,7 +150,7 @@ diff --git a/node_modules/midi-file/lib/midi-parser.js b/node_modules/midi-file/
            event.type = velocity === 0 ? 'noteOff' : 'noteOn'
            event.noteNumber = param1
            event.velocity = velocity
-@@ -212,12 +235,12 @@
+@@ -212,12 +236,12 @@
          case 0x0a:
            event.type = 'noteAftertouch'
            event.noteNumber = param1
@@ -163,7 +165,7 @@ diff --git a/node_modules/midi-file/lib/midi-parser.js b/node_modules/midi-file/
            return event
          case 0x0c:
            event.type = 'programChange'
-@@ -229,7 +252,7 @@
+@@ -229,7 +253,7 @@
            return event
          case 0x0e:
            event.type = 'pitchBend'
@@ -172,7 +174,7 @@ diff --git a/node_modules/midi-file/lib/midi-parser.js b/node_modules/midi-file/
            return event
          default:
            throw "Unrecognised MIDI event type: " + eventType
-@@ -249,9 +272,16 @@
+@@ -249,9 +273,16 @@
  }
  
  Parser.prototype.readUInt8 = function() {
@@ -189,7 +191,7 @@ diff --git a/node_modules/midi-file/lib/midi-parser.js b/node_modules/midi-file/
  }
  
  Parser.prototype.readInt8 = function() {
-@@ -299,10 +329,11 @@
+@@ -299,10 +330,11 @@
        b2 = this.readUInt8(),
        b3 = this.readUInt8()
  
@@ -202,7 +204,7 @@ diff --git a/node_modules/midi-file/lib/midi-parser.js b/node_modules/midi-file/
    var bytes = this.buffer.slice(this.pos, this.pos + len)
    this.pos += len
    return bytes
-@@ -315,18 +346,12 @@
+@@ -315,18 +347,12 @@
  
  Parser.prototype.readVarInt = function() {
    var result = 0

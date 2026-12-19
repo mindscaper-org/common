@@ -14,6 +14,10 @@ Small inline scores and existing projects retain their original reader. A
 runtime capability keeps documents holding compact scores read-only in older
 builds, including scores held in alternate playlists or session snapshots.
 
+A complete Standard MIDI File track chunk can end at its final event when the
+end-of-track marker is missing. Import preserves explicit end-of-track timing
+when present, and export writes the marker for every track.
+
 The menu-opened Vamp analyzer can publish explicit duration-bearing note outputs
 through the same MIDI import action. pYIN `notes` carries Hz; Chordino
 `chordnotes` carries MIDI units. `vamp-analysis-midi.ts` validates these semantics

@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { parseMidi } from 'midi-file';
 import { parseMidiFile, writeMidiFile } from '../src/common/editor/midi-file.ts';
 import { parseAllegroFile } from '../src/common/editor/allegro-file.ts';
 import { createMidiClip, createMidiTrack } from '../src/common/editor/midi-factory.ts';
@@ -17,6 +18,27 @@ test('MIDI import and re-export preserve explicit end-of-track trailing silence'
 	assert.equal(imported.tracks[0]?.durationFrames, 192_000);
 	const reopened = parseMidiFile(writeMidiFile(imported));
 	assert.equal(reopened.tracks.find(track => track.notes.length)?.durationFrames, 192_000);
+});
+
+test('a MIDI track with complete events can end at its chunk boundary', () => {
+	const events = [0, 0x90, 60, 90, 0x83, 0x60, 0x80, 60, 81];
+	const bytes = singleTrack(events);
+	assert.throws(() => parseMidi(bytes), /missing its end-of-track event/u);
+	const imported = parseMidiFile(bytes);
+	const track = imported.tracks[0]!;
+	assert.equal(track.durationFrames, 24_000);
+	assert.deepEqual(track.notes.map(note => [note.pitch, note.startFrame, note.durationFrames, note.releaseVelocity]),
+		[[60, 0, 24_000, 81]]);
+	const exported = writeMidiFile(imported);
+	assert.ok(parseMidi(exported).tracks.every(events => events.at(-1)?.type === 'endOfTrack'));
+	assert.deepEqual(parseMidiFile(exported).tracks.find(track => track.notes.length)?.notes.map(note =>
+		[note.pitch, note.startFrame, note.durationFrames, note.releaseVelocity]), [[60, 0, 24_000, 81]]);
+});
+
+test('MIDI track boundary recovery still refuses incomplete events and malformed explicit endings', () => {
+	assert.throws(() => parseMidiFile(singleTrack([0, 0x90, 60])), /Truncated MIDI file/u);
+	assert.throws(() => parseMidiFile(singleTrack([0, 0xff, 0x2f, 1, 0])), /Invalid MIDI end-of-track event/u);
+	assert.throws(() => parseMidiFile(singleTrack([0, 0xff, 0x2f, 0, 0, 0x90, 60, 90])), /after end-of-track/u);
 });
 
 test('MIDI export preserves edited clip extent and encloses quantized note-off events', () => {
