@@ -30,6 +30,36 @@ const TRACK_ID = 'audio-warp-track';
 test.describe('audio warp and transient workflow', () => {
 	registerAudioEditorHooks();
 
+	test('transient analysis and quantization work when IndexedDB rejects the transient cache write', async ({ page }) => {
+		await page.addInitScript(() => {
+			const put = IDBObjectStore.prototype.put;
+			globalThis.__rejectedTransientCacheWrites = 0;
+			IDBObjectStore.prototype.put = function (value, ...args) {
+				if (typeof value?.key === 'string' && value.key.startsWith('transient-analysis-sha256:')) {
+					globalThis.__rejectedTransientCacheWrites += 1;
+					throw new DOMException('The transient cache is full.', 'QuotaExceededError');
+				}
+				return Reflect.apply(put, this, [value, ...args]);
+			};
+		});
+		await stubStorageEstimate(page, { usage: 1024 ** 2, quota: 2 * 1024 ** 3 });
+		const errors = collectClientErrors(page);
+		const editor = await bootEditor(page, '/embed/en/');
+		await openAudioWarpArchive(editor, false);
+		await expect(editor).toHaveAttribute('data-project-id', PROJECT_ID, { timeout: 20_000 });
+		await selectAudioWarpClip(page, editor);
+		const dialog = await openAudioWarpDialog(page, editor);
+		await dialog.getByRole('button', { name: 'Analyze transients', exact: true }).click();
+		await expect(dialog.getByText('3 transients found', { exact: true })).toBeVisible({ timeout: 20_000 });
+		await directTimecodeInput(dialog, 'Grid interval').fill('2048');
+		await dialog.getByRole('slider', { name: /Quantization strength/u }).press('End');
+		await dialog.getByRole('button', { name: 'Quantize transients', exact: true }).click();
+		await expect(dialog).toContainText('Transients quantized.');
+		await expect(dialog.getByRole('table', { name: 'Warp map points', exact: true }).getByRole('row')).toHaveCount(6);
+		expect(await page.evaluate(() => globalThis.__rejectedTransientCacheWrites)).toBe(2);
+		expect(errors).toEqual([]);
+	});
+
 	test('Soundscaper authors a selected clip through its menu with accessible exact controls', async ({ browserName, page }) => {
 		test.setTimeout(120_000);
 		await stubStorageEstimate(page, { usage: 1024 ** 2, quota: 2 * 1024 ** 3 });

@@ -143,14 +143,14 @@ export function createTransientAnalysisService(
 				channelPolicy: options.channelPolicy,
 				parameters: options.parameters,
 			});
-			const cached = await dependencies.loadAnalysis(identity.key);
+			const cached = await tryTransientCache(() => dependencies.loadAnalysis(identity.key));
 			assertOwned(task, projectToken, authority);
 			const inspection = inspectTransientAnalysisCacheRecord(cached, identity);
 			if (inspection.analysis) {
 				return outcome(authority, identity.key, 'hit', inspection.analysis);
 			}
 			if (inspection.discard) {
-				await dependencies.deleteAnalysis(identity.key);
+				await tryTransientCache(() => dependencies.deleteAnalysis(identity.key));
 				assertOwned(task, projectToken, authority);
 			}
 			const source = findSource(dependencies.getProject(), authority.sourceId);
@@ -174,7 +174,7 @@ export function createTransientAnalysisService(
 			}, task.signal);
 			assertOwned(task, projectToken, authority);
 			const record = createTransientAnalysisCacheRecord(identity, analysis);
-			await dependencies.saveAnalysis(identity.key, record);
+			await tryTransientCache(() => dependencies.saveAnalysis(identity.key, record));
 			assertOwned(task, projectToken, authority);
 			return outcome(authority, identity.key, 'computed', analysisFromRecord(record));
 		} finally {
@@ -209,6 +209,12 @@ export function createTransientAnalysisService(
 			throw new Error(`Audio clip ${authority.clipId} changed before transient analysis completed.`);
 		}
 	}
+}
+
+/** Cache storage is disposable. Callers still validate results and recheck clip ownership. */
+async function tryTransientCache<Result>(operation: () => Promise<Result>): Promise<Result | undefined> {
+	try { return await operation(); }
+	catch { return undefined; }
 }
 
 function captureAuthority(

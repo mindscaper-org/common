@@ -103,6 +103,51 @@ test('discards corrupt cache data before recomputing it', async () => {
 	assert.equal(fixture.reads.length, 1);
 });
 
+test('returns exact detected transients even when the disposable cache cannot save them', async () => {
+	const options = { parameters: { windowFrames: 4, hopFrames: 2, minimumSpacingFrames: 0 } };
+	const expected = await createFixture().service.analyzeClip('clip-1', options);
+	assert.ok(expected.analysis.transients.length);
+	const fixture = createFixture({ beforeSave: () => { throw new RangeError('The transient analysis cache entry cannot fit within its configured limits.'); } });
+	assert.deepEqual(await fixture.service.analyzeClip('clip-1', options), expected);
+	assert.equal(fixture.reads.length, 1);
+	assert.equal(fixture.saved.size, 0);
+});
+
+test('recomputes when loading or removing a disposable cache row fails', async () => {
+	const expected = await createFixture().service.analyzeClip('clip-1');
+	const beforeLoad = () => { throw new Error('Cache unavailable.'); };
+	const beforeDelete = () => { throw new Error('Cache cleanup unavailable.'); };
+	for (const fixture of [createFixture({ beforeLoad }), createFixture({ beforeDelete })]) {
+		fixture.saved.set(expected.cacheKey, { key: expected.cacheKey, payloadSha256: 'invalid' });
+		assert.deepEqual(await fixture.service.analyzeClip('clip-1'), expected);
+		assert.equal(fixture.reads.length, 1);
+		assert.equal(fixture.saved.get(expected.cacheKey)?.key, expected.cacheKey);
+	}
+});
+
+test('a failed optional save cannot return analysis after the clip changes', async () => {
+	const fixture = createFixture({ beforeSave: async () => {
+		await Promise.resolve();
+		fixture.project = project({ sourceStartFrame: 12, sourceDurationFrames: 6 });
+		throw new Error('Cache unavailable.');
+	} });
+	await assert.rejects(fixture.service.analyzeClip('clip-1'), /clip clip-1 changed before transient analysis completed/u);
+	assert.equal(fixture.saved.size, 0);
+});
+
+test('an invalid detector result is refused before the cache can handle it', async () => {
+	let saveAttempts = 0;
+	const fixture = createFixture({
+		analyze: async (channels, options, signal) => ({
+			...await fixture.defaultAnalyze(channels, options, signal),
+			sourceRange: { startFrame: 0, endFrame: 8 },
+		}),
+		beforeSave: () => { saveAttempts += 1; },
+	});
+	await assert.rejects(fixture.service.analyzeClip('clip-1'), /transient analysis result does not match its derivative identity/u);
+	assert.equal(saveAttempts, 0);
+});
+
 test('rejects a result when the clip changes across the PCM read boundary', async () => {
 	const fixture = createFixture({
 		afterRead: () => {
@@ -195,6 +240,9 @@ function createFixture(options: Readonly<{
 	sourceSha256?: string | undefined;
 	afterRead?: () => void;
 	analyze?: Analyze;
+	beforeLoad?: () => void;
+	beforeDelete?: () => void;
+	beforeSave?: () => Promise<void> | void;
 	resolveSourceSha256?: Parameters<typeof createTransientAnalysisService>[0]['resolveSourceSha256'];
 	projectOverrides?: Parameters<typeof project>[0];
 }> = {}) {
@@ -230,9 +278,9 @@ function createFixture(options: Readonly<{
 		getProject: () => fixture.project,
 		captureProject: () => projectGeneration.capture(),
 		assertProject: (token) => projectGeneration.assertCurrent(token),
-		loadAnalysis: async (key) => { fixture.events.push('load'); return saved.get(key) ?? null; },
-		saveAnalysis: async (key, value) => { saved.set(key, value as Record<string, unknown>); },
-		deleteAnalysis: async (key) => { deleted.push(key); saved.delete(key); },
+		loadAnalysis: async (key) => { fixture.events.push('load'); options.beforeLoad?.(); return saved.get(key) ?? null; },
+		saveAnalysis: async (key, value) => { await options.beforeSave?.(); saved.set(key, value as Record<string, unknown>); },
+		deleteAnalysis: async (key) => { options.beforeDelete?.(); deleted.push(key); saved.delete(key); },
 		readSourceRange: async (source, range, signal) => {
 			assert.equal(signal.aborted, false);
 			fixture.events.push('range');
