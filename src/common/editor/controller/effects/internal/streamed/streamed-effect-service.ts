@@ -11,6 +11,7 @@ import type { EffectTarget } from '../../effect-selection-service.ts';
 import type { EffectResultProject, EffectResultSource, EffectResultStore, EffectResultSelectionDetails } from '../effect-result-service.ts';
 import { prepareExactClipEffectResultCommands } from '../effect-result-clip-commands.ts';
 import { createStreamedPcmWriter } from './pcm-writer.ts';
+import { sourceClickRemovalContext } from '../source-click-removal-context.ts';
 
 export interface StreamedEffectPlan { readonly target: EffectTarget; readonly effects: readonly StreamedEffectStep[]; readonly preRollFrames?: number }
 export interface StreamedEffectOptions {
@@ -43,14 +44,17 @@ export function createStreamedEffectService(runtime: StreamedEffectRuntime): Run
 		const first = plans[0]?.target;
 		if (!first || !plans.every(plan => plan.effects.length > 0) || plans.some(({ target }) => Boolean(target.clipId) !== Boolean(first.clipId)
 			|| !first.clipId && (target.startFrame !== first.startFrame || target.durationFrames !== first.durationFrames))) throw new RangeError('Streamed effect targets have incompatible ranges.');
+		const preparedPlans = plans.map(plan => ({
+			plan, context: plan.effects.length === 1 ? sourceClickRemovalContext(plan.target, plan.effects[0]!) : null,
+		}));
 		// One job at a time; DSP histories and I/O are charged independently of selection length.
-		for (const plan of plans) {
-			const scratch = streamedEffectPeakBytes(plan.effects, plan.target.durationFrames, plan.target.channelCount, sampleRate);
+		for (const { plan, context } of preparedPlans) {
+			const scratch = streamedEffectPeakBytes(plan.effects, context?.durationFrames ?? plan.target.durationFrames, plan.target.channelCount, sampleRate);
 			if (scratch + WAVEFORM_PEAK_MAX_SOURCE_BYTES * 2 > runtime.memoryLimitBytes) throw runtime.memoryError?.() ?? new RangeError('Streamed effects exceed the effect memory budget.');
 		}
 		try {
 			assertCurrent(); const { deriveEffectResultProvenance, deriveSourceProvenanceForIds } = await loadSourceProvenanceDerivation(); assertCurrent();
-			for (const plan of plans) {
+			for (const { plan, context } of preparedPlans) {
 				const { target } = plan; if (target.hasAudio === false) continue;
 				const segments: StreamedEffectStep[][] = [];
 				for (const effect of plan.effects) {
@@ -60,7 +64,9 @@ export function createStreamedEffectService(runtime: StreamedEffectRuntime): Run
 				let previous: EffectResultSource | undefined;
 				for (const [index, effects] of segments.entries()) {
 					assertCurrent(); const final = index === segments.length - 1;
-					const prefix = isStreamedGainEffect(effects[0]!.type) ? 0 : Math.min(target.startFrame, plan.preRollFrames ?? 0);
+					const prefix = context ? target.startFrame - context.startFrame
+						: isStreamedGainEffect(effects[0]!.type) ? 0 : Math.min(target.startFrame, plan.preRollFrames ?? 0);
+					const inputFrames = context?.durationFrames ?? target.durationFrames + prefix;
 					const sourceId = runtime.createId(), name = `${target.track.name} — ${options.effectName}.wav`;
 					const provenance = target.sourceId ? deriveSourceProvenanceForIds(runtime.getProject().sources ?? [], [target.sourceId]) : deriveEffectResultProvenance(runtime.getProject(), target);
 					const source: EffectResultSource = { id: sourceId, storageKey: sourceId, name, mimeType: 'audio/wav',
@@ -71,8 +77,8 @@ export function createStreamedEffectService(runtime: StreamedEffectRuntime): Run
 						assertCurrent(); const peaks = final ? createWaveformPeakBuilder(source) : undefined;
 						const output = createStreamedPcmWriter(writer, target.channelCount, runtime.chunkFrames, assertCurrent, peaks ? channels => peaks.append(channels) : undefined);
 						if (final && target.sourceId) await copyOriginal(0, target.startFrame, output.write);
-						let discarded = 0;
-						await runtime.process({ effects, sampleRate, channelCount: target.channelCount, frameCount: target.durationFrames + prefix }, {
+						let processedFrames = 0;
+						await runtime.process({ effects, sampleRate, channelCount: target.channelCount, frameCount: inputFrames }, {
 							assertCurrent,
 							read: async (start, end) => {
 								if (!previous || end <= prefix) return original(target.startFrame - prefix + start, target.startFrame - prefix + end);
@@ -85,12 +91,17 @@ export function createStreamedEffectService(runtime: StreamedEffectRuntime): Run
 								const trackId = String(effects.find(effect => effect.type === 'audacity-auto-duck')?.context?.controlTrackId ?? '');
 								return runtime.readControl!(trackId, { ...target, startFrame: target.startFrame - prefix + start, endFrame: target.startFrame - prefix + end, durationFrames: end - start });
 							} : undefined,
-							write: async channels => { const skip = Math.min(prefix - discarded, channels[0]!.length); discarded += skip;
-								if (skip < channels[0]!.length) await output.write(channels.map(channel => channel.subarray(skip))); },
+							write: async channels => {
+								const frames = channels[0]!.length;
+								const start = Math.max(0, prefix - processedFrames);
+								const end = Math.min(frames, prefix + target.durationFrames - processedFrames);
+								processedFrames += frames;
+								if (end > start) await output.write(channels.map(channel => channel.subarray(start, end)));
+							},
 						}, signal);
 						if (final && target.sourceId) await copyOriginal(target.endFrame, target.sourceFrameCount!, output.write);
 						await output.finish(); assertCurrent();
-						if (output.framesWritten !== source.frameCount) throw new RangeError('Streamed source frame count changed.');
+						if (processedFrames !== inputFrames || output.framesWritten !== source.frameCount) throw new RangeError('Streamed source frame count changed.');
 						await writer.commit({ sampleRate, channelCount: target.channelCount }); staged.add(sourceId); assertCurrent();
 						if (final && peaks) { await runtime.activateSource(source, signal, peaks.finish()); assertCurrent(); entries.push({ target, source, frameCount: target.durationFrames }); }
 					} catch (error) { await Promise.resolve(writer.abort(error)).catch(() => undefined); throw error; }

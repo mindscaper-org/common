@@ -8,6 +8,7 @@ import { speedDelayPreviewInputFrames } from './speed-delay-preview-prefix.ts';
 import { autoTuneSelectionContext } from '../../../first-party-effects/auto-tune/project-control.ts';
 import type { PhaseCorrectionPreviewReport } from '../../../first-party-effects/phase-correction/preview-contract.ts';
 import { levelMatchEqPreview, type MatchEqPreviewReport } from '../../../first-party-effects/match-eq/preview-contract.ts';
+import { sourceClickRemovalContext } from './source-click-removal-context.ts';
 
 export interface SelectionEffectPreviewRuntime {
 	readonly effectPreviewProject?: () => PreviewGeometryProject;
@@ -23,6 +24,7 @@ interface PreviewTarget {
 	readonly fullIndex: number;
 	readonly offsetFrames: number;
 	readonly preview: RuntimeValue;
+	readonly input: RuntimeValue;
 	readonly spectralSelection: RuntimeValue;
 }
 
@@ -92,9 +94,9 @@ export function createSelectionEffectPreviewService(runtime: SelectionEffectPrev
 			spectralSelection: audacitySpectralEffectContext(full, definition),
 		}));
 		const targets: PreviewTarget[] = fullPreviewTargets.map(({ full, fullIndex, spectralSelection }) => {
-			if (placeExactClips || analyzePhaseOnly) return { full, fullIndex, spectralSelection, preview: full, offsetFrames: full.startFrame - previewStartFrame };
+			if (placeExactClips || analyzePhaseOnly) return { full, fullIndex, spectralSelection, preview: full, input: full, offsetFrames: full.startFrame - previewStartFrame };
 			if (matchEq && (request.matchEq?.analyzeOnly || request.matchEq?.captureReference)) return {
-				full, fullIndex, spectralSelection, preview: full, offsetFrames: full.startFrame - previewStartFrame,
+				full, fullIndex, spectralSelection, preview: full, input: full, offsetFrames: full.startFrame - previewStartFrame,
 			};
 			const startFrame = Math.max(previewStartFrame, full.startFrame);
 			const auditionFrames = Math.max(0, Math.min(previewEndFrame, full.endFrame) - startFrame);
@@ -107,11 +109,14 @@ export function createSelectionEffectPreviewService(runtime: SelectionEffectPrev
 					: rateChangePreviewInputFrames(type, params, auditionFrames);
 			const endFrame = Math.min(startFrame + inputFrames, full.endFrame);
 			if (endFrame <= startFrame) return null;
+			const preview = processCompleteSelection ? full : { ...full, startFrame, endFrame, durationFrames: endFrame - startFrame };
+			const sourceContext = sourceClickRemovalContext(preview, { type, params });
 			return {
 				full,
 				fullIndex,
 				offsetFrames: startFrame - previewStartFrame,
-				preview: processCompleteSelection ? full : { ...full, startFrame, endFrame, durationFrames: endFrame - startFrame },
+				preview,
+				input: sourceContext ? { ...preview, ...sourceContext } : preview,
 				spectralSelection,
 			};
 		}).filter((target): target is PreviewTarget => target !== null);
@@ -128,7 +133,7 @@ export function createSelectionEffectPreviewService(runtime: SelectionEffectPrev
 		const afterContextFrames = definition.preRollSeconds ? 0 : contextFrames;
 		const peakTargets = resolveFromFullSelection
 			? fullPreviewTargets.map(({ full, spectralSelection }) => ({ target: full, spectralSelection }))
-			: targets.map(({ preview, spectralSelection }) => ({ target: preview, spectralSelection }));
+			: targets.map(({ input, spectralSelection }) => ({ target: input, spectralSelection }));
 		const estimatedPeakBytes = peakTargets.reduce((sum, { target, spectralSelection }) => (
 			sum + estimateAudioSelectionEffectPeakBytes(
 				type,
@@ -161,17 +166,17 @@ export function createSelectionEffectPreviewService(runtime: SelectionEffectPrev
 				: null;
 			const previewChannelSets: RuntimeValue[] = [];
 			for (let index = 0; index < targets.length; index += 1) {
-				const { full, fullIndex, preview } = targets[index]!;
+				const { full, fullIndex, input } = targets[index]!;
 				const reusable = fullChannelSets?.[fullIndex];
-				if (reusable && preview.startFrame === full.startFrame && preview.endFrame === full.endFrame) {
+				if (reusable && input.startFrame === full.startFrame && input.endFrame === full.endFrame) {
 					previewChannelSets.push(reusable);
 				} else if (reusable && runtime.canSliceDryPcm?.(reusable)
-					&& preview.startFrame >= full.startFrame && preview.endFrame <= full.endFrame) {
-					const start = preview.startFrame - full.startFrame;
-					const end = preview.endFrame - full.startFrame;
+					&& input.startFrame >= full.startFrame && input.endFrame <= full.endFrame) {
+					const start = input.startFrame - full.startFrame;
+					const end = input.endFrame - full.startFrame;
 					previewChannelSets.push(reusable.map((channel: Float32Array) => channel.subarray(start, end)));
 				} else {
-					previewChannelSets.push(await renderOneTarget(preview, renderDryTrackRange, requireCurrentPreview,
+					previewChannelSets.push(await renderOneTarget(input, renderDryTrackRange, requireCurrentPreview,
 						matchEq && request.matchEq?.captureReference ? 'authored' : 'dry'));
 				}
 			}
@@ -212,7 +217,7 @@ export function createSelectionEffectPreviewService(runtime: SelectionEffectPrev
 				if (offset !== result.channels.length) throw createLocalizedError(Error, copy, 'effectChannelLayoutChanged');
 			}
 			for (let index = 0; !linkedTruncate && index < targets.length; index += 1) {
-				const { preview, spectralSelection } = targets[index]!;
+				const { preview, input, spectralSelection } = targets[index]!;
 				const channels = previewChannelSets[index];
 				if (matchEq && request.matchEq?.source === 'original' && !request.matchEq?.analyzeOnly && !request.matchEq?.captureReference) {
 					resultChannelSets.push(channels); continue;
@@ -257,8 +262,12 @@ export function createSelectionEffectPreviewService(runtime: SelectionEffectPrev
 				});
 				if (analyzePhaseOnly) continue;
 				assertAudacityEffectOutput(result.channels);
+				const selectionOffset = preview.startFrame - input.startFrame;
+				const audition = input === preview ? result.channels : result.channels.map((channel: Float32Array) => (
+					channel.subarray(selectionOffset, selectionOffset + preview.durationFrames)
+				));
 				resultChannelSets.push(matchEq && !request.matchEq?.analyzeOnly && !request.matchEq?.captureReference
-					? levelMatchEqPreview(result.channels, channels, maximumFrames) : result.channels);
+					? levelMatchEqPreview(audition, channels, maximumFrames) : audition);
 				if (matchEq && result.matchEqAnalysis) matchReports.push({ trackName: preview.track.name, sampleRate, analysis: result.matchEqAnalysis });
 			}
 			if (analyzePhaseOnly) {
