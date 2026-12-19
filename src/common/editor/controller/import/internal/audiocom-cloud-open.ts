@@ -14,16 +14,16 @@ interface CloudProjectOpenPorts {
 export async function openAudiocomCloudAudio(
 	ports: CloudProjectOpenPorts, audioId: string, signal: AbortSignal,
 ): Promise<unknown> {
-	const { request, data, read } = createAudiocomProjectArchiveTransport({ apiOrigin: ports.apiOrigin });
-	const response = await request(`library?${new URLSearchParams({ audioId })}`, { signal });
-	if (!response.ok) return await data(response);
-	const name = /^attachment; filename\*=UTF-8''(\S+)$/iu.exec(response.headers.get('Content-Disposition') ?? '')?.[1];
-	if (!name) {
-		await response.body?.cancel();
-		throw new Error('The audio provider did not identify the downloaded file.');
-	}
-	const blob = await read(response, AUDIOCOM_CLOUD_BYTES, false);
-	const file = new File([blob], sanitizeSuggestedFileName(decodeURIComponent(name)));
+	const { download, read } = createAudiocomProjectArchiveTransport({ apiOrigin: ports.apiOrigin });
+	const file = await download(`library?${new URLSearchParams({ audioId })}`, signal, async response => {
+		const name = /^attachment; filename\*=UTF-8''(\S+)$/iu.exec(response.headers.get('Content-Disposition') ?? '')?.[1];
+		if (!name) {
+			await response.body?.cancel();
+			throw new Error('The audio provider did not identify the downloaded file.');
+		}
+		const blob = await read(response, AUDIOCOM_CLOUD_BYTES, false);
+		return new File([blob], sanitizeSuggestedFileName(decodeURIComponent(name)));
+	});
 	signal.throwIfAborted();
 	ports.assertCurrent();
 	return await ports.openAudio(file, signal);
@@ -32,7 +32,7 @@ export async function openAudiocomCloudAudio(
 export async function openAudiocomCloudProject(
 	ports: CloudProjectOpenPorts, project: string, snapshot: string | null, signal: AbortSignal,
 ): Promise<unknown> {
-	const { request, data, read } = createAudiocomProjectArchiveTransport({ apiOrigin: ports.apiOrigin });
+	const { request, download, data, read } = createAudiocomProjectArchiveTransport({ apiOrigin: ports.apiOrigin });
 	const params = new URLSearchParams({ phase: 'download', project });
 	if (snapshot) params.set('snapshot', snapshot);
 	const result = record(await data(await request(`projects?${params}`, { signal })));
@@ -42,9 +42,7 @@ export async function openAudiocomCloudProject(
 	const readPart = async (kind: string, url: string, maximum: number): Promise<Blob> => {
 		signal.throwIfAborted();
 		ports.assertCurrent();
-		const response = await request(`projects?${new URLSearchParams({ phase: 'download-part', kind, url })}`, { signal });
-		if (!response.ok) await data(response);
-		return read(response, maximum, false);
+		return download(`projects?${new URLSearchParams({ phase: 'download-part', kind, url })}`, signal, response => read(response, maximum, false));
 	};
 	const stem = sanitizeSuggestedFileName(result.name).replace(/\.aup[34]$/iu, '');
 	let file: File;

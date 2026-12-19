@@ -4,7 +4,56 @@ import test from 'node:test';
 import { enqueueAudiocomProjectAudio, saveAudiocomEditorProject } from '../src/common/editor/controller/import/audiocom-project-actions.ts';
 import { audiocomProjectArchives, createAudiocomProjectArchives, type AudiocomProjectArchive } from '../src/common/editor/controller/import/audiocom-project-archives.ts';
 import { createAudiocomPanelSession } from '../src/common/editor/controller/import/audiocom-panel-session.ts';
+import { openAudiocomCloudAudio, openAudiocomCloudProject } from '../src/common/editor/controller/import/internal/audiocom-cloud-open.ts';
 import type { SaveAup4Options } from '../src/common/editor/controller/document/native-project-types.ts';
+
+test('opening a large cloud archive retries an interrupted body and delivers the exact file', async context => {
+	const snapshot = '12345678-1234-4234-8234-123456789abc';
+	const bytes = new Uint8Array(2 * 1024 * 1024);
+	bytes.set(new TextEncoder().encode('SQLite format 3\0'));
+	bytes.set([1, 2, 255], bytes.length - 3);
+	let downloads = 0;
+	context.mock.method(globalThis, 'fetch', async (input: RequestInfo | URL) => {
+		const url = new URL(String(input));
+		if (url.searchParams.get('phase') === 'download') {
+			assert.equal(url.searchParams.get('snapshot'), snapshot);
+			return Response.json({ data: { name: 'Session', snapshotId: snapshot, format: 'aup4', archiveUrl: 'https://storage.example/project' } });
+		}
+		assert.equal(url.searchParams.get('phase'), 'download-part');
+		assert.equal(url.searchParams.get('url'), 'https://storage.example/project');
+		return new Response(++downloads === 1 ? bytes.subarray(0, 64) : bytes, {
+			headers: { 'Content-Length': String(bytes.length), 'Content-Type': 'application/octet-stream' },
+		});
+	});
+	let opened = 0;
+	await openAudiocomCloudProject({
+		apiOrigin: 'https://api.audio.com', assertCurrent: () => undefined,
+		openProject: async file => {
+			opened++;
+			assert.equal(file.name, 'Session.aup4');
+			assert.deepEqual(new Uint8Array(await file.arrayBuffer()), bytes);
+		},
+		openAudio: async () => assert.fail('Unexpected audio open'),
+	}, '123', snapshot, new AbortController().signal);
+	assert.equal(downloads, 2);
+	assert.equal(opened, 1);
+});
+
+test('opening a cloud audio original uses the media byte limit and the supplied filename', async context => {
+	const bytes = new Uint8Array(2 * 1024 * 1024);
+	bytes.set([1, 2, 255], bytes.length - 3);
+	context.mock.method(globalThis, 'fetch', async (input: RequestInfo | URL) => {
+		assert.equal(new URL(String(input)).searchParams.get('audioId'), '123');
+		return new Response(bytes, { headers: { 'Content-Disposition': "attachment; filename*=UTF-8''Recorded%20take.wav" } });
+	});
+	const file = await openAudiocomCloudAudio({
+		apiOrigin: 'https://api.audio.com', assertCurrent: () => undefined,
+		openProject: async () => assert.fail('Unexpected project open'), openAudio: async value => value,
+	}, '123', new AbortController().signal);
+	assert.ok(file instanceof File);
+	assert.equal(file.name, 'Recorded take.wav');
+	assert.deepEqual(new Uint8Array(await file.arrayBuffer()), bytes);
+});
 
 test('save project serializes the open project and automatically advances its own cloud head', async () => {
 	let project = { id: 'local-one', title: 'Session' };

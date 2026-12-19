@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
-import { createRecoveringOnlineFetch, OnlineMutationOutcomeUnknownError } from '../../../online-request-recovery.ts';
+import { createRecoveringOnlineFetch, OnlineMutationOutcomeUnknownError, onlineReadResponseError, recoverOnlineRead } from '../../../online-request-recovery.ts';
 import type { AudiocomProjectArchive, AudiocomProjectArchiveClient } from '../audiocom-project-archives.ts';
 import { AudiocomApiError } from './audiocom-api-client.ts';
 import { audiocomProvider, selectedAudiocomApiOrigin } from './audiocom-provider.ts';
@@ -41,15 +41,26 @@ export function createAudiocomProjectArchiveClient(options: ClientOptions = {}):
 export function createAudiocomProjectArchiveTransport(options: ClientOptions = {}) {
 	const location = options.location ?? globalThis.location;
 	const apiOrigin = selectedAudiocomApiOrigin(options.apiOrigin);
-	const fetchImpl = createRecoveringOnlineFetch(options.fetch ?? globalThis.fetch.bind(globalThis));
-	const request = (path: string, init: RequestInit = {}): Promise<Response> => {
+	const fetchImpl = options.fetch ?? globalThis.fetch.bind(globalThis);
+	const control = createRecoveringOnlineFetch(fetchImpl);
+	const media = createRecoveringOnlineFetch(fetchImpl, { bufferResponses: false, maximumAttempts: 1 });
+	const request = (path: string, init: RequestInit = {}, send = control): Promise<Response> => {
 		const headers = new Headers(init.headers); headers.set('X-Audiocom-Api-Origin', apiOrigin);
-		return fetchImpl(location?.protocol === 'soundscaper-app:'
+		return send(location?.protocol === 'soundscaper-app:'
 			? `soundscaper-app://bundle/_desktop/audiocom${PREFIX}${path}` : new URL(`${PREFIX}${path}`, location?.origin ?? 'https://soundscaper.org'), {
 			...init, headers, credentials: 'include', redirect: 'error',
 		});
 	};
-	return { location, apiOrigin, request, data: dataResponse, read: boundedBlob };
+	async function download<Result>(path: string, signal: AbortSignal, read: (response: Response) => Promise<Result>): Promise<Result> {
+		return recoverOnlineRead(async () => {
+			const response = await request(path, { signal }, media);
+			if (!response.ok) await dataResponse(response).catch((error: unknown) => {
+				throw error instanceof Error ? onlineReadResponseError(response, error) : error;
+			});
+			return await read(response);
+		}, signal);
+	}
+	return { location, apiOrigin, request, download, data: dataResponse, read: boundedBlob };
 }
 
 function normalizeProject(value: unknown): AudiocomProjectArchive {
