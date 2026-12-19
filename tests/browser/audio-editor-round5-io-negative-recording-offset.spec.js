@@ -1,10 +1,68 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { expect, test } from './audio-editor-test-fixtures.js';
-import { bootEditor, chooseCommandAction, waitForEditor, waitForProjectActivation } from './audio-editor-test-helpers.js';
+import { createWavFixture, expect, test } from './audio-editor-test-fixtures.js';
+import { bootEditor, chooseCommandAction, chooseNestedCommandAction, importFiles, waitForEditor, waitForProjectActivation } from './audio-editor-test-helpers.js';
 import { installOscillatorMicrophone, persistedProject, recordPass } from './helpers/complex-editing-workflows.js';
 
 test.use({ browserCoverage: false });
+
+test('a bounded multitrack take keeps the input whose offset fits the selection', async ({ page }) => {
+	test.setTimeout(60_000);
+	await installOscillatorMicrophone(page);
+	await page.addInitScript(() => {
+		const media = navigator.mediaDevices;
+		const enumerate = media.enumerateDevices.bind(media);
+		media.enumerateDevices = async () => [...await enumerate(), {
+			kind: 'audioinput', deviceId: 'other-mic', groupId: 'other-fixture', label: 'Second test microphone',
+		}];
+	});
+	const editor = await bootEditor(page, '/embed/en/');
+	await importFiles(editor, [createWavFixture({ name: 'Guide.wav', frequency: 440, duration: 1, channelCount: 1 })]);
+	await chooseCommandAction(page, editor, 'View', 'Enable multi-track recording');
+	await chooseNestedCommandAction(page, editor, 'Tracks', ['Add new track', 'Audio track']);
+	const rows = editor.locator('[data-track-row]');
+	const delayed = rows.first();
+	const voice = rows.last();
+	for (const [row, source] of [[delayed, 'device:other-mic'], [voice, 'device:default']]) {
+		const input = row.getByRole('combobox', { name: /^Recording source:/u });
+		await input.selectOption(source);
+		await expect(input).toHaveValue(source);
+		const arm = row.getByRole('button', { name: /^Arm for recording:/u });
+		if (await arm.getAttribute('aria-pressed') !== 'true') await arm.click();
+		await expect(arm).toHaveAttribute('aria-pressed', 'true');
+	}
+	await chooseCommandAction(page, editor, 'Edit', 'Preferences');
+	const preferences = page.getByRole('dialog', { name: 'Editor preferences', exact: true });
+	await preferences.getByRole('tab', { name: /Audio settings$/u }).click();
+	await preferences.getByRole('combobox', { name: 'Recording source', exact: true }).selectOption('device:other-mic');
+	const offset = preferences.getByRole('spinbutton', { name: 'Recording offset (ms)', exact: true });
+	await offset.fill('-500');
+	await offset.press('Tab');
+	await expect(offset).toHaveValue('-500');
+	await preferences.getByRole('button', { name: 'Close', exact: true }).last().click();
+	await chooseCommandAction(page, editor, 'Select', 'Select all');
+	const end = editor.getByRole('group', { name: 'Selection end', exact: true });
+	await end.dblclick();
+	const endpoint = end.getByRole('textbox');
+	await endpoint.fill('00:00:00.400');
+	await endpoint.press('Enter');
+	await expect(end.locator('.timecode__display')).toHaveText('00h00m00.400s');
+	const projectId = await editor.getAttribute('data-project-id');
+	const before = await persistedProject(page, projectId);
+	const skipped = delayed.getByRole('status', { name: 'Input status: Skipped', exact: true });
+	await Promise.all([
+		expect(skipped).toBeVisible(),
+		editor.getByRole('button', { name: 'Record onto the armed track', exact: true }).click(),
+	]);
+	await expect.poll(async () => (await persistedProject(page, projectId)).clips.length).toBe(2);
+	const after = await persistedProject(page, projectId);
+	const original = before.clips[0];
+	const take = after.clips.find(clip => clip.id !== original.id);
+	expect(after.clips).toContainEqual(original);
+	expect(after.tracks.find(track => track.clipIds.includes(take.id))?.id).toBe(await voice.getAttribute('data-track-id'));
+	expect(take.timelineStartFrame).toBe(0);
+	expect(take.durationFrames).toBe(Math.round(after.sampleRate * 0.4));
+});
 
 test('a negative recording offset delays the saved take instead of disappearing at zero latency', async ({ page }) => {
 	test.setTimeout(90_000);

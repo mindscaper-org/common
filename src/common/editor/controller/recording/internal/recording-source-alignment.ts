@@ -16,6 +16,12 @@ interface RecordingAlignmentInput {
 	readonly selection: RecordingRange | null;
 }
 
+export class RecordingOffsetOutsideSelectionError extends RangeError {
+	constructor() {
+		super('The recording offset leaves no audio inside the selected range.');
+	}
+}
+
 /** Positive compensation advances captured audio; a negative total delays its placement. */
 export function recordingSourceAlignment(input: RecordingAlignmentInput): Readonly<{
 	latencyFrames: number;
@@ -35,7 +41,7 @@ export function recordingSourceAlignment(input: RecordingAlignmentInput): Readon
 		throw new RangeError('Recording alignment exceeds the sample-frame domain.');
 	}
 	if (input.selection && recordingStartFrame >= input.selection.endFrame) {
-		throw new RangeError('The recording offset leaves no audio inside the selected range.');
+		throw new RecordingOffsetOutsideSelectionError();
 	}
 	return Object.freeze({ latencyFrames, recordingStartFrame, sourceOffsetProjectFrames,
 		selection: input.selection ? Object.freeze({ startFrame: recordingStartFrame, endFrame: input.selection.endFrame }) : null });

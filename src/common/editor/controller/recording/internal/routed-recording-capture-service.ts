@@ -20,7 +20,7 @@ import { timedRecordingStopFrame } from '../recording-model.ts';
 import { acquireRecordingHardwareInput } from './recording-hardware-admission.ts';
 import { audibleRecordingStartTime, planRecordingStartTiming } from './recording-start-timing.ts';
 import { projectDurationToCaptureFrames } from './recording-placement.ts';
-import { recordingSourceAlignment } from './recording-source-alignment.ts';
+import { countRoutedRecordingChannels, prepareRoutedRecordingAlignments } from './routed-recording-source-alignment.ts';
 import { assertRecordingTargetsUnlocked } from '../../../recording-target-admission.ts';
 import { isRecordingCaptureAbort, recordingCaptureFailure, type RecordingCaptureOutcome } from './recording-start-ownership.ts';
 import { observeMediaInputInterruption } from '../../shared/media-input-interruption.ts';
@@ -198,9 +198,6 @@ export function createRoutedRecordingCaptureService(runtime: RoutedRecordingCapt
 				throw sourceFailures[0] ?? createLocalizedError(Error, { ['recordingNoInputsAvailable']: runtime.messages.noInputsAvailable }, 'recordingNoInputsAvailable');
 			}
 			sourceFailures.length = 0;
-			const routedChannelCount = sourceSessions.reduce((total, session) => (
-				total + session.routes.reduce((sum, item) => sum + item.route.channelCount, 0)
-			), 0);
 			if (!timedStart) {
 				await runtime.beginPlaybackCachePreparation(project);
 				scope.assertCurrent();
@@ -214,21 +211,27 @@ export function createRoutedRecordingCaptureService(runtime: RoutedRecordingCapt
 			if (!sourceSessions.length) throw createLocalizedError(Error, { ['recordingNoInputsAvailable']: runtime.messages.noInputsAvailable }, 'recordingNoInputsAvailable');
 			const captureSampleRate = context.sampleRate || sampleRate;
 			const selection = options.punch ? options.punch.selection : runtime.activeSelection(project);
+			const fixedStartFrame = options.punch?.startFrame ?? selection?.startFrame;
+			const alignSources = (requestedStartFrame: number) => prepareRoutedRecordingAlignments({
+				sessions: sourceSessions, placement: { sampleRate, requestedStartFrame, transportRate, selection },
+				playbackLatencySeconds: (context.baseLatency || 0) + (context.outputLatency || 0),
+				offsets: state.recordingRouting.offsets, defaultOffsetMs: state.latencyOffsetMs,
+				allowPartial: !options.punch && !timedStart,
+			});
+			const prepared = fixedStartFrame === undefined ? null : alignSources(fixedStartFrame);
+			if (prepared?.skippedTrackIds.length) {
+				await dropFailedSourceSessions();
+				scope.assertCurrent();
+			}
 			await runtime.preflightStorage(
-				captureSampleRate * routedChannelCount * Float32Array.BYTES_PER_ELEMENT * 60,
+				captureSampleRate * countRoutedRecordingChannels(sourceSessions) * Float32Array.BYTES_PER_ELEMENT * 60,
 				'recording', scope.signal,
 			);
 			scope.assertCurrent();
-			const requestedStartFrame = options.punch?.startFrame ?? selection?.startFrame ?? runtime.engine.getPositionFrames();
-			for (const session of sourceSessions) {
+			const requestedStartFrame = fixedStartFrame ?? runtime.engine.getPositionFrames();
+			const { alignments, skippedTrackIds } = prepared ?? alignSources(requestedStartFrame);
+			for (const { session, alignment } of alignments) {
 				if (session.disconnected) continue;
-				const trackSettings = session.inputTrack?.getSettings?.() || {};
-				const automaticLatency = (context.baseLatency || 0)
-					+ (context.outputLatency || 0)
-					+ (Number(trackSettings.latency) || 0);
-				const manualLatencyMs = state.recordingRouting.offsets[session.sourceKey] ?? state.latencyOffsetMs;
-				const alignment = recordingSourceAlignment({ sampleRate, requestedStartFrame, transportRate,
-					automaticLatencySeconds: automaticLatency, manualOffsetMs: manualLatencyMs, selection });
 				session.latencyFrames = alignment.latencyFrames;
 				session.recordingStartFrame = alignment.recordingStartFrame;
 				session.sourceOffsetProjectFrames = alignment.sourceOffsetProjectFrames;
@@ -418,6 +421,7 @@ export function createRoutedRecordingCaptureService(runtime: RoutedRecordingCapt
 			state.recordingSelection = selection ? { ...selection } : null;
 			state.recordingTransportRate = options.transportRate;
 			state.recorder = routedRecorder;
+			for (const trackId of skippedTrackIds) state.recordingRouteHealth[trackId] = 'skipped';
 			routedRecorder.setInputGain(state.recordingInputGain);
 			const timing = planRecordingStartTiming({
 				project,
