@@ -76,6 +76,9 @@ The store-local PCM cache is bounded to 32 MiB and uses immutable source tokens.
 Callers receive copies, so transfer or mutation cannot damage cached samples.
 Idle rendering instances retire after 250 ms without a read; cached PCM remains
 available. Source deletion and store shutdown retire their renderers and caches.
+A transport failure retires the synthesis worker. A demand read can recreate
+the renderer once with the same playback origin and read the same window,
+retaining verified PCM already in the cache.
 
 ## Seeking, loops and delivery
 

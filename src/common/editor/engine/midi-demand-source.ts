@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { raceAbortableRead } from '../../foundation/abort-race.ts';
+import { WorkerProtocolError, WorkerRequestTimeoutError } from '../worker-protocol.ts';
 
 export interface MidiAudioRenderer {
 	readonly channelCount: number;
@@ -26,9 +27,27 @@ export class MidiDemandSource {
 	get cachedBytes(): number { return this.#bytes; }
 	clearCache(): void { this.#cache.clear(); this.#bytes = 0; }
 	suspend(): Promise<void> {
-		const work = this.#pending.then(async () => { await this.#renderer?.close(); this.#renderer = null; });
+		const work = this.#pending.then(() => this.#retireRenderer());
 		this.#pending = work.catch(() => undefined);
 		return work;
+	}
+	async #retireRenderer(): Promise<void> {
+		const renderer = this.#renderer;
+		this.#renderer = null;
+		await renderer?.close();
+	}
+	async #render(start: number, frames: number, signal?: AbortSignal): Promise<Float32Array<ArrayBuffer>[]> {
+		for (let retried = false; ; retried = true) {
+			try {
+				this.#renderer ??= await this.#open();
+				return await this.#renderer.render(start, frames);
+			} catch (error) {
+				if (!(error instanceof WorkerProtocolError || error instanceof WorkerRequestTimeoutError)) throw error;
+				await this.#retireRenderer();
+				if (retried || this.#closed || error instanceof WorkerRequestTimeoutError) throw error;
+				signal?.throwIfAborted();
+			}
+		}
 	}
 	chunk(index: number, signal?: AbortSignal) {
 		const request = async () => {
@@ -39,8 +58,7 @@ export class MidiDemandSource {
 			if (!Number.isSafeInteger(index) || index < 0 || frames <= 0) throw new RangeError('MIDI source chunk does not exist.');
 			let channels = this.#cache.get(index);
 			if (!channels) {
-				this.#renderer ??= await this.#open();
-				channels = await this.#renderer.render(start, frames);
+				channels = await this.#render(start, frames, signal);
 				if (channels.length !== channelCount || channels.some(plane => plane.length !== frames || plane.some(value => !Number.isFinite(value)))) throw new Error('MIDI instrument returned invalid PCM.');
 				const bytes = frames * channelCount * Float32Array.BYTES_PER_ELEMENT;
 				while (this.#bytes + bytes > this.#limit && this.#cache.size) {
@@ -62,7 +80,7 @@ export class MidiDemandSource {
 		this.#closed = true;
 		this.#closing ??= this.#pending.then(async () => {
 			this.#cache.clear(); this.#bytes = 0;
-			await this.#renderer?.close(); this.#renderer = null;
+			await this.#retireRenderer();
 		});
 		return this.#closing;
 	}

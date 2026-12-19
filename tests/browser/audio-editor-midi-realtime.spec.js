@@ -49,6 +49,39 @@ test('long MIDI imports, edits and plays without waiting for a full PCM render',
 	expect(errors).toEqual([]);
 });
 
+test('MIDI playback recovers the first audio window after a malformed worker reply', async ({ page }) => {
+	await page.addInitScript(() => {
+		const OriginalWorker = globalThis.Worker;
+		let disrupted = false;
+		globalThis.__midiDspStarts = 0;
+		globalThis.Worker = class extends OriginalWorker {
+			#isMidi;
+			constructor(url, options) {
+				super(url, options);
+				this.#isMidi = options?.name === 'soundscaper-midi';
+				if (this.#isMidi) globalThis.__midiDspStarts++;
+			}
+			postMessage(request, ...options) {
+				if (this.#isMidi && Number.isInteger(request.start) && !disrupted) {
+					disrupted = true;
+					queueMicrotask(() => this.dispatchEvent(new MessageEvent('message', { data: { id: request.id, channels: [] } })));
+					return;
+				}
+				super.postMessage(request, ...options);
+			}
+		};
+	});
+	await installLiveOutputObserver(page, '__midiOutput');
+	const errors = collectClientErrors(page);
+	const editor = await bootEditor(page, '/embed/en/');
+	await importFiles(editor, [longChord()]);
+	await editor.getByRole('button', { name: 'Play', exact: true }).click();
+	await expect.poll(() => page.evaluate(() => globalThis.__midiOutput.some(block => block.peak > 0.001))).toBe(true);
+	expect(await page.evaluate(() => globalThis.__midiDspStarts)).toBeGreaterThanOrEqual(2);
+	await editor.getByRole('button', { name: 'Stop', exact: true }).click();
+	expect(errors).toEqual([]);
+});
+
 for (const instrument of ['libadlmidi', 'fluidsynth']) test(`${instrument} is opt-in through the MIDI track instrument selector and generates audible worker PCM`, async ({ page }) => {
 	await installLiveOutputObserver(page, '__midiOutput');
 	const errors = collectClientErrors(page), editor = await bootEditor(page, '/embed/en/');
