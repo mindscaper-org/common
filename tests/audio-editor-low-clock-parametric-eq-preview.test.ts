@@ -63,6 +63,10 @@ for (const rate of [1000, 4000]) test(`live gain-only selection EQ previews a ${
 		assert.equal(buffer.sampleRate, rate === 1000 ? playback.sampleRate : rate);
 		assert.equal(buffer.duration, 2);
 		await awaitGain();
+		assert.equal(controller.getSnapshot().effects.canAuditionParametricEqPreview, rate !== 1000);
+		if (rate === 1000) {
+			assert.equal(controller.actions.effects.auditionSelectionParametricEq(filter.id), false);
+		}
 		const spectra = new Float32Array(PARAMETRIC_EQ_SPECTRUM_FFT_SIZE / 2);
 		for (const which of ['input', 'output'] as const) {
 			let peak = Number.NEGATIVE_INFINITY;

@@ -101,8 +101,7 @@ test('Source Editor previews gain and active Parametric EQ on a 1 kHz recording'
 	await expect.poll(() => page.evaluate(() => window.__sourceEqPreviewStarts.some(({ bufferRate, playbackRate }) => (
 		bufferRate === playbackRate && playbackRate > 1_000
 	)))).toBe(true);
-	await audition.click();
-	await expect(band.getByRole('button', { name: 'Stop audition', exact: true })).toBeVisible();
+	await expect(audition).toBeDisabled();
 	await commitInput(output, '0');
 	await expect(stop).toBeVisible();
 	await stop.click();

@@ -438,6 +438,8 @@ async function previewEqualizer(
 	});
 	requireCurrent(preview);
 	if (preview === null) return converted ? { context, conversion: native } : { context };
+	// Audition introduces a filter that must be designed at the source rate.
+	if (converted) preview.audition = undefined;
 	if (converted && typeof preview.configure === 'function') {
 		const configure = preview.configure.bind(preview);
 		preview.configure = (next: unknown) => {
