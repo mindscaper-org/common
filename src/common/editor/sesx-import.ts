@@ -195,7 +195,7 @@ function readClip(element: XmlElement): SesxClip {
 		looped: booleanAttribute(element, 'looped') ?? false,
 		linkedCrossfade: crossfadePartnerIds.length > 0,
 		crossfadePartnerIds: Object.freeze(crossfadePartnerIds),
-		unsupportedPan: Boolean(clipPan?.children.length),
+		unsupportedPan: Boolean(clipPan?.children.length && attribute(clipPan, 'powered') !== 'false'),
 		remappedChannels: Boolean(channelMap && childElements(channelMap, 'channel').some((channel) =>
 			attribute(channel, 'index') !== attribute(channel, 'sourceIndex'))),
 		mappedChannelCount: channelMap ? childElements(channelMap, 'channel').length : null,

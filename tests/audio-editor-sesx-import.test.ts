@@ -188,6 +188,16 @@ test('automation, routing, video, clip pan and channel remapping are reported', 
 	}
 });
 
+test('a disabled Audition clip panner does not report a playback omission', () => {
+	const audioClip = '<fadeIn startPoint="12000"';
+	const clipPan = '<component id="clipPan" powered="false"><parameter name="Pan" parameterValue="0.5"/></component>';
+	const disabled = build(SESX.replace(audioClip, clipPan + audioClip));
+	assert.deepEqual(disabled.project.clips, build(SESX).project.clips);
+	assert.ok(!disabled.report.items.some(item => item.code === 'sesx.clip-pan-omitted'));
+	const enabled = build(SESX.replace(audioClip, clipPan.replace('powered="false"', 'powered="true"') + audioClip));
+	assert.ok(enabled.report.items.some(item => item.code === 'sesx.clip-pan-omitted'));
+});
+
 test('linked Audition crossfades are reported, while unlinked sentinel IDs are ignored', () => {
 	const linked = SESX.replace('id="0" fileID="0"', 'id="0" crossFadeHeadClipID="1" crossFadeTailClipID="-1" fileID="0"');
 	const plan = build(linked);
