@@ -20,6 +20,7 @@ const audacityReasons: Readonly<Record<string, keyof typeof FORMAT_FILE_FAILURE_
 	NOT_AUP4: 'audacityInvalidDatabase', INVALID_DATABASE: 'audacityInvalidDatabase', CORRUPT_DATABASE: 'audacityCorruptDatabase',
 	INVALID_PROJECT_XML: 'audacityInvalidXml', EMPTY_PROJECT: 'audacityInvalidXml', UNSAFE_SCHEMA: 'audacityUnsupported',
 	UNSUPPORTED_SCHEMA: 'audacityUnsupported', UNSUPPORTED_VERSION: 'audacityUnsupported',
+	UNSUPPORTED_TRACK_GAIN: 'audacityTrackGain',
 	MISSING_SAMPLEBLOCK: 'audacityMissingAudio', MISSING_SAMPLE_BLOCK: 'audacityMissingAudio',
 	INVALID_SAMPLE_BLOCK: 'audacityMissingAudio', CORRUPT_SEQUENCE: 'audacityMissingAudio',
 	REFERENCE_LIMIT: 'audacityLimit', CORRUPT_SAMPLEBLOCK: 'audacityMissingAudio', PROJECT_TOO_LARGE: 'audacityLimit', TIMEOUT: 'audacityTimeout',

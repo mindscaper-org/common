@@ -9,6 +9,7 @@ export const FORMAT_FILE_FAILURE_COPY = Object.freeze({
 	audacityInvalidDatabase: 'This file is not a valid Audacity project (.aup3 or .aup4).',
 	audacityCorruptDatabase: 'The Audacity project database is damaged and could not be read.',
 	audacityUnsupported: 'This Audacity project uses an unsupported or unsafe database format.',
+	audacityTrackGain: 'An Audacity track fader exceeds the gain range supported for its effects and routing.',
 	audacityInvalidXml: 'The Audacity project contains invalid document data.',
 	audacityMissingAudio: 'The Audacity project contains missing or damaged audio blocks.',
 	audacityLimit: 'The Audacity project exceeds the supported size or resource limits.',

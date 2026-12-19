@@ -10,16 +10,20 @@ import {
 import {
 	bootEditor,
 	chooseFileAction,
+	chooseNestedCommandAction,
 	closeAup4CompatibilityReport,
 	closeDialog,
 	closeEffectsPanel,
 	closeWorkspacePanel,
 	collectClientErrors,
 	commitInput,
+	downloadBytes,
 	openEffectsForTrack,
 	registerAudioEditorHooks,
 } from './audio-editor-test-helpers.js';
 import {
+	audacityXmlAttribute,
+	audacityXmlAttributes,
 	audacityXmlChildren,
 	createAudacityXmlNode,
 	decodeAudacityBinaryXml,
@@ -127,15 +131,38 @@ test.describe('native AUP4 effect settings', () => {
 		await closeEffectsPanel(panel);
 		expect(errors).toEqual([]);
 	});
+
+	test('File Import and Export preserve a native high fader after the realtime rack', async ({ page }) => {
+		const editor = await bootEditor(page, '/embed/en/');
+		const choosing = page.waitForEvent('filechooser');
+		await chooseFileAction(page, editor, 'Import');
+		await (await choosing).setFiles({ name: 'Native post-rack fader.aup4', mimeType: 'application/x-audacity-project',
+			buffer: await nativeEffectProject(8) });
+		await expect(editor.locator('[data-status]')).toContainText('Audacity project opened', { timeout: 30_000 });
+		const downloading = page.waitForEvent('download');
+		await chooseNestedCommandAction(page, editor, 'File', ['Export other', 'Export AUP4']);
+		const SQL = await initSqlJs();
+		const database = new SQL.Database(await downloadBytes(await downloading));
+		try {
+			const { dictionary, document } = readAup4Document(database);
+			const { root } = decodeAudacityBinaryXml(dictionary, document);
+			const [track] = audacityXmlChildren(root, 'wavetrack');
+			expect(audacityXmlAttributes(track, 'gain').at(-1)?.value).toBe(8);
+			const rack = audacityXmlChildren(track, 'effects')[0];
+			const ids = audacityXmlChildren(rack, 'effect').map(node => audacityXmlAttribute(node, 'id', ''));
+			for (const effect of NATIVE_EFFECTS) expect(ids.some(id => id.includes(`Built-in Effect: ${effect.symbol}`))).toBe(true);
+		} finally { database.close(); }
+	});
 });
 
-async function nativeEffectProject() {
+async function nativeEffectProject(gain = null) {
 	const SQL = await initSqlJs();
 	const database = new SQL.Database(aup4NativeRichFixture());
 	try {
 		const document = readAup4Document(database);
 		const root = decodeAudacityBinaryXml(document.dictionary, document.document).root;
 		const track = audacityXmlChildren(root, 'wavetrack')[0];
+		if (gain !== null) audacityXmlAttributes(track, 'gain').at(-1).value = gain;
 		const rack = audacityXmlChildren(track, 'effects')[0];
 		rack.content.push(...NATIVE_EFFECTS.map((fixture) => ({
 			kind: 'node',

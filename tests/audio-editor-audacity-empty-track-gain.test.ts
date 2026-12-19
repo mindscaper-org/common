@@ -67,11 +67,15 @@ for (const [authoredGain, withRack] of [[5, false], [100, true]] as const) test(
 		[[1, 4], [1, 4]]);
 });
 
-test('playable Audacity tracks retain the existing fader split and reject gains that cannot preserve their signal', async () => {
+test('playable Audacity tracks retain the existing fader split and keep track-rack gain downstream', async () => {
 	const playing = await nativeProject(5, { withClips: true });
 	assert.equal(playing.project.tracks[1].gain, 4);
 	assert.equal(playing.project.clips[1].gain, 1.25);
 	assert.deepEqual(exportedFaders(playing.project), [[1, 4], [1, 4]]);
 	await assert.rejects(nativeProject(100, { withClips: true }), { code: 'UNSUPPORTED_TRACK_GAIN', message: /combined track and clip gain/u });
-	await assert.rejects(nativeProject(5, { withClips: true, withRack: true }), { code: 'UNSUPPORTED_TRACK_GAIN', message: /realtime rack/u });
+	const rack = await nativeProject(5, { withClips: true, withRack: true });
+	assert.equal(rack.project.tracks[1]?.gain, 4);
+	assert.equal(rack.project.clips[1]?.gain, 1);
+	assert.equal(rack.project.mixer.groups[0]?.gain, 1.25);
+	assert.deepEqual(exportedFaders(rack.project), [[1, 5], [1, 5]]);
 });

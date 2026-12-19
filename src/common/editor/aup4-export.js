@@ -16,6 +16,8 @@ import { aup4ClipLoopMaterial, aup4LoopMaterialFrameCount } from './aup4-clip-lo
 import { withoutClipLoop } from './audio-clip-loop.ts';
 import { planAudacityMasterControlProjection } from './aup4-master-controls.ts';
 import { planAup3TrackInvert } from './aup3-track-invert-projection.ts';
+import { planAudacityPostRackFaders } from './aup4-post-rack-faders.ts';
+import { PROJECT_OWNED_FEATURE_REQUIREMENT_IDS } from './project-owned-feature-requirements.ts';
 import { aup4LinkedSamplePlaybackRate, neutralizeAup4RenderedTimePitch } from './aup4-linked-speed-export.ts';
 import { aup4WarpMaterial, aup4WarpMaterialFrameCount } from './aup4-warp-material.ts';
 import {
@@ -81,6 +83,17 @@ export function createAup4ExportPlan(project, { editableFades = false, targetGen
 	// plays something else. The runtime projection then resolves clip coordinates.
 	project = projectTrackFolderMediaStateV12(project);
 	if (isCurrentAup4MusicalSnapshot(project)) project = projectForRuntimeConsumers(project);
+	const masterProjection = planAudacityMasterControlProjection(project);
+	const trackInvert = targetGeneration === 'aup3' ? planAup3TrackInvert(project) : null;
+	const postRackFaders = planAudacityPostRackFaders(project);
+	if (postRackFaders) {
+		const featureRequirements = project.featureRequirements;
+		project = { ...project, mixer: postRackFaders.mixer, ...(featureRequirements && { featureRequirements: {
+			...featureRequirements, requirements: featureRequirements.requirements.filter(item => (
+				item.id !== PROJECT_OWNED_FEATURE_REQUIREMENT_IDS.audioMixerGraph
+			)),
+		} }) };
+	}
 	const projectRate = positiveRate(project.sampleRate, 'project.sampleRate');
 	const sourceById = new Map(project.sources.map((source) => [source.id, source]));
 	const clipById = new Map(project.clips.map((clip) => [clip.id, clip]));
@@ -96,8 +109,6 @@ export function createAup4ExportPlan(project, { editableFades = false, targetGen
 		missingAudio: [],
 		networkAccessAttempted: false,
 	});
-	const masterProjection = planAudacityMasterControlProjection(project);
-	const trackInvert = targetGeneration === 'aup3' ? planAup3TrackInvert(project) : null;
 	reportOmittedProjectFeatures(project, normalizedProject, compatibilityReport, masterProjection);
 	// The backstop: anything the document declares that AUP4 cannot carry and
 	// nothing above has already reported.
@@ -109,6 +120,15 @@ export function createAup4ExportPlan(project, { editableFades = false, targetGen
 		const track = project.tracks[trackIndex];
 		if (!isAup4AudioTrack(track)) continue;
 		const normalizedTrack = normalizedProject.tracks[trackIndex];
+		const nativeFader = postRackFaders?.gains.get(track.id);
+		if (nativeFader !== undefined) {
+			normalizedTrack.gain = nativeFader;
+			addAup4CompatibilityItem(compatibilityReport, {
+				code: 'TRACK_FADER_GAIN_CONVERTED', severity: 'info', disposition: 'converted',
+				scope: { kind: 'track', trackId: track.id, trackIndex }, data: { authoredGain: nativeFader },
+				message: 'The imported gain-only mixer group was restored to the native post-effect track fader.',
+			});
+		}
 		const invertEffectIndex = trackInvert?.get(track.id);
 		const clips = (track.clipIds || []).map((clipId) => {
 			const clip = clipById.get(clipId);

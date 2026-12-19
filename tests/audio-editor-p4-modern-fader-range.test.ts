@@ -33,23 +33,24 @@ for (const sourceGeneration of ['aup3', 'aup4'] as const) for (const gain of [8,
 	});
 }
 
-for (const rack of ['active', 'bypassed', 'disabled-effect'] as const) for (const gain of [8, 4]) test(`a retained ${rack} nonlinear rack with fader ${gain} preserves its post-effect gain authority`, async () => {
+for (const rack of ['active', 'bypassed', 'disabled-effect'] as const) for (const gain of [17, 8, 4]) test(`a retained ${rack} nonlinear rack with fader ${gain} preserves its post-effect gain authority`, async () => {
 	const fixture = createAup3ProjectData({ tracks: [{ name: 'Distorted voice', gain, clips: [{ samples: [.002] }] }] });
 	const root = decodeAudacityBinaryXml(fixture.dictionary, fixture.document).root;
 	const children = audacityXmlChildren as unknown as (node: unknown, name: string) => { content: unknown[] }[];
 	const track = children(root, 'wavetrack')[0]; assert.ok(track);
 	track.content.push({ kind: 'node', node: createAup4EffectsNode([createEffect('audacity-distortion', { enabled: rack !== 'disabled-effect' })], null, { effectsActive: rack !== 'bypassed' }) });
 	let reads = 0;
-	const operation = decodeAudacityProjectTree(root, () => { reads += 1; return createAup4SampleBlock(Float32Array.of(.002)); }, { planAudio: gain <= 4 });
-	if (gain > 4) {
-		await assert.rejects(operation, /fader.*realtime rack/u);
+	const operation = decodeAudacityProjectTree(root, () => { reads += 1; return createAup4SampleBlock(Float32Array.of(.002)); }, { planAudio: true });
+	if (gain > 16) {
+		await assert.rejects(operation, /fader.*post-rack track and mixer-group gain range/u);
 		assert.equal(reads, 0, 'the known incompatible control is refused before reading source PCM');
 	}
 	else {
 		const decoded = await operation;
 		const project: unknown = decoded.project; assert.ok(validateAudioEditorProjectV17(project));
 		const owner = project.tracks[0]; assert.ok(owner?.type === 'audio');
-		assert.equal(owner.gain, gain); assert.equal(owner.effects[0]?.type, 'audacity-distortion');
+		assert.equal(owner.gain, 4); assert.equal(owner.effects[0]?.type, 'audacity-distortion');
+		assert.equal(project.mixer.groups[0]?.gain ?? 1, gain / 4);
 		const clip = project.clips[0]; assert.ok(clip?.kind === 'audio'); assert.equal(clip.gain, 1);
 	}
 });
@@ -60,10 +61,11 @@ test('an unrepresentable Audacity fader refuses instead of silently replacing th
 	await assert.rejects(decodeAudacityProjectTree(root, () => null, { planAudio: true }), /combined track and clip gain range/u);
 });
 
-for (const gain of [8, 4]) test(`an empty track with fader ${gain} cannot claim gain held by nonexistent clips`, async () => {
+for (const gain of [8, 4]) test(`an empty track with fader ${gain} uses the fader and its native metadata`, async () => {
 	const fixture = createAup3ProjectData({ tracks: [{ name: 'Empty', gain, clips: [] }] });
 	const root = decodeAudacityBinaryXml(fixture.dictionary, fixture.document).root;
-	const operation = decodeAudacityProjectTree(root, () => null, { planAudio: true });
-	if (gain > 4) await assert.rejects(operation, /requires playable clips/u);
-	else assert.equal((await operation).project.tracks[0]?.gain, gain);
+	const result = await decodeAudacityProjectTree(root, () => null, { planAudio: true });
+	assert.equal(result.project.tracks[0]?.gain, 4);
+	assert.equal(result.project.tracks[0]?.opaqueExtensions.aup4EmptyTrackGain, gain > 4 ? gain : undefined);
+	assert.equal(result.project.mixer.groups.length, 0);
 });
