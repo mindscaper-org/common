@@ -57,3 +57,26 @@ for (const extension of ['ardour', 'scraft', 'scraftz']) {
 		assert.equal(deleted.length, 1); assert.equal(fixture.state.importing, false);
 	});
 }
+
+test('Ardour stereo regions stage physical channels in the authored order', async () => {
+	const xml = ardourSession(true)
+		.replace('</Sources>', '<Source id="11" name="voice.wav" type="audio" channel="1"/></Sources>')
+		.replace('source-0="10" channels="1"', 'source-0="11" source-1="10" channels="2"');
+	const encoded = encodeWav([new Float32Array(48_000).fill(.125), new Float32Array(48_000).fill(.375)],
+		{ sampleRate: 48_000, float: true });
+	const fixture = createFixture({ createStableId: ids() });
+	const samples: number[][] = [];
+	fixture.runtime.store.beginSourceWrite = async () => ({
+		write: async channels => { samples.push(channels.map(channel => channel[0]!)); },
+		commit: async () => undefined, abort: async () => undefined,
+	});
+	const result = await createNativeProjectService(fixture.runtime).openInterchange(new File([xml], 'swapped.ardour'), {
+		mediaFiles: [new File([Uint8Array.from(encoded)], 'voice.wav', { type: 'audio/wav' })],
+	});
+	assert.ok(result);
+	assert.deepEqual(samples, [[.375, .125]]);
+	assert.equal(result.project.clips.length, 1);
+	const source = result.project.sources[0];
+	assert.ok(source?.kind === 'audio');
+	assert.equal(source.channelCount, 2);
+});

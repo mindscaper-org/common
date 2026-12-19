@@ -19,9 +19,8 @@ export function readArdourAudioViews(region: XmlElement, sources: ReadonlyMap<st
 	});
 	const paths = nodes.map(sourcePath), distinctPaths = new Set(paths);
 	const channels = nodes.map(node => integer(node.attributes.channel ?? '0', 'source channel'));
-	if (refs.length > 2 || (region.attributes.channels && integer(region.attributes.channels, 'channel count', 1) !== refs.length)
-		|| (refs.length === 2 && channels.some((channel, index) => channel !== (distinctPaths.size === 1 ? index : 0)))) {
-		throw new RangeError('Ardour audio import requires a mono channel selection or an unremapped stereo layout.');
+	if (refs.length > 2 || (region.attributes.channels && integer(region.attributes.channels, 'channel count', 1) !== refs.length)) {
+		throw new RangeError('An Ardour audio region requires one or two source channels matching its declared channel count.');
 	}
 	const gains = nodes.map(node => {
 		const text = node.attributes.gain;

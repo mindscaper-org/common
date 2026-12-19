@@ -453,9 +453,9 @@ and fade lengths. A missing selected playlist leaves its track empty with the
 imported mixer settings and an import warning. Ardour sample and superclock
 values are converted to rational seconds. Beat-domain audio regions require
 tempo-map conversion. Separate stereo source files become parallel hard-panned
-tracks with a conversion report. Mono regions preserve the selected physical
-channel in an interleaved file. Mono and stereo regions can share the file
-through separate source views. Overlapping Ardour layers remain additive cuts with a
+tracks with a conversion report. Mono and stereo regions preserve the selected
+physical channels in region source order. Regions can share the file through
+separate source views. Overlapping Ardour layers remain additive cuts with a
 reported layering omission. SoundCraft v0/v1 sessions retain sample-domain
 timing and their sequence frame rate.
 `.scraftz` ZIP bundles admit bounded, unique relative members and one root
