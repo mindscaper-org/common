@@ -62,6 +62,7 @@ export function DeliveryQueueDialog({ isOpen, controller, snapshot, copy, onClos
 	const [targetKeys, setTargetKeys] = useState(['project']);
 	const [presetIds, setPresetIds] = useState([]);
 	const [batchId, setBatchId] = useState(null);
+	const [queueing, setQueueing] = useState(false);
 	const [error, setError] = usePresentationFeedback(copy);
 	const [status, setStatus] = usePresentationFeedback(copy);
 	const [reportJobId, setReportJobId] = useState(null);
@@ -92,6 +93,9 @@ export function DeliveryQueueDialog({ isOpen, controller, snapshot, copy, onClos
 	));
 
 	const queueBatch = async () => {
+		setQueueing(true);
+		setError('');
+		setStatus('');
 		try {
 			const batch = createDeliveryBatchForProjectSelection(snapshot.project, {
 				batchId: createStableId('delivery-batch'),
@@ -99,13 +103,14 @@ export function DeliveryQueueDialog({ isOpen, controller, snapshot, copy, onClos
 				targets: chosenTargets.map(({ target }) => target),
 				mode,
 			});
-			await queueActions.enqueueBatch(batch);
+			const queued = await queueActions.enqueueBatch(batch);
+			if (!queued.length) return;
 			setBatchId(batch.batchId);
-			setError('');
 			setStatus({ key: 'deliveryBatchQueued', parameters: { members: batch.members.length } });
 		} catch (cause) {
 			setError(feedbackFailure(cause));
-			setStatus('');
+		} finally {
+			setQueueing(false);
 		}
 	};
 	const run = async (operation) => {
@@ -136,7 +141,7 @@ export function DeliveryQueueDialog({ isOpen, controller, snapshot, copy, onClos
 								{queue.paused ? copy.deliveryQueueResume : copy.deliveryQueuePause}
 							</Button>
 							{queueActions.persistent && (
-								<Button variant="secondary" onClick={() => { void run(() => queueActions.selectDestination()); }}>
+								<Button variant="secondary" disabled={queueing} onClick={() => { void run(() => queueActions.selectDestination()); }}>
 									{copy.deliveryQueueSelectDestination}
 								</Button>
 							)}
@@ -147,8 +152,7 @@ export function DeliveryQueueDialog({ isOpen, controller, snapshot, copy, onClos
 							<Button variant="secondary" onClick={onClose}>{copy.close}</Button>
 							<Button
 								variant="primary"
-							disabled={!chosenTargets.length || !chosenPresets.length
-								|| (queueActions.persistent && !queueActions.hasDestination())}
+								disabled={queueing || !chosenTargets.length || !chosenPresets.length}
 								onClick={() => { void queueBatch(); }}
 							>
 								{copy.deliveryBatchQueue}

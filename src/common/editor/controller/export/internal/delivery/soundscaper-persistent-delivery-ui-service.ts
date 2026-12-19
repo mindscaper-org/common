@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import type { EditorProjectToken } from '../../../shared/lifecycle.ts';
+import { EditorProjectChangedError, type EditorProjectToken } from '../../../shared/lifecycle.ts';
 
 import type { DeliveryBatch, DeliveryBatchMember } from '../../../../delivery-batch.ts';
 import {
@@ -185,6 +185,15 @@ export function createSoundscaperPersistentDeliveryUiService(
 		await refreshAfterMutation();
 	}
 
+	async function selectDestination() {
+		const selected = await runtime.bridge.selectDestination();
+		if (selected === null) return destinationGrantId === null
+			? null : Object.freeze({ grantId: destinationGrantId });
+		const grant = grantId(selected.grantId);
+		rememberDestination(grant);
+		return Object.freeze({ grantId: grant });
+	}
+
 	return Object.freeze({
 		persistent: true as const,
 		list: () => view,
@@ -203,13 +212,7 @@ export function createSoundscaperPersistentDeliveryUiService(
 				if (!page.hasMore) return Object.freeze(collected);
 			}
 		},
-		async selectDestination() {
-			const selected = await runtime.bridge.selectDestination();
-			if (selected === null) return destinationGrantId === null
-				? null : Object.freeze({ grantId: destinationGrantId });
-			rememberDestination(grantId(selected?.grantId));
-			return Object.freeze({ grantId: destinationGrantId });
-		},
+		selectDestination,
 		async reauthorizeDestination(value: unknown) {
 			const grant = grantId(value);
 			const authorized = await runtime.bridge.reauthorizeDestination({ grantId: grant });
@@ -222,14 +225,30 @@ export function createSoundscaperPersistentDeliveryUiService(
 			await refreshAfterMutation();
 			return Object.freeze({ grantId: grant });
 		},
-		async enqueueBatch(batch: DeliveryBatch): Promise<readonly string[]> {
-			const grant = destinationGrantId;
-			if (grant === null) throw new Error('Choose a persistent delivery destination first.');
-			const projectGeneration = runtime.captureProjectGeneration();
-			const projectIdentity = await savedProjectIdentity(runtime);
+		async enqueueBatch(
+			batch: DeliveryBatch,
+			prepareProject?: (assertRequestCurrent: () => void) => Promise<boolean>,
+		): Promise<readonly string[]> {
+			if (destinationGrantId === null && !prepareProject) {
+				throw new Error('Choose a persistent delivery destination first.');
+			}
 			if (!batch || !Array.isArray(batch.members) || batch.members.length < 1) {
 				throw new TypeError('A persistent delivery batch requires at least one member.');
 			}
+			const projectGeneration = runtime.captureProjectGeneration();
+			const revision = runtime.getProject()?.revision;
+			const assertRequestCurrent = () => {
+				runtime.assertProjectGeneration(projectGeneration);
+				if (runtime.getProject()?.revision !== revision) throw new EditorProjectChangedError();
+			};
+			assertRequestCurrent();
+			const grant = destinationGrantId ?? (await selectDestination())?.grantId;
+			if (!grant) return Object.freeze([]);
+			assertRequestCurrent();
+			if (prepareProject && !await prepareProject(assertRequestCurrent)) return Object.freeze([]);
+			assertRequestCurrent();
+			const projectIdentity = await savedProjectIdentity(runtime);
+			assertRequestCurrent();
 			const items = [];
 			for (const memberValue of batch.members) {
 				const member = batchMember(memberValue);
@@ -251,7 +270,7 @@ export function createSoundscaperPersistentDeliveryUiService(
 				}));
 			}
 			const finalIdentity = await savedProjectIdentity(runtime);
-			runtime.assertProjectGeneration(projectGeneration);
+			assertRequestCurrent();
 			assertExactIdentity(projectIdentity, finalIdentity);
 			assertExactLocalProject(runtime, projectIdentity);
 			const admission = Object.freeze({

@@ -12,6 +12,8 @@ import {
 	registerAudioEditorHooks,
 } from './audio-editor-test-helpers.js';
 import { chooseExportFormat } from './helpers/export-format-selection.js';
+import { installDesktopSpeedWarmupManifest } from './helpers/desktop-speed-warmup-fixture.js';
+import { persistedProject } from './helpers/complex-editing-workflows.js';
 
 test.describe('delivery batch publication', () => {
 	registerAudioEditorHooks();
@@ -64,6 +66,50 @@ test.describe('delivery batch publication', () => {
 		expect(final.committed.every(({ byteLength }) => byteLength > 1_000)).toBe(true);
 		expect(final.failed).toEqual(firstPass.failed);
 		expect(errors).toEqual([]);
+	});
+	test('Queue batch selects a destination and saves the desktop project before admission', async ({ page }) => {
+		test.setTimeout(90_000);
+		await installPersistentDeliverySaveBridge(page);
+		const editor = await bootEditor(page, '/embed/en/');
+		await importFiles(editor, [toneA]);
+		await expect(editor.locator('[data-save-state]')).toHaveAttribute('data-state', 'saved');
+		const projectId = await editor.getAttribute('data-project-id');
+		const project = await persistedProject(page, projectId);
+		await page.evaluate(({ id, revision }) => {
+			globalThis.__persistentDeliverySaveFixture.project = { id, revision };
+		}, project);
+
+		const exportDialog = await openExportDialog(page, editor);
+		await saveAudioPreset(page, exportDialog, 'WAV master');
+		await closeDialog(exportDialog);
+		await chooseFileAction(page, editor, 'Delivery queue');
+		const queue = page.getByRole('dialog', { name: 'Delivery queue', exact: true });
+		const preset = queue.getByRole('checkbox', { name: 'WAV master', exact: true });
+		await preset.check();
+		const queueBatch = queue.getByRole('button', { name: 'Queue batch', exact: true });
+		const state = () => page.evaluate(() => globalThis.__persistentDeliverySaveFixture);
+
+		await queueBatch.click();
+		await expect.poll(async () => (await state()).calls).toEqual(['destination']);
+		await expect(queueBatch).toBeEnabled();
+		await expect(preset).toBeChecked();
+		await expect(queue.getByText('1 deliveries queued.', { exact: true })).toBeHidden();
+
+		await queueBatch.click();
+		await expect.poll(async () => (await state()).calls).toEqual(['destination', 'destination', 'save-picker']);
+		await expect(queueBatch).toBeEnabled();
+		await expect(preset).toBeChecked();
+		await expect(queue.getByRole('listitem')).toHaveCount(0);
+
+		await queueBatch.click();
+		const job = queue.getByRole('listitem').filter({ hasText: 'project — WAV master' });
+		await expect(job).toContainText('Queued');
+		const { calls, savedBytes, savedName, admission, entries } = await state();
+		expect(calls).toEqual(['destination', 'destination', 'save-picker', 'save-picker', 'saved', 'associated', 'enqueue']);
+		expect(savedBytes).toBeGreaterThan(0);
+		expect(savedName).toMatch(/\.sscape$/u);
+		expect(admission.projectIdentity).toMatchObject({ projectId, projectRevision: project.revision });
+		expect(entries[0].batchMember.settings.format).toBe('wav');
 	});
 });
 
@@ -123,5 +169,77 @@ async function publishedFiles(page) {
 			committed: sessions.filter((session) => session.committed).map(summary),
 			failed: sessions.filter((session) => !session.committed).map(({ name, aborts }) => ({ name, aborts })),
 		};
+	});
+}
+
+async function installPersistentDeliverySaveBridge(page) {
+	await installDesktopSpeedWarmupManifest(page);
+	await page.addInitScript(() => {
+		const state = {
+			calls: [], project: null, association: null, savedBytes: 0, savedName: null,
+			destinationRequests: 0, saveRequests: 0, entries: [], admission: null,
+		};
+		const originalFile = { id: 'a'.repeat(48), name: 'Queued master.sscape' };
+		const grantId = 'c'.repeat(48);
+		let bytes = 0;
+		const noOp = async () => undefined;
+		const persistentDelivery = {
+			async selectDestination() {
+				state.calls.push('destination');
+				return ++state.destinationRequests === 1 ? null : { grantId };
+			},
+			reauthorizeDestination: async () => ({ grantId }),
+			async currentProjectIdentity({ projectId }) {
+				if (!projectId || state.association?.projectId !== projectId || !state.savedBytes) return null;
+				return { projectId, projectRevision: state.project.revision, projectSha256: 'bd'.repeat(32) };
+			},
+			async enqueueBatch({ items, admission }) {
+				if (!state.association || !state.savedBytes) throw new Error('Queue admitted a project before file publication.');
+				state.calls.push('enqueue');
+				state.admission = admission;
+				state.entries = items.map(({ description, batch }, index) => ({
+					jobId: String(index + 1).repeat(48), label: description.label, state: 'queued', attempt: 0,
+					progress: null, lastFailureCode: null, projectIdentity: description.projectIdentity,
+					planFingerprint: description.planFingerprint, destinationGrantId: description.destinationGrantId,
+					batchId: batch.batchId, batchMember: batch.member, report: null, result: null,
+				}));
+				return state.entries;
+			},
+			list: async () => ({ entries: state.entries, paused: true, nextCursor: null }),
+			events: async () => ({ events: [], nextSequence: 0, hasMore: false }),
+			pause: noOp, resume: noOp, reorder: noOp, cancel: noOp, retry: noOp,
+		};
+		const bridge = {
+			persistentDelivery,
+			async chooseSaveTarget({ purpose }) {
+				if (purpose !== 'project') throw new Error('Expected the project save picker.');
+				state.calls.push('save-picker');
+				return ++state.saveRequests === 1 ? null : { id: 'b'.repeat(48), name: originalFile.name, originalFile };
+			},
+			async beginWrite() {
+				bytes = 0;
+				return { writeId: 'd'.repeat(48), chunkSize: 64 * 1024 };
+			},
+			async writeChunk({ offset, bytes: chunk }) {
+				if (bytes !== offset) throw new Error('Unexpected project write offset.');
+				bytes += chunk.byteLength;
+				return { nextOffset: bytes };
+			},
+			async finishWrite() {
+				state.calls.push('saved');
+				state.savedBytes = bytes;
+				state.savedName = originalFile.name;
+				return { byteLength: bytes };
+			},
+			async rememberProjectFile(association) {
+				state.calls.push('associated');
+				state.association = association;
+			},
+			abortWrite: noOp,
+			releaseSaveTarget: noOp,
+			releaseOriginalFile: noOp,
+		};
+		Object.defineProperty(globalThis, '__persistentDeliverySaveFixture', { value: state });
+		Object.defineProperty(globalThis, 'soundscaperDesktop', { enumerable: true, value: Object.freeze({ v1: bridge }) });
 	});
 }
