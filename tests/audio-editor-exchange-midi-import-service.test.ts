@@ -36,11 +36,40 @@ test('exchange MIDI source persistence rolls back when activation fails', async 
 	assert.equal(fixture.state.importing, false);
 });
 
-test('malformed linked MIDI fails before publishing a replacement project', async () => {
+test('AAF linked MIDI resolves an authored alternate while preferring a usable primary', async () => {
+	const aaf = new File([midiAttachmentAaf({ embedded: false,
+		locators: ['file:///old/Unavailable.mid', 'file:///new/Present.mid', 'file:///backup/Other.mid'] })], 'Score.aaf');
+	const primary = new File([exchangeMidiBytes()], 'Unavailable.mid');
+	const invalidPrimary = new File(['invalid'], primary.name);
+	const alternate = new File([exchangeMidiBytes()], 'Present.mid');
+	const other = new File([exchangeMidiBytes()], 'Other.mid');
+	for (const mediaFiles of [[alternate], [alternate, primary], [invalidPrimary, alternate], [alternate, other]]) {
+		const fixture = createFixture({ createStableId: ids() });
+		fixture.runtime.store.writeMidiSource = async () => ({ channelCount: 1, chunkFrames: 1024 });
+		const result = await createNativeProjectService(fixture.runtime).openInterchange(aaf, { mediaFiles });
+		assert.ok(result);
+		if (mediaFiles.includes(other)) {
+			assert.equal(result.project.clips.length, 0);
+			assert.ok(result.report.items.some(item => item.code === 'aaf.midi-attachment-missing'));
+			continue;
+		}
+		assert.deepEqual(result.companionFiles, mediaFiles.includes(invalidPrimary) ? [invalidPrimary, alternate] : [mediaFiles.at(-1)]);
+		assert.deepEqual(result.project.clips.map(clip => readMidiClip(clip)?.notes[0]?.pitch), [64, 48]);
+		assert.equal(result.report.items.some(item => item.disposition === 'missing'), false);
+	}
+});
+
+test('malformed linked MIDI preserves the offline cut and its source without inventing notes', async () => {
 	const fixture = createFixture({ createStableId: ids() });
-	const previous = fixture.runtime.getProject();
-	await assert.rejects(createNativeProjectService(fixture.runtime).openInterchange(new File([midiReferenceOtio()], 'Score.otio'),
-		{ mediaFiles: [new File(['invalid'], 'Score.mid')] }), /MIDI|truncated/iu);
-	assert.equal(fixture.runtime.getProject(), previous);
+	const result = await createNativeProjectService(fixture.runtime).openInterchange(new File([midiReferenceOtio()], 'Score.otio'),
+		{ mediaFiles: [new File(['invalid'], 'Score.mid')] });
+	assert.ok(result);
+	assert.equal(fixture.runtime.getProject()?.id, result.project.id);
+	assert.equal(result.project.sources.length, 1);
+	assert.equal(result.project.clips.length, 1);
+	const [clip] = result.project.clips;
+	assert.ok(clip && 'timelineStartFrame' in clip && 'sourceStartFrame' in clip && 'durationFrames' in clip);
+	assert.deepEqual([clip.timelineStartFrame, clip.sourceStartFrame, clip.durationFrames, readMidiClip(clip)], [48_000, 24_000, 48_000, null]);
+	assert.ok(result.report.items.some(item => item.code === 'otio.media-missing' && item.disposition === 'missing'));
 	assert.equal(fixture.state.importing, false);
 });

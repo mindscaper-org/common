@@ -46,12 +46,12 @@ export function readAafMidiAttachment(file: AafObjectTable, slot: AafObject, mob
 		if (attachments.length) throw new RangeError('The AAF edit protocol permits only one MIDI auxiliary file per composition.');
 		const bytes = embedded.get(key);
 		if (bytes && bytes.length > MIDI_FILE_MAX_BYTES) throw new RangeError('AAF MIDI essence exceeds the 16 MiB MIDI import limit.');
-		let path = '';
-		for (const locator of file.refs(descriptor, 0x2f01)) {
-			path = file.text(locator, locator.classCode === 0x32 ? 0x4001 : 0x4101); if (path) break;
-		}
+		const locators = file.refs(descriptor, 0x2f01).map(locator => file.text(locator, locator.classCode === 0x32 ? 0x4001 : 0x4101)).filter(Boolean);
+		const [path = '', ...alternates] = locators;
+		const primaryName = timelineInterchangeMediaName(path, name);
+		const aliases = [...new Set(alternates.map(value => timelineInterchangeMediaName(value)).filter(name => name && name !== primaryName))];
 		const id = `aaf-midi-${key}`;
-		media.set(id, { id, path, name: timelineInterchangeMediaName(path, name), kind: 'audio', midi: true,
+		media.set(id, { id, path, name: primaryName, kind: 'audio', midi: true, ...(aliases.length ? { aliases } : {}),
 			...(bytes ? { blob: new Blob([new Uint8Array(bytes)], { type: 'audio/midi' }) } : {}) });
 		attachments.push({ trackId: track.id, mediaId: id, name });
 		return track;

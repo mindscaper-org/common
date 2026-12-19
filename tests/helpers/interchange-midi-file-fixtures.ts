@@ -16,7 +16,9 @@ export function exchangeMidiBytes(): Uint8Array<ArrayBuffer> {
 }
 
 /** Independent object graph for AS-01 §9.2, without relying on our AAF exporter. */
-export function midiAttachmentAaf(options: Readonly<{ embedded?: boolean; mime?: string; offset?: number; duplicate?: boolean }> = {}): Uint8Array<ArrayBuffer> {
+export function midiAttachmentAaf(options: Readonly<{
+	embedded?: boolean; mime?: string; offset?: number; duplicate?: boolean; locators?: readonly string[];
+}> = {}): Uint8Array<ArrayBuffer> {
 	const writer = new AafObjectWriter(), composition = writer.mob(0x35, 'MIDI exchange');
 	const auxiliary = (object: AafWriteObject) => {
 		const definition = new Uint8Array(writer.component(0x11, 0).properties.get(0x0201)!.data);
@@ -25,7 +27,11 @@ export function midiAttachmentAaf(options: Readonly<{ embedded?: boolean; mime?:
 	};
 	const source = writer.mob(0x37, 'Score.mid'), descriptor = new AafWriteObject(0x4e);
 	descriptor.text(0x4e11, options.mime ?? 'audio/midi');
-	const locator = new AafWriteObject(0x32); locator.text(0x4001, 'MIDI/Score.mid'); descriptor.refs(0x2f01, [locator]);
+	descriptor.refs(0x2f01, (options.locators ?? ['MIDI/Score.mid']).map(path => {
+		const locator = new AafWriteObject(0x32);
+		locator.text(0x4001, path);
+		return locator;
+	}));
 	source.ref(0x4701, descriptor);
 	const staticSlot = (segment: AafWriteObject, id: number) => {
 		const slot = new AafWriteObject(0x3a); slot.int(0x4801, id, 4); slot.ref(0x4803, segment); return slot;
