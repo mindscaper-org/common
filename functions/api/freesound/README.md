@@ -115,7 +115,9 @@ resolve it against `https://soundscaper.org`. A GET or HEAD to that path fetches
 the medium Freesound waveform PNG directly, without another metadata API call.
 The proxy validates the sound ID and asset identifier, pins the upstream host
 and path, rejects redirects and other media types, and limits the image to 1 MiB.
-Raw Freesound image URLs and the application credential stay out of public JSON.
+Raw Freesound image URLs and the application credential stay out of public JSON. Missing or invalid optional
+waveform metadata leaves the sound and its audio preview available without an
+image link.
 
 ## Required Cloudflare controls
 

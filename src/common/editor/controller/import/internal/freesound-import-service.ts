@@ -14,6 +14,7 @@ import {
 
 const MAXIMUM_JSON_BYTES = 2 * 1024 * 1024;
 const FREESOUND_SOUND_ID_PATTERN = /^[1-9][0-9]{0,15}$/u;
+const UNAVAILABLE_WAVEFORM = Object.freeze({ available: false, url: null });
 
 export type FreesoundLicenseFilter = 'all' | 'commercial' | 'cc0' | 'cc-by' | 'cc-by-nc';
 export type FreesoundSearchSort = 'relevance' | 'newest' | 'rating' | 'downloads';
@@ -362,24 +363,22 @@ function normalizeSound(value: unknown): FreesoundSound {
 }
 
 function normalizeWaveform(value: unknown, soundId: number): FreesoundSound['waveform'] {
-	if (value === undefined) return Object.freeze({ available: false, url: null });
-	const waveform = requiredRecord(value, 'Freesound waveform');
-	const available = requiredBoolean(dataValue(waveform, 'available'), 'waveform available');
+	const waveform = dataRecord(value);
+	if (dataValue(waveform, 'available') !== true) return UNAVAILABLE_WAVEFORM;
 	const urlValue = dataValue(waveform, 'url');
-	if (!available) {
-		if (urlValue !== null) throw new TypeError('Invalid Freesound waveform URL.');
-		return Object.freeze({ available: false, url: null });
-	}
-	const url = requiredString(urlValue, 'Freesound waveform URL', 2_048);
+	if (typeof urlValue !== 'string') return UNAVAILABLE_WAVEFORM;
+	const url = urlValue.trim();
+	if (!url.startsWith('/') || url.startsWith('//') || url.includes('\\') || url.length > 2_048) return UNAVAILABLE_WAVEFORM;
 	let parsed: URL;
 	try { parsed = new URL(url, 'https://soundscaper.org'); }
-	catch (error) { throw new TypeError('Invalid Freesound waveform URL.', { cause: error }); }
-	if (!url.startsWith('/') || url.startsWith('//') || url.includes('\\') || parsed.hash
-		|| url !== parsed.pathname + parsed.search
-		|| parsed.pathname !== `/api/freesound/sounds/${String(soundId)}/waveform`) {
-		throw new TypeError('Invalid Freesound waveform URL.');
-	}
-	return Object.freeze({ available: true, url: parsed.pathname + parsed.search });
+	catch { return UNAVAILABLE_WAVEFORM; }
+	const asset = parsed.searchParams.get('asset');
+	const source = parsed.searchParams.get('source');
+	if (parsed.hash || url !== parsed.pathname + parsed.search
+		|| parsed.pathname !== `/api/freesound/sounds/${String(soundId)}/waveform`
+		|| parsed.searchParams.size !== 2 || !/^\d{1,20}$/u.test(asset ?? '')
+		|| (source !== 'cdn' && source !== 'site')) return UNAVAILABLE_WAVEFORM;
+	return Object.freeze({ available: true, url });
 }
 
 function normalizeSoundId(value: unknown): number {

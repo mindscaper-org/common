@@ -18,7 +18,7 @@ const SOUND = {
 		sampleRate: 48_000, md5: '0123456789abcdef0123456789abcdef' },
 	statistics: { downloads: 42, averageRating: 4.75, ratingCount: 8 },
 	preview: { available: true, format: 'ogg', quality: 'high', approximateBitrateKbps: 192 },
-	waveform: { available: true, url: '/api/freesound/sounds/42/waveform?asset=789' },
+	waveform: { available: true, url: '/api/freesound/sounds/42/waveform?asset=789&source=cdn' },
 };
 
 for (const [initialOutput, delayed, replaceRejectedOutput] of [

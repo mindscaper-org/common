@@ -78,6 +78,29 @@ let previewFixturePromise;
 test.describe('Freesound discovery and attribution', () => {
 	registerAudioEditorHooks();
 
+	test('a sound with a malformed waveform remains available for preview and import', async ({ page }) => {
+		const results = await mockFreesoundApi(page, {
+			...SOUND,
+			waveform: { available: true, url: '/api/freesound/sounds/314159/waveform?asset=789&source=unknown' },
+		});
+		const editor = await bootEditor(page, '/embed/en/');
+		const menu = await openNestedCommandMenu(page, editor, 'Window', []);
+		await getMenuItem(menu, 'Freesound').press('Enter');
+		const panel = editor.locator('[data-workspace-panel="freesound"]');
+		await panel.getByRole('searchbox', { name: 'Search Freesound' }).fill('harbor');
+		await panel.getByRole('button', { name: 'Search', exact: true }).click();
+		const result = panel.getByRole('list', { name: 'Freesound results' }).getByRole('listitem');
+		await expect(result.getByRole('link', { name: SOUND.name, exact: true })).toBeVisible();
+		await expect(result.getByRole('slider')).toHaveCount(0);
+		const preview = page.waitForResponse(response => response.url().endsWith('/preview') && response.ok());
+		await result.getByRole('button', { name: /^Play preview:/u }).click();
+		await preview;
+		await result.getByRole('button', { name: /^Add to project\s*:/u }).click();
+		await expect(editor).toHaveAttribute('data-clip-count', '1');
+		await expect(result.getByRole('link', { name: SOUND.license.name, exact: true })).toBeVisible();
+		expect(results.some(({ pathname }) => pathname.endsWith('/waveform'))).toBe(false);
+	});
+
 	test('a failed sound download keeps its successful search results and reports an import failure', async ({ page }) => {
 		await mockFreesoundApi(page);
 		await page.route(`**/api/freesound/sounds/${SOUND.id}`, route => route.fulfill({ status: 503,
@@ -490,7 +513,7 @@ function metadataField(page, occurrence, key) {
 		.filter({ has: page.getByText(key, { exact: true }) });
 }
 
-async function mockFreesoundApi(page) {
+async function mockFreesoundApi(page, sound = SOUND) {
 	const requests = [];
 	const preview = await oggPreviewFixture();
 	await page.route('**/api/freesound/**', async (route) => {
@@ -522,7 +545,7 @@ async function mockFreesoundApi(page) {
 						totalPages: 1,
 						hasNextPage: false,
 						hasPreviousPage: false,
-						results: [SOUND],
+						results: [sound],
 					},
 				}),
 			});
@@ -532,7 +555,7 @@ async function mockFreesoundApi(page) {
 			await route.fulfill({
 				status: 200,
 				contentType: 'application/json',
-				body: JSON.stringify({ data: SOUND }),
+				body: JSON.stringify({ data: sound }),
 			});
 			return;
 		}

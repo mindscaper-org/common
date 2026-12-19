@@ -18,7 +18,7 @@ const SOUND = {
 		sampleRate: 48_000, md5: '0123456789abcdef0123456789abcdef' },
 	statistics: { downloads: 42, averageRating: 4.75, ratingCount: 8 },
 	preview: { available: true, format: 'ogg', quality: 'high', approximateBitrateKbps: 192 },
-	waveform: { available: true, url: '/api/freesound/sounds/42/waveform?asset=789' },
+	waveform: { available: true, url: '/api/freesound/sounds/42/waveform?asset=789&source=cdn' },
 };
 
 for (const [initialGain, loadingGain] of [[0, 0], [1, 1], [1, .25], [1, 0]] as const) test(`Freesound listening gain starts at ${String(initialGain)}, loads at ${String(loadingGain)} and follows live and paused output changes`, async () => {

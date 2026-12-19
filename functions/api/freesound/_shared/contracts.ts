@@ -140,10 +140,7 @@ export function normalizeFreesoundSound(value: unknown): NormalizedFreesoundSoun
 	}
 	const previews = record(source.previews, 'sound.previews');
 	const previewUrl = trustedPreviewUrl(previews['preview-hq-ogg']);
-	const images = source.images === undefined || source.images === null ? null : record(source.images, 'sound.images');
-	const waveformUrl = images?.waveform_m === undefined || images.waveform_m === null
-		? null
-		: trustedWaveformUrl(images.waveform_m, id);
+	const waveformUrl = optionalWaveformUrl(source.images, id);
 	const md5 = boundedString(source.md5, 'sound.md5', 32).toLocaleLowerCase('en-US');
 	if (!/^[a-f0-9]{32}$/u.test(md5)) throw new FreesoundContractError('Freesound returned an invalid sound.md5.');
 
@@ -256,6 +253,17 @@ function trustedPreviewUrl(value: unknown): URL {
 		throw new FreesoundContractError('Freesound returned an untrusted preview URL.');
 	}
 	return url;
+}
+
+function optionalWaveformUrl(images: unknown, id: number): URL | null {
+	if (images == null) return null;
+	try {
+		const value = record(images, 'sound.images').waveform_m;
+		return value == null ? null : trustedWaveformUrl(value, id);
+	} catch (error) {
+		if (error instanceof FreesoundContractError) return null;
+		throw error;
+	}
 }
 
 function trustedWaveformUrl(value: unknown, id: number): URL {

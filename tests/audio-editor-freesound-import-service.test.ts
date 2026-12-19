@@ -82,34 +82,37 @@ test('Freesound search uses the owned proxy contract', async () => {
 	assert.equal(requests[0]?.credentials, 'omit');
 });
 
-test('Freesound search treats an absent waveform as unavailable and rejects malformed availability', async () => {
-	let waveform: unknown = undefined;
+test('Freesound search retains usable sounds when optional waveform metadata is defective', async () => {
+	let waveform: unknown;
 	const service = createFreesoundImportService({
 		enabled: true,
 		apiBaseUrl: 'https://soundscaper.org',
 		createContributionId: () => 'unused',
 		importFile: async () => undefined,
 		fetch: async () => Response.json({ data: {
-			query: 'rain', page: 1, pageSize: 20, totalCount: 1, totalPages: 1,
+			query: 'rain', page: 1, pageSize: 20, totalCount: 2, totalPages: 1,
 			hasNextPage: false, hasPreviousPage: false,
-			results: [{ ...SOUND, waveform }],
+			results: [{ ...SOUND, id: 43, waveform }, SOUND],
 		} }),
 	});
 
-	const page = await service.search({ query: 'rain' });
-	assert.deepEqual(page.results[0]?.waveform, { available: false, url: null });
-
-	waveform = { available: 'yes' };
-	await assert.rejects(service.search({ query: 'rain' }), /waveform available/iu);
-
-	waveform = { available: true, url: 'https://cdn.freesound.org/api/freesound/sounds/42/waveform' };
-	await assert.rejects(service.search({ query: 'rain' }), /waveform URL/iu);
-
-	waveform = { available: true, url: '/api/freesound/sounds/41/waveform?asset=789&source=cdn' };
-	await assert.rejects(service.search({ query: 'rain' }), /waveform URL/iu);
-
-	waveform = { available: false, url: SOUND.waveform.url };
-	await assert.rejects(service.search({ query: 'rain' }), /waveform URL/iu);
+	for (const descriptor of [
+		undefined, null, [], {}, { available: 'yes' },
+		{ available: true, url: 'https://cdn.freesound.org/api/freesound/sounds/43/waveform' },
+		{ available: true, url: '/api/freesound/sounds/41/waveform?asset=789&source=cdn' },
+		{ available: true, url: '/api/freesound/sounds/43/waveform' },
+		{ available: true, url: '/api/freesound/sounds/43/waveform?asset=abc&source=cdn' },
+		{ available: true, url: '/api/freesound/sounds/43/waveform?asset=789&source=unknown' },
+		{ available: false, url: SOUND.waveform.url },
+	]) {
+		waveform = descriptor;
+		const page = await service.search({ query: 'rain' });
+		assert.deepEqual(page.results.map(({ id }) => id), [43, 42]);
+		assert.deepEqual(page.results[0]?.waveform, { available: false, url: null });
+		assert.deepEqual(page.results[0]?.preview, SOUND.preview);
+		assert.deepEqual(page.results[0]?.license, SOUND.license);
+		assert.deepEqual(page.results[1]?.waveform, SOUND.waveform);
+	}
 });
 
 test('Freesound search accepts the proxy maximum and an empty upstream description', async () => {

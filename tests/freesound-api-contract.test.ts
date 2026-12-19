@@ -3,6 +3,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import {
+	handleFreesoundPreviewRequest,
+	handleFreesoundSearchRequest,
+	handleFreesoundSoundRequest,
+} from '../functions/api/freesound/_shared/handlers.ts';
 
 import {
 	normalizeFreesoundLicense,
@@ -123,7 +128,7 @@ test('normalizes a sound without exposing the upstream preview URL', () => {
 	assert.doesNotMatch(JSON.stringify(normalized.sound), /cdn\.freesound/u);
 });
 
-test('normalizes an unavailable waveform and rejects untrusted image URLs', () => {
+test('omits unavailable or untrusted waveform images while retaining the sound', () => {
 	const unavailable = normalizeFreesoundSound(soundFixture({ images: {} }));
 	assert.deepEqual(unavailable.sound.waveform, { available: false, url: null });
 	assert.equal(unavailable.waveformUrl, null);
@@ -140,7 +145,19 @@ test('normalizes an unavailable waveform and rejects untrusted image URLs', () =
 		'https://cdn.freesound.org/displays/123/123456_789_spec_M.jpg',
 		'https://cdn.freesound.org/displays/123/123456_789_wave_bw_M.png?redirect=evil',
 	]) {
-		assert.throws(() => normalizeFreesoundSound(soundFixture({ images: { waveform_m: url } })), /waveform URL/u);
+		const normalized = normalizeFreesoundSound(soundFixture({ images: { waveform_m: url } }));
+		assert.deepEqual(normalized.sound.waveform, { available: false, url: null });
+		assert.equal(normalized.waveformUrl, null);
+		assert.equal(normalized.previewUrl.href, previewUrl);
+	}
+});
+
+test('invalid optional waveform containers or values do not remove an otherwise valid result', () => {
+	for (const images of ['invalid', [], { waveform_m: true }, { waveform_m: 'not a URL' }]) {
+		const normalized = normalizeFreesoundSound(soundFixture({ images }));
+		assert.deepEqual(normalized.sound.waveform, { available: false, url: null });
+		assert.equal(normalized.waveformUrl, null);
+		assert.equal(normalized.sound.preview.available, true);
 	}
 });
 
@@ -214,4 +231,44 @@ test('Pages Wrangler configuration omits the Worker-only secrets declaration', (
 	) as Readonly<Record<string, unknown>>;
 
 	assert.equal(Object.hasOwn(configuration, 'secrets'), false);
+});
+
+test('search, sound detail and audio preview survive invalid optional waveform metadata', async () => {
+	const sound = soundFixture({ images: { waveform_m: 'https://example.invalid/optional.png' } });
+	const called: string[] = [];
+	const context = (path: string) => ({
+		request: new Request(`https://soundscaper.org${path}`),
+		params: { id: '123456' },
+		env: { FREESOUND_API_KEY: 'test-key' },
+	});
+	const fetchImpl: typeof fetch = async (input, init) => {
+		const url = new Request(input, init).url;
+		called.push(url);
+		if (url.startsWith('https://freesound.org/apiv2/search/')) return Response.json({ count: 1, results: [sound] });
+		if (url.startsWith('https://freesound.org/apiv2/sounds/123456/?fields=')) return Response.json(sound);
+		assert.equal(url, previewUrl);
+		return new Response('OggS', { headers: { 'Content-Type': 'audio/ogg' } });
+	};
+	const handlers = [
+		[handleFreesoundSearchRequest, '/api/freesound/search?q=rain'],
+		[handleFreesoundSoundRequest, '/api/freesound/sounds/123456'],
+	] as const;
+	for (const [handle, path] of handlers) {
+		const response = await handle(context(path), { fetchImpl });
+		assert.equal(response.status, 200);
+		const body = await response.text();
+		assert.doesNotMatch(body, /example\.invalid/u);
+		type Result = { id: number; license: { code: string }; waveform: unknown };
+		const { data } = JSON.parse(body) as { data: { results: Result[] } | Result };
+		const result = 'results' in data ? data.results[0] : data;
+		assert.ok(result);
+		assert.equal(result.id, 123456);
+		assert.equal(result.license.code, 'cc-by');
+		assert.deepEqual(result.waveform, { available: false, url: null });
+	}
+	const preview = await handleFreesoundPreviewRequest(context('/api/freesound/sounds/123456/preview'), { fetchImpl });
+	assert.equal(preview.status, 200);
+	assert.equal(await preview.text(), 'OggS');
+	assert.equal(called.length, 4);
+	assert.equal(called.at(-1), previewUrl);
 });
