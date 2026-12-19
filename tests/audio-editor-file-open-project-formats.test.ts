@@ -29,6 +29,15 @@ test('File Open also offers every file type offered by File Import', () => {
 	assert.ok(!accepted.has('.sesx'), 'the browser project picker must not offer desktop SESX import');
 });
 
+test('File Import offers AUP3 and AUP4 and routes the selected files as projects', () => {
+	const accepted = new Set(WORKSPACE_IMPORT_FILE_ACCEPT.split(','));
+	const files = ['.aup3', '.aup4'].map(extension => {
+		assert.ok(accepted.has(extension), `File > Import must allow ${extension} files`);
+		return new File([], `Session${extension}`, { type: 'application/x-audacity-project' });
+	});
+	assert.deepEqual(partitionWorkspaceFiles(files), { projects: files, media: [], labels: [], cues: [] });
+});
+
 test('desktop File > Open dispatches SESX after startup; the browser route rejects it', async () => {
 	const file = new File(['<sesx/>'], 'session.SESX');
 	const ready = deferred<void>();

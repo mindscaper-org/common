@@ -9,7 +9,9 @@ for (const generation of ['aup3', 'aup4']) test(`File Import retains an empty Au
 	const editor = await bootEditor(page, '/embed/en/');
 	const chooser = page.waitForEvent('filechooser');
 	await chooseFileAction(page, editor, 'Import');
-	await (await chooser).setFiles({
+	const picker = await chooser;
+	expect((await picker.element().getAttribute('accept'))?.split(',')).toContain(`.${generation}`);
+	await picker.setFiles({
 		name: `Prepared cue track.${generation}`,
 		mimeType: 'application/x-audacity-project',
 		buffer: Buffer.from(createAudacityEmptyLabelTrackFixture(generation)),
