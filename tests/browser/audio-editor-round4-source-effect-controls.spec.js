@@ -74,7 +74,7 @@ test('Source Editor previews gain and active Parametric EQ on a 1 kHz recording'
 				const bufferRate = this.buffer.sampleRate;
 				const samples = this.buffer.getChannelData(0).subarray(bufferRate / 4, bufferRate / 2);
 				const energy = samples.reduce((sum, value) => sum + value * value, 0) / samples.length;
-				window.__sourceEqPreviewStarts.push({ bufferRate, playbackRate: this.context.sampleRate, energy });
+				window.__sourceEqPreviewStarts.push({ bufferRate, playbackRate: this.context.sampleRate, energy, offset: args[1] ?? 0 });
 			}
 			return result;
 		};
@@ -101,8 +101,19 @@ test('Source Editor previews gain and active Parametric EQ on a 1 kHz recording'
 	await expect.poll(() => page.evaluate(() => window.__sourceEqPreviewStarts.some(({ bufferRate, playbackRate }) => (
 		bufferRate === playbackRate && playbackRate > 1_000
 	)))).toBe(true);
-	await expect(audition).toBeDisabled();
+	const gainPreview = await page.evaluate(() => window.__sourceEqPreviewStarts.at(-1));
+	await audition.click();
+	const stopAudition = band.getByRole('button', { name: 'Stop audition', exact: true });
+	await expect(stopAudition).toBeVisible();
+	const gainAudition = await page.evaluate(() => window.__sourceEqPreviewStarts.at(-1));
+	expect(gainAudition.energy).not.toBe(gainPreview.energy);
+	expect(gainAudition.offset).toBeGreaterThan(0);
 	await commitInput(output, '0');
+	await stopAudition.click();
+	await expect(audition).toBeVisible();
+	const resumedGain = await page.evaluate(() => window.__sourceEqPreviewStarts.at(-1));
+	expect(resumedGain.energy).toBe(gainPreview.energy);
+	expect(resumedGain.offset).toBeGreaterThanOrEqual(gainAudition.offset);
 	await expect(stop).toBeVisible();
 	await stop.click();
 	await expect(preview).toBeVisible();
@@ -118,7 +129,6 @@ test('Source Editor previews gain and active Parametric EQ on a 1 kHz recording'
 	const firstEnergy = await page.evaluate(() => window.__sourceEqPreviewStarts.at(-1)?.energy);
 	expect(firstEnergy).toBeGreaterThan(0);
 	await audition.click();
-	const stopAudition = band.getByRole('button', { name: 'Stop audition', exact: true });
 	await expect(stopAudition).toBeVisible();
 	const isolatedEnergy = await page.evaluate(() => window.__sourceEqPreviewStarts.at(-1)?.energy);
 	expect(isolatedEnergy).toBeGreaterThan(firstEnergy * 5);

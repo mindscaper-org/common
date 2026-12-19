@@ -8,6 +8,7 @@ import type { EffectWorkerRunOptions, SelectionEffectWorkerRequest, SelectionEff
 export interface BufferedEqTarget {
 	readonly channels: Float32Array[];
 	readonly beforeChannels?: Float32Array[];
+	readonly readBeforeChannels?: (signal: AbortSignal) => Promise<Float32Array[]>;
 	readonly offset: number;
 }
 
@@ -27,11 +28,13 @@ export async function renderBufferedEqAudition(options: Readonly<{
 	signal: AbortSignal;
 }>): Promise<Float32Array[]> {
 	const result: Float32Array[][] = [];
-	for (const { channels, beforeChannels } of options.targets) {
+	for (const { channels, beforeChannels, readBeforeChannels } of options.targets) {
+		options.signal.throwIfAborted();
+		const before = readBeforeChannels ? await readBeforeChannels(options.signal) : beforeChannels;
 		options.signal.throwIfAborted();
 		const rendered = await options.worker({
 			operation: 'audition-eq', effectType: 'eq', auditionBandId: options.bandId,
-			channels, sampleRate: options.sampleRate, params: options.params, context: { beforeChannels },
+			channels, sampleRate: options.sampleRate, params: options.params, context: { beforeChannels: before },
 		}, { signal: options.signal });
 		options.signal.throwIfAborted();
 		result.push(assertAudacityEffectOutput(rendered.channels));
