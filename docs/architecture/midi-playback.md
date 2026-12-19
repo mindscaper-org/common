@@ -90,6 +90,11 @@ effect tails are not reconstructed. Loops reuse caches with the same origin.
 Each sounding key retains the bank and program latched at its onset. After
 restarting those voices, chase restores the current channel program and pending
 bank selectors for subsequent notes.
+When a library synth cannot reopen on a backward read, the renderer retries
+once and restores the event cursor and channel state at the original seek
+origin. Later reads can reopen a fresh synth after an unsuccessful retry or
+native instrument startup failure. Both renderers serialize reads and release
+their active instrument after queued reads finish.
 
 MIDI and Allegro delivery refuse trims beginning inside a released
 sostenuto-held voice, earlier clip boundaries that cut those held tails,

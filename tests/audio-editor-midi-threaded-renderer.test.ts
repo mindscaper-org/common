@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { MidiDemandSource } from '../src/common/editor/engine/midi-demand-source.ts';
+import { registerMidiInstrumentProvider } from '../src/common/editor/engine/midi-audio-renderer.ts';
 import { openThreadedMidiRenderer, type MidiRenderWorkerPort } from '../src/common/editor/engine/midi-threaded-renderer.ts';
 import type { MidiRenderWorkerRequest } from '../src/common/editor/engine/midi-render-worker.ts';
 import type { MidiClipData } from '../src/common/editor/midi-model.ts';
@@ -68,6 +69,38 @@ test('native performance preparation refuses inconsistent worker event buffers',
 			ports: [{ frames: new Float64Array(1), messages: new Uint32Array() }] } });
 	await outcome;
 	assert.equal(worker.terminations, 1);
+});
+
+test('a failed native MIDI reopen leaves the next read free to prepare its own instrument', async t => {
+	let opened = 0;
+	const closed: number[] = [];
+	const unregister = registerMidiInstrumentProvider(async () => {
+		const attempt = ++opened;
+		if (attempt === 2) throw new Error('Temporary native instrument start failure.');
+		let position = 0;
+		return { channelCount: 1, latencyFrames: 0,
+			async process(frames) {
+				assert.equal(closed.includes(attempt), false);
+				return [Float32Array.from({ length: frames }, () => ++position)];
+			},
+			async close() { closed.push(attempt); },
+		};
+	});
+	t.after(unregister);
+	const worker = new MidiTestWorker((port, request) => {
+		port.emit('message', { id: request.id, timeline: { frames: new Float64Array(), messages: new Uint32Array() } });
+	});
+	const renderer = await openThreadedMidiRenderer(score, {
+		kind: 'native', format: 'vst3', stablePluginId: 'native', name: 'Test instrument',
+		binarySha256: 'ab'.repeat(32), state: '',
+	}, 48_000, () => worker);
+	t.after(() => renderer.close());
+	assert.deepEqual((await renderer.render(0, 4))[0], Float32Array.of(1, 2, 3, 4));
+	await assert.rejects(renderer.render(1, 2), /Temporary native instrument start failure/u);
+	assert.deepEqual((await renderer.render(4, 2))[0], Float32Array.of(5, 6));
+	await renderer.close();
+	await renderer.close();
+	assert.deepEqual(closed, [1, 3]);
 });
 
 test('MIDI demand rendering replaces a failed worker and retries the same window without clearing cached PCM', async t => {

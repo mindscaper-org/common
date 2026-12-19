@@ -2,6 +2,7 @@
 import { WorkerRequestBroker } from '../worker-request-broker.ts';
 import { WorkerProtocolError } from '../worker-protocol.ts';
 import { openMidiAudioRenderer } from './midi-audio-renderer.ts';
+import { serializeMidiRenderer } from './midi-renderer-queue.ts';
 import type { MidiClipData, MidiInstrument } from '../midi-model.ts';
 import type { MidiAudioRenderer } from './midi-demand-source.ts';
 import type { MidiRenderWorkerRequest } from './midi-render-worker.ts';
@@ -82,13 +83,44 @@ function isMidiTimeline(value: unknown): boolean {
 }
 
 async function openSeekableNativeRenderer(data: MidiClipData, instrument: MidiInstrument, sampleRate: number, initialFrame: number, timeline: MidiAudioEventTimeline): Promise<MidiAudioRenderer> {
-	let renderer = await openMidiAudioRenderer(data, instrument, sampleRate, initialFrame, timeline);
+	const open = () => openMidiAudioRenderer(data, instrument, sampleRate, initialFrame, timeline);
+	let renderer: MidiAudioRenderer | null = await open();
+	const channelCount = renderer.channelCount;
 	let position = initialFrame;
-	return { channelCount: renderer.channelCount, async render(start, frames) {
+	const close = async (): Promise<void> => {
+		const previous = renderer;
+		renderer = null;
+		await previous?.close();
+	};
+	async function render(start: number, frames: number): ReturnType<MidiAudioRenderer['render']> {
 		if (start < initialFrame) throw new RangeError('MIDI read precedes its playback origin.');
-		if (start < position) { await renderer.close(); renderer = await openMidiAudioRenderer(data, instrument, sampleRate, initialFrame, timeline); position = initialFrame; }
+		if (start < position) await close();
+		if (!renderer) {
+			const replacement = await open();
+			if (replacement.channelCount !== channelCount) {
+				await replacement.close();
+				throw new Error('The native MIDI instrument changed its channel count while reopening.');
+			}
+			renderer = replacement;
+			position = initialFrame;
+		}
 		// An export retains canonical history; live readers start at their separately cached seek origin.
-		while (position < start) { const count = Math.min(1024, start - position); await renderer.render(position, count); position += count; }
-		const output = await renderer.render(start, frames); position += frames; return output;
-	}, close: () => renderer.close() };
+		try {
+			while (position < start) {
+				const count = Math.min(1024, start - position);
+				await renderer.render(position, count);
+				position += count;
+			}
+			const output = await renderer.render(start, frames);
+			position += frames;
+			return output;
+		} catch (error) {
+			try { await close(); }
+			catch (failure) {
+				throw new AggregateError([error, failure], 'Failed to close the native MIDI renderer.', { cause: failure });
+			}
+			throw error;
+		}
+	}
+	return serializeMidiRenderer({ channelCount, render, close });
 }

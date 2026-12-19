@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { chaseMidiAudioEvents, compileMidiAudioTimeline } from '../src/common/editor/engine/midi-audio-events.ts';
-import { openMidiLibraryRenderer } from '../src/common/editor/engine/midi-library-renderer.ts';
+import { openMidiLibraryRenderer, type MidiLibrarySynth } from '../src/common/editor/engine/midi-library-renderer.ts';
+import { deferred } from './helpers/async-test-control.ts';
 
 test('live seeking chases patch/controller order and held or sustained keys without replaying audio history', async () => {
 	const events = [
@@ -78,3 +79,75 @@ test('library MIDI sequential seeks reuse discarded PCM without returning those 
 		assert.equal(next[0]![0], 4333);
 	} finally { await renderer.close(); }
 });
+
+for (const failedOpens of [1, 2]) test(`library MIDI restores the right PCM position after ${failedOpens} failed rewind opens`, async t => {
+	let opened = 0;
+	const closed: number[] = [];
+	const renderer = await openMidiLibraryRenderer({ version: 1, notes: [] }, async () => {
+		const attempt = ++opened;
+		if (attempt > 1 && attempt <= failedOpens + 1) throw new Error('Temporary synthesis start failure.');
+		return countingSynth(() => closed.push(attempt));
+	});
+	t.after(() => renderer.close());
+	assert.deepEqual((await renderer.render(0, 4))[0], Float32Array.of(1, 2, 3, 4));
+	if (failedOpens === 1) assert.deepEqual((await renderer.render(1, 2))[0], Float32Array.of(2, 3));
+	else await assert.rejects(renderer.render(1, 2), /Temporary synthesis start failure/u);
+	assert.deepEqual((await renderer.render(4, 4))[0], Float32Array.of(5, 6, 7, 8));
+	assert.equal(opened, failedOpens + 2);
+	await renderer.close();
+	await renderer.close();
+	assert.deepEqual(closed, [1, failedOpens + 2]);
+});
+
+test('library MIDI queues forward rendering and close behind an in-flight rewind', async () => {
+	let opened = 0;
+	let closed = 0;
+	const reopening = deferred<void>();
+	const replacement = deferred<MidiLibrarySynth>();
+	const renderer = await openMidiLibraryRenderer({ version: 1, notes: [] }, async () => {
+		if (++opened === 1) return countingSynth(() => { closed++; });
+		reopening.resolve();
+		return replacement.promise;
+	});
+	await renderer.render(0, 4);
+	const backward = renderer.render(1, 2);
+	await reopening.promise;
+	const forward = renderer.render(4, 2);
+	const closedRenderer = renderer.close();
+	const outcomes = Promise.allSettled([backward, forward, closedRenderer]);
+	replacement.resolve(countingSynth(() => { closed++; }));
+	const [rewound, continued, finished] = await outcomes;
+	assert.deepEqual(rewound, { status: 'fulfilled', value: [Float32Array.of(2, 3), Float32Array.of(2, 3)] });
+	assert.deepEqual(continued, { status: 'fulfilled', value: [Float32Array.of(5, 6), Float32Array.of(5, 6)] });
+	assert.equal(finished?.status, 'fulfilled');
+	assert.equal(opened, 2);
+	assert.equal(closed, 2);
+	await assert.rejects(renderer.render(6, 2), /closed/u);
+});
+
+test('library MIDI releases a synthesizer whose restored controller state fails', async () => {
+	let closed = 0;
+	await assert.rejects(openMidiLibraryRenderer({
+		version: 1,
+		notes: [],
+		interchange: { events: [{ frame: 0, status: 0xc0, data: [25] }], tempos: [], signatures: [] },
+	}, async () => ({
+		...countingSynth(() => { closed++; }),
+		send() { throw new Error('The instrument could not restore its channel state.'); },
+	}), 4), /could not restore its channel state/u);
+	assert.equal(closed, 1);
+});
+
+function countingSynth(onClose: () => void): MidiLibrarySynth {
+	let position = 0;
+	let closed = false;
+	return {
+		send() {},
+		render(channels) {
+			assert.equal(closed, false, 'a retired synth cannot render');
+			for (const plane of channels) for (let frame = 0; frame < plane.length; frame++) plane[frame] = position + frame + 1;
+			position += channels[0]!.length;
+		},
+		close() { closed = true; onClose(); },
+	};
+}
