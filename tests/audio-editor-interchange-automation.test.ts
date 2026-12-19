@@ -35,6 +35,6 @@ test('foreign state reader bounds inflation and never reads external or oversize
 	let reads = 0;
 	const archive: DawprojectArchive = { xmlMaximumBytes: 1024, projectXml: '', metadataXml: null, entryNames: [],
 		entrySize: path => path === 'large.state' ? 17 * 1024 * 1024 : 1, readEntry: () => { reads++; return Promise.resolve(null); }, releaseEntry: () => Promise.resolve(), close: () => Promise.resolve() };
-	assert.equal((await readDawprojectDeviceStates(document, archive, () => undefined)).size, 0);
+	assert.equal((await readDawprojectDeviceStates(document, archive, () => undefined)).states.size, 0);
 	assert.equal(reads, 0);
 });

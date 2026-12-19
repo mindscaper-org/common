@@ -7,9 +7,10 @@ import { addDeliveryReportItem } from './delivery-report.ts';
 import type { DawprojectDocument, DawprojectTrack } from './dawproject-import.ts';
 import type { Build, ParameterTarget } from './dawproject-import-structure.ts';
 import type { StripRef } from './parameter-address.ts';
+import { normalizeEntryPath } from './dawproject-format.ts';
 
 /** Generic devices use explicit parameter mappings; foreign native state never masquerades as host state. */
-export function appendDawprojectDevices(document: DawprojectDocument, build: Build, states: ReadonlyMap<string, string> = new Map()): void {
+export function appendDawprojectDevices(document: DawprojectDocument, build: Build, states?: ReadonlyMap<string, string>, damagedStates?: ReadonlySet<string>): void {
 	let retainedStateBytes = 0;
 	const automationByParameter = new Map<string, XmlElement[]>();
 	for (const node of walkXml(document.root)) {
@@ -34,7 +35,8 @@ export function appendDawprojectDevices(document: DawprojectDocument, build: Bui
 			const ids = new Set([...walkXml(device)].map(node => node.attributes.id).filter(Boolean));
 			const automation = [...new Set([...ids].flatMap(id => automationByParameter.get(id!) ?? []))];
 			const file = childElement(device, 'State'), path = file?.attributes.path;
-			const state = path ? states.get(path) : undefined;
+			const embedded = file && booleanAttribute(file, 'external') !== true;
+			const state = path && embedded ? states?.get(path) : undefined;
 			const stateBytes = state === undefined ? 0 : state.length / 4 * 3 - (state.endsWith('==') ? 2 : state.endsWith('=') ? 1 : 0);
 			const retainState = state !== undefined && retainedStateBytes + stateBytes <= 64 * 1024 * 1024;
 			if (retainState) retainedStateBytes += stateBytes;
@@ -92,7 +94,15 @@ export function appendDawprojectDevices(document: DawprojectDocument, build: Bui
 				effect = interchangeMissingEffect('dawproject', id, name, payload, enabled);
 				addDeliveryReportItem(build.draft, { code: 'dawproject.device-state-preserved', disposition: 'converted', severity: 'warning', data: { name, reason: String(error), statePresent: retainState }, message: 'The device identity, parameter values and automation are retained in a bypassed rack entry; compatible native state requires a format-specific installed plug-in adapter.' });
 			}
-			if (path && !retainState) addDeliveryReportItem(build.draft, { code: 'dawproject.device-state-missing', disposition: 'missing', severity: 'warning', data: { path }, message: 'The plug-in state file is external, missing or beyond the state budget. Its reference is retained.' });
+			if (path && !retainState) {
+				const damaged = embedded && damagedStates?.has(normalizeEntryPath(path));
+				addDeliveryReportItem(build.draft, {
+					code: damaged ? 'dawproject.device-state-damaged' : 'dawproject.device-state-missing',
+					disposition: 'missing', severity: 'warning', data: { path },
+					message: damaged ? 'The plug-in state failed its integrity check. Its reference is retained.'
+						: 'The plug-in state file is external, missing or beyond the state budget. Its reference is retained.',
+				});
+			}
 			effects.push(effect);
 		}
 		owner.effects = effects;

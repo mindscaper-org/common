@@ -151,28 +151,44 @@ test.describe('label and interchange exporters', () => {
 		await expect(editor.getByRole('tab', { name: title, exact: true })).toHaveAttribute('aria-selected', 'true');
 	});
 
-	test('DAWproject File Open and Export retain an offline edit alongside embedded audio', async ({ page }) => {
+	for (const offline of ['missing', 'damaged']) test(`DAWproject File Open and Export retain a ${offline} edit alongside embedded audio`, async ({ page }) => {
 		await disableNativeSavePicker(page);
 		let editor = await bootEditor(page, '/embed/en/');
 		const project = `<Project version="1.0">
 			<Structure><Track id="t1" name="Dialogue" contentType="audio"><Channel id="c1" role="regular"/></Track></Structure>
 			<Arrangement><Lanes timeUnit="seconds"><Lanes track="t1"><Clips>
 				<Clip time="0.5" duration="0.25" name="Offline Take"><Audio channels="1" duration="1" sampleRate="48000">
-					<File path="audio/missing.wav"/>
+					<File path="audio/offline.wav"/>
 				</Audio></Clip>
 				<Clip time="1" duration="0.25" name="Healthy Take"><Audio channels="1" duration="0.8" sampleRate="48000">
 					<File path="audio/present.wav"/>
 				</Audio></Clip>
 			</Clips></Lanes></Lanes></Arrangement>
 		</Project>`;
+		const lostAudio = Buffer.from(toneA.buffer);
+		const members = { 'project.xml': Buffer.from(project), 'audio/present.wav': toneA.buffer,
+			...(offline === 'damaged' ? { 'audio/offline.wav': lostAudio } : {}) };
+		const input = Buffer.from(zipSync(members, { level: 0 }));
+		if (offline === 'damaged') {
+			const lastCopy = input.lastIndexOf(lostAudio);
+			expect(lastCopy).toBeGreaterThan(input.indexOf(lostAudio));
+			input[lastCopy + 80] ^= 1;
+		}
 		const choosing = page.waitForEvent('filechooser');
 		await chooseFileAction(page, editor, 'Open');
 		await (await choosing).setFiles({ name: 'Offline.dawproject', mimeType: 'application/zip',
-			buffer: Buffer.from(zipSync({ 'project.xml': Buffer.from(project), 'audio/present.wav': toneA.buffer })),
+			buffer: input,
 		});
 		await expect(editor.locator('[data-status]')).toHaveText('DAWproject imported.');
 		await expect(editor).toHaveAttribute('data-clip-count', '2');
 		await expect(editor.locator('[data-save-state]')).toHaveAttribute('data-state', 'saved');
+		if (offline === 'damaged') {
+			await chooseCommandAction(page, editor, 'File', 'Delivery Report');
+			const importReport = page.getByRole('dialog', { name: 'Delivery Report', exact: true });
+			await expect(importReport.getByText('path: audio/offline.wav', { exact: false })).toBeVisible();
+			await expect(importReport.getByText('The archive audio failed its integrity check.', { exact: false })).toBeAttached();
+			await importReport.getByLabel('Close', { exact: true }).click();
+		}
 		await page.reload();
 		editor = await waitForEditor(page);
 		await expect(editor).toHaveAttribute('data-clip-count', '2');

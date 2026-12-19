@@ -7,15 +7,19 @@ import { normalizeEntryPath } from './dawproject-format.ts';
 /** Only read embedded state references, within a separate 16 MiB/instance and 64 MiB/import budget. */
 export async function readDawprojectDeviceStates(document: DawprojectDocument, archive: DawprojectArchive, assertCurrent: () => void) {
 	const states = new Map<string, string>(), byPath = new Map<string, string>();
+	const damagedPaths = new Set<string>();
 	let total = 0;
 	for (const node of walkXml(document.root)) {
 		if (node.name !== 'State' || booleanAttribute(node, 'external') === true || !node.attributes.path) continue;
 		const path = normalizeEntryPath(node.attributes.path);
+		if (damagedPaths.has(path)) continue;
 		const cached = byPath.get(path);
 		if (cached !== undefined) { states.set(node.attributes.path, cached); continue; }
 		const size = archive.entrySize(path);
 		if (size === null || size > 16 * 1024 * 1024 || total + size > 64 * 1024 * 1024) continue;
-		const blob = await archive.readEntry(path, { admitMemoryFallback: assertCurrent });
+		const blob = await archive.readEntry(path, {
+			admitMemoryFallback: assertCurrent, onDamagedPayload: () => { damagedPaths.add(path); },
+		});
 		assertCurrent();
 		try {
 			if (!blob || blob.size !== size) continue;
@@ -25,5 +29,5 @@ export async function readDawprojectDeviceStates(document: DawprojectDocument, a
 			byPath.set(path, encoded); states.set(node.attributes.path, encoded); total += bytes.length;
 		} finally { await archive.releaseEntry(path); }
 	}
-	return states;
+	return { states, damagedPaths };
 }

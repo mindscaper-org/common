@@ -6,7 +6,7 @@ import {
 	createDeliveryReport,
 	sealDeliveryReport,
 } from './delivery-report.ts';
-import { DAWPROJECT_DELIVERY_FORMAT, clamp, entryBaseName } from './dawproject-format.ts';
+import { DAWPROJECT_DELIVERY_FORMAT, DAWPROJECT_METADATA_ENTRY, clamp, entryBaseName } from './dawproject-format.ts';
 import { isAudioEditorProjectSampleRate, normalizeProjectSampleRate } from './project-sample-rate.ts';
 import { dawprojectImportedClipFades } from './dawproject-import-fades.ts';
 import { dawprojectImportColor } from './dawproject-colors.ts';
@@ -62,8 +62,8 @@ export interface DawprojectImportOptions {
 	readonly createStableId: (prefix: string) => string;
 	/**
 	 * Decoded geometry per normalized entry path. An absent entry is media the
-	 * archive does not hold; a null entry is media it holds but nothing could
-	 * decode. The report tells the two apart.
+	 * archive does not hold unless recorded in damagedMedia. A null entry is
+	 * present media for which no decoder produced usable PCM.
 	 */
 	readonly media: ReadonlyMap<string, DawprojectDecodedMediaInfo | null>;
 	/** IDs already committed while each archive entry was decoded. */
@@ -71,6 +71,9 @@ export interface DawprojectImportOptions {
 	readonly sourceProvenance?: ReadonlyMap<string, SourceProvenanceV1>;
 	readonly sampleRate?: number;
 	readonly deviceStates?: ReadonlyMap<string, string>;
+	readonly damagedDeviceStates?: ReadonlySet<string>;
+	readonly damagedMedia?: ReadonlySet<string>;
+	readonly metadataDamaged?: boolean;
 }
 
 export interface DawprojectImportMediaBinding {
@@ -115,10 +118,14 @@ export function buildDawprojectProject(document: DawprojectDocument, options: Da
 	const { sources, clips, media, trackWidths, disabledClips } = buildDawprojectAudio(flattened.audio, options, build, document);
 	const midiSources = appendDawprojectMidi(flattened.midi, build, document, sources, clips, trackWidths);
 	reportTrackChannelWidths(document.tracks, build, trackWidths);
-	appendDawprojectDevices(document, build, options.deviceStates);
+	appendDawprojectDevices(document, build, options.deviceStates, options.damagedDeviceStates);
 	applyAutomation(flattened.automation, build);
 	const annotations = createMarkers(flattened.markers, build);
 	reportOmissions(document, flattened.omitted, disabledClips, build);
+	if (options.metadataDamaged) addDeliveryReportItem(draft, {
+		code: 'dawproject.metadata-damaged', disposition: 'missing', severity: 'warning', data: { path: DAWPROJECT_METADATA_ENTRY },
+		message: 'The archive metadata failed its integrity check. The project uses the file name as its title.',
+	});
 	const title = document.metadata.title ?? stripExtension(options.fileName ?? '') ?? 'DAWproject';
 	addDeliveryReportItem(draft, {
 		code: 'dawproject.project-imported',
@@ -262,11 +269,13 @@ function buildDawprojectAudio(
 		trackWidths.set(track.id, Math.max(trackWidths.get(track.id) ?? 0, info.channelCount));
 	}
 	for (const [pathKey, { path, external }] of offline) {
+		const damaged = !external && options.damagedMedia?.has(path);
 		const undecodable = !external && options.media.has(path);
 		const reason = external ? 'The project references audio outside the archive.'
-			: undecodable ? 'The archive audio could not be decoded.' : 'The referenced audio is unavailable in the archive.';
+			: damaged ? 'The archive audio failed its integrity check.'
+				: undecodable ? 'The archive audio could not be decoded.' : 'The referenced audio is unavailable in the archive.';
 		addDeliveryReportItem(draft, {
-			code: undecodable ? 'dawproject.media-undecodable' : 'dawproject.media-missing',
+			code: damaged ? 'dawproject.media-damaged' : undecodable ? 'dawproject.media-undecodable' : 'dawproject.media-missing',
 			disposition: 'missing', severity: 'warning', scope: { kind: 'media', id: path }, data: { path, external },
 			message: sourceByPath.has(pathKey) ? `${reason} The timeline retains an offline source.` : reason,
 		});

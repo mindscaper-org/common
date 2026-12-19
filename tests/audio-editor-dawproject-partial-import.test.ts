@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { configure } from '@zip.js/zip.js/index-native.js';
+import { zipSync } from 'fflate';
 
 import { createNativeProjectService } from '../src/common/editor/controller/document/native-project-service.ts';
 import { writeDawprojectArchive } from '../src/common/editor/dawproject-archive.ts';
@@ -15,13 +16,14 @@ configure({ useWebWorkers: false });
 const SAMPLE_RATE = 48_000;
 const FRAMES = 64;
 
-async function twoSourceArchive(): Promise<Blob & { name: string }> {
+async function twoSourceArchive(damaged?: 'audio/first.wav' | 'metadata.xml' | 'project.xml' | 'devices/foreign.bin'): Promise<Blob & { name: string }> {
 	const projectXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Project version="1.0">
   <Application name="Other DAW" version="9"/>
   <Transport><Tempo unit="bpm" value="90" id="tempo"/><TimeSignature numerator="4" denominator="4" id="sig"/></Transport>
   <Structure>
-    <Track contentType="audio" id="t1" name="Stems"><Channel role="regular" destination="m" id="c1"/></Track>
+    <Track contentType="audio" id="t1" name="Stems"><Channel role="regular" destination="m" id="c1">${damaged === 'devices/foreign.bin'
+		? '<Devices><Vst3Plugin deviceName="Foreign effect" deviceID="foreign"><State path="devices/foreign.bin"/></Vst3Plugin></Devices>' : ''}</Channel></Track>
     <Track contentType="audio" id="mt" name="Master"><Channel role="master" id="m"/></Track>
   </Structure>
   <Arrangement id="arr"><Lanes timeUnit="seconds" id="l0"><Lanes track="t1" id="l1"><Clips id="cl">
@@ -32,6 +34,22 @@ async function twoSourceArchive(): Promise<Blob & { name: string }> {
 	const wav = (value: number): Blob => new Blob([
 		encodeWav([new Float32Array(FRAMES).fill(value)], { sampleRate: SAMPLE_RATE, float: true }) as Uint8Array<ArrayBuffer>,
 	], { type: 'audio/wav' });
+	if (damaged) {
+		const members: Record<string, Uint8Array> = {
+			'project.xml': Buffer.from(projectXml),
+			'metadata.xml': Buffer.from('<MetaData><Title>Two stems</Title></MetaData>'),
+			'audio/first.wav': new Uint8Array(await wav(0.25).arrayBuffer()),
+			'audio/second.wav': new Uint8Array(await wav(-0.5).arrayBuffer()),
+			'devices/foreign.bin': Uint8Array.from([91, 24, 85, 7, 45, 99, 17, 2]),
+		};
+		const zip = Buffer.from(zipSync(members, { level: 0 }));
+		const payload = members[damaged]!;
+		const start = zip.indexOf(payload);
+		assert.ok(start >= 0);
+		const sample = start + Math.floor(payload.length / 2);
+		zip[sample] = zip[sample]! ^ 1;
+		return new File([zip], 'two-stems.dawproject');
+	}
 	const archive = await writeDawprojectArchive({
 		projectXml, metadataXml: '<MetaData><Title>Two stems</Title></MetaData>',
 		files: [
@@ -42,6 +60,51 @@ async function twoSourceArchive(): Promise<Blob & { name: string }> {
 	Object.defineProperty(archive, 'name', { value: 'two-stems.dawproject' });
 	return archive as Blob & { name: string };
 }
+
+for (const damage of ['audio/first.wav', 'metadata.xml', 'devices/foreign.bin'] as const) test(`a damaged ${damage} leaves the remaining DAWproject editable`, async () => {
+	const committed = new Map<string, number[]>();
+	let nextId = 0;
+	const fixture = createFixture({ createStableId: prefix => `${prefix}-${++nextId}`, store: {
+		estimateStorage: async () => ({ usage: 0, quota: 1_000_000 }),
+		beginSourceWrite: async (id: string) => {
+			const pcm: number[] = [];
+			return {
+				write: async (channels: readonly Float32Array[]) => { pcm.push(...channels[0]!); },
+				commit: async () => { committed.set(id, pcm); },
+				abort: async () => undefined,
+			};
+		},
+		deleteSource: async (id: string) => { committed.delete(id); },
+	} });
+	const result = await createNativeProjectService(fixture.runtime).openDawproject(await twoSourceArchive(damage));
+	assert.ok(result);
+	const { project, report } = result;
+	assert.deepEqual(fixture.switched, [project.id]);
+	assert.equal(project.title, damage === 'metadata.xml' ? 'two-stems' : 'Two stems');
+	assert.equal(project.sources.length, 2);
+	assert.deepEqual(project.clips.map(clip => {
+		assert.ok('timelineStartFrame' in clip && 'durationFrames' in clip);
+		return [clip.timelineStartFrame, clip.durationFrames];
+	}), [[0, 48], [48_000, 48]]);
+	assert.deepEqual(committed.get(project.sources[1]!.id), new Array(FRAMES).fill(-0.5));
+	const items = (report as { items: { code: string; data: { path?: string } }[] }).items;
+	if (damage === 'audio/first.wav') {
+		assert.equal(committed.size, 1);
+		assert.ok(items.some(item => item.code === 'dawproject.media-damaged' && item.data.path === damage));
+	} else {
+		assert.deepEqual(committed.get(project.sources[0]!.id), new Array(FRAMES).fill(0.25));
+		const expected = damage === 'metadata.xml' ? 'dawproject.metadata-damaged' : 'dawproject.device-state-damaged';
+		assert.ok(items.some(item => item.code === expected && item.data.path === damage));
+	}
+});
+
+test('a damaged required project document leaves the current project active', async () => {
+	const fixture = createFixture();
+	const previous = fixture.runtime.getProject();
+	await assert.rejects(createNativeProjectService(fixture.runtime).openDawproject(await twoSourceArchive('project.xml')), /CRC32/u);
+	assert.deepEqual(fixture.switched, []);
+	assert.equal(fixture.runtime.getProject(), previous);
+});
 
 test('a second embedded source write failure rolls back the first and a retry imports both', async () => {
 	const committed = new Map<string, number>();

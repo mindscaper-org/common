@@ -199,9 +199,59 @@ test('a same-named archive input failure retains its cause without switching rea
 	const archive = await readDawprojectArchive(archiveBlob, { temporaryDirectory: directory });
 	try {
 		failInput = true;
-		await assert.rejects(archive.readEntry(path, { admitMemoryFallback() { assert.fail('Input failures are terminal'); } }),
+		await assert.rejects(archive.readEntry(path, { admitMemoryFallback() { assert.fail('Input failures are terminal'); },
+			onDamagedPayload() { assert.fail('An I/O error is not member corruption'); } }),
 			error => error === unreadable);
 		assert.equal(cleanups, 1);
+	} finally { await archive.close(); }
+});
+
+test('a damaged stored member is discarded only on request and the healthy sibling still reads', async () => {
+	const path = 'audio/damaged.wav', healthyPath = 'audio/healthy.wav';
+	const bytes = Buffer.from(await wavBlob(12).arrayBuffer());
+	const zip = Buffer.from(zipSync({ 'project.xml': Buffer.from(PROJECT_XML), [path]: bytes, [healthyPath]: bytes }, { level: 0 }));
+	const start = zip.indexOf(bytes);
+	assert.ok(start >= 0 && zip.lastIndexOf(bytes) > start);
+	zip[start + 55] = zip[start + 55]! ^ 1;
+	const files = new Map<string, Uint8Array<ArrayBuffer>[]>();
+	const directory = {
+		async getFileHandle(name: string) {
+			const chunks: Uint8Array<ArrayBuffer>[] = [];
+			files.set(name, chunks);
+			return { async createWritable() { return new WritableStream<Uint8Array>({ write(chunk) { chunks.push(chunk.slice()); } }); },
+				async getFile() { return new File(chunks, name); } };
+		},
+		async removeEntry(name: string) { assert.ok(files.delete(name)); },
+	} as unknown as FileSystemDirectoryHandle;
+	const archive = await readDawprojectArchive(new Blob([zip]), { temporaryDirectory: directory });
+	try {
+		await assert.rejects(archive.readEntry(path), /CRC32/u);
+		assert.equal(files.size, 0);
+		let notifications = 0;
+		assert.equal(await archive.readEntry(path, {
+			onDamagedPayload() { assert.equal(files.size, 0); notifications++; },
+			admitMemoryFallback() { assert.fail('A damaged payload does not need another reader'); },
+		}), null);
+		assert.equal(notifications, 1);
+		const healthy = await archive.readEntry(healthyPath);
+		assert.ok(healthy instanceof File);
+		assert.deepEqual(Buffer.from(await healthy.arrayBuffer()), bytes);
+	} finally { await archive.close(); }
+	assert.equal(files.size, 0);
+});
+
+test('a destination writer error matching the CRC diagnostic still propagates', async () => {
+	const path = 'audio/take.wav';
+	const input = await writeDawprojectArchive({ projectXml: PROJECT_XML, metadataXml: '', files: [{ path, blob: wavBlob(12) }] });
+	const failure = new Error('Invalid CRC32');
+	const directory = {
+		async getFileHandle() { return { async createWritable() { return new WritableStream({ write() { throw failure; } }); } }; },
+		async removeEntry() {},
+	} as unknown as FileSystemDirectoryHandle;
+	const archive = await readDawprojectArchive(input, { temporaryDirectory: directory });
+	try {
+		await assert.rejects(archive.readEntry(path, { onDamagedPayload() { assert.fail('A destination error is not member corruption'); } }),
+			error => error === failure);
 	} finally { await archive.close(); }
 });
 
@@ -213,7 +263,7 @@ test('embedded DAWproject device state keeps its bytes when temporary storage is
 	const directory = { async getFileHandle() { throw new DOMException('Storage exhausted', 'QuotaExceededError'); } } as unknown as FileSystemDirectoryHandle;
 	const archive = await readDawprojectArchive(input, { temporaryDirectory: directory });
 	try {
-		const states = await readDawprojectDeviceStates(parseDawprojectDocument(projectXml), archive, () => undefined);
+		const { states } = await readDawprojectDeviceStates(parseDawprojectDocument(projectXml), archive, () => undefined);
 		assert.equal(states.get('presets/echo.state'), 'AAP/');
 	} finally { await archive.close(); }
 });

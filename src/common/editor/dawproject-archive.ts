@@ -6,6 +6,9 @@ import { decodeBomMarkedUtf16 } from './bom-marked-text.ts';
 import {
 	BlobReader,
 	BlobWriter,
+	ERR_INVALID_COMPRESSED_DATA,
+	ERR_INVALID_CRC32,
+	ERR_INVALID_UNCOMPRESSED_SIZE,
 	TextReader,
 	ZipReader,
 	ZipWriter,
@@ -59,11 +62,15 @@ export interface DawprojectArchiveReadOptions extends DawprojectArchiveOptions {
 	readonly maximumEntries?: number;
 	readonly maximumEntryBytes?: number;
 	readonly temporaryDirectory?: FileSystemDirectoryHandle;
+	/** Open without metadata when its ZIP payload fails integrity checks. */
+	readonly onDamagedMetadata?: () => void;
 }
 
 interface DawprojectEntryReadOptions {
 	/** The caller owns memory admission, including downstream decoding costs. */
 	readonly admitMemoryFallback?: (uncompressedBytes: number) => void | Promise<void>;
+	/** Treat a member with a failed ZIP integrity check as unavailable. */
+	readonly onDamagedPayload?: () => void;
 }
 
 export interface DawprojectArchive {
@@ -71,7 +78,7 @@ export interface DawprojectArchive {
 	readonly projectXml: string;
 	readonly metadataXml: string | null;
 	readonly entryNames: readonly string[];
-	/** The entry's bytes, or null when the archive has no such entry. */
+	/** Verified bytes, or null when the entry is missing or the caller accepts its loss. */
 	readEntry(path: string, options?: DawprojectEntryReadOptions): Promise<Blob | null>;
 	entrySize(path: string): number | null;
 	releaseEntry(path: string): Promise<void>;
@@ -86,6 +93,7 @@ export const DAWPROJECT_ARCHIVE_LIMITS = Object.freeze({
 interface ArchiveEntry {
 	readonly filename: string;
 	readonly directory: boolean;
+	readonly encrypted: boolean;
 	readonly uncompressedSize: number;
 	getData?<Value>(writer: BlobWriter | WritableStream<Uint8Array>, options?: Readonly<{ signal?: AbortSignal; checkSignature?: boolean }>): Promise<Value>;
 }
@@ -186,7 +194,7 @@ async function readDawprojectArchiveInput(
 			return fallback ?? null;
 		};
 		let xmlMaximumBytes = DAWPROJECT_XML_LIMITS.maximumBytes;
-		const readText = async (path: string, required: boolean): Promise<string | null> => {
+		const readText = async (path: string, required: boolean, onDamagedPayload?: () => void): Promise<string | null> => {
 			const entry = find(path, true);
 			if (!entry) {
 				if (required) throw new Error(`The DAWproject archive has no ${path} entry.`);
@@ -195,12 +203,16 @@ async function readDawprojectArchiveInput(
 			xmlMaximumBytes = Math.max(xmlMaximumBytes, await confirmFileSizeWarning(entry.uncompressedSize,
 				DAWPROJECT_XML_LIMITS.maximumBytes, path, { confirmFileSizeWarning: options.confirmFileSizeWarning, signal }));
 			if (!entry.getData) throw new Error(`${path} cannot be read from the archive.`);
-			const blob = await entry.getData<Blob>(new BlobWriter(), { signal, checkSignature: true });
+			const blob = await entry.getData<Blob>(new BlobWriter(), { signal, checkSignature: true }).catch(error => {
+				throwIfAborted(signal);
+				return discardDamagedPayload(entry, error, onDamagedPayload);
+			});
+			if (!blob) return null;
 			const bytes = await blob.arrayBuffer();
 			return stripByteOrderMark(decodeBomMarkedUtf16(bytes) ?? new TextDecoder('utf-8', { fatal: true }).decode(bytes));
 		};
 		const projectXml = await readText(DAWPROJECT_PROJECT_ENTRY, true);
-		const metadataXml = await readText(DAWPROJECT_METADATA_ENTRY, false);
+		const metadataXml = await readText(DAWPROJECT_METADATA_ENTRY, false, options.onDamagedMetadata);
 		let closed = false;
 		const temporaryNames = new Map<string, Set<string>>();
 		const assertReadable = (): void => {
@@ -242,10 +254,12 @@ async function readDawprojectArchiveInput(
 						const key = normalizeEntryPath(entry.filename);
 						let created = false;
 						let storageRefused = false;
+						let destinationFailed = false;
 						// Archive read errors can have the same names as destination errors.
 						const temporaryIo = async <Value>(action: () => Promise<Value>): Promise<Value> => {
 							try { return await action(); }
 							catch (error) {
+								destinationFailed = true;
 								storageRefused = Boolean(memoryFallbackReason(error)) || isMissingTemporaryFile(error);
 								throw error;
 							}
@@ -278,12 +292,16 @@ async function readDawprojectArchiveInput(
 								}
 							}
 							assertReadable();
+							if (!destinationFailed && !storageRefused) return discardDamagedPayload(entry, error, entryOptions.onDamagedPayload);
 							if (!storageRefused || !entryOptions.admitMemoryFallback) throw error;
 							await entryOptions.admitMemoryFallback(entry.uncompressedSize);
 						}
 					}
 					assertReadable();
-					const blob = await inflate<Blob>(new BlobWriter(), inflateOptions);
+					const blob = await inflate<Blob>(new BlobWriter(), inflateOptions).catch(error => {
+						assertReadable();
+						return discardDamagedPayload(entry, error, entryOptions.onDamagedPayload);
+					});
 					assertReadable();
 					return blob;
 				});
@@ -301,6 +319,13 @@ async function readDawprojectArchiveInput(
 		await reader.close().catch(() => undefined);
 		throw error;
 	}
+}
+
+function discardDamagedPayload(entry: ArchiveEntry, error: unknown, notify: (() => void) | undefined): null {
+	if (!notify || entry.encrypted || !(error instanceof Error) || (error.message !== ERR_INVALID_CRC32
+		&& error.message !== ERR_INVALID_UNCOMPRESSED_SIZE && error.message !== ERR_INVALID_COMPRESSED_DATA)) throw error;
+	notify();
+	return null;
 }
 
 /** Identify destination write and close refusals without classifying ZIP input errors. */

@@ -115,12 +115,15 @@ export function createDawprojectService(runtime: NativeProjectServiceRuntime, he
 					.then((directory) => directory.getDirectoryHandle('soundscaper-dawproject-import', { create: true }))
 					.catch(() => undefined)
 				: undefined;
+			let metadataDamaged = false;
 			archive = await readDawprojectArchive(file, { signal, confirmFileSizeWarning: runtime.confirmFileSizeWarning,
+				onDamagedMetadata: () => { metadataDamaged = true; },
 				...(temporaryDirectory ? { temporaryDirectory, maximumEntryBytes: Number.MAX_SAFE_INTEGER } : {}) });
 			assertReady();
 			const document = parseDawprojectDocument(archive.projectXml, archive.metadataXml, { maximumBytes: archive.xmlMaximumBytes });
 			const references = dawprojectArrangementAudioReferences(document);
 			const media = new Map<string, DawprojectDecodedMediaInfo | null>();
+			const damagedMedia = new Set<string>();
 			const stagedSourceIds = new Map<string, string>();
 			const sourceProvenance = new Map<string, SourceProvenanceV1>();
 			for (const [index, reference] of references.entries()) {
@@ -134,14 +137,15 @@ export function createDawprojectService(runtime: NativeProjectServiceRuntime, he
 					usesMemory = true;
 				};
 				if (usesMemory && entrySize !== null) await admitMemory(entrySize);
-				const blob = await archive.readEntry(reference.path, { admitMemoryFallback: admitMemory });
+				const blob = await archive.readEntry(reference.path, { admitMemoryFallback: admitMemory,
+					onDamagedPayload: () => { damagedMedia.add(reference.path); } });
 				assertReady();
 				if (!blob) continue;
-				if (blob.size === 0) { media.set(reference.path, null); continue; }
-				if (usesMemory) await admitMemory(blob.size);
-				const wav = await inspectPcmWav(blob, signal);
 				let prepared: PreparedStreamedAudioImport | null = null;
 				try {
+					if (blob.size === 0) { media.set(reference.path, null); continue; }
+					if (usesMemory) await admitMemory(blob.size);
+					const wav = await inspectPcmWav(blob, signal);
 					if (!wav && runtime.prepareDawprojectAudio) {
 						if (usesMemory) assertDawprojectCompressedWorkingBudget(blob.size, admittedWorkingBytes, reference.path);
 						try { prepared = await runtime.prepareDawprojectAudio(blob, entryBaseName(reference.path), signal); }
@@ -194,9 +198,9 @@ export function createDawprojectService(runtime: NativeProjectServiceRuntime, he
 					);
 				} finally { try { prepared?.dispose(); } finally { await archive.releaseEntry(reference.path); } }
 			}
-			const deviceStates = await readDawprojectDeviceStates(document, archive, assertReady);
+			const { states: deviceStates, damagedPaths: damagedDeviceStates } = await readDawprojectDeviceStates(document, archive, assertReady);
 			const plan = buildDawprojectProject(document, {
-				deviceStates,
+				deviceStates, damagedDeviceStates, damagedMedia, metadataDamaged,
 				fileName: String(file.name), media, stagedSourceIds, sourceProvenance, createStableId: runtime.createStableId,
 			});
 			const layouts = await persistInterchangeMidiSources(runtime, helpers, operation, plan.midiSources, persistedSourceIds);

@@ -26,3 +26,20 @@ test('a DAWproject EQ band index does not bypass its high-pass filter or change 
 		assert.equal(bands[0]!.slope, 12);
 	}
 });
+
+test('foreign state bytes stay with the embedded reference when an external device uses the same path', () => {
+	const device = `<ClapPlugin deviceName="Embedded"><State path="saved.bin"/></ClapPlugin>
+		<ClapPlugin deviceName="External"><State path="saved.bin" external="true"/></ClapPlugin>`;
+	let serial = 0;
+	const plan = buildDawprojectProject(parseDawprojectDocument(dawprojectGenericDeviceXml(device)), {
+		media: new Map(), deviceStates: new Map([['saved.bin', 'AQID']]), createStableId: prefix => `${prefix}-${++serial}`,
+	});
+	const project = importSoundscaperAudacityProject(createCurrentAudioEditorProject(plan.project), plan.routingContext);
+	const track = project.tracks[0];
+	assert.ok(track?.type === 'audio');
+	const [embedded, external] = track.effects;
+	assert.match(JSON.stringify(embedded), /"data":"AQID"/u);
+	assert.match(JSON.stringify(external), /"path":"saved\.bin"/u);
+	assert.doesNotMatch(JSON.stringify(external), /"data":"AQID"/u);
+	assert.equal(plan.report.items.filter(item => item.code === 'dawproject.device-state-missing').length, 1);
+});
