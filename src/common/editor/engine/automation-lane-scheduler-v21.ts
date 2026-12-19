@@ -16,6 +16,7 @@ import type {
 } from './scheduled-parameter-registry.ts';
 
 export const AUTOMATION_LANE_MAXIMUM_SCHEDULE_EVENTS_V21 = 16_384;
+export const MAXIMUM_AUTOMATION_REPLAY_EVENTS_V21 = 1_048_576;
 
 export interface CompileAutomationLaneEventsOptionsV21 extends AutomationLaneFrameOptionsV21 {
 	readonly fromFrame: number;
@@ -35,13 +36,67 @@ export function compileAutomationLaneEventsV21(
 	value: unknown,
 	options: CompileAutomationLaneEventsOptionsV21,
 ): readonly ScheduledParameterEvent[] {
+	const maximumEvents = boundedMaximumEvents(options.maximumEvents);
+	const events: ScheduledParameterEvent[] = [];
+	visitAutomationLaneEvents(value, options, event => {
+		if (events.length >= maximumEvents) {
+			throw new RangeError(`Automation scheduling exceeds its ${String(maximumEvents)}-event ceiling.`);
+		}
+		events.push(event);
+	});
+	return Object.freeze(events);
+}
+
+/** Deliver the canonical event sequence in bounded arrays without restarting curve evaluation. */
+export function visitAutomationLaneEventBatchesV21(
+	value: unknown,
+	options: CompileAutomationLaneEventsOptionsV21,
+	visit: (events: readonly ScheduledParameterEvent[]) => void,
+): void {
+	const maximumEvents = boundedMaximumEvents(options.maximumEvents);
+	let batch: ScheduledParameterEvent[] = [];
+	visitAutomationLaneEvents(value, options, event => {
+		batch.push(event);
+		if (batch.length !== maximumEvents) return;
+		visit(Object.freeze(batch));
+		batch = [];
+	});
+	if (batch.length) visit(Object.freeze(batch));
+}
+
+/** Preflight the complete schedule, keeping the sequence only when it fits one batch. */
+export function prepareAutomationLaneEventPlanV21(
+	value: unknown,
+	options: CompileAutomationLaneEventsOptionsV21,
+	allowBatches: boolean,
+): Readonly<{ events: readonly ScheduledParameterEvent[] | null; count: number }> {
+	if (!allowBatches || options.maximumEvents !== undefined) {
+		const events = compileAutomationLaneEventsV21(value, options);
+		return { events, count: events.length };
+	}
+	let events: readonly ScheduledParameterEvent[] | null = null;
+	let count = 0;
+	visitAutomationLaneEventBatchesV21(value, options, batch => {
+		events = count === 0 ? batch : null;
+		count += batch.length;
+		if (count > MAXIMUM_AUTOMATION_REPLAY_EVENTS_V21) {
+			throw new RangeError('Automation scheduling exceeds its bounded event replay.');
+		}
+	});
+	return { events, count };
+}
+
+function visitAutomationLaneEvents(
+	value: unknown,
+	options: CompileAutomationLaneEventsOptionsV21,
+	visit: (event: ScheduledParameterEvent) => void,
+): void {
 	const lane = prepareAutomationLaneForSchedulingV21(value, { descriptor: options.descriptor });
 	const fromFrame = nonNegativeSafeInteger(options.fromFrame, 'fromFrame');
 	const toFrame = nonNegativeSafeInteger(options.toFrame, 'toFrame');
 	if (toFrame < fromFrame) throw new RangeError('Automation scheduling toFrame cannot precede fromFrame.');
 	const sampleRate = positiveSafeInteger(options.sampleRate, 'sampleRate');
 	const frameOptions = Object.freeze({ sampleRate, tempoMap: options.tempoMap });
-	const maximumEvents = boundedMaximumEvents(options.maximumEvents);
 	const tolerance = automationTolerance(options.descriptor);
 	const absolute = lane.timebase === 'absolute-samples';
 	const tempoMap = absolute ? undefined : frameOptions.tempoMap;
@@ -50,19 +105,16 @@ export function compileAutomationLaneEventsV21(
 	const resolved = projectBeat ? lane.points.map(point => projectBeat(point.position as Rational)) : null;
 	const pointFrame = (index: number): number => resolved ? resolved[index]! : lane.points[index]!.position as number;
 	const tempoBoundaries = tempoMap && projectBeat ? [...new Set(tempoMap.events.map(({ beat }) => projectBeat(beat)))].sort(numberOrder) : [];
-	const events: ScheduledParameterEvent[] = [];
+	let previous: ScheduledParameterEvent | undefined;
 	const append = (kind: ScheduledParameterEvent['kind'], frame: number, value: number): void => {
-		const previous = events.at(-1);
 		if (previous?.frame === frame && previous.value === value) return;
-		if (events.length >= maximumEvents) {
-			throw new RangeError(`Automation scheduling exceeds its ${String(maximumEvents)}-event ceiling.`);
-		}
-		events.push(Object.freeze({ kind, frame, value: canonicalValue(value) }));
+		previous = Object.freeze({ kind, frame, value: canonicalValue(value) });
+		visit(previous);
 	};
 	const evaluate = createAutomationLaneFrameEvaluatorV21(lane, frameOptions);
 
 	append('set', fromFrame, evaluate(fromFrame));
-	if (toFrame === fromFrame || lane.points.length === 1) return Object.freeze(events);
+	if (toFrame === fromFrame || lane.points.length === 1) return;
 	let first = 0;
 	if (absolute) {
 		let last = lane.segments.length;
@@ -114,7 +166,6 @@ export function compileAutomationLaneEventsV21(
 			intervalStart = intervalEnd;
 		}
 	}
-	return Object.freeze(events);
 }
 
 /** Resolve the lane target from a graph registry and let that target apply latency exactly once. */

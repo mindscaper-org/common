@@ -287,6 +287,7 @@ export async function scheduleProjectClips({
 				scheduleProjectGains({ context, project, gainParams: gains, fromFrame, toFrame, contextStartTime: startTime, sampleRate, transportRate });
 				if (parameterRegistry) scheduleProjectAutomationLanesV21(project, parameterRegistry, {
 					fromFrame, toFrame, contextStartTime: startTime, sampleRate, contextSampleRate: context.sampleRate || sampleRate, transportRate, tempoMap: project.tempoMap,
+					collectEvents: false,
 				});
 				for (const source of resident) source.prepareStart(startTime);
 				for (const source of streamed) source.prepareStart?.(startTime, fromFrame, sampleRate, transportRate);

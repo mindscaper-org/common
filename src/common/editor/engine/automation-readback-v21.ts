@@ -2,12 +2,15 @@
 
 import { prepareAutomationLaneForSchedulingV21 } from '../automation-lane-v21.ts';
 import type { HoldTempoMap } from '../timeline-time.ts';
-import { compileAutomationLaneEventsV21 } from './automation-lane-scheduler-v21.ts';
+import {
+	MAXIMUM_AUTOMATION_REPLAY_EVENTS_V21,
+	prepareAutomationLaneEventPlanV21,
+	visitAutomationLaneEventBatchesV21,
+} from './automation-lane-scheduler-v21.ts';
 import type { ScheduledParameterRegistry, ScheduledParameterScheduleOptions } from './scheduled-parameter-registry.ts';
 
 // Reuse the compiled body for every already-queued iteration. Bound synchronous
 // replay work independently of the compiler's unchanged per-window event limit.
-const MAXIMUM_REPLAY_EVENTS = 1_048_576;
 const MAXIMUM_REPLAY_WINDOWS = 100_000;
 
 export interface AutomationReadbackInputV21 {
@@ -63,30 +66,32 @@ export function restoreAutomationReadbackV21(input: AutomationReadbackInputV21):
 	}
 	const currentFrame = Math.min(windowEnd, windowStart + Math.max(0, Math.floor((now - windowTime) * rate)));
 	const contextStartTime = windowTime + (currentFrame - windowStart) / rate;
-	const compile = (fromFrame: number, toFrame: number) => compileAutomationLaneEventsV21(lane, {
-		fromFrame, toFrame, sampleRate: input.sampleRate, tempoMap: input.tempoMap, descriptor: target.descriptor,
-	});
+	const compile = (fromFrame: number, toFrame: number) => {
+		const compilation = { fromFrame, toFrame, sampleRate: input.sampleRate, tempoMap: input.tempoMap, descriptor: target.descriptor };
+		return { ...prepareAutomationLaneEventPlanV21(lane, compilation, target.binding.kind === 'audio-param'), compilation };
+	};
 	const tail = compile(currentFrame, windowEnd);
-	const body = repetitions > 0 && loop ? compile(loop.startFrame, loop.endFrame) : [];
-	if (tail.length + body.length * repetitions > MAXIMUM_REPLAY_EVENTS) {
+	const body = repetitions > 0 && loop ? compile(loop.startFrame, loop.endFrame) : null;
+	if (tail.count + (body?.count ?? 0) * repetitions > MAXIMUM_AUTOMATION_REPLAY_EVENTS_V21) {
 		throw new RangeError('Automation readback exceeds its bounded queued-event replay.');
 	}
-	const schedule = (events: typeof tail, fromFrame: number, time: number) => {
+	const schedule = (plan: typeof tail, time: number) => {
 		if (input.registry.get(lane.address) !== target) {
 			throw new Error('Automation readback target no longer belongs to the active graph.');
 		}
 		const options: ScheduledParameterScheduleOptions = {
-			fromFrame, contextStartTime: time, sampleRate: input.sampleRate,
+			fromFrame: plan.compilation.fromFrame, contextStartTime: time, sampleRate: input.sampleRate,
 			contextSampleRate: input.contextSampleRate, transportRate: input.transportRate,
 		};
-		target.schedule(events, options);
+		if (plan.events) target.schedule(plan.events, options);
+		else target.scheduleAudioParamBatches(write => visitAutomationLaneEventBatchesV21(lane, plan.compilation, write), options);
 	};
 	// Finish all validation/compilation before canceling or replacing any events.
-	schedule(tail, currentFrame, contextStartTime);
-	if (loop) {
+	schedule(tail, contextStartTime);
+	if (loop && body) {
 		const period = (loop.endFrame - loop.startFrame) / rate;
 		for (let index = 0; index < repetitions; index++) {
-			schedule(body, loop.startFrame, nextLoopTime + index * period);
+			schedule(body, nextLoopTime + index * period);
 		}
 	}
 	return true;

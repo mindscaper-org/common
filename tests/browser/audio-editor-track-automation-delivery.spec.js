@@ -12,9 +12,17 @@ import {
 	readDownloadBytes,
 	registerAudioEditorHooks,
 	waitForEditor,
+	waitForProjectActivation,
 } from './audio-editor-test-helpers.js';
 import { chooseExportFormat } from './helpers/export-format-selection.js';
+import { exportSamples } from './helpers/round2-audio-export.js';
 import { chooseTrackMenuAction } from './helpers/track-menu.js';
+import { createSoundscaperProject } from '../../src/soundscaper/editor-project.ts';
+import { createAudioClip, createAudioSource, createAudioTrack } from '../../src/common/editor/project-media-factory.ts';
+import { createProjectStore } from '../../src/common/editor/storage.js';
+import { exportScapeProject } from '../../src/common/editor/scape-project.js';
+import { compileAutomationLaneEventsV21 } from '../../src/common/editor/engine/automation-lane-scheduler-v21.ts';
+import { stripParameterDescriptor } from '../../src/common/editor/effect-parameter-descriptors.ts';
 
 const TONE_AMPLITUDE = 0.25;
 const RAMP_END_GAIN = 0.2;
@@ -85,7 +93,54 @@ test.describe('Soundscaper track automation delivery', () => {
 		expect(probe.lateRms).toBeCloseTo(TONE_AMPLITUDE * RAMP_END_GAIN / 2, 3);
 		expect(errors).toEqual([]);
 	});
+
+	test('plays and exports a dense authored gain lane beyond one event batch', async ({ page }) => {
+		test.setTimeout(60_000);
+		const errors = collectClientErrors(page);
+		const { blob, project } = await denseAutomationArchive();
+		await disableNativeSavePicker(page);
+		const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
+		await editor.locator('[data-aup4-input]').setInputFiles({ name: 'Dense automation.sscape', mimeType: 'application/zip',
+			buffer: Buffer.from(await blob.arrayBuffer()) });
+		await expect(editor).toHaveAttribute('data-project-id', project.id, { timeout: 30_000 });
+		await waitForProjectActivation(editor);
+		await editor.getByRole('button', { name: 'Play', exact: true }).click();
+		const playhead = editor.getByRole('slider', { name: 'Playhead', exact: true });
+		await expect.poll(async () => Number(await playhead.getAttribute('aria-valuenow'))).toBeGreaterThan(4_800);
+		await editor.getByRole('button', { name: 'Stop', exact: true }).click();
+		const samples = await exportSamples(page, editor);
+		const centre = TONE_AMPLITUDE * Math.SQRT1_2;
+		expect(samples[480]).toBeCloseTo(centre * .9, 3);
+		expect(samples[960]).toBeCloseTo(centre * .1, 3);
+		expect(samples[480 * 1001]).toBeCloseTo(centre * .9, 3);
+		expect(samples[480 * 1002]).toBeCloseTo(centre * .1, 3);
+		expect(errors).toEqual([]);
+	});
 });
+
+async function denseAutomationArchive() {
+	const source = createAudioSource({ id: 'dense-audio', name: 'Dense automation', sampleRate: 48_000,
+		frameCount: 504_000, channelCount: 1 });
+	const address = { kind: 'strip', strip: { kind: 'track', id: 'dense-track' }, parameterId: 'gain' };
+	const lane = { id: 'dense-gain', address, timebase: 'absolute-samples',
+		points: Array.from({ length: 1_025 }, (_, index) => ({ id: `point-${index}`, position: index * 480, value: index % 2 ? .9 : .1 })),
+		segments: Array.from({ length: 1_024 }, () => ({ kind: 'eased' })) };
+	expect(() => compileAutomationLaneEventsV21(lane, { fromFrame: 0, toFrame: source.frameCount,
+		sampleRate: source.sampleRate, descriptor: stripParameterDescriptor(address) })).toThrow(/16384-event ceiling/u);
+	const project = createSoundscaperProject({ id: 'dense-automation-project', sources: [source],
+		tracks: [createAudioTrack({ id: 'dense-track', clipIds: ['dense-clip'] })],
+		clips: [createAudioClip({ id: 'dense-clip', sourceId: source.id, sourceDurationFrames: source.frameCount,
+			durationFrames: source.frameCount })], automationLanes: [lane] });
+	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: crypto.randomUUID() });
+	try {
+		const writer = await store.beginSourceWrite(source.storageKey, source);
+		for (let frame = 0; frame < source.frameCount; frame += source.chunkFrames) {
+			await writer.write([new Float32Array(Math.min(source.chunkFrames, source.frameCount - frame)).fill(TONE_AMPLITUDE)]);
+		}
+		await writer.commit();
+		return { project, blob: (await exportScapeProject(project, store)).blob };
+	} finally { await store.close(); }
+}
 
 async function decodeRmsWindows(page, bytes) {
 	return page.evaluate(async (values) => {

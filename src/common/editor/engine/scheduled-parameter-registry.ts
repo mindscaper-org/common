@@ -7,7 +7,7 @@ import {
 	type ParameterDescriptor,
 } from '../parameter-address.ts';
 import { roundScheduledParameterContextFrameOffset } from './scheduled-parameter-frame-projector.ts';
-import { prepareScheduledParameterAudioParamWindowTiming } from './scheduled-parameter-audio-param-time-projector.ts';
+import { writeScheduledAudioParamEvents } from './scheduled-parameter-audio-param-writer.ts';
 export { roundScheduledParameterContextFrameOffset } from './scheduled-parameter-frame-projector.ts';
 
 export const STALE_SCHEDULED_PARAMETER_TARGET_CODE = 'STALE_SCHEDULED_PARAMETER_TARGET' as const;
@@ -97,6 +97,10 @@ export interface ScheduledParameterTarget {
 		events: readonly ScheduledParameterEvent[],
 		options: ScheduledParameterScheduleOptions,
 	): void;
+	scheduleAudioParamBatches(
+		produce: (write: (events: readonly ScheduledParameterEvent[]) => void) => void,
+		options: ScheduledParameterScheduleOptions,
+	): void;
 }
 
 class RegisteredScheduledParameterTarget implements ScheduledParameterTarget {
@@ -134,7 +138,7 @@ class RegisteredScheduledParameterTarget implements ScheduledParameterTarget {
 			throw new RangeError('Scheduled parameter events cannot precede fromFrame.');
 		}
 		if (this.binding.kind === 'audio-param') {
-			this.#scheduleAudioParam(events, options);
+			this.#scheduleAudioParam(write => events.forEach(write), options);
 			return;
 		}
 		const revision = this.#revision + 1;
@@ -166,42 +170,36 @@ class RegisteredScheduledParameterTarget implements ScheduledParameterTarget {
 		this.#revision = revision;
 	}
 
+	/** Publish a preflighted AudioParam schedule while retaining one timing origin and ramp history. */
+	scheduleAudioParamBatches(
+		produce: (write: (events: readonly ScheduledParameterEvent[]) => void) => void,
+		optionsValue: ScheduledParameterScheduleOptions,
+	): void {
+		this.#assertActive();
+		if (this.binding.kind !== 'audio-param') throw new TypeError('Batched automation requires an AudioParam target.');
+		const options = normalizeScheduleOptions(optionsValue);
+		let lastFrame = options.fromFrame;
+		this.#scheduleAudioParam(write => produce(batch => {
+			this.#assertActive();
+			const events = normalizeEvents(batch, this.descriptor);
+			if (events[0] && events[0].frame < lastFrame) {
+				throw new RangeError('Scheduled parameter batches must be ordered by frame.');
+			}
+			for (const event of events) {
+				write(event);
+				lastFrame = event.frame;
+			}
+		}), options);
+	}
+
 	#scheduleAudioParam(
-		events: readonly ScheduledParameterEvent[],
+		produce: (write: (event: ScheduledParameterEvent) => void) => void,
 		options: NormalizedScheduleOptions,
 	): void {
 		const bindings = this.binding.kind === 'audio-param' ? this.binding.params : [];
 		if (!bindings.length) return;
-		const latencySeconds = this.latencyFrames / options.contextSampleRate;
-		const scheduleStart = options.contextStartTime + latencySeconds;
-		// Cancelling removes every event at or after scheduleStart, so a window
-		// that merely continues the last one — the next loop iteration, the next
-		// look-ahead chunk — would delete the closing ramp it starts from. Cancel
-		// only where this window really overlaps what was already written, within
-		// half a context frame so the boundary's float drift does not count.
-		if (this.#scheduledThroughTime === null
-			|| scheduleStart < this.#scheduledThroughTime - 0.5 / options.contextSampleRate) {
-			for (const { param } of bindings) param.cancelScheduledValues?.(scheduleStart);
-		}
-		let scheduledThroughTime = scheduleStart;
-		const { contextStartTime, fromFrame, framesPerSecond } = prepareScheduledParameterAudioParamWindowTiming(options);
-		let previous: Readonly<{ value: number; time: number }> | null = null;
-		for (const event of events) {
-			const time = contextStartTime + (latencySeconds + (event.frame - fromFrame) / framesPerSecond);
-			for (const { param, transformValue, transformLinearRamp } of bindings) {
-				const value = finiteNumber(transformValue(event.value), 'transformed parameter value');
-				const from = previous;
-				if (event.kind === 'set') param.setValueAtTime(value, time);
-				else if (transformLinearRamp && from && time > from.time) transformLinearRamp(
-					from.value, event.value, this.descriptor.automationTolerance,
-					(nativeValue, progress) => param.linearRampToValueAtTime(nativeValue, from.time + (time - from.time) * progress),
-				);
-				else param.linearRampToValueAtTime(value, time);
-			}
-			previous = { value: event.value, time };
-			scheduledThroughTime = time;
-		}
-		this.#scheduledThroughTime = scheduledThroughTime;
+		this.#scheduledThroughTime = writeScheduledAudioParamEvents(bindings, options,
+			this.latencyFrames, this.descriptor.automationTolerance, this.#scheduledThroughTime, produce);
 	}
 
 	#assertActive(): void {

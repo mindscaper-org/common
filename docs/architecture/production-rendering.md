@@ -61,6 +61,10 @@ session state, not project state. A cancelled or stale gesture restores the last
 committed curve. Scheduling resolves authored lane time through the shared time
 model and is owned by
 [`automation-lane-scheduler-v21.ts`](../../src/common/editor/engine/automation-lane-scheduler-v21.ts).
+Dense AudioParam schedules compile into bounded event batches. Playback and
+readback validate the schedule before publishing events and use one timing
+origin and ramp history across batches. Message targets keep their existing
+single-packet schedule contract.
 
 ## Mixer graph and latency compensation
 

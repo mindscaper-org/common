@@ -8,6 +8,7 @@ import {
 	scheduleAutomationLaneV21,
 } from '../src/common/editor/engine/automation-lane-scheduler-v21.ts';
 import { scheduleProjectAutomationLanesV21 } from '../src/common/editor/engine/project-automation-scheduler-v21.ts';
+import { restoreAutomationReadbackV21 } from '../src/common/editor/engine/automation-readback-v21.ts';
 import { normalizeAutomationLaneV21 } from '../src/common/editor/automation-lane-v21.ts';
 import { canonicalParameterAddressKey, type ParameterAddress } from '../src/common/editor/parameter-address.ts';
 import {
@@ -53,6 +54,86 @@ function lane() {
 		segments: [{ kind: 'hold' }, { kind: 'linear' }],
 	};
 }
+
+function denseLane() {
+	return { ...lane(),
+		points: Array.from({ length: 1_025 }, (_, index) => ({ id: `point-${index}`, position: index * 480, value: index % 2 })),
+		segments: Array.from({ length: 1_024 }, () => ({ kind: 'eased' })),
+	};
+}
+
+test('a dense legal lane schedules every authored interval from one clock at a nonunit playback rate', () => {
+	const registry = new ScheduledParameterRegistry();
+	const authored = denseLane();
+	const points: { kind: string; value: number; time: number }[] = [];
+	const cancellations: number[] = [];
+	let transformedRamps = 0;
+	const target = registry.registerAudioParam(descriptor(11), {
+		cancelScheduledValues(time: number) { cancellations.push(time); },
+		setValueAtTime(value: number, time: number) { points.push({ kind: 'set', value, time }); },
+		linearRampToValueAtTime(value: number, time: number) { points.push({ kind: 'linear', value, time }); },
+	} as unknown as AudioParam, { transformLinearRamp(_start, end, _tolerance, append) {
+		transformedRamps++;
+		append(end, 1);
+	} });
+	const options = { fromFrame: 0, toFrame: 491_520, contextStartTime: 2, sampleRate: 48_000,
+		contextSampleRate: 44_100, transportRate: 1.25 };
+	const expected = [0, 122_880, 245_760, 368_640].flatMap((fromFrame, index) => {
+		const events = compileAutomationLaneEventsV21(authored, { ...options, fromFrame,
+			toFrame: fromFrame + 122_880, descriptor: target.descriptor });
+		return index === 0 ? events : events.slice(1);
+	});
+	assert.ok(expected.length > 16_384);
+	const project = { schemaFamily: 'soundscaper', schemaVersion: 1, mixer: {}, automationLanes: [authored] } as EngineProject;
+	const scheduled = scheduleProjectAutomationLanesV21(project, registry, options);
+	assert.deepEqual(scheduled, [{ laneId: authored.id, events: expected }]);
+	assert.deepEqual(cancellations, [2 + 11 / 44_100]);
+	assert.equal(transformedRamps, expected.length - 1);
+	assert.equal(points.length, expected.length);
+	for (let index = 0; index < points.length; index += 1) {
+		const point = points[index]!, event = expected[index]!;
+		assert.equal(point.kind, event.kind);
+		assert.equal(point.value, event.value);
+		assert.ok(Math.abs(point.time - (2 + 11 / 44_100 + event.frame / 60_000)) < 1e-12);
+	}
+});
+
+test('a dense lane still preflights later graph targets before touching its AudioParam', () => {
+	const registry = new ScheduledParameterRegistry();
+	let writes = 0;
+	registry.registerAudioParam(descriptor(), {
+		setValueAtTime() { writes++; }, linearRampToValueAtTime() { writes++; },
+	} as unknown as AudioParam);
+	const missing = { ...lane(), id: 'missing', address: { ...ADDRESS, effectId: 'other' } };
+	const project = { schemaFamily: 'soundscaper', schemaVersion: 1, mixer: {}, automationLanes: [denseLane(), missing] } as EngineProject;
+	assert.throws(() => scheduleProjectAutomationLanesV21(project, registry, {
+		fromFrame: 0, toFrame: 491_520, contextStartTime: 0, sampleRate: 48_000, contextSampleRate: 48_000,
+	}), /missing has no active graph target/u);
+	assert.equal(writes, 0);
+});
+
+test('cancelling an override restores dense automation across the queued loop boundary', () => {
+	const registry = new ScheduledParameterRegistry();
+	const writes: [number, number][] = [];
+	const cancellations: number[] = [];
+	registry.registerAudioParam(descriptor(), {
+		cancelScheduledValues(time: number) { cancellations.push(time); },
+		setValueAtTime(value: number, time: number) { writes.push([value, time]); },
+		linearRampToValueAtTime(value: number, time: number) { writes.push([value, time]); },
+	} as unknown as AudioParam);
+	const endFrame = 491_520;
+	const cycle = endFrame / 48_000;
+	assert.equal(restoreAutomationReadbackV21({
+		lane: denseLane(), registry, startFrame: 0, endFrame, sampleRate: 48_000, contextSampleRate: 48_000,
+		contextTime: 1, inputStartTime: 1, transportRate: 1,
+		loop: { startFrame: 0, endFrame, scheduledThroughTime: 1 + cycle * 2 },
+	}), true);
+	assert.deepEqual(cancellations, [1]);
+	assert.equal(writes.length, 53_250);
+	assert.deepEqual(writes[0], [0, 1]);
+	assert.deepEqual(writes[26_624], [0, 1 + cycle]);
+	assert.deepEqual(writes.at(-1), [0, 1 + cycle * 2]);
+});
 
 test('lane compilation emits exact set/linear events over a bounded playback range', () => {
 	assert.deepEqual(compileAutomationLaneEventsV21(lane(), {
