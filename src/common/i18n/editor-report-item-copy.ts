@@ -16,6 +16,7 @@ export const REPORT_ITEM_COPY: Readonly<Record<string, string>> = Object.freeze(
 	"reportItem.AUP3_PROFILE_ATTRIBUTES_OMITTED": "AUP3 profile attributes omitted",
 	"reportItem.AUP3_REALTIME_EFFECTS_OMITTED": "AUP3 realtime effects omitted",
 	"reportItem.AUP3_TEMPO_FOLLOW_MODE_OMITTED": "AUP3 tempo follow mode omitted",
+	"reportItem.AUP3_TRACK_INVERT_RENDERED": "Track Invert applied to exported audio",
 	"reportItem.AUP3_UNSUPPORTED_BINARY_FIELDS_OMITTED": "AUP3 unsupported binary fields omitted",
 	"reportItem.AUTOMATION_LANES_OMITTED": "Automation lanes were omitted; supported clip and track envelopes were exported.",
 	"reportItem.BUS_EFFECTS_OMITTED": "Bus effects omitted",

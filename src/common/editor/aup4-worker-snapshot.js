@@ -47,7 +47,7 @@ export function createAup4SnapshotWrites({ requireWritableProject }) {
 		}
 		context.checkCancelled();
 		const targetGeneration = entry.targetGeneration === 'aup3' ? 'aup3' : 'aup4';
-		const plan = createAup4ExportPlan(args.project, { editableFades: targetGeneration === 'aup4' && args.editableFades === true });
+		const plan = createAup4ExportPlan(args.project, { targetGeneration, editableFades: targetGeneration === 'aup4' && args.editableFades === true });
 		plan.compatibilityReport.targetGeneration = targetGeneration;
 		if (targetGeneration === 'aup3') plan.compatibilityReport.format = 'audacity-project';
 		const estimatedBytes = estimatePlannedSnapshotBytes(plan.sources);
