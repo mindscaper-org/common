@@ -4,6 +4,7 @@ import {
 	clipNeedsTimePitchRender as legacyClipNeedsTimePitchRender,
 } from '../../clip-time-pitch-cache.js';
 import { hasCoreEditingProjectAuthority } from '../../project-schema-version.ts';
+import { isOfflineInterchangeAudioSource } from '../../audio-media-kind.ts';
 import { clipTimePitchPlaybackProjection } from '../../clip-time-pitch-playback-projection.ts';
 import { throwIfAborted } from '../shared/app-helpers.ts';
 import { admitTimePitchCacheProject } from './internal/time-pitch-cache-project-admission.ts';
@@ -48,6 +49,7 @@ export interface ClipTimePitchCachePort {
 export interface ClipTimePitchPlaybackState {
 	readonly recordingStarting: boolean; readonly recordingAdmissionPending?: boolean;
 	readonly recorder: unknown;
+	readonly missingSourceIds?: ReadonlySet<string>;
 }
 
 export type ClipTimePitchPreparationState = Pick<ControllerTransportState,
@@ -287,6 +289,7 @@ export function createClipTimePitchCacheService<
 		const immutableInputs = dependencies.readImmutableProject?.() === snapshot;
 		for (const { clip, source } of projectTimePitchPairs(snapshot)) {
 			assertOwned(projectToken, signal);
+			if (dependencies.state.missingSourceIds?.has(source.id) && isOfflineInterchangeAudioSource(source)) continue;
 			const resolved = await dependencies.cache.resolveForPlayback(clip, source, { signal, immutableInputs, projectSampleRate: typeof snapshot.sampleRate === 'number' ? snapshot.sampleRate : undefined });
 			assertOwned(projectToken, signal);
 			await materializeOwned(resolved, signal, projectToken);

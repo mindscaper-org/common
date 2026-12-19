@@ -36,7 +36,7 @@ type TransportCompositionWritableState = ControllerTransportState & Pick<
 >;
 
 type TransportPorts<Project extends TransportCompositionProject> = Omit<TransportServiceRuntime<Project>,
-	| 'AUDIO_EDITOR_SAMPLE_RATE' | 'copy' | 'engine' | 'state'
+	| 'AUDIO_EDITOR_SAMPLE_RATE' | 'copy' | 'engine' | 'hasMissingTimelineSources' | 'state'
 >;
 type ViewPorts<Project extends TransportCompositionProject> = Omit<ViewStateServiceRuntime<Project>,
 	| 'MAX_PIXELS_PER_SECOND' | 'copy' | 'getProject' | 'handleMicrophoneMeterTransportState'
@@ -56,6 +56,7 @@ export interface TransportCompositionDependencies<Project extends TransportCompo
 	readonly sampleRate: number;
 	readonly maximumPixelsPerSecond: number;
 	readonly microphoneMeter: Pick<MicrophoneMeterService, 'handleTransportState'>;
+	readonly hasMissingTimelineSources: (project: undefined, options: Readonly<{ allowOfflineAudio: true }>) => boolean;
 }
 
 /**
@@ -84,7 +85,7 @@ export function createTransportComposition<Project extends TransportCompositionP
 		editorTimelineDurationFrames: dependencies.editorTimelineDurationFrames,
 		engine,
 		formatPlaybackRate: dependencies.formatPlaybackRate,
-		hasMissingTimelineSources: dependencies.hasMissingTimelineSources,
+		hasMissingTimelineSources: () => dependencies.hasMissingTimelineSources(undefined, { allowOfflineAudio: true }),
 		recoverOfflineTimelineSources: dependencies.recoverOfflineTimelineSources,
 		persistSetting: dependencies.persistSetting,
 		playAtSpeedPitchPreserver: dependencies.playAtSpeedPitchPreserver,
