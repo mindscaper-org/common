@@ -63,13 +63,15 @@ export function parseArdourDocument(text: string): TimelineInterchangeDocument {
 		const candidates = playlistId ? playlists.filter(node => (modernPlaylistId === undefined ? node.attributes.name : node.attributes.id) === playlistId)
 			: playlists.filter(node => node.attributes['orig-track-id'] === id || node.attributes.name === route.attributes.name);
 		if (candidates.length > 1) throw new SyntaxError('Ardour active playlist is ambiguous.');
-		if (!candidates.length && route.attributes['audio-playlist']) throw new ReferenceError('Ardour active playlist is unavailable.');
-		if (!candidates.length && !disk) {
+		const selectedPlaylist = candidates[0];
+		if (selectedPlaylist) selectedPlaylists.add(selectedPlaylist);
+		else if (!disk && !modernPlaylistId) {
 			buses.push({ id, name: route.attributes.name ?? '', ...mix }); continue;
 		}
+		if (!selectedPlaylist && modernPlaylistId) issues.push(timelineImportIssue('ardour', 'audio-playlist-unavailable',
+			'An Ardour audio track retains its mixer settings with an empty playlist because its selected playlist is missing.', 'omitted', { trackId: id, playlistId: modernPlaylistId }));
 		// Ardour 2 does not serialize empty playlists; the diskstream retains their name.
-		const playlist: XmlElement = candidates[0] ?? { name: 'Playlist', attributes: { name: playlistId ?? '' }, children: [], text: '' };
-		selectedPlaylists.add(playlist);
+		const playlist: XmlElement = selectedPlaylist ?? { name: 'Playlist', attributes: { name: playlistId ?? '' }, children: [], text: '' };
 		if (playlist.attributes.type === 'midi') { omit('midi-omitted', 'MIDI playlists are not imported.'); continue; }
 		const clips: TimelineInterchangeClip[] = [];
 		const splitTracks = new Map<number, TimelineInterchangeClip[]>();

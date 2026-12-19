@@ -74,6 +74,7 @@ export function createTimelineInterchangeService(runtime: NativeProjectServiceRu
 			let folderRequested = false;
 			for (const reference of document.media) {
 				assertCurrent();
+				if (reference.missingSourceRecord || inlineMidi.has(reference.id)) continue;
 				const consume = async (blob: Blob, name = reference.name): Promise<void> => {
 					const midi = reference.midi || reference.kind === 'audio'
 						&& String.fromCharCode(...new Uint8Array(await blob.slice(0, 4).arrayBuffer())) === 'MThd';
@@ -88,7 +89,6 @@ export function createTimelineInterchangeService(runtime: NativeProjectServiceRu
 					const decoded = await stageTimelineInterchangeMedia(runtime, helpers, operation, { ...reference, name }, blob, persisted, finalizers);
 					if (decoded) { media.set(reference.id, decoded); stagedSourceIds.set(reference.id, String(decoded.id)); }
 				};
-				if (inlineMidi.has(reference.id)) continue;
 				const selected = companionFor(reference, options.mediaFiles ?? []);
 				const embedded = bundle ? await bundle.readMedia(reference.path) : null;
 				if (reference.blob) await consume(reference.blob);

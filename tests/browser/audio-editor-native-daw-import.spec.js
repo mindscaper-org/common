@@ -171,6 +171,41 @@ test('imported automation remains editable and foreign realtime effect state sur
 	await expect((await openEffectsForTrack(editor, 0)).getByRole('group', { name: /^Missing:/u })).toBeVisible();
 });
 
+test('Hindenburg imports a missing source record as an offline cut that can be reassigned', async ({ page }) => {
+	const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
+	const xml = hindenburgSession().replace('</Track>', '<Region Ref="9" Name="Offline take" Start="1.5" Offset="0.75" Length="0.5"/></Track>');
+	const wav = Buffer.from(encodeWav([new Float32Array(96_000).fill(.25)], { sampleRate: 48_000, float: true }));
+	await importFiles(editor, [
+		{ name: 'Pool.NHSX', mimeType: 'application/xml', buffer: Buffer.from(xml) },
+		{ name: 'voice.wav', mimeType: 'audio/wav', buffer: wav },
+	]);
+	await expect(editor).toHaveAttribute('data-clip-count', '2');
+	await expect(editor.locator('[data-save-state]')).toHaveAttribute('data-state', 'saved');
+	const projectId = await editor.getAttribute('data-project-id');
+	const project = await persistedProject(page, projectId);
+	const offline = project.sources.find(source => source.name === 'Missing Hindenburg source 9');
+	const voice = project.sources.find(source => source.name === 'voice.wav');
+	const cut = project.clips.find(clip => clip.title === 'Offline take');
+	expect(offline.opaqueExtensions['soundscaper.interchange'].missingSourceRecord).toBe(true);
+	expect(cut).toMatchObject({ sourceId: offline.id, timelineStartFrame: 72_000, sourceStartFrame: 36_000, durationFrames: 24_000 });
+
+	await chooseCommandAction(page, editor, 'File', 'Delivery Report');
+	const report = page.getByRole('dialog', { name: 'Delivery Report', exact: true });
+	await expect(report.getByText(/session refers to a missing source record/u)).toBeVisible();
+	await report.getByRole('button', { name: 'Close', exact: true }).last().click();
+
+	await chooseNestedCommandAction(page, editor, 'Window', ['Clip spreadsheet']);
+	const grid = editor.getByRole('grid', { name: 'Clip spreadsheet', exact: true });
+	const row = grid.getByRole('row').filter({ hasText: 'Offline take' });
+	await row.getByRole('gridcell', { name: offline.id, exact: true }).dblclick();
+	const sourceInput = grid.getByLabel('Source file', { exact: true });
+	await sourceInput.fill(voice.id);
+	await sourceInput.press('Enter');
+	await expect(row.getByRole('gridcell', { name: voice.id, exact: true })).toBeVisible();
+	await expect.poll(async () => (await persistedProject(page, projectId)).clips.find(clip => clip.id === cut.id))
+		.toMatchObject({ sourceId: voice.id, timelineStartFrame: 72_000, sourceStartFrame: 36_000, durationFrames: 24_000 });
+});
+
 for (const [product, path] of [['Soundscaper', '/embed/en/'], ['Framescaper', '/framescaper/embed/en/']]) {
 	test(`${product}: Hindenburg Import binds media, Save retains trims, Open keeps offline cuts, and drop binds companions`, async ({ page }) => {
 		await disableNativeSavePicker(page);

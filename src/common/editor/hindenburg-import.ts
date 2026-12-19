@@ -66,7 +66,9 @@ export function parseHindenburgDocument(text: string): TimelineInterchangeDocume
 				report('region-omitted', 'Compound regions and regions with unsupported controls are not imported.'); continue;
 			}
 			const mediaId = hindenburgRequired(region, 'Ref');
-			if (!media.has(mediaId)) throw new ReferenceError('Hindenburg region references an unavailable audio source.');
+			if (!media.has(mediaId)) media.set(mediaId, {
+				id: mediaId, name: `Missing Hindenburg source ${mediaId}`, path: '', kind: 'audio', missingSourceRecord: true,
+			});
 			const duration = hindenburgTime(hindenburgRequired(region, 'Length'));
 			if (duration.num <= 0) throw new RangeError('Hindenburg region length must be positive.');
 			const fadeIn = hindenburgTime(region.attributes.FadeIn), fadeOut = hindenburgTime(region.attributes.FadeOut);

@@ -38,11 +38,13 @@ export function parseSoundcraftDocument(text: string): TimelineInterchangeDocume
 		if (track.kind !== 'Audio' && !midi) { omit('track-omitted', `The ${dawText(track.kind)} track is outside the audio and MIDI import profile.`); continue; }
 		const playlists = dawArray(track.playlists);
 		const active = dawInteger(track.active_playlist, 'SoundCraft active playlist');
-		if (!playlists[active]) throw new RangeError('SoundCraft active playlist is unavailable.');
-		if (playlists.length > 1) omit('alternate-playlists-omitted', 'Only the active playlist of each track is imported.');
+		const activePlaylist = playlists[active];
+		if (activePlaylist === undefined) issues.push(timelineImportIssue('soundcraft', 'active-playlist-unavailable',
+			'A SoundCraft track retains its mixer settings with an empty playlist because its selected playlist is missing.', 'omitted', { trackId: id, playlistIndex: active }));
+		else if (playlists.length > 1) omit('alternate-playlists-omitted', 'Only the active playlist of each track is imported.');
 		const clips: TimelineInterchangeClip[] = [];
 		const clipIds = new Set<string>();
-		for (const value of dawArray(dawRecord(playlists[active]).clips)) {
+		for (const value of activePlaylist === undefined ? [] : dawArray(dawRecord(activePlaylist).clips)) {
 			const clip = dawRecord(value), clipId = sourceId(clip.id), content = dawRecord(clip.content);
 			if (clipIds.has(clipId)) throw new SyntaxError('Duplicate SoundCraft clip ID.');
 			clipIds.add(clipId);
@@ -68,7 +70,9 @@ export function parseSoundcraftDocument(text: string): TimelineInterchangeDocume
 			if (!content.Audio || midi) { omit('clip-omitted', 'A clip outside its track import profile was omitted.'); continue; }
 			if (dawNumber(clip.stretch, 1) !== 1) { omit('stretch-clip-omitted', 'A stretched clip cannot be represented by an unprocessed audio cut.'); continue; }
 			const audio = dawRecord(content.Audio), mediaId = sourceId(audio.source);
-			if (!sources.has(mediaId)) throw new ReferenceError('SoundCraft clip references an undeclared source.');
+			if (!sources.has(mediaId)) sources.set(mediaId, {
+				id: mediaId, name: `Missing SoundCraft source ${mediaId}`, path: '', kind: 'audio', missingSourceRecord: true,
+			});
 			const duration = seconds(dawInteger(clip.length, 'SoundCraft clip length', 1));
 
 			clips.push({ id: clipId, name: dawText(clip.name), mediaId, start: seconds(clip.start), duration,

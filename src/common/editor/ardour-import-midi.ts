@@ -13,9 +13,10 @@ export function readArdourMidiTrack(root: XmlElement, route: XmlElement, playlis
 	const playlistId = route.attributes['midi-playlist'];
 	const candidates = playlists.filter(node => playlistId ? node.attributes.id === playlistId : node.attributes['orig-track-id'] === id);
 	if (candidates.length > 1) throw new SyntaxError('Ardour active MIDI playlist is ambiguous.');
-	if (!candidates.length && playlistId) throw new ReferenceError('Ardour active MIDI playlist is unavailable.');
 	const playlist = candidates[0];
 	if (playlist) selected.add(playlist);
+	else if (playlistId) issues.push(timelineImportIssue('ardour', 'midi-playlist-unavailable',
+		'An Ardour MIDI track retains its mixer settings with an empty playlist because its selected playlist is missing.', 'omitted', { trackId: id, playlistId }));
 	const clips: TimelineInterchangeClip[] = [];
 	const control = (owner: XmlElement, key: string, fallback: number): number => {
 		const value = childElements(owner, 'Controllable').find(node => node.attributes.name === key)?.attributes.value;

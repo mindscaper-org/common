@@ -20,8 +20,10 @@ bounded relative paths and existing desktop grants. `Location` and
 Seconds, minutes:seconds and hours:minutes:seconds are parsed as exact decimal
 rationals, with omitted zero attributes defaulting to zero. Stored positions
 round once to the project sample grid. `Session/Time` is not used as an edit
-boundary. Duplicate IDs, broken references, malformed clocks, external DTDs,
-entity declarations and excessive XML depth or item counts are refused.
+boundary. A region whose source record is absent retains its placement, trim,
+and duration as an offline cut. Regions referencing the same missing ID share
+one offline source. Duplicate IDs, absent required fields, malformed clocks,
+external DTDs, entity declarations and excessive XML depth or item counts are refused.
 
 Track `Volume` and legacy `Gain` are decibels. If both occur, `Volume` is used
 and the omitted additional control is reported. Region `ClipGain` takes

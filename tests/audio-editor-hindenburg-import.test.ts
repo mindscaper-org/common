@@ -138,9 +138,9 @@ test('source and session controls, track processing and unsupported track kinds 
 	}
 });
 
-test('NHSX refuses broken references, duplicate IDs, invalid structure, clocks and controls', () => {
+test('NHSX refuses empty references, duplicate IDs, invalid structure, clocks and controls', () => {
 	for (const [before, after] of [
-		['Ref="1"', 'Ref="missing"'], ['<Tracks>', '<AudioPool/><Tracks>'],
+		['Ref="1"', 'Ref=""'], ['<Tracks>', '<AudioPool/><Tracks>'],
 		['Samplerate="48000"', 'Samplerate="0"'], ['Start="00.500"', 'Start="1:2:3:4"'],
 		['Start="00.500"', 'Start="00:60.000"'], ['Offset="00.250"', 'Offset="-1"'],
 		['Length="00.500"', 'Length="0"'], ['Length="00.500"', 'Length="NaN"'],

@@ -447,20 +447,24 @@ Scape save/reopen preserves these inert records and exact bytes. Unsupported
 looping, routing, video and warp detail remain reported.
 
 Ardour `.ardour` snapshots and SoundCraft `.scraft` JSON sessions use the shared
-timeline import staging and activation boundary. Readers select active audio
+timeline import staging and activation boundary. Readers select active
 playlists and retain exact cut placement and source offsets, static controls,
-and fade lengths. Ardour sample and superclock values are converted to rational
-seconds; beat-domain audio regions are refused before staging. Separate stereo source
-files become parallel hard-panned tracks with a conversion report. Mono regions
-retain their selected physical channel in an interleaved file. Mono and stereo
-regions can share the file through separate source views. Overlapping
-Ardour layers remain additive cuts with a reported layering omission. SoundCraft
-v0/v1 sessions retain sample-domain timing and their sequence frame rate.
+and fade lengths. A missing selected playlist leaves its track empty with the
+imported mixer settings and an import warning. Ardour sample and superclock
+values are converted to rational seconds. Beat-domain audio regions require
+tempo-map conversion. Separate stereo source files become parallel hard-panned
+tracks with a conversion report. Mono regions preserve the selected physical
+channel in an interleaved file. Mono and stereo regions can share the file
+through separate source views. Overlapping Ardour layers remain additive cuts with a
+reported layering omission. SoundCraft v0/v1 sessions retain sample-domain
+timing and their sequence frame rate.
 `.scraftz` ZIP bundles admit bounded, unique relative members and one root
 session before inflating anything, verify requested members, and read audio one
 source at a time. Desktop lookup uses existing owner-scoped session and folder
 grants; project paths never authorize arbitrary filesystem reads. Missing media
-retains offline cuts. Absolute Ardour source origins take precedence over derived
+retains offline cuts. SoundCraft clips sharing an absent source record retain
+their timing on one offline source that the editor can replace explicitly.
+Absolute Ardour source origins take precedence over derived
 internal paths for linked recordings, using those same media grants and fallback rules.
 Ardour source gains restore the original levels of normalized archive FLAC audio;
 independent stereo channel gains use parallel hard-panned tracks through the shared strip.

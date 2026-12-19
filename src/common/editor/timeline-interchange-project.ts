@@ -92,10 +92,15 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 				startTimecode: startTimecode ?? null, pixelAspectRatio: pixelAspectRatio ?? null,
 				...(pixelAspectRatio && width && height ? { codedWidth: width, codedHeight: height } : {}),
 			};
-			source.opaqueExtensions = { 'soundscaper.interchange': { format: document.format, mediaId: item.id, path: item.path, ...(item.channelIndices ? { channelIndices: item.channelIndices } : {}), offline: true } };
-			addDeliveryReportItem(draft, { code: `${document.format}.media-missing`, disposition: 'missing', severity: 'error',
-				scope: { kind: 'source', id: sourceId }, data: { mediaId: item.id, path: item.path, placeholderGeometry: item.kind === 'video' },
-				message: 'Referenced media is unavailable. The edit and an offline source reference are retained; source extent and placeholder geometry describe the imported edit rather than a media probe.' });
+			const missingRecord = item.missingSourceRecord ? { missingSourceRecord: true } : {};
+			source.opaqueExtensions = { 'soundscaper.interchange': { format: document.format, mediaId: item.id, path: item.path,
+				...(item.channelIndices ? { channelIndices: item.channelIndices } : {}), ...missingRecord, offline: true } };
+			addDeliveryReportItem(draft, { code: `${document.format}.media-missing`, disposition: 'missing', severity: item.missingSourceRecord ? 'warning' : 'error',
+				scope: { kind: 'source', id: sourceId },
+				data: { mediaId: item.id, path: item.path, placeholderGeometry: item.kind === 'video' || item.missingSourceRecord === true, ...missingRecord },
+				message: item.missingSourceRecord
+					? 'The session refers to a missing source record. Its clips retain their timing and can be assigned a source in the editor.'
+					: 'Referenced media is unavailable. The edit and an offline source reference are retained; source extent and placeholder geometry describe the imported edit rather than a media probe.' });
 		} else bindings.push({ mediaId: item.id, sourceId });
 		sources.push(source); sourceByMediaId.set(item.id, source);
 	}

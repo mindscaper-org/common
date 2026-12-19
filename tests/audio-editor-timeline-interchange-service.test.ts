@@ -12,6 +12,9 @@ import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE } from '../src/framescaper/editor-p
 import { registerDesktopReadCapability } from '../src/common/editor/desktop-read-capability-registry.ts';
 import { EDITOR_PROJECT_TASK_SCOPE } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { hindenburgSession } from './helpers/hindenburg-import-fixture.ts';
+import { soundcraftSession } from './helpers/native-daw-import-fixtures.ts';
+import { proToolsFixture } from './helpers/protools-import-fixture.ts';
 
 function timeline(storageKey = 'voice.wav'): File {
 	const { text } = createOtioExport({ sequenceRate: { num: 25, den: 1 }, project: {
@@ -110,6 +113,69 @@ test('duplicate companion filenames retain an offline reference instead of choos
 	const fixture = createFixture({ createStableId: uniqueIds() });
 	const result = await createNativeProjectService(fixture.runtime).openInterchange(timeline(), { mediaFiles: [companion(), companion()] });
 	assert.ok(result); assert.ok(result.report.items.some(item => item.disposition === 'missing'));
+});
+
+const incompleteSessions = {
+	hindenburg: {
+		makeFile: () => new File([hindenburgSession().replace('</Track>', [
+			'<Region Ref="9" Name="First missing cut" Start="2" Offset="1.25" Length="0.5"/>',
+			'<Region Ref="9" Name="Second missing cut" Start="3" Offset="2" Length="0.25"/></Track>',
+		].join(''))], 'incomplete.nhsx'),
+		placeholderName: 'Missing Hindenburg source 9',
+		expected: [[96_000, 60_000, 24_000], [144_000, 96_000, 12_000]],
+		declaredCompanion: true,
+	},
+	soundcraft: {
+		makeFile: () => {
+			const session = soundcraftSession();
+			const clips = session.tracks[0]!.playlists[1]!.clips;
+			const clip = clips[0]!;
+			clips.push(
+				{ ...clip, id: 41, name: 'First missing cut', start: 96_000, content: { Audio: { source: 9, offset: 60_000 } } },
+				{ ...clip, id: 42, name: 'Second missing cut', start: 144_000, length: 12_000, content: { Audio: { source: 9, offset: 96_000 } } },
+			);
+			return new File([JSON.stringify(session)], 'incomplete.scraft');
+		},
+		placeholderName: 'Missing SoundCraft source 9',
+		expected: [[96_000, 60_000, 24_000], [144_000, 96_000, 12_000]],
+		declaredCompanion: true,
+	},
+	protools: {
+		makeFile: () => new File([Uint8Array.from(proToolsFixture({ sourceIndex: 9 }))], 'incomplete.ptx'),
+		placeholderName: 'Missing Pro Tools source 9',
+		expected: [[24_000, 12_000, 24_000]],
+		declaredCompanion: false,
+	},
+};
+
+for (const [format, setup] of Object.entries(incompleteSessions)) test(`${format} keeps cuts with missing source records offline without matching their labels`, async () => {
+	const input = setup.makeFile(), readId = 'c'.repeat(64);
+	registerDesktopReadCapability(input, readId);
+	const fixture = createFixture({ createStableId: uniqueIds() });
+	fixture.runtime.fileService.resolveSesxMedia = async () => assert.fail('A missing source record cannot identify a file to look up.');
+	fixture.runtime.fileService.withReadDescriptors = async () => assert.fail('A missing source record cannot authorize a read.');
+	const released: string[] = [];
+	fixture.runtime.fileService.releaseSesxSession = async id => { released.push(id); return true; };
+	const result = await createNativeProjectService(fixture.runtime).openInterchange(input, {
+		mediaFiles: [companion(setup.placeholderName), companion()],
+	});
+	assert.ok(result);
+	assert.deepEqual(result.companionFiles.map(file => file.name), setup.declaredCompanion ? ['voice.wav'] : []);
+	assert.deepEqual(released, [readId]);
+	assert.doesNotThrow(() => validateCurrentAudioEditorProject(result.project));
+	const offline = result.project.sources.find(source => source.name === setup.placeholderName);
+	assert.ok(offline?.kind === 'audio');
+	assert.equal(offline.frameCount, setup.declaredCompanion ? 108_000 : 36_000);
+	const offlineClips = result.project.clips.filter(clip => clip.sourceId === offline.id);
+	assert.deepEqual(offlineClips.map(clip => {
+		assert.ok('timelineStartFrame' in clip && 'sourceStartFrame' in clip && 'durationFrames' in clip);
+		return [clip.timelineStartFrame, clip.sourceStartFrame, clip.durationFrames];
+	}), setup.expected);
+	assert.equal(result.project.clips.length, setup.expected.length + (setup.declaredCompanion ? 1 : 0));
+	const warnings = result.report.items.filter(item => item.code === `${format}.media-missing`);
+	assert.equal(warnings.length, 1);
+	assert.equal(warnings[0]?.severity, 'warning');
+	assert.equal(warnings[0]?.data.missingSourceRecord, true);
 });
 
 test('an exact interchange media companion takes precedence over a legacy alias', async () => {

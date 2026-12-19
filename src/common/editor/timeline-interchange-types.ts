@@ -75,6 +75,8 @@ export interface TimelineInterchangeMedia {
 	readonly channelCount?: number;
 	readonly startTimecode?: VideoSourceStartTimecode;
 	readonly blob?: Blob;
+	/** The edit references a missing source record, so there is no authored locator to resolve. */
+	readonly missingSourceRecord?: true;
 	/** Original filenames retained when the interchange URL is a managed key. */
 	readonly aliases?: readonly string[];
 	/** Zero-based source channels materialized into a derived PCM source. */

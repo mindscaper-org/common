@@ -93,12 +93,21 @@ test('SoundCraft accepts a signed drop-frame timecode origin without moving audi
 	assert.equal(result.project.clips[0]?.timelineStartFrame, 24000);
 });
 
-test('SoundCraft rejects unknown versions, unsafe samples, duplicate sources and invalid active playlists', () => {
+test('SoundCraft retains an empty track when its selected playlist is missing', () => {
+	const session = soundcraftSession();
+	session.tracks.push({ ...session.tracks[0]!, id: 21, name: 'Unavailable take', active_playlist: 9 });
+	const result = project('voice.scraft', JSON.stringify(session));
+	assert.deepEqual(result.project.tracks.map(track => [track.name, track.clipIds?.length]), [['Dialogue', 1], ['Unavailable take', 0]]);
+	assert.ok(Math.abs(Number(result.project.tracks[1]!.gain) - 10 ** (-6 / 20)) < 1e-6);
+	assert.ok(result.plan.report.items.some(item => item.code === 'soundcraft.active-playlist-unavailable' && item.data.trackId === '21'));
+});
+
+test('SoundCraft rejects unknown versions, unsafe samples, duplicate sources and malformed playlist indices', () => {
 	const read = (value: unknown) => parseTimelineInterchange('voice.scraft', JSON.stringify(value));
 	const session = soundcraftSession();
 	assert.throws(() => read({ ...session, format_version: 2 }), /version/iu);
 	assert.throws(() => read({ ...session, sources: [...session.sources, ...session.sources] }), /duplicate/iu);
-	session.tracks[0]!.active_playlist = 9;
+	session.tracks[0]!.active_playlist = -1;
 	assert.throws(() => read(session), /playlist/iu);
 	session.tracks[0]!.active_playlist = 1;
 	session.tracks[0]!.playlists[1]!.clips[0]!.start = Number.MAX_SAFE_INTEGER + 1;
@@ -130,8 +139,19 @@ test('Ardour interleaved stereo references share a single source and clip', () =
 	assert.equal(result.project.sources.length, 1);
 });
 
-test('Ardour missing playlist IDs and malformed superclock durations are refused', () => {
-	assert.throws(() => project('voice.ardour', ardourSession().replace('audio-playlist="30"', 'audio-playlist="999"')), /playlist/iu);
+for (const kind of ['audio', 'midi'] as const) test(`Ardour retains an empty ${kind} track when its selected playlist is missing`, () => {
+	const xml = ardourSession().replace('</Routes>',
+		`<Route id="21" name="Unavailable take" default-type="${kind}" ${kind}-playlist="999">
+		<Processor type="amp"><Controllable name="gaincontrol" value="0.25"/></Processor></Route></Routes>`);
+	const result = project('voice.ardour', xml);
+	assert.deepEqual(result.project.tracks.map(track => [track.name, track.clipIds?.length]), [['Dialogue', 1], ['Unavailable take', 0]]);
+	assert.equal(result.document.tracks[1]?.midi === true, kind === 'midi');
+	assert.equal(result.project.tracks[1]?.gain, 0.25);
+	assert.ok(result.plan.report.items.some(item => item.code === `ardour.${kind}-playlist-unavailable` && item.data.playlistId === '999'));
+	assert.ok(result.plan.report.items.some(item => item.code === 'ardour.alternate-playlists-omitted'));
+});
+
+test('Ardour malformed superclock durations are refused', () => {
 	assert.throws(() => project('voice.ardour', ardourSession(true).replace('a141120000@a141120000', 'a141120000@broken')), /time/iu);
 });
 
@@ -150,8 +170,10 @@ test('legacy Ardour diskstream playlists use IO identity and sample trims', () =
 	assert.equal(result.project.tracks[0]!.solo, true);
 });
 
-test('Ardour channel remapping is refused before decoding can play the wrong channel', () => {
-	assert.throws(() => project('voice.ardour', ardourSession().replace('channel="0"', 'channel="1"')), /channel/iu);
+test('Ardour keeps a mono region’s physical channel and validates its declared width', () => {
+	const selected = ardourSession().replace('channel="0"', 'channel="1"');
+	assert.deepEqual(project('voice.ardour', selected).document.media[0]?.channelIndices, [1]);
+	assert.throws(() => project('voice.ardour', selected.replace('channels="1"', 'channels="2"')), /channel/iu);
 });
 
 test('legacy Ardour empty diskstream playlists remain empty tracks', () => {
