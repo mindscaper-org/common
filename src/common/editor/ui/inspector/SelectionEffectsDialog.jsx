@@ -13,6 +13,7 @@ import {
 } from '../../effects.js';
 import { AUDIO_EDITOR_SAMPLE_RATE, findTrack } from '../../project.js';
 import { resolveSelectionRange } from '../../selection-range.ts';
+import { sequenceTrackMembers } from '../../sequence-track-members.ts';
 import AudioEditorDialogShell from '../AudioEditorDialogShell.tsx';
 import { createMusicalDurationTimeCodeMap } from '../time-code-musical-map.ts';
 import { audacityEffectDialogWidth, isAudacityNyquistPort } from '../audacity-port-layouts.ts';
@@ -159,9 +160,16 @@ export function SelectionEffectsDialog({ isOpen, controller, snapshot, copy, fil
 	const selectionControlTracks = (project?.tracks || []).filter((track) => (
 		track.type === 'audio' && !explicitEffectTargetTrackIds.has(track.id)
 	));
+	const needsDefaultControl = selectionDefinition?.requiresControlTrack && !controlTrackId && effectTargetTrack;
+	const controlSequence = needsDefaultControl
+		? sequenceTrackMembers(project, effectTargetTrack?.id) : null;
+	const implicitControlTracks = needsDefaultControl ? selectionControlTracks.filter((track) => (
+		track.clipIds?.length && (!controlSequence || controlSequence.has(track.id))
+	)) : [];
+	const defaultControlTrackId = implicitControlTracks.length === 1 ? implicitControlTracks[0].id : '';
 	const eligibleControlTrackId = selectionControlTracks.some((track) => track.id === controlTrackId)
 		? controlTrackId
-		: '';
+		: defaultControlTrackId;
 	const autoIdle = useEffectAutoIdleOption(controller, effectPluginKey({ type: selectionType }), safeEffectLabel(selectionType, copy), run, audioEffectTypes().includes(selectionType));
 	const effectPresets = (snapshot.effects?.presets || []).filter((preset) => preset.effectType === selectionType);
 	const applyPreset = (id = selectedPresetId) => run(() => (

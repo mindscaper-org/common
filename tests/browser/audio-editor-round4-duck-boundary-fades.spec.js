@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { createWavFixture, expect, test } from './audio-editor-test-fixtures.js';
-import { bootEditor, chooseDropdown, chooseNestedCommandAction, clipByName,
+import { bootEditor, chooseNestedCommandAction, clipByName,
 	disableNativeSavePicker, importFiles } from './audio-editor-test-helpers.js';
 import { exportSamples } from './helpers/round2-audio-export.js';
 
-test('Auto Duck keeps attenuation while voice spans both selection boundaries', async ({ page }) => {
+test('Auto Duck uses the only independent control and keeps attenuation through both boundaries', async ({ page }) => {
 	await disableNativeSavePicker(page);
 	const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
 	const files = ['music', 'voice'].map((name, index) => createWavFixture({
@@ -18,7 +18,11 @@ test('Auto Duck keeps attenuation while voice spans both selection boundaries', 
 	await clipByName(editor, 'music.wav').locator('.clip-header').click();
 	await chooseNestedCommandAction(page, editor, 'Effect', ['Volume and compression', 'Auto Duck']);
 	const effect = page.getByRole('dialog', { name: 'Apply effect', exact: true });
-	await chooseDropdown(page, effect.getByRole('group', { name: 'Control track', exact: true }), 'voice');
+	const control = effect.getByRole('group', { name: 'Control track', exact: true });
+	await expect(control.getByRole('button', { name: 'Control track: voice', exact: true })).toBeVisible();
+	await effect.getByRole('button', { name: 'Preview', exact: true }).click();
+	await expect(effect.getByRole('button', { name: 'Stop preview', exact: true })).toBeVisible();
+	await effect.getByRole('button', { name: 'Stop preview', exact: true }).click();
 	await effect.getByRole('button', { name: 'Apply to selection', exact: true }).click();
 	await expect(effect).toBeHidden({ timeout: 20_000 });
 	const samples = await exportSamples(page, editor);
