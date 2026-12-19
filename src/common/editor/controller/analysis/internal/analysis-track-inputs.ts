@@ -13,6 +13,16 @@ export interface AnalysisSourceInventory {
 	readonly clips: readonly Readonly<{ sourceId: string; kind?: unknown }>[];
 }
 
+/** Preserve clip racks and graph latency while bounding their media preparation. */
+export function projectAnalysisMasterRangeInputs(project: AnalysisRenderProject, endFrame: number):
+	Readonly<{ inventory: AnalysisSourceInventory; cacheClipIds: readonly string[] }> | null {
+	if (!project.sources || !project.clips || !project.sampleRate || !project.clips.every(hasSourceReference)) return null;
+	const clipIds = analysisClipIdsBeforeEnd(project, endFrame);
+	if (clipIds.size === project.clips.length) return null;
+	const clips = project.clips.filter(clip => clipIds.has(clip.id));
+	return { inventory: { sources: project.sources, clips }, cacheClipIds: clips.map(clip => clip.id) };
+}
+
 /** Use the same input inventory for admission, time-pitch preparation and scheduling. */
 export function projectAnalysisTrackInputs<Project extends AnalysisRenderProject>(
 	project: Project,
@@ -24,15 +34,23 @@ export function projectAnalysisTrackInputs<Project extends AnalysisRenderProject
 	if (tracks.some(track => !track.clipIds)) return null;
 	const candidates = new Set(tracks.flatMap(track => track.clipIds ?? []));
 	const relevant = project.clips.filter(clip => clip.id !== undefined && candidates.has(clip.id));
-	// Retain the full prefix because the engine can extend pre-roll for effect history.
-	// Inputs starting at the exclusive end never reach this offline mix.
-	const runtime = resolveRuntimeProjectProjection({ ...project, clips: relevant });
-	const clipIds = new Set(runtime.clips.filter(clip => clip.timelineStartFrame < endFrame).map(clip => clip.id));
+	const clipIds = analysisClipIdsBeforeEnd({ ...project, clips: relevant }, endFrame);
 	const clips = relevant.filter(clip => clipIds.has(clip.id));
-	if (!clips.every((clip): clip is AnalysisRenderClip & { readonly sourceId: string } => typeof clip.sourceId === 'string')) return null;
+	if (!clips.every(hasSourceReference)) return null;
 	return {
 		inventory: { sources: project.sources, clips },
 		project: { ...project, clips, tracks: project.tracks.map(track => track.clipIds
 			? { ...track, clipIds: track.clipIds.filter(id => clipIds.has(id)) } : track) },
 	};
+}
+
+function hasSourceReference(clip: AnalysisRenderClip): clip is AnalysisRenderClip & { readonly id: string; readonly sourceId: string } {
+	return typeof clip.id === 'string' && typeof clip.sourceId === 'string';
+}
+
+function analysisClipIdsBeforeEnd(project: AnalysisRenderProject, endFrame: number): ReadonlySet<string | undefined> {
+	// Retain the full prefix because the engine can extend pre-roll for effect history.
+	// Lookahead adds output latency but the scheduler still stops at the exclusive end.
+	const runtime = resolveRuntimeProjectProjection(project);
+	return new Set(runtime.clips.filter(clip => clip.timelineStartFrame < endFrame).map(clip => clip.id));
 }

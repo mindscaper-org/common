@@ -5,7 +5,7 @@ import { createLocalizedError } from '../../../../i18n/presentation-message.ts';
 import type { AnalysisAudioBuffer, AnalysisRange } from '../analysis-service.ts';
 import { projectAnalysisTrackDetectors } from './analysis-track-detectors.ts';
 import { projectTrackFolderMediaStateV12, inheritTrackFolderMediaStateProjectionV12 } from '../../../track-folder-media-runtime.ts';
-import { projectAnalysisTrackInputs, type AnalysisRenderClip, type AnalysisSourceInventory } from './analysis-track-inputs.ts';
+import { projectAnalysisMasterRangeInputs, projectAnalysisTrackInputs, type AnalysisRenderClip, type AnalysisSourceInventory } from './analysis-track-inputs.ts';
 
 /** Group, send and cue strips gate audibility exactly like tracks do. */
 export interface AnalysisRenderMixerStrip {
@@ -39,7 +39,7 @@ export interface AnalysisRenderDependencies<Project extends AnalysisRenderProjec
 	readonly copy: Readonly<{ localSourcesMissing: string; audioTrackRequired: string; analysisScopeInvalid: string }>;
 	readonly renderSnapshot: (
 		project: Project,
-		options: AnalysisRange & { readonly includeTail: false; readonly preRollFrames: number },
+		options: AnalysisRange & { readonly includeTail: false; readonly preRollFrames: number; readonly timePitchClipIds?: readonly string[] },
 		buffers: Buffers,
 		signal: AbortSignal | null,
 	) => Promise<AnalysisAudioBuffer>;
@@ -73,8 +73,10 @@ export function createAnalysisRenderer<Project extends AnalysisRenderProject, Bu
 		signal: AbortSignal | null = null,
 		selectedTrackId: string | null = dependencies.getSelectedTrackId(),
 	): Promise<AnalysisAudioBuffer> => {
-		if (scope === 'master') assertSourcesAvailable();
-		let snapshot = dependencies.cloneProject(dependencies.getProject());
+		const project = dependencies.getProject();
+		const masterInputs = scope === 'master' ? projectAnalysisMasterRangeInputs(project, range.endFrame) : null;
+		if (scope === 'master') assertSourcesAvailable(masterInputs?.inventory);
+		let snapshot = dependencies.cloneProject(project);
 		if (scope === 'track') {
 			const selected = snapshot.tracks.find((track) => track.id === selectedTrackId);
 			if (!selected || selected.type !== 'audio') throw createLocalizedError(Error, dependencies.copy, 'audioTrackRequired');
@@ -97,6 +99,7 @@ export function createAnalysisRenderer<Project extends AnalysisRenderProject, Bu
 		return dependencies.renderSnapshot(snapshot, {
 			startFrame: range.startFrame, endFrame: range.endFrame, includeTail: false,
 			preRollFrames: Math.min(range.startFrame, dependencies.projectSampleRate() * 10),
+			...(masterInputs ? { timePitchClipIds: masterInputs.cacheClipIds } : {}),
 		}, dependencies.sourceBuffers, signal);
 	};
 }

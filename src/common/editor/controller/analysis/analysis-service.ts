@@ -102,6 +102,7 @@ export interface AnalysisDependencies {
 	assertProject(token: EditorProjectToken): void;
 	getProject(): AnalysisProjectIdentity;
 	getSelectedTrackId(): string | null;
+	getSpectrumTrack?(trackId: string): SpectrumTrack | null;
 	getSpectrumTracks?(): readonly SpectrumTrack[];
 	getRange(): AnalysisRange;
 	getActiveSelection(): AnalysisRange | null;
@@ -228,6 +229,8 @@ export function createAudioAnalysisService(dependencies: AnalysisDependencies) {
 			? singleSelectedAudioTrackId(project, dependencies.getActiveSelection()) : null;
 		const scope = requestedScope ?? (selectedTrackId ? 'track' : 'master');
 		const request = captureRequest(project, scope, dependencies.getRange(), selectedTrackId ?? dependencies.getSelectedTrackId());
+		const primaryTrack = type === 'spectrum' && scope === 'track' && request.selectedTrackId
+			? dependencies.getSpectrumTrack?.(request.selectedTrackId) ?? null : null;
 		const tracks = type === 'spectrum' && scope === 'master'
 			? (dependencies.getSpectrumTracks?.() ?? []).map(track => Object.freeze({ ...track })) : [];
 		const projectToken = dependencies.captureProject();
@@ -237,7 +240,7 @@ export function createAudioAnalysisService(dependencies: AnalysisDependencies) {
 			const reportOptions = type === 'spectrum'
 				? { size: normalizeSpectrumSize(options.size ?? dependencies.getSpectrumWindowSize()) }
 				: { threshold: Number(options.threshold ?? AUDIO_CLIPPING_FULL_SCALE_THRESHOLD), minimumConsecutiveSamples: Number(options.minimumConsecutiveSamples ?? 3) };
-			const key = JSON.stringify([analysisDocumentFingerprint(project), request, type, reportOptions, tracks]);
+			const key = JSON.stringify([analysisDocumentFingerprint(project), request, type, reportOptions, primaryTrack, tracks]);
 			if (specializedCache?.key === key) {
 				const cached = specializedCache;
 				complete(task, () => {
@@ -248,7 +251,7 @@ export function createAudioAnalysisService(dependencies: AnalysisDependencies) {
 				return cached.report;
 			}
 			const { visuals, report } = await renderSpecializedAnalysis(
-				{ type, scope, range: request.range, options: reportOptions, tracks, signal: task.signal }, dependencies,
+				{ type, scope, range: request.range, options: reportOptions, primaryTrack, tracks, signal: task.signal }, dependencies,
 				(renderScope, trackId = request.selectedTrackId) => renderChannels({ ...request, scope: renderScope, selectedTrackId: trackId }, task, projectToken),
 				() => assertCurrent(task, projectToken, request),
 			);

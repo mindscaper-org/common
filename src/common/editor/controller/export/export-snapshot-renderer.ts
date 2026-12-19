@@ -22,14 +22,15 @@ export interface ExportSnapshotRendererRuntime {
 	readonly sourceBuffers: RuntimeValue;
 	readonly taskProgress: RuntimeValue;
 	createCacheAwareRenderEngine(): RuntimeValue;
-	prepareCommittedTimePitchCaches(snapshot: RuntimeValue, signal: RuntimeValue): Promise<unknown>;
+	prepareCommittedTimePitchCaches(snapshot: RuntimeValue, signal: RuntimeValue, options?: Readonly<{ clipIds: readonly string[] }>): Promise<unknown>;
 	throwIfAborted(signal: RuntimeValue): void;
 	updateExportProgress(value: RuntimeValue): void;
 }
 
 export interface ExportSnapshotRenderer {
 	observeExportProgress(observer: (value: RuntimeValue) => void): () => void;
-	renderSnapshot(snapshot: RuntimeValue, range: RuntimeValue, sourceMap?: RuntimeValue, signal?: RuntimeValue, chunkSources?: RuntimeValue, prepareTimePitchCaches?: boolean): Promise<RuntimeValue>;
+	renderSnapshot(snapshot: RuntimeValue, range: RuntimeValue, sourceMap?: RuntimeValue, signal?: RuntimeValue,
+		chunkSources?: RuntimeValue, prepareTimePitchCaches?: boolean, timePitchClipIds?: readonly string[]): Promise<RuntimeValue>;
 	withRenderProgress(range: RuntimeValue): RuntimeValue;
 	/** Explicit private-entry capability; custom supplied renderers without it remain sequential. */
 	createOwnedEntryRenderer?(taskProgress: RuntimeValue, reportProgress: (value: number) => void): ExportSnapshotRenderer;
@@ -54,6 +55,7 @@ async function renderSnapshot(
 	signal: RuntimeValue = null,
 	chunkSources: RuntimeValue = null,
 	prepareTimePitchCaches = true,
+	timePitchClipIds?: readonly string[],
 ) {
 	throwIfAborted(signal);
 	if (typeof options.renderSnapshot === 'function') {
@@ -63,7 +65,7 @@ async function renderSnapshot(
 		throwIfAborted(signal);
 		return rendered;
 	}
-	if (prepareTimePitchCaches) await prepareCommittedTimePitchCaches(snapshot, signal);
+	if (prepareTimePitchCaches) await prepareCommittedTimePitchCaches(snapshot, signal, timePitchClipIds ? { clipIds: timePitchClipIds } : undefined);
 	const renderEngine = createCacheAwareRenderEngine();
 	try {
 		if (chunkSources === null) renderEngine.loadProject(snapshot, sourceMap);

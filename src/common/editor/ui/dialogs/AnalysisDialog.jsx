@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@soundscaper/design-system/Button';
 import EditorControlLabel from '../EditorControlLabel.tsx';
 
-import { resolveSelectionRange, singleSelectedAudioTrackId } from '../../selection-range.ts';
+import { resolveSelectionRange } from '../../selection-range.ts';
 import AudioEditorDialogShell from '../AudioEditorDialogShell.tsx';
 import { formatDb, formatLoudness, macroFileName } from '../inspector/inspector-helpers.ts';
 import { formatLocalizedTemplate } from '../localization-template.ts';
@@ -32,11 +32,9 @@ function ReportAnalysisDialog({ mode, requestId = 0, controller, snapshot, copy,
 	const [error, setError] = useState('');
 	const operationRef = useRef(null);
 	const reportSaveRef = useRef(null);
-	const selectedSpectrum = analysisMode === 'spectrum' && (!repeatRequest || repeatRequest.scope === 'track')
-		&& singleSelectedAudioTrackId(project, selection) !== null;
 	const blocked = !snapshot.ready || !project?.clips?.length || snapshot.importing || snapshot.recording
 		|| snapshot.exporting || snapshot.analysisProcessing
-		|| (!selectedSpectrum && project.clips.some(clip => snapshot.missingSourceIds?.includes(clip.sourceId)));
+		|| (analysisMode !== 'spectrum' && project.clips.some(clip => snapshot.missingSourceIds?.includes(clip.sourceId)));
 	const title = copy[MODES[analysisMode] || MODES.levels];
 	const perform = useCallback((operation, toPayload) => {
 		const operationId = Symbol('offline-analysis');

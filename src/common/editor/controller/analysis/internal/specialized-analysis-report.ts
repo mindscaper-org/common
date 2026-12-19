@@ -15,6 +15,7 @@ interface SpecializedRequest {
 	readonly scope: string;
 	readonly range: AnalysisRange;
 	readonly options: Readonly<Record<string, unknown>>;
+	readonly primaryTrack: SpectrumTrack | null;
 	readonly tracks: readonly SpectrumTrack[];
 	readonly signal: AbortSignal;
 }
@@ -41,13 +42,18 @@ export async function renderSpecializedAnalysis(
 		return { report, visuals };
 	};
 	const combined = await createReport(scope, undefined, true);
+	if (request.primaryTrack) return { ...combined, report: identifySpectrumTrack(combined.report, request.primaryTrack) };
 	if (request.tracks.length < 2) return combined;
 	const tracks = [];
 	for (const track of request.tracks) {
 		const { report } = await createReport('track', track.id);
-		tracks.push(Object.freeze({ ...reportRecord(report), trackId: track.id, name: track.name, color: track.color }));
+		tracks.push(identifySpectrumTrack(report, track));
 	}
 	return { ...combined, report: Object.freeze({ ...reportRecord(combined.report), tracks: Object.freeze(tracks) }) };
+}
+
+function identifySpectrumTrack(report: unknown, track: SpectrumTrack) {
+	return Object.freeze({ ...reportRecord(report), trackId: track.id, name: track.name, color: track.color });
 }
 
 function reportRecord(report: unknown): Record<string, unknown> {

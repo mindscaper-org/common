@@ -11,30 +11,32 @@ const RATE = 48_000;
 const HALF_SECOND = RATE / 2;
 
 async function openAnalysisProject(context: TestContext, {
-	missing, withDetector = false, laterOnProgramme = false,
-}: Readonly<{ missing: readonly string[]; withDetector?: boolean; laterOnProgramme?: boolean }>) {
+	missing, withDetector = false, laterOnProgramme = false, stretchOther = missing.includes('other'), withLookahead = false,
+}: Readonly<{ missing: readonly string[]; withDetector?: boolean; laterOnProgramme?: boolean; stretchOther?: boolean; withLookahead?: boolean }>) {
 	const native = createNodeWebAudioEngineFactory(context);
 	const { controller, store } = await controllerSession(context, {
 		engine: native.createEngine(), engineFactory: native.createEngine,
 	});
-	const stretchedOther = missing.includes('other');
 	const inputs = [{ id: 'programme', frequency: 1_000 }, { id: 'other', frequency: 700 },
 		...(withDetector ? [{ id: 'detector', frequency: 400 }] : [])];
 	const sources = inputs.map(({ id }) => ({ id, name: id, storageKey: id,
 		sampleRate: RATE, channelCount: 1, frameCount: RATE }));
 	const base = createSoundscaperProject({ id: 'analysis-offline', sampleRate: RATE, sources,
 		clips: inputs.map(({ id }) => ({ id: `${id}-clip`, sourceId: id,
-			timelineStartFrame: id === 'detector' ? 0 : id === 'other' && laterOnProgramme ? RATE * 2 : HALF_SECOND,
+			timelineStartFrame: id === 'detector' ? 0 : id === 'other' && laterOnProgramme ? RATE : HALF_SECOND,
 			durationFrames: id === 'detector' ? HALF_SECOND : RATE,
-			sourceDurationFrames: id === 'detector' || (id === 'other' && stretchedOther) ? HALF_SECOND : RATE,
-			...(id === 'other' && stretchedOther ? { speedRatio: .5 } : {}),
+			sourceDurationFrames: id === 'detector' || (id === 'other' && stretchOther) ? HALF_SECOND : RATE,
+			...(id === 'other' && stretchOther ? { speedRatio: .5 } : {}),
+			...(id === 'other' && withLookahead ? { effectsActive: true, effects: [createEffect('delay', { params: { time: .4, feedback: .5, mix: .75 } })] } : {}),
 		})),
 		tracks: inputs.filter(({ id }) => id !== 'other' || !laterOnProgramme).map(({ id }) => ({
 			id, name: id, clipIds: id === 'programme' && laterOnProgramme ? ['programme-clip', 'other-clip'] : [`${id}-clip`],
+			...(id === 'programme' ? { color: 'orange' } : {}),
 			...(withDetector && id === 'programme' ? { effectsActive: true, effects: [createEffect('gate', {
 				id: 'gate', params: { threshold: -35, attack: 0, hold: 1, release: .01, rangeDb: -80 },
 			})] } : {}),
 		})),
+		...(withLookahead ? { master: { effectsActive: true, effects: [createEffect('limiter', { params: { ceiling: -24, lookahead: .05, release: .1 } })] } } : {}),
 	});
 	const project = withDetector ? createSoundscaperProject({ ...base,
 		mixer: { ...base.mixer, edges: [...base.mixer.edges, { id: 'key', kind: 'sidechain',
@@ -81,9 +83,45 @@ function assertProgrammeSpectrum(report: unknown) {
 
 test('selected-track spectrum measures programme PCM even when another track has a louder tone', async context => {
 	const controller = await openAnalysisProject(context, { missing: [] });
-	assertProgrammeSpectrum(await controller.actions.analysis.plotSpectrum('track'));
+	const selected = await controller.actions.analysis.plotSpectrum('track');
+	assertProgrammeSpectrum(selected);
+	assert.ok(selected && typeof selected === 'object' && 'trackId' in selected && 'name' in selected && 'color' in selected);
+	assert.deepEqual([selected.trackId, selected.name, selected.color], ['programme', 'programme', 'orange']);
 	const { frequency } = spectrumPeak(await controller.actions.analysis.plotSpectrum('master'));
 	assert.ok(Math.abs(frequency - 700) < 25);
+});
+
+test('master spectrum preserves lookahead at the exclusive boundary even when later effect media is unavailable', async context => {
+	let expected: unknown;
+	await context.test('all media available', async child => {
+		const online = await openAnalysisProject(child, { missing: [], laterOnProgramme: true, withLookahead: true });
+		expected = await online.actions.analysis.plotSpectrum('master');
+		const { frequency, db } = spectrumPeak(expected);
+		assert.ok(Math.abs(frequency - 1_000) < 25);
+		assert.ok(db < -23, 'the master limiter must participate in the scoped render');
+	});
+	await context.test('later source missing', async child => {
+		const missing = await openAnalysisProject(child, {
+			missing: ['other'], laterOnProgramme: true, stretchOther: false, withLookahead: true,
+		});
+		const report = await missing.actions.analysis.plotSpectrum('master');
+		assert.ok(report, 'a clip at the exclusive end does not enter the delayed graph');
+		assert.deepEqual(report, expected);
+		missing.actions.timeline.setExactSelection(HALF_SECOND, RATE + 1, { trackIds: [] });
+		assert.equal(await missing.actions.analysis.plotSpectrum('master'), null);
+		assert.match(JSON.stringify(missing.getSnapshot().status), /localSourcesMissing/u);
+	});
+});
+
+test('master spectrum skips preparation for an unavailable stretch clip at the exclusive boundary', async context => {
+	const controller = await openAnalysisProject(context, { missing: ['other'], laterOnProgramme: true });
+	controller.actions.timeline.setExactSelection(HALF_SECOND, RATE, { trackIds: [] });
+	const report = await controller.actions.analysis.plotSpectrum();
+	assertProgrammeSpectrum(report);
+	assert.partialDeepStrictEqual(report, { scope: 'master' });
+	controller.actions.timeline.setExactSelection(0, 0, { trackIds: [] });
+	assert.equal(await controller.actions.analysis.plotSpectrum('master'), null);
+	assert.match(JSON.stringify(controller.getSnapshot().status), /localSourcesMissing/u);
 });
 
 test('selected-track spectrum ignores unrelated missing PCM, while the full mix still requires it', async context => {

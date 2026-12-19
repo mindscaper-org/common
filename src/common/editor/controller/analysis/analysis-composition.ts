@@ -34,6 +34,7 @@ type AnalysisTrack = AnalysisRenderProject['tracks'][number] & {
 	readonly color?: string;
 	readonly clipIds?: readonly string[];
 };
+const describeSpectrumTrack = (track: AnalysisTrack) => ({ id: track.id, name: track.name ?? track.id, color: track.color ?? 'blue' });
 export type AnalysisCompositionState = AnalysisState & {
 	selectedTrackId: string | null;
 	selectedClipId?: string | null;
@@ -116,12 +117,16 @@ export function createAnalysisComposition<Project extends AnalysisProject, Buffe
 		captureDocumentGeneration: dependencies.getImmutableProjectGeneration
 			? () => dependencies.getImmutableProjectGeneration?.() ?? null : undefined,
 		getSelectedTrackId: () => state.selectedTrackId,
+		getSpectrumTrack: trackId => {
+			const track = requireProject().tracks.find(track => track.type === 'audio' && track.id === trackId);
+			return track ? describeSpectrumTrack(track) : null;
+		},
 		getSpectrumTracks: () => {
 			const project = requireProject();
 			const selected = new Set(resolveSelectionRange(project, { selectedClipId: state.selectedClipId ?? null })?.trackIds ?? []);
 			const tracks: readonly AnalysisTrack[] = project.tracks;
 			return tracks.filter(track => track.type === 'audio' && track.clipIds?.length && selected.has(track.id))
-				.map(track => ({ id: track.id, name: track.name ?? track.id, color: track.color ?? 'blue' }));
+				.map(describeSpectrumTrack);
 		},
 		getRange: () => {
 			const selection = currentSelection();
