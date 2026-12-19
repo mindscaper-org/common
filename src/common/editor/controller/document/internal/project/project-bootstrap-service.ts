@@ -23,6 +23,7 @@ import { macroScriptLibrarySchemaIsAhead } from '../../../../macro-script-librar
 import type { OwnedStateWriteScope } from '../../../shared/owned-state.ts';
 import type { ControllerRecordingState } from '../../../recording/recording-state.ts';
 import type { ControllerTransportState } from '../../../transport/transport-state.ts';
+import type { RecordingInputAccessOptions } from '../../../../recording-input-options.ts';
 import { normalizeRecordingLeadInSeconds } from '../../../recording/recording-model.ts';
 import { openStartupProject } from './project-startup-recovery.ts';
 import { projectOpenMissingSourceOptions } from './project-open-missing-source-options.ts';
@@ -100,7 +101,7 @@ export interface ProjectBootstrapServiceRuntime<
 	readonly mediaDevices?: ProjectBootstrapMediaDevices | null;
 	readonly automaticAudioDeviceEnumeration?: boolean;
 	readonly desktopAudio?: boolean;
-	readonly requestInputAccess?: () => PromiseLike<unknown> | unknown;
+	readonly requestInputAccess?: (options?: RecordingInputAccessOptions) => PromiseLike<unknown> | unknown;
 	readonly effectMacroDefaults?: boolean;
 	readonly persistEffectMacroLibrary?: (key: string, value: EffectMacroLibraryState) => Promise<unknown>;
 	readonly productSettingKey: (key: string) => string;
@@ -324,7 +325,7 @@ export function createProjectBootstrapService<
 			// not wait for the browser's device service to answer.
 			void guard(Promise.resolve()).then(async () => {
 				await runtime.refreshAudioDevices({ probe: false });
-				if (runtime.desktopAudio && runtime.recordingState.audioHost === 'electron') await runtime.requestInputAccess?.();
+				if (runtime.desktopAudio && runtime.recordingState.audioHost === 'electron') await runtime.requestInputAccess?.({ automatic: true });
 			})
 				.catch((error: unknown) => {
 					if (!runtime.isDisposedError(error) && !runtime.isDisposed()) runtime.handleError(error);

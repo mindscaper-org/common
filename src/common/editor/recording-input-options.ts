@@ -5,6 +5,11 @@ export type RecordingMediaDevices = Partial<Pick<MediaDevices,
 	'getUserMedia' | 'getDisplayMedia' | 'enumerateDevices' | 'addEventListener' | 'removeEventListener'
 >>;
 
+export interface RecordingInputAccessOptions {
+	/** Probe microphones only when the current host and input selection can use one. */
+	readonly automatic?: boolean;
+}
+
 export interface HardwareRecordingInputOptions {
 	readonly deviceId?: string | null;
 	readonly channelCount?: number;

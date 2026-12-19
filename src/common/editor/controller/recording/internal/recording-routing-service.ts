@@ -12,6 +12,7 @@ import { createRecordingRateSetting } from './recording-rate-setting.ts';
 import { recordingTrackRoute } from '../../../recording-routing.js';
 import { preferredRecordingRoutes } from './preferred-recording-routes.ts';
 import { supportsDisplayAudioCapture } from '../../../recording-display-input.ts';
+import type { RecordingInputAccessOptions } from '../../../recording-input-options.ts';
 import { raceAbortableRead } from '../../../../foundation/abort-race.ts';
 
 export type {
@@ -79,7 +80,9 @@ export function createRecordingRoutingService<
 			.then(() => state.recordingRouting);
 	}
 
-	async function requestInputAccess() {
+	async function requestInputAccess({ automatic = false }: RecordingInputAccessOptions = {}) {
+		if (automatic && (!mediaDevices?.getUserMedia || state.preferredInputDeviceId === RECORDING_DISPLAY_SOURCE_KEY
+			|| (state.audioHost !== 'browser' && state.audioHost !== 'electron'))) return state.recordingDevices;
 		if (!mediaDevices?.getUserMedia) throw new Error('Hardware audio recording is not supported in this browser.');
 		const sampleRate = recordingInputSampleRate();
 		const opened: string[] = [];

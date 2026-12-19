@@ -212,7 +212,7 @@ function ActionBarAudioDevicesButton({ copy, snapshot, controller, run, displayA
 		if (!framescaper && ['browser', 'electron'].includes(devices?.host ?? 'browser')
 			&& devices?.microphoneInputSupported && !devices.inputAccess && devices.preferredInputDeviceId !== 'display'
 			&& typeof controller.actions.recording.requestInputAccess === 'function') {
-			run(() => controller.actions.recording.requestInputAccess());
+			run(() => controller.actions.recording.requestInputAccess({ automatic: true }));
 		}
 		const rect = triggerRef.current?.getBoundingClientRect();
 		if (!rect) return;

@@ -5,6 +5,7 @@ import { nativeAudioDeviceId, type NativeAudioDeviceDefaults, type NativeAudioIn
 import { automaticAsioDefaults, isNativeAudioStreamingBackend, nativeAudioInputChannelDemand, routeRequests, sameRoute, selectedDevice, unavailableNativeAudioRoutes } from './soundscaper-native-audio-route.ts';
 import type { NativeAudioAvailability, NativeAudioSessionOpenRequestV1, SoundscaperNativeServicesBridge } from './soundscaper-native-services-bridge.ts';
 import type { MicrophoneMeterInputReplacement } from '../controller/recording/microphone-meter-service.ts';
+import type { RecordingInputAccessOptions } from '../recording-input-options.ts';
 import { normalizeRecordingSampleRate } from '../controller/recording/recording-model.ts';
 import { guardSoundscaperNativeAudioOutput, selectSoundscaperBrowserAudioOutput } from '../soundscaper-native-audio-renderer.ts';
 import { guardSoundscaperDefaultRecordingInput, registerSoundscaperNativeRecordingInput, type NativeRecordingInputRequest } from '../soundscaper-native-audio-capture.ts';
@@ -26,7 +27,7 @@ export interface SoundscaperAudioHostController {
 	readonly actions: Readonly<{ audioDevices: Readonly<{
 		setHostInventory(host: string, inventory: NativeAudioInventoryReport | null, defaults?: NativeAudioDeviceDefaults): Promise<unknown>;
 		setRecordingSampleRate(sampleRate: number): Promise<unknown>;
-		requestAccess(): Promise<unknown>;
+		requestAccess(options?: RecordingInputAccessOptions): Promise<unknown>;
 	}>; recording?: Readonly<{ prepareInputReplacement?(): MicrophoneMeterInputReplacement }> }>;
 }
 
@@ -428,7 +429,8 @@ export function createSoundscaperAudioHostRuntime(options: Readonly<{
 				const context = await audioHostOperation('rate-mismatch', () => options.engine.getAudioContext({ resume: false, sampleRate: null }));
 				selectSoundscaperBrowserAudioOutput(context);
 			}
-			if (previousHost !== 'electron' || !preferences().inputAccess) await audioHostOperation('startup', () => controller.actions.audioDevices.requestAccess());
+			if (previousHost !== 'electron' || !preferences().inputAccess) await audioHostOperation('startup', () => (
+				controller.actions.audioDevices.requestAccess({ automatic: true })));
 			assertActive();
 			connectedKey = preferenceKey();
 			return;
