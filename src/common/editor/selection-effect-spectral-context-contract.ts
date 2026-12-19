@@ -1,5 +1,9 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+export function isFullSpectrumSelection(range: Readonly<{ minimumFrequency: number; maximumFrequency: number }>, sampleRate: number): boolean {
+	return range.minimumFrequency === 0 && range.maximumFrequency === sampleRate / 2;
+}
+
 /** Additional peak retained by the shared spectral replacement compositor. */
 export function selectionEffectSpectralScratchBytes(
 	frames: number,

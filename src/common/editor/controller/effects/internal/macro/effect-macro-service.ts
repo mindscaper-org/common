@@ -219,7 +219,7 @@ export function createEffectMacroService<Buffer = MacroRenderBuffer>(runtime: Ef
 		const sampleRate = targets[0]?.sourceSampleRate ?? runtime.projectSampleRate();
 		const plans = targets.map((target) => {
 			const effects = nativeControl.effects.map((effect) => materializeStep(effect, target.sourceTrackId ?? target.track.id));
-			const spectral = macroSpectralContext(project.selection?.frequencyRange, target, effects,
+			const spectral = macroSpectralContext(project.selection?.frequencyRange, target, effects, sampleRate,
 				() => createLocalizedError(Error, runtime.copy, 'spectralEffectLengthChanging'));
 			const preRollFrames = macroRackHistoryFrames(effects, sampleRate, target.startFrame);
 			const outputFrames = chainOutputFrames(effects, target.durationFrames);

@@ -2,6 +2,7 @@
 
 import { createLocalizedError } from '../../../i18n/presentation-message.ts'; import { hasCoreEditingProjectAuthority } from '../../project-schema-version.ts';
 import { audioSelectionEffectAppliesToAllAudio } from '../../effects.js';
+import { isFullSpectrumSelection } from '../../selection-effect-spectral-context-contract.ts';
 
 export interface EffectSelectionFrequencyRange {
 	readonly minimumFrequency: number;
@@ -293,7 +294,7 @@ export function createEffectSelectionService(runtime: EffectSelectionServiceRunt
 		if (!frequencyRange || runtime.state.audacityEffectType === 'eq') return null;
 		if (definition.fullSpectrumOnly) {
 			// Timeline renders use the project rate even when the source rates differ.
-			if (frequencyRange.minimumFrequency === 0 && frequencyRange.maximumFrequency === runtime.projectSampleRate() / 2) return null;
+			if (isFullSpectrumSelection(frequencyRange, runtime.projectSampleRate())) return null;
 			throw createLocalizedError(Error, runtime.copy, runtime.state.audacityEffectType === 'match-eq'
 				? 'effectMatchEqFullSpectrumRequired' : 'effectPhaseCorrectionFullSpectrumRequired');
 		}

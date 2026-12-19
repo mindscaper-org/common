@@ -18,7 +18,7 @@ import { isRealtimeEffectMacroStepType } from '../../../../effect-macro-steps.ts
 import { runOfflineSelectionSegment, type RunOfflineSelectionChain } from './offline-selection-chain.ts';
 import { createMacroNeighbourPcmCache, type MacroNeighbourPcmCache } from './macro-neighbour-pcm-cache.ts';
 import { independentTrackEffectParams } from '../independent-track-effect-params.ts';
-import { composeMacroSpectralResult, type MacroSpectralSelection } from './macro-spectral-context.ts';
+import { composeMacroSpectralResult, macroStepUsesSpectralSelection, type MacroSpectralSelection } from './macro-spectral-context.ts';
 import { macroRackHistoryFrames, prependMacroRackHistory } from './macro-rack-history.ts';
 
 const selectionEffectDefinitions = AUDIO_SELECTION_EFFECT_DEFINITIONS as unknown as
@@ -145,7 +145,7 @@ export function createEffectMacroChainRunner<Buffer = MacroRenderBuffer>(runtime
 		if (!definition) throw new RangeError(`Unsupported macro effect: ${step.type}.`);
 		if (definition.requiresControlTrack) throw createLocalizedError(Error, runtime.copy, 'autoDuckControlTrack');
 		const context: Record<string, unknown> = {};
-		if (runtime.spectralSelection && step.type !== 'eq') context.spectralSelection = runtime.spectralSelection;
+		if (runtime.spectralSelection && macroStepUsesSpectralSelection(step.type, runtime.spectralSelection, runtime.sampleRate)) context.spectralSelection = runtime.spectralSelection;
 		if (definition.requiresNoiseProfile) {
 			const noiseProfile = step.context?.noiseProfile;
 			if (!isRecord(noiseProfile)) throw createLocalizedError(Error, runtime.copy, 'noiseProfileMissing');
