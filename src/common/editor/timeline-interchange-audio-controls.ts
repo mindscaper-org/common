@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { interchangeClipEnvelope } from './interchange-clip-envelope.ts';
+import { interchangeClipEnvelope, interchangeCroppedFadeEnvelope } from './interchange-clip-envelope.ts';
 import { describeClipTimePitchRender } from './clip-time-pitch-cache-plan.js';
 import { ClipTimePitchCacheError } from './clip-time-pitch-cache-errors.js';
-import { multiplyRationals, roundRational, scaleSampleFrame } from './timeline-time.ts';
+import { addRationals, scaleSampleFrame, secondsToSampleFrame } from './timeline-time.ts';
 import { addDeliveryReportItem, type createDeliveryReport } from './delivery-report.ts';
 import type { TimelineInterchangeClip, TimelineInterchangeTrack, TimelineInterchangeFormat } from './timeline-interchange-types.ts';
 
@@ -31,16 +31,25 @@ export function interchangeTrackControls(track: TimelineInterchangeTrack, format
 
 export function interchangeClipControls(clip: TimelineInterchangeClip, sampleRate: number, duration: number,
 	format: TimelineInterchangeFormat, draft: Draft, sourceSampleRate = sampleRate) {
-	const fade = (value: TimelineInterchangeClip['fadeIn']) => {
-		if (!value) return 0;
-		const frames = multiplyRationals(value, sampleRate);
-		return Math.min(duration, roundRational(frames.num, frames.den, 'point'));
-	};
-	const envelope = clip.envelope?.length ? interchangeClipEnvelope(clip.envelope.map(point => ({ frame: scaleSampleFrame(point.frame, sourceSampleRate, sampleRate, 'point'), value: point.value, interpolation: 'linear' as const })), duration, undefined, {
+	let envelope = clip.envelope?.length ? interchangeClipEnvelope(clip.envelope.map(point => ({ frame: scaleSampleFrame(point.frame, sourceSampleRate, sampleRate, 'point'), value: point.value, interpolation: 'linear' as const })), duration, undefined, {
 		onCapacity: () => { addDeliveryReportItem(draft, { code: `${format}.envelope-capacity-omitted`, disposition: 'omitted', severity: 'warning',
 			data: { clipId: clip.id }, message: 'A clip envelope exceeded the project point limit. Its audio cut and static gain are retained.' }); },
 	}) : undefined;
-	return { ...(envelope ? { envelope: envelope.filter(point => point.frame <= duration) } : {}), gain: clip.muted ? 0 : boundedGain(clip.gain ?? 1, 16, format, draft), fadeInFrames: fade(clip.fadeIn), fadeOutFrames: fade(clip.fadeOut) };
+	const authoredDuration = clip.fadeIn?.num || clip.fadeOut?.num
+		? secondsToSampleFrame(addRationals(clip.start, clip.duration), sampleRate) - secondsToSampleFrame(clip.start, sampleRate) : duration;
+	const fade = (value: TimelineInterchangeClip['fadeIn']) => value ? Math.min(authoredDuration, secondsToSampleFrame(value, sampleRate)) : 0;
+	const authoredFadeIn = fade(clip.fadeIn), authoredFadeOut = fade(clip.fadeOut);
+	const fadeInFrames = Math.min(duration, authoredFadeIn);
+	const fadeOutFrames = duration < authoredDuration ? 0 : authoredFadeOut;
+	const scale = authoredFadeIn > duration ? duration / authoredFadeIn : 1;
+	const partialFadeOut = fadeOutFrames === 0 && authoredDuration - authoredFadeOut < duration;
+	if (partialFadeOut || scale !== 1) {
+		const projected = interchangeCroppedFadeEnvelope(envelope ?? [], duration, authoredDuration, authoredFadeOut, scale);
+		if (projected) envelope = projected;
+		else addDeliveryReportItem(draft, { code: `${format}.envelope-capacity-omitted`, disposition: 'omitted', severity: 'warning',
+			data: { clipId: clip.id }, message: 'The cropped fade exceeded the editable envelope point limit. The audio cut and existing gain envelope are retained.' });
+	}
+	return { ...(envelope ? { envelope } : {}), gain: clip.muted ? 0 : boundedGain(clip.gain ?? 1, 16, format, draft), fadeInFrames, fadeOutFrames };
 }
 
 function boundedGain(value: number, maximum: number, format: TimelineInterchangeFormat, draft: Draft): number {

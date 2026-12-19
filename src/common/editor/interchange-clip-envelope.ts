@@ -2,6 +2,8 @@
 import { interchangeAutomationPoints, type InterchangeAutomationPoint } from './interchange-automation.ts';
 import { AutomationLaneCapacityError } from './automation-lane-thinning-v21.ts';
 import { AUDIO_EDITOR_PROJECT_VALIDATION_HARD_LIMITS } from './project-validation-budget.ts';
+import { createEnvelopeValueEvaluator } from './automation.js';
+import { evaluateClipFadeAt } from './audio-clip-transition-gain.ts';
 
 // Every persisted point costs a record and two numbers in the project traversal budget.
 const MAXIMUM_ENVELOPE_POINTS = Math.floor((AUDIO_EDITOR_PROJECT_VALIDATION_HARD_LIMITS.maximumTraversalNodes - 1) / 3);
@@ -11,9 +13,11 @@ interface EnvelopeConversion {
 	readonly onCapacity?: () => void;
 }
 
+type ClipEnvelope = readonly Readonly<{ frame: number; value: number }>[];
+
 /** Legacy clip envelopes are linear; encode held discontinuities at adjacent samples. */
 export function interchangeClipEnvelope(points: readonly InterchangeAutomationPoint[], duration: number,
-	convert: (value: number) => number = value => value, limits: EnvelopeConversion = {}): readonly Readonly<{ frame: number; value: number }>[] {
+	convert: (value: number) => number = value => value, limits: EnvelopeConversion = {}): ClipEnvelope {
 	let projected: readonly InterchangeAutomationPoint[];
 	try {
 		projected = interchangeAutomationPoints(points, value => {
@@ -40,6 +44,45 @@ export function interchangeClipEnvelope(points: readonly InterchangeAutomationPo
 		return [];
 	}
 	return [...output].sort(([a], [b]) => a - b).map(([frame, value]) => ({ frame, value }));
+}
+
+/** A shortened clip's ordinary fade-out handle would move its authored ramp. */
+export function interchangeCroppedFadeEnvelope(envelope: ClipEnvelope, duration: number, authoredDuration: number,
+	fadeOut: number, fadeInScale: number): ClipEnvelope | null {
+	const envelopeAt = createEnvelopeValueEvaluator(envelope, duration);
+	const fadeAt = (frame: number) => evaluateClipFadeAt(frame, authoredDuration, fadeOut, 'out');
+	const valueAt = (frame: number) => fadeInScale * envelopeAt(frame) * fadeAt(frame);
+	const anchors = new Set([0, duration, ...envelope.map(point => point.frame)]);
+	const fadeStart = authoredDuration - fadeOut;
+	if (fadeStart < duration) anchors.add(fadeStart);
+	const boundaries = [...anchors].sort((a, b) => a - b);
+	const curves = boundaries.slice(1).map((right, index) => {
+		const left = boundaries[index]!;
+		return { left, right, nonlinear: envelopeAt(left) !== envelopeAt(right) && fadeAt(left) !== fadeAt(right) };
+	});
+	const exact = boundaries.length + curves.reduce((extra, { left, right, nonlinear }) => extra + (nonlinear ? right - left - 1 : 0), 0)
+		<= MAXIMUM_ENVELOPE_POINTS;
+	const points = [{ frame: 0, value: valueAt(0) }];
+	for (const { left, right, nonlinear } of curves) {
+		if (nonlinear) {
+			if (exact) for (let frame = left + 1; frame < right; frame++) points.push({ frame, value: valueAt(frame) });
+			else if (!appendApproximation(left, right, valueAt(left), valueAt(right))) return null;
+		}
+		if (points.length >= MAXIMUM_ENVELOPE_POINTS) return null;
+		points.push({ frame: right, value: valueAt(right) });
+	}
+	return points;
+
+	function appendApproximation(left: number, right: number, a: number, b: number): boolean {
+		const middle = left + Math.floor((right - left) / 2);
+		if (middle <= left) return true;
+		const value = valueAt(middle);
+		// Between anchors the product of two linear gains is quadratic.
+		if (Math.abs(value - (a + (b - a) * (middle - left) / (right - left))) <= 1e-5) return true;
+		if (!appendApproximation(left, middle, a, value) || points.length >= MAXIMUM_ENVELOPE_POINTS) return false;
+		points.push({ frame: middle, value });
+		return appendApproximation(middle, right, value, b);
+	}
 }
 
 function envelopeValue(points: readonly InterchangeAutomationPoint[], frame: number): number {

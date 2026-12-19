@@ -7,17 +7,25 @@ import { encodeWav } from '../src/common/editor/wav.js';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
 import { reaperSession } from './helpers/reaper-import-fixture.ts';
+import { assertPcmSamplesEqual } from './helpers/assert-pcm-samples.ts';
 
 const RATE = 48_000;
 
-async function openTake(context: TestContext, text: string, pcm: readonly Float32Array[], rate = RATE) {
+async function takeSession(context: TestContext) {
 	const native = createNodeWebAudioEngineFactory(context);
 	const engine = native.createEngine();
 	const { controller, store } = await controllerSession(context, { engine, engineFactory: native.createEngine });
-	const audio = new File([Uint8Array.from(encodeWav(pcm, { sampleRate: rate, float: true }))], 'voice.wav');
-	const opened = await controller.actions.project.openInterchange(new File([text], 'Take.RPP'), { mediaFiles: [audio] });
-	assert.ok(opened && controller.project);
-	return { controller, project: controller.project, report: opened.report, native, engine, store };
+	return async (text: string, pcm: readonly Float32Array[], rate = RATE) => {
+		const audio = new File([Uint8Array.from(encodeWav(pcm, { sampleRate: rate, float: true }))], 'voice.wav');
+		const opened = await controller.actions.project.openInterchange(new File([text], 'Take.RPP'), { mediaFiles: [audio] });
+		assert.ok(opened && controller.project);
+		return { controller, project: controller.project, report: opened.report, native, engine, store };
+	};
+}
+
+async function openTake(context: TestContext, text: string, pcm: readonly Float32Array[], rate = RATE) {
+	const open = await takeSession(context);
+	return open(text, pcm, rate);
 }
 
 test('active REAPER take gain retains its native sign and leaves source PCM unchanged', async context => {
@@ -75,4 +83,42 @@ test('unlinked retiming on a three-channel REAPER source stays on the omission p
 	const { project, report } = await openTake(context, text, [new Float32Array(RATE), new Float32Array(RATE), new Float32Array(RATE)]);
 	assert.equal(project.clips.length, 0);
 	assert.ok(report.items.some(item => item.code === 'reaper.transformed-item-omitted'));
+});
+
+for (const rate of [RATE, 44_100]) test(`a short ${rate} Hz REAPER source retains the audible prefix of the authored fades`, async context => {
+	const text = reaperSession();
+	const open = await takeSession(context);
+	const full = await open(text, [new Float32Array(rate).fill(.125)], rate);
+	const [fullClip] = full.project.clips;
+	assert.ok(fullClip?.kind === 'audio');
+	assert.deepEqual([fullClip.durationFrames, fullClip.fadeInFrames, fullClip.fadeOutFrames], [24_000, 480, 960]);
+	assert.ok(!full.report.items.some(item => item.code === 'reaper.clip-source-extent-converted'));
+	const render = async (take: Awaited<ReturnType<typeof openTake>>, endFrame: number) => {
+		const [source] = take.project.sources;
+		assert.ok(source?.kind === 'audio');
+		const buffer = await take.store.loadSourceAudioBuffer(source.storageKey, await take.engine.getAudioContext({ resume: false }));
+		assert.ok(buffer instanceof AudioBuffer);
+		const renderer = take.native.createEngine();
+		try {
+			renderer.loadProject(projectForRuntimeConsumers(take.project), new Map([[source.id, buffer]]));
+			const rendered = await renderer.renderMix({ startFrame: 24_000, endFrame });
+			assert.ok(rendered instanceof AudioBuffer);
+			return new Float32Array(rendered.getChannelData(0));
+		} finally { await renderer.dispose(); }
+	};
+	const fullPcm = await render(full, 48_000);
+	assert.ok(fullPcm[12_000]! > 0);
+	assert.ok(fullPcm[23_990]! < fullPcm[12_000]! / 20);
+	for (const { seconds, durationFrames } of [{ seconds: .255, durationFrames: 240 }, { seconds: .5, durationFrames: 12_000 }, { seconds: .74, durationFrames: 23_520 }]) {
+		const retainedSourceFrames = Math.round(rate * seconds);
+		const endFrame = 24_000 + durationFrames;
+		const expected = await render(full, endFrame);
+		const short = await open(text, [new Float32Array(retainedSourceFrames).fill(.125)], rate);
+		const [clip] = short.project.clips;
+		assert.ok(clip?.kind === 'audio');
+		assert.deepEqual([clip.timelineStartFrame, clip.durationFrames, clip.sourceStartFrame, clip.sourceDurationFrames],
+			[24_000, durationFrames, rate / 4, retainedSourceFrames - rate / 4]);
+		assert.equal(short.report.items.filter(item => item.code === 'reaper.clip-source-extent-converted').length, 1);
+		assertPcmSamplesEqual(await render(short, endFrame), expected, `retaining ${seconds} seconds of source`);
+	}
 });
