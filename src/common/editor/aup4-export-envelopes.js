@@ -15,7 +15,7 @@ import {
 	positiveFrame,
 } from './aup4-export-values.js';
 
-const AUP4_CLIP_ENVELOPE_MAX = 4;
+export const AUP4_CLIP_ENVELOPE_MAX = 4;
 
 export function createNativeClipEnvelope(clip, track, automaticCrossfade = {}) {
 	return nativeClipEnvelope(clip, track, automaticCrossfade);

@@ -5,6 +5,8 @@ export interface AudacityEnvelopePoint {
 	readonly value: number;
 }
 
+export const AUDACITY_ENVELOPE_MINIMUM_VALUE = 1e-7;
+
 /** WaveClip envelopes interpolate amplitude exponentially, unlike editor envelopes. */
 export function convertAudacityEnvelopeInterpolation(
 	points: readonly AudacityEnvelopePoint[],
@@ -25,7 +27,7 @@ export function convertAudacityEnvelopeInterpolation(
 	values.set(endFrame, valueAt(endFrame));
 	const output = [...values].sort(([a], [b]) => a - b).map(([frame, value]) => ({
 		frame: frame - startFrame,
-		value: nativeInput ? value : Math.max(1e-7, value),
+		value: nativeInput ? value : Math.max(AUDACITY_ENVELOPE_MINIMUM_VALUE, value),
 	}));
 	// A held final value needs no redundant endpoint in either format.
 	if (output.length > 1 && output.at(-1)!.value === output.at(-2)!.value) output.pop();
@@ -61,6 +63,7 @@ function interpolate(left: number, right: number, fraction: number, logarithmic:
 	if (fraction <= 0) return left;
 	if (fraction >= 1) return right;
 	return logarithmic
-		? Math.exp(Math.log(Math.max(1e-7, left)) * (1 - fraction) + Math.log(Math.max(1e-7, right)) * fraction)
+		? Math.exp(Math.log(Math.max(AUDACITY_ENVELOPE_MINIMUM_VALUE, left)) * (1 - fraction)
+			+ Math.log(Math.max(AUDACITY_ENVELOPE_MINIMUM_VALUE, right)) * fraction)
 		: left + (right - left) * fraction;
 }

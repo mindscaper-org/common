@@ -1,7 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { readClipLoop } from './audio-clip-loop.ts';
+import { AUDACITY_ENVELOPE_MINIMUM_VALUE } from './aup4-envelope-interpolation.ts';
+import { AUP4_CLIP_ENVELOPE_MAX } from './aup4-export-envelopes.js';
+import { AUP4_OWNED_FEATURE_CARRIAGE } from './aup4-feature-omissions.ts';
 import { AUP4_EDITOR_TRACK_GAIN_LIMIT } from './aup4-profile-values.js';
+import { normalizeAutomationLaneV21, type AutomationLaneV21 } from './automation-lane-v21.ts';
 import { defaultMixerChannelMapV21, normalizeMixerGraphV21 } from './mixer-graph-v21.ts';
 import { isMixerGraphV21Surface } from './mixer-graph-surface-v21.ts';
 import { readMidiClip, readMidiTrack } from './midi-model.ts';
@@ -77,27 +81,20 @@ interface DirectTrack {
 	readonly hasClipFades: boolean;
 }
 
+interface AudacityTrackGainAutomation {
+	readonly faders: ReadonlyMap<string, number>;
+	readonly lanes: readonly AutomationLaneV21[];
+	readonly items: readonly Readonly<Record<string, unknown>>[];
+}
+
 /** Use native track faders only when the complete programme is linear and directly routed. */
 export function planAudacityMasterControlProjection(project: MasterControlProject): AudacityMasterControlProjection {
-	const { master, mixer } = project;
+	const { master } = project;
 	const gain = master?.gain ?? 1, mute = master?.mute === true;
-	if ((gain === 1 && !mute) || project.masterChannels !== 2 || master?.pan || master?.solo
-		|| master?.envelope?.length || project.automationLanes?.length || project.metadata?.adm != null
-		|| hasUnverifiedProcessing(master) || !hasProductionMixerProjectAuthority(project) || !isMixerGraphV21Surface(mixer)) return {};
-	if (project.tracks.some(track => track.type !== 'audio' && track.type !== 'label')) return {};
-	const audioTracks = project.tracks.filter(track => track.type === 'audio');
-	const clips = new Map(project.clips.map(clip => [clip.id, clip]));
-	const sources = new Map(project.sources.map(source => [source.id, source]));
-	const tracks = new Map<string, DirectTrack>();
-	for (const track of audioTracks) {
-		// Audacity's solo overrides track mute. Editable MIDI can play its live instrument instead of the stored PCM.
-		if (track.solo || track.pan || track.envelope?.length || hasUnverifiedProcessing(track) || readMidiTrack(track)) return {};
-		const media = directTrackGeometry(track, clips, sources, project.sampleRate);
-		if (!media) return {};
-		tracks.set(track.id, media);
-	}
-	const emittingTracks = audioTracks.filter(track => tracks.get(track.id)?.hasAudio);
-	if (!emittingTracks.length || !hasDirectProgrammeRoutes(mixer, tracks)) return {};
+	if ((gain === 1 && !mute) || project.automationLanes?.length) return {};
+	const programme = directAudacityProgramme(project);
+	if (!programme) return {};
+	const { emittingTracks, tracks } = programme;
 	const gainsFit = gain !== 1 && audacityTrackGainFits(gain) && emittingTracks.every(track => {
 		const media = tracks.get(track.id)!;
 		const trackGain = track.gain ?? 1;
@@ -108,12 +105,73 @@ export function planAudacityMasterControlProjection(project: MasterControlProjec
 	return { ...(gainsFit ? { gain } : {}), ...(mute ? { mute: true } : {}) };
 }
 
+/** Deliver an independent constant gain lane using the receiving track's editable native fader. */
+export function planAudacityTrackGainAutomation(project: MasterControlProject): AudacityTrackGainAutomation | null {
+	if (!project.automationLanes?.length || (project.master?.gain ?? 1) !== 1 || project.master?.mute) return null;
+	const programme = directAudacityProgramme(project, true);
+	if (!programme) return null;
+	let lanes: AutomationLaneV21[];
+	try { lanes = project.automationLanes.map(value => normalizeAutomationLaneV21(value)); } catch { return null; }
+	const byTrack = new Map<string, AutomationLaneV21[]>();
+	for (const lane of lanes) {
+		const { address } = lane;
+		if (address.kind !== 'strip' || address.strip.kind !== 'track') return null;
+		const list = byTrack.get(address.strip.id);
+		if (list) list.push(lane); else byTrack.set(address.strip.id, [lane]);
+	}
+	const faders = new Map<string, number>();
+	const converted = new Set<string>();
+	const items: Readonly<Record<string, unknown>>[] = [];
+	for (const track of programme.emittingTracks) {
+		const trackLanes = byTrack.get(track.id);
+		const lane = trackLanes?.[0];
+		const point = lane?.points[0];
+		const media = programme.tracks.get(track.id)!;
+		if (trackLanes?.length !== 1 || lane?.address.kind !== 'strip' || lane.address.parameterId !== 'gain'
+			|| lane.timebase !== 'absolute-samples' || lane.points.length !== 1 || point?.position !== 0 || !audacityTrackGainFits(point.value)
+			|| media.width !== 2 || media.overlaps || media.hasClipFades) continue;
+		faders.set(track.id, point.value);
+		converted.add(lane.id);
+		items.push({ code: 'TRACK_FADER_GAIN_CONVERTED', severity: 'info', disposition: 'converted',
+			scope: { kind: 'track', trackId: track.id }, data: { laneId: lane.id, authoredGain: point.value },
+			message: 'Constant track gain automation was written to the native track fader.' });
+	}
+	if (!converted.size) return null;
+	const remaining = lanes.filter(lane => !converted.has(lane.id));
+	if (remaining.length) {
+		items.push({ code: AUP4_OWNED_FEATURE_CARRIAGE.audioAutomation.code, severity: 'warning', disposition: 'omitted',
+			scope: { kind: 'project' }, data: { laneIds: remaining.map(lane => lane.id) },
+			message: 'Remaining automation curves could not be represented in the Audacity copy.' });
+	}
+	return { faders, lanes: remaining, items };
+}
+
+function directAudacityProgramme(project: MasterControlProject, allowNativeClipGain = false) {
+	const { master, mixer } = project;
+	if (project.masterChannels !== 2 || master?.pan || master?.solo || master?.envelope?.length || project.metadata?.adm != null
+		|| hasUnverifiedProcessing(master) || !hasProductionMixerProjectAuthority(project) || !isMixerGraphV21Surface(mixer)) return null;
+	if (project.tracks.some(track => track.type !== 'audio' && track.type !== 'label')) return null;
+	const audioTracks = project.tracks.filter(track => track.type === 'audio');
+	const clips = new Map(project.clips.map(clip => [clip.id, clip]));
+	const sources = new Map(project.sources.map(source => [source.id, source]));
+	const tracks = new Map<string, DirectTrack>();
+	for (const track of audioTracks) {
+		// Audacity's solo overrides track mute. Editable MIDI can play its live instrument instead of the stored PCM.
+		if (track.solo || track.pan || track.envelope?.length || hasUnverifiedProcessing(track) || readMidiTrack(track)) return null;
+		const media = directTrackGeometry(track, clips, sources, project.sampleRate, allowNativeClipGain);
+		if (!media) return null;
+		tracks.set(track.id, media);
+	}
+	const emittingTracks = audioTracks.filter(track => tracks.get(track.id)?.hasAudio);
+	return emittingTracks.length && hasDirectProgrammeRoutes(mixer, tracks) ? { emittingTracks, tracks } : null;
+}
+
 function audacityTrackGainFits(gain: number): boolean {
 	return Number.isFinite(gain) && gain >= 0 && gain <= AUP4_EDITOR_TRACK_GAIN_LIMIT;
 }
 
 function directTrackGeometry(track: NativeTrack, clips: ReadonlyMap<string, NativeClip>, sources: ReadonlyMap<string, NativeSource>,
-	sampleRate: number): DirectTrack | null {
+	sampleRate: number, allowNativeClipGain: boolean): DirectTrack | null {
 	let width = 0;
 	let hasClipFades = false;
 	const spans: Array<Readonly<{ start: number; end: number }>> = [];
@@ -121,7 +179,7 @@ function directTrackGeometry(track: NativeTrack, clips: ReadonlyMap<string, Nati
 		const clip = clips.get(id), source = clip && sources.get(clip.sourceId);
 		if (!clip || !source || source.kind !== 'audio' || source.sampleRate !== sampleRate
 			|| (source.channelCount !== 1 && source.channelCount !== 2) || (width && width !== source.channelCount)
-			|| !isDirectClipMaterial(clip, source)) return null;
+			|| !isDirectClipMaterial(clip, source, allowNativeClipGain)) return null;
 		width = source.channelCount;
 		// Master mute silences this direct route after its clip fades.
 		hasClipFades ||= Boolean(clip.fadeInFrames || clip.fadeOutFrames);
@@ -132,10 +190,11 @@ function directTrackGeometry(track: NativeTrack, clips: ReadonlyMap<string, Nati
 		overlaps: spans.some((span, index) => index > 0 && span.start < spans[index - 1]!.end) };
 }
 
-function isDirectClipMaterial(clip: NativeClip, source: NativeSource): clip is NativeClip & Readonly<{ timelineStartFrame: number; durationFrames: number }> {
+function isDirectClipMaterial(clip: NativeClip, source: NativeSource, allowNativeClipGain: boolean): clip is NativeClip & Readonly<{ timelineStartFrame: number; durationFrames: number }> {
+	const nativeGain = clip.gain === 1 || (allowNativeClipGain && clip.gain >= AUDACITY_ENVELOPE_MINIMUM_VALUE && clip.gain <= AUP4_CLIP_ENVELOPE_MAX);
 	return !hasUnverifiedProcessing(clip) && !readMidiClip(clip) && !clip.reversed && !clip.inverted && !clip.pitchCents && clip.speedRatio === 1
 		&& !clip.stretchToTempo && clip.warpMap == null && !readClipLoop(clip)
-		&& clip.gain === 1 && !clip.envelope.length
+		&& nativeGain && !clip.envelope.length
 		&& Number.isSafeInteger(clip.timelineStartFrame) && clip.durationFrames === clip.sourceDurationFrames
 		&& clip.trimStartFrames === clip.sourceStartFrame
 		&& clip.sourceStartFrame + clip.sourceDurationFrames + clip.trimEndFrames === source.frameCount;

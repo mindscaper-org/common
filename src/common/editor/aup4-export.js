@@ -17,7 +17,7 @@ import { audacityClipRackDefaultFades, audacityClipRackGainLaneTrackIds, audacit
 import { normalizeMaterialTransform } from './aup4-export-material.js';
 import { aup4ClipLoopMaterial, aup4LoopMaterialFrameCount } from './aup4-clip-loop-material.ts';
 import { withoutClipLoop } from './audio-clip-loop.ts';
-import { planAudacityMasterControlProjection } from './aup4-master-controls.ts';
+import { planAudacityMasterControlProjection, planAudacityTrackGainAutomation } from './aup4-master-controls.ts';
 import { planAup3TrackInvert } from './aup3-track-invert-projection.ts';
 import { planAudacityPostRackFaders } from './aup4-post-rack-faders.ts';
 import { readMidiTrack } from './midi-model.ts';
@@ -89,6 +89,7 @@ export function createAup4ExportPlan(project, { editableFades = false, renderCli
 	project = projectTrackFolderMediaStateV12(project);
 	if (isCurrentAup4MusicalSnapshot(project)) project = projectForRuntimeConsumers(project);
 	const masterProjection = planAudacityMasterControlProjection(project);
+	const trackGainAutomation = planAudacityTrackGainAutomation(project);
 	const trackInvert = targetGeneration === 'aup3' ? planAup3TrackInvert(project) : null;
 	const postRackFaders = planAudacityPostRackFaders(project);
 	if (postRackFaders) {
@@ -103,6 +104,7 @@ export function createAup4ExportPlan(project, { editableFades = false, renderCli
 	const sourceById = new Map(project.sources.map((source) => [source.id, source]));
 	const clipById = new Map(project.clips.map((clip) => [clip.id, clip]));
 	const normalizedProject = clone(project);
+	if (trackGainAutomation) normalizedProject.automationLanes = trackGainAutomation.lanes;
 	const normalizedClipById = new Map(normalizedProject.clips.map((clip) => [clip.id, clip]));
 	const retained = retainedAup4PreOriginClips(project);
 	const retainedByTrack = new Map();
@@ -128,7 +130,9 @@ export function createAup4ExportPlan(project, { editableFades = false, renderCli
 		networkAccessAttempted: false,
 	});
 	reportOmittedProjectFeatures(project, normalizedProject, compatibilityReport, masterProjection, retained);
-	reportAup4OwnedFeatureOmissions(project, compatibilityReport, addAup4CompatibilityItem, key => key !== 'audioClipEffects');
+	for (const item of trackGainAutomation?.items ?? []) addAup4CompatibilityItem(compatibilityReport, item);
+	reportAup4OwnedFeatureOmissions(project, compatibilityReport, addAup4CompatibilityItem, key => key !== 'audioClipEffects'
+		&& (key !== 'audioAutomation' || !trackGainAutomation));
 	reportAup4EffectCompatibility(project, compatibilityReport);
 	flattenAup4MusicalMaps(project, normalizedProject, compatibilityReport);
 	flattenAup4TimelineAnnotations(project, normalizedProject, compatibilityReport);
@@ -136,6 +140,8 @@ export function createAup4ExportPlan(project, { editableFades = false, renderCli
 		const track = project.tracks[trackIndex];
 		if (!isAup4AudioTrack(track)) continue;
 		const normalizedTrack = normalizedProject.tracks[trackIndex];
+		const automatedGain = trackGainAutomation?.faders.get(track.id);
+		if (automatedGain !== undefined) normalizedTrack.gain = automatedGain;
 		const nativeFader = postRackFaders?.gains.get(track.id);
 		if (nativeFader !== undefined) {
 			normalizedTrack.gain = nativeFader;
