@@ -12,6 +12,7 @@ import type { NativeProjectServiceRuntime, NativeProjectDocument, NativeProjectF
 import type { SesxServiceHelpers } from '../sesx/sesx-service.ts';
 import { timelineInterchangeMediaName, type TimelineInterchangeAudioGeometry, type TimelineInterchangeClip, type TimelineInterchangeFormat, type TimelineInterchangeMedia } from '../../../../timeline-interchange-types.ts';
 import { decodeBomMarkedUtf16 } from '../../../../bom-marked-text.ts';
+import { hasCompleteMatchingPcmAlias } from './timeline-interchange-audio-admission.ts';
 import { stageTimelineInterchangeMedia } from './timeline-interchange-media.ts';
 import { readResolvedSessionMedia } from '../resolved-session-media-read.ts';
 import type { TimelineInterchangeFinalizer } from './timeline-interchange-video.ts';
@@ -19,7 +20,7 @@ import type { SoundcraftBundle } from '../../../../soundcraft-bundle.ts';
 import { PROTOOLS_MAXIMUM_BYTES } from '../../../../protools-binary.ts';
 import { MIDI_FILE_MAX_BYTES } from '../../../../midi-file-types.ts';
 import { readTimelineInterchangeMidiFile } from '../../../../timeline-interchange-midi-read.ts';
-import { compareRationals, type Rational } from '../../../../timeline-time.ts';
+import { addRationals, compareRationals, type Rational } from '../../../../timeline-time.ts';
 import { persistInterchangeMidiSources, withInterchangeMidiSourceLayouts } from './persist-interchange-midi-sources.ts';
 import { createTimelineProjectWithinEnvelopeBudget } from './timeline-import-envelope-budget.ts';
 
@@ -80,7 +81,7 @@ export function createTimelineInterchangeService(runtime: NativeProjectServiceRu
 			const media = new Map<string, Readonly<Record<string, unknown>>>();
 			const channelMismatches = new Map<string, number>();
 			const audioEndsBeforeCuts = new Map<string, TimelineInterchangeAudioGeometry | null>();
-			const firstAudioStarts = new Map<string, Rational>();
+			const audioCutBounds = new Map<string, { firstCut: Rational; lastCut: Rational }>();
 			const retryShortAudio = AUDIO_SOURCE_EXTENT_RETRY_FORMATS.has(document.format);
 			const companionFiles = new Set<File>();
 			const stagedSourceIds = new Map<string, string>();
@@ -92,8 +93,13 @@ export function createTimelineInterchangeService(runtime: NativeProjectServiceRu
 				if (clip.midi) inlineMidi.add(clip.mediaId);
 				if (clip.midiFileTiming && !midiClocks.has(clip.mediaId)) midiClocks.set(clip.mediaId, clip.midiFileTiming);
 				if (retryShortAudio && kind === 'audio') {
-					const first = firstAudioStarts.get(clip.mediaId);
-					if (!first || compareRationals(clip.sourceStart, first) < 0) firstAudioStarts.set(clip.mediaId, clip.sourceStart);
+					const end = addRationals(clip.sourceStart, clip.audioPlayback?.sourceDuration ?? clip.duration);
+					const bounds = audioCutBounds.get(clip.mediaId);
+					if (!bounds) audioCutBounds.set(clip.mediaId, { firstCut: clip.sourceStart, lastCut: end });
+					else {
+						if (compareRationals(clip.sourceStart, bounds.firstCut) < 0) bounds.firstCut = clip.sourceStart;
+						if (compareRationals(end, bounds.lastCut) > 0) bounds.lastCut = end;
+					}
 				}
 			}
 			let midiBytes = 0;
@@ -102,6 +108,7 @@ export function createTimelineInterchangeService(runtime: NativeProjectServiceRu
 			for (const reference of document.media) {
 				assertCurrent();
 				if (reference.missingSourceRecord || inlineMidi.has(reference.id)) continue;
+				const bounds = audioCutBounds.get(reference.id);
 				const consume = async (blob: Blob, name = reference.name): Promise<boolean> => {
 					const midi = reference.midi || reference.kind === 'audio'
 						&& String.fromCharCode(...new Uint8Array(await blob.slice(0, 4).arrayBuffer())) === 'MThd';
@@ -125,7 +132,7 @@ export function createTimelineInterchangeService(runtime: NativeProjectServiceRu
 						return true;
 					}
 					const decoded = await stageTimelineInterchangeMedia(runtime, helpers, operation, { ...reference, name }, blob, persisted,
-						finalizers, firstAudioStarts.get(reference.id));
+						finalizers, bounds?.firstCut);
 					if (!decoded) return false;
 					if (decoded.kind === 'channel-mismatch') {
 						if (!channelMismatches.has(reference.id)) channelMismatches.set(reference.id, decoded.availableChannelCount);
@@ -150,7 +157,15 @@ export function createTimelineInterchangeService(runtime: NativeProjectServiceRu
 				const embedded = bundle ? await bundle.readMedia(reference.path) : null;
 				if (embedded && await consume(embedded)) continue;
 				let selectedHandled = false;
-				for (const selected of companionCandidates(reference, options.mediaFiles ?? [])) {
+				let selectedFiles = companionCandidates(reference, options.mediaFiles ?? []);
+				const [exact, alternate] = selectedFiles;
+				if (reference.kind === 'audio' && !reference.midi && exact && alternate && bounds
+					&& await hasCompleteMatchingPcmAlias(exact, alternate, { ...bounds, channelIndices: reference.channelIndices,
+						chunkFrames: runtime.sourceChunkFrames, signal, assertCurrent })) {
+					companionFiles.add(exact);
+					selectedFiles = [alternate, exact];
+				}
+				for (const selected of selectedFiles) {
 					companionFiles.add(selected);
 					selectedHandled = await consume(selected, selected.name);
 					if (selectedHandled) break;
