@@ -11,6 +11,8 @@ import { cloneStorageValue as clone } from './storage-clone.ts';
 import { CATALOG_ORIGINAL_ROOT_STORE_NAME } from './media-catalog-original-schema.ts';
 import { assertNoCatalogOriginalRoot } from './media-catalog-original-records.ts';
 
+const ownedPublicationRecords = new WeakMap<OwnedMediaAssetPublication, StorageRecord>();
+
 export class MediaPublicationReconciliationError extends AggregateError {
 	constructor(primary: unknown, reconciliation: unknown) {
 		super(
@@ -21,7 +23,7 @@ export class MediaPublicationReconciliationError extends AggregateError {
 	}
 }
 
-/** A local cleanup capability that never reveals the committed private storage identity. */
+/** A local receipt that never reveals the committed private storage identity. */
 export function ownedMediaAssetPublication(
 	record: StorageRecord,
 	port: StorageRepositoryPort,
@@ -31,7 +33,7 @@ export function ownedMediaAssetPublication(
 	const expected = clone(record);
 	const metadata = mediaAssetMetadata(expected);
 	delete metadata.path;
-	return Object.freeze({
+	const publication = Object.freeze({
 		metadata: Object.freeze(metadata),
 		async discardIfCurrent() {
 			if (!await detachIfCurrent(expected, port)) return false;
@@ -40,6 +42,13 @@ export function ownedMediaAssetPublication(
 			return true;
 		},
 	});
+	ownedPublicationRecords.set(publication, expected);
+	return publication;
+}
+
+export function matchesOwnedMediaAssetPublication(publication: OwnedMediaAssetPublication, record: StorageRecord): boolean {
+	const expected = ownedPublicationRecords.get(publication);
+	return expected !== undefined && sameOwnedPayload(record, expected);
 }
 
 async function detachIfCurrent(

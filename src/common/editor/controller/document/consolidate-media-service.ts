@@ -35,6 +35,8 @@ import { consolidateLinkedAudioCache, type ConsolidateAudioCacheStore } from './
 import type { ConsolidateManagedAudioStore } from './internal/native-project/consolidate-managed-audio.ts';
 import { createDigest as createScapeDigest, hex as scapeHex } from '../../../media/bytes.ts';
 import { reuseConsolidatedAudioCache } from './internal/native-project/consolidate-existing-audio-cache.ts';
+import type { MediaAssetLoadOptions } from '../../storage/media-asset-load-repository.ts';
+import type { OwnedMediaAssetPublication } from '../../storage/media-asset-write-contract.ts';
 
 /** The narrow slice of the project store this needs, named rather than assumed. */
 export interface ConsolidateMediaStore extends ConsolidateAudioCacheStore, ConsolidateManagedAudioStore {
@@ -62,7 +64,7 @@ export interface ConsolidateMediaStore extends ConsolidateAudioCacheStore, Conso
 	): Promise<MediaAssetWriterLike>;
 	loadMediaAsset(
 		sourceId: string,
-		options?: Readonly<{ signal?: AbortSignal }>,
+		options?: MediaAssetLoadOptions,
 	): Promise<BlobLike | null>;
 	unlinkLinkedAudioOriginal(
 		projectId: string,
@@ -86,6 +88,7 @@ export interface MediaAssetWriterLike {
 	readonly maximumChunkBytes: number;
 	write(bytes: Uint8Array, options?: Readonly<{ signal?: AbortSignal }>): Promise<void>;
 	commit(options?: Readonly<{ signal?: AbortSignal }>): Promise<unknown>;
+	commitOwned?(options?: Readonly<{ signal?: AbortSignal }>): Promise<OwnedMediaAssetPublication>;
 	abort(): Promise<void>;
 }
 
@@ -141,6 +144,7 @@ export async function consolidateProjectMedia(
 export function createConsolidateMediaPorts(request: ConsolidateProjectRequest): ConsolidatePorts {
 	const { store, projectId } = request;
 	const sources = new Map(projectSources(request.project).map((source) => [String(source.id ?? ''), source]));
+	const publications = new Map<string, { source: ConsolidateSourcePlan; publication: OwnedMediaAssetPublication }>();
 	const ports: ConsolidatePorts = {
 		async *readOriginal(source, options) {
 			const projectSource = sources.get(source.sourceId);
@@ -181,7 +185,11 @@ export function createConsolidateMediaPorts(request: ConsolidateProjectRequest):
 					}
 					byteLength += chunk.byteLength;
 				}
-				await writer.commit(options.signal ? { signal: options.signal } : undefined);
+				const signalOptions = options.signal ? { signal: options.signal } : undefined;
+				if (writer.commitOwned) {
+					const publication = await writer.commitOwned(signalOptions);
+					publications.set(source.sourceId, { source, publication });
+				} else await writer.commit(signalOptions);
 			} catch (error) {
 				await writer.abort().catch(() => undefined);
 				throw error;
@@ -189,7 +197,23 @@ export function createConsolidateMediaPorts(request: ConsolidateProjectRequest):
 			return Object.freeze({ storageKey: source.sourceId, byteLength });
 		},
 		async *readManaged(storageKey, options) {
-			const blob = await store.loadMediaAsset(storageKey, options);
+			const published = publications.get(storageKey);
+			const assertCurrent = request.assertCurrent;
+			const blob = await store.loadMediaAsset(storageKey, published ? {
+				...options,
+				ownedReadback: {
+					publication: published.publication,
+					...(assertCurrent ? {
+						async canRetryDescriptorRead(signal: AbortSignal) {
+							assertCurrent();
+							const binding = consolidateBinding(await store.getLinkedOriginalBinding(projectId, published.source.sourceId));
+							throwIfAborted(signal);
+							assertCurrent();
+							return matchesPlannedBinding(binding, published.source);
+						},
+					} : {}),
+				},
+			} : options);
 			if (!blob) throw new Error(`The managed copy for ${storageKey} could not be read back.`);
 			yield* blobChunks(blob, DEFAULT_CHUNK_BYTES, options.signal);
 		},
@@ -199,7 +223,11 @@ export function createConsolidateMediaPorts(request: ConsolidateProjectRequest):
 			const source = sources.get(rebindRequest.sourceId);
 			const kind = String(source?.kind ?? '') === 'video' ? 'video' : 'audio';
 			if (kind === 'audio' && source && store.beginSourceWrite) {
-				const original = await store.loadMediaAsset(rebindRequest.storageKey, { signal: request.signal });
+				const published = publications.get(rebindRequest.storageKey);
+				const original = await store.loadMediaAsset(rebindRequest.storageKey, {
+					signal: request.signal,
+					...(published ? { ownedReadback: { publication: published.publication } } : {}),
+				});
 				if (!original) throw new Error('The consolidated audio original is unavailable.');
 				if (!await reuseConsolidatedAudioCache(store, source, original as Blob, request.signal, request.assertCurrent)) {
 					await consolidateLinkedAudioCache(store, source, original as Blob, request.signal, request.assertCurrent);
@@ -277,6 +305,12 @@ function consolidateBinding(value: unknown): ConsolidateBinding | null {
 		return null;
 	}
 	return Object.freeze({ sourceId, storageKey, byteLength, sha256, bindingToken, kind });
+}
+
+function matchesPlannedBinding(binding: ConsolidateBinding | null, source: ConsolidateSourcePlan): boolean {
+	return binding !== null && binding.sourceId === source.sourceId && binding.kind === source.kind
+		&& binding.bindingToken === source.bindingToken && binding.storageKey === source.storageKey
+		&& binding.sha256 === source.sha256 && binding.byteLength === source.byteLength;
 }
 
 async function* blobChunks(

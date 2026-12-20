@@ -3,7 +3,9 @@
 import { request, transact } from '../../media/indexeddb.ts';
 import { createAbortGuard } from '../../foundation/abort-error.ts';
 import { hasMalformedMediaContentProvenance } from './media-content-provenance.ts';
+import { matchesOwnedMediaAssetPublication } from './media-asset-owned-publication.ts';
 import type { MediaAssetLifecycleCoordinator } from './media-asset-lifecycle-coordinator.ts';
+import type { OwnedMediaAssetPublication } from './media-asset-write-contract.ts';
 import type { BlobLike, StorageRecord } from './media-records.ts';
 import type { StorageRepositoryPort } from './repository-port.ts';
 import { cloneStorageValue as clone } from './storage-clone.ts';
@@ -19,6 +21,12 @@ export interface MediaAssetLoadOptions {
 	readonly signal?: AbortSignal;
 	/** Refuse a different stored size before opening or assembling the body. */
 	readonly expectedSize?: number;
+	/** Require the exact generation committed by this receipt before opening its body. */
+	readonly ownedReadback?: Readonly<{
+		publication: OwnedMediaAssetPublication;
+		/** Recheck the caller's authority around one retry of a descriptor timeout. */
+		canRetryDescriptorRead?: (signal: AbortSignal) => Promise<boolean>;
+	}>;
 }
 
 export interface MediaAssetBodyLoader {
@@ -52,7 +60,7 @@ export class MediaAssetLoadRepository {
 		const expectedSize = expectedMediaContentSize(options.expectedSize);
 		const registration = this.#lifecycle.register();
 		const cancellation = linkedAbortController(options.signal);
-		const operation = this.#load(sourceId, cancellation.signal, expectedSize);
+		const operation = this.#load(sourceId, cancellation.signal, expectedSize, options.ownedReadback);
 		const settled = operation.finally(() => {
 			cancellation.release();
 			registration.release();
@@ -67,13 +75,25 @@ export class MediaAssetLoadRepository {
 		return settled;
 	}
 
-	async #load(sourceId: string, signal: AbortSignal, expectedSize?: number): Promise<BlobLike | null> {
+	async #load(
+		sourceId: string, signal: AbortSignal, expectedSize?: number, ownedReadback?: MediaAssetLoadOptions['ownedReadback'],
+	): Promise<BlobLike | null> {
 		const id = nonEmptyString(sourceId);
 		throwIfAborted(signal);
 		const database = await this.#port.database();
 		throwIfAborted(signal);
-		const record = await this.#read(id, database, signal);
-		if (!record) return null;
+		const record = await this.#read(id, database, signal).catch(async (error: unknown) => {
+			const canRetry = ownedReadback?.canRetryDescriptorRead;
+			if (!canRetry || !(error instanceof Error) || error.name !== 'TimeoutError') throw error;
+			throwIfAborted(signal);
+			if (!await canRetry(signal)) throw error;
+			throwIfAborted(signal);
+			const current = await this.#read(id, database, signal);
+			if (!await canRetry(signal)) throw error;
+			return current;
+		});
+		throwIfAborted(signal);
+		if (!record || (ownedReadback && !matchesOwnedMediaAssetPublication(ownedReadback.publication, record))) return null;
 
 		const storedSize = mediaContentSize(record);
 		if (expectedSize !== undefined && storedSize !== expectedSize) throw new Error(MISSING_MEDIA_MESSAGE);
