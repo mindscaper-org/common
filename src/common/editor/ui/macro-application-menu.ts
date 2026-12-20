@@ -10,6 +10,7 @@ export interface EffectMacroApplicationMenuEntry {
 	readonly effects: readonly Readonly<{
 		readonly type?: unknown;
 		readonly enabled?: unknown;
+		readonly params?: unknown;
 		readonly context?: Readonly<Record<string, unknown>>;
 	}>[];
 }

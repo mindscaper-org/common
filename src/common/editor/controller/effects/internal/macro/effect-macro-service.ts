@@ -7,6 +7,7 @@ import {
 } from '../../../../selection-effects.js';
 import {
 	isRealtimeEffectMacroStepType,
+	macroStepUsesRealtimeRack,
 	normalizeEffectMacroStep,
 } from '../../../../effect-macro-steps.ts';
 import { isMacroCommandStep } from '../../../../macro-command-steps.ts';
@@ -225,7 +226,7 @@ export function createEffectMacroService<Buffer = MacroRenderBuffer>(runtime: Ef
 			const outputFrames = chainOutputFrames(effects, target.durationFrames);
 			const outputBytes = outputFrames * target.channelCount * Float32Array.BYTES_PER_ELEMENT;
 			const processingFrames = target.durationFrames + preRollFrames;
-			const latencyFrames = runtime.effectRackLatencyFrames(effects, sampleRate);
+			const latencyFrames = runtime.effectRackLatencyFrames(effects.filter(macroStepUsesRealtimeRack), sampleRate);
 			const offlineBytes = (processingFrames + latencyFrames) * 2 * Float32Array.BYTES_PER_ELEMENT;
 			return { target, effects, spectralSelection: spectral?.selection, preRollFrames, outputBytes, peakBytes: (spectral?.peakBytes ?? 0) + macroRackHistoryScratchBytes(effects, preRollFrames, target.channelCount, Boolean(target.sourceId || spectral || effects[0]?.type === 'audacity-auto-duck')) + Math.max(
 				offlineBytes * 2 + outputBytes * 3,
@@ -311,6 +312,10 @@ export function createEffectMacroService<Buffer = MacroRenderBuffer>(runtime: Ef
 				`A macro command (${String((effect as { command?: unknown }).command)}) cannot be applied as an effect.`,
 			);
 		}
+		if (effect.type === 'audacity-noise-reduction') {
+			const step = normalizeEffectMacroStep(effect);
+			if (!macroStepUsesRealtimeRack(step)) return step as unknown as MaterializedMacroEffect;
+		}
 		if (!isRealtimeEffectMacroStepType(effect.type)) {
 			return normalizeEffectMacroStep(effect) as unknown as MaterializedMacroEffect;
 		}
@@ -327,7 +332,7 @@ export function createEffectMacroService<Buffer = MacroRenderBuffer>(runtime: Ef
 	): number {
 		let frames = durationFrames;
 		for (const effect of effects) {
-			if (isRealtimeEffectMacroStepType(effect.type)) continue;
+			if (macroStepUsesRealtimeRack(effect)) continue;
 			frames = estimateAudioSelectionEffectOutputFrames(effect.type, frames, effect.params, { sampleRate: runtime.projectSampleRate() });
 		}
 		return frames;
@@ -343,7 +348,7 @@ export function createEffectMacroService<Buffer = MacroRenderBuffer>(runtime: Ef
 		let peakBytes = 0;
 		let frames = target.durationFrames;
 		for (const effect of effects) {
-			if (isRealtimeEffectMacroStepType(effect.type)) {
+			if (macroStepUsesRealtimeRack(effect)) {
 				if (!runtime.isAudacityRackEffectType(effect.type)) continue;
 				peakBytes = Math.max(peakBytes, runtime.estimateAudacityEffectPeakBytes(
 					effect.type,

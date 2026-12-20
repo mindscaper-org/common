@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { rackTailFrames } from '../../../../effects.js';
-import { isRealtimeEffectMacroStepType } from '../../../../effect-macro-steps.ts';
+import { macroStepUsesRealtimeRack } from '../../../../effect-macro-steps.ts';
 
 interface Step { readonly id?: string; readonly type: string; readonly params: Readonly<Record<string, unknown>>; readonly context?: Readonly<Record<string, unknown>> | null }
 
 /** Match timeline rack warming, including finite echoes longer than ten seconds. */
 export function macroRackHistoryFrames(steps: readonly Step[], sampleRate: number, startFrame: number): number {
 	if (startFrame <= 0) return 0;
-	const realtime = steps.filter(step => isRealtimeEffectMacroStepType(step.type));
+	const realtime = steps.filter(step => macroStepUsesRealtimeRack(step));
 	if (!realtime.length) return 0;
 	return Math.min(startFrame, Math.max(Math.min(startFrame, sampleRate * 10),
 		rackTailFrames(realtime, sampleRate, startFrame / sampleRate)));
@@ -17,7 +17,7 @@ export function macroRackHistoryFrames(steps: readonly Step[], sampleRate: numbe
 export function macroRackHistoryScratchBytes(steps: readonly Step[], historyFrames: number, channelCount: number, stagedFromStart = true): number {
 	let staged = stagedFromStart, capturesHistory = false;
 	for (const step of steps) {
-		if (!isRealtimeEffectMacroStepType(step.type)) staged = true;
+		if (!macroStepUsesRealtimeRack(step)) staged = true;
 		else if (staged) capturesHistory = true;
 	}
 	if (!capturesHistory) return 0;

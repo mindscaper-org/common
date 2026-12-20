@@ -8,6 +8,7 @@ import {
 	normalizeAudioSelectionEffectParams,
 } from './effects.js';
 import { createStableId } from './project.js';
+import { isZeroMacroNoiseReductionStep } from './effect-macro-readiness.ts';
 
 type EffectParams = Readonly<Record<string, unknown>>;
 // The effect registry is untyped JavaScript whose optional effect-ID argument
@@ -72,6 +73,10 @@ export function isEffectMacroStepType(type: unknown): type is string {
  */
 export function isRealtimeEffectMacroStepType(type: unknown): type is string {
 	return typeof type === 'string' && Object.hasOwn(AUDIO_RACK_EFFECT_DEFINITIONS, type);
+}
+
+export function macroStepUsesRealtimeRack(step: Readonly<{ type?: unknown; params?: unknown }>): boolean {
+	return isRealtimeEffectMacroStepType(step.type) && !isZeroMacroNoiseReductionStep(step);
 }
 
 /**

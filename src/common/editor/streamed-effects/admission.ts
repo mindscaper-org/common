@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isZeroMacroNoiseReductionStep } from '../effect-macro-readiness.ts';
+
 export interface StreamedEffectStep { readonly type: string; readonly params: Readonly<Record<string, unknown>>; readonly context?: Readonly<Record<string, unknown>> | null }
 export const STREAMED_EFFECT_CHUNK_FRAMES = 65_536;
 const causal = new Set(['audacity-invert', 'audacity-bass-treble', 'audacity-distortion', 'audacity-echo', 'audacity-phaser',
@@ -15,5 +17,5 @@ export function canStreamSelectionEffect(type: string, params: Readonly<Record<s
 }
 /** A causal rack keeps its authored prefix; analysis steps form staging barriers. */
 export function canStreamEffectMacro(effects: readonly StreamedEffectStep[]): boolean {
-	return effects.length > 0 && effects.every(effect => causal.has(effect.type) || isStreamedGainEffect(effect.type));
+	return effects.length > 0 && effects.every(effect => causal.has(effect.type) || isStreamedGainEffect(effect.type) || isZeroMacroNoiseReductionStep(effect));
 }

@@ -14,7 +14,8 @@ import { createLocalizedError } from '../../../../../i18n/presentation-message.t
 import { createAudioPreviewProject } from '../../../../engine/audio-preview-project.ts';
 import { defaultMixerChannelMapV21, type MixerGraphV21 } from '../../../../mixer-graph-v21.ts';
 import { createStableId } from '../../../../project.js';
-import { isRealtimeEffectMacroStepType } from '../../../../effect-macro-steps.ts';
+import { macroStepUsesRealtimeRack } from '../../../../effect-macro-steps.ts';
+import { isZeroMacroNoiseReductionStep } from '../../../../effect-macro-readiness.ts';
 import { runOfflineSelectionSegment, type RunOfflineSelectionChain } from './offline-selection-chain.ts';
 import { createMacroNeighbourPcmCache, type MacroNeighbourPcmCache } from './macro-neighbour-pcm-cache.ts';
 import { independentTrackEffectParams } from '../independent-track-effect-params.ts';
@@ -116,7 +117,7 @@ export function planEffectMacroChain(
 ): readonly EffectMacroChainSegment[] {
 	const segments: Array<{ realtime: boolean; steps: EffectMacroChainStep[] }> = [];
 	for (const step of steps) {
-		const realtime = isRealtimeEffectMacroStepType(step.type);
+		const realtime = macroStepUsesRealtimeRack(step);
 		const open = segments.at(-1);
 		if (open && open.realtime === realtime) open.steps.push(step);
 		else segments.push({ realtime, steps: [step] });
@@ -146,7 +147,7 @@ export function createEffectMacroChainRunner<Buffer = MacroRenderBuffer>(runtime
 		if (definition.requiresControlTrack) throw createLocalizedError(Error, runtime.copy, 'autoDuckControlTrack');
 		const context: Record<string, unknown> = {};
 		if (runtime.spectralSelection && macroStepUsesSpectralSelection(step.type, runtime.spectralSelection, runtime.sampleRate)) context.spectralSelection = runtime.spectralSelection;
-		if (definition.requiresNoiseProfile) {
+		if (definition.requiresNoiseProfile && !isZeroMacroNoiseReductionStep(step)) {
 			const noiseProfile = step.context?.noiseProfile;
 			if (!isRecord(noiseProfile)) throw createLocalizedError(Error, runtime.copy, 'noiseProfileMissing');
 			context.noiseProfile = noiseProfile;
