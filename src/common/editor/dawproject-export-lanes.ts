@@ -8,10 +8,10 @@ import { buildDawprojectMidiClip } from './dawproject-export-midi.ts';
 import { buildStripAutomation, reportUnconsumedLanes } from './dawproject-export-automation.ts';
 import { interchangeClipTimeEffect } from './interchange-omission-inventory.ts';
 import { interchangeSourceInSeconds } from './interchange-source-in-point.ts';
-import { dawprojectMarkerComment } from './dawproject-marker-metadata.ts';
+import { dawprojectMarkerAuthoredColor, dawprojectMarkerComment } from './dawproject-marker-metadata.ts';
 import { barStartBeat } from './musical-grid.ts';
 import { xmlElement, type XmlElement } from './dawproject-xml.ts';
-import { rationalToNumber } from './dawproject-format.ts';
+import { isHexColor, rationalToNumber } from './dawproject-format.ts';
 import { dawprojectExportColor } from './dawproject-colors.ts';
 import {
 	type DataRecord,
@@ -38,6 +38,7 @@ interface MarkerEntry {
 	readonly time: number;
 	readonly name: string;
 	readonly comment: string | null;
+	readonly color?: string | null;
 }
 
 interface WarpPoint {
@@ -317,7 +318,9 @@ function buildMarkers(context: DawprojectExportContext, structure: readonly Dawp
 		const start = finite(annotation.timelineStartFrame ?? annotation.positionFrame ?? annotation.startFrame, Number.NaN);
 		if (!Number.isFinite(start)) continue;
 		const end = finite(annotation.timelineEndFrame ?? annotation.endFrame, start);
-		markers.push({ time: start / sampleRate, name: String(annotation.name ?? ''), comment: dawprojectMarkerComment(annotation) });
+		const authoredRgb = annotation.color === 'auto' ? dawprojectMarkerAuthoredColor(annotation) : null;
+		markers.push({ time: start / sampleRate, name: String(annotation.name ?? ''),
+			comment: dawprojectMarkerComment(annotation), color: isHexColor(authoredRgb) ? authoredRgb : dawprojectExportColor(annotation.color) });
 		if (annotation.kind === 'region' && end > start) regionIds.push(String(annotation.id));
 	}
 	if (regionIds.length > 0) {
@@ -352,7 +355,7 @@ function buildMarkers(context: DawprojectExportContext, structure: readonly Dawp
 	if (markers.length === 0) return null;
 	markers.sort((left, right) => left.time - right.time || compareCodeUnits(left.name, right.name));
 	return xmlElement('Markers', { timeUnit: 'seconds', id: context.ids.id('markers') }, markers.map((marker) => (
-		xmlElement('Marker', { time: marker.time, name: marker.name, comment: marker.comment })
+		xmlElement('Marker', { time: marker.time, name: marker.name, comment: marker.comment, color: marker.color })
 	)));
 }
 

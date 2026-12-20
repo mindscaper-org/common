@@ -137,6 +137,41 @@ test.describe('label and interchange exporters', () => {
 		expect(errors).toEqual([]);
 	});
 
+	test('DAWproject File Open and Export retain custom track and clip RGB with their audio', async ({ page }) => {
+		await disableNativeSavePicker(page);
+		const editor = await bootEditor(page, '/embed/en/');
+		const project = `<Project version="1.0">
+			<Structure><Track id="t1" name="Custom colour" contentType="audio" color="#123456"><Channel id="c1" role="regular"/></Track></Structure>
+			<Arrangement><Lanes timeUnit="seconds"><Lanes track="t1"><Clips>
+				<Clip time="0.25" duration="0.4" name="Interview take" color="#654321"><Audio channels="1" duration="0.8" sampleRate="48000">
+					<File path="audio/take.wav"/>
+				</Audio></Clip>
+			</Clips></Lanes></Lanes><Markers timeUnit="seconds"><Marker time="0.25" name="Intro" color="#9996fc"/>
+				<Marker time="0.50" name="Outro" color="#078ABC"/></Markers></Arrangement>
+		</Project>`;
+		const input = zipSync({ 'project.xml': Buffer.from(project), 'audio/take.wav': toneA.buffer });
+		const chooser = page.waitForEvent('filechooser');
+		await chooseFileAction(page, editor, 'Open');
+		await (await chooser).setFiles({ name: 'Colors.dawproject', mimeType: 'application/zip', buffer: Buffer.from(input) });
+		await expect(editor.locator('[data-status]')).toHaveText('DAWproject imported.');
+		await expect(editor).toHaveAttribute('data-clip-count', '1');
+		const downloading = page.waitForEvent('download');
+		await chooseNestedCommandAction(page, editor, 'File', ['Export other', 'Export DAWproject']);
+		const download = await downloading;
+		const archive = await readDawprojectArchive(new Blob([await readFile(await download.path())]));
+		try {
+			const document = parseDawprojectDocument(archive.projectXml, archive.metadataXml);
+			expect(document.tracks.find(track => track.name === 'Custom colour')?.color).toBe('#123456');
+			expect(archive.projectXml).toMatch(/<Clip\b[^>]*\bcolor="#654321"/u);
+			expect(archive.projectXml).toMatch(/<Marker\b[^>]*\bcolor="#9996FC"/u);
+			expect(archive.projectXml).toMatch(/<Marker\b[^>]*\bcolor="#078ABC"/u);
+			const [reference] = dawprojectMediaReferences(document);
+			const wave = await archive.readEntry(reference.path);
+			assertPcmChannelsEqual(readWavePcm(new Uint8Array(await wave.arrayBuffer())).channels,
+				readWavePcm(toneA.buffer).channels, 'DAWproject custom RGB');
+		} finally { await archive.close(); await download.delete(); }
+	});
+
 	test('DAWproject File Open reads BOM-marked UTF-16 project and metadata XML', async ({ page }) => {
 		const editor = await bootEditor(page, '/embed/en/');
 		const title = 'Été 世界';

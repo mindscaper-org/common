@@ -6,13 +6,14 @@ import {
 	createDeliveryReport,
 	sealDeliveryReport,
 } from './delivery-report.ts';
-import { DAWPROJECT_DELIVERY_FORMAT, DAWPROJECT_METADATA_ENTRY, entryBaseName, type DawprojectMetadataIssue } from './dawproject-format.ts';
+import { DAWPROJECT_DELIVERY_FORMAT, DAWPROJECT_METADATA_ENTRY, entryBaseName, isHexColor, type DawprojectMetadataIssue } from './dawproject-format.ts';
 import { isAudioEditorProjectSampleRate, normalizeProjectSampleRate } from './project-sample-rate.ts';
 import { createDawprojectAudioClip } from './dawproject-import-audio-clip.ts';
 import type { SourceProvenanceV1 } from './source-provenance.ts';
 import type { DawprojectDocument } from './dawproject-import.ts';
 import { buildDawprojectTempo, buildSignatureMap } from './dawproject-import-maps.ts';
 import { dawprojectMarkerExtensions } from './dawproject-marker-metadata.ts';
+import { dawprojectImportColor } from './dawproject-colors.ts';
 import { appendDawprojectMidi, type DawprojectMidiSource } from './dawproject-import-midi-project.ts';
 import { appendDawprojectDevices } from './dawproject-import-devices.ts';
 import { dawprojectImportedFinishing } from './dawproject-import-finishing.ts';
@@ -357,32 +358,27 @@ function reportImportedSource(event: DawprojectAudioEvent, info: DawprojectDecod
 
 function createMarkers(markers: readonly DawprojectMarkerEvent[], build: Build): DataRecord[] {
 	let clamped = 0;
-	let colored = 0;
 	const annotations = markers.map((marker) => {
 		if (marker.frame < 0) clamped += 1;
-		if (marker.color) colored += 1;
+		const id = build.createStableId('marker');
+		const color = dawprojectImportColor(marker.color, build.draft, { kind: 'marker', id });
+		const authoredRgb = isHexColor(color) ? color : null;
 		return {
-			id: build.createStableId('marker'),
+			id,
 			sequenceId: 'main-sequence',
 			kind: 'marker',
 			anchor: 'sample',
 			positionFrame: Math.max(0, marker.frame),
 			name: marker.name,
-			color: 'auto',
+			color: authoredRgb ? 'auto' : color ?? 'auto',
 			batchId: null,
-			opaqueExtensions: dawprojectMarkerExtensions(marker.comment),
+			opaqueExtensions: dawprojectMarkerExtensions(marker.comment, authoredRgb),
 		};
 	});
 	if (clamped > 0) {
 		addDeliveryReportItem(build.draft, {
 			code: 'dawproject.markers-clamped', disposition: 'converted', severity: 'warning',
 			data: { markers: clamped }, message: 'Markers before the arrangement origin are placed at the origin.',
-		});
-	}
-	if (colored > 0) {
-		addDeliveryReportItem(build.draft, {
-			code: 'dawproject.marker-colors-omitted', disposition: 'omitted', severity: 'info',
-			data: { markers: colored }, message: 'Marker colours are a fixed palette here; imported markers take the automatic colour.',
 		});
 	}
 	if (annotations.length > 0) {

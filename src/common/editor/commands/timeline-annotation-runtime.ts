@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { applyPreparedTimelineAnnotationAppend } from './timeline-annotation-add-batch.ts';
+import { withoutDawprojectMarkerColor } from '../dawproject-marker-metadata.ts';
 import { AUDIO_EDITOR_COORDINATE_MAXIMUM_DENOMINATOR } from '../timeline-coordinate-limits.ts';
 import { isTimelineAnnotationProjectSchema } from '../project-schema-version.ts';
 import { withTimelineMarkerGroup } from '../timeline-marker-groups.ts';
@@ -229,9 +230,12 @@ function updateMany(
 		'timeline annotation update changes',
 	);
 	if (!Object.keys(changes).length) throw new TypeError('Timeline annotation update changes cannot be empty.');
-	commitCandidate(project, annotationCollection(project).map((annotation) => (
-		ids.has(annotation.id) ? { ...annotation, ...changes } as TimelineAnnotationV11 : annotation
-	)), context);
+	commitCandidate(project, annotationCollection(project).map((annotation) => {
+		if (!ids.has(annotation.id)) return annotation;
+		const opaqueExtensions = Object.hasOwn(changes, 'color')
+			? withoutDawprojectMarkerColor(annotation.opaqueExtensions) : annotation.opaqueExtensions;
+		return { ...annotation, ...changes, opaqueExtensions } as TimelineAnnotationV11;
+	}), context);
 }
 
 function moveMany(
