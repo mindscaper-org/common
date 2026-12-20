@@ -26,7 +26,8 @@ test('R06 AUP4 public export partitions dense overlaps without scanning every pr
 	try { plan = createAup4ExportPlan(project); } finally { Array.prototype.findIndex = original; }
 	const digest = createHash('sha256').update(JSON.stringify(plan)).digest('hex');
 	context.diagnostic(`R06 lane findIndex probes: ${probes}; exact plan JSON digest: ${digest}`);
-	assert.equal(digest, 'e4d1629646a8d61518f9f530789cc2de6fa720c59fcc64c27f68c36b1170576b');
+	assert.equal(digest, '12c62f7543d3f38fd9ac1c51218867785979a8fd9e7396d5c249f463b0b3199a');
+	assert.deepEqual(plan.preOrigin, { timing: new Map(), trackGains: new Map() });
 	assert.equal(plan.project.tracks.length, 160);
 	assert.equal(JSON.stringify(project), before);
 	assert.ok(probes < 3000, `dense lane scans: ${probes}`);
