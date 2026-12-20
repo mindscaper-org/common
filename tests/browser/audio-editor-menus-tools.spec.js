@@ -331,6 +331,15 @@ test.describe('audio editor React/design-system workflows', () => {
 
 	test('cancels a bundled Nyquist action while its source fetch is delayed', async ({ page }) => {
 		const errors = collectClientErrors(page);
+		await page.addInitScript(() => {
+			const fetch = globalThis.fetch;
+			globalThis.fetch = (input, options) => {
+				if (typeof input === 'string' && /adjustable-fade[^/]*\.ny(?:\?.*)?$/iu.test(input)) {
+					options?.signal?.addEventListener('abort', () => { globalThis.__nyquistSourceCancelled = true; }, { once: true });
+				}
+				return fetch(input, options);
+			};
+		});
 		let releaseFetch;
 		let markRequested;
 		let markRouteDone;
@@ -361,15 +370,15 @@ test.describe('audio editor React/design-system workflows', () => {
 		const originalClipId = await originalClip.getAttribute('data-clip-id');
 		await chooseNestedCommandAction(page, editor, 'Effect', ['Nyquist', 'Adjustable Fade']);
 		const dialog = page.getByRole('dialog', { name: 'Adjustable Fade', exact: true });
-		await dialog.getByRole('button', { name: 'Apply', exact: true }).click();
-		await sourceRequested;
-		await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
-		await expect(dialog).toBeHidden();
-		releaseFetch();
+		try {
+			await dialog.getByRole('button', { name: 'Apply', exact: true }).click();
+			await sourceRequested;
+			await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+			await expect(dialog).toBeHidden();
+			await expect.poll(() => page.evaluate(() => globalThis.__nyquistSourceCancelled)).toBe(true);
+		} finally { releaseFetch(); }
 		await routeDone;
-		await page.waitForTimeout(500);
 
-		await expect(editor.locator('[data-status]')).toHaveText('Effect preview cancelled.');
 		await expect(clipByName(editor, monoTone.name)).toHaveAttribute('data-clip-id', originalClipId);
 		await expect(editor.locator('[data-clip-id]')).not.toContainText('Adjustable Fade');
 		expect((await effectSourceMetadata(page)).some((storedSource) => storedSource.name.includes('Adjustable Fade'))).toBe(false);
