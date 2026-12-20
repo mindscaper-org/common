@@ -3,6 +3,8 @@ import { raceAbortableRead } from '../../../../foundation/abort-race.ts';
 import { isRexImportFile } from '../../../import-file-extensions.ts';
 import { isDesktopMainAudioCodecRuntime } from '../../../desktop-main-audio-codec-runtime-marker.ts';
 import { inspectWavContainerSignature } from '../../../wav-import-io.ts';
+import { createDawprojectAudioPreparer } from '../dawproject-audio-decode.ts';
+import { importInterchangeOriginalChannels } from './interchange/import-interchange-original-channels.ts';
 import { publishedCopyFor } from '../../shared/presentation-localization.ts'; import { inspectWavForImport } from './wav-import-routing.ts'; import { createLocalizedError, setLocalizedStatus } from '../../../../i18n/presentation-message.ts'; import { publishImportCompletionStatus, publishImportFailureStatus, type LocalizedImportFailure, type LocalizedImportNotice } from './import-status-localization.ts';
 import { loadImportAdmissionExecution } from './import-admission-loader.ts'; import { attachExternalMedia } from '../../../desktop-external-media.ts'; import { createDesktopOriginalImportRecorder } from '../../../desktop-overwrite-original.ts';
 import { claimImportBusyState } from '../../shared/import-busy-state.ts';
@@ -530,7 +532,10 @@ export function createProjectImportServiceRuntime(runtime: ProjectImportRuntime)
 			projectSampleRate: projectSampleRate(), copy, freezeImportOptions: freezeProjectImportOptions });
 	}
 	const importFile = createDesktopOriginalImportRecorder({ state, getProject, publishDocumentSnapshot, codecRuntime: ffmpeg }, importMediaFile);
-	const importReplacementFile = createProjectReplacementFileImporter({ copy, isLegacyAupFile, importMediaFile });
+	const prepareInterchangeAudio = createDawprojectAudioPreparer(ffmpeg, runtime.confirmFileSizeWarning);
+	const importReplacementFile = createProjectReplacementFileImporter({ copy, isLegacyAupFile, importMediaFile,
+		importChannelSelection: (file, options, assertCurrent, request, signal) =>
+			importInterchangeOriginalChannels(file, options, assertCurrent, request, signal, prepareInterchangeAudio, importIncrementalPcm) });
 	return Object.freeze({
 		importFile,
 		importFiles,

@@ -239,9 +239,9 @@ export function createImportComposition(dependencies: ImportCompositionDependenc
 		replacementSaves: dependencies.replacementSaves,
 		setImporting: (importing) => { state.importing = importing; },
 		claimImporting: () => claimImportBusyState(state),
-		importProjectBinFile: async (file, { signal, onImported }) => {
+		importProjectBinFile: async (file, { signal, onImported, projection }) => {
 			throwIfAborted(signal);
-			return projectImport.importReplacementFile(file, signal, onImported);
+			return projectImport.importReplacementFile(file, signal, onImported, projection);
 		},
 		replacementApplied: (projectId) => {
 			if (retireDesktopOriginalForProject(state, projectId)) dependencies.publishDocumentSnapshot();

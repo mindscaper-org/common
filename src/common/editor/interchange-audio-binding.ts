@@ -46,7 +46,20 @@ export function unboundTimelineAudioSource(project: InterchangeAudioBindingProje
 		const status = 'channelMapStatus' in marker ? marker.channelMapStatus : undefined;
 		if (status === 'invalid' || (indices === undefined && status !== 'implicit')) return null;
 	}
+	if (marker.format === 'edl' && indices !== undefined) return cmxInterchangeChannelSelection(source) ? source : null;
 	return isIdentityInterchangeChannelSelection(indices) ? source : null;
+}
+
+/** CMX creates a separate reference ID for each authored physical channel view. */
+export function cmxInterchangeChannelSelection(source: UnboundInterchangeAudioSource): readonly number[] | null {
+	const marker = source.opaqueExtensions['soundscaper.interchange'];
+	if (marker.format !== 'edl' || !('channelIndices' in marker) || !Array.isArray(marker.channelIndices)
+		|| !('path' in marker) || typeof marker.path !== 'string' || !marker.path || !('mediaId' in marker)) return null;
+	const indices: readonly unknown[] = [...marker.channelIndices];
+	if (indices.length !== source.channelCount
+		|| !indices.every((index): index is number => typeof index === 'number' && Number.isSafeInteger(index) && index >= 0 && index < 4)
+		|| (indices.length !== 1 && (indices.length !== 2 || indices[0] !== 0 || indices[1] !== 1))) return null;
+	return marker.mediaId === `audio-channel-${indices.map(index => index + 1).join(',')}:${marker.path}` ? Object.freeze([...indices]) : null;
 }
 
 export function admitsInterchangeAudioBinding(project: InterchangeAudioBindingProject, previous: UnboundInterchangeAudioSource, candidate: BindingSource): boolean {

@@ -111,7 +111,7 @@ export function createIncrementalPcmImporter(runtime: IncrementalPcmImportRuntim
 					await sndfilePcm.stream(settings);
 					await disposeStandalonePcm(sndfilePcm, settings.signal);
 				}
-				: descriptor.container === 'compressed-audio'
+				: typeof descriptor.stream === 'function'
 				? (_file: unknown, settings: Parameters<SndfilePcmImport['stream']>[0]) => descriptor.stream(settings)
 				: descriptor.container === 'aiff' || descriptor.container === 'aifc'
 				? streamAiffBlobPcm

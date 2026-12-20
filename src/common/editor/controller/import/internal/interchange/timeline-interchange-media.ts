@@ -1,6 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { inspectWavBlobPcm } from '../../../../wav-import.js';
 import { createWavBlobPcmChunkReader } from '../../../../wav-pcm-chunk-reader.ts';
 import { dawprojectImportedAudioMimeType } from '../../../../dawproject-import-project.ts';
 import { secondsToSampleFrame, type Rational } from '../../../../timeline-time.ts';
@@ -10,6 +9,7 @@ import type { SesxServiceHelpers } from '../sesx/sesx-service.ts';
 import type { TimelineInterchangeMedia } from '../../../../timeline-interchange-types.ts';
 import type { TimelineInterchangeFinalizer } from './timeline-interchange-video.ts';
 import type { PreparedStreamedAudioImport } from '../../../../browser-streamed-audio-import.ts';
+import { inspectTimelineInterchangePcm, projectInterchangeAudioChannels } from './timeline-interchange-audio-admission.ts';
 
 type TimelineInterchangeMediaStageResult =
 	| { readonly kind: 'source'; readonly source: Readonly<Record<string, unknown>> }
@@ -36,7 +36,7 @@ export async function stageTimelineInterchangeMedia(runtime: NativeProjectServic
 	}
 	let prepared: PreparedStreamedAudioImport | null = null;
 	try {
-		const wav = await inspectPcmWav(blob, signal);
+		const wav = await inspectTimelineInterchangePcm(blob, signal);
 		if (!wav) {
 			if (!runtime.prepareDawprojectAudio) return null;
 			try { prepared = await runtime.prepareDawprojectAudio(blob, reference.name, signal); }
@@ -48,13 +48,14 @@ export async function stageTimelineInterchangeMedia(runtime: NativeProjectServic
 		assertCurrent();
 		const info = wav ?? prepared!.descriptor;
 		const selected = reference.channelIndices;
-		if (selected?.some(channel => !Number.isInteger(channel) || channel < 0 || channel >= info.channelCount)) {
+		const projectChannels = selected ? projectInterchangeAudioChannels(selected, info.channelCount) : null;
+		if (selected && !projectChannels) {
 			return { kind: 'channel-mismatch', availableChannelCount: info.channelCount };
 		}
 		if (firstAudioCut && secondsToSampleFrame(firstAudioCut, info.sampleRate) >= info.frameCount) {
 			return { kind: 'audio-ends-before-cuts' };
 		}
-		const select = (channels: readonly Float32Array[]) => selected ? selected.map(channel => channels[channel]!) : channels;
+		const select = (channels: readonly Float32Array[]) => projectChannels ? projectChannels(channels) : channels;
 		const channelCount = selected?.length ?? info.channelCount;
 		const bytes = info.frameCount * channelCount * Float32Array.BYTES_PER_ELEMENT;
 		if (!Number.isSafeInteger(bytes) || bytes <= 0) throw new RangeError('Interchange audio has an invalid decoded size.');
@@ -76,11 +77,4 @@ export async function stageTimelineInterchangeMedia(runtime: NativeProjectServic
 		assertCurrent();
 		return { kind: 'source', source: source as unknown as Readonly<Record<string, unknown>> };
 	} finally { prepared?.dispose(); }
-}
-
-async function inspectPcmWav(blob: Blob, signal: AbortSignal) {
-	const signature = String.fromCharCode(...new Uint8Array(await blob.slice(0, 4).arrayBuffer()));
-	if (!['RIFF', 'RF64', 'BW64'].includes(signature)) return null;
-	try { return await inspectWavBlobPcm(blob, { signal }); }
-	catch (error) { if (signal.aborted) throw error; return null; }
 }

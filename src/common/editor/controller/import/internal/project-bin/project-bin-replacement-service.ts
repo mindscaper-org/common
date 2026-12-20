@@ -5,7 +5,7 @@ import { PROJECT_BIN_COPY_BY_LOCALE } from '../../../../../i18n/project-bin-copy
 import { hasProjectBinMediaAuthority } from '../../../../project-schema-version.ts';
 
 import { createAddSourceCommand } from '../../../../commands/factories.ts';
-import { admitsInterchangeAudioBinding, unboundTimelineAudioSource } from '../../../../interchange-audio-binding.ts';
+import { admitsInterchangeAudioBinding, cmxInterchangeChannelSelection, unboundTimelineAudioSource } from '../../../../interchange-audio-binding.ts';
 import { readMidiClip } from '../../../../midi-model.ts';
 import type { AudioEditorCommand, CommandObject } from '../../../../commands/protocol.ts';
 import type { ImportBusyClaim } from '../../../shared/import-busy-state.ts';
@@ -34,6 +34,7 @@ import {
 import { projectBinReplacementShortensClip } from './project-bin-runtime.ts';
 import { claimProtectedSources } from '../protected-source-claims.ts';
 import { replacementSelectionChange } from './project-bin-replacement-selection.ts';
+import type { InterchangeOriginalChannelImport } from '../interchange/import-interchange-original-channels.ts';
 
 const PROJECT_BIN_REPLACEMENT_TASK = 'project-bin-replacement';
 type ReplacementTarget = 'unbound-timeline-audio';
@@ -94,7 +95,7 @@ export interface ProjectBinReplacementDependencies {
 	claimImporting?(): ImportBusyClaim;
 	importProjectBinFile(
 		file: unknown,
-		options: Readonly<{ signal: AbortSignal; onImported(result: ProjectBinImportResult): void }>,
+		options: Readonly<{ signal: AbortSignal; onImported(result: ProjectBinImportResult): void; projection?: InterchangeOriginalChannelImport }>,
 	): Promise<ProjectBinImportResult | null>;
 	replacementApplied?(projectId: string): void;
 	awaitVideoSourceActivation?(sourceId: string, options: Readonly<{ signal: AbortSignal }>): Promise<void>;
@@ -169,6 +170,9 @@ export function createProjectBinReplacementService(
 		const baseDocument = dependencies.captureActiveDocument();
 		const baseProject = baseDocument.project;
 		const original = targetMode ? unboundTimelineAudioSource(baseProject, clipId) : null;
+		const indices = original ? cmxInterchangeChannelSelection(original) : null;
+		const incompatible = () => createLocalizedError(RangeError, dependencies.copy, 'interchangeOriginalIncompatible', undefined,
+			{ fallback: PROJECT_BIN_COPY_BY_LOCALE.en.interchangeOriginalIncompatible });
 		const target = targetMode ? original && baseProject.clips.find(clip => clip.id === clipId) : findProjectBinClip(baseProject, clipId);
 		if (!target) throw createLocalizedError(Error, dependencies.copy, 'audioClipNotFound');
 		if (target.kind === 'image') throw new Error('Image items require their image replacement action.');
@@ -187,7 +191,8 @@ export function createProjectBinReplacementService(
 			dependencies.publish();
 			await dependencies.replacementSaves.drain().catch(() => undefined);
 			assertCurrent(task, projectToken);
-			const result = await dependencies.importProjectBinFile(file, { signal: task.signal, onImported });
+			const result = await dependencies.importProjectBinFile(file, { signal: task.signal, onImported,
+				...(indices ? { projection: { indices, incompatible } } : {}) });
 			assertCurrent(task, projectToken);
 			if (!result) return null;
 			const { checkpoint, clips: importedItemClips, sources: importedSources } = admission.receipt ?? recordImport(result);
@@ -209,8 +214,7 @@ export function createProjectBinReplacementService(
 				await retireImport(importedSources);
 				admission.receipt = null;
 				assertCurrent(task, projectToken);
-				if (original) throw createLocalizedError(RangeError, dependencies.copy, 'interchangeOriginalIncompatible', undefined,
-					{ fallback: PROJECT_BIN_COPY_BY_LOCALE.en.interchangeOriginalIncompatible });
+				if (original) throw incompatible();
 				throw createLocalizedError(Error, { projectBinReplacementIncompatible: dependencies.copy.projectBinReplacementIncompatible
 					|| 'The replacement file is not compatible with this Project Bin item.' }, 'projectBinReplacementIncompatible');
 			}

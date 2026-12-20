@@ -93,11 +93,12 @@ export function createProjectImportService(
 	};
 	const importReplacementFile = async (
 		file: unknown, signal: AbortSignal, onImported: Parameters<ProjectImportServiceRuntime['importReplacementFile']>[3],
+		projection?: Parameters<ProjectImportServiceRuntime['importReplacementFile']>[4],
 	) => {
 		const assertDestinationCurrent = captureDestination();
 		const loaded = await service();
 		assertDestinationCurrent();
-		return loaded.importReplacementFile(file, signal, assertDestinationCurrent, onImported);
+		return loaded.importReplacementFile(file, signal, assertDestinationCurrent, onImported, projection);
 	};
 	return Object.freeze({
 		importFile,

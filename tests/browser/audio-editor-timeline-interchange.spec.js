@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { strFromU8, unzipSync } from 'fflate';
 import { expect, test } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseFileAction, chooseNestedCommandAction, clipByName, disableNativeSavePicker, downloadBytes, importFiles } from './audio-editor-test-helpers.js';
 import { createOtioExport } from '../../src/common/editor/otio-export.ts';
@@ -223,4 +224,42 @@ test('timeline Relink reconnects a genuinely unbound OTIO original without movin
 	await editor.getByRole('button', { name: 'Undo', exact: true }).click();
 	await expect.poll(async () => (await persistedProject(page, projectId))?.clips.map(clip => clip.sourceId))
 		.toEqual(original.clips.map(clip => clip.sourceId));
+});
+
+test('timeline Relink restores the authored CMX A2 channel from a full recording', async ({ page }) => {
+	await disableNativeSavePicker(page);
+	const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
+	const choosingEdit = page.waitForEvent('filechooser');
+	await chooseFileAction(page, editor, 'Open');
+	const edl = 'TITLE: Interview\n* FPS: 25\n001 AX A2 C 00:00:00:05 00:00:00:15 00:00:00:00 00:00:00:10\n* FROM CLIP: Dialogue.wav\n';
+	await (await choosingEdit).setFiles({ name: 'Dialogue.edl', mimeType: 'text/plain', buffer: Buffer.from(edl) });
+	await expect(editor).toHaveAttribute('data-clip-count', '1');
+	const projectId = await editor.getAttribute('data-project-id');
+	const offline = { format: 'edl', offline: true, channelIndices: [1] };
+	await expect.poll(() => persistedProject(page, projectId)).toMatchObject({
+		sources: [{ opaqueExtensions: { 'soundscaper.interchange': offline } }],
+	});
+	await editor.locator('.clip-header').click({ button: 'right' });
+	const choosingRecording = page.waitForEvent('filechooser');
+	await page.getByRole('menuitem', { name: 'Relink', exact: true }).click();
+	const frameCount = 48_000;
+	const left = new Float32Array(frameCount).fill(.25);
+	const right = Float32Array.from({ length: frameCount }, (_, index) => -(index % 17 + 3) / 32);
+	await (await choosingRecording).setFiles({ name: 'Dialogue.wav', mimeType: 'audio/wav',
+		buffer: Buffer.from(encodeWav([left, right], { sampleRate: 48_000, float: true })) });
+	await expect.poll(() => persistedProject(page, projectId)).toMatchObject({
+		clips: [{ timelineStartFrame: 0, durationFrames: 19_200, sourceStartFrame: 9_600, sourceDurationFrames: 19_200 }],
+		sources: [{ sampleRate: 48_000, channelCount: 1, frameCount }],
+	});
+	const saving = page.waitForEvent('download');
+	await chooseFileAction(page, editor, 'Save project');
+	const download = await saving;
+	try {
+		const archive = unzipSync(await downloadBytes(download));
+		const project = JSON.parse(strFromU8(archive['project.json']));
+		const source = project.sources.find(entry => entry.id === project.clips[0].sourceId);
+		const pcm = Buffer.from(archive[`audio/${source.id}.f32c`]);
+		expect(pcm.readFloatLE(4)).toBe(right[0]);
+		expect(pcm.readFloatLE(pcm.length - 4)).toBe(right[frameCount - 1]);
+	} finally { await download.delete(); }
 });
