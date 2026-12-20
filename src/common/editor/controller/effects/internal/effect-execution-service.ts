@@ -4,7 +4,6 @@ import {
 	EDITOR_PROJECT_TASK_SCOPE,
 	isCurrentAssertion,
 	type EditorProjectToken,
-	type EditorTaskScope,
 } from '../../shared/lifecycle.ts'; import { publishedCopyFor } from '../../shared/presentation-localization.ts'; import { selectionEffectChangesLength } from './selection-effect-length.ts';
 import { createLocalizedError, setLocalizedStatus } from '../../../../i18n/presentation-message.ts';
 import { createSelectionEffectPreviewService } from './effect-preview-service.ts';
@@ -17,7 +16,7 @@ import { canStreamSelectionEffect } from '../../../streamed-effects/admission.ts
 import type { RunStreamedEffects } from './streamed/streamed-effect-service.ts';
 import { selectionEffectMemoryEstimate } from './selection-effect-memory-estimate.ts';
 
-const SELECTION_EFFECT_TASK = 'selection-effect-apply';
+import { createSelectionEffectOwnership } from './selection-effect-ownership.ts';
 /** The registry name a Nyquist evaluation holds while the evaluator runs. */
 import { processIndependentSelectionTargets, type IndependentSelectionPorts } from './independent-selection-targets.ts';
 import { assertCompleteNyquistOutput, planNyquistOutputAdmission } from './nyquist/nyquist-output-admission.ts';
@@ -68,19 +67,12 @@ export function createSelectionEffectExecutionService(runtime: SelectionEffectEx
 		...runtime, get AUDACITY_EFFECT_PEAK_MEMORY_LIMIT_BYTES() { return runtime.AUDACITY_EFFECT_PEAK_MEMORY_LIMIT_BYTES; }, releasePreparedPcm: () => preparedAudio.clear(),
 	});
 	let preparationGeneration = 0;
-	let activeSelectionOwnership: SelectionEffectOwnership | null = null;
-
-	function cancelSelectedAudacityEffect(): boolean {
-		const ownership = activeSelectionOwnership;
-		if (!ownership || !selectionEffectTaskIsCurrent(ownership.task)
-			|| !selectionEffectProjectIsCurrent(runtime, ownership.project)) return false;
-		activeSelectionOwnership = null;
-		ownership.task.abort(new DOMException('The selection effect was cancelled.', 'AbortError'));
-		runtime.cancelSelectionWorkers?.();
-		state.audacityEffectProcessing = false;
-		publishDocumentSnapshot();
-		return true;
-	}
+	const selectionOperation = createSelectionEffectOwnership({
+		lifetime: runtime.lifetime, captureProject: () => runtime.captureProject(),
+		assertProject: project => runtime.assertProject(project),
+		cancelSelectionWorkers: runtime.cancelSelectionWorkers, publishDocumentSnapshot, state,
+		batchPresentation: runtime.batchPresentation,
+	});
 
 	async function prepareAudacityEffectFromController(type: string, beforeReadAudio?: () => Promise<() => void>) {
 		const AUDACITY_EFFECT_PEAK_MEMORY_LIMIT_BYTES = Number(runtime.AUDACITY_EFFECT_PEAK_MEMORY_LIMIT_BYTES);
@@ -174,11 +166,10 @@ export function createSelectionEffectExecutionService(runtime: SelectionEffectEx
 		const streamed = runtime.runStreamedEffects && !definition.lengthChanging && !targets.some((target: EffectTarget) => spectralSelections.get(target.track.id))
 			&& canStreamSelectionEffect(type, params);
 		if (estimatedPeakBytes > AUDACITY_EFFECT_PEAK_MEMORY_LIMIT_BYTES && !streamed) throw audacityEffectMemoryError(copy);
-		const ownership = beginSelectionEffectOwnership(runtime);
-		activeSelectionOwnership = ownership;
+		const ownership = selectionOperation.begin();
 		const renderCurrentDryTrackRange = async (...args: RuntimeValue[]) => {
 			const channels = await renderDryTrackRange(...args);
-			assertSelectionEffectOwnership(runtime, ownership);
+			selectionOperation.assertCurrent(ownership);
 			return channels;
 		};
 		batchPresentation(() => {
@@ -189,15 +180,15 @@ export function createSelectionEffectExecutionService(runtime: SelectionEffectEx
 		let finished = false;
 		try {
 			await preflightStorage(estimatedOutputBytes, 'effect');
-			assertSelectionEffectOwnership(runtime, ownership);
+			selectionOperation.assertCurrent(ownership);
 			if (streamed) {
 				preparedAudio.clear();
 				if (type === 'audacity-amplify' && runtime.measureSelectionPeak && !state.audacityEffectTouchedParams.get(type)?.has('gainDb')) params = resolveInteractiveAudacityParams(type, params,
-					[Float32Array.of(await runtime.measureSelectionPeak(targets, () => assertSelectionEffectOwnership(runtime, ownership)))]);
+					[Float32Array.of(await runtime.measureSelectionPeak(targets, () => selectionOperation.assertCurrent(ownership)))]);
 				await runtime.runStreamedEffects!(targets.map((target: EffectTarget) => ({ target, effects: [{ type, params, context: { ...(definition.requiresNoiseProfile ? { noiseProfile: state.audacityNoiseProfile } : {}), ...(definition.requiresControlTrack ? { controlTrackId: state.audacityControlTrackId } : {}) } }],
 					preRollFrames: definition.preRollSeconds ? Math.ceil(definition.preRollSeconds * sampleRate) : 0 })), {
 					sampleRate, effectName: runtime.audioSelectionEffectLabel(type, copy), signal: ownership.task.signal,
-					assertCurrent: () => assertSelectionEffectOwnership(runtime, ownership), selectionDetails: audacityEffectSelectionDetails(selection, targets),
+					assertCurrent: () => selectionOperation.assertCurrent(ownership), selectionDetails: audacityEffectSelectionDetails(selection, targets),
 				});
 			} else {
 				const preparedChannels = type === 'audacity-amplify'
@@ -210,7 +201,7 @@ export function createSelectionEffectExecutionService(runtime: SelectionEffectEx
 							target.sourceFrameCount ?? projectDurationFrames(getProject()),
 							AUDACITY_EFFECT_PEAK_MEMORY_LIMIT_BYTES - estimatedPeakBytes, async (...args) => {
 								const channels = await runtime.tryRenderSimpleDryTrackRange!(...args);
-								assertSelectionEffectOwnership(runtime, ownership);
+								selectionOperation.assertCurrent(ownership);
 								return channels;
 							}) : null;
 					const channels = coalesced?.channels ?? preparedChannels?.[index] ?? await renderCurrentDryTrackRange(
@@ -234,7 +225,7 @@ export function createSelectionEffectExecutionService(runtime: SelectionEffectEx
 						targets[0].endFrame,
 					)
 					: null;
-				assertSelectionEffectOwnership(runtime, ownership);
+				selectionOperation.assertCurrent(ownership);
 				const linkedTruncateSilence = type === 'audacity-truncate-silence'
 					&& params.independent === false
 					&& targets.every((target: RuntimeValue) => target.startFrame === targets[0].startFrame
@@ -246,7 +237,7 @@ export function createSelectionEffectExecutionService(runtime: SelectionEffectEx
 					const result = await runSelectionEffectWorker({
 						operation: 'apply', effectType: type, channels: linkedChannels, sampleRate, params, context: {},
 					}, { pcmOwnership: 'transfer' });
-					assertSelectionEffectOwnership(runtime, ownership);
+					selectionOperation.assertCurrent(ownership);
 					const processedChannels = Array.isArray(result.channels) ? result.channels : [];
 					let channelOffset = 0;
 					results = dryResults.map(({ target, channels }: RuntimeValue) => {
@@ -260,7 +251,7 @@ export function createSelectionEffectExecutionService(runtime: SelectionEffectEx
 						definition, spectralSelections, controlChannels, controlTrackId: state.audacityControlTrackId,
 						noiseProfile: state.audacityNoiseProfile, contextFrames, afterContextFrames,
 						projectFrameCount: () => projectDurationFrames(getProject()), renderDryRange: renderCurrentDryTrackRange,
-						assertCurrent: () => assertSelectionEffectOwnership(runtime, ownership), runSelectionEffectWorker,
+						assertCurrent: () => selectionOperation.assertCurrent(ownership), runSelectionEffectWorker,
 						// The admitted peak above sums every target's PCM and DSP workspace.
 						runIndependentSelectionEffects: runtime.getPreparedAudioAuthority?.() ? runtime.runIndependentSelectionEffects : undefined,
 					});
@@ -271,21 +262,21 @@ export function createSelectionEffectExecutionService(runtime: SelectionEffectEx
 				}
 				await persistAudacityEffectResults(results, type, {
 					allowIndependentLengths: type === 'audacity-truncate-silence' && params.independent === true,
-					assertCurrent: () => assertSelectionEffectOwnership(runtime, ownership),
+					assertCurrent: () => selectionOperation.assertCurrent(ownership),
 					selectionDetails: audacityEffectSelectionDetails(selection, targets),
 				});
 			}
-			assertSelectionEffectOwnership(runtime, ownership);
+			selectionOperation.assertCurrent(ownership);
 			batchPresentation(() => { state.lastAudacityEffect = {
 				type,
 				params: structuredClone(params),
 				controlTrackId: definition.requiresControlTrack ? state.audacityControlTrackId : null,
 			};
 			setLocalizedStatus(setStatus, copy, "audacityApplied", undefined, 'success');
-				finishSelectionEffectProcessing(runtime, ownership); finished = true; });
+				selectionOperation.finish(ownership); finished = true; });
 		} finally {
-			if (!finished) finishSelectionEffectProcessing(runtime, ownership);
-			if (activeSelectionOwnership === ownership) activeSelectionOwnership = null;
+			if (!finished) selectionOperation.finish(ownership);
+			selectionOperation.release(ownership);
 		}
 	}
 
@@ -317,7 +308,7 @@ export function createSelectionEffectExecutionService(runtime: SelectionEffectEx
 		});
 		state.nyquistAbort = abort;
 		// A Nyquist evaluation owns the project it started under, exactly as the
-		// selection-effect path does through assertSelectionEffectOwnership.
+		// selection-effect path does through its operation owner.
 		// Without the token its results commit into whichever project the editor
 		// switched to while the evaluator was still running.
 		const projectToken = captureNyquistProjectOwnership(runtime);
@@ -486,7 +477,10 @@ export function createSelectionEffectExecutionService(runtime: SelectionEffectEx
 	}
 
 	return Object.freeze({
-		applySelectedAudacityEffect, cancelSelectedAudacityEffect, readSelectionTargetLocked,
+		applySelectedAudacityEffect: () => selectionOperation.run(applySelectedAudacityEffect),
+		cancelSelectedAudacityEffect: selectionOperation.cancel,
+		cancelSelectionEffectForClose: selectionOperation.cancelAndSettle,
+		readSelectionTargetLocked,
 		prepareAudacityEffectFromController,
 		previewAudacityEffectFromController,
 		runNyquistEvaluation,
@@ -501,48 +495,4 @@ function captureNyquistProjectOwnership(runtime: SelectionEffectExecutionRuntime
 		// project ownership to assert in that case, only the abort signal.
 		return null;
 	}
-}
-
-interface SelectionEffectOwnership {
-	readonly task: EditorTaskScope;
-	readonly project: EditorProjectToken;
-}
-
-function beginSelectionEffectOwnership(runtime: SelectionEffectExecutionRuntime): SelectionEffectOwnership {
-	return {
-		task: runtime.lifetime.startTask(SELECTION_EFFECT_TASK),
-		project: runtime.captureProject(),
-	};
-}
-
-function assertSelectionEffectOwnership(
-	runtime: SelectionEffectExecutionRuntime,
-	ownership: SelectionEffectOwnership,
-): void {
-	ownership.task.assertCurrent();
-	runtime.assertProject(ownership.project);
-}
-
-function finishSelectionEffectProcessing(
-	runtime: SelectionEffectExecutionRuntime,
-	ownership: SelectionEffectOwnership,
-): void {
-	const finish = (): void => {
-		const taskCurrent = selectionEffectTaskIsCurrent(ownership.task);
-		if (taskCurrent) runtime.state.audacityEffectProcessing = false;
-		if (taskCurrent && selectionEffectProjectIsCurrent(runtime, ownership.project)) runtime.publishDocumentSnapshot();
-		ownership.task.finish();
-	};
-	if (runtime.batchPresentation) runtime.batchPresentation(finish); else finish();
-}
-
-function selectionEffectTaskIsCurrent(task: EditorTaskScope): boolean {
-	return isCurrentAssertion(() => task.assertCurrent());
-}
-
-function selectionEffectProjectIsCurrent(
-	runtime: SelectionEffectExecutionRuntime,
-	token: EditorProjectToken,
-): boolean {
-	return isCurrentAssertion(() => runtime.assertProject(token));
 }

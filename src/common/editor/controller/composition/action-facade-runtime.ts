@@ -49,6 +49,7 @@ export const EDITOR_ACTION_FUNCTION_NAMES = defineEditorActionFunctionNames([
 	'beginVideoEffectGesture',
 	'bypassVideoClipEffect',
 	'cancelAudacityEffectPreview', 'cancelSelectedAudacityEffect',
+	'cancelSelectionEffectForClose',
 	'cancelEffectMacro',
 	'cancelNyquistEvaluation',
 	'cancelParametricEqGesture',

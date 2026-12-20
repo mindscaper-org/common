@@ -138,10 +138,10 @@ export function createNyquistHostService(runtime: NyquistHostServiceRuntime) {
 		const running = runtime.state.nyquistAbort;
 		running?.abort();
 		const preview = runtime.cancelAudacityEffectPreview({ publish: false });
-		if (!running) runtime.state.audacityEffectProcessing = false;
+		if (!running && !preview) return false;
 		setLocalizedStatus(runtime.setStatus, runtime.copy, (runtime.copy.audacityPreviewCancelled ? "audacityPreviewCancelled" : "ready"));
 		runtime.publishDocumentSnapshot();
-		return Boolean(running || preview);
+		return true;
 	}
 
 	function prepareNyquistHostProperties(targets: readonly (EffectTarget | null)[]) {

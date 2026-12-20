@@ -55,6 +55,7 @@ export interface EditorActionFunctions {
 	readonly beginVideoEffectGesture: ReturnType<typeof createClipVideoComposition>['videoEffect']['beginVideoEffectGesture'];
 	readonly bypassVideoClipEffect: ReturnType<typeof createClipVideoComposition>['videoEffect']['bypassVideoClipEffect'];
 	readonly cancelSelectedAudacityEffect: ReturnType<typeof createEffectsComposition>['execution']['cancelSelectedAudacityEffect'];
+	readonly cancelSelectionEffectForClose: ReturnType<typeof createEffectsComposition>['execution']['cancelSelectionEffectForClose'];
 	readonly cancelAudacityEffectPreview: ReturnType<typeof createEffectsComposition>['controls']['cancelAudacityEffectPreview'];
 	readonly cancelEffectMacro: ReturnType<typeof createEffectsComposition>['macro']['cancelEffectMacro'];
 	readonly cancelNyquistEvaluation: ReturnType<typeof createEffectsComposition>['nyquistHost']['cancelNyquistEvaluation'];

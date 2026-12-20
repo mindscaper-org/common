@@ -45,7 +45,7 @@ export function createGroupedEditorActions(scope: EditorActionRuntime) {
 	const {
 	addEffect, addLabelTrack, addTrack, addVideoTrackPair, adjustAllTrackHeights, adjustTrackHeight,
 	analysisService, applyAudacityEffectFromController, applySamplePencil,
-	applySpectralSelection, beginParametricEqGesture, beginRackEffectGesture, cancelAudacityEffectPreview, cancelSelectedAudacityEffect,
+	applySpectralSelection, beginParametricEqGesture, beginRackEffectGesture, cancelAudacityEffectPreview, cancelSelectedAudacityEffect, cancelSelectionEffectForClose,
 	cancelNyquistEvaluation, cancelParametricEqGesture,
 	cancelRackEffectGesture, cancelSampleEdit, capabilities,
 	captureRackNoiseProfileFromController, captureSelectedNoiseProfile, claimProjectLock, clearLocalData,
@@ -520,6 +520,7 @@ export function createGroupedEditorActions(scope: EditorActionRuntime) {
 			previewSelection: restricted('audioEffects', effectSnapshot.run(previewAudacityEffectFromController)),
 			cancelPreview: () => { effectSnapshot.cancel(); return cancelAudacityEffectPreview(); },
 			cancelSelection: () => { effectSnapshot.cancel(); return cancelSelectedAudacityEffect(); },
+			cancelSelectionForClose: () => { effectSnapshot.cancel(); return cancelSelectionEffectForClose(); },
 			repeatLast: restricted('audioEffects', effectSnapshot.run(repeatLastAudacityEffect)),
 			presets: createEffectPresetActions(effectLibraryScope, restricted),
 		}),

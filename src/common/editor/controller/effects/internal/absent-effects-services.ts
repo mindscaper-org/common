@@ -49,6 +49,7 @@ export function createAbsentSelectionEffectExecutionService(context: AbsentSubsy
 	return Object.freeze({
 		applySelectedAudacityEffect: reject,
 		cancelSelectedAudacityEffect: (): boolean => false,
+		cancelSelectionEffectForClose: async (): Promise<void> => undefined,
 		readSelectionTargetLocked: (): boolean => false,
 		prepareAudacityEffectFromController: reject,
 		previewAudacityEffectFromController: reject,

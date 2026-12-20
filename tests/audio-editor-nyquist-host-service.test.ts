@@ -17,7 +17,7 @@ function deferred<Value>() {
 	return { promise, resolve };
 }
 
-function createHarness(options: Readonly<{ deferContext?: boolean }> = {}) {
+function createHarness(options: Readonly<{ deferContext?: boolean; ownsPreview?: boolean }> = {}) {
 	let project: NyquistHostProject = {
 		id: 'project-a', schemaVersion: 5, title: 'Nyquist Project', sampleRate: 1_000,
 		tempo: { bpm: 90 },
@@ -71,7 +71,7 @@ function createHarness(options: Readonly<{ deferContext?: boolean }> = {}) {
 		pauseTransport: () => undefined,
 		assertAudioOutput: () => undefined,
 		bufferFromChannels: async () => ({ audio: true }),
-		cancelAudacityEffectPreview: () => { cancelledPreviews += 1; return true; },
+		cancelAudacityEffectPreview: () => { cancelledPreviews += 1; return options.ownsPreview ?? true; },
 		createId: (prefix) => `${prefix}-1`,
 		commit: (command) => { commands.push(command); },
 		setStatus: (message) => { statuses.push(message); },
@@ -377,13 +377,22 @@ test('Nyquist cancellation aborts evaluation and delegates preview ownership', (
 	assert.equal(harness.cancelledPreviews, 1);
 });
 
-test('Nyquist cancellation clears processing when no evaluation owns the operation', () => {
+test('Nyquist can stop a preview while preserving another effect owner’s processing state', () => {
 	const harness = createHarness();
 	harness.state.audacityEffectProcessing = true;
 	assert.equal(harness.service.cancelNyquistEvaluation(), true);
-	assert.equal(harness.state.audacityEffectProcessing, false);
+	assert.equal(harness.state.audacityEffectProcessing, true);
 	assert.deepEqual(harness.statuses, ['Cancelled']);
 	assert.equal(harness.publications, 1);
+});
+
+test('Nyquist cancellation leaves active effect status alone when neither Nyquist nor its preview owns it', () => {
+	const harness = createHarness({ ownsPreview: false });
+	harness.state.audacityEffectProcessing = true;
+	assert.equal(harness.service.cancelNyquistEvaluation(), false);
+	assert.equal(harness.state.audacityEffectProcessing, true);
+	assert.deepEqual(harness.statuses, []);
+	assert.equal(harness.publications, 0);
 });
 
 test('an already-aborted preview signal fails before creating a source', async () => {

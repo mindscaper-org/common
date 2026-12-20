@@ -98,6 +98,7 @@ export function useDesktopEditorBridge({
 					await Promise.resolve(controller.actions.recording.stop());
 					await Promise.resolve(controller.actions.sampleEdit.cancel());
 					await Promise.resolve(controller.actions.nyquist.cancel());
+					if (current.processingEffect) await controller.actions.effects.cancelSelectionForClose();
 					await Promise.resolve(controller.actions.transport.stop());
 					const remaining = controller.getSnapshot();
 					if (remaining.importing || (remaining.save?.state === 'saving' && controller.getTelemetrySnapshot?.().taskProgress?.kind === 'project-io')

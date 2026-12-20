@@ -4,17 +4,13 @@ import { expect, test, createWavFixture } from './audio-editor-test-fixtures.js'
 import { bootEditor, chooseCommandAction, chooseNestedCommandAction,
 	importFiles } from './audio-editor-test-helpers.js';
 import { SOUNDSCAPER_DATABASE_NAME, SOUNDSCAPER_OPFS_DIRECTORY_NAME } from './helpers/editor-databases.js';
+import { installDesktopSpeedWarmupManifest } from './helpers/desktop-speed-warmup-fixture.js';
+import { preparePackagedRuntimeSavingPreferences } from './helpers/packaged-runtime-page.js';
 import { taskProgressCancel } from './helpers/task-progress.js';
 
 test('Cancel during selection-effect rendering leaves the recording unchanged', async ({ page }) => {
 	test.setTimeout(60_000);
-	await page.addInitScript(() => {
-		const post = Worker.prototype.postMessage;
-		Worker.prototype.postMessage = function (request, ...rest) {
-			if (request?.operation === 'apply' && request.effectType === 'audacity-reverb') return;
-			return Reflect.apply(post, this, [request, ...rest]);
-		};
-	});
+	await page.addInitScript(holdReverbWorker);
 	const editor = await bootEditor(page, '/embed/en/');
 	const recording = createWavFixture({ name: 'room-recording.wav', frequency: 440,
 		duration: 30, channelCount: 1, channelAmplitudes: [0.1] });
@@ -27,6 +23,7 @@ test('Cancel during selection-effect rendering leaves the recording unchanged', 
 	await expect(editor.locator('[data-save-state]')).toHaveAttribute('data-state', 'saved');
 	const original = await cancellationSnapshot(page, await editor.getAttribute('data-project-id'));
 	await dialog.getByRole('button', { name: 'Apply to selection', exact: true }).click();
+	await expect.poll(() => page.evaluate(() => globalThis.reverbWorkerStarted)).toBe(true);
 	await expect(editor.locator('[data-editor-task-progress]')).toBeVisible();
 	await taskProgressCancel(page).click();
 	await expect(editor.locator('[data-editor-task-progress]')).toBeHidden({ timeout: 30_000 });
@@ -35,6 +32,59 @@ test('Cancel during selection-effect rendering leaves the recording unchanged', 
 	await expect(editor.locator('[data-save-state]')).toHaveAttribute('data-state', 'saved');
 	expect(await cancellationSnapshot(page, await editor.getAttribute('data-project-id'))).toEqual(original);
 });
+
+test('Desktop Stop and Quit cancels an active selection effect and keeps the recording', async ({ page }) => {
+	test.setTimeout(60_000);
+	await installDesktopSpeedWarmupManifest(page);
+	await page.addInitScript(holdReverbWorker);
+	await page.addInitScript(() => {
+		globalThis.soundscaperDesktop = { v1: {
+			getEnvironment: async () => null, signalReady: () => undefined,
+			onOpenProject: () => () => undefined, onMenuCommand: () => () => undefined,
+			onWindowStateChanged: () => () => undefined,
+			onCloseRequested: listener => {
+				globalThis.requestEffectTestClose = listener;
+				return () => { globalThis.requestEffectTestClose = null; };
+			},
+			respondToClose: response => { globalThis.effectTestCloseResponse = response; },
+		} };
+	});
+	const editor = await bootEditor(page, '/embed/en/');
+	await preparePackagedRuntimeSavingPreferences(page);
+	await importFiles(editor, [createWavFixture({ name: 'close-recording.wav', frequency: 440,
+		duration: 4, channelCount: 1, channelAmplitudes: [0.1] })]);
+	await chooseCommandAction(page, editor, 'Select', 'Select all');
+	await chooseNestedCommandAction(page, editor, 'Effect', ['Delay and reverb', 'Reverb']);
+	const dialog = page.getByRole('dialog', { name: 'Apply effect', exact: true });
+	await expect(editor.locator('[data-save-state]')).toHaveAttribute('data-state', 'saved');
+	const projectId = await editor.getAttribute('data-project-id');
+	const original = await cancellationSnapshot(page, projectId);
+
+	await dialog.getByRole('button', { name: 'Apply to selection', exact: true }).click();
+	await expect.poll(() => page.evaluate(() => globalThis.reverbWorkerStarted)).toBe(true);
+	const prompt = page.waitForEvent('dialog');
+	const request = page.evaluate(() => globalThis.requestEffectTestClose({ requestId: 'selection-effect-close', reason: 'quit' }));
+	const confirmation = await prompt;
+	expect(confirmation.message()).toBe('Soundscaper is still recording or processing. Stop the active work and quit?');
+	await confirmation.accept();
+	await request;
+	await expect.poll(() => page.evaluate(() => globalThis.effectTestCloseResponse)).toEqual({
+		requestId: 'selection-effect-close', allow: true,
+	});
+	await expect(editor.locator('[data-editor-task-progress]')).toBeHidden();
+	expect(await cancellationSnapshot(page, projectId)).toEqual(original);
+});
+
+function holdReverbWorker() {
+	const post = Worker.prototype.postMessage;
+	Worker.prototype.postMessage = function (message, ...rest) {
+		if (message?.type === 'render' && message.request?.effects?.some(({ type }) => type === 'audacity-reverb')) {
+			globalThis.reverbWorkerStarted = true;
+			return;
+		}
+		return Reflect.apply(post, this, [message, ...rest]);
+	};
+}
 
 async function cancellationSnapshot(page, projectId) {
 	return page.evaluate(async ({ databaseName, opfsDirectoryName, projectId }) => {
