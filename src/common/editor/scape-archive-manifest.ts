@@ -22,16 +22,25 @@
  */
 
 import {
+	compareArchiveManifests,
 	createArchiveManifestFromStreams,
 	type ArchiveManifest,
 	type ArchiveManifestContext,
+	type ArchiveManifestMember,
 } from './archive-manifest.ts';
-import type { ScapeArchiveEntry } from '../scape/archive-envelope.ts';
+import { digestBytes } from '../media/bytes.ts';
+import { SCAPE_FORMAT, SCAPE_FORMAT_VERSION, SCAPE_MANIFEST_ENTRY, SCAPE_PROJECT_ENTRY, type ScapeArchiveEntry } from '../scape/archive-envelope.ts';
 import { withScapeArchiveReader } from './scape-archive-reader.ts';
+
+export interface ScapeArchiveWriteEvidence {
+	readonly byteLength: number;
+	readonly manifest: unknown;
+}
 
 export interface ScapeArchiveManifestOptions {
 	readonly signal: AbortSignal;
 	readonly projectTitle?: string | null;
+	readonly committed?: ScapeArchiveWriteEvidence;
 }
 
 /** Digest every member of a written archive and record what was found. */
@@ -42,10 +51,56 @@ export async function createScapeArchiveManifest(
 	const context: ArchiveManifestContext = {
 		...(options.projectTitle === undefined ? {} : { projectTitle: options.projectTitle }),
 	};
-	return withScapeArchiveReader(archive, options.signal, async (entries) => createArchiveManifestFromStreams(
-		memberStreams(entries, options.signal),
-		context,
-	));
+	const committed = options.committed;
+	if (committed && archive.size !== committed.byteLength) {
+		throw new Error('The saved Scape archive changed size before checksum readback.');
+	}
+	return withScapeArchiveReader(archive, options.signal, async (entries) => {
+		const expected = committed ? expectedCommittedMembers(committed.manifest, entries) : null;
+		const observed = await createArchiveManifestFromStreams(memberStreams(entries, options.signal), context);
+		if (expected) {
+			const verification = compareArchiveManifests({ ...observed, members: expected }, observed);
+			if (!verification.ok) throw new Error(verification.mismatches[0]?.message ?? 'The saved Scape archive changed before checksum readback.');
+		}
+		return observed;
+	});
+}
+
+/** Use writer evidence to identify the destination before independently hashing its bodies. */
+function expectedCommittedMembers(manifest: unknown, entries: readonly ScapeArchiveEntry[]): ArchiveManifestMember[] {
+	if (!isRecord(manifest) || manifest.format !== SCAPE_FORMAT || manifest.formatVersion !== SCAPE_FORMAT_VERSION
+		|| !isRecord(manifest.project) || manifest.project.entry !== SCAPE_PROJECT_ENTRY || !Array.isArray(manifest.assets)) {
+		throw new Error('The saved Scape archive has no recognized writer manifest.');
+	}
+	const manifestBytes = new TextEncoder().encode(JSON.stringify(manifest));
+	const members: ArchiveManifestMember[] = [{ id: SCAPE_MANIFEST_ENTRY, path: SCAPE_MANIFEST_ENTRY,
+		byteLength: manifestBytes.byteLength, sha256: digestBytes(manifestBytes) }];
+	const descriptors: readonly unknown[] = [manifest.project, ...manifest.assets];
+	for (const descriptor of descriptors) {
+		if (!isRecord(descriptor) || typeof descriptor.entry !== 'string' || typeof descriptor.size !== 'number'
+			|| !Number.isSafeInteger(descriptor.size) || descriptor.size < 0 || typeof descriptor.sha256 !== 'string') {
+			throw new Error('The saved Scape archive writer manifest has an invalid member description.');
+		}
+		members.push({ id: descriptor.entry, path: descriptor.entry, byteLength: descriptor.size, sha256: descriptor.sha256 });
+	}
+	const remaining = new Map(members.map(member => [member.id, member.byteLength]));
+	// This writer emits STORE entries. Check the inventory and bounds before reading any replacement body.
+	for (const entry of entries) {
+		const size = remaining.get(entry.filename);
+		if (entry.directory || entry.encrypted || entry.compressionMethod !== 0
+			|| entry.uncompressedSize !== size || entry.compressedSize !== size) {
+			throw new Error(`The saved Scape archive member ${entry.filename} changed before checksum readback.`);
+		}
+		remaining.delete(entry.filename);
+	}
+	if (remaining.size || entries.length !== members.length) {
+		throw new Error('The saved Scape archive member list changed before checksum readback.');
+	}
+	return members;
+}
+
+function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
+	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 async function* memberStreams(

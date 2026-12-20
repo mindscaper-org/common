@@ -5,7 +5,7 @@ import { isUnboundInterchangeAudioSource } from '../../../../audio-media-kind.ts
 import type { ProjectFileExtension } from '../../../../../project-file-extensions.ts';
 import { createLocalizedError } from '../../../../../i18n/presentation-message.ts';
 import type { ScapeArchiveByteSource } from '../../../../../scape/archive-byte-source.ts';
-import { recordScapeArchiveManifest } from '../scape/scape-archive-manifest-action.ts';
+import { recordScapeArchiveManifest, verifyCommittedScapeArchive, type ScapeArchiveFileReadback } from '../scape/scape-archive-manifest-action.ts';
 import type {
 	NativePreparedSave,
 	NativeProjectDocument,
@@ -116,7 +116,7 @@ export async function abortNativeScapeSave(prepared: NativePreparedSave, error: 
 export async function publishNativeScape(
 	runtime: Pick<
 		NativeProjectServiceRuntime,
-		'exportScapeProject' | 'fileService' | 'publishDocumentSnapshot' | 'scapeMimeType' | 'state' | 'store' | 'confirmFileSizeWarning'
+		'exportScapeProject' | 'fileService' | 'lifetime' | 'publishDocumentSnapshot' | 'scapeMimeType' | 'state' | 'store' | 'confirmFileSizeWarning'
 		| 'prepareScapeAssociation'
 	>,
 	request: Readonly<{
@@ -310,7 +310,7 @@ export async function publishNativeScapeArchiveCopy(
 
 async function publishDirectScape(
 	runtime: Pick<NativeProjectServiceRuntime,
-	'exportScapeProject' | 'fileService' | 'publishDocumentSnapshot' | 'state' | 'store' | 'confirmFileSizeWarning' | 'prepareScapeAssociation'>,
+	'exportScapeProject' | 'fileService' | 'lifetime' | 'publishDocumentSnapshot' | 'state' | 'store' | 'confirmFileSizeWarning' | 'prepareScapeAssociation'>,
 	request: Readonly<{
 		assertReadyToCommit(): void;
 		associate?: boolean;
@@ -339,14 +339,30 @@ async function publishDirectScape(
 	} catch (error) {
 		return abortNativeScapeSave(request.prepared, error);
 	}
-	await recordScapeArchiveManifest(runtime, {
+	const archive = directBrowserReadback(publication);
+	const report = {
 		projectId: request.project.id,
-		archive: null,
 		fileName: savedScapeFileName(publication.saved, request.fileName),
 		projectTitle: String(request.project?.title ?? '') || null,
-		signal: request.signal,
-	});
+	};
+	if (archive) {
+		if (!request.signal.aborted) {
+			verifyCommittedScapeArchive(runtime, { ...report, archive, signal: runtime.lifetime.signal ?? request.signal });
+		}
+	} else await recordScapeArchiveManifest(runtime, { ...report, archive: null, signal: request.signal });
 	return publication;
+}
+
+function directBrowserReadback({ saved, exported }: NativeScapePublication): ScapeArchiveFileReadback | null {
+	const handle = saved.fileHandle as Readonly<{ getFile?: () => PromiseLike<File> }> | null | undefined;
+	const read = handle?.getFile;
+	if (saved.method !== 'file-system-access' || typeof read !== 'function' || exported.byteLength === undefined) {
+		return null;
+	}
+	return {
+		read: () => read.call(handle),
+		committed: { byteLength: exported.byteLength, manifest: exported.manifest },
+	};
 }
 
 function savedScapeFileName(saved: NativeSavedFile, fallback: string): string {

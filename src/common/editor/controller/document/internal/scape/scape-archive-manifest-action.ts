@@ -8,11 +8,9 @@
  * that repeats the writer's own numbers agrees with the writer by construction
  * and would certify an archive the writer got wrong.
  *
- * That is also why a streamed save produces no manifest. When the archive goes
- * straight to its destination there are no bytes left to read back, and the
- * honest answer is to say the archive was never held rather than to publish a
- * manifest of something else — the same distinction the delivery conformance
- * path already draws between "we did not check" and "we checked and it passed".
+ * A streamed save can also verify its destination when the write receipt holds
+ * a readable file handle. Its original write evidence identifies what the
+ * reader must find before the independently generated report can be offered.
  */
 
 import {
@@ -21,6 +19,8 @@ import {
 } from '../../../../archive-manifest.ts';
 import type { LocalizedPresentationMessage } from '../../../../../i18n/presentation-message.ts';
 import { PROJECT_MEDIA_COPY_BY_LOCALE } from '../../../../../i18n/editor-project-media-copy.ts';
+import { awaitScapeReadOperation } from '../../../../../scape/abort.ts';
+import type { ScapeArchiveWriteEvidence } from '../../../../scape-archive-manifest.ts';
 
 export interface ScapeArchiveManifestRuntime {
 	/** Session state; the manifest is recorded on it like the delivery report. */
@@ -37,8 +37,22 @@ export interface ArchiveManifestSessionRecord {
 	readonly fileName: string;
 }
 
+export interface ScapeArchiveFileReadback {
+	readonly read: () => PromiseLike<Blob>;
+	readonly committed: ScapeArchiveWriteEvidence;
+}
+
+type ArchiveManifestRequest = Readonly<{
+	projectId: string;
+	archive: Blob | ScapeArchiveFileReadback | null | undefined;
+	fileName: string;
+	projectTitle?: string | null;
+	signal: AbortSignal;
+}>;
+
 interface ProjectArchiveReadback {
 	record: ArchiveManifestSessionRecord | null;
+	controller?: AbortController;
 }
 
 const readbacks = new WeakMap<object, Map<string, ProjectArchiveReadback>>();
@@ -50,42 +64,61 @@ export function currentScapeArchiveManifest(state: object, projectId: unknown): 
 export function retireScapeArchiveManifests(state: object, retainProject: (id: string) => boolean): void {
 	const projects = readbacks.get(state);
 	if (!projects) return;
-	for (const id of projects.keys()) if (!retainProject(id)) projects.delete(id);
+	for (const [id, readback] of projects) {
+		if (retainProject(id)) continue;
+		projects.delete(id);
+		readback.controller?.abort();
+	}
 }
 
 /** Record the manifest of a saved archive, or why one could not be made. */
-export async function recordScapeArchiveManifest(
+export function recordScapeArchiveManifest(
 	runtime: ScapeArchiveManifestRuntime,
-	request: Readonly<{
-		projectId: string;
-		archive: Blob | null | undefined;
-		fileName: string;
-		projectTitle?: string | null;
-		signal: AbortSignal;
-	}>,
+	request: ArchiveManifestRequest,
+): Promise<ArchiveManifestSessionRecord> {
+	return replaceArchiveManifest(runtime, request);
+}
+
+/** A selected-file readback can outlive the completed save, under its own owner. */
+export function verifyCommittedScapeArchive(
+	runtime: ScapeArchiveManifestRuntime,
+	request: ArchiveManifestRequest & Readonly<{ archive: ScapeArchiveFileReadback }>,
+): void {
+	const controller = new AbortController();
+	const signal = AbortSignal.any([controller.signal, request.signal]);
+	// Read failures become availability records. Snapshot delivery may also fail during teardown.
+	void replaceArchiveManifest(runtime, { ...request, signal }, controller).catch(() => undefined);
+}
+
+async function replaceArchiveManifest(
+	runtime: ScapeArchiveManifestRuntime,
+	request: ArchiveManifestRequest,
+	controller?: AbortController,
 ): Promise<ArchiveManifestSessionRecord> {
 	let projects = readbacks.get(runtime.state);
 	if (!projects) readbacks.set(runtime.state, projects = new Map());
 	const { projectId } = request;
-	const pending = { record: projects.get(projectId)?.record ?? null };
+	const previous = projects.get(projectId);
+	const pending: ProjectArchiveReadback = { record: controller ? null : previous?.record ?? null, controller };
 	projects.set(projectId, pending);
+	previous?.controller?.abort();
 	const record = await manifestRecord(request);
 	if (projects.get(projectId) === pending) {
-		pending.record = record;
-		runtime.publishDocumentSnapshot?.();
+		if (controller && request.signal.aborted) projects.delete(projectId);
+		else {
+			pending.record = record;
+			pending.controller = undefined;
+			runtime.publishDocumentSnapshot?.();
+		}
 	}
 	return record;
 }
 
 async function manifestRecord(
-	request: Readonly<{
-		archive: Blob | null | undefined;
-		fileName: string;
-		projectTitle?: string | null;
-		signal: AbortSignal;
-	}>,
+	request: ArchiveManifestRequest,
 ): Promise<ArchiveManifestSessionRecord> {
-	if (!(request.archive instanceof Blob)) {
+	const { archive, signal } = request;
+	if (!archive) {
 		return Object.freeze({
 			manifest: null,
 			unavailable: PROJECT_MEDIA_COPY_BY_LOCALE.en.archiveStreamed,
@@ -94,11 +127,13 @@ async function manifestRecord(
 		});
 	}
 	try {
+		const file = archive instanceof Blob ? archive : await awaitScapeReadOperation(archive.read, signal);
 		const { createScapeArchiveManifest } = await import('../../../../scape-archive-manifest.ts');
 		return Object.freeze({
-			manifest: await createScapeArchiveManifest(request.archive, {
+			manifest: await createScapeArchiveManifest(file, {
 				...(request.projectTitle ? { projectTitle: request.projectTitle } : {}),
-				signal: request.signal,
+				committed: archive instanceof Blob ? undefined : archive.committed,
+				signal,
 			}),
 			unavailable: null,
 			fileName: request.fileName,

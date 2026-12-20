@@ -47,6 +47,31 @@ const chooseFileActionByPointer = createFileActionChooser(async (page, editor, m
 test.describe('project archive and checksum files', () => {
 	registerAudioEditorHooks();
 
+	test('a project file streamed to the chosen browser handle offers verified archive checksums', async ({ page }) => {
+		await page.addInitScript(() => {
+			Object.defineProperty(window, 'showSaveFilePicker', {
+				configurable: true,
+				value: async () => (await navigator.storage.getDirectory()).getFileHandle('streamed-checksums.sscape', { create: true }),
+			});
+		});
+		const editor = await bootEditor(page, '/embed/en/');
+		test.skip(!await originPrivateFileSystemAvailable(page)
+			|| !await page.evaluate(() => typeof globalThis.FileSystemFileHandle?.prototype.createWritable === 'function'),
+		'This browser does not provide native origin-storage writable streams.');
+		await renameArchiveProject(page, editor, 'Streamed interview');
+		await importFiles(editor, [toneA]);
+		await chooseExportProjectFileAction(page, editor);
+		await expect(editor.locator('[data-save-state]')).toHaveAttribute('data-state', 'saved');
+		const menu = await openNestedCommandMenu(page, editor, 'File', ['Project management']);
+		await expect(getMenuItem(menu, 'Save archive checksums')).toBeEnabled();
+		await page.keyboard.press('Escape');
+		const archive = Uint8Array.from(await page.evaluate(async () => {
+			const handle = await (await navigator.storage.getDirectory()).getFileHandle('streamed-checksums.sscape');
+			return Array.from(new Uint8Array(await (await handle.getFile()).arrayBuffer()));
+		}));
+		expect(await downloadArchiveChecksums(page, editor, 'Streamed-interview')).toEqual(await archiveMembers(archive));
+	});
+
 	test('each reopened project offers its own archive checksums', async ({ page }, result) => {
 		test.setTimeout(60_000);
 		await disableNativeSavePicker(page);
