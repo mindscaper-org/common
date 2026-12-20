@@ -13,7 +13,7 @@ import { buildSesxProject } from '../../../../sesx-import-project.ts';
 import { createCurrentAudioEditorProject } from '../../../../project-current.ts';
 import { readResolvedSessionMedia } from '../resolved-session-media-read.ts';
 import { EDITOR_PROJECT_TASK_SCOPE } from '../../../shared/lifecycle.ts';
-import { createSesxMediaStaging } from './sesx-media-staging.ts';
+import { createSesxMediaStaging, type SesxStagedMediaCoverage } from './sesx-media-staging.ts';
 import { resolveBrowserSesxMedia } from './sesx-browser-media.ts';
 import type { DawprojectServiceHelpers } from '../dawproject/dawproject-service.ts';
 import type {
@@ -65,8 +65,8 @@ export function createSesxService(runtime: NativeProjectServiceRuntime, helpers:
 				const document = ses?.document ?? parseSesxDocument(await readSesxText(file), { maximumBytes });
 				assertReady();
 				const resolutionIssues = new Map<string, 'ambiguous' | 'scan-limited'>();
-				const { consume, media, stagedSourceIds, sourceProvenance } = createSesxMediaStaging(
-					runtime, helpers, operation, document.sampleRate, persistedSourceIds, signal, assertReady,
+				const { consume, media, stagedChannelSources, sourceProvenance } = createSesxMediaStaging(
+					runtime, document, persistedSourceIds, signal, assertReady,
 				);
 				let companionFiles: readonly File[] = [];
 				if (desktopMedia) {
@@ -79,7 +79,7 @@ export function createSesxService(runtime: NativeProjectServiceRuntime, helpers:
 					}
 					await resolveReferences(desktopMedia.sessionReadId, requirements, resolveMedia, chooseFolder, assertReady,
 						async (reference, descriptor, index) => {
-							const frames = await readResolvedSessionMedia(files, descriptor, assertReady, () => withRead([descriptor], { signal }, async (blobs) => {
+							const coverage = await readResolvedSessionMedia(files, descriptor, assertReady, () => withRead([descriptor], { signal }, async (blobs) => {
 								const blob = blobs[0];
 								if (!blob) throw new Error(`SESX media ${reference.name} was not opened.`);
 								return await consume(reference, blob);
@@ -90,7 +90,7 @@ export function createSesxService(runtime: NativeProjectServiceRuntime, helpers:
 								{ value: progress }, runtime.copy.importing,
 								operation.task, operation.projectToken, undefined, { key: 'importing' },
 							);
-							return frames;
+							return coverage;
 						}, (reference, status) => {
 							if (status === 'missing') resolutionIssues.delete(reference.id);
 							else resolutionIssues.set(reference.id, status);
@@ -107,7 +107,7 @@ export function createSesxService(runtime: NativeProjectServiceRuntime, helpers:
 					companionFiles = selected;
 				}
 				const importOptions = {
-					fileName: String(file.name), media, resolutionIssues, stagedSourceIds, sourceProvenance, createStableId: runtime.createStableId,
+					fileName: String(file.name), media, resolutionIssues, stagedChannelSources, sourceProvenance, createStableId: runtime.createStableId,
 				};
 				const plan = ses ? buildSesProject(ses, importOptions) : buildSesxProject(document, importOptions);
 				const created = createCurrentAudioEditorProject(plan.project as never);
@@ -178,7 +178,7 @@ async function resolveReferences(
 	resolve: NonNullable<NativeProjectFileService['resolveSesxMedia']>,
 	choose: NonNullable<NativeProjectFileService['chooseSesxMediaFolder']>,
 	assertReady: () => void,
-	consume: (reference: SesxAudioReference, descriptor: NativeSesxReadDescriptor, index: number) => Promise<number>,
+	consume: (reference: SesxAudioReference, descriptor: NativeSesxReadDescriptor, index: number) => Promise<SesxStagedMediaCoverage>,
 	reportUnresolved: (reference: SesxAudioReference, status: 'missing' | 'ambiguous' | 'scan-limited') => void,
 ): Promise<void> {
 	const unresolved: Array<Readonly<{ reference: SesxAudioReference; path: string; index: number }>> = [];
@@ -187,7 +187,8 @@ async function resolveReferences(
 		if (!path) continue;
 		const result = await resolve({ sessionReadId, relativePath: path });
 		if (result.status === 'found') {
-			if (await consume(reference, result.descriptor, index) < sourceEnd) unresolved.push({ reference, path, index });
+			const coverage = await consume(reference, result.descriptor, index);
+			if (coverage.frameCount < sourceEnd || !coverage.selectorsComplete) unresolved.push({ reference, path, index });
 		} else {
 			unresolved.push({ reference, path, index });
 			reportUnresolved(reference, result.status);

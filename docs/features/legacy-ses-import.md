@@ -17,6 +17,13 @@ through an offline source reference. The legacy wrapper identifies `ses` as
 the source format and records conversion and omission warnings in the Delivery
 Report.
 
+An SESX clip can choose one source channel or two in authored order. Import
+uses that exact selection for the editable clip, including a mono subset or
+an ordered stereo pair from a wider recording. If selected media lacks a
+channel required by a clip, the opener can use a compatible replacement you
+choose. It retains the affected clip offline if no compatible audio is
+available. An invalid channel map also keeps the affected clip offline.
+
 ## Format evidence
 
 There is no complete vendor specification in the references below. The reader

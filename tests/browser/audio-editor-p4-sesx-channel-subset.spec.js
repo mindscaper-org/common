@@ -6,10 +6,10 @@ import { encodeWav } from '../../src/common/editor/wav.js';
 
 import { persistedProject } from './helpers/complex-editing-workflows.js';
 
-test('desktop SESX channel maps preserve physical stereo and truthful import accounting', async ({ page }) => {
+test('desktop SESX renders the authored channel selection from the physical stereo source', async ({ page }) => {
 	test.setTimeout(120_000);
 	let editor;
-	for (const map of ['subset', 'full']) {
+	for (const map of ['subset', 'full', 'swapped']) {
 		await test.step(`${map} channel map native import, report, and output`, async () => {
 			if (!editor) {
 				const wave = Buffer.from(encodeWav([new Float32Array(4800).fill(.125), new Float32Array(4800).fill(.375)], { sampleRate: 48000, float: true }));
@@ -88,8 +88,10 @@ test('desktop SESX channel maps preserve physical stereo and truthful import acc
 				return { channels: buffer.numberOfChannels, frames: buffer.length, left: buffer.getChannelData(0)[1000], right: buffer.getChannelData(1)[1000] };
 			});
 			expect(rendered).toMatchObject({ channels: 2, frames: 4800 });
-			expect(rendered.left).toBeCloseTo(.125, 4); expect(rendered.right).toBeCloseTo(.375, 4);
-			expect(importReport.includes('Audition clip channel remapping is not imported.')).toBe(map !== 'full');
+			const expected = map === 'subset' ? [.125 * Math.SQRT1_2, .125 * Math.SQRT1_2]
+				: map === 'swapped' ? [.375, .125] : [.125, .375];
+			expect(rendered.left).toBeCloseTo(expected[0], 4); expect(rendered.right).toBeCloseTo(expected[1], 4);
+			expect(importReport).not.toContain('The Audition clip channel map could not be verified.');
 			await dialog.getByRole('button', { name: 'Close', exact: true }).click();
 			await expect(dialog).toBeHidden();
 		}, { timeout: 60_000 });

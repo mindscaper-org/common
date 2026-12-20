@@ -16,15 +16,16 @@ import { readCustodyPcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { assertPcmChannelsEqual } from './helpers/assert-pcm-samples.ts';
 import { sesxDesktopHardwareFixture } from './helpers/sesx-desktop-hardware-fixture.ts';
 
-for (const { label, channels, map, omitted } of [
-	{ label: 'left identity subset of stereo', channels: 2, map: [0], omitted: true },
-	{ label: 'right subset of stereo', channels: 2, map: [1], omitted: true },
-	{ label: 'complete stereo identity', channels: 2, map: [0, 1], omitted: false },
-	{ label: 'complete mono identity', channels: 1, map: [0], omitted: false },
-	{ label: 'swapped stereo', channels: 2, map: [1, 0], omitted: true },
-	{ label: 'duplicated mono', channels: 1, map: [0, 0], omitted: true },
-	{ label: 'implicit stereo', channels: 2, map: null, omitted: false },
-]) test(`SESX ${label} map preserves existing unsupported-conversion accounting`, async context => {
+for (const { label, channels, map } of [
+	{ label: 'left identity subset of stereo', channels: 2, map: [0] },
+	{ label: 'right subset of stereo', channels: 2, map: [1] },
+	{ label: 'complete stereo identity', channels: 2, map: [0, 1] },
+	{ label: 'complete mono identity', channels: 1, map: [0] },
+	{ label: 'swapped stereo', channels: 2, map: [1, 0] },
+	{ label: 'duplicated mono', channels: 1, map: [0, 0] },
+	{ label: 'implicit stereo', channels: 2, map: null },
+]) test(`SESX ${label} map preserves authored sample channels`, async context => {
+	const selection = map ?? Array.from({ length: channels }, (_, index) => index);
 	const xml = `<sesx><session sampleRate="48000" audioChannelType="stereo"><tracks><audioTrack>
 	<trackAudioParameters audioChannelType="${map?.length === 1 ? 'mono' : 'stereo'}"/>
 	<audioClip id="selected" fileID="recording" startPoint="0" endPoint="4800" sourceInPoint="0" sourceOutPoint="4800">
@@ -32,19 +33,15 @@ for (const { label, channels, map, omitted } of [
 	</audioClip></audioTrack></tracks></session><files><file id="recording" relativePath="Recording.wav"/></files></sesx>`;
 	let serial = 0;
 	const plan = buildSesxProject(parseSesxDocument(xml), { fileName: 'Selected channels.sesx', createStableId: prefix => `${prefix}-${++serial}`,
-		media: new Map([['recording', { frameCount: 4800, sampleRate: 48000, channelCount: channels }]]) });
+		media: new Map([['recording', { frameCount: 4800, sampleRate: 48000, channelCount: channels }]]),
+		stagedChannelSources: new Map([['recording', new Map([[selection.join(','), 'staged-selection']])]]) });
 	const project = createSoundscaperProject(plan.project);
 	assert.equal(project.clips.length, 1);
-	assert.equal(project.sources[0]?.channelCount, channels, 'unsupported maps never rewrite the physical source');
+	assert.equal(project.sources[0]?.channelCount, selection.length);
 	assert.equal(project.sources[0]?.frameCount, 4800);
 	assert.equal(project.clips[0]?.sourceDurationFrames, 4800);
 	const warnings = plan.report.items.filter(({ code }) => code === 'sesx.channel-map-omitted');
-	assert.equal(warnings.length, omitted ? 1 : 0, 'identity cardinality is part of the authored map');
-	if (omitted) {
-		assert.equal(warnings[0]?.disposition, 'omitted');
-		assert.equal(warnings[0]?.severity, 'warning');
-		assert.equal(warnings[0]?.scope?.kind, 'clip');
-	}
+	assert.deepEqual(warnings, []);
 	const sourceXml = `<sesx><session sampleRate="48000" audioChannelType="stereo"><tracks><audioTrack><trackParameters><name>Selected source channels</name></trackParameters>
 	<trackAudioParameters audioChannelType="${map?.length === 1 ? 'mono' : 'stereo'}"/><audioClip fileID="0" startPoint="0" endPoint="4800" sourceInPoint="0" sourceOutPoint="4800">
 	${map ? `<channelMap>${map.map((sourceIndex, index) => `<channel index="${index}" sourceIndex="${sourceIndex}"/>`).join('')}</channelMap>` : ''}
@@ -66,18 +63,15 @@ for (const { label, channels, map, omitted } of [
 		assert.ok(result.report && typeof result.report === 'object');
 		const items: unknown = Reflect.get(result.report, 'items'); assert.ok(Array.isArray(items));
 		const actualWarnings = items.filter((item: unknown) => item && typeof item === 'object' && Reflect.get(item, 'code') === 'sesx.channel-map-omitted');
-		assert.equal(actualWarnings.length, omitted ? 1 : 0);
-		for (const item of actualWarnings) {
-			assert.equal(Reflect.get(item, 'disposition'), 'omitted'); assert.equal(Reflect.get(item, 'severity'), 'warning');
-			const scope: unknown = Reflect.get(item, 'scope'); assert.ok(scope && typeof scope === 'object'); assert.equal(Reflect.get(scope, 'kind'), 'clip');
-		}
+		assert.deepEqual(actualWarnings, []);
 	});
 	const admitted = clipboardProject(controller.project), source = admitted.sources[0]; assert.ok(source?.kind === 'audio');
 	assert.equal(admitted.sources.length, 1); assert.equal(admitted.clips.length, 1);
 	assert.equal(admitted.sampleRate, 48_000); assert.equal(admitted.masterChannels, 2);
-	assert.deepEqual([source.name, source.sampleRate, source.channelCount, source.frameCount], ['Stereo.wav', 48_000, channels, 4800]);
+	assert.deepEqual([source.name, source.sampleRate, source.channelCount, source.frameCount], ['Stereo.wav', 48_000, selection.length, 4800]);
 	assert.deepEqual([admitted.clips[0]?.timelineStartFrame, admitted.clips[0]?.sourceStartFrame, admitted.clips[0]?.sourceDurationFrames], [0, 0, 4800]);
-	assertPcmChannelsEqual(await readCustodyPcm(store, source), pcm, 'every physical SESX source sample');
+	const selectedPcm = selection.map(index => pcm[index]!);
+	assertPcmChannelsEqual(await readCustodyPcm(store, source), selectedPcm, 'the selected SESX source samples');
 	const contribution = normalizeSourceProvenance(source.provenance).contributions[0]; assert.ok(contribution);
 	assert.deepEqual(contribution.origin, { kind: 'local-file', originalFileName: 'Stereo.wav', byteLength: wave.byteLength,
 		mimeType: 'audio/wav', lastModified: null });
@@ -92,5 +86,5 @@ for (const { label, channels, map, omitted } of [
 	const opened = await native.importScapeProject(archive.blob, recipient); assert.equal(opened.readOnly, false);
 	assert.deepEqual(opened.project, admitted); assert.deepEqual(await recipient.loadProject(admitted.id), admitted);
 	const restored = clipboardProject(opened.project).sources[0]; assert.ok(restored?.kind === 'audio');
-	assertPcmChannelsEqual(await readCustodyPcm(recipient, restored), pcm, 'every SESX source sample after fresh Scape');
+	assertPcmChannelsEqual(await readCustodyPcm(recipient, restored), selectedPcm, 'selected SESX samples after fresh Scape');
 });

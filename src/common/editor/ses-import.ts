@@ -199,7 +199,7 @@ function readClips(
 			fadeInFrames: 0, fadeOutFrames: 0, fadeCurvesChanged: false,
 			gain: stereoGain(body, offset, warn), muted: Boolean(flags & 4), offline: false,
 			looped: false, linkedCrossfade: false, crossfadePartnerIds: Object.freeze([]), unsupportedPan: false,
-			remappedChannels: false, mappedChannelCount: null, stretch: false,
+			channelMap: null, stretch: false,
 		}));
 	}
 	return tracks;

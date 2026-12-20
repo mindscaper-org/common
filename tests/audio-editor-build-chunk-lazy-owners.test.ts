@@ -128,6 +128,7 @@ test('the scape split keeps its lazy-only modules behind the archive owner', () 
 	for (const path of [
 		'src/common/editor/scape-import-capacity.ts',
 		'src/common/editor/scape-offline-audio-asset.ts',
+		'src/common/editor/sesx-channel-map.ts',
 		'src/common/editor/sesx-overlap-conversion.ts',
 		'src/common/editor/scape-project-admission.ts',
 	]) {
@@ -186,7 +187,7 @@ test('CUE parsing and staging stay behind file import admission', () => {
 });
 
 test('Audition media resolution and staging stay behind file import admission', () => {
-	for (const name of ['sesx-service', 'sesx-browser-media', 'sesx-media-staging']) {
+	for (const name of ['sesx-service', 'sesx-browser-media', 'sesx-channel-staging', 'sesx-media-staging']) {
 		const path = `src/common/editor/controller/import/internal/sesx/${name}.ts`;
 		assert.equal(chunkGroupForModulePath(path), 'editor-import-admission', path);
 	}

@@ -12,6 +12,7 @@ import {
 	type XmlElement,
 } from './dawproject-xml.ts';
 import { SESX_XML_MAXIMUM_BYTES } from './sesx-format.ts';
+import { readSesxChannelMap, type SesxChannelMap } from './sesx-channel-map.ts';
 
 /** The subset of Audition's XML session vocabulary used for an audio timeline. */
 export interface SesxAudioReference {
@@ -41,8 +42,7 @@ export interface SesxClip {
 	readonly linkedCrossfade: boolean;
 	readonly crossfadePartnerIds: readonly string[];
 	readonly unsupportedPan: boolean;
-	readonly remappedChannels: boolean;
-	readonly mappedChannelCount: number | null;
+	readonly channelMap: SesxChannelMap;
 	readonly stretch: boolean;
 }
 
@@ -124,10 +124,12 @@ export function parseSesxDocument(xml: string, options: Readonly<{ maximumBytes?
 }
 
 /** The furthest required source trim for each file, in first-clip order. */
-export function sesxRequiredSourceClips(document: SesxDocument): ReadonlyMap<string, SesxClip> {
+export function sesxRequiredSourceClips(
+	document: SesxDocument, { includeInvalidChannelMaps = false }: Readonly<{ includeInvalidChannelMaps?: boolean }> = {},
+): ReadonlyMap<string, SesxClip> {
 	const required = new Map<string, SesxClip>();
 	for (const track of document.tracks) for (const clip of track.clips) {
-		if (clip.offline) continue;
+		if (clip.offline || (!includeInvalidChannelMaps && clip.channelMap === 'invalid')) continue;
 		const previous = required.get(clip.fileId);
 		if (!previous || previous.sourceOutFrame < clip.sourceOutFrame) required.set(clip.fileId, clip);
 	}
@@ -137,7 +139,7 @@ export function sesxRequiredSourceClips(document: SesxDocument): ReadonlyMap<str
 /** File-table entries actually reached by audio clips, in first-clip order. */
 export function sesxAudioReferences(document: SesxDocument): readonly SesxAudioReference[] {
 	const refs: SesxAudioReference[] = [];
-	for (const id of sesxRequiredSourceClips(document).keys()) {
+	for (const id of sesxRequiredSourceClips(document, { includeInvalidChannelMaps: true }).keys()) {
 		const ref = document.files.get(id);
 		if (ref) refs.push(ref);
 	}
@@ -187,7 +189,6 @@ function readClip(element: XmlElement): SesxClip {
 	const fadeInFrames = fadeLength(fadeIn);
 	const fadeOutFrames = fadeLength(fadeOut);
 	const clipPan = childElements(element, 'component').find((component) => attribute(component, 'id') === 'clipPan');
-	const channelMap = childElement(element, 'channelMap');
 	const crossfadePartnerIds = ['crossFadeHeadClipID', 'crossFadeTailClipID']
 		.map(name => attribute(element, name)?.trim()).filter((id): id is string => Boolean(id && id !== '-1'));
 	return Object.freeze({
@@ -205,9 +206,7 @@ function readClip(element: XmlElement): SesxClip {
 		linkedCrossfade: crossfadePartnerIds.length > 0,
 		crossfadePartnerIds: Object.freeze(crossfadePartnerIds),
 		unsupportedPan: Boolean(clipPan?.children.length && attribute(clipPan, 'powered') !== 'false'),
-		remappedChannels: Boolean(channelMap && childElements(channelMap, 'channel').some((channel) =>
-			attribute(channel, 'index') !== attribute(channel, 'sourceIndex'))),
-		mappedChannelCount: channelMap ? childElements(channelMap, 'channel').length : null,
+		channelMap: readSesxChannelMap(element),
 		stretch: Boolean(attribute(element, 'stretchMode') || attribute(element, 'stretchRatio')
 			|| element.children.some((child) => /stretch|warp/iu.test(child.name))),
 	});

@@ -3,7 +3,8 @@
 import { raceAbortableRead } from '../../../../../foundation/abort-race.ts';
 import { annotateFormatFileFailure } from '../../../../format-file-parser-failure.ts';
 import type { SesxOpenOptions } from '../../../../sesx-format.ts';
-import { sesxRequiredSourceClips, type SesxAudioReference, type SesxDocument } from '../../../../sesx-import.ts';
+import { sesxAudioReferences, sesxRequiredSourceClips, type SesxAudioReference, type SesxDocument } from '../../../../sesx-import.ts';
+import type { SesxStagedMediaCoverage } from './sesx-media-staging.ts';
 
 interface BrowserMediaRequirement {
 	readonly id: string;
@@ -15,7 +16,7 @@ interface BrowserMediaRequirement {
 interface BrowserMediaPorts {
 	readonly signal: AbortSignal;
 	assertCurrent(): void;
-	consume(reference: SesxAudioReference, file: File): Promise<number>;
+	consume(reference: SesxAudioReference, file: File): Promise<SesxStagedMediaCoverage>;
 	reportAmbiguity(reference: SesxAudioReference, ambiguous: boolean): void;
 }
 
@@ -26,8 +27,7 @@ export async function resolveBrowserSesxMedia(
 	ports: BrowserMediaPorts,
 ): Promise<readonly File[] | null> {
 	const pending = mediaRequirements(document);
-	const references = [...pending.values()].flatMap(({ reference }) => reference ? [reference] : []);
-	const claims = referenceNames(references);
+	const claims = referenceNames(sesxAudioReferences(document));
 	const examined = new Map<string, Set<File>>();
 	const companions = new Set<File>();
 	let selected = options.mediaFiles ?? [];
@@ -51,9 +51,9 @@ export async function resolveBrowserSesxMedia(
 				if (!file || examined.get(id)?.has(file)) continue;
 				ports.reportAmbiguity(reference, false);
 				addValue(examined, id, file);
-				const frames = await ports.consume(reference, file);
+				const coverage = await ports.consume(reference, file);
 				ports.assertCurrent();
-				if (frames >= sourceEnd) pending.delete(id);
+				if (coverage.frameCount >= sourceEnd && (coverage.selectorsComplete || !options.requestBrowserMedia)) pending.delete(id);
 			}
 		}
 		if (!pending.size) break;
