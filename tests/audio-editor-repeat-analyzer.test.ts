@@ -163,12 +163,11 @@ test('loudness-dependent analyzers refuse before rendering an unsupported meter 
 	});
 
 	assert.equal(await service.run('master'), null);
-	assert.equal(await service.captureContrast('foreground', 'master'), null);
 	assert.equal(await service.measureLoudness(), null);
 	assert.equal(await service.repeatLast(), null);
 	assert.equal(renders, 0, 'unsupported analysis must fail before paying for an offline render');
 	assert.equal(cacheReads, 0, 'a cache cannot bypass the current channel admission');
-	assert.equal(errors.length, 4);
+	assert.equal(errors.length, 3);
 	for (const error of errors) {
 		assert.match(String(error), /analysis supports at most 8 channels.*downmix/iu);
 	}

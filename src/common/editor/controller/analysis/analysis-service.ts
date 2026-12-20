@@ -2,6 +2,7 @@ import { createAnalysisDocumentFingerprint } from './internal/analysis-document-
 import { normalizeSpectrumSize } from '../../specialized-audio-analysis.ts';
 import { singleSelectedAudioTrackId } from '../../selection-range.ts';
 import { renderSpecializedAnalysis, type SpectrumTrack } from './internal/specialized-analysis-report.ts';
+import { measureContrastRms } from './internal/contrast-rms.ts';
 import { AUDIO_CLIPPING_FULL_SCALE_THRESHOLD } from '../../audio-clipping-regions.ts';
 import type { RepeatedSoundOptions, RepeatedSoundResult } from '../../repeated-sound.ts';
 import { createLocalizedError, setLocalizedStatus } from '../../../i18n/presentation-message.ts';
@@ -284,11 +285,14 @@ export function createAudioAnalysisService(dependencies: AnalysisDependencies) {
 			return null;
 		}
 		try {
-			assertLoudnessChannelAdmission(project);
 			const request = captureRequest(project, scope, selection, dependencies.getSelectedTrackId());
-			const { channels, sampleRate, result } = await renderAndAnalyze(request, task, projectToken);
-			const rmsDb = Number(result.rmsDbfs);
-			const rawRms = result.rmsAmplitude;
+			const { channels, sampleRate } = await renderChannels(request, task, projectToken);
+			const result = channels.length <= EBU_R128_MAXIMUM_CHANNELS
+				? await analyzeRenderedChannels(channels, sampleRate, task.signal) : null;
+			const rms = result ?? await measureContrastRms(channels, task.signal);
+			assertCurrent(task, projectToken, request);
+			const rmsDb = Number(rms.rmsDbfs);
+			const rawRms = rms.rmsAmplitude;
 			const amplitude = typeof rawRms === 'number' && Number.isFinite(rawRms) && rawRms >= 0 ? { rmsAmplitude: rawRms } : {};
 			const selections = {
 				...dependencies.getContrastSelections(),
@@ -496,7 +500,7 @@ function captureRequest(project: AnalysisProjectIdentity, scope: string, range: 
 }
 
 function assertLoudnessChannelAdmission(project: AnalysisProjectIdentity): void {
-	// Levels and contrast use this meter on the master render, including track scope.
+	// Levels and loudness use this meter on the master render, including track scope.
 	const channelCount = Number(project.masterChannels ?? 2);
 	if (Number.isSafeInteger(channelCount) && channelCount > EBU_R128_MAXIMUM_CHANNELS) {
 		throw new RangeError(

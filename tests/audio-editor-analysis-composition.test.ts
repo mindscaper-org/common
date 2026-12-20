@@ -163,3 +163,37 @@ export function checkAnalysisScopeTypes(
 	// @ts-expect-error The capability wrapper must preserve the scope type in the public action tree.
 	void publicActions.analysis.run(123);
 }
+
+test('wide Contrast retains the scoped missing source check and stops during cooperative RMS work', async () => {
+	const f = fixture();
+	const masterChannels = 32;
+	const length = 32_768;
+	const project = { ...f.dependencies.getProject()!, masterChannels };
+	const pcm = new Float32Array(length).fill(.25);
+	let missing = true;
+	let renders = 0;
+	let cancelled = false;
+	const actions = createAnalysisComposition({
+		...f.dependencies, getProject: () => project, getActiveSelection: () => ({ startFrame: 0, endFrame: length }),
+		hasMissingTimelineSources: () => missing,
+		renderSnapshot: async () => {
+			renders++;
+			return { sampleRate: 48_000, numberOfChannels: masterChannels, length, getChannelData: (channel: number) => {
+				if (channel === masterChannels - 1) setTimeout(() => { cancelled = true; actions.cancel(); }, 0);
+				return pcm;
+			} };
+		},
+	});
+	assert.equal(await actions.captureContrast('foreground'), null);
+	assert.equal(renders, 0);
+	assert.equal((f.errors.pop() as Error).message, ENGLISH_COPY.localSourcesMissing);
+	missing = false;
+	assert.equal(await actions.captureContrast('foreground'), null);
+	assert.equal(renders, 1);
+	assert.equal(cancelled, true);
+	assert.deepEqual(f.errors, []);
+	assert.deepEqual(f.shown, []);
+	assert.deepEqual(f.workerCalls, []);
+	assert.equal(f.state.contrastSelections.foreground, null);
+	assert.equal(f.state.lastAnalysisRequest, null);
+});

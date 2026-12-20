@@ -12,19 +12,25 @@ const spectrumFrames = 2_048;
 const peakFrequency = 750;
 const toneAmplitude = .5;
 
-async function openWideRecording(context: TestContext, channelCount: number) {
-	const native = createNodeWebAudioEngineFactory(context);
-	const engine = native.createEngine();
-	const { controller, store } = await controllerSession(context, { engine, engineFactory: native.createEngine });
+function spectrumRecording(channelCount: number) {
 	const channels = Array.from({ length: channelCount }, () => new Float32Array(frames));
 	const last = channels[channelCount - 1]!;
 	for (let frame = 0; frame < spectrumFrames; frame++) last[frame] = toneAmplitude * Math.sin(2 * Math.PI * peakFrequency * frame / sampleRate);
 	last.fill(-1.25, 3_000, 3_005);
 	channels[0]!.fill(1.5, 3_002, 3_004);
+	return channels;
+}
+
+async function openWideRecording(context: TestContext, channels: readonly Float32Array[]) {
+	const native = createNodeWebAudioEngineFactory(context);
+	const engine = native.createEngine();
+	const { controller, store } = await controllerSession(context, { engine, engineFactory: native.createEngine });
+	const channelCount = channels.length;
+	const frameCount = channels[0]!.length;
 	const project = createSoundscaperProject({
 		id: `wide-analysis-${channelCount}`, sampleRate, masterChannels: channelCount,
-		sources: [{ id: 'recording', storageKey: 'recording', sampleRate, channelCount, frameCount: frames }],
-		clips: [{ id: 'cut', sourceId: 'recording', timelineStartFrame: 0, durationFrames: frames, sourceDurationFrames: frames }],
+		sources: [{ id: 'recording', storageKey: 'recording', sampleRate, channelCount, frameCount }],
+		clips: [{ id: 'cut', sourceId: 'recording', timelineStartFrame: 0, durationFrames: frameCount, sourceDurationFrames: frameCount }],
 		tracks: [{ id: 'track', name: 'Wide recording', clipIds: ['cut'] }],
 	});
 	const source = project.sources[0];
@@ -40,7 +46,7 @@ async function openWideRecording(context: TestContext, channelCount: number) {
 }
 
 for (const channelCount of [12, 32]) test(`stock specialized analyzers retain channel ${channelCount} of a wide master`, async context => {
-	const { controller, engine, channels } = await openWideRecording(context, channelCount);
+	const { controller, engine, channels } = await openWideRecording(context, spectrumRecording(channelCount));
 	const audio = await engine.renderMix({ startFrame: 0, endFrame: frames });
 	assert.ok(audio instanceof AudioBuffer);
 	assert.equal(audio.numberOfChannels, channelCount);
@@ -67,14 +73,48 @@ for (const channelCount of [12, 32]) test(`stock specialized analyzers retain ch
 		regionCount: 1, clippedSamples: 7, regions: [{ startFrame: 3_000, endFrame: 3_005, frameCount: 5, clippedSamples: 7, peakAmplitude: 1.5 }] });
 });
 
-test('meters and contrast retain their actual eight-channel analyser boundary', async context => {
-	const { controller, native } = await openWideRecording(context, 12);
+test('loudness meters retain their actual eight-channel analyser boundary', async context => {
+	const { controller, native } = await openWideRecording(context, spectrumRecording(12));
 	controller.actions.timeline.setExactSelection(0, spectrumFrames, { trackIds: [] });
 	const started = native.snapshot().offlineContexts;
 	const analysis = controller.actions.analysis;
-	for (const analyze of [() => analysis.run('master'), () => analysis.contrast('foreground', 'master'), () => analysis.measureLoudness()]) {
+	for (const analyze of [() => analysis.run('master'), () => analysis.measureLoudness()]) {
 		assert.equal(await analyze(), null);
 		assert.match(JSON.stringify(controller.getSnapshot().status), /at most 8 channels.*EBU R 128/u);
 	}
 	assert.equal(native.snapshot().offlineContexts, started);
+});
+
+for (const channelCount of [8, 12, 32]) test(`stock Contrast measures all ${channelCount} master channels`, async context => {
+	const half = 24_000;
+	const channels = Array.from({ length: channelCount }, () => new Float32Array(2 * half + 32));
+	channels[0]!.fill(.25, 0, half).fill(.25 / 16, half, 2 * half);
+	channels[channelCount - 1]!.fill(-.5, 0, half).fill(-.5 / 16, half, 2 * half);
+	const { controller, engine } = await openWideRecording(context, channels);
+	const audio = await engine.renderMix({ startFrame: 0, endFrame: 2 * half + 32 });
+	assert.ok(audio instanceof AudioBuffer);
+	assert.equal(audio.numberOfChannels, channelCount);
+	for (const [channel, expected] of channels.entries()) assert.deepEqual(audio.getChannelData(channel), expected);
+
+	const foregroundAmplitude = Math.sqrt((.25 ** 2 + .5 ** 2) / channelCount);
+	const backgroundAmplitude = foregroundAmplitude / 16;
+	const foregroundDb = 20 * Math.log10(foregroundAmplitude);
+	const backgroundDb = 20 * Math.log10(backgroundAmplitude);
+	const { analysis, timeline } = controller.actions;
+	timeline.setExactSelection(0, half, { trackIds: [] });
+	assert.partialDeepStrictEqual(await analysis.contrast('foreground', 'master'), { type: 'contrast',
+		foreground: { rmsAmplitude: foregroundAmplitude, rmsDb: foregroundDb }, background: null });
+	timeline.setExactSelection(half, 2 * half, { trackIds: [] });
+	const report = await analysis.contrast('background', 'master');
+	assert.partialDeepStrictEqual(report, { type: 'contrast', background: { rmsAmplitude: backgroundAmplitude, rmsDb: backgroundDb },
+		differenceDb: foregroundDb - backgroundDb, passes: true });
+	const snapshot = controller.getSnapshot();
+	assert.deepEqual(snapshot.analysisReport, report);
+	if (channelCount > 8) assert.equal(snapshot.analysis, null);
+	else assert.partialDeepStrictEqual(snapshot.analysis, { rmsAmplitude: backgroundAmplitude, rmsDbfs: backgroundDb, truePeakEstimated: true });
+	assert.deepEqual(await analysis.repeatLast(), report);
+
+	timeline.setExactSelection(2 * half, 2 * half + 32, { trackIds: [] });
+	assert.partialDeepStrictEqual(await analysis.contrast('background', 'master'), { background: { rmsAmplitude: 0, rmsDb: -120 },
+		differenceDb: Infinity, passes: true });
 });
