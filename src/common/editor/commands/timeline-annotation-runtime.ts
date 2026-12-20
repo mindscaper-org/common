@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { applyPreparedTimelineAnnotationAppend } from './timeline-annotation-add-batch.ts';
-import { withoutDawprojectMarkerColor } from '../dawproject-marker-metadata.ts';
 import { AUDIO_EDITOR_COORDINATE_MAXIMUM_DENOMINATOR } from '../timeline-coordinate-limits.ts';
 import { isTimelineAnnotationProjectSchema } from '../project-schema-version.ts';
 import { withTimelineMarkerGroup } from '../timeline-marker-groups.ts';
 import {
 	createTimelineAnnotationsV11,
+	withoutDawprojectMarkerColor,
 	type TimelineAnnotationCollectionContext,
 	type TimelineAnnotationV11,
 } from '../timeline-annotation.ts';

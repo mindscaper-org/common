@@ -34,6 +34,19 @@ export const AUDIO_EDITOR_TIMELINE_ANNOTATION_LIMITS = Object.freeze({
 	maximumNameCodeUnits: 4_096,
 });
 
+export const DAWPROJECT_MARKER_METADATA_KEY = 'org.soundscaper.dawproject-marker/v1';
+
+/** An explicit editor color replaces the imported RGB while keeping other marker metadata. */
+export function withoutDawprojectMarkerColor(opaqueExtensions: Readonly<Record<string, unknown>>): Readonly<Record<string, unknown>> {
+	const metadata = opaqueExtensions[DAWPROJECT_MARKER_METADATA_KEY];
+	if (!isPlainRecord(metadata) || !Object.hasOwn(metadata, 'color')) return opaqueExtensions;
+	const { color: _color, ...retained } = metadata;
+	const extensions = { ...opaqueExtensions };
+	if (Object.keys(retained).length) extensions[DAWPROJECT_MARKER_METADATA_KEY] = retained;
+	else delete extensions[DAWPROJECT_MARKER_METADATA_KEY];
+	return extensions;
+}
+
 export type TimelineAnnotationColor = typeof AUDIO_EDITOR_TIMELINE_ANNOTATION_COLORS[number];
 
 export interface TimelineAnnotationCommonV11 {
