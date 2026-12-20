@@ -309,17 +309,21 @@ function EdgeInspector(props: SoundscaperRoutingGraphInspectorProps & Readonly<{
 				if (level === null) return;
 				const source = optionEndpoint(sources, String(data.get('source')));
 				const destination = optionEndpoint(destinations, String(data.get('destination')));
+				const enabled = data.has('enabled');
 				const endpointsChanged = routingEndpointValue(source) !== routingEndpointValue(edge.source)
 					|| routingEndpointValue(destination) !== routingEndpointValue(edge.destination);
 				const rewired = endpointsChanged
-					? rewireSoundscaperRoutingEdge(project, graph, edge.id, source, destination)
+					? rewireSoundscaperRoutingEdge(project, graph, edge.id, source, destination, enabled)
 					: { graph };
 				const rewiredEdge = rewired.graph.edges.find(({ id }) => id === edge.id)!;
 				const channelMap = endpointsChanged ? rewiredEdge.channelMap : edge.channelMap.flatMap((_entry, index) => (
 					data.has(`remove-map-${index}`) ? [] : [Number(data.get(`map-${index}`))]
 				));
-				const kind = destination.kind === 'effect-sidechain'
-					? 'sidechain' : String(data.get('kind')) as MixerEdgeV21['kind'];
+				const submittedKind = data.get('kind');
+				const carriedSendToNonNode = endpointsChanged && edge.kind === 'send' && submittedKind === edge.kind
+					&& destination.kind !== 'mixer-node';
+				const kind = destination.kind === 'effect-sidechain' || submittedKind === null || carriedSendToNonNode
+					? rewiredEdge.kind : String(submittedKind) as MixerEdgeV21['kind'];
 				const candidate = updateSoundscaperRoutingEdge(project, rewired.graph, edge.id, {
 					source, destination, kind,
 					position: String(data.get('position')) as MixerEdgeV21['position'],
@@ -328,7 +332,7 @@ function EdgeInspector(props: SoundscaperRoutingGraphInspectorProps & Readonly<{
 						level,
 						levelGesture.current.captured,
 					),
-					enabled: data.has('enabled'), channelMap,
+					enabled, channelMap,
 				});
 				levelGesture.current.captured = false;
 				const candidateEdge = candidate.graph.edges.find(({ id }) => id === edge.id)!;

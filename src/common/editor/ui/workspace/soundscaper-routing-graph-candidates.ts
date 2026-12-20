@@ -153,6 +153,7 @@ export function rewireSoundscaperRoutingEdge(
 	edgeId: string,
 	source: MixerEdgeV21['source'],
 	destination: MixerEdgeV21['destination'],
+	enabled?: boolean,
 ): RoutingGraphCandidate {
 	const graph = normalizeMixerGraphV21(graphValue);
 	const existing = requiredEntry(graph.edges, edgeId, 'routing edge');
@@ -163,6 +164,7 @@ export function rewireSoundscaperRoutingEdge(
 		kind: defaults.kind,
 		source: defaults.source,
 		destination: defaults.destination,
+		enabled: enabled ?? existing.enabled,
 		channelMap: defaults.channelMap,
 	};
 	return candidate(project, replaceEntry(graph, 'edges', edgeId, edge), { kind: 'edge', id: edgeId }, [edgeAddress(edgeId)]);
