@@ -142,7 +142,7 @@ export function createEditorExportService(runtime: ExportServiceRuntime) {
 		try { prepared = await prepareAudioExport(runtime, requestedSettings, executionOwner); }
 		finally { if (!prepared) releaseExportOwner(executionOwner); }
 		if (!prepared) return;
-		const { admission: { canonicalProject, delivery, deliveredProject, settings }, exportOperation } = prepared;
+		const { admission: { canonicalProject, delivery, deliveredProject, settings, timePitchClipIds }, exportOperation } = prepared;
 		const { abort, assertCurrent: assertExportCurrent } = exportOperation;
 		let progressTask: ReturnType<typeof beginAudioExportProgress> = NO_TASK_PROGRESS;
 		let exportRenderSources: ExportRenderSources;
@@ -162,7 +162,7 @@ export function createEditorExportService(runtime: ExportServiceRuntime) {
 			const fallbackProvider = await admitAudioRenderedFallbackExport(canonicalProject, delivery, {
 				store, verifyProjectFallbackIntegrity,
 			}, { signal: abort.signal, assertCurrent: assertExportCurrent });
-			exportRenderSources = fallbackProvider && delivery.audioRenderedFallback
+			const renderSources = fallbackProvider && delivery.audioRenderedFallback
 				? audioRenderedFallbackRenderSources(delivery.audioRenderedFallback, fallbackProvider, {
 					sourceBuffers,
 					sourceChunkProviders: sourceChunkProviders ?? new Map(),
@@ -172,6 +172,7 @@ export function createEditorExportService(runtime: ExportServiceRuntime) {
 					chunkSources: null,
 					prepareTimePitchCaches: true,
 				});
+			exportRenderSources = timePitchClipIds ? Object.freeze({ ...renderSources, timePitchClipIds }) : renderSources;
 			const plan = createExportPlan(exportProject, {
 				...settings,
 				preserveIxmlFileIdentity: overwriteOriginal,

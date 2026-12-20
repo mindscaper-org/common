@@ -26,6 +26,7 @@ export interface AudioExportAdmission {
 	readonly settings: RuntimeValue;
 	readonly deliveredProject: RuntimeValue;
 	readonly sourceInventory: RuntimeClipProject | null;
+	readonly timePitchClipIds?: readonly string[];
 	/** Whether the delivered project has any material to render. */
 	readonly hasMaterial: boolean;
 	/** Whether the render needs local sources the project cannot currently reach. */
@@ -61,8 +62,9 @@ export function admitAudioExportDelivery(
 	assertSequenceMixerDependencies(sequenceProject, new Set(deliveredProject.tracks.map((track: Readonly<{ id: string }>) => track.id)));
 	assertAudioRenderedFallbackExportSettings(delivery, settings);
 	// A verified full-mix fallback renders alone. Track fallbacks still mix native lanes.
-	const sourceInventory = delivery.audioRenderedFallback?.role === 'project-audio-mix-v1'
+	const sources = delivery.audioRenderedFallback?.role === 'project-audio-mix-v1'
 		? null : audioExportSourceInventory(deliveredProject, settings);
+	const sourceInventory = sources?.inventory ?? null;
 	return Object.freeze({
 		canonicalProject,
 		delivery,
@@ -70,6 +72,7 @@ export function admitAudioExportDelivery(
 		deliveredProject,
 		hasMaterial: Boolean(deliveredProject.clips.length),
 		sourceInventory,
+		timePitchClipIds: sources?.timePitchClipIds,
 		localSourcesMissing: sourceInventory !== null && Boolean(hasMissingTimelineSources(sourceInventory)),
 	});
 }

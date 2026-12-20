@@ -58,7 +58,8 @@ export function createRealtimeEncodedAudioExport(runtime: RealtimeEncodedExportR
 ) {
 	throwIfAborted(signal);
 	assertDirectCurrent();
-	if (renderSources.prepareTimePitchCaches) await prepareCommittedTimePitchCaches(snapshot, signal);
+	if (renderSources.prepareTimePitchCaches) await prepareCommittedTimePitchCaches(snapshot, signal,
+		renderSources.timePitchClipIds ? { clipIds: renderSources.timePitchClipIds } : undefined);
 	throwIfAborted(signal);
 	assertDirectCurrent();
 	const renderSampleRate = normalizeProjectSampleRate(snapshot.sampleRate);

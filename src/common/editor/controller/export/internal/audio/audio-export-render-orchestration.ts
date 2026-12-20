@@ -45,6 +45,7 @@ export interface ExportRenderSources {
 	readonly chunkSources: unknown | null;
 	readonly prepareTimePitchCaches: boolean;
 	readonly sourceMap: unknown;
+	readonly timePitchClipIds?: readonly string[];
 }
 
 interface ExportProgressRange {
@@ -102,6 +103,7 @@ export interface AudioExportRenderOrchestrationRuntime {
 		signal: AbortSignal,
 		chunkSources: unknown | null,
 		prepareTimePitchCaches: boolean,
+		timePitchClipIds?: readonly string[],
 	): Awaitable<ExportRenderSnapshot>;
 	readonly taskProgress?: Readonly<{
 		setActivePhase?(label: unknown, progress: Readonly<{
@@ -204,7 +206,7 @@ export async function renderAndEncodeAudioExport(
 				includeTail: plan.renderAsLoop || settings.includeTail ? plan.tailFrames / renderSampleRate : false,
 				outputFrames: plan.range.durationFrames + plan.tailFrames,
 				preRollFrames: plan.renderAsLoop ? false : Math.min(plan.range.startFrame, renderSampleRate * 10),
-			}, renderSources.sourceMap, signal, renderSources.chunkSources, renderSources.prepareTimePitchCaches);
+			}, renderSources.sourceMap, signal, renderSources.chunkSources, renderSources.prepareTimePitchCaches, renderSources.timePitchClipIds);
 		throwIfAborted(signal);
 		if (plan.renderAsLoop) rendered = wrapLoopRender(encodingRuntime.audioBufferChannels(rendered), plan.range.durationFrames, rendered.sampleRate);
 	} catch (error) {

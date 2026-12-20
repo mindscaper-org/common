@@ -36,7 +36,7 @@ test('whole-project export still requires the later missing input', async () => 
 	finally { await fixture.controller.dispose(); }
 });
 
-test('source readiness keeps earlier history, exact endpoint exclusion and full-project scalar cache dependencies', () => {
+test('source readiness shares the scoped cache inventory only for a contiguous selection mix', () => {
 	const source = createAudioSource({ id: 'input', sampleRate: 48_000, channelCount: 1, frameCount: 4800 });
 	const clips = [
 		createAudioClip({ id: 'history', sourceId: source.id, timelineStartFrame: 0, sourceDurationFrames: 4800 }),
@@ -46,10 +46,17 @@ test('source readiness keeps earlier history, exact endpoint exclusion and full-
 	const project = createSoundscaperProject({ id: 'source-readiness', sampleRate: 48_000, sources: [source], clips,
 		tracks: [createAudioTrack({ id: 'voice', clipIds: clips.map(clip => clip.id) })] });
 	const before = JSON.stringify(project);
-	const settings = { range: { startFrame: 24_000, endFrame: 48_000 }, masteringSequenceId: null };
-	assert.deepEqual(audioExportSourceInventory(project, settings).clips.map(clip => clip.id), ['history', 'cached']);
-	assert.equal(audioExportSourceInventory(project, { ...settings, range: 'project' }), project);
-	assert.equal(audioExportSourceInventory(project, { ...settings, masteringSequenceId: 'order' }), project);
+	const settings = { mode: 'mix' as const, range: { startFrame: 24_000, endFrame: 48_000 }, masteringSequenceId: null };
+	const scoped = audioExportSourceInventory(project, settings);
+	assert.deepEqual(scoped.inventory.clips.map(clip => clip.id), ['history']);
+	assert.deepEqual(scoped.timePitchClipIds, ['history']);
+	for (const form of [{ mode: 'stems' }, { mode: 'clips' }, { binaural: true }, { renderAsLoop: true }] as const) {
+		const unscoped = audioExportSourceInventory(project, { ...settings, ...form });
+		assert.deepEqual(unscoped.inventory.clips.map(clip => clip.id), ['history', 'cached']);
+		assert.equal(unscoped.timePitchClipIds, undefined);
+	}
+	assert.deepEqual(audioExportSourceInventory(project, { ...settings, range: 'project' }), { inventory: project });
+	assert.deepEqual(audioExportSourceInventory(project, { ...settings, masteringSequenceId: 'order' }), { inventory: project });
 	assert.equal(JSON.stringify(project), before);
 });
 
@@ -60,8 +67,13 @@ test('readiness resolves musical clip positions from the authored clock', () => 
 		musicalExtent: 'beat', musicalDurationBeats: 2, sourceDurationFrames: 48_000, linkPitchAndTempo: true }, { projectSampleRate: 48_000, tempoMap });
 	const project = createSoundscaperProject({ id: 'musical-readiness', sampleRate: 48_000, tempoMap, sources: [source], clips: [clip],
 		tracks: [createAudioTrack({ id: 'voice', clipIds: [clip.id] })] });
-	assert.equal(audioExportSourceInventory(project, { range: { startFrame: 0, endFrame: 48_000 }, masteringSequenceId: null }).clips.length, 0);
-	assert.equal(audioExportSourceInventory(project, { range: { startFrame: 0, endFrame: 48_001 }, masteringSequenceId: null }).clips.length, 1);
+	const settings = { mode: 'mix' as const, masteringSequenceId: null };
+	const beforeClip = audioExportSourceInventory(project, { ...settings, range: { startFrame: 0, endFrame: 48_000 } });
+	const withClip = audioExportSourceInventory(project, { ...settings, range: { startFrame: 0, endFrame: 48_001 } });
+	assert.equal(beforeClip.inventory.clips.length, 0);
+	assert.deepEqual(beforeClip.timePitchClipIds, []);
+	assert.equal(withClip.inventory.clips.length, 1);
+	assert.deepEqual(withClip.timePitchClipIds, ['musical']);
 });
 
 async function setup(placement: number) {

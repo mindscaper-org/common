@@ -1,9 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { expect, test, toneA, toneB } from './audio-editor-test-fixtures.js';
-import { bootEditor, chooseDropdown, clipByName, clipField, closeClipProperties, closeDialog, commitInput, openClipProperties, openExportDialog, showClipTimingFields, waitForEditor } from './audio-editor-test-helpers.js';
+import { bootEditor, chooseCommandAction, chooseDropdown, chooseFileAction, clipByName, clipField, closeClipProperties,
+	closeDialog, commitInput, disableNativeSavePicker, openClipProperties, openExportDialog, readDownloadBytes,
+	showClipTimingFields, waitForEditor, waitForProjectActivation } from './audio-editor-test-helpers.js';
 import { installLinkedAudioBridge } from './helpers/linked-audio-relink-fixture.js';
 import { persistedProject } from './helpers/complex-editing-workflows.js';
 import { inspectWavBlobPcm } from '../../src/common/editor/wav-import.js';
+import { encodeWav } from '../../src/common/editor/wav.js';
 
 for (const unavailable of [false, true]) test(`selection before a ${unavailable ? 'missing' : 'healthy'} linked original exports its healthy audio`, async ({ page, context }) => {
 	test.setTimeout(60_000);
@@ -74,10 +77,53 @@ for (const unavailable of [false, true]) test(`selection before a ${unavailable 
 	await reopened.close();
 });
 
-async function startSelectionExport(page, editor) {
+test('Current selection exports exact PCM up to an offline retimed Audition clip', async ({ page }) => {
+	await disableNativeSavePicker(page);
+	const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
+	const xml = `<sesx><session sampleRate="48000" audioChannelType="stereo"><tracks>
+		<audioTrack><trackParameters><name>Programme</name></trackParameters>
+			<audioClip fileID="programme" name="Programme" startPoint="0" endPoint="24000" sourceInPoint="0" sourceOutPoint="24000"/>
+		</audioTrack><audioTrack><trackParameters><name>Offline</name></trackParameters>
+			<audioClip fileID="missing" name="Offline" startPoint="24000" endPoint="48000" sourceInPoint="0" sourceOutPoint="12000" offline="true"/>
+		</audioTrack></tracks></session><files><file id="programme" relativePath="Programme.wav"/><file id="missing" relativePath="Missing.wav"/></files></sesx>`;
+	const chosen = page.waitForEvent('filechooser');
+	await chooseFileAction(page, editor, 'Open');
+	await (await chosen).setFiles({ name: 'Selection.sesx', mimeType: 'application/xml', buffer: Buffer.from(xml) });
+	const media = page.getByRole('dialog', { name: 'Open Audition session', exact: true });
+	const companion = page.waitForEvent('filechooser');
+	await media.getByRole('button', { name: 'Choose audio files', exact: true }).click();
+	const pcm = [.125, .375].map(value => new Float32Array(24_000).fill(value));
+	await (await companion).setFiles({ name: 'Programme.wav', mimeType: 'audio/wav', buffer: Buffer.from(encodeWav(pcm, { sampleRate: 48_000, float: true })) });
+	await expect(editor).toHaveAttribute('data-clip-count', '2');
+	await waitForProjectActivation(editor);
+	await chooseCommandAction(page, editor, 'Select', 'Select all');
+	const end = editor.getByRole('group', { name: 'Selection end', exact: true });
+	await end.locator('.timecode__display').dblclick();
+	await end.locator('input').fill('0.5');
+	await end.locator('input').press('Enter');
+	await expect(end.locator('.timecode__display')).toHaveText('00h00m00.500s');
+	const scoped = await startSelectionExport(page, editor, false);
+	const download = scoped.locator('[data-export-download]');
+	await expect(download).toBeVisible({ timeout: 15_000 });
+	const bytes = await readDownloadBytes(page, download);
+	const descriptor = await inspectWavBlobPcm(new Blob([bytes]));
+	expect([descriptor.sampleRate, descriptor.channelCount, descriptor.frameCount]).toEqual([48_000, 2, 24_000]);
+	const data = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	for (let frame = 0; frame < descriptor.frameCount; frame++) for (let channel = 0; channel < pcm.length; channel++) {
+		const sample = data.getFloat32(descriptor.dataOffset + frame * descriptor.blockAlign + channel * 4, true);
+		if (sample !== pcm[channel][frame]) throw new Error(`Unexpected exported sample at frame ${frame}, channel ${channel}`);
+	}
+	await closeDialog(scoped);
+	await chooseCommandAction(page, editor, 'Select', 'Select all');
+	const full = await startSelectionExport(page, editor, false);
+	await expect(full.getByRole('alert')).toContainText('Local audio sources are missing.');
+});
+
+async function startSelectionExport(page, editor, includeTail = true) {
 	const dialog = await openExportDialog(page, editor);
 	await chooseDropdown(page, dialog.locator('[data-export-field="output"]'), 'Current selection');
 	await chooseDropdown(page, dialog.locator('[data-export-field="bitDepth"]'), '32-bit Float');
+	if (!includeTail) await dialog.getByRole('checkbox', { name: /^Include effect tails/u }).uncheck();
 	await dialog.getByRole('button', { name: 'Export', exact: true }).click();
 	return dialog;
 }
