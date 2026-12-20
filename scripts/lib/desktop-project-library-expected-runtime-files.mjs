@@ -118,6 +118,7 @@ export const DESKTOP_EXPECTED_RUNTIME_FILES = Object.freeze([
 	'desktop/linked-video-locator-registry.js',
 	'desktop/linked-video-locator-store.js',
 	'desktop/main-window-recovery.js',
+	'desktop/scape-open-offer-claim.js',
 	'desktop/external-display-controller.js',
 	'desktop/external-display-frame-port.js',
 	'desktop/framescaper-external-display-preload.js',

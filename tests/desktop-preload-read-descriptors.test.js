@@ -47,6 +47,19 @@ test('preload admits a canonical safe-integer Scape range descriptor from OS ass
 	assert.equal(fixture.removals.length, 1);
 });
 
+test('preload accepts a fresh Scape read for the same shell open claim and rejects a different selection', async () => {
+	const offered = readDescriptor({ readProfile: SCAPE_RANGE_PROFILE, name: 'Selected.sscape', size: 12, mimeType: SCAPE_MIME_TYPE });
+	const refreshed = readDescriptor({ ...offered, url: undefined, id: 'b'.repeat(64) });
+	const wrong = readDescriptor({ ...refreshed, url: undefined, name: 'Different.sscape' });
+	const fixture = await loadPreload([refreshed, wrong]);
+	let claim;
+	fixture.bridge.onOpenProject((_descriptor, readClaim) => { claim = readClaim; });
+	fixture.listeners.get('soundscaper:v1:event:project-open')({}, offered);
+	assert.deepEqual({ ...await claim() }, refreshed);
+	await assert.rejects(claim, /replacement Scape project open claim/iu);
+	assert.deepEqual(fixture.invocations, Array.from({ length: 2 }, () => ['soundscaper:v1:files:claim-project-open', offered.id]));
+});
+
 test('preload admits a 7 GiB Audacity selection and rejects a Scape profile downgrade', async () => {
 	const selected = readDescriptor({ readProfile: SELECTED_RANGE_PROFILE, name: 'session.aup4',
 		mimeType: 'application/vnd.audacity.aup4', size: 7 * 1024 ** 3 });

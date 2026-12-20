@@ -31,18 +31,23 @@ export function useDesktopEditorBridge({
 		let queue = Promise.resolve();
 		const unsubscribe = fileService.onOpenProject((descriptor, claim) => {
 			queue = queue.then(async () => {
+				let selected = descriptor;
 				try {
 					await waitForWorkspaceFileAdmission(controller, signal);
 					signal.throwIfAborted();
-					if (claim && !await claim()) return;
+					if (claim) {
+						const receipt = await claim();
+						if (!receipt) return;
+						if (receipt !== true) selected = receipt;
+					}
 					signal.throwIfAborted();
 				} catch (error) {
-					await discardDesktopProjectReadDescriptor(fileService, descriptor);
+					await discardDesktopProjectReadDescriptor(fileService, selected);
 					if (signal.aborted) return;
 					throw error;
 				}
 				const { openDesktopProjectDescriptor } = openProjectRef.current;
-				await openDesktopProjectDescriptor(descriptor);
+				await openDesktopProjectDescriptor(selected);
 			}).catch(error => { openProjectRef.current.onError(error); });
 		});
 		return () => { unsubscribe(); lifetime.abort(); };

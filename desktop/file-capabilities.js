@@ -34,7 +34,7 @@ import {
 	safeReadCapabilityTimestamp, selectedRangeFileAdmission,
 } from './read-capability-support.js';
 import { createReadCapabilityRequestQueue, acquireReadCapabilityRequestLease } from './read-capability-request-lease.js';
-import { resolveReadCapabilityHelperGrant, resolveReadCapabilityOriginalFileGrant } from './read-capability-helper-grant.ts';
+import { expireDesktopReadCapability, resolveReadCapabilityHelperGrant, resolveReadCapabilityOriginalFileGrant } from './read-capability-helper-grant.ts';
 import { mimeTypeForPath } from './validation.js';
 import { assertRecoveryOutputPath } from './recovery-output-path.ts';
 
@@ -195,10 +195,10 @@ export class ReadCapabilityStore {
 			(entry) => this.#confirmGrantEntry(entry));
 	}
 
-	async resolveOriginalFileGrant(id, { owner = /** @type {object | undefined} */ (undefined) } = {}) {
+	async resolveOriginalFileGrant(id, { owner = /** @type {object | undefined} */ (undefined), observeScapeOpenOfferExpiry = false } = {}) {
 		const entry = this.#liveEntry(String(id || ''));
 		return resolveReadCapabilityOriginalFileGrant(entry?.sourcePath === null ? null : entry, owner,
-			(entry) => this.#confirmGrantEntry(entry));
+			(entry) => this.#confirmGrantEntry(entry), observeScapeOpenOfferExpiry && entry?.readProfile === READ_PROFILE_SCAPE_RANGE_V1);
 	}
 
 	#confirmGrantEntry(entry) {
@@ -467,7 +467,7 @@ export class ReadCapabilityStore {
 		const entry = this.#entries.get(String(id || ''));
 		if (!entry || this.#disposed || entry.state.revoked) return null;
 		if (entry.expiresAt !== null && entry.expiresAt <= this.#now()) {
-			void this.#releaseEntry(entry).catch(() => undefined);
+			expireDesktopReadCapability(entry, () => this.#releaseEntry(entry));
 			return null;
 		}
 		return entry;
@@ -480,7 +480,7 @@ export class ReadCapabilityStore {
 		entry.expiresAt = expiresAt;
 		entry.timer = setTimeout(() => {
 			if (this.#entries.get(entry.id) !== entry || entry.expiresAt !== expiresAt) return;
-			void this.#releaseEntry(entry).catch(() => undefined);
+			expireDesktopReadCapability(entry, () => this.#releaseEntry(entry));
 		}, this.#ttlMs);
 		entry.timer.unref?.();
 	}
@@ -489,7 +489,7 @@ export class ReadCapabilityStore {
 		const now = this.#now();
 		for (const entry of this.#entries.values()) {
 			if (entry.state === state && entry.expiresAt !== null && entry.expiresAt <= now) {
-				void this.#releaseEntry(entry).catch(() => undefined);
+				expireDesktopReadCapability(entry, () => this.#releaseEntry(entry));
 			}
 		}
 	}

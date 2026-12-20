@@ -172,6 +172,7 @@ export function registerFileCapabilityIpc({
 	handle(channels.releaseRead, (event, value) => {
 		const owner = ownerFor(event);
 		const id = opaqueId(value, 64);
+		pendingOpenProjects.cancelOffer?.(id, owner);
 		sesxMediaSessions?.release(id, { owner });
 		return redispatchPendingProjectsAfterReadRelease(pendingOpenProjects, readCapabilities.release(id, { owner }));
 	});

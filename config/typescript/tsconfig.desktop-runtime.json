@@ -329,6 +329,7 @@
 		"../../desktop/local-model-download.ts",
 		"../../desktop/local-model-store.ts",
 		"../../desktop/main-window-recovery.ts",
+		"../../desktop/scape-open-offer-claim.ts",
 		"../../desktop/native-tier-controls.ts",
 		"../../desktop/native-services-controller-v3.ts",
 		"../../desktop/native-image-sequence-selection.ts",

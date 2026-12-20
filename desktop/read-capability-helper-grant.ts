@@ -18,6 +18,13 @@ interface Entry {
 }
 
 type ConfirmCurrent = (entry: Entry) => boolean;
+const observedExpiries = new WeakMap<Entry, { expired: boolean }>();
+
+export function expireDesktopReadCapability(entry: Entry, release: () => Promise<unknown>): void {
+	const scope = observedExpiries.get(entry);
+	if (scope) scope.expired = true;
+	void release().catch(() => undefined);
+}
 
 /** Main-only grants retain the read owner; paths and identities never cross IPC. */
 export async function resolveReadCapabilityHelperGrant(entry: Entry | null, owner: object | undefined,
@@ -33,12 +40,16 @@ export async function resolveReadCapabilityHelperGrant(entry: Entry | null, owne
 
 /** Windows NTFS file IDs require bigint even for small writable media files. */
 export async function resolveReadCapabilityOriginalFileGrant(entry: Entry | null, owner: object | undefined,
-	confirmCurrent: ConfirmCurrent) {
+	confirmCurrent: ConfirmCurrent, observeExpiry = false) {
 	requireReadCapabilityOwner(owner);
 	if (!entry || entry.owner !== owner) return null;
 	const exact = await entry.handle.stat({ bigint: true });
 	// Keep the original admission snapshot's change fence as well as the exact ID.
 	assertReadCapabilityFileIdentity(await entry.handle.stat(), entry.fileIdentity);
 	if (!confirmCurrent(entry)) return null;
-	return Object.freeze({ path: entry.path, identity: exactOriginalFileIdentity(exact) });
+	const original = { path: entry.path, identity: exactOriginalFileIdentity(exact) };
+	if (!observeExpiry) return Object.freeze(original);
+	const expiry = observedExpiries.get(entry) ?? { expired: false };
+	observedExpiries.set(entry, expiry);
+	return Object.freeze({ ...original, expired: () => expiry.expired });
 }

@@ -1,5 +1,32 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 interface Ipc { invoke(channel: string, value?: unknown): Promise<unknown>; send(channel: string, value: unknown): void }
+interface ProjectOpenReadReceipt {
+	readonly id: string;
+	readonly readProfile: string;
+	readonly name: string;
+	readonly mimeType: string;
+	readonly size: number;
+	readonly lastModified: number;
+	readonly originalFile?: Readonly<{ id: string; name: string }>;
+}
+
+export async function claimDesktopProjectOpen<Read extends ProjectOpenReadReceipt>(
+	ipc: Pick<Ipc, 'invoke'>, channel: string, offer: Read, readDescriptor: (value: unknown) => Read,
+): Promise<boolean | Read> {
+	const value = await ipc.invoke(channel, offer.id);
+	if (typeof value === 'boolean') return value;
+	if (!value || typeof value !== 'object') throw new TypeError('Project open claim must be boolean');
+	const replacement = readDescriptor(value);
+	if (offer.readProfile !== 'scape-range-v1' || replacement.readProfile !== offer.readProfile
+		|| replacement.id === offer.id || replacement.name !== offer.name
+		|| replacement.size !== offer.size || replacement.mimeType !== offer.mimeType
+		|| replacement.lastModified !== offer.lastModified
+		|| replacement.originalFile?.id !== offer.originalFile?.id) {
+		throw new TypeError('Invalid replacement Scape project open claim');
+	}
+	return replacement;
+}
+
 interface Helpers {
 	opaqueId(value: unknown, length: number): string;
 	original(value: unknown): unknown;

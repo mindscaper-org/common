@@ -29,13 +29,44 @@ export class PendingProjectQueue {
 		return true;
 	}
 
-	trackOffer(id, filePath, owner) {
-		this.#offers.set(id, { filePath, owner });
+	trackOffer(id, filePath, owner, prepareReadClaim) {
+		this.#offers.set(id, { filePath, owner, prepareReadClaim, claiming: false });
 	}
 
 	claimOffer(id, owner) {
 		const offer = this.#offers.get(id);
-		return Boolean(offer && offer.owner === owner && this.#offers.delete(id));
+		return Boolean(offer && offer.owner === owner && !offer.claiming && this.#offers.delete(id));
+	}
+
+	cancelOffer(id, owner) {
+		const offer = this.#offers.get(id);
+		return Boolean(offer?.owner === owner && this.#offers.delete(id));
+	}
+
+	/** One original claim keeps its queue position even when its read must be rebound. */
+	async claimReadableOffer(id, owner) {
+		const offer = this.#offers.get(id);
+		if (!offer || offer.owner !== owner || offer.claiming) return false;
+		if (!offer.prepareReadClaim) return this.claimOffer(id, owner);
+		offer.claiming = true;
+		let receipt;
+		try {
+			receipt = await offer.prepareReadClaim(() => this.#offers.get(id) === offer);
+		} catch (error) {
+			if (this.#offers.get(id) !== offer) return false;
+			this.#offers.delete(id);
+			throw error;
+		}
+		if (this.#offers.get(id) !== offer) {
+			if (receipt && receipt !== true) await receipt.discard();
+			return false;
+		}
+		if (!receipt) {
+			offer.claiming = false;
+			return false;
+		}
+		this.#offers.delete(id);
+		return receipt === true ? true : receipt.descriptor;
 	}
 
 	requeueOffers(owner) {
@@ -43,7 +74,7 @@ export class PendingProjectQueue {
 		for (const [id, offer] of this.#offers) {
 			if (offer.owner !== owner) continue;
 			this.#offers.delete(id);
-			retry.push({ filePath: offer.filePath });
+			retry.push({ filePath: offer.filePath, verifyOriginal: offer.prepareReadClaim?.verifyReplacement });
 		}
 		if (!retry.length) return false;
 		this.#paths = retry.concat(this.#paths);
@@ -62,7 +93,7 @@ export class PendingProjectQueue {
 				this.#dispatchRequested = false;
 				while (this.#paths.length) {
 					const entry = this.#paths[0];
-					if (!await this.#deliver(entry.filePath)) break;
+					if (!await this.#deliver(entry.filePath, entry.verifyOriginal)) break;
 					this.#paths.splice(this.#paths.indexOf(entry), 1);
 				}
 			} while (this.#dispatchRequested);
@@ -77,12 +108,13 @@ export function createPendingProjectDelivery({
 	currentOwner,
 	isOwnerCurrent,
 	register,
+	prepareOffer,
 	release,
 	send,
 	onOffer,
 	reportError,
 }) {
-	return async (filePath) => {
+	return async (filePath, verifyOriginal) => {
 		if (!isReady()) return false;
 		let descriptor = null;
 		let owner = null;
@@ -92,6 +124,8 @@ export function createPendingProjectDelivery({
 				? join(await realpath(dirname(filePath)), basename(filePath))
 				: filePath;
 			descriptor = await register(selectedPath, owner);
+			await verifyOriginal?.(descriptor, owner);
+			const readClaim = await prepareOffer?.(descriptor, owner);
 			if (!isOwnerCurrent(owner)) {
 				const staleDescriptor = descriptor;
 				descriptor = null;
@@ -99,7 +133,7 @@ export function createPendingProjectDelivery({
 				return false;
 			}
 			if (send(descriptor) !== true) throw new Error('Renderer did not accept pending project delivery');
-			onOffer?.(descriptor.id, filePath, owner);
+			onOffer?.(descriptor.id, filePath, owner, readClaim);
 			return true;
 		} catch (error) {
 			let reportedError = error;
@@ -126,6 +160,12 @@ export async function redispatchPendingProjectsAfterReadRelease(queue, releasePr
 	const released = await releasePromise;
 	if (released) void queue.dispatch();
 	return released;
+}
+
+export function enqueueDesktopProjectPath(queue, filePath, { enabled, ready }) {
+	if (!enabled || !filePath || !OPENABLE_PROJECT_EXTENSIONS.includes(extname(filePath).toLowerCase())) return;
+	queue.enqueue(isAbsolute(filePath) ? filePath : resolve(filePath));
+	if (ready) void queue.dispatch();
 }
 
 export function extractProjectPaths(argv, workingDirectory = process.cwd()) {
@@ -168,7 +208,7 @@ function hasPosixParentSegment(path) {
 }
 
 async function releaseDescriptor(release, descriptor, owner) {
-	if (!await release(descriptor.id, owner)) {
+	if (!await release(descriptor.id, owner, descriptor.originalFile)) {
 		throw new Error('Pending project read capability was not released');
 	}
 }

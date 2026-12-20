@@ -1,10 +1,11 @@
 import { TemporaryProjectStorage, TemporaryProjectStorageUnavailableError } from './project-library-runtime/desktop/temporary-project-storage.js';
 import { ProjectLibraryDirectoryInUseError } from './project-library-runtime/desktop/project-library-directory-lock.js';
 import { ProjectFileAssociations } from './project-library-runtime/desktop/project-file-associations.js';
+import { createScapeOpenOfferClaim, releasePendingProjectOpenRead } from './project-library-runtime/desktop/scape-open-offer-claim.js';
 import { registerProjectSavingIpc } from './project-library-runtime/desktop/project-saving-main-ipc.js';
 import { randomUUID } from 'node:crypto'; import { takeCoverage } from 'node:v8';
 import { existsSync } from 'node:fs';
-import { dirname, extname, isAbsolute, resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
 	app,
@@ -50,7 +51,7 @@ import { registerDesktopCodecProviders } from './desktop-codec-main-integration.
 import { ReadCapabilityStore } from './file-capabilities.js'; import { cleanReadCapabilityDisplayName } from './read-capability-support.js';
 import {
 	createPendingProjectDelivery, PendingProjectQueue, extractProjectPaths,
-	OPENABLE_PROJECT_EXTENSIONS,
+	enqueueDesktopProjectPath,
 } from './file-associations.js';
 import { registerRememberedScapeRead, registerSelectedReadCapability } from './read-selection-service.js';
 import { registerFileCapabilityIpc } from './main-file-capability-ipc.mjs'; import { SesxMediaSessionStore } from './sesx-media-session.mjs'; import { registerExternalMediaIpc } from './project-library-runtime/desktop/external-media-ipc.js'; import { OriginalFileOverwriteStore } from './project-library-runtime/desktop/original-file-overwrite.js';
@@ -124,8 +125,9 @@ const pendingOpenProjects = new PendingProjectQueue(createPendingProjectDelivery
 	currentOwner: () => rendererSaveOwnership.currentOwnerFor(mainWindow.webContents),
 	isOwnerCurrent: isRendererSaveOwnerCurrent,
 	register: (filePath, owner) => registerSelectedReadCapability(readCapabilities, filePath, { owner, purpose: 'project', originalFiles, sd2Files: desktopCodecs?.sd2Files, assertCurrent: () => { if (!isRendererSaveOwnerCurrent(owner)) throw new DOMException('The file picker owner changed.', 'AbortError'); } }),
-	release: (id, owner) => readCapabilities.release(id, { owner }),
-	onOffer: (id, filePath, owner) => pendingOpenProjects.trackOffer(id, filePath, owner),
+	prepareOffer: (descriptor, owner) => createScapeOpenOfferClaim({ descriptor, owner, isCurrent: () => isRendererSaveOwnerCurrent(owner), readCapabilities }),
+	release: (id, owner, originalFile) => releasePendingProjectOpenRead(readCapabilities, originalFiles, id, owner, originalFile),
+	onOffer: (id, filePath, owner, claim) => pendingOpenProjects.trackOffer(id, filePath, owner, claim),
 	send: (descriptor) => {
 		desktopSmokeProbe.observeProjectDescriptor(descriptor, (id) => readCapabilities.get(id));
 		return sendToRenderer(IPC.openProject, descriptor);
@@ -439,7 +441,7 @@ async function registerIpcHandlers(desktopSession) {
 	assistance = registerAssistance({ fetchImpl: managedFetch(managedPolicy, 'ModelDownloadsAllowed'), channels: IPC, handle, on, sendToRenderer, app, storagePaths: desktopStorage, settings, dialog, windowFor: () => mainWindow, externalFfmpegPreferences: externalFfmpegPreferences.service }); assistanceSemanticSearch = registerAssistanceSemanticSearchMainIpc({ handle, removeHandler: (channel) => ipcMain.removeHandler(channel), ownerFor: rendererSaveOwnerFor, query: assistance.semanticQuery });
 	registerHostAffordances({ channels: IPC, handle, windowFor: () => mainWindow });
 	handle(IPC.windowAction, (_event, action) => runCurrentWindowAction(action));
-	handle(IPC.claimPendingProjectOpen, (event, id) => pendingOpenProjects.claimOffer(opaqueId(id, 64), rendererSaveOwnerFor(event)));
+	handle(IPC.claimPendingProjectOpen, (event, id) => pendingOpenProjects.claimReadableOffer(opaqueId(id, 64), rendererSaveOwnerFor(event)));
 	on(IPC.rendererReady, () => {
 		rendererReady = true;
 		publishWindowState();
@@ -465,10 +467,7 @@ function reportPendingProjectError(error) {
 }
 
 function enqueueProjectPath(filePath) {
-	if (headless || !filePath || !OPENABLE_PROJECT_EXTENSIONS.includes(extname(filePath).toLowerCase())) return;
-	const absolutePath = isAbsolute(filePath) ? filePath : resolve(filePath);
-	pendingOpenProjects.enqueue(absolutePath);
-	if (rendererReady) void pendingOpenProjects.dispatch();
+	enqueueDesktopProjectPath(pendingOpenProjects, filePath, { enabled: !headless, ready: rendererReady });
 }
 
 function lockNavigation(window) {
