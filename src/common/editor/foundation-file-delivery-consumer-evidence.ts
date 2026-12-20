@@ -4,6 +4,11 @@ import type { FoundationRuntimeConsumerEvidence } from './foundation-runtime-con
 
 export const FOUNDATION_FILE_DELIVERY_RUNTIME_CONSUMERS: readonly FoundationRuntimeConsumerEvidence[] = Object.freeze([
 	{
+		id: 'midi-clip-file-transposition', surface: 'interchange', file: 'src/common/editor/midi-file-clip-transpose.ts',
+		entryPoint: 'transposeMidiFileClip', inputIdentifier: 'project', projectedIdentifier: 'clip', boundary: 'resolveRuntimeClipProjection',
+		evidence: 'MIDI file transposition compares resolved clip and source geometry before converting independent scalar pitch to note keys.',
+	},
+	{
 		id: 'midi-clip-pitch-delivery-report', surface: 'interchange', file: 'src/common/editor/midi-file-delivery-report.ts',
 		entryPoint: 'addClipPitchOmissions', inputIdentifier: 'project', projectedIdentifier: 'clip', boundary: 'resolveRuntimeClipProjection',
 		evidence: 'MIDI delivery diagnostics resolve each authored clip before deriving the audible pitch shift omitted by the exported source-note stream.',

@@ -119,6 +119,7 @@ export const FOUNDATION_RUNTIME_PROJECTION_BOUNDARIES: readonly FoundationRuntim
 
 /** Files that own the raw-project boundary for every WP-0.2 consumer surface. */
 export const FOUNDATION_RUNTIME_SHIELDED_OWNERS: readonly FoundationRuntimeShieldedOwner[] = deepFreeze([
+	{ file: 'src/common/editor/midi-file-clip-transpose.ts', surfaces: ['interchange'] },
 	{ file: 'src/common/editor/midi-file-delivery-report.ts', surfaces: ['interchange'] },
 	{ file: 'src/common/editor/ui/workspace/midi-panel-projection.ts', surfaces: ['timeline'] },
 	{ file: 'src/common/editor/controller/source/clip-time-pitch-service.ts', surfaces: ['playback'] },

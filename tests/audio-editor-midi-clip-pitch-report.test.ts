@@ -22,9 +22,10 @@ async function fixture() {
 	return { ...base, service, reports, trackId, clipId };
 }
 
-for (const format of ['midi', 'allegro'] as const) test(`${format} reports independent clip pitch finishing without changing editable notes`, async () => {
+for (const format of ['midi', 'allegro'] as const) test(`${format} reports unrepresented clip pitch finishing without changing editable notes`, async () => {
 	const f = await fixture();
-	f.apply({ type: 'clip/update', clipId: f.clipId, changes: { pitchCents: 1200 } });
+	const pitchCents = 150;
+	f.apply({ type: 'clip/update', clipId: f.clipId, changes: { pitchCents } });
 	await f.service.exportFile(format);
 	const report = f.reports.at(-1);
 	assert.ok(report);
@@ -34,7 +35,7 @@ for (const format of ['midi', 'allegro'] as const) test(`${format} reports indep
 	assert.equal(omitted.severity, 'warning');
 	assert.equal(omitted.scope.clipId, f.clipId);
 	assert.equal(omitted.scope.trackId, f.trackId);
-	assert.equal(omitted.data.pitchCents, 1200);
+	assert.equal(omitted.data.pitchCents, pitchCents);
 	assert.equal(report.counts.omitted, 1);
 	const saved = f.saves.at(-1);
 	assert.ok(saved);

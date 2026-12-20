@@ -2,10 +2,11 @@
 
 import { expect, test, toneA } from './audio-editor-test-fixtures.js';
 import { pianoRollGrid, addMidiNote, midiInstrument, midiInstrumentLabel, selectMidiOption, expectMidiOptionCount } from './audio-editor-midi-controls.js';
-import { parseMidiFile } from '../../src/common/editor/midi-file.ts';
+import { parseAllegroFile, writeAllegroFile } from '../../src/common/editor/allegro-file.ts';
+import { parseMidiFile, writeMidiFile } from '../../src/common/editor/midi-file.ts';
 import {
-	bootEditor, chooseNestedCommandAction, clickClipInterior, clipByName, collectClientErrors,
-	disableNativeSavePicker, downloadBytes, importFiles, waitForEditor,
+	bootEditor, chooseFileAction, chooseNestedCommandAction, clickClipInterior, clipByName, clipField, closeClipProperties,
+	collectClientErrors, commitInput, disableNativeSavePicker, downloadBytes, importFiles, openClipProperties, waitForEditor,
 } from './audio-editor-test-helpers.js';
 
 const noteFile = {
@@ -87,6 +88,42 @@ test.describe('beta MIDI editing and shared transport', () => {
 			}
 		}
 		expect(errors).toEqual([]);
+	});
+
+	for (const [format, extension, mimeType] of [['MIDI', 'mid', 'audio/midi'], ['Allegro', 'gro', 'text/plain']]) test(`exports the clip pitch as a transposed ${format} note with its original performance controls`, async ({ page }) => {
+		await disableNativeSavePicker(page);
+		const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
+		const sampleRate = 48_000;
+		const isMidi = format === 'MIDI';
+		const releaseVelocity = isMidi ? { releaseVelocity: 41 } : {};
+		const events = [{ frame: 0, status: 0xc3, data: [4] }, { frame: 6_000, status: 0xb3, data: [7, 107] }];
+		const input = { sampleRate, tempos: [], signatures: [], tracks: [{ name: 'Pitch melody', durationFrames: isMidi ? 48_000 : 36_000,
+			notes: [{ id: 'a', pitch: 69, startFrame: 12_000, durationFrames: 24_000, channel: 3, velocity: 92, ...releaseVelocity }],
+			events,
+		}] };
+		const buffer = isMidi ? Buffer.from(writeMidiFile(input)) : Buffer.from(writeAllegroFile(input));
+		const importing = page.waitForEvent('filechooser');
+		await chooseFileAction(page, editor, 'Import');
+		await (await importing).setFiles({ name: `Pitch melody.${extension}`, mimeType, buffer });
+
+		const panel = await openClipProperties(page, editor, clipByName(editor, 'Pitch melody'));
+		const pitch = clipField(panel, 'pitchCents');
+		await expect(pitch).toBeEnabled();
+		await commitInput(pitch, '12');
+		await expect(pitch).toHaveValue('12');
+		await closeClipProperties(panel);
+
+		const downloading = page.waitForEvent('download');
+		await chooseNestedCommandAction(page, editor, 'File', ['Export other', `Export ${format} (beta)`]);
+		const download = await downloading;
+		expect(download.suggestedFilename().endsWith(`.${extension}`)).toBe(true);
+		const output = await downloadBytes(download);
+		const document = isMidi ? parseMidiFile(output, { sampleRate }) : parseAllegroFile(Buffer.from(output).toString('utf8'), { sampleRate });
+		await download.delete();
+		const notes = document.tracks.flatMap(track => track.notes);
+		expect(notes).toHaveLength(1);
+		expect(notes[0]).toMatchObject({ pitch: 81, startFrame: 12_000, durationFrames: 24_000, channel: 3, velocity: 92, ...releaseVelocity });
+		expect(document.tracks.flatMap(track => track.events ?? []).filter(event => event.status < 0xf0)).toEqual(events);
 	});
 
 	test('draws MIDI note timing and pitch in the timeline and updates after a piano-roll edit', async ({ page }) => {

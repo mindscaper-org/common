@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { addDeliveryReportItem, createDeliveryReport, sealDeliveryReport, type DeliveryReport } from './delivery-report.ts';
 import type { MidiFileDocument } from './midi-file-types.ts';
+import type { MidiFileClipTransposition } from './midi-file-clip-transpose.ts';
 import { readMidiClip, readMidiTrack } from './midi-model.ts';
 import { readClipLoop } from './audio-clip-loop.ts';
 import { resolveRuntimeClipProjection, type RuntimeClipProject, type RuntimePersistedClip } from './runtime-clip-projection.ts';
@@ -19,9 +20,14 @@ export interface MidiSilentNoteOmission {
 
 /** Inventory the note format's losses from its delivered stream and admitted project. */
 export function midiFileDeliveryReport(document: MidiFileDocument, format: 'midi' | 'allegro', project?: MidiDeliveryProject,
-	silentNoteOmissions: readonly MidiSilentNoteOmission[] = []): DeliveryReport {
+	silentNoteOmissions: readonly MidiSilentNoteOmission[] = [], transposition?: MidiFileClipTransposition): DeliveryReport {
 	const report = createDeliveryReport({ format, sampleRate: document.sampleRate });
-	if (project) addClipPitchOmissions(report, project);
+	if (project) addClipPitchOmissions(report, project, transposition?.clipId);
+	if (transposition) {
+		const { trackId, clipId, title, semitones } = transposition;
+		addDeliveryReportItem(report, { code: 'MIDI_CLIP_PITCH_CONVERTED', disposition: 'converted', severity: 'info',
+			scope: { kind: 'clip', trackId, clipId }, data: { title, pitchCents: semitones * 100, semitones } });
+	}
 	if (format === 'midi' && silentNoteOmissions.length) {
 		addDeliveryReportItem(report, { code: 'MIDI_SILENT_NOTES_OMITTED', disposition: 'omitted',
 			severity: 'warning', scope: { kind: 'tracks' }, data: { tracks: silentNoteOmissions } });
@@ -40,13 +46,14 @@ export function midiFileDeliveryReport(document: MidiFileDocument, format: 'midi
 	return sealDeliveryReport(report);
 }
 
-/** The note stream retains source pitches; the PCM carrier's clip pitch is not serialized. */
-function addClipPitchOmissions(report: ReturnType<typeof createDeliveryReport>, project: MidiDeliveryProject): void {
+/** Disclose clip pitch that was left out of the delivered note stream. */
+function addClipPitchOmissions(report: ReturnType<typeof createDeliveryReport>, project: MidiDeliveryProject, transposedClipId?: string): void {
 	const clips = new Map(project.clips.map(clip => [clip.id, clip]));
 	const sources = new Map(project.sources?.map(source => [source.id, source]));
 	for (const track of project.tracks) {
 		if (!readMidiTrack(track) || !Array.isArray(track.clipIds)) continue;
 		for (const id of track.clipIds) {
+			if (id === transposedClipId) continue;
 			const persisted = clips.get(id);
 			if (!persisted || !readMidiClip(persisted)) continue;
 			const clip = resolveRuntimeClipProjection(project, persisted);
