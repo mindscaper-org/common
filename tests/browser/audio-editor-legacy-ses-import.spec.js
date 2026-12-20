@@ -1,5 +1,9 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
 import { expect, test, toneA } from './audio-editor-test-fixtures.js';
 import {
 	bootEditor, chooseFileAction, importFiles, openExportDialog, trackNameText,
@@ -110,17 +114,104 @@ test('desktop File Open imports SES timing, source trim and gain, and exposes it
 	expect(grants.releasedReads).toContain('1'.repeat(64));
 });
 
-test('browser File Open reports referenced SES media and preserves existing audio', async ({ page }) => {
+async function beginBrowserAuditionOpen(page, editor, session) {
+	const choosing = page.waitForEvent('filechooser');
+	await chooseFileAction(page, editor, 'Open');
+	await (await choosing).setFiles(session);
+	const dialog = page.getByRole('dialog', { name: 'Open Audition session', exact: true });
+	await expect(dialog).toBeVisible();
+	return dialog;
+}
+
+const legacySessionUpload = { name: 'Legacy.ses', mimeType: 'application/octet-stream', buffer: Buffer.from(sessionFixture()) };
+const voiceWave = (frames = 2400) => Buffer.from(encodeWav([new Float32Array(frames).fill(.25)], { sampleRate: 48_000, float: true }));
+
+test('browser File Open keeps existing audio through cancel and deliberately opens a missing SES source offline', async ({ page }) => {
 	const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
 	await importFiles(editor, [toneA]);
 	await expect(editor).toHaveAttribute('data-clip-count', '1');
-	const projectId = await editor.getAttribute('data-project-id');
-	const choosing = page.waitForEvent('filechooser');
-	await chooseFileAction(page, editor, 'Open');
-	await (await choosing).setFiles({ name: 'Legacy.ses', mimeType: 'application/octet-stream', buffer: Buffer.from(sessionFixture()) });
-	await expect(page.getByRole('alert')).toContainText('Open this Audition session in the desktop app to find its referenced audio.');
-	await expect(editor).toHaveAttribute('data-project-id', projectId);
+	const previousId = await editor.getAttribute('data-project-id');
+	let dialog = await beginBrowserAuditionOpen(page, editor, legacySessionUpload);
+	await expect(dialog).toContainText('Voice.wav');
+	await expect(editor).toHaveAttribute('data-project-id', previousId);
+	await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+	await expect(dialog).toBeHidden();
+	await expect(editor).toHaveAttribute('data-project-id', previousId);
 	await expect(editor).toHaveAttribute('data-clip-count', '1');
+
+	dialog = await beginBrowserAuditionOpen(page, editor, legacySessionUpload);
+	await dialog.getByRole('button', { name: 'Open with missing audio', exact: true }).click();
+	await expect(editor).not.toHaveAttribute('data-project-id', previousId);
+	const importedId = await editor.getAttribute('data-project-id');
+	await expect.poll(async () => {
+		const project = await persistedProject(page, importedId);
+		const clip = project?.clips[0];
+		const source = project?.sources.find(source => source.id === clip?.sourceId);
+		return { placement: clip?.timelineStartFrame, trim: clip?.sourceStartFrame, duration: clip?.durationFrames,
+			offline: source?.opaqueExtensions?.['soundscaper.interchange']?.offline };
+	}).toEqual({ placement: 480, trim: 240, duration: 960, offline: true });
+	expect((await persistedProject(page, previousId))?.clips).toHaveLength(1);
+});
+
+test('browser File Open activates an Audition session with explicitly selected companion audio', async ({ page }) => {
+	const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
+	const previousId = await editor.getAttribute('data-project-id');
+	const dialog = await beginBrowserAuditionOpen(page, editor, legacySessionUpload);
+	await expect(editor).toHaveAttribute('data-project-id', previousId);
+	const choosing = page.waitForEvent('filechooser');
+	await dialog.getByRole('button', { name: 'Choose audio files', exact: true }).click();
+	await (await choosing).setFiles({ name: 'Voice.wav', mimeType: 'audio/wav', buffer: voiceWave() });
+	await expect(dialog).toBeHidden();
+	await expect(editor).not.toHaveAttribute('data-project-id', previousId);
+	const projectId = await editor.getAttribute('data-project-id');
+	await expect.poll(async () => {
+		const project = await persistedProject(page, projectId);
+		const clip = project?.clips[0];
+		return { timeline: clip?.timelineStartFrame, trim: clip?.sourceStartFrame,
+			sources: project?.sources.map(source => [source.name, source.frameCount, source.sampleRate]) };
+	}).toEqual({ timeline: 480, trim: 240, sources: [['Voice.wav', 2400, 48_000]] });
+});
+
+test('browser File Open uses explicitly selected Audition folder paths for duplicate basenames', async ({ page }) => {
+	const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
+	test.skip(!await page.evaluate(() => 'webkitdirectory' in HTMLInputElement.prototype), 'The browser must support the native folder input.');
+	const previousId = await editor.getAttribute('data-project-id');
+	const session = Buffer.from(`<sesx><session sampleRate="48000" audioChannelType="mono"><tracks><audioTrack>
+		<audioClip fileID="1" name="First" startPoint="0" endPoint="960" sourceInPoint="0" sourceOutPoint="960"/>
+		<audioClip fileID="2" name="Second" startPoint="960" endPoint="1920" sourceInPoint="0" sourceOutPoint="960"/>
+		</audioTrack></tracks></session><files><file id="1" relativePath="First/Voice.wav"/><file id="2" relativePath="Second/Voice.wav"/></files></sesx>`);
+	const folder = await mkdtemp(join(tmpdir(), 'audition-companions-'));
+	try {
+		await Promise.all(['First', 'Second'].map(name => mkdir(join(folder, name))));
+		await Promise.all([writeFile(join(folder, 'First', 'Voice.wav'), voiceWave(1200)), writeFile(join(folder, 'Second', 'Voice.wav'), voiceWave(1800))]);
+		const dialog = await beginBrowserAuditionOpen(page, editor, { name: 'Two voices.sesx', mimeType: 'application/xml', buffer: session });
+		const choosing = page.waitForEvent('filechooser');
+		await dialog.getByRole('button', { name: 'Choose audio folder', exact: true }).click();
+		await (await choosing).setFiles(folder);
+		await expect(editor).not.toHaveAttribute('data-project-id', previousId);
+		const importedId = await editor.getAttribute('data-project-id');
+		await expect.poll(async () => {
+			const project = await persistedProject(page, importedId);
+			return project?.clips.map(clip => [clip.title, project.sources.find(source => source.id === clip.sourceId)?.frameCount]);
+		}).toEqual([['First', 1200], ['Second', 1800]]);
+	} finally { await rm(folder, { recursive: true, force: true }); }
+});
+
+test('browser File Import consumes the selected Audition companion once and retains unrelated audio', async ({ page }) => {
+	const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
+	const previousId = await editor.getAttribute('data-project-id');
+	const choosing = page.waitForEvent('filechooser');
+	await chooseFileAction(page, editor, 'Import');
+	await (await choosing).setFiles([
+		legacySessionUpload,
+		{ name: 'Voice.wav', mimeType: 'audio/wav', buffer: voiceWave() },
+		{ name: 'Room.wav', mimeType: 'audio/wav', buffer: voiceWave() },
+	]);
+	await expect(editor).not.toHaveAttribute('data-project-id', previousId);
+	await expect(editor).toHaveAttribute('data-clip-count', '2');
+	const importedId = await editor.getAttribute('data-project-id');
+	await expect.poll(async () => (await persistedProject(page, importedId))?.sources.map(source => source.name).sort())
+		.toEqual(['Room.wav', 'Voice.wav']);
 });
 
 test('browser File Open preserves explicitly offline SESX cut geometry across reload', async ({ page }) => {

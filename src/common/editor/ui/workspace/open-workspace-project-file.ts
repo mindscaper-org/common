@@ -2,8 +2,9 @@
 
 import { annotateFormatFileFailure } from '../../format-file-parser-failure.ts';
 import { isScapeProjectFile } from '../../scape-project-format.ts';
+import type { SesxOpenOptions } from '../../sesx-format.ts';
 import { isTimelineInterchangeFile } from '../../timeline-interchange-file.ts';
-import { isWorkspaceImportFile, partitionWorkspaceFiles } from './workspace-file-routing.js';
+import { isAuditionSessionFileName, isWorkspaceImportFile, partitionWorkspaceFiles } from './workspace-file-routing.js';
 import { withWebFileLoadLimitContext } from '../../web-file-limit-failure.ts';
 import type { OpenLabelProject } from '../../controller/edit/edit-composition.ts';
 import { editorProjectEditSessionKey } from '../project-edit-session-key.ts';
@@ -15,7 +16,7 @@ interface ProjectFileController {
 		readonly project: {
 			openAudacityProject(file: File): unknown;
 			openDawproject(file: File): unknown;
-			openSesx?(file: File): unknown;
+			openSesx?(file: File, options?: SesxOpenOptions): unknown;
 			openInterchange?(file: File): unknown;
 			create?(options: Readonly<{ title: string }>): ReturnType<OpenLabelProject>;
 			importFiles?(files: readonly File[], options: Readonly<{ destination: 'timeline' }>): unknown;
@@ -35,6 +36,7 @@ async function routeWorkspaceProjectFile(
 	openScape: (file: File) => unknown,
 	openLegacyAup?: (file: File) => unknown,
 	openCueFile?: (file: File, prepareProject: OpenLabelProject) => unknown,
+	sesxOptions?: SesxOpenOptions,
 ): Promise<unknown> {
 	// The file picker and drop target mount before the initial project exists.
 	await controller.ready;
@@ -45,13 +47,13 @@ async function routeWorkspaceProjectFile(
 		return controller.actions.project.openInterchange(file);
 	}
 	if (/\.dawproject$/iu.test(file.name)) return controller.actions.project.openDawproject(file);
-	if (/\.sesx?$/iu.test(file.name)) {
+	if (isAuditionSessionFileName(file.name)) {
 		const format = /\.ses$/iu.test(file.name) ? 'SES' : 'SESX';
 		if (!controller.actions.project.openSesx) {
 			const error = new Error(`Adobe Audition ${format} import is unavailable.`);
 			throw format === 'SESX' ? annotateFormatFileFailure(error, 'sesx', 'UNAVAILABLE') : error;
 		}
-		return controller.actions.project.openSesx(file);
+		return controller.actions.project.openSesx(file, sesxOptions);
 	}
 	if (/\.aup(?:[34]|4unsaved)$/iu.test(file.name)) return controller.actions.project.openAudacityProject(file);
 	if (!isWorkspaceImportFile(file)) throw new TypeError('Choose a supported project or import file.');

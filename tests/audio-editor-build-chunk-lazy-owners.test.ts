@@ -182,6 +182,18 @@ test('CUE parsing and staging stay behind file import admission', () => {
 	]) assert.equal(chunkGroupForModulePath(`src/common/editor/${path}`), 'editor-import-admission', path);
 });
 
+test('Audition media resolution and staging stay behind file import admission', () => {
+	for (const name of ['sesx-service', 'sesx-browser-media', 'sesx-media-staging']) {
+		const path = `src/common/editor/controller/import/internal/sesx/${name}.ts`;
+		assert.equal(chunkGroupForModulePath(path), 'editor-import-admission', path);
+	}
+});
+
+test('the Audition companion picker stays in the lazy dialog owner', () => {
+	const path = 'src/common/editor/ui/workspace/SesxBrowserMediaDialog.tsx';
+	assert.equal(chunkGroupForModulePath(path), 'editor-optional-surfaces');
+});
+
 test('audio Preview support loads with optional effect execution', () => {
 	for (const name of ['effect-preview-buffer', 'buffered-eq-preview', 'buffered-eq-audition-render', 'converted-eq-preview']) {
 		const path = `src/common/editor/controller/effects/internal/${name}.ts`;

@@ -209,3 +209,57 @@ test('a held archive failure cannot open the next file or send companion audio t
 	assert.deepEqual({ opened, imported: imported.map(file => file.name) }, { opened: ['first.fscape'], imported: [] });
 	assert.equal((failure as Error).name, 'AbortError');
 });
+
+test('a sole Audition session claims selected audio before ordinary media import', async () => {
+	const session = new File([], 'Project.sesx');
+	const first = new File([], 'Voice.wav');
+	const second = new File([], 'Music.wav');
+	const independent = new File([], 'Unrelated.wav');
+	const consumed: File[] = [];
+	const count = await importWorkspaceRoutedFiles({
+		controller: { actions: { project: { importFiles: files => consumed.push(...files) }, labels: { importFile: () => assert.fail() } } },
+		files: [second, session, first, independent], importOptions: {}, projectBinVisible: false,
+		openProjectFile(file, options) {
+			assert.equal(file, session);
+			assert.deepEqual(options?.mediaFiles, [second, first, independent]);
+			options?.onCompanion?.(first);
+			return { companionFiles: [second] };
+		},
+		requestCueImport: () => assert.fail(),
+	});
+	assert.equal(count, 4);
+	assert.deepEqual(consumed, [independent]);
+});
+
+for (const cancel of [false, true]) test(`Audition ${cancel ? 'cancel' : 'failure'} holds its selected companion out of loose media`, async () => {
+	const session = new File([], 'Project.ses');
+	const companion = new File([], 'Voice.wav');
+	const independent = new File([], 'Unrelated.wav');
+	const failure = cancel ? new DOMException('Canceled companion selection', 'AbortError') : new Error('Audio staging failed');
+	const consumed: File[] = [];
+	await assert.rejects(importWorkspaceRoutedFiles({
+		controller: { actions: { project: { importFiles: files => consumed.push(...files) }, labels: { importFile: () => assert.fail() } } },
+		files: [session, companion, independent], importOptions: {}, projectBinVisible: false,
+		openProjectFile(_file, options) {
+			options?.onCompanion?.(companion);
+			throw failure;
+		},
+		requestCueImport: () => assert.fail(),
+	}), failure);
+	assert.deepEqual(consumed, cancel ? [] : [independent]);
+});
+
+test('several projects do not assign loose selected media to an Audition session', async () => {
+	const session = new File([], 'Project.ses');
+	const second = new File([], 'Second.sscape');
+	const media = new File([], 'Unrelated.wav');
+	const opened: File[] = [], consumed: File[] = [];
+	await importWorkspaceRoutedFiles({
+		controller: { actions: { project: { importFiles: files => consumed.push(...files) }, labels: { importFile: () => assert.fail() } } },
+		files: [session, media, second], importOptions: {}, projectBinVisible: false,
+		openProjectFile(file, options) { assert.equal(options, undefined); opened.push(file); },
+		requestCueImport: () => assert.fail(),
+	});
+	assert.deepEqual(opened, [session, second]);
+	assert.deepEqual(consumed, [media]);
+});

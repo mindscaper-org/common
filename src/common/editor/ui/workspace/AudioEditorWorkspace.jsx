@@ -221,7 +221,7 @@ const DEFERRED_WEB_VCR_PANEL_ID = 'web-vcr'; export default function AudioEditor
 		setDialog('projects');
 		run(() => controller.actions.project.list());
 	}, [controller, run]);
-	const { recentScapeFiles, openScapeReference, openChosenProjectFile, openDesktopFiles, importRoutedFiles, openDesktopProjectDescriptor } =
+	const { recentScapeFiles, openScapeReference, openChosenProjectFile, openDesktopFiles, importRoutedFiles, openDesktopProjectDescriptor, sesxBrowserMedia } =
 		useWorkspaceProjectFiles({ controller, fileService, requestScapeOpenDecision, currentProjectSession,
 			legacyProjectSelection, requestCueImport, projectBinEffectivelyOpen, onError });
 	const { clipPropertiesFocusRequest, openClipPropertiesSurface } = useWorkspaceClipPropertiesPanel({
@@ -476,7 +476,7 @@ const DEFERRED_WEB_VCR_PANEL_ID = 'web-vcr'; export default function AudioEditor
 		executeEdit,
 		floatingToolbarPosition,
 		floatingToolbarRef,
-		cueImportDialog, importInputRef,
+		cueImportDialog, importInputRef, sesxBrowserMedia,
 		importRoutedFiles,
 		isCompact,
 		isFullscreen,

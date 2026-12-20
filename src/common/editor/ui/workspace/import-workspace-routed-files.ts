@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { withWebFileLoadLimitContext } from '../../web-file-limit-failure.ts';
-import { partitionWorkspaceFiles } from './workspace-file-routing.js';
+import { isAuditionSessionFileName, partitionWorkspaceFiles } from './workspace-file-routing.js';
 import type { SelectedCuePlan, SelectedCueProgram } from '../../cue-companion-program.ts';
+import type { SesxOpenOptions } from '../../sesx-format.ts';
 import { isTimelineInterchangeFile } from '../../timeline-interchange-file.ts';
 import { scaleSampleFrame } from '../../timeline-time.ts';
 import { isLegacyAupFile } from '../../controller/shared/app-helpers.ts';
@@ -32,7 +33,7 @@ export function importWorkspaceRoutedFiles({
 	controller: RoutedImportController;
 	files: readonly File[];
 	importOptions: Readonly<Record<string, unknown>>;
-	openProjectFile(file: File): PromiseLike<unknown> | unknown;
+	openProjectFile(file: File, options?: SesxOpenOptions): PromiseLike<unknown> | unknown;
 	projectBinVisible: boolean;
 	requestCueImport(file: File, program?: SelectedCueProgram): PromiseLike<unknown> | unknown;
 }>): Promise<number> {
@@ -50,6 +51,15 @@ export function importWorkspaceRoutedFiles({
 					const result = await controller.actions.project.openInterchange(file, { mediaFiles: routed.media });
 					if (importWasCancelled(result)) return 0;
 					for (const companion of result?.companionFiles ?? []) companionMedia.add(companion);
+				} else if (routed.projects.length === 1 && isAuditionSessionFileName(file.name)) {
+					const result = await openProjectFile(file, {
+						mediaFiles: routed.media,
+						onCompanion: companion => { companionMedia.add(companion); },
+					});
+					if (importWasCancelled(result)) return 0;
+					if (result && typeof result === 'object' && 'companionFiles' in result && Array.isArray(result.companionFiles)) {
+						for (const companion of routed.media) if (result.companionFiles.includes(companion)) companionMedia.add(companion);
+					}
 				} else if (importWasCancelled(await openProjectFile(file))) return 0;
 			} catch (error) {
 				if (isExpectedWorkspaceCancellation(error)) throw error;

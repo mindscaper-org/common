@@ -38,6 +38,7 @@ import { SourceMonitorPresentationProvider } from './source-monitor-presentation
 import { ProjectBinReplacementProvider } from './ProjectBinReplacementProvider.tsx';
 import { createWorkspacePanelDockRuntime } from './workspace-model-boundaries.ts';
 const ProjectLockToast = lazyEditorModule(() => import('../ProjectLockToast.tsx'));
+const SesxBrowserMediaDialog = lazyEditorModule(() => import('./SesxBrowserMediaDialog.tsx'));
 const SoundscaperPluginScanToast = lazyEditorModule(() => import('./SoundscaperPluginScanToast.tsx'));
 
 const EMPTY_SPLIT_TOOL_SHORTCUTS = Object.freeze([]);
@@ -88,6 +89,7 @@ export default function AudioEditorWorkspaceView({ model }) {
 		recordingMeterSettings,
 		revealProjectBin,
 		saveText,
+		sesxBrowserMedia,
 		searchEntries,
 		setDraggedWorkspacePanelId,
 		setEditorOverlayTarget,
@@ -196,6 +198,8 @@ export default function AudioEditorWorkspaceView({ model }) {
 			onToggleFreesound={() => toggleWorkspacePanel('freesound')}
 		/>
 	);
+	const sesxMediaPrompt = sesxBrowserMedia?.prompt;
+	const taskProgress = <EditorTaskProgress controller={controller} snapshot={snapshot} statusMessage={statusMessage} cancelLabel={copy.cancel} overlayTarget={editorOverlayTarget} />;
 	return (
 		<TrackAutomationRuntimeProvider runtime={soundscaperWorkflow?.automationRuntime}>
 		<MeterPanelControlsProvider snapshot={snapshot} onPanelMove={moveWorkspacePanel}
@@ -291,6 +295,11 @@ export default function AudioEditorWorkspaceView({ model }) {
 
 			<WorkspaceImportInput key={projectSession} accept={WORKSPACE_IMPORT_FILE_ACCEPT} copy={copy} importInputRef={importInputRef} importRoutedFiles={importRoutedFiles} run={run} />
 			<CueImportDestinationDialog copy={copy} runtime={cueImportDialog} />
+			{sesxMediaPrompt && <Suspense fallback={taskProgress}>
+				<SesxBrowserMediaDialog copy={copy} prompt={sesxMediaPrompt}
+					onClose={() => sesxBrowserMedia.settle(sesxMediaPrompt, { kind: 'cancel' })}
+					onSettle={decision => sesxBrowserMedia.settle(sesxMediaPrompt, decision)} />
+			</Suspense>}
 
 			{!compactLayout && actionBar}
 
@@ -302,7 +311,7 @@ export default function AudioEditorWorkspaceView({ model }) {
 				<StorageCapacityPanel snapshot={snapshot} locale={locale} copy={copy} controller={controller} run={run} />
 			)}
 			<div className="kw-audio-editor__toasts">
-				<EditorTaskProgress controller={controller} snapshot={snapshot} statusMessage={statusMessage} cancelLabel={copy.cancel} overlayTarget={editorOverlayTarget} />
+				{!sesxMediaPrompt && taskProgress}
 				{(snapshot.scheduledRecording || snapshot.activeTimedRecording) && <TimedRecordingToast
 					key={snapshot.scheduledRecording?.startTimeMs ?? snapshot.activeTimedRecording?.startTimeMs}
 					scheduled={snapshot.scheduledRecording}

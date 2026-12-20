@@ -1,17 +1,21 @@
 # Legacy Cool Edit / Audition SES import
 
-File → Open accepts `.ses` in both editions. The browser opens sessions
-without audio that needs locating, including SESX clips saved offline. Use the
-desktop edition for sessions whose clips need external audio. The binary reader
-normalizes recognized `COOLNESS` sessions into the existing Audition import
-model. Audio staging, bounded media decoding, missing-media search, project
-activation, rollback and renderer-scoped read capabilities use the same path
-as SESX. The legacy wrapper records `ses` as the source format and includes
-the binary reader's conversion and omission warnings in the Delivery Report.
-If an adjacent companion cannot be decoded, File → Open can retry the
-reference inside a folder you select. When the original audio remains
-unavailable, the local project retains the cut's timeline position and source
-range with an offline source reference.
+File → Open accepts `.ses` and `.sesx` in both editions. In a browser, choose
+the referenced audio files or their containing folder when prompted. A selected
+folder lets the editor distinguish files with identical names in different
+session-relative paths. You can also open an editing project with missing
+clips kept offline. If the selected files recover only some of the audio,
+the editor asks again before opening the incomplete session.
+
+On desktop, File → Open can search beside the selected session and retry in
+a folder you choose if a reference remains unresolved or cannot be decoded.
+The binary reader normalizes recognized `COOLNESS` sessions into the same
+Audition import model as SESX. Both editions stage decoded audio and activate
+the editable project after the import completes. When original audio remains
+unavailable, the project retains the cut's timeline position and source range
+through an offline source reference. The legacy wrapper identifies `ses` as
+the source format and records conversion and omission warnings in the Delivery
+Report.
 
 ## Format evidence
 
@@ -55,11 +59,12 @@ are relative to the named body or record, not the complete file.
 The reader checks the complete declared extent and record stride, rather than
 scanning arbitrary bytes for apparent chunk signatures. Media records are
 read only inside `LISTFILE` or `WLST`. Byte, count, numeric and path bounds
-apply before records become project data. Unknown table layouts, duplicate
-core records and unresolved file-table references fail without replacing the
-current project. Same-track clip overlaps are rejected: the legacy playback
-order and hidden-clip settings are not decoded. Adjacent clips and clips that
-overlap on separate tracks are supported.
+apply before records become project data. Unknown table layouts and duplicate
+core records fail without replacing the current project. A missing file-table
+record leaves the clip's original file ID, placement and trim available in an
+offline cut. Same-track overlapping clips still need the legacy playback order
+and hidden-clip settings to be decoded. Adjacent clips and clips that overlap
+on separate tracks are supported.
 
 ## Fidelity and validation limits
 

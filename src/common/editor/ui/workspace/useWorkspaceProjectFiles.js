@@ -3,6 +3,7 @@ import { useCallback } from 'react';
 import { useDesktopRecentScapeFiles } from './useDesktopRecentScapeFiles.ts';
 import { withDesktopProjectReadDescriptor } from './desktop-project-file-routing.ts';
 import { useWorkspaceFileAdmission } from './workspace-file-admission.ts';
+import { useSesxBrowserMediaDecision } from './useSesxBrowserMediaDecision.ts';
 import { openWorkspaceProjectFile } from './open-workspace-project-file.ts';
 import { openDesktopWorkspaceFiles } from './desktop-workspace-file-choice.ts';
 import { useLaunchedFileImports } from './useLaunchedFileImports.ts';
@@ -16,11 +17,18 @@ export function useWorkspaceProjectFiles({ controller, fileService, requestScape
 		if (result && typeof result === 'object' && result.cancelled !== true) await fileService.scapeFiles?.remember(file, true);
 		return result;
 	}, [controller, fileService, requestScapeOpenDecision]);
-	const openProjectFile = useCallback(file => openWorkspaceProjectFile(
+	const sesxBrowserMedia = useSesxBrowserMediaDecision(currentProjectSession);
+	const { request: requestSesxMedia } = sesxBrowserMedia;
+	const openProjectFile = useCallback((file, sesxOptions) => openWorkspaceProjectFile(
 		controller, file, openScapeProjectFile, legacyProjectSelection.choose,
-		(cueFile, prepareProject) => requestCueImport(cueFile, currentProjectSession(), prepareProject)), [controller, currentProjectSession, legacyProjectSelection, openScapeProjectFile, requestCueImport]);
+		(cueFile, prepareProject) => requestCueImport(cueFile, currentProjectSession(), prepareProject),
+		!fileService.isDesktop ? { ...sesxOptions, requestBrowserMedia: requestSesxMedia } : sesxOptions,
+	), [controller, currentProjectSession, fileService.isDesktop, legacyProjectSelection, openScapeProjectFile, requestCueImport, requestSesxMedia]);
 	const admitFileChoice = useWorkspaceFileAdmission(controller);
-	const openChosenProjectFile = useCallback(async file => { await admitFileChoice(); return openProjectFile(file); }, [admitFileChoice, openProjectFile]);
+	const openChosenProjectFile = useCallback(async file => {
+		await admitFileChoice();
+		return openProjectFile(file);
+	}, [admitFileChoice, openProjectFile]);
 	const openDesktopProjectDescriptor = useCallback((descriptor, admit, recoverOnly = false) => withDesktopProjectReadDescriptor(
 		fileService,
 		descriptor,
@@ -45,5 +53,5 @@ export function useWorkspaceProjectFiles({ controller, fileService, requestScape
 		subscribeProject: listener => controller.subscribe?.(listener),
 		fileService, importFiles: importRoutedFiles, openProjectDescriptor: descriptor => openDesktopProjectDescriptor(descriptor, admitFileChoice, importOptions.recoverScape === true),
 	}, purpose, multiple, importOptions), [admitFileChoice, controller, currentProjectSession, fileService, importRoutedFiles, openDesktopProjectDescriptor]);
-	return { recentScapeFiles, openScapeReference, openChosenProjectFile, openDesktopFiles, importRoutedFiles, openDesktopProjectDescriptor };
+	return { recentScapeFiles, openScapeReference, openChosenProjectFile, openDesktopFiles, importRoutedFiles, openDesktopProjectDescriptor, sesxBrowserMedia };
 }
