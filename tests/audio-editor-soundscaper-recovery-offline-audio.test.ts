@@ -110,7 +110,8 @@ for (const { damage, losePcm, loseOffline, incompatible } of [
 		assert.equal(reasons.includes('clip-media-unavailable'), losePcm || incompatible);
 		assert.equal(reasons.includes('bin-media-unavailable'), incompatible);
 		if (preserveOffline && loseOffline) {
-			assert.ok(result.recoveryChanges?.some(change => /restored.*offline audio reference/iu.test(change.reason)));
+			assert.ok(result.recoveryChanges?.some((change: unknown) => change && typeof change === 'object'
+				&& 'reason' in change && typeof change.reason === 'string' && /restored.*offline audio reference/iu.test(change.reason)));
 			const saved = await native.exportScapeProject(reopened, recipient);
 			assert.deepEqual(saved.manifest.assets.find(asset => asset.sourceId === offline.id), offlineAsset);
 		}
