@@ -12,7 +12,8 @@ function fixture() {
 	}));
 	const clipIds = clips.map((clip) => clip.id).reverse();
 	const track = { id: 'track', type: 'audio', clipIds };
-	const project = Object.freeze({ clips: Object.freeze(clips), tracks: Object.freeze([track]) });
+	const sources = [{ id: 'audio', channelCount: 1 }];
+	const project = Object.freeze({ clips: Object.freeze(clips), tracks: Object.freeze([track]), sources });
 	const buffer = { length: 1000, sampleRate: 48000, numberOfChannels: 1, getChannelData: () => new Float32Array(1000) } as unknown as AudioBuffer;
 	const input = {} as AudioNode;
 	const options = { project, sources: new Map([['audio', buffer]]), trackInputs: new Map([['track', input]]), fromFrame: 491, toFrame: 501, sampleRate: 48000 };
@@ -22,7 +23,7 @@ function comparable(plans: ReturnType<typeof buildClipSchedulePlans>) {
 	return plans.map(({ clip, ...plan }) => ({ ...plan, clipId: clip.id }));
 }
 
-test('retained schedule geometry avoids complete clip and crossfade preparation on a second narrow render', () => {
+test('retained schedule geometry avoids full clip preparation with a mutable engine source inventory', () => {
 	const subject = fixture(); const first = buildClipSchedulePlans(subject.options); subject.reset();
 	const second = buildClipSchedulePlans(subject.options);
 	assert.deepEqual(comparable(second), comparable(first));
@@ -68,4 +69,55 @@ test('clip envelope evaluation is retained across windows and invalidated by a p
 	assert.notEqual(edited, previous);
 	assert.equal(edited(20), 0.25);
 	assert.equal(previous(20), 0.5);
+});
+
+test('cached and fresh overlap geometry agree for unbound and bound interchange identities', () => {
+	const { options } = fixture();
+	const clips = Object.freeze([
+		Object.freeze({ id: 'left', sourceId: 73, timelineStartFrame: 0, durationFrames: 200, sourceDurationFrames: 200 }),
+		Object.freeze({ id: 'right', sourceId: 'audio', timelineStartFrame: 100, durationFrames: 200, sourceDurationFrames: 200 }),
+	]);
+	const track = Object.freeze({ id: 'track', type: 'audio', clipIds: Object.freeze(['left', 'right']) });
+	const source = { id: '73', channelCount: 1, frameCount: 1_000, sampleRate: 48_000,
+		opaqueExtensions: Object.freeze({ 'soundscaper.interchange': Object.freeze({ format: 'otio', mediaId: 'original', offline: true }) }) };
+	for (const bound of [false, true]) {
+		const original = Object.freeze({ ...source, ...(bound ? { contentSha256: 'a'.repeat(64) } : {}) });
+		const project = Object.freeze({ clips, tracks: Object.freeze([track]), sources: Object.freeze([original]) });
+		const sources = new Map<string | number, AudioBuffer>(options.sources);
+		if (bound) sources.set(73, sources.get('audio')!);
+		const range = { ...options, sources, fromFrame: 110, toFrame: 120 };
+		for (const offlineSampleRate of [undefined, 48_000]) {
+			const settings = { ...range, ...(offlineSampleRate ? { offlineSampleRate } : {}) };
+			const indexed = buildClipSchedulePlans({ ...settings, project });
+			assert.deepEqual(indexed, buildClipSchedulePlans({ ...settings, project: { ...project } }));
+			assert.deepEqual(indexed.find(plan => plan.clip.id === 'right')?.crossfadeInRanges, bound ? [[0, 100]] : []);
+		}
+	}
+});
+
+test('frozen getter-backed source and marker identities stay live across repeated schedules', () => {
+	const { options } = fixture();
+	const clips = Object.freeze([
+		Object.freeze({ id: 'left', sourceId: 'original', timelineStartFrame: 0, durationFrames: 200, sourceDurationFrames: 200 }),
+		Object.freeze({ id: 'right', sourceId: 'audio', timelineStartFrame: 100, durationFrames: 200, sourceDurationFrames: 200 }),
+	]);
+	const tracks = Object.freeze([Object.freeze({ id: 'track', type: 'audio', clipIds: Object.freeze(['left', 'right']) })]);
+	for (const dynamicField of ['source', 'marker', 'inventory']) {
+		let bound = false;
+		const plainMarker = Object.freeze({ format: 'otio', mediaId: 'original', offline: true });
+		const marker = dynamicField === 'marker' ? Object.freeze({ ...plainMarker, get offline() { return !bound; } }) : plainMarker;
+		const description = { id: 'original', channelCount: 1, frameCount: 1_000, sampleRate: 48_000,
+			opaqueExtensions: Object.freeze({ 'soundscaper.interchange': marker }) };
+		const original = dynamicField === 'source'
+			? Object.freeze({ ...description, get contentSha256() { return bound ? 'a'.repeat(64) : null; } }) : Object.freeze(description);
+		const boundSource = Object.freeze({ ...description, contentSha256: 'a'.repeat(64) });
+		const sources = [original];
+		if (dynamicField === 'inventory') Object.defineProperty(sources, 0, { get: () => bound ? boundSource : original });
+		const project = Object.freeze({ clips, tracks, sources: Object.freeze(sources) });
+		const crossfade = () => buildClipSchedulePlans({ ...options, project, fromFrame: 110, toFrame: 120 })
+			.find(plan => plan.clip.id === 'right')?.crossfadeInRanges;
+		assert.deepEqual(crossfade(), [], dynamicField);
+		bound = true;
+		assert.deepEqual(crossfade(), [[0, 100]], dynamicField);
+	}
 });

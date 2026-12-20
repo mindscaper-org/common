@@ -1,9 +1,12 @@
 import { expect, test, toneA, toneB } from './audio-editor-test-fixtures.js';
 import {
-	bootEditor, clipByName, closeClipProperties, collectClientErrors, commitInput,
-	importFiles, openClipProperties, registerAudioEditorHooks, waitForEditor,
+	bootEditor, chooseFileAction, clipByName, closeClipProperties, collectClientErrors, commitInput,
+	importFiles, openClipProperties, registerAudioEditorHooks, waitForEditor, waitForProjectActivation,
 } from './audio-editor-test-helpers.js';
 import { persistedProject } from './helpers/complex-editing-workflows.js';
+import { createSoundscaperProject } from '../../src/soundscaper/editor-project.ts';
+import { createSoundscaperProjectStore } from '../../src/soundscaper/editor-project-store.ts';
+import { createSoundscaperScapeNativeRuntime } from '../../src/soundscaper/editor-scape-native.ts';
 
 async function overlapStereoClips(page) {
 	const editor = await bootEditor(page, '/embed/en/');
@@ -243,4 +246,38 @@ test.describe('design-system audio crossfade visuals', () => {
 		expect((await outgoing.boundingBox()).width).toBeCloseTo(outAfter.width, 1);
 		expect(errors).toEqual([]);
 	});
+});
+
+
+test('an unbound original has no automatic crossfade control in the timeline', async ({ page }) => {
+	const sampleRate = 48_000;
+	const durationFrames = 24_000;
+	const project = createSoundscaperProject({ id: 'offline-tail-crossfade-ui', sampleRate,
+		sources: [{ id: 'recording', frameCount: durationFrames, sampleRate, channelCount: 2 },
+			{ id: 'missing', frameCount: durationFrames, sampleRate, channelCount: 2,
+				opaqueExtensions: { 'soundscaper.interchange': { format: 'otio', mediaId: 'original', path: 'Offline.wav', offline: true } } }],
+		clips: [{ id: 'offline', title: 'Offline original', sourceId: 'missing', timelineStartFrame: 0, durationFrames, sourceDurationFrames: durationFrames },
+			{ id: 'recorded', title: 'Recorded neighbor', sourceId: 'recording', timelineStartFrame: 12_000, durationFrames, sourceDurationFrames: durationFrames }],
+		tracks: [{ id: 'track', name: 'Audio', clipIds: ['offline', 'recorded'] }],
+	});
+	const store = createSoundscaperProjectStore({ indexedDB: null, preferOpfs: false });
+	let file;
+	try {
+		const source = project.sources[0];
+		const writer = await store.beginSourceWrite(source.storageKey, source);
+		const pcm = new Float32Array(durationFrames).fill(.25);
+		await writer.write([pcm, pcm]);
+		await writer.commit();
+		const { blob } = await createSoundscaperScapeNativeRuntime().exportScapeProject(project, store);
+		file = { name: 'Offline overlap.sscape', mimeType: 'application/zip', buffer: Buffer.from(await blob.arrayBuffer()) };
+	} finally { await store.close(); }
+	const editor = await bootEditor(page, '/embed/en/');
+	const choosing = page.waitForEvent('filechooser');
+	await chooseFileAction(page, editor, 'Open');
+	await (await choosing).setFiles(file);
+	await expect(editor).toHaveAttribute('data-project-id', project.id);
+	await waitForProjectActivation(editor);
+	await expect(clipByName(editor, 'Offline original')).toBeVisible();
+	await expect(clipByName(editor, 'Recorded neighbor')).toBeVisible();
+	await expect(editor.getByRole('slider', { name: /^Automatic crossfade between .+ and .+$/u })).toHaveCount(0);
 });

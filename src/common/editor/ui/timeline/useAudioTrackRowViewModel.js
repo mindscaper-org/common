@@ -366,7 +366,8 @@ export function useAudioTrackRowViewModel({
 		projection.overscanStartFrame,
 		pixelsPerSecond,
 		sampleRate,
-	), [pixelsPerSecond, projection.clips, projection.overscanStartFrame, sampleRate]);
+		sourceLookup,
+	), [pixelsPerSecond, projection.clips, projection.overscanStartFrame, sampleRate, sourceLookup]);
 	const rulerChannelCount = useMemo(() => audioTrackRulerChannelCount({
 		projectionClips: projection.clips,
 		projectedClips,

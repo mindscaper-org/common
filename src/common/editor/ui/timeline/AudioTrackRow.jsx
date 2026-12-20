@@ -169,7 +169,7 @@ export function AudioTrackRow({
 		blocked: clipMutationsBlocked,
 		automationToolEnabled,
 	});
-	const crossfadedFadeEdges = useMemo(() => crossfadedClipFadeEdges(trackClips), [trackClips]);
+	const crossfadedFadeEdges = useMemo(() => crossfadedClipFadeEdges(trackClips, sourceLookup), [trackClips, sourceLookup]);
 	const stereoDividerEnabled = rulerChannelCount === 2
 		&& asymmetricStereoHeightsAvailable
 		&& !blocked;

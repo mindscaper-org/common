@@ -10,7 +10,8 @@ interface TrackIndex {
 	readonly kind: 'ids' | 'clips'; readonly membership: readonly unknown[]; readonly signature: readonly unknown[];
 	readonly frozenMembership: boolean; readonly clips: readonly EngineClip[];
 	readonly ordered: readonly Interval[]; readonly prefixEnds: Float64Array;
-	readonly crossfades: ReadonlyMap<string, ClipCrossfadeRanges>;
+	crossfades: ReadonlyMap<string, ClipCrossfadeRanges>;
+	unboundSourceIds: ReadonlySet<string>;
 }
 interface ProjectIndex {
 	readonly clipsById: ReadonlyMap<string, EngineClip>; readonly tracks: Map<EngineTrack, TrackIndex>;
@@ -32,6 +33,8 @@ function projectIndex(project: EngineProject): ProjectIndex | null {
 }
 function immutableGeometry(value: unknown): value is EngineClip {
 	if (!value || typeof value !== 'object' || !Object.isFrozen(value)) return false;
+	const source = Object.getOwnPropertyDescriptor(value, 'sourceId');
+	if (source ? !('value' in source) || (source.value != null && typeof source.value !== 'string' && typeof source.value !== 'number') : 'sourceId' in value) return false;
 	for (const key of ['id', 'timelineStartFrame', 'durationFrames']) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
 		if (!descriptor || !('value' in descriptor)) return false;
@@ -56,10 +59,17 @@ function matches(index: TrackIndex, current: NonNullable<ReturnType<typeof membe
 	}
 	return true;
 }
-function trackIndex(project: ProjectIndex, track: EngineTrack): TrackIndex | null {
+function trackIndex(project: ProjectIndex, track: EngineTrack, unboundSourceIds: ReadonlySet<string>): TrackIndex | null {
 	const current = membership(track); if (!current || current.values.length > MAXIMUM_RETAINED_CLIPS) return null;
 	const existing = project.tracks.get(track);
-	if (existing && matches(existing, current)) return existing;
+	if (existing && matches(existing, current)) {
+		// Source bindings can change independently of the retained timeline geometry.
+		if (existing.unboundSourceIds.size !== unboundSourceIds.size || [...existing.unboundSourceIds].some(id => !unboundSourceIds.has(id))) {
+			existing.crossfades = automaticCrossfadeRanges(existing.clips, unboundSourceIds);
+			existing.unboundSourceIds = unboundSourceIds;
+		}
+		return existing;
+	}
 	const clips = getTrackClips(track, project.clipsById);
 	if (!clips.every(immutableGeometry)) return null;
 	const ordered = clips.map((clip, ordinal) => {
@@ -71,7 +81,7 @@ function trackIndex(project: ProjectIndex, track: EngineTrack): TrackIndex | nul
 	const result: TrackIndex = { kind: current.kind, membership: current.values,
 		signature: current.values.map((value) => signature(value, current.kind)),
 		frozenMembership: Object.isFrozen(current.values) && current.values.every((value) => typeof value === 'string' || typeof value === 'number' || (current.kind === 'clips' && immutableGeometry(value))),
-		clips, ordered, prefixEnds, crossfades: automaticCrossfadeRanges(clips) };
+		clips, ordered, prefixEnds, unboundSourceIds, crossfades: automaticCrossfadeRanges(clips, unboundSourceIds) };
 	if (existing) { project.retainedClips -= existing.clips.length; project.tracks.delete(track); }
 	while ((project.retainedClips + clips.length > MAXIMUM_RETAINED_CLIPS || project.tracks.size >= 64) && project.tracks.size) {
 		const oldest = project.tracks.keys().next().value!; project.retainedClips -= project.tracks.get(oldest)!.clips.length; project.tracks.delete(oldest);
@@ -81,11 +91,12 @@ function trackIndex(project: ProjectIndex, track: EngineTrack): TrackIndex | nul
 }
 
 /** Query intervals while preserving original clip/summing order and full-track crossfades. */
-export function indexedClipScheduleRange(project: EngineProject, track: EngineTrack, fromFrame: number, toFrame: number):
+export function indexedClipScheduleRange(project: EngineProject, track: EngineTrack, fromFrame: number, toFrame: number,
+	unboundSourceIds: ReadonlySet<string>):
 	Readonly<{ clips: readonly EngineClip[]; crossfades: ReadonlyMap<string, ClipCrossfadeRanges> }> | null {
 	if (!Number.isFinite(fromFrame) || !Number.isFinite(toFrame)) return null;
 	const owner = projectIndex(project); if (!owner) return null;
-	const index = trackIndex(owner, track); if (!index) return null;
+	const index = trackIndex(owner, track, unboundSourceIds); if (!index) return null;
 	let first = 0; let last = index.ordered.length;
 	while (first < last) { const middle = (first + last) >>> 1; if (index.prefixEnds[middle]! <= fromFrame) first = middle + 1; else last = middle; }
 	const selected: Interval[] = [];

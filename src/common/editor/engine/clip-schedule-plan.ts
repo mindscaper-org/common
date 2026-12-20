@@ -28,7 +28,7 @@ import type {
 	UnknownRecord,
 } from './types.ts';
 
-import { getTrackClips, automaticCrossfadeRanges } from './clip-schedule-geometry.ts';
+import { getTrackClips, automaticCrossfadeRanges, unboundCrossfadeSourceIds } from './clip-schedule-geometry.ts';
 import { indexedClipScheduleRange } from './clip-schedule-index.ts';
 import { preferOfflineChunkSource } from './offline-buffer-source.ts';
 import { prepareClipScheduleEnvelopes } from './clip-envelope-preparation.ts';
@@ -172,6 +172,7 @@ export function buildClipSchedulePlans({
 	chunkLoopSampleRate,
 }: BuildClipSchedulePlansOptions): ClipSchedulePlan[] {
 	let clipsById: ReadonlyMap<string, EngineClip> | null = null;
+	let unboundSourceIds: ReadonlySet<string> | undefined;
 	let chunkLoopBudgetBytes = BUFFERED_CHUNK_LOOP_BUDGET_BYTES;
 	let chunkLoopSincBudget = BUFFERED_CHUNK_LOOP_SINC_BUDGET;
 	const plans: ClipSchedulePlan[] = [];
@@ -180,10 +181,11 @@ export function buildClipSchedulePlans({
 	for (const [trackIndex, track] of audioTracks.entries()) {
 		const laneInput = trackInputs.get(String(track.id ?? trackIndex));
 		if (!laneInput) continue;
-		const indexed = indexedClipScheduleRange(project, track, fromFrame, toFrame);
+		unboundSourceIds ??= unboundCrossfadeSourceIds(project.sources);
+		const indexed = indexedClipScheduleRange(project, track, fromFrame, toFrame, unboundSourceIds);
 		if (!indexed) clipsById ||= new Map(getProjectClips(project).map((clip) => [String(clip.id), clip]));
 		const trackClips = indexed?.clips ?? getTrackClips(track, clipsById!);
-		const crossfades = indexed?.crossfades ?? automaticCrossfadeRanges(trackClips);
+		const crossfades = indexed?.crossfades ?? automaticCrossfadeRanges(trackClips, unboundSourceIds);
 		for (const clip of trackClips) {
 			const trackInput = trackInputs.get(clipEffectInputKey(clip.id)) ?? laneInput;
 			const start = clipStart(clip);

@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { automaticClipCrossfadeRanges, type ClipCrossfadeRanges } from '../audio-clip-overlap.ts';
+import { isUnboundInterchangeAudioSource } from '../audio-media-kind.ts';
 import { clipStart, clipDuration } from './buffer-math.ts';
-import type { EngineTrack, EngineClip } from './types.ts';
+import type { EngineTrack, EngineClip, EngineProject } from './types.ts';
 
 export function getTrackClips(track: EngineTrack, clipsById: ReadonlyMap<string, EngineClip>): EngineClip[] {
 	if (Array.isArray(track.clipIds)) return track.clipIds.map((id) => clipsById.get(String(id))).filter((clip): clip is EngineClip => Boolean(clip));
@@ -10,8 +11,13 @@ export function getTrackClips(track: EngineTrack, clipsById: ReadonlyMap<string,
 	return [];
 }
 
+export function unboundCrossfadeSourceIds(sources: EngineProject['sources']): ReadonlySet<string> {
+	return new Set(sources?.filter(isUnboundInterchangeAudioSource).map(source => source.id));
+}
+
 /** Derive complementary, clip-local crossfade ranges for proper partial overlaps. */
-export function automaticCrossfadeRanges(clips: readonly EngineClip[]): Map<string, ClipCrossfadeRanges> {
+export function automaticCrossfadeRanges(clips: readonly EngineClip[], unboundSourceIds?: ReadonlySet<string>): Map<string, ClipCrossfadeRanges> {
 	if (!Array.isArray(clips)) throw new TypeError('clips must be an array.');
-	return automaticClipCrossfadeRanges<EngineClip>(clips, { id: (clip) => clip.id, startFrame: clipStart, durationFrames: clipDuration });
+	const participants = unboundSourceIds?.size ? clips.filter(clip => !unboundSourceIds.has(String(clip.sourceId))) : clips;
+	return automaticClipCrossfadeRanges<EngineClip>(participants, { id: (clip) => clip.id, startFrame: clipStart, durationFrames: clipDuration });
 }

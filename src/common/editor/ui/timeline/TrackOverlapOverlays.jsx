@@ -3,6 +3,7 @@ import { localizedOverlapDescription } from './localized-overlap-description.ts'
 import { CLIP_CONTENT_OFFSET } from '@soundscaper/design-system/constants';
 
 import { automaticClipCrossfadeRanges, findPartialClipOverlaps } from '../../audio-clip-overlap.ts';
+import { isUnboundInterchangeAudioSource } from '../../audio-media-kind.ts';
 import { DEFAULT_CLIP_MICROFADE_SECONDS } from '../../clip-microfade.ts';
 import { analyzeVideoClipOverlaps, projectVideoOverlapPresentation } from './video-overlap-presentation.ts';
 import {
@@ -24,8 +25,10 @@ export function createVideoOverlapPresentation(
 	);
 }
 
-export function createCrossfadeOverlays(clips, overscanStartFrame, pixelsPerSecond, sampleRate) {
-	const visibleClips = clips.filter((clip) => !clip.isRecordingPreview && clip.isVisible);
+/** @param {ReadonlyMap<string, Parameters<typeof isUnboundInterchangeAudioSource>[0]>} [sourceLookup] */
+export function createCrossfadeOverlays(clips, overscanStartFrame, pixelsPerSecond, sampleRate, sourceLookup) {
+	const visibleClips = clips.filter((clip) => !clip.isRecordingPreview && clip.isVisible
+		&& !isUnboundInterchangeAudioSource(sourceLookup?.get(clip.sourceId)));
 	const accessors = {
 		id: (clip) => clip.id,
 		startFrame: (clip) => clip.timelineStartFrame,
