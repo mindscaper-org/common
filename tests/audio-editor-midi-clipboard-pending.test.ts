@@ -77,6 +77,25 @@ test('pending Copy refuses a changed selection instead of copying a different ta
 	assert.equal(firstClipboardPitch(fixture), undefined);
 });
 
+
+test('stock Cut retires silently if the user selects a different clip while MIDI settles', async t => {
+	const fixture = await pendingClipboardFixture(t);
+	const { controller, clipId, entered, release } = fixture;
+	const other = await controller.actions.midi.addTrack();
+	controller.actions.timeline.selectClip(clipId);
+	fixture.holdWrites();
+	const updating = controller.actions.midi.updateNote(clipId, 'note', { pitch: 67 });
+	await entered.promise;
+	const cutting = controller.actions.edit.cut();
+	controller.actions.timeline.selectClip(other.clipId);
+	release.resolve();
+	await Promise.all([updating, cutting]);
+	assert.equal(firstClipboardPitch(fixture), undefined);
+	assert.ok(controller.project?.clips.some(clip => clip.id === clipId && readMidiClip(clip)?.notes[0]?.pitch === 67));
+	assert.ok(controller.project?.clips.some(clip => clip.id === other.clipId));
+	assert.notEqual(controller.getSnapshot().status.state, 'error');
+});
+
 for (const edit of ['note-growth', 'clip-trim'] as const) test(`pending Copy keeps the selected clip through its own ${edit}`, async t => {
 	const fixture = await pendingClipboardFixture(t);
 	const { controller, clipId, entered, release } = fixture;

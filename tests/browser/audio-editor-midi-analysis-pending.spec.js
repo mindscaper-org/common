@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { expect, test, readFile } from './audio-editor-test-fixtures.js';
 import { selectMidiOption } from './audio-editor-midi-controls.js';
-import { bootEditor, chooseCommandAction, chooseNestedCommandAction, collectClientErrors, disableNativeSavePicker, importFiles } from './audio-editor-test-helpers.js';
+import { bootEditor, chooseCommandAction, chooseFileAction, chooseNestedCommandAction, collectClientErrors, disableNativeSavePicker, importFiles } from './audio-editor-test-helpers.js';
 import { persistedProject } from './helpers/complex-editing-workflows.js';
 import { writeMidiFile } from '../../src/common/editor/midi-file.ts';
 import { readMidiClip } from '../../src/common/editor/midi-model.ts';
@@ -92,6 +92,32 @@ test('closing Plot Spectrum during MIDI publication keeps the requested note and
 		await expect.poll(async () => (await persistedProject(page, projectId)).clips.flatMap(clip => readMidiClip(clip)?.notes ?? [])[0]?.pitch).toBe(67);
 		await expect(editor.locator('[data-save-state]')).toHaveAttribute('data-state', 'saved');
 		await expect(dialog).toBeHidden();
+		expect(errors).toEqual([]);
+	} finally { await page.evaluate(() => globalThis.__releaseMidiWrite?.()); }
+});
+
+test('File New retires an OTIO export waiting for a MIDI note edit without downloading the old timeline', async ({ page }) => {
+	const { editor, setPitch, projectId, errors } = await setup(page);
+	const downloads = [];
+	page.on('download', download => { downloads.push(download.suggestedFilename()); });
+	await setPitch(67, true);
+	try {
+		await chooseNestedCommandAction(page, editor, 'File', ['Export other', 'Export OpenTimelineIO']);
+		await chooseFileAction(page, editor, 'New');
+		await expect(editor).toHaveAttribute('data-project-activation-pending', 'true');
+		await expect(editor).toHaveAttribute('data-project-id', projectId);
+		await page.evaluate(() => globalThis.__releaseMidiWrite());
+		await expect(editor).not.toHaveAttribute('data-project-id', projectId);
+		await expect(editor).toHaveAttribute('data-clip-count', '0');
+		const delivered = page.waitForEvent('download');
+		await chooseNestedCommandAction(page, editor, 'File', ['Export other', 'Export OpenTimelineIO']);
+		const receipt = await delivered;
+		const path = await receipt.path();
+		expect(path).not.toBeNull();
+		const document = JSON.parse(await readFile(path, 'utf8'));
+		expect(document.tracks.children.every(track => track.children.length === 0)).toBe(true);
+		expect(downloads).toEqual([receipt.suggestedFilename()]);
+		await expect(page.locator('[data-editor-toast="workspace-error"]')).toHaveCount(0);
 		expect(errors).toEqual([]);
 	} finally { await page.evaluate(() => globalThis.__releaseMidiWrite?.()); }
 });

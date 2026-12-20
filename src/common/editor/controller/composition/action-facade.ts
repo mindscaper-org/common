@@ -32,6 +32,7 @@ import {
 } from '../preferences/preference-action-group.ts';
 import { createStoredProjectOpenActions } from '../document/stored-project-open-actions.ts';
 import { createCrossProductHandoffActionFacade } from '../document/cross-product-handoff-action-facade.ts';
+import { EditorProjectChangedError } from '../shared/lifecycle.ts';
 import {
 	createEffectMacroActions,
 	createEffectPresetActions,
@@ -107,6 +108,14 @@ export function createGroupedEditorActions(scope: EditorActionRuntime) {
 	]);
 	const macros = createEffectMacroActions(effectLibraryScope, restricted);
 	const midi = createMidiActionGroup(scope); scope.midiController?.bind(midi);
+	const captureMidiEditOrigin = () => {
+		const projectId = getProject()?.id;
+		const generation = projectId ? scope.captureProjectGeneration?.() : undefined;
+		return () => {
+			if (getProject()?.id !== projectId) throw new EditorProjectChangedError();
+			if (generation) scope.assertProjectGeneration?.(generation);
+		};
+	};
 	const clipboardSelection = () => JSON.stringify([getProject()?.id, getProject()?.selection,
 		state.selectedClipId, state.selectedTrackId, state.selectedLabels]);
 	const effectSnapshot = createMidiPendingSnapshotAdmission<NonNullable<ReturnType<typeof getProject>>>({ ...midi, getProject,
@@ -118,18 +127,23 @@ export function createGroupedEditorActions(scope: EditorActionRuntime) {
 		if (!midi.hasPendingEdits() || !['copy', 'duplicate', 'labeled-copy', 'labeled-cut', 'labeled-split-cut', 'folder-ripple-cut'].includes(action)
 			&& action !== 'cut' && !action.startsWith('cut-')) return handleImmediateEdit(action, options);
 		const selection = clipboardSelection();
-		return midi.settled().then(() => {
-			if (clipboardSelection() !== selection) throw new DOMException('The selection changed before the clipboard edit.', 'AbortError');
-			return handleImmediateEdit(action, options);
-		}).catch((error: unknown) => {
+		return (async () => {
+			const assertOrigin = captureMidiEditOrigin();
+			await midi.settled();
+			assertOrigin();
+			if (clipboardSelection() === selection) return await handleImmediateEdit(action, options);
+			if (options?.propagateErrors) throw new DOMException('The selection changed before the clipboard edit.', 'AbortError');
+		})().catch((error: unknown) => {
 			if (options?.propagateErrors) throw error;
-			scope.handleError(error);
+			if (!(error instanceof EditorProjectChangedError)) scope.handleError(error);
 		});
 	};
 	const afterMidiEdits = <Args extends unknown[], Result>(operation: (...args: Args) => Result) => async (...args: Args): Promise<Awaited<Result>> => {
-		const projectId = getProject()?.id;
-		if (midi.hasPendingEdits()) await midi.settled();
-		if (getProject()?.id !== projectId) throw new Error('The project changed before saving pending MIDI edits.');
+		if (midi.hasPendingEdits()) {
+			const assertOrigin = captureMidiEditOrigin();
+			await midi.settled();
+			assertOrigin();
+		}
 		return await operation(...args);
 	};
 	const prepareClose = afterMidiEdits(prepareFileClose);
