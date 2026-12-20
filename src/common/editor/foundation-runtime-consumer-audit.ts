@@ -1,7 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import type { FoundationRuntimeConsumerSurface } from './foundation-runtime-consumer-evidence.ts';
-export { FOUNDATION_RUNTIME_CONSUMER_SURFACES } from './foundation-runtime-consumer-evidence.ts';
+import {
+	FOUNDATION_RUNTIME_CONSUMER_EVIDENCE,
+	type FoundationRuntimeConsumerEvidence,
+	type FoundationRuntimeConsumerSurface,
+} from './foundation-runtime-consumer-evidence.ts';
 export type { FoundationRuntimeConsumerSurface, FoundationRuntimeConsumerEvidence } from './foundation-runtime-consumer-evidence.ts';
 
 export interface FoundationRuntimeProjectionBoundary {
@@ -27,6 +30,24 @@ export interface FoundationRuntimeProjectionImporterExclusion {
 	readonly file: string;
 	readonly reason: string;
 }
+
+export const FOUNDATION_RUNTIME_CONSUMER_SURFACES: readonly FoundationRuntimeConsumerEvidence[] = deepFreeze([
+	...FOUNDATION_RUNTIME_CONSUMER_EVIDENCE,
+	{
+		id: 'analysis-input-range', surface: 'composition',
+		file: 'src/common/editor/controller/analysis/internal/analysis-track-inputs.ts',
+		entryPoint: 'analysisClipIdsBeforeEnd', inputIdentifier: 'project', projectedIdentifier: 'runtime',
+		boundary: 'resolveRuntimeProjectProjection',
+		evidence: 'The analysis renderer resolves clip placement before limiting source and cache inputs to the exclusive end of the range, retaining earlier inputs for effect history.',
+	},
+	{
+		id: 'interchange-audio-binding-windows', surface: 'interchange',
+		file: 'src/common/editor/interchange-audio-binding.ts',
+		entryPoint: 'interchangeAudioBindingWindows', inputIdentifier: 'project', projectedIdentifier: 'resolved',
+		boundary: 'resolveRuntimeClipProjection',
+		evidence: 'Interchange audio relinking resolves the original timeline and Bin clips before validating the replacement source extent and any exact change of source clock.',
+	},
+]);
 
 /** Projection adapters admitted by the WP-0.2 shield audit. */
 export const FOUNDATION_RUNTIME_PROJECTION_BOUNDARIES: readonly FoundationRuntimeProjectionBoundary[] = deepFreeze([
@@ -139,6 +160,8 @@ export const FOUNDATION_RUNTIME_SHIELDED_OWNERS: readonly FoundationRuntimeShiel
 	{ file: 'src/common/editor/controller/import/internal/project-bin/project-bin-preview-project.ts', surfaces: ['preview'] },
 	{ file: 'src/common/editor/controller/import/internal/project-bin/project-bin-replacement-service.ts', surfaces: ['composition'] },
 	{ file: 'src/common/editor/project-bin-video-replacement.ts', surfaces: ['composition'] },
+	{ file: 'src/common/editor/controller/analysis/internal/analysis-track-inputs.ts', surfaces: ['composition'] },
+	{ file: 'src/common/editor/interchange-audio-binding.ts', surfaces: ['interchange'] },
 	{ file: 'src/common/editor/ui/workspace/project-bin-video-preview-model.ts', surfaces: ['preview'] },
 	{ file: 'src/common/editor/ui/workspace/useProjectBinPresentation.ts', surfaces: ['preview'] },
 	{ file: 'src/common/editor/ui/workspace/project-bin-warp-ranges.ts', surfaces: ['waveform'] },
@@ -361,6 +384,10 @@ export const FOUNDATION_RUNTIME_PROJECTION_IMPORTER_EXCLUSIONS: readonly Foundat
 		reason: 'The focused sequence adapter scopes an already resolved preview and preserves its runtime brand and folder media state. It selects authored sequence identity without reading legacy clip timing aliases or creating a new timing projection.',
 	},
 	{ file: 'src/common/editor/controller/composition/controller-options.ts', reason: 'Controller options use type-only projection imports to declare selected product consumer ports; this module executes no timing reads.' },
+	{
+		file: 'src/common/editor/controller/export/internal/audio/audio-export-delivery-admission.ts',
+		reason: 'Audio delivery admission imports only the projection project type for its source inventory. The registered audioExportSourceInventory helper resolves clip timing before determining required sources.',
+	},
 	{ file: 'src/common/editor/controller/import/project-bin-types.ts', reason: 'The bin declares authored clip and project input ports through type-only imports; it does not read transient clip coordinates.' },
 	{
 		file: 'src/common/editor/audio-warp-clip-authority.ts',
