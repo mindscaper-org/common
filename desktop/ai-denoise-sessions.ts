@@ -2,6 +2,7 @@
 import { aiDenoiseRequest, type AiDenoiseRequest } from '../src/common/editor/first-party-effects/ai-denoise/contract.ts';
 import type { SherpaExecutionProvider } from './assistance-sherpa-acceleration.ts';
 import { isAssistanceGpuValidationEnabled } from './assistance-gpu-validation.ts';
+import type { DpdfNet2WebGpuStaging, StagedDpdfNet2WebGpuModel } from './assistance-dpdfnet2-webgpu-model.ts';
 
 export interface AiDenoisePort {
 	postMessage(value: unknown): void;
@@ -23,7 +24,7 @@ interface Owner {
 }
 export interface AiDenoiseSessionOptions {
 	prepare(): Promise<{ readonly executionProviders?: readonly SherpaExecutionProvider[]; readonly [key: string]: unknown }>;
-	prepareWebGpuModel?(modelPath: string): Promise<Readonly<{ path: string; dispose(): Promise<void> }>>;
+	prepareWebGpuModel?(modelPath: string): Promise<DpdfNet2WebGpuStaging>;
 	spawn(): Child;
 	sampleRss(pid: number): number | null;
 	onError(error: unknown): void;
@@ -40,7 +41,7 @@ export class AiDenoiseSessions {
 			if (this.disposed || owner.isDestroyed() || this.sessions.size >= 4 || this.sessions.has(request.sessionId)) throw new Error('Invalid denoising capacity or identity.');
 		} catch (error) { this.fail(port, error); return; }
 		let child: Child | undefined, timer: ReturnType<typeof setInterval> | undefined;
-		let derivedModel: Awaited<ReturnType<NonNullable<AiDenoiseSessionOptions['prepareWebGpuModel']>>> | undefined;
+		let derivedModel: StagedDpdfNet2WebGpuModel | undefined;
 		let closed = false, attached = false, lastHeartbeat = Date.now();
 		const close = (): void => {
 			if (closed) return;
@@ -66,6 +67,12 @@ export class AiDenoiseSessions {
 				: [...supplied.filter(p => p !== 'cpu'), 'cpu']) as SherpaExecutionProvider[];
 			if (!providers.length) throw new Error('GPU validation requires an authenticated WebGPU denoising provider.');
 			let providerIndex = 0;
+			const advance = (error: unknown): boolean => {
+				if (attached || providerIndex + 1 >= providers.length) return false;
+				this.report(error);
+				providerIndex++;
+				return true;
+			};
 			const start = (): void | Promise<void> => {
 				if (closed) return;
 				const previous = child;
@@ -74,6 +81,12 @@ export class AiDenoiseSessions {
 				if (provider === 'webgpu' && !derivedModel && this.options.prepareWebGpuModel) {
 					if (typeof grant.modelPath !== 'string') throw new TypeError('The denoising model has no authenticated path.');
 					return this.options.prepareWebGpuModel(grant.modelPath).then(async (staged) => {
+						if ('scratchError' in staged) {
+							if (closed) return;
+							if (!advance(staged.scratchError)) throw staged.scratchError;
+							await start();
+							return;
+						}
 						if (closed) { await staged.dispose(); return; }
 						derivedModel = staged;
 						await start();
@@ -87,8 +100,7 @@ export class AiDenoiseSessions {
 				};
 				const retry = (error: unknown, recoverable: boolean): void => {
 					if (closed || child !== attempt) return;
-					if (!attached && recoverable && providerIndex + 1 < providers.length) {
-						this.report(error); providerIndex++;
+					if (recoverable && advance(error)) {
 						try { void Promise.resolve(start()).catch(failedStart); } catch (failure) { failedStart(failure); }
 					} else { this.fail(port, error, !attached); close(); }
 				};

@@ -10,6 +10,7 @@ import { DPDFNET2_WEBGPU_MODEL_BYTES, SHERPA_ENHANCEMENT_ARTIFACTS } from './ass
 const MODEL_BYTES = 10_596_848;
 const ORIGINAL_DIGEST = SHERPA_ENHANCEMENT_ARTIFACTS['dpdfnet2-48khz'][0].sha256;
 const LOWERED_DIGEST = '52c4466b93ff56a765a95bad6a9f428f4e84ca82ddc01ccd36b7a18a7c152bd5';
+const stagedModelWriteOptions = { flag: 'wx', mode: 0o600 } as const;
 const SPLIT_LAYERS = [
 	['/model/enc/df_fc_emb/df_fc_emb.0', 32, 96, 16],
 	['/model/enc/erb_fc_emb/erb_fc_emb.0', 32, 80, 16],
@@ -95,23 +96,46 @@ export function lowerDpdfNet2WebGpuModel(bytes: Buffer): Buffer {
 	}
 }
 
-export async function materializeDpdfNet2WebGpuModel(source: string, destination: string): Promise<void> {
+async function verifiedDpdfNet2WebGpuBytes(source: string): Promise<Buffer> {
 	const bytes = lowerDpdfNet2WebGpuModel(await readExactModel(source, MODEL_BYTES));
 	assertLoweredModel(bytes);
-	await writeFile(destination, bytes, { flag: 'wx', mode: 0o600 });
+	return bytes;
 }
 
-export async function stageDpdfNet2WebGpuModel(source: string) {
-	const directory = await mkdtemp(join(tmpdir(), 'scape-dpdfnet2-'));
+export async function materializeDpdfNet2WebGpuModel(source: string, destination: string): Promise<void> {
+	await writeFile(destination, await verifiedDpdfNet2WebGpuBytes(source), stagedModelWriteOptions);
+}
+
+export interface StagedDpdfNet2WebGpuModel {
+	readonly path: string;
+	dispose(): Promise<void>;
+}
+
+export type DpdfNet2WebGpuStaging = StagedDpdfNet2WebGpuModel | { readonly scratchError: unknown };
+
+/** Only exclusive output allocation and write capacity can advance the authorized provider list. */
+export async function stageDpdfNet2WebGpuModel(source: string): Promise<DpdfNet2WebGpuStaging> {
+	const bytes = await verifiedDpdfNet2WebGpuBytes(source);
+	let directory: string;
+	try { directory = await mkdtemp(join(tmpdir(), 'scape-dpdfnet2-')); }
+	catch (error) {
+		if (isScratchCapacityError(error)) return { scratchError: error };
+		throw error;
+	}
 	const path = join(directory, 'model.onnx');
 	const dispose = async (): Promise<void> => rm(directory, { recursive: true, force: true, maxRetries: 3 });
-	try { await materializeDpdfNet2WebGpuModel(source, path); }
+	try { await writeFile(path, bytes, stagedModelWriteOptions); }
 	catch (error) {
 		try { await dispose(); }
 		catch (cleanup) { throw new AggregateError([error, cleanup], 'DPDFNet2 staging and cleanup failed.', { cause: cleanup }); }
+		if (isScratchCapacityError(error)) return { scratchError: error };
 		throw error;
 	}
 	return Object.freeze({ path, dispose });
+}
+
+function isScratchCapacityError(error: unknown): boolean {
+	return error instanceof Error && 'code' in error && (error.code === 'ENOSPC' || error.code === 'EDQUOT');
 }
 
 export async function authenticateDpdfNet2WebGpuModel(path: string): Promise<void> {

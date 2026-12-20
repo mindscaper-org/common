@@ -2,7 +2,9 @@
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import test from 'node:test';
+import { setImmediate } from 'node:timers/promises';
 import { AiDenoiseSessions, type AiDenoisePort } from '../desktop/ai-denoise-sessions.ts';
+import type { SherpaExecutionProvider } from '../desktop/assistance-sherpa-acceleration.ts';
 
 const request = (id = 0) => ({ sessionId: id.toString(16).padStart(40, '0'), sampleRate: 48000, channelCount: 1 });
 class Owner extends EventEmitter { isDestroyed() { return false; } }
@@ -119,4 +121,112 @@ test('failed fallback process creation closes its held port without throwing fro
 	const port = new Port(); await sessions.open(request(), port, new Owner());
 	assert.doesNotThrow(() => child.emit('message', { type: 'error', recoverable: true, message: 'GPU unavailable' }));
 	assert.equal(port.closed, true); assert.equal(child.killed, true); sessions.dispose();
+});
+
+function scratchFailureFixture(providers: readonly SherpaExecutionProvider[], stage?: () => Promise<{ scratchError: unknown }>) {
+	const children: Child[] = [], errors: unknown[] = [];
+	const owner = new Owner(), port = new Port();
+	const scratchError = Object.assign(new Error('WebGPU staging directory is full'), { code: 'ENOSPC' });
+	const grant = { modelPath: '/private/pinned.onnx', executionProviders: providers };
+	let stageCalls = 0;
+	const sessions = new AiDenoiseSessions({
+		prepare: async () => grant,
+		prepareWebGpuModel: async path => {
+			assert.equal(path, grant.modelPath);
+			stageCalls += 1;
+			return stage ? await stage() : { scratchError };
+		},
+		spawn: () => { const child = new Child(); children.push(child); return child; },
+		sampleRss: () => null,
+		onError: error => errors.push(error),
+	});
+	return { sessions, children, errors, owner, port, scratchError, grant, stageCalls: () => stageCalls };
+}
+
+for (const { providers, next } of [
+	{ providers: ['webgpu', 'cpu'], next: 'cpu' },
+	{ providers: ['webgpu', 'coreml', 'cpu'], next: 'coreml' },
+] as const) {
+	test(`WebGPU scratch refusal advances to the next authorized ${next} provider before handing over PCM`, async t => {
+		const run = scratchFailureFixture(providers);
+		t.after(() => run.sessions.dispose());
+		await run.sessions.open(request(), run.port, run.owner);
+		assert.equal(run.stageCalls(), 1);
+		assert.equal(run.children.length, 1);
+		const child = run.children[0]!;
+		assert.deepEqual(child.posts, [{ value: { type: 'prepare', request: request(), provider: next, grant: run.grant }, ports: [] }]);
+		assert.equal(run.port.closed, false);
+		assert.deepEqual(run.port.messages, []);
+		assert.deepEqual(run.errors, [run.scratchError]);
+		child.emit('message', { type: 'ready' });
+		assert.deepEqual(child.posts[1], { value: { type: 'attach' }, ports: [run.port] });
+	});
+}
+
+test('CoreML warmup failure followed by WebGPU scratch refusal leaves the current port for CPU', async t => {
+	const run = scratchFailureFixture(['coreml', 'webgpu', 'cpu']);
+	t.after(() => run.sessions.dispose());
+	await run.sessions.open(request(), run.port, run.owner);
+	assert.equal(run.stageCalls(), 0);
+	const coreml = run.children[0]!;
+	const error = { type: 'error', recoverable: true, message: 'CoreML unavailable' };
+	coreml.emit('message', error);
+	await setImmediate();
+	assert.equal(coreml.killed, true);
+	assert.equal(run.stageCalls(), 1);
+	assert.equal(run.children.length, 2);
+	const cpu = run.children[1]!;
+	assert.deepEqual(cpu.posts, [{ value: { type: 'prepare', request: request(), provider: 'cpu', grant: run.grant }, ports: [] }]);
+	coreml.emit('message', { type: 'ready' });
+	assert.equal(coreml.posts.length, 1);
+	assert.equal(run.port.closed, false);
+	assert.deepEqual(run.port.messages, []);
+	assert.equal((run.errors[0] as Error).message, error.message);
+	assert.equal(run.errors[1], run.scratchError);
+	cpu.emit('message', { type: 'ready' });
+	assert.deepEqual(cpu.posts[1], { value: { type: 'attach' }, ports: [run.port] });
+});
+
+test('strict validation keeps WebGPU as the sole route on a classified scratch refusal', async t => {
+	const original = process.env;
+	process.env = { ...original, SOUNDSCAPER_LOCAL_ASSISTANCE_REAL_MODELS: '1',
+		SOUNDSCAPER_ASSISTANCE_GPU_VALIDATION: '1', SOUNDSCAPER_ASSISTANCE_GPU_EVIDENCE_ROOT: '/private/evidence' };
+	const run = scratchFailureFixture(['coreml', 'webgpu', 'cpu']);
+	t.after(() => { run.sessions.dispose(); process.env = original; });
+	await run.sessions.open(request(), run.port, run.owner);
+	assert.equal(run.stageCalls(), 1);
+	assert.equal(run.children.length, 0);
+	assert.equal(run.port.closed, true);
+	assert.equal((run.port.messages[0] as { type: string }).type, 'error');
+	assert.deepEqual(run.errors, [run.scratchError]);
+});
+
+test('an unclassified read failure never retries a provider even with the same errno', async t => {
+	const error = Object.assign(new Error('Reading the original model failed'), { code: 'ENOSPC' });
+	const run = scratchFailureFixture(['webgpu', 'cpu'], async () => { throw error; });
+	t.after(() => run.sessions.dispose());
+	await run.sessions.open(request(), run.port, run.owner);
+	assert.equal(run.stageCalls(), 1);
+	assert.equal(run.children.length, 0);
+	assert.equal(run.port.closed, true);
+	assert.deepEqual(run.errors, [error]);
+});
+
+test('revoking a session during WebGPU staging suppresses a late fallback', async t => {
+	let signalStageStarted!: () => void, finishStaging!: (stage: { scratchError: unknown }) => void;
+	const stageStarted = new Promise<void>(resolve => { signalStageStarted = resolve; });
+	const stagePending = new Promise<{ scratchError: unknown }>(resolve => { finishStaging = resolve; });
+	const run = scratchFailureFixture(['webgpu', 'cpu'], () => {
+		signalStageStarted();
+		return stagePending;
+	});
+	t.after(() => run.sessions.dispose());
+	const opening = run.sessions.open(request(), run.port, run.owner);
+	await stageStarted;
+	run.port.close();
+	finishStaging({ scratchError: run.scratchError });
+	await opening;
+	assert.equal(run.children.length, 0);
+	assert.deepEqual(run.port.messages, []);
+	assert.deepEqual(run.errors, []);
 });
