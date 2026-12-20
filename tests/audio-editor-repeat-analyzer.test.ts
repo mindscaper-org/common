@@ -115,7 +115,7 @@ test('levels analysis uses the authored 7.1 channel semantics', async () => {
 	assert.deepEqual(channelWeights, resolveAdmEbuChannelWeights(adm, 8));
 });
 
-test('immersive analyzer commands refuse before rendering an unsupported loudness width', async () => {
+test('loudness-dependent analyzers refuse before rendering an unsupported meter width', async () => {
 	const lifetime = new EditorControllerLifetime();
 	lifetime.markReady();
 	const projectGeneration = new EditorProjectGeneration();
@@ -163,14 +163,12 @@ test('immersive analyzer commands refuse before rendering an unsupported loudnes
 	});
 
 	assert.equal(await service.run('master'), null);
-	assert.equal(await service.plotSpectrum('master'), null);
-	assert.equal(await service.findClipping('master'), null);
 	assert.equal(await service.captureContrast('foreground', 'master'), null);
 	assert.equal(await service.measureLoudness(), null);
 	assert.equal(await service.repeatLast(), null);
 	assert.equal(renders, 0, 'unsupported analysis must fail before paying for an offline render');
 	assert.equal(cacheReads, 0, 'a cache cannot bypass the current channel admission');
-	assert.equal(errors.length, 6);
+	assert.equal(errors.length, 4);
 	for (const error of errors) {
 		assert.match(String(error), /analysis supports at most 8 channels.*downmix/iu);
 	}

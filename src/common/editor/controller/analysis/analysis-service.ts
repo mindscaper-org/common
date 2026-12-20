@@ -185,7 +185,7 @@ export function createAudioAnalysisService(dependencies: AnalysisDependencies) {
 			request.range.endFrame,
 		].join(':');
 		try {
-			assertAnalysisChannelAdmission(project);
+			assertLoudnessChannelAdmission(project);
 			// Cache availability is optional; measurement and report export remain usable without it.
 			const cached = readStoredAnalysis(await dependencies.loadAnalysis(key).catch(() => null));
 			assertCurrent(task, projectToken, request);
@@ -236,7 +236,6 @@ export function createAudioAnalysisService(dependencies: AnalysisDependencies) {
 		const projectToken = dependencies.captureProject();
 		const task = begin('analysisRendering');
 		try {
-			assertAnalysisChannelAdmission(project);
 			const reportOptions = type === 'spectrum'
 				? { size: normalizeSpectrumSize(options.size ?? dependencies.getSpectrumWindowSize()) }
 				: { threshold: Number(options.threshold ?? AUDIO_CLIPPING_FULL_SCALE_THRESHOLD), minimumConsecutiveSamples: Number(options.minimumConsecutiveSamples ?? 3) };
@@ -285,7 +284,7 @@ export function createAudioAnalysisService(dependencies: AnalysisDependencies) {
 			return null;
 		}
 		try {
-			assertAnalysisChannelAdmission(project);
+			assertLoudnessChannelAdmission(project);
 			const request = captureRequest(project, scope, selection, dependencies.getSelectedTrackId());
 			const { channels, sampleRate, result } = await renderAndAnalyze(request, task, projectToken);
 			const rmsDb = Number(result.rmsDbfs);
@@ -345,7 +344,7 @@ export function createAudioAnalysisService(dependencies: AnalysisDependencies) {
 		const selectedRange = dependencies.getActiveSelection();
 		const range = selectedRange ? Object.freeze({ ...selectedRange }) : null;
 		try {
-			assertAnalysisChannelAdmission(project);
+			assertLoudnessChannelAdmission(project);
 			if (!range || !(range.endFrame > range.startFrame)) throw createLocalizedError(RangeError, copy, 'timeSelectionRequired');
 			const request = captureRequest(project, 'master', range, null);
 			const identity = loudnessIdentity(project, range, projectToken);
@@ -496,14 +495,12 @@ function captureRequest(project: AnalysisProjectIdentity, scope: string, range: 
 	});
 }
 
-function assertAnalysisChannelAdmission(project: AnalysisProjectIdentity): void {
-	// Every analyzer renders through the project master, including track scope;
-	// reject its known width before a cache lookup or an offline render can hide
-	// the meter's narrower contract.
+function assertLoudnessChannelAdmission(project: AnalysisProjectIdentity): void {
+	// Levels and contrast use this meter on the master render, including track scope.
 	const channelCount = Number(project.masterChannels ?? 2);
 	if (Number.isSafeInteger(channelCount) && channelCount > EBU_R128_MAXIMUM_CHANNELS) {
 		throw new RangeError(
-			`Audio analysis supports at most ${String(EBU_R128_MAXIMUM_CHANNELS)} channels because its levels include EBU R 128 loudness; downmix the master before running an analyzer.`,
+			`This analysis supports at most ${String(EBU_R128_MAXIMUM_CHANNELS)} channels because it measures EBU R 128 loudness. Downmix the master to run this analysis.`,
 		);
 	}
 }
