@@ -15,7 +15,7 @@ import { acceptsFile } from '../../../desktop/validation.js';
 const ROUTE_PREFIX = '/__desktop-checksum-fixture';
 
 /** Put each file picker result on disk and use Main's actual save and scoped read ports. */
-export async function installDesktopScapeChecksumSave(page, directory) {
+export async function installDesktopScapeChecksumSave(page, directory, { cancelReport = () => false } = {}) {
 	const owner = {};
 	const reads = new ReadCapabilityStore();
 	const targets = new SaveTargetStore();
@@ -33,7 +33,8 @@ export async function installDesktopScapeChecksumSave(page, directory) {
 		channels: IPC, ownerFor: () => owner, handle: (channel, handler) => { handlers.set(channel, handler); },
 		desktopSmokeProbe: { resolveSavePath: () => null }, windowFor: () => null,
 		dialog: { async showSaveDialog(_window, request) {
-			return { filePath: request.defaultPath.endsWith('.json') ? reportPath : archivePath, canceled: false };
+			const report = request.defaultPath.endsWith('.json');
+			return report && cancelReport() ? { canceled: true } : { filePath: report ? reportPath : archivePath, canceled: false };
 		} }, opaqueId: String, pendingOpenProjects: { dispatch() {} }, readCapabilities: reads,
 		saveTargets: targets, saves, originalFiles: originals,
 	});

@@ -18,12 +18,80 @@ import { acceptsFile } from '../desktop/validation.js';
 import { createAudioEditorFileService } from '../src/common/editor/file-service.js';
 import { createScapeArchiveManifest } from '../src/common/editor/scape-archive-manifest.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
+import type { ScapeArchiveByteSource } from '../src/common/scape/archive-byte-source.ts';
 import { createSoundscaperScapeNativeRuntime } from '../src/soundscaper/editor-scape-native.ts';
 import { deferred, waitFor } from './helpers/async-test-control.ts';
+import { rewriteScapeProjectDocument } from './helpers/scape-archive-rewrite.js';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 
 const TITLE = 'Desktop committed interview';
 const signal = new AbortController().signal;
+
+test('Desktop protected Save Copy verifies its newly committed range after releasing the original read', async context => {
+	const fixture = await prepareFixture(context, { verifyForeignOwner: true });
+	const original = await openOpaqueDesktopProject(fixture);
+	await assert.rejects(() => fixture.invoke(IPC.chooseSaveTarget, {
+		purpose: 'project-copy', suggestedName: 'Original.sscape', projectCopySourceId: original.protection,
+	}, {}), /owner|invalid|unavailable/iu);
+	const receipt = await fixture.controller.actions.project.saveScape({ saveCopy: true });
+	assert.ok('method' in receipt && receipt.method === 'desktop');
+	assert.equal('scapeReadback' in receipt, false);
+	assert.ok(fixture.receipts[0]?.scapeReadback);
+	const readId = fixture.receipts[0].scapeReadback.id;
+	await waitFor(() => Boolean(fixture.controller.getSnapshot().archiveManifest?.manifest), 'Desktop opaque copy checksums');
+	const file = new Blob([Uint8Array.from(await readFile(fixture.paths.at(-1)!))]);
+	assert.deepEqual(await file.arrayBuffer(), await original.archive.arrayBuffer());
+	assert.deepEqual(await readFile(original.path), Buffer.from(await original.archive.arrayBuffer()));
+	const expected = await createScapeArchiveManifest(file, { signal });
+	assert.equal(expected.members.length, 3);
+	assert.deepEqual(fixture.controller.getSnapshot().archiveManifest?.manifest?.members, expected.members);
+	assert.ok(fixture.observedRanges.length > 0);
+	assert.ok(fixture.observedRanges.every(value => /^bytes=\d+-\d+$/u.test(value ?? '')));
+	assert.equal(fixture.reads.get(readId), null);
+	assert.equal((await fixture.controller.actions.project.close(fixture.controller.project?.id, { discard: true })).closed, true);
+});
+
+test('closing a Desktop opaque tab before its committed copy acknowledgement releases the unused range', async context => {
+	const entered = deferred<void>(), resume = deferred<void>();
+	const fixture = await prepareFixture(context, { async beforeFinishReply() { entered.resolve(); await resume.promise; } });
+	await openOpaqueDesktopProject(fixture);
+	const saving = fixture.controller.actions.project.saveScape({ saveCopy: true });
+	try {
+		await entered.promise;
+		const readback = fixture.receipts[0]?.scapeReadback;
+		assert.ok(readback);
+		assert.ok(fixture.reads.get(readback.id));
+		const closing = await fixture.controller.actions.project.close(fixture.controller.project?.id, { discard: true });
+		assert.equal(closing.closed, true);
+		resume.resolve();
+		const receipt = await saving;
+		assert.ok('method' in receipt && receipt.method === 'desktop');
+		await waitFor(() => fixture.reads.get(readback.id) === null, 'unused Desktop opaque Copy grant retirement');
+		assert.deepEqual(fixture.observedRanges, []);
+		assert.equal(fixture.controller.getSnapshot().archiveManifest, null);
+	} finally { resume.resolve(); await saving; }
+});
+
+async function openOpaqueDesktopProject(fixture: Awaited<ReturnType<typeof prepareFixture>>) {
+	const { controller, store, reads, fileService, owner, directory } = fixture;
+	assert.ok(controller.project);
+	const original = await createSoundscaperScapeNativeRuntime().exportScapeProject(controller.project, store);
+	assert.ok(original.blob);
+	const archive = await rewriteScapeProjectDocument(original.blob, (document: Record<string, unknown>) => {
+		document.schemaVersion = 2;
+		document.opaqueValue = 'Future archive';
+	});
+	const path = join(directory, 'Original.sscape');
+	await writeFile(path, new Uint8Array(await archive.arrayBuffer()));
+	const descriptor = await reads.registerScapeRangePath(path, { owner });
+	const result = await fileService.withScapeReadDescriptor(descriptor, {}, (source: ScapeArchiveByteSource) => controller.actions.project.openScape(source));
+	assert.ok(result);
+	assert.equal(controller.getSnapshot().readOnly, true);
+	assert.equal(reads.get(descriptor.id), null);
+	assert.equal(fixture.copySources.length, 1);
+	fixture.observedRanges.length = 0;
+	return { archive, path, protection: fixture.copySources[0]! };
+}
 
 test('Desktop Save As exposes independently read checksums without carrying the archive as a Blob', async context => {
 	const fixture = await prepareFixture(context, { verifyForeignOwner: true });
@@ -181,6 +249,7 @@ async function prepareFixture(context: TestContext, controls: Readonly<{
 	const invoke = async (channel: string, request?: unknown, sender = owner) => handlers.get(channel)!(sender, request);
 	const finish = createFinishWritePreload({ invoke }, { opaqueId: String, readDescriptor: value => value });
 	const observedRanges: (string | null)[] = [];
+	const copySources: string[] = [];
 	const receipts: Readonly<{ byteLength: number; scapeReadback?: Readonly<{ id: string; originalFile?: unknown }> | null }>[] = [];
 	const fileOperations = ['chooseSaveTarget', 'beginWrite', 'writeChunk', 'abortWrite', 'releaseSaveTarget', 'releaseRead'] as const;
 	const fileService = createAudioEditorFileService({
@@ -192,6 +261,12 @@ async function prepareFixture(context: TestContext, controls: Readonly<{
 		},
 		bridge: {
 			...Object.fromEntries(fileOperations.map(name => [name, (value: unknown) => invoke(IPC[name], value)])),
+			async chooseSaveTarget(request: { readonly kind?: string; readonly projectCopySourceId?: string }) {
+				const target = await invoke(IPC.chooseSaveTarget, request);
+				if (request.kind === 'protect-project-copy-source' && typeof target === 'string') copySources.push(target);
+				else if (copySources.length) assert.equal(request.projectCopySourceId, copySources[0]);
+				return target;
+			},
 			async finishWrite(writeId: string, readback?: boolean) {
 				const request = readback === true ? { writeId, scapeReadback: true } : writeId;
 				if (controls.verifyForeignOwner) await assert.rejects(() => invoke(IPC.finishWrite, request, {}), /owner|invalid|unavailable/iu);
@@ -213,5 +288,5 @@ async function prepareFixture(context: TestContext, controls: Readonly<{
 	const input = new Float32Array(2_400).fill(.25);
 	await controller.actions.project.importFiles([new File([Uint8Array.from(encodeWav([input], { float: true, sampleRate: 48_000 }))],
 		'Voice.wav', { type: 'audio/wav' })], { destination: 'timeline' });
-	return { controller, invoke, observedRanges, paths, reads, receipts, store };
+	return { controller, copySources, directory, fileService, invoke, observedRanges, owner, paths, reads, receipts, store };
 }

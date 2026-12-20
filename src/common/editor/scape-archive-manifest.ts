@@ -28,15 +28,14 @@ import {
 	type ArchiveManifestContext,
 	type ArchiveManifestMember,
 } from './archive-manifest.ts';
-import { digestBytes } from '../media/bytes.ts';
+import { createDigest, digestBytes, hex } from '../media/bytes.ts';
 import { SCAPE_FORMAT, SCAPE_FORMAT_VERSION, SCAPE_MANIFEST_ENTRY, SCAPE_PROJECT_ENTRY, type ScapeArchiveEntry } from '../scape/archive-envelope.ts';
-import type { ScapeArchiveByteSource } from '../scape/archive-byte-source.ts';
+import { createBlobScapeArchiveByteSource, type ScapeArchiveByteSource } from '../scape/archive-byte-source.ts';
 import { withScapeArchiveByteSource, withScapeArchiveReader } from './scape-archive-reader.ts';
 
-export interface ScapeArchiveWriteEvidence {
+export type ScapeArchiveWriteEvidence = Readonly<{
 	readonly byteLength: number;
-	readonly manifest: unknown;
-}
+} & ({ readonly manifest: unknown } | { readonly sha256: string })>;
 
 export interface ScapeArchiveManifestOptions {
 	readonly signal: AbortSignal;
@@ -56,8 +55,9 @@ export async function createScapeArchiveManifest(
 	if (committed && archive.size !== committed.byteLength) {
 		throw new Error('The saved Scape archive changed size before checksum readback.');
 	}
+	if (committed && 'sha256' in committed) await verifyOpaqueCopyBytes(archive, committed.sha256, options.signal);
 	const inspect = async (entries: readonly ScapeArchiveEntry[]) => {
-		const expected = committed ? expectedCommittedMembers(committed.manifest, entries) : null;
+		const expected = committed && 'manifest' in committed ? expectedCommittedMembers(committed.manifest, entries) : null;
 		const observed = await createArchiveManifestFromStreams(memberStreams(entries, options.signal), context);
 		if (expected) {
 			const verification = compareArchiveManifests({ ...observed, members: expected }, observed);
@@ -67,6 +67,19 @@ export async function createScapeArchiveManifest(
 	};
 	return archive instanceof Blob ? withScapeArchiveReader(archive, options.signal, inspect)
 		: withScapeArchiveByteSource(archive, options.signal, inspect);
+}
+
+/** An opaque archive owns its original layout and exact JSON bytes. */
+async function verifyOpaqueCopyBytes(archive: Blob | ScapeArchiveByteSource, sha256: string, signal: AbortSignal): Promise<void> {
+	const source = archive instanceof Blob ? createBlobScapeArchiveByteSource(archive) : archive;
+	const digest = createDigest();
+	for (let offset = 0; offset < source.size;) {
+		const length = Math.min(source.maximumReadBytes, source.size - offset);
+		digest.update(await source.read({ offset, length, signal }));
+		offset += length;
+	}
+	signal.throwIfAborted();
+	if (hex(digest.digest()) !== sha256) throw new Error('The saved Scape archive differs from the transferred copy.');
 }
 
 /** Use writer evidence to identify the destination before independently hashing its bodies. */

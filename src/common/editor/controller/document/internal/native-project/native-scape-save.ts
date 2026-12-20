@@ -4,13 +4,13 @@ import { SCAPE_MIME_TYPE } from '../../../../scape-project-format.ts';
 import { isUnboundInterchangeAudioSource } from '../../../../audio-media-kind.ts';
 import type { ProjectFileExtension } from '../../../../../project-file-extensions.ts';
 import { createLocalizedError } from '../../../../../i18n/presentation-message.ts';
+import { createDigest, hex } from '../../../../../media/bytes.ts';
 import type { ScapeArchiveByteSource } from '../../../../../scape/archive-byte-source.ts';
-import { awaitScapeReadOperation } from '../../../../../scape/abort.ts';
-import { recordScapeArchiveManifest, verifyCommittedScapeArchive, type ScapeArchiveFileReadback } from '../scape/scape-archive-manifest-action.ts';
+import { recordScapeArchiveManifest } from '../scape/scape-archive-manifest-action.ts';
+import { publishSavedScapeChecksumReadback, requestDesktopScapeReadback } from './native-scape-committed-readback.ts';
 import type {
 	NativePreparedSave,
 	NativeProjectDocument,
-	NativeProjectFileService,
 	NativeProjectFileType,
 	NativeProjectServiceRuntime,
 	NativeSavedFile,
@@ -188,7 +188,7 @@ export interface NativeRetainedScapeArchive {
 /** Orchestrate the unchanged-copy save of a retained future-schema archive. */
 export async function saveNativeScapeArchiveCopy(
 	runtime: Pick<NativeProjectServiceRuntime,
-	'copyFutureScapeArchive' | 'ensureProjectFileName' | 'fileService'
+	'copyFutureScapeArchive' | 'ensureProjectFileName' | 'fileService' | 'lifetime'
 	| 'projectFileExtension' | 'publishDocumentSnapshot' | 'scapeMimeType' | 'state'>,
 	request: Readonly<{
 		assertReady(): void;
@@ -223,7 +223,7 @@ export async function saveNativeScapeArchiveCopy(
 /** Save a retained future-schema archive as an exact byte copy, never re-serializing. */
 export async function publishNativeScapeArchiveCopy(
 	runtime: Pick<NativeProjectServiceRuntime,
-	'copyFutureScapeArchive' | 'fileService' | 'publishDocumentSnapshot' | 'scapeMimeType' | 'state'>,
+	'copyFutureScapeArchive' | 'fileService' | 'lifetime' | 'publishDocumentSnapshot' | 'scapeMimeType' | 'state'>,
 	request: Readonly<{
 		projectId: string;
 		archive: Blob;
@@ -239,6 +239,8 @@ export async function publishNativeScapeArchiveCopy(
 }>> {
 	const prepared = request.prepared;
 	if (prepared.mode === 'stream') {
+		const digest = createDigest();
+		let desktopReadback: unknown;
 		let publication: Readonly<{
 			copied: Readonly<{ byteLength: number; schemaVersion: number }>;
 			saved: NativeSavedFile;
@@ -250,7 +252,7 @@ export async function publishNativeScapeArchiveCopy(
 			try {
 				copied = await runtime.copyFutureScapeArchive(
 					request.copySource ?? request.archive,
-					(bytes) => writer.write(bytes),
+					(bytes) => { digest.update(bytes); return writer.write(bytes); },
 					{ signal: request.signal },
 				);
 				await writer.close();
@@ -263,7 +265,9 @@ export async function publishNativeScapeArchiveCopy(
 				throw new Error('The staged archive copy does not match the original byte count.');
 			}
 			request.assertReadyToCommit();
-			const saved = await prepared.commit();
+			const { scapeReadback, ...saved } = await prepared.commit(requestDesktopScapeReadback(runtime.fileService)
+				? { scapeReadback: true } : undefined);
+			desktopReadback = scapeReadback;
 			publication = { copied, saved };
 		} catch (error) {
 			try {
@@ -277,9 +281,11 @@ export async function publishNativeScapeArchiveCopy(
 			}
 			throw error;
 		}
-		await recordScapeArchiveManifest(runtime, {
-			projectId: request.projectId,
-			archive: request.archive, fileName: savedScapeFileName(publication.saved, request.fileName), signal: request.signal,
+		await publishSavedScapeChecksumReadback(runtime, {
+			assertReadyToCommit: request.assertReadyToCommit,
+			committed: { byteLength: publication.copied.byteLength, sha256: hex(digest.digest()) },
+			desktopReadback, fileName: savedScapeFileName(publication.saved, request.fileName), projectId: request.projectId,
+			saved: publication.saved, signal: request.signal,
 		});
 		return publication;
 	}
@@ -303,6 +309,10 @@ export async function publishNativeScapeArchiveCopy(
 		signal: request.signal,
 	});
 	if (saved.cancelled) throw new DOMException('The file save was cancelled.', 'AbortError');
+	try {
+		request.signal.throwIfAborted();
+		request.assertReadyToCommit();
+	} catch { return { copied, saved }; }
 	await recordScapeArchiveManifest(runtime, {
 		projectId: request.projectId,
 		archive: request.archive, fileName: savedScapeFileName(saved, request.fileName), signal: request.signal,
@@ -337,60 +347,20 @@ async function publishDirectScape(
 		}
 		const confirmAssociation = await prepareScapePublication(runtime, request);
 		request.assertReadyToCommit();
-		const readback = runtime.fileService?.isDesktop && runtime.fileService.withScapeReadDescriptor && runtime.fileService.releaseRead;
+		const readback = requestDesktopScapeReadback(runtime.fileService);
 		const { scapeReadback, ...saved } = await request.prepared.commit(readback ? { scapeReadback: true } : undefined);
 		desktopReadback = scapeReadback;
 		publication = { exported, saved, confirmAssociation };
 	} catch (error) {
 		return abortNativeScapeSave(request.prepared, error);
 	}
-	const archive = directReadback(publication, runtime.fileService, desktopReadback);
-	try {
-		// The commit can succeed while its project or original destination retires.
-		request.signal.throwIfAborted();
-		request.assertReadyToCommit();
-	} catch {
-		void archive?.release?.().catch(() => undefined);
-		return publication;
-	}
-	const report = {
-		projectId: request.project.id,
-		fileName: savedScapeFileName(publication.saved, request.fileName),
-		projectTitle: String(request.project?.title ?? '') || null,
-	};
-	if (archive) {
-		verifyCommittedScapeArchive(runtime, { ...report, archive, signal: runtime.lifetime.signal ?? request.signal });
-	} else await recordScapeArchiveManifest(runtime, { ...report, archive: null, signal: request.signal });
+	const { byteLength, manifest } = publication.exported;
+	if (byteLength !== undefined) await publishSavedScapeChecksumReadback(runtime, {
+		assertReadyToCommit: request.assertReadyToCommit, committed: { byteLength, manifest }, desktopReadback,
+		fileName: savedScapeFileName(publication.saved, request.fileName), projectId: request.project.id,
+		projectTitle: String(request.project?.title ?? '') || null, saved: publication.saved, signal: request.signal,
+	});
 	return publication;
-}
-
-function directReadback({ saved, exported }: NativeScapePublication, fileService: NativeProjectFileService,
-	desktopReadback: unknown): ScapeArchiveFileReadback | null {
-	if (exported.byteLength === undefined) return null;
-	const committed = { byteLength: exported.byteLength, manifest: exported.manifest };
-	if (saved.method === 'desktop' && desktopReadback !== undefined) {
-		const withDescriptor = fileService.withScapeReadDescriptor?.bind(fileService);
-		if (!withDescriptor) return null;
-		return {
-			committed,
-			async withFile(signal, consume) {
-				if (desktopReadback === null) throw new Error('The saved project is no longer available for checksum verification.');
-				return withDescriptor(desktopReadback, { signal }, consume);
-			},
-			async release() {
-				if (desktopReadback && typeof desktopReadback === 'object' && 'id' in desktopReadback && typeof desktopReadback.id === 'string') {
-					await fileService.releaseRead?.(desktopReadback.id);
-				}
-			},
-		};
-	}
-	const handle = saved.fileHandle as Readonly<{ getFile?: () => PromiseLike<File> }> | null | undefined;
-	const read = handle?.getFile;
-	if (saved.method !== 'file-system-access' || typeof read !== 'function') return null;
-	return {
-		committed,
-		async withFile(signal, consume) { return consume(await awaitScapeReadOperation(() => read.call(handle), signal)); },
-	};
 }
 
 function savedScapeFileName(saved: NativeSavedFile, fallback: string): string {

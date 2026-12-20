@@ -159,7 +159,7 @@ export class OriginalFileOverwriteStore {
 				if (!this.#hasOriginalCapacity(owner)) return false;
 				const committed = identity(details);
 				this.#entries.set(id, { id, name, path, owner, identity: committed, directory });
-				if (!copySourceId) return committed;
+				return committed;
 			},
 		});
 		return Object.freeze({ ...target, originalFile: Object.freeze({ id, name }) });

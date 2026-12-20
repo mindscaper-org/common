@@ -342,11 +342,12 @@ test('stream archive copy writes exact retained bytes and commits after ownershi
 		assertReadyToCommit() { events.push('ownership'); },
 		fileName: 'future.scape', prepared, signal: new AbortController().signal,
 	});
-	assert.deepEqual(events, ['open:5', 'copied', 'sealed', 'ownership', 'commit']);
+	assert.deepEqual(events, ['open:5', 'copied', 'sealed', 'ownership', 'commit', 'ownership']);
 	assert.deepEqual(result.copied, { byteLength: 5, schemaVersion: 16 });
 	assert.deepEqual(result.saved, { method: 'direct', size: 5 });
 	assert.equal(currentScapeArchiveManifest(state, project.id)?.manifest, null);
 	assert.equal(currentScapeArchiveManifest(state, project.id)?.fileName, 'future.scape');
+	assert.equal(currentScapeArchiveManifest(state, project.id)?.unavailableLocalization?.key, 'ui.projectMedia.archiveStreamed');
 });
 
 test('stream archive copy aborts once when a staged write is refused', async () => {
