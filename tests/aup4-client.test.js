@@ -373,6 +373,18 @@ test('AUP4 snapshot cancellation interrupts a pending async source producer', as
 	}
 });
 
+test('Audacity worker replies preserve cancellation codes and name only cancellation as AbortError', async () => {
+	const worker = new FakeWorker(), client = createAup4Client({ worker });
+	try {
+		for (const [code, name] of [['ABORTED', 'AbortError'], ['CORRUPT_DATABASE', 'Aup4WorkerError']]) {
+			const request = client.openFile('project-1', new File([], 'Project.aup4'));
+			const { id } = worker.messages.at(-1);
+			worker.emit({ id, error: { name: 'Aup4WorkerError', code, message: 'Worker result' } });
+			await assert.rejects(request, { code, name, message: 'Worker result' });
+		}
+	} finally { client.dispose(); }
+});
+
 test('AUP4 snapshot cancellation discards the write while a clip fade render is pending', async () => {
 	const worker = new FakeWorker(), client = createAup4Client({ worker });
 	const controller = new AbortController();

@@ -9,7 +9,7 @@ import { sanitizeSuggestedFileName } from './portable-save-file-name.ts';
 export class Aup4ClientError extends Error {
 	constructor(message, code = 'AUP4_CLIENT_ERROR', options = {}) {
 		super(message, options);
-		this.name = options.name || 'Aup4ClientError';
+		this.name = code === 'ABORTED' ? 'AbortError' : options.name || 'Aup4ClientError';
 		this.code = code;
 		this.details = options.details || null;
 		annotateFormatFileFailure(this, 'audacity-database', code);
