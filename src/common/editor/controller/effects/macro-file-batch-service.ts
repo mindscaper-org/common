@@ -36,6 +36,11 @@ export function macroFileBatchOutputName(inputName: string, format: MacroFileBat
 	return `${stem}-processed.${format === 'ogg-vorbis' ? 'ogg' : format}`;
 }
 
+/** An authored bypass is a valid batch pass; a missing program is still an error. */
+export function macroFileBatchIsDisabledPass(macro: MacroFileBatchDefinition): boolean {
+	return macro.kind === 'steps' && macro.effects.length > 0 && macro.effects.every(effect => effect?.enabled === false);
+}
+
 export function prepareMacroFileBatch(macro: MacroFileBatchDefinition, format: MacroFileBatchFormat,
 	listSavedMacros: () => readonly SavedMacroReference<Readonly<Record<string, unknown>>>[] = () => []) {
 	const effects = macro.kind === 'steps' ? expandAudacityMacroReferences(macro.effects, listSavedMacros) : [];
@@ -47,7 +52,7 @@ export function prepareMacroFileBatch(macro: MacroFileBatchDefinition, format: M
 	return {
 		formats,
 		outputCount: formats.length || 1,
-		macro: macro.kind === 'steps' ? { ...macro, effects } : macro,
+		macro: macro.kind === 'steps' && !macroFileBatchIsDisabledPass(macro) ? { ...macro, effects } : macro,
 		outputNames(inputName: string): string[] {
 			if (!formats.length) return [macroFileBatchOutputName(inputName, format)];
 			const title = inputName.replace(/\.[^.]+$/u, '');
