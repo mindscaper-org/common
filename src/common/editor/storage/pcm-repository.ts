@@ -50,6 +50,14 @@ export interface PcmRepositoryOptions {
 	readonly codecFactory?: (() => PcmCodec) | null;
 }
 
+/** A required encoding failed after the source PCM geometry was admitted. */
+export class RequiredWavPackEncodingError extends Error {
+	constructor(cause: unknown) {
+		super(cause instanceof Error ? cause.message : String(cause), { cause });
+		this.name = 'RequiredWavPackEncodingError';
+	}
+}
+
 /** Lossless PCM encoding and record validation boundary. */
 export class PcmRepository {
 	#codec: PcmCodec | null;
@@ -101,7 +109,8 @@ export class PcmRepository {
 		const rawResult = (): EncodedPcm => rawEncodedPcm(rawPayload, pcmCrc32);
 		if (this.#circuitOpen) {
 			if (allowRawOnFailure && !requireWavPack) return rawResult();
-			throw new Error('WavPack encoding is disabled for this session after a codec failure.');
+			const error = new Error('WavPack encoding is disabled for this session after a codec failure.');
+			throw requireWavPack ? new RequiredWavPackEncodingError(error) : error;
 		}
 		try {
 			const codecInput = rawPayload.slice(0);
@@ -164,7 +173,8 @@ export class PcmRepository {
 			if (cancellationReason !== undefined && Object.is(error, cancellationReason)) throw error;
 			if (isAbortError(error)) throw error;
 			this.#circuitOpen = true;
-			if (allowRawOnFailure && !requireWavPack) return rawResult();
+			if (requireWavPack) throw new RequiredWavPackEncodingError(error);
+			if (allowRawOnFailure) return rawResult();
 			throw error;
 		}
 	}

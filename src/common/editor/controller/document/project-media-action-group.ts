@@ -85,13 +85,14 @@ export function createProjectMediaActionGroup(runtime: ProjectMediaActionRuntime
 			runtime.state.deliveryReport = result.run.report;
 			runtime.publishDocumentSnapshot?.();
 			if (result.run.complete) {
-				const assertCurrent = projectFence(runtime, request.project);
+				const assertCurrent = request.assertCurrent;
 				const commands = await prepareExternalMediaConsolidation(request.project, request.store, assertCurrent, options.signal);
 				let audio: Awaited<ReturnType<typeof prepareManagedAudioConsolidation>> | undefined;
 				let bound = false;
 				let failure: ConsolidationFailure | undefined;
 				try {
 					audio = await prepareManagedAudioConsolidation(request.project, request.store, assertCurrent, options.signal);
+					options.signal?.throwIfAborted();
 					assertCurrent();
 					if (commands.length || audio.commands.length) {
 						if (!runtime.commit) throw new Error('Consolidation requires an editable project.');
@@ -101,7 +102,7 @@ export function createProjectMediaActionGroup(runtime: ProjectMediaActionRuntime
 				} catch (error) {
 					failure = { error };
 					assertCurrent();
-					runtime.state.deliveryReport = reportConsolidatedPcm(result.run.report, [], error);
+					runtime.state.deliveryReport = reportConsolidatedPcm(result.run.report, [], { failure: error });
 					runtime.publishDocumentSnapshot?.();
 					if (runtime.setStatus) setLocalizedStatus(runtime.setStatus, copy, 'consolidatedMediaIncomplete',
 						undefined, 'warning', { fallback: 'Some media could not be consolidated.' });
@@ -110,9 +111,9 @@ export function createProjectMediaActionGroup(runtime: ProjectMediaActionRuntime
 					const unbound = audio;
 					if (!bound && unbound) await cleanupConsolidation(() => unbound.discard(), failure);
 				}
-				if (audio.commands.length) {
+				if (audio.commands.length || audio.retained.length) {
 					const ids = audio.commands.flatMap((command) => command.type === 'source/rewrite-media' ? [command.sourceId] : []);
-					result = { ...result, run: { ...result.run, report: reportConsolidatedPcm(result.run.report, ids) } };
+					result = { ...result, run: { ...result.run, report: reportConsolidatedPcm(result.run.report, ids, { retained: audio.retained }) } };
 					runtime.state.deliveryReport = result.run.report;
 					runtime.publishDocumentSnapshot?.();
 				}
@@ -242,11 +243,16 @@ function consolidateRequest(runtime: ProjectMediaActionRuntime, signal?: AbortSi
 	const project = runtime.getProject?.();
 	const projectId = String((project as Record<string, unknown> | null)?.id ?? '');
 	if (!project || !projectId || !runtime.store) return null;
+	const assertCurrent = projectFence(runtime, project);
+	const generation = runtime.captureProjectGeneration?.();
 	return {
 		projectId,
 		project,
 		store: runtime.store,
-		assertCurrent: projectFence(runtime, project),
+		assertCurrent() {
+			assertCurrent();
+			if (generation) runtime.assertProjectGeneration?.(generation);
+		},
 		...(signal ? { signal } : {}),
 	};
 }

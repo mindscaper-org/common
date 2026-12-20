@@ -3,6 +3,7 @@
 import type { AudioEditorCommand } from '../../../../commands/protocol.ts';
 import { createStableId } from '../../../../stable-id.js';
 import { sameStoredSourceIdentity, type StorageRecord } from '../../../../storage/media-records.ts';
+import { RequiredWavPackEncodingError } from '../../../../storage/pcm-repository.ts';
 import type { SourcePcmReadSession, SourceReadOptions } from '../../../../storage/source-read-repository.ts';
 import type { ConsolidateAudioCacheStore } from './consolidate-linked-audio-cache.ts';
 import { cleanupConsolidation, withConsolidationCleanup, type ConsolidationFailure } from './consolidation-cleanup.ts';
@@ -14,8 +15,13 @@ export interface ConsolidateManagedAudioStore extends ConsolidateAudioCacheStore
 	discardSourceIfCurrent?(source: StorageRecord): Promise<boolean>;
 }
 
+interface RetainedPcm {
+	readonly sourceId: string;
+	readonly reason: string;
+}
+
 export function reportConsolidatedPcm(
-	report: DeliveryReport, sourceIds: readonly string[], failure?: unknown,
+	report: DeliveryReport, sourceIds: readonly string[], options: Readonly<{ retained?: readonly RetainedPcm[]; failure?: unknown }> = {},
 ): DeliveryReport {
 	const draft = createDeliveryReport(report.subject);
 	for (const item of report.items) addDeliveryReportItem(draft, item);
@@ -23,6 +29,11 @@ export function reportConsolidatedPcm(
 		code: 'consolidate.pcm-wavpack', disposition: 'converted', scope: { kind: 'source', id },
 		message: 'The audio source was converted to verified lossless WavPack; its raw generation remains available to undo.',
 	});
+	for (const { sourceId, reason } of options.retained ?? []) addDeliveryReportItem(draft, {
+		code: 'consolidate.pcm-retained', disposition: 'preserved', severity: 'info', scope: { kind: 'source', id: sourceId },
+		data: { reason }, message: 'The original PCM was retained after WavPack encoding failed.',
+	});
+	const { failure } = options;
 	if (failure !== undefined) addDeliveryReportItem(draft, {
 		code: 'consolidate.pcm-conversion-failed', disposition: 'missing', severity: 'error',
 		data: { reason: failure instanceof Error ? failure.message : String(failure) },
@@ -35,7 +46,7 @@ export function reportConsolidatedPcm(
 export async function prepareManagedAudioConsolidation(
 	project: Readonly<Record<string, unknown>>, store: ConsolidateManagedAudioStore,
 	assertCurrent: () => void, signal?: AbortSignal,
-): Promise<{ readonly commands: AudioEditorCommand[]; discard(): Promise<void> }> {
+): Promise<{ readonly commands: AudioEditorCommand[]; readonly retained: readonly RetainedPcm[]; discard(): Promise<void> }> {
 	const published: StorageRecord[] = [];
 	const discard = async (): Promise<void> => {
 		const failures = await Promise.allSettled(published.map((source) => store.discardSourceIfCurrent?.(source)));
@@ -44,7 +55,8 @@ export async function prepareManagedAudioConsolidation(
 		if (errors.length) throw new AggregateError(errors, 'Consolidated audio cleanup failed.', { cause: errors[0] });
 	};
 	const commands: AudioEditorCommand[] = [];
-	if (!store.beginSourceWrite || !store.openSourceReadSession || !store.getSourceMetadata) return { commands, discard };
+	const retained: RetainedPcm[] = [];
+	if (!store.beginSourceWrite || !store.openSourceReadSession || !store.getSourceMetadata) return { commands, retained, discard };
 	const clipsBySource = new Map<unknown, { clipId: string; sourceStartFrame: number }[]>();
 	for (const clip of [...records(project.clips), ...records(record(project.projectBin)?.clips)]) {
 		const sourceId = clip.sourceId;
@@ -62,11 +74,13 @@ export async function prepareManagedAudioConsolidation(
 			ready(assertCurrent, signal);
 			if (!metadata || (metadata.storage !== 'copy-on-write' && metadata.rawChunkCount === 0)) continue;
 			const chunkCount = positiveInteger(metadata.chunkCount), frameCount = positiveInteger(metadata.frameCount ?? metadata.frameLength);
-			if (frameCount !== Number(source.frameCount) || Number(metadata.channelCount) !== Number(source.channelCount)
+			const channelCount = Number(source.channelCount);
+			if (frameCount !== Number(source.frameCount) || Number(metadata.channelCount) !== channelCount
 				|| Number(metadata.sampleRate) !== Number(source.sampleRate)) throw new Error('Consolidation source geometry changed.');
 			const input = await store.openSourceReadSession(key, { expectedSource: metadata, signal });
 			if (!input) throw new Error('Consolidation requires the exact stored audio generation.');
 			let failure: ConsolidationFailure | undefined;
+			let encodingRefusal: RequiredWavPackEncodingError | undefined;
 			try {
 				const replacementId = createStableId('consolidated-audio');
 				const writer = await store.beginSourceWrite(replacementId, {
@@ -79,31 +93,46 @@ export async function prepareManagedAudioConsolidation(
 					for (let index = 0; index < chunkCount; index += 1) {
 						const chunk = await input.chunk(index, { signal });
 						ready(assertCurrent, signal);
+						if (chunk.channels.length !== channelCount || chunk.channels.some(channel => channel.length !== chunk.frames)) {
+							throw new Error('Consolidation source geometry changed.');
+						}
 						copiedFrames += chunk.frames;
 						if (copiedFrames > frameCount) throw new Error('Consolidation audio exceeds its source frame count.');
-						await writer.write(chunk.channels, { signal });
+						// Check the remaining original packets before reusing a source whose encoding failed.
+						if (encodingRefusal) continue;
+						try { await writer.write(chunk.channels, { signal }); }
+						catch (error) {
+							if (!(error instanceof RequiredWavPackEncodingError)) throw error;
+							encodingRefusal = error;
+						}
 						ready(assertCurrent, signal);
 					}
 					if (copiedFrames !== frameCount) throw new Error('Consolidation audio is missing source frames.');
-					const replacement = storedSource(await writer.commit({}, { signal }));
-					if (!replacement) throw new Error('Consolidation did not publish source metadata.');
-					published.push(replacement);
-					ready(assertCurrent, signal);
-					if (replacement.rawChunkCount !== 0 || replacement.wavpackChunkCount !== chunkCount
-						|| Number(replacement.frameCount) !== frameCount) throw new Error('Consolidation requires WavPack for every PCM packet.');
-					await verifyCopy(store, input, replacement, chunkCount, assertCurrent, signal);
-					if (!sameStoredSourceIdentity(storedSource(await store.getSourceMetadata(key)), metadata)) {
-						throw new Error('Consolidation source generation changed before binding.');
+					if (!encodingRefusal) {
+						const replacement = storedSource(await writer.commit({}, { signal }));
+						if (!replacement) throw new Error('Consolidation did not publish source metadata.');
+						published.push(replacement);
+						ready(assertCurrent, signal);
+						if (replacement.rawChunkCount !== 0 || replacement.wavpackChunkCount !== chunkCount
+							|| Number(replacement.frameCount) !== frameCount) throw new Error('Consolidation requires WavPack for every PCM packet.');
+						await verifyCopy(store, input, replacement, chunkCount, assertCurrent, signal);
 					}
-					ready(assertCurrent, signal);
+				} catch (error) { await cleanupConsolidation(() => writer.abort(), { error }); throw error; }
+				if (encodingRefusal) await cleanupConsolidation(() => writer.abort(), { error: encodingRefusal });
+				if (!sameStoredSourceIdentity(storedSource(await store.getSourceMetadata(key)), metadata)) {
+					throw new Error('Consolidation source generation changed before binding.');
+				}
+				ready(assertCurrent, signal);
+				if (encodingRefusal) retained.push({ sourceId: String(source.id), reason: encodingRefusal.message });
+				else {
 					const clips = clipsBySource.get(source.id) ?? [];
 					commands.push({ type: 'source/rewrite-media', sourceId: String(source.id),
 						changes: { storageKey: replacementId }, clips });
-				} catch (error) { await cleanupConsolidation(() => writer.abort(), { error }); throw error; }
+				}
 			} catch (error) { failure = { error }; throw error; }
-			finally { await cleanupConsolidation(() => input.release(), failure); }
+			finally { await cleanupConsolidation(() => input.release(), failure ?? (encodingRefusal ? { error: encodingRefusal } : undefined)); }
 		}
-		return { commands, discard };
+		return { commands, retained, discard };
 	} catch (error) {
 		await cleanupConsolidation(discard, { error });
 		throw error;
