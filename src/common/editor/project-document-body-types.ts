@@ -31,7 +31,7 @@ export interface ProjectDocumentMixer {
 	readonly cues?: readonly Readonly<{ id: string; name: string; gain: number; mute: boolean; solo: boolean }>[];
 }
 
-interface ProjectDocumentLegacyBus {
+interface ProjectDocumentLegacyBus extends Readonly<Record<string, unknown>> {
 	readonly id: string;
 	readonly name: string;
 	readonly color: string;

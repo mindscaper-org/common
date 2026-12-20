@@ -35,9 +35,12 @@ async function openSoundcraft(context: TestContext) {
 		assertPcmSamplesEqual(audio.getChannelData(0), pcm);
 		const renderer = native.createEngine();
 		try {
-			renderer.loadProject(projectForRuntimeConsumers(project), new Map([[source.id, audio]]));
+			const runtime = projectForRuntimeConsumers(project);
+			const [resolvedClip] = runtime.clips;
+			assert.ok(resolvedClip?.kind === 'audio');
+			renderer.loadProject(runtime, new Map([[source.id, audio]]));
 			const rendered = await renderer.renderMix({
-				startFrame: clip.timelineStartFrame, endFrame: clip.timelineStartFrame + clip.durationFrames,
+				startFrame: resolvedClip.timelineStartFrame, endFrame: resolvedClip.timelineStartFrame + resolvedClip.durationFrames,
 			});
 			assert.ok(rendered instanceof AudioBuffer);
 			return { clip, samples: rendered.getChannelData(0).slice(), report: opened.report };

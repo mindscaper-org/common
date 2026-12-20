@@ -100,7 +100,7 @@ test('Audio Setup switches to a retained stereo input when a parallel width prob
 	probe.reject(new DOMException('The device is busy in another capture session.', 'NotReadableError'));
 	const [selected, refreshed] = await result;
 	assert.equal(refreshed?.status, 'fulfilled');
-	assert.equal(selected?.status, 'fulfilled', selected?.status === 'rejected' ? String(selected.reason) : undefined);
+	assert.equal(selected?.status, 'fulfilled', selected?.status === 'rejected' ? String(selected.reason) : 'Expected a device selection result.');
 	assert.equal(await chooseDevice, 'usb');
 	assert.equal(track.readyState, 'live');
 	assert.deepEqual(requestedWidths, [2, 32]);
