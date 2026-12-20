@@ -313,7 +313,7 @@ test('AUP4 conversion decodes int16, int24, float32, and silent sample blocks', 
 	);
 });
 
-test('AUP4 conversion preserves empty stereo track rate, collapsed state, and boundary tempo settings', async () => {
+test('AUP4 conversion preserves empty stereo and label tracks, collapsed state, and boundary tempo settings', async () => {
 	const audioTrack = createAudioTrack({
 		id: 'empty-stereo',
 		name: 'Empty stereo',
@@ -354,9 +354,13 @@ test('AUP4 conversion preserves empty stereo track rate, collapsed state, and bo
 		idFactory: (prefix) => `${prefix}-${++nextId}`,
 	});
 	assert.equal(decoded.project.tracks[0].collapsed, true);
-	assert.equal(decoded.project.tracks.length, 1);
+	assert.equal(decoded.project.tracks.length, 2);
+	assert.equal(decoded.project.tracks[1].type, 'label');
+	assert.equal(decoded.project.tracks[1].name, 'Collapsed labels');
+	assert.equal(decoded.project.tracks[1].collapsed, true);
+	assert.deepEqual(decoded.project.tracks[1].labels, []);
 	assert.equal(decoded.project.timelineAnnotations.length, 0);
-	assert.ok(decoded.compatibilityReport.items.some(({ code }) => code === 'AUDACITY_EMPTY_LABEL_TRACK_OMITTED'));
+	assert.ok(!decoded.compatibilityReport.items.some(({ code }) => code === 'AUDACITY_EMPTY_LABEL_TRACK_OMITTED'));
 	assert.deepEqual(decoded.project.tempo, {
 		bpm: 1_000,
 		timeSignature: { numerator: 33, denominator: 64 },
@@ -367,5 +371,9 @@ test('AUP4 conversion preserves empty stereo track rate, collapsed state, and bo
 	assert.equal(rewrittenWaveTracks.length, 2);
 	assert.deepEqual(rewrittenWaveTracks.map((node) => audacityXmlAttribute(node, 'rate')), [44_100, 44_100]);
 	assert.deepEqual(rewrittenWaveTracks.map((node) => audacityXmlAttribute(node, 'height')), [40, 40]);
-	assert.equal(audacityXmlChildren(rewritten, 'labeltrack').length, 0);
+	const rewrittenLabelTracks = audacityXmlChildren(rewritten, 'labeltrack');
+	assert.equal(rewrittenLabelTracks.length, 1);
+	assert.equal(audacityXmlAttribute(rewrittenLabelTracks[0], 'name'), 'Collapsed labels');
+	assert.equal(audacityXmlAttribute(rewrittenLabelTracks[0], 'height'), 40);
+	assert.equal(audacityXmlAttribute(rewrittenLabelTracks[0], 'numlabels'), 0);
 });
