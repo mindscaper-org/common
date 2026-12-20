@@ -117,18 +117,17 @@ export async function publishNativeScape(
 	runtime: Pick<
 		NativeProjectServiceRuntime,
 		'exportScapeProject' | 'fileService' | 'publishDocumentSnapshot' | 'scapeMimeType' | 'state' | 'store' | 'confirmFileSizeWarning'
+		| 'prepareScapeAssociation'
 	>,
 	request: Readonly<{
 		assertReadyToCommit(): void;
+		associate?: boolean;
 		fileName: string;
 		prepared: Exclude<NativePreparedSave, { readonly mode: 'cancelled' }>;
 		project: NativeProjectDocument;
 		signal: AbortSignal;
 	}>,
-): Promise<Readonly<{
-	exported: ScapeExportResult;
-	saved: NativeSavedFile;
-}>> {
+): Promise<NativeScapePublication> {
 	const prepared = request.prepared;
 	if (prepared.mode === 'stream') {
 		return publishDirectScape(runtime, { ...request, prepared });
@@ -140,6 +139,7 @@ export async function publishNativeScape(
 	if (!(exported.blob instanceof Blob)) {
 		throw new TypeError('The fallback Scape export did not produce a Blob.');
 	}
+	const confirmAssociation = await prepareScapePublication(runtime, request);
 	request.assertReadyToCommit();
 	const saved = await runtime.fileService.saveFile({
 		purpose: 'project',
@@ -156,7 +156,22 @@ export async function publishNativeScape(
 		archive: exported.blob, fileName: savedScapeFileName(saved, request.fileName),
 		projectTitle: String(request.project?.title ?? '') || null, signal: request.signal,
 	});
-	return { exported, saved };
+	return { exported, saved, confirmAssociation };
+}
+
+type NativeScapePublication = Readonly<{
+	exported: ScapeExportResult;
+	saved: NativeSavedFile;
+	confirmAssociation?: () => Promise<boolean>;
+}>;
+
+function prepareScapePublication(
+	runtime: Pick<NativeProjectServiceRuntime, 'prepareScapeAssociation'>,
+	request: Readonly<{ associate?: boolean; project: NativeProjectDocument; assertReadyToCommit(): void }>,
+): ReturnType<NonNullable<NativeProjectServiceRuntime['prepareScapeAssociation']>> {
+	if (!request.associate || !runtime.prepareScapeAssociation) return undefined;
+	request.assertReadyToCommit();
+	return runtime.prepareScapeAssociation(request.project.id);
 }
 
 export interface NativeRetainedScapeArchive {
@@ -295,19 +310,17 @@ export async function publishNativeScapeArchiveCopy(
 
 async function publishDirectScape(
 	runtime: Pick<NativeProjectServiceRuntime,
-	'exportScapeProject' | 'fileService' | 'publishDocumentSnapshot' | 'state' | 'store' | 'confirmFileSizeWarning'>,
+	'exportScapeProject' | 'fileService' | 'publishDocumentSnapshot' | 'state' | 'store' | 'confirmFileSizeWarning' | 'prepareScapeAssociation'>,
 	request: Readonly<{
 		assertReadyToCommit(): void;
+		associate?: boolean;
 		fileName: string;
 		prepared: Extract<NativePreparedSave, { readonly mode: 'stream' }>;
 		project: NativeProjectDocument;
 		signal: AbortSignal;
 	}>,
-): Promise<Readonly<{
-	exported: ScapeExportResult;
-	saved: NativeSavedFile;
-}>> {
-	let publication: Readonly<{ exported: ScapeExportResult; saved: NativeSavedFile }> | null = null;
+): Promise<NativeScapePublication> {
+	let publication: NativeScapePublication;
 	try {
 		const exported = await runtime.exportScapeProject(request.project, runtime.store, {
 			externalMedia: runtime.fileService?.isDesktop === true,
@@ -319,9 +332,10 @@ async function publishDirectScape(
 			|| exported.byteLength !== request.prepared.bytesWritten()) {
 			throw new Error('The staged Scape output does not match the archive writer byte count.');
 		}
+		const confirmAssociation = await prepareScapePublication(runtime, request);
 		request.assertReadyToCommit();
 		const saved = await request.prepared.commit();
-		publication = { exported, saved };
+		publication = { exported, saved, confirmAssociation };
 	} catch (error) {
 		return abortNativeScapeSave(request.prepared, error);
 	}

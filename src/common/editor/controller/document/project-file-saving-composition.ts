@@ -4,7 +4,9 @@ import { desktopOriginalFileFor, retainDesktopOriginalFile, releaseDesktopOrigin
 import { browserProjectHandle, type ProjectFileTarget } from '../../file-save-stream.ts';
 import { normalizeSavingPreferences, normalizeTemporaryDataPreferences, type SavingPreferences, type TemporaryDataPreferences } from '../../saving-preferences.ts';
 import { createProjectFileSaving, releaseProjectFileWriteLease, type ProjectFileWriteLease } from './internal/project-file-saving.ts';
-import type { NativeProjectDocument, NativeSavedFile } from './native-project-types.ts';
+import { beginProjectFileAssociation, pendingProjectFileAssociation, publishProjectFileSaveStatus, type ConfirmProjectFileAssociation,
+	type ProjectFileAssociationSettings } from './internal/project-file-association-save.ts';
+import type { NativeProjectDocument, NativeProjectServiceRuntime, NativeSavedFile } from './native-project-types.ts';
 import { sameProjectSnapshot } from '../../storage/project-snapshot-equality.ts';
 import { formatPresentationMessage } from '../../../i18n/presentation-message.ts';
 
@@ -22,6 +24,8 @@ export interface ProjectFileSavingRuntime {
 	subscribe(listener: () => void): () => void;
 	readonly signal: AbortSignal;
 	handleError(error: unknown): void;
+	recordAssociationFailure?(error: unknown): void;
+	readonly associationSettings?: ProjectFileAssociationSettings;
 	prune?(): Promise<unknown>;
 }
 export interface ProjectFileSavingPort {
@@ -38,11 +42,13 @@ export function bindProjectFileSaving(d: Readonly<{
 	runtime?: ProjectFileSavingRuntime;
 	fileService: ProjectFileSavingPort;
 	copy: object;
+	setStatus?: NativeProjectServiceRuntime['setStatus'];
 	getProject(): NativeProjectDocument | null;
 	flush(): PromiseLike<unknown> | unknown;
 	write(project: NativeProjectDocument, target: unknown, assertWritable: () => void): Promise<NativeSavedFile>;
 }>) {
 	const runtime = d.runtime;
+	const associationSettings = d.fileService.isDesktop ? runtime?.associationSettings : undefined;
 	const service = createProjectFileSaving({
 		desktop: d.fileService.isDesktop, getProject: d.getProject,
 		getOpenProjectIds: runtime?.getOpenProjectIds ?? (() => { const project = d.getProject(); return project ? [project.id] : []; }),
@@ -69,6 +75,15 @@ export function bindProjectFileSaving(d: Readonly<{
 			return result === 'save' || result === 'discard' ? result : 'cancel';
 		},
 		restore: async id => {
+			if (associationSettings) {
+				try {
+					const confirmAssociation = await pendingProjectFileAssociation(associationSettings, id);
+					if (confirmAssociation) return { baseline: null, originalFile: null, confirmAssociation };
+				} catch (error) {
+					runtime?.recordAssociationFailure?.(error);
+					return null;
+				}
+			}
 			const value = await d.fileService.restoreProjectFile?.(id) as (ProjectFileTarget & { baseline?: string }) | null;
 			if (!value || typeof value.baseline !== 'string') return null;
 			if (value.originalFile) retainDesktopOriginalFile(value.originalFile);
@@ -76,7 +91,9 @@ export function bindProjectFileSaving(d: Readonly<{
 		},
 		remember: async (id, target, baseline) => {
 			await d.fileService.rememberProjectFile?.({ projectId: id, originalId: target.originalFile?.id ?? null, baseline });
-		}, release: async original => { await releaseDesktopOriginalFile(original); await d.fileService.releaseOriginalFile?.(original.id); }, handleError: error => runtime?.handleError(error),
+		}, release: async original => { await releaseDesktopOriginalFile(original); await d.fileService.releaseOriginalFile?.(original.id); },
+		handleError: error => runtime?.handleError(error), recordAssociationFailure: runtime?.recordAssociationFailure,
+		publishAssociationWarning: () => { if (d.setStatus) publishProjectFileSaveStatus({ copy: d.copy, setStatus: d.setStatus }, true); },
 	});
 	let retentionRequest: Readonly<{ key: string }> | null = null, maintenance: Promise<unknown> = Promise.resolve();
 	const unsubscribe = runtime?.subscribe(() => {
@@ -101,7 +118,9 @@ export function bindProjectFileSaving(d: Readonly<{
 			if (originalFile) retainDesktopOriginalFile(originalFile);
 			await service.opened(project, { ...(originalFile ? { originalFile } : {}), ...(fileHandle ? { fileHandle } : {}) });
 		},
-		saved: (project: NativeProjectDocument, result: NativeSavedFile) => service.saved(project, result as ProjectFileTarget),
+		prepareAssociation: (id: string) => associationSettings ? beginProjectFileAssociation(associationSettings, id) : undefined,
+		saved: (project: NativeProjectDocument, result: NativeSavedFile, confirmAssociation?: ConfirmProjectFileAssociation) =>
+			service.saved(project, result as ProjectFileTarget, undefined, { confirmAssociation }),
 	});
 }
 
@@ -155,7 +174,7 @@ export function createControllerFileSavingRuntime<Project extends NativeProjectD
 		getSnapshot(): Readonly<{ tabs: readonly Readonly<{ projectId: string; readOnly?: boolean }>[] }>;
 		getProject(id: string): Project;
 	}>;
-	store: TemporaryProjectStore;
+	store: TemporaryProjectStore & Readonly<{ settingsRepository?: ProjectFileAssociationSettings }>;
 	ready?(): boolean;
 	preferences(): Readonly<{ saving: SavingPreferences; temporaryData: TemporaryDataPreferences }>;
 	switchProject(project: Project): PromiseLike<unknown> | unknown;
@@ -166,6 +185,7 @@ export function createControllerFileSavingRuntime<Project extends NativeProjectD
 	subscribe: ProjectFileSavingRuntime['subscribe'];
 	signal: AbortSignal;
 	handleError: ProjectFileSavingRuntime['handleError'];
+	recordAssociationFailure?: ProjectFileSavingRuntime['recordAssociationFailure'];
 }>): ProjectFileSavingRuntime {
 	type Snapshot = ReturnType<typeof d.session.getSnapshot>;
 	type Tab = Snapshot['tabs'][number];
@@ -203,6 +223,7 @@ export function createControllerFileSavingRuntime<Project extends NativeProjectD
 	const getOpenProjectIds = () => d.session.getSnapshot().tabs.map(tab => tab.projectId);
 	const isOpen = (id: string): boolean => Boolean(findTab(d.session.getSnapshot(), id));
 	return {
+		associationSettings: d.store.settingsRepository, recordAssociationFailure: d.recordAssociationFailure,
 		getProjects, getOpenProjectIds, getWritableProject, isProjectWritable, isReady: d.ready, getPreferences: () => d.preferences().saving, getRetentionKey: () => JSON.stringify(d.preferences().temporaryData), subscribe: d.subscribe, signal: d.signal, handleError: d.handleError,
 		acquireInactiveWrite: async id => {
 			const lock = await d.acquire(id);

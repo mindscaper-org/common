@@ -34,7 +34,8 @@ export function createNativeProjectComposition(dependencies: NativeProjectCompos
 	const service = createNativeProjectService({
 		...dependencies,
 		onScapeOpened: (project, input) => saving.opened(project, input),
-		onScapeSaved: (project, result) => saving.saved(project, result),
+		prepareScapeAssociation: (id) => saving.prepareAssociation(id),
+		onScapeSaved: (project, result, confirmAssociation) => saving.saved(project, result, confirmAssociation),
 		releaseScapeCopyTarget: result => saving.service.releaseCopyTarget(result),
 		copyFutureScapeArchive: dependencies.copyFutureScapeArchive ?? ((input, write, options) => (
 			deferredArchiveRuntime.copyFutureScapeArchive(input, write, {
@@ -53,7 +54,7 @@ export function createNativeProjectComposition(dependencies: NativeProjectCompos
 		applicationVersion: applicationVersion(),
 	});
 	const saving = bindProjectFileSaving({
-		runtime: dependencies.fileSaving, fileService: dependencies.fileService, copy: dependencies.copy,
+		runtime: dependencies.fileSaving, fileService: dependencies.fileService, copy: dependencies.copy, setStatus: dependencies.setStatus,
 		getProject: dependencies.getProject, flush: () => dependencies.flushProject({ prepareCurrentSnapshot: true, preparationPurpose: 'scape-save' }),
 		write: async (project, target, assertWritable) => {
 			const runtime = { ...dependencies, ensureProjectFileName: withProjectFileExtension, scapeMimeType: SCAPE_MIME_TYPE };

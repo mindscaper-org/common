@@ -382,7 +382,8 @@ export interface NativeAudioBuffer {
 
 export interface NativeProjectServiceRuntime {
 	readonly onScapeOpened?: (project: NativeProjectDocument, input: object) => NativeAwaitable<void>;
-	readonly onScapeSaved?: (project: NativeProjectDocument, result: NativeSavedFile) => NativeAwaitable<void>;
+	readonly prepareScapeAssociation?: (projectId: string) => NativeAwaitable<(() => Promise<boolean>) | undefined>;
+	readonly onScapeSaved?: (project: NativeProjectDocument, result: NativeSavedFile, confirmAssociation?: () => Promise<boolean>) => NativeAwaitable<void | boolean>;
 	readonly releaseScapeCopyTarget?: (result: NativeSavedFile) => NativeAwaitable<void>;
 	readonly projectForRuntimeConsumers?: InterchangeProductProjection;
 	readonly confirmFileSizeWarning?: FileSizeWarningConfirmation;

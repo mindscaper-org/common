@@ -39,6 +39,7 @@ import { confirmFileSizeWarning } from '../shared/file-size-warning.ts';
 import { withAudacityWorkerSizeAdmission } from './internal/native-project/audacity-worker-size-admission.ts';
 import { openAudacityWithRecovery } from './internal/native-project/audacity-recovery-open.ts';
 import { publishProjectReadOnlyStatus } from './project-read-only-status.ts';
+import { publishProjectFileSaveStatus } from './internal/project-file-association-save.ts';
 import type {
 	Aup4DecodedSource,
 	Aup4Environment,
@@ -288,15 +289,14 @@ export function createNativeProjectService(runtime: NativeProjectServiceRuntime)
 			assertOwnership(operation.task, operation.projectToken);
 			const snapshot = requireOwnedProject(projectAtStart.id);
 			const finalState = options.saveCopy && runtime.state.readOnly && runtime.state.saveState === 'dirty' ? 'dirty' : 'saved';
-			beginSave(operation.task, operation.projectToken);
+			beginSave(operation.task, operation.projectToken, snapshot);
 			unpublished = null;
-			const { exported, saved } = await publishNativeScape(runtime, {
+			const { exported, saved, confirmAssociation } = await publishNativeScape(runtime, {
 				assertReadyToCommit: () => assertOwnership(operation.task, operation.projectToken),
-				fileName, prepared, project: snapshot, signal: operation.task.signal,
+				fileName, prepared, project: snapshot, signal: operation.task.signal, associate: !options.saveCopy,
 			});
-			if (options.saveCopy) await runtime.releaseScapeCopyTarget?.(saved);
-			else await runtime.onScapeSaved?.(snapshot, saved);
-			announceScapeSave(operation, finalState);
+			const associated = options.saveCopy ? await runtime.releaseScapeCopyTarget?.(saved) : await runtime.onScapeSaved?.(snapshot, saved, confirmAssociation);
+			announceScapeSave(operation, finalState, associated === false);
 			return { ...saved, manifest: exported.manifest };
 		} catch (error) {
 			failSave(operation.task, operation.projectToken);
@@ -307,9 +307,9 @@ export function createNativeProjectService(runtime: NativeProjectServiceRuntime)
 		}
 	}
 
-	function announceScapeSave(operation: ProjectTask, state: 'saved' | 'dirty'): void {
+	function announceScapeSave(operation: ProjectTask, state: 'saved' | 'dirty', associationFailed = false): void {
 		if (!finishSave(operation.task, operation.projectToken, state)) return;
-		setLocalizedStatus(runtime.setStatus, runtime.copy, 'projectSaved', undefined, 'success');
+		publishProjectFileSaveStatus(runtime, associationFailed);
 		runtime.publishDocumentSnapshot();
 	}
 

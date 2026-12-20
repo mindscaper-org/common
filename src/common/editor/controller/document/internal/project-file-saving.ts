@@ -2,6 +2,7 @@
 
 import type { SavingPreferences } from '../../../saving-preferences.ts';
 import type { ProjectFileReference, ProjectFileTarget } from '../../../file-save-stream.ts';
+import type { ConfirmProjectFileAssociation } from './project-file-association-save.ts';
 
 type Awaitable<T> = PromiseLike<T> | T;
 export type SaveDecision = 'save' | 'discard' | 'cancel';
@@ -11,7 +12,7 @@ export interface ProjectFileWriteLease {
 	readonly finished?: PromiseLike<unknown> | null;
 	release(): Awaitable<unknown>;
 }
-interface Entry extends ProjectFileTarget { baseline: Promise<string> | null }
+interface Entry extends ProjectFileTarget { baseline: Promise<string> | null; confirmAssociation?: ConfirmProjectFileAssociation }
 interface Dependencies<Project extends FileSavingProject> {
 	readonly desktop: boolean;
 	readonly getProject: () => Project | null;
@@ -27,12 +28,14 @@ interface Dependencies<Project extends FileSavingProject> {
 	readonly releaseSaveTarget?: (target: unknown) => Awaitable<unknown>;
 	readonly ask: (project: Project) => Promise<SaveDecision>;
 	readonly discard: (id: string) => Awaitable<unknown>;
-	readonly restore?: (id: string) => Promise<(ProjectFileTarget & { baseline: string }) | null>;
+	readonly restore?: (id: string) => Promise<(ProjectFileTarget & { baseline: string | null; confirmAssociation?: ConfirmProjectFileAssociation }) | null>;
 	readonly remember?: (id: string, target: ProjectFileTarget, baseline: string) => Awaitable<unknown>;
 	readonly release?: (reference: ProjectFileReference) => Awaitable<unknown>;
 	readonly acquireInactiveWrite?: (id: string) => Awaitable<ProjectFileWriteLease | null>;
 	readonly canSave?: () => boolean;
 	readonly handleError: (error: unknown) => void;
+	readonly recordAssociationFailure?: (error: unknown) => void;
+	readonly publishAssociationWarning?: () => void;
 	readonly schedule?: (callback: () => void, milliseconds: number) => number;
 	readonly clear?: (timer: number) => void;
 }
@@ -64,7 +67,7 @@ export function createProjectFileSaving<Project extends FileSavingProject>(d: De
 					if (restored) await releaseCopyTarget(restored);
 					return;
 				}
-				entries.set(project.id, restored ? { ...restored, baseline: Promise.resolve(restored.baseline) }
+				entries.set(project.id, restored ? { ...restored, baseline: restored.baseline === null ? null : Promise.resolve(restored.baseline) }
 					: { baseline: initialEmptyProject(project) ? fingerprint(project) : null });
 			})();
 			loading.set(project.id, operation);
@@ -77,18 +80,35 @@ export function createProjectFileSaving<Project extends FileSavingProject>(d: De
 		await remember(project.id);
 		if (previous?.originalFile && previous.originalFile.id !== target.originalFile?.id) await d.release?.(previous.originalFile);
 	}
-	async function saved(project: Project, target: ProjectFileTarget, baseline = fingerprint(project)): Promise<void> {
+	async function saved(project: Project, target: ProjectFileTarget, baseline = fingerprint(project), saveAs?: { confirmAssociation?: ConfirmProjectFileAssociation }): Promise<boolean> {
 		const previous = entries.get(project.id);
-		const entry = { ...previous, ...target, baseline };
+		const entry: Entry = { ...previous, ...target, baseline, confirmAssociation: saveAs?.confirmAssociation ?? previous?.confirmAssociation };
 		entries.set(project.id, entry);
-		await remember(project.id);
+		const canRecoverAssociation = saveAs !== undefined || entry.confirmAssociation !== undefined;
+		let remembered = false;
+		try { remembered = await remember(project.id, canRecoverAssociation); }
+		catch (error) {
+			if (!canRecoverAssociation) throw error;
+			d.recordAssociationFailure?.(error);
+		}
 		if (previous?.originalFile && previous.originalFile.id !== entry.originalFile?.id) await d.release?.(previous.originalFile);
+		return remembered;
 	}
-	async function remember(id: string): Promise<void> {
+	async function remember(id: string, retry = false): Promise<boolean> {
 		const entry = entries.get(id);
-		if (!entry?.baseline) return;
+		if (!entry?.baseline) return false;
 		const baseline = await entry.baseline;
-		if (!disposed && entries.get(id) === entry) await d.remember?.(id, entry, baseline);
+		const ownsEntry = () => !disposed && entries.get(id) === entry;
+		if (!ownsEntry()) return false;
+		try { await d.remember?.(id, entry, baseline); }
+		catch (error) {
+			if (!retry || !ownsEntry()) throw error;
+			await d.remember?.(id, entry, baseline);
+		}
+		if (!ownsEntry()) return false;
+		await entry.confirmAssociation?.();
+		delete entry.confirmAssociation;
+		return true;
 	}
 	async function hasChanges(project: Project): Promise<boolean> {
 		await load(project);
@@ -100,7 +120,7 @@ export function createProjectFileSaving<Project extends FileSavingProject>(d: De
 		if (!project || !d.desktop) return false;
 		await load(project);
 		const entry = entries.get(project.id);
-		return Boolean(entry?.originalFile && entry.baseline && await entry.baseline === await fingerprint(project)
+		return Boolean(entry?.originalFile && entry.baseline && !entry.confirmAssociation && await entry.baseline === await fingerprint(project)
 			&& entries.get(project.id) === entry && d.getProject() === project);
 	}
 	function enqueue<T>(operation: () => Promise<T>): Promise<T> {
@@ -153,7 +173,8 @@ export function createProjectFileSaving<Project extends FileSavingProject>(d: De
 			const result = await d.write(project, target ?? undefined, assertWritable);
 			if (result.cancelled === true) return false;
 			if (ownsDestination() && d.getOpenProjectIds().includes(project.id)) {
-				await saved(project, result as ProjectFileTarget, nextBaseline);
+				const remembered = await saved(project, result as ProjectFileTarget, nextBaseline);
+				if (!remembered && d.getProject() === project) d.publishAssociationWarning?.();
 			} else await releaseCopyTarget(result);
 			return true;
 		} catch (error) {

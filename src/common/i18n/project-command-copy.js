@@ -52,6 +52,7 @@ export const PROJECT_COMMAND_COPY_BY_LOCALE = Object.freeze({
 			v2Required: 'This feature requires Audio Editor V2.',
 			localProject: 'Local to this device',
 			projectSaved: 'All changes saved',
+			projectFileAssociationUnavailable: 'File saved. Its location could not be remembered for future saves.',
 			projectSaving: 'Saving project',
 			projectDirty: 'Unsaved changes',
 			projectsTitle: 'Local projects',
