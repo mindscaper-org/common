@@ -33,8 +33,7 @@ function ReportAnalysisDialog({ mode, requestId = 0, controller, snapshot, copy,
 	const operationRef = useRef(null);
 	const reportSaveRef = useRef(null);
 	const blocked = !snapshot.ready || !project?.clips?.length || snapshot.importing || snapshot.recording
-		|| snapshot.exporting || snapshot.analysisProcessing
-		|| (analysisMode !== 'spectrum' && project.clips.some(clip => snapshot.missingSourceIds?.includes(clip.sourceId)));
+		|| snapshot.exporting || snapshot.analysisProcessing;
 	const title = copy[MODES[analysisMode] || MODES.levels];
 	const perform = useCallback((operation, toPayload) => {
 		const operationId = Symbol('offline-analysis');
