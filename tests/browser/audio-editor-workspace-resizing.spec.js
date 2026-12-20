@@ -15,6 +15,34 @@ import { savedWorkspacePanels } from './helpers/workspace-preferences.js';
 test.describe('workspace panel resizing', () => {
 	registerAudioEditorHooks();
 
+	test('a workspace panel setting survives one aborted native settings transaction', async ({ page }) => {
+		let editor = await bootEditor(page, '/embed/en/');
+		const mixer = () => editor.locator('[data-workspace-panel="mixer"]');
+		if (await mixer().isVisible()) await chooseNestedCommandAction(page, editor, 'Window', ['Mixer']);
+		await chooseNestedCommandAction(page, editor, 'Window', ['Mixer']);
+		await expect(mixer()).toBeVisible();
+		await expect.poll(async () => (await savedWorkspacePanels(page))?.mixer.visible).toBe(true);
+		await page.evaluate(() => {
+			const put = IDBObjectStore.prototype.put;
+			globalThis.__observedMixerSettingWrites = 0;
+			IDBObjectStore.prototype.put = function (record, ...args) {
+				if (this.name === 'settings' && record?.key === 'soundscaper:audio-editor-preferences-v1'
+					&& record.value?.workspace?.panels?.mixer?.visible === false) {
+					globalThis.__observedMixerSettingWrites += 1;
+					if (globalThis.__observedMixerSettingWrites === 1) throw new DOMException('The first settings write was aborted.', 'AbortError');
+				}
+				return put.call(this, record, ...args);
+			};
+		});
+		await chooseNestedCommandAction(page, editor, 'Window', ['Mixer']);
+		await expect.poll(async () => (await savedWorkspacePanels(page))?.mixer.visible).toBe(false);
+		expect(await page.evaluate(() => globalThis.__observedMixerSettingWrites)).toBe(2);
+		await expect(page.locator('[data-editor-toast="workspace-error"], [data-editor-toast="workspace-status-error"]')).toHaveCount(0);
+		await page.reload();
+		editor = await waitForEditor(page);
+		await expect(mixer()).toHaveCount(0);
+	});
+
 	test('resizes docked panels, moves and resizes floating windows, and resizes editor dialogs', async ({ browserName, page }) => {
 		const editor = await bootEditor(page, '/embed/en/');
 

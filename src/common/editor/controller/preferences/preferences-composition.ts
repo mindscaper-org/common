@@ -14,6 +14,7 @@ import { applyLoadedPreferenceSession } from './internal/preference-session-defa
 import { setEngineIdleEffectProcessing } from '../../engine/idle-effect-host.ts';
 import type { EditorControllerLifetime } from '../shared/lifecycle.ts';
 import type { createSettingPersistence } from './setting-persistence.ts';
+import type { AudioEditorProjectStore } from '../../storage.js';
 
 type Preferences = ReturnType<typeof createAudioEditorPreferencesV1>;
 
@@ -25,6 +26,7 @@ export function createPreferencesComposition(d: {
 	readonly isDesktop?: boolean;
 	readonly loadManagedPreferences?: () => Promise<unknown>;
 	readonly engine?: object & { readonly context?: BaseAudioContext | null };
+	readonly settingsStore?: Pick<AudioEditorProjectStore, 'settingsRepository' | 'saveSetting'>;
 	readonly state: { preferences: Preferences; preferencesReadOnly: boolean; timelineView: string };
 	readonly lifetime: EditorControllerLifetime;
 	readonly copy: Readonly<{ preferencesNewerSchema: string; shortcutActionRequired: string; shortcutConflict: string }>;
@@ -34,10 +36,12 @@ export function createPreferencesComposition(d: {
 	readonly publish: () => void;
 	readonly setPcmOptimizationMode?: (mode: AudioEditorOptimizationMode) => void;
 }) {
+	const preferenceSettingKey = `${d.productId}:audio-editor-preferences-v1`;
+	const { settingsStore } = d;
 	d.setPcmOptimizationMode?.(d.state.preferences.performance.optimizeFor);
 	if (d.engine) setEngineIdleEffectProcessing(d.engine, d.state.preferences.advanced.suspendIdleEffectProcessing !== false, d.state.preferences.advanced.effectAutoIdleOverrides);
 	const service = createEditorPreferencesService<Preferences>({
-		productId: d.productId, preferenceSettingKey: `${d.productId}:audio-editor-preferences-v1`, defaultWorkspace: d.defaultWorkspace,
+		productId: d.productId, preferenceSettingKey, defaultWorkspace: d.defaultWorkspace,
 		get newerSchemaMessage() { return d.copy.preferencesNewerSchema; }, get shortcutActionRequired() { return d.copy.shortcutActionRequired; }, get shortcutConflict() { return d.copy.shortcutConflict; },
 		getPreferences: () => d.state.preferences,
 		setPreferences: (value) => {
@@ -49,6 +53,12 @@ export function createPreferencesComposition(d: {
 		setReadOnly: (value) => { d.state.preferencesReadOnly = value; },
 		loadSetting: d.loadSetting, persistSetting: (key, value) => d.persistSetting(key, value),
 		persistSettingRequired: (key, value) => d.persistSetting(key, value, { policy: 'required' }),
+		get persistPreferenceSnapshot() {
+			// An explicit store writer owns its own persistence contract.
+			const settings = settingsStore && !Object.hasOwn(settingsStore, 'saveSetting') ? settingsStore.settingsRepository : undefined;
+			return typeof settings?.putPreferenceSnapshot === 'function' ? (keys: readonly string[], preferences: Preferences) =>
+				d.persistSetting(preferenceSettingKey, preferences, { policy: 'required', write: () => settings.putPreferenceSnapshot(keys, preferences) }) : undefined;
+		},
 		publish: d.publish, loadPreferences: (saved) => {
 			const loaded = loadAudioEditorPreferencesV1(saved);
 			if (loaded.readOnly) return loaded;

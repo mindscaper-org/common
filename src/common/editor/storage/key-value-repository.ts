@@ -2,6 +2,7 @@
 import { decodeProjectIdKey } from '../project-validation-primitives.ts';
 import { readCursorPage, request, transact } from '../../media/indexeddb.ts';
 import { canonicalKeyValueComparison } from './key-value-canonical-comparison.ts';
+import { publishPreferenceSnapshot } from './preference-snapshot-write.ts';
 import type { StorageRepositoryPort } from './repository-port.ts';
 import { cloneStorageValue as clone } from './storage-clone.ts';
 
@@ -37,6 +38,14 @@ export class KeyValueRepository {
 			stores[this.#storeName].put(record);
 		});
 		return clone(value);
+	}
+
+	async putPreferenceSnapshot(keys: readonly string[], value: unknown): Promise<void> {
+		if (this.#storeName !== 'settings') throw new TypeError('Workspace preferences require the settings store.');
+		const records = keys.map(key => entryRecord(key, value));
+		const database = await this.#port.database();
+		if (database) await publishPreferenceSnapshot(database, records);
+		else for (const record of records) this.#port.memory.settings.set(record.key, record);
 	}
 
 	async putIfAbsent(key: string, value: unknown): Promise<boolean> {

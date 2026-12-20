@@ -55,6 +55,7 @@ export interface EditorPreferencesServiceDependencies<Preferences extends Editor
 	readonly loadSetting: (key: string, fallback: unknown) => Promise<unknown>;
 	readonly persistSetting: (key: string, value: unknown) => Promise<unknown>;
 	readonly persistSettingRequired?: (key: string, value: unknown) => Promise<unknown>;
+	readonly persistPreferenceSnapshot?: (keys: readonly string[], preferences: Preferences) => Promise<unknown>;
 	readonly publish: () => void;
 	readonly loadPreferences: (saved: unknown) => { readonly readOnly: boolean; readonly preferences: Preferences };
 	readonly createPreferences: (defaultWorkspace: string) => Preferences;
@@ -139,13 +140,20 @@ export function createEditorPreferencesService<Preferences extends EditorPrefere
 
 		async function persistPublishedPreferences(): Promise<Preferences> {
 			const write = dependencies.persistSettingRequired ?? dependencies.persistSetting;
+			const persistSnapshot = dependencies.persistPreferenceSnapshot;
 			let compatibilityPersisted = false;
 			try {
-				if (dependencies.productId === 'soundscaper') {
-					await write('audio-editor-preferences-v1', nextPreferences);
-					compatibilityPersisted = true;
+				if (persistSnapshot) {
+					const keys = dependencies.productId === 'soundscaper'
+						? ['audio-editor-preferences-v1', dependencies.preferenceSettingKey] : [dependencies.preferenceSettingKey];
+					await persistSnapshot(keys, nextPreferences);
+				} else {
+					if (dependencies.productId === 'soundscaper') {
+						await write('audio-editor-preferences-v1', nextPreferences);
+						compatibilityPersisted = true;
+					}
+					await write(dependencies.preferenceSettingKey, nextPreferences);
 				}
-				await write(dependencies.preferenceSettingKey, nextPreferences);
 				durablePreferences = nextPreferences;
 				return nextPreferences;
 			} catch (error) {
