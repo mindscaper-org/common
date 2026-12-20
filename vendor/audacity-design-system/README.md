@@ -643,6 +643,7 @@ are the places where the two keyboard models meet, so a future sync should re-ch
 80. `ClipPropertiesPanel` accepts host color, pitch and timing field slots so
     the native color palette, pitch units and sample/musical timecode formats
     replace the corresponding controls without duplicating the inspector.
+    The host can supply the source name to restore when a user clears the clip name.
     Its source visual has a separate accessible monitor button beside its trim
     grips. `Button` forwards native button attributes and `ContextMenu` accepts
     an accessible label, preserving menu semantics without DOM mutation in

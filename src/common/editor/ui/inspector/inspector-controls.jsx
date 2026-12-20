@@ -8,7 +8,7 @@ import { cancelDraftEditOnEscape, createDraftBlurCommitGuard, draftBlurShouldCom
 import { observeNativeDraftSelection } from './native-draft-selection.ts';
 import EditorControlLabel from '../EditorControlLabel.tsx';
 
-export function CommitField({ label, name, value, type = 'text', min = undefined, max = undefined, step = undefined, disabled, readOnly, multiline, multilineCommitOnEnter = false, hookName = 'clip-field', visuallyHiddenLabel = false, preserveEditedDraft = false, onCommit, onDraftChange = undefined }) {
+export function CommitField({ label, name, value, type = 'text', min = undefined, max = undefined, step = undefined, disabled, readOnly, multiline, multilineCommitOnEnter = false, hookName = 'clip-field', visuallyHiddenLabel = false, preserveEditedDraft = false, resetEmptyDraftOnCommit = false, onCommit, onDraftChange = undefined }) {
 	const [draft, setDraft] = useState(String(value ?? ''));
 	const [error, setError] = useState(false);
 	const editRevision = useRef(0);
@@ -35,7 +35,9 @@ export function CommitField({ label, name, value, type = 'text', min = undefined
 		editedDraft.current = false;
 		const revision = editRevision.current;
 		const resolve = (accepted) => {
-			if (editRevision.current === revision) setError(accepted === false);
+			if (editRevision.current !== revision) return;
+			setError(accepted === false);
+			if (resetEmptyDraftOnCommit && accepted !== false && !draft.trim()) setDraft(String(value ?? ''));
 		};
 		try {
 			const outcome = onCommit(name, draft);

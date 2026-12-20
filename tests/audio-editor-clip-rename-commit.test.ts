@@ -14,6 +14,7 @@ test('leaving the displayed placeholder untouched renames nothing', () => {
 	assert.equal(clipRenameTitle('Clip', 'Clip'), null);
 	assert.equal(clipRenameTitle('interview-take-3.wav', 'interview-take-3.wav'), null);
 	assert.equal(clipRenameTitle('  Clip  ', 'Clip'), null, 'surrounding space is not an edit');
+	assert.equal(clipRenameTitle(' Clip ', ' Clip '), null, 'a displayed title keeps its written spacing');
 });
 
 test('an edited name is committed', () => {
@@ -21,7 +22,10 @@ test('an edited name is committed', () => {
 	assert.equal(clipRenameTitle('  Opening line  ', 'Clip'), 'Opening line');
 });
 
-test('an emptied name is refused rather than committed', () => {
-	assert.throws(() => clipRenameTitle('', 'Clip'), /clip name is required/iu);
-	assert.throws(() => clipRenameTitle('   ', 'Clip'), /clip name is required/iu);
+test('clearing a clip name restores the exact source name when available', () => {
+	assert.equal(clipRenameTitle('', 'Custom name', 'take-3.wav'), 'take-3.wav');
+	assert.equal(clipRenameTitle('   ', 'Custom name', '  take-3.wav  '), '  take-3.wav  ');
+	assert.equal(clipRenameTitle('', 'take-3.wav', 'take-3.wav'), null);
+	assert.equal(clipRenameTitle('', 'Existing title'), null);
+	assert.equal(clipRenameTitle('   ', 'Existing title', '   '), null);
 });

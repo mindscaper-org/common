@@ -104,6 +104,8 @@ export interface ClipPropertiesPanelProps {
   onTrackChange?: (trackId: string) => void;
   /** The fade shape presets, with their curves */
   fadeShapes: ReadonlyArray<ClipPropertiesShapeOption>;
+  /** Source name to restore when the user clears the clip name. */
+  nameWhenEmpty?: string;
   onRename?: (name: string) => void;
   onColorChange?: (colorId: string) => void;
   /** New start, seconds of project time (the host clamps) */

@@ -30,4 +30,12 @@ test('spreadsheet name editing retains native composition until completed confir
 	await expect(clipByName(editor, toneA.name)).toBeVisible();
 	await editor.getByRole('button', { name: 'Redo', exact: true }).click();
 	await expect(clipByName(editor, '東京')).toBeVisible();
+	await cell.click();
+	await cell.press('F2');
+	await draft.fill('');
+	await draft.press('Enter');
+	await expect(clipByName(editor, toneA.name)).toBeVisible();
+	await expect(grid.getByRole('alert')).toHaveCount(0);
+	await editor.getByRole('button', { name: 'Undo', exact: true }).click();
+	await expect(clipByName(editor, '東京')).toBeVisible();
 });

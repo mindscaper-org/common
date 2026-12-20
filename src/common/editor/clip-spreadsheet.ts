@@ -296,8 +296,8 @@ function planClip(project: SpreadsheetProject, clip: SpreadsheetClip, source: Sp
 	set(transform, 'sourceId', source.id);
 	for (const [column, raw] of fields) {
 		if (column === 'name') {
-			const title = raw.trim();
-			if (!title) throw new RangeError('A clip name is required.');
+			const sourceName = source.name;
+			const title = raw.trim() || (typeof sourceName === 'string' && sourceName.trim() ? sourceName : clip.title);
 			set(update, 'title', title);
 		} else if (column === 'position') set(transform, 'timelineStartFrame', frames(raw, project.sampleRate, false));
 		else if (column === 'offset') sourceStartFrame = frames(raw, sourceRate, false);

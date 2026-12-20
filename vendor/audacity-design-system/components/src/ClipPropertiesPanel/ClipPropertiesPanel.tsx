@@ -37,6 +37,7 @@ function ClipPropertiesPanelBody({
   onTrackChange,
   fadeShapes,
   onRename,
+  nameWhenEmpty,
   onColorChange,
   onStartChange,
   onDurationChange,
@@ -66,7 +67,7 @@ function ClipPropertiesPanelBody({
   React.useEffect(() => { setName(null); }, [clip?.id, clip?.name]);
   const commitName = () => {
     if (nameDraftRef.current === null || !clip) return;
-    const next = nameDraftRef.current.trim();
+    const next = nameDraftRef.current.trim() || (nameWhenEmpty?.trim() ? nameWhenEmpty : undefined);
     setName(null);
     if (next && next !== clip.name) onRename?.(next);
   };

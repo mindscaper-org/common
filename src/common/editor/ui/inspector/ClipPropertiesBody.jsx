@@ -39,11 +39,13 @@ import EditorControlLabel from '../EditorControlLabel.tsx';
  * A clip with no title of its own displays its source name, and failing that a
  * generic label. The field commits on blur, so without this comparison merely
  * tabbing through an untitled clip's name would adopt whichever placeholder was
- * on screen as a real title.
+ * on screen as a real title. Clearing a name restores the source's name when
+ * one is available.
  */
-export function clipRenameTitle(rawValue, displayedName) {
-	const title = String(rawValue).trim();
-	if (!title) throw new TypeError('A clip name is required.');
+export function clipRenameTitle(rawValue, displayedName, sourceName = '') {
+	const draft = String(rawValue);
+	if (draft === displayedName) return null;
+	const title = draft.trim() || (typeof sourceName === 'string' && sourceName.trim() ? sourceName : displayedName);
 	return title === displayedName ? null : title;
 }
 
@@ -108,7 +110,7 @@ export default function ClipPropertiesBody({ controller, snapshot, copy, clipId 
 		if ((name === 'startFrame' && moveDisabled) || (name === 'durationFrame' && durationDisabled)) return false;
 		try {
 			if (name === 'name') {
-				const title = clipRenameTitle(rawValue, displayedName);
+				const title = clipRenameTitle(rawValue, displayedName, source?.name);
 				if (title !== null) controller.actions.clip.update(clip.id, { title });
 			} else if (name === 'startFrame') {
 				const timelineStartFrame = nonNegativeFrame(rawValue, copy);
@@ -181,7 +183,8 @@ export default function ClipPropertiesBody({ controller, snapshot, copy, clipId 
 			{!clip && <p className="audio-editor-panel-hint" data-no-clip>{copy.noClipSelected}</p>}
 			<div className="audio-editor-clip-properties" data-clip-fields aria-disabled={disabled}>
 				<ClipPropertiesDrawer name="media" label={copy.clipMediaSettings} initiallyOpen={focusField === 'name'}>
-					<CommitField label={copy.clipName} name="name" value={displayedName} multiline={/[\r\n]/u.test(displayedName)} multilineCommitOnEnter disabled={disabled} onCommit={commitField} />
+					<CommitField label={copy.clipName} name="name" value={displayedName} multiline={/[\r\n]/u.test(displayedName)}
+						multilineCommitOnEnter resetEmptyDraftOnCommit disabled={disabled} onCommit={commitField} />
 					<div className="audio-editor-clip-properties__time-grid">
 						<ClipTimeCodeField name="startFrame" label={copy.clipStart} value={clip?.timelineStartFrame ?? 0}
 							sampleRate={sampleRate} frameRate={frameRate} disabled={moveDisabled}

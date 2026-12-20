@@ -154,6 +154,7 @@ export default function ClipPropertiesPanel({ controller, snapshot, copy, focusR
 				}); } : undefined}
 				tracks={(project?.tracks ?? []).filter(track => track.type === 'audio' && !track.locked).map(track => ({ id: track.id, label: track.name }))}
 				fadeShapes={END_FADE_SHAPE_PRESETS.map(preset => ({ id: preset.id, shape: fadeShapeForGlyph(preset.shape), label: endFadeShapeLabel(preset.id, copy) }))}
+				nameWhenEmpty={source?.name}
 				onRename={enabled && clip ? name => update(() => ({ title: name })) : undefined}
 				onColorChange={enabled ? color => update(() => ({ color: color === 'track' ? 'auto' : color })) : undefined}
 				onTrackChange={enabled ? trackId => run(() => editor.actions.edit.commit({ type: 'batch', commands: presentation.clips.map(clip => ({ type: 'clip/move', clipId: clip.id, trackId, timelineStartFrame: clip.timelineStartFrame })) })) : undefined}

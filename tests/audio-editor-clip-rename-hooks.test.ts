@@ -28,5 +28,5 @@ test('timeline clip rename paths require a selected focused clip and preserve in
 	// as a real title; the displayed name falls back to the source's own name.
 	assert.match(properties, /const displayedName = clip\?\.title \|\| source\?\.name \|\| copy\.clip;/u);
 	assert.match(properties, /value=\{displayedName\}/u);
-	assert.match(properties, /clipRenameTitle\(rawValue, displayedName\)/u);
+	assert.match(properties, /clipRenameTitle\(rawValue, displayedName, source\?\.name\)/u);
 });

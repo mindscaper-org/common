@@ -137,7 +137,16 @@ test.describe('audio editor React/design-system workflows', () => {
 		await nameField.fill('Properties rename');
 		await nameField.press('Tab');
 		await expect(clip).toContainText('Properties rename');
+		await nameField.press('ControlOrMeta+a');
+		await nameField.press('Backspace');
+		await expect(nameField).toHaveValue('');
+		await nameField.press('Enter');
+		await expect(nameField).toHaveValue(toneA.name);
+		await expect(clip).toContainText(toneA.name);
+		await expect(dialog.getByRole('alert')).toHaveCount(0);
 		await closeClipProperties(dialog);
+		await editor.getByRole('button', { name: 'Undo', exact: true }).click();
+		await expect(clip).toContainText('Properties rename');
 		await editor.getByRole('button', { name: 'Undo', exact: true }).click();
 		await expect(clip).toContainText('F2 rename');
 		expect(errors).toEqual([]);
