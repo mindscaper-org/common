@@ -22,6 +22,7 @@ import {
 	ENGINE_ENSURE_MASTER_LOUDNESS_METER,
 	ENGINE_HANDLE_SCHEDULING_ERROR,
 	ENGINE_HALT_GRAPH,
+	ENGINE_SCHEDULE_PREPARED_SPEED_PLAYBACK,
 	ENGINE_SET_STATE,
 	ENGINE_START_TICKER,
 } from './runtime-symbols.ts';
@@ -34,6 +35,33 @@ import type {
 // seek that arrives mid-preparation cannot schedule the position it replaced.
 const exactWarpScheduleGenerations = new WeakMap<EngineRuntimeHost, number>();
 
+export async function playExactWarpAt(engine: EngineRuntimeHost, context: AudioContext, options: Readonly<{
+	fromFrame: number;
+	contextTime: number;
+	playbackRate: number;
+	minimumStartLeadSeconds: number;
+	onBeforeStart?: ClockedPlaybackStartHook;
+	assertCurrent: () => void;
+	signal?: AbortSignal | null;
+}>): Promise<number> {
+	const looping = isPlaybackLoopEnabled(engine);
+	let frame = clampFrame(options.fromFrame, 0, looping ? engine.playbackDurationFrames : engine.durationFrames);
+	if (looping && (frame < engine.loop.startFrame || frame >= engine.loop.endFrame)) frame = engine.loop.startFrame;
+	if (!looping && frame >= engine.durationFrames) return Math.max(context.currentTime, options.contextTime);
+	await prepareExactAudioWarpPlayback(engine, frame, options.signal);
+	options.assertCurrent();
+	await engine[ENGINE_ENSURE_MASTER_LOUDNESS_METER](context);
+	options.assertCurrent();
+	engine.preparedSpeedPlayback = null;
+	engine.playbackMode = 'audio-warp-exact';
+	engine.playbackRate = options.playbackRate;
+	engine.positionFrame = frame;
+	const scheduled = await engine[ENGINE_SCHEDULE_PREPARED_SPEED_PLAYBACK](frame,
+		Math.max(context.currentTime, options.contextTime), options.minimumStartLeadSeconds, options.onBeforeStart);
+	options.assertCurrent();
+	return scheduled;
+}
+
 export async function scheduleExactWarpPlayback(
 	engine: EngineRuntimeHost,
 	prepared: PreparedAudioWarpPlayback,
@@ -45,6 +73,7 @@ export async function scheduleExactWarpPlayback(
 ): Promise<number> {
 	const context = engine.context;
 	if (!context || !engine.project) return scheduledTime;
+	const playbackRate = engine.playbackRate;
 	const generation = (exactWarpScheduleGenerations.get(engine) ?? 0) + 1;
 	exactWarpScheduleGenerations.set(engine, generation);
 	if (engine.meterListeners.size && !engine.masterLoudnessMeter && !engine.masterLoudnessMeterError) {
@@ -82,6 +111,7 @@ export async function scheduleExactWarpPlayback(
 		graph,
 		activeWindow,
 		scheduledTime,
+		playbackRate,
 		frame - activeWindow.startFrame,
 		minimumStartLeadSeconds,
 		onBeforeStart,
@@ -118,6 +148,7 @@ async function scheduleWindow(
 	graph: ProjectGraph,
 	prepared: PreparedAudioWarpPlayback,
 	scheduledTime: number,
+	playbackRate: number,
 	offsetFrames = 0,
 	minimumStartLeadSeconds = 0,
 	onBeforeStart?: ClockedPlaybackStartHook,
@@ -130,6 +161,7 @@ async function scheduleWindow(
 	const source = addNode(transientNodes, context.createBufferSource());
 	prepared.audioBuffer ||= exactAudioBuffer(context, prepared);
 	source.buffer = prepared.audioBuffer;
+	if (playbackRate !== 1) source.playbackRate.value = playbackRate;
 	connect(source, graph.masterAnalyser || graph.outputGate || engine.masterLoudnessMeter?.node
 		|| playbackOutputDestination(
 			engine, context, soundscaperNativeAudioDestination(context, context.destination),
@@ -166,13 +198,14 @@ async function scheduleWindow(
 		release();
 		throw error;
 	}
-	const scheduledEndTime = scheduledTime + durationSeconds;
+	// Offsets and source duration use buffer time. The next window uses the listening clock.
+	const scheduledEndTime = scheduledTime + durationSeconds / playbackRate;
 	return Object.freeze({
 		startTime: scheduledTime,
 		prefetchFollowing(): void {
 			if (wholeLoop || prefetchStarted) return;
 			prefetchStarted = true;
-			void prepareFollowingWindow(engine, graph, prepared, scheduledEndTime)
+			void prepareFollowingWindow(engine, graph, prepared, scheduledEndTime, playbackRate)
 				.then((next) => {
 					following = next;
 					// The current source can end while its next window is still
@@ -195,6 +228,7 @@ async function prepareFollowingWindow(
 	graph: ProjectGraph,
 	prepared: PreparedAudioWarpPlayback,
 	requestedTime: number,
+	playbackRate: number,
 ): Promise<ScheduledExactWarpWindow | null> {
 	if (!engine.context || !engine.project || engine.graph !== graph || graph.abortController.signal.aborted) return null;
 	const boundary = engine.playEndFrame;
@@ -207,7 +241,7 @@ async function prepareFollowingWindow(
 	if (engine.context.currentTime > requestedTime) {
 		throw new Error('Exact audio warp playback could not prepare its next bounded window before the audio deadline.');
 	}
-	return scheduleWindow(engine, graph, next, requestedTime);
+	return scheduleWindow(engine, graph, next, requestedTime, playbackRate);
 }
 
 function exactAudioBuffer(

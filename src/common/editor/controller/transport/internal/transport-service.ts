@@ -114,7 +114,8 @@ export function createEditorTransportService<Project extends TransportProject = 
 		}
 		const currentPlayback = engine.getState();
 		const playAtSpeedActive = currentPlayback.state === 'playing'
-			&& ['naive', 'staffpad'].includes(currentPlayback.playbackMode);
+			&& (currentPlayback.playAtSpeedActive || ['naive', 'staffpad'].includes(currentPlayback.playbackMode)
+				|| (currentPlayback.playbackMode === 'audio-warp-exact' && currentPlayback.playbackRate !== 1));
 		if (playAtSpeedActive) {
 			cancelPlaybackCachePreparation();
 			return engine.pause();

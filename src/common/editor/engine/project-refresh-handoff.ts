@@ -69,7 +69,7 @@ export async function refreshPlayingProject(engine: EngineRuntimeHost, project: 
 		} else if (projectHasAuthoredAudioWarp(candidate.project) && candidate.getAudioWarpRenderStatus().path === 'exact-offline') {
 			candidate.playbackMode = 'audio-warp-exact';
 		} else {
-			if (candidate.playbackMode !== 'naive') candidate.playbackMode = 'normal';
+			if (candidate.playbackMode !== 'naive') candidate.playbackMode = candidate.playbackRate === 1 ? 'normal' : 'naive';
 			await abortable(ensureProjectWorklets(context, project), signal);
 		}
 		current();

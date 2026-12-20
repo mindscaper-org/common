@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
-import { pendingPlaybackIsClocked, playbackSessionStart, restorePlaybackSessionStart } from './playback-session.ts';
+import { pendingPlaybackIsClocked, playbackSessionIsAtSpeed, playbackSessionStart, restorePlaybackSessionStart } from './playback-session.ts';
 import { playbackFrequencyRange } from './playback-frequency-range.ts';
 import { isCutPreviewActive } from './cut-preview.ts';
 import { ENGINE_EMIT_POSITION } from './runtime-symbols.ts';
@@ -25,6 +25,7 @@ export const engineProjectRefreshMethods = {
 		const sessionStart = playbackSessionStart(this);
 		const playbackRate = this.playbackRate;
 		const playbackMode = this.playbackMode;
+		const startedAtSpeed = playbackSessionIsAtSpeed(this);
 		const cachedAudition = playbackMode === 'staffpad' || isCutPreviewActive(this);
 		const preserveAudition = (wasPlaying || playRequested) && !cachedAudition
 			&& project != null && this.project != null && this.project.id === project.id && this.project.sampleRate === project.sampleRate;
@@ -43,7 +44,7 @@ export const engineProjectRefreshMethods = {
 			this.setPlaybackFrequencyRange(frequencies);
 		}
 		restorePlaybackSessionStart(this, sessionStart);
-		if (wasPlaying && playbackMode === 'naive') return this.playAtSpeed(playbackRate);
+		if (wasPlaying && (playbackMode === 'naive' || (preserveAudition && startedAtSpeed))) return this.playAtSpeed(playbackRate);
 		// Cached StaffPad and joined cut mixes are stale after an edit.
 		if (wasPlaying && !cachedAudition) return this.play();
 		if (!wasPlaying && playRequested) return this.play({ clockedStart });

@@ -9,6 +9,8 @@ import type { EngineRuntimeHost, EngineRuntimeMethodMap } from './runtime-types.
 // The session origin remains the place the user started playback.
 const sessionStarts = new WeakMap<EngineRuntimeHost, number>();
 const clockedPendingStarts = new WeakSet<EngineRuntimeHost>();
+// An explicit speed run can share the unity rate and scheduler with ordinary Play.
+const speedSessions = new WeakSet<EngineRuntimeHost>();
 
 export function pendingPlaybackIsClocked(engine: EngineRuntimeHost): boolean {
 	return clockedPendingStarts.has(engine);
@@ -27,8 +29,18 @@ export function restorePlaybackSessionStart(engine: EngineRuntimeHost, frame: nu
 	if (frame !== undefined) sessionStarts.set(engine, frame);
 }
 
+export function playbackSessionIsAtSpeed(engine: EngineRuntimeHost): boolean {
+	return speedSessions.has(engine);
+}
+
+export function setPlaybackSessionAtSpeed(engine: EngineRuntimeHost, active: boolean): void {
+	if (active) speedSessions.add(engine);
+	else speedSessions.delete(engine);
+}
+
 export function resetPlaybackSession(engine: EngineRuntimeHost): void {
 	sessionStarts.delete(engine);
+	speedSessions.delete(engine);
 }
 
 export const enginePlaybackSessionMethods = {

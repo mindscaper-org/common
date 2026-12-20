@@ -44,7 +44,7 @@ test('engine reports the actual realtime and exact-offline warp facilities it ow
 	await fallback.dispose();
 });
 
-test('rejected variable-speed exact warp playback leaves transport state unchanged', async () => {
+test('exact warp speed leaves transport unchanged when the listening context is unavailable', async () => {
 	const engine = createAudioEditorEngine({
 		audioContextFactory: null,
 		offlineAudioContextFactory: null,
@@ -57,7 +57,7 @@ test('rejected variable-speed exact warp playback leaves transport state unchang
 
 	await assert.rejects(
 		engine.playAtSpeed(2),
-		/requires realtime warp acceleration/iu,
+		/Web Audio is not supported/iu,
 	);
 	assert.equal(engine.getState().playbackRate, before.playbackRate);
 	assert.equal(engine.getState().positionFrame, before.positionFrame);

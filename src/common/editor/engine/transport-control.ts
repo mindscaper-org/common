@@ -8,6 +8,7 @@ import {
 	prepareExactAudioWarpPlayback,
 	projectHasAuthoredAudioWarp,
 } from './audio-warp-fallback.ts';
+import { playExactWarpAt } from './audio-warp-playback-scheduler.ts';
 import {
 	clamp,
 	clampFrame,
@@ -31,7 +32,7 @@ import {
 import { playbackOutputDestination } from './playback-output.ts';
 import { rememberPlaybackPitchPreserver } from './project-refresh-speed.ts';
 import { capturePlaybackSourceResolver } from './playback-source-resolver.ts';
-import { resetPlaybackSession, setPendingPlaybackClocked } from './playback-session.ts';
+import { playbackSessionIsAtSpeed, resetPlaybackSession, setPendingPlaybackClocked, setPlaybackSessionAtSpeed } from './playback-session.ts';
 import { isPlaybackLoopEnabled, resetPlaybackFrequencyRange } from './playback-frequency-range.ts';
 import { isCutPreviewActive, isCutPreviewPaused, pauseCutPreview, readCutPreviewPosition, resumeCutPreview } from './cut-preview.ts';
 import { resetProductionMeterSessionV21 } from './production-meter-runtime-session-v21.ts';
@@ -82,6 +83,7 @@ async play({ clockedStart = false, onBeforeStart } = {}) {
 		if (!this.project) throw new Error('Load an audio editor project before playback.');
 		const previewResume = this.state === 'paused' ? resumeCutPreview(this) : null;
 		if (this.state === 'playing' || previewResume) return previewResume ?? undefined;
+		setPlaybackSessionAtSpeed(this, false);
 		capturePlaybackSourceResolver(this);
 		this[ENGINE_CANCEL_SCRUB]();
 		const generation = this.scrubGeneration;
@@ -145,10 +147,8 @@ async playAtSpeed(rate, {
 		const generation = this.scrubGeneration;
 		const normalizedRate = normalizePlayAtSpeedRate(rate);
 		const minimumStartLeadSeconds = clockedStart ? clockedPlaybackStartLeadSeconds(false) : 0;
-		if (projectHasAuthoredAudioWarp(this.project)
-			&& this.getAudioWarpRenderStatus().path === 'exact-offline') {
-			throw new Error('Variable-speed audio warp playback requires realtime warp acceleration.');
-		}
+		const exactWarp = !preservePitch && projectHasAuthoredAudioWarp(this.project)
+			&& this.getAudioWarpRenderStatus().path === 'exact-offline';
 		const cancelPendingPlayback = () => {
 			if (!playbackRequestIsCurrent(this, generation)) return;
 			const position = this.getPositionFrames();
@@ -162,9 +162,19 @@ async playAtSpeed(rate, {
 		signal?.addEventListener('abort', cancelPendingPlayback, { once: true });
 		try {
 			throwIfAborted(signal);
+			setPlaybackSessionAtSpeed(this, true);
 			if (this.positionFrame >= this.playbackDurationFrames) this.positionFrame = 0;
 			if (isPlaybackLoopEnabled(this) && (this.positionFrame < this.loop.startFrame || this.positionFrame >= this.loop.endFrame)) {
 				this.positionFrame = this.loop.startFrame;
+			}
+			if (exactWarp) {
+				const assertCurrent = () => { throwIfAborted(signal); assertPlaybackRequestCurrent(this, generation); };
+				const context = await this.getAudioContext();
+				assertCurrent();
+				const fromFrame = isPlaybackLoopEnabled(this) || this.positionFrame < this.durationFrames ? this.positionFrame : 0;
+				await playExactWarpAt(this, context, { fromFrame, contextTime: context.currentTime,
+					playbackRate: normalizedRate, minimumStartLeadSeconds, onBeforeStart, assertCurrent, signal });
+				return;
 			}
 			if (preservePitch) assertPreparedSpeedMemorySafe(this, normalizedRate);
 			this.playbackRate = normalizedRate;
@@ -217,24 +227,9 @@ async playAt(this: EngineRuntimeHost, contextTime, fromFrame = this.positionFram
 		assertPlaybackRequestCurrent(this, generation);
 		if (projectHasAuthoredAudioWarp(this.project)
 			&& this.getAudioWarpRenderStatus().path === 'exact-offline') {
-			if (this.playbackRate !== 1) throw new Error('Variable-speed audio warp playback requires realtime warp acceleration.');
-			let scheduledFrame = clampFrame(fromFrame, 0, isPlaybackLoopEnabled(this) ? this.playbackDurationFrames : this.durationFrames);
-			if (isPlaybackLoopEnabled(this) && (scheduledFrame < this.loop.startFrame || scheduledFrame >= this.loop.endFrame)) {
-				scheduledFrame = this.loop.startFrame;
-			}
-			if (scheduledFrame >= this.durationFrames && !isPlaybackLoopEnabled(this)) {
-				return Math.max(context.currentTime, Number(contextTime) || context.currentTime);
-			}
-			await prepareExactAudioWarpPlayback(this, scheduledFrame);
-			assertPlaybackRequestCurrent(this, generation);
-			this.playbackMode = 'audio-warp-exact';
-			await this[ENGINE_ENSURE_MASTER_LOUDNESS_METER](context);
-			assertPlaybackRequestCurrent(this, generation);
-			const scheduledTime = Math.max(context.currentTime, Number(contextTime) || context.currentTime);
-			this.positionFrame = scheduledFrame;
-			const scheduled = await this[ENGINE_SCHEDULE_PREPARED_SPEED_PLAYBACK](this.positionFrame, scheduledTime, clockedPlaybackStartLeadSeconds(Boolean(onBeforeStart)), onBeforeStart);
-			assertPlaybackRequestCurrent(this, generation);
-			return scheduled;
+			return playExactWarpAt(this, context, { fromFrame, contextTime: Number(contextTime) || context.currentTime,
+				playbackRate: this.playbackRate, minimumStartLeadSeconds: clockedPlaybackStartLeadSeconds(Boolean(onBeforeStart)), onBeforeStart,
+				assertCurrent: () => assertPlaybackRequestCurrent(this, generation) });
 		}
 		this.playbackMode = this.playbackRate === 1 ? 'normal' : 'naive';
 		await ensureProjectWorklets(context, this.project);
@@ -467,6 +462,7 @@ getState() {
 			loop: { ...this.loop, enabled: isPlaybackLoopEnabled(this) && !cutPreview },
 			playbackRate: this.playbackRate,
 			playbackMode: this.playbackMode,
+			...(this.state === 'playing' && playbackSessionIsAtSpeed(this) ? { playAtSpeedActive: true } : {}),
 		};
 	},
 

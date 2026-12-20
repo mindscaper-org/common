@@ -73,6 +73,8 @@ export interface EngineStateSnapshot {
 	readonly loop: NormalizedLoop;
 	readonly playbackRate: number;
 	readonly playbackMode: 'normal' | 'naive' | 'staffpad' | 'audio-warp-exact';
+	/** True when the current run was started with Play at Speed, including at unity. */
+	readonly playAtSpeedActive?: boolean;
 }
 
 export interface EngineCutPreviewSegment {
