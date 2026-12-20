@@ -157,7 +157,7 @@ export function createProjectImportServiceRuntime(runtime: ProjectImportRuntime)
 				if (result.consumedDataFiles) consumedLegacyFiles = new Set(result.consumedDataFiles);
 				successes += 1;
 			} catch (error) {
-				if (ownsProject() || error instanceof AggregateError) {
+				if ((!cancellation.signal.aborted && ownsProject()) || error instanceof AggregateError) {
 					failures += 1; if (failureDetails.length < 3) failureDetails.push({ fileName: String(legacyProject.name), error });
 					handleError(error); webFileLimitFailures.collect(error);
 				}

@@ -65,6 +65,25 @@ test('a late Audacity decoder progress update cannot replace the new project sta
 	assert.deepEqual(fixture.commands, []);
 });
 
+test('cancelling the legacy Audacity step in a batch leaves no import failure or loose media', async () => {
+	const fixture = createFixture();
+	const decoding = deferred<void>();
+	fixture.options.legacyDecodeGate = decoding.promise;
+	const cancellation = new AbortController();
+	const importing = createProjectImportService(fixture.runtime).importFiles([
+		file('held.aup', 'application/octet-stream'), file('next.mp4', 'video/mp4'),
+	], { signal: cancellation.signal });
+	await waitForEvent(fixture.calls, 'legacy-decode-started');
+	cancellation.abort();
+	decoding.resolve();
+	assert.deepEqual(await importing, { cancelled: true });
+	assert.deepEqual(fixture.calls.filter(call => call.startsWith('error:')), []);
+	assert.deepEqual(fixture.placements, []);
+	assert.deepEqual(fixture.commands, []);
+	assert.deepEqual(fixture.statuses.at(-1), ['', undefined]);
+	assert.equal(fixture.runtime.state.importing, false);
+});
+
 test('project import options resolve automatic destinations deterministically', () => {
 	const service = createProjectImportService(createRuntime());
 	assert.deepEqual(service.normalizeImportOptions({ projectBinVisible: true }), {

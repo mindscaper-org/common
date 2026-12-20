@@ -55,6 +55,40 @@ test('mixed project Import finishes the legacy folder before opening the followi
 	await expect(editor.getByText('Voix 日本語 🎙', { exact: true }).first()).toBeVisible();
 });
 
+test('Cancel during legacy Audacity decoding leaves the active project ready without an error', async ({ page }) => {
+	await page.addInitScript(() => {
+		const readText = File.prototype.text;
+		File.prototype.text = async function () {
+			const xml = await readText.call(this);
+			if (this.name === 'Cancelled.aup') {
+				await new Promise(resolve => { globalThis.__releaseLegacyXml = resolve; });
+			}
+			return xml;
+		};
+	});
+	const editor = await bootEditor(page, '/embed/en/');
+	const projectId = await editor.getAttribute('data-project-id');
+	const { projectFile, dataFile } = legacyAupFiles('utf-8');
+	const choosing = page.waitForEvent('filechooser');
+	await editor.locator('[data-aup4-input]').setInputFiles({ name: 'Cancelled.aup', mimeType: projectFile.type,
+		buffer: Buffer.from(await projectFile.arrayBuffer()) });
+	await completeDirectoryChooser(await choosing, dataFile);
+	try {
+		await expect.poll(() => page.evaluate(() => typeof globalThis.__releaseLegacyXml === 'function')).toBe(true);
+		const progress = editor.locator('[data-editor-task-progress="import"]');
+		await progress.getByRole('button', { name: 'Cancel', exact: true }).click();
+		await page.evaluate(async () => {
+			globalThis.__releaseLegacyXml();
+			await new Promise(resolve => requestAnimationFrame(() => { requestAnimationFrame(resolve); }));
+		});
+		await expect(progress).toHaveCount(0);
+		await expect(editor).not.toHaveAttribute('data-edit-block-reason');
+		await expect(editor).toHaveAttribute('data-project-id', projectId);
+		await expect(editor).toHaveAttribute('data-clip-count', '0');
+		await expect(editor.locator('[data-editor-toast="workspace-status-error"]')).toHaveCount(0);
+	} finally { await page.evaluate(() => globalThis.__releaseLegacyXml?.()); }
+});
+
 for (const handoff of [false, true]) test(`legacy directory completion preserves the selected activation, OS handoff=${String(handoff)}`, async ({ page }) => {
 	// Two document imports and an intervening OS handoff each perform activation.
 	test.setTimeout(60_000);
