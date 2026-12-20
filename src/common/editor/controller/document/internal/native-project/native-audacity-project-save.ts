@@ -137,16 +137,17 @@ export function createNativeAudacityProjectSave(
 			client = await dependencies.getClient();
 			dependencies.assertOwnership(operation.task, operation.projectToken);
 			nativeId = sanitizeNativeId(runtime.createStableId(target.idPrefix));
-			const { retainedAup4PreOriginClips, omitOfflineAup4PreOriginBindings } = await import('../../../../aup4-pre-origin.ts');
+			const { retainedAup4BinClips, selectedAup4BinBindings } = await import('../../../../aup4-pre-origin.ts');
 			dependencies.assertOwnership(operation.task, operation.projectToken);
-			const retained = retainedAup4PreOriginClips(exportSnapshot);
-			const offlineClipIds = new Set<string>();
+			const retained = retainedAup4BinClips(exportSnapshot);
+			const retainedClipIds = new Set<string>();
 			const retainedSourceIds = new Set<string>();
 			for (const { clip } of retained.values()) {
-				if (runtime.hasMissingTimelineSources({ ...exportSnapshot, clips: [clip] })) offlineClipIds.add(clip.id);
-				else retainedSourceIds.add(clip.sourceId);
+				if (runtime.hasMissingTimelineSources({ ...exportSnapshot, clips: [clip] })) continue;
+				retainedClipIds.add(clip.id);
+				retainedSourceIds.add(clip.sourceId);
 			}
-			const workerSnapshot = omitOfflineAup4PreOriginBindings(exportSnapshot, offlineClipIds);
+			const workerSnapshot = selectedAup4BinBindings(exportSnapshot, retainedClipIds);
 			const referencedSources = referencedAudacityAudioSources(exportSnapshot, retainedSourceIds);
 			const sourceBytes = referencedSources.reduce(
 				(total, source) => total + runtime.sourcePcmBytes(source), 0,

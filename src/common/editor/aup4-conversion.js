@@ -10,7 +10,7 @@ import {
 	addAup4CompatibilityItem,
 	createAup4CompatibilityReport,
 } from './aup4-profile.js';
-import { bindAup4PreOriginClip } from './aup4-pre-origin.ts';
+import { bindAup4BinClip } from './aup4-pre-origin.ts';
 import { readAup4ClipTiming } from './aup4-clip-timing.ts';
 import { readAup4ClipFades } from './aup4-clip-fades.ts';
 import { AUP4_EDITOR_POST_RACK_GAIN_LIMIT, AUP4_EDITOR_TRACK_AND_CLIP_GAIN_LIMIT, AUP4_EDITOR_TRACK_GAIN_LIMIT } from './aup4-profile-values.js';
@@ -180,6 +180,8 @@ export async function decodeAudacityProjectTree(root, loadBlock, options = {}) {
 				warn(state, `Clip ${clipIndex + 1} on track ${trackIndex + 1} contains no readable samples.`);
 				continue;
 			}
+			const unmodifiedChannels = channelNodes.length === group.length && channelRates.every(rate => rate === trackRate)
+				&& (audioPlan ? audioPlan.channelPlans.every(plan => plan.outputFrames === frameCount) : channels.every(channel => channel.length === frameCount));
 			for (let channel = 0; channel < channels.length; channel += 1) {
 				if (channels[channel].length === frameCount) continue;
 				const padded = new Float32Array(frameCount);
@@ -192,13 +194,15 @@ export async function decodeAudacityProjectTree(root, loadBlock, options = {}) {
 			}
 			const clipNode = channelNodes[0];
 			const timing = readAup4ClipTiming(clipNode, frameCount, trackRate, projectRate, importedTempoBpm);
-			const { stretchRatio, stretchToTempo, whollyBeforeZero, trimLeftSeconds, trimStartFrames, trimEndFrames,
+			const { stretchRatio, stretchToTempo, whollyBeforeZero, positiveSubFrame, trimLeftSeconds, trimStartFrames, trimEndFrames,
 				sourceDurationFrames, timelineStartFrame, durationFrames } = timing;
-			if (sourceDurationFrames <= 0 || durationFrames <= 0) continue;
-			if (importedGain > AUP4_EDITOR_POST_RACK_GAIN_LIMIT && (!whollyBeforeZero || !Number.isFinite(Math.fround(importedGain)))) {
+			if (sourceDurationFrames <= 0 || durationFrames <= 0 || (positiveSubFrame && !unmodifiedChannels)) continue;
+			const binOnly = whollyBeforeZero || positiveSubFrame;
+			if (importedGain > AUP4_EDITOR_POST_RACK_GAIN_LIMIT && (!binOnly || !Number.isFinite(Math.fround(importedGain)))) {
 				throw conversionError('Audacity fader gain exceeds the supported track and mixer-group gain range.', 'UNSUPPORTED_TRACK_GAIN');
 			}
 			if (whollyBeforeZero) warn(state, `Audio ${String(audacityXmlAttribute(clipNode, 'name', `Audio ${clipIndex + 1}`))} lies before time zero and is retained in Project Bin instead of the timeline.`);
+			if (positiveSubFrame) warn(state, `Clip ${clipIndex + 1} on track ${trackIndex + 1} is shorter than one project frame and is retained in Project Bin for Audacity export.`);
 			const sourceId = reusedSource?.id || idFactory('source');
 			const clipId = idFactory('clip');
 			const pitchAndSpeedPreset = readPitchAndSpeedPreset(clipNode);
@@ -260,14 +264,14 @@ export async function decodeAudacityProjectTree(root, loadBlock, options = {}) {
 					} : null,
 				},
 			});
-			if (!whollyBeforeZero && channelNodes.some((node) => Boolean(audacityXmlAttribute(node, 'isSelected', false)))) selectedClipIds.push(clipId);
+			if (!binOnly && channelNodes.some((node) => Boolean(audacityXmlAttribute(node, 'isSelected', false)))) selectedClipIds.push(clipId);
 			if (!reusedSource) {
 				sources.push(source);
 				if (sourceKey) reusedSources.set(sourceKey, source);
 				sourceAudio.push(audioPlan ? { ...audioPlan, sourceId } : { sourceId, sampleRate: trackRate, channels });
 			}
-			if (whollyBeforeZero) binClips.push(bindAup4PreOriginClip(clip, source, trackId, timing,
-				alignedChannels.map((node, channel) => channelSlots[channel].get(node) ?? null)));
+			if (binOnly) binClips.push(bindAup4BinClip(clip, source, trackId, timing,
+				alignedChannels.map((node, channel) => channelSlots[channel].get(node) ?? null), projectRate));
 			else { clips.push(clip); clipIds.push(clip.id); }
 		}
 		const selected = group.some((node) => Boolean(audacityXmlAttribute(node, 'isSelected', false)));

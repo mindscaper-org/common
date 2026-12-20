@@ -8,7 +8,7 @@ import { decodeAudacityProjectTree } from '../src/common/editor/aup4-conversion.
 import {
 	initializeAup4Database, prepareAudacitySerializedDatabase, prepareAup4PortableExport, readAup4SampleBlock, upgradeAudacityProjectDatabase,
 } from '../src/common/editor/aup4-database.js';
-import { retainedAup4PreOriginClips } from '../src/common/editor/aup4-pre-origin.ts';
+import { retainedAup4BinClips } from '../src/common/editor/aup4-pre-origin.ts';
 import { createAup4SnapshotWrites } from '../src/common/editor/aup4-worker-snapshot.js';
 import type { NativeAup4Client } from '../src/common/editor/controller/document/native-project-types.ts';
 import { createAudioEditorFileService } from '../src/common/editor/file-service.js';
@@ -129,7 +129,7 @@ for (const mode of ['fresh', 'copy', 'rewritten'] as const) test(`Audacity pre-o
 	await sender.controller.actions.project.openAup4(new File([Uint8Array.from(bytes)], 'Native original.aup3'));
 	const before = document(sender.controller.project);
 	const original = cutSource(before);
-	assert.ok(retainedAup4PreOriginClips(before).has(original.cut.id));
+	assert.equal(retainedAup4BinClips(before).get(original.cut.id)?.placementKey, 'aup4PreOrigin');
 	const editedPcm = Float32Array.from(hidden.samples, sample => -sample);
 	if (mode === 'rewritten') {
 		const storageKey = 'new-immutable-pcm';
@@ -140,7 +140,7 @@ for (const mode of ['fresh', 'copy', 'rewritten'] as const) test(`Audacity pre-o
 			clips: [{ clipId: original.cut.id, sourceStartFrame: original.cut.sourceStartFrame }] });
 		const current = document(sender.controller.project);
 		assert.equal(cutSource(current).source.storageKey, storageKey);
-		assert.equal(retainedAup4PreOriginClips(current).size, 0);
+		assert.equal(retainedAup4BinClips(current).size, 0);
 	}
 	const saved = await sender.controller.actions.project.saveScape({ fileName: 'Saved', useFileSystemAccess: false });
 	assert.ok('manifest' in saved);

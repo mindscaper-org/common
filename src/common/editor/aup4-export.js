@@ -1,4 +1,4 @@
-import { aup4PreOriginOutputTiming, retainedAup4PreOriginClips } from './aup4-pre-origin.ts';
+import { aup4PreOriginOutputTiming, retainedAup4BinClips } from './aup4-pre-origin.ts';
 import { aup4TrackGainForExport } from './aup4-profile-values.js';
 import { assignAup4OverlapLanes } from './aup4-export-overlap-lanes.ts';
 import { addAup4CompatibilityItem, createAup4CompatibilityReport } from './aup4-profile.js';
@@ -106,7 +106,7 @@ export function createAup4ExportPlan(project, { editableFades = false, renderCli
 	const normalizedProject = clone(project);
 	if (trackGainAutomation) normalizedProject.automationLanes = trackGainAutomation.lanes;
 	const normalizedClipById = new Map(normalizedProject.clips.map((clip) => [clip.id, clip]));
-	const retained = retainedAup4PreOriginClips(project);
+	const retained = retainedAup4BinClips(project);
 	const retainedByTrack = new Map();
 	for (const { clip, binding } of retained.values()) {
 		const trackClips = retainedByTrack.get(binding.trackId) ?? [];

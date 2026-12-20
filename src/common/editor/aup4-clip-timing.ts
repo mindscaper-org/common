@@ -20,6 +20,7 @@ export interface Aup4ClipStretch {
 
 export interface Aup4ClipTiming extends Aup4ClipStretch {
 	readonly whollyBeforeZero: boolean;
+	readonly positiveSubFrame: boolean;
 	readonly offsetSeconds: number;
 	readonly trimLeftSeconds: number;
 	readonly trimRightSeconds: number;
@@ -90,18 +91,25 @@ export function readAup4ClipTiming(
 	const sequenceSeconds = frameCount / trackRate * stretch.stretchRatio;
 	const visibleEndSeconds = offsetSeconds + sequenceSeconds - trimRightSeconds;
 	const whollyBeforeZero = visibleStartSeconds < 0 && visibleEndSeconds <= 0;
-	// A positive native cut can be shorter than one editing frame. Keep one
-	// frame in Project Bin and retain the original timing for native export.
-	const minimumFrames = whollyBeforeZero && sequenceSeconds > trimLeftSeconds + trimRightSeconds ? 1 : 0;
+	const visibleSeconds = sequenceSeconds - (trimLeftSeconds + trimRightSeconds);
 	if (visibleStartSeconds < 0 && !whollyBeforeZero) trimLeftSeconds -= visibleStartSeconds;
-	const trimStartFrames = Math.min(frameCount - minimumFrames,
-		secondsToSampleFrame(trimLeftSeconds / stretch.stretchRatio, trackRate));
+	const roundedTrimStart = secondsToSampleFrame(trimLeftSeconds / stretch.stretchRatio, trackRate);
 	const roundedTrimEnd = secondsToSampleFrame(trimRightSeconds / stretch.stretchRatio, trackRate);
+	const roundedSourceFrames = Math.max(0, frameCount - roundedTrimStart - roundedTrimEnd);
+	// A native cut the editing grid would drop can keep a Bin window with
+	// its original clock and trim, independently of timeline playback.
+	const positiveSubFrame = visibleStartSeconds >= 0 && visibleSeconds > 0
+		&& visibleSeconds < 1 / projectRate
+		&& secondsToSampleFrame(visibleSeconds, projectRate) === 0
+		&& secondsToSampleFrame(roundedSourceFrames / trackRate * stretch.stretchRatio, projectRate) === 0;
+	const minimumFrames = positiveSubFrame || (whollyBeforeZero && visibleSeconds > 0) ? 1 : 0;
+	const trimStartFrames = Math.min(frameCount - minimumFrames, roundedTrimStart);
 	const trimEndFrames = minimumFrames ? Math.min(frameCount - trimStartFrames - 1, roundedTrimEnd) : roundedTrimEnd;
 	const sourceDurationFrames = Math.max(0, frameCount - trimStartFrames - trimEndFrames);
 	return Object.freeze({
 		...stretch,
 		whollyBeforeZero,
+		positiveSubFrame,
 		offsetSeconds,
 		trimLeftSeconds,
 		trimRightSeconds,
