@@ -80,7 +80,10 @@ export function buildSesxProject(document: SesxDocument, options: SesxImportOpti
 		for (const clip of track.clips) {
 			const info = clip.offline ? null : usableMedia(document, options, clip, rejectedFileIds, draft);
 			const offline = !info || clip.sourceInFrame >= info.frameCount;
-			const imported = buildClip(clip, track, info, draft, options.createStableId);
+			const tailStart = info && !offline && info.frameCount < clip.sourceOutFrame && !clip.looped && !clip.stretch
+				&& clip.endFrame - clip.startFrame === clip.sourceOutFrame - clip.sourceInFrame
+				? clip.startFrame + (info.frameCount - clip.sourceInFrame) : null;
+			const imported = buildClip(clip, track, info, tailStart !== null, draft, options.createStableId);
 			if (clip.offline) {
 				addDeliveryReportItem(draft, {
 					code: 'sesx.offline-clip-retained', disposition: 'preserved', severity: 'info',
@@ -89,26 +92,7 @@ export function buildSesxProject(document: SesxDocument, options: SesxImportOpti
 				});
 			}
 			if (offline) {
-				const reference = document.files.get(clip.fileId);
-				const source = offlineByFileId.get(clip.fileId);
-				if (source) {
-					source.frameCount = Math.max(Number(source.frameCount), clip.sourceOutFrame);
-					imported.sourceId = String(source.id);
-				} else {
-					const id = options.createStableId('source');
-					const path = reference?.relativePath ?? reference?.absolutePath ?? null;
-					const name = (path ? reference?.name : clip.name) || id;
-					const placeholder = {
-						id, name, mimeType: dawprojectImportedAudioMimeType(name), storageKey: id,
-						frameCount: clip.sourceOutFrame, channelCount: info?.channelCount ?? track.channelCount,
-						sampleRate, originalSampleRate: sampleRate, sampleFormat: 'float32',
-						opaqueExtensions: { 'soundscaper.interchange': { format, mediaId: clip.fileId, path, offline: true,
-							...(reference ? {} : { missingSourceRecord: true }), ...(path ? {} : { noAuthoredLocator: true }) } },
-					};
-					offlineByFileId.set(clip.fileId, placeholder);
-					sources.push(placeholder);
-					imported.sourceId = id;
-				}
+				imported.sourceId = offlineSourceId(clip, track, info);
 				overlapEntries.push({ clip: imported, authored: clip, position: overlapEntries.length, offline });
 				continue;
 			}
@@ -128,7 +112,14 @@ export function buildSesxProject(document: SesxDocument, options: SesxImportOpti
 				media.push({ fileId: clip.fileId, sourceId: id });
 			}
 			imported.sourceId = String(source.id);
-			overlapEntries.push({ clip: imported, authored: clip, position: overlapEntries.length });
+			const offlineTail = tailStart === null ? undefined : { sourceId: offlineSourceId(clip, track, info), startFrame: tailStart };
+			if (offlineTail) addDeliveryReportItem(draft, {
+				code: 'sesx.clip-tail-retained-offline', disposition: 'missing', severity: 'warning',
+				scope: { kind: 'clip', id: imported.id },
+				data: { availableFrames: offlineTail.startFrame - clip.startFrame, offlineFrames: clip.endFrame - offlineTail.startFrame },
+				message: 'The available audio is kept. The rest of the clip is retained offline at its original position.',
+			});
+			overlapEntries.push({ clip: imported, authored: clip, position: overlapEntries.length, ...(offlineTail && { offlineTail }) });
 		}
 		const converted = convertSesxOverlapOrder(overlapEntries, options.createStableId);
 		clips.push(...converted.clips);
@@ -164,6 +155,29 @@ export function buildSesxProject(document: SesxDocument, options: SesxImportOpti
 		media: Object.freeze(retainedMedia),
 		report: Object.freeze({ ...sealed, direction: 'import' as const }),
 	});
+
+	function offlineSourceId(clip: SesxClip, track: SesxTrack, info: SesxDecodedMediaInfo | null): string {
+		const existing = offlineByFileId.get(clip.fileId);
+		if (existing) {
+			existing.frameCount = Math.max(Number(existing.frameCount), clip.sourceOutFrame);
+			if (info) existing.channelCount = info.channelCount;
+			return String(existing.id);
+		}
+		const reference = document.files.get(clip.fileId);
+		const id = options.createStableId('source');
+		const path = reference?.relativePath ?? reference?.absolutePath ?? null;
+		const name = (path ? reference?.name : clip.name) || id;
+		const placeholder = {
+			id, name, mimeType: dawprojectImportedAudioMimeType(name), storageKey: id,
+			frameCount: clip.sourceOutFrame, channelCount: info?.channelCount ?? track.channelCount,
+			sampleRate, originalSampleRate: sampleRate, sampleFormat: 'float32',
+			opaqueExtensions: { 'soundscaper.interchange': { format, mediaId: clip.fileId, path, offline: true,
+				...(reference ? {} : { missingSourceRecord: true }), ...(path ? {} : { noAuthoredLocator: true }) } },
+		};
+		offlineByFileId.set(clip.fileId, placeholder);
+		sources.push(placeholder);
+		return id;
+	}
 }
 
 function usableMedia(
@@ -217,6 +231,7 @@ function buildClip(
 	clip: SesxClip,
 	track: SesxTrack,
 	info: SesxDecodedMediaInfo | null,
+	retainOfflineTail: boolean,
 	draft: Draft,
 	createStableId: (prefix: string) => string,
 ): SesxImportedClip {
@@ -232,7 +247,7 @@ function buildClip(
 			message: 'The clip starts beyond the end of its audio file. Its position and source range are retained offline.',
 		});
 	}
-	const duration = offline ? requested : Math.min(requested, sourceSpan, available);
+	const duration = offline || retainOfflineTail ? requested : Math.min(requested, sourceSpan, available);
 	if (!offline && (duration < requested || duration < sourceSpan)) {
 		addDeliveryReportItem(draft, {
 			code: 'sesx.clip-extent-converted', disposition: 'converted', severity: 'warning',

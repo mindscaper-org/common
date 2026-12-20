@@ -19,6 +19,7 @@ export interface SesxOverlapEntry {
 	readonly authored: SesxClip;
 	readonly position: number;
 	readonly offline?: true;
+	readonly offlineTail?: Readonly<{ sourceId: string; startFrame: number }>;
 }
 
 /** Audition plays only the front clip in an overlap without a linked crossfade. */
@@ -30,34 +31,48 @@ export function convertSesxOverlapOrder(
 	const fronts = overlappingFronts(entries);
 	for (const entry of entries) {
 		const original = entry.clip;
-		let spans: readonly (readonly [number, number])[] = [[original.timelineStartFrame, original.timelineStartFrame + original.durationFrames]];
+		const playableEnd = playableEndFrame(entry);
+		let spans: readonly (readonly [number, number])[] = [[original.timelineStartFrame, playableEnd]];
 		for (const front of fronts.get(entry) ?? []) {
 			const start = front.clip.timelineStartFrame;
-			const end = start + front.clip.durationFrames;
+			const end = playableEndFrame(front);
 			spans = spans.flatMap(([left, right]) => {
 				if (start >= right || end <= left) return [[left, right] as const];
 				return [...(left < start ? [[left, start] as const] : []), ...(end < right ? [[end, right] as const] : [])];
 			});
 		}
-		if (spans.length === 1 && spans[0]![0] === original.timelineStartFrame && spans[0]![1] === original.timelineStartFrame + original.durationFrames) {
+		const unmasked = spans.length === 1 && spans[0]![0] === original.timelineStartFrame && spans[0]![1] === playableEnd;
+		if (!unmasked) convertedClipIds.push(original.id);
+		if (unmasked && !entry.offlineTail) {
 			clips.push(original);
 			continue;
 		}
-		convertedClipIds.push(original.id);
 		for (const [index, [start, end]] of spans.entries()) {
-			const offset = start - original.timelineStartFrame;
-			const duration = end - start;
-			clips.push({
-				...original, id: index === 0 ? original.id : createStableId('clip'),
-				timelineStartFrame: start, sourceStartFrame: original.sourceStartFrame + offset,
-				sourceDurationFrames: duration, durationFrames: duration,
-				fadeInFrames: 0, fadeOutFrames: 0,
-				...(original.fadeInFrames > 0 || original.fadeOutFrames > 0
-					? { envelope: fragmentEnvelope(original, offset, duration) } : {}),
-			});
+			clips.push(fragmentClip(original, start, end, index === 0 ? original.id : createStableId('clip')));
+		}
+		const tail = entry.offlineTail;
+		if (tail) {
+			const id = spans.length ? createStableId('clip') : original.id;
+			const fragment = fragmentClip(original, tail.startFrame, original.timelineStartFrame + original.durationFrames, id);
+			clips.push({ ...fragment, sourceId: tail.sourceId });
 		}
 	}
 	return { clips, convertedClipIds };
+}
+
+function playableEndFrame(entry: SesxOverlapEntry): number {
+	return entry.offlineTail?.startFrame ?? (entry.clip.timelineStartFrame + entry.clip.durationFrames);
+}
+
+function fragmentClip(original: SesxImportedClip, start: number, end: number, id: string): SesxImportedClip {
+	const offset = start - original.timelineStartFrame;
+	const duration = end - start;
+	return {
+		...original, id, timelineStartFrame: start, sourceStartFrame: original.sourceStartFrame + offset,
+		sourceDurationFrames: duration, durationFrames: duration, fadeInFrames: 0, fadeOutFrames: 0,
+		...(original.fadeInFrames > 0 || original.fadeOutFrames > 0
+			? { envelope: fragmentEnvelope(original, offset, duration) } : {}),
+	};
 }
 
 function overlappingFronts(entries: readonly SesxOverlapEntry[]) {
@@ -66,7 +81,7 @@ function overlappingFronts(entries: readonly SesxOverlapEntry[]) {
 	for (const entry of [...entries].sort((left, right) => left.clip.timelineStartFrame - right.clip.timelineStartFrame)) {
 		if (entry.offline) continue;
 		for (const previous of active) {
-			if (previous.clip.timelineStartFrame + previous.clip.durationFrames <= entry.clip.timelineStartFrame) {
+			if (playableEndFrame(previous) <= entry.clip.timelineStartFrame) {
 				active.delete(previous);
 				continue;
 			}

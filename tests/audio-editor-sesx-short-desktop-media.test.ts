@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { isOfflineInterchangeAudioSource } from '../src/common/editor/audio-media-kind.ts';
 import { isDispositionReport } from '../src/common/editor/delivery-report.ts';
 import { openWorkspaceProjectFile } from '../src/common/editor/ui/workspace/open-workspace-project-file.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
@@ -57,13 +58,19 @@ for (const { name, adjacent, authorized, expected, stages, prompts, fallback } o
 		new Float32Array(expected).fill(fallback ? -.5 : .25));
 	assert.deepEqual(project.clips.map(({ timelineStartFrame, durationFrames, sourceStartFrame, sourceDurationFrames }) => (
 		[timelineStartFrame, durationFrames, sourceStartFrame, sourceDurationFrames]
-	)), [[480, 4, 2, 4], [720, expected < 10 ? 2 : 4, 6, expected < 10 ? 2 : 4], [960, 4, 20, 4]]);
+	)), expected < 10 ? [[480, 4, 2, 4], [720, 2, 6, 2], [722, 2, 8, 2], [960, 4, 20, 4]]
+		: [[480, 4, 2, 4], [720, 4, 6, 4], [960, 4, 20, 4]]);
+	const offline = project.sources.find(isOfflineInterchangeAudioSource);
+	assert.ok(offline);
+	assert.equal(offline.frameCount, 24);
+	assert.equal(await store.getSourceMetadata(offline.storageKey), null);
+	if (expected < 10) assert.equal(project.clips[2]?.sourceId, offline.id);
 	assert.equal(staged.length, stages);
 	assert.equal(source.storageKey, staged.at(-1));
 	for (const id of staged.slice(0, -1)) assert.equal(await store.getSourceMetadata(id), null);
 	const report = controller.getSnapshot().deliveryReport;
 	assert.ok(isDispositionReport(report));
-	assert.equal(report.items.some(item => 'code' in item && item.code === 'sesx.clip-extent-converted'), expected < 10);
+	assert.equal(report.items.some(item => 'code' in item && item.code === 'sesx.clip-tail-retained-offline'), expected < 10);
 	assert.deepEqual(hardware.releasedSessions.length, 1);
 	assert.equal(hardware.releasedReads.length, authorized === null ? 2 : 3);
 });

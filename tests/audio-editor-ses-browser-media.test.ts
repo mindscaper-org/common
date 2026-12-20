@@ -250,3 +250,48 @@ test('changing projects retires an outstanding browser media decision', async co
 	assert.equal(controller.project?.id, activeId);
 	assert.equal(controller.project?.title, 'Different project');
 });
+
+for (const extension of ['ses', 'sesx'] as const) test(`File Open retains the unavailable tail of a partially available ${extension} cut`, async context => {
+	const { controller, store } = await openController(context);
+	const xml = `<sesx><session sampleRate="48000" audioChannelType="mono"><tracks><audioTrack>
+<audioClip fileID="A" zOrder="1" name="Voice" startPoint="480" endPoint="488" sourceInPoint="2" sourceOutPoint="10">
+<fadeOut type="linear" startPoint="484" endPoint="488"/></audioClip>
+<audioClip fileID="B" name="Room" startPoint="484" endPoint="490" sourceInPoint="0" sourceOutPoint="6"/>
+</audioTrack></tracks></session><files><file id="A" relativePath="Voice.wav"/><file id="B" relativePath="Room.wav"/></files></sesx>`;
+	const body = extension === 'ses' ? Uint8Array.from(createSesFixture({
+		clips: [{ startFrame: 480, lengthFrames: 8, sourceInFrame: 2 }],
+	})) : xml;
+	const voice = recording('Voice.wav', .25, { frames: 8 });
+	const room = recording('Room.wav', -.5);
+	const requests: (readonly string[])[] = [];
+	const result = await openWorkspaceProjectFile(controller, new File([body], `Incomplete.${extension}`),
+		() => assert.fail('Unexpected Scape open'), undefined, undefined, {
+			mediaFiles: [voice, room], requestBrowserMedia: async ({ missingNames }) => {
+				requests.push(missingNames);
+				return { kind: 'offline' };
+			},
+		});
+	assert.deepEqual(requests, [['Voice.wav']]);
+	assert.ok(result && typeof result === 'object' && 'report' in result && isDispositionReport(result.report));
+	assert.ok(result.report.items.some(item => 'code' in item && item.code === `${extension}.clip-tail-retained-offline`));
+	const project: unknown = controller.project;
+	assert.ok(validateSoundscaperProject(project));
+	assert.deepEqual(project.clips.map(({ timelineStartFrame, durationFrames, sourceStartFrame, sourceDurationFrames }) => (
+		[timelineStartFrame, durationFrames, sourceStartFrame, sourceDurationFrames]
+	)), [[480, 6, 2, 6], [486, 2, 8, 2], ...(extension === 'sesx' ? [[486, 4, 2, 4]] : [])]);
+	const [prefix, tail, neighbor] = project.clips;
+	assert.ok(prefix && tail && prefix.kind === 'audio' && tail.kind === 'audio');
+	const original = project.sources.find(source => source.id === prefix.sourceId);
+	const missing = project.sources.find(source => source.id === tail.sourceId);
+	assert.ok(original && missing && isOfflineInterchangeAudioSource(missing));
+	assert.equal(missing.frameCount, 10);
+	assert.equal(await store.getSourceMetadata(missing.storageKey), null);
+	assert.deepEqual((await store.readSourceChunk(original.storageKey, 0))?.channels[0], new Float32Array(8).fill(.25));
+	if (extension === 'sesx') {
+		assert.deepEqual(prefix.envelope, [{ frame: 0, value: 1 }, { frame: 4, value: 1 }, { frame: 6, value: .5 }]);
+		assert.deepEqual(tail.envelope, [{ frame: 0, value: .5 }, { frame: 2, value: 0 }]);
+		const adjacent = project.sources.find(source => source.id === neighbor?.sourceId);
+		assert.ok(adjacent);
+		assert.deepEqual((await store.readSourceChunk(adjacent.storageKey, 0))?.channels[0], new Float32Array(12).fill(-.5));
+	}
+});

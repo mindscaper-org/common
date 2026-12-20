@@ -63,7 +63,9 @@ apply before records become project data. Unknown table layouts and duplicate
 core records fail without replacing the current project. A missing file-table
 record leaves the clip's original file ID, placement and trim available in an
 offline cut. A media record with a bounded but unreadable filename also keeps
-its cuts offline and retains the other audio. Same-track overlapping clips
+its cuts offline and retains the other audio. When a compatible recording ends
+partway through a cut, import keeps the playable portion and retains the
+rest of the cut offline at its original position. Same-track overlapping clips
 still need the legacy playback order and hidden-clip settings to be decoded.
 Adjacent clips and clips that overlap on separate tracks are supported.
 
