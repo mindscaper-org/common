@@ -81,6 +81,7 @@ export const RECORDING_COPY_BY_LOCALE = Object.freeze({
 			timedRecordingCancelled: 'Scheduled recording cancelled.',
 			timedRecordingPast: 'Choose a recording time in the future.',
 			timedRecordingMissed: 'The recording could not start within the scheduled time window.',
+			timedRecordingBackingPlaybackFailed: 'Recording continues without backing playback. {reason}',
 			timedRecordingEndBeforeStart: 'Choose a recording end after the start.',
 			timedRecordingInvalidLocalDateTime: 'Enter a date and time that exist in your time zone.',
 			soundActivationLevel: 'Set activation level',

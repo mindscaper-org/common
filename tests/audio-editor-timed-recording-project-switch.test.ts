@@ -131,6 +131,69 @@ test('switching project cancels a prepared timer without leaking capture into ei
 	}
 });
 
+test('a timed take records to its deadline after backing playback fails', async t => {
+	const store = createProjectStore({ databaseName: 'timer-backing-recovery' });
+	const clock = { now: Date.UTC(2030, 0, 2, 3, 4, 5) };
+	const timers = new ControlledTimers();
+	const input = createMockTrack();
+	const pool = createRecordingCapturePool({
+		requestHardwareInput: () => Promise.resolve(createMockStream(input)),
+	});
+	const recorders: CreatedRecorder[] = [];
+	const engine = createRecordingEngine();
+	const failure = new DOMException('Backing playback graph could not start', 'NotSupportedError');
+	const play = t.mock.method(engine, 'play', async () => { throw failure; });
+	const controller = createAudioEditorController(null, {
+		store, engine, recordingCapturePool: pool,
+		recordingControllerFactory: createRecordingControllerFactory(recorders),
+		now: () => clock.now, setTimeout: timers.setTimeout, clearTimeout: timers.clearTimeout,
+	});
+	try {
+		await controller.ready;
+		await controller.actions.recording.setRetainInputs(false);
+		const projectId = requiredProject(controller).id;
+		const trackId = requiredFirstTrackId(controller);
+		const start = clock.now + 10_000;
+		const end = start + 5_000;
+		assert.ok(await controller.actions.recording.schedule(start, { trackId, endTimeMs: end }));
+		const timer = timers.latest();
+		const recorder = recorders[0]!;
+		assert.equal(recorder.startCalls, 1);
+		assert.ok(recorder.startOptions?.startFrame && recorder.startOptions.stopFrame);
+		assert.equal(recorder.startOptions.stopFrame - recorder.startOptions.startFrame, 240_000);
+		clock.now = start;
+		const firstChunk = captureChunk(recorder.startOptions.startFrame);
+		await recorder.onChunk(firstChunk);
+		await timers.invoke(timer.id);
+		assert.equal(play.mock.callCount(), 1);
+		assert.equal(controller.getSnapshot().recording, true, 'the current timed input stays active');
+		assert.equal(controller.getSnapshot().status?.message, `Recording continues without backing playback. ${failure.message}`);
+		assert.equal(engine.getState().state, 'stopped');
+		assert.equal(recorder.stopCalls, 0);
+		assert.equal(input.readyState, 'live');
+		const secondChunk = captureChunk(firstChunk.frameStart + firstChunk.frames);
+		await recorder.onChunk(secondChunk);
+		const deadline = timers.latest();
+		assert.notEqual(deadline.id, timer.id);
+		assert.ok(deadline.delay >= end - start);
+		clock.now = start + deadline.delay;
+		await timers.invoke(deadline.id);
+		assert.equal(recorder.stopCalls, 1);
+		assert.equal(controller.getSnapshot().recording, false);
+		assert.equal(clipCount(requiredProject(controller)), 1);
+		await controller.actions.project.flush();
+		assert.equal(clipCount(await store.loadProject(projectId)), 1, 'scheduled microphone PCM remains a take');
+		const { sources } = requiredProject(controller);
+		assert.ok(Array.isArray(sources));
+		const source: unknown = sources[0];
+		assert.ok(source && typeof source === 'object' && 'id' in source && typeof source.id === 'string');
+		const committed = await store.readSourceChunk(source.id, 0);
+		assert.deepEqual(committed?.channels[0], Float32Array.of(...firstChunk.channels[0]!, ...secondChunk.channels[0]!));
+	} finally {
+		await controller.dispose();
+	}
+});
+
 class ControlledTimers {
 	readonly #entries: ScheduledTimer[] = [];
 	#nextId = 1;

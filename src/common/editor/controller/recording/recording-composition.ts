@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { createAddSourceCommand, preparePunchCommand } from '../../commands.js'; import { publishedCopyFor } from '../shared/presentation-localization.ts'; import { setLocalizedStatus } from '../../../i18n/presentation-message.ts';
+import { createAddSourceCommand, preparePunchCommand } from '../../commands.js'; import { publishedCopyFor } from '../shared/presentation-localization.ts'; import { localizedErrorMessage, setLocalizedStatus } from '../../../i18n/presentation-message.ts';
 import { createEbuR128Meter } from '../../ebu-r128.js';
 import { AUDIO_EDITOR_SAMPLE_RATE, createStableId, findSource, findTrack } from '../../project.js';
 import { RECORDING_CHANNEL_COUNT_MAXIMUM, normalizeRecordingInputGain } from '../../recording.js';
@@ -55,7 +55,7 @@ import { createTakeCycleAppComposition } from './internal/take-cycle/take-cycle-
 import { createTakeCycleOpenRecoveryCoordinator } from './take-cycle-open-recovery-app-port.ts';
 import { createTakeCycleRecordingAppSession } from './internal/take-cycle/take-cycle-recording-app-session.ts';
 import { createTimedRecordingInputService } from './internal/timed-recording-input-service.ts';
-import { createTimedRecordingService } from './internal/timed-recording-service.ts';
+import { createTimedRecordingService, playTimedRecordingBacking } from './internal/timed-recording-service.ts';
 import { peakCacheKey } from '../source/waveform-analysis.ts';
 import type {
 	RecordingCompositionDependencies,
@@ -435,10 +435,12 @@ export function createRecordingComposition(dependencies: RecordingCompositionDep
 		cancelRecordingStart: session.cancelRecordingStart,
 		finalizeRecording: session.finalizeRecording,
 		activatePreparedRecording: async (_scheduled, scope) => {
-			await engine.play();
-			try { scope.assertCurrent(); } catch (error) { engine.stop(); throw error; }
+			const backingStarted = await playTimedRecordingBacking(engine, scope,
+				() => state.recorder?.state === 'recording' && !state.recordingFinishing && !state.recordingFatalError,
+				error => setLocalizedStatus(dependencies.setStatus, copy, 'timedRecordingBackingPlaybackFailed', { reason: localizedErrorMessage(error) ?? (error instanceof Error ? error.message : String(error)) }, 'error'));
+			scope.assertCurrent();
 			for (const entry of state.recordingEntries || []) state.recordingRouteHealth[entry.trackId] = 'recording';
-			setLocalizedStatus(dependencies.setStatus, copy, "recording");
+			if (backingStarted) setLocalizedStatus(dependencies.setStatus, copy, "recording");
 			dependencies.updateTransportState('recording');
 			dependencies.publishDocumentSnapshot();
 		},

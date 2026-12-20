@@ -6,8 +6,27 @@ import test from 'node:test';
 import type { RecordingControllerLike } from '../src/common/editor/controller/recording/internal/recording-session-service.ts';
 import {
 	createTimedRecordingService,
+	playTimedRecordingBacking,
 	type TimedRecordingMutableState,
 } from '../src/common/editor/controller/recording/internal/timed-recording-service.ts';
+
+for (const reason of ['superseded schedule', 'cancelled playback', 'inactive input']) {
+	test(`timed backing failure cannot continue capture for ${reason}`, async () => {
+		const playback = deferred<void>();
+		const failure = new DOMException('Backing playback failed', reason === 'cancelled playback' ? 'AbortError' : 'NotSupportedError');
+		const superseded = new DOMException('Superseded schedule', 'AbortError');
+		let current = true, stops = 0;
+		const errors: unknown[] = [];
+		const pending = playTimedRecordingBacking({ play: () => playback.promise, stop: () => { stops += 1; } }, {
+			assertCurrent() { if (!current) throw superseded; },
+		}, () => reason !== 'inactive input', error => errors.push(error));
+		if (reason === 'superseded schedule') current = false;
+		playback.reject(failure);
+		await assert.rejects(pending, error => error === (current ? failure : superseded));
+		assert.equal(stops, 0);
+		assert.deepEqual(errors, []);
+	});
+}
 
 test('pending open recovery refuses timed recording before input or context preparation', async () => {
 	let preparations = 0;

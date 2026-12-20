@@ -4,6 +4,7 @@ import { createLocalizedError } from '../../../../i18n/presentation-message.ts';
 	RecordingControllerLike,
 	RecordingStartOptions,
 } from './recording-session-service.ts';
+import { isRecordingCaptureAbort } from './recording-start-ownership.ts';
 
 type MaybePromise<T> = T | PromiseLike<T>;
 const FRAME_STOP_GRACE_MS = 150;
@@ -31,6 +32,26 @@ export interface TimedRecordingPreparationScope {
 
 export interface TimedRecordingActivationScope {
 	assertCurrent(): void;
+}
+
+/** Timed input is already armed. A backing-only failure can leave it recording. */
+export async function playTimedRecordingBacking(
+	engine: Readonly<{ play(): MaybePromise<unknown>; stop(): unknown }>,
+	scope: TimedRecordingActivationScope,
+	captureIsActive: () => boolean,
+	reportPlaybackFailure: (error: unknown) => void,
+): Promise<boolean> {
+	try {
+		await engine.play();
+	} catch (error) {
+		scope.assertCurrent();
+		if (isRecordingCaptureAbort(error) || !captureIsActive()) throw error;
+		engine.stop();
+		reportPlaybackFailure(error);
+		return false;
+	}
+	try { scope.assertCurrent(); } catch (error) { engine.stop(); throw error; }
+	return true;
 }
 
 export interface TimedRecordingDescriptor {
