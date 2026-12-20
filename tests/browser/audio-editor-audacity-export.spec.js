@@ -20,6 +20,7 @@ import {
 	chooseFileAction,
 	chooseNestedCommandAction,
 	clipByName,
+	closeAup4CompatibilityReport,
 	collectClientErrors,
 	disableNativeSavePicker,
 	downloadBytes,
@@ -109,6 +110,43 @@ test('exports AUP3 and AUP4 through the File menu and reopens each physical audi
 			await expect(clipByName(editor, monoTone.name.replace(/\.[^.]+$/u, ''))).toHaveCount(1);
 			expect(errors).toEqual([]);
 		}, { timeout: 90_000 });
+	}
+});
+
+test('exports master mute on imported audio through both Audacity File menus', async ({ page }, testInfo) => {
+	test.setTimeout(60_000);
+	await disableNativeSavePicker(page);
+	const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
+	await importFiles(editor, [monoTone]);
+	const projectId = await editor.getAttribute('data-project-id');
+	await expect.poll(async () => (await persistedProject(page, projectId))?.clips
+		.some(clip => clip.fadeInFrames > 0 && clip.fadeOutFrames > 0)).toBe(true);
+	await chooseNestedCommandAction(page, editor, 'Window', ['Mixer']);
+	const mute = editor.locator('.kw-audio-editor__mixer-channel--master').getByRole('button', { name: 'Mute', exact: true });
+	await mute.click();
+	await expect(mute).toHaveAttribute('aria-pressed', 'true');
+
+	for (const generation of ['AUP3', 'AUP4']) {
+		const downloading = page.waitForEvent('download');
+		await chooseNestedCommandAction(page, editor, 'File', ['Export other', `Export ${generation}`]);
+		const path = testInfo.outputPath(`master-muted.${generation.toLowerCase()}`);
+		await writeFile(path, await downloadBytes(await downloading));
+		const database = new DatabaseSync(path, { readOnly: true });
+		try {
+			const { dict, doc } = database.prepare('SELECT dict, doc FROM project WHERE id = 1').get();
+			const { root } = decodeAudacityBinaryXml(dict, doc);
+			const tracks = audacityXmlChildren(root, 'wavetrack').filter(track => audacityXmlChildren(track, 'waveclip').length);
+			expect(tracks).toHaveLength(1);
+			expect(audacityXmlAttribute(tracks[0], 'mute')).toBe(true);
+			expect(audacityXmlAttribute(tracks[0], 'solo')).toBe(false);
+			const block = database.prepare('SELECT samples, sampleformat FROM sampleblocks LIMIT 1').get();
+			expect(decodeAudacitySampleBlock(block.samples, block.sampleformat).some(sample => sample !== 0)).toBe(true);
+		} finally { database.close(); }
+		const title = `${generation} Compatibility Report`;
+		await editor.getByRole('region', { name: title, exact: true }).getByRole('button', { name: 'View report', exact: true }).click();
+		const report = page.getByRole('dialog', { name: title, exact: true });
+		await expect(report.getByText('Master mute was applied to the exported audio tracks. The source audio remains available.', { exact: true })).toBeVisible();
+		await closeAup4CompatibilityReport(report);
 	}
 });
 

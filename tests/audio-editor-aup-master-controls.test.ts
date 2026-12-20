@@ -11,10 +11,12 @@ import type { Aup4CompatibilityReport } from '../src/common/editor/controller/sh
 import { createEffect } from '../src/common/editor/effects.js';
 import { withMidiClipData, withMidiTrackData } from '../src/common/editor/midi-model.ts';
 import { projectForRuntimeConsumers } from '../src/common/editor/project-current-runtime.ts';
+import { encodeWav } from '../src/common/editor/wav.js';
 import { importSoundscaperAudacityProject } from '../src/soundscaper/editor-audacity-project-import.ts';
-import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
+import { createSoundscaperProject, validateSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { SQL } from './helpers/aup4-database-harness.js';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
+import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 
 const RATE = 48_000;
 const SAMPLES = 128;
@@ -40,7 +42,8 @@ function exportPlan(project: ReturnType<typeof programme>): {
 	return createAup4ExportPlan(project);
 }
 
-async function reopenNative(project: ReturnType<typeof programme>, generation: 'aup3' | 'aup4') {
+async function reopenNative(project: ReturnType<typeof programme>, generation: 'aup3' | 'aup4',
+	audio: ReadonlyMap<string, readonly Float32Array[]> = pcm) {
 	const database = new SQL.Database();
 	try {
 		if (generation === 'aup3') initializeAup3Database(database);
@@ -51,7 +54,7 @@ async function reopenNative(project: ReturnType<typeof programme>, generation: '
 		const { snapshotId } = snapshots.begin({ projectId: entry.projectId, project, autosave: false }, context);
 		for (const source of project.sources) {
 			assert.ok(source.kind === 'audio');
-			const channels = pcm.get(source.id);
+			const channels = audio.get(source.id);
 			assert.ok(channels);
 			snapshots.appendSource({ projectId: entry.projectId, snapshotId, source: { sourceId: source.id, channels: channels.slice(0, source.channelCount) } }, context);
 		}
@@ -156,6 +159,38 @@ for (const generation of ['aup3', 'aup4'] as const) for (const [gain, mute] of [
 		assert.equal(actual[0]!.some(sample => Math.abs(sample) >= 1e-8), !mute);
 	});
 }
+
+test('ordinary master mute exports silent native tracks with imported WAV fades in both formats', async context => {
+	const { controller } = await controllerSession(context);
+	const stereo = [new Float32Array(4800).fill(.25), new Float32Array(4800).fill(-.125)];
+	const bytes = Uint8Array.from(encodeWav(stereo, { sampleRate: RATE, float: true }));
+	await controller.actions.project.importFiles([new File([bytes], 'Speech.wav', { type: 'audio/wav' })]);
+	await controller.actions.mixer.updateMaster({ gain: .5, mute: true });
+	const project: unknown = controller.project;
+	assert.ok(validateSoundscaperProject(project));
+	const [clip] = project.clips;
+	assert.ok(clip?.kind === 'audio');
+	assert.deepEqual([clip.fadeInFrames, clip.fadeOutFrames, clip.fadeInShape, clip.fadeOutShape], [96, 96, 1, 1]);
+	const original = structuredClone(project);
+	const audio = new Map([[clip.sourceId, stereo]]);
+	const copies = [];
+	for (const generation of ['aup3', 'aup4'] as const) {
+		const reopened = await reopenNative(project, generation, audio);
+		copies.push(reopened);
+		const track = reopened.project.tracks.find(track => track.type === 'audio' && track.clipIds.length);
+		assert.ok(track?.mute && !track.solo);
+		assert.equal(track.gain, 1);
+		assert.deepEqual(reopened.pcm.get(reopened.project.clips[0]!.sourceId), stereo);
+		const reports = new Map(reopened.report.items.map(item => [item.code, item.disposition]));
+		assert.equal(reports.get('MASTER_MUTE_CONVERTED'), 'converted');
+		assert.equal(reports.has('MASTER_MUTE_OMITTED'), false);
+		assert.equal(reports.get('MASTER_GAIN_OMITTED'), 'omitted');
+	}
+	const [expected, ...rendered] = await renderComparison(context, [{ project, pcm: audio }, ...copies]);
+	assert.ok(expected && expected.every(channel => channel.every(sample => sample === 0)));
+	for (const actual of rendered) assertPlaybackSamples(actual, expected);
+	assert.deepEqual(project, original);
+});
 
 test('master mute reaches every retained overlap lane while leaving independent controls and empty tracks intact', async () => {
 	const initial = programme(1, true, 1);

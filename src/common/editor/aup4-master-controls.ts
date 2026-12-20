@@ -74,6 +74,7 @@ interface DirectTrack {
 	readonly width: number;
 	readonly hasAudio: boolean;
 	readonly overlaps: boolean;
+	readonly hasClipFades: boolean;
 }
 
 /** Use native track faders only when the complete programme is linear and directly routed. */
@@ -101,7 +102,8 @@ export function planAudacityMasterControlProjection(project: MasterControlProjec
 		const media = tracks.get(track.id)!;
 		const trackGain = track.gain ?? 1;
 		// Audacity's centered mono uses unity per side, unlike the editor's stereo panner.
-		return media.width === 2 && !media.overlaps && audacityTrackGainFits(trackGain) && audacityTrackGainFits(trackGain * gain);
+		return media.width === 2 && !media.overlaps && !media.hasClipFades
+			&& audacityTrackGainFits(trackGain) && audacityTrackGainFits(trackGain * gain);
 	});
 	return { ...(gainsFit ? { gain } : {}), ...(mute ? { mute: true } : {}) };
 }
@@ -113,23 +115,27 @@ function audacityTrackGainFits(gain: number): boolean {
 function directTrackGeometry(track: NativeTrack, clips: ReadonlyMap<string, NativeClip>, sources: ReadonlyMap<string, NativeSource>,
 	sampleRate: number): DirectTrack | null {
 	let width = 0;
+	let hasClipFades = false;
 	const spans: Array<Readonly<{ start: number; end: number }>> = [];
 	for (const id of track.clipIds ?? []) {
 		const clip = clips.get(id), source = clip && sources.get(clip.sourceId);
 		if (!clip || !source || source.kind !== 'audio' || source.sampleRate !== sampleRate
 			|| (source.channelCount !== 1 && source.channelCount !== 2) || (width && width !== source.channelCount)
-			|| !isUnchangedClipMaterial(clip, source)) return null;
+			|| !isDirectClipMaterial(clip, source)) return null;
 		width = source.channelCount;
+		// Master mute silences this direct route after its clip fades.
+		hasClipFades ||= Boolean(clip.fadeInFrames || clip.fadeOutFrames);
 		spans.push({ start: clip.timelineStartFrame, end: clip.timelineStartFrame + clip.durationFrames });
 	}
 	spans.sort((left, right) => left.start - right.start);
-	return { width: width || 2, hasAudio: spans.length > 0, overlaps: spans.some((span, index) => index > 0 && span.start < spans[index - 1]!.end) };
+	return { width: width || 2, hasAudio: spans.length > 0, hasClipFades,
+		overlaps: spans.some((span, index) => index > 0 && span.start < spans[index - 1]!.end) };
 }
 
-function isUnchangedClipMaterial(clip: NativeClip, source: NativeSource): clip is NativeClip & Readonly<{ timelineStartFrame: number; durationFrames: number }> {
+function isDirectClipMaterial(clip: NativeClip, source: NativeSource): clip is NativeClip & Readonly<{ timelineStartFrame: number; durationFrames: number }> {
 	return !hasUnverifiedProcessing(clip) && !readMidiClip(clip) && !clip.reversed && !clip.inverted && !clip.pitchCents && clip.speedRatio === 1
 		&& !clip.stretchToTempo && clip.warpMap == null && !readClipLoop(clip)
-		&& clip.gain === 1 && !clip.fadeInFrames && !clip.fadeOutFrames && !clip.envelope.length
+		&& clip.gain === 1 && !clip.envelope.length
 		&& Number.isSafeInteger(clip.timelineStartFrame) && clip.durationFrames === clip.sourceDurationFrames
 		&& clip.trimStartFrames === clip.sourceStartFrame
 		&& clip.sourceStartFrame + clip.sourceDurationFrames + clip.trimEndFrames === source.frameCount;
