@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { createWavFixture, expect, test } from './audio-editor-test-fixtures.js';
-import { bootEditor, chooseCommandAction, clipByName, closeDialog, importFiles } from './audio-editor-test-helpers.js';
+import { createWavFixture, expect, readFile, test } from './audio-editor-test-fixtures.js';
+import { bootEditor, chooseCommandAction, clipByName, closeDialog, disableNativeSavePicker, importFiles } from './audio-editor-test-helpers.js';
 
 async function openOfflineAnalysis(page, offlineStart = 0) {
 	const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
@@ -42,6 +42,34 @@ test('Plot spectrum analyzes both tracks within a selection ending at missing me
 	await expect(dialog.locator('[data-analysis-scope]')).toHaveAttribute('data-analysis-scope', 'master');
 	await expect(dialog.locator('[data-analysis-end-frame]')).toHaveAttribute('data-analysis-end-frame', '24000');
 	await expect(dialog.locator('[data-analysis-report="spectrum"]')).toContainText('750.0 Hz');
+});
+
+test('ACX checks and exports the selected programme up to the offline clip boundary', async ({ page }) => {
+	await disableNativeSavePicker(page);
+	const editor = await openOfflineAnalysis(page, 24_000);
+	await chooseCommandAction(page, editor, 'Select', 'Select all');
+	await setSelectionEnd(editor, '0.5', '00h00m00.500s');
+	await chooseCommandAction(page, editor, 'Analyze', 'Analysis');
+	const panel = editor.locator('[data-analysis-section="acx"]');
+	await panel.getByText('ACX compliance', { exact: true }).click();
+	const check = panel.getByRole('button', { name: 'Check audio', exact: true });
+	await expect(check).toBeEnabled();
+	await check.click();
+	const table = panel.getByRole('table', { name: 'ACX audio checks', exact: true });
+	await expect(table).toBeVisible();
+	await expect(panel.getByRole('alert')).toHaveCount(0);
+	const downloading = page.waitForEvent('download');
+	await panel.getByRole('button', { name: 'Export', exact: true }).click();
+	const download = await downloading;
+	const report = JSON.parse(await readFile(await download.path(), 'utf8'));
+	expect(report.range).toMatchObject({ startFrame: 0, endFrame: 24_000 });
+	expect(report.measurement).toMatchObject({ sampleRate: 48_000, frameCount: 24_000, channelCount: 2 });
+
+	await chooseCommandAction(page, editor, 'Select', 'Select all');
+	await check.click();
+	await expect(table).toHaveCount(0);
+	await expect(panel.getByRole('alert')).toHaveText('Audio analysis failed.');
+	await expect(editor).toContainText('Local audio sources are missing.');
 });
 
 for (const [mode, title, caption] of [

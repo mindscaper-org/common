@@ -20,7 +20,6 @@ interface Props {
 		readonly recording?: boolean;
 		readonly exporting?: boolean;
 		readonly analysisProcessing?: boolean;
-		readonly missingSourceIds?: readonly string[];
 	};
 	readonly copy: Copy;
 	readonly commonCopy: Readonly<Record<string, string>>;
@@ -45,8 +44,9 @@ function AcxComplianceContent({ controller, snapshot, copy, commonCopy, locale, 
 	const [error, setError] = useState('');
 	const operationRef = useRef<symbol | null>(null);
 	useEffect(() => () => { operationRef.current = null; }, []);
+	// The renderer checks the sources required by the captured analysis range.
 	const blocked = !snapshot?.ready || !snapshot.project?.clips?.length || snapshot.importing || snapshot.recording
-		|| snapshot.exporting || snapshot.analysisProcessing || Boolean(snapshot.missingSourceIds?.length);
+		|| snapshot.exporting || snapshot.analysisProcessing;
 	const perform = (operation: () => unknown, accept: (value: unknown) => void) => {
 		const request = Symbol('acx-compliance');
 		operationRef.current = request;

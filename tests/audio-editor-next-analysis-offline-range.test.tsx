@@ -5,6 +5,8 @@ import test, { type TestContext } from 'node:test';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import AnalysisDialog from '../src/common/editor/ui/dialogs/AnalysisDialog.jsx';
+import AcxCompliancePanel from '../src/common/editor/ui/inspector/AcxCompliancePanel.tsx';
+import { ACX_COMPLIANCE_COPY } from '../src/common/i18n/editor-acx-compliance-copy.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
@@ -41,7 +43,7 @@ async function openAnalysisProject(context: TestContext, endFrame: number) {
 	return controller;
 }
 
-for (const mode of ['levels', 'clipping', 'contrast'] as const) for (const includeOffline of [false, true]) {
+for (const mode of ['levels', 'clipping', 'contrast', 'acx'] as const) for (const includeOffline of [false, true]) {
 	test(`Analyze ${mode} ${includeOffline ? 'reports missing required PCM' : 'renders when an offline clip starts at the exclusive end'}`, async context => {
 		const controller = await openAnalysisProject(context, frames + Number(includeOffline));
 		const dom = installReactTestDom();
@@ -58,24 +60,35 @@ for (const mode of ['levels', 'clipping', 'contrast'] as const) for (const inclu
 			contrast: (role: 'foreground' | 'background') => observe(() => analysis.contrast(role, 'master')),
 		} } };
 		try {
-			await act(async () => root.render(<AnalysisDialog mode={mode} controller={port} snapshot={controller.getSnapshot()}
-				copy={ENGLISH_COPY} fileService={{}} onClose={() => undefined} />));
-			if (mode === 'contrast') {
-				const foreground = dom.container.querySelectorAll('button').find(node => node.textContent === ENGLISH_COPY.captureContrastForeground);
-				assert.ok(foreground && !foreground.disabled, 'the scoped capture must be available');
-				await act(async () => { reactProps(foreground).onClick?.(); });
+			const snapshot = controller.getSnapshot();
+			await act(async () => root.render(mode === 'acx'
+				? <AcxCompliancePanel controller={port} snapshot={snapshot} copy={ACX_COMPLIANCE_COPY} commonCopy={ENGLISH_COPY} locale="en" />
+				: <AnalysisDialog mode={mode} controller={port} snapshot={snapshot} copy={ENGLISH_COPY}
+					fileService={{}} onClose={() => undefined} />));
+			if (mode === 'contrast' || mode === 'acx') {
+				const label = mode === 'acx' ? ACX_COMPLIANCE_COPY.checkAudio : ENGLISH_COPY.captureContrastForeground;
+				const check = dom.container.querySelectorAll('button').find(node => node.textContent === label);
+				assert.ok(check);
+				assert.equal(check.getAttribute('disabled'), null, 'the scoped capture must reach the renderer');
+				await act(async () => { reactProps(check).onClick?.(); });
 			}
 			assert.ok(settled, 'the modal must start an analysis');
 			await act(async () => { await settled; });
+			const report = mode === 'acx' ? dom.one('[data-acx-compliance]').querySelector('table')
+				: dom.find(`[data-analysis-report="${mode}"]`);
 			if (includeOffline) {
-				assert.equal(dom.find('[data-analysis-report]'), null);
+				assert.equal(report, null);
 				assert.equal(dom.one('[role="alert"]').textContent, ENGLISH_COPY.audioAnalysisFailed);
 				assert.match(JSON.stringify(controller.getSnapshot().status), /localSourcesMissing/u);
 			} else {
-				const report = dom.one(`[data-analysis-report="${mode}"]`);
+				assert.ok(report);
 				if (mode === 'levels') assert.equal(dom.one('[data-analysis-value="peak"]').textContent, '1.9 dBFS');
 				if (mode === 'clipping') assert.match(report.textContent, /0\.005.*1\.9 dBFS/u);
 				if (mode === 'contrast') assert.match(report.textContent, /-11\.9 dBFS/u);
+				if (mode === 'acx') {
+					assert.match(report.textContent, /1\.94 dBFS/u);
+					assert.deepEqual(controller.getSnapshot().missingSourceIds, ['offline']);
+				}
 				assert.equal(dom.find('[role="alert"]'), null);
 			}
 		} finally {
