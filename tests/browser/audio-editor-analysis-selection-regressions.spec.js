@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { setClipTimeFrames } from './audio-editor-clip-timing-test-helpers.js';
-import { expect, test, monoTone } from './audio-editor-test-fixtures.js';
+import { createWavFixture, expect, test, monoTone } from './audio-editor-test-fixtures.js';
 import { showClipTimingFields, bootEditor, chooseCommandAction, chooseNestedCommandAction, clipByName, closeClipProperties,
 	importFiles, openClipProperties } from './audio-editor-test-helpers.js';
 import { chooseTrackMenuAction } from './helpers/track-menu.js';
@@ -36,4 +36,27 @@ test('Plot spectrum preserves energy in stereo channels with opposite polarity',
 	await chooseCommandAction(page, editor, 'Analyze', 'Plot spectrum');
 	const dialog = page.getByRole('dialog', { name: 'Plot spectrum', exact: true });
 	await expect(dialog.locator('[data-analysis-report="spectrum"]')).toContainText(/Peak frequency: 4[0-9]{2}\.\d Hz/u);
+});
+
+test('Plot spectrum reports the exact peak when its report worker cannot start', async ({ page }) => {
+	await page.addInitScript(() => {
+		const NativeWorker = globalThis.Worker;
+		globalThis.Worker = class extends NativeWorker {
+			constructor(url, options) {
+				if (options?.name === 'soundscaper-analysis-report') {
+					document.documentElement.dataset.reportWorkerUnavailable = 'true';
+					throw new DOMException('The report worker is unavailable.', 'NotSupportedError');
+				}
+				super(url, options);
+			}
+		};
+	});
+	const editor = await bootEditor(page, '/embed/en/');
+	await importFiles(editor, [createWavFixture({ name: 'Selected passage.wav', frequency: 750, duration: .5, sampleRate: 48_000 })]);
+	await chooseCommandAction(page, editor, 'Select', 'Select all');
+	await chooseCommandAction(page, editor, 'Analyze', 'Plot spectrum');
+	const dialog = page.getByRole('dialog', { name: 'Plot spectrum', exact: true });
+	await expect(page.locator('html')).toHaveAttribute('data-report-worker-unavailable', 'true');
+	await expect(dialog.locator('[data-analysis-report="spectrum"]')).toContainText('750.0 Hz');
+	await expect(dialog.getByRole('alert')).toHaveCount(0);
 });

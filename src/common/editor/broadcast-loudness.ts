@@ -18,15 +18,36 @@ export function measureBextLoudness(
 export function measureProgrammeLoudness(
 	channels: readonly Float32Array[], sampleRate: number, options: BextLoudnessMeasurementOptions = {},
 ) {
-	const meter = createFixedWeightEbuR128Meter({
+	const meter = createProgrammeMeter(channels, sampleRate, options);
+	meter.push(channels);
+	return meter.snapshot({ finishTruePeak: true, finishLoudness: true }).loudness;
+}
+
+export function* measureBextLoudnessSteps(
+	channels: readonly Float32Array[], sampleRate: number, options: BextLoudnessMeasurementOptions = {},
+) {
+	const meter = createProgrammeMeter(channels, sampleRate, options);
+	const frameCount = channels[0]?.length ?? 0;
+	if (channels.some(channel => !ArrayBuffer.isView(channel) || channel.length !== frameCount)) {
+		// Keep the meter's existing validation and error for malformed PCM.
+		meter.push(channels);
+	}
+	const framesPerStep = Math.max(1, Math.floor(8_192 / channels.length));
+	for (let frame = 0; frame < frameCount; frame += framesPerStep) {
+		meter.push(channels.map(channel => channel.subarray(frame, frame + framesPerStep)));
+		yield;
+	}
+	return bextLoudnessFields(meter.snapshot({ finishTruePeak: true, finishLoudness: true }).loudness);
+}
+
+function createProgrammeMeter(channels: readonly Float32Array[], sampleRate: number, options: BextLoudnessMeasurementOptions) {
+	return createFixedWeightEbuR128Meter({
 		sampleRate,
 		channelCount: channels.length,
 		exactProgrammeFrames: channels[0]?.length ?? 0,
 		channelWeights: options.channelWeights,
 		running: true,
 	});
-	meter.push(channels);
-	return meter.snapshot({ finishTruePeak: true, finishLoudness: true }).loudness;
 }
 
 export function bextLoudnessFields(value: ReturnType<typeof measureProgrammeLoudness>) {

@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { clippingReport, spectrumReport } from './specialized-audio-analysis.ts';
-import { measureBextLoudness } from './broadcast-loudness.ts';
+import { clippingReport, clippingReportSteps, spectrumReport, spectrumReportSteps } from './specialized-audio-analysis.ts';
+import { measureBextLoudness, measureBextLoudnessSteps } from './broadcast-loudness.ts';
 import { createLoudnessMeasurementReport, loudnessMeasurementScope } from './loudness-measurement-report.ts';
+import { finishAnalysisStepsCooperatively } from './analysis-processing-steps.ts';
 
 interface Range { readonly startFrame: number; readonly endFrame: number }
 export interface AudioAnalysisReportRequest {
@@ -18,10 +19,23 @@ export interface AudioAnalysisReportRequest {
 export function calculateAudioAnalysisReport(request: AudioAnalysisReportRequest) {
 	if (request.kind === 'spectrum') return spectrumReport(request.scope, request.range, request.channels, request.sampleRate, request.options);
 	if (request.kind === 'clipping') return clippingReport(request.scope, request.range, request.channels, request.options);
+	return createMeasuredLoudnessReport(request, measureBextLoudness(request.channels, request.sampleRate, { channelWeights: request.channelWeights }));
+}
+
+export function calculateAudioAnalysisReportCooperatively(request: AudioAnalysisReportRequest, signal?: AbortSignal): Promise<ReturnType<typeof calculateAudioAnalysisReport>> {
+	return finishAnalysisStepsCooperatively(analysisReportSteps(request), signal);
+}
+
+function* analysisReportSteps(request: AudioAnalysisReportRequest): Generator<void, ReturnType<typeof calculateAudioAnalysisReport>> {
+	if (request.kind === 'spectrum') return yield* spectrumReportSteps(request.scope, request.range, request.channels, request.sampleRate, request.options);
+	if (request.kind === 'clipping') return yield* clippingReportSteps(request.scope, request.range, request.channels, request.options);
+	const measurement = yield* measureBextLoudnessSteps(request.channels, request.sampleRate, { channelWeights: request.channelWeights });
+	return createMeasuredLoudnessReport(request, measurement);
+}
+
+function createMeasuredLoudnessReport(request: AudioAnalysisReportRequest, measurement: ReturnType<typeof measureBextLoudness>) {
 	return createLoudnessMeasurementReport({
-		measurement: measureBextLoudness(request.channels, request.sampleRate, {
-			...(request.channelWeights ? { channelWeights: request.channelWeights } : {}),
-		}), sampleRate: request.sampleRate, channelCount: request.channels.length,
+		measurement, sampleRate: request.sampleRate, channelCount: request.channels.length,
 		range: request.range, scope: loudnessMeasurementScope(request.range),
 	});
 }

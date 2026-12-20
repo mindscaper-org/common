@@ -1,9 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { validateAnalysisChannels } from './audio-spectrum.ts';
+import { finishAnalysisSteps } from './analysis-processing-steps.ts';
 
 // Include the positive signed PCM16 endpoint, matching Audacity's MAX_AUDIO.
 export const AUDIO_CLIPPING_FULL_SCALE_THRESHOLD = 1 - 1 / 32_768;
+const SAMPLES_PER_STEP = 65_536;
 
 interface ClippingOptions {
 	readonly threshold?: number;
@@ -20,6 +22,10 @@ export interface AudioClippingRegion {
 
 /** Admit consecutive runs per channel, then report their linked time ranges. */
 export function findAudioClippingRegions(channels: readonly Float32Array[], options: ClippingOptions = {}): readonly AudioClippingRegion[] {
+	return finishAnalysisSteps(audioClippingRegionSteps(channels, options));
+}
+
+export function* audioClippingRegionSteps(channels: readonly Float32Array[], options: ClippingOptions = {}): Generator<void, readonly AudioClippingRegion[]> {
 	validateAnalysisChannels(channels);
 	const threshold = Number(options.threshold ?? AUDIO_CLIPPING_FULL_SCALE_THRESHOLD);
 	const minimumConsecutiveSamples = Number(options.minimumConsecutiveSamples ?? 3);
@@ -27,7 +33,7 @@ export function findAudioClippingRegions(channels: readonly Float32Array[], opti
 	if (!Number.isSafeInteger(minimumConsecutiveSamples) || minimumConsecutiveSamples <= 0) {
 		throw new RangeError('Minimum consecutive clipping samples must be positive.');
 	}
-	if (channels.length === 1) return monoClippingRegions(channels[0]!, threshold, minimumConsecutiveSamples);
+	if (channels.length === 1) return yield* monoClippingRegionSteps(channels[0]!, threshold, minimumConsecutiveSamples);
 	const frameCount = channels[0]!.length;
 	// One byte per rendered frame bounds the union independently of how many
 	// overlapping channel runs qualify, without allocating an object per run.
@@ -35,10 +41,17 @@ export function findAudioClippingRegions(channels: readonly Float32Array[], opti
 	for (const channel of channels) {
 		let start = -1;
 		for (let frame = 0; frame <= frameCount; frame++) {
+			if (frame && frame % SAMPLES_PER_STEP === 0) yield;
 			if (frame < frameCount && Math.abs(channel[frame]!) >= threshold) {
 				if (start < 0) start = frame;
 			} else if (start >= 0) {
-				if (frame - start >= minimumConsecutiveSamples) (covered ??= new Uint8Array(frameCount)).fill(1, start, frame);
+				if (frame - start >= minimumConsecutiveSamples) {
+					covered ??= new Uint8Array(frameCount);
+					for (let block = start; block < frame; block += SAMPLES_PER_STEP) {
+						covered.fill(1, block, Math.min(block + SAMPLES_PER_STEP, frame));
+						if (block + SAMPLES_PER_STEP < frame) yield;
+					}
+				}
 				start = -1;
 			}
 		}
@@ -48,7 +61,9 @@ export function findAudioClippingRegions(channels: readonly Float32Array[], opti
 	let start = -1;
 	let peakAmplitude = 0;
 	let clippedSamples = 0;
+	const framesPerStep = Math.max(1, Math.floor(SAMPLES_PER_STEP / channels.length));
 	for (let frame = 0; frame <= frameCount; frame++) {
+		if (frame && frame % framesPerStep === 0) yield;
 		if (covered[frame]) {
 			if (start < 0) start = frame;
 			for (const channel of channels) {
@@ -67,10 +82,11 @@ export function findAudioClippingRegions(channels: readonly Float32Array[], opti
 	return Object.freeze(regions);
 }
 
-function monoClippingRegions(channel: Float32Array, threshold: number, minimum: number): readonly AudioClippingRegion[] {
+function* monoClippingRegionSteps(channel: Float32Array, threshold: number, minimum: number): Generator<void, readonly AudioClippingRegion[]> {
 	const regions: AudioClippingRegion[] = [];
 	let startFrame = -1, peakAmplitude = 0;
 	for (let frame = 0; frame <= channel.length; frame++) {
+		if (frame && frame % SAMPLES_PER_STEP === 0) yield;
 		const amplitude = frame < channel.length ? Math.abs(channel[frame]!) : 0;
 		if (amplitude >= threshold) {
 			if (startFrame < 0) startFrame = frame;

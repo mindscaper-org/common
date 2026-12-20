@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { fftRadixTwoFloat64V1 } from './assistance/internal/radix-two-fft-v1.ts';
+import { finishAnalysisSteps } from './analysis-processing-steps.ts';
 
 export const ANALYSIS_FLOOR_DB = -120;
 
@@ -51,6 +52,12 @@ export function amplitudeToDb(amplitude: number): number {
 export function calculateAudioSpectrum(
 	channels: readonly Float32Array[], sampleRate: number, options: Readonly<{ size?: number; offsetFrame?: number; average?: boolean }> = {},
 ) {
+	return finishAnalysisSteps(audioSpectrumSteps(channels, sampleRate, options));
+}
+
+export function* audioSpectrumSteps(
+	channels: readonly Float32Array[], sampleRate: number, options: Readonly<{ size?: number; offsetFrame?: number; average?: boolean }> = {},
+) {
 	validateAnalysisChannels(channels);
 	if (!Number.isFinite(sampleRate) || sampleRate <= 0) throw new RangeError('Spectrum sample rate must be positive.');
 	const requestedSize = Number(options.size ?? 2_048);
@@ -87,6 +94,7 @@ export function calculateAudioSpectrum(
 			for (let index = 0; index < powers.length; index += 1) {
 				powers[index] = powers[index]! + real[index]! ** 2 + imaginary[index]! ** 2;
 			}
+			yield;
 		}
 	}
 	const bins = Array.from({ length: requestedSize / 2 + 1 }, (_, index) => {

@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { calculateAudioSpectrum } from './analysis.js';
-import { AUDIO_CLIPPING_FULL_SCALE_THRESHOLD, findAudioClippingRegions } from './audio-clipping-regions.ts';
+import { audioSpectrumSteps } from './audio-spectrum.ts';
+import { AUDIO_CLIPPING_FULL_SCALE_THRESHOLD, audioClippingRegionSteps } from './audio-clipping-regions.ts';
+import { finishAnalysisSteps } from './analysis-processing-steps.ts';
 interface AnalysisRange { readonly startFrame: number; readonly endFrame: number }
 
 export function spectrumReport(
@@ -11,8 +12,18 @@ export function spectrumReport(
 	sampleRate: number,
 	options: Record<string, unknown>,
 ) {
+	return finishAnalysisSteps(spectrumReportSteps(scope, range, channels, sampleRate, options));
+}
+
+export function* spectrumReportSteps(
+	scope: string,
+	range: AnalysisRange,
+	channels: Float32Array[],
+	sampleRate: number,
+	options: Record<string, unknown>,
+) {
 	const size = normalizeSpectrumSize(options.size);
-	const spectrum = calculateAudioSpectrum(channels, sampleRate, { size, average: true });
+	const spectrum = yield* audioSpectrumSteps(channels, sampleRate, { size, average: true });
 	type SpectrumBin = (typeof spectrum.bins)[number];
 	const peak = spectrum.bins.reduce<SpectrumBin | null>(
 		(best, bin) => bin.amplitude > (best?.amplitude ?? 0) ? bin : best,
@@ -27,14 +38,29 @@ export function clippingReport(
 	channels: Float32Array[],
 	options: Record<string, unknown>,
 ) {
+	return finishAnalysisSteps(clippingReportSteps(scope, range, channels, options));
+}
+
+export function* clippingReportSteps(
+	scope: string,
+	range: AnalysisRange,
+	channels: Float32Array[],
+	options: Record<string, unknown>,
+) {
 	const threshold = Number(options.threshold ?? AUDIO_CLIPPING_FULL_SCALE_THRESHOLD);
 	const minimumConsecutiveSamples = Number(options.minimumConsecutiveSamples ?? 3);
-	const regions = findAudioClippingRegions(channels, { threshold, minimumConsecutiveSamples })
-		.map((region) => Object.freeze({
+	const detected = yield* audioClippingRegionSteps(channels, { threshold, minimumConsecutiveSamples });
+	const regions = [];
+	let clippedSamples = 0;
+	for (const region of detected) {
+		clippedSamples += region.clippedSamples;
+		regions.push(Object.freeze({
 			...region,
 			startFrame: region.startFrame + range.startFrame,
 			endFrame: region.endFrame + range.startFrame,
 		}));
+		if (regions.length % 4_096 === 0) yield;
+	}
 	return Object.freeze({
 		type: 'clipping',
 		scope,
@@ -43,7 +69,7 @@ export function clippingReport(
 		minimumConsecutiveSamples,
 		regions: Object.freeze(regions),
 		regionCount: regions.length,
-		clippedSamples: regions.reduce((sum, region) => sum + region.clippedSamples, 0),
+		clippedSamples,
 	});
 }
 

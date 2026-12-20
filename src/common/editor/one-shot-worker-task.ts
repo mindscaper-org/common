@@ -19,10 +19,14 @@ export function runOneShotWorkerTask<Result>(
 		signal?: AbortSignal;
 		transfer?: readonly Transferable[];
 		releaseWorker?: (worker: OneShotWorkerPort, completed: boolean) => void;
+		wrapTransportError?: (error: unknown) => unknown;
 	}> = {},
 ): Promise<Result> {
 	if (client.signal?.aborted) return Promise.reject(client.signal.reason);
-	const worker = workerFactory();
+	const transportError = (error: unknown) => client.wrapTransportError ? client.wrapTransportError(error) : error;
+	let worker: OneShotWorkerPort;
+	try { worker = workerFactory(); }
+	catch (error) { throw transportError(error); }
 	const requestId = `worker-task-${++sequence}`;
 	return new Promise((resolve, reject) => {
 		let settled = false;
@@ -38,21 +42,29 @@ export function runOneShotWorkerTask<Result>(
 			action();
 		};
 		const abort = (): void => settle(() => reject(client.signal?.reason));
-		const unreadable = (): void => settle(() => reject(new Error('Unreadable worker response.')));
+		const unreadable = (): void => settle(() => reject(transportError(new Error('Unreadable worker response.'))));
 		const failure = (event: WorkerEvent): void => settle(() => reject(
-			event.error instanceof Error ? event.error : new Error(event.message || 'Worker task failed.'),
+			transportError(event.error instanceof Error ? event.error : new Error(event.message || 'Worker task failed.')),
 		));
 		const message = (event: WorkerEvent): void => {
 			const response = event.data as Readonly<{ requestId?: string; type?: string; result?: unknown; error?: unknown }> | null;
-			if (!response || response.requestId !== requestId) return;
+			if (!response || typeof response !== 'object') {
+				if (client.wrapTransportError) unreadable();
+				return;
+			}
+			if (response.requestId !== requestId) return;
 			if (response.type === 'result' && 'result' in response) {
 				settle(() => resolve(response.result as Result), true);
 			} else if (response.type === 'error' && 'error' in response) {
 				const detail = response.error as Readonly<{ name: string; message: string }>;
+				if (client.wrapTransportError && (!detail || typeof detail.name !== 'string' || typeof detail.message !== 'string')) {
+					unreadable();
+					return;
+				}
 				const error = new Error(detail.message);
 				error.name = detail.name;
 				settle(() => reject(error));
-			}
+			} else if (client.wrapTransportError) unreadable();
 		};
 		worker.addEventListener('message', message);
 		worker.addEventListener('messageerror', unreadable);
@@ -60,6 +72,6 @@ export function runOneShotWorkerTask<Result>(
 		client.signal?.addEventListener('abort', abort, { once: true });
 		if (client.signal?.aborted) { abort(); return; }
 		try { worker.postMessage({ ...request, requestId }, client.transfer); }
-		catch (error) { settle(() => reject(error)); }
+		catch (error) { settle(() => reject(transportError(error))); }
 	});
 }
