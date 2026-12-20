@@ -125,15 +125,18 @@ export function planAudacityTrackGainAutomation(project: MasterControlProject): 
 	for (const track of programme.emittingTracks) {
 		const trackLanes = byTrack.get(track.id);
 		const lane = trackLanes?.[0];
-		const point = lane?.points[0];
+		const gain = lane?.points[0]?.value;
 		const media = programme.tracks.get(track.id)!;
 		if (trackLanes?.length !== 1 || lane?.address.kind !== 'strip' || lane.address.parameterId !== 'gain'
-			|| lane.timebase !== 'absolute-samples' || lane.points.length !== 1 || point?.position !== 0 || !audacityTrackGainFits(point.value)
+			|| gain === undefined || !audacityTrackGainFits(gain)
 			|| media.width !== 2 || media.overlaps || media.hasClipFades) continue;
-		faders.set(track.id, point.value);
+		// Playback holds the boundary values and Bézier controls store absolute gain.
+		if (lane.points.some(point => point.value !== gain) || lane.segments.some(segment => segment.kind === 'bezier'
+			&& (segment.control1.value !== gain || segment.control2.value !== gain))) continue;
+		faders.set(track.id, gain);
 		converted.add(lane.id);
 		items.push({ code: 'TRACK_FADER_GAIN_CONVERTED', severity: 'info', disposition: 'converted',
-			scope: { kind: 'track', trackId: track.id }, data: { laneId: lane.id, authoredGain: point.value },
+			scope: { kind: 'track', trackId: track.id }, data: { laneId: lane.id, authoredGain: gain },
 			message: 'Constant track gain automation was written to the native track fader.' });
 	}
 	if (!converted.size) return null;
