@@ -7,6 +7,7 @@ import { ExportDialog } from '../../src/common/editor/ui/inspector/ExportDialog.
 import { ENGLISH_COPY } from '../../src/common/i18n/catalogs.js';
 import { EXPORT_CODEC_OPTION_COPY } from '../../src/common/i18n/export-codec-option-copy.ts';
 import type { DeliveryPreset, DeliveryPresetKind } from '../../src/common/editor/delivery-preset.ts';
+import type { createDeliveryPresetService } from '../../src/common/editor/controller/export/delivery-preset-service.ts';
 import {
 	installReactTestDom, reactProps, type ReactTestElement,
 } from './react-test-dom.ts';
@@ -17,12 +18,14 @@ interface ExportDialogFixtureOptions {
 	readonly copy?: Readonly<Record<string, string>>;
 	readonly productId?: string;
 	readonly sampleRate?: number;
+	readonly masterChannels?: number;
 	readonly metadata?: Readonly<Record<string, unknown>>;
 	readonly labels?: readonly Readonly<Record<string, unknown>>[];
 	readonly masteringSequences?: readonly Readonly<Record<string, unknown>>[];
 	readonly output?: Readonly<Record<string, unknown>>;
 	readonly video?: boolean;
 	readonly presets?: readonly DeliveryPreset[];
+	readonly presetService?: ReturnType<typeof createDeliveryPresetService>;
 	readonly selection?: Readonly<{ startFrame: number; endFrame: number }>;
 }
 
@@ -39,11 +42,11 @@ export async function mountedExportDialog(options: ExportDialogFixtureOptions = 
 	const root = createRoot(dom.container as unknown as Element);
 	let project = { ...exportProject(options.labels ?? [
 		{ id: 'one', title: 'Intro', startFrame: 0, endFrame: SAMPLE_RATE },
-	], options.video === true, options.metadata, options.sampleRate), selection: options.selection ?? null };
+	], options.video === true, options.metadata, options.sampleRate), masterChannels: options.masterChannels ?? 2, selection: options.selection ?? null };
 	const render = async (output: Readonly<Record<string, unknown>> | null = null) => {
 		await act(async () => root.render(React.createElement(ExportDialog, {
 			isOpen: true,
-			controller: exportController(requests, options.presets ?? [], previewCanvases),
+			controller: exportController(requests, options.presets ?? [], previewCanvases, options.presetService),
 			snapshot: {
 				ready: true,
 				importing: false,
@@ -191,13 +194,14 @@ function exportProject(labels: readonly Readonly<Record<string, unknown>>[], vid
 	};
 }
 
-function exportController(requests: Readonly<Record<string, unknown>>[], presets: readonly DeliveryPreset[], previewCanvases: unknown[]) {
+function exportController(requests: Readonly<Record<string, unknown>>[], presets: readonly DeliveryPreset[], previewCanvases: unknown[],
+	presetService?: ReturnType<typeof createDeliveryPresetService>) {
 	return {
 		subscribeTelemetry: () => () => undefined,
 		getTelemetrySnapshot: () => ({ exportProgress: 0 }),
 		actions: {
 			export: {
-				presets: {
+				presets: presetService ?? {
 					list: (kind: DeliveryPresetKind) => presets.filter(preset => preset.kind === kind),
 					apply: (id: string) => { const preset = presets.find(preset => preset.id === id); if (!preset) throw new Error('Preset not found'); return preset; },
 					save: () => { throw new Error('not used'); },

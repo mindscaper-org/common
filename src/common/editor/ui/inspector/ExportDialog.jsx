@@ -45,6 +45,7 @@ import { framescaperVideoCaptionBurnInAvailable, videoCaptionDeliveryUnavailable
 import { LabeledDropdown } from './inspector-controls.jsx';
 import ExportChannelMappingDialog from './ExportChannelMappingDialog.tsx';
 import ExportChannelsField from './ExportChannelsField.jsx';
+import { identityExportChannelMatrix, MAXIMUM_EXPORT_CHANNELS, serializeExportChannelMatrix } from '../export-channel-matrix.ts';
 import ExportDialogMetadataPanel from './ExportDialogMetadataPanel.jsx';
 import ExportPresetSection from './ExportPresetSection.jsx';
 import ExportRenderingSection from './ExportRenderingSection.jsx';
@@ -221,6 +222,21 @@ export function ExportDialog({
 	const setCodec = (name, value) => setSettings((current) => normalizeExportDialogAudioSettings(
 		{ ...current, [name]: value }, desktop, projectChannelCount,
 	));
+	const chooseChannels = (channelMapping) => setSettings((current) => {
+		const chosen = { ...current, channelMapping };
+		if (channelMapping === 'custom' && current.channelMatrix === '') {
+			const descriptor = exportDialogAudioFormatDescriptor(current.format);
+			const maximum = descriptor && 'maximumChannels' in descriptor ? descriptor.maximumChannels : MAXIMUM_EXPORT_CHANNELS;
+			const supported = exportDialogLegacyAudioProfile(current.format)?.channelCounts;
+			if (Number.isSafeInteger(projectChannelCount) && projectChannelCount >= 1
+				&& projectChannelCount <= maximum && (!supported || supported.includes(projectChannelCount))) {
+				const channelMatrix = serializeExportChannelMatrix(identityExportChannelMatrix(projectChannelCount));
+				const mapped = normalizeExportDialogAudioSettings({ ...chosen, channelMatrix }, desktop, projectChannelCount);
+				if (mapped.channelMapping === 'custom') return mapped;
+			}
+		}
+		return normalizeExportDialogAudioSettings(chosen, desktop, projectChannelCount);
+	});
 	// Only changes to the requested geometry should retire the evaluated preview.
 	const publishedCanvas = useRef();
 	useEffect(() => () => {
@@ -423,7 +439,7 @@ export function ExportDialog({
 							value={settings.binaural || settings.earLayout ? 'preserve' : settings.channelMapping}
 							disabled={settingsDisabled || amrFormat || settings.format === 'bw64' || settings.binaural || Boolean(settings.earLayout)}
 							eligibleOptions={legacyChannelOptions}
-							onChange={(value) => setCodec('channelMapping', value)}
+							onChange={chooseChannels}
 							onEditMapping={() => setMappingOpen(true)}
 						/>
 					)}
