@@ -1,8 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { expect, test, toneA } from './audio-editor-test-fixtures.js';
-import { bootEditor, chooseCommandAction, chooseNestedCommandAction, clickClipInterior,
-	clipByName, importFiles } from './audio-editor-test-helpers.js';
+import { bootEditor, chooseCommandAction, chooseFileAction, chooseNestedCommandAction, clickClipInterior,
+	clipByName, importFiles, waitForProjectActivation } from './audio-editor-test-helpers.js';
+import { persistedProject } from './helpers/complex-editing-workflows.js';
+import { createLabeledJoinBoundaryProject } from '../helpers/labeled-join-boundary-project.ts';
+import { exportScapeProject } from '../../src/common/editor/scape-project.js';
+import { createSoundscaperProjectStore } from '../../src/soundscaper/editor-project-store.ts';
 
 test('Join labeled audio joins intersecting clip runs once across separate labels', async ({ page }) => {
 	const editor = await bootEditor(page, '/embed/en/');
@@ -35,4 +39,34 @@ test('Join labeled audio joins intersecting clip runs once across separate label
 	await chooseCommandAction(page, editor, 'Select', 'Select all');
 	await chooseNestedCommandAction(page, editor, 'Edit', ['Labeled audio', 'Join']);
 	await expect(editor).toHaveAttribute('data-clip-count', '1');
+});
+
+test('Join labeled audio preserves the neighboring files outside the label', async ({ page }) => {
+	const project = createLabeledJoinBoundaryProject();
+	const store = createSoundscaperProjectStore({ indexedDB: null, preferOpfs: false });
+	let archive;
+	try {
+		for (const [index, source] of project.sources.entries()) {
+			if (source.kind !== 'audio') throw new TypeError('Expected audio fixture sources.');
+			const writer = await store.beginSourceWrite(source.storageKey, source);
+			await writer.write([new Float32Array(source.frameCount).fill((index + 1) / 8)]);
+			await writer.commit();
+		}
+		archive = (await exportScapeProject(project, store)).blob;
+	} finally { await store.close(); }
+	const editor = await bootEditor(page, '/embed/en/');
+	const picking = page.waitForEvent('filechooser');
+	await chooseFileAction(page, editor, 'Open');
+	await (await picking).setFiles({ name: 'Labeled join.sscape', mimeType: 'application/zip', buffer: Buffer.from(await archive.arrayBuffer()) });
+	await expect(editor).toHaveAttribute('data-project-id', project.id);
+	await waitForProjectActivation(editor);
+	await chooseCommandAction(page, editor, 'Select', 'Select all');
+	await chooseNestedCommandAction(page, editor, 'Edit', ['Labeled audio', 'Join']);
+	await expect(editor).toHaveAttribute('data-clip-count', '3');
+	await expect.poll(async () => (await persistedProject(page, project.id))?.clips
+		.map(clip => [clip.id, clip.sourceId, clip.timelineStartFrame, clip.sourceStartFrame, clip.durationFrames])).toEqual([
+		['outside-left', 'earlier', 0, 0, 4800], ['first', 'programme', 4800, 4800, 9600], ['outside-right', 'later', 14_400, 0, 4800],
+	]);
+	await chooseCommandAction(page, editor, 'Edit', 'Undo');
+	await expect(editor).toHaveAttribute('data-clip-count', '4');
 });

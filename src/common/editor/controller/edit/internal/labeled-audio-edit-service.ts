@@ -11,6 +11,7 @@
  */
 
 import { planLabeledAudioJoinRuns, type JoinableClip } from '../../../labeled-audio-join-plan.ts';
+import { canJoinClips } from '../../../commands/clip-link-runtime.js';
 import { resolveRuntimeTimelineAnnotationProjection, type RuntimeTimelineAnnotationProject } from '../../../runtime-timeline-annotation-projection.ts';
 import { createLocalizedError } from '../../../../i18n/presentation-message.ts'; import {
 	labeledAudioSpanRegions,
@@ -163,14 +164,19 @@ export function createLabeledAudioEditService(runtime: LabeledAudioEditRuntime):
 	function joinWithinRegions(targets: LabeledAudioTargets): unknown {
 		const project = getProject();
 		const clipById = new Map<string, JoinableClip>(project.clips.map((clip: JoinableClip) => [clip.id, clip]));
-		const trackById = new Map<string, { readonly clipIds?: readonly string[] }>(project.tracks
-			.map((track: { readonly id: string; readonly clipIds?: readonly string[] }) => [track.id, track]));
+		const tracks: readonly { readonly id: string; readonly type?: string; readonly clipIds?: readonly string[] }[] = project.tracks;
+		const trackById = new Map(tracks.map(track => [track.id, track]));
 		const commands = [];
 		for (const trackId of targets.trackIds) {
 			const track = trackById.get(trackId);
 			if (!Array.isArray(track?.clipIds)) continue;
 			commands.push(...planLabeledAudioJoinRuns(track.clipIds, targets.regions,
-				(clipId) => clipById.get(clipId)));
+				clipId => clipById.get(clipId), (padded, exact) => {
+					const clips = padded.map(clipId => clipById.get(clipId)!);
+					if (track.type !== 'audio' || clips.some(clip => (clip.kind !== undefined && clip.kind !== 'audio') || clip.avLinkId)) return false;
+					const runProject = { ...project, tracks: [{ ...track, clipIds: padded }], clips };
+					return !canJoinClips(runProject, padded) && canJoinClips(runProject, exact);
+				}));
 		}
 		if (commands.length === 0) return undefined;
 		return commit(commands.length === 1 ? commands[0] : { type: 'batch', commands });

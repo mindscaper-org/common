@@ -8,6 +8,8 @@ export interface JoinableClip {
 	readonly id: string;
 	readonly timelineStartFrame: number;
 	readonly durationFrames: number;
+	readonly kind?: string;
+	readonly avLinkId?: string | null;
 }
 
 /** Plan each requested adjacent run once, even when labels share participating clips. */
@@ -15,14 +17,21 @@ export function planLabeledAudioJoinRuns(
 	clipIds: readonly string[],
 	regions: readonly LabeledAudioRegion[],
 	findClip: (id: string) => JoinableClip | null | undefined,
+	useExactRun?: (padded: readonly string[], exact: readonly string[]) => boolean,
 ): readonly Extract<AudioEditorCommand, { type: 'clip/join' }>[] {
 	const clips = clipIds.map(findClip).filter((clip): clip is JoinableClip => Boolean(clip))
 		.sort((left, right) => left.timelineStartFrame - right.timelineStartFrame);
 	const coveredClips = createLabeledClipIntervalIndex(clips);
 	const parents = new Int32Array(clips.length).fill(-1);
 	const ranks = new Uint8Array(clips.length);
+	const requested = new Uint8Array(clips.length);
 	for (const region of regions) {
 		const covered = coveredClips(region.startFrame - 1, region.endFrame + 1);
+		for (const index of covered) {
+			const clip = clips[index]!;
+			if (region.startFrame === region.endFrame || (clip.timelineStartFrame < region.endFrame
+				&& clip.timelineStartFrame + clip.durationFrames > region.startFrame)) requested[index] = 1;
+		}
 		for (const run of adjacentRuns(clips, covered)) {
 			const first = run[0]!;
 			if (parents[first]! < 0) parents[first] = first;
@@ -36,14 +45,27 @@ export function planLabeledAudioJoinRuns(
 			}
 		}
 	}
-	const groups = new Map<number, string[]>();
+	const groups = new Map<number, number[]>();
 	for (let index = 0; index < clips.length; index++) {
 		if (parents[index]! < 0) continue;
-		const owner = root(index), ids = groups.get(owner);
-		if (ids) ids.push(clips[index]!.id);
-		else groups.set(owner, [clips[index]!.id]);
+		const owner = root(index), run = groups.get(owner);
+		if (run) run.push(index);
+		else groups.set(owner, [index]);
 	}
-	return [...groups.values()].map(clipIds => ({ type: 'clip/join' as const, clipIds }));
+	return [...groups.values()].map(run => {
+		const padded = run.map(index => clips[index]!.id);
+		if (useExactRun) {
+			// Only the extra clips at the two ends of the run may be set aside.
+			const first = run.findIndex(index => requested[index] === 1);
+			let last = run.length - 1;
+			while (last > first && requested[run[last]!] !== 1) last--;
+			if (first >= 0 && last > first && (first > 0 || last < run.length - 1)) {
+				const exact = padded.slice(first, last + 1);
+				if (useExactRun(padded, exact)) return { type: 'clip/join' as const, clipIds: exact };
+			}
+		}
+		return { type: 'clip/join' as const, clipIds: padded };
+	});
 
 	function root(index: number): number {
 		if (parents[index] !== index) parents[index] = root(parents[index]!);
