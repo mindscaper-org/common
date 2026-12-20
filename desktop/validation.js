@@ -320,7 +320,8 @@ export function acceptsFile(purpose, filePath, wbPlusImportEnabled = false) {
 	const extension = extname(String(filePath || '')).slice(1).toLowerCase();
 	if (extension === 'sd2' && basename(filePath).startsWith('._')) return false;
 	if (extension === 'wb+') return wbPlusImportEnabled && WBPLUS_IMPORT_PURPOSES.has(purpose);
-	if (extension === 'zip' && ['project', 'media'].includes(purpose)) return /\.adl\.zip$/iu.test(String(filePath));
+	// Packaged main mirrors the common AES31 filename rule.
+	if (extension === 'zip' && ['project', 'media'].includes(purpose)) return /\.adl(?: \([1-9]\d*\))?\.zip$/iu.test(String(filePath));
 	return definition.extensions.includes(extension);
 }
 

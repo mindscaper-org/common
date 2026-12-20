@@ -11,7 +11,8 @@ export { isProjectFileName };
 
 const VIDEO_IMPORT_MIME_TYPES = ['video/mp4', 'video/quicktime', 'video/x-m4v', 'video/webm', 'video/matroska', 'video/x-matroska'];
 export const WORKSPACE_PROJECT_FILE_ACCEPT = `${ACCEPTED_PROJECT_FILE_EXTENSION_LIST},.aup,.aup3,.aup4,.aup4unsaved,.dawproject,.ses,.sesx,${TIMELINE_INTERCHANGE_EXTENSION_LIST},application/vnd.soundscaper.scape+zip,application/x-audacity-project,application/vnd.audacity.aup4`;
-const NON_PROJECT_IMPORT_FILE_ACCEPT = `audio/*,${VIDEO_IMPORT_MIME_TYPES.join(',')},application/ogg,application/x-ogg,${IMPORT_FILE_EXTENSION_LIST},application/x-cue,text/plain,text/vtt,application/x-subrip`;
+// Numbered ADL downloads enter the browser choosers under their final ZIP suffix.
+const NON_PROJECT_IMPORT_FILE_ACCEPT = `audio/*,${VIDEO_IMPORT_MIME_TYPES.join(',')},application/ogg,application/x-ogg,${IMPORT_FILE_EXTENSION_LIST},application/x-cue,text/plain,text/vtt,application/x-subrip,.zip`;
 export const WORKSPACE_IMPORT_FILE_ACCEPT = `${NON_PROJECT_IMPORT_FILE_ACCEPT},.aup3,.aup4,.ses,.sesx`;
 export const WORKSPACE_OPEN_FILE_ACCEPT = `${WORKSPACE_PROJECT_FILE_ACCEPT},${NON_PROJECT_IMPORT_FILE_ACCEPT}`;
 

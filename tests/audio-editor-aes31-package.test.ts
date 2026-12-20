@@ -33,12 +33,12 @@ test('ADL ZIP import restores edits and selected PCM without external path autho
 	assert.equal(result.report.items.some(item => item.disposition === 'missing'), false);
 });
 
-test('desktop File Open keeps an ADL package edit offline when its media is absent', async context => {
+test('desktop File Open keeps a numbered ADL package edit offline when its media is absent', async context => {
 	const wave = new Uint8Array(encodeWav([new Float32Array(96_000).fill(.125), new Float32Array(96_000).fill(.5)],
 		{ sampleRate: 48_000, float: true }));
 	const blob = await archive([['edit.adl', text]]);
 	const hardware = await sesxDesktopHardwareFixture(new Uint8Array(await blob.arrayBuffer()), wave, {
-		fileName: 'session.adl.zip', extraFiles: [{ path: 'voice.wav', bytes: wave }],
+		fileName: 'session.adl (1).zip', extraFiles: [{ path: 'voice.wav', bytes: wave }],
 	});
 	context.after(hardware.close);
 	let counter = 0;
@@ -49,7 +49,7 @@ test('desktop File Open keeps an ADL package edit offline when its media is abse
 	assert.ok(descriptor);
 	const result = await withDesktopProjectReadDescriptor(hardware.fileService, descriptor, {
 		openMaterialized: file => {
-			assert.ok('name' in file && file.name === 'session.adl.zip');
+			assert.ok('name' in file && file.name === 'session.adl (1).zip');
 			return service.openInterchange(file as NativeProjectFile);
 		},
 		openScape: () => assert.fail('An ADL package is not a Scape archive'),
@@ -68,6 +68,15 @@ test('ADL packages reject traversal and ambiguous decision lists, and preserve m
 	assert.equal(document.media[0]!.blob, undefined);
 	const duplicates = await archive([['edit.adl', text], ['one/voice.wav', new Uint8Array([1])], ['two/voice.wav', new Uint8Array([2])]]);
 	assert.equal((await readAdlPackage(duplicates)).media[0]!.blob, undefined);
+});
+
+test('a numbered name still requires an ADL inside the selected ZIP', async () => {
+	const blob = await archive([['readme.txt', 'No editing session']]);
+	const fixture = createFixture();
+	const previous = fixture.runtime.getProject()?.id;
+	await assert.rejects(createNativeProjectService(fixture.runtime).openInterchange(
+		new File([blob], 'session.adl (1).zip')), /An ADL package must contain exactly one ADL/u);
+	assert.equal(fixture.runtime.getProject()?.id, previous);
 });
 
 test('ADL package CRC verification rejects corrupted companion audio', async () => {

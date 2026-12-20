@@ -7,18 +7,34 @@ import { createNativeProjectService } from '../src/common/editor/controller/docu
 import { openDesktopWorkspaceFiles } from '../src/common/editor/ui/workspace/desktop-workspace-file-choice.ts';
 import { importWorkspaceRoutedFiles } from '../src/common/editor/ui/workspace/import-workspace-routed-files.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
+import { isImportFileName } from '../src/common/editor/import-file-extensions.ts';
+import { WORKSPACE_OPEN_FILE_ACCEPT } from '../src/common/editor/ui/workspace/workspace-file-routing.js';
+import { isTimelineInterchangeFile } from '../src/common/editor/timeline-interchange-file.ts';
 import { createFixture } from './helpers/native-project-service-fixture.ts';
 import { sesxDesktopHardwareFixture } from './helpers/sesx-desktop-hardware-fixture.ts';
 
 test('desktop Open and Import admit ADLs and package pickers without treating them as audio streams', () => {
-	for (const purpose of ['project', 'media']) {
-		assert.equal(acceptsFile(purpose, '/sessions/voice.ADL'), true);
-		assert.equal(acceptsFile(purpose, '/sessions/voice.adl.zip'), true);
-		assert.equal(acceptsFile(purpose, '/sessions/unrelated.zip'), false);
-		assert.ok(validateFileChoice({ purpose }).extensions.includes('adl'));
+	for (const filename of ['voice.adl.zip', 'voice.ADL (1).ZIP', 'voice.adl (23).zip', 'voice (1).adl.zip']) {
+		assert.equal(isTimelineInterchangeFile(filename), true, filename);
+		assert.equal(isImportFileName(filename), true, filename);
+		for (const purpose of ['project', 'media']) {
+			assert.equal(acceptsFile(purpose, `/sessions/${filename}`), true, filename);
+			const picker = validateFileChoice({ purpose });
+			assert.ok(picker.extensions.includes('adl'));
+			assert.ok(picker.extensions.includes('zip'));
+		}
+		assert.equal(acceptsFile('audio-video', `/sessions/${filename}`), false, filename);
 	}
+	for (const filename of ['unrelated.zip', 'voice (1).zip', 'voice.adl(1).zip', 'voice.adl (0).zip',
+		'voice.adl (01).zip', 'voice.adl (copy).zip', 'voice.adl (1) (2).zip', 'voice.adl (1).zip.tmp']) {
+		assert.equal(isTimelineInterchangeFile(filename), false, filename);
+		assert.equal(isImportFileName(filename), false, filename);
+		assert.equal(acceptsFile('project', `/sessions/${filename}`), false, filename);
+		assert.equal(acceptsFile('media', `/sessions/${filename}`), false, filename);
+	}
+	assert.equal(acceptsFile('project', '/sessions/voice.ADL'), true);
 	assert.equal(acceptsFile('audio-video', '/sessions/voice.adl'), false);
-	assert.equal(acceptsFile('audio-video', '/sessions/voice.adl.zip'), false);
+	assert.ok(WORKSPACE_OPEN_FILE_ACCEPT.split(',').includes('.zip'));
 	const choice = validateSaveChoice({ purpose: 'interchange', suggestedName: 'voice.adl.zip' });
 	assert.equal(choice.suggestedName, 'voice.adl.zip');
 	assert.ok(choice.filters[0]!.extensions.includes('zip'));

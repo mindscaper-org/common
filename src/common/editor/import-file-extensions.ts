@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isAdlPackageFileName } from './timeline-interchange-file.ts';
+
 export const LEGACY_AUDIO_IMPORT_FILE_TYPES = Object.freeze({
 	'.aa3': 'audio/x-oma', '.ac3': 'audio/ac3', '.aea': 'audio/x-aea', '.amr': 'audio/amr', '.ape': 'audio/ape',
 	'.aptx': 'audio/aptx', '.aptx-hd': 'audio/aptx-hd', '.aptxhd': 'audio/aptx-hd',
@@ -45,5 +47,5 @@ const IMPORT_SUFFIXES: ReadonlySet<string> = new Set(IMPORT_FILE_EXTENSIONS);
 export function isImportFileName(value: unknown): boolean {
 	if (typeof value !== 'string') return false;
 	const basename = value.slice(Math.max(value.lastIndexOf('/'), value.lastIndexOf('\\')) + 1).toLowerCase();
-	return basename.endsWith('.adl.zip') || IMPORT_SUFFIXES.has(basename.slice(basename.lastIndexOf('.')));
+	return isAdlPackageFileName(basename) || IMPORT_SUFFIXES.has(basename.slice(basename.lastIndexOf('.')));
 }

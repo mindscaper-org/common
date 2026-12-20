@@ -6,7 +6,7 @@ import { encodeWav } from '../../src/common/editor/wav.js';
 import { readAdlPackage } from '../../src/common/editor/aes31-package.ts';
 
 for (const [product, path] of [['Soundscaper', '/embed/en/'], ['Framescaper', '/framescaper/embed/en/']]) {
-	test(`${product}: import ADL with companion media, export AES31, then Open and drop the package`, async ({ page }) => {
+	test(`${product}: export AES31, Open and Import the numbered download, then drop the original package`, async ({ page }) => {
 		await disableNativeSavePicker(page);
 		const editor = await bootEditor(page, path, { defaultWorkspace: true });
 		const adl = readFileSync(new URL('../fixtures/aes31/voice.adl', import.meta.url));
@@ -28,7 +28,20 @@ for (const [product, path] of [['Soundscaper', '/embed/en/'], ['Framescaper', '/
 		let previous = await editor.getAttribute('data-project-id');
 		const choosing = page.waitForEvent('filechooser');
 		await chooseFileAction(page, editor, 'Open');
-		await (await choosing).setFiles(fixture);
+		const chooser = await choosing;
+		const accepted = (await chooser.element().getAttribute('accept'))?.split(',');
+		expect(accepted).toContain('.zip');
+		const numbered = { ...fixture, name: fixture.name.replace(/\.zip$/iu, ' (1).zip') };
+		await chooser.setFiles(numbered);
+		await expect(editor).not.toHaveAttribute('data-project-id', previous);
+		await expect(editor).toHaveAttribute('data-clip-count', '1');
+		await waitForProjectActivation(editor);
+		previous = await editor.getAttribute('data-project-id');
+		const importing = page.waitForEvent('filechooser');
+		await chooseFileAction(page, editor, 'Import');
+		const importChooser = await importing;
+		expect((await importChooser.element().getAttribute('accept'))?.split(',')).toContain('.zip');
+		await importChooser.setFiles(numbered);
 		await expect(editor).not.toHaveAttribute('data-project-id', previous);
 		await expect(editor).toHaveAttribute('data-clip-count', '1');
 		await waitForProjectActivation(editor);

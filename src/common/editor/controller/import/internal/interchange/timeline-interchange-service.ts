@@ -4,7 +4,7 @@ import { setLocalizedStatus } from '../../../../../i18n/presentation-message.ts'
 import { raceAbortableRead } from '../../../../../foundation/abort-race.ts';
 import { EDITOR_PROJECT_TASK_SCOPE } from '../../../shared/lifecycle.ts';
 import { desktopReadCapabilityIdFor } from '../../../../desktop-read-capability-registry.ts';
-import { isTimelineInterchangeFile } from '../../../../timeline-interchange-file.ts';
+import { isAdlPackageFileName, isTimelineInterchangeFile } from '../../../../timeline-interchange-file.ts';
 import { buildTimelineInterchangeProject } from '../../../../timeline-interchange-project.ts';
 import { createCurrentAudioEditorProject } from '../../../../project-current.ts';
 import type { NativeProjectServiceRuntime, NativeProjectDocument, NativeProjectFile } from '../../../document/native-project-types.ts';
@@ -42,7 +42,7 @@ export function createTimelineInterchangeService(runtime: NativeProjectServiceRu
 		const preparation = runtime.lifetime.startTask('timeline-interchange-preparation', { scope: EDITOR_PROJECT_TASK_SCOPE });
 		const signal = AbortSignal.any([operation.task.signal, preparation.signal]);
 		const assertCurrent = () => { preparation.assertCurrent(); helpers.assertOwnership(operation.task, operation.projectToken); };
-		const adlPackage = /\.adl\.zip$/iu.test(file.name);
+		const adlPackage = isAdlPackageFileName(file.name);
 		const nativeReadId = desktopReadCapabilityIdFor(file);
 		// Selecting a ZIP grants the archive itself with no adjacent-media session.
 		const sessionReadId = adlPackage ? undefined : nativeReadId;
