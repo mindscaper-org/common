@@ -115,11 +115,11 @@ interface AnalysisWorkerMessage extends Record<string, unknown> {
 	readonly levels?: WaveformPeakLevel[];
 }
 
-class WaveformWorkerUnavailableError extends Error {}
+class AnalysisWorkerUnavailableError extends Error {}
 
 function createPeaksWorker(): Worker {
 	try { return new Worker(new URL('../../peaks-worker.js', import.meta.url), { type: 'module' }); }
-	catch (cause) { throw new WaveformWorkerUnavailableError('The waveform worker could not start.', { cause }); }
+	catch (cause) { throw new AnalysisWorkerUnavailableError('The waveform worker could not start.', { cause }); }
 }
 
 async function requestPeaksWorker(worker: Worker, message: Record<string, unknown>, expected: string, copy: WorkerCopy,
@@ -129,7 +129,7 @@ async function requestPeaksWorker(worker: Worker, message: Record<string, unknow
 		return await waitForAnalysisWorker(worker, expected, copy, { signal, send: () => { worker.postMessage(message, transfer); } });
 	} catch (cause) {
 		if (signal?.aborted) throw cause;
-		throw new WaveformWorkerUnavailableError('The waveform worker did not complete its request.', { cause });
+		throw new AnalysisWorkerUnavailableError('The waveform worker did not complete its request.', { cause });
 	}
 }
 
@@ -138,7 +138,7 @@ async function finishPeaksWorker(worker: Worker, source: Pick<WaveformSource, 'c
 ): Promise<WaveformPeaks> {
 	const result = await requestPeaksWorker(worker, { type: 'finish' }, 'result', copy, { signal });
 	const peaks = { version: WAVEFORM_PEAKS_VERSION, channelCount: source.channelCount, levels: result.levels || [] };
-	if (!waveformPeaksHaveRms(peaks, source)) throw new WaveformWorkerUnavailableError('The waveform worker returned incomplete peaks.');
+	if (!waveformPeaksHaveRms(peaks, source)) throw new AnalysisWorkerUnavailableError('The waveform worker returned incomplete peaks.');
 	return peaks;
 }
 
@@ -238,7 +238,7 @@ export async function generateStoredWaveformPeaks(
 		if (frames !== source.frameCount) throw new Error('The stored audio source frame count does not match its metadata.');
 		return await finishPeaksWorker(worker, source, copy, options.signal);
 	} catch (error) {
-		if (!(error instanceof WaveformWorkerUnavailableError)) throw error;
+		if (!(error instanceof AnalysisWorkerUnavailableError)) throw error;
 	} finally {
 		worker?.terminate();
 	}
@@ -277,36 +277,61 @@ export async function analyzeChannelsInWorker(
 	options: Readonly<{ channelWeights?: readonly number[]; samplePeakOnly?: boolean }> = {},
 ): Promise<unknown> {
 	throwIfAborted(signal);
-	if (typeof Worker !== 'function') {
-		const result = options.samplePeakOnly
-			? (await import('../../sample-peak-analysis.ts')).analyzeSamplePeakChannels(channels, sampleRate)
-			: (await import('../../analysis.js')).analyzeAudioChannels(channels, sampleRate, options);
-		throwIfAborted(signal);
-		return result;
-	}
-	const worker = new Worker(new URL('../../analysis-worker.js', import.meta.url), { type: 'module' });
+	const frameCount = channels[0]?.length ?? 0;
+	if (channels.some(channel => channel.length !== frameCount)) throw new RangeError('PCM channels must be equally sized typed arrays.');
+	const packetFrames = Number.isSafeInteger(chunkFrames) && chunkFrames > 0 ? chunkFrames : 65_536;
+	const meterOptions = { ...options, sampleRate, channelCount: channels.length, truePeakOversample: 4 };
+	if (typeof Worker !== 'function') return analyzeChannelsLocally(channels, meterOptions, frameCount, packetFrames, signal);
+	let worker: Worker | undefined;
 	try {
-		const ready = waitForAnalysisWorker(worker, 'ready', copy, { signal });
-		worker.postMessage({
-			type: 'start',
-			options: { ...options, sampleRate, channelCount: channels.length, truePeakOversample: 4 },
-		});
-		await ready;
-		const frameCount = channels[0]?.length || 0;
-		for (let offset = 0; offset < frameCount; offset += chunkFrames) {
+		try { worker = new Worker(new URL('../../analysis-worker.js', import.meta.url), { type: 'module' }); }
+		catch (cause) { throw unavailableAnalysisWorker(cause); }
+		const active = worker;
+		const request = (message: Record<string, unknown>, expected: string, transfer: Transferable[] = []) =>
+			waitForAnalysisWorker(active, expected, copy, { signal, mapTransportError: unavailableAnalysisWorker,
+				send: () => { active.postMessage(message, transfer); } });
+		await request({ type: 'start', options: meterOptions }, 'ready');
+		for (let offset = 0; offset < frameCount; offset += packetFrames) {
 			throwIfAborted(signal);
-			const chunks = channels.map((channel) => channel.slice(offset, Math.min(frameCount, offset + chunkFrames)));
-			const acknowledged = waitForAnalysisWorker(worker, 'ack', copy, { signal });
+			const chunks = channels.map(channel => channel.slice(offset, Math.min(frameCount, offset + packetFrames)));
 			const transfer = chunks.map((chunk) => chunk.buffer);
-			worker.postMessage({ type: 'chunk', channels: transfer }, transfer);
-			await acknowledged;
+			await request({ type: 'chunk', channels: transfer }, 'ack', transfer);
 		}
-		const finished = waitForAnalysisWorker(worker, 'result', copy, { signal });
-		worker.postMessage({ type: 'finish' });
-		return (await finished).result;
+		const { result } = await request({ type: 'finish' }, 'result');
+		if (!result || typeof result !== 'object' || Array.isArray(result) || !('peakAmplitude' in result)
+			|| typeof result.peakAmplitude !== 'number' || !Number.isFinite(result.peakAmplitude)
+			|| !('integratedLufs' in result) || (typeof result.integratedLufs !== 'number' && result.integratedLufs !== null)) {
+			throw unavailableAnalysisWorker(new TypeError('The meter worker returned no measurement.'));
+		}
+		return result;
+	} catch (error) {
+		if (!(error instanceof AnalysisWorkerUnavailableError)) throw error;
 	} finally {
-		worker.terminate();
+		worker?.terminate();
 	}
+	return analyzeChannelsLocally(channels, meterOptions, frameCount, packetFrames, signal);
+}
+
+function unavailableAnalysisWorker(cause: unknown): AnalysisWorkerUnavailableError {
+	return new AnalysisWorkerUnavailableError('The audio analysis worker could not complete its request.', { cause });
+}
+
+async function analyzeChannelsLocally(channels: Float32Array[], options: Readonly<{ sampleRate: number; channelCount: number;
+	truePeakOversample: number; channelWeights?: readonly number[]; samplePeakOnly?: boolean }>, frameCount: number,
+	packetFrames: number, signal: AbortSignal | null,
+): Promise<unknown> {
+	signal?.throwIfAborted();
+	const analyzer = options.samplePeakOnly
+		? (await import('../../sample-peak-analysis.ts')).createStreamingSamplePeakAnalyzer(options)
+		: (await import('../../analysis.js')).createStreamingAudioAnalyzer(options);
+	const localFrames = Math.min(packetFrames, Math.max(1, Math.floor(65_536 / channels.length)));
+	for (let offset = 0; offset < frameCount; offset += localFrames) {
+		if (offset > 0) await new Promise<void>(resolve => { globalThis.setTimeout(resolve, 0); });
+		signal?.throwIfAborted();
+		analyzer.push(channels.map(channel => channel.subarray(offset, Math.min(frameCount, offset + localFrames))));
+	}
+	signal?.throwIfAborted();
+	return analyzer.finish();
 }
 
 export async function generateWaveformPeaks(
@@ -334,7 +359,7 @@ export async function generateWaveformPeaks(
 		}
 		return await finishPeaksWorker(worker, source, copy, signal);
 	} catch (error) {
-		if (!(error instanceof WaveformWorkerUnavailableError)) throw error;
+		if (!(error instanceof AnalysisWorkerUnavailableError)) throw error;
 	} finally {
 		worker?.terminate();
 	}
@@ -417,7 +442,8 @@ export function waitForAnalysisWorker(
 	worker: Worker,
 	expectedType: string,
 	copy: WorkerCopy,
-	{ signal = null, timeoutMs = 120_000, send }: { readonly signal?: AbortSignal | null; readonly timeoutMs?: number; readonly send?: () => void } = {},
+	{ signal = null, timeoutMs = 120_000, send, mapTransportError }: { readonly signal?: AbortSignal | null; readonly timeoutMs?: number;
+		readonly send?: () => void; readonly mapTransportError?: (error: unknown) => unknown } = {},
 ): Promise<AnalysisWorkerMessage> {
 	return new Promise((resolve, reject) => {
 		let settled = false;
@@ -441,18 +467,23 @@ export function waitForAnalysisWorker(
 			reject(error);
 		};
 		const abort = (): void => rejectOnce(signal?.reason instanceof Error ? signal.reason : abortError());
-		const timeout = globalThis.setTimeout(() => rejectOnce(
+		const rejectTransport = (cause: unknown): void => rejectOnce(mapTransportError ? mapTransportError(cause) : cause);
+		const timeout = globalThis.setTimeout(() => rejectTransport(
 			Object.assign(createLocalizedError(Error, copy, 'audioAnalysisWorkerFailed'), { code: 'WORKER_TIMEOUT' }),
 		), timeoutMs);
-		worker.onmessage = ({ data = {} }: MessageEvent<AnalysisWorkerMessage>) => {
+		worker.onmessage = ({ data }: MessageEvent<AnalysisWorkerMessage | null | undefined>) => {
+			if (!data || typeof data !== 'object') {
+				rejectTransport(createLocalizedError(Error, copy, 'audioAnalysisWorkerFailed'));
+				return;
+			}
 			if (data.type === 'error') rejectOnce(new Error(data.message || copy.audioAnalysisFailed));
 			else if (data.type === expectedType) resolveOnce(data);
 		};
-		worker.onerror = (event) => rejectOnce(event.error || new Error(event.message || copy.audioAnalysisWorkerFailed));
-		worker.onmessageerror = () => rejectOnce(createLocalizedError(Error, copy, 'audioAnalysisWorkerFailed'));
+		worker.onerror = (event) => rejectTransport(event.error || new Error(event.message || copy.audioAnalysisWorkerFailed));
+		worker.onmessageerror = () => rejectTransport(createLocalizedError(Error, copy, 'audioAnalysisWorkerFailed'));
 		if (signal?.aborted) { abort(); return; }
 		signal?.addEventListener('abort', abort, { once: true });
-		try { send?.(); } catch (error) { rejectOnce(error); }
+		try { send?.(); } catch (error) { rejectTransport(error); }
 	});
 }
 
