@@ -14,6 +14,7 @@ import { prepareTimelineInterchangeMidi, type TimelineInterchangeMidiSource } fr
 import { createArdourTempoClock } from './ardour-tempo-clock.ts';
 import { projectArdourTempo } from './ardour-tempo-projection.ts';
 import { timelineInterchangeMix } from './timeline-interchange-mix.ts';
+import { recordOtioStereoAssignmentWitnesses } from './otio-original-width-relink.ts';
 import { timelineInterchangeTrackTree } from './timeline-interchange-track-tree.ts';
 import { midiScoreChannels } from './midi-track-channels.ts';
 import { withMidiClipData, withMidiTrackData } from './midi-model.ts';
@@ -81,6 +82,7 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 	const allClips = document.tracks.flatMap(track => track.clips);
 	const sourceExtent = new Map<string, Rational>();
 	const roundedOtioSourceBoundaries = new Set<string>();
+	const otioStereoPlaceholders = new Map<string, Record<string, unknown>>();
 	for (const clip of allClips) {
 		const sourceDuration = clip.audioPlayback?.sourceDuration ?? clip.duration;
 		if (clip.start.num < 0 || clip.sourceStart.num < 0 || clip.duration.num <= 0 || sourceDuration.num <= 0) throw new RangeError('Imported clip ranges must be positive.');
@@ -141,9 +143,11 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 			// Relink can convert a provisional clock only when these original source boundaries survived quantization.
 			const sourceClockIsPlaceholder = item.nativeSampleRateUndeclared === true && Boolean(item.path)
 				&& !roundedOtioSourceBoundaries.has(item.id);
-			source.opaqueExtensions = { 'soundscaper.interchange': { format: document.format, mediaId: item.id, path: item.path,
+			const marker = { format: document.format, mediaId: item.id, path: item.path,
 				...(sourceClockIsPlaceholder ? { sourceClockIsPlaceholder: true } : {}),
-				...(item.channelIndices ? { channelIndices: item.channelIndices } : {}), ...locatorState, offline: true } };
+				...(item.channelIndices ? { channelIndices: item.channelIndices } : {}), ...locatorState, offline: true };
+			source.opaqueExtensions = { 'soundscaper.interchange': marker };
+			if (item.nativeChannelCountUndeclared === true && item.path && !item.midi && source.channelCount === 2) otioStereoPlaceholders.set(sourceId, marker);
 			addDeliveryReportItem(draft, { code: `${document.format}.media-missing`, disposition: 'missing',
 				severity: item.missingSourceRecord || item.noAuthoredLocator || availableChannelCount !== undefined || midiProblem || audioEndsBeforeCuts ? 'warning' : 'error',
 				scope: { kind: 'source', id: sourceId },
@@ -240,6 +244,7 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 	tracks.sort((left, right) => trackOrder.get(String(left.id))! - trackOrder.get(String(right.id))!);
 	const folders = new Map(document.folders?.map(folder => [folderIds.get(folder.id)!, folder]));
 	const production = timelineInterchangeMix(document, trackIds, tracks, sampleRate, options.createStableId, trackWidths, folderIds);
+	recordOtioStereoAssignmentWitnesses(otioStereoPlaceholders, tracks, clips, production.mixer);
 	for (const issue of production.issues) addDeliveryReportItem(draft, issue);
 	const project: Record<string, unknown> = {
 		id: options.createStableId('project'), title, sampleRate, metadata: { title }, sources, clips, tracks,

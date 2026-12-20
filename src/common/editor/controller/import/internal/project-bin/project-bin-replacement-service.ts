@@ -5,7 +5,7 @@ import { PROJECT_BIN_COPY_BY_LOCALE } from '../../../../../i18n/project-bin-copy
 import { hasProjectBinMediaAuthority } from '../../../../project-schema-version.ts';
 
 import { createAddSourceCommand } from '../../../../commands/factories.ts';
-import { admitsInterchangeAudioBinding, cmxInterchangeChannelSelection, unboundTimelineAudioSource } from '../../../../interchange-audio-binding.ts';
+import { admitsInterchangeAudioBinding, interchangeOriginalChannelSelection, unboundTimelineAudioSource } from '../../../../interchange-audio-binding.ts';
 import { readMidiClip } from '../../../../midi-model.ts';
 import type { AudioEditorCommand, CommandObject } from '../../../../commands/protocol.ts';
 import type { CommitSelection, ProjectChangedOptions } from '../../../document/project-mutation-service.ts';
@@ -171,7 +171,7 @@ export function createProjectBinReplacementService(
 		const baseDocument = dependencies.captureActiveDocument();
 		const baseProject = baseDocument.project;
 		const original = targetMode ? unboundTimelineAudioSource(baseProject, clipId) : null;
-		const indices = original ? cmxInterchangeChannelSelection(original) : null;
+		const indices = original ? interchangeOriginalChannelSelection(original) : null;
 		const incompatible = () => createLocalizedError(RangeError, dependencies.copy, 'interchangeOriginalIncompatible', undefined,
 			{ fallback: PROJECT_BIN_COPY_BY_LOCALE.en.interchangeOriginalIncompatible });
 		const target = targetMode ? original && baseProject.clips.find(clip => clip.id === clipId) : findProjectBinClip(baseProject, clipId);

@@ -92,7 +92,7 @@ test('reconnect retires cancelled, short and mismatched staged audio', async con
 	const audio = (channels: readonly Float32Array[], rate = sampleRate) =>
 		new File([Uint8Array.from(encodeWav(channels, { sampleRate: rate, float: true }))], 'Voice.wav', { type: 'audio/wav' });
 	const short = pcm.subarray(0, 36_000);
-	for (const file of [audio([short, short]), audio([pcm]), audio([pcm, pcm], 44_099)]) {
+	for (const file of [audio([short, short]), audio([short, short, short]), audio([pcm, pcm], 44_099)]) {
 		const prior = retired.mock.callCount();
 		await assert.rejects(prepareReplacement(first.id, file, 'unbound-timeline-audio'), /original sample rate and channel layout.*covers every cut/iu);
 		assert.equal(retired.mock.callCount(), prior + 1);

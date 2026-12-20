@@ -67,6 +67,7 @@ export function parseOtioTimeline(text: string): TimelineInterchangeDocument {
 			const sourceMetadata = record(record(reference.metadata)[NAMESPACE]);
 			const audioGeometry = kind === 'audio' ? record(sourceMetadata.audioGeometry) : {};
 			const declaresNativeSampleRate = Object.hasOwn(audioGeometry, 'sampleRate');
+			const declaresNativeChannelCount = Object.hasOwn(audioGeometry, 'channelCount');
 			let entry = media.get(key);
 			if (!entry) {
 				const preferredId = mediaIds.has(path) ? `${kind}:${path}` : path || `missing-${visited}`;
@@ -92,10 +93,12 @@ export function parseOtioTimeline(text: string): TimelineInterchangeDocument {
 					...(isAudioEditorProjectSampleRate(sampleRate) ? { sampleRate } : {}),
 					...(kind === 'audio' && !declaresNativeSampleRate ? { nativeSampleRateUndeclared: true } : {}),
 					...(Number.isSafeInteger(channelCount) && channelCount > 0 && channelCount <= 64 ? { channelCount } : {}),
+					...(kind === 'audio' && !declaresNativeChannelCount ? { nativeChannelCountUndeclared: true } : {}),
 					...(available.duration ? { duration: time(record(available.duration)) } : {}) };
 				media.set(key, entry);
-			} else if (entry.nativeSampleRateUndeclared && declaresNativeSampleRate) {
-				entry = { ...entry, nativeSampleRateUndeclared: false };
+			} else if ((entry.nativeSampleRateUndeclared && declaresNativeSampleRate) || (entry.nativeChannelCountUndeclared && declaresNativeChannelCount)) {
+				entry = { ...entry, ...(declaresNativeSampleRate ? { nativeSampleRateUndeclared: false } : {}),
+					...(declaresNativeChannelCount ? { nativeChannelCountUndeclared: false } : {}) };
 				media.set(key, entry);
 			}
 			const clipRate = record(range.duration ?? available.duration).rate;

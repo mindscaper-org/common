@@ -45,7 +45,7 @@ export interface TerminalChannelWidths {
 	readonly sends: ReadonlyMap<string, number>;
 }
 
-const MAX_WEB_AUDIO_CHANNELS = 32;
+export const MAX_WEB_AUDIO_CHANNELS = 32;
 
 interface PanProject extends TerminalWidthProject {
 	readonly masterChannels?: number;

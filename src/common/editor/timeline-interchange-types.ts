@@ -86,6 +86,7 @@ export interface TimelineInterchangeMedia {
 	/** The format distinguishes an omitted source clock from an invalid declaration. */
 	readonly nativeSampleRateUndeclared?: boolean;
 	readonly channelCount?: number;
+	readonly nativeChannelCountUndeclared?: boolean;
 	readonly startTimecode?: VideoSourceStartTimecode;
 	readonly blob?: Blob;
 	/** The edit references a missing source record, so there is no authored locator to resolve. */

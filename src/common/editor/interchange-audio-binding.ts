@@ -5,6 +5,7 @@ import { collectAlternativeSourceIds } from './alternative-source-references.ts'
 import { readClipLoop } from './audio-clip-loop.ts';
 import { CLIP_SOURCE_STRETCH_EXTENSION } from './clip-source-stretch-memory.ts';
 import { readMidiClip, readMidiTrack } from './midi-model.ts';
+import { admitsOtioWidthRelink } from './otio-original-width-relink.ts';
 import { resolveRuntimeClipProjection, type RuntimeClipProject, type RuntimePersistedClip } from './runtime-clip-projection.ts';
 import { collectTakeGroupSourceIds } from './take-group-source-references.ts';
 import type { AudioEditorCommandPayloads } from './commands/protocol.ts';
@@ -36,6 +37,8 @@ interface ReconnectionProject extends InterchangeAudioBindingProject {
 	clips: readonly InterchangeAudioBindingClip[];
 }
 
+const FCPXML_CHANNEL_VIEW_PREFIX = 'audio-channels:';
+
 export function unboundTimelineAudioSource(project: InterchangeAudioBindingProject, clipId: string): UnboundInterchangeAudioSource | null {
 	const clip = project.clips.find(candidate => candidate.id === clipId);
 	if (clip?.kind !== 'audio' || readMidiClip(clip)
@@ -49,20 +52,30 @@ export function unboundTimelineAudioSource(project: InterchangeAudioBindingProje
 		const status = 'channelMapStatus' in marker ? marker.channelMapStatus : undefined;
 		if (status === 'invalid' || (indices === undefined && status !== 'implicit')) return null;
 	}
-	if (marker.format === 'edl' && indices !== undefined) return cmxInterchangeChannelSelection(source) ? source : null;
+	const expectsFcpxmlChannelView = marker.format === 'fcpxml' && 'mediaId' in marker && typeof marker.mediaId === 'string'
+		&& marker.mediaId.startsWith(FCPXML_CHANNEL_VIEW_PREFIX);
+	if ((marker.format === 'edl' || marker.format === 'fcpxml') && (indices !== undefined || expectsFcpxmlChannelView)) {
+		return interchangeOriginalChannelSelection(source) ? source : null;
+	}
 	return isIdentityInterchangeChannelSelection(indices) ? source : null;
 }
 
-/** CMX creates a separate reference ID for each authored physical channel view. */
-export function cmxInterchangeChannelSelection(source: UnboundInterchangeAudioSource): readonly number[] | null {
+/** Use the ordered physical channel view only when its format's reference identity certifies it. */
+export function interchangeOriginalChannelSelection(source: UnboundInterchangeAudioSource): readonly number[] | null {
 	const marker = source.opaqueExtensions['soundscaper.interchange'];
-	if (marker.format !== 'edl' || !('channelIndices' in marker) || !Array.isArray(marker.channelIndices)
-		|| !('path' in marker) || typeof marker.path !== 'string' || !marker.path || !('mediaId' in marker)) return null;
+	if ((marker.format !== 'edl' && marker.format !== 'fcpxml') || !('channelIndices' in marker) || !Array.isArray(marker.channelIndices)
+		|| !('path' in marker) || typeof marker.path !== 'string' || !marker.path || !('mediaId' in marker) || typeof marker.mediaId !== 'string') return null;
+	const maximum = marker.format === 'edl' ? 4 : 64;
+	if (marker.channelIndices.length !== source.channelCount || marker.channelIndices.length > maximum) return null;
 	const indices: readonly unknown[] = [...marker.channelIndices];
-	if (indices.length !== source.channelCount
-		|| !indices.every((index): index is number => typeof index === 'number' && Number.isSafeInteger(index) && index >= 0 && index < 4)
-		|| (indices.length !== 1 && (indices.length !== 2 || indices[0] !== 0 || indices[1] !== 1))) return null;
-	return marker.mediaId === `audio-channel-${indices.map(index => index + 1).join(',')}:${marker.path}` ? Object.freeze([...indices]) : null;
+	if (!indices.every((index): index is number => typeof index === 'number' && Number.isSafeInteger(index) && index >= 0 && index < maximum)) return null;
+	if (marker.format === 'edl') {
+		if (indices.length !== 1 && (indices.length !== 2 || indices[0] !== 0 || indices[1] !== 1)) return null;
+		return marker.mediaId === `audio-channel-${indices.map(index => index + 1).join(',')}:${marker.path}` ? Object.freeze(indices) : null;
+	}
+	const suffix = `:${indices.join(',')}`;
+	return marker.mediaId.length > FCPXML_CHANNEL_VIEW_PREFIX.length + suffix.length
+		&& marker.mediaId.startsWith(FCPXML_CHANNEL_VIEW_PREFIX) && marker.mediaId.endsWith(suffix) ? Object.freeze(indices) : null;
 }
 
 export function admitsInterchangeAudioBinding(project: InterchangeAudioBindingProject, previous: UnboundInterchangeAudioSource, candidate: BindingSource): boolean {
@@ -86,8 +99,9 @@ function exactSourceFrames(frame: number, oldRate: number, newRate: number): num
 function interchangeAudioBindingWindows(project: InterchangeAudioBindingProject, previous: UnboundInterchangeAudioSource, candidate: BindingSource) {
 	const { sampleRate, frameCount } = candidate;
 	if (candidate.kind !== 'audio' || candidate.id === previous.id || isUnboundInterchangeAudioSource(candidate)
-		|| candidate.channelCount !== previous.channelCount || typeof sampleRate !== 'number' || !Number.isSafeInteger(sampleRate) || sampleRate < 1
+		|| typeof sampleRate !== 'number' || !Number.isSafeInteger(sampleRate) || sampleRate < 1
 		|| typeof frameCount !== 'number' || !Number.isSafeInteger(frameCount)) return null;
+	if (candidate.channelCount !== previous.channelCount && !admitsOtioWidthRelink(project, previous, candidate.channelCount)) return null;
 	const changeClock = sampleRate !== previous.sampleRate;
 	const marker = previous.opaqueExtensions['soundscaper.interchange'];
 	if (changeClock && (marker.format !== 'otio' || !('sourceClockIsPlaceholder' in marker) || marker.sourceClockIsPlaceholder !== true)) return null;
