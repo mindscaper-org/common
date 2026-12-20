@@ -15,6 +15,7 @@ import { createFinishWritePreload } from '../desktop/project-saving-preload.ts';
 import { createProtocolHandler } from '../desktop/protocol.js';
 import { AtomicSaveManager, SaveTargetStore } from '../desktop/save-targets.js';
 import { acceptsFile } from '../desktop/validation.js';
+import { parseArchiveManifest } from '../src/common/editor/archive-manifest.ts';
 import { createAudioEditorFileService } from '../src/common/editor/file-service.js';
 import { createScapeArchiveManifest } from '../src/common/editor/scape-archive-manifest.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
@@ -108,6 +109,26 @@ test('Desktop Save As exposes independently read checksums without carrying the 
 	assert.ok(fixture.observedRanges.length > 0);
 	assert.ok(fixture.observedRanges.every(value => /^bytes=\d+-\d+$/u.test(value ?? '')));
 	assert.equal(fixture.reads.get(committed.scapeReadback.id), null);
+});
+
+test('NP032: File checksum export acknowledges native Cancel and permits a successful retry', async context => {
+	let cancelReport = true;
+	const fixture = await prepareFixture(context, { cancelReport: () => cancelReport });
+	const { controller, paths, receipts } = fixture;
+	await controller.actions.project.saveAs();
+	await waitFor(() => Boolean(controller.getSnapshot().archiveManifest?.manifest), 'desktop output checksums');
+	const manifest = controller.getSnapshot().archiveManifest?.manifest;
+	assert.ok(manifest);
+	assert.deepEqual(await controller.actions.media.saveArchiveManifest(), { saved: false, reason: null });
+	assert.equal(receipts.length, 1);
+	cancelReport = false;
+	assert.deepEqual(await controller.actions.media.saveArchiveManifest(), { saved: true, reason: null });
+	assert.equal(receipts.length, 2);
+	assert.deepEqual(parseArchiveManifest(await readFile(paths[1]!, 'utf8')), manifest);
+	await controller.actions.project.create();
+	assert.equal(controller.getSnapshot().archiveManifest, null);
+	assert.equal((await controller.actions.media.saveArchiveManifest()).saved, false);
+	assert.equal(receipts.length, 2);
 });
 
 test('Desktop Save stays usable when a same-size replacement lands before readback admission', async context => {
@@ -226,6 +247,7 @@ for (const retireBy of ['closing its tab', 'choosing a newer destination'] as co
 
 async function prepareFixture(context: TestContext, controls: Readonly<{
 	verifyForeignOwner?: boolean;
+	cancelReport?: () => boolean;
 	beforeRange?: () => Promise<void>;
 	beforeFinishReply?: (count: number) => Promise<void>;
 }> = {}) {
@@ -240,8 +262,10 @@ async function prepareFixture(context: TestContext, controls: Readonly<{
 	const paths: string[] = [];
 	registerFileCapabilityIpc({ channels: IPC, ownerFor: (event: object) => event,
 		handle: (channel: string, operation: (event: unknown, value: unknown) => unknown) => { handlers.set(channel, operation); },
-		desktopSmokeProbe: { resolveSavePath: () => null }, dialog: { async showSaveDialog() {
-			const filePath = join(directory, `Committed ${paths.length + 1}.sscape`);
+		desktopSmokeProbe: { resolveSavePath: () => null }, dialog: { async showSaveDialog(_window: unknown, { defaultPath }: { defaultPath: string }) {
+			const report = defaultPath.endsWith('.json');
+			if (report && controls.cancelReport?.()) return { canceled: true };
+			const filePath = join(directory, `Committed ${paths.length + 1}.${report ? 'json' : 'sscape'}`);
 			paths.push(filePath);
 			return { filePath, canceled: false };
 		} }, opaqueId: String, pendingOpenProjects: { dispatch() {} }, readCapabilities: reads,
