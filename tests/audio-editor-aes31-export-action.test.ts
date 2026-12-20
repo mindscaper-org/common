@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createExportActionGroup } from '../src/common/editor/controller/export/export-action-group.ts';
+import { clipFadeShapeGain } from '../src/common/editor/clip-fade-shape.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createAudioSource, createAudioClip, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { readAdlPackage } from '../src/common/editor/aes31-package.ts';
@@ -29,6 +30,25 @@ test('ADL menu action packages odd-length mono BWF audio and publishes the repor
 	const pcm = await inspectWavBlobPcm(document.media[0]!.blob!);
 	assert.equal(pcm.frameCount, frames); assert.equal(pcm.channelCount, 1);
 	assert.equal(pcm.bext?.timeReference, '0'); assert.ok(pcm.bext?.originatorReference);
+});
+
+test('ADL export preserves a linear fade without relabelling a sine curve as linear', async () => {
+	const base = fixture(), [clip] = base.clips;
+	assert.ok(clip?.kind === 'audio');
+	assert.equal(clipFadeShapeGain(.5, 1), Math.sin(Math.PI / 4));
+	const project = createSoundscaperProject({ ...base,
+		clips: [{ ...clip, fadeInFrames: 100, fadeInShape: 1, fadeOutFrames: 150 }] });
+	const saved: Blob[] = [];
+	const actions = createExportActionGroup({ getProject: () => project, state: {}, persistSetting: () => undefined, handleExportAction: () => undefined,
+		fileService: { saveFile: request => { assert.ok(request.blob instanceof Blob); saved.push(request.blob); } },
+		store: { loadMediaAsset: async () => null, async *readSourceChunks() { yield [new Float32Array(48_000).fill(.25)]; } } });
+	const result = await actions.exportAdl();
+	assert.ok(result && saved[0]);
+	const imported = await readAdlPackage(saved[0]);
+	const restored = imported.tracks[0]?.clips[0];
+	assert.equal(restored?.fadeIn, undefined);
+	assert.deepEqual(restored?.fadeOut, { num: 150, den: 48_000 });
+	assert.equal(result.report.items.filter(item => item.code === 'adl.fade-omitted').length, 1);
 });
 
 test('a large browser ADL download stages to OPFS and aborts its temporary file on cancellation', async t => {

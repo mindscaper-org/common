@@ -94,7 +94,7 @@ export function createAdlExport(request: Readonly<{ project: Data; sequenceId?: 
 			for (const [property, shape, key] of [['fadeInFrames', 'fadeInShape', 'Infade'], ['fadeOutFrames', 'fadeOutShape', 'Outfade']] as const) {
 				const frames = adlInteger(clip[property] ?? 0, 'fade length');
 				if (frames > duration) throw new RangeError('ADL fade exceeds its clip.');
-				if (frames && clip[shape] !== undefined && clip[shape] !== 1) report('fade-omitted', 'A nonlinear fade curve is omitted; render it before ADL export.');
+				if (frames && clip[shape] !== undefined) report('fade-omitted', 'A nonlinear fade curve is omitted; render it before ADL export.');
 				else if (frames) lines.push(`(${key}) ${formatAdlTime(frames, clock)} LIN _ _ _`);
 			}
 			if (clip.pitchCents || clip.inverted || records(clip.envelope).length || records(clip.effects).length) report('clip-processing-omitted', 'Clip pitch, polarity, envelopes and effects are omitted.');
