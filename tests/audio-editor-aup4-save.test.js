@@ -339,8 +339,10 @@ test('AUP4 audio-only save does not require or read a referenced video source', 
 	}
 });
 
-test('AUP4 open stores its compatibility report on the imported project tab and removes the native staging database', async () => {
+test('AUP4 open reports unavailable original blocks while the current empty project remains exportable', async () => {
 	const deletedIds = [];
+	const createdIds = [];
+	const snapshots = [];
 	const imported = createCurrentAudioEditorProject({ id: 'aup4-imported', title: 'Imported' });
 	const aup4Client = {
 		async initialize() { return { opfs: true }; },
@@ -369,6 +371,15 @@ test('AUP4 open stores its compatibility report on the imported project tab and 
 				},
 			};
 		},
+		async create(projectId) { createdIds.push(projectId); },
+		async writeSnapshot(projectId, project, sources) {
+			const sourceIds = [];
+			for await (const source of sources) sourceIds.push(source.sourceId);
+			snapshots.push({ projectId, clips: project.clips.length, sourceIds });
+			return { compatibilityReport: { direction: 'save', items: [] } };
+		},
+		async commit() {},
+		async export() { return { bytes: Uint8Array.of(0x41, 0x55, 0x50, 0x34), validation: { valid: true } }; },
 		async delete(projectId) { deletedIds.push(projectId); },
 		dispose() {},
 	};
@@ -384,10 +395,18 @@ test('AUP4 open stores its compatibility report on the imported project tab and 
 		assert.equal(compatibility.dismissed, false);
 		assert.equal(deletedIds.length, 1);
 		assert.notEqual(deletedIds[0], imported.id);
-		await assert.rejects(
-			() => controller.actions.project.saveAup4({ useFileSystemAccess: false }),
-			/Missing audio sources prevent saving/,
-		);
+		const importedNativeId = deletedIds[0];
+		const saved = await controller.actions.project.saveAup4({ useFileSystemAccess: false });
+		assert.equal(saved.fileName, 'Imported.aup4');
+		assert.equal(saved.size, 4);
+		assert.equal(saved.compatibilityReport.direction, 'save');
+		assert.equal(controller.getSnapshot().aup4Compatibility.report.direction, 'save');
+		assert.equal(createdIds.length, 1);
+		const exportedNativeId = createdIds[0];
+		assert.notEqual(exportedNativeId, importedNativeId);
+		assert.notEqual(exportedNativeId, imported.id);
+		assert.deepEqual(snapshots, [{ projectId: exportedNativeId, clips: 0, sourceIds: [] }]);
+		assert.deepEqual(deletedIds, [importedNativeId, exportedNativeId]);
 	} finally {
 		await controller.dispose();
 	}
