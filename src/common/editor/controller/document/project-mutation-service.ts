@@ -187,7 +187,7 @@ export interface ProjectMutationService<Project extends MutationProject> {
 	updateSelection(command: AudioEditorCommand): Project;
 	projectChanged(options?: ProjectChangedOptions): void;
 	scheduleAutosave(): boolean;
-	saveNow(): Promise<unknown>;
+	saveNow(options?: Pick<ProjectFlushOptions, 'skipUnchangedPreparedSnapshot'>): Promise<unknown>;
 	flushProject(options?: ProjectFlushOptions): Promise<unknown>;
 }
 
@@ -362,12 +362,13 @@ export function createProjectMutationService<
 		return dependencies.saves.scheduleAutosave();
 	}
 
-	async function saveNow(): Promise<unknown> {
+	async function saveNow(options: Pick<ProjectFlushOptions, 'skipUnchangedPreparedSnapshot'> = {}): Promise<unknown> {
 		dependencies.lifetime.assertActive();
 		return dependencies.saves.flushProject({
 			allowFileSizeWarning: true,
 			prepareCurrentSnapshot: true,
 			preparationPurpose: 'project-save',
+			...(options.skipUnchangedPreparedSnapshot === true ? { skipUnchangedPreparedSnapshot: true } : {}),
 		});
 	}
 

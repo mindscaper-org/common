@@ -16,6 +16,8 @@ export interface ProjectFlushOptions {
 	/** Prepare and persist the current snapshot even when document history is clean. */
 	readonly prepareCurrentSnapshot?: boolean;
 	readonly preparationPurpose?: ProjectSnapshotPreparationPurpose;
+	/** A project switch can retain an already durable, identical prepared snapshot. */
+	readonly skipUnchangedPreparedSnapshot?: boolean;
 }
 
 export type ProjectSnapshotPreparationPurpose = 'project-save' | 'scape-save';
@@ -56,6 +58,7 @@ export interface ProjectSaveServiceDependencies<Project extends ProjectSaveSnaps
 	readonly isReadOnly: () => boolean;
 	/** The durable token claimed for the current project lock. */
 	readonly getWriteFence?: (projectId: string) => string | null;
+	readonly loadPersistedSnapshot?: (projectId: string) => Promise<unknown>;
 	readonly cloneProject: (project: Project) => Project;
 	readonly prepareSnapshot?: (
 		snapshot: Project,
@@ -288,6 +291,7 @@ export function createProjectSaveService<Project extends ProjectSaveSnapshot>(
 			options.forceCurrentSnapshot === true || prepareCurrentSnapshot,
 			options.preparationPurpose ?? 'project-save',
 			options.allowFileSizeWarning === true,
+			options.skipUnchangedPreparedSnapshot === true,
 		);
 	}
 
@@ -308,6 +312,7 @@ export function createProjectSaveService<Project extends ProjectSaveSnapshot>(
 		forceCurrentSnapshot: boolean,
 		preparationPurpose: ProjectSnapshotPreparationPurpose,
 		allowFileSizeWarning = false,
+		skipUnchangedPreparedSnapshot = false,
 	): Promise<unknown> | undefined {
 		if (suspensionCount > 0 || (terminal && !allowTerminal)) return undefined;
 		const project = dependencies.getProject();
@@ -325,7 +330,7 @@ export function createProjectSaveService<Project extends ProjectSaveSnapshot>(
 				return gate.promise.then(() => {
 					if (!dependencies.isCurrentProject(project.id) || !ownsProjectSaveEpoch(project.id, epoch)
 						|| !ownsWriteFence(project.id, writeFence)) return undefined;
-					return flushCurrentProject(allowTerminal, forceCurrentSnapshot, preparationPurpose, allowFileSizeWarning);
+					return flushCurrentProject(allowTerminal, forceCurrentSnapshot, preparationPurpose, allowFileSizeWarning, skipUnchangedPreparedSnapshot);
 				});
 			}
 		}
@@ -338,7 +343,7 @@ export function createProjectSaveService<Project extends ProjectSaveSnapshot>(
 			currentProjectSaveEpoch(project.id),
 			dependencies.getWriteFence?.(project.id) ?? null,
 			preparationPurpose,
-			false, allowFileSizeWarning,
+			false, allowFileSizeWarning, skipUnchangedPreparedSnapshot,
 		);
 	}
 
@@ -350,6 +355,7 @@ export function createProjectSaveService<Project extends ProjectSaveSnapshot>(
 		preparationPurpose: ProjectSnapshotPreparationPurpose,
 		materialize = false,
 		allowFileSizeWarning = false,
+		skipUnchangedPreparedSnapshot = false,
 	): Promise<unknown> {
 		if (materialize) queuedAutosaveGenerations.set(snapshot.id, generation);
 		queuedSaveCounts.set(snapshot.id, (queuedSaveCounts.get(snapshot.id) ?? 0) + 1);
@@ -363,7 +369,7 @@ export function createProjectSaveService<Project extends ProjectSaveSnapshot>(
 		};
 		const operation = state.saveQueue
 			.catch(() => undefined)
-			.then(() => saveSnapshot(snapshot, generation, projectSaveEpoch, writeFence, preparationPurpose, materialize, finishPublication, allowFileSizeWarning))
+			.then(() => saveSnapshot(snapshot, generation, projectSaveEpoch, writeFence, preparationPurpose, materialize, finishPublication, allowFileSizeWarning, skipUnchangedPreparedSnapshot))
 			.finally(() => {
 				finishPublication();
 				if (materialize && queuedAutosaveGenerations.get(snapshot.id) === generation) {
@@ -383,6 +389,7 @@ export function createProjectSaveService<Project extends ProjectSaveSnapshot>(
 		materialize: boolean,
 		finishPublication: () => void,
 		allowFileSizeWarning: boolean,
+		skipUnchangedPreparedSnapshot: boolean,
 	): Promise<void> {
 		if (!ownsProjectSaveEpoch(snapshotValue.id, projectSaveEpoch) || !ownsWriteFence(snapshotValue.id, writeFence)) return;
 		// Coalesce only after a successor timer has fired. Cancelled timers and
@@ -397,6 +404,15 @@ export function createProjectSaveService<Project extends ProjectSaveSnapshot>(
 			if (!ownsProjectSaveEpoch(snapshotValue.id, projectSaveEpoch) || !ownsWriteFence(snapshotValue.id, writeFence)) return;
 			if (!snapshot || snapshot.id !== snapshotValue.id) {
 				throw new Error('Project save preparation changed the project identity.');
+			}
+			const recorded = persistedSnapshots.get(snapshot.id);
+			if (skipUnchangedPreparedSnapshot && writeFence && recorded && dependencies.loadPersistedSnapshot
+				&& dependencies.hasUnsavedProjectChanges?.() === false && sameProjectSnapshot(snapshot, recorded)) {
+				const stored = await dependencies.loadPersistedSnapshot(snapshot.id).catch(() => null);
+				if (!ownsProjectSaveEpoch(snapshot.id, projectSaveEpoch) || !ownsWriteFence(snapshot.id, writeFence)) return;
+				if (dependencies.isCurrentProject(snapshot.id) && generation === state.saveGeneration
+					&& dependencies.hasUnsavedProjectChanges?.() === false && persistedSnapshots.get(snapshot.id) === recorded
+					&& sameProjectSnapshot(stored, recorded)) return;
 			}
 			state.pendingSaveSnapshots.add(snapshot);
 			const protectedLinkedOriginalSourceReferences = dependencies.collectProtectedLinkedOriginalSourceReferences

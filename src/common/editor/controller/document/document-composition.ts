@@ -117,6 +117,7 @@ export function createDocumentComposition(dependencies: DocumentCompositionDepen
 		},
 		hasUnsavedSessionChanges: () => session.getSnapshot().tabs.some(tab => tab.dirty),
 		isReadOnly: () => state.readOnly || Boolean(state.takeCycleRecovery || state.takeCycleRecoveryInspecting),
+		loadPersistedSnapshot: store.loadProject?.bind(store),
 		...(store.saveProjectIfCurrentWithWriteFence ? { getWriteFence: (projectId: string) =>
 			state.projectLock?.projectId === projectId && !state.projectLock.readOnly
 				? state.projectLock.writeFence ?? null : null } : {}),

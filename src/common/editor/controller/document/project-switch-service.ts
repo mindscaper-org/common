@@ -202,7 +202,7 @@ export function createProjectSwitchService<
 			await guard(runtime.stopRecording().catch(() => undefined));
 			runtime.persistActiveSessionUiState();
 			if (!options.skipFlush && previousProject && previousProject.id !== projectId && !runtime.state.readOnly && !openRecovery.blocked) {
-				await guard(runtime.saveNow());
+				await guard(runtime.saveNow({ skipUnchangedPreparedSnapshot: true }));
 			}
 			const previousLock = runtime.state.projectLock;
 			let stale = !transient && Boolean(existingCapture && previousProject?.id !== projectId && options.adoptSessionRevision !== true

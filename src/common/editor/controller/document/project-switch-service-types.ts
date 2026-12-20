@@ -176,7 +176,7 @@ export interface ProjectSwitchServiceRuntime<
 	readonly cancelPlayAtSpeedPreparation: () => unknown;
 	readonly stopRecording: () => Promise<unknown>;
 	readonly persistActiveSessionUiState: () => void;
-	readonly saveNow: () => PromiseLike<unknown> | unknown;
+	readonly saveNow: (options?: Readonly<{ skipUnchangedPreparedSnapshot?: boolean }>) => PromiseLike<unknown> | unknown;
 	readonly cancelScheduledSave: () => void;
 	readonly stopEngine: () => void;
 	readonly stopProjectBinPreview: (options: Readonly<{ dispose: true }>) => PromiseLike<unknown> | unknown;

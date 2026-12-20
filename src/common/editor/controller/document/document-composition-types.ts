@@ -112,6 +112,7 @@ export type DocumentCompositionCopy = Readonly<{
 }>;
 
 export type DocumentCompositionStore = Readonly<{
+	loadProject?(projectId: string): Promise<unknown>;
 	loadSetting(key: string, fallback: unknown): Promise<unknown>;
 	saveProject: ProjectSaveServiceDependencies<DocumentProject>['saveProject'];
 	createProjectIfAbsent?: (project: DocumentProject, options: Parameters<ProjectSaveServiceDependencies<DocumentProject>['saveProject']>[1]) => Promise<unknown>;
