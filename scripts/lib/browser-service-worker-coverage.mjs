@@ -396,6 +396,19 @@ function createPlaywrightBrowserTargetAdapter(browser, targetTypes) {
 	let closed = false;
 	let existingTargetsEmitted = false;
 	const forwardClose = () => { events.emit('close'); };
+	const forwardDetached = (parameters) => {
+		const retained = retainedDetaches.get(parameters?.sessionId);
+		if (retained) {
+			if (retained.child.detach === retained.suppressedDetach) {
+				retained.child.detach = retained.originalDetach;
+			}
+			retainedDetaches.delete(parameters.sessionId);
+		}
+		if (children.delete(parameters?.sessionId)) {
+			targetSessions.release(parameters.sessionId);
+			events.emit('Target.detachedFromTarget', parameters);
+		}
+	};
 
 	const installOwner = (owner) => {
 		if (!owner || owners.has(owner) || typeof owner.prependListener !== 'function'
@@ -405,19 +418,6 @@ function createPlaywrightBrowserTargetAdapter(browser, targetTypes) {
 			const type = parameters?.targetInfo?.type;
 			if (targetTypes.has(type) || type === 'iframe' || type === 'page') {
 				targets.set(parameters.sessionId, parameters);
-			}
-		};
-		const forwardDetached = (parameters) => {
-			const retained = retainedDetaches.get(parameters?.sessionId);
-			if (retained) {
-				if (retained.child.detach === retained.suppressedDetach) {
-					retained.child.detach = retained.originalDetach;
-				}
-				retainedDetaches.delete(parameters.sessionId);
-			}
-			if (children.delete(parameters?.sessionId)) {
-				targetSessions.release(parameters.sessionId);
-				events.emit('Target.detachedFromTarget', parameters);
 			}
 		};
 		const wrappedCreateChildSession = function(sessionId, listener) {
@@ -507,7 +507,14 @@ function createPlaywrightBrowserTargetAdapter(browser, targetTypes) {
 			return Object.freeze({
 				...ownCoverageSessionListeners(child),
 				detach: () => releaseTarget(sessionId),
-				send: child.send.bind(child),
+				async send(method, parameters) {
+					try { return await child.send(method, parameters); }
+					catch (error) {
+						// Playwright can dispose a page's workers before their detach events arrive.
+						if (child._closed === true && error?.type === 'closed') forwardDetached({ sessionId });
+						throw error;
+					}
+				},
 			});
 		},
 		async send(method, parameters) {

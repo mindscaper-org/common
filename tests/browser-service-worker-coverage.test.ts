@@ -6,10 +6,33 @@ import test from 'node:test';
 
 import {
 	createBrowserServiceWorkerCoverageCollector,
+	createPlaywrightBrowserServiceWorkerCoverageCollector,
 	WORKLET_COVERAGE_CHECKPOINT_URL,
 } from '../scripts/lib/browser-service-worker-coverage.mjs';
 
 const WEBASSEMBLY_URL = 'wasm://wasm/00091612';
+
+test('a worker disposed with its page retains its previous coverage checkpoint', async () => {
+	const child = Object.assign(new FakeTargetSession(), { _closed: false });
+	const root = Object.assign(new FakeRootSession(), { createChildSession: (_id: string) => child });
+	root.on('Target.attachedToTarget', ({ sessionId }: { sessionId: string }) => root.createChildSession(sessionId));
+	const browser = Object.assign(new EventEmitter(), { _session: root });
+	const collector = await createPlaywrightBrowserServiceWorkerCoverageCollector({
+		browser: { _connection: { toImpl: () => browser }, async newBrowserCDPSession() {} },
+		targetTypes: ['worker'],
+	});
+	await collector.start();
+	const url = 'http://127.0.0.1:4322/worker.js';
+	root.emit('Target.attachedToTarget', {
+		sessionId: 'page-worker-session', targetInfo: { targetId: 'worker', type: 'worker', url },
+	});
+	await collector.settle();
+	child.finalCoverageResult = [coverage('3', url, 42)];
+	await collector.checkpoint();
+	child._closed = true;
+	child.onFinalCoverage = () => { throw Object.assign(new Error(), { type: 'closed' }); };
+	assert.deepEqual((await collector.collect()).entries, [coverage('3', url, 42)]);
+});
 
 test('browser-level service-worker coverage starts before execution and keeps a final delta', async () => {
 	const root = new FakeRootSession();
