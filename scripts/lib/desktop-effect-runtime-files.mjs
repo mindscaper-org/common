@@ -3,6 +3,7 @@
 /** Shared curve and definition dependencies of the desktop effect registry. */
 export const DESKTOP_EFFECT_RUNTIME_FILES = Object.freeze([
 	'src/common/editor/effect-auto-idle-preferences.js',
+	'src/common/editor/effect-macro-readiness.js',
 	'src/common/editor/effect-parameter-validation.js',
 	'src/common/editor/effect-plugin-identity.js',
 	'src/common/editor/engine/idle-effect-host.js',

@@ -37,6 +37,7 @@ export const DESKTOP_PROJECT_LIBRARY_BASELINE_RUNTIME_FILES = Object.freeze([
 	'src/common/editor/scape-byte-stream.js',
 	'src/common/editor/scape-export-estimate.js',
 	'src/common/editor/scape-export-plan.js',
+	'src/common/editor/scape-offline-audio-asset.js',
 	'src/common/editor/scape-project-assets.js',
 	'src/common/editor/scape-photo-catalog-pack.js',
 	'src/common/editor/scape-photo-cube-lut.js',
