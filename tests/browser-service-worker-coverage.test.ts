@@ -18,6 +18,7 @@ test('a worker disposed with its page retains its previous coverage checkpoint',
 	root.on('Target.attachedToTarget', ({ sessionId }: { sessionId: string }) => root.createChildSession(sessionId));
 	const browser = Object.assign(new EventEmitter(), { _session: root });
 	const collector = await createPlaywrightBrowserServiceWorkerCoverageCollector({
+		authenticateWebAssembly: undefined,
 		browser: { _connection: { toImpl: () => browser }, async newBrowserCDPSession() {} },
 		targetTypes: ['worker'],
 	});
