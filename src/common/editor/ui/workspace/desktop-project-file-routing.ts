@@ -4,6 +4,7 @@ import type { ScapeArchiveByteSource } from '../../../scape/archive-byte-source.
 import { SESX_XML_MAXIMUM_BYTES } from '../../sesx-format.ts';
 import { SES_BINARY_MAXIMUM_BYTES } from '../../ses-format.ts';
 import { withDesktopOriginalReadCleanup } from '../../desktop-original-file-port.ts';
+import { withDesktopReadCleanup } from '../../desktop-read-materialization.ts';
 import {
 	DESKTOP_READ_PROFILE_MATERIALIZED,
 	DESKTOP_READ_PROFILE_SCAPE_RANGE,
@@ -47,11 +48,10 @@ export async function discardDesktopProjectReadDescriptor(
 	},
 	descriptor: DesktopProjectReadDescriptor,
 ): Promise<void> {
-	await withDesktopOriginalReadCleanup([descriptor], fileService.releaseOriginalFile, async () => {
-		if (typeof descriptor?.id !== 'string') return;
-		try { await fileService.releaseRead?.(descriptor.id); }
-		finally { await releaseDesktopProjectSession(fileService, descriptor); }
-	});
+	await withDesktopOriginalReadCleanup([descriptor], fileService.releaseOriginalFile, () =>
+		withDesktopProjectSession(fileService, descriptor, async () => {
+			if (typeof descriptor?.id === 'string') await fileService.releaseRead?.(descriptor.id);
+		}));
 }
 
 export async function withDesktopProjectReadDescriptor<Value>(
@@ -74,7 +74,7 @@ export async function withDesktopProjectReadDescriptor<Value>(
 			throw error;
 		}
 	}
-	try {
+	return withDesktopProjectSession(fileService, descriptor, async () => {
 		if (descriptor?.readProfile === DESKTOP_READ_PROFILE_SCAPE_RANGE) {
 			return await fileService.withScapeReadDescriptor(descriptor, {}, consumers.openScape);
 		}
@@ -102,13 +102,11 @@ export async function withDesktopProjectReadDescriptor<Value>(
 			}
 			return consumers.openMaterialized(files[0]);
 		});
-	} finally {
-		await releaseDesktopProjectSession(fileService, descriptor);
-	}
+	});
 }
 
-async function releaseDesktopProjectSession(fileService: Pick<DesktopProjectReadService<unknown>, 'releaseSesxSession'>, descriptor: DesktopProjectReadDescriptor): Promise<void> {
-	if (/\.(?:sesx?|edl|otio|fcpxml|omfi?|aaf|nhsx|rpp)$/iu.test(String(descriptor?.name || '')) && typeof descriptor?.id === 'string') {
-		await fileService.releaseSesxSession?.(descriptor.id);
-	}
+function withDesktopProjectSession<Value>(fileService: Pick<DesktopProjectReadService<unknown>, 'releaseSesxSession'>, descriptor: DesktopProjectReadDescriptor, operation: () => Awaitable<Value>): Promise<Value> {
+	const sessionReadId = typeof descriptor?.id === 'string' && /\.(?:sesx?|edl|otio|fcpxml|omfi?|aaf|nhsx|rpp)$/iu.test(String(descriptor?.name || ''))
+		? descriptor.id : null;
+	return withDesktopReadCleanup(sessionReadId ? [sessionReadId] : [], id => fileService.releaseSesxSession?.(id), operation);
 }

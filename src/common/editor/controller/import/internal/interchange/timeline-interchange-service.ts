@@ -4,6 +4,7 @@ import { setLocalizedStatus } from '../../../../../i18n/presentation-message.ts'
 import { raceAbortableRead } from '../../../../../foundation/abort-race.ts';
 import { EDITOR_PROJECT_TASK_SCOPE } from '../../../shared/lifecycle.ts';
 import { desktopReadCapabilityIdFor } from '../../../../desktop-read-capability-registry.ts';
+import { withDesktopReadCleanup } from '../../../../desktop-read-materialization.ts';
 import { isAdlPackageFileName, isTimelineInterchangeFile } from '../../../../timeline-interchange-file.ts';
 import { buildTimelineInterchangeProject } from '../../../../timeline-interchange-project.ts';
 import { createCurrentAudioEditorProject } from '../../../../project-current.ts';
@@ -38,16 +39,23 @@ export function createTimelineInterchangeService(runtime: NativeProjectServiceRu
 	async function openInterchange(file: NativeProjectFile, options: TimelineInterchangeOpenOptions = {}) {
 		if (!file || !isTimelineInterchangeFile(file.name)) throw new TypeError('Choose an EDL, OTIO, FCPXML, OMF, AAF, ADL, Ardour, SoundCraft, Pro Tools, Hindenburg or REAPER file.');
 		if (runtime.editingBlocked(true)) return undefined;
+		const adlPackage = isAdlPackageFileName(file.name);
+		const nativeReadId = desktopReadCapabilityIdFor(file);
+		// Selecting a ZIP grants the archive itself with no adjacent-media session.
+		const sessionReadId = adlPackage ? null : nativeReadId;
+		return withDesktopReadCleanup(sessionReadId ? [sessionReadId] : [], id => runtime.fileService.releaseSesxSession?.(id),
+			() => importTimeline(file, options, { adlPackage, nativeRead: nativeReadId !== null, sessionReadId }));
+	}
+
+	async function importTimeline(file: NativeProjectFile, options: TimelineInterchangeOpenOptions, {
+		adlPackage, nativeRead, sessionReadId,
+	}: Readonly<{ adlPackage: boolean; nativeRead: boolean; sessionReadId: string | null }>) {
 		const operation = helpers.beginProjectTask('timeline-interchange-open');
 		const preparation = runtime.lifetime.startTask('timeline-interchange-preparation', { scope: EDITOR_PROJECT_TASK_SCOPE });
 		const signal = AbortSignal.any([operation.task.signal, preparation.signal]);
 		const assertCurrent = () => { preparation.assertCurrent(); helpers.assertOwnership(operation.task, operation.projectToken); };
-		const adlPackage = isAdlPackageFileName(file.name);
-		const nativeReadId = desktopReadCapabilityIdFor(file);
-		// Selecting a ZIP grants the archive itself with no adjacent-media session.
-		const sessionReadId = adlPackage ? undefined : nativeReadId;
 		// Native callers retain their scoped file read until its consumer settles.
-		const readSignal = nativeReadId ? undefined : signal;
+		const readSignal = nativeRead ? undefined : signal;
 		const readBytes = () => raceAbortableRead(() => file.arrayBuffer(), readSignal);
 		const persisted: string[] = [];
 		const finalizers: TimelineInterchangeFinalizer[] = [];
@@ -215,8 +223,7 @@ export function createTimelineInterchangeService(runtime: NativeProjectServiceRu
 				helpers.finishImport(operation.task);
 				preparation.finish();
 				operation.task.finish();
-				try { await bundle?.close(); }
-				finally { if (sessionReadId) await runtime.fileService.releaseSesxSession?.(sessionReadId); }
+				await bundle?.close();
 			}
 		}
 	}

@@ -2,6 +2,7 @@
 
 import { PLATFORM_TRANSFER_HARD_LIMITS } from './platform/bounded-transfer.ts';
 import { readSourceWithRecovery, SourceReadConnectionError } from './storage/source-read-recovery.ts';
+import { formatFileFailure, withFormatFileFailure } from './format-file-failure.ts';
 
 /** Compatibility name for the default threshold; main-approved reads supply their exact larger bound. */
 export const DESKTOP_READ_HARD_LIMIT_BYTES = 512 * 1024 * 1024;
@@ -43,8 +44,10 @@ export async function withDesktopReadCleanup<Result>(
 		.map((entry): unknown => entry.reason);
 	if (!result.ok) {
 		if (cleanupErrors.length) {
-			throw new AggregateError([result.error, ...cleanupErrors],
+			const failure = new AggregateError([result.error, ...cleanupErrors],
 				'The desktop read failed and its capability cleanup was incomplete.', { cause: result.error });
+			const presentation = formatFileFailure(result.error);
+			throw presentation ? withFormatFileFailure(failure, presentation) : failure;
 		}
 		throw result.error;
 	}

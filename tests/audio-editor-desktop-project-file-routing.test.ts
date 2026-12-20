@@ -3,14 +3,22 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { FORMAT_FILE_FAILURE_COPY } from '../src/common/i18n/editor-format-file-failure-copy.ts';
+import { OPERATION_STATUS_COPY_BY_LOCALE } from '../src/common/i18n/operation-status-copy.js';
 import { createScapeArchiveByteSource } from '../src/common/scape/archive-byte-source.ts';
+import { createNativeProjectService } from '../src/common/editor/controller/document/native-project-service.ts';
+import { errorDiagnosticMessage } from '../src/common/editor/error-diagnostic-message.ts';
 import {
 	DESKTOP_READ_PROFILE_MATERIALIZED,
 	DESKTOP_READ_PROFILE_SCAPE_RANGE,
 	DESKTOP_READ_PROFILE_SELECTED_RANGE,
 } from '../src/common/editor/desktop-read-profile.ts';
 import { createAudioEditorFileService } from '../src/common/editor/file-service.js';
+import { createOtioExport } from '../src/common/editor/otio-export.ts';
 import { withDesktopProjectReadDescriptor } from '../src/common/editor/ui/workspace/desktop-project-file-routing.ts';
+import { openWorkspaceProjectFile } from '../src/common/editor/ui/workspace/open-workspace-project-file.ts';
+import { workspaceErrorMessage } from '../src/common/editor/ui/workspace/workspace-error-presentation.ts';
+import { createFixture } from './helpers/native-project-service-fixture.ts';
 
 const SCAPE_MIME_TYPE = 'application/vnd.soundscaper.scape+zip';
 
@@ -183,6 +191,112 @@ test('desktop project profile mismatches fail before fetch and release their cap
 	assert.equal(consumerCalls, 0);
 	assert.deepEqual(released, ['range-mismatch', 'materialized-mismatch', 'missing-profile']);
 });
+
+const SESSION_READ_ID = 'e'.repeat(64);
+
+for (const interruption of ['before', 'after', 'outer']) test(`File Open retains an activated interchange import interrupted ${interruption} session release`, async () => {
+	const access = new Set([SESSION_READ_ID]);
+	const sessionCalls: string[] = [], readCalls: string[] = [];
+	const file = new File([createOtioExport({ sequenceRate: { num: 25, den: 1 }, project: {
+		id: 'edit', title: 'Imported edit', sampleRate: 48_000,
+		sources: [{ id: 'source', kind: 'audio', name: 'voice.wav', storageKey: 'voice.wav', frameCount: 48_000, sampleRate: 48_000, channelCount: 1 }],
+		tracks: [{ id: 'track', type: 'audio', name: 'Voice', clipIds: ['clip'] }],
+		clips: [{ id: 'clip', kind: 'audio', sourceId: 'source', title: 'Phrase', timelineStartFrame: 24_000, durationFrames: 24_000, sourceStartFrame: 12_000 }],
+	} }).text], 'cut.otio');
+	const files = createAudioEditorFileService({
+		fetch: async () => new Response(file, { headers: { 'Content-Length': String(file.size) } }),
+		bridge: {
+			async releaseRead(id: string) { readCalls.push(id); access.delete(id); return true; },
+			async releaseSesxSession(id: string) {
+				sessionCalls.push(id);
+				const interrupted = sessionCalls.length === (interruption === 'outer' ? 2 : 1);
+				if (interrupted && interruption !== 'after') throw new Error('Release handoff interrupted');
+				const retired = access.delete(id);
+				if (interrupted) throw new Error('Release acknowledgment interrupted');
+				return retired;
+			},
+		},
+	});
+	const fixture = createFixture({ fileService: files });
+	const service = createNativeProjectService(fixture.runtime);
+	const result = await withDesktopProjectReadDescriptor(files, desktopSessionDescriptor(file), {
+		openMaterialized: input => service.openInterchange(input as File),
+		openScape: () => assert.fail('Unexpected Scape read'),
+	});
+	assert.ok(result);
+	assert.deepEqual(fixture.switched, [result.project.id]);
+	assert.equal(fixture.runtime.state.deliveryReport, result.report);
+	assert.equal(fixture.state.importing, false);
+	assert.equal(fixture.statuses.at(-1)?.state, 'success');
+	assert.deepEqual(sessionCalls, [SESSION_READ_ID, SESSION_READ_ID, SESSION_READ_ID]);
+	assert.deepEqual(readCalls, [SESSION_READ_ID]);
+	assert.equal(access.size, 0);
+});
+
+for (const name of ['bad.otio', 'bad.sesx']) test(`File Open preserves the ${name} parser error and terminal session cleanup failure`, async () => {
+	const rejectedRelease = new Error('Session release stayed unavailable');
+	const sessionCalls: string[] = [];
+	const file = new File(['unreadable'], name);
+	const files = createAudioEditorFileService({
+		fetch: async () => new Response(file, { headers: { 'Content-Length': String(file.size) } }),
+		bridge: {
+			async releaseRead() { return true; },
+			async releaseSesxSession(id: string) { sessionCalls.push(id); throw rejectedRelease; },
+		},
+	});
+	const fixture = createFixture({ fileService: files });
+	const service = createNativeProjectService(fixture.runtime);
+	await assert.rejects(() => withDesktopProjectReadDescriptor(files, desktopSessionDescriptor(file), {
+		openMaterialized: input => name.endsWith('.sesx') ? service.openSesx(input as File) : service.openInterchange(input as File),
+		openScape: () => assert.fail('Unexpected Scape read'),
+	}), (error: unknown) => {
+		assert.ok(error instanceof AggregateError);
+		assert.equal(error.errors[1], rejectedRelease);
+		assert.ok(error.cause instanceof AggregateError);
+		assert.equal(error.cause.errors[1], rejectedRelease);
+		const parserMessage = name.endsWith('.sesx') ? /text data outside of root node/u : /JSON/u;
+		assert.match(String(error.cause.cause), parserMessage);
+		const displayed = workspaceErrorMessage(error, OPERATION_STATUS_COPY_BY_LOCALE.en);
+		assert.match(displayed, parserMessage);
+		assert.match(displayed, /Session release stayed unavailable/u);
+		return true;
+	});
+	assert.deepEqual(fixture.switched, []);
+	assert.equal(fixture.state.importing, false);
+	assert.deepEqual(sessionCalls, Array.from({ length: 4 }, () => SESSION_READ_ID));
+});
+
+test('File Open keeps localized SESX failure copy when its session release fails', async () => {
+	const rejectedRelease = new Error('Session release stayed unavailable');
+	const file = new File(['<sesx/>'], 'session.sesx');
+	const files = createAudioEditorFileService({
+		fetch: async () => new Response(file, { headers: { 'Content-Length': String(file.size) } }),
+		bridge: {
+			async releaseRead() { return true; },
+			async releaseSesxSession() { throw rejectedRelease; },
+		},
+	});
+	const controller = { ready: Promise.resolve(), actions: { project: {
+		openAudacityProject: () => assert.fail('Unexpected Audacity open'),
+		openDawproject: () => assert.fail('Unexpected DAWproject open'),
+	} } };
+	await assert.rejects(() => withDesktopProjectReadDescriptor(files, desktopSessionDescriptor(file), {
+		openMaterialized: input => openWorkspaceProjectFile(controller, input as File, () => assert.fail('Unexpected Scape read')),
+		openScape: () => assert.fail('Unexpected Scape read'),
+	}), (error: unknown) => {
+		assert.ok(error instanceof AggregateError);
+		assert.equal(error.errors[1], rejectedRelease);
+		assert.equal(workspaceErrorMessage(error, OPERATION_STATUS_COPY_BY_LOCALE.en), `The action failed: ${FORMAT_FILE_FAILURE_COPY.sesxUnavailable}`);
+		assert.match(errorDiagnosticMessage(error, ''), /Session release stayed unavailable/u);
+		return true;
+	});
+});
+
+function desktopSessionDescriptor(file: File) {
+	return { id: SESSION_READ_ID, readProfile: DESKTOP_READ_PROFILE_MATERIALIZED,
+		name: file.name, size: file.size, mimeType: 'application/octet-stream', lastModified: 0,
+		url: `soundscaper-app://bundle/_desktop/read/${DESKTOP_READ_PROFILE_MATERIALIZED}/${SESSION_READ_ID}/${file.name}` };
+}
 
 function namedBlob(name: string): Blob & Readonly<{ name: string }> {
 	const blob = new Blob([name]);

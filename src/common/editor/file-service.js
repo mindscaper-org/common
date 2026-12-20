@@ -106,7 +106,7 @@ export function createAudioEditorFileService(options = {}) {
 		releaseRead,
 		resolveSesxMedia: (request) => bridge?.resolveSesxMedia?.(request) ?? Promise.resolve({ status: 'missing' }),
 		chooseSesxMediaFolder: (request) => bridge?.chooseSesxMediaFolder?.(request) ?? Promise.resolve({ status: 'cancelled' }),
-		releaseSesxSession: (sessionReadId) => bridge?.releaseSesxSession?.(sessionReadId) ?? Promise.resolve(false),
+		releaseSesxSession,
 		chooseSaveTarget,
 		chooseBatchSaveDirectory: (suggestedNames = []) => bridge?.chooseBatchSaveDirectory?.({ suggestedNames }) ?? null,
 		planBatchSaveOutputs: (batchId, suggestedNames) => bridge?.planBatchSaveOutputs?.({ batchId, suggestedNames }) ?? null,
@@ -233,6 +233,14 @@ export function createAudioEditorFileService(options = {}) {
 	async function releaseRead(id) {
 		if (id == null || !bridge?.releaseRead) return;
 		await readSourceWithRecovery(() => bridge.releaseRead(String(id)), { maximumAttempts: 1 });
+	}
+	async function releaseSesxSession(id) {
+		if (!bridge?.releaseSesxSession) return false;
+		try { return await bridge.releaseSesxSession(id); }
+		catch {
+			// Main retires this session only for its owner. An interrupted reply can be retried with the same id.
+			return bridge.releaseSesxSession(id);
+		}
 	}
 
 	async function protectProjectCopySource(input) {

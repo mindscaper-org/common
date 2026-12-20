@@ -3,6 +3,7 @@
 import { setLocalizedStatus } from '../../../../../i18n/presentation-message.ts';
 import { confirmFileSizeWarning } from '../../../shared/file-size-warning.ts';
 import { desktopReadCapabilityIdFor } from '../../../../desktop-read-capability-registry.ts';
+import { withDesktopReadCleanup } from '../../../../desktop-read-materialization.ts';
 import { decodeBomMarkedUtf16 } from '../../../../bom-marked-text.ts';
 import { SESX_XML_MAXIMUM_BYTES, type SesxOpenOptions } from '../../../../sesx-format.ts';
 import { SES_BINARY_MAXIMUM_BYTES } from '../../../../ses-format.ts';
@@ -43,7 +44,7 @@ export function createSesxService(runtime: NativeProjectServiceRuntime, helpers:
 		const files = runtime.fileService;
 		const sessionReadId = files.isDesktop ? desktopReadCapabilityIdFor(file) : null;
 		if (files.isDesktop && !sessionReadId) throw new Error(`Open the ${legacy ? 'SES' : 'SESX'} session through desktop File > Open to grant media access.`);
-		try {
+		return withDesktopReadCleanup(sessionReadId ? [sessionReadId] : [], id => files.releaseSesxSession?.(id), async () => {
 			const desktopMedia = sessionReadId ? requireDesktopMedia(files, sessionReadId) : null;
 			if (runtime.editingBlocked(true)) return undefined;
 			const operation = helpers.beginProjectTask('native-project-open');
@@ -144,9 +145,7 @@ export function createSesxService(runtime: NativeProjectServiceRuntime, helpers:
 				helpers.finishImport(operation.task);
 				operation.task.finish();
 			}
-		} finally {
-			if (sessionReadId) await files.releaseSesxSession?.(sessionReadId);
-		}
+		});
 	}
 }
 
