@@ -24,6 +24,7 @@ export const MACRO_NYQUIST_COPY_BY_LOCALE = Object.freeze({
 			macroBatchHint: 'Process each file in a separate temporary project. Outputs get new names; existing files are kept. Programs may ask for reference audio, reused across the batch.',
 			macroBatchDesktop: 'Applying macros to files requires the desktop app.',
 			macroBatchCompleted: 'Completed',
+			macroBatchCleanupIssue: 'Temporary cleanup reported a problem.',
 			macroBatchFailed: 'Failed',
 			macroBatchCancelled: 'Cancelled',
 			macroBatchSkipped: 'Skipped',

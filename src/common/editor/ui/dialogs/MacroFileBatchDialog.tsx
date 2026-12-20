@@ -146,7 +146,8 @@ export default function MacroFileBatchDialog({ controller, fileService, snapshot
 						<thead><tr><th scope="col">{copy.macroBatchFile}</th><th scope="col">{copy.macroBatchStatus}</th></tr></thead>
 						<tbody>{files.map((input, index) => <tr key={input.id}><td>{input.name}</td>
 							<td>{rows[index] ? statuses[rows[index]!.status] : current && index === rows.length ? copy.macroBatchRunning : copy.macroBatchReady}
-								{rows[index]?.message && <span className="audio-editor-macro-batch__detail">{rows[index]!.message}</span>}</td></tr>)}</tbody>
+								{rows[index]?.message && <span className="audio-editor-macro-batch__detail">{rows[index]!.message}</span>}
+								{rows[index]?.cleanupMessage !== undefined && <span className="audio-editor-macro-batch__detail">{copy.macroBatchCleanupIssue} {rows[index]!.cleanupMessage}</span>}</td></tr>)}</tbody>
 					</table>
 				</div>}
 			</section>

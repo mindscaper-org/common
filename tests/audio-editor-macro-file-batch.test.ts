@@ -119,3 +119,46 @@ test('the real web macro manager with a usable batch callback does not offer App
 		assert.deepEqual(controller.getSnapshot().history, initialHistory);
 	} finally { await palette.dispose(); }
 });
+
+test('batch planning only treats a proven disabled reference tree as a bypass', () => {
+	const link = (macro: string) => createMacroCommandStep('Audacity41Step', { params: { step: { macro } } });
+	const root = { kind: 'steps' as const, name: 'Caller', effects: [link('Child')] };
+	const child = { name: 'Child', effects: [link('Last')] };
+	const disabled = { type: 'audacity-invert', enabled: false };
+	const plan = (effects: readonly Readonly<Record<string, unknown>>[]) => prepareMacroFileBatch(root,
+		'wav', () => [child, { name: 'Last', effects }]);
+	assert.equal(plan([disabled]).disabledPass, true);
+	assert.equal(plan([disabled]).outputCount, 1);
+	assert.equal(plan([]).disabledPass, false);
+	assert.equal(plan([disabled, { type: 'missing', enabled: false }]).disabledPass, false);
+	assert.equal(plan([disabled, { enabled: false }]).disabledPass, false);
+	assert.equal(plan([{ type: 'unavailable-effect', enabled: false }]).disabledPass, false);
+	assert.equal(plan([{ kind: 'command', command: 'Audacity41Step', enabled: false }]).disabledPass, false);
+	assert.throws(() => plan([link('Child')]), /recursive macro reference/iu);
+	assert.throws(() => plan([link('Unknown')]), /referenced macro "Unknown"/u);
+});
+
+test('a session cleanup failure keeps the export outcome and the next independent input runs', async () => {
+	const files = ['first.wav', 'second.wav', 'third.wav'];
+	const delivered: string[] = [];
+	const rows = await runMacroFileBatch({ createSession: async input => ({
+		run: async () => undefined,
+		export: async (target: string) => {
+			if (input.name === files[1]) throw new Error('Output writer refused.');
+			delivered.push(target);
+		},
+		dispose: async () => {
+			if (input.name !== files[2]) throw new Error('Output session cleanup refused.');
+		},
+	}) }, {
+		macro: { kind: 'steps', name: 'Select all', effects: [createMacroCommandStep('SelectAll')] },
+		format: 'wav', signal: new AbortController().signal,
+		items: files.map(name => ({ input: { name }, target: name })),
+	});
+	assert.deepEqual(delivered, [files[0], files[2]]);
+	assert.deepEqual(rows, [
+		{ name: files[0], status: 'completed', cleanupMessage: 'Output session cleanup refused.' },
+		{ name: files[1], status: 'failed', message: 'Output writer refused.', cleanupMessage: 'Output session cleanup refused.' },
+		{ name: files[2], status: 'completed' },
+	]);
+});

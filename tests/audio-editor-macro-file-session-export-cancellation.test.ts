@@ -28,6 +28,7 @@ test('cancelling a macro batch while a save target is pending releases it withou
 				start() { events.push('write'); return { completed: true }; },
 			},
 		},
+		canCloseStore: () => true,
 		dispose() {},
 	} as unknown as ReturnType<NonNullable<SessionOptions['createController']>>;
 	const fileService = {
@@ -60,6 +61,7 @@ test('macro export reports its committed file when the user cancels while the de
 		ready: Promise.resolve(), project,
 		actions: { project: { importFiles() {} }, timeline: { selectTrack() {}, setSelection() {} },
 			macros: { cancel() {} }, export: { cancel() {}, start() { started.resolve(); return receipt.promise; } } },
+		canCloseStore: () => true,
 		dispose() {},
 	} as unknown as ReturnType<NonNullable<SessionOptions['createController']>>;
 	const released: unknown[] = [];

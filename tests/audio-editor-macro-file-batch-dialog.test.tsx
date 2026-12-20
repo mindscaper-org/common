@@ -14,7 +14,9 @@ type Request = Parameters<NonNullable<Props['controller']['actions']['macros']['
 const FOLDER = { id: 'folder', name: 'Output', displayPath: '/home/editor/Output', files: [] as string[] };
 const INPUTS = [{ id: 'one', name: 'one.wav' }, { id: 'two', name: 'two.wav' }];
 
-async function fixture() {
+type Rows = Awaited<ReturnType<NonNullable<Props['controller']['actions']['macros']['applyToFiles']>>>;
+
+async function fixture(reported?: Rows) {
 	const dom = installReactTestDom();
 	const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
 	const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
@@ -43,7 +45,7 @@ async function fixture() {
 		snapshot={{}} initialMacro={{ kind: 'steps', name: 'Invert', effects: [{ type: 'audacity-invert' }] }}
 		onClose={() => undefined} controller={{ actions: { macros: { applyToFiles: async request => {
 			calls.runs.push(request);
-			return request.items.map(({ input }) => ({ name: input.name, status: 'completed' as const }));
+			return reported ?? request.items.map(({ input }) => ({ name: input.name, status: 'completed' as const }));
 		} } } }} />); });
 	const button = (label: string) => {
 		const found = dom.container.querySelectorAll('button').find(candidate => candidate.textContent.endsWith(label));
@@ -129,4 +131,19 @@ test('an output folder selected after the dialog closes is released without runn
 		assert.deepEqual(view.calls.releasedFolders, ['folder']);
 		assert.equal(view.calls.runs.length, 0);
 	} finally { pending.resolve(null); await view.cleanup(); }
+});
+
+test('the batch dialog displays delivery and the separate cleanup detail', async () => {
+	const view = await fixture([
+		{ name: 'one.wav', status: 'completed', cleanupMessage: 'Temporary store refused to close.' },
+		{ name: 'two.wav', status: 'failed', message: 'Output writer refused.', cleanupMessage: 'Temporary store refused to close.' },
+	]);
+	try {
+		await view.click('Choose output folder');
+		await view.click('Choose audio files');
+		await view.click('Run macro');
+		const rows = view.dom.one('tbody').querySelectorAll('tr');
+		assert.match(rows[0]?.textContent ?? '', /Completed.*Temporary cleanup reported a problem.*Temporary store refused to close/u);
+		assert.match(rows[1]?.textContent ?? '', /Failed.*Output writer refused.*Temporary cleanup reported a problem.*Temporary store refused to close/u);
+	} finally { await view.cleanup(); }
 });

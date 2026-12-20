@@ -4,8 +4,9 @@ import type { MacroAudioInputResolver } from '../../macro-audio-input.ts';
 import { sanitizeSuggestedFileName } from '../../portable-save-file-name.ts';
 import { audacity41ExportSettings, isAudacity41ExportStep } from '../../audacity-41-export-step.ts';
 import type { Audacity41NativeStep } from '../../audacity-41-macro-step.ts';
-import { audacity41StepForCommand, isMacroCommandStep } from '../../macro-command-steps.ts';
-import { expandAudacityMacroReferences, type SavedMacroReference } from './internal/macro/audacity-macro-references.ts';
+import { isEffectMacroStepType } from '../../effect-macro-steps.ts';
+import { audacity41StepForCommand, isMacroCommandStep, normalizeMacroCommandStep } from '../../macro-command-steps.ts';
+import { planAudacityMacroReferences, type SavedMacroReference } from './internal/macro/audacity-macro-references.ts';
 
 export type MacroFileBatchDefinition =
 	| Readonly<{ kind: 'script'; name: string; source: string }>
@@ -15,6 +16,7 @@ export interface MacroFileBatchRow {
 	readonly name: string;
 	readonly status: 'completed' | 'failed' | 'cancelled' | 'skipped';
 	readonly message?: string;
+	readonly cleanupMessage?: string;
 }
 export interface MacroFileBatchRequest<Input = Readonly<{ name: string }>, Target = unknown> {
 	readonly macro: MacroFileBatchDefinition;
@@ -36,14 +38,10 @@ export function macroFileBatchOutputName(inputName: string, format: MacroFileBat
 	return `${stem}-processed.${format === 'ogg-vorbis' ? 'ogg' : format}`;
 }
 
-/** An authored bypass is a valid batch pass; a missing program is still an error. */
-export function macroFileBatchIsDisabledPass(macro: MacroFileBatchDefinition): boolean {
-	return macro.kind === 'steps' && macro.effects.length > 0 && macro.effects.every(effect => effect?.enabled === false);
-}
-
 export function prepareMacroFileBatch(macro: MacroFileBatchDefinition, format: MacroFileBatchFormat,
 	listSavedMacros: () => readonly SavedMacroReference<Readonly<Record<string, unknown>>>[] = () => []) {
-	const effects = macro.kind === 'steps' ? expandAudacityMacroReferences(macro.effects, listSavedMacros) : [];
+	const program = macro.kind === 'steps' ? planAudacityMacroReferences(macro.effects, listSavedMacros, isKnownBatchStep) : null;
+	const effects = program?.effects ?? [];
 	const exports = effects.flatMap(step => {
 		const native = isMacroCommandStep(step) ? audacity41StepForCommand(step) : null;
 		return native && isAudacity41ExportStep(native) ? [native] : [];
@@ -52,7 +50,8 @@ export function prepareMacroFileBatch(macro: MacroFileBatchDefinition, format: M
 	return {
 		formats,
 		outputCount: formats.length || 1,
-		macro: macro.kind === 'steps' && !macroFileBatchIsDisabledPass(macro) ? { ...macro, effects } : macro,
+		macro: macro.kind === 'steps' ? { ...macro, effects } : macro,
+		disabledPass: program?.disabledPass === true,
 		outputNames(inputName: string): string[] {
 			if (!formats.length) return [macroFileBatchOutputName(inputName, format)];
 			const title = inputName.replace(/\.[^.]+$/u, '');
@@ -63,6 +62,15 @@ export function prepareMacroFileBatch(macro: MacroFileBatchDefinition, format: M
 			});
 		},
 	};
+}
+
+/** Disabled steps still need a recognized definition before they establish an intentional pass. */
+function isKnownBatchStep(step: Readonly<Record<string, unknown>>): boolean {
+	if (!isMacroCommandStep(step)) return isEffectMacroStepType(step.type);
+	try {
+		normalizeMacroCommandStep(step);
+		return true;
+	} catch { return false; }
 }
 
 /** Run one temporary project at a time, with each export bound to its approved destination. */
@@ -82,13 +90,14 @@ export async function runMacroFileBatch<Input extends Readonly<{ name: string }>
 		request.onProgress?.(rows.slice(), request.items.length, input.name);
 		let session: MacroFileBatchSession<Target> | null = null;
 		let row: MacroFileBatchRow;
+		let cleanupMessage: string | undefined;
 		try {
 			request.signal.throwIfAborted();
 			session = await ports.createSession(input, request.signal);
 			request.signal.throwIfAborted();
 			const activeSession = session;
 			let nextOutput = 0;
-			await session.run(plan.macro, request.resolveAudioInput, request.signal, plan.formats.length ? async step => {
+			if (!plan.disabledPass) await session.run(plan.macro, request.resolveAudioInput, request.signal, plan.formats.length ? async step => {
 				request.signal.throwIfAborted();
 				const { format } = audacity41ExportSettings(step, {});
 				if (format !== plan.formats[nextOutput]) throw new RangeError('The batch output plan changed.');
@@ -103,9 +112,9 @@ export async function runMacroFileBatch<Input extends Readonly<{ name: string }>
 			row = { name: input.name, status: request.signal.aborted ? 'cancelled' : 'failed', message: error instanceof Error ? error.message : String(error) };
 		} finally {
 			try { await session?.dispose(); }
-			catch (error) { row = { name: input.name, status: 'failed', message: error instanceof Error ? error.message : String(error) }; }
+			catch (error) { cleanupMessage = error instanceof Error ? error.message : String(error); }
 		}
-		rows.push(row!);
+		rows.push(cleanupMessage === undefined ? row : { ...row, cleanupMessage });
 		request.onProgress?.(rows.slice(), request.items.length, null);
 	}
 	return rows;

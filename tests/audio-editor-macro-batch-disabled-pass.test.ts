@@ -21,6 +21,8 @@ test('a deliberately disabled batch pass exports through the ordinary planned de
 	const saved: Blob[] = [];
 	const targets: string[] = [];
 	let refuseOutput = false;
+	let refuseCleanup = false;
+	const retiredAfterRetry: string[] = [];
 	const baseFiles = createAudioEditorFileService({ bridge: null });
 	const fileService = { ...baseFiles,
 		async withReadDescriptors(_reads: unknown, _options: unknown, consume: (files: readonly File[]) => unknown) {
@@ -46,32 +48,60 @@ test('a deliberately disabled batch pass exports through the ordinary planned de
 		createSession(input, signal) {
 			return createSoundscaperMacroFileSession(input, {
 				fileService, savedMacros: [disabled], signal, copy: COPY, locale: 'en',
-				createController: options => createSoundscaperEditorCore({ ...options,
-					engineFactory: backend.createEngine,
-				}),
+				createController: options => {
+					if (refuseCleanup) {
+						const store = options.store;
+						assert.ok(store);
+						const close = store.close.bind(store);
+						let firstAttempt = true;
+						context.mock.method(store, 'close', async () => {
+							if (firstAttempt) {
+								firstAttempt = false;
+								throw new Error('Temporary session cleanup is unavailable.');
+							}
+							await close();
+							retiredAfterRetry.push(store.getStatus().state);
+						});
+					}
+					return createSoundscaperEditorCore({ ...options, engineFactory: backend.createEngine });
+				},
 			});
 		},
 	}, { macro: { kind: 'steps', ...macro }, format: 'wav', signal: new AbortController().signal,
 		items: [{ input: { id: 'voice', name: audio.name }, target: { batchId: 'approved-folder', index: 0, name: 'Voice-processed.wav' } }],
 	});
 
+	const reference = (macro: string) => createMacroCommandStep('Audacity41Step', { params: { step: { macro } } });
+	await assert.rejects(run({ name: 'Broken reference', effects: [reference('Unknown')] }), /referenced macro "Unknown"/u);
+	assert.deepEqual(targets, []);
 	assert.deepEqual(await run(disabled), [{ name: 'Voice.wav', status: 'completed' }]);
+	assert.deepEqual(await run({ name: 'Nested bypass', effects: [reference(disabled.name)] }),
+		[{ name: 'Voice.wav', status: 'completed' }]);
 	assert.deepEqual(await run({ name: 'Select all only', effects: [createMacroCommandStep('SelectAll')] }),
 		[{ name: 'Voice.wav', status: 'completed' }]);
-	assert.deepEqual(targets, ['0', '0']);
-	assert.equal(saved.length, 2);
+	assert.deepEqual(targets, ['0', '0', '0']);
+	assert.equal(saved.length, 3);
 	assert.deepEqual(await pcmOf(saved[0]!), await pcmOf(saved[1]!));
+	assert.deepEqual(await pcmOf(saved[0]!), await pcmOf(saved[2]!));
+	refuseCleanup = true;
+	const cleanupMessage = 'Temporary session cleanup is unavailable.';
+	assert.deepEqual(await run(disabled), [{ name: 'Voice.wav', status: 'completed', cleanupMessage }]);
+	assert.equal(saved.length, 4);
+	assert.deepEqual(await pcmOf(saved[0]!), await pcmOf(saved[3]!));
 	refuseOutput = true;
 	const failed = await run(disabled);
 	assert.equal(failed[0]?.status, 'failed');
 	assert.match(failed[0]?.message ?? '', /output device is unavailable/iu);
-	assert.deepEqual(targets, ['0', '0', '0']);
-	assert.equal(saved.length, 2);
-	for (const effects of [[], [{ type: 'missing', enabled: true }]]) {
+	assert.equal(failed[0]?.cleanupMessage, cleanupMessage);
+	assert.deepEqual(targets, ['0', '0', '0', '0', '0']);
+	assert.equal(saved.length, 4);
+	assert.deepEqual(retiredAfterRetry, ['closed', 'closed']);
+	refuseCleanup = false;
+	for (const effects of [[], [{ type: 'missing', enabled: true }], [{ type: 'missing', enabled: false }]]) {
 		const absent = await run({ name: 'Unavailable program', effects });
 		assert.equal(absent[0]?.status, 'failed');
 	}
-	assert.deepEqual(targets, ['0', '0', '0']);
+	assert.deepEqual(targets, ['0', '0', '0', '0', '0']);
 });
 
 async function pcmOf(blob: Blob): Promise<readonly number[][]> {
