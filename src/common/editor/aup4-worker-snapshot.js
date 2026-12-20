@@ -52,7 +52,7 @@ export function createAup4SnapshotWrites({ requireWritableProject }) {
 		plan.compatibilityReport.targetGeneration = targetGeneration;
 		if (targetGeneration === 'aup3') plan.compatibilityReport.format = 'audacity-project';
 		const estimatedBytes = estimatePlannedSnapshotBytes(plan.sources);
-		const limit = portableLimit(args, Boolean(entry.pool));
+		const limit = portableLimit(args, Boolean(entry.pool), entry.boundedMemory);
 		entry.portableLimit = limit;
 		if (estimatedBytes > limit) throw operationError(
 			`The estimated Audacity-project snapshot exceeds this browser's ${Math.round(limit / 1024 / 1024)} MiB save limit.`,

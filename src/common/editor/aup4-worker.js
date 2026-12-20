@@ -188,7 +188,8 @@ async function createProject(args, context) {
 		return projectDescriptor(existing);
 	}
 	const sqlite = await initializeSqlite();
-	const pool = await initializePool();
+	const boundedMemory = args.boundedMemory === true;
+	const pool = boundedMemory ? null : await initializePool();
 	context.checkCancelled();
 	let entry;
 	try {
@@ -211,6 +212,7 @@ async function createProject(args, context) {
 			const initializeDatabase = targetGeneration === 'aup3' ? initializeAup3Database : initializeAup4Database;
 			initializeDatabase(created.database);
 			created.targetGeneration = targetGeneration;
+			created.boundedMemory = boundedMemory;
 			return created;
 		} catch (error) {
 			created.database.close();
@@ -404,7 +406,7 @@ async function exportProject(args, context) {
 	}
 	finalizeAudacityPortableImage(bytes);
 	context.checkCancelled();
-	const limit = portableLimit(args, Boolean(entry.pool));
+	const limit = portableLimit(args, Boolean(entry.pool), entry.boundedMemory);
 	const label = entry.targetGeneration.toUpperCase();
 	if (bytes.byteLength > limit) throw operationError(`The ${label} snapshot exceeds this browser's ${Math.round(limit / 1024 / 1024)} MiB save limit.`, 'PROJECT_TOO_LARGE', { limit, size: bytes.byteLength });
 	context.progress(1, 'complete');

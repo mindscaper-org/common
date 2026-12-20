@@ -50,6 +50,7 @@ export class Aup4WorkerClient {
 				? {}
 				: { targetGeneration: audacityProjectGeneration(options.targetGeneration) }),
 			...(options.allowMemoryFallback === true ? { allowMemoryFallback: true } : {}),
+			...(options.boundedMemory === true ? { boundedMemory: true } : {}),
 		}, options);
 	}
 	openFile(projectId, file, options = {}) {

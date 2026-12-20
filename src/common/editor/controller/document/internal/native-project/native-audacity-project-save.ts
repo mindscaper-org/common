@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { createLocalizedError, setLocalizedStatus } from '../../../../../i18n/presentation-message.ts';
+import { createLocalizedError, localizedErrorMessage, setLocalizedStatus } from '../../../../../i18n/presentation-message.ts';
 import { isAudioMediaKind } from '../../../../audio-media-kind.ts';
 import { hasCoreEditingProjectAuthority } from '../../../../project-schema-version.ts';
 import { confirmFileSizeWarning } from '../../../shared/file-size-warning.ts';
@@ -155,7 +155,21 @@ export function createNativeAudacityProjectSave(
 			const workingBytes = referencedSources.reduce(
 				(maximum, source) => Math.max(maximum, runtime.sourcePcmBytes(source)), 0,
 			);
-			await runtime.preflightStorage(sourceBytes, 'export');
+			const environment = dependencies.getEnvironment();
+			const { effectiveAup4SaveLimit, getAup4SaveLimit } = await import('../../../../aup4-profile.js');
+			const estimatedBytes = Math.ceil(sourceBytes * 1.02) + 2 * 1024 * 1024;
+			const memoryLimit = getAup4SaveLimit({ opfs: false });
+			const knownStorageBackend = (environment?.opfs === false && environment.backend === 'memory')
+				|| (environment?.opfs === true && environment.backend === 'opfs-sahpool');
+			const canUseNativeMemory = runtime.fileService.isDesktop && saveDestination != null && !options.saveFile
+				&& knownStorageBackend && estimatedBytes <= memoryLimit;
+			dependencies.assertOwnership(operation.task, operation.projectToken);
+			let storageRefusal: Error | undefined;
+			try { await runtime.preflightStorage(sourceBytes, 'export'); }
+			catch (error) {
+				if (!canUseNativeMemory || !(error instanceof Error) || localizedErrorMessage(error)?.key !== 'insufficientStorage') throw error;
+				storageRefusal = error;
+			}
 			dependencies.assertOwnership(operation.task, operation.projectToken);
 			const storage = await runtime.store.estimateStorage();
 			dependencies.assertOwnership(operation.task, operation.projectToken);
@@ -164,11 +178,12 @@ export function createNativeAudacityProjectSave(
 				operation.task, operation.projectToken, { key: target.savingKey },
 			);
 			const portable = portableOptions(
-				runtime, dependencies.getEnvironment(), workingBytes, storage, progress, signal,
+				runtime, environment, workingBytes, storage, progress, signal,
 			);
-			const { getAup4SaveLimit } = await import('../../../../aup4-profile.js'); const threshold = getAup4SaveLimit({ mobile: runtime.state.mobile, opfs: portable.opfs,
+			const requestBoundedMemory = canUseNativeMemory && (storageRefusal !== undefined
+				|| estimatedBytes > effectiveAup4SaveLimit(portable));
+			const threshold = getAup4SaveLimit({ mobile: runtime.state.mobile, opfs: portable.opfs,
 				deviceMemory: (globalThis.navigator as Navigator & { deviceMemory?: number } | undefined)?.deviceMemory });
-			const estimatedBytes = Math.ceil(sourceBytes * 1.02) + 2 * 1024 * 1024;
 			const maxBytes = await confirmFileSizeWarning(estimatedBytes, threshold,
 				target.ensureFileName(options.fileName || snapshot.title), {
 					confirmFileSizeWarning: runtime.confirmFileSizeWarning, signal,
@@ -180,15 +195,31 @@ export function createNativeAudacityProjectSave(
 			if (updatesSaveState) {
 				dependencies.beginSave(operation.task, operation.projectToken, exportSnapshot);
 			}
-			const created = await client.create(nativeId, { targetGeneration: target.generation, allowMemoryFallback: true, signal });
+			const created = await client.create(nativeId, { targetGeneration: target.generation, allowMemoryFallback: true, signal,
+				...(requestBoundedMemory && { boundedMemory: true }) });
 			nativeCreated = true;
 			dependencies.assertOwnership(operation.task, operation.projectToken);
-			if (portable.opfs !== false && created && typeof created === 'object' && 'backend' in created && created.backend === 'memory') {
+			const memoryBackend = created && typeof created === 'object' && 'backend' in created && created.backend === 'memory';
+			const boundedNativeMemory = requestBoundedMemory && memoryBackend
+				&& 'boundedMemory' in created && created.boundedMemory === true
+				&& 'projectId' in created && created.projectId === nativeId
+				&& 'targetGeneration' in created && created.targetGeneration === generation;
+			if (boundedNativeMemory) {
+				// This database stays in memory and its file goes straight to the native destination.
+				admittedPortable = { ...admittedPortable, opfs: false, quota: undefined, usage: undefined,
+					maxBytes: memoryLimit, fileSizeWarningApproved: false };
+			} else if (storageRefusal) throw storageRefusal;
+			else if (portable.opfs !== false && memoryBackend) {
 				admittedPortable = { ...admittedPortable, opfs: false,
-					maxBytes: getAup4SaveLimit({ opfs: false }), fileSizeWarningApproved: false };
+					maxBytes: memoryLimit, fileSizeWarningApproved: false };
 			}
 			const warningOptions = { confirmFileSizeWarning: runtime.confirmFileSizeWarning, signal,
 				assertCurrent: () => dependencies.assertOwnership(operation.task, operation.projectToken) };
+			const withWorkerSize = <Value>(write: (workerOptions: Aup4PortableOptions) => Promise<Value>, phase: 'preflight' | 'export') => (
+				boundedNativeMemory ? write(admittedPortable) : withAudacityWorkerSizeAdmission(
+					write, admittedPortable, target.ensureFileName(options.fileName || snapshot.title), warningOptions, phase,
+				)
+			);
 			const writingClient = client, writingNativeId = nativeId;
 			let renderClipInvertFadeEdges: Aup4PortableOptions['renderClipInvertFadeEdges'] =
 				typeof globalThis.OfflineAudioContext === 'function' && !options.editableFades
@@ -196,7 +227,7 @@ export function createNativeAudacityProjectSave(
 						const renderer = await import('./audacity-clip-invert-edge-render.ts').catch(() => undefined);
 						return renderer?.renderAudacityClipInvertFadeEdges(...args);
 					} : undefined;
-			const written = await withAudacityWorkerSizeAdmission(async (workerOptions) => {
+			const written = await withWorkerSize(async (workerOptions) => {
 				admittedPortable = workerOptions;
 				const write = () => writingClient.writeSnapshot(writingNativeId, workerSnapshot,
 					readAudacitySourceAudio(runtime, referencedSources, operation, dependencies.assertOwnership),
@@ -209,13 +240,11 @@ export function createNativeAudacityProjectSave(
 					renderClipInvertFadeEdges = undefined;
 					return write();
 				}
-			},
-				admittedPortable, target.ensureFileName(options.fileName || snapshot.title), warningOptions, 'preflight');
+			}, 'preflight');
 			dependencies.assertOwnership(operation.task, operation.projectToken);
 			await client.commit(nativeId, { signal });
 			dependencies.assertOwnership(operation.task, operation.projectToken);
-			const result = await withAudacityWorkerSizeAdmission((workerOptions) => writingClient.export(writingNativeId, workerOptions),
-				admittedPortable, target.ensureFileName(options.fileName || snapshot.title), warningOptions, 'export');
+			const result = await withWorkerSize((workerOptions) => writingClient.export(writingNativeId, workerOptions), 'export');
 			dependencies.assertOwnership(operation.task, operation.projectToken);
 			const validation = result.validation || await client.inspect(nativeId);
 			dependencies.assertOwnership(operation.task, operation.projectToken);

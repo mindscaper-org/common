@@ -45,7 +45,7 @@ export function normalizeLimit(value, fallback) {
 	return Number.isSafeInteger(limit) && limit >= 0 ? Math.min(limit, fallback) : fallback;
 }
 
-export function portableLimit(args, opfs) {
+export function portableLimit(args, opfs, boundedMemory = false) {
 	const fallback = effectiveAup4SaveLimit({
 		opfs,
 		mobile: args.mobile,
@@ -54,7 +54,7 @@ export function portableLimit(args, opfs) {
 		...(args.usage == null ? {} : { usage: args.usage }),
 		workingBytes: args.workingBytes,
 	});
-	if (args.fileSizeWarningApproved === true && Number.isSafeInteger(args.maxBytes) && args.maxBytes > 0) {
+	if (!boundedMemory && args.fileSizeWarningApproved === true && Number.isSafeInteger(args.maxBytes) && args.maxBytes > 0) {
 		return Math.min(args.maxBytes, storageAvailable(args) ?? args.maxBytes);
 	}
 	return normalizeLimit(args.maxBytes, fallback);
@@ -250,6 +250,7 @@ export function projectDescriptor(entry) {
 		sourceGeneration: entry.sourceGeneration || null,
 		targetGeneration: entry.targetGeneration || 'aup4',
 		backend: entry.backend,
+		...(entry.boundedMemory === true ? { boundedMemory: true } : {}),
 		readOnly: Boolean(entry.readOnly),
 		...(Number.isFinite(entry.portableLimit) ? { portableLimit: entry.portableLimit } : {}),
 	};
