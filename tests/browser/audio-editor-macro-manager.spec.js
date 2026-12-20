@@ -252,7 +252,15 @@ test.describe('macro manager libraries', () => {
 		await expect(manager.getByRole('row', { name: 'Referenced edit', exact: true })).toBeVisible();
 		await manager.getByRole('row', { name: 'importexport/export/audio', exact: true }).getByRole('button', { name: 'Select effect' }).click();
 		const settings = page.getByRole('dialog', { name: 'importexport/export/audio', exact: true });
-		await expect(settings.getByRole('textbox', { name: 'Audacity step (JSON)' })).toHaveValue(/"format": "wav"/u);
+		const step = settings.getByRole('textbox', { name: 'Audacity step (JSON)' });
+		await expect(step).toHaveValue(/"format": "wav"/u);
+		const saved = await step.inputValue();
+		await step.fill('{}');
+		await step.blur();
+		await expect(settings.getByRole('alert')).toHaveText('An Audacity macro step must have one command, macro reference, or custom identifier.');
+		await step.fill(saved);
+		await step.blur();
+		await expect(settings.getByRole('alert')).toHaveCount(0);
 	});
 
 	test('loads its layout styles when the menu opens the dialog', async ({ page }) => {
@@ -377,7 +385,7 @@ test.describe('macro manager libraries', () => {
 		await fileChooser.setFiles({
 			name: 'My-program.soundscapemacro',
 			mimeType: 'application/json',
-			buffer: Buffer.from(JSON.stringify(exported)),
+			buffer: Buffer.from(`\uFEFF${JSON.stringify(exported)}`, 'utf16le'),
 		});
 		await expect(manager.getByLabel('Program name', { exact: true })).toHaveValue('My program');
 		await expect(manager.getByRole('textbox', { name: 'Program', exact: true })).toHaveValue(source);

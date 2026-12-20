@@ -52,7 +52,10 @@ function NativeStepData({ step, label, onChange }: Readonly<{
 	return <div className="audio-editor-effect-settings">
 		<label className="audio-editor-field"><EditorControlLabel>{label}</EditorControlLabel>
 			<textarea rows={8} spellCheck={false} value={draft} onChange={event => setDraft(event.currentTarget.value)} onBlur={() => {
-				if (draft === current) return;
+				if (draft === current) {
+					setError('');
+					return;
+				}
 				try {
 					onChange(readAudacity41NativeStep(JSON.parse(draft) as unknown));
 					setError('');

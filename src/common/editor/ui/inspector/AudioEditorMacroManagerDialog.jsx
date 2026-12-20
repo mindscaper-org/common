@@ -96,7 +96,8 @@ export function AudioEditorMacroManagerDialog({
 			if (file.size > MACRO_SCRIPT_FILE_MAXIMUM_BYTES) {
 				throw fileValidationFailure(new RangeError('File exceeds the 2 MiB macro program import limit.'), 'macro', 'file-size', 'macroTooLarge', { maximum: MACRO_SCRIPT_FILE_MAXIMUM_BYTES });
 			}
-			const text = await file.text();
+			const { readTextFileWithBom } = await import('../../bom-marked-text.ts');
+			const text = await readTextFileWithBom(file);
 			if (!ownsOperation(activeImportRef, operation)) return;
 			const created = scriptLibrary.import(text, file.name);
 			setSelectedScriptId(created.id);

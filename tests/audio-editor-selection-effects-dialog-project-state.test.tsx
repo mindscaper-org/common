@@ -400,11 +400,17 @@ async function mountedSelectionEffectsFixture() {
 		},
 		startPresetImport: async (text: Promise<string>, name = 'preset.json') => {
 			const input = dom.one('[data-effect-preset-file]');
+			const readStarted = deferred<void>();
+			const file = new File([], name);
+			file.text = () => {
+				readStarted.resolve();
+				return text;
+			};
 			await act(async () => {
 				void reactProps(input).onChange({
-					currentTarget: { files: [{ name, text: () => text }], value: name },
+					currentTarget: { files: [file], value: name },
 				});
-				await Promise.resolve();
+				await readStarted.promise;
 			});
 		},
 		startApply: async () => {

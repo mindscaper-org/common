@@ -11,3 +11,9 @@ export function bomMarkedUtf16Encoding(bytes: Uint8Array): 'utf-16le' | 'utf-16b
 	return bytes[0] === 0xff && bytes[1] === 0xfe ? 'utf-16le'
 		: bytes[0] === 0xfe && bytes[1] === 0xff ? 'utf-16be' : null;
 }
+
+/** Give an explicit UTF-16 BOM priority over the usual UTF-8 File read. */
+export async function readTextFileWithBom(file: Blob): Promise<string> {
+	const encoding = bomMarkedUtf16Encoding(new Uint8Array(await file.slice(0, 2).arrayBuffer()));
+	return encoding === null ? await file.text() : new TextDecoder(encoding, { fatal: true }).decode(await file.arrayBuffer());
+}

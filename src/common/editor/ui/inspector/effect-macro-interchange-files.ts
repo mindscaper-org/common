@@ -6,7 +6,8 @@ import { macroFileName } from './inspector-helpers.ts';
 
 export async function readEffectMacroInterchangeFile(file: File, fallbackName: string) {
 	if (file.size > 1024 * 1024) throw audacityMacroFileLimitError();
-	const source = await file.text();
+	const { readTextFileWithBom } = await import('../../bom-marked-text.ts');
+	const source = await readTextFileWithBom(file);
 	const first = source.trimStart()[0];
 	const namedNative = /\.aumacro$/iu.test(file.name);
 	const hasTextCommand = /^[ \t]*[A-Za-z][A-Za-z0-9_-]*[ \t]*:/mu.test(source);

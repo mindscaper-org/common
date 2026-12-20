@@ -2,6 +2,7 @@ import { expect, test, toneA } from './audio-editor-test-fixtures.js';
 import {
 	addRackEffect,
 	bootEditor,
+	chooseCommandAction,
 	closeDialog,
 	collectClientErrors,
 	importFiles,
@@ -81,6 +82,29 @@ test.describe('effect presets Audacity ships', () => {
 
 		await closeDialog(dialog);
 		expect(errors).toEqual([]);
+	});
+
+	test('imports a BOM-marked UTF-16 preset from the stock Tone dialog', async ({ page }) => {
+		const editor = await bootEditor(page, '/embed/en/');
+		await chooseCommandAction(page, editor, 'Generate', 'Tone');
+		const dialog = page.getByRole('dialog', { name: 'Tone', exact: true });
+		const choosing = page.waitForEvent('filechooser');
+		await dialog.getByRole('button', { name: 'More options', exact: true }).click();
+		await page.getByRole('menuitem', { name: 'Import preset', exact: true }).click();
+		const timestamp = '2026-01-01T00:00:00.000Z';
+		const preset = {
+			id: 'encoded-tone', name: 'Café tone', effectType: 'plugin:["generator","tone"]',
+			params: { frequency: 660, amplitude: 0.125 }, createdAt: timestamp, updatedAt: timestamp,
+		};
+		const text = JSON.stringify({ schemaVersion: 1, presets: [preset] });
+		await (await choosing).setFiles({
+			name: 'tone.json', mimeType: 'application/json', buffer: Buffer.from(`\uFEFF${text}`, 'utf16le'),
+		});
+		const picker = dialog.getByRole('button', { name: /^Preset(?::|$)/u });
+		await expect(picker).toBeEnabled();
+		await picker.click();
+		await page.getByRole('option', { name: 'Café tone (custom)', exact: true }).click();
+		await expect(dialog.locator('[data-generator-field="frequency"] input')).toHaveValue('660');
 	});
 
 	test('opens effect details from both preset overflow menus', async ({ page }) => {

@@ -95,7 +95,8 @@ export default function PluginEffectPresetHeader(props: PluginEffectPresetHeader
 			onReset={() => { if (selected) apply(selected); }}
 			onDelete={() => { void run(async () => { if (selected) await host?.actions.effects.presets.delete(selected.id); if (owner.current === session) setSelection(null); }); }}
 			onImport={(file: File) => { void run(async () => {
-				const text = await file.text();
+				const { readTextFileWithBom } = await import('../../bom-marked-text.ts');
+				const text = await readTextFileWithBom(file);
 				if (owner.current === session) await host?.actions.effects.presets.import(text, { effectType: props.effectType, sourceName: file.name });
 			}); }}
 			onExport={() => { void run(() => {

@@ -194,7 +194,8 @@ export function SelectionEffectsDialog({ isOpen, controller, snapshot, copy, fil
 	});
 	const importPreset = (file) => run(async (ownsOperation) => {
 		if (!file) return;
-		const encoded = await file.text();
+		const { readTextFileWithBom } = await import('../../bom-marked-text.ts');
+		const encoded = await readTextFileWithBom(file);
 		if (ownsOperation()) await controller.actions.effects.presets.import(encoded, { effectType: selectionType, sourceName: file.name });
 	});
 	const exportPreset = () => run(async () => {
