@@ -15,16 +15,18 @@ const PANEL_URL = new URL('../src/common/editor/ui/workspace/ProjectBinPanel.jsx
 const RESOURCES_URL = new URL('../src/common/editor/controller/composition/controller-resources.ts', import.meta.url);
 (globalThis as typeof globalThis & { React: typeof React }).React = React;
 
-test('the Project Bin exposes the localized linked-WAV chooser only when its platform capability exists', () => {
+test('the Project Bin exposes the localized linked-WAV shortcut with both original capabilities', () => {
 	const english = renderProjectBin(ENGLISH_COPY, true);
 	const german = renderProjectBin(GERMAN_COPY, true);
 	const unavailable = renderProjectBin(ENGLISH_COPY, false);
+	const audioOnly = renderProjectBin(ENGLISH_COPY, true, {}, false);
 	const readOnly = renderProjectBin(ENGLISH_COPY, true, { readOnly: true });
 	const busy = renderProjectBin(ENGLISH_COPY, true, { importing: true });
 
 	assert.match(english, />Link WAV</u);
 	assert.match(german, />WAV verknüpfen</u);
 	assert.doesNotMatch(unavailable, />Link WAV</u);
+	assert.doesNotMatch(audioOnly, />Link WAV</u);
 	assert.match(readOnly, /button--disabled[^>]* disabled=""[^>]*>[\s\S]*?>Link WAV/u);
 	assert.match(busy, /button--disabled[^>]* disabled=""[^>]*>[\s\S]*?>Link WAV/u);
 });
@@ -106,6 +108,7 @@ function renderProjectBin(
 	copy: typeof ENGLISH_COPY,
 	linkedAudioOriginalsAvailable: boolean,
 	snapshotState: Readonly<{ readOnly?: boolean; importing?: boolean }> = {},
+	linkedVideoOriginalsAvailable = true,
 ): string {
 	const noop = () => undefined;
 	const controller = {
@@ -120,7 +123,7 @@ function renderProjectBin(
 		},
 		copy,
 		locale: 'en',
-		fileService: { linkedAudioOriginalsAvailable, linkedVideoOriginalsAvailable: false },
+		fileService: { linkedAudioOriginalsAvailable, linkedVideoOriginalsAvailable },
 		run: noop,
 		blocked: Boolean(snapshotState.importing),
 	}));

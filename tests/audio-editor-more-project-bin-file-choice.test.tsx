@@ -1,13 +1,35 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
+import { registerHooks } from 'node:module';
 import test from 'node:test';
 import React, { act } from 'react';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import ProjectBinPanel from '../src/common/editor/ui/workspace/ProjectBinPanel.jsx';
 import { ProjectBinReplacementProvider, useProjectBinReplacementRequest } from '../src/common/editor/ui/workspace/ProjectBinReplacementProvider.tsx';
+import { WORKSPACE_PANEL_IDS } from '../src/common/editor/ui/workspace/workspace-panel-model.ts';
+import { findMenuItem } from './helpers/application-menu-fixture.ts';
 import { deferred } from './helpers/async-test-control.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+
+interface FixtureMenuItem {
+	readonly id?: string;
+	readonly label?: string;
+	readonly onClick?: () => unknown;
+	readonly items?: readonly FixtureMenuItem[];
+}
+
+async function loadSoundscaperWorkspaceMenus() {
+	const common = new URL('../src/common/editor/ui/application-menu-product-runtime.js', import.meta.url).href;
+	const product = new URL('../src/soundscaper/editor-application-menu-product-runtime.js', import.meta.url).href;
+	// The stock Soundscaper build resolves this module to the product runtime.
+	const hooks = registerHooks({ resolve(specifier, context, nextResolve) {
+		const resolved = nextResolve(specifier, context);
+		return resolved.url === common ? nextResolve(product, context) : resolved;
+	} });
+	try { return await import('../src/common/editor/ui/workspace/workspace-application-menu-runtime.js'); }
+	finally { hooks.deregister(); }
+}
 
 for (const sameId of [false, true]) for (const kind of ['audio', 'video'] as const) {
 	test(`MP36: a linked ${kind} file picker cannot import into a replacement ${sameId ? 'same-ID' : 'different-ID'} project`, async () => {
@@ -16,17 +38,19 @@ for (const sameId of [false, true]) for (const kind of ['audio', 'video'] as con
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 		const priorAct = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
-		let project = { id: 'project-a', revision: 0, tracks: [], sources: [], projectBin: { clips: [] } };
+		let project = { id: 'project-a', revision: 0, tracks: [], clips: [], sources: [], projectBin: { clips: [] } };
 		const imported: string[] = [], released: unknown[] = [];
 		let generation = 1;
+		let chooserCalls = 0;
 		let resolveChoice: (value: { file: File; locatorId: string; locatorRevision: string }) => void = () => undefined;
 		const choice = new Promise<{ file: File; locatorId: string; locatorRevision: string }>((resolve) => { resolveChoice = resolve; });
 		const controller = { captureProjectGeneration: () => ({ projectId: project.id, generation }), getSnapshot: () => ({ project }), actions: { projectBin: {}, project: {
 			importFiles: async () => { imported.push(project.id); },
 		} } };
 		const release = async (reference: unknown) => { released.push(reference); return true; };
-		const fileService = { linkedAudioOriginalsAvailable: kind === 'audio', linkedVideoOriginalsAvailable: kind === 'video',
-			chooseLinkedAudioOriginal: () => choice, chooseLinkedVideoOriginal: () => choice,
+		const choose = () => { chooserCalls++; return choice; };
+		const fileService = { isDesktop: true, linkedAudioOriginalsAvailable: kind === 'audio', linkedVideoOriginalsAvailable: kind === 'video',
+			chooseLinkedAudioOriginal: choose, chooseLinkedVideoOriginal: choose,
 			releaseLinkedAudioOriginal: release, releaseLinkedVideoOriginal: release };
 		let operation: Promise<unknown> = Promise.resolve();
 		const run = (callback: () => unknown) => { operation = Promise.resolve(callback()); void operation.catch(() => undefined); };
@@ -39,8 +63,28 @@ for (const sameId of [false, true]) for (const kind of ['audio', 'video'] as con
 			await render();
 			const label = kind === 'audio' ? ENGLISH_COPY.projectBinLinkAudio : ENGLISH_COPY.projectBinLinkVideo;
 			const button = dom.container.querySelectorAll('button').find((candidate) => candidate.textContent === label);
-			assert.ok(button, `linked ${kind} picker is exposed in the actual Project Bin`);
-			await act(async () => { reactProps(button).onClick?.(); });
+			if (kind === 'audio') {
+				assert.equal(button, undefined);
+				const { createWorkspaceApplicationMenus } = await loadSoundscaperWorkspaceMenus();
+				const panels = Object.fromEntries(WORKSPACE_PANEL_IDS.map(id => [id, { visible: false }]));
+				const menus: readonly FixtureMenuItem[] = createWorkspaceApplicationMenus({
+					productId: 'soundscaper', controller, fileService, project, run, locale: 'en', copy: ENGLISH_COPY,
+					capabilities: {}, parityRuntime: { actions: null }, uiFlags: {},
+					blocked: false, editBlocked: false, handoffBlocked: false,
+					snapshot: { project, effects: { selectionTypes: [] }, history: {},
+						preferences: { workspace: { activeId: 'editing', custom: [], panels }, view: {} } },
+				} as unknown as Parameters<typeof createWorkspaceApplicationMenus>[0]);
+				const fileMenu = menus.find(menu => menu.id === 'file');
+				const linkWav = findMenuItem(fileMenu?.items ?? [], 'import-linked-audio');
+				assert.equal(linkWav?.label, label);
+				const chooseLinkedWav = linkWav?.onClick;
+				assert.ok(chooseLinkedWav);
+				await act(async () => { chooseLinkedWav(); });
+			} else {
+				assert.ok(button, 'the linked video picker is exposed in the Project Bin');
+				await act(async () => { reactProps(button).onClick?.(); });
+			}
+			assert.equal(chooserCalls, 1);
 			project = { ...project, id: sameId ? 'project-a' : 'project-b' }; generation++; await render();
 			await act(async () => {
 				resolveChoice({ file: new File(['media'], kind === 'audio' ? 'take.wav' : 'take.mp4'),
