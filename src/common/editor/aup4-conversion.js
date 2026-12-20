@@ -10,6 +10,7 @@ import {
 	addAup4CompatibilityItem,
 	createAup4CompatibilityReport,
 } from './aup4-profile.js';
+import { bindAup4PreOriginClip } from './aup4-pre-origin.ts';
 import { readAup4ClipTiming } from './aup4-clip-timing.ts';
 import { readAup4ClipFades } from './aup4-clip-fades.ts';
 import { AUP4_EDITOR_POST_RACK_GAIN_LIMIT, AUP4_EDITOR_TRACK_AND_CLIP_GAIN_LIMIT, AUP4_EDITOR_TRACK_GAIN_LIMIT } from './aup4-profile-values.js';
@@ -135,6 +136,7 @@ export async function decodeAudacityProjectTree(root, loadBlock, options = {}) {
 	for (const { group, channelRates, rows: alignedClipNodes, trackIndex } of planWaveTracks(waveTracks, projectRate, importedTempoBpm, state)) {
 		const trackId = idFactory('track');
 		const clipIds = [];
+		const channelSlots = group.map(node => new Map(audacityXmlChildren(node, 'waveclip').map((clip, index) => [clip, index])));
 		const requestedGain = finite(lastAttribute(group[0], 'gain', 1), 1);
 		const importedGain = requestedGain >= 0 ? requestedGain : 1;
 		const trackGain = Math.min(AUP4_EDITOR_TRACK_GAIN_LIMIT, importedGain);
@@ -189,10 +191,9 @@ export async function decodeAudacityProjectTree(root, loadBlock, options = {}) {
 				if (channel.outputFrames !== frameCount) warn(state, `Clip ${clipIndex + 1} on track ${trackIndex + 1} had mismatched channel lengths and was padded.`);
 			}
 			const clipNode = channelNodes[0];
-			const {
-				stretchRatio, stretchToTempo, whollyBeforeZero, trimLeftSeconds, trimStartFrames, trimEndFrames,
-				sourceDurationFrames, timelineStartFrame, durationFrames,
-			} = readAup4ClipTiming(clipNode, frameCount, trackRate, projectRate, importedTempoBpm);
+			const timing = readAup4ClipTiming(clipNode, frameCount, trackRate, projectRate, importedTempoBpm);
+			const { stretchRatio, stretchToTempo, whollyBeforeZero, trimLeftSeconds, trimStartFrames, trimEndFrames,
+				sourceDurationFrames, timelineStartFrame, durationFrames } = timing;
 			if (sourceDurationFrames <= 0 || durationFrames <= 0) continue;
 			if (importedGain > AUP4_EDITOR_POST_RACK_GAIN_LIMIT && (!whollyBeforeZero || !Number.isFinite(Math.fround(importedGain)))) {
 				throw conversionError('Audacity fader gain exceeds the supported track and mixer-group gain range.', 'UNSUPPORTED_TRACK_GAIN');
@@ -265,7 +266,8 @@ export async function decodeAudacityProjectTree(root, loadBlock, options = {}) {
 				if (sourceKey) reusedSources.set(sourceKey, source);
 				sourceAudio.push(audioPlan ? { ...audioPlan, sourceId } : { sourceId, sampleRate: trackRate, channels });
 			}
-			if (whollyBeforeZero) binClips.push(clip);
+			if (whollyBeforeZero) binClips.push(bindAup4PreOriginClip(clip, source, trackId, timing,
+				alignedChannels.map((node, channel) => channelSlots[channel].get(node) ?? null)));
 			else { clips.push(clip); clipIds.push(clip.id); }
 		}
 		const selected = group.some((node) => Boolean(audacityXmlAttribute(node, 'isSelected', false)));
@@ -323,7 +325,7 @@ export async function decodeAudacityProjectTree(root, loadBlock, options = {}) {
 			mute: Boolean(audacityXmlAttribute(group[0], 'mute', false)),
 			solo: Boolean(audacityXmlAttribute(group[0], 'solo', false)),
 			displayMode: displayMode(audacityXmlAttribute(group[0], 'trackViewType', 0)),
-			spectrogram: readSpectrogram(group[0], trackRate),
+			spectrogram: readSpectrogram(group[0], trackRate, projectRate),
 			effectsActive,
 			effects: trackEffects,
 			clipIds,

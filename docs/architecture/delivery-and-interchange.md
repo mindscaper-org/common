@@ -374,6 +374,18 @@ retains the original native gain. AUP3 and AUP4 export restore representable
 native values while the track is empty and its fader stays at the imported
 editing value.
 
+Clips that fall entirely before time zero open in Project Bin. On AUP3 and
+AUP4 export, Soundscaper uses the imported track and signed timing to return a
+retained original clip to its native position. This also applies after saving
+and reopening the Scape editing project, including cuts shorter than one frame
+at the editing rate. The export report counts Bin items that have no valid
+native placement or whose original audio is unavailable.
+
+A lower project sample rate can coexist with higher-rate native track audio.
+The editor limits the editable spectrogram bounds to the project Nyquist
+frequency. AUP4 export restores unchanged native spectrogram bounds when it
+can use the original track clock.
+
 When linked Audacity channels contain clips with independent placements or
 edit settings, import places the channels on separate tracks. Each track keeps
 its stored pan, and its clips retain their source handles and playback settings.

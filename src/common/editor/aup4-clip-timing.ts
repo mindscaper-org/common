@@ -20,7 +20,9 @@ export interface Aup4ClipStretch {
 
 export interface Aup4ClipTiming extends Aup4ClipStretch {
 	readonly whollyBeforeZero: boolean;
+	readonly offsetSeconds: number;
 	readonly trimLeftSeconds: number;
+	readonly trimRightSeconds: number;
 	readonly trimStartFrames: number;
 	readonly trimEndFrames: number;
 	readonly sourceDurationFrames: number;
@@ -85,22 +87,29 @@ export function readAup4ClipTiming(
 	const trimRightSeconds = nonNegative(readAttribute(clipNode, 'trimRight', 0));
 	const offsetSeconds = finite(readAttribute(clipNode, 'offset', 0), 0);
 	const visibleStartSeconds = offsetSeconds + trimLeftSeconds;
-	const visibleEndSeconds = offsetSeconds + frameCount / trackRate * stretch.stretchRatio - trimRightSeconds;
+	const sequenceSeconds = frameCount / trackRate * stretch.stretchRatio;
+	const visibleEndSeconds = offsetSeconds + sequenceSeconds - trimRightSeconds;
 	const whollyBeforeZero = visibleStartSeconds < 0 && visibleEndSeconds <= 0;
-	// Retain a wholly hidden clip's original source window for Project Bin.
+	// A positive native cut can be shorter than one editing frame. Keep one
+	// frame in Project Bin and retain the original timing for native export.
+	const minimumFrames = whollyBeforeZero && sequenceSeconds > trimLeftSeconds + trimRightSeconds ? 1 : 0;
 	if (visibleStartSeconds < 0 && !whollyBeforeZero) trimLeftSeconds -= visibleStartSeconds;
-	const trimStartFrames = Math.min(frameCount, secondsToSampleFrame(trimLeftSeconds / stretch.stretchRatio, trackRate));
-	const trimEndFrames = secondsToSampleFrame(trimRightSeconds / stretch.stretchRatio, trackRate);
+	const trimStartFrames = Math.min(frameCount - minimumFrames,
+		secondsToSampleFrame(trimLeftSeconds / stretch.stretchRatio, trackRate));
+	const roundedTrimEnd = secondsToSampleFrame(trimRightSeconds / stretch.stretchRatio, trackRate);
+	const trimEndFrames = minimumFrames ? Math.min(frameCount - trimStartFrames - 1, roundedTrimEnd) : roundedTrimEnd;
 	const sourceDurationFrames = Math.max(0, frameCount - trimStartFrames - trimEndFrames);
 	return Object.freeze({
 		...stretch,
 		whollyBeforeZero,
+		offsetSeconds,
 		trimLeftSeconds,
+		trimRightSeconds,
 		trimStartFrames,
 		trimEndFrames,
 		sourceDurationFrames,
 		timelineStartFrame: Math.max(0, secondsToSampleFrame(offsetSeconds + trimLeftSeconds, projectRate)),
-		durationFrames: Math.max(0, secondsToSampleFrame(
+		durationFrames: Math.max(minimumFrames, secondsToSampleFrame(
 			(sourceDurationFrames / trackRate) * stretch.stretchRatio,
 			projectRate,
 		)),

@@ -85,14 +85,14 @@ test('AUP4 conversion preserves interleaved track and opaque-root child order', 
 		idFactory: (prefix) => `${prefix}-${++nextId}`,
 	});
 
-	assert.deepEqual(decoded.project.tracks.map((track) => track.name), ['First audio', 'Second audio']);
-	assert.ok(decoded.compatibilityReport.items.some(({ code }) => code === 'AUDACITY_EMPTY_LABEL_TRACK_OMITTED'));
+	assert.deepEqual(decoded.project.tracks.map((track) => track.name), ['First audio', 'Middle labels', 'Second audio']);
 	const rewritten = createAup4ProjectTree(decoded.project);
+	assert.equal(audacityXmlAttribute(audacityXmlChildren(rewritten, 'labeltrack')[0], 'name'), 'Middle labels');
 	assert.deepEqual(
 		rewritten.content
 			.filter((entry) => entry.kind === 'node')
 			.map((entry) => entry.node.name),
-		['tags', 'wavetrack', 'wavetrack', 'opaque-track-divider', 'effects'],
+		['tags', 'wavetrack', 'labeltrack', 'opaque-track-divider', 'wavetrack', 'effects'],
 	);
 	assert.equal(audacityXmlAttribute(audacityXmlChildren(rewritten, 'opaque-track-divider')[0], 'revision'), 7);
 

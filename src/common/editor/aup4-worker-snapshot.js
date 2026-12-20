@@ -160,8 +160,8 @@ export function createAup4SnapshotWrites({ requireWritableProject }) {
 		session.entry.database.exec('BEGIN IMMEDIATE');
 		try {
 			const created = session.targetGeneration === 'aup3'
-				? createAup3ProjectDocument(session.plan.project, session.channelBlocks)
-				: { document: createAup4ProjectDocument(session.plan.project, session.channelBlocks), omissions: null };
+				? createAup3ProjectDocument(session.plan.project, session.channelBlocks, session.plan.preOrigin)
+				: { document: createAup4ProjectDocument(session.plan.project, session.channelBlocks, session.plan.preOrigin), omissions: null };
 			if (created.omissions?.attributeCount) addAup3ProfileCompatibilityItem(
 				session.plan.compatibilityReport,
 				'AUP3_PROFILE_ATTRIBUTES_CONVERTED',

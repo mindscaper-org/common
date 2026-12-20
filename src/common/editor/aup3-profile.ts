@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import type { Aup4PreOriginDocumentState } from './aup4-pre-origin.ts';
 import { createAup4ProjectDocument } from './aup4-profile.js';
 import { aup4ClipTempoStretchRatio } from './aup4-clip-timing.ts';
 import { booleanValue } from './aup4-conversion-values.js';
@@ -165,10 +166,11 @@ const LABEL_OMISSIONS = new Set(['isSelected']);
 export function createAup3ProjectDocument(
 	project: unknown,
 	channelBlocks: ReadonlyMap<string, readonly Aup3BlockReference[]> = new Map(),
+	preOrigin?: Aup4PreOriginDocumentState,
 ): Aup3ProjectDocumentResult {
 	const effectProjection = projectAup3EffectState(project);
 	const aup4Document = createAup4ProjectDocument(
-		effectProjection.project, new Map(channelBlocks),
+		effectProjection.project, new Map(channelBlocks), preOrigin,
 	) as Aup3ProjectDocument;
 	applyAup3TrackViewState(aup4Document, project);
 	const omissions: Aup3XmlOmission[] = [

@@ -193,7 +193,8 @@ export function inspectAup4Header({ applicationId, userVersion, xmlVersion }) {
 	};
 }
 
-export function createAup4ProjectTree(project, channelBlocks = new Map()) {
+/** @param {import('./aup4-pre-origin.ts').Aup4PreOriginDocumentState} [preOrigin] */
+export function createAup4ProjectTree(project, channelBlocks = new Map(), preOrigin) {
 	if (!project || !Array.isArray(project.tracks) || !Array.isArray(project.clips)) throw new TypeError('An audio editor project is required.');
 	const media = createAup4TrackMediaIndex(project);
 	const sampleRate = positiveRate(project.sampleRate || 48_000);
@@ -250,7 +251,7 @@ export function createAup4ProjectTree(project, channelBlocks = new Map()) {
 			const prepared = prepareAup4Track(project, track, sampleRate, media);
 			for (let channel = 0; channel < prepared.channelCount; channel += 1) generatedRootChildren.push({
 				key: 'track',
-				entry: { kind: 'node', node: createWaveTrackNode(project, track, channel, channelBlocks, sampleRate, tempo, selectedTrackIds, selectedClipIds, groupNumbers, prepared) },
+				entry: { kind: 'node', node: createWaveTrackNode(project, track, channel, channelBlocks, sampleRate, tempo, selectedTrackIds, selectedClipIds, groupNumbers, prepared, preOrigin) },
 			});
 		}
 	}
@@ -299,14 +300,15 @@ export function createAup4ProjectTree(project, channelBlocks = new Map()) {
 	return sanitizeAup4ProjectRoot(stripUnsupportedNestedWaveClips(tree)).node;
 }
 
-export function createAup4ProjectDocument(project, channelBlocks = new Map()) {
+/** @param {import('./aup4-pre-origin.ts').Aup4PreOriginDocumentState} [preOrigin] */
+export function createAup4ProjectDocument(project, channelBlocks = new Map(), preOrigin) {
 	return {
 		roots: [
 			'<?xml ', 'version="1.0" ', 'standalone="no" ', '?>\n',
 			'<!DOCTYPE ', 'project ', 'PUBLIC ', '"-//audacityproject-1.3.0//DTD//EN" ',
 			'"http://audacity.sourceforge.net/xml/audacityproject-1.3.0.dtd" ', '>\n',
 		].map((value) => ({ kind: 'raw', value })).concat({
-			kind: 'node', node: createAup4ProjectTree(project, channelBlocks),
+			kind: 'node', node: createAup4ProjectTree(project, channelBlocks, preOrigin),
 		}),
 	};
 }

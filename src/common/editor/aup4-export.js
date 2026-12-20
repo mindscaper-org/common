@@ -1,3 +1,5 @@
+import { aup4PreOriginOutputTiming, retainedAup4PreOriginClips } from './aup4-pre-origin.ts';
+import { aup4TrackGainForExport } from './aup4-profile-values.js';
 import { assignAup4OverlapLanes } from './aup4-export-overlap-lanes.ts';
 import { addAup4CompatibilityItem, createAup4CompatibilityReport } from './aup4-profile.js';
 import { reportAup4OwnedFeatureOmissions } from './aup4-feature-omissions.ts';
@@ -63,6 +65,7 @@ export function normalizeAup4ExportSnapshot(project, sourceAudio = []) {
 	const normalizedById = new Map(normalizedSources.map((source) => [source.sourceId, source]));
 	return {
 		project: plan.project,
+		preOrigin: plan.preOrigin,
 		sources: plan.sources.map((variant) => normalizedById.get(variant.source.id)),
 		compatibilityReport: plan.compatibilityReport,
 	};
@@ -99,6 +102,17 @@ export function createAup4ExportPlan(project, { editableFades = false, targetGen
 	const clipById = new Map(project.clips.map((clip) => [clip.id, clip]));
 	const normalizedProject = clone(project);
 	const normalizedClipById = new Map(normalizedProject.clips.map((clip) => [clip.id, clip]));
+	const retained = retainedAup4PreOriginClips(project);
+	const retainedByTrack = new Map();
+	for (const { clip, binding } of retained.values()) {
+		const trackClips = retainedByTrack.get(binding.trackId) ?? [];
+		trackClips.push(clip);
+		retainedByTrack.set(binding.trackId, trackClips);
+		const normalizedClip = clone(clip);
+		normalizedProject.clips.push(normalizedClip);
+		normalizedClipById.set(clip.id, normalizedClip);
+	}
+	const preOrigin = { timing: new Map(), trackGains: new Map() };
 	const normalizedSourceMetadata = [];
 	const variants = new Map();
 	const variantIds = new Set(sourceById.keys());
@@ -109,7 +123,7 @@ export function createAup4ExportPlan(project, { editableFades = false, targetGen
 		missingAudio: [],
 		networkAccessAttempted: false,
 	});
-	reportOmittedProjectFeatures(project, normalizedProject, compatibilityReport, masterProjection);
+	reportOmittedProjectFeatures(project, normalizedProject, compatibilityReport, masterProjection, retained);
 	// The backstop: anything the document declares that AUP4 cannot carry and
 	// nothing above has already reported.
 	reportAup4OwnedFeatureOmissions(project, compatibilityReport, addAup4CompatibilityItem);
@@ -145,15 +159,21 @@ export function createAup4ExportPlan(project, { editableFades = false, targetGen
 				data: { effectType: invert.type, clipCount: clips.length },
 			});
 		}
+		const retainedClips = retainedByTrack.get(track.id) ?? [];
+		const nativeClips = retainedClips.length ? [...clips, ...retainedClips] : clips;
+		const retainedIds = retainedClips.map(clip => clip.id);
+		const restoredFader = retainedIds.length && !clips.length ? aup4TrackGainForExport(track) : undefined;
+		if (restoredFader !== undefined && restoredFader > (track.gain ?? 1)) preOrigin.trackGains.set(track.id, restoredFader);
 		const overlapLanes = assignAup4OverlapLanes(clips);
 		const automaticCrossfades = automaticAup4CrossfadeRanges(clips);
-		const referencedSources = clips.map((clip) => {
+		const referencedSources = nativeClips.map((clip) => {
 			const source = sourceById.get(clip.sourceId);
 			if (!source) throw exportError(`Audacity-project clip ${clip.id} references missing source ${clip.sourceId}.`, 'MISSING_SOURCE');
 			return source;
 		});
 		const targetChannels = referencedSources.some((source) => positiveChannelCount(source.channelCount) > 1) ? 2 : 1;
-		const rates = new Set(referencedSources.map((source) => positiveRate(source.sampleRate, `source ${source.id} sampleRate`)));
+		const clockSources = clips.length && retainedIds.length ? referencedSources.slice(0, clips.length) : referencedSources;
+		const rates = new Set(clockSources.map((source) => positiveRate(source.sampleRate, `source ${source.id} sampleRate`)));
 		const targetRate = rates.size === 1 ? rates.values().next().value : projectRate;
 		if (Array.isArray(track.envelope) && track.envelope.length) {
 			addAup4CompatibilityItem(compatibilityReport, {
@@ -168,7 +188,11 @@ export function createAup4ExportPlan(project, { editableFades = false, targetGen
 		if (aup4WaveformDisplayConversionCode(track.displayMode)) normalizedTrack.displayMode = 'waveform';
 
 		const convertClipEnvelope = createNativeTrackEnvelopeConverter(track);
-		for (const clip of clips) {
+		const initialGain = track.envelope?.find(point => point.frame === 0);
+		const convertPreOriginEnvelope = retainedIds.length
+			? createNativeTrackEnvelopeConverter({ ...track, envelope: initialGain ? [initialGain] : [] }) : null;
+		for (const clip of nativeClips) {
+			const original = retained.get(clip.id)?.binding;
 			const source = sourceById.get(clip.sourceId);
 			const sourceRate = positiveRate(source.sampleRate, `source ${source.id} sampleRate`);
 			const sourceChannels = positiveChannelCount(source.channelCount);
@@ -195,7 +219,10 @@ export function createAup4ExportPlan(project, { editableFades = false, targetGen
 			const normalizedClip = normalizedClipById.get(clip.id);
 			const crossfades = automaticCrossfades.get(String(clip.id));
 			const nativeFades = editableFades ? editableAup4ClipFades(clip, crossfades) : null;
-			const envelopeConversion = convertClipEnvelope(clip, crossfades, nativeFades);
+			const envelopeConversion = original
+				? convertPreOriginEnvelope(preOrigin.trackGains.has(track.id) ? { ...clip, gain: (clip.gain ?? 1) / original.clipGain } : clip,
+					undefined, nativeFades)
+				: convertClipEnvelope(clip, crossfades, nativeFades);
 			const sliceStartFrame = loop ? sourceStartFrame : sourceStartFrame - trimStartFrames;
 			const sliceEndFrame = loop ? sourceEndFrame : sourceEndFrame + trimEndFrames;
 			const transform = {
@@ -209,6 +236,7 @@ export function createAup4ExportPlan(project, { editableFades = false, targetGen
 				pcmGain: envelopeConversion.pcmGain,
 			};
 			const variant = materializeVariant(source, targetRate, targetChannels, transform);
+			if (original) preOrigin.timing.set(clip.id, aup4PreOriginOutputTiming(original, variant.source.frameCount, targetRate));
 			const scaledSliceStart = scaleBoundary(sliceStartFrame, playbackInputRate, targetRate);
 			const scaledSliceEnd = scaleBoundary(sliceEndFrame, playbackInputRate, targetRate);
 			const scaledSourceStart = scaleBoundary(sourceStartFrame, playbackInputRate, targetRate);
@@ -376,10 +404,11 @@ export function createAup4ExportPlan(project, { editableFades = false, targetGen
 			return result;
 		}
 
+		if (retainedIds.length) normalizedTrack.clipIds = [...(normalizedTrack.clipIds ?? []), ...retainedIds];
 		if (overlapLanes.length > 1) {
 			const laneTracks = overlapLanes.map((clipIds, laneIndex) => {
 				if (laneIndex === 0) {
-					normalizedTrack.clipIds = clipIds;
+					normalizedTrack.clipIds = [...clipIds, ...retainedIds];
 					return normalizedTrack;
 				}
 				const lane = clone(normalizedTrack);
@@ -422,6 +451,7 @@ export function createAup4ExportPlan(project, { editableFades = false, targetGen
 	normalizedProject.sources = normalizedSourceMetadata;
 	return {
 		project: normalizedProject,
+		preOrigin,
 		sources: [...variants.values()].map((variant) => ({
 			inputSourceId: variant.inputSourceId,
 			inputSource: variant.inputSource,

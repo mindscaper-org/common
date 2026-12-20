@@ -137,7 +137,17 @@ export function createNativeAudacityProjectSave(
 			client = await dependencies.getClient();
 			dependencies.assertOwnership(operation.task, operation.projectToken);
 			nativeId = sanitizeNativeId(runtime.createStableId(target.idPrefix));
-			const referencedSources = referencedAudacityAudioSources(exportSnapshot);
+			const { retainedAup4PreOriginClips, omitOfflineAup4PreOriginBindings } = await import('../../../../aup4-pre-origin.ts');
+			dependencies.assertOwnership(operation.task, operation.projectToken);
+			const retained = retainedAup4PreOriginClips(exportSnapshot);
+			const offlineClipIds = new Set<string>();
+			const retainedSourceIds = new Set<string>();
+			for (const { clip } of retained.values()) {
+				if (runtime.hasMissingTimelineSources({ ...exportSnapshot, clips: [clip] })) offlineClipIds.add(clip.id);
+				else retainedSourceIds.add(clip.sourceId);
+			}
+			const workerSnapshot = omitOfflineAup4PreOriginBindings(exportSnapshot, offlineClipIds);
+			const referencedSources = referencedAudacityAudioSources(exportSnapshot, retainedSourceIds);
 			const sourceBytes = referencedSources.reduce(
 				(total, source) => total + runtime.sourcePcmBytes(source), 0,
 			);
@@ -181,7 +191,7 @@ export function createNativeAudacityProjectSave(
 			const writingClient = client, writingNativeId = nativeId;
 			const written = await withAudacityWorkerSizeAdmission((workerOptions) => {
 				admittedPortable = workerOptions;
-				return writingClient.writeSnapshot(writingNativeId, exportSnapshot,
+				return writingClient.writeSnapshot(writingNativeId, workerSnapshot,
 					readAudacitySourceAudio(runtime, referencedSources, operation, dependencies.assertOwnership), workerOptions);
 			},
 				admittedPortable, target.ensureFileName(options.fileName || snapshot.title), warningOptions, 'preflight');
@@ -260,8 +270,11 @@ export function createNativeAudacityProjectSave(
 	return Object.freeze({ saveAup3, saveAup4 });
 }
 
-function referencedAudacityAudioSources(project: NativeProjectDocument): readonly NativeProjectAudioSource[] {
-	const referenced = new Set(project.clips.filter(clip => isAudioMediaKind(clip.kind)).map(clip => clip.sourceId));
+function referencedAudacityAudioSources(
+	project: NativeProjectDocument, retainedSourceIds: ReadonlySet<string> = new Set(),
+): readonly NativeProjectAudioSource[] {
+	const referenced = new Set(retainedSourceIds);
+	for (const clip of project.clips) if (isAudioMediaKind(clip.kind)) referenced.add(clip.sourceId);
 	return project.sources.filter((source): source is NativeProjectAudioSource => (
 		isAudioMediaKind(source.kind) && referenced.has(source.id)
 	));

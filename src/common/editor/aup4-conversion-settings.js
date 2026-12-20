@@ -74,16 +74,22 @@ export function readFrequencyRange(root, sampleRate) {
 	return { minimumFrequency: Math.min(sampleRate / 2, minimum), maximumFrequency: Math.min(sampleRate / 2, maximum) };
 }
 
-export function readSpectrogram(node, sampleRate) {
+export function readSpectrogram(node, sampleRate, projectRate = sampleRate) {
 	let minimumFrequency = finiteInRange(audacityXmlAttribute(node, 'minFreq', 0), 0, sampleRate / 2, 0);
 	let maximumFrequency = finiteInRange(audacityXmlAttribute(node, 'maxFreq', Math.min(20_000, sampleRate / 2)), 0, sampleRate / 2, Math.min(20_000, sampleRate / 2));
 	if (maximumFrequency <= minimumFrequency) { minimumFrequency = 0; maximumFrequency = Math.max(1, Math.min(20_000, sampleRate / 2)); }
+	const editorMaximum = Math.min(maximumFrequency, projectRate / 2);
+	const editorMinimum = minimumFrequency < editorMaximum ? minimumFrequency : 0;
+	const nativeRange = editorMaximum < maximumFrequency ? {
+		sampleRate, minimumFrequency, maximumFrequency, editorMinimum, editorMaximum,
+	} : null;
 	const nativeScaleType = integerInRange(audacityXmlAttribute(node, 'scaleType', 2), 0, 0x7fff_ffff, 2);
 	const nativeWindowType = integerInRange(audacityXmlAttribute(node, 'windowType', 3), 0, 0x7fff_ffff, 3);
 	const scale = nativeSpectrogramScale(nativeScaleType);
 	const windowType = nativeSpectrogramWindow(nativeWindowType);
 	return {
-		scale, minimumFrequency, maximumFrequency, windowSize: powerOfTwo(audacityXmlAttribute(node, 'windowSize', 2048), 2048),
+		scale, minimumFrequency: editorMinimum, maximumFrequency: editorMaximum,
+		windowSize: powerOfTwo(audacityXmlAttribute(node, 'windowSize', 2048), 2048),
 		windowType,
 		gain: finiteInRange(audacitySpectrogramGain(node), -120, 120, 20),
 		range: finiteInRange(audacityXmlAttribute(node, 'range', 80), 1, 240, 80),
@@ -95,6 +101,7 @@ export function readSpectrogram(node, sampleRate) {
 		algorithm: integerInRange(audacityXmlAttribute(node, 'algorithm', 0), 0, 0x7fff_ffff, 0),
 		aup4ScaleType: { value: nativeScaleType, model: scale },
 		aup4WindowType: { value: nativeWindowType, model: windowType },
+		...(nativeRange ? { aup4NativeFrequencyRange: nativeRange } : {}),
 	};
 }
 

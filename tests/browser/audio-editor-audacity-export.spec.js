@@ -8,6 +8,7 @@ import { decodeAudacitySampleBlock } from '../../src/common/editor/audacity-samp
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
 import { createProjectStore } from '../../src/common/editor/storage.js';
 import { createSoundscaperProject } from '../../src/soundscaper/editor-project.ts';
+import { createAup3Fixture } from '../aup3-fixture.js';
 
 import {
 	expect,
@@ -166,4 +167,48 @@ test('File Export AUP4 preserves mixed-rate PCM rounded at a half sample', async
 			expect(decodeAudacitySampleBlock(samples, sampleformat)).toEqual(expected);
 		}
 	} finally { reader.close(); }
+});
+
+
+test('File Export restores an Audacity cut that opened in Project Bin before time zero', async ({ page }, testInfo) => {
+	const samples = Float32Array.of(.25, -.5, .75, -.125);
+	const offset = -1.0000078125;
+	const trimLeft = 1.25 / 48_000;
+	const trimRight = .75 / 48_000;
+	const native = await createAup3Fixture({ tracks: [
+		{ name: 'Visible track', clips: [{ name: 'Visible clip', samples: [.125], offset: .25 }] },
+		{ name: 'Early track', clips: [{ name: 'Early clip', samples, offset, trimLeft, trimRight }] },
+	] });
+	const errors = collectClientErrors(page);
+	await disableNativeSavePicker(page);
+	const editor = await bootEditor(page, '/embed/en/');
+	const chooser = page.waitForEvent('filechooser');
+	await chooseFileAction(page, editor, 'Open');
+	await (await chooser).setFiles({ name: 'Before time zero.aup3', mimeType: 'application/x-audacity-project', buffer: Buffer.from(native) });
+	await expect(editor.locator('[data-status]')).toContainText('Audacity project opened', { timeout: 30_000 });
+	await expect(editor).toHaveAttribute('data-clip-count', '1');
+	await expect(clipByName(editor, 'Visible clip')).toHaveCount(1);
+	await waitForProjectActivation(editor);
+	const downloading = page.waitForEvent('download');
+	await chooseNestedCommandAction(page, editor, 'File', ['Export other', 'Export AUP4']);
+	const path = testInfo.outputPath('restored-early-cut.aup4');
+	await writeFile(path, await downloadBytes(await downloading));
+	const reader = new DatabaseSync(path, { readOnly: true });
+	try {
+		const { dict, doc } = reader.prepare('SELECT dict, doc FROM project WHERE id = 1').get();
+		const { root } = decodeAudacityBinaryXml(dict, doc);
+		const tracks = audacityXmlChildren(root, 'wavetrack');
+		expect(tracks.map(track => audacityXmlAttribute(track, 'name'))).toEqual(['Visible track', 'Early track']);
+		const hiddenClips = audacityXmlChildren(tracks[1], 'waveclip');
+		expect(hiddenClips).toHaveLength(1);
+		const [clip] = hiddenClips;
+		expect(['name', 'offset', 'trimLeft', 'trimRight'].map(attribute => audacityXmlAttribute(clip, attribute)))
+			.toEqual(['Early clip', offset, trimLeft, trimRight]);
+		const [sequence] = audacityXmlChildren(clip, 'sequence');
+		const [block] = audacityXmlChildren(sequence, 'waveblock');
+		const stored = reader.prepare('SELECT samples, sampleformat FROM sampleblocks WHERE blockid = ?')
+			.get(audacityXmlAttribute(block, 'blockid'));
+		expect(decodeAudacitySampleBlock(stored.samples, stored.sampleformat)).toEqual(samples);
+	} finally { reader.close(); }
+	expect(errors).toEqual([]);
 });

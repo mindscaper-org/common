@@ -44,7 +44,7 @@ export function prepareAup4Track(project, track, projectRate, media = createAup4
 	return { ...media, channelCount: trackChannelCount(project, track, media), trackRate: trackSampleRate(project, track, projectRate, media) };
 }
 
-export function createWaveTrackNode(project, track, channel, channelBlocks, projectRate, projectTempo, selectedTrackIds, selectedClipIds, groupNumbers, prepared = prepareAup4Track(project, track, projectRate)) {
+export function createWaveTrackNode(project, track, channel, channelBlocks, projectRate, projectTempo, selectedTrackIds, selectedClipIds, groupNumbers, prepared = prepareAup4Track(project, track, projectRate), preOrigin) {
 	const { channelCount, trackRate } = prepared;
 	const opaqueTrack = track.opaqueExtensions?.aup4WaveTracks?.[channel]?.node;
 	const importedColor = track.opaqueExtensions?.aup4TrackColor;
@@ -52,6 +52,7 @@ export function createWaveTrackNode(project, track, channel, channelBlocks, proj
 		&& track.color === importedColor.color
 		? importedColor.value
 		: colorIndex(track.color, audacityXmlAttribute(opaqueTrack, 'colorindex', 0));
+	const [minimumFrequency, maximumFrequency] = nativeSpectrogramFrequencyRange(track.spectrogram, trackRate);
 	const attributes = mergeAttributes([
 		attribute('name', 'string', String(track.name || 'Audio Track')),
 		attribute('isSelected', 'bool', selectedTrackIds.has(track.id)),
@@ -63,8 +64,8 @@ export function createWaveTrackNode(project, track, channel, channelBlocks, proj
 		attribute('syncWithGlobalSettings', 'bool', track.spectrogram?.syncWithGlobal !== false),
 		// Audacity 4 stores the frequency bounds as doubles, even though its
 		// settings UI currently presents whole-Hz values.
-		attribute('minFreq', 'double', Math.max(0, finite(track.spectrogram?.minimumFrequency, 0)), -1),
-		attribute('maxFreq', 'double', Math.max(1, finite(track.spectrogram?.maximumFrequency, 20_000)), -1),
+		attribute('minFreq', 'double', minimumFrequency, -1),
+		attribute('maxFreq', 'double', maximumFrequency, -1),
 		attribute('range', 'int', Math.round(finite(track.spectrogram?.rangeDb ?? track.spectrogram?.range, 80))),
 		attribute('gain', 'int', Math.round(finite(track.spectrogram?.gainDb ?? track.spectrogram?.gain, 20))),
 		attribute('frequencyGain', 'int', Math.round(finite(track.spectrogram?.frequencyGainDb, 0))),
@@ -79,7 +80,7 @@ export function createWaveTrackNode(project, track, channel, channelBlocks, proj
 		attribute('mute', 'bool', Boolean(track.mute)),
 		attribute('solo', 'bool', Boolean(track.solo)),
 		attribute('rate', 'double', trackRate, -1),
-		attribute('gain', 'double', aup4TrackGainForExport(track), -1),
+		attribute('gain', 'double', preOrigin?.trackGains.get(track.id) ?? aup4TrackGainForExport(track), -1),
 		attribute('pan', 'double', finiteInRange(track.pan, -1, 1, 0), -1),
 		attribute('sampleformat', 'long', AUP4_SAMPLE_FORMAT_FLOAT32),
 	], opaqueTrack?.content);
@@ -100,17 +101,25 @@ export function createWaveTrackNode(project, track, channel, channelBlocks, proj
 		// an unexpected follower-channel rack opaque instead of shifting or losing it.
 		generatedChildren.push({ key: 'effects', entry: cloneXmlEntry(opaqueEffects) });
 	}
+	const retainedSlots = new Set();
 	for (const clipId of track.clipIds || []) {
 		const clip = prepared.clipById.get(clipId);
+		const timing = preOrigin?.timing.get(clipId);
+		const slot = timing?.slots[channel];
+		if (slot != null) retainedSlots.add(slot);
 		if (clip) generatedChildren.push({
-			key: 'waveclip',
-			entry: { kind: 'node', node: createWaveClipNode(project, clip, channel, channelBlocks, trackRate, projectRate, projectTempo, selectedClipIds, groupNumbers, prepared) },
+			key: slot == null ? 'waveclip' : `waveclip:${slot}`,
+			entry: { kind: 'node', node: createWaveClipNode(project, clip, channel, channelBlocks, trackRate, projectRate, projectTempo, selectedClipIds, groupNumbers, prepared, timing) },
 		});
 	}
 	let matchedEffects = false;
+	let nextClipSlot = 0;
 	const children = mergeOpaqueChildren(opaqueTrack, generatedChildren, (entry) => {
 		if (entry.kind !== 'node') return null;
-		if (entry.node?.name === 'waveclip') return 'waveclip';
+		if (entry.node?.name === 'waveclip') {
+			const slot = nextClipSlot++;
+			return retainedSlots.has(slot) ? `waveclip:${slot}` : 'waveclip';
+		}
 		if (entry.node?.name !== 'effects' || matchedEffects) return null;
 		matchedEffects = true;
 		return 'effects';
@@ -119,7 +128,7 @@ export function createWaveTrackNode(project, track, channel, channelBlocks, proj
 	return createAudacityXmlNode('wavetrack', [], content);
 }
 
-function createWaveClipNode(project, clip, channel, channelBlocks, rate, projectRate, projectTempo, selectedClipIds, groupNumbers, prepared) {
+function createWaveClipNode(project, clip, channel, channelBlocks, rate, projectRate, projectTempo, selectedClipIds, groupNumbers, prepared, preOriginTiming) {
 	const blocks = channelBlocks.get(`${clip.id}:${channel}`)
 		|| channelBlocks.get(`${clip.sourceId}:${channel}`)
 		|| channelBlocks.get(clip.id)
@@ -138,7 +147,7 @@ function createWaveClipNode(project, clip, channel, channelBlocks, rate, project
 	const modelStretchRatio = sourceDuration > 0 && duration > 0
 		? duration / projectRate * rate / sourceDuration
 		: Number.NaN;
-	const stretchRatio = finiteInRange(modelStretchRatio, 0.001, 1000,
+	const stretchRatio = preOriginTiming?.stretchRatio ?? finiteInRange(modelStretchRatio, 0.001, 1000,
 		finiteInRange(clip.stretchRatio ?? clip.timeRatio ?? inverseRatio(clip.speedRatio), 0.001, 1000, 1));
 	const clipTempo = optionalFiniteInRange(clip.tempo, 1, 999)
 		?? optionalFiniteInRange(audacityXmlAttribute(opaqueClip, 'clipTempo', null), 1, 999);
@@ -154,8 +163,8 @@ function createWaveClipNode(project, clip, channel, channelBlocks, rate, project
 		stretchToTempo,
 	});
 	const storedStretchRatio = stretchRatio / tempoStretchRatio;
-	const trimLeftSeconds = trimStartFrames * stretchRatio / rate;
-	const trimRightSeconds = trimEndFrames * stretchRatio / rate;
+	const trimLeftSeconds = preOriginTiming?.trimLeftSeconds ?? trimStartFrames * stretchRatio / rate;
+	const trimRightSeconds = preOriginTiming?.trimRightSeconds ?? trimEndFrames * stretchRatio / rate;
 	const visibleStartSeconds = framesToSeconds(clip.timelineStartFrame, projectRate);
 	const opaqueSequence = audacityXmlChildren(opaqueClip, 'sequence')[0];
 	const sequenceAttributes = [
@@ -219,7 +228,7 @@ function createWaveClipNode(project, clip, channel, channelBlocks, rate, project
 		? importedPitchPreset.value
 		: (clip.preserveFormants ? 1 : 0);
 	const clipAttributes = [
-		attribute('offset', 'double', visibleStartSeconds - trimLeftSeconds, 8),
+		attribute('offset', 'double', preOriginTiming?.offsetSeconds ?? visibleStartSeconds - trimLeftSeconds, 8),
 		attribute('trimLeft', 'double', trimLeftSeconds, 8),
 		attribute('trimRight', 'double', trimRightSeconds, 8),
 		attribute('centShift', 'double', finiteInRange(clip.pitchCents, -1200, 1200, 0), -1),
@@ -332,6 +341,18 @@ function nativeLinearEnvelopePoints(points, durationFrames) {
 	if (output[0].frame > 0) output.unshift({ frame: 0, value: 1 });
 	return convertAudacityEnvelopeInterpolation(output.filter((point, index, all) => !index || point.frame > all[index - 1].frame),
 		0, durationFrames, 'to-native');
+}
+
+function nativeSpectrogramFrequencyRange(spectrogram = {}, sampleRate) {
+	const imported = spectrogram.aup4NativeFrequencyRange;
+	if (imported?.sampleRate === sampleRate
+		&& imported.editorMinimum === spectrogram.minimumFrequency && imported.editorMaximum === spectrogram.maximumFrequency
+		&& Number.isFinite(imported.minimumFrequency) && Number.isFinite(imported.maximumFrequency)
+		&& imported.minimumFrequency >= 0 && imported.minimumFrequency < imported.maximumFrequency
+		&& imported.maximumFrequency <= sampleRate / 2) {
+		return [imported.minimumFrequency, imported.maximumFrequency];
+	}
+	return [Math.max(0, finite(spectrogram.minimumFrequency, 0)), Math.max(1, finite(spectrogram.maximumFrequency, 20_000))];
 }
 
 function nativeSpectrogramScaleType(spectrogram = {}) {

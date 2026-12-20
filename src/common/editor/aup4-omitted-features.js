@@ -24,7 +24,7 @@ export function aup4WaveformDisplayConversionCode(displayMode) {
  */
 
 /** @param {import('./aup4-master-controls.ts').AudacityMasterControlProjection} [masterProjection] */
-export function reportOmittedProjectFeatures(project, normalizedProject, report, masterProjection = {}) {
+export function reportOmittedProjectFeatures(project, normalizedProject, report, masterProjection = {}, restoredBinClips = new Map()) {
 	const clipById = new Map((project.clips || []).map((clip) => [String(clip.id), clip]));
 	for (const track of project.tracks || []) {
 		const owner = readMidiTrack(track);
@@ -71,7 +71,8 @@ export function reportOmittedProjectFeatures(project, normalizedProject, report,
 		});
 	}
 
-	const projectBinClips = Array.isArray(project.projectBin?.clips) ? project.projectBin.clips : [];
+	const projectBinClips = Array.isArray(project.projectBin?.clips)
+		? project.projectBin.clips.filter(clip => !restoredBinClips.has(clip.id)) : [];
 	if (projectBinClips.length) {
 		addAup4CompatibilityItem(report, {
 			code: 'PROJECT_BIN_OMITTED',
