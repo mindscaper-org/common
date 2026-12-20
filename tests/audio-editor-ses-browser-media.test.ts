@@ -102,7 +102,7 @@ test('a selected folder resolves duplicate audio names through authored paths in
 	const project: unknown = controller.project;
 	assert.ok(validateSoundscaperProject(project));
 	for (const [index, value] of [.25, -.5].entries()) {
-		const clip = project.clips[index];
+		const clip: SoundscaperProject['clips'][number] | undefined = project.clips[index];
 		const source: SoundscaperProject['sources'][number] | undefined = project.sources.find(candidate => candidate.id === clip?.sourceId);
 		assert.ok(source);
 		assert.deepEqual((await store.readSourceChunk(source.storageKey, 0))?.channels[0], new Float32Array(12).fill(value));
