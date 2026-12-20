@@ -51,7 +51,8 @@ export function readMetadata(root) {
 }
 
 export function readSnap(root) {
-	const enabled = booleanValue(audacityXmlAttribute(root, 'snap_enabled', false), false);
+	const legacyEnabled = audacityXmlAttribute(root, 'snapto', 'off') === 'on';
+	const enabled = booleanValue(audacityXmlAttribute(root, 'snap_enabled', legacyEnabled), false);
 	const triplets = booleanValue(audacityXmlAttribute(root, 'snap_triplets', false), false);
 	const type = integerInRange(audacityXmlAttribute(root, 'snap_type', 8), 0, 255, 8);
 	try {
