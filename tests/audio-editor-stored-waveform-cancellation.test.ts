@@ -67,3 +67,49 @@ test('stored waveform progress follows processed chunks and preserves exact geom
 	assert.deepEqual(progress, [0.5, 1]);
 	assert.equal(peaks.channelCount, 1);
 });
+
+test('a late waveform worker failure rereads the immutable PCM without rewinding progress', async context => {
+	const previous = Object.getOwnPropertyDescriptor(globalThis, 'Worker');
+	let chunksSent = 0;
+	let terminated = 0;
+	class WorkerProbe {
+		onmessage: ((event: { data: unknown }) => void) | null = null;
+		postMessage(message: { type: string }): void {
+			if (message.type === 'chunk' && ++chunksSent === 2) throw new DOMException('Cannot send waveform packet', 'DataCloneError');
+			this.onmessage?.({ data: { type: message.type === 'start' ? 'ready' : 'ack' } });
+		}
+		terminate(): void { terminated++; }
+	}
+	Object.defineProperty(globalThis, 'Worker', { configurable: true, value: WorkerProbe });
+	context.after(() => {
+		if (previous) Object.defineProperty(globalThis, 'Worker', previous);
+		else Reflect.deleteProperty(globalThis, 'Worker');
+	});
+	const progress: number[] = [];
+	const chunks = [new Float32Array(16_384).fill(-.25), new Float32Array(16_384).fill(.5)];
+	let reads = 0;
+	let closes = 0;
+	const store = { async *readSourceChunks() {
+		reads++;
+		try { for (const pcm of chunks) yield { channels: [pcm], frames: pcm.length }; }
+		finally { closes++; }
+	} };
+	const parameters = { ...source, frameCount: 32_768 };
+	const actual = await generateStoredWaveformPeaks(store, parameters, copy, { onProgress: value => { progress.push(value); } });
+	assert.equal(terminated, 1);
+	assert.equal(reads, 2);
+	assert.equal(closes, 2);
+	assert.deepEqual(progress, [0.5, 1]);
+	assert.deepEqual(actual, await generateStoredWaveformPeaksFallback(store, parameters));
+	assert.equal(chunks[0]?.[0], -.25);
+	assert.equal(chunks[1]?.[0], .5);
+
+	const unavailable = new Error('Stored recording body is unavailable');
+	let failedReads = 0;
+	await assert.rejects(generateStoredWaveformPeaks({ async *readSourceChunks() {
+		failedReads++;
+		yield await Promise.reject(unavailable);
+	} }, parameters, copy), error => error === unavailable);
+	assert.equal(failedReads, 1, 'a storage failure is not retried as a worker failure');
+	assert.equal(terminated, 2);
+});

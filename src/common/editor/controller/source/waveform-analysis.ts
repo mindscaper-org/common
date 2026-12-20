@@ -115,6 +115,33 @@ interface AnalysisWorkerMessage extends Record<string, unknown> {
 	readonly levels?: WaveformPeakLevel[];
 }
 
+class WaveformWorkerUnavailableError extends Error {}
+
+function createPeaksWorker(): Worker {
+	try { return new Worker(new URL('../../peaks-worker.js', import.meta.url), { type: 'module' }); }
+	catch (cause) { throw new WaveformWorkerUnavailableError('The waveform worker could not start.', { cause }); }
+}
+
+async function requestPeaksWorker(worker: Worker, message: Record<string, unknown>, expected: string, copy: WorkerCopy,
+	{ signal, transfer = [] }: { readonly signal?: AbortSignal; readonly transfer?: Transferable[] },
+): Promise<AnalysisWorkerMessage> {
+	try {
+		return await waitForAnalysisWorker(worker, expected, copy, { signal, send: () => { worker.postMessage(message, transfer); } });
+	} catch (cause) {
+		if (signal?.aborted) throw cause;
+		throw new WaveformWorkerUnavailableError('The waveform worker did not complete its request.', { cause });
+	}
+}
+
+async function finishPeaksWorker(worker: Worker, source: Pick<WaveformSource, 'channelCount' | 'frameCount'>,
+	copy: WorkerCopy, signal?: AbortSignal,
+): Promise<WaveformPeaks> {
+	const result = await requestPeaksWorker(worker, { type: 'finish' }, 'result', copy, { signal });
+	const peaks = { version: WAVEFORM_PEAKS_VERSION, channelCount: source.channelCount, levels: result.levels || [] };
+	if (!waveformPeaksHaveRms(peaks, source)) throw new WaveformWorkerUnavailableError('The waveform worker returned incomplete peaks.');
+	return peaks;
+}
+
 export function clipSourceWindowRange(
 	clip: ClipSourceWindow,
 	startFrame: number,
@@ -193,32 +220,32 @@ export async function generateStoredWaveformPeaks(
 		|| source.frameCount * source.channelCount <= MAXIMUM_LOCAL_WAVEFORM_SAMPLES) {
 		return generateStoredWaveformPeaksFallback(store, source, options);
 	}
-	const worker = new Worker(new URL('../../peaks-worker.js', import.meta.url), { type: 'module' });
+	let worker: Worker | undefined;
 	let frames = 0;
 	try {
-		const ready = waitForAnalysisWorker(worker, 'ready', copy, options);
-		worker.postMessage({ type: 'start', channelCount: source.channelCount,
-			frameCount: source.frameCount });
-		await ready;
+		worker = createPeaksWorker();
+		await requestPeaksWorker(worker, { type: 'start', channelCount: source.channelCount,
+			frameCount: source.frameCount }, 'ready', copy, options);
 		for await (const chunk of store.readSourceChunks(source.storageKey || source.id)) {
 			throwIfAborted(options.signal);
 			const channels = chunk.channels.map((channel) => channel.slice());
 			const transfer = channels.map((channel) => channel.buffer);
-			const ack = waitForAnalysisWorker(worker, 'ack', copy, options);
-			worker.postMessage({ type: 'chunk', channels: transfer }, transfer);
-			await ack;
+			await requestPeaksWorker(worker, { type: 'chunk', channels: transfer }, 'ack', copy, { ...options, transfer });
 			frames += chunk.frames;
 			options.onProgress?.(frames / Math.max(1, source.frameCount));
 			throwIfAborted(options.signal);
 		}
 		if (frames !== source.frameCount) throw new Error('The stored audio source frame count does not match its metadata.');
-		const result = waitForAnalysisWorker(worker, 'result', copy, options);
-		worker.postMessage({ type: 'finish' });
-		const message = await result;
-		return { version: WAVEFORM_PEAKS_VERSION, channelCount: source.channelCount, levels: message.levels || [] };
+		return await finishPeaksWorker(worker, source, copy, options.signal);
+	} catch (error) {
+		if (!(error instanceof WaveformWorkerUnavailableError)) throw error;
 	} finally {
-		worker.terminate();
+		worker?.terminate();
 	}
+	const completed = frames / Math.max(1, source.frameCount);
+	return generateStoredWaveformPeaksFallback(store, source, { ...options,
+		onProgress: value => { if (value > completed) options.onProgress?.(value); },
+	});
 }
 
 export async function generateStoredWaveformPeaksFallback(
@@ -293,25 +320,32 @@ export async function generateWaveformPeaks(
 		|| (channels[0]?.length || 0) * channels.length <= MAXIMUM_LOCAL_WAVEFORM_SAMPLES) {
 		return generateWaveformPeaksFallback(channels);
 	}
-	const worker = new Worker(new URL('../../peaks-worker.js', import.meta.url), { type: 'module' });
+	const source = { frameCount: channels[0]?.length || 0, channelCount: channels.length };
+	let worker: Worker | undefined;
 	try {
-		worker.postMessage({ type: 'start', channelCount: channels.length,
-			frameCount: channels[0]?.length || 0 });
-		await waitForAnalysisWorker(worker, 'ready', copy, { signal });
-		const frameCount = channels[0]?.length || 0;
-		for (let offset = 0; offset < frameCount; offset += chunkFrames) {
+		worker = createPeaksWorker();
+		await requestPeaksWorker(worker, { type: 'start', channelCount: source.channelCount,
+			frameCount: source.frameCount }, 'ready', copy, { signal });
+		for (let offset = 0; offset < source.frameCount; offset += chunkFrames) {
 			throwIfAborted(signal);
-			const chunks = channels.map((channel) => channel.slice(offset, Math.min(frameCount, offset + chunkFrames)));
+			const chunks = channels.map((channel) => channel.slice(offset, Math.min(source.frameCount, offset + chunkFrames)));
 			const transfer = chunks.map((chunk) => chunk.buffer);
-			worker.postMessage({ type: 'chunk', channels: transfer }, transfer);
-			await waitForAnalysisWorker(worker, 'ack', copy, { signal });
+			await requestPeaksWorker(worker, { type: 'chunk', channels: transfer }, 'ack', copy, { signal, transfer });
 		}
-		worker.postMessage({ type: 'finish' });
-		const message = await waitForAnalysisWorker(worker, 'result', copy, { signal });
-		return { version: WAVEFORM_PEAKS_VERSION, channelCount: channels.length, levels: message.levels || [] };
+		return await finishPeaksWorker(worker, source, copy, signal);
+	} catch (error) {
+		if (!(error instanceof WaveformWorkerUnavailableError)) throw error;
 	} finally {
-		worker.terminate();
+		worker?.terminate();
 	}
+	const builder = createWaveformPeakBuilder(source);
+	for (let offset = 0; offset < source.frameCount; offset += chunkFrames) {
+		throwIfAborted(signal);
+		builder.append(channels.map(channel => channel.subarray(offset, Math.min(source.frameCount, offset + chunkFrames))));
+		await new Promise<void>(resolve => { globalThis.setTimeout(resolve, 0); });
+	}
+	throwIfAborted(signal);
+	return builder.finish();
 }
 
 export function generateWaveformPeaksFallback(channels: Float32Array[]): WaveformPeaks {
@@ -383,7 +417,7 @@ export function waitForAnalysisWorker(
 	worker: Worker,
 	expectedType: string,
 	copy: WorkerCopy,
-	{ signal = null, timeoutMs = 120_000 }: { readonly signal?: AbortSignal | null; readonly timeoutMs?: number } = {},
+	{ signal = null, timeoutMs = 120_000, send }: { readonly signal?: AbortSignal | null; readonly timeoutMs?: number; readonly send?: () => void } = {},
 ): Promise<AnalysisWorkerMessage> {
 	return new Promise((resolve, reject) => {
 		let settled = false;
@@ -416,8 +450,9 @@ export function waitForAnalysisWorker(
 		};
 		worker.onerror = (event) => rejectOnce(event.error || new Error(event.message || copy.audioAnalysisWorkerFailed));
 		worker.onmessageerror = () => rejectOnce(createLocalizedError(Error, copy, 'audioAnalysisWorkerFailed'));
-		if (signal?.aborted) abort();
-		else signal?.addEventListener('abort', abort, { once: true });
+		if (signal?.aborted) { abort(); return; }
+		signal?.addEventListener('abort', abort, { once: true });
+		try { send?.(); } catch (error) { rejectOnce(error); }
 	});
 }
 

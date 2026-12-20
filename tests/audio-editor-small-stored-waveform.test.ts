@@ -6,25 +6,28 @@ import { generateStoredWaveformPeaks, generateWaveformPeaks } from '../src/commo
 
 const copy = { audioAnalysisWorkerFailed: 'worker failed', audioAnalysisFailed: 'analysis failed' };
 
-function rejectWorkerStartup(context: TestContext): void {
+function rejectWorkerStartup(context: TestContext): () => number {
 	const previous = Object.getOwnPropertyDescriptor(globalThis, 'Worker');
+	let starts = 0;
 	Object.defineProperty(globalThis, 'Worker', { configurable: true, value: class {
-		constructor() { throw new Error('unexpected worker startup'); }
+		constructor() { starts++; throw new Error('worker unavailable'); }
 	} });
 	context.after(() => {
 		if (previous) Object.defineProperty(globalThis, 'Worker', previous);
 		else Reflect.deleteProperty(globalThis, 'Worker');
 	});
+	return () => starts;
 }
 
 test('tiny in-memory sources use the same bounded waveform path', async context => {
-	rejectWorkerStartup(context);
+	const starts = rejectWorkerStartup(context);
 	const peaks = await generateWaveformPeaks([Float32Array.of(-.5, .5)], copy);
 	assert.deepEqual([...peaks.levels[0]!.channels[0]!.rms], [.5]);
+	assert.equal(starts(), 0);
 });
 
 test('tiny stored sources retain exact stereo peaks without starting a worker per source', async context => {
-	rejectWorkerStartup(context);
+	const starts = rejectWorkerStartup(context);
 	const channels = [Float32Array.of(-.5, .5), Float32Array.of(1, -1)];
 	const peaks = await generateStoredWaveformPeaks({ async *readSourceChunks(key) {
 		assert.equal(key, 'retained-pcm');
@@ -41,10 +44,11 @@ test('tiny stored sources retain exact stereo peaks without starting a worker pe
 		assert.deepEqual([...level.channels[1]!.rms], [1]);
 	}
 	assert.deepEqual(channels.map(channel => [...channel]), [[-.5, .5], [1, -1]]);
+	assert.equal(starts(), 0);
 });
 
 test('local stored waveform work is bounded by samples across all channels', async context => {
-	rejectWorkerStartup(context);
+	const starts = rejectWorkerStartup(context);
 	const store = { async *readSourceChunks() {
 		yield { channels: [new Float32Array(8_192).fill(.25), new Float32Array(8_192).fill(-.5)], frames: 8_192 };
 	} };
@@ -52,7 +56,9 @@ test('local stored waveform work is bounded by samples across all channels', asy
 	const peaks = await generateStoredWaveformPeaks(store, source, copy);
 	assert.equal(peaks.levels[0]!.channels[0]!.maximums[0], .25);
 	assert.equal(peaks.levels[0]!.channels[1]!.rms[0], .5);
-	await assert.rejects(generateStoredWaveformPeaks(store, { ...source, channelCount: 3 }, copy), /unexpected worker startup/u);
+	assert.equal(starts(), 0);
+	await assert.rejects(generateStoredWaveformPeaks(store, { ...source, channelCount: 3 }, copy), /Peak channel count changed/u);
+	assert.equal(starts(), 1);
 });
 
 test('small stored waveform preparation still observes cancellation between chunks', async context => {
