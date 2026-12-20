@@ -44,20 +44,24 @@ export function unboundTimelineAudioSource(project: InterchangeAudioBindingProje
 	if (clip?.kind !== 'audio' || readMidiClip(clip)
 		|| project.tracks?.some(track => track.clipIds?.includes(clip.id) && readMidiTrack(track))) return null;
 	const source = project.sources.find(candidate => candidate.id === clip.sourceId);
-	if (!isUnboundInterchangeAudioSource(source)) return null;
+	return isUnboundInterchangeAudioSource(source) && canRelinkInterchangeOriginal(source) ? source : null;
+}
+
+/** Use the same offline source admission for Clip Relink and import recovery guidance. */
+export function canRelinkInterchangeOriginal(source: UnboundInterchangeAudioSource): boolean {
 	const marker = source.opaqueExtensions['soundscaper.interchange'];
 	const indices = 'channelIndices' in marker ? marker.channelIndices : undefined;
 	if (marker.format === 'sesx') {
 		// Older archives gave malformed and omitted maps the same marker.
 		const status = 'channelMapStatus' in marker ? marker.channelMapStatus : undefined;
-		if (status === 'invalid' || (indices === undefined && status !== 'implicit')) return null;
+		if (status === 'invalid' || (indices === undefined && status !== 'implicit')) return false;
 	}
 	const expectsFcpxmlChannelView = marker.format === 'fcpxml' && 'mediaId' in marker && typeof marker.mediaId === 'string'
 		&& marker.mediaId.startsWith(FCPXML_CHANNEL_VIEW_PREFIX);
 	if ((marker.format === 'edl' || marker.format === 'fcpxml') && (indices !== undefined || expectsFcpxmlChannelView)) {
-		return interchangeOriginalChannelSelection(source) ? source : null;
+		return interchangeOriginalChannelSelection(source) !== null;
 	}
-	return isIdentityInterchangeChannelSelection(indices) ? source : null;
+	return isIdentityInterchangeChannelSelection(indices);
 }
 
 /** Use the ordered physical channel view only when its format's reference identity certifies it. */

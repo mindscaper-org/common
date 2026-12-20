@@ -10,7 +10,7 @@ import { buildTimelineInterchangeProject } from '../../../../timeline-interchang
 import { createCurrentAudioEditorProject } from '../../../../project-current.ts';
 import type { NativeProjectServiceRuntime, NativeProjectDocument, NativeProjectFile } from '../../../document/native-project-types.ts';
 import type { SesxServiceHelpers } from '../sesx/sesx-service.ts';
-import { timelineInterchangeMediaName, type TimelineInterchangeClip, type TimelineInterchangeFormat, type TimelineInterchangeMedia } from '../../../../timeline-interchange-types.ts';
+import { timelineInterchangeMediaName, type TimelineInterchangeAudioGeometry, type TimelineInterchangeClip, type TimelineInterchangeFormat, type TimelineInterchangeMedia } from '../../../../timeline-interchange-types.ts';
 import { decodeBomMarkedUtf16 } from '../../../../bom-marked-text.ts';
 import { stageTimelineInterchangeMedia } from './timeline-interchange-media.ts';
 import { readResolvedSessionMedia } from '../resolved-session-media-read.ts';
@@ -79,7 +79,7 @@ export function createTimelineInterchangeService(runtime: NativeProjectServiceRu
 			assertCurrent();
 			const media = new Map<string, Readonly<Record<string, unknown>>>();
 			const channelMismatches = new Map<string, number>();
-			const audioEndsBeforeCuts = new Set<string>();
+			const audioEndsBeforeCuts = new Map<string, TimelineInterchangeAudioGeometry | null>();
 			const firstAudioStarts = new Map<string, Rational>();
 			const retryShortAudio = AUDIO_SOURCE_EXTENT_RETRY_FORMATS.has(document.format);
 			const companionFiles = new Set<File>();
@@ -132,7 +132,10 @@ export function createTimelineInterchangeService(runtime: NativeProjectServiceRu
 						return false;
 					}
 					if (decoded.kind === 'audio-ends-before-cuts') {
-						audioEndsBeforeCuts.add(reference.id);
+						const prior = audioEndsBeforeCuts.get(reference.id);
+						const { geometry } = decoded;
+						if (prior === undefined) audioEndsBeforeCuts.set(reference.id, geometry);
+						else if (prior && (prior.sampleRate !== geometry.sampleRate || prior.channelCount !== geometry.channelCount)) audioEndsBeforeCuts.set(reference.id, null);
 						return false;
 					}
 					media.set(reference.id, decoded.source);

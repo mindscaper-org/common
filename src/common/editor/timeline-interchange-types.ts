@@ -32,6 +32,10 @@ export interface TimelineInterchangeStrip {
 }
 
 export type TimelineInterchangeFormat = 'edl' | 'otio' | 'fcpxml' | 'omf' | 'aaf' | 'adl' | 'ardour' | 'soundcraft' | 'protools' | 'hindenburg' | 'reaper';
+export interface TimelineInterchangeAudioGeometry {
+	readonly sampleRate: number;
+	readonly channelCount: number;
+}
 export interface TimelineInterchangeClip {
 	readonly id: string;
 	readonly name: string;

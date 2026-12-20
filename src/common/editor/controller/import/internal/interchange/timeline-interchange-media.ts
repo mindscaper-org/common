@@ -6,7 +6,7 @@ import { secondsToSampleFrame, type Rational } from '../../../../timeline-time.t
 import { stageDawprojectCompressedSource } from '../dawproject/dawproject-import-compressed.ts';
 import type { NativeProjectServiceRuntime, NativeProjectDocument, NativeProjectAudioSource } from '../../../document/native-project-types.ts';
 import type { SesxServiceHelpers } from '../sesx/sesx-service.ts';
-import type { TimelineInterchangeMedia } from '../../../../timeline-interchange-types.ts';
+import type { TimelineInterchangeAudioGeometry, TimelineInterchangeMedia } from '../../../../timeline-interchange-types.ts';
 import type { TimelineInterchangeFinalizer } from './timeline-interchange-video.ts';
 import type { PreparedStreamedAudioImport } from '../../../../browser-streamed-audio-import.ts';
 import { inspectTimelineInterchangePcm, projectInterchangeAudioChannels } from './timeline-interchange-audio-admission.ts';
@@ -14,7 +14,7 @@ import { inspectTimelineInterchangePcm, projectInterchangeAudioChannels } from '
 type TimelineInterchangeMediaStageResult =
 	| { readonly kind: 'source'; readonly source: Readonly<Record<string, unknown>> }
 	| { readonly kind: 'channel-mismatch'; readonly availableChannelCount: number }
-	| { readonly kind: 'audio-ends-before-cuts' }
+	| { readonly kind: 'audio-ends-before-cuts'; readonly geometry: TimelineInterchangeAudioGeometry }
 	| null;
 
 /** Decode one source at a time and publish only after the entire project is ready. */
@@ -52,11 +52,11 @@ export async function stageTimelineInterchangeMedia(runtime: NativeProjectServic
 		if (selected && !projectChannels) {
 			return { kind: 'channel-mismatch', availableChannelCount: info.channelCount };
 		}
+		const channelCount = selected?.length ?? info.channelCount;
 		if (firstAudioCut && secondsToSampleFrame(firstAudioCut, info.sampleRate) >= info.frameCount) {
-			return { kind: 'audio-ends-before-cuts' };
+			return { kind: 'audio-ends-before-cuts', geometry: { sampleRate: info.sampleRate, channelCount } };
 		}
 		const select = (channels: readonly Float32Array[]) => projectChannels ? projectChannels(channels) : channels;
-		const channelCount = selected?.length ?? info.channelCount;
 		const bytes = info.frameCount * channelCount * Float32Array.BYTES_PER_ELEMENT;
 		if (!Number.isSafeInteger(bytes) || bytes <= 0) throw new RangeError('Interchange audio has an invalid decoded size.');
 		await runtime.preflightStorage(bytes, 'import');

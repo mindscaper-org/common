@@ -7,8 +7,9 @@ import { resolveVideoSourceTimingViews } from './video-source-timing-views.ts';
 import { videoSourceTimingView, sourceTimeToVideoBoundary, videoBoundaryTime, compareSourceTimes, sourceTimeDifference, shiftSourceTime, type ExactSourceTime, type VideoSourceTimingView } from './video-source-timing-view.ts';
 import { rationalFromDouble } from './dawproject-format.ts';
 import { normalizeProjectSampleRate } from './project-sample-rate.ts';
-import { isIdentityInterchangeChannelSelection } from './audio-media-kind.ts';
-import { timelineImportIssue, type TimelineInterchangeDocument, type TimelineInterchangeClip, type TimelineInterchangeMedia } from './timeline-interchange-types.ts';
+import { isUnboundInterchangeAudioSource } from './audio-media-kind.ts';
+import { canRelinkInterchangeOriginal } from './interchange-audio-binding.ts';
+import { timelineImportIssue, type TimelineInterchangeAudioGeometry, type TimelineInterchangeDocument, type TimelineInterchangeClip, type TimelineInterchangeMedia } from './timeline-interchange-types.ts';
 import { admitInterchangePitchPreservation, interchangeClipControls, interchangeTrackControls } from './timeline-interchange-audio-controls.ts';
 import { prepareTimelineInterchangeMidi, type TimelineInterchangeMidiSource } from './timeline-interchange-midi.ts';
 import { createArdourTempoClock } from './ardour-tempo-clock.ts';
@@ -18,6 +19,7 @@ import { recordOtioStereoAssignmentWitnesses } from './otio-original-width-relin
 import { timelineInterchangeTrackTree } from './timeline-interchange-track-tree.ts';
 import { midiScoreChannels } from './midi-track-channels.ts';
 import { withMidiClipData, withMidiTrackData } from './midi-model.ts';
+import { MAX_WEB_AUDIO_CHANNELS } from './terminal-channel-widths.ts';
 import type { VideoSourceCharacteristics } from './video-source-characteristics.ts';
 
 export interface TimelineInterchangeImportOptions {
@@ -31,8 +33,8 @@ export interface TimelineInterchangeImportOptions {
 	readonly midiSourceProblems?: ReadonlyMap<string, string>;
 	/** Channel count discovered on the first incompatible companion for an offline media ID. */
 	readonly channelMismatches?: ReadonlyMap<string, number>;
-	/** Decoded candidates ended before the earliest source offset. */
-	readonly audioEndsBeforeCuts?: ReadonlySet<string>;
+	/** Matching candidates end before the earliest cut. Null means their probed geometries disagree. */
+	readonly audioEndsBeforeCuts?: ReadonlyMap<string, TimelineInterchangeAudioGeometry | null>;
 }
 export interface TimelineInterchangeImportPlan {
 	readonly title: string;
@@ -101,6 +103,12 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 		const authoredExtent = sourceExtent.get(item.id);
 		const midiProblem = midi.problems.get(item.id);
 		const audioEndsBeforeCuts = options.audioEndsBeforeCuts?.has(item.id) === true;
+		const shortAudio = options.audioEndsBeforeCuts?.get(item.id);
+		const declaredChannels = item.channelIndices?.length ?? item.channelCount;
+		const shortGeometry = shortAudio && Number.isSafeInteger(shortAudio.sampleRate) && shortAudio.sampleRate > 0
+			&& Number.isSafeInteger(shortAudio.channelCount) && shortAudio.channelCount >= 1 && shortAudio.channelCount <= MAX_WEB_AUDIO_CHANNELS
+			&& (item.sampleRate === undefined || item.sampleRate === shortAudio.sampleRate)
+			&& (declaredChannels === undefined || declaredChannels === shortAudio.channelCount) ? shortAudio : null;
 		// Without verified audio, the source is an offline placeholder for the authored cuts.
 		const cachedOfflineExtent = !info && ((item.kind === 'audio' && !item.midi)
 			|| (document.format === 'soundcraft' && item.kind === 'video'));
@@ -108,7 +116,7 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 		const expandedOfflineExtent = Boolean(keepAuthoredExtent && item.duration && authoredExtent
 			&& compareRationals(item.duration, authoredExtent) < 0);
 		const extent = (expandedOfflineExtent ? authoredExtent : item.duration ?? authoredExtent) ?? { num: 1, den: 1 };
-		const sourceRate = Number(info?.sampleRate ?? item.sampleRate ?? sampleRate);
+		const sourceRate = Number(info?.sampleRate ?? shortGeometry?.sampleRate ?? item.sampleRate ?? sampleRate);
 		const frameRate = typeof info?.frameRate === 'number' ? rationalFromDouble(info.frameRate)
 			: info?.frameRate as Rational | undefined ?? item.rate ?? document.rate;
 		const observedDuration = typeof info?.durationSeconds === 'number' && info.durationSeconds > 0
@@ -120,7 +128,7 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 				? { mimeType: 'video/mp4', width: item.width ?? 1, height: item.height ?? 1, frameRate,
 					sampleFrameCount: Math.max(1, ticks(observedDuration ?? extent, { num: sourceRate, den: 1 }, 'enclosingEnd')),
 					sourceFrameCount: Math.max(1, ticks(observedDuration ?? extent, frameRate, 'enclosingEnd')) }
-				: { mimeType: 'audio/wav', frameCount: Math.max(1, secondsToSampleFrame(extent, sourceRate, 'enclosingEnd')), channelCount: item.channelIndices?.length ?? item.channelCount ?? 2, sampleFormat: 'float32' }),
+				: { mimeType: 'audio/wav', frameCount: Math.max(1, secondsToSampleFrame(extent, sourceRate, 'enclosingEnd')), channelCount: shortGeometry?.channelCount ?? declaredChannels ?? 2, sampleFormat: 'float32' }),
 			...info, id: sourceId, ...(item.kind === 'video' ? { frameRate } : {}),
 		};
 		const characteristics = source.characteristics as VideoSourceCharacteristics | undefined;
@@ -141,13 +149,13 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 			const unlocatedReason = availableChannelCount !== undefined ? 'The embedded audio lacks the channels required by the edit.'
 				: item.blob ? 'The embedded audio could not be imported.' : 'The session supplies no filename or path for this media.';
 			// Relink can convert a provisional clock only when these original source boundaries survived quantization.
-			const sourceClockIsPlaceholder = item.nativeSampleRateUndeclared === true && Boolean(item.path)
+			const sourceClockIsPlaceholder = !shortGeometry && item.nativeSampleRateUndeclared === true && Boolean(item.path)
 				&& !roundedOtioSourceBoundaries.has(item.id);
 			const marker = { format: document.format, mediaId: item.id, path: item.path,
 				...(sourceClockIsPlaceholder ? { sourceClockIsPlaceholder: true } : {}),
 				...(item.channelIndices ? { channelIndices: item.channelIndices } : {}), ...locatorState, offline: true };
 			source.opaqueExtensions = { 'soundscaper.interchange': marker };
-			if (item.nativeChannelCountUndeclared === true && item.path && !item.midi && source.channelCount === 2) otioStereoPlaceholders.set(sourceId, marker);
+			if (!shortGeometry && item.nativeChannelCountUndeclared === true && item.path && !item.midi && source.channelCount === 2) otioStereoPlaceholders.set(sourceId, marker);
 			addDeliveryReportItem(draft, { code: `${document.format}.media-missing`, disposition: 'missing',
 				severity: item.missingSourceRecord || item.noAuthoredLocator || availableChannelCount !== undefined || midiProblem || audioEndsBeforeCuts ? 'warning' : 'error',
 				scope: { kind: 'source', id: sourceId },
@@ -183,7 +191,8 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 			const shortened = clip?.shortened === true;
 			const remaining = decoded && media.kind === 'audio' && !media.midi && !authored.midi && (!clip || shortened)
 				? offlineRemainder() : null;
-			const recovery = remaining && !track.midi && isIdentityInterchangeChannelSelection(media.channelIndices)
+			const offline = remaining ? offlineRemainderByMediaId.get(media.id) : undefined;
+			const recovery = !track.midi && isUnboundInterchangeAudioSource(offline) && canRelinkInterchangeOriginal(offline)
 				? 'Use Relink in the clip menu to select a complete copy of the recording.'
 				: 'Reopen the session with a complete copy of the recording to recover playback.';
 			if (!clip) {
