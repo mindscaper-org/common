@@ -91,7 +91,7 @@ async function renderComparison(context: TestContext, inputs: readonly { project
 			renderer.loadProject(projectForRuntimeConsumers(input.project), buffers);
 			const result = await renderer.renderMix({ startFrame: 0, endFrame: 224 });
 			assert.ok(result instanceof AudioBuffer);
-			rendered.push([result.getChannelData(0), result.getChannelData(1)]);
+			rendered.push([new Float32Array(result.getChannelData(0)), new Float32Array(result.getChannelData(1))]);
 		}
 		return rendered;
 	} finally { await renderer.dispose(); }
