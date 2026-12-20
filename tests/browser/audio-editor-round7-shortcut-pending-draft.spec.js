@@ -54,40 +54,31 @@ test('a failed pending shortcut save retains the newer binding for an ordinary r
 });
 
 async function holdAndObserveSettings(page) {
-	await page.evaluate(databaseName => new Promise((resolve, reject) => {
-		const request = indexedDB.open(databaseName);
-		request.onerror = () => reject(request.error);
-		request.onsuccess = () => {
-			const database = request.result;
-			const transaction = database.transaction('settings', 'readwrite');
-			const settings = transaction.objectStore('settings');
+	await page.evaluate(databaseName => {
+		const prototype = IDBObjectStore.prototype;
+		const put = prototype.put;
+		const restore = () => { prototype.put = put; };
+		window.__round7ReleaseShortcutStorage = restore;
+		prototype.put = function (value, key) {
+			const result = put.call(this, value, key);
+			if (this.transaction.db.name !== databaseName || this.name !== 'settings' || value?.key !== 'audio-editor-preferences-v1') return result;
+			restore();
+			const writer = this.transaction;
 			let released = false;
-			let finish;
-			const completed = new Promise(done => { finish = done; });
-			window.__round7ReleaseShortcutStorage = () => { released = true; return completed; };
-			const deadline = performance.now() + 10_000;
-			const complete = () => { database.close(); finish(); };
-			transaction.oncomplete = complete;
-			transaction.onabort = complete;
 			const keepAlive = () => {
-				if (released || performance.now() >= deadline) return;
-				const read = settings.get('audio-editor-preferences-v1');
-				read.onsuccess = keepAlive;
+				if (!released) this.get('audio-editor-preferences-v1').onsuccess = keepAlive;
 			};
+			// Keep the writer itself alive until the test has entered a newer draft.
 			keepAlive();
-			const put = IDBObjectStore.prototype.put;
-			Object.defineProperty(IDBObjectStore.prototype, 'put', { configurable: true, value(value, key) {
-				const result = put.call(this, value, key);
-				if (this.name === 'settings' && value?.key === 'audio-editor-preferences-v1') {
-					Object.defineProperty(IDBObjectStore.prototype, 'put', { configurable: true, value: put });
-					const writer = this.transaction;
-					window.__round7RefuseShortcutSave = () => { writer.abort(); delete window.__round7RefuseShortcutSave; };
-				}
-				return result;
-			} });
-			resolve();
+			window.__round7ReleaseShortcutStorage = () => { released = true; };
+			window.__round7RefuseShortcutSave = () => {
+				released = true;
+				writer.abort();
+				delete window.__round7RefuseShortcutSave;
+			};
+			return result;
 		};
-	}), SOUNDSCAPER_DATABASE_NAME);
+	}, SOUNDSCAPER_DATABASE_NAME);
 }
 
 async function savedBinding(page) {
