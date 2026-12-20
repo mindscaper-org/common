@@ -95,11 +95,16 @@ export function createAafExport(request: AafExportRequest): AafExportResult {
 		}).sort((a, b) => Number(a.timelineStartFrame) - Number(b.timelineStartFrame));
 		if (readMidiTrack(track) || members.some(clip => readMidiClip(clip) || clip.midi)) report('midi-authoring-converted', 'MIDI notes, messages and instruments are delivered as fallback audio.', 'converted', scope);
 		const allocate = createSerialLaneAllocator(), lanes: { components: AafWriteObject[]; end: number }[] = [];
+		const audioMembers = members.filter(clip => clip.kind === 'audio');
+		let previousAudioEnd = 0, audioIndex = 0;
 		for (const clip of members) {
 			const clipScope = { kind: 'clip', id: String(clip.id) };
 			if (clip.kind !== 'audio') { report('clip-kind-omitted', 'A non-audio clip is omitted from this AAF audio profile.', 'omitted', clipScope); continue; }
 			const start = integer(clip.timelineStartFrame, 'clip start'), duration = integer(clip.durationFrames, 'clip duration', 1), sourceStart = integer(clip.sourceStartFrame ?? 0, 'source offset');
-			integer(start + duration, 'clip end');
+			const end = integer(start + duration, 'clip end');
+			const next = audioMembers[++audioIndex];
+			const isolated = previousAudioEnd <= start && (!next || Number(next.timelineStartFrame) >= end);
+			previousAudioEnd = Math.max(previousAudioEnd, end);
 			const media = sourceMob(String(clip.sourceId)); if (!media) continue;
 			const laneId = allocate(start, start + duration), lane = lanes[laneId] ?? { components: [], end: 0 }; lanes[laneId] = lane;
 			if (start > lane.end) lane.components.push(writer.component(0x09, start - lane.end));
@@ -109,9 +114,11 @@ export function createAafExport(request: AafExportRequest): AafExportResult {
 				indirect[0] = 0x4c; indirect.set(aafUnhex('0002100100000000060e2b3401040101'), 1); indirect.set(text, 17);
 				name.text(0x5001, 'Soundscaper.ClipName'); name.raw(0x5003, indirect); segment.refs(0x0204, [name]);
 			}
+			if (writeSourceClipFades(segment, clip, duration, isolated)) report('clip-fades-omitted',
+				'Clip fades with an unsupported shape or overlap stay in the native project.', 'omitted', clipScope);
 			lane.components.push(segment); lane.end = start + duration; extent = Math.max(extent, lane.end);
 			if (interchangeClipTimeEffect(clip)) report('time-effect-omitted', 'Time effects are omitted; the cut references forward source audio at unity speed.', 'omitted', clipScope);
-			if (clip.mute || clip.gain !== undefined && clip.gain !== 1 || clip.fadeInFrames || clip.fadeOutFrames || clip.pitchCents || clip.inverted || records(clip.effects).length || records(clip.envelope).length) report('clip-processing-omitted', 'Clip mute, gain, fades, pitch, polarity, envelopes and effects are omitted from this cut-only profile.', 'omitted', clipScope);
+			if (clip.mute || clip.gain !== undefined && clip.gain !== 1 || clip.pitchCents || clip.inverted || records(clip.effects).length || records(clip.envelope).length) report('clip-processing-omitted', 'Clip mute, gain, pitch, polarity, envelopes and effects are omitted from this profile.', 'omitted', clipScope);
 		}
 		lanes.forEach((lane, i) => {
 			const sequence = writer.component(0x0f, lane.end); sequence.refs(0x1001, lane.components);
@@ -132,6 +139,25 @@ export function createAafExport(request: AafExportRequest): AafExportResult {
 	report('timeline-preserved', silentEnds.size ? 'Track names and silent intervals are represented in AAF.'
 		: 'Audio cuts, source offsets, gaps and track names are represented in AAF.', 'preserved', {}, { tracks: audioTracks, sources: sourceMobs.size });
 	return { bytes: writer.finish(), fileName: `${portableFileStem(title, 'timeline')}.aaf`, mimeType: 'application/octet-stream', report: sealDeliveryReport(draft) };
+}
+
+function writeSourceClipFades(segment: AafWriteObject, clip: Data, duration: number, isolated: boolean): boolean {
+	const incoming = Number(clip.fadeInFrames ?? 0), outgoing = Number(clip.fadeOutFrames ?? 0);
+	if (!isolated || incoming + outgoing > duration) return Boolean(incoming || outgoing);
+	let omitted = false;
+	for (const [frames, shape, lengthPid, typePid] of [
+		[incoming, clip.fadeInShape, 0x1202, 0x1203],
+		[outgoing, clip.fadeOutShape, 0x1204, 0x1205],
+	] as const) {
+		if (!frames) continue;
+		if (shape !== undefined || !Number.isSafeInteger(frames) || frames < 0 || frames > duration) {
+			omitted = true;
+			continue;
+		}
+		segment.int(lengthPid, frames);
+		segment.int(typePid, 1, 1); // FadeLinearAmp is an enumerated UInt8.
+	}
+	return omitted;
 }
 
 function records(value: unknown): Data[] { return Array.isArray(value) ? value.filter((item): item is Data => item !== null && typeof item === 'object' && !Array.isArray(item)) : []; }
