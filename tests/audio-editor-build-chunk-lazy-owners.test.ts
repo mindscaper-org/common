@@ -127,6 +127,8 @@ test('the scape split keeps its lazy-only modules behind the archive owner', () 
 	// either module, and it is placed by dynamic reachability.
 	for (const path of [
 		'src/common/editor/scape-import-capacity.ts',
+		'src/common/editor/scape-offline-audio-asset.ts',
+		'src/common/editor/sesx-overlap-conversion.ts',
 		'src/common/editor/scape-project-admission.ts',
 	]) {
 		assert.ok(EDITOR_OPTIONAL_ARCHIVE_CHUNK_TEST.test(path), `${path} must be an archive implementation`);

@@ -25,6 +25,8 @@ import {
 } from './project-schema-identity.ts';
 import { serializeScapeProjectDocument } from './scape-project-document.ts';
 import { planExternalScapeAsset } from './scape-external-media-plan.ts';
+import { scapeOfflineAudioAsset } from './scape-offline-audio-asset.ts';
+import { isUnboundInterchangeAudioSource, type UnboundInterchangeAudioSource } from './audio-media-kind.ts';
 import { withoutExternalMedia, externalMediaForSource } from './desktop-external-media.ts';
 import {
 	normalizeVideoTimingAssetReference,
@@ -118,12 +120,12 @@ export async function prepareScapeExport(
 	if (!Array.isArray(sourceInputs)) throw new TypeError('Project sources must be an array.');
 	const sourceCount = sourceInputs.length;
 	const sources: ScapeExportSource[] = [];
+	const offlineAudio = new Map<string, UnboundInterchangeAudioSource>();
 	const additionalSourceKinds = normalizeAdditionalSourceKinds(options.additionalSourceKinds ?? []);
 	for (let index = 0; index < sourceCount; index += 1) {
-		sources.push(snapshotScapeExportSource(
-			sourceInputs[index], index, additionalSourceKinds,
-		));
-		if (!options.externalMedia) sources[index] = withoutExternalMedia(sources[index]! as Readonly<Record<string, unknown>>);
+		const source = snapshotScapeExportSource(sourceInputs[index], index, additionalSourceKinds);
+		if (isUnboundInterchangeAudioSource(source)) offlineAudio.set(source.id, source);
+		sources.push(options.externalMedia ? source : withoutExternalMedia(source as Readonly<Record<string, unknown>>));
 	}
 	const additionalAssets = normalizeAdditionalAssets(options.additionalAssets ?? []);
 	const canonicalSourceCount = sources.filter(
@@ -143,10 +145,11 @@ export async function prepareScapeExport(
 	}
 	project.sources = Object.freeze(sources);
 	let maximumBlobBytes = resolveScapeBlobMaximumBytes(options.maximumBlobBytes);
-	const audioChunkBudget = createScapeAudioExportChunkBudget(
-		sources.filter((source) => source.kind === 'audio' && !(options.externalMedia && externalMediaForSource(source))),
-	);
 	const signal = options.signal;
+	const audioChunkBudget = createScapeAudioExportChunkBudget(
+		sources.filter((source) => source.kind === 'audio' && !offlineAudio.has(source.id!)
+			&& !(options.externalMedia && externalMediaForSource(source))),
+	);
 	throwIfScapeAborted(signal);
 	const fallbackSnapshot = snapshotScapeProjectFallbackIntegrity(project, {
 		currentProjectSchemaFamily: projectIdentity.schemaFamily,
@@ -179,7 +182,9 @@ export async function prepareScapeExport(
 		sourceIds.add(sourceId);
 		const kind = source.kind === 'video' ? 'video' : 'audio';
 		const externalAsset = options.externalMedia ? planExternalScapeAsset(source as Readonly<Record<string, unknown>>) : null;
-		const entry = externalAsset?.entry ?? (kind === 'video'
+		const offlineSource = offlineAudio.get(sourceId);
+		const offlineAsset = offlineSource ? scapeOfflineAudioAsset(offlineSource) : null;
+		const entry = externalAsset?.entry ?? offlineAsset?.entry ?? (kind === 'video'
 			? `media/${safeScapeEntryId(sourceId)}/original`
 			: `audio/${safeScapeEntryId(sourceId)}.f32c`);
 		if (entryNames.has(entry)) throw new Error(`Duplicate Scape archive entry: ${entry}.`);
@@ -188,6 +193,7 @@ export async function prepareScapeExport(
 		let size: number;
 		let expectedSha256: string | undefined;
 		if (externalAsset) size = externalAsset.size;
+		else if (offlineAsset) size = offlineAsset.size;
 		else if (kind === 'video') {
 			if (typeof store?.getMediaAssetMetadata !== 'function') {
 				throw new TypeError('A project store with media metadata is required for video export.');
@@ -214,6 +220,7 @@ export async function prepareScapeExport(
 			mimeType: String(source.mimeType || ''),
 			size,
 			expectedSha256,
+			...offlineAsset,
 		}));
 		if (kind === 'video' && isRecord(source.timingAsset)) {
 			const reference = normalizeVideoTimingAssetReference(source.timingAsset);

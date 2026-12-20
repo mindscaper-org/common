@@ -599,6 +599,14 @@ satisfy a lenient oracle. See
 
 ## Archive, consolidate, and trim
 
+Scape Save As preserves intentionally offline interchange audio as an editable
+source reference. The versioned `offline-audio-reference-v1` asset binds the
+source ID and geometry to its project document without writing PCM. Reopening
+keeps the affected clips offline and retains the verified PCM of available
+sources. An unavailable or damaged recording that was expected to contain
+audio still requires the existing media recovery workflow. Older Scape readers
+require an update to open a project with an offline audio reference.
+
 An archive checksum manifest comes from reading the finished archive, not from
 copying the writer's own digest list. Verification checks every member, names
 failures, distinguishes size from digest mismatches, and reports missing and

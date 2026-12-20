@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { SCAPE_MIME_TYPE } from '../../../../scape-project-format.ts';
+import { isUnboundInterchangeAudioSource } from '../../../../audio-media-kind.ts';
 import type { ProjectFileExtension } from '../../../../../project-file-extensions.ts';
 import { createLocalizedError } from '../../../../../i18n/presentation-message.ts';
 import type { ScapeArchiveByteSource } from '../../../../../scape/archive-byte-source.ts';
@@ -85,7 +86,10 @@ export async function beginNativeScapeExport(
 				await runtime.recoverOfflineTimelineSources(signal, new Set(project.clips.map(clip => clip.sourceId)));
 				request.assertCurrent();
 			}
-			if (runtime.hasMissingTimelineSources(project)) throw createLocalizedError(Error, runtime.copy, 'missingSourcesPreventSave');
+			const excludedSourceIds = new Set(project.sources.filter(isUnboundInterchangeAudioSource).map(source => source.id));
+			if (runtime.hasMissingTimelineSources(project, { excludedSourceIds })) {
+				throw createLocalizedError(Error, runtime.copy, 'missingSourcesPreventSave');
+			}
 		} catch (error) {
 			try {
 				if (runtime.fileService.isDesktop && options.saveTarget) await runtime.fileService.releaseSaveTarget?.(options.saveTarget);

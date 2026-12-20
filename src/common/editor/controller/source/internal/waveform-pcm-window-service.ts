@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isUnboundInterchangeAudioSource } from '../../../audio-media-kind.ts';
 import { raceAbortableRead } from '../../../../foundation/abort-race.ts';
 import { disposeProductAudioChunkProvider, resolveProductAudioChunkProvider } from './product-audio-source-provider.ts';
 import { isMidiClip } from '../../../midi-model.ts';
@@ -93,7 +94,7 @@ export function createWaveformPcmWindowRequester<
 		if (!projectAtStart) return null;
 		const clip = findClip(projectAtStart, clipId);
 		const source = clip ? findSource(projectAtStart, clip.sourceId) : null;
-		if (!clip || !source || source.kind === 'video' || source.kind === 'image') return null;
+		if (!clip || !source || source.kind === 'video' || source.kind === 'image' || isUnboundInterchangeAudioSource(source)) return null;
 		// A zoomed-out waveform would synthesize the entire score just to paint it.
 		// Editable MIDI uses its note carrier; explicit audio processing/export still reads PCM.
 		if (isMidiClip(clip)) return null;

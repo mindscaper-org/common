@@ -15,6 +15,7 @@ import {
 	WAVPACK_PCM_MAXIMUM_RAW_BYTES,
 } from './wavpack/pcm.js';
 
+export const SCAPE_PCM_AUDIO_ENCODING = 'audio-f32le-chunks-v1';
 export const SCAPE_MAXIMUM_PENDING_AUDIO_BYTES = 4 + WAVPACK_PCM_MAXIMUM_RAW_BYTES;
 export { SCAPE_MAXIMUM_AUDIO_CHUNKS };
 

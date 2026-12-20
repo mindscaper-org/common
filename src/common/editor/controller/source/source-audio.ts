@@ -1,3 +1,4 @@
+import { isUnboundInterchangeAudioSource } from '../../audio-media-kind.ts';
 import { createLocalizedError } from '../../../i18n/presentation-message.ts'; import { createPlanarPcmChunkCoalescer } from '../../pcm-chunks.js';
 import { AUDIO_EDITOR_SAMPLE_RATE } from '../../project.js';
 import { createStreamingWindowedSincResampler } from '../../resample.js';
@@ -152,7 +153,7 @@ export async function readStoredAudioBuffer<Buffer = AudioBufferLike>(
 	source: Pick<StoredAudioSource, 'id' | 'storageKey'>,
 	context: AudioBufferContext<Buffer> | null | undefined,
 ): Promise<Buffer | null> {
-	if (!context?.createBuffer) return null;
+	if (!context?.createBuffer || isUnboundInterchangeAudioSource(source)) return null;
 	return store.loadSourceAudioBuffer(source.storageKey || source.id, context);
 }
 
@@ -185,7 +186,7 @@ export function isStreamableStoredSource(
 	metadata: StoredSourceMetadata | null | undefined,
 ): source is StoredAudioSource {
 	if (!metadata || typeof metadata !== 'object') return false;
-	if (!isStoredAudioSource(source) || typeof metadata.id !== 'string') return false;
+	if (!isStoredAudioSource(source) || isUnboundInterchangeAudioSource(source) || typeof metadata.id !== 'string') return false;
 	const chunkFrames = Object.hasOwn(metadata, 'chunkFrames') ? metadata.chunkFrames : source.chunkFrames;
 	if (!Number.isSafeInteger(chunkFrames) || Number(chunkFrames) <= 0 || Number(chunkFrames) > SOURCE_CHUNK_FRAMES) return false;
 	if ((metadata.frameCount ?? metadata.frameLength) !== source.frameCount || metadata.channelCount !== source.channelCount) return false;

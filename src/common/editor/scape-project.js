@@ -11,7 +11,7 @@ import { readScapeArchiveEnvelope } from './scape-archive-envelope.ts';
 import { SCAPE_FORMAT, SCAPE_FORMAT_VERSION, SCAPE_MANIFEST_ENTRY, SCAPE_PROJECT_ENTRY } from '../scape/archive-envelope.ts';
 import { ScapeAudioChunkBudget } from './scape-expanded-byte-budget.ts';
 import { createDigest as createScapeDigest, bytesStream as scapeBytesStream, hex as scapeHex } from '../media/bytes.ts';
-import { extractScapeAudio, scapeAudioSourceStream } from './scape-archive-media.ts';
+import { extractScapeAudio, scapeAudioSourceStream, SCAPE_PCM_AUDIO_ENCODING } from './scape-archive-media.ts';
 import { scapeHashingStream, verifyScapeAssetBytes, verifyScapeExtractedAsset } from '../scape/asset-bytes.ts';
 import { extractScapeVideo } from './scape-archive-video.ts'; import { confirmScapeProxyImportSizes } from './scape-proxy-import-size-warning.ts';
 import { createScapeExportDestination, openScapeExportWritable } from './scape-export-destination.ts';
@@ -23,7 +23,10 @@ import {
 } from './scape-export-plan.ts';
 import { assertScapeImportStore, beginScapeImportTransaction, ScapeImportTransaction } from './scape-import-transaction.ts';
 import { preflightScapeImportCapacity } from './scape-import-capacity.ts';
-import { indexScapeProjectAssets, indexScapeProjectTimingAssets, indexScapeTimingReferences } from './scape-project-assets.ts';
+import {
+	verifyScapeProjectAssets, indexScapeProjectTimingAssets, indexScapeTimingReferences,
+	scapeProjectForUnchangedReopen, markVerifiedScapePcmSourceAvailable,
+} from './scape-project-assets.ts';
 import {
 	admitPublishedScapeProject, loadScapeProjectDocument,
 	resolveScapeCurrentProjectSchemaFamily,
@@ -49,9 +52,10 @@ import {
 	joinScapeTimingChunks,
 } from './scape-project-timing-assets.ts';
 import { importExternalScapeAsset } from './scape-external-media.ts';
+import { SCAPE_OFFLINE_AUDIO_ENCODING } from './scape-offline-audio-asset.ts';
 const PROJECT_ENTRY = SCAPE_PROJECT_ENTRY;
 const MANIFEST_ENTRY = SCAPE_MANIFEST_ENTRY;
-const AUDIO_ENCODING = 'audio-f32le-chunks-v1'; const TEXT_ENCODER = new TextEncoder();
+const AUDIO_ENCODING = SCAPE_PCM_AUDIO_ENCODING; const TEXT_ENCODER = new TextEncoder();
 
 export async function exportScapeProject(project, store, options = {}) {
 	if (!project || typeof project !== 'object') throw new TypeError('A project is required.');
@@ -199,7 +203,7 @@ async function importScapeProjectAttempt(input, store, options, remapAllSources)
 			let project = structuredClone(loaded.project);
 			const archiveProject = structuredClone(project);
 			const extensionValidation = assetExtension?.validateImportAssets(project, manifest) ?? null; await confirmScapeProxyImportSizes(manifest, options);
-			const assetBySourceId = indexScapeProjectAssets(project, manifest, {
+			const assetBySourceId = await verifyScapeProjectAssets(project, manifest, entryByName, expandedByteBudget, signal, {
 				currentProjectSchemaFamily: resolveScapeCurrentProjectSchemaFamily(options),
 				currentProjectSchemaVersion: resolveScapeCurrentProjectSchemaVersion(options),
 				additionalSourceKinds: assetExtension?.sourceKinds,
@@ -211,8 +215,9 @@ async function importScapeProjectAttempt(input, store, options, remapAllSources)
 			const existingProject = options.stageForRead ? null : await awaitScapeOperation(store.loadProject(project.id), signal);
 			const collision = options.collision || 'copy';
 			if (collision === 'reuse') {
-				const reused = reuseUnchangedScapeProject(project, existingProject);
-				await verifyScapeReopenAssets(entryByName, manifest.assets, project.sources, expandedByteBudget, signal, store);
+				const reused = reuseUnchangedScapeProject(scapeProjectForUnchangedReopen(project, assetBySourceId), existingProject);
+				const remainingAssets = manifest.assets.filter(({ encoding }) => encoding !== SCAPE_OFFLINE_AUDIO_ENCODING);
+				await verifyScapeReopenAssets(entryByName, remainingAssets, project.sources, expandedByteBudget, signal, store);
 				return { project: reused, manifest, readOnly: false, collision };
 			}
 			if (existingProject && collision === 'cancel') throw new Error('A project with this ID already exists.');
@@ -335,7 +340,7 @@ async function importScapeProjectAttempt(input, store, options, remapAllSources)
 			for (const [originalSourceId, finalSourceId] of sourceIdMap) {
 				throwIfScapeAborted(signal);
 				const asset = assetBySourceId.get(originalSourceId);
-				if (!asset) continue;
+				if (!asset || asset.encoding === SCAPE_OFFLINE_AUDIO_ENCODING) continue;
 				const source = project.sources.find((candidate) => candidate.id === finalSourceId);
 				const entry = entryByName.get(asset.entry);
 				if (!entry) throw new Error(`The Scape archive is missing ${asset.entry}.`);
@@ -441,6 +446,7 @@ async function importScapeProjectAttempt(input, store, options, remapAllSources)
 						}
 						transaction.trackProvisionalSource(sourcePublication);
 						throwIfScapeAborted(signal);
+						markVerifiedScapePcmSourceAvailable(source);
 					} catch (error) {
 						try {
 							await sourceWriter.abort();
@@ -492,18 +498,20 @@ export async function inspectScapeProject(input, store = null, options = {}, ret
 	const signal = options.signal;
 	const assetExtension = resolveScapeProjectAssetExtension(options.projectAssetExtension);
 	return withScapeProjectInput(input, signal, async (entries) => {
-		const { manifest, projectDocument, projectText } = await readScapeArchiveEnvelope(entries,
+		const { manifest, projectDocument, projectText, entryByName, expandedByteBudget } = await readScapeArchiveEnvelope(entries,
 			options.archiveLimits || {}, signal, assetExtension?.assetKinds, isDesktopScapeArchiveByteSource(input), { confirmFileSizeWarning: options.confirmFileSizeWarning, assertCurrent: options.assertCurrent });
 		verifyScapeAssetBytes(TEXT_ENCODER.encode(projectText), manifest.project, 'project document');
 		throwIfScapeAborted(signal);
 		const loaded = loadScapeProjectDocument(projectDocument, manifest.project, options);
+		let comparisonProject = loaded.project;
 		if (!loaded.readOnly) {
 			assetExtension?.validateImportAssets(loaded.project, manifest);
-			indexScapeProjectAssets(loaded.project, manifest, {
+			const assets = await verifyScapeProjectAssets(loaded.project, manifest, entryByName, expandedByteBudget, signal, {
 				currentProjectSchemaFamily: resolveScapeCurrentProjectSchemaFamily(options),
 				currentProjectSchemaVersion: resolveScapeCurrentProjectSchemaVersion(options),
 				additionalSourceKinds: assetExtension?.sourceKinds,
 			});
+			if (options.canonicalProjectDigest === 'reopen') comparisonProject = scapeProjectForUnchangedReopen(loaded.project, assets);
 		}
 		const featureRequirementsCompatibility = !loaded.readOnly && options.projectFeatureCompatibility
 			? options.projectFeatureCompatibility.evaluate(loaded.project)
@@ -531,7 +539,7 @@ export async function inspectScapeProject(input, store = null, options = {}, ret
 			manifest,
 			featureRequirementsCompatibility,
 			...inspectScapeCanonicalEvidence(
-				options.canonicalProjectDigest && !loaded.readOnly ? loaded.project : null,
+				options.canonicalProjectDigest && !loaded.readOnly ? comparisonProject : null,
 				options.canonicalProjectDigest && existing ? existing : null, options.canonicalProjectDigest !== 'reopen'),
 		});
 	}, {

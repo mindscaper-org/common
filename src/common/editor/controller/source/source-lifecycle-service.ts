@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { isOfflineInterchangeAudioSource } from '../../audio-media-kind.ts';
+import { isOfflineInterchangeAudioSource, isUnboundInterchangeAudioSource } from '../../audio-media-kind.ts';
 import { raceAbortableRead } from '../../../foundation/abort-race.ts';
 import { isGeneratedMidiSource } from '../../storage/midi-source.ts';
 import { LinkedOriginalRegistryUnavailableError } from '../../storage/linked-original-registry-unavailable.ts';
@@ -117,6 +117,16 @@ export function createSourceLifecycleService<
 		state.missingSourceIds.delete(source.id); engine.setChunkSources?.(sourceChunkProviders); return true;
 	}
 
+	function keepSourceOffline(source: SourceLifecycleSource, required: boolean): boolean {
+		if (!isUnboundInterchangeAudioSource(source)) return false;
+		if (required) assertRequiredSourceMetadata(source, null);
+		forgetChunkProvider(source.id);
+		sourceBuffers.delete(source.id);
+		sourcePeaks.delete(source.id);
+		state.missingSourceIds.add(source.id);
+		return true;
+	}
+
 	const requestWaveformPcmWindow = createWaveformPcmWindowRequester(runtime, registerStoredChunkProvider);
 	function clearWaveformPcmWindows() {
 		for (const request of clipWaveformPeakRequests.values()) request.abort();
@@ -176,6 +186,7 @@ export function createSourceLifecycleService<
 				// service. Treating them as PCM made a valid visual-only project look
 				// like it had missing local audio and incorrectly fenced video export.
 				if (source.kind === 'still' || source.kind === 'generator' || source.kind === 'image') continue;
+				if (keepSourceOffline(source, required)) continue;
 				if (runtime.resolveProductAudioSource && await activateProductAudioSource(project, source, options.signal)) continue;
 				const metadata = await raceAbortableRead(
 					() => store.getSourceMetadata(source.storageKey || source.id),
@@ -302,6 +313,7 @@ export function createSourceLifecycleService<
 		let context: unknown = null;
 		try {
 			for (const source of project.sources.filter((candidate) => requiredSourceIds.has(candidate.id))) {
+				if (isUnboundInterchangeAudioSource(source)) assertRequiredSourceMetadata(source, null);
 				const productProvider = runtime.resolveProductAudioSource ? await resolveProductAudioChunkProvider(runtime, project, source, options.signal) : null;
 				if (productProvider) { prepared.set(source.id, Object.freeze({ kind: 'provider', value: productProvider })); continue; }
 				const metadata = await raceAbortableRead(
@@ -385,6 +397,7 @@ export function createSourceLifecycleService<
 			candidate.kind !== 'video' && usedSourceIds.has(candidate.id)
 		))) {
 			const required = requiredSourceIds.has(source.id);
+			if (keepSourceOffline(source, required)) continue;
 			if (runtime.resolveProductAudioSource && await activateProductAudioSource(snapshot, source, options.signal)) continue;
 			if (required) {
 				const metadata = await raceAbortableRead(

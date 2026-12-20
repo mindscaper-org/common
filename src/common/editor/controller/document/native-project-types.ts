@@ -407,7 +407,7 @@ export interface NativeProjectServiceRuntime {
 	readonly flushProject: (options?: ProjectFlushOptions) => PromiseLike<unknown> | unknown;
 	readonly hasMissingTimelineSources: (
 		project: NativeProjectDocument,
-		options?: Readonly<{ audioOnly?: boolean }>,
+		options?: Readonly<{ audioOnly?: boolean; excludedSourceIds?: ReadonlySet<string> }>,
 	) => boolean;
 	readonly recoverOfflineTimelineSources?: (signal: AbortSignal, sourceIds: ReadonlySet<string>) => Promise<void>;
 	readonly estimateStorageForPreflight: (

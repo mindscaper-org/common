@@ -6,7 +6,7 @@ import { join } from 'node:path';
 
 import { expect, test, toneA } from './audio-editor-test-fixtures.js';
 import {
-	bootEditor, chooseFileAction, importFiles, openExportDialog, trackNameText,
+	bootEditor, chooseFileAction, collectClientErrors, disableNativeSavePicker, downloadBytes, importFiles, openExportDialog, trackNameText,
 } from './audio-editor-test-helpers.js';
 import { installLinkedAudioBridge } from './helpers/linked-audio-relink-fixture.js';
 import { persistedProject } from './helpers/complex-editing-workflows.js';
@@ -170,6 +170,53 @@ test('browser File Open activates an Audition session with explicitly selected c
 		return { timeline: clip?.timelineStartFrame, trim: clip?.sourceStartFrame,
 			sources: project?.sources.map(source => [source.name, source.frameCount, source.sampleRate]) };
 	}).toEqual({ timeline: 480, trim: 240, sources: [['Voice.wav', 2400, 48_000]] });
+});
+
+test('a short Audition cut keeps its offline tail through a portable Scape copy', async ({ page, createBrowserContext }) => {
+	await disableNativeSavePicker(page);
+	const errors = collectClientErrors(page);
+	const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
+	const previousId = await editor.getAttribute('data-project-id');
+	const dialog = await beginBrowserAuditionOpen(page, editor, legacySessionUpload);
+	const choosing = page.waitForEvent('filechooser');
+	await dialog.getByRole('button', { name: 'Choose audio files', exact: true }).click();
+	await (await choosing).setFiles({ name: 'Voice.wav', mimeType: 'audio/wav', buffer: voiceWave(960) });
+	await expect(dialog).toContainText('Voice.wav');
+	await dialog.getByRole('button', { name: 'Open with missing audio', exact: true }).click();
+	await expect(editor).not.toHaveAttribute('data-project-id', previousId);
+	await expect(editor).toHaveAttribute('data-clip-count', '2');
+	const projectId = await editor.getAttribute('data-project-id');
+	await expect.poll(async () => cutRanges(await persistedProject(page, projectId))).toEqual([
+		[480, 720, 240, 720, false], [1200, 240, 960, 240, true],
+	]);
+
+	const downloading = page.waitForEvent('download');
+	await chooseFileAction(page, editor, 'Save project');
+	const download = await downloading;
+	expect(download.suggestedFilename()).toMatch(/\.sscape$/u);
+	const bytes = await downloadBytes(download);
+
+	const receiverContext = await createBrowserContext();
+	const receiver = await receiverContext.newPage();
+	const receiverErrors = collectClientErrors(receiver);
+	const receiverEditor = await bootEditor(receiver, '/embed/en/', { showProjectBin: false });
+	const opening = receiver.waitForEvent('filechooser');
+	await chooseFileAction(receiver, receiverEditor, 'Open');
+	await (await opening).setFiles({ name: download.suggestedFilename(), mimeType: 'application/zip', buffer: Buffer.from(bytes) });
+	await expect(receiverEditor).toHaveAttribute('data-project-id', projectId);
+	await expect(receiverEditor).toHaveAttribute('data-clip-count', '2');
+	await expect.poll(async () => cutRanges(await persistedProject(receiver, projectId))).toEqual([
+		[480, 720, 240, 720, false], [1200, 240, 960, 240, true],
+	]);
+	expect([...errors, ...receiverErrors]).toEqual([]);
+
+	function cutRanges(project) {
+		return project?.clips.map(clip => {
+			const source = project.sources.find(source => source.id === clip.sourceId);
+			return [clip.timelineStartFrame, clip.durationFrames, clip.sourceStartFrame, clip.sourceDurationFrames,
+				source?.opaqueExtensions?.['soundscaper.interchange']?.offline === true];
+		});
+	}
 });
 
 test('browser File Open uses explicitly selected Audition folder paths for duplicate basenames', async ({ page }) => {

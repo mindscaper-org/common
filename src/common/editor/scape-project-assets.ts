@@ -1,7 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import type { ScapeAssetDescriptor } from '../scape/archive-envelope.ts';
+import type { ScapeArchiveEntry, ScapeAssetDescriptor } from '../scape/archive-envelope.ts';
+import type { ScapeExpandedByteBudget } from '../scape/expanded-byte-budget.ts';
+import { SCAPE_OFFLINE_AUDIO_ENCODING, assertScapeOfflineAudioAsset, verifyScapeOfflineAudioAsset } from './scape-offline-audio-asset.ts';
 import { EXTERNAL_MEDIA_ENCODING, externalMediaForSource } from './desktop-external-media.ts';
+import { SCAPE_PCM_AUDIO_ENCODING } from './scape-archive-media.ts';
+import { isUnboundInterchangeAudioSource } from './audio-media-kind.ts';
 import {
 	normalizeProjectFeatureRequirements,
 	type ProjectFeatureFallback,
@@ -104,6 +108,7 @@ export function indexScapeProjectAssets(
 		if (source.kind !== asset.kind) {
 			throw new Error(`Source ${source.id} has an incompatible asset kind.`);
 		}
+		if (asset.encoding === SCAPE_OFFLINE_AUDIO_ENCODING) assertScapeOfflineAudioAsset(source, asset);
 		if (asset.encoding === EXTERNAL_MEDIA_ENCODING && !externalMediaForSource(source)) {
 			throw new Error(`Source ${source.id} has no matching external media reference.`);
 		}
@@ -122,6 +127,56 @@ export function indexScapeProjectAssets(
 	}).claims, assetBySourceId);
 	indexScapeProjectTimingAssets(project, manifest);
 	return assetBySourceId;
+}
+
+export async function verifyScapeProjectAssets(
+	project: unknown,
+	manifest: ScapeManifestAssets,
+	entryByName: ReadonlyMap<string, ScapeArchiveEntry>,
+	budget: ScapeExpandedByteBudget,
+	signal: AbortSignal | undefined,
+	options: ScapeProjectAssetIndexOptions,
+): Promise<ReadonlyMap<string, ScapeAssetDescriptor>> {
+	const assets = indexScapeProjectAssets(project, manifest, options);
+	for (const source of projectSources(project) as ReadonlyArray<Record<string, unknown>>) {
+		const asset = assets.get(String(source.id));
+		if (asset?.encoding === SCAPE_OFFLINE_AUDIO_ENCODING) {
+			await verifyScapeOfflineAudioAsset(source, asset, entryByName.get(asset.entry), budget, signal);
+		}
+	}
+	return assets;
+}
+
+function scapePcmBackedInterchangeExtensions(source: Record<string, unknown>): Record<string, unknown> | null {
+	if (!isUnboundInterchangeAudioSource(source)) return null;
+	const extensions = source.opaqueExtensions;
+	return { ...extensions, 'soundscaper.interchange': { ...extensions['soundscaper.interchange'], offline: false } };
+}
+
+/** A pre-reference archive can carry managed PCM beside a stale offline flag. */
+export function markVerifiedScapePcmSourceAvailable(source: Record<string, unknown>): void {
+	const extensions = scapePcmBackedInterchangeExtensions(source);
+	if (extensions) source.opaqueExtensions = extensions;
+}
+
+/** Predict the admitted document for reuse. The caller still verifies the actual PCM. */
+export function scapeProjectForUnchangedReopen(
+	project: Record<string, unknown>,
+	assetBySourceId: ReadonlyMap<string, ScapeAssetDescriptor>,
+): Record<string, unknown> {
+	const sources = projectSources(project);
+	let normalized: unknown[] | undefined;
+	for (const [index, value] of sources.entries()) {
+		if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
+		const source = value as Record<string, unknown>;
+		const asset = typeof source.id === 'string' ? assetBySourceId.get(source.id) : undefined;
+		if (asset?.kind !== 'audio' || asset.encoding !== SCAPE_PCM_AUDIO_ENCODING) continue;
+		const extensions = scapePcmBackedInterchangeExtensions(source);
+		if (!extensions) continue;
+		normalized ??= [...sources];
+		normalized[index] = { ...source, opaqueExtensions: extensions };
+	}
+	return normalized ? { ...project, sources: normalized } : project;
 }
 
 export function indexScapeProjectTimingAssets(
@@ -248,6 +303,9 @@ export function assertScapeProjectFallbackAssets(
 	for (const claim of claims) {
 		const asset = assetBySourceId.get(claim.sourceId);
 		if (!asset) throw new Error(`The Scape archive is missing rendered fallback source ${claim.sourceId}.`);
+		if (asset.encoding === SCAPE_OFFLINE_AUDIO_ENCODING) {
+			throw new Error(`The Scape rendered fallback source ${claim.sourceId} must have available audio.`);
+		}
 		if (claim.kind !== asset.kind) {
 			throw new Error(`Rendered fallback source ${claim.sourceId} kind does not match its Scape asset.`);
 		}
