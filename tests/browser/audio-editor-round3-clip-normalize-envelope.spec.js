@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { expect, test, toneA } from './audio-editor-test-fixtures.js';
-import { chooseClipMediaSetting, readClipGain } from './audio-editor-clip-settings-test-helpers.js';
+import { chooseClipMediaSetting } from './audio-editor-clip-settings-test-helpers.js';
 import { expectClipTimeFrames, setClipTimeFrames } from './audio-editor-clip-timing-test-helpers.js';
 import { bootEditor, clipByName, closeClipProperties, disableNativeSavePicker, importFiles, openClipProperties,
 	showClipTimingFields } from './audio-editor-test-helpers.js';
@@ -54,13 +54,16 @@ test('normalizing a short clip reuses its resident native source buffer', async 
 	const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
 	const { file } = nativeG711OddWavFixture('alaw', 4800);
 	await importFiles(editor, { name: file.name, mimeType: file.type, buffer: Buffer.from(await file.arrayBuffer()) });
-	const properties = await openClipProperties(page, editor, clipByName(editor, file.name));
+	const clip = clipByName(editor, file.name);
+	const clipId = await clip.getAttribute('data-clip-id');
+	const projectId = await editor.getAttribute('data-project-id');
+	const properties = await openClipProperties(page, editor, clip);
 	await showClipTimingFields(properties);
 	await setClipTimeFrames(properties, 'durationFrame', 2400);
 	await expectClipTimeFrames(properties, 'durationFrame', 2400);
-	const before = await readClipGain(properties);
 	await page.evaluate(() => { globalThis.__normalizationBufferFrames.length = 0; });
 	await chooseClipMediaSetting(properties, 'Normalize to −1 dBFS');
-	await expect.poll(() => readClipGain(properties)).not.toBe(before);
+	await expect.poll(async () => (await persistedProject(page, projectId))?.clips.find(clip => clip.id === clipId)?.gain ?? 1)
+		.toBeGreaterThan(1);
 	expect(await page.evaluate(() => globalThis.__normalizationBufferFrames)).not.toContain(4800);
 });
