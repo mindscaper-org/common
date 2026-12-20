@@ -3,6 +3,12 @@
 import { writeFile } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
 
+import { audacityXmlAttribute, audacityXmlChildren, decodeAudacityBinaryXml } from '../../src/common/editor/audacity-binary-xml.js';
+import { decodeAudacitySampleBlock } from '../../src/common/editor/audacity-sample-block.js';
+import { exportScapeProject } from '../../src/common/editor/scape-project.js';
+import { createProjectStore } from '../../src/common/editor/storage.js';
+import { createSoundscaperProject } from '../../src/soundscaper/editor-project.ts';
+
 import {
 	expect,
 	monoTone,
@@ -103,4 +109,61 @@ test('exports AUP3 and AUP4 through the File menu and reopens each physical audi
 			expect(errors).toEqual([]);
 		}, { timeout: 90_000 });
 	}
+});
+
+test('File Export AUP4 preserves mixed-rate PCM rounded at a half sample', async ({ page }, testInfo) => {
+	test.setTimeout(60_000);
+	const sampleRate = 48_000;
+	const lowRatePcm = new Float32Array(21).fill(.25);
+	const companionPcm = Float32Array.of(.125, -.25, .375, -.5);
+	const project = createSoundscaperProject({ id: 'mixed-rate-half-sample', title: 'Mixed-rate half sample', sampleRate,
+		sources: [{ id: 'slow', storageKey: 'slow', sampleRate: 8_960, frameCount: lowRatePcm.length, channelCount: 1 },
+			{ id: 'companion', storageKey: 'companion', sampleRate, frameCount: companionPcm.length, channelCount: 1 }],
+		clips: [{ id: 'low-rate-clip', sourceId: 'slow', timelineStartFrame: 9_600, sourceDurationFrames: 21, durationFrames: 113 },
+			{ id: 'companion-clip', sourceId: 'companion', timelineStartFrame: 48_000, sourceDurationFrames: 4, durationFrames: 4 }],
+		tracks: [{ id: 'track', clipIds: ['low-rate-clip', 'companion-clip'] }],
+	});
+	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: crypto.randomUUID() });
+	let archive;
+	try {
+		for (const [source, pcm] of [[project.sources[0], lowRatePcm], [project.sources[1], companionPcm]]) {
+			const writer = await store.beginSourceWrite(source.storageKey, source);
+			await writer.write([pcm]);
+			await writer.commit();
+		}
+		archive = (await exportScapeProject(project, store)).blob;
+	} finally { await store.close(); }
+	await disableNativeSavePicker(page);
+	const editor = await bootEditor(page, '/embed/en/');
+	const chooser = page.waitForEvent('filechooser');
+	await chooseFileAction(page, editor, 'Open');
+	await (await chooser).setFiles({ name: 'Mixed-rate half sample.sscape', mimeType: 'application/zip', buffer: Buffer.from(await archive.arrayBuffer()) });
+	await expect(editor).toHaveAttribute('data-project-id', project.id, { timeout: 30_000 });
+	await waitForProjectActivation(editor);
+	const downloading = page.waitForEvent('download');
+	await chooseNestedCommandAction(page, editor, 'File', ['Export other', 'Export AUP4']);
+	const download = await downloading;
+	expect(download.suggestedFilename()).toMatch(/\.aup4$/u);
+	const path = testInfo.outputPath('mixed-rate.aup4');
+	await writeFile(path, await downloadBytes(download));
+	const reader = new DatabaseSync(path, { readOnly: true });
+	try {
+		expect(reader.prepare('PRAGMA user_version').get().user_version).toBe(0x04000001);
+		const { dict, doc } = reader.prepare('SELECT dict, doc FROM project WHERE id = 1').get();
+		const { root } = decodeAudacityBinaryXml(dict, doc);
+		const tracks = audacityXmlChildren(root, 'wavetrack');
+		expect(tracks).toHaveLength(1);
+		expect(audacityXmlAttribute(tracks[0], 'rate')).toBe(sampleRate);
+		const clips = audacityXmlChildren(tracks[0], 'waveclip');
+		expect(clips.map(clip => audacityXmlAttribute(clip, 'offset'))).toEqual([.2, 1]);
+		for (const [index, expected] of [new Float32Array(113).fill(.25), companionPcm].entries()) {
+			const [sequence] = audacityXmlChildren(clips[index], 'sequence');
+			expect(audacityXmlAttribute(sequence, 'numsamples')).toBe(expected.length);
+			const blocks = audacityXmlChildren(sequence, 'waveblock');
+			expect(blocks).toHaveLength(1);
+			const { samples, sampleformat } = reader.prepare('SELECT samples, sampleformat FROM sampleblocks WHERE blockid = ?')
+				.get(audacityXmlAttribute(blocks[0], 'blockid'));
+			expect(decodeAudacitySampleBlock(samples, sampleformat)).toEqual(expected);
+		}
+	} finally { reader.close(); }
 });
