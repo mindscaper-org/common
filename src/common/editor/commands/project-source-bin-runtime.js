@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { replaceUnboundInterchangeAudio } from '../interchange-audio-binding.ts';
 import { dispatchTimelineAnnotationAppendRuns } from './timeline-annotation-add-batch.ts';
 import { adoptMidiTransferContext, midiBinTransferContexts } from './midi-transfer-context.ts';
 import { createEnvelopeValueEvaluator } from '../automation.js';
@@ -309,6 +310,7 @@ function removeProjectBinSourceFromProject(project, clipId) {
 
 function replaceProjectBinMedia(project, command) {
 	const projectBin = requireProjectBin(project);
+	if (command.target === 'unbound-timeline-audio') return replaceUnboundInterchangeAudio(project, projectBin, command, removeSource);
 	const target = requireProjectBinClip(project, command.clipId);
 	const replacements = Array.isArray(command.replacements) ? command.replacements : [];
 	if (!replacements.length) throw new TypeError('Project Bin replacement mappings are required.');

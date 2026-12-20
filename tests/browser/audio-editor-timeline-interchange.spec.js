@@ -181,3 +181,46 @@ for (const [extension, text] of [
 	await expect(preview).toHaveAttribute('data-video-preview-visual-pending', 'false');
 	await expect(preview).toHaveAttribute('data-video-preview-visual-error', '');
 });
+
+test('timeline Relink reconnects a genuinely unbound OTIO original without moving its cuts', async ({ page }) => {
+	const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
+	const time = value => ({ OTIO_SCHEMA: 'RationalTime.1', rate: 48_000, value });
+	const range = (start, duration) => ({ OTIO_SCHEMA: 'TimeRange.1', start_time: time(start), duration: time(duration) });
+	const cut = (name, start, duration) => ({ OTIO_SCHEMA: 'Clip.1', name, source_range: range(start, duration),
+		media_reference: { OTIO_SCHEMA: 'ExternalReference.1', target_url: 'media/Voice.wav', available_range: range(0, 48_000) } });
+	const timeline = { OTIO_SCHEMA: 'Timeline.1', name: 'Offline dialogue', tracks: { OTIO_SCHEMA: 'Stack.1', children: [
+		{ OTIO_SCHEMA: 'Track.1', kind: 'Audio', children: [{ OTIO_SCHEMA: 'Gap.1', source_range: range(0, 24_000) },
+			cut('Offline phrase', 12_000, 24_000), cut('Second cut', 36_000, 12_000)] },
+	] } };
+	const opening = page.waitForEvent('filechooser');
+	await chooseFileAction(page, editor, 'Open');
+	await (await opening).setFiles({ name: 'Dialogue.otio', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(timeline)) });
+	await expect(editor).toHaveAttribute('data-clip-count', '2');
+	const first = clipByName(editor, 'Offline phrase');
+	await expect(first).toBeVisible();
+	const projectId = await editor.getAttribute('data-project-id');
+	await expect.poll(async () => (await persistedProject(page, projectId))?.clips?.length).toBe(2);
+	const original = await persistedProject(page, projectId);
+	const geometry = ({ id, timelineStartFrame, durationFrames, sourceStartFrame, sourceDurationFrames }) =>
+		[id, timelineStartFrame, durationFrames, sourceStartFrame, sourceDurationFrames];
+	await first.locator('.clip-header').click({ button: 'right' });
+	const relink = page.getByRole('menuitem', { name: 'Relink', exact: true });
+	await expect(relink).toBeVisible();
+	const choosing = page.waitForEvent('filechooser');
+	await relink.click();
+	const samples = new Float32Array(48_000).fill(.25);
+	await (await choosing).setFiles({ name: 'Voice.wav', mimeType: 'audio/wav',
+		buffer: Buffer.from(encodeWav([samples, samples], { sampleRate: 48_000, float: true })) });
+	await expect.poll(async () => {
+		const snapshot = await persistedProject(page, projectId);
+		return Boolean(snapshot?.clips[0] && snapshot.clips[0].sourceId !== original.clips[0].sourceId);
+	}).toBe(true);
+	const restored = await persistedProject(page, projectId);
+	expect(restored.clips.map(geometry)).toEqual(original.clips.map(geometry));
+	expect(restored.clips.map(clip => clip.sourceId)).toEqual([restored.sources[0].id, restored.sources[0].id]);
+	expect(restored.sources).toMatchObject([{ sampleRate: 48_000, channelCount: 2, frameCount: 48_000 }]);
+	expect(restored.projectBin.clips).toEqual([]);
+	await editor.getByRole('button', { name: 'Undo', exact: true }).click();
+	await expect.poll(async () => (await persistedProject(page, projectId))?.clips.map(clip => clip.sourceId))
+		.toEqual(original.clips.map(clip => clip.sourceId));
+});

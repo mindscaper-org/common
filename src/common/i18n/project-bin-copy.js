@@ -21,6 +21,7 @@ export const PROJECT_BIN_COPY_BY_LOCALE = Object.freeze({
 			projectBinRemoveConfirm: 'Remove “{name}” and all {count} instances from the project?',
 			projectBinReplace: 'Replace',
 			projectBinReplacementIncompatible: 'The replacement file is not compatible with this Project Bin item.',
+			interchangeOriginalIncompatible: 'Choose audio with the original sample rate and channel layout that covers every cut referencing it.',
 			projectBinReplacementShortTitle: 'Replacement file is shorter',
 			projectBinReplacementShortMessage: 'Some instances extend beyond the replacement file. Keep their timeline spacing or contract the resulting gaps.',
 			projectBinKeepSpacing: 'Keep timeline spacing',

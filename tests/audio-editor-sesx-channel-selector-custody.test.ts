@@ -3,6 +3,8 @@
 import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
 import { isOfflineInterchangeAudioSource } from '../src/common/editor/audio-media-kind.ts';
+import { selectAudioEditorEditBlock } from '../src/common/editor/edit-blocking.ts';
+import { unboundTimelineAudioSource } from '../src/common/editor/interchange-audio-binding.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
 import { importSoundscaperAudacityProject } from '../src/soundscaper/editor-audacity-project-import.ts';
 import { createSoundscaperScapeNativeRuntime } from '../src/soundscaper/editor-scape-native.ts';
@@ -111,13 +113,22 @@ for (const platform of ['browser', 'desktop'] as const) for (const [label, pcm, 
 for (const platform of ['browser', 'desktop'] as const) {
 	test(`stock ${platform} Audition Open retains a malformed map offline without asking for media`, async context => {
 		const xml = audition([[0, 1]]).replace('<channel index="1" sourceIndex="1"/>', '<channel index="0" sourceIndex="1"/>');
-		const { project, reports, prompts, mediaReads } = await openWithSelection(context, platform, xml, stereo);
+		const { controller, store, project, reports, prompts, mediaReads } = await openWithSelection(context, platform, xml, stereo);
 		assert.equal(prompts, 0);
 		assert.equal(mediaReads, 0);
 		assert.equal(project.clips.length, 1);
 		assert.ok(project.sources.some(isOfflineInterchangeAudioSource));
 		assert.deepEqual(reports.filter(code => code === 'sesx.channel-map-omitted'), ['sesx.channel-map-omitted']);
 		assert.ok(!reports.includes('sesx.media-missing'));
+		const clip = project.clips[0]!;
+		const writes = context.mock.method(store, 'beginSourceWrite');
+		const companion = new File([Uint8Array.from(encodeWav(stereo, { sampleRate, float: true }))], 'Stereo.wav', { type: 'audio/wav' });
+		await assert.rejects(controller.actions.projectBin.prepareReplacement(clip.id, companion, 'unbound-timeline-audio'), /clip could not be found/iu);
+		assert.equal(writes.mock.callCount(), 0);
+		assert.equal(unboundTimelineAudioSource(project, clip.id), null);
+		assert.deepEqual(project.sources[0]?.opaqueExtensions['soundscaper.interchange'], {
+			format: 'sesx', mediaId: 'recording', path: 'Stereo.wav', offline: true, channelMapStatus: 'invalid',
+		});
 	});
 
 	test(`stock ${platform} Audition Open can replace a full-length source missing an authored channel`, async context => {
@@ -135,6 +146,46 @@ for (const platform of ['browser', 'desktop'] as const) {
 		}
 	});
 }
+
+test('fresh implicit Audition maps relink, while historical ambiguous offline archives retain their cuts', async context => {
+	const archive = createSoundscaperScapeNativeRuntime();
+	const native = createNodeWebAudioEngineFactory(context);
+	const { controller, store } = await controllerSession(context, { scapeProjectRuntime: archive, engine: native.createEngine(), engineFactory: native.createEngine });
+	const xml = audition([[0, 1]]).replace(/<channelMap>.*?<\/channelMap>/su, '');
+	await openWorkspaceProjectFile(controller, new File([xml], 'Selection.sesx'), () => assert.fail('Unexpected Scape open.'), undefined, undefined,
+		{ requestBrowserMedia: async () => ({ kind: 'offline' }) });
+	const project = clipboardProject(controller.project);
+	const [clip] = project.clips;
+	const [source] = project.sources;
+	assert.ok(clip && source && isOfflineInterchangeAudioSource(source));
+	const legacyMarker = { format: 'sesx', mediaId: 'recording', path: 'Stereo.wav', offline: true };
+	assert.deepEqual(source.opaqueExtensions['soundscaper.interchange'], { ...legacyMarker, channelMapStatus: 'implicit' });
+	assert.equal(unboundTimelineAudioSource(project, clip.id)?.id, source.id);
+	assert.equal(selectAudioEditorEditBlock(controller.getSnapshot()).reason, null);
+	const companion = new File([Uint8Array.from(encodeWav(stereo, { sampleRate, float: true }))], 'Stereo.wav', { type: 'audio/wav' });
+	const stage = await controller.actions.projectBin.prepareReplacement(clip.id, companion, 'unbound-timeline-audio');
+	assert.ok(stage && !stage.requiresChoice);
+	assert.equal(controller.actions.projectBin.applyReplacement(stage.token), clip.id);
+	const restored = clipboardProject(controller.project);
+	const [rebound] = restored.clips;
+	assert.ok(rebound?.kind === 'audio' && clip.kind === 'audio');
+	assert.equal(rebound.timelineStartFrame, clip.timelineStartFrame);
+	assert.equal(rebound.sourceStartFrame, clip.sourceStartFrame);
+	const confirmed = restored.sources.find(source => source.id === rebound.sourceId);
+	assert.ok(confirmed?.kind === 'audio');
+	assert.deepEqual(await readCustodyPcm(store, confirmed), stereo);
+	const legacy = { ...project, sources: [{ ...source, opaqueExtensions: { ...source.opaqueExtensions, 'soundscaper.interchange': legacyMarker } }] };
+	const saved = await archive.exportScapeProject(legacy, store);
+	assert.ok(saved.blob);
+	const recipient = await controllerSession(context, { scapeProjectRuntime: archive });
+	await openWorkspaceProjectFile(recipient.controller, new File([saved.blob], 'Older.sscape'),
+		file => recipient.controller.actions.project.openScapeFile(file, () => assert.fail('Unexpected collision.')));
+	const reopened = clipboardProject(recipient.controller.project);
+	assert.deepEqual(reopened.clips, project.clips);
+	assert.deepEqual(reopened.sources[0]?.opaqueExtensions['soundscaper.interchange'], legacyMarker);
+	assert.equal(await recipient.store.getSourceMetadata(source.storageKey), null);
+	await assert.rejects(recipient.controller.actions.projectBin.prepareReplacement(clip.id, companion, 'unbound-timeline-audio'), /clip could not be found/iu);
+});
 
 test('stock browser Audition Open retains staged PCM with an unavailable selector and no alternate chooser', async context => {
 	const { controller, store } = await controllerSession(context, { adaptAudacityProject: importSoundscaperAudacityProject });
@@ -198,6 +249,6 @@ async function openWithSelection(context: TestContext, platform: 'browser' | 'de
 		});
 		mediaReads = slices.mock.callCount();
 	}
-	return { project: clipboardProject(controller.project), store, prompts, mediaReads,
+	return { controller, project: clipboardProject(controller.project), store, prompts, mediaReads,
 		reports: reportCodes(controller.getSnapshot().deliveryReport) };
 }

@@ -175,12 +175,14 @@ export function buildSesxProject(document: SesxDocument, options: SesxImportOpti
 		const id = options.createStableId('source');
 		const path = reference?.relativePath ?? reference?.absolutePath ?? null;
 		const name = (path ? reference?.name : clip.name) || id;
+		const channelMapStatus = format === 'sesx' && !channels ? (clip.channelMap === 'invalid' ? 'invalid' : 'implicit') : null;
 		const placeholder = {
 			id, name, mimeType: dawprojectImportedAudioMimeType(name), storageKey: id,
 			frameCount: clip.sourceOutFrame, channelCount: info?.channelCount ?? channels?.length ?? track.channelCount,
 			sampleRate, originalSampleRate: sampleRate, sampleFormat: 'float32',
 			opaqueExtensions: { 'soundscaper.interchange': { format, mediaId: clip.fileId, path, offline: true,
 				...(channels ? { channelIndices: channels } : {}),
+				...(channelMapStatus ? { channelMapStatus } : {}),
 				...(reference ? {} : { missingSourceRecord: true }), ...(path ? {} : { noAuthoredLocator: true }) } },
 		};
 		offlineByLayout.set(layoutKey, placeholder);

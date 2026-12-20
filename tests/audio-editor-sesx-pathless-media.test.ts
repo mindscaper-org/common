@@ -69,7 +69,7 @@ for (const desktop of [false, true]) {
 		const online = project.sources.find(source => source.id === project.clips[1]?.sourceId);
 		assert.ok(offline && isOfflineInterchangeAudioSource(offline));
 		assert.deepEqual(offline.opaqueExtensions['soundscaper.interchange'], {
-			format: 'sesx', mediaId: 'Stereo.wav', path: null, offline: true, noAuthoredLocator: true,
+			format: 'sesx', mediaId: 'Stereo.wav', path: null, offline: true, noAuthoredLocator: true, channelMapStatus: 'implicit',
 		});
 		assert.equal(await store.getSourceMetadata(offline.storageKey), null);
 		assert.ok(online);

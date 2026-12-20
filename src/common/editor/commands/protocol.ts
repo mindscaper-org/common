@@ -249,6 +249,7 @@ type LegacyNonBatchAudioEditorCommandPayloads = {
 	readonly 'project-bin/remove-from-project': { readonly clipId: string };
 	readonly 'project-bin/replace-media': {
 		readonly clipId: string;
+		readonly target?: 'unbound-timeline-audio';
 		readonly replacements: readonly Readonly<{ oldSourceId: string; newSourceId: string }>[];
 		readonly templates?: readonly CommandObject[];
 		readonly shortfallMode: 'keep-spacing' | 'contract-gaps';

@@ -114,7 +114,7 @@ test('missing media and unverified sample offsets retain editable cuts offline',
 	assert.equal(unloaded.clips.length, 2);
 	assert.equal(unloaded.sources.length, 1);
 	assert.deepEqual(unloaded.sources[0]?.opaqueExtensions['soundscaper.interchange'], {
-		format: 'sesx', mediaId: '0', path: 'Imported Files/voice.wav', offline: true,
+		format: 'sesx', mediaId: '0', path: 'Imported Files/voice.wav', offline: true, channelMapStatus: 'implicit',
 	});
 	assert.equal(missing.report.items.find((item) => item.code === 'sesx.media-missing')?.disposition, 'missing');
 	const mismatch = build(SESX, new Map([['0', { frameCount: 100_000, channelCount: 2, sampleRate: 44_100 }]]));

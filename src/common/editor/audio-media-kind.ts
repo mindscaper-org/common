@@ -7,6 +7,11 @@ export function isAudioMediaKind(kind: unknown): kind is 'audio' | undefined {
 	return kind === undefined || kind === 'audio';
 }
 
+/** A direct binding can keep the authored channel order when the selector is an identity map. */
+export function isIdentityInterchangeChannelSelection(indices: unknown): boolean {
+	return indices === undefined || (Array.isArray(indices) && indices.every((channel, index) => channel === index));
+}
+
 /** An interchange source saved with geometry while its original media was unavailable. */
 export function isOfflineInterchangeAudioSource(source: Readonly<{ kind?: unknown; opaqueExtensions?: unknown }> | undefined): boolean {
 	if (!source || !isAudioMediaKind(source.kind)) return false;

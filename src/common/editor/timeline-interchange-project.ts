@@ -7,6 +7,7 @@ import { resolveVideoSourceTimingViews } from './video-source-timing-views.ts';
 import { videoSourceTimingView, sourceTimeToVideoBoundary, videoBoundaryTime, compareSourceTimes, sourceTimeDifference, shiftSourceTime, type ExactSourceTime, type VideoSourceTimingView } from './video-source-timing-view.ts';
 import { rationalFromDouble } from './dawproject-format.ts';
 import { normalizeProjectSampleRate } from './project-sample-rate.ts';
+import { isIdentityInterchangeChannelSelection } from './audio-media-kind.ts';
 import { timelineImportIssue, type TimelineInterchangeDocument, type TimelineInterchangeClip, type TimelineInterchangeMedia } from './timeline-interchange-types.ts';
 import { admitInterchangePitchPreservation, interchangeClipControls, interchangeTrackControls } from './timeline-interchange-audio-controls.ts';
 import { prepareTimelineInterchangeMidi, type TimelineInterchangeMidiSource } from './timeline-interchange-midi.ts';
@@ -168,9 +169,12 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 			const shortened = clip?.shortened === true;
 			const remaining = decoded && media.kind === 'audio' && !media.midi && !authored.midi && (!clip || shortened)
 				? offlineRemainder() : null;
+			const recovery = remaining && !track.midi && isIdentityInterchangeChannelSelection(media.channelIndices)
+				? 'Use Relink in the clip menu to select a complete copy of the recording.'
+				: 'Reopen the session with a complete copy of the recording to recover playback.';
 			if (!clip) {
 				addDeliveryReportItem(draft, { code: `${document.format}.clip-out-of-range`, disposition: remaining ? 'missing' : 'omitted', severity: 'warning', scope: { kind: 'clip', id: clipId },
-					message: remaining ? 'Matched audio ends before this cut can play. The cut retains its timing offline. Reopen the session with a complete copy of the recording to recover playback.'
+					message: remaining ? `Matched audio ends before this cut can play. The cut retains its timing offline. ${recovery}`
 						: 'The clip has no playable extent within the decoded source or on the target time grid.' });
 				if (remaining) retainClip(remaining, 0);
 				continue;
@@ -179,7 +183,7 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 			if (remaining) {
 				retainClip(remaining, Number(clip.durationFrames));
 				addDeliveryReportItem(draft, { code: `${document.format}.clip-tail-retained-offline`, disposition: 'missing', severity: 'warning', scope: { kind: 'clip', id: String(remaining.id) },
-					message: 'Matched audio ends during this clip. The remaining cut retains its timing offline. Reopen the session with a complete copy of the recording to recover playback.' });
+					message: `Matched audio ends during this clip. The remaining cut retains its timing offline. ${recovery}` });
 			} else if (shortened) {
 				addDeliveryReportItem(draft, { code: `${document.format}.clip-source-extent-converted`, disposition: 'converted', severity: 'warning', scope: { kind: 'clip', id: clipId }, message: 'The clip was shortened to fit the decoded media extent.' });
 			}

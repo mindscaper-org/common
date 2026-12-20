@@ -86,6 +86,7 @@ export interface ProjectBinCopy {
 	readonly localSourcesMissing: string;
 	readonly track: string;
 	readonly projectBinReplacementIncompatible?: string;
+	readonly interchangeOriginalIncompatible?: string;
 }
 
 export interface ProjectBinDocumentSnapshot {

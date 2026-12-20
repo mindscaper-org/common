@@ -1,8 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { createLocalizedError } from '../../../../../i18n/presentation-message.ts'; import { hasProjectBinMediaAuthority } from '../../../../project-schema-version.ts';
+import { createLocalizedError } from '../../../../../i18n/presentation-message.ts';
+import { PROJECT_BIN_COPY_BY_LOCALE } from '../../../../../i18n/project-bin-copy.js';
+import { hasProjectBinMediaAuthority } from '../../../../project-schema-version.ts';
 
 import { createAddSourceCommand } from '../../../../commands/factories.ts';
+import { admitsInterchangeAudioBinding, unboundTimelineAudioSource } from '../../../../interchange-audio-binding.ts';
+import { readMidiClip } from '../../../../midi-model.ts';
 import type { AudioEditorCommand, CommandObject } from '../../../../commands/protocol.ts';
 import type { ImportBusyClaim } from '../../../shared/import-busy-state.ts';
 import {
@@ -32,11 +36,13 @@ import { claimProtectedSources } from '../protected-source-claims.ts';
 import { replacementSelectionChange } from './project-bin-replacement-selection.ts';
 
 const PROJECT_BIN_REPLACEMENT_TASK = 'project-bin-replacement';
+type ReplacementTarget = 'unbound-timeline-audio';
 
 interface ReplacementStage {
 	readonly projectId: string;
 	readonly baseProject: ProjectBinProject;
 	readonly clipId: string;
+	readonly target: ReplacementTarget | undefined;
 	readonly replacements: readonly ProjectBinReplacementEntry[];
 	readonly sources: readonly ProjectBinSource[];
 	readonly templates: readonly ProjectBinClip[];
@@ -64,7 +70,7 @@ export interface ProjectBinChunkProviderCachePort extends Map<string, unknown> {
 
 export interface ProjectBinReplacementDependencies {
 	readonly lifetime: EditorControllerLifetime;
-	readonly copy: Pick<ProjectBinCopy, 'audioClipNotFound' | 'projectBinReplacementIncompatible'>;
+	readonly copy: Pick<ProjectBinCopy, 'audioClipNotFound' | 'projectBinReplacementIncompatible' | 'interchangeOriginalIncompatible'>;
 	/** Shared with project retention so staged imports remain live until settlement. */
 	readonly protectedSourceIds: Set<string>;
 	readonly sourceBuffers: ProjectBinCachePort;
@@ -102,7 +108,7 @@ export interface ProjectBinReplacementDependencies {
 }
 
 export interface ProjectBinReplacementService {
-	prepareProjectBinReplacement(clipId: string, file: unknown): Promise<ProjectBinReplacementPreparation | null>;
+	prepareProjectBinReplacement(clipId: string, file: unknown, target?: ReplacementTarget): Promise<ProjectBinReplacementPreparation | null>;
 	applyProjectBinReplacement(token: string, shortfallMode?: ProjectBinReplacementShortfallMode): string | null;
 	cancelProjectBinReplacement(token: string): Promise<boolean>;
 	cancelAllProjectBinReplacements(): Promise<void>;
@@ -127,7 +133,7 @@ export function createProjectBinReplacementService(
 		cancelAllProjectBinReplacements,
 	});
 
-	async function prepareProjectBinReplacement(clipId: string, file: unknown): Promise<ProjectBinReplacementPreparation | null> {
+	async function prepareProjectBinReplacement(clipId: string, file: unknown, target?: ReplacementTarget): Promise<ProjectBinReplacementPreparation | null> {
 		dependencies.lifetime.assertActive();
 		if (!file || dependencies.editingBlocked()) return null;
 		const projectToken = dependencies.captureProject();
@@ -144,7 +150,7 @@ export function createProjectBinReplacementService(
 					throw new DOMException('The editor task was superseded.', 'AbortError');
 				}
 			}
-			return await performPreparation(clipId, file, projectToken);
+			return await performPreparation(clipId, file, projectToken, target);
 		} finally {
 			if (preparation === settlement) preparation = null;
 			settle();
@@ -155,13 +161,15 @@ export function createProjectBinReplacementService(
 		clipId: string,
 		file: unknown,
 		projectToken: EditorProjectToken,
+		targetMode: ReplacementTarget | undefined,
 	): Promise<ProjectBinReplacementPreparation | null> {
 		dependencies.lifetime.assertActive();
 		dependencies.assertProject(projectToken);
 		if (!file || dependencies.editingBlocked()) return null;
 		const baseDocument = dependencies.captureActiveDocument();
 		const baseProject = baseDocument.project;
-		const target = findProjectBinClip(baseProject, clipId);
+		const original = targetMode ? unboundTimelineAudioSource(baseProject, clipId) : null;
+		const target = targetMode ? original && baseProject.clips.find(clip => clip.id === clipId) : findProjectBinClip(baseProject, clipId);
 		if (!target) throw createLocalizedError(Error, dependencies.copy, 'audioClipNotFound');
 		if (target.kind === 'image') throw new Error('Image items require their image replacement action.');
 		const task = dependencies.lifetime.startTask(PROJECT_BIN_REPLACEMENT_TASK);
@@ -184,21 +192,25 @@ export function createProjectBinReplacementService(
 			if (!result) return null;
 			const { checkpoint, clips: importedItemClips, sources: importedSources } = admission.receipt ?? recordImport(result);
 			assertExactImport(checkpoint);
-			const targetItemClips = hasProjectBinMediaAuthority(baseProject)
+			const targetItemClips = !original && hasProjectBinMediaAuthority(baseProject)
 				? projectBinClips(baseProject).filter((clip) => clip.binItemId === target.binItemId)
 				: [target];
 			const importedKinds = importedItemClips.map(projectBinMediaKind).sort();
 			const targetKinds = targetItemClips.map(projectBinMediaKind).sort();
-			for (const source of importedSources) if (source.kind === 'video') {
+			for (const source of importedSources) if (!original && source.kind === 'video') {
 				await dependencies.awaitVideoSourceActivation?.(source.id, { signal: task.signal });
 				assertCurrent(task, projectToken);
 				assertExactImport(checkpoint);
 			}
 			restoreBaseDocument();
-			if (!sameKinds(importedKinds, targetKinds) || importedSources.length !== targetItemClips.length) {
+			const incompatibleOriginal = original && (!importedSources[0] || readMidiClip(importedItemClips[0])
+				|| !admitsInterchangeAudioBinding(baseProject, original, importedSources[0]));
+			if (!sameKinds(importedKinds, targetKinds) || importedSources.length !== targetItemClips.length || incompatibleOriginal) {
 				await retireImport(importedSources);
 				admission.receipt = null;
 				assertCurrent(task, projectToken);
+				if (original) throw createLocalizedError(RangeError, dependencies.copy, 'interchangeOriginalIncompatible', undefined,
+					{ fallback: PROJECT_BIN_COPY_BY_LOCALE.en.interchangeOriginalIncompatible });
 				throw createLocalizedError(Error, { projectBinReplacementIncompatible: dependencies.copy.projectBinReplacementIncompatible
 					|| 'The replacement file is not compatible with this Project Bin item.' }, 'projectBinReplacementIncompatible');
 			}
@@ -211,7 +223,7 @@ export function createProjectBinReplacementService(
 			const replacementSources = new Map(replacements.map(({ oldSourceId, newSourceId }) => [
 				oldSourceId, { oldSource: findProjectBinSource(baseProject, oldSourceId), newSource: importedById.get(newSourceId) },
 			]));
-			const shortenedClipIds = [...baseProject.clips, ...projectBinClips(baseProject)].filter((clip) => {
+			const shortenedClipIds = original ? [] : [...baseProject.clips, ...projectBinClips(baseProject)].filter((clip) => {
 				const sourcePair = replacementSources.get(clip.sourceId);
 				if (!sourcePair) return false;
 				const { oldSource, newSource } = sourcePair;
@@ -224,6 +236,7 @@ export function createProjectBinReplacementService(
 				projectId: baseProject.id,
 				baseProject,
 				clipId,
+				target: targetMode,
 				replacements: Object.freeze(replacements),
 				sources: Object.freeze(importedSources),
 				templates: Object.freeze(importedItemClips),
@@ -342,8 +355,8 @@ export function createProjectBinReplacementService(
 			{
 				type: 'project-bin/replace-media',
 				clipId: stage.clipId,
+				...(stage.target ? { target: stage.target } : { templates: stage.templates.map(toCommandObject) }),
 				replacements: stage.replacements,
-				templates: stage.templates.map(toCommandObject),
 				shortfallMode,
 			},
 		];

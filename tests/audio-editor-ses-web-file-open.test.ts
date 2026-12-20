@@ -56,7 +56,9 @@ test('web File Open retains an authored SESX offline cut without needing a media
 	assert.deepEqual([cut.timelineStartFrame, cut.durationFrames, cut.sourceStartFrame, cut.sourceDurationFrames], [4800, 1200, 12_000, 1200]);
 	const source = project.sources.find(value => value.id === cut.sourceId);
 	assert.ok(source && isOfflineInterchangeAudioSource(source));
-	assert.deepEqual(source.opaqueExtensions['soundscaper.interchange'], { format: 'sesx', mediaId: '0', path: 'Voice.wav', offline: true });
+	assert.deepEqual(source.opaqueExtensions['soundscaper.interchange'], {
+		format: 'sesx', mediaId: '0', path: 'Voice.wav', offline: true, channelMapStatus: 'implicit',
+	});
 	assert.equal(await store.getSourceMetadata(source.storageKey), null);
 });
 

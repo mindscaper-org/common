@@ -95,7 +95,10 @@ test('partially usable exact OTIO media keeps its PCM and the remaining offline 
 	const offlineSource = result.project.sources.find(source => source.id === offline?.sourceId);
 	assert.ok(isUnboundInterchangeAudioSource(offlineSource));
 	assert.equal(offlineSource.frameCount, 36_000);
-	assert.ok(result.report.items.some(item => item.code === 'otio.clip-tail-retained-offline' && item.disposition === 'missing'));
+	const report = result.report.items.find(item => item.code === 'otio.clip-tail-retained-offline');
+	assert.ok(report);
+	assert.equal(report.disposition, 'missing');
+	assert.match(report.message ?? '', /Relink in the clip menu/u);
 	assert.ok(staged.length && staged.every(sample => sample === .25));
 });
 

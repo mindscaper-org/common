@@ -24,6 +24,8 @@ import { TrackColorPicker } from './TimelineFlyouts.jsx';
 import { audioClipEditUnavailable } from './timeline-menu-model.js';
 import { viewportMenuPlacement } from './interaction-helpers.js';
 import { createClipDragMenuItems } from './clip-drag-menu-model.ts';
+import { unboundTimelineAudioSource } from '../../interchange-audio-binding.ts';
+import { useUnboundAudioChoice } from '../workspace/ProjectBinReplacementProvider.tsx';
 
 export function TimelineMenus({
 	controller,
@@ -36,6 +38,7 @@ export function TimelineMenus({
 	overlayTarget,
 }) {
 	const { project, sampleRate } = geometry;
+	const chooseUnboundAudio = useUnboundAudioChoice();
 	// Reverse, normalize, and pitch/speed are audio-effect work. Their handlers
 	// refuse outright on a product without that capability, so a menu that offered
 	// them there produced an error instead of an edit; the clip properties dialog,
@@ -385,6 +388,13 @@ export function TimelineMenus({
 					onClick={() => menuClip && onUploadClipToFreesound(menuClip.id)}
 					onClose={() => setClipMenu(null)}
 				/> : null}
+				{chooseUnboundAudio && menuClip && unboundTimelineAudioSource(project, menuClip.id) && <ContextMenuItem
+					label={copy.projectBinRelink}
+					tooltipKey="projectBinRelink"
+					disabled={mutationsBlocked}
+					onClick={() => chooseUnboundAudio(menuClip.id)}
+					onClose={() => setClipMenu(null)}
+				/>}
 				<ManifestContextMenuItem
 					actionId={AUDACITY_CLIP_CONTEXT_ACTION_IDS.moveToProjectBin}
 					label={copy.moveToProjectBin || 'Move to Project bin'}
