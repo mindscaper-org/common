@@ -1,12 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { inspectAiffBlobPcm } from '../../../../aiff-pcm-chunk-reader.ts';
+import { inspectWavContainerSignature } from '../../../../wav-import-io.ts';
 import { maintainedAiffMimeType } from '../aiff-file-identity.ts';
 import type { LinkedOriginalImportLocatorReference } from '../project-import-options.ts';
-import {
-	inspectWavContainerSignature,
-	inspectWavForImport,
-} from '../wav-import-routing.ts';
+import { inspectWavForImport } from '../wav-import-routing.ts';
 
 type ImportOptions = Record<string, unknown>;
 

@@ -86,6 +86,21 @@ test.describe('audio file import formats', () => {
 		expect(peaks.channels[0].maximum).toBeGreaterThan(0.2);
 	});
 
+	test('File Open recognizes selected WAVE without an audio suffix or MIME', async ({ page }) => {
+		const editor = await bootEditor(page, '/embed/en/');
+		const initialId = await editor.getAttribute('data-project-id');
+		const wav = createWavFixture({ name: 'Field take', frequency: 330, channelAmplitudes: [0.3, 0.1] });
+		const choosingFile = page.waitForEvent('filechooser');
+		await chooseFileAction(page, editor, 'Open');
+		await (await choosingFile).setFiles({ ...wav, mimeType: 'application/octet-stream' });
+		await expect(clipByName(editor, wav.name)).toBeVisible({ timeout: 20_000 });
+		expect(await editor.getAttribute('data-project-id')).not.toBe(initialId);
+		await expect.poll(async () => (await sourcePeakChannels(page, wav.name)).channelCount).toBe(2);
+		const peaks = await sourcePeakChannels(page, wav.name);
+		expect(peaks.channels[0].maximum).toBeCloseTo(0.3, 3);
+		expect(peaks.channels[1].maximum).toBeCloseTo(0.1, 3);
+	});
+
 	// The two ds64 forms have independent controller/store/archive PCM custody in Node.
 	test('RF64 and BW64 import through one File chooser and survive reload independently', async ({ page }) => {
 		const errors = collectClientErrors(page);

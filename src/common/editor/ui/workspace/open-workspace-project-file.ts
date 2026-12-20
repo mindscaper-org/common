@@ -56,7 +56,15 @@ async function routeWorkspaceProjectFile(
 		return controller.actions.project.openSesx(file, sesxOptions);
 	}
 	if (/\.aup(?:[34]|4unsaved)$/iu.test(file.name)) return controller.actions.project.openAudacityProject(file);
-	if (!isWorkspaceImportFile(file)) throw new TypeError('Choose a supported project or import file.');
+	if (!isWorkspaceImportFile(file)) {
+		const session = editorProjectEditSessionKey(controller, controller.project?.id);
+		const { inspectWavContainerSignature } = await import('../../wav-import-io.ts');
+		const signature = await inspectWavContainerSignature(file);
+		if (editorProjectEditSessionKey(controller, controller.project?.id) !== session) {
+			throw new DOMException('The project changed before the file could be imported.', 'AbortError');
+		}
+		if (!signature || signature === 'RIFX') throw new TypeError('Choose a supported project or import file.');
+	}
 	const routed = partitionWorkspaceFiles([file]);
 	const { create } = controller.actions.project;
 	if (!create) throw new TypeError('Creating a project for File Open is unavailable.');
