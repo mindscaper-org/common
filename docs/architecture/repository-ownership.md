@@ -53,6 +53,8 @@ When updating common in a product checkout, commit the matching `.scape/common`
 gitlink with the pin. Pins select only the repository’s own tracked files, so the
 five owners can update each other without recursively resolving pins. Publish
 the dependency commit to its owning repository before pushing the pin update.
+Use `git push --recurse-submodules=check` from a product checkout to catch an
+unpublished common gitlink before sending the product commit.
 Release and CI runners fetch dependency commits by exact SHA from a clean Git
 database. Run the receiving product’s qualification after updating a pin.
 
