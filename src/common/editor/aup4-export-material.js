@@ -52,9 +52,8 @@ export function normalizeMaterialTransform(transform, inputFrameCount) {
 /** Render one described variant from a source's channels. */
 export function applyMaterialTransform(channels, transform, inputRate, outputRate) {
 	if (!transform) return channels;
-	const ratio = outputRate / inputRate;
-	const start = Math.min(channels[0].length - 1, scaleBoundary(transform.sliceStartFrame, ratio));
-	const end = Math.min(channels[0].length, Math.max(start + 1, scaleBoundary(transform.sliceEndFrame, ratio)));
+	const start = Math.min(channels[0].length - 1, scaleBoundary(transform.sliceStartFrame, inputRate, outputRate));
+	const end = Math.min(channels[0].length, Math.max(start + 1, scaleBoundary(transform.sliceEndFrame, inputRate, outputRate)));
 	return channels.map((input) => {
 		const channel = transform.warp ? input.slice() : input.slice(start, end);
 		if (transform.reversed) {

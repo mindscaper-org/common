@@ -51,7 +51,7 @@ function normalizeVariants(variants, sourceAudio) {
 		const playbackRate = variant.transform?.playbackRate ?? 1;
 		const playbackInputRate = sourceRate * playbackRate;
 		const outputFrameCount = playbackRate === 1 ? undefined
-			: Math.max(1, scaleBoundary(mappedChannels[0].length, variant.targetRate / playbackInputRate));
+			: Math.max(1, scaleBoundary(mappedChannels[0].length, playbackInputRate, variant.targetRate));
 		const warp = variant.transform?.warp;
 		const warped = warp ? renderAup4WarpMaterial(mappedChannels, warp, sourceRate) : null;
 		const convertedChannels = warped ? warp.project.sampleRate === variant.targetRate ? warped

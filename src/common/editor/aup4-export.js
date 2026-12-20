@@ -175,7 +175,7 @@ export function createAup4ExportPlan(project, { editableFades = false, targetGen
 			const warp = aup4WarpMaterial(project, clip);
 			const loop = warp ? null : aup4ClipLoopMaterial(clip);
 			const playbackRate = warp ? 1 : aup4LinkedSamplePlaybackRate(clip, sourceRate, projectRate);
-			const ratio = targetRate / (sourceRate * playbackRate);
+			const playbackInputRate = sourceRate * playbackRate;
 			const sourceFrameCount = positiveFrame(source.frameCount, `source ${source.id} frameCount`);
 			const sourceStartFrame = nonNegativeFrame(clip.sourceStartFrame, `clip ${clip.id} sourceStartFrame`);
 			const sourceDurationFrames = positiveFrame(
@@ -209,10 +209,10 @@ export function createAup4ExportPlan(project, { editableFades = false, targetGen
 				pcmGain: envelopeConversion.pcmGain,
 			};
 			const variant = materializeVariant(source, targetRate, targetChannels, transform);
-			const scaledSliceStart = scaleBoundary(sliceStartFrame, ratio);
-			const scaledSliceEnd = scaleBoundary(sliceEndFrame, ratio);
-			const scaledSourceStart = scaleBoundary(sourceStartFrame, ratio);
-			const scaledSourceEnd = Math.max(scaledSourceStart + 1, scaleBoundary(sourceEndFrame, ratio));
+			const scaledSliceStart = scaleBoundary(sliceStartFrame, playbackInputRate, targetRate);
+			const scaledSliceEnd = scaleBoundary(sliceEndFrame, playbackInputRate, targetRate);
+			const scaledSourceStart = scaleBoundary(sourceStartFrame, playbackInputRate, targetRate);
+			const scaledSourceEnd = Math.max(scaledSourceStart + 1, scaleBoundary(sourceEndFrame, playbackInputRate, targetRate));
 			const rawRelativeSourceStart = clip.reversed
 				? scaledSliceEnd - scaledSourceEnd
 				: scaledSourceStart - scaledSliceStart;
@@ -231,11 +231,11 @@ export function createAup4ExportPlan(project, { editableFades = false, targetGen
 			normalizedClip.sourceStartFrame = relativeSourceStart;
 			normalizedClip.sourceDurationFrames = Math.max(1, relativeSourceEnd - relativeSourceStart);
 			normalizedClip.trimStartFrames = Math.min(relativeSourceStart, clip.reversed
-				? scaledRangeLength(sourceEndFrame, sliceEndFrame, ratio)
-				: scaledRangeLength(sliceStartFrame, sourceStartFrame, ratio));
+				? scaledRangeLength(sourceEndFrame, sliceEndFrame, playbackInputRate, targetRate)
+				: scaledRangeLength(sliceStartFrame, sourceStartFrame, playbackInputRate, targetRate));
 			normalizedClip.trimEndFrames = Math.min(variant.source.frameCount - relativeSourceEnd, clip.reversed
-				? scaledRangeLength(sliceStartFrame, sourceStartFrame, ratio)
-				: scaledRangeLength(sourceEndFrame, sliceEndFrame, ratio));
+				? scaledRangeLength(sliceStartFrame, sourceStartFrame, playbackInputRate, targetRate)
+				: scaledRangeLength(sourceEndFrame, sliceEndFrame, playbackInputRate, targetRate));
 			if (loop) {
 				Object.assign(normalizedClip, { sourceStartFrame: 0, sourceDurationFrames: variant.source.frameCount,
 					trimStartFrames: 0, trimEndFrames: 0, opaqueExtensions: withoutClipLoop(normalizedClip.opaqueExtensions) });
@@ -347,10 +347,10 @@ export function createAup4ExportPlan(project, { editableFades = false, targetGen
 			const key = JSON.stringify([source.id, targetRate, targetChannels, materialTransform]);
 			const existing = variants.get(key);
 			if (existing) return existing;
-			const ratio = targetRate / (sourceRate * (materialTransform?.playbackRate ?? 1));
+			const playbackInputRate = sourceRate * (materialTransform?.playbackRate ?? 1);
 			const sliceStartFrame = materialTransform?.sliceStartFrame ?? 0;
 			const sliceEndFrame = materialTransform?.sliceEndFrame ?? inputFrameCount;
-			const periodFrameCount = Math.max(1, scaledRangeLength(sliceStartFrame, sliceEndFrame, ratio));
+			const periodFrameCount = Math.max(1, scaledRangeLength(sliceStartFrame, sliceEndFrame, playbackInputRate, targetRate));
 			const outputFrameCount = materialTransform?.warp ? aup4WarpMaterialFrameCount(materialTransform.warp, targetRate) : materialTransform?.loop
 				? aup4LoopMaterialFrameCount(materialTransform.loop, periodFrameCount) : periodFrameCount;
 			const variantId = uniqueVariantId(source.id, targetRate, targetChannels, variantIds);
