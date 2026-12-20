@@ -279,7 +279,7 @@ test('browser File Open preserves explicitly offline SESX cut geometry across re
 		return { placement: clip?.timelineStartFrame, trim: clip?.sourceStartFrame, duration: clip?.durationFrames,
 			sourceDuration: clip?.sourceDurationFrames, reference: source?.opaqueExtensions?.['soundscaper.interchange'] };
 	}).toEqual({ placement: 4800, trim: 12000, duration: 1200, sourceDuration: 1200,
-		reference: { format: 'sesx', mediaId: '0', path: 'Voice.wav', offline: true } });
+		reference: { format: 'sesx', mediaId: '0', path: 'Voice.wav', offline: true, channelMapStatus: 'implicit' } });
 	expect((await persistedProject(page, previousId))?.clips).toHaveLength(1);
 	await page.reload();
 	await expect(editor).toHaveAttribute('data-editor-ready', 'true');
@@ -301,7 +301,7 @@ test('desktop SESX keeps an offline cut and its trim across a local project reop
 		return { placement: clip?.timelineStartFrame, trim: clip?.sourceStartFrame, duration: clip?.durationFrames,
 			sourceDuration: clip?.sourceDurationFrames, reference: source?.opaqueExtensions?.['soundscaper.interchange'] };
 	}).toEqual({ placement: 4800, trim: 12000, duration: 1200, sourceDuration: 1200,
-		reference: { format: 'sesx', mediaId: '0', path: 'Voice.wav', offline: true } });
+		reference: { format: 'sesx', mediaId: '0', path: 'Voice.wav', offline: true, channelMapStatus: 'implicit' } });
 	await page.reload();
 	await expect(editor).toHaveAttribute('data-editor-ready', 'true');
 	await expect(editor).toHaveAttribute('data-project-id', projectId);

@@ -25,7 +25,7 @@ for (const generation of ['AUP3', 'AUP4']) test(`exports an opened stereo gain l
 	const project = createSoundscaperProject({ id: 'browser-aup-static-fader', sampleRate, sources: [source], clips: [clip], tracks: [track],
 		automationLanes: [{ id: 'constant-level', address: { kind: 'strip', strip: { kind: 'track', id: track.id }, parameterId: 'gain' },
 			timebase: 'absolute-samples', points, segments }] });
-	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: project.id });
+	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: crypto.randomUUID() });
 	let archive;
 	try {
 		const writer = await store.beginSourceWrite(source.storageKey, source);
