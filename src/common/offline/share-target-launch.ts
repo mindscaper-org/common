@@ -215,9 +215,8 @@ async function readStashedFileManifest(cacheStorage: SharedFileStashStorage, url
 		readingBody = true;
 		text = await response.text();
 	} catch (error) {
-		const interrupted = error instanceof DOMException && (error.name === 'AbortError' || error.name === 'UnknownError');
 		// Fetch can surface a failed body stream as TypeError. Retry the pre-claim read once.
-		if (retry && (interrupted || (readingBody && error instanceof TypeError))) return readStashedFileManifest(cacheStorage, url, false);
+		if (retry && (isInterruptedCacheRead(error) || (readingBody && error instanceof TypeError))) return readStashedFileManifest(cacheStorage, url, false);
 		throw error;
 	}
 	let manifest: unknown;
@@ -231,13 +230,20 @@ async function matchStashedFileBodies(
 	token: string,
 	count: number,
 ): Promise<readonly SharedFileBodyMatch[]> {
-	return Promise.all(Array.from({ length: count }, async (_unused, index): Promise<SharedFileBodyMatch> => {
-		try {
-			return { response: await cache.match(sharedFilesBodyUrl(token, index)) };
-		} catch (error) {
-			return { error };
-		}
-	}));
+	return Promise.all(Array.from({ length: count }, (_unused, index) => matchStashedFileBody(cache, sharedFilesBodyUrl(token, index))));
+}
+
+async function matchStashedFileBody(cache: SharedFileStashCache, url: string, retry = true): Promise<SharedFileBodyMatch> {
+	try {
+		return { response: await cache.match(url) };
+	} catch (error) {
+		if (retry && isInterruptedCacheRead(error)) return matchStashedFileBody(cache, url, false);
+		return { error };
+	}
+}
+
+function isInterruptedCacheRead(error: unknown): boolean {
+	return error instanceof DOMException && (error.name === 'AbortError' || error.name === 'UnknownError');
 }
 
 async function cancelStashedFileBodies(
