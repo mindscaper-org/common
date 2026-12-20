@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { SavingPreferences } from '../../../saving-preferences.ts';
-import type { ProjectFileReference, ProjectFileTarget } from '../../../file-save-stream.ts';
+import { MissingBrowserProjectSaveTargetError, type ProjectFileReference, type ProjectFileTarget } from '../../../file-save-stream.ts';
 import type { ConfirmProjectFileAssociation } from './project-file-association-save.ts';
 
 type Awaitable<T> = PromiseLike<T> | T;
@@ -12,7 +12,11 @@ export interface ProjectFileWriteLease {
 	readonly finished?: PromiseLike<unknown> | null;
 	release(): Awaitable<unknown>;
 }
-interface Entry extends ProjectFileTarget { baseline: Promise<string> | null; confirmAssociation?: ConfirmProjectFileAssociation }
+interface Entry extends ProjectFileTarget {
+	baseline: Promise<string> | null;
+	confirmAssociation?: ConfirmProjectFileAssociation;
+	missingBrowserTarget?: MissingBrowserProjectSaveTargetError;
+}
 interface Dependencies<Project extends FileSavingProject> {
 	readonly desktop: boolean;
 	readonly getProject: () => Project | null;
@@ -82,7 +86,9 @@ export function createProjectFileSaving<Project extends FileSavingProject>(d: De
 	}
 	async function saved(project: Project, target: ProjectFileTarget, baseline = fingerprint(project), saveAs?: { confirmAssociation?: ConfirmProjectFileAssociation }): Promise<boolean> {
 		const previous = entries.get(project.id);
-		const entry: Entry = { ...previous, ...target, baseline, confirmAssociation: saveAs?.confirmAssociation ?? previous?.confirmAssociation };
+		const replacingMissingBrowserTarget = Boolean(saveAs && previous?.missingBrowserTarget);
+		const entry: Entry = { ...previous, ...target, baseline, confirmAssociation: saveAs?.confirmAssociation ?? previous?.confirmAssociation,
+			...(replacingMissingBrowserTarget ? { fileHandle: target.fileHandle, missingBrowserTarget: undefined } : {}) };
 		entries.set(project.id, entry);
 		const canRecoverAssociation = saveAs !== undefined || entry.confirmAssociation !== undefined;
 		let remembered = false;
@@ -159,6 +165,10 @@ export function createProjectFileSaving<Project extends FileSavingProject>(d: De
 		};
 		try {
 			assertWritable();
+			if (entry.missingBrowserTarget) {
+				if (!explicit) return false;
+				throw entry.missingBrowserTarget;
+			}
 			const allowProjectSavePicker = explicit && Boolean(entry.originalFile);
 			const target = entry.originalFile ? await d.prepareOriginal(entry.originalFile, allowProjectSavePicker) : entry.fileHandle;
 			if (hasTarget && !target && !allowProjectSavePicker) throw new Error('The original project file is unavailable. Export a project file to choose a new destination.');
@@ -179,6 +189,10 @@ export function createProjectFileSaving<Project extends FileSavingProject>(d: De
 			return true;
 		} catch (error) {
 			if (error === disabled) return false;
+			if (entry.fileHandle && !entry.originalFile && error instanceof MissingBrowserProjectSaveTargetError) {
+				if (ownsDestination()) entry.missingBrowserTarget = error;
+				if (!explicit) return false;
+			}
 			throw error;
 		} finally { if (lease) await releaseProjectFileWriteLease(lease); }
 	}

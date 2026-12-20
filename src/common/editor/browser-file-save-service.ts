@@ -106,7 +106,8 @@ export function createBrowserFileSaveService(options: BrowserFileSaveServiceOpti
 		}
 		if (!target) return Object.freeze({ mode: 'cancelled', cancelled: true, fileName });
 		if (!isWritableTarget(target)) return Object.freeze({ mode: 'blob', target, fileName });
-		const prepared = createFileSystemPreparedSave({ target, fileName, signal: request.signal });
+		const prepared = createFileSystemPreparedSave({ target, fileName, signal: request.signal,
+			retainedProjectTarget: options.retainProjectFileTarget && request.purpose === 'project' && request.target === target });
 		return options.retainProjectFileTarget ? withProjectFileTarget(prepared, target) : prepared;
 	}
 	async function writeFile(target: BrowserSaveTarget | null | undefined, input: BlobPart, request: BrowserFileSaveRequest = {}): Promise<BrowserSavedFile> {

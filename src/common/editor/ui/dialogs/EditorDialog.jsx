@@ -33,6 +33,7 @@ import { submitCompletedNumberField } from './completed-number-field-submit.ts';
 import { selectAudioEditorEditBlock } from '../../edit-blocking.ts';
 import { resetSoundscaperPluginPreferences } from '../soundscaper-plugin-preferences-reset.ts';
 import EditorControlLabel from '../EditorControlLabel.tsx';
+import { PROJECT_MEDIA_COPY_BY_LOCALE } from '../../../i18n/editor-project-media-copy.ts';
 
 export default function EditorDialog({ type, value, onValueChange, trackId, controller, snapshot, copy, locale, run, fileService = null, showArmControls = false, onClose }) {
 	const cancelTimedRecordingOnClose = useRef(false);
@@ -46,8 +47,9 @@ export default function EditorDialog({ type, value, onValueChange, trackId, cont
 		projectIdAtOpen.current = snapshot.project?.id ?? null;
 	}
 	const resampleLocked = type === 'resample' && snapshot.project?.tracks?.some((track) => track.id === editingTargetAtOpen.current.trackId && track.locked);
-	const editBlocked = ['rename', 'track-rename', 'resample', 'track-rate'].includes(type)
-		&& (selectAudioEditorEditBlock(snapshot).blocked || resampleLocked);
+	const staleSaveDestination = type === 'save-project-destination' && value?.projectSession !== projectSession;
+	const editBlocked = ['rename', 'track-rename', 'resample', 'track-rate', 'save-project-destination'].includes(type)
+		&& (selectAudioEditorEditBlock(snapshot).blocked || resampleLocked || staleSaveDestination);
 	const editBlockedRef = useRef(editBlocked);
 	editBlockedRef.current = editBlocked;
 	// These actions intentionally replace the project before their promise settles.
@@ -81,6 +83,7 @@ export default function EditorDialog({ type, value, onValueChange, trackId, cont
 		resample: copy.resample,
 		'aup4-compatibility': audacityCompatibilityTitle(snapshot.aup4Compatibility?.report, copy),
 		'delivery-report': copy.deliveryReport,
+		'save-project-destination': copy['ui.projectMedia.missingSaveDestinationTitle'] ?? PROJECT_MEDIA_COPY_BY_LOCALE.en.missingSaveDestinationTitle,
 		'revert-factory': copy.revertFactorySettings,
 		clear: copy.clearData,
 	}[type] || copy.deleteTitle;
@@ -179,6 +182,13 @@ export default function EditorDialog({ type, value, onValueChange, trackId, cont
 		</>;
 		if (type === 'resample') return <>{dismiss()}{confirm(copy.resample, submitResample, trackSampleRate === null)}</>;
 		if (type === 'track-rate') return <>{dismiss()}{confirm(copy.save, submitTrackRate, trackSampleRate === null)}</>;
+		if (type === 'save-project-destination') return <>{dismiss()}{confirm(copy.saveProjectAs, () => {
+			runThenClose(() => {
+				const current = controller.getSnapshot();
+				if (editorProjectEditSessionKey(controller, current.project?.id) !== value?.projectSession || current.readOnly) return;
+				return controller.actions.project.saveAs();
+			});
+		})}</>;
 		if (type === 'aup4-compatibility') return confirm(copy.close, onClose);
 		if (type === 'delivery-report') return <>
 			<Button variant="secondary" onClick={() => run(() => controller.actions.export.saveReport())}>
@@ -276,6 +286,8 @@ export default function EditorDialog({ type, value, onValueChange, trackId, cont
 						<DeliveryReport report={snapshot.deliveryReport} copy={copy} />
 					)}
 					{type === 'revert-factory' && <p>{copy.revertFactorySettingsDescription}</p>}
+					{type === 'save-project-destination' && <p>{copy['ui.projectMedia.missingSaveDestinationDescription']
+						?? PROJECT_MEDIA_COPY_BY_LOCALE.en.missingSaveDestinationDescription}</p>}
 					{(type === 'delete' || type === 'clear') && (
 						<p>{type === 'delete' ? copy.deleteDescription : copy.clearData}</p>
 					)}

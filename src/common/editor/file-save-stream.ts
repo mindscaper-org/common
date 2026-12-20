@@ -152,10 +152,18 @@ export function createDesktopPreparedSave(options: Readonly<{
 	});
 }
 
+export class MissingBrowserProjectSaveTargetError extends Error {
+	constructor(cause: DOMException) {
+		super(cause.message, { cause });
+		this.name = 'MissingBrowserProjectSaveTargetError';
+	}
+}
+
 export function createFileSystemPreparedSave(options: Readonly<{
 	fileName: string;
 	signal?: AbortSignal;
 	target: FileSystemSaveTarget;
+	retainedProjectTarget?: boolean;
 }>): PreparedDirectSave {
 	if (typeof options.target?.createWritable !== 'function') {
 		throw new Error('File System Access writing is unavailable.');
@@ -165,7 +173,7 @@ export function createFileSystemPreparedSave(options: Readonly<{
 		method: 'file-system-access',
 		signal: options.signal,
 		open: async () => {
-			const writer = await options.target.createWritable();
+			const writer = await openFileSystemSaveWriter(options.target, options.retainedProjectTarget, options.signal);
 			if (!writer || typeof writer.write !== 'function' || typeof writer.close !== 'function') {
 				throw new Error('File System Access writing is unavailable.');
 			}
@@ -180,6 +188,17 @@ export function createFileSystemPreparedSave(options: Readonly<{
 			};
 		},
 	});
+}
+
+async function openFileSystemSaveWriter(target: FileSystemSaveTarget, retainedProjectTarget?: boolean, signal?: AbortSignal) {
+	try { return await target.createWritable(); }
+	catch (error) {
+		if (retainedProjectTarget && error instanceof DOMException && error.name === 'NotFoundError') {
+			throwIfAborted(signal);
+			throw new MissingBrowserProjectSaveTargetError(error);
+		}
+		throw error;
+	}
 }
 
 function createPreparedDirectSave(options: Readonly<{

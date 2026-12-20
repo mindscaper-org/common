@@ -6,6 +6,8 @@ export const PROJECT_MEDIA_COPY_BY_LOCALE = Object.freeze({
 		archiveStreamed: 'The archive was streamed straight to its destination and never held as readable bytes.',
 		archiveUnreadable: 'The written archive could not be read back: {message}',
 		noArchive: 'No archive has been written yet.',
+		missingSaveDestinationTitle: 'Project file unavailable',
+		missingSaveDestinationDescription: 'The original project file could not be found. Choose where to save this project.',
 	}),
 });
 

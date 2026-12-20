@@ -15,6 +15,7 @@ import { createBlenderWorkspaceMenuPort } from './blender-workspace-menu.ts';
 import { chooseWorkspaceLegacyVideo } from './legacy-video-menu-action.ts';
 import { importLinkedProjectBinChoice } from './linked-project-bin-import.ts';
 import { editorProjectEditSessionKey } from '../project-edit-session-key.ts';
+import { MissingBrowserProjectSaveTargetError } from '../../file-save-stream.ts';
 import {
 	createProductWorkspaceApplicationMenuRuntime,
 	useProductNativeServicesMenuRefresh,
@@ -240,7 +241,17 @@ export function createWorkspaceApplicationMenus({
 				closeProject: () => run(() => controller.actions.project.close()),
 				claimProjectLock: () => run(() => controller.actions.project.claimLock()),
 				saveDawproject: () => run(() => controller.actions.project.saveDawproject()),
-				saveProject: () => run(() => controller.actions.project.saveFile()),
+				saveProject: () => run(async () => {
+					const projectSession = editorProjectEditSessionKey(controller, project?.id);
+					try { return await controller.actions.project.saveFile(); }
+					catch (error) {
+						if (!(error instanceof MissingBrowserProjectSaveTargetError)) throw error;
+						const current = controller.getSnapshot();
+						if (current.readOnly || projectSession !== editorProjectEditSessionKey(controller, current.project?.id)) return;
+						setDialogValue({ projectSession });
+						setDialog('save-project-destination');
+					}
+				}),
 				saveScape: () => run(() => controller.actions.project.saveScape({ saveCopy: snapshot.readOnly })),
 				saveAup3: () => run(() => controller.actions.project.saveAup3({ saveCopy: snapshot.readOnly })),
 				saveAup4: (editableFades = false) => run(() => controller.actions.project.saveAup4({ saveCopy: snapshot.readOnly, editableFades })),
