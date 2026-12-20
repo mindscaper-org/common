@@ -33,6 +33,31 @@ interface Helpers {
 	boolean(value: unknown): boolean;
 	readDescriptor?(value: unknown): unknown;
 }
+
+export function createFinishWritePreload(ipc: Pick<Ipc, 'invoke'>, helpers: Pick<Helpers, 'opaqueId' | 'readDescriptor'>) {
+	return async (writeId: unknown, scapeReadback = false): Promise<unknown> => {
+		const id = helpers.opaqueId(writeId, 32);
+		const result = await ipc.invoke('soundscaper:v1:save:finish', scapeReadback === true ? { writeId: id, scapeReadback: true } : id);
+		if (scapeReadback !== true || !result || typeof result !== 'object' || !('scapeReadback' in result)
+			|| result.scapeReadback === null) return result;
+		const raw = result.scapeReadback;
+		try {
+			const descriptor = helpers.readDescriptor?.(raw);
+			if (!descriptor || typeof descriptor !== 'object' || !('readProfile' in descriptor)
+				|| descriptor.readProfile !== 'scape-range-v1' || 'originalFile' in descriptor
+				|| !('size' in descriptor) || !('byteLength' in result) || descriptor.size !== result.byteLength) {
+				throw new TypeError('Invalid committed Scape read descriptor');
+			}
+			return Object.freeze({ ...result, scapeReadback: descriptor });
+		} catch {
+			if (raw && typeof raw === 'object' && 'id' in raw && typeof raw.id === 'string' && /^[a-f0-9]{64}$/u.test(raw.id)) {
+				void ipc.invoke('soundscaper:v1:files:release', raw.id).catch(() => undefined);
+			}
+			return Object.freeze({ ...result, scapeReadback: null });
+		}
+	};
+}
+
 const prefix = 'soundscaper:v1:project-saving:';
 export function createProjectSavingPreload(ipc: Ipc, helpers: Helpers) {
 	return Object.freeze({

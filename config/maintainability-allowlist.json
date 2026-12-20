@@ -24,7 +24,7 @@
 		"desktop/plugin-host-isolation.ts": 577,
 		"desktop/plugin-instance-state.ts": 588,
 		"desktop/project-library-exact-generation-main.ts": 550,
-		"desktop/save-targets.js": 562,
+		"desktop/save-targets.js": 561,
 		"desktop/soundscaper-project-library-publication-persistence.ts": 556,
 		"native/framescaper-openfx-host/src/gpu_runtime.cpp": 567,
 		"native/framescaper-openfx-host/src/host_runtime.cpp": 584,

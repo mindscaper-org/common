@@ -5,10 +5,12 @@ import { isUnboundInterchangeAudioSource } from '../../../../audio-media-kind.ts
 import type { ProjectFileExtension } from '../../../../../project-file-extensions.ts';
 import { createLocalizedError } from '../../../../../i18n/presentation-message.ts';
 import type { ScapeArchiveByteSource } from '../../../../../scape/archive-byte-source.ts';
+import { awaitScapeReadOperation } from '../../../../../scape/abort.ts';
 import { recordScapeArchiveManifest, verifyCommittedScapeArchive, type ScapeArchiveFileReadback } from '../scape/scape-archive-manifest-action.ts';
 import type {
 	NativePreparedSave,
 	NativeProjectDocument,
+	NativeProjectFileService,
 	NativeProjectFileType,
 	NativeProjectServiceRuntime,
 	NativeSavedFile,
@@ -321,6 +323,7 @@ async function publishDirectScape(
 	}>,
 ): Promise<NativeScapePublication> {
 	let publication: NativeScapePublication;
+	let desktopReadback: unknown;
 	try {
 		const exported = await runtime.exportScapeProject(request.project, runtime.store, {
 			externalMedia: runtime.fileService?.isDesktop === true,
@@ -334,34 +337,59 @@ async function publishDirectScape(
 		}
 		const confirmAssociation = await prepareScapePublication(runtime, request);
 		request.assertReadyToCommit();
-		const saved = await request.prepared.commit();
+		const readback = runtime.fileService?.isDesktop && runtime.fileService.withScapeReadDescriptor && runtime.fileService.releaseRead;
+		const { scapeReadback, ...saved } = await request.prepared.commit(readback ? { scapeReadback: true } : undefined);
+		desktopReadback = scapeReadback;
 		publication = { exported, saved, confirmAssociation };
 	} catch (error) {
 		return abortNativeScapeSave(request.prepared, error);
 	}
-	const archive = directBrowserReadback(publication);
+	const archive = directReadback(publication, runtime.fileService, desktopReadback);
+	try {
+		// The commit can succeed while its project or original destination retires.
+		request.signal.throwIfAborted();
+		request.assertReadyToCommit();
+	} catch {
+		void archive?.release?.().catch(() => undefined);
+		return publication;
+	}
 	const report = {
 		projectId: request.project.id,
 		fileName: savedScapeFileName(publication.saved, request.fileName),
 		projectTitle: String(request.project?.title ?? '') || null,
 	};
 	if (archive) {
-		if (!request.signal.aborted) {
-			verifyCommittedScapeArchive(runtime, { ...report, archive, signal: runtime.lifetime.signal ?? request.signal });
-		}
+		verifyCommittedScapeArchive(runtime, { ...report, archive, signal: runtime.lifetime.signal ?? request.signal });
 	} else await recordScapeArchiveManifest(runtime, { ...report, archive: null, signal: request.signal });
 	return publication;
 }
 
-function directBrowserReadback({ saved, exported }: NativeScapePublication): ScapeArchiveFileReadback | null {
+function directReadback({ saved, exported }: NativeScapePublication, fileService: NativeProjectFileService,
+	desktopReadback: unknown): ScapeArchiveFileReadback | null {
+	if (exported.byteLength === undefined) return null;
+	const committed = { byteLength: exported.byteLength, manifest: exported.manifest };
+	if (saved.method === 'desktop' && desktopReadback !== undefined) {
+		const withDescriptor = fileService.withScapeReadDescriptor?.bind(fileService);
+		if (!withDescriptor) return null;
+		return {
+			committed,
+			async withFile(signal, consume) {
+				if (desktopReadback === null) throw new Error('The saved project is no longer available for checksum verification.');
+				return withDescriptor(desktopReadback, { signal }, consume);
+			},
+			async release() {
+				if (desktopReadback && typeof desktopReadback === 'object' && 'id' in desktopReadback && typeof desktopReadback.id === 'string') {
+					await fileService.releaseRead?.(desktopReadback.id);
+				}
+			},
+		};
+	}
 	const handle = saved.fileHandle as Readonly<{ getFile?: () => PromiseLike<File> }> | null | undefined;
 	const read = handle?.getFile;
-	if (saved.method !== 'file-system-access' || typeof read !== 'function' || exported.byteLength === undefined) {
-		return null;
-	}
+	if (saved.method !== 'file-system-access' || typeof read !== 'function') return null;
 	return {
-		read: () => read.call(handle),
-		committed: { byteLength: exported.byteLength, manifest: exported.manifest },
+		committed,
+		async withFile(signal, consume) { return consume(await awaitScapeReadOperation(() => read.call(handle), signal)); },
 	};
 }
 

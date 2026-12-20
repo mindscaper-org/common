@@ -30,7 +30,8 @@ import {
 } from './archive-manifest.ts';
 import { digestBytes } from '../media/bytes.ts';
 import { SCAPE_FORMAT, SCAPE_FORMAT_VERSION, SCAPE_MANIFEST_ENTRY, SCAPE_PROJECT_ENTRY, type ScapeArchiveEntry } from '../scape/archive-envelope.ts';
-import { withScapeArchiveReader } from './scape-archive-reader.ts';
+import type { ScapeArchiveByteSource } from '../scape/archive-byte-source.ts';
+import { withScapeArchiveByteSource, withScapeArchiveReader } from './scape-archive-reader.ts';
 
 export interface ScapeArchiveWriteEvidence {
 	readonly byteLength: number;
@@ -45,7 +46,7 @@ export interface ScapeArchiveManifestOptions {
 
 /** Digest every member of a written archive and record what was found. */
 export async function createScapeArchiveManifest(
-	archive: Blob,
+	archive: Blob | ScapeArchiveByteSource,
 	options: ScapeArchiveManifestOptions,
 ): Promise<ArchiveManifest> {
 	const context: ArchiveManifestContext = {
@@ -55,7 +56,7 @@ export async function createScapeArchiveManifest(
 	if (committed && archive.size !== committed.byteLength) {
 		throw new Error('The saved Scape archive changed size before checksum readback.');
 	}
-	return withScapeArchiveReader(archive, options.signal, async (entries) => {
+	const inspect = async (entries: readonly ScapeArchiveEntry[]) => {
 		const expected = committed ? expectedCommittedMembers(committed.manifest, entries) : null;
 		const observed = await createArchiveManifestFromStreams(memberStreams(entries, options.signal), context);
 		if (expected) {
@@ -63,7 +64,9 @@ export async function createScapeArchiveManifest(
 			if (!verification.ok) throw new Error(verification.mismatches[0]?.message ?? 'The saved Scape archive changed before checksum readback.');
 		}
 		return observed;
-	});
+	};
+	return archive instanceof Blob ? withScapeArchiveReader(archive, options.signal, inspect)
+		: withScapeArchiveByteSource(archive, options.signal, inspect);
 }
 
 /** Use writer evidence to identify the destination before independently hashing its bodies. */

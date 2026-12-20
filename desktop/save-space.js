@@ -54,6 +54,21 @@ export async function publishStagedSave(session, rename, closeStage) {
 	return identity;
 }
 
+/** Only an exact, landed streamed project can supply optional readback evidence. */
+export async function committedSaveReceipt(session, published, registerScapeReadback) {
+	let committed;
+	try { committed = await session.afterCommit?.(published); }
+	catch { committed = false; }
+	const receipt = { byteLength: session.reservation.written, ...(committed === false ? { originalFile: null } : {}) };
+	if (!registerScapeReadback || session.purpose !== 'project' || session.exactSize) return Object.freeze(receipt);
+	let scapeReadback = null;
+	if (committed && typeof committed === 'object') {
+		try { scapeReadback = await registerScapeReadback({ path: session.targetPath, identity: committed }); }
+		catch { /* The destination has already been published. */ }
+	}
+	return Object.freeze({ ...receipt, scapeReadback });
+}
+
 /** Resolve the owned stage while its descriptor still pins the inode. */
 async function unlinkTrackedSaveFile(handle, originalPath, unlinkTemporary) {
 	const identity = await handle.stat({ bigint: true });

@@ -1,15 +1,24 @@
-import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { Uint8ArrayReader, Uint8ArrayWriter, ZipReader } from '@zip.js/zip.js';
 
-import { expect, test } from './audio-editor-test-fixtures.js';
+import { createWavFixture, expect, test } from './audio-editor-test-fixtures.js';
 import {
 	bootEditor,
 	collectClientErrors,
 	chooseExportProjectFileAction,
 	chooseNestedCommandAction,
 	chooseFileAction,
+	getMenuItem,
+	importFiles,
+	openNestedCommandMenu,
 	waitForProjectActivation,
 	registerAudioEditorHooks,
 } from './audio-editor-test-helpers.js';
+import { installDesktopScapeChecksumSave } from './helpers/desktop-scape-checksum-save.js';
+import { installDesktopSpeedWarmupManifest } from './helpers/desktop-speed-warmup-fixture.js';
 
 test.describe('direct Scape save publication', () => {
 	registerAudioEditorHooks();
@@ -166,6 +175,50 @@ test.describe('direct Scape save publication', () => {
 			remembered: [null, null],
 			publications: [[0x50, 0x4b, 3, 4], [0x50, 0x4b, 3, 4]],
 		});
+	});
+
+	test('exports archive checksums for the exact file streamed through Desktop Save As', async ({ page }) => {
+		const directory = await mkdtemp(join(tmpdir(), 'soundscaper-browser-desktop-checksums-'));
+		await installDesktopSpeedWarmupManifest(page);
+		const fixture = await installDesktopScapeChecksumSave(page, directory);
+		const errors = collectClientErrors(page);
+		try {
+			const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
+			await importFiles(editor, [createWavFixture({ name: 'Interview.wav', frequency: 330, duration: .1, channelCount: 1 })]);
+			await page.evaluate(() => { globalThis.__desktopChecksumBlobs.observe = true; });
+			await chooseExportProjectFileAction(page, editor);
+			await expect.poll(() => fixture.receipts.length).toBe(1);
+			await expect(editor.locator('[data-save-state]')).toHaveAttribute('data-state', 'saved');
+			const archive = await readFile(fixture.archivePath);
+			const menu = await openNestedCommandMenu(page, editor, 'File', ['Project management']);
+			await expect(getMenuItem(menu, 'Save archive checksums')).toBeEnabled();
+			const qualification = await page.evaluate(() => globalThis.__desktopChecksumBlobs.sizes);
+			expect(qualification.every(bytes => bytes < archive.byteLength)).toBe(true);
+			expect(fixture.ranges.length).toBeGreaterThan(0);
+			expect(fixture.ranges.every(value => /^bytes=\d+-\d+$/u.test(value))).toBe(true);
+			expect(fixture.released).toEqual([fixture.receipts[0].scapeReadback.id]);
+			await page.keyboard.press('Escape');
+			await chooseNestedCommandAction(page, editor, 'File', ['Project management', 'Save archive checksums']);
+			await expect(editor.locator('[data-status]')).toContainText('Archive checksums saved');
+			expect(fixture.purposes).toEqual(['project', 'report']);
+			const report = JSON.parse(await readFile(fixture.reportPath, 'utf8'));
+			const reader = new ZipReader(new Uint8ArrayReader(archive), { useWebWorkers: false });
+			try {
+				const expected = [];
+				for (const entry of (await reader.getEntries()).filter(candidate => !candidate.directory)) {
+					const bytes = await entry.getData(new Uint8ArrayWriter());
+					expected.push({ path: entry.filename, byteLength: bytes.byteLength, sha256: createHash('sha256').update(bytes).digest('hex') });
+				}
+				expect(expected.map(({ path }) => path)).toEqual(expect.arrayContaining(['manifest.json', 'project.json']));
+				expect(expected.some(({ path }) => path.endsWith('.f32c'))).toBe(true);
+				expect(report.members.map(({ path, byteLength, sha256 }) => ({ path, byteLength, sha256 }))).toEqual(expected.sort((a, b) => a.path.localeCompare(b.path)));
+			} finally { await reader.close(); }
+			await expect(editor.locator('[data-editor-toast="workspace-status-error"]')).toHaveCount(0);
+			expect(errors).toEqual([]);
+		} finally {
+			await fixture.dispose();
+			await rm(directory, { recursive: true, force: true });
+		}
 	});
 
 	test('retains the bounded browser-download fallback when File System Access is unavailable', async ({ page }) => {

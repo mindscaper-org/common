@@ -28,7 +28,7 @@ interface DesktopSaveBridge {
 		writeId: string;
 		bytes: Uint8Array;
 	}>): PromiseLike<Readonly<{ byteLength?: unknown }>>;
-	finishWrite(writeId: string): PromiseLike<Readonly<{ byteLength?: unknown; originalFile?: null }>>;
+	finishWrite(writeId: string, scapeReadback?: boolean): PromiseLike<Readonly<{ byteLength?: unknown; originalFile?: null; scapeReadback?: unknown }>>;
 	abortWrite?(writeId: string): PromiseLike<unknown> | unknown;
 }
 
@@ -56,12 +56,16 @@ interface DirectSaveBackend {
 	readonly maximumChunkBytes: number;
 	write(bytes: Uint8Array, offset: number): Promise<void>;
 	patchFinalPrefix?(bytes: Uint8Array): Promise<void>;
-	commit(byteLength: number): Promise<void | Readonly<{ originalFile: null }>>;
+	commit(byteLength: number, options?: DirectSaveCommitOptions): Promise<void | Readonly<{ originalFile?: null; scapeReadback?: unknown }>>;
 	abort(reason?: unknown): Promise<void>;
 }
 
 export interface DirectSaveWritableOptions {
 	readonly finalPrefixByteLength?: number;
+}
+
+export interface DirectSaveCommitOptions {
+	readonly scapeReadback?: true;
 }
 
 export interface DirectSavedFile extends Readonly<Record<string, unknown>> {
@@ -79,7 +83,7 @@ export interface PreparedDirectSave {
 	): Promise<WritableStream<Uint8Array>>;
 	patchFinalPrefix(bytes: Uint8Array): Promise<void>;
 	bytesWritten(): number;
-	commit(): Promise<DirectSavedFile>;
+	commit(options?: DirectSaveCommitOptions): Promise<DirectSavedFile>;
 	abort(reason?: unknown): Promise<void>;
 	savedFile(): DirectSavedFile;
 }
@@ -137,12 +141,15 @@ export function createDesktopPreparedSave(options: Readonly<{
 						throw new Error('The desktop final-prefix patch lost synchronization.');
 					}
 				},
-				async commit(byteLength) {
-					const result = await bridge.finishWrite(writeId);
+				async commit(byteLength, options) {
+					const result = options?.scapeReadback ? await bridge.finishWrite(writeId, true) : await bridge.finishWrite(writeId);
 					if (Number(result?.byteLength) !== byteLength) {
 						throw new Error('The desktop save completed with an unexpected size.');
 					}
-					if (result.originalFile === null) return { originalFile: null };
+					return {
+						...(result.originalFile === null ? { originalFile: null } : {}),
+						...(options?.scapeReadback && result.scapeReadback !== undefined ? { scapeReadback: result.scapeReadback } : {}),
+					};
 				},
 				async abort() {
 					await Promise.resolve(bridge.abortWrite?.(writeId));
@@ -331,15 +338,15 @@ function createPreparedDirectSave(options: Readonly<{
 		}
 	}
 
-	async function commit(): Promise<DirectSavedFile> {
+	async function commit(commitOptions?: DirectSaveCommitOptions): Promise<DirectSavedFile> {
 		if (committed) return committed;
 		if (commitPromise) return commitPromise;
 		if (!backend || !sealed || abortPromise) throw new Error('The direct-save destination is not ready to commit.');
-		commitPromise = finishCommit();
+		commitPromise = finishCommit(commitOptions);
 		return commitPromise;
 	}
 
-	async function finishCommit(): Promise<DirectSavedFile> {
+	async function finishCommit(commitOptions?: DirectSaveCommitOptions): Promise<DirectSavedFile> {
 		try {
 			throwIfAborted(options.signal);
 			if (sizeMode === 'exact' && byteLength !== maximumBytes) {
@@ -349,7 +356,7 @@ function createPreparedDirectSave(options: Readonly<{
 				throw new Error('The direct-save final prefix was not patched.');
 			}
 			detachAbort();
-			const receipt = await backend!.commit(byteLength);
+			const receipt = await backend!.commit(byteLength, commitOptions);
 			committed = Object.freeze({
 				method: options.method,
 				fileName: options.fileName,
@@ -472,7 +479,7 @@ export function rememberBrowserProjectHandle(file: object, handle: unknown): voi
 export function browserProjectHandle(file: object): unknown { return browserHandles.get(file); }
 
 /** Keep reusable permission separate from the one-shot atomic write capability. */
-export function withProjectFileTarget<Prepared extends { commit(): PromiseLike<Readonly<Record<string, unknown>>> }>(
+export function withProjectFileTarget<Prepared extends { commit(options?: DirectSaveCommitOptions): PromiseLike<Readonly<Record<string, unknown>>> }>(
 	prepared: Prepared,
 	target: unknown,
 ): Prepared {
@@ -480,5 +487,5 @@ export function withProjectFileTarget<Prepared extends { commit(): PromiseLike<R
 	const value = target as { originalFile?: ProjectFileReference; createWritable?: unknown };
 	const reference: ProjectFileTarget = value.originalFile ? { originalFile: value.originalFile }
 		: typeof value.createWritable === 'function' ? { fileHandle: target } : {};
-	return Object.assign({}, prepared, { commit: async () => ({ ...reference, ...await prepared.commit() }) });
+	return Object.assign({}, prepared, { commit: async (options?: DirectSaveCommitOptions) => ({ ...reference, ...await prepared.commit(options) }) });
 }

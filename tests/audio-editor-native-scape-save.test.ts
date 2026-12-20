@@ -118,7 +118,7 @@ test('direct Scape publication stages with the admitted maximum and commits afte
 	});
 
 	assert.equal(typeof factory, 'function');
-	assert.deepEqual(events, ['open:99', 'export', 'ownership', 'commit']);
+	assert.deepEqual(events, ['open:99', 'export', 'ownership', 'commit', 'ownership']);
 	assert.equal(result.exported.blob, null);
 	assert.deepEqual(result.saved, { method: 'direct', size: 17 });
 	assert.equal(currentScapeArchiveManifest(state, project.id)?.manifest, null);
@@ -221,6 +221,7 @@ test('native Scape save reports a committed file truthfully when cancellation la
 	assert.equal(fixture.events.some((event) => event.startsWith('abort')), false);
 	assert.equal(fixture.events.includes('status:Project saved.'), false);
 	assert.equal(fixture.state.saveState, 'dirty');
+	assert.equal(currentScapeArchiveManifest(fixture.state, project.id), null);
 });
 
 test('cancelled Scape target selection skips flush, archive work, and save-state mutation', async () => {

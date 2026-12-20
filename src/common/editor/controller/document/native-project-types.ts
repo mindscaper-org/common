@@ -24,6 +24,8 @@ import type { InterchangeProductProjection } from '../../interchange-multicamera
 import type { SampleBlockReference } from '../../storage/sample-block-source.ts';
 import type { AudacitySampleBlockStoragePlan } from '../../aup4-import-block-storage.ts';
 import type { OwnedMediaAssetWriter } from '../../storage/media-asset-write-contract.ts';
+import type { DirectSaveCommitOptions } from '../../file-save-stream.ts';
+import type { ScapeArchiveByteSource } from '../../../scape/archive-byte-source.ts';
 
 export type NativeAwaitable<Value> = PromiseLike<Value> | Value;
 export type NativeSaveState = 'dirty' | 'saved' | 'saving' | string;
@@ -188,7 +190,7 @@ export interface NativeDirectSave {
 	readonly mode: 'stream';
 	createWritable(maximumBytes: number): Promise<WritableStream<Uint8Array>>;
 	bytesWritten(): number;
-	commit(): Promise<NativeSavedFile>;
+	commit(options?: DirectSaveCommitOptions): Promise<NativeSavedFile>;
 	abort(reason?: unknown): Promise<void>;
 }
 
@@ -213,6 +215,8 @@ export interface NativeSesxReadDescriptor {
 export interface NativeProjectFileService extends ProjectFileSavingPort {
 	readonly isDesktop: boolean;
 	releaseRead?(id: string): PromiseLike<unknown> | unknown;
+	withScapeReadDescriptor?<Value>(descriptor: unknown, request: Readonly<{ signal: AbortSignal }>,
+		consume: (source: ScapeArchiveByteSource) => Promise<Value>): Promise<Value>;
 	protectProjectCopySource?(input: object): Promise<string | null>;
 	externalMediaResolver?(input: object): ExternalMediaResolver;
 	resolveSesxMedia?(request: Readonly<{

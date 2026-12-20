@@ -19,7 +19,7 @@ import {
 } from '../../../../archive-manifest.ts';
 import type { LocalizedPresentationMessage } from '../../../../../i18n/presentation-message.ts';
 import { PROJECT_MEDIA_COPY_BY_LOCALE } from '../../../../../i18n/editor-project-media-copy.ts';
-import { awaitScapeReadOperation } from '../../../../../scape/abort.ts';
+import type { ScapeArchiveByteSource } from '../../../../../scape/archive-byte-source.ts';
 import type { ScapeArchiveWriteEvidence } from '../../../../scape-archive-manifest.ts';
 
 export interface ScapeArchiveManifestRuntime {
@@ -38,8 +38,9 @@ export interface ArchiveManifestSessionRecord {
 }
 
 export interface ScapeArchiveFileReadback {
-	readonly read: () => PromiseLike<Blob>;
+	readonly withFile: <Value>(signal: AbortSignal, consume: (file: Blob | ScapeArchiveByteSource) => Promise<Value>) => Promise<Value>;
 	readonly committed: ScapeArchiveWriteEvidence;
+	readonly release?: () => Promise<void>;
 }
 
 type ArchiveManifestRequest = Readonly<{
@@ -127,14 +128,16 @@ async function manifestRecord(
 		});
 	}
 	try {
-		const file = archive instanceof Blob ? archive : await awaitScapeReadOperation(archive.read, signal);
-		const { createScapeArchiveManifest } = await import('../../../../scape-archive-manifest.ts');
-		return Object.freeze({
-			manifest: await createScapeArchiveManifest(file, {
+		const inspect = async (file: Blob | ScapeArchiveByteSource): Promise<ArchiveManifest> => {
+			const { createScapeArchiveManifest } = await import('../../../../scape-archive-manifest.ts');
+			return createScapeArchiveManifest(file, {
 				...(request.projectTitle ? { projectTitle: request.projectTitle } : {}),
 				committed: archive instanceof Blob ? undefined : archive.committed,
 				signal,
-			}),
+			});
+		};
+		return Object.freeze({
+			manifest: archive instanceof Blob ? await inspect(archive) : await archive.withFile(signal, inspect),
 			unavailable: null,
 			fileName: request.fileName,
 		});

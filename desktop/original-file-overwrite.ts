@@ -20,7 +20,7 @@ type TargetStore = {
 	registerPath(path: string, options: {
 		owner: Owner; purpose: string;
 		beforeCommit(): Promise<void>;
-		afterCommit?(published: Identity): Promise<void | false>;
+		afterCommit?(published: Identity): Promise<void | false | Identity>;
 	}): OriginalFile;
 };
 interface Options {
@@ -132,6 +132,7 @@ export class OriginalFileOverwriteStore {
 					const details = await lstat(entry.path, { bigint: true });
 					if (!details.isFile() || details.dev !== published.dev || details.ino !== published.ino || details.size !== published.size || details.mtimeNs !== published.mtimeNs) throw new Error('Published original changed');
 					entry.identity = identity(details);
+					if (isProject(entry.path)) return entry.identity;
 				} catch {
 					// Publication succeeded; retire repeat permission if it cannot be refreshed.
 					this.#entries.delete(entry.id);
@@ -156,7 +157,9 @@ export class OriginalFileOverwriteStore {
 				// The confirmed one-shot write succeeded. Retain repeat authority only when a slot is available.
 				this.#assertOwner(owner);
 				if (!this.#hasOriginalCapacity(owner)) return false;
-				this.#entries.set(id, { id, name, path, owner, identity: identity(details), directory });
+				const committed = identity(details);
+				this.#entries.set(id, { id, name, path, owner, identity: committed, directory });
+				if (!copySourceId) return committed;
 			},
 		});
 		return Object.freeze({ ...target, originalFile: Object.freeze({ id, name }) });

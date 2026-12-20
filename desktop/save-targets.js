@@ -12,7 +12,7 @@ import {
 } from './constants.js';
 import {
 	SPACE_EXHAUSTED_MESSAGE, commitFailureMessage, isSpaceExhaustedError,
-	publishStagedSave, cleanupTemporarySaveFile,
+	publishStagedSave, committedSaveReceipt, cleanupTemporarySaveFile,
 	createSaveDiskAdmission, boundedSaveCapacity as boundedLimit,
 	requireSaveOwner as requireOwner, saveBinaryBuffer as toBuffer,
 } from './save-space.js';
@@ -243,6 +243,7 @@ export class AtomicSaveManager {
 				id: writeId,
 				owner,
 				targetPath: target.path, beforeCommit: target.beforeCommit, afterCommit: target.afterCommit, publish: target.publish,
+				purpose: target.purpose,
 				temporaryPath,
 				handle,
 				exactSize,
@@ -348,11 +349,11 @@ export class AtomicSaveManager {
 		}
 	}
 
-	finish(writeId, { owner } = {}) {
-		return this.#admit(owner, () => this.#finish(writeId, owner));
+	finish(writeId, { owner, registerScapeReadback } = {}) {
+		return this.#admit(owner, () => this.#finish(writeId, owner, registerScapeReadback));
 	}
 
-	async #finish(writeId, owner) {
+	async #finish(writeId, owner, registerScapeReadback) {
 		const session = this.#session(writeId, owner);
 		if (session.busy) throw new Error('Save write is still in progress');
 		if (session.finalPrefixState === 'required') throw new Error('The required final prefix is missing');
@@ -372,11 +373,9 @@ export class AtomicSaveManager {
 		}
 		try { if (!handleClosed) await closeStage(); }
 		catch { /* Cleanup retries the close and records any persistent error. */ }
-		let originalFileRetained;
-		try { originalFileRetained = await session.afterCommit?.(published) !== false; }
-		catch { originalFileRetained = false; }
+		const receipt = await committedSaveReceipt(session, published, registerScapeReadback);
 		await this.#cleanupSession(session, { closeHandle: !handleClosed, removeTemporary: false });
-		return Object.freeze({ byteLength: session.reservation.written, ...(originalFileRetained ? {} : { originalFile: null }) });
+		return receipt;
 	}
 
 	abort(writeId, { owner } = {}) {

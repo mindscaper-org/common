@@ -6,7 +6,7 @@ import { extname, join } from 'node:path';
 import { ACCEPTED_PROJECT_FILE_EXTENSIONS, PROJECT_FILE_EXTENSION } from './constants.js';
 import { throwAfterReadCapabilityRollback, createMacroBatchSaveRequestHandler } from './file-capabilities.js';
 import { redispatchPendingProjectsAfterReadRelease } from './file-associations.js';
-import { registerSelectedReadCapability } from './read-selection-service.js';
+import { registerRememberedScapeRead, registerSelectedReadCapability } from './read-selection-service.js';
 import { acceptsFile, validateFileChoice, validateSaveChoice } from './validation.js';
 
 /** @typedef {{id: string, name: string}} OriginalFileDescriptor */
@@ -210,6 +210,14 @@ export function registerFileCapabilityIpc({
 	}));
 	handle(channels.writeChunk, (event, value) => saves.writeChunk({ owner: ownerFor(event), writeId: opaqueId(value?.writeId, 32), offset: value?.offset, bytes: value?.bytes }));
 	handle(channels.patchFinalPrefix, (event, value) => saves.patchFinalPrefix({ owner: ownerFor(event), writeId: opaqueId(value?.writeId, 32), bytes: value?.bytes }));
-	handle(channels.finishWrite, (event, id) => saves.finish(opaqueId(id, 32), { owner: ownerFor(event) }));
+	handle(channels.finishWrite, (event, value) => {
+		const owner = ownerFor(event);
+		if (value && typeof value === 'object' && Reflect.ownKeys(value).length === 2
+			&& Object.hasOwn(value, 'writeId') && Object.hasOwn(value, 'scapeReadback') && value.scapeReadback === true) {
+			return saves.finish(opaqueId(value.writeId, 32), { owner,
+				registerScapeReadback: file => registerRememberedScapeRead(readCapabilities, file, { owner }) });
+		}
+		return saves.finish(opaqueId(value, 32), { owner });
+	});
 	handle(channels.abortWrite, (event, id) => saves.abort(opaqueId(id, 32), { owner: ownerFor(event) }));
 }
