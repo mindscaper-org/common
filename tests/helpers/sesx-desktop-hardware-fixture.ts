@@ -16,7 +16,7 @@ interface SessionIpcOptions {
 	readonly channels: typeof IPC;
 	readonly desktopSmokeProbe: { resolveOpenPaths(): null; resolveSavePath(): null };
 	readonly dialog: {
-		showOpenDialog(window: unknown, request: Readonly<{ properties?: readonly string[] }>): Promise<{ canceled: boolean; filePaths: string[] }>;
+		showOpenDialog(window: unknown, request: Readonly<{ properties?: readonly string[]; filters?: readonly Readonly<{ extensions: readonly string[] }>[] }>): Promise<{ canceled: boolean; filePaths: string[] }>;
 		showSaveDialog(): Promise<never>;
 	};
 	handle(name: string, listener: (event: unknown, value: unknown) => unknown): void;
@@ -40,23 +40,29 @@ export async function sesxDesktopHardwareFixture(document: string | Uint8Array |
 		extraFiles?: readonly Readonly<{ path: string; bytes: Uint8Array }>[];
 		additionalSelectedFiles?: readonly string[];
 		selectedMediaFolder?: string | null;
+		cancelFilePicker?: boolean;
+		onFilePicker?(request: Readonly<{ filters?: readonly Readonly<{ extensions: readonly string[] }>[] }>): void;
+		openReadFile?: typeof import('node:fs/promises').open;
 		onRangeRead?(request: Request): void;
 	}> = {}) {
 	const directory = await mkdtemp(join(tmpdir(), 'sesx-controller-custody-'));
 	const sessionPath = join(directory, options.fileName ?? 'Selection.sesx');
-	const reads = new ReadCapabilityStore(), targets = new SaveTargetStore();
+	const reads = new ReadCapabilityStore({ openImpl: options.openReadFile }), targets = new SaveTargetStore();
 	const saves = new AtomicSaveManager({ targets });
-	const owner = {}, releasedReads: string[] = [], releasedSessions: string[] = [];
+	let owner = {};
+	const releasedReads: string[] = [], releasedSessions: string[] = [];
 	const requests: Array<{ url: string; range: string | null; status: number }> = [];
 	let mediaFolderPrompts = 0;
 	const dialog = {
-		async showOpenDialog(_window: unknown, request: Readonly<{ properties?: readonly string[] }>) {
+		async showOpenDialog(_window: unknown, request: Readonly<{ properties?: readonly string[]; filters?: readonly Readonly<{ extensions: readonly string[] }>[] }>) {
 			if (request.properties?.includes('openDirectory')) {
 				mediaFolderPrompts += 1;
 				const folder = options.selectedMediaFolder;
 				assert.notEqual(folder, undefined, 'the selected session already has its physical adjacent media');
 				return folder ? { canceled: false, filePaths: [join(directory, folder)] } : { canceled: true, filePaths: [] };
 			}
+			options.onFilePicker?.(request);
+			if (options.cancelFilePicker) return { canceled: true, filePaths: [] };
 			const additional = request.properties?.includes('multiSelections') ? options.additionalSelectedFiles ?? [] : [];
 			return { canceled: false, filePaths: [sessionPath, ...additional.map(path => join(directory, path))] };
 		},
@@ -98,6 +104,7 @@ export async function sesxDesktopHardwareFixture(document: string | Uint8Array |
 			const response = await protocol(request);
 			requests.push({ url, range: request.headers.get('Range'), status: response.status }); return response;
 		} });
-		return { fileService, requests, releasedReads, releasedSessions, mediaFolderPrompts: () => mediaFolderPrompts, close };
+		return { fileService, requests, releasedReads, releasedSessions, mediaFolderPrompts: () => mediaFolderPrompts,
+			replaceOwner: () => { owner = {}; }, close };
 	} catch (error) { await close(); throw error; }
 }

@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { extname } from 'node:path';
 import {
 	APP_ORIGIN,
 	READ_CAPABILITY_PREFIX,
@@ -9,7 +10,36 @@ import {
 	READ_PROFILE_SELECTED_RANGE_V1,
 } from './constants.js';
 import { createReadCapabilityRangeStream } from './read-capability-range-stream.js';
-import { linkedPcmMimeTypeForPath } from './validation.js';
+import { acceptsSelectedRangePath, linkedPcmMimeTypeForPath } from './validation.js';
+
+export function selectedRangeFileAdmission(filePath, options, wbPlusImportEnabled) {
+	const { owner, expectedIdentity, recoverAudacity = false, allowExtensionlessWave = false, assertCurrent } = options;
+	const inspectWaveHeader = allowExtensionlessWave === true && typeof filePath === 'string' && extname(filePath) === '';
+	if (!inspectWaveHeader && !acceptsSelectedRangePath(filePath, wbPlusImportEnabled)) {
+		throw new TypeError('Selected range requires an accepted non-Scape path');
+	}
+	return { owner, recoverAudacity, inspectWaveHeader, assertCurrent: inspectWaveHeader ? assertCurrent : undefined,
+		...(expectedIdentity ? { expectedIdentity: normalizeReadCapabilityFileIdentity(expectedIdentity) } : {}) };
+}
+
+/** Qualify the same open handle that will serve the selected file. */
+export async function inspectSelectedWaveMimeType(handle, details) {
+	const header = Buffer.alloc(12);
+	if (details.size < header.length) throw new TypeError('The selected file type is not allowed');
+	let offset = 0;
+	while (offset < header.length) {
+		const length = header.length - offset;
+		const { bytesRead } = await handle.read(header, offset, length, offset);
+		if (!Number.isSafeInteger(bytesRead) || bytesRead < 1 || bytesRead > length) break;
+		offset += bytesRead;
+	}
+	const signature = header.toString('latin1', 0, 4);
+	if (offset !== header.length || header.toString('latin1', 8, 12) !== 'WAVE' || !['RIFF', 'RF64', 'BW64', 'RIFX'].includes(signature)) {
+		throw new TypeError('The selected file type is not allowed');
+	}
+	assertReadCapabilityFileIdentity(await handle.stat(), details, 'The selected file changed before it could be opened.');
+	return signature === 'RIFF' || signature === 'RIFX' ? 'audio/wav' : 'audio/' + signature.toLowerCase();
+}
 
 export async function throwAfterReadCapabilityRollback(store, descriptors, owner, cause) {
 	const results = await Promise.allSettled(
@@ -126,10 +156,10 @@ export function normalizeReadCapabilityFileIdentity(value) {
 	return Object.freeze(identity);
 }
 
-export function assertReadCapabilityFileIdentity(details, expected) {
+export function assertReadCapabilityFileIdentity(details, expected, message = 'The linked-original file changed before range admission') {
 	for (const field of ['dev', 'ino', 'size', 'mtimeMs', 'ctimeMs']) {
 		if (details?.[field] !== expected[field]) {
-			throw new Error('The linked-original file changed before range admission');
+			throw new Error(message);
 		}
 	}
 }

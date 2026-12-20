@@ -24,18 +24,18 @@ import {
 import {
 	assertReadCapabilityFileIdentity,
 	cleanReadCapabilityDisplayName,
-	isLinkedOriginalRangeProfile,
+	inspectSelectedWaveMimeType, isLinkedOriginalRangeProfile,
 	linkedOriginalRangeProfile,
 	normalizeReadCapabilityFileIdentity,
 	readCapabilityDescriptor,
 	newReadCapabilityId,
 	releaseOwnedReadCapability,
 	requireReadCapabilityOwner,
-	safeReadCapabilityTimestamp,
+	safeReadCapabilityTimestamp, selectedRangeFileAdmission,
 } from './read-capability-support.js';
 import { createReadCapabilityRequestQueue, acquireReadCapabilityRequestLease } from './read-capability-request-lease.js';
 import { resolveReadCapabilityHelperGrant, resolveReadCapabilityOriginalFileGrant } from './read-capability-helper-grant.ts';
-import { acceptsSelectedRangePath, mimeTypeForPath } from './validation.js';
+import { mimeTypeForPath } from './validation.js';
 import { assertRecoveryOutputPath } from './recovery-output-path.ts';
 
 export { throwAfterReadCapabilityRollback } from './read-capability-support.js';
@@ -98,12 +98,10 @@ export class ReadCapabilityStore {
 		return this.#admitPath(filePath, { owner, mimeType, displayName }, READ_PROFILE_MATERIALIZED_V1);
 	}
 
-	/** @param {{ owner?: object, expectedIdentity?: unknown, recoverAudacity?: boolean }} [options] */
+	/** @param {{ owner?: object, expectedIdentity?: unknown, recoverAudacity?: boolean, allowExtensionlessWave?: boolean, assertCurrent?: () => void }} [options] */
 	registerSelectedRangePath(filePath, options = {}, wbPlusImportEnabled = false) {
-		const { owner, expectedIdentity, recoverAudacity = false } = options;
 		try {
-			if (!acceptsSelectedRangePath(filePath, wbPlusImportEnabled)) throw new TypeError('Selected range requires an accepted non-Scape path');
-			return this.#admitPath(filePath, { owner, recoverAudacity, ...(expectedIdentity ? { expectedIdentity: normalizeReadCapabilityFileIdentity(expectedIdentity) } : {}) }, READ_PROFILE_SELECTED_RANGE_V1);
+			return this.#admitPath(filePath, selectedRangeFileAdmission(filePath, options, wbPlusImportEnabled), READ_PROFILE_SELECTED_RANGE_V1);
 		} catch (error) { return Promise.reject(error); }
 	}
 
@@ -158,7 +156,7 @@ export class ReadCapabilityStore {
 		}
 	}
 
-	#admitPath(filePath, { owner, mimeType, displayName, expectedIdentity = null, ownedSnapshot = null, recoverAudacity = false }, readProfile) {
+	#admitPath(filePath, { owner, mimeType, displayName, expectedIdentity = null, ownedSnapshot = null, recoverAudacity = false, inspectWaveHeader = false, assertCurrent }, readProfile) {
 		let state;
 		const rangeAdmission = this.#rangeAdmission(readProfile);
 		let rangeTicket = null;
@@ -181,7 +179,7 @@ export class ReadCapabilityStore {
 			return Promise.reject(error);
 		}
 		return this.#trackOperation(() => this.#registerPath(filePath, {
-			owner, mimeType, displayName, expectedIdentity, ownedSnapshot, readProfile, rangeAdmission, rangeTicket, recoverAudacity,
+			owner, mimeType, displayName, expectedIdentity, ownedSnapshot, readProfile, rangeAdmission, rangeTicket, recoverAudacity, inspectWaveHeader, assertCurrent,
 		}, state), state);
 	}
 
@@ -260,7 +258,7 @@ export class ReadCapabilityStore {
 	}
 
 	async #registerPath(filePath, { owner, mimeType, displayName, expectedIdentity, ownedSnapshot, recoverAudacity,
-		readProfile, rangeAdmission, rangeTicket }, state) {
+		readProfile, rangeAdmission, rangeTicket, inspectWaveHeader, assertCurrent }, state) {
 		let handle = null;
 		let snapshot = ownedSnapshot;
 		const sourcePath = ownedSnapshot ? null : filePath;
@@ -276,6 +274,8 @@ export class ReadCapabilityStore {
 			if (!details.isFile()) throw new TypeError('Selected input is not a regular file');
 			if (expectedIdentity) assertReadCapabilityFileIdentity(details, expectedIdentity);
 			const size = safeReadFileSize(details.size);
+			if (inspectWaveHeader) mimeType = await inspectSelectedWaveMimeType(handle, details);
+			assertCurrent?.();
 			this.#assertAdmissionActive(state);
 			this.#sweepExpired(state);
 			if (readProfile === READ_PROFILE_LINKED_AUDIO_RANGE_V1 && size > MAX_LINKED_AUDIO_IMPORT_FILE_BYTES) {

@@ -67,11 +67,13 @@ export function registerFileCapabilityIpc({
 		const importVideo = choice.purpose === 'legacy-video' ? legacyVideoImport : choice.purpose === 'cineform' ? importCineForm : null;
 		if (videoTitle && !importVideo) throw new Error(`${videoTitle} is unavailable.`);
 		if (headlessFiles && (choice.purpose !== 'audio' || !choice.multiple)) throw new Error('Only the command-line batch inputs are available.');
+		const allowExtensionlessWave = choice.purpose === 'project' && !choice.multiple;
 		const smokeFilePaths = headlessFiles ? await headlessFiles.audioInputs() : desktopSmokeProbe.resolveOpenPaths(choice);
 		const result = smokeFilePaths !== null ? { canceled: false, filePaths: smokeFilePaths }
 			: await dialog.showOpenDialog(windowFor(), {
 				title: videoTitle ?? (choice.purpose === 'scape' ? 'Choose a Scape project' : choice.purpose === 'project' ? 'Open file' : 'Import files'),
-				properties: choice.multiple && !importVideo ? ['openFile', 'multiSelections'] : ['openFile'], filters: choice.filters,
+				properties: choice.multiple && !importVideo ? ['openFile', 'multiSelections'] : ['openFile'],
+				filters: allowExtensionlessWave ? [...choice.filters, { name: 'All files', extensions: ['*'] }] : choice.filters,
 			});
 		if (result.canceled) return [];
 		if (importVideo) {
@@ -86,7 +88,8 @@ export function registerFileCapabilityIpc({
 		try {
 			for (const filePath of result.filePaths) {
 				const descriptor = await registerSelectedReadCapability(readCapabilities, filePath, {
-					owner, purpose: choice.purpose, originalFiles: headlessFiles ? undefined : originalFiles,
+					owner, purpose: choice.purpose, allowExtensionlessWave: allowExtensionlessWave && result.filePaths.length === 1,
+					originalFiles: headlessFiles ? undefined : originalFiles,
 					wbPlusImportEnabled, sd2Files, assertCurrent: () => assertOwner(event, owner),
 				});
 				descriptors.push(descriptor);
