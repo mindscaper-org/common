@@ -36,9 +36,14 @@ test('legacy SES reads relative media from WLST and preserves clip order within 
 	assert.deepEqual(document.tracks[0]!.clips.map(clip => clip.zOrder), [0, 1]);
 });
 
-test('legacy SES permits a valid empty session and rejects missing source-file references', () => {
+test('legacy SES permits an empty session and retains clips whose file reference has no media record', () => {
 	assert.equal(parseSesDocument(createSesFixture({ tracks: [], clips: [], files: [] })).document.tracks.length, 0);
-	assert.throws(() => parseSesDocument(createSesFixture({ files: [] })), /media reference/iu);
+	const { document } = parseSesDocument(createSesFixture({ files: [] }));
+	assert.equal(document.files.size, 0);
+	const clip = document.tracks[0]?.clips[0];
+	assert.ok(clip);
+	assert.deepEqual([clip.fileId, clip.startFrame, clip.endFrame, clip.sourceInFrame, clip.sourceOutFrame],
+		['1000', 4800, 14400, 2400, 12000]);
 });
 
 test('legacy SES reports unknown chunks and unsupported mix features', () => {
@@ -87,7 +92,9 @@ test('legacy SES rejects duplicate core chunks, media IDs and duplicate clip han
 
 test('legacy SES cannot discover forged file records inside another chunk', () => {
 	const forged = createSesFixture().subarray(-29);
-	assert.throws(() => parseSesDocument(createSesFixture({ files: [], extraChunks: [{ id: 'fake', body: forged }] })), /media reference/iu);
+	const { document } = parseSesDocument(createSesFixture({ files: [], extraChunks: [{ id: 'fake', body: forged }] }));
+	assert.equal(document.files.size, 0);
+	assert.equal(document.tracks[0]?.clips[0]?.fileId, '1000');
 });
 
 test('legacy SES respects the bounds of a Uint8Array view', () => {

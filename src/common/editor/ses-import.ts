@@ -179,7 +179,6 @@ function readClips(
 		handles.add(handle);
 		const fileId = String(u32(body, offset + 48));
 		const file = files.get(fileId);
-		if (!file) throw new SyntaxError(`An SES clip has an unresolved media reference: ${fileId}.`);
 		const track = i32(body, offset + 52);
 		if (track < 1 || track > trackCount) throw new SyntaxError('An SES clip refers to an unavailable track.');
 		const start = u32(body, offset + 32);
@@ -190,7 +189,7 @@ function readClips(
 		if (flags & 1) warn('ses.clip-groups-omitted', 'Legacy clip group relationships are not imported.');
 		if (flags & ~7) warn('ses.clip-settings-omitted', 'Some legacy clip flags, including recording and punch settings, are not imported.');
 		tracks[track - 1]!.push(Object.freeze({
-			zOrder: index, id: String(handle), fileId, name: file.name,
+			zOrder: index, id: String(handle), fileId, name: file?.name ?? `Audio ${fileId}`,
 			startFrame: start, endFrame: start + length, sourceInFrame: sourceIn, sourceOutFrame: sourceIn + length,
 			fadeInFrames: 0, fadeOutFrames: 0, fadeCurvesChanged: false,
 			gain: stereoGain(body, offset, warn), muted: Boolean(flags & 4), offline: false,
