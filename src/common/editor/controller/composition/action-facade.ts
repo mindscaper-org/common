@@ -533,6 +533,7 @@ export function createGroupedEditorActions(scope: EditorActionRuntime) {
 			exportOtio: afterMidiEdits(exportActions.exportOtio), exportFcpxml: afterMidiEdits(exportActions.exportFcpxml), exportOmf: afterMidiEdits(exportActions.exportOmf), exportAdl: afterMidiEdits(exportActions.exportAdl), exportAaf: afterMidiEdits(exportActions.exportAaf) }),
 		media: createProjectMediaActionGroup({
 			state, getProject, store, publishDocumentSnapshot, setStatus, copy, fileService, ffmpeg, commit, saveScape: () => Promise.resolve(saveCurrentScape()),
+			captureProjectGeneration: scope.captureProjectGeneration, assertProjectGeneration: scope.assertProjectGeneration,
 		}),
 	});
 	// A macro's bare commands walk this tree, and it does not exist until the

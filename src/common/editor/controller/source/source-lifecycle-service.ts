@@ -14,6 +14,7 @@ import {
 } from './internal/prepared-project-sources.ts';
 import { createSourceChunkProviderRegistration } from './internal/source-chunk-provider-registration.ts';
 import { resolveProductAudioChunkProvider } from './internal/product-audio-source-provider.ts';
+import { storedChunkProviderStorageKey } from './source-audio.ts';
 import { createWaveformPcmWindowRequester } from './internal/waveform-pcm-window-service.ts';
 import type {
 	ActivateStoredSourceOptions,
@@ -101,14 +102,23 @@ export function createSourceLifecycleService<
 		sourceChunkProviders,
 	});
 
-	function cacheSourceBuffer(sourceId: string, buffer: Buffer) {
+	// An import can cache PCM before the first stored provider is ready.
+	const bufferStorageKeys = new WeakMap<object, string>();
+	function cacheSourceBuffer(sourceId: string, buffer: Buffer, storageKey = sourceId) {
 		if (!buffer || sourceAudioBufferBytes(buffer) > SHORT_SOURCE_AUDIO_BUFFER_MAX_BYTES) {
 			sourceBuffers.delete(sourceId);
 			return false;
 		}
-		if (sourceBuffers.setIfFits(sourceId, buffer)) return true;
+		if (sourceBuffers.setIfFits(sourceId, buffer)) {
+			if (typeof buffer === 'object') bufferStorageKeys.set(buffer, storageKey);
+			return true;
+		}
 		sourceBuffers.delete(sourceId);
 		return false;
+	}
+	function bufferHasDifferentStorage(buffer: Buffer | undefined, storageKey: string): boolean {
+		const key = buffer && typeof buffer === 'object' ? bufferStorageKeys.get(buffer) : undefined;
+		return key !== undefined && key !== storageKey;
 	}
 	async function activateProductAudioSource(project: Project, source: SourceLifecycleSource, signal?: AbortSignal): Promise<boolean> {
 		const provider = await resolveProductAudioChunkProvider(runtime, project, source, signal);
@@ -230,7 +240,7 @@ export function createSourceLifecycleService<
 					assertRequiredSourceBuffer(source, buffer);
 					forgetChunkProvider(source.id);
 					sourceBuffers.delete(source.id);
-					if (!cacheSourceBuffer(source.id, buffer)) transientBuffers.set(source.id, buffer);
+					if (!cacheSourceBuffer(source.id, buffer, source.storageKey)) transientBuffers.set(source.id, buffer);
 					continue;
 				}
 				const chunkProvider = registerStoredChunkProvider(source, metadata);
@@ -245,7 +255,8 @@ export function createSourceLifecycleService<
 					context ??= await raceAbortableRead(() => engine.getAudioContext?.({ resume: false }), options.signal);
 					throwIfSourceLoadAborted(options.signal);
 					try {
-						buffer = sourceBuffers.get(source.id) || await raceAbortableRead(
+						const cached = sourceBuffers.get(source.id);
+						buffer = cached && !bufferHasDifferentStorage(cached, source.storageKey || source.id) ? cached : await raceAbortableRead(
 							() => readStoredAudioBuffer(store, source, context), options.signal,
 						);
 					} catch (error) {
@@ -263,7 +274,7 @@ export function createSourceLifecycleService<
 					}
 				} else {
 					if (!buffer) continue;
-					cacheSourceBuffer(source.id, buffer);
+					cacheSourceBuffer(source.id, buffer, source.storageKey);
 					if (!waveformPeaksHaveRms(peaks, source)) {
 						peaks = await generateWaveformPeaks(audioBufferChannels(buffer), copy);
 						const generatedPeaks = peaks;
@@ -306,7 +317,7 @@ export function createSourceLifecycleService<
 			signal: options.signal,
 			sourceBuffers,
 			sourceChunkProviders,
-			cacheSourceBuffer,
+			cacheSourceBuffer: (id, buffer) => cacheSourceBuffer(id, buffer, project.sources.find(source => source.id === id)?.storageKey),
 			throwIfAborted: throwIfSourceLoadAborted,
 		});
 		throwIfSourceLoadAborted(options.signal);
@@ -365,13 +376,14 @@ export function createSourceLifecycleService<
 		return activateStoredSourceWithProgress({
 			SHORT_SOURCE_AUDIO_BUFFER_MAX_BYTES, audioBufferChannels, copy, engine,
 			generateStoredWaveformPeaks, generateWaveformPeaks, peakCacheKey, readStoredAudioBuffer,
-			sourceBuffers, sourcePcmBytes, sourcePeaks, store, registerStoredChunkProvider, cacheSourceBuffer,
+			sourceBuffers, sourcePcmBytes, sourcePeaks, store, registerStoredChunkProvider,
+			cacheSourceBuffer: (id, buffer) => cacheSourceBuffer(id, buffer, source.storageKey),
 		}, source, metadata, options);
 	}
 
 	async function ensureProjectSourcesAvailable(
 		snapshot: Project,
-		options: SourceLifecycleLoadOptions = {},
+		options: SourceLifecycleLoadOptions & Readonly<{ assertCurrent?: () => void }> = {},
 	) {
 		const requiredSourceIds = requiredAudioSourceIdSet(snapshot, options);
 		const requiredVideoSourceIds = requiredVideoSourceIdSet(snapshot, options);
@@ -385,12 +397,22 @@ export function createSourceLifecycleService<
 		for (const sourceId of excludedAudioSourceIds) usedSourceIds.delete(sourceId);
 		for (const sourceId of requiredSourceIds) usedSourceIds.add(sourceId);
 		const transientBuffers = new Map<string, Buffer>();
-		throwIfSourceLoadAborted(options.signal);
+		const assertReady = () => { throwIfSourceLoadAborted(options.signal); options.assertCurrent?.(); };
+		assertReady();
+		for (const source of snapshot.sources) {
+			const storageKey = source.storageKey || source.id;
+			const providerKey = storedChunkProviderStorageKey(sourceChunkProviders.get(source.id));
+			const providerChanged = providerKey !== undefined && providerKey !== storageKey;
+			const buffer = sourceBuffers.peek ? sourceBuffers.peek(source.id) : sourceBuffers.get(source.id);
+			if (!providerChanged && !bufferHasDifferentStorage(buffer, storageKey)) continue;
+			await Promise.all([invalidateSourceRuntime(source.id), providerChanged ? retireSourceChunkProvider(source.id) : undefined]);
+			assertReady();
+		}
 		for (const source of (snapshot?.sources || []).filter((candidate) => (
 			requiredVideoSourceIds.has(candidate.id)
 		))) {
 			await raceAbortableRead(() => activateVideoSource(source, { signal: options.signal }), options.signal);
-			throwIfSourceLoadAborted(options.signal);
+			assertReady();
 		}
 		let context: unknown = null;
 		for (const source of (snapshot?.sources || []).filter((candidate) => (
@@ -404,7 +426,7 @@ export function createSourceLifecycleService<
 					() => store.getSourceMetadata(source.storageKey || source.id),
 					options.signal,
 				);
-				throwIfSourceLoadAborted(options.signal);
+				assertReady();
 				assertRequiredSourceMetadata(source, metadata);
 				const useChunkStream = isGeneratedMidiSource(metadata) || sourcePcmBytes(source) > SHORT_SOURCE_AUDIO_BUFFER_MAX_BYTES;
 				if (useChunkStream) {
@@ -418,17 +440,17 @@ export function createSourceLifecycleService<
 					() => engine.getAudioContext?.({ resume: false }),
 					options.signal,
 				);
-				throwIfSourceLoadAborted(options.signal);
+				assertReady();
 				const buffer = await raceAbortableRead(
 					() => readStoredAudioBuffer(store, source, context),
 					options.signal,
 				);
-				throwIfSourceLoadAborted(options.signal);
+				assertReady();
 				if (buffer == null) throw new Error(`Required rendered fallback source ${source.id} is unavailable.`);
 				assertRequiredSourceBuffer(source, buffer);
 				forgetChunkProvider(source.id);
 				sourceBuffers.delete(source.id);
-				if (!cacheSourceBuffer(source.id, buffer)) transientBuffers.set(source.id, buffer);
+				if (!cacheSourceBuffer(source.id, buffer, source.storageKey)) transientBuffers.set(source.id, buffer);
 				continue;
 			}
 			if (!sourceChunkProviders.has(source.id)) {
@@ -436,7 +458,7 @@ export function createSourceLifecycleService<
 					() => store.getSourceMetadata(source.storageKey || source.id),
 					options.signal,
 				);
-				throwIfSourceLoadAborted(options.signal);
+				assertReady();
 				if (!metadata) continue;
 				registerStoredChunkProvider(source, metadata);
 			}
@@ -445,14 +467,14 @@ export function createSourceLifecycleService<
 				() => engine.getAudioContext?.({ resume: false }),
 				options.signal,
 			);
-			throwIfSourceLoadAborted(options.signal);
+			assertReady();
 			const buffer = await raceAbortableRead(
 				() => readStoredAudioBuffer(store, source, context),
 				options.signal,
 			);
-			throwIfSourceLoadAborted(options.signal);
+			assertReady();
 			if (!buffer) continue;
-			if (!cacheSourceBuffer(source.id, buffer)) transientBuffers.set(source.id, buffer);
+			if (!cacheSourceBuffer(source.id, buffer, source.storageKey)) transientBuffers.set(source.id, buffer);
 		}
 		return transientBuffers;
 	}

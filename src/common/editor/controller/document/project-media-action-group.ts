@@ -30,6 +30,7 @@ import { prepareExternalMediaConsolidation } from './internal/native-project/con
 import { prepareManagedAudioConsolidation, reportConsolidatedPcm } from './internal/native-project/consolidate-managed-audio.ts';
 import { cleanupConsolidation, type ConsolidationFailure } from './internal/native-project/consolidation-cleanup.ts';
 import {
+	canTrimManagedAudio,
 	planProjectTrim,
 	trimProjectMedia,
 	type TrimMediaFfmpegHost,
@@ -37,6 +38,7 @@ import {
 	type TrimMediaProjectResult,
 	type TrimMediaStore,
 } from './trim-media-service.ts';
+import type { EditorProjectToken } from '../shared/lifecycle.ts';
 import { setLocalizedStatus } from '../../../i18n/presentation-message.ts';
 import { PROJECT_MEDIA_COPY_BY_LOCALE } from '../../../i18n/editor-project-media-copy.ts';
 
@@ -52,6 +54,8 @@ export interface ProjectMediaActionRuntime {
 	/** Applies a command batch through the project's own history. */
 	readonly commit?: (command: unknown) => unknown;
 	readonly saveScape?: () => PromiseLike<unknown>;
+	readonly captureProjectGeneration?: () => EditorProjectToken;
+	readonly assertProjectGeneration?: (token: EditorProjectToken) => void;
 }
 
 export interface ConsolidateActionResult {
@@ -148,13 +152,6 @@ export function createProjectMediaActionGroup(runtime: ProjectMediaActionRuntime
 			if (runtime.setStatus) setLocalizedStatus(runtime.setStatus, copy, 'trimmingMedia',
 				undefined, undefined, { fallback: 'Trimming media' });
 			const result = await trimProjectMedia(request);
-			// The batch was computed against the document as it was when the cut
-			// began, and a cut runs for as long as the media takes. Committing it to
-			// whatever the document has become since would repoint clips whose
-			// in-points moved at material they never referenced, and the rewrite
-			// itself only checks that the same clip ids are still there.
-			request.assertCurrent();
-			if (result.edit.command) runtime.commit?.(result.edit.command);
 			// One report covering both halves: a source can be impossible to cut,
 			// or cut perfectly and then impossible to bind to, and a surface shown
 			// only one of those would call a half-finished trim complete.
@@ -196,12 +193,25 @@ export function createProjectMediaActionGroup(runtime: ProjectMediaActionRuntime
 function trimRequest(runtime: ProjectMediaActionRuntime, signal?: AbortSignal) {
 	const project = runtime.getProject?.();
 	const ffmpeg = runtime.ffmpeg;
-	if (!project || !runtime.store || typeof ffmpeg?.runTrimMediaOperation !== 'function') return null;
+	if (!project || !runtime.store) return null;
+	const store = runtime.store as unknown as TrimMediaStore;
+	const host = typeof ffmpeg?.runTrimMediaOperation === 'function' ? ffmpeg as TrimMediaFfmpegHost : undefined;
+	if (!host && !canTrimManagedAudio(project, store)) return null;
+	const assertCurrent = projectFence(runtime, project);
+	const generation = runtime.captureProjectGeneration?.();
 	return {
 		project,
-		store: runtime.store as unknown as TrimMediaStore,
-		ffmpeg: ffmpeg as TrimMediaFfmpegHost,
-		assertCurrent: projectFence(runtime, project),
+		store,
+		ffmpeg: host,
+		commitEdit: runtime.commit,
+		readAdoptedStorageKeys() {
+			const sources: unknown = runtime.getProject()?.sources;
+			return new Set<string>(Array.isArray(sources) ? sources.map(source => String(source?.storageKey ?? '')) : []);
+		},
+		assertCurrent() {
+			assertCurrent();
+			if (generation) runtime.assertProjectGeneration?.(generation);
+		},
 		...(signal ? { signal } : {}),
 	};
 }

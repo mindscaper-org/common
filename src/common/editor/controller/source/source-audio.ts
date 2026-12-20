@@ -264,7 +264,7 @@ export function createStoredChunkProvider(
 		disposal = releaseStoredSourceSession(opening);
 		return disposal;
 	};
-	return Object.freeze({
+	const provider = Object.freeze({
 		channelCount: source.channelCount,
 		frameCount: source.frameCount,
 		chunkFrames: Number(Object.hasOwn(metadata, 'chunkFrames') ? metadata.chunkFrames : source.chunkFrames),
@@ -279,6 +279,8 @@ export function createStoredChunkProvider(
 		},
 		dispose,
 	});
+	storedChunkProviderKeys.set(provider, sourceId);
+	return provider;
 }
 
 /**
@@ -290,6 +292,12 @@ export function createStoredChunkProvider(
  * the object it started with.
  */
 export const STORED_CHUNK_PROVIDER_DISPOSED_ERROR_NAME = 'StoredSourceChunkProviderDisposedError';
+
+const storedChunkProviderKeys = new WeakMap<object, string>();
+
+export function storedChunkProviderStorageKey(provider: unknown): string | undefined {
+	return provider !== null && typeof provider === 'object' ? storedChunkProviderKeys.get(provider) : undefined;
+}
 
 /**
  * Recognise a read that failed only because its provider was retired.

@@ -18,11 +18,8 @@
  * the one that was planned against; the actual move is the command batch
  * `createTrimMediaProjectEdit` builds, which is what makes the trim undoable.
  *
- * **Only video is cut here.** The cut is a keyframe-aligned stream copy, which
- * is a video idea; an audio source has no keyframes and its trim would be a
- * different operation with a different proof. Audio sources are reported as
- * refused rather than silently skipped, so a project that expected to reclaim
- * their space is told it did not.
+ * Video uses keyframe-aligned stream copies. Ordinary managed audio uses exact
+ * source-frame copies prepared under an owned PCM storage generation.
  */
 
 import {
@@ -46,6 +43,10 @@ import {
 } from '../../delivery-report.ts';
 import { executeTrimMediaCopy } from './internal/trim-media-execution.ts';
 import { trimMediaContainerForMimeType } from '../../trim-media-ffmpeg.ts';
+import type { AudioEditorCommand } from '../../commands/protocol.ts';
+import type { TrimPcmStore, prepareTrimManagedPcm } from './internal/trim-media-managed-pcm.ts';
+
+type ManagedPcmTrim = Awaited<ReturnType<typeof prepareTrimManagedPcm>>;
 
 export interface TrimMediaFfmpegRuntime {
 	/** Put the source bytes where FFmpeg can read them, and answer the path. */
@@ -60,7 +61,7 @@ export interface TrimMediaFfmpegRuntime {
 	deletePath(path: string): Promise<void>;
 }
 
-export interface TrimMediaStore {
+export interface TrimMediaStore extends Partial<TrimPcmStore> {
 	loadMediaAsset(
 		sourceId: string,
 		options?: Readonly<{ signal?: AbortSignal }>,
@@ -94,7 +95,10 @@ export interface TrimMediaFfmpegHost {
 export interface TrimMediaProjectRequest {
 	readonly project: Readonly<Record<string, unknown>>;
 	readonly store: TrimMediaStore;
-	readonly ffmpeg: TrimMediaFfmpegHost;
+	readonly ffmpeg?: TrimMediaFfmpegHost;
+	/** Commit while this operation still owns the proposed audio bodies. */
+	readonly commitEdit?: (command: AudioEditorCommand) => unknown;
+	readonly readAdoptedStorageKeys?: () => ReadonlySet<string>;
 	/** Extra frames kept either side of every reference. */
 	readonly handleFrames?: number;
 	/** Sources whose bytes are somebody else's file, and are never rewritten. */
@@ -134,12 +138,47 @@ export async function trimProjectMedia(
 	request: TrimMediaProjectRequest,
 ): Promise<TrimMediaProjectResult> {
 	const plan = planProjectTrim(request);
+	const pcm = request.commitEdit && canTrimManagedAudio(request.project, request.store)
+		? await import('./internal/trim-media-managed-pcm.ts')
+		: null;
+	const managed = pcm && hasPcmStore(request.store)
+		? await pcm.prepareTrimManagedPcm(request.project, plan, request.store, request.assertCurrent ?? (() => {}), request.signal)
+		: null;
+	let bound = false;
+	const prepareAndCommit = async () => {
+		const result = await runProjectTrim(request, plan, managed);
+		const command = result.edit.command;
+		const kept = new Set<string>();
+		if (command?.type === 'batch') {
+			for (const item of command.commands) {
+				if (item.type === 'source/rewrite-media') kept.add(String(item.changes.storageKey));
+			}
+		}
+		if (managed) await managed.discardUnused(kept);
+		request.signal?.throwIfAborted();
+		request.assertCurrent?.();
+		if (command && request.commitEdit) {
+			await request.commitEdit(command);
+			bound = true;
+		}
+		return result;
+	};
+	return pcm && managed ? await pcm.withTrimCleanup(prepareAndCommit, async () => {
+		if (!bound) await managed.discardUnused(request.readAdoptedStorageKeys?.());
+	}) : await prepareAndCommit();
+}
+
+async function runProjectTrim(request: TrimMediaProjectRequest, plan: TrimMediaPlan, managed: ManagedPcmTrim | null) {
 	const digests = new Map<string, string>();
+	const linked = new Set([...(request.linkedSourceIds ?? []), ...(managed?.linked ?? [])]);
 	const run = await runTrimMedia({
 		plan,
-		linkedSourceIds: [...(request.linkedSourceIds ?? [])],
-		unsupportedSourceIds: nonVideoSourceIds(request.project),
-	}, createTrimMediaPorts(request, digests), {
+		linkedSourceIds: linked,
+		unsupportedSourceIds: projectSources(request.project)
+			.filter(source => !linked.has(String(source.id))
+				&& !(source.kind === 'video' && request.ffmpeg) && !managed?.supported.has(String(source.id)))
+			.map(source => String(source.id)),
+	}, createTrimMediaPorts(request, digests, managed), {
 		...(request.signal ? { signal: request.signal } : {}),
 		...(request.assertCurrent ? { assertCurrent: request.assertCurrent } : {}),
 		...(request.onProgress ? { onProgress: request.onProgress } : {}),
@@ -149,7 +188,7 @@ export async function trimProjectMedia(
 		results: run.sources,
 		contentSha256: Object.fromEntries(digests),
 	});
-	const report = mergeTrimReports(run.report, edit.report);
+	const report = mergeTrimReports(plan.report, run.report, edit.report);
 	return Object.freeze({
 		plan,
 		run,
@@ -159,25 +198,33 @@ export async function trimProjectMedia(
 	});
 }
 
-/** Both halves' findings, in the order they were produced. */
-function mergeTrimReports(cut: DeliveryReport, moved: DeliveryReport): DeliveryReport {
+/** Keep planner failures alongside the final cut and rebind outcomes. */
+function mergeTrimReports(planned: DeliveryReport, cut: DeliveryReport, moved: DeliveryReport): DeliveryReport {
 	const draft = createDeliveryReport({
 		format: 'trim-media', container: null, codec: null,
 		sampleRate: null, channelCount: null, lossless: null,
 	});
-	for (const item of [...cut.items, ...moved.items]) addDeliveryReportItem(draft, item);
+	const planningErrors = planned.items.filter((item) => item.severity === 'error');
+	for (const item of [...planningErrors, ...cut.items, ...moved.items]) addDeliveryReportItem(draft, item);
 	return sealDeliveryReport(draft);
 }
 
 export function createTrimMediaPorts(
 	request: TrimMediaProjectRequest,
 	digests: Map<string, string> = new Map(),
+	managed: ManagedPcmTrim | null = null,
 ): TrimMediaPorts {
 	const sources = new Map(projectSources(request.project).map((source) => [String(source.id ?? ''), source]));
 	const ports: TrimMediaPorts = {
-		async writeTrimmedCopy(source, _runs, options) {
+		async writeTrimmedCopy(source, runs, options) {
 			const record = sources.get(source.sourceId);
 			if (!record) throw new Error(`The project no longer contains source ${source.sourceId}.`);
+			if (managed?.supported.has(source.sourceId)) {
+				const copy = await managed.write(source, runs);
+				digests.set(source.sourceId, copy.contentSha256);
+				return copy;
+			}
+			if (!request.ffmpeg) throw new Error('No video media trimming host is available.');
 			const storageKeyIn = String(record.storageKey ?? source.sourceId);
 			const blob = await request.store.loadMediaAsset(storageKeyIn, options);
 			if (!blob) throw new Error(`The media for ${source.sourceId} could not be read.`);
@@ -212,13 +259,13 @@ export function createTrimMediaPorts(
 			// The document does the rebinding, in the command batch built from this
 			// run. All that is confirmed here is that the source planned against is
 			// still the one in the project.
-			return sources.has(rebindRequest.sourceId);
+			return sources.has(rebindRequest.sourceId) && (await managed?.canRebind(rebindRequest.storageKey) ?? true);
 		},
 		async discardTrimmedCopy(storageKey) {
 			// Deliberately nothing. A managed body is immutable once committed and
 			// an unreferenced one is collected by ordinary media maintenance; a
 			// content-addressed key may also already be another trim's body.
-			void storageKey;
+			await managed?.discard(storageKey);
 		},
 	};
 	return Object.freeze(ports);
@@ -263,12 +310,14 @@ async function writeManaged(
 	}
 }
 
-/** Everything that is not a video source, which this operation does not cut. */
-function nonVideoSourceIds(project: Readonly<Record<string, unknown>>): readonly string[] {
-	return projectSources(project)
-		.filter((source) => source.kind !== 'video')
-		.map((source) => String(source.id ?? ''))
-		.filter(Boolean);
+export function canTrimManagedAudio(project: Readonly<Record<string, unknown>>, store: TrimMediaStore): boolean {
+	return project.schemaFamily === 'soundscaper' && hasPcmStore(store) && projectSources(project).some(source => source.kind === 'audio');
+}
+
+function hasPcmStore(store: TrimMediaStore): store is TrimMediaStore & TrimPcmStore {
+	return typeof store.beginSourceWrite === 'function' && typeof store.getSourceMetadata === 'function'
+		&& typeof store.openSourceReadSession === 'function' && typeof store.getLinkedOriginalBinding === 'function'
+		&& typeof store.discardSourceIfCurrent === 'function';
 }
 
 function rationalRate(value: unknown): Readonly<{ num: number; den: number }> {

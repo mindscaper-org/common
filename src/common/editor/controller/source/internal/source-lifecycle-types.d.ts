@@ -84,6 +84,7 @@ export interface SourceLifecycleState {
 export interface SourceLifecycleBufferCache<Buffer> extends Iterable<readonly [string, Buffer]> {
 	has(sourceId: string): boolean;
 	get(sourceId: string): Buffer | undefined;
+	peek?(sourceId: string): Buffer | undefined;
 	delete(sourceId: string): boolean;
 	setIfFits(sourceId: string, buffer: Buffer): boolean;
 }

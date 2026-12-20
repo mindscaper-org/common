@@ -104,6 +104,7 @@ export interface ApplyCanonicalProjectRuntime<Project extends object, Buffer = u
 	readonly ensureProjectSourcesAvailable: (
 		project: Project,
 		options: Readonly<{
+			readonly assertCurrent?: () => void;
 			readonly excludedAudioSourceIds?: readonly string[];
 			readonly requiredAudioSourceIds: readonly string[];
 			readonly requiredVideoSourceIds: readonly string[];
@@ -279,6 +280,9 @@ export async function applyCanonicalProjectToPlaybackEngine<Project extends obje
 		const transientBuffers = preparedSources && soleAudioSurface && projection.requiredVideoSourceIds.length === 0
 			? new Map<string, unknown>()
 			: await runtime.ensureProjectSourcesAvailable(projection.project, {
+				assertCurrent() {
+					if (runtime.getCurrentProject() !== canonicalProject) throw STALE_PLAYBACK_PROJECT_APPLY;
+				},
 				excludedAudioSourceIds: preparedSources ? projection.requiredAudioSourceIds : [],
 				requiredAudioSourceIds: preparedSources ? [] : projection.requiredAudioSourceIds,
 				requiredVideoSourceIds: projection.requiredVideoSourceIds,

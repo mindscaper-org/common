@@ -185,6 +185,20 @@ test('an audio source is refused rather than silently skipped', async () => {
 	);
 });
 
+test('trim reports a missing source while completing an independent video cut', async () => {
+	const before = project();
+	const projectWithoutAudio = { ...before, sources: before.sources.filter(({ id }) => id !== 'aud') };
+	const result = await trimProjectMedia({
+		project: projectWithoutAudio, store: createStore().value, ffmpeg: createFfmpeg().host,
+	});
+
+	assert.equal(result.run.sources.find(({ sourceId }) => sourceId === 'vid')?.outcome, 'trimmed');
+	assert.equal(result.complete, false);
+	const finding = result.report.items.find(({ code }) => code === 'trim.clip-source-missing');
+	assert.deepEqual(finding?.scope, { kind: 'clip', id: 'a1' });
+	assert.equal(finding?.data.sourceId, 'aud');
+});
+
 test('the same source trimmed twice lands on the same body', async () => {
 	// The key is the digest of what was written, so a repeated trim rebinds to
 	// the copy that already exists rather than accumulating one per attempt.

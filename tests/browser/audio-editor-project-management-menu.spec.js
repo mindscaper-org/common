@@ -15,6 +15,8 @@ import {
 } from './audio-editor-test-helpers.js';
 import { createDeterministicSilentVideoFixture } from './fixtures/deterministic-av-media.js';
 import { FRAMESCAPER_DATABASE_NAME } from './helpers/editor-databases.js';
+import { clipByName } from './audio-editor-clip-locators.js';
+import { persistedProject } from './helpers/complex-editing-workflows.js';
 
 const projectManagementCommands = [
 	'Local projects',
@@ -94,6 +96,37 @@ test.describe('File project management submenu', () => {
 		await expect(dialog).toBeVisible();
 		await dialog.getByRole('button', { name: 'Close', exact: true }).click();
 		await expect(file).toBeFocused();
+	});
+
+	test('trims managed Soundscaper audio through Project management and restores the original with Undo', async ({ page }) => {
+		const editor = await bootEditor(page, '/embed/en/');
+		await importFiles(editor, [toneA]);
+		const clips = clipByName(editor, toneA.name);
+		await expect(clips).toHaveCount(1);
+		const splitTool = editor.getByRole('button', { name: 'Split tool', exact: true });
+		await splitTool.click();
+		await clickClipInterior(page, clips.first(), 0.5);
+		await splitTool.click();
+		await expect(clips).toHaveCount(2);
+		await clips.first().press('Enter');
+		await expect(clips.first().locator('.clip-display')).toHaveClass(/clip-display--selected/u);
+		await editor.getByRole('region', { name: 'Timeline', exact: true }).first().press('Delete');
+		await expect(clips).toHaveCount(1);
+		const projectId = await editor.getAttribute('data-project-id');
+		const savedAudio = async () => {
+			const project = await persistedProject(page, projectId);
+			const clip = project?.clips.find(candidate => candidate.kind === 'audio');
+			const source = project?.sources.find(candidate => candidate.id === clip?.sourceId);
+			return source && { key: source.storageKey, frameCount: source.frameCount, start: clip.sourceStartFrame, duration: clip.sourceDurationFrames };
+		};
+		await expect.poll(async () => (await savedAudio())?.start ?? 0).toBeGreaterThan(0);
+		const original = await savedAudio();
+		await chooseNestedCommandAction(page, editor, 'File', ['Project management', 'Trim media to what is used']);
+		await expect(editor.locator('[data-status]')).toContainText('Media trimmed');
+		await expect.poll(savedAudio).toEqual({ key: expect.any(String), frameCount: original.duration, start: 0, duration: original.duration });
+		expect((await savedAudio()).key).not.toEqual(original.key);
+		await editor.getByRole('button', { name: 'Undo', exact: true }).click();
+		await expect.poll(savedAudio).toEqual(original);
 	});
 
 	test('consolidates a linked WAV and trims managed video with persistent undo', async ({ browserName, page }) => {
