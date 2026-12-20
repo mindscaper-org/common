@@ -39,6 +39,7 @@ export async function sesxDesktopHardwareFixture(document: string | Uint8Array |
 		fileName?: string;
 		extraFiles?: readonly Readonly<{ path: string; bytes: Uint8Array }>[];
 		additionalSelectedFiles?: readonly string[];
+		selectedMediaFolder?: string | null;
 		onRangeRead?(request: Request): void;
 	}> = {}) {
 	const directory = await mkdtemp(join(tmpdir(), 'sesx-controller-custody-'));
@@ -47,9 +48,15 @@ export async function sesxDesktopHardwareFixture(document: string | Uint8Array |
 	const saves = new AtomicSaveManager({ targets });
 	const owner = {}, releasedReads: string[] = [], releasedSessions: string[] = [];
 	const requests: Array<{ url: string; range: string | null; status: number }> = [];
+	let mediaFolderPrompts = 0;
 	const dialog = {
 		async showOpenDialog(_window: unknown, request: Readonly<{ properties?: readonly string[] }>) {
-			assert.ok(!request.properties?.includes('openDirectory'), 'the selected session already has its physical adjacent media');
+			if (request.properties?.includes('openDirectory')) {
+				mediaFolderPrompts += 1;
+				const folder = options.selectedMediaFolder;
+				assert.notEqual(folder, undefined, 'the selected session already has its physical adjacent media');
+				return folder ? { canceled: false, filePaths: [join(directory, folder)] } : { canceled: true, filePaths: [] };
+			}
 			const additional = request.properties?.includes('multiSelections') ? options.additionalSelectedFiles ?? [] : [];
 			return { canceled: false, filePaths: [sessionPath, ...additional.map(path => join(directory, path))] };
 		},
@@ -91,6 +98,6 @@ export async function sesxDesktopHardwareFixture(document: string | Uint8Array |
 			const response = await protocol(request);
 			requests.push({ url, range: request.headers.get('Range'), status: response.status }); return response;
 		} });
-		return { fileService, requests, releasedReads, releasedSessions, close };
+		return { fileService, requests, releasedReads, releasedSessions, mediaFolderPrompts: () => mediaFolderPrompts, close };
 	} catch (error) { await close(); throw error; }
 }

@@ -62,9 +62,10 @@ read only inside `LISTFILE` or `WLST`. Byte, count, numeric and path bounds
 apply before records become project data. Unknown table layouts and duplicate
 core records fail without replacing the current project. A missing file-table
 record leaves the clip's original file ID, placement and trim available in an
-offline cut. Same-track overlapping clips still need the legacy playback order
-and hidden-clip settings to be decoded. Adjacent clips and clips that overlap
-on separate tracks are supported.
+offline cut. A media record with a bounded but unreadable filename also keeps
+its cuts offline and retains the other audio. Same-track overlapping clips
+still need the legacy playback order and hidden-clip settings to be decoded.
+Adjacent clips and clips that overlap on separate tracks are supported.
 
 ## Fidelity and validation limits
 

@@ -3,7 +3,7 @@
 import { raceAbortableRead } from '../../../../../foundation/abort-race.ts';
 import { annotateFormatFileFailure } from '../../../../format-file-parser-failure.ts';
 import type { SesxOpenOptions } from '../../../../sesx-format.ts';
-import type { SesxAudioReference, SesxDocument } from '../../../../sesx-import.ts';
+import { sesxRequiredSourceClips, type SesxAudioReference, type SesxDocument } from '../../../../sesx-import.ts';
 
 interface BrowserMediaRequirement {
 	readonly id: string;
@@ -74,13 +74,10 @@ export async function resolveBrowserSesxMedia(
 
 function mediaRequirements(document: SesxDocument): Map<string, BrowserMediaRequirement> {
 	const result = new Map<string, BrowserMediaRequirement>();
-	for (const { clips } of document.tracks) for (const clip of clips) {
-		if (clip.offline) continue;
-		const previous = result.get(clip.fileId);
-		if (previous && previous.sourceEnd >= clip.sourceOutFrame) continue;
-		const reference = document.files.get(clip.fileId);
-		result.set(clip.fileId, {
-			id: clip.fileId,
+	for (const [id, clip] of sesxRequiredSourceClips(document)) {
+		const reference = document.files.get(id);
+		result.set(id, {
+			id,
 			name: reference?.name || clip.name || clip.fileId,
 			reference,
 			sourceEnd: clip.sourceOutFrame,

@@ -18,6 +18,7 @@ export interface SesxAudioReference {
 	readonly id: string;
 	readonly relativePath: string | null;
 	readonly absolutePath: string | null;
+	/** The authored media basename, or empty when no locator supplies one. */
 	readonly name: string;
 }
 
@@ -122,17 +123,25 @@ export function parseSesxDocument(xml: string, options: Readonly<{ maximumBytes?
 	});
 }
 
+/** The furthest required source trim for each file, in first-clip order. */
+export function sesxRequiredSourceClips(document: SesxDocument): ReadonlyMap<string, SesxClip> {
+	const required = new Map<string, SesxClip>();
+	for (const track of document.tracks) for (const clip of track.clips) {
+		if (clip.offline) continue;
+		const previous = required.get(clip.fileId);
+		if (!previous || previous.sourceOutFrame < clip.sourceOutFrame) required.set(clip.fileId, clip);
+	}
+	return required;
+}
+
 /** File-table entries actually reached by audio clips, in first-clip order. */
 export function sesxAudioReferences(document: SesxDocument): readonly SesxAudioReference[] {
-	const refs = new Map<string, SesxAudioReference>();
-	for (const track of document.tracks) {
-		for (const clip of track.clips) {
-			if (clip.offline) continue;
-			const ref = document.files.get(clip.fileId);
-			if (ref && !refs.has(ref.id)) refs.set(ref.id, ref);
-		}
+	const refs: SesxAudioReference[] = [];
+	for (const id of sesxRequiredSourceClips(document).keys()) {
+		const ref = document.files.get(id);
+		if (ref) refs.push(ref);
 	}
-	return Object.freeze([...refs.values()]);
+	return Object.freeze(refs);
 }
 
 function readFiles(files: XmlElement | null): ReadonlyMap<string, SesxAudioReference> {
@@ -145,7 +154,7 @@ function readFiles(files: XmlElement | null): ReadonlyMap<string, SesxAudioRefer
 		const path = relativePath || absolutePath || '';
 		refs.set(id, Object.freeze({
 			id, relativePath, absolutePath,
-			name: path.split(/[\\/]/u).filter(Boolean).at(-1) ?? id,
+			name: path.split(/[\\/]/u).filter(Boolean).at(-1) ?? '',
 		}));
 	}
 	return refs;

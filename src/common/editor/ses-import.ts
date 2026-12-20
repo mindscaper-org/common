@@ -20,6 +20,7 @@ interface Table { readonly body: Uint8Array; readonly count: number; readonly st
 const MAXIMUM_TRACKS = 1024;
 const MAXIMUM_CLIPS = 100_000;
 const MAXIMUM_FILES = 100_000;
+const MAXIMUM_TEXT_BYTES = 4_096;
 const KNOWN_METADATA = new Set(['vers', 'stat', 'blk2']);
 const FEATURE_CHUNKS: Readonly<Record<string, readonly [string, string]>> = Object.freeze({
 	tkfx: ['effects', 'Legacy track effects are not imported; tracks play dry.'],
@@ -71,7 +72,7 @@ export function parseSesDocument(
 		if (!warnings.some(warning => warning.code === code)) warnings.push({ code, message,
 			...(code.endsWith('-converted') ? { disposition: 'converted' as const } : {}) });
 	};
-	const files = readFiles(indexed);
+	const files = readFiles(indexed, warn);
 	const trackTable = readTable(requiredChunk(indexed, 'trks'), [72, 96, 152], MAXIMUM_TRACKS, 'track');
 	const clips = readClips(requiredChunk(indexed, 'blk '), trackTable.count, files, warn);
 	assertUnambiguousClipOrder(clips);
@@ -81,7 +82,7 @@ export function parseSesDocument(
 		const body = trackTable.body;
 		const flags = u32(body, offset + 16);
 		tracks.push(Object.freeze({
-			id: String(index + 1), name: terminatedString(body.subarray(offset + 20, offset + 56), false) || `Track ${String(index + 1)}`,
+			id: String(index + 1), name: terminatedString(body.subarray(offset + 20, offset + 56)) || `Track ${String(index + 1)}`,
 			channelCount: 2, gain: stereoGain(body, offset, warn), pan: 0,
 			mute: Boolean(flags & 1), solo: Boolean(flags & 2), clips: Object.freeze(clips[index]!),
 		}));
@@ -98,7 +99,7 @@ export function parseSesDocument(
 	const versionBytes = indexed.get('vers');
 	return Object.freeze({
 		document: Object.freeze({
-			version: versionBytes ? terminatedString(versionBytes, false, 4096) : null,
+			version: versionBytes ? terminatedString(versionBytes) : null,
 			applicationVersion: null, sampleRate, channelCount: 2,
 			tracks: Object.freeze(tracks), master: Object.freeze({ gain: stereoGain(header, 16, warn), pan: 0, mute: false }),
 			files, omissions: Object.freeze({ effects: 0, automation: 0, routing: 0, video: 0, markers: 0, clipGroups: 0 }),
@@ -139,7 +140,10 @@ function readTable(body: Uint8Array, sizes: readonly number[], maximum: number, 
 	return { body, count, stride };
 }
 
-function readFiles(chunks: ReadonlyMap<string, Uint8Array>): ReadonlyMap<string, SesxAudioReference> {
+function readFiles(
+	chunks: ReadonlyMap<string, Uint8Array>,
+	warn: (code: string, message: string) => void,
+): ReadonlyMap<string, SesxAudioReference> {
 	const result = new Map<string, SesxAudioReference>();
 	for (const containerId of ['LISTFILE', 'WLST']) {
 		const container = chunks.get(containerId);
@@ -150,13 +154,14 @@ function readFiles(chunks: ReadonlyMap<string, Uint8Array>): ReadonlyMap<string,
 			if (body.length < 9) throw new SyntaxError('The SES media record is truncated.');
 			const fileId = String(u32(body, 0));
 			if (result.has(fileId)) throw new SyntaxError(`Duplicate SES media reference: ${fileId}.`);
-			const path = terminatedString(body.subarray(8), true, 4096);
-			if (!path || Array.from(path).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)) {
-				throw new SyntaxError('The SES media path is invalid.');
+			const path = readMediaPath(body.subarray(8));
+			const name = path?.split(/[\\/]/u).at(-1);
+			if (!path || !name || name === '.' || name === '..') {
+				warn('ses.media-locator-unavailable', 'An audio filename in the legacy session is unreadable. The affected cuts retain their timing offline.');
+				result.set(fileId, Object.freeze({ id: fileId, name: '', relativePath: null, absolutePath: null }));
+				continue;
 			}
 			const absolute = /^(?:[a-z]:[\\/]|[\\/]{2}|\/)/iu.test(path);
-			const name = path.split(/[\\/]/u).filter(Boolean).at(-1);
-			if (!name) throw new SyntaxError('The SES media path has no filename.');
 			result.set(fileId, Object.freeze({ id: fileId, name, relativePath: absolute ? null : path, absolutePath: absolute ? path : null }));
 		}
 	}
@@ -189,7 +194,7 @@ function readClips(
 		if (flags & 1) warn('ses.clip-groups-omitted', 'Legacy clip group relationships are not imported.');
 		if (flags & ~7) warn('ses.clip-settings-omitted', 'Some legacy clip flags, including recording and punch settings, are not imported.');
 		tracks[track - 1]!.push(Object.freeze({
-			zOrder: index, id: String(handle), fileId, name: file?.name ?? `Audio ${fileId}`,
+			zOrder: index, id: String(handle), fileId, name: file?.name || `Audio ${fileId}`,
 			startFrame: start, endFrame: start + length, sourceInFrame: sourceIn, sourceOutFrame: sourceIn + length,
 			fadeInFrames: 0, fadeOutFrames: 0, fadeCurvesChanged: false,
 			gain: stereoGain(body, offset, warn), muted: Boolean(flags & 4), offline: false,
@@ -226,10 +231,17 @@ function requiredChunk(chunks: ReadonlyMap<string, Uint8Array>, id: string): Uin
 	return body;
 }
 
-function terminatedString(bytes: Uint8Array, required: boolean, maximumBytes = 4096): string {
+function readMediaPath(bytes: Uint8Array): string | null {
+	const end = bytes.subarray(0, MAXIMUM_TEXT_BYTES + 1).indexOf(0);
+	if (end < 0 && bytes.length > MAXIMUM_TEXT_BYTES) throw new RangeError('The SES media path exceeds its length limit.');
+	if (end <= 0) return null;
+	const path = latin1(bytes.subarray(0, end));
+	return Array.from(path).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127) ? null : path;
+}
+
+function terminatedString(bytes: Uint8Array): string {
 	const end = bytes.indexOf(0);
-	if (required && end < 0) throw new SyntaxError('The SES media path has no terminator.');
-	if ((end < 0 ? bytes.length : end) > maximumBytes) throw new RangeError('The SES text or media path exceeds its length limit.');
+	if ((end < 0 ? bytes.length : end) > MAXIMUM_TEXT_BYTES) throw new RangeError('The SES text exceeds its length limit.');
 	return latin1(end < 0 ? bytes : bytes.subarray(0, end));
 }
 

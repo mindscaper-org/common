@@ -140,13 +140,24 @@ test('legacy SES preserves unsigned sample offsets beyond the signed 32-bit rang
 	assert.equal(clip.sourceOutFrame, 0x80000001 + 9600);
 });
 
-test('legacy SES rejects unterminated, control-bearing and overlong media paths', () => {
-	assert.throws(() => parseSesDocument(createSesFixture({ files: [{ path: 'Voice\n.wav' }] })), /path/iu);
-	assert.throws(() => parseSesDocument(createSesFixture({ files: [{ path: `${'v'.repeat(4097)}.wav` }] })), /path/iu);
-	const fixture = createSesFixture();
-	const recordOffset = chunkOffset(fixture, 'LISTFILE') + 12;
-	fixture.fill(65, recordOffset + 16);
-	assert.throws(() => parseSesDocument(fixture), /terminator/iu);
+test('legacy SES retains known media IDs and edit ranges when bounded locators are unreadable', () => {
+	const unterminated = createSesFixture();
+	const recordOffset = chunkOffset(unterminated, 'LISTFILE') + 12;
+	unterminated.fill(65, recordOffset + 16);
+	for (const fixture of [unterminated, ...['', 'Voice\n.wav', '////', 'Audio/', '..'].map(path => createSesFixture({ files: [{ path }] }))]) {
+		const { document, warnings } = parseSesDocument(fixture);
+		assert.deepEqual(document.files.get('1000'), { id: '1000', name: '', relativePath: null, absolutePath: null });
+		assert.deepEqual(document.tracks[0]?.clips.map(({ fileId, name, startFrame, endFrame, sourceInFrame, sourceOutFrame }) => (
+			{ fileId, name, startFrame, endFrame, sourceInFrame, sourceOutFrame }
+		)), [{ fileId: '1000', name: 'Audio 1000', startFrame: 4800, endFrame: 14_400, sourceInFrame: 2400, sourceOutFrame: 12_000 }]);
+		assert.ok(warnings.some(warning => warning.code === 'ses.media-locator-unavailable'));
+	}
+});
+
+test('legacy SES still refuses oversized media locators and duplicate IDs beside a damaged locator', () => {
+	assert.throws(() => parseSesDocument(createSesFixture({ files: [{ path: `${'v'.repeat(4097)}.wav` }] })), /path.*length limit/iu);
+	const duplicate = createSesFixture({ files: [{ id: 1000, path: 'Voice\n.wav' }, { id: 1000, path: 'Voice.wav' }] });
+	assert.throws(() => parseSesDocument(duplicate), /Duplicate SES media reference: 1000/u);
 });
 
 test('legacy SES rejects overlapping legacy clips on one track without assuming stacking order', () => {

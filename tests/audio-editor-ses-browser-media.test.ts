@@ -3,6 +3,8 @@
 import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
 import { isOfflineInterchangeAudioSource } from '../src/common/editor/audio-media-kind.ts';
+import { isDispositionReport } from '../src/common/editor/delivery-report.ts';
+import { openWorkspaceProjectFile } from '../src/common/editor/ui/workspace/open-workspace-project-file.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
 import { importSoundscaperAudacityProject } from '../src/soundscaper/editor-audacity-project-import.ts';
 import { validateSoundscaperProject, type SoundscaperProject } from '../src/soundscaper/editor-project-validation.ts';
@@ -92,6 +94,41 @@ test('browser legacy SES can open the authored range for a clip with no file tab
 	assert.ok(clip && source && isOfflineInterchangeAudioSource(source));
 	assert.deepEqual([clip.timelineStartFrame, clip.durationFrames, clip.sourceStartFrame, clip.sourceDurationFrames], [480, 6, 2, 6]);
 	assert.equal(await store.getSourceMetadata(source.storageKey), null);
+});
+
+test('legacy SES File Open retains valid PCM and offline cut geometry around an unreadable media locator', async context => {
+	const { controller, store } = await openController(context);
+	const bytes = Uint8Array.from(createSesFixture({
+		files: [{ id: 1000, path: 'Audio/Voice.wav' }, { id: 2000, path: 'Damaged\nName.wav' }],
+		clips: [{ fileId: 1000, startFrame: 480, lengthFrames: 6, sourceInFrame: 2 },
+			{ fileId: 2000, startFrame: 720, lengthFrames: 9, sourceInFrame: 3 }],
+	}));
+	const voice = recording('Voice.wav', .25);
+	const lookalike = recording('Audio 2000', -.5);
+	const requests: (readonly string[])[] = [];
+	const result = await openWorkspaceProjectFile(controller, new File([bytes], 'Partial.ses'), () => assert.fail('Unexpected Scape open'),
+		undefined, undefined, { mediaFiles: [voice, lookalike], requestBrowserMedia: async ({ missingNames }) => {
+			requests.push(missingNames);
+			return { kind: 'offline' };
+		} });
+	assert.deepEqual(requests, [['Audio 2000']]);
+	assert.ok(result && typeof result === 'object' && 'companionFiles' in result && 'report' in result);
+	assert.deepEqual(result.companionFiles, [voice]);
+	assert.ok(isDispositionReport(result.report));
+	assert.ok(result.report.items.some(item => 'code' in item && item.code === 'ses.media-locator-unavailable'));
+	const project: unknown = controller.project;
+	assert.ok(validateSoundscaperProject(project));
+	assert.deepEqual(project.clips.map(({ timelineStartFrame, durationFrames, sourceStartFrame, sourceDurationFrames }) => (
+		[timelineStartFrame, durationFrames, sourceStartFrame, sourceDurationFrames]
+	)), [[480, 6, 2, 6], [720, 9, 3, 9]]);
+	const online = project.sources.find(source => source.id === project.clips[0]?.sourceId);
+	const offline = project.sources.find(source => source.id === project.clips[1]?.sourceId);
+	assert.ok(online && offline);
+	assert.deepEqual((await store.readSourceChunk(online.storageKey, 0))?.channels[0], new Float32Array(12).fill(.25));
+	assert.deepEqual(offline.opaqueExtensions['soundscaper.interchange'], {
+		format: 'ses', mediaId: '2000', path: null, offline: true, noAuthoredLocator: true,
+	});
+	assert.equal(await store.getSourceMetadata(offline.storageKey), null);
 });
 
 test('a selected folder resolves duplicate audio names through authored paths independent of pick order', async context => {

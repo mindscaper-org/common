@@ -8,7 +8,7 @@ import { SESX_XML_MAXIMUM_BYTES, type SesxOpenOptions } from '../../../../sesx-f
 import { SES_BINARY_MAXIMUM_BYTES } from '../../../../ses-format.ts';
 import { parseSesDocument } from '../../../../ses-import.ts';
 import { buildSesProject } from '../../../../ses-import-project.ts';
-import { sesxAudioReferences, parseSesxDocument, type SesxAudioReference } from '../../../../sesx-import.ts';
+import { sesxRequiredSourceClips, parseSesxDocument, type SesxAudioReference } from '../../../../sesx-import.ts';
 import { buildSesxProject } from '../../../../sesx-import-project.ts';
 import { createCurrentAudioEditorProject } from '../../../../project-current.ts';
 import { readResolvedSessionMedia } from '../resolved-session-media-read.ts';
@@ -64,7 +64,6 @@ export function createSesxService(runtime: NativeProjectServiceRuntime, helpers:
 				const ses = legacy ? parseSesDocument(new Uint8Array(await file.arrayBuffer()), { maximumBytes }) : null;
 				const document = ses?.document ?? parseSesxDocument(await readSesxText(file), { maximumBytes });
 				assertReady();
-				const references = sesxAudioReferences(document);
 				const resolutionIssues = new Map<string, 'ambiguous' | 'scan-limited'>();
 				const { consume, media, stagedSourceIds, sourceProvenance } = createSesxMediaStaging(
 					runtime, helpers, operation, document.sampleRate, persistedSourceIds, signal, assertReady,
@@ -73,20 +72,25 @@ export function createSesxService(runtime: NativeProjectServiceRuntime, helpers:
 				if (desktopMedia) {
 					let progress = 0;
 					const { withRead, resolveMedia, chooseFolder } = desktopMedia;
-					await resolveReferences(desktopMedia.sessionReadId, references, resolveMedia, chooseFolder, assertReady,
+					const requirements: DesktopMediaRequirement[] = [];
+					for (const [id, clip] of sesxRequiredSourceClips(document)) {
+						const reference = document.files.get(id);
+						if (reference) requirements.push({ reference, sourceEnd: clip.sourceOutFrame });
+					}
+					await resolveReferences(desktopMedia.sessionReadId, requirements, resolveMedia, chooseFolder, assertReady,
 						async (reference, descriptor, index) => {
-							await readResolvedSessionMedia(files, descriptor, assertReady, () => withRead([descriptor], { signal }, async (blobs) => {
+							const frames = await readResolvedSessionMedia(files, descriptor, assertReady, () => withRead([descriptor], { signal }, async (blobs) => {
 								const blob = blobs[0];
 								if (!blob) throw new Error(`SESX media ${reference.name} was not opened.`);
-								await consume(reference, blob);
+								return await consume(reference, blob);
 							}));
 							assertReady();
-							progress = Math.max(progress, (index + 1) / references.length);
+							progress = Math.max(progress, (index + 1) / requirements.length);
 							helpers.updateNativeProjectProgress(
 								{ value: progress }, runtime.copy.importing,
 								operation.task, operation.projectToken, undefined, { key: 'importing' },
 							);
-							return stagedSourceIds.has(reference.id);
+							return frames;
 						}, (reference, status) => {
 							if (status === 'missing') resolutionIssues.delete(reference.id);
 							else resolutionIssues.set(reference.id, status);
@@ -163,22 +167,27 @@ async function readSesxText(file: NativeProjectFile): Promise<string> {
 	return file.text();
 }
 
+interface DesktopMediaRequirement {
+	readonly reference: SesxAudioReference;
+	readonly sourceEnd: number;
+}
+
 async function resolveReferences(
 	sessionReadId: string,
-	references: readonly SesxAudioReference[],
+	requirements: readonly DesktopMediaRequirement[],
 	resolve: NonNullable<NativeProjectFileService['resolveSesxMedia']>,
 	choose: NonNullable<NativeProjectFileService['chooseSesxMediaFolder']>,
 	assertReady: () => void,
-	consume: (reference: SesxAudioReference, descriptor: NativeSesxReadDescriptor, index: number) => Promise<boolean>,
+	consume: (reference: SesxAudioReference, descriptor: NativeSesxReadDescriptor, index: number) => Promise<number>,
 	reportUnresolved: (reference: SesxAudioReference, status: 'missing' | 'ambiguous' | 'scan-limited') => void,
 ): Promise<void> {
 	const unresolved: Array<Readonly<{ reference: SesxAudioReference; path: string; index: number }>> = [];
-	for (const [index, reference] of references.entries()) {
+	for (const [index, { reference, sourceEnd }] of requirements.entries()) {
 		const path = mediaLookupPath(reference);
 		if (!path) continue;
 		const result = await resolve({ sessionReadId, relativePath: path });
 		if (result.status === 'found') {
-			if (!await consume(reference, result.descriptor, index)) unresolved.push({ reference, path, index });
+			if (await consume(reference, result.descriptor, index) < sourceEnd) unresolved.push({ reference, path, index });
 		} else {
 			unresolved.push({ reference, path, index });
 			reportUnresolved(reference, result.status);
