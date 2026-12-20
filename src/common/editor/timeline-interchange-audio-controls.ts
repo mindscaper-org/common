@@ -58,7 +58,7 @@ export function interchangeClipControls(clip: TimelineInterchangeClip, sampleRat
 		}
 	}
 	let gain = clip.muted ? 0 : clip.gain ?? 1;
-	if (format === 'soundcraft' && Number.isFinite(gain) && gain > MAXIMUM_CLIP_GAIN) {
+	if (Number.isFinite(gain) && gain > MAXIMUM_CLIP_GAIN) {
 		const ratio = gain / MAXIMUM_CLIP_GAIN;
 		const points = envelope?.length ? envelope : [{ frame: 0, value: 1 }, { frame: duration, value: 1 }];
 		if (points.every(point => point.value * ratio <= 16)) {
