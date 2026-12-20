@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { audacityXmlAttribute, audacityXmlChildren, decodeAudacityBinaryXml } from './audacity-binary-xml.js';
+import { audacityXmlAttribute, audacityXmlChildren, decodeAudacityBinaryXmlForEditingRecovery } from './audacity-binary-xml.js';
 import { createAup4DatabaseAdapter, toBytes } from './aup4-database-sql.js';
 import { readSchemaObjects, validateAup4References, validatePinnedColumns, validatePinnedTableDefinitions } from './aup4-database-validation.js';
 import { AUP4_HISTORY_DEPTH, Aup4Error, addAup4CompatibilityItem, createAup4CompatibilityReport, inspectAup4Header, readAup4ProjectSummary, validateAup4SchemaObjects } from './aup4-profile.js';
@@ -16,7 +16,7 @@ interface Adapter {
 interface Candidate { source: 'autosave' | 'project' | 'history'; generation: number | null; dictionary: Uint8Array; document: Uint8Array }
 interface Failure { source: string; generation: number | null; code: string; message: string }
 interface RecoveryItem {
-	code: string; severity: 'warning'; disposition: 'converted' | 'omitted';
+	code: string; severity: 'warning' | 'info'; disposition: 'converted' | 'omitted';
 	scope: Record<string, unknown>; data: Record<string, unknown>; message: string;
 }
 interface BlockLoss {
@@ -63,10 +63,10 @@ function inspectRecoveryDatabase(database: unknown, overrides: ReadonlyMap<numbe
 		const check = String(adapter.value('PRAGMA quick_check(1)') ?? '');
 		if (check.toLowerCase() !== 'ok') sqliteIssue = check || 'SQLite integrity check could not certify the source.';
 	} catch (error: unknown) { sqliteIssue = errorMessage(error); }
-	const readable: Array<{ candidate: Candidate; document: ReturnType<typeof decodeAudacityBinaryXml> }> = [];
+	const readable: Array<{ candidate: Candidate; document: ReturnType<typeof decodeAudacityBinaryXmlForEditingRecovery> }> = [];
 	for (const candidate of candidates) {
 		try {
-			const document = decodeAudacityBinaryXml(candidate.dictionary, candidate.document);
+			const document = decodeAudacityBinaryXmlForEditingRecovery(candidate.dictionary, candidate.document);
 			const summary = readAup4ProjectSummary(document.root);
 			const profile = inspectAup4Header({ applicationId, userVersion: Math.max(1, userVersion), xmlVersion: summary.xmlVersion });
 			if (!profile.compatible) throw new Aup4Error(profile.issues[0]?.message, profile.issues[0]?.code);
@@ -109,7 +109,7 @@ function readCandidates(adapter: Adapter, tables: ReadonlySet<string>, failures:
 }
 
 function recoverDocument(database: unknown,
-	selected: { candidate: Candidate; document: ReturnType<typeof decodeAudacityBinaryXml> },
+	selected: { candidate: Candidate; document: ReturnType<typeof decodeAudacityBinaryXmlForEditingRecovery> },
 	context: { applicationId: number; userVersion: number; schemaObjects: ReturnType<typeof readSchemaObjects>; failures: Failure[]; sqliteIssue: string },
 	overrides: ReadonlyMap<number, RecoveredAudacityBlock>,
 ) {
@@ -138,6 +138,11 @@ function recoverDocument(database: unknown,
 	const add = (item: RecoveryItem): void => { addAup4CompatibilityItem(report, item); };
 	add({ code: 'AUDACITY_RECOVERY_COPY', severity: 'warning', disposition: 'converted', scope: { kind: 'project' },
 		data: { originalFilePreserved: true }, message: 'A recovered editing copy was created. The original Audacity file is unchanged; review the losses before exporting a new project file.' });
+	if (selected.document.unreadableUnusedDictionaryNames) add({
+		code: 'AUDACITY_UNUSED_DICTIONARY_NAMES_OMITTED', severity: 'info', disposition: 'omitted', scope: { kind: 'project' },
+		data: { count: selected.document.unreadableUnusedDictionaryNames },
+		message: 'Unreadable dictionary names unused by the document were left out of the recovered editing copy.',
+	});
 	if (context.failures.length || selected.candidate.source === 'history') add({
 		code: 'RECOVERED_DOCUMENT', severity: 'warning', disposition: 'converted', scope: { kind: 'project' },
 		data: { source: selected.candidate.source, generation: selected.candidate.generation, failures: context.failures },
@@ -226,7 +231,7 @@ function recoverDocument(database: unknown,
 		document, summary, schemaObjects: context.schemaObjects, references: null, audio,
 		compatibilityReport: report, recovery: { failures: context.failures, source: selected.candidate.source, generation: selected.candidate.generation,
 			usedPageBlocks: usedPageBlocks.size, unresolvedPageExtents, pendingPageLosses },
-		get issues() { return report.items.map(item => ({ code: item.code, level: 'warning', message: item.message })); } };
+		get issues() { return report.items.map(item => ({ code: item.code, level: item.severity, message: item.message })); } };
 }
 
 export function addAudacityPartialBlockLosses(report: RecoveryReport, losses: readonly BlockLoss[], nonFiniteBySpan: ReadonlyMap<number, number>): void {

@@ -4,8 +4,8 @@ import { setTimeout as delay } from 'node:timers/promises';
 import initSqlJs from 'sql.js';
 import { createAup3Fixture, expect, test } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseFileAction, chooseNestedCommandAction, closeAup4CompatibilityReport,
-	collectClientErrors, disableNativeSavePicker, downloadBytes } from './audio-editor-test-helpers.js';
-import { audacityXmlAttributes, audacityXmlChildren, decodeAudacityBinaryXml, encodeAudacityBinaryXml } from '../../src/common/editor/audacity-binary-xml.js';
+	collectClientErrors, disableNativeSavePicker, downloadBytes, waitForProjectActivation } from './audio-editor-test-helpers.js';
+import { AUDACITY_BINARY_XML_FIELDS, audacityXmlAttributes, audacityXmlChildren, decodeAudacityBinaryXml, encodeAudacityBinaryXml } from '../../src/common/editor/audacity-binary-xml.js';
 import { validateAup3Database, writeAup3Document } from '../../src/common/editor/aup3-database.ts';
 import { AUP3_AUDACITY_VERSION, AUP3_USER_VERSION } from '../../src/common/editor/aup3-profile.ts';
 import { decodeAudacityProjectTree } from '../../src/common/editor/aup4-conversion.js';
@@ -339,6 +339,40 @@ test('File Open recovers missing AUP3 audio at implicit offsets and exports an e
 	expect(errors).toEqual([]);
 });
 
+test('File Open recovers AUP3 and AUP4 audio with an unused unreadable dictionary name', async ({ page }) => {
+	test.setTimeout(90_000);
+	await disableNativeSavePicker(page);
+	const editor = await bootEditor(page, '/embed/en/');
+	const samples = [0.25, -0.5, 0.75, 0];
+	for (const generation of ['aup3', 'aup4']) {
+		await test.step(generation.toUpperCase(), async () => {
+			const bytes = await nativeFixtureWithUnreadableUnusedName(generation, samples);
+			const previousProjectId = await editor.getAttribute('data-project-id');
+			await openThroughMenu(page, editor, `Unreadable unused name.${generation}`, bytes);
+			await expect.poll(() => editor.getAttribute('data-project-id'), { timeout: 30_000 }).not.toBe(previousProjectId);
+			await waitForProjectActivation(editor);
+			await expect(editor.locator('[data-status]')).toContainText('Audacity project opened');
+			await expect(editor).toHaveAttribute('data-clip-count', '1');
+			await expect(editor.locator('[data-save-state]')).toHaveAttribute('data-state', 'saved', { timeout: 10_000 });
+			const reportTitle = `${generation.toUpperCase()} Compatibility Report`;
+			await editor.getByRole('region', { name: reportTitle, exact: true })
+				.getByRole('button', { name: 'View report', exact: true }).click();
+			const report = page.getByRole('dialog', { name: reportTitle, exact: true });
+			await expect(report).toContainText('Unreadable dictionary names unused by the document were left out of the recovered editing copy.');
+			await expect(report).toContainText('original Audacity file is unchanged');
+			await closeAup4CompatibilityReport(report);
+
+			const copy = await exportAudacityCopy(page, editor);
+			expect(copy.project.clips).toHaveLength(1);
+			expect(copy.project.clips[0]).toMatchObject({
+				timelineStartFrame: 88_200, durationFrames: samples.length, sourceStartFrame: 0, sourceDurationFrames: samples.length,
+			});
+			expect(copy.sources).toHaveLength(1);
+			expect(Array.from(copy.sources[0].channels[0])).toEqual(samples);
+		});
+	}
+});
+
 test('File Open drops a damaged autosave in its private copy and recovers the saved AUP3 document', async ({ page }) => {
 	test.setTimeout(90_000);
 	await disableNativeSavePicker(page);
@@ -580,6 +614,31 @@ async function openThroughMenu(page, editor, name, bytes) {
 	const chooser = page.waitForEvent('filechooser');
 	await chooseFileAction(page, editor, 'Open');
 	await (await chooser).setFiles({ name, mimeType: 'application/x-audacity-project', buffer: Buffer.from(bytes) });
+}
+
+async function nativeFixtureWithUnreadableUnusedName(generation, samples) {
+	const SQL = await initSqlJs();
+	const database = generation === 'aup3' ? new SQL.Database(await createAup3Fixture({
+		sampleRate: 44_100, tracks: [{ name: 'Voice', clips: [{ name: 'Take', offset: 2, samples }] }],
+	})) : new SQL.Database();
+	try {
+		if (generation === 'aup4') {
+			initializeAup4Database(database);
+			const blockId = insertAup4SampleBlock(database, createAup4SampleBlock(Float32Array.from(samples)));
+			const root = projectTreeWithBlocks([{ blockId, start: 0, sampleCount: samples.length }]);
+			const [clip] = audacityXmlChildren(audacityXmlChildren(root, 'wavetrack')[0], 'waveclip');
+			audacityXmlAttributes(clip, 'offset')[0].value = 2;
+			writeAup4Document(database, encodeAudacityBinaryXml(root), { autosave: false });
+			database.run('DELETE FROM project_history');
+		}
+		const { dictionary, document } = readAup4Document(database);
+		const decoded = decodeAudacityBinaryXml(dictionary, document);
+		expect(decoded.charSize).toBe(1);
+		expect(decoded.dictionaryTokens.every(token => token.id !== 65_535)).toBe(true);
+		const damaged = Uint8Array.from([...dictionary, AUDACITY_BINARY_XML_FIELDS.NAME, 255, 255, 1, 0, 0xff]);
+		database.run('UPDATE project SET dict = ? WHERE id = 1', [damaged]);
+		return database.export();
+	} finally { database.close(); }
 }
 
 async function recoverThroughMenu(page, editor, name, bytes, { timeout = 60_000 } = {}) {

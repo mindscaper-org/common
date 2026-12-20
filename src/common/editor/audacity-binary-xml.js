@@ -1,4 +1,4 @@
-import { AudacityBinaryXmlError, decodeString, encodeString } from './audacity-binary-xml-values.ts';
+import { AudacityBinaryXmlError, decodeDictionaryName, decodeString, encodeString, invalidAudacityUnicode } from './audacity-binary-xml-values.ts';
 export { AudacityBinaryXmlError } from './audacity-binary-xml-values.ts';
 
 const FIELD = Object.freeze({
@@ -34,6 +34,15 @@ const MAX_BINARY_XML_NAME_BYTES = 0x7fff;
  * duplicate attributes, blobs, raw records, or name scopes.
  */
 export function decodeAudacityBinaryXml(dictionary, document, options = {}) {
+	return decodeBinaryXml(dictionary, document, options, false);
+}
+
+/** Recover an editing copy only when unreadable dictionary names are unused by the document. */
+export function decodeAudacityBinaryXmlForEditingRecovery(dictionary, document) {
+	return decodeBinaryXml(dictionary, document, {}, true);
+}
+
+function decodeBinaryXml(dictionary, document, options, recoverUnusedNames) {
 	const dictionaryBytes = toBytes(dictionary, 'dictionary');
 	const documentBytes = toBytes(document, 'document');
 	const maxBytes = positiveLimit(options.maxBytes, MAX_BINARY_XML_BYTES);
@@ -50,6 +59,8 @@ export function decodeAudacityBinaryXml(dictionary, document, options = {}) {
 		maxFields: positiveLimit(options.maxFields, MAX_BINARY_XML_FIELDS),
 		maxDepth: positiveLimit(options.maxDepth, MAX_BINARY_XML_DEPTH),
 		includeOffsets: options.includeOffsets === true,
+		recoverUnusedNames,
+		unreadableUnusedDictionaryNames: 0,
 	};
 	const dictionaryTokens = decodeTokens(dictionaryBytes, state, { dictionary: true });
 	if (![1, 2, 4].includes(state.charSize)) {
@@ -69,7 +80,8 @@ export function decodeAudacityBinaryXml(dictionary, document, options = {}) {
 		documentTokens,
 		roots,
 		root: roots.find((entry) => entry.kind === 'node')?.node || null,
-		original: {
+		...(state.unreadableUnusedDictionaryNames && { unreadableUnusedDictionaryNames: state.unreadableUnusedDictionaryNames }),
+		original: state.unreadableUnusedDictionaryNames ? undefined : {
 			dictionary: dictionaryBytes.slice(),
 			document: documentBytes.slice(),
 		},
@@ -200,10 +212,11 @@ function decodeTokens(bytes, state, { dictionary }) {
 			const id = cursor.u16();
 			const length = cursor.u16();
 			if (length > MAX_BINARY_XML_NAME_BYTES) throw new AudacityBinaryXmlError('An Audacity XML name is too long.', dictionary ? 'INVALID_DICTIONARY' : 'INVALID_DOCUMENT');
-			const value = decodeString(cursor.bytes(length), state.charSize);
-			if (!value) throw new AudacityBinaryXmlError('Audacity XML names cannot be empty.', dictionary ? 'INVALID_DICTIONARY' : 'INVALID_DOCUMENT');
+			const value = decodeDictionaryName(cursor.bytes(length), state.charSize, dictionary && state.recoverUnusedNames);
+			if (value === '') throw new AudacityBinaryXmlError('Audacity XML names cannot be empty.', dictionary ? 'INVALID_DICTIONARY' : 'INVALID_DOCUMENT');
 			if (state.names.has(id)) throw new AudacityBinaryXmlError(`Duplicate Audacity XML name id: ${id}.`, dictionary ? 'INVALID_DICTIONARY' : 'INVALID_DOCUMENT');
 			state.names.set(id, value);
+			if (value === null) { state.unreadableUnusedDictionaryNames += 1; continue; }
 			tokens.push({ kind: 'name', field, id, value });
 			continue;
 		}
@@ -414,7 +427,8 @@ function requireName(value) {
 
 function resolveName(state, id) {
 	const name = state.names.get(id);
-	if (name == null) throw new AudacityBinaryXmlError(`Unknown Audacity XML name id: ${id}.`, 'UNKNOWN_NAME');
+	if (name === null) throw invalidAudacityUnicode();
+	if (name === undefined) throw new AudacityBinaryXmlError(`Unknown Audacity XML name id: ${id}.`, 'UNKNOWN_NAME');
 	return name;
 }
 

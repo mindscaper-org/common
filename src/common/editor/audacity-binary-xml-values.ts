@@ -11,6 +11,10 @@ export class AudacityBinaryXmlError extends Error {
 	}
 }
 
+export function invalidAudacityUnicode(cause?: unknown): AudacityBinaryXmlError {
+	return new AudacityBinaryXmlError('Audacity binary XML contains invalid Unicode.', 'INVALID_STRING', { cause });
+}
+
 export function encodeString(value: unknown, charSize: number): Uint8Array<ArrayBuffer> {
 	if (charSize === 1) return new TextEncoder().encode(String(value));
 	const codePoints = [...String(value)].map((character) => character.codePointAt(0)!);
@@ -35,7 +39,7 @@ export function decodeString(bytes: Uint8Array, charSize: number): string {
 		if (charSize === 1) return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
 		if (charSize === 2) return new TextDecoder('utf-16le', { fatal: true, ignoreBOM: true }).decode(bytes);
 	} catch (error) {
-		throw new AudacityBinaryXmlError('Audacity binary XML contains invalid Unicode.', 'INVALID_STRING', { cause: error });
+		throw invalidAudacityUnicode(error);
 	}
 	let value = '';
 	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -45,4 +49,13 @@ export function decodeString(bytes: Uint8Array, charSize: number): string {
 		value += String.fromCodePoint(point);
 	}
 	return value;
+}
+
+/** Editing recovery can retain an unreadable name's id until the document proves whether it is used. */
+export function decodeDictionaryName(bytes: Uint8Array, charSize: number, allowUnreadableUtf8: boolean): string | null {
+	try { return decodeString(bytes, charSize); }
+	catch (error: unknown) {
+		if (allowUnreadableUtf8 && charSize === 1 && error instanceof AudacityBinaryXmlError && error.code === 'INVALID_STRING') return null;
+		throw error;
+	}
 }

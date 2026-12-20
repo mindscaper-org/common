@@ -2,19 +2,67 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { audacityXmlChildren, encodeAudacityBinaryXml } from '../src/common/editor/audacity-binary-xml.js';
+import { AUDACITY_BINARY_XML_FIELDS, audacityXmlChildren, decodeAudacityBinaryXml, encodeAudacityBinaryXml } from '../src/common/editor/audacity-binary-xml.js';
 import { recoverAudacityProjectDatabase } from '../src/common/editor/audacity-project-recovery.ts';
 import { recoverAudacityProjectWithPages } from '../src/common/editor/audacity-project-page-recovery.ts';
 import { inspectAudacityRecovery } from '../src/common/editor/audacity-recovery-inspection.ts';
 import { repairAudacityNativeCopy } from '../src/common/editor/audacity-native-repair.ts';
 import { decodeAudacityProjectTree } from '../src/common/editor/aup4-conversion.js';
-import { initializeAup4Database, insertAup4SampleBlock, readAup4SampleBlock, writeAup4Document } from '../src/common/editor/aup4-database.js';
+import { initializeAup4Database, insertAup4SampleBlock, readAup4SampleBlock, upgradeAudacityProjectDatabase, writeAup4Document } from '../src/common/editor/aup4-database.js';
+import { openAudacityWithRecovery } from '../src/common/editor/controller/document/internal/native-project/audacity-recovery-open.ts';
 import { streamAup4SourceAudio } from '../src/common/editor/aup4-import-audio.ts';
 import type { Aup4ImportSourcePlan } from '../src/common/editor/aup4-import-plan.ts';
 import { readRecoveredAudacitySamples } from '../src/common/editor/audacity-project-recovery-audio.ts';
 import { AUP4_USER_VERSION, createAup4SampleBlock } from '../src/common/editor/aup4-profile.js';
 import { createAup3Fixture } from './aup3-fixture.js';
 import { SQL, documentBytes, firstSequence, projectTreeWithBlocks, projectWithBlocks } from './helpers/aup4-database-harness.js';
+
+for (const generation of ['aup3', 'aup4'] as const) test(`${generation} editing-copy open recovers PCM after unreadable unused dictionary metadata`, async () => {
+	const pcm = Float32Array.of(.25, -.5, .75, 0);
+	const database = generation === 'aup3' ? new SQL.Database(await createAup3Fixture({ SQL })) : new SQL.Database();
+	try {
+		if (generation === 'aup4') {
+			initializeAup4Database(database);
+			const block = insertAup4SampleBlock(database, createAup4SampleBlock(pcm));
+			writeAup4Document(database, projectWithBlocks(block, pcm.length), { autosave: false });
+			database.run('DELETE FROM project_history');
+		}
+		const [[dictionary, document]] = database.exec('SELECT dict, doc FROM project WHERE id=1')[0]!.values as [[Uint8Array, Uint8Array]];
+		const baseline = decodeAudacityBinaryXml(dictionary, document);
+		assert.equal(baseline.charSize, 1);
+		assert.ok(baseline.dictionaryTokens.every(token => token.id !== 65_535));
+		const damaged = Uint8Array.from([...dictionary, AUDACITY_BINARY_XML_FIELDS.NAME, 255, 255, 1, 0, 0xff]);
+		database.run('UPDATE project SET dict=? WHERE id=1', [damaged]);
+		const before = database.export();
+		const file = new File([before], `Project.${generation}`);
+		const attempts: boolean[] = [];
+		const recovered = await openAudacityWithRecovery({
+			async openFile(_id, selected: File, { recover }: { recover?: boolean }) {
+				assert.equal(selected, file);
+				attempts.push(recover === true);
+				const privateCopy = new SQL.Database(new Uint8Array(await selected.arrayBuffer()));
+				try {
+					if (recover) return recoverAudacityProjectDatabase(privateCopy);
+					upgradeAudacityProjectDatabase(privateCopy);
+					return assert.fail('Strict native validation should reject an unreadable dictionary record');
+				} finally { privateCopy.close(); }
+			},
+		}, 'project', file, { recover: false });
+		assert.deepEqual(attempts, [false, true]);
+		assert.equal(recovered.source, 'project');
+		const receipt = recovered.compatibilityReport.items.find(item => item.code === 'AUDACITY_UNUSED_DICTIONARY_NAMES_OMITTED');
+		assert.equal(receipt?.data.count, 1);
+		const decoded = await decodeAudacityProjectTree(recovered.document.root, () => assert.fail('planning reads no PCM'), {
+			planAudio: true, sourceGeneration: generation,
+		});
+		assert.equal(decoded.project.clips[0]?.durationFrames, pcm.length);
+		assert.deepEqual(await samples(database, recovered, decoded.sources[0] as Aup4ImportSourcePlan), [...pcm]);
+		const encoded = encodeAudacityBinaryXml(recovered.document, { reuseOriginal: true });
+		assert.deepEqual(decodeAudacityBinaryXml(encoded.dictionary, encoded.document).root, recovered.document.root);
+		assert.equal(inspectAudacityRecovery(database).nativeCopyVerified, false);
+		assert.deepEqual(database.export(), before);
+	} finally { database.close(); }
+});
 
 test('Audacity editing recovery and direct decoding accept implicit block starts', async () => {
 	const database = new SQL.Database();

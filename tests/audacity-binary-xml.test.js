@@ -9,6 +9,7 @@ import {
 	audacityXmlChildren,
 	createAudacityXmlNode,
 	decodeAudacityBinaryXml,
+	decodeAudacityBinaryXmlForEditingRecovery,
 	encodeAudacityBinaryXml,
 } from '../src/common/editor/audacity-binary-xml.js';
 import {
@@ -159,4 +160,28 @@ test('Audacity binary XML rejects ambiguous dictionaries, invalid Unicode, and n
 		() => encodeAudacityBinaryXml(createAudacityXmlNode('project'), { maxBytes: 4 }),
 		(error) => error instanceof AudacityBinaryXmlError && error.code === 'BINARY_XML_TOO_LARGE',
 	);
+});
+
+test('editing recovery can omit only unused UTF-8 names in bounded unambiguous dictionary records', () => {
+	const fields = AUDACITY_BINARY_XML_FIELDS;
+	const base = encodeAudacityBinaryXml(createAudacityXmlNode('project'));
+	const invalidName = [fields.NAME, 255, 255, 1, 0, 0xff];
+	const damaged = Uint8Array.from([...base.dictionary, ...invalidName]);
+	const recover = (dictionary, document = base.document) => decodeAudacityBinaryXmlForEditingRecovery(dictionary, document);
+	assert.throws(() => decodeAudacityBinaryXml(damaged, base.document), { code: 'INVALID_STRING' });
+	const recovered = recover(damaged);
+	assert.equal(recovered.unreadableUnusedDictionaryNames, 1);
+	assert.deepEqual(encodeAudacityBinaryXml(recovered, { reuseOriginal: true }), base);
+
+	const used = Uint8Array.of(fields.START_TAG, 255, 255, fields.END_TAG, 255, 255);
+	assert.throws(() => recover(damaged, used), { code: 'INVALID_STRING' });
+	const duplicate = Uint8Array.from([...damaged, fields.NAME, 255, 255, 1, 0, 65]);
+	assert.throws(() => recover(duplicate), { code: 'INVALID_DICTIONARY' });
+	assert.throws(() => recover(damaged.subarray(0, -1)), { code: 'TRUNCATED_BINARY_XML' });
+	assert.throws(() => recover(base.dictionary, Uint8Array.from([...base.document, ...invalidName])), { code: 'INVALID_STRING' });
+
+	const projectUtf16 = Buffer.from('project', 'utf16le');
+	const invalidUtf16 = Uint8Array.of(fields.CHAR_SIZE, 2, fields.NAME, 0, 0, projectUtf16.length, 0, ...projectUtf16,
+		fields.NAME, 255, 255, 2, 0, 0, 0xd8);
+	assert.throws(() => recover(invalidUtf16), { code: 'INVALID_STRING' });
 });
