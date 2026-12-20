@@ -483,9 +483,22 @@ export async function createAudioBuffer(
 	const Context = globalThis.AudioContext || globalAudio.webkitAudioContext;
 	if (!Context) throw createLocalizedError(Error, copy, 'audioBufferUnsupported');
 	const temporary = new Context({ sampleRate });
-	const buffer = temporary.createBuffer(channelCount, length, sampleRate);
+	let buffer: AudioBufferLike;
+	try {
+		buffer = temporary.createBuffer(channelCount, length, sampleRate);
+	} catch (error) {
+		try { await temporary.close?.(); }
+		catch (cleanup) {
+			throw audioBufferAllocationCleanupError(error, cleanup);
+		}
+		throw error;
+	}
 	await temporary.close?.();
 	return buffer;
+}
+
+function audioBufferAllocationCleanupError(allocation: unknown, cleanup: unknown): AggregateError {
+	return new AggregateError([allocation, cleanup], 'Audio buffer allocation and temporary context cleanup both failed.', { cause: allocation });
 }
 
 export { audioBufferChannels, type RenderedAudio } from '../../rendered-audio-channels.ts';
