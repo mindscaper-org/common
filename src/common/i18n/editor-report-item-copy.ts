@@ -21,6 +21,7 @@ export const REPORT_ITEM_COPY: Readonly<Record<string, string>> = Object.freeze(
 	"reportItem.AUTOMATION_LANES_OMITTED": "Automation lanes were omitted; supported clip and track envelopes were exported.",
 	"reportItem.BUS_EFFECTS_OMITTED": "Bus effects omitted",
 	"reportItem.CLIP_GAIN_AUTOMATION_MERGED": "Clip gain automation merged",
+	"reportItem.CLIP_INVERT_RENDERED": "Clip Invert applied to exported audio",
 	"reportItem.CLIP_LOOP_RENDERED": "Clip loop rendered",
 	"reportItem.CLIP_SOURCE_RANGE_ISOLATED": "Clip source range isolated",
 	"reportItem.EDITOR_PANEL_STATE_OMITTED": "Editor panel state omitted",

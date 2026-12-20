@@ -3,19 +3,24 @@
 import { createHash } from 'node:crypto';
 import {
 	aup4NativeRichFixture,
+	createWavFixture,
 	expect,
 	initSqlJs,
 	test,
 	writeAup4Document,
 } from './audio-editor-test-fixtures.js';
 import {
+	addRackEffect,
 	bootEditor,
 	chooseFileAction,
 	chooseNestedCommandAction,
 	closeAup4CompatibilityReport,
+	closeClipProperties,
 	collectClientErrors,
 	disableNativeSavePicker,
 	downloadBytes,
+	importFiles,
+	openClipProperties,
 	trackNameText,
 } from './audio-editor-test-helpers.js';
 import { audacityXmlAttribute, audacityXmlAttributes, audacityXmlChildren, createAudacityXmlNode, decodeAudacityBinaryXml, encodeAudacityBinaryXml } from '../../src/common/editor/audacity-binary-xml.js';
@@ -32,8 +37,43 @@ import { AUP4_USER_VERSION } from '../../src/common/editor/aup4-profile.js';
 import { embedSoundscaperNativePluginStatesInAup4 } from '../../src/soundscaper/editor-native-plugin-state-aup4.ts';
 import { createSoundscaperProject } from '../../src/soundscaper/editor-project.ts';
 import { createAup3Fixture } from '../aup3-fixture.js';
+import { setClipTimeFrames } from './audio-editor-clip-timing-test-helpers.js';
 
 test.describe('Audacity project worker client workflows', () => {
+	test('exports a clip Invert effect at unity gain without fades in both Audacity project formats', async ({ page }) => {
+		test.setTimeout(60_000);
+		const source = createWavFixture({ name: 'Clip polarity.wav', frequency: 750, duration: .1, channelCount: 1 });
+		const pulse = [8192, 0, -16384, 4096];
+		source.buffer.fill(0, 44);
+		for (const [index, sample] of pulse.entries()) source.buffer.writeInt16LE(sample, 44 + 2 * index);
+		const expected = Float32Array.from({ length: (source.buffer.length - 44) / 2 }, (_, index) => -(pulse[index] ?? 0) / 32_768);
+		const SQL = await initSqlJs();
+		await disableNativeSavePicker(page);
+		const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
+		await importFiles(editor, [source]);
+		const properties = await openClipProperties(page, editor, editor.locator('[data-clip-id]').first());
+		await setClipTimeFrames(properties, 'fadeInFrame', 0);
+		await setClipTimeFrames(properties, 'fadeOutFrame', 0);
+		await properties.getByText('Effects', { exact: true }).click();
+		await addRackEffect(page, properties, 'track', 'Invert');
+		await expect(properties.getByRole('group', { name: 'Invert', exact: true })).toBeVisible();
+		await closeClipProperties(properties);
+
+		for (const [generation, validate] of [['AUP3', validateAup3Database], ['AUP4', validateAup4Database]]) {
+			const download = page.waitForEvent('download');
+			await chooseNestedCommandAction(page, editor, 'File', ['Export other', `Export ${generation}`]);
+			const database = new SQL.Database(prepareAudacitySerializedDatabase(await downloadBytes(await download)));
+			try {
+				expect(validate(database).references.distinctSampleBlockCount).toBe(1);
+				const [[format, pcm]] = database.exec('SELECT sampleformat, samples FROM sampleblocks')[0].values;
+				const actual = decodeAudacitySampleBlock(pcm, format);
+				expect(actual.slice(0, pulse.length)).toEqual(expected.slice(0, pulse.length));
+				expect(actual).toHaveLength(expected.length);
+				expect(actual.every((sample, index) => Object.is(sample, expected[index]))).toBe(true);
+			} finally { database.close(); }
+		}
+	});
+
 	test('exports original imported label text and renamed labels through AUP3 and AUP4', async ({ page }) => {
 		test.setTimeout(60_000);
 		const original = '\uFEFF  Speaker\nchanges\there 🎤  ';

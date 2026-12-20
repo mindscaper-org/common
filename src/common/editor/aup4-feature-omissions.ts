@@ -126,13 +126,14 @@ export function reportAup4OwnedFeatureOmissions(
 	project: unknown,
 	report: CompatibilityReport,
 	addItem: AddItem,
+	shouldReport: (key: OwnedFeatureKey) => boolean = () => true,
 ): readonly string[] {
 	const declared = new Set(requirementIds(project));
 	const already = new Set(report.items.map((item) => String(item.code)));
 	const reported: string[] = [];
-	for (const [key, id] of Object.entries(PROJECT_OWNED_FEATURE_REQUIREMENT_IDS)) {
-		if (!declared.has(id)) continue;
-		const decision = AUP4_OWNED_FEATURE_CARRIAGE[key as OwnedFeatureKey];
+	for (const [key, id] of Object.entries(PROJECT_OWNED_FEATURE_REQUIREMENT_IDS) as [OwnedFeatureKey, string][]) {
+		if (!declared.has(id) || !shouldReport(key)) continue;
+		const decision = AUP4_OWNED_FEATURE_CARRIAGE[key];
 		// Carried means the feature survives the conversion, so there is no loss.
 		if (decision.carriage === 'carried') continue;
 		// A loss somebody else already reported is one loss, not two — but only if

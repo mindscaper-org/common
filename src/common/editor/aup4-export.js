@@ -13,12 +13,14 @@ import { projectForRuntimeConsumers } from './project-current-runtime.ts';
 import { projectTrackFolderMediaStateV12 } from './track-folder-media-runtime.ts';
 import { flattenAup4TimelineAnnotations } from './aup4-annotation-interchange.ts';
 import { editableAup4ClipFades } from './aup4-clip-fades.ts';
+import { audacityClipRackGainLaneTrackIds, audacityClipRackInverts } from './aup4-clip-invert-projection.ts';
 import { normalizeMaterialTransform } from './aup4-export-material.js';
 import { aup4ClipLoopMaterial, aup4LoopMaterialFrameCount } from './aup4-clip-loop-material.ts';
 import { withoutClipLoop } from './audio-clip-loop.ts';
 import { planAudacityMasterControlProjection } from './aup4-master-controls.ts';
 import { planAup3TrackInvert } from './aup3-track-invert-projection.ts';
 import { planAudacityPostRackFaders } from './aup4-post-rack-faders.ts';
+import { readMidiTrack } from './midi-model.ts';
 import { PROJECT_OWNED_FEATURE_REQUIREMENT_IDS } from './project-owned-feature-requirements.ts';
 import { aup4LinkedSamplePlaybackRate, neutralizeAup4RenderedTimePitch } from './aup4-linked-speed-export.ts';
 import { aup4WarpMaterial, aup4WarpMaterialFrameCount } from './aup4-warp-material.ts';
@@ -118,15 +120,15 @@ export function createAup4ExportPlan(project, { editableFades = false, targetGen
 	const variantIds = new Set(sourceById.keys());
 	const trackIds = new Set(project.tracks.map((track) => String(track.id)));
 	const trackReplacements = new Map();
+	const renderedClipInvertCounts = new Map();
+	const clipRackGainLaneTrackIds = audacityClipRackGainLaneTrackIds(project);
 	const compatibilityReport = createAup4CompatibilityReport('save', {
 		discardedCloudMetadata: { discardedEntries: 0, nodeNames: [], attributeNames: [], tagNames: [] },
 		missingAudio: [],
 		networkAccessAttempted: false,
 	});
 	reportOmittedProjectFeatures(project, normalizedProject, compatibilityReport, masterProjection, retained);
-	// The backstop: anything the document declares that AUP4 cannot carry and
-	// nothing above has already reported.
-	reportAup4OwnedFeatureOmissions(project, compatibilityReport, addAup4CompatibilityItem);
+	reportAup4OwnedFeatureOmissions(project, compatibilityReport, addAup4CompatibilityItem, key => key !== 'audioClipEffects');
 	reportAup4EffectCompatibility(project, compatibilityReport);
 	flattenAup4MusicalMaps(project, normalizedProject, compatibilityReport);
 	flattenAup4TimelineAnnotations(project, normalizedProject, compatibilityReport);
@@ -144,6 +146,7 @@ export function createAup4ExportPlan(project, { editableFades = false, targetGen
 			});
 		}
 		const invertEffectIndex = trackInvert?.get(track.id);
+		const clipRackProjection = clipRackGainLaneTrackIds && !clipRackGainLaneTrackIds.has(track.id) && !readMidiTrack(track);
 		const clips = (track.clipIds || []).map((clipId) => {
 			const clip = clipById.get(clipId);
 			if (!clip) throw exportError(`Audacity-project track ${track.id} references missing clip ${clipId}.`, 'INVALID_SNAPSHOT');
@@ -218,6 +221,8 @@ export function createAup4ExportPlan(project, { editableFades = false, targetGen
 			}
 			const normalizedClip = normalizedClipById.get(clip.id);
 			const crossfades = automaticCrossfades.get(String(clip.id));
+			const clipInverts = clipRackProjection && !original && !crossfades?.crossfadeInRanges?.length
+				&& !crossfades?.crossfadeOutRanges?.length ? audacityClipRackInverts(clip, source, projectRate) : undefined;
 			const nativeFades = editableFades ? editableAup4ClipFades(clip, crossfades) : null;
 			const envelopeConversion = original
 				? convertPreOriginEnvelope(preOrigin.trackGains.has(track.id) ? { ...clip, gain: (clip.gain ?? 1) / original.clipGain } : clip,
@@ -225,6 +230,7 @@ export function createAup4ExportPlan(project, { editableFades = false, targetGen
 				: convertClipEnvelope(clip, crossfades, nativeFades);
 			const sliceStartFrame = loop ? sourceStartFrame : sourceStartFrame - trimStartFrames;
 			const sliceEndFrame = loop ? sourceEndFrame : sourceEndFrame + trimEndFrames;
+			const clipPolarityInverted = Boolean(clip.inverted) !== ((clipInverts?.length ?? 0) % 2 === 1);
 			const transform = {
 				warp,
 				loop,
@@ -232,7 +238,8 @@ export function createAup4ExportPlan(project, { editableFades = false, targetGen
 				sliceStartFrame,
 				sliceEndFrame,
 				reversed: Boolean(clip.reversed),
-				inverted: Boolean(clip.inverted) !== (invertEffectIndex !== undefined),
+				inverted: clipPolarityInverted !== (invertEffectIndex !== undefined),
+				...(clipInverts && { clipRackInvert: true }),
 				pcmGain: envelopeConversion.pcmGain,
 			};
 			const variant = materializeVariant(source, targetRate, targetChannels, transform);
@@ -286,6 +293,19 @@ export function createAup4ExportPlan(project, { editableFades = false, targetGen
 			if (Object.hasOwn(clip, 'fadeOutFrames') || envelopeConversion.converted) normalizedClip.fadeOutFrames = nativeFades?.fadeOutFrames ?? 0;
 			if (Object.hasOwn(clip, 'reversed') || clip.reversed) normalizedClip.reversed = false;
 			if (Object.hasOwn(clip, 'inverted') || transform.inverted) normalizedClip.inverted = false;
+			if (clipInverts) {
+				const renderedEffects = new Set(clipInverts);
+				normalizedClip.effects = normalizedClip.effects.filter((_effect, index) => !renderedEffects.has(clip.effects[index]));
+				renderedClipInvertCounts.set(clip.id, clipInverts.length);
+				for (const effect of clipInverts) {
+					addAup4CompatibilityItem(compatibilityReport, {
+						code: 'CLIP_INVERT_RENDERED', severity: 'info', disposition: 'converted',
+						scope: { kind: 'clip', trackId: track.id, clipId: clip.id, effectId: effect.id },
+						data: { sourceId: source.id },
+						message: 'Clip Invert was applied to the exported audio.',
+					});
+				}
+			}
 			normalizedClip.envelope = envelopeConversion.points;
 			if (clip.linkPitchAndTempo === true) {
 				neutralizeAup4RenderedTimePitch(normalizedClip);
@@ -330,7 +350,7 @@ export function createAup4ExportPlan(project, { editableFades = false, targetGen
 					data: { sourceId: source.id },
 				});
 			}
-			if (clip.inverted && invertEffectIndex === undefined) {
+			if (clip.inverted && invertEffectIndex === undefined && !clipInverts) {
 				addAup4CompatibilityItem(compatibilityReport, {
 					code: 'INVERTED_CLIP_RENDERED',
 					severity: 'info',
@@ -448,6 +468,13 @@ export function createAup4ExportPlan(project, { editableFades = false, targetGen
 		expandSplitTrackSelection(normalizedProject, trackReplacements);
 	}
 	omitVideoContent(normalizedProject, project);
+	const clipEffectsRendered = renderedClipInvertCounts.size > 0
+		&& !project.projectBin?.clips?.some(clip => clip.kind === 'audio' && clip.effects?.length)
+		&& project.clips.every(clip => clip.kind !== 'audio' || !clip.effects?.length
+			|| clip.effects.length === renderedClipInvertCounts.get(clip.id));
+	if (!clipEffectsRendered) {
+		reportAup4OwnedFeatureOmissions(project, compatibilityReport, addAup4CompatibilityItem, key => key === 'audioClipEffects');
+	}
 	normalizedProject.sources = normalizedSourceMetadata;
 	return {
 		project: normalizedProject,

@@ -22,6 +22,7 @@ import { normalizeAup4LoopMaterial } from './aup4-clip-loop-material.ts';
 export function normalizeMaterialTransform(transform, inputFrameCount) {
 	const reversed = Boolean(transform?.reversed);
 	const inverted = Boolean(transform?.inverted);
+	const clipRackInvert = transform?.clipRackInvert === true;
 	const pcmGain = finiteNonNegative(transform?.pcmGain, 1);
 	const playbackRate = Number(transform?.playbackRate ?? 1);
 	const loop = normalizeAup4LoopMaterial(transform?.loop);
@@ -35,13 +36,14 @@ export function normalizeMaterialTransform(transform, inputFrameCount) {
 	if (sliceEndFrame <= sliceStartFrame || sliceEndFrame > inputFrameCount) {
 		throw exportError('Audacity-project material transform range is invalid.', 'INVALID_SNAPSHOT');
 	}
-	if (!warp && !loop && !reversed && !inverted && pcmGain === 1 && playbackRate === 1
+	if (!warp && !loop && !reversed && !inverted && !clipRackInvert && pcmGain === 1 && playbackRate === 1
 		&& sliceStartFrame === 0 && sliceEndFrame === inputFrameCount) return null;
 	return {
 		sliceStartFrame,
 		sliceEndFrame,
 		reversed,
 		inverted,
+		...(clipRackInvert && { clipRackInvert }),
 		pcmGain,
 		playbackRate,
 		loop,
@@ -64,7 +66,13 @@ export function applyMaterialTransform(channels, transform, inputRate, outputRat
 			}
 		}
 		const scale = transform.inverted ? -transform.pcmGain : transform.pcmGain;
-		if (scale !== 1) {
+		if (transform.clipRackInvert) {
+			// Live Invert emits negative zero for either input zero, including after authored inversion.
+			for (let frame = 0; frame < channel.length; frame += 1) {
+				const value = channel[frame];
+				channel[frame] = value ? value * scale : -0;
+			}
+		} else if (scale !== 1) {
 			for (let frame = 0; frame < channel.length; frame += 1) channel[frame] *= scale;
 		}
 		return channel;
