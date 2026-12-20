@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { expect, test } from './audio-editor-test-fixtures.js';
-import { selectMidiOption, expectMidiOptionCount, observeMidiNoteAuditions, pianoRollGrid } from './audio-editor-midi-controls.js';
+import { selectMidiOption, openMidiOptions, observeMidiNoteAuditions, pianoRollGrid } from './audio-editor-midi-controls.js';
 import { bootEditor, chooseNestedCommandAction, importFiles } from './audio-editor-test-helpers.js';
 
 async function panHeldGesture(page, anchor, left) {
@@ -50,20 +50,22 @@ test('held MIDI note placement follows source time after a wheel pan', async ({ 
 	const panel = editor.getByLabel('Piano roll (beta)', { exact: true });
 	const grid = panel.locator('.kw-audio-editor__piano-roll-notes > [tabindex="0"]');
 	const position = { x: 150, y: 100 };
+	await grid.hover({ position });
 	const bounds = await grid.boundingBox(); if (!bounds) throw new Error('Piano-roll grid is not visible');
 	const clientX = bounds.x + position.x, clientY = bounds.y + position.y;
 	const preview = grid.locator('.note-rect[data-note-id="-1"]').locator('..');
-	// Keep the full gesture on the same input path when the runner is under load.
-	await grid.dispatchEvent('mousedown', { button: 0, buttons: 1, clientX, clientY });
+	await page.mouse.down();
 	await expect(preview).toHaveCSS('left', '150px');
-	await grid.dispatchEvent('wheel', { deltaY: 50, shiftKey: true });
+	// Chromium can suppress physical wheel events during a button hold.
+	await grid.dispatchEvent('wheel', { deltaX: 50 });
 	await expect(panel.locator('.note-rect[data-note-id="1"]')).toHaveCSS('left', '-50px');
-	await grid.dispatchEvent('mousemove', { buttons: 1, clientX: clientX + 25, clientY });
+	await page.mouse.move(clientX + 25, clientY, { steps: 3 });
 	await expect(preview).toHaveCSS('left', '175px');
-	await grid.dispatchEvent('mouseup', { button: 0, clientX: clientX + 25, clientY });
+	await page.mouse.up();
 	const fields = panel.getByRole('group', { name: 'Note editor', exact: true });
-	await expectMidiOptionCount(page, fields.getByRole('combobox', { name: 'Selected note', exact: true }), 3);
-	await expect(fields.getByRole('spinbutton', { name: 'Note start (seconds)', exact: true })).toHaveValue('2.25');
+	const notes = await openMidiOptions(page, fields.getByRole('combobox', { name: 'Selected note', exact: true }));
+	await expect(notes.getByRole('option')).toHaveCount(3);
+	await expect(notes.getByRole('option', { name: / · 2\.250s$/u })).toHaveCount(1);
 });
 
 test('held MIDI clip boundary resize follows source time after a wheel pan', async ({ page }) => {
