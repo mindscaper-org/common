@@ -19,6 +19,7 @@ FILE "Disc B.wav" WAVE
     TITLE "Answer"
     INDEX 01 00:00:30
 `;
+const relativeSheet = sheet.replace('Disc A.wav', './CD one/Disc A.wav').replace('Disc B.wav', 'CD two\\audio\\Disc B.wav');
 
 
 const audio = (name: string, sampleRate: number, frames: number, value = 0) => new File([
@@ -65,9 +66,10 @@ function importSelected(controller: Awaited<ReturnType<typeof controllerSession>
 	});
 }
 
-for (const destination of ['markers', 'labels'] as const) test(`selected CUE WAVs form one program with exact ${destination}`, async context => {
+for (const [location, text] of [['plain', sheet], ['portable relative', relativeSheet]] as const)
+for (const destination of ['markers', 'labels'] as const) test(`selected CUE WAVs with ${location} names form one program with exact ${destination}`, async context => {
 	const { controller, store } = await controllerSession(context);
-	const { cue, first, second } = fixture();
+	const { cue, first, second } = fixture(text);
 	await importSelected(controller, [second, cue, first], destination);
 	assert.ok(controller.project);
 	const project = projectForRuntimeConsumers(controller.project);
@@ -111,6 +113,15 @@ test('cancelled or ambiguous selected CUE programs publish no companion clips or
 	await assert.rejects(() => importSelected(controller, [cue, first, second, fixture().first], 'markers'), { code: 'CUE_COMPANION_AMBIGUOUS' });
 	assert.equal(controller.project?.clips.length, 0);
 	assert.equal(controller.project?.timelineAnnotations.length, 0);
+});
+
+test('relative CUE references with two selected files of the same name remain ambiguous', async context => {
+	const { controller } = await controllerSession(context);
+	const { cue, first, second } = fixture(relativeSheet);
+	await assert.rejects(() => importSelected(controller, [cue, first, second, fixture().first], 'markers'),
+		{ code: 'CUE_COMPANION_AMBIGUOUS' });
+	assert.equal(controller.project?.clips.length, 0);
+	assert.equal(controller.project?.sources.length, 0);
 });
 
 test('CUE program rollback removes staged PCM when a later local index exceeds its source', async context => {
@@ -158,6 +169,10 @@ test('a project switch interrupts a CUE bundle and retires media already staged 
 for (const [text, missingSecond, code] of [
 	[sheet, true, 'CUE_COMPANION_MISSING'],
 	[sheet.replace('Disc A.wav', '../Disc A.wav'), false, 'CUE_COMPANION_NAME'],
+	[sheet.replace('Disc A.wav', 'CD one\\..\\Disc A.wav'), false, 'CUE_COMPANION_NAME'],
+	[sheet.replace('Disc A.wav', '/CD one/Disc A.wav'), false, 'CUE_COMPANION_NAME'],
+	[sheet.replace('Disc A.wav', 'Z:\\CD one\\Disc A.wav'), false, 'CUE_COMPANION_NAME'],
+	[sheet.replace('Disc A.wav', 'https://example.test/Disc A.wav'), false, 'CUE_COMPANION_NAME'],
 	[sheet.replace('INDEX 01 00:00:30', 'PREGAP 00:01:00\n INDEX 01 00:00:30'), false, 'CUE_PROGRAM_GEOMETRY'],
 ] as const) test(`CUE preflight reports ${code} before importing loose or companion media`, async context => {
 	const { controller } = await controllerSession(context);

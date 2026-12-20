@@ -28,7 +28,7 @@ export async function planSelectedCueProgram(cue: File, selected: readonly File[
 		}
 		const text = readAudioEditorCueText(await cue.arrayBuffer(), { legacyTextEncoding: 'windows-1252' });
 		const names = new Set(readAudioEditorCueFiles(text).flatMap(name => [name, name.split(/[\\/:]/u).at(-1)]));
-		// Reserve rejected path-like references by their basename for loose import exclusion only.
+		// Reserve selected basenames even if the full reference later fails admission.
 		companions = selected.filter(file => names.has(file.name));
 		const program = resolveSelectedCueProgram(cue, parseAudioEditorCueProgram(text), companions);
 		return { companions: program ? companions : [], program };
@@ -60,11 +60,13 @@ function resolveSelectedCueProgram(cue: File, program: AudioEditorCueProgram, se
 	}
 	const used = new Set<File>();
 	const segments = program.files.map((name, index) => {
-		if (!name || name === '.' || name === '..' || /[\\/:]/u.test(name)
+		const path = name.split(/[\\/]/u);
+		const basename = path.at(-1)!;
+		if (basename === '.' || path.some(part => part === '' || part === '..') || name.includes(':')
 			|| Array.from(name).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)) {
 			throw new AudioEditorCueImportError('CUE FILE entries must name files from the current selection.', 'CUE_COMPANION_NAME');
 		}
-		const matches = selectedByName.get(name);
+		const matches = selectedByName.get(basename);
 		if (!matches?.length) throw new AudioEditorCueImportError(`Select the CUE companion ${name}.`, 'CUE_COMPANION_MISSING');
 		const file = matches[0]!;
 		if (matches.length !== 1 || used.has(file)) {

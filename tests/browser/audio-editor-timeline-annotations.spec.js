@@ -62,13 +62,13 @@ test.describe('native timeline annotations', () => {
 		await expect(editor.locator('[data-label-track] [data-label-id]')).toHaveCount(2);
 	});
 
-	test('File Import places selected CUE companions and their markers in FILE order', async ({ page }) => {
+	test('File Import places selected CUE companions with relative paths and their markers in FILE order', async ({ page }) => {
 		const editor = await bootEditor(page, '/embed/en/');
 		const first = createWavFixture({ name: 'Disc A.wav', duration: 1.25, sampleRate: 44_100, channelCount: 1 });
 		const second = createWavFixture({ name: 'Disc B.wav', duration: .75, sampleRate: 32_000, channelCount: 1 });
 		const cue = { name: 'Two discs.cue', mimeType: 'application/x-cue', buffer: Buffer.from(
-			'TITLE "Two disc fixture"\nFILE "Disc A.wav" WAVE\nTRACK 01 AUDIO\n TITLE "Opening"\n INDEX 01 00:00:15\n'
-			+ 'FILE "Disc B.wav" WAVE\nTRACK 02 AUDIO\n TITLE "Answer"\n INDEX 01 00:00:30\n',
+			'TITLE "Two disc fixture"\nFILE "./CD one/Disc A.wav" WAVE\nTRACK 01 AUDIO\n TITLE "Opening"\n INDEX 01 00:00:15\n'
+			+ 'FILE "CD two\\audio\\Disc B.wav" WAVE\nTRACK 02 AUDIO\n TITLE "Answer"\n INDEX 01 00:00:30\n',
 		) };
 		const choosingFile = page.waitForEvent('filechooser');
 		await chooseFileAction(page, editor, 'Import');
