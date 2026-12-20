@@ -3,7 +3,7 @@
 import { createWavFixture, expect, test } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseCommandAction, chooseNestedCommandAction, closeDialog, importFiles } from './audio-editor-test-helpers.js';
 
-test('Plot spectrum refuses a short recording until its configured window fits', async ({ page }) => {
+test('Plot spectrum measures a short recording at both configured FFT sizes', async ({ page }) => {
 	const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
 	await importFiles(editor, [createWavFixture({ name: 'short-calibration.wav', frequency: 750,
 		duration: 0.02, sampleRate: 48_000, channelCount: 2, channelAmplitudes: [0.5, 0.5] })]);
@@ -17,15 +17,13 @@ test('Plot spectrum refuses a short recording until its configured window fits',
 	await closeDialog(dialog);
 	await chooseCommandAction(page, editor, 'Analyze', 'Plot spectrum');
 	dialog = page.getByRole('dialog', { name: 'Plot spectrum', exact: true });
-	await expect(dialog.locator('[data-analysis-report="spectrum"], [role="alert"]')).toHaveCount(1);
 	const plotted = dialog.locator('[data-analysis-report="spectrum"]');
-	if (await plotted.count()) {
-		console.log(`Actual short-recording peak ${peak} dBFS; misleading Plot spectrum: ${await plotted.textContent()}`);
-	}
-	await expect(dialog.getByRole('alert')).toBeVisible();
-	await expect(dialog.locator('[data-analysis-report="spectrum"]')).toHaveCount(0);
-	await expect(page.getByRole('alert').filter({ hasText: 'at least 2048 samples' })).toBeVisible();
-	await expect(dialog.getByRole('button', { name: 'Export', exact: true })).toBeDisabled();
+	await expect(plotted).toContainText('750.0 Hz');
+	await expect(plotted).toContainText('2048 FFT');
+	const plottedLevel = Number((await plotted.textContent()).match(/· (-?[\d.]+) dB/u)?.[1]);
+	expect(Math.abs(plottedLevel - peak)).toBeLessThan(0.3);
+	await expect(dialog.getByRole('alert')).toHaveCount(0);
+	await expect(dialog.getByRole('button', { name: 'Export', exact: true })).toBeEnabled();
 	await closeDialog(dialog);
 	await chooseNestedCommandAction(page, editor, 'Select', ['Tracks', 'No tracks']);
 	await chooseCommandAction(page, editor, 'Edit', 'Preferences');

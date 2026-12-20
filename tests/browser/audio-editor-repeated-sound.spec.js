@@ -58,7 +58,17 @@ test('Analyze > Find repeated sound retries worker startup and labels the exact 
 	});
 	await disableNativeSavePicker(page);
 	const editor = await bootEditor(page, '/embed/en/'); await importFiles(editor, [recording()]);
-	await program(page, editor, selectExample);
+	await chooseCommandAction(page, editor, 'Select', 'Select all');
+	for (const [name, frame] of [['Selection end', 28_800], ['Selection start', 24_000]]) {
+		const field = editor.getByRole('group', { name, exact: true });
+		const digits = String(frame).padStart(12, '0');
+		await field.locator('.timecode__format-button').click();
+		await page.getByRole('menuitem', { name: 'samples', exact: true }).click();
+		await field.locator('.timecode-digit').first().click();
+		await page.keyboard.type(digits);
+		await page.keyboard.press('Enter');
+		await expect(field.locator('.timecode-digit')).toHaveText([...digits]);
+	}
 	await chooseCommandAction(page, editor, 'Analyze', 'Find repeated sound');
 	const dialog = page.getByRole('dialog', { name: 'Find repeated sound', exact: true });
 	await dialog.getByRole('spinbutton', { name: 'Minimum similarity (%)', exact: true }).fill('98');
