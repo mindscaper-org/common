@@ -41,7 +41,21 @@ async function savedProject(page, editor) {
 	return JSON.parse(strFromU8(files['project.json']));
 }
 
-test('Analyze > Find repeated sound labels the example and a quieter copy, with undo and save', async ({ page }) => {
+test('Analyze > Find repeated sound retries worker startup and labels the exact example and copy in one Undo', async ({ page }) => {
+	await page.addInitScript(() => {
+		const NativeWorker = globalThis.Worker;
+		globalThis.Worker = class extends NativeWorker {
+			constructor(entry, options) {
+				if (options?.name === 'find-repeated-sound') {
+					const root = document.documentElement;
+					const attempts = Number(root.dataset.repeatedSoundWorkerStarts ?? 0) + 1;
+					root.dataset.repeatedSoundWorkerStarts = String(attempts);
+					if (attempts === 1) throw new DOMException('The search worker did not load.', 'NetworkError');
+				}
+				super(entry, options);
+			}
+		};
+	});
 	await disableNativeSavePicker(page);
 	const editor = await bootEditor(page, '/embed/en/'); await importFiles(editor, [recording()]);
 	await program(page, editor, selectExample);
@@ -49,6 +63,7 @@ test('Analyze > Find repeated sound labels the example and a quieter copy, with 
 	const dialog = page.getByRole('dialog', { name: 'Find repeated sound', exact: true });
 	await dialog.getByRole('spinbutton', { name: 'Minimum similarity (%)', exact: true }).fill('98');
 	await dialog.getByRole('button', { name: 'Find and label', exact: true }).click();
+	await expect(page.locator('html')).toHaveAttribute('data-repeated-sound-worker-starts', '2');
 	await expect(dialog).toHaveCount(0);
 	await expect(editor.locator('[data-label-track] [data-label-id]')).toHaveCount(2);
 	const saved = await savedProject(page, editor);
