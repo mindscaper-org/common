@@ -34,7 +34,7 @@ static int transfer(const char *input, SF_INFO source, int importing)
     for (int i = 1; i <= 4; i++) {
         if (subtype == raw_subtypes[i]) width = i;
     }
-    const sf_count_t frame_bytes = source.channels * width;
+    const sf_count_t frame_bytes = (sf_count_t)source.channels * width;
     if (!width || source.frames > maximum_audio_bytes / frame_bytes) goto cleanup;
 
     SF_INFO destination = {.samplerate = source.samplerate, .channels = source.channels};
@@ -52,7 +52,7 @@ static int transfer(const char *input, SF_INFO source, int importing)
 
     writer = sf_open(output, SFM_WRITE, &destination);
     if (!writer) goto cleanup;
-    samples = malloc(packet_frames * source.channels * sizeof(int));
+    samples = malloc(sizeof(int) * packet_frames * source.channels);
     if (!samples) goto cleanup;
     for (sf_count_t left = source.frames; left > 0;) {
         const sf_count_t frames = left < packet_frames ? left : packet_frames;

@@ -42,7 +42,7 @@ export function encodeImageExifTiffForColorSpaceV1(colorSpace: 1 | 65535, value:
 		if (facts && (scope === 'descriptive' || scope === 'all')) {
 			ascii(root, 0x010e, facts.description); ascii(root, 0x013b, facts.artist);
 			if (facts.copyright !== null && facts.copyright.split('\n').length > 2) throw new RangeError('Exif copyright supports only a photographer/editor pair.');
-			ascii(root, 0x8298, facts.copyright?.replace('\n', '\0') ?? null);
+			ascii(root, 0x8298, facts.copyright?.replaceAll('\n', '\0') ?? null);
 		}
 		const subdirectory = 8 + directorySize(root.length + 1);
 		root.push(integer(0x8769, subdirectory, 4));

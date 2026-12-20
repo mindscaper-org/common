@@ -40,7 +40,7 @@ test('only the genuine per-test owner can attest exact observed source bytes', (
 
 test('built, global, foreign, query, fragment and escaped route names never acquire exclusions', () => {
 	for (const path of ['/assets/editor.js', '**/*', '*', '/__unknown.js', ORIGIN + PATH,
-		'https://foreign.invalid' + PATH, PATH + '?v=1', PATH + '#part', PATH.replace('__', '%5f%5f'), PATH + '/..']) {
+			'https://foreign.invalid' + PATH, PATH + '?v=1', PATH + '#part', '/%5f%5flightscaper_develop_gpu_preview_current.js', PATH + '/..']) {
 		assert.throws(() => owner().register(path, SOURCE), /route|path|observer/iu);
 	}
 	assert.throws(() => owner().register(PATH, ''), /source/iu);

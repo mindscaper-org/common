@@ -72,9 +72,10 @@ int encode(FILE *input, FILE *output, bool he, int rate, int channels, int bitra
     INT inSize = sizeof(pcm), outSize = packet.size(), inElement = sizeof(INT_PCM), outElement = 1;
     AACENC_BufDesc source{1, &in, &inId, &inSize, &inElement};
     AACENC_BufDesc destination{1, &out, &outId, &outSize, &outElement};
+    const size_t frameBytes = sizeof(float) * channels;
     for (;;) {
-        const size_t bytes = std::fread(samples.data(), 1, packetFrames * channels * sizeof(float), input);
-        if (std::ferror(input) || bytes % (channels * sizeof(float)) != 0) return failed;
+        const size_t bytes = std::fread(samples.data(), 1, frameBytes * packetFrames, input);
+        if (std::ferror(input) || bytes % frameBytes != 0) return failed;
         const size_t count = bytes / sizeof(float);
         std::transform(samples.begin(), samples.begin() + count, pcm.begin(), [](float sample) {
             if (!std::isfinite(sample)) return INT_PCM{0};

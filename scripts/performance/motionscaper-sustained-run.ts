@@ -15,7 +15,7 @@ import { hashMotionSustainedFile } from './motionscaper-sustained-observation.ts
 import { launchMotionSustainedApplication } from './motionscaper-sustained-launch.ts';
 import { qualifyMotionSustainedPreview } from './motionscaper-sustained-preview.ts';
 import { openMotionSustainedArchive } from './motionscaper-sustained-ui.ts';
-import { motionSustainedOpfsSource, cleanupMotionSustainedDestination, readMotionSustainedDestination } from './motionscaper-sustained-opfs.ts';
+import { installMotionSustainedOpfs, cleanupMotionSustainedDestination, readMotionSustainedDestination } from './motionscaper-sustained-opfs.ts';
 import { renderMotionSustainedBrowser, verifyMotionSustainedBrowserVideo } from './motionscaper-sustained-browser.ts';
 import { motionSustainedNativeChooser, renderMotionSustainedNative } from './motionscaper-sustained-native.ts';
 import { qualifyMotionSustainedCancellation } from './motionscaper-sustained-cancel.ts';
@@ -107,7 +107,7 @@ async function qualify(config: Config, inputPin: Awaited<ReturnType<typeof hashM
 			try {
 				const chooser = config.native ? motionSustainedNativeChooser(root, directory) : undefined;
 				const opfsName = `motion-sustained-${frames}`;
-				if (config.browser) { await application.context.addInitScript({ content: motionSustainedOpfsSource({ directoryName: opfsName }) }); await application.page.goto(config.browser.url); }
+				if (config.browser) { await application.context.addInitScript(installMotionSustainedOpfs, { directoryName: opfsName }); await application.page.goto(config.browser.url); }
 				else assert.ok(application.page.url().startsWith('motionscaper-app://bundle/'));
 				await openMotionSustainedArchive(application.page, archivePath, chooser);
 				const preview = await qualifyMotionSustainedPreview(application, directory, frames, fixture.revision.digest); phases.preview = preview.measured;

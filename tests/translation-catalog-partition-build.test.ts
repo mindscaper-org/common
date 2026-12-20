@@ -54,8 +54,8 @@ async function withBuiltCatalogs(catalogs: Catalog[], inspect: (context: {
 		for (let index = 0; index < catalogs.length; index++) {
 			await writeFile(join(catalogDirectory, `${catalogs[index]!.locale}.json`), snapshots[index]!);
 		}
-		await writeFile(join(catalogDirectory, 'index.js'), `export const loaders={${catalogs.map(catalog =>
-			`${JSON.stringify(catalog.locale)}:()=>import(${JSON.stringify(`./${catalog.locale}.json`)})`).join(',')}};`);
+		await writeFile(join(catalogDirectory, 'index.js'), 'export const loaders = Object.fromEntries(\n'
+			+ '  Object.entries(import.meta.glob("./*.json")).map(([path, load]) => [path.slice(2, -5), load]));');
 		await writeFile(join(directory, 'entry.js'), 'export {loaders} from "./src/common/i18n/translations/index.js";');
 		const output = await build({ root: directory, configFile: false, logLevel: 'silent',
 			plugins: [createTranslationCatalogBundlePlugin()], build: { outDir: join(directory, 'built'),

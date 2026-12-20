@@ -19,26 +19,29 @@ type DestinationScope = typeof globalThis & { __motionSustainedDestination: Brow
 /** External harness only: serializable into an isolated page; all delivered bytes go to real OPFS. */
 export function installMotionSustainedOpfs({ directoryName }: { directoryName: string }): void {
 	const limit = 512 * 1024 * 1024, block = 65536;
-	const valid = (name: string) => /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u.test(name);
-	if (!valid(directoryName)) throw new Error('Invalid sustained OPFS directory.');
+	const validName = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u;
+	if (!validName.test(directoryName)) throw new Error('Invalid sustained OPFS directory.');
 	let directory: FileSystemDirectoryHandle | null = null;
 	let disk: FileSystemWritableFileStream | null = null;
 	let state: { name: string; suggestedName: string | null; bytes: number; writes: number; maxOutstandingWrites: number; closed: boolean; aborted: boolean; removed: boolean; events: string[] } | null = null;
 	let active = 0, picked = false, created = false, opening = false, picking = false;
-	const snapshot = (): MotionSustainedDestinationSnapshot => {
-		if (!state) throw new Error('No sustained destination was prepared.');
-		return { ...state, events: [...state.events] };
-	};
-	const event = (name: string) => { if (state && state.events.length < 16) state.events.push(name); };
-	const abort = async () => {
-		if (!state || !directory || state.closed) return;
-		state.aborted = true;
-		if (disk) { await disk.abort(); disk = null; event('abort'); }
-		if (!state.removed) { if (created) await directory.removeEntry(state.name); state.removed = true; event('remove'); }
+	// Method syntax keeps tsx from emitting references to its module-level name helper.
+	const lifecycle = {
+		snapshot(): MotionSustainedDestinationSnapshot {
+			if (!state) throw new Error('No sustained destination was prepared.');
+			return { ...state, events: [...state.events] };
+		},
+		event(name: string) { if (state && state.events.length < 16) state.events.push(name); },
+		async abort() {
+			if (!state || !directory || state.closed) return;
+			state.aborted = true;
+			if (disk) { await disk.abort(); disk = null; lifecycle.event('abort'); }
+			if (!state.removed) { if (created) await directory.removeEntry(state.name); state.removed = true; lifecycle.event('remove'); }
+		},
 	};
 	const owner: BrowserDestination = {
 		async prepare(name) {
-			if (!valid(name) || (state && !state.closed && !state.removed)) throw new Error('Sustained destination is invalid or still active.');
+			if (!validName.test(name) || (state && !state.closed && !state.removed)) throw new Error('Sustained destination is invalid or still active.');
 			if (!directory) {
 				const root = await navigator.storage.getDirectory();
 				try { await root.getDirectoryHandle(directoryName); throw new Error('Sustained OPFS directory already exists.'); }
@@ -49,7 +52,7 @@ export function installMotionSustainedOpfs({ directoryName }: { directoryName: s
 			catch (error) { if (!(error instanceof DOMException) || error.name !== 'NotFoundError') throw error; }
 			state = { name, suggestedName: null, bytes: 0, writes: 0, maxOutstandingWrites: 0, closed: false, aborted: false, removed: false, events: ['prepare'] }; picked = false; created = false;
 		},
-		snapshot,
+		snapshot: lifecycle.snapshot,
 		async read(name, offset, length) {
 			if (!state?.closed || state.name !== name || state.removed || !directory || !Number.isSafeInteger(offset) || offset < 0
 				|| !Number.isSafeInteger(length) || length < 1 || length > block) throw new Error('Invalid sustained destination read.');
@@ -60,21 +63,21 @@ export function installMotionSustainedOpfs({ directoryName }: { directoryName: s
 		async cleanup() {
 			if (opening || picking) throw new Error('Sustained cleanup requires writer acquisition to settle.');
 			if (active) throw new Error('Sustained cleanup requires the outstanding disk write to settle.');
-			await abort();
-			if (directory) { await (await navigator.storage.getDirectory()).removeEntry(directoryName, { recursive: true }); directory = null; if (state) { state.removed = true; event('directory-remove'); } }
-			return snapshot();
+			await lifecycle.abort();
+			if (directory) { await (await navigator.storage.getDirectory()).removeEntry(directoryName, { recursive: true }); directory = null; if (state) { state.removed = true; lifecycle.event('directory-remove'); } }
+			return lifecycle.snapshot();
 		},
 	};
 	Object.defineProperty(globalThis, '__motionSustainedDestination', { value: owner, configurable: true });
-	Object.defineProperty(globalThis, 'showSaveFilePicker', { configurable: true, value: async (options?: { suggestedName?: string }) => {
+	Object.defineProperty(globalThis, 'showSaveFilePicker', { configurable: true, async value(options?: { suggestedName?: string }) {
 		if (!state || !directory || picked || state.closed || state.aborted) throw new Error('No unclaimed sustained destination.');
-		picked = true; state.suggestedName = options?.suggestedName ?? null; event('picker');
+		picked = true; state.suggestedName = options?.suggestedName ?? null; lifecycle.event('picker');
 		const attempt = state; let handle: FileSystemFileHandle; picking = true;
 		try { handle = await directory.getFileHandle(state.name, { create: true }); created = true; } finally { picking = false; }
 		return { kind: 'file', name: state.name, async createWritable() {
 			if (disk || opening || attempt !== state || attempt.closed || attempt.aborted) throw new Error('Sustained writer ownership changed.');
 			opening = true;
-			try { disk = await handle.createWritable({ keepExistingData: false }); event('open'); } finally { opening = false; }
+			try { disk = await handle.createWritable({ keepExistingData: false }); lifecycle.event('open'); } finally { opening = false; }
 			return new WritableStream<Uint8Array>({
 				async write(chunk) {
 					try {
@@ -82,23 +85,19 @@ export function installMotionSustainedOpfs({ directoryName }: { directoryName: s
 						for (let offset = 0; offset < chunk.byteLength; offset += block) {
 							active++; attempt.maxOutstandingWrites = Math.max(attempt.maxOutstandingWrites, active);
 							const bytes = new Uint8Array(chunk.subarray(offset, offset + block));
-							try { await disk!.write(bytes); attempt.bytes += bytes.byteLength; attempt.writes++; if (attempt.writes === 1) event('first-write'); }
+							try { await disk!.write(bytes); attempt.bytes += bytes.byteLength; attempt.writes++; if (attempt.writes === 1) lifecycle.event('first-write'); }
 							finally { active--; }
 						}
-					} catch (error) { event('write-failed'); try { await abort(); } catch (cleanup) { throw new AggregateError([error, cleanup], 'Sustained write and cleanup failed.', { cause: cleanup }); } throw error; }
+					} catch (error) { lifecycle.event('write-failed'); try { await lifecycle.abort(); } catch (cleanup) { throw new AggregateError([error, cleanup], 'Sustained write and cleanup failed.', { cause: cleanup }); } throw error; }
 				},
 				async close() {
-					try { await disk!.close(); disk = null; attempt.closed = true; event('close'); }
-					catch (error) { event('close-failed'); try { await abort(); } catch (cleanup) { throw new AggregateError([error, cleanup], 'Sustained close and cleanup failed.', { cause: cleanup }); } throw error; }
+					try { await disk!.close(); disk = null; attempt.closed = true; lifecycle.event('close'); }
+					catch (error) { lifecycle.event('close-failed'); try { await lifecycle.abort(); } catch (cleanup) { throw new AggregateError([error, cleanup], 'Sustained close and cleanup failed.', { cause: cleanup }); } throw error; }
 				},
-				async abort() { await abort(); },
+				async abort() { await lifecycle.abort(); },
 			}, { highWaterMark: 1 });
 		} };
 	} });
-}
-/** tsx decorates named closures; supply that identity helper inside this test-only script's lexical scope. */
-export function motionSustainedOpfsSource(options: { directoryName: string }): string {
-	return `(() => { const __name = value => value; (${installMotionSustainedOpfs.toString()})(${JSON.stringify(options)}); })();`;
 }
 export async function prepareMotionSustainedDestination(page: Page, name: string): Promise<void> {
 	await page.evaluate(name => (globalThis as DestinationScope).__motionSustainedDestination.prepare(name), name);
