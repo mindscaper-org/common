@@ -43,10 +43,90 @@ test('body responses are acquired before the manifest is claimed', async () => {
 	assert.equal(await result.files[0]?.text(), 'held');
 });
 
-test('a rejected manifest claim cancels every body acquired before it', async () => {
+for (const stage of ['cache open', 'manifest lookup', 'manifest read', 'manifest body transport'] as const) {
+	test(`a transient ${stage} refusal retries the same share once before claiming it`, async () => {
+		const token = '4'.repeat(32);
+		const manifestUrl = sharedFilesManifestUrl(token);
+		const bodyUrl = sharedFilesBodyUrl(token, 0);
+		const error = stage === 'manifest body transport' ? new TypeError('Failed to fetch')
+			: new DOMException('The cache operation was interrupted', stage === 'manifest read' ? 'AbortError' : 'UnknownError');
+		const manifest = JSON.stringify({ schemaVersion: 1, files: [{ name: 'recovered.wav', type: 'audio/wav', byteLength: 4 }] });
+		const deleted: string[] = [], addresses: string[] = [], errors: unknown[] = [], delivered: string[] = [];
+		let opens = 0, manifests = 0, bodies = 0;
+		const cache = {
+			match: async (url: string): Promise<Response | undefined> => {
+				if (url === manifestUrl) {
+					manifests += 1;
+					if (manifests === 1 && stage === 'manifest lookup') throw error;
+					if (manifests === 1 && (stage === 'manifest read' || stage === 'manifest body transport')) {
+						return new Response(new ReadableStream({ start(controller) { controller.error(error); } }));
+					}
+					return new Response(manifest);
+				}
+				assert.equal(url, bodyUrl);
+				bodies += 1;
+				return new Response('wave');
+			},
+			delete: async (url: string): Promise<boolean> => {
+				deleted.push(url);
+				return true;
+			},
+		};
+		const result = await collectSharedFiles({
+			href: `${ORIGIN}/en/?share=${token}&view=timeline`,
+			caches: { open: async () => {
+				opens += 1;
+				if (opens === 1 && stage === 'cache open') throw error;
+				return cache;
+			} },
+			replaceAddress: address => { addresses.push(address); },
+			onError: value => { errors.push(value); },
+			deliver: batch => { for (const file of batch.files) delivered.push(file.name); },
+		});
+		assert.equal(result.status, 'collected');
+		assert.equal(await result.files[0]?.text(), 'wave');
+		assert.deepEqual(delivered, ['recovered.wav']);
+		assert.deepEqual(errors, []);
+		assert.deepEqual(addresses, ['/en/?view=timeline']);
+		assert.equal(opens, 2);
+		assert.equal(manifests, stage === 'cache open' ? 1 : 2);
+		assert.equal(bodies, 1);
+		assert.deepEqual(deleted, [manifestUrl, bodyUrl]);
+	});
+}
+
+for (const { name, attempts } of [{ name: 'UnknownError', attempts: 2 }, { name: 'NotAllowedError', attempts: 1 }, { name: 'TypeError', attempts: 1 }]) {
+	test(`${name} pre-claim read failure reports only its final cause without deleting the stash`, async () => {
+		const token = '5'.repeat(32);
+		const errors: unknown[] = [], failures: Error[] = [];
+		let deletions = 0;
+		const result = await collectSharedFiles({
+			href: `${ORIGIN}/en/?share=${token}`,
+			caches: { open: async () => ({
+				match: async () => {
+					const failure = name === 'TypeError' ? new TypeError('The cache lookup was inadmissible')
+					: new DOMException('The cache read failed', name);
+					failures.push(failure);
+					throw failure;
+				},
+				delete: async () => { deletions += 1; return true; },
+			}) },
+			replaceAddress: () => undefined,
+			onError: error => { errors.push(error); },
+			deliver: () => assert.fail('an unreadable manifest cannot deliver a file'),
+		});
+		assert.equal(result.status, 'unreadable');
+		assert.equal(failures.length, attempts);
+		assert.equal(deletions, 0);
+		assert.deepEqual(errors, [failures.at(-1)]);
+	});
+}
+
+test('a rejected manifest claim cancels every body acquired before it without retrying the claim', async () => {
 	const token = '2'.repeat(32);
-	const failure = new Error('manifest claim failed');
+	const failure = new DOMException('manifest claim failed', 'AbortError');
 	let cancelled = false;
+	let claims = 0;
 	const cache = {
 		match: async (url: string): Promise<Response | undefined> => (
 			url === sharedFilesManifestUrl(token)
@@ -56,7 +136,7 @@ test('a rejected manifest claim cancels every body acquired before it', async ()
 				}))
 				: new Response(new ReadableStream({ cancel() { cancelled = true; } }))
 		),
-		delete: async (): Promise<boolean> => { throw failure; },
+		delete: async (): Promise<boolean> => { claims += 1; throw failure; },
 	};
 	const errors: unknown[] = [];
 
@@ -69,6 +149,7 @@ test('a rejected manifest claim cancels every body acquired before it', async ()
 
 	assert.equal(result.status, 'unreadable');
 	assert.equal(cancelled, true);
+	assert.equal(claims, 1);
 	assert.deepEqual(errors, [failure]);
 });
 

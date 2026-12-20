@@ -11,7 +11,7 @@ test('an expired OS share tells the user how to retry', async ({ page }) => {
 		.toBeVisible();
 });
 
-for (const failure of ['lookup', 'read']) test(`OS share opens its healthy recordings despite a cache ${failure} failure`, async ({ page }) => {
+for (const failure of ['lookup', 'read', 'manifest']) test(`OS share opens its healthy recordings despite a cache ${failure} failure`, async ({ page }) => {
 	const initialEditor = await bootEditor(page, '/embed/en/');
 	await chooseCommandAction(page, initialEditor, 'Window', 'Project bin');
 	await expect(initialEditor.getByRole('heading', { name: 'Project bin', exact: true })).toBeHidden();
@@ -32,9 +32,16 @@ for (const failure of ['lookup', 'read']) test(`OS share opens its healthy recor
 		}, { token, base64: toneA.buffer.toString('base64') });
 		await page.addInitScript(({ token, failure }) => {
 			const original = Cache.prototype.match;
+			let manifestInterrupted = false;
 			Cache.prototype.match = function (request, options) {
 				const url = new URL(typeof request === 'string' ? request : request.url, location.href);
-				if (url.pathname === `/.soundscaper/share/${token}/1`) {
+				if (failure === 'manifest' && !manifestInterrupted && url.pathname === `/.soundscaper/share/${token}.json`) {
+					manifestInterrupted = true;
+					return Promise.resolve(new Response(new ReadableStream({
+						pull() { throw new DOMException('The cache manifest read was interrupted.', 'AbortError'); },
+					})));
+				}
+				if (failure !== 'manifest' && url.pathname === `/.soundscaper/share/${token}/1`) {
 					const error = new DOMException('The shared recording could not be read from browser storage.', 'NotReadableError');
 					if (failure === 'lookup') return Promise.reject(error);
 					return Promise.resolve(new Response(new ReadableStream({ pull() { throw error; } })));
@@ -45,9 +52,10 @@ for (const failure of ['lookup', 'read']) test(`OS share opens its healthy recor
 		const address = new URL(page.url()); address.searchParams.set('share', token);
 		await page.goto(address.href);
 		const editor = page.locator('[data-audio-editor]');
-		await expect(editor).toHaveAttribute('data-clip-count', '2', { timeout: 15_000 });
+		await expect(editor).toHaveAttribute('data-clip-count', failure === 'manifest' ? '3' : '2', { timeout: 15_000 });
 		await expect(clipByName(editor, 'before.wav')).toBeVisible();
 		await expect(clipByName(editor, 'after.wav')).toBeVisible();
+		if (failure === 'manifest') await expect(clipByName(editor, 'unreadable.wav')).toBeVisible();
 		await expect.poll(() => page.evaluate(async () => (await (await caches.open('soundscaper-shared-files-v1')).keys()).length)).toBe(0);
 	} finally { await staging.close(); }
 });

@@ -152,14 +152,12 @@ async function collectStashedFiles(
 	options: CollectSharedFilesOptions,
 	onError: (error: unknown) => void,
 ): Promise<SharedFilesCollection> {
-	const cache = await cacheStorage.open(SHARED_FILES_CACHE_NAME);
 	const manifestUrl = sharedFilesManifestUrl(token);
-	const response = await cache.match(manifestUrl);
-	if (!response) {
+	const { cache, entries } = await readStashedFileManifest(cacheStorage, manifestUrl);
+	if (entries === undefined) {
 		reportError(onError, new Error('The shared files are no longer available. Share the files again to retry.'));
 		return collection('missing');
 	}
-	const entries = sharedFilesManifest(await parsedJson(response));
 	// Acquire body Responses while the manifest still identifies their cache
 	// keys. A service-worker prune may run in another context as soon as the
 	// manifest is claimed, but deleting cache entries cannot invalidate Responses
@@ -201,6 +199,31 @@ async function collectStashedFiles(
 	if (collected.files.length === 0) return collection(collected.unreadable ? 'unreadable' : 'missing');
 	await deliverLaunchedFiles(collected.files, options.deliver);
 	return collection('collected', collected.files);
+}
+
+async function readStashedFileManifest(cacheStorage: SharedFileStashStorage, url: string, retry = true): Promise<{
+	cache: SharedFileStashCache;
+	entries: readonly SharedFileEntry[] | null | undefined;
+}> {
+	let cache: SharedFileStashCache;
+	let text: string;
+	let readingBody = false;
+	try {
+		cache = await cacheStorage.open(SHARED_FILES_CACHE_NAME);
+		const response = await cache.match(url);
+		if (!response) return { cache, entries: undefined };
+		readingBody = true;
+		text = await response.text();
+	} catch (error) {
+		const interrupted = error instanceof DOMException && (error.name === 'AbortError' || error.name === 'UnknownError');
+		// Fetch can surface a failed body stream as TypeError. Retry the pre-claim read once.
+		if (retry && (interrupted || (readingBody && error instanceof TypeError))) return readStashedFileManifest(cacheStorage, url, false);
+		throw error;
+	}
+	let manifest: unknown;
+	try { manifest = JSON.parse(text); }
+	catch { return { cache, entries: null }; }
+	return { cache, entries: sharedFilesManifest(manifest) };
 }
 
 async function matchStashedFileBodies(
@@ -352,14 +375,6 @@ function sharedFilesManifest(value: unknown): readonly SharedFileEntry[] | null 
 		entries.push({ name: entry.name, type: entry.type, byteLength: entry.byteLength as number });
 	}
 	return entries;
-}
-
-async function parsedJson(response: Response): Promise<unknown> {
-	try {
-		return await response.json();
-	} catch {
-		return null;
-	}
 }
 
 function sharedFilesAddress(href: string | null | undefined): URL | null {
