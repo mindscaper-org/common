@@ -206,19 +206,20 @@ export function createAup4ProjectTree(project, channelBlocks = new Map(), preOri
 	const selectedClipIds = new Set(project.selection?.clipIds || []);
 	const groupNumbers = createAup4GroupNumberMap(project);
 	const frequencySelection = aup4FrequencySelection(project.selection?.frequencyRange, sampleRate);
+	const verticalPosition = integerInRange(Math.round(finite(project.view?.verticalPosition, 0)), 0, 0x7fff_ffff, 0);
 	const generatedRootAttributes = [
 		attribute('xmlns', 'string', 'http://audacity.sourceforge.net/xml/'),
 		attribute('version', 'string', AUP4_BINARY_XML_VERSION),
 		attribute('audacityversion', 'string', AUP4_AUDACITY_VERSION),
 		attribute('viewstate_zoom', 'double', finite(project.view?.zoom, 86.1328125), -1),
-		attribute('viewstate_vpos', 'int', Math.round(finite(project.view?.verticalPosition, 0))),
+		attribute('viewstate_vpos', 'int', verticalPosition),
 		attribute('viewstate_hpos', 'double', finite(project.view?.horizontalPosition, 0), -1),
 		attribute('snap_enabled', 'bool', Boolean(project.snap?.enabled)),
 		attribute('snap_type', 'int', aup4SnapType(project.snap)),
 		attribute('snap_triplets', 'bool', Boolean(project.snap?.triplets)),
 		attribute('sel0', 'double', framesToSeconds(project.selection?.startFrame ?? 0, sampleRate), 10),
 		attribute('sel1', 'double', framesToSeconds(project.selection?.endFrame ?? 0, sampleRate), 10),
-		attribute('vpos', 'int', 0),
+		attribute('vpos', 'int', verticalPosition),
 		attribute('h', 'double', finite(project.view?.horizontalPosition, 0), 10),
 		attribute('zoom', 'double', finite(project.view?.zoom, 86.1328125), 10),
 		attribute('selectionformat', 'string', String(project.timeDisplay?.format || 'seconds')),
