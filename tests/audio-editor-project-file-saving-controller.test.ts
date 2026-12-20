@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { chmod, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { access, chmod, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import test from 'node:test';
@@ -316,4 +316,100 @@ test('closing a reopened project with only a saved library edit still asks for a
 	assert.equal(controller.project?.title, edited.title);
 	assert.equal(await controller.actions.project.prepareClose(), false);
 	assert.match(prompts[0] ?? '', /My dialogue template/u);
+});
+
+test('native File Save As publishes the owned revision when the reusable original slot is full', async t => {
+	const root = await mkdtemp(join(tmpdir(), 'scape-one-shot-save-'));
+	const originalPath = join(root, 'Original.sscape'), destination = join(root, 'Copy.sscape');
+	const followupPath = join(root, 'Follow-up.sscape'), cancelledPath = join(root, 'Superseded.sscape');
+	const owner = Object.freeze({});
+	const reads = new ReadCapabilityStore(), targets = new SaveTargetStore(), saves = new AtomicSaveManager({ targets } as never);
+	const originals = new OriginalFileOverwriteStore({ reads, targets, acceptsFile, cleanDisplayName: value => value, maximumCount: 1 });
+	const registry = new ProjectFileAssociations(join(root, 'associations.json'), originals);
+	const store = createSoundscaperProjectStore({ indexedDB: createInstrumentedIndexedDB(), preferOpfs: false });
+	const native = createSoundscaperScapeNativeRuntime();
+	const project = createSoundscaperProject({ id: 'one-shot-save', title: 'Original project' });
+	t.after(async () => {
+		originals.dispose();
+		await Promise.all([reads.dispose(), saves.dispose(), store.close()]);
+		await rm(root, { recursive: true, force: true });
+	});
+	const exported = await native.exportScapeProject(project, store);
+	assert.ok(exported.blob);
+	const originalBytes = Buffer.from(await exported.blob.arrayBuffer());
+	await writeFile(originalPath, originalBytes);
+	const selection = await reads.registerScapeRangePath(originalPath, { owner });
+	const original = await originals.registerRead(selection.id, { owner });
+	assert.ok(original);
+	await reads.release(selection.id, { owner });
+
+	let pick = async () => ({ canceled: false, filePath: destination });
+	const handlers = new Map<string, (event: unknown, value: unknown) => unknown>();
+	const handle = (channel: string, handler: (event: unknown, value: unknown) => unknown) => { handlers.set(channel, handler); };
+	registerProjectSavingIpc({ channels: IPC, ownerFor: () => owner, files: registry,
+		handle, storage: {} as TemporaryProjectStorage, chooseFolder: async () => null, prompt: async () => ({ response: 1 }) });
+	registerFileCapabilityIpc({ channels: IPC, ownerFor: () => owner, handle,
+		desktopSmokeProbe: { resolveSavePath: () => null }, dialog: { showSaveDialog: () => pick() },
+		opaqueId: String, pendingOpenProjects: { dispatch() {} }, readCapabilities: reads, saveTargets: targets,
+		saves, originalFiles: originals, windowFor: () => null });
+	const invoke = async (channel: string, request?: unknown) => handlers.get(channel)!(null, request);
+	const preload = createProjectSavingPreload({ invoke, send: () => undefined },
+		{ opaqueId: String, original: value => value, boolean: Boolean });
+	const operations = ['chooseSaveTarget', 'releaseSaveTarget', 'beginWrite', 'writeChunk', 'patchFinalPrefix', 'finishWrite', 'abortWrite'] as const;
+	const fileService = createAudioEditorFileService({ bridge: {
+		...preload, ...Object.fromEntries(operations.map(name => [name, (value: unknown) => invoke(IPC[name], value)])),
+	} });
+	const runtime = createSoundscaperProjectRuntimeSelection();
+	const controller = createAudioEditorController(null, { headless: true, productId: 'soundscaper', copy: COPY, locale: 'en',
+		store, projectRuntime: runtime, sessionController: runtime.createSessionController(), fileService, scapeProjectRuntime: native,
+		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
+	});
+	try {
+		await controller.ready;
+		const file = new File([originalBytes], 'Original.sscape');
+		registerDesktopOriginalFile(file, original);
+		await controller.actions.project.openScapeFile(file, () => assert.fail('unexpected collision'));
+		pick = async () => {
+			await controller.actions.project.rename('Latest draft');
+			return { canceled: false, filePath: destination };
+		};
+		const saved = await controller.actions.project.saveScape();
+		assert.ok('manifest' in saved);
+		assert.equal(saved.originalFile, null);
+		assert.deepEqual(await readFile(originalPath), originalBytes);
+		assert.equal((await registry.restore(project.id, owner))?.originalFile, null);
+		assert.equal(await originals.prepare(original.id, { owner, allowProjectSavePicker: true }), null);
+		const savedBytes = await readFile(destination);
+		const inspection = await native.inspectScapeProject(new Blob([savedBytes]), null,
+			{ signal: new AbortController().signal }, { retain() {} });
+		assert.equal(inspection.title, 'Latest draft');
+		assert.equal(inspection.id, project.id);
+
+		let followupChoices = 0;
+		pick = async () => {
+			followupChoices += 1;
+			return { canceled: false, filePath: followupPath };
+		};
+		await controller.actions.project.rename('Follow-up draft');
+		assert.equal(await controller.actions.project.saveFile(), true);
+		assert.equal(followupChoices, 1);
+		assert.deepEqual(await readFile(originalPath), originalBytes);
+		assert.deepEqual(await readFile(destination), savedBytes);
+		const followup = await native.inspectScapeProject(new Blob([await readFile(followupPath)]), null,
+			{ signal: new AbortController().signal }, { retain() {} });
+		assert.equal(followup.title, 'Follow-up draft');
+		assert.equal(followup.id, project.id);
+
+		pick = async () => {
+			await controller.actions.project.create({ title: 'New project owns the workspace' });
+			return { canceled: false, filePath: cancelledPath };
+		};
+		const retired = await controller.actions.project.saveScape().catch((error: unknown) => {
+			assert.ok(error instanceof Error && error.name === 'AbortError');
+			return { cancelled: true };
+		});
+		assert.deepEqual(retired, { cancelled: true });
+		assert.equal(controller.project?.title, 'New project owns the workspace');
+		await assert.rejects(access(cancelledPath), { code: 'ENOENT' });
+	} finally { await controller.dispose(); }
 });

@@ -53,7 +53,7 @@ export class OriginalFileOverwriteStore {
 
 	async registerRead(readId: string, { owner }: { owner: Owner }): Promise<OriginalFile | null> {
 		this.#assertOwner(owner);
-		if ([...this.#entries.values()].filter((entry) => entry.owner === owner).length >= this.#maximumCount) return null;
+		if (!this.#hasOriginalCapacity(owner)) return null;
 		try {
 			const granted = await this.#reads.resolveOriginalFileGrant(readId, { owner });
 			if (!granted || (!isProject(granted.path) && !this.#acceptsFile('audio', granted.path) && !this.#acceptsFile('video', granted.path))) return null;
@@ -64,7 +64,7 @@ export class OriginalFileOverwriteStore {
 			this.#assertOwner(owner);
 			let id: string;
 			do id = randomBytes(24).toString('hex'); while (this.#entries.has(id));
-			if ([...this.#entries.values()].filter((entry) => entry.owner === owner).length >= this.#maximumCount) return null;
+			if (!this.#hasOriginalCapacity(owner)) return null;
 			const entry = { id, path: granted.path, name: this.#cleanDisplayName(basename(granted.path)), owner, identity: granted.identity, directory };
 			this.#entries.set(id, entry);
 			return Object.freeze({ id, name: entry.name });
@@ -144,7 +144,6 @@ export class OriginalFileOverwriteStore {
 	/** A save-picker destination becomes reusable authority only after publication. */
 	async registerProjectSave(path: string, { owner, copySourceId }: { owner: Owner; copySourceId?: string }): Promise<OriginalFile & { originalFile: OriginalFile }> {
 		const beforeCommit = await this.#projectDestinationCheck(path, owner, copySourceId);
-		if ([...this.#entries.values()].filter(entry => entry.owner === owner).length >= this.#maximumCount) throw new RangeError('Project file permission limit reached');
 		const id = randomBytes(24).toString('hex');
 		const name = this.#cleanDisplayName(basename(path));
 		const target = this.#targets.registerPath(path, {
@@ -154,6 +153,9 @@ export class OriginalFileOverwriteStore {
 				const details = await lstat(path, { bigint: true });
 				if (!details.isFile() || (['dev', 'ino', 'size', 'mtimeNs'] as const).some(key => details[key] !== published[key])) throw new Error('Published original changed');
 				const directory = identity(await lstat(dirname(path), { bigint: true }));
+				// The confirmed one-shot write succeeded. Retain repeat authority only when a slot is available.
+				this.#assertOwner(owner);
+				if (!this.#hasOriginalCapacity(owner)) return false;
 				this.#entries.set(id, { id, name, path, owner, identity: identity(details), directory });
 			},
 		});
@@ -192,16 +194,21 @@ export class OriginalFileOverwriteStore {
 	async restoreProjectReference(reference: Readonly<{ path: string; identity: Record<string, string> }>, { owner }: { owner: Owner }): Promise<OriginalFile> {
 		this.#assertOwner(owner);
 		if (!isProject(reference.path)) throw new TypeError('A Scape project original is required');
-		if ([...this.#entries.values()].filter(entry => entry.owner === owner).length >= this.#maximumCount) throw new RangeError('Project file permission limit reached');
+		if (!this.#hasOriginalCapacity(owner)) throw new RangeError('Project file permission limit reached');
 		const details = await lstat(reference.path, { bigint: true });
 		const expected = Object.fromEntries(Object.entries(reference.identity).map(([key, value]) => [key, BigInt(value)])) as unknown as Identity;
 		assertIdentity(details, expected);
 		await assertWritable(reference.path, details);
 		const directory = identity(await lstat(dirname(reference.path), { bigint: true }));
 		this.#assertOwner(owner);
+		if (!this.#hasOriginalCapacity(owner)) throw new RangeError('Project file permission limit reached');
 		const id = randomBytes(24).toString('hex'), name = this.#cleanDisplayName(basename(reference.path));
 		this.#entries.set(id, { id, name, path: reference.path, owner, identity: expected, directory });
 		return Object.freeze({ id, name });
+	}
+
+	#hasOriginalCapacity(owner: Owner): boolean {
+		return [...this.#entries.values()].filter(entry => entry.owner === owner).length < this.#maximumCount;
 	}
 
 	release(id: string, { owner }: { owner: Owner }): boolean {

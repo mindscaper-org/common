@@ -20,6 +20,7 @@ const OTHER_OWNER = Object.freeze({ renderer: 'other' });
 
 async function fixture(context: TestContext, extension = 'wav', saveOptions: {
 	renameImpl?: (from: string, to: string) => Promise<void>;
+	maximumOriginalCount?: number;
 } = {}) {
 	const root = await mkdtemp(join(tmpdir(), 'scape-original-overwrite-'));
 	context.after(() => rm(root, { recursive: true, force: true }));
@@ -27,7 +28,8 @@ async function fixture(context: TestContext, extension = 'wav', saveOptions: {
 	await writeFile(path, 'original bytes');
 	const reads = new ReadCapabilityStore();
 	const targets = new SaveTargetStore();
-	const originals = new OriginalFileOverwriteStore({ reads, targets, acceptsFile, cleanDisplayName: cleanReadCapabilityDisplayName, maximumCount: MAX_READ_CAPABILITIES_PER_OWNER });
+	const originals = new OriginalFileOverwriteStore({ reads, targets, acceptsFile, cleanDisplayName: cleanReadCapabilityDisplayName,
+		maximumCount: saveOptions.maximumOriginalCount ?? MAX_READ_CAPABILITIES_PER_OWNER });
 	const saves = new AtomicSaveManager({ targets, ...saveOptions } as never);
 	context.after(async () => { originals.dispose(); await reads.dispose(); await saves.dispose(); });
 	const descriptor = await registerSelectedReadCapability(reads, path, { owner: OWNER, purpose: 'project', originalFiles: originals });
@@ -158,6 +160,79 @@ test('an externally moved project save acknowledges publication without granting
 	assert.deepEqual(await entry.saves.finish(writeId, { owner: OWNER }), { byteLength: bytes.byteLength, originalFile: null });
 	assert.equal(await readFile(join(entry.root, movedName), 'utf8'), 'published project');
 	assert.equal(await entry.originals.prepare(target.originalFile.id, { owner: OWNER, allowProjectSavePicker: true }), null);
+});
+
+test('one-shot project Save As still protects the input and the selected destination generation', async context => {
+	const entry = await fixture(context, 'sscape', { maximumOriginalCount: 1 });
+	const sourceId = await entry.originals.protectCopySource(entry.descriptor.id, { owner: OWNER });
+	await assert.rejects(entry.originals.registerProjectSave(entry.path, { owner: OWNER, copySourceId: sourceId }),
+		/different file.*original project is protected/iu);
+	const destination = join(entry.root, 'independent.sscape');
+	const target = await entry.originals.registerProjectSave(destination, { owner: OWNER, copySourceId: sourceId });
+	const bytes = new TextEncoder().encode('snapshot bytes');
+	const { writeId } = await entry.saves.begin({ targetId: target.id, size: bytes.byteLength, owner: OWNER });
+	await entry.saves.writeChunk({ writeId, offset: 0, bytes, owner: OWNER });
+	await writeFile(destination, 'a newer file appeared');
+	await assert.rejects(entry.saves.finish(writeId, { owner: OWNER }), /destination changed/iu);
+	assert.equal(await readFile(destination, 'utf8'), 'a newer file appeared');
+	assert.equal(await readFile(entry.path, 'utf8'), 'original bytes');
+	assert.equal(await entry.originals.prepare(target.originalFile.id, { owner: OWNER, allowProjectSavePicker: true }), null);
+});
+
+test('Save As explicitly selecting the original may publish once but cannot retain a second grant', async context => {
+	const entry = await fixture(context, 'sscape', { maximumOriginalCount: 1 });
+	assert.ok(entry.descriptor.originalFile);
+	await entry.reads.release(entry.descriptor.id, { owner: OWNER });
+	const target = await entry.originals.registerProjectSave(entry.path, { owner: OWNER });
+	const provisional = target.originalFile.id;
+	assert.equal(await entry.originals.prepare(provisional, { owner: OWNER, allowProjectSavePicker: true }), null);
+	const bytes = new TextEncoder().encode('new snapshot in the selected original');
+	const { writeId } = await entry.saves.begin({ targetId: target.id, size: bytes.byteLength, owner: OWNER });
+	await entry.saves.writeChunk({ writeId, offset: 0, bytes, owner: OWNER });
+	assert.deepEqual(await entry.saves.finish(writeId, { owner: OWNER }), { byteLength: bytes.byteLength, originalFile: null });
+	assert.equal(await readFile(entry.path, 'utf8'), new TextDecoder().decode(bytes));
+	assert.equal(await entry.originals.prepare(provisional, { owner: OWNER, allowProjectSavePicker: true }), null);
+	assert.equal(await entry.originals.prepare(entry.descriptor.originalFile.id, { owner: OWNER, allowProjectSavePicker: true }), null);
+	assert.equal(entry.originals.release(entry.descriptor.originalFile.id, { owner: OWNER }), true);
+	const reopened = await entry.reads.registerScapeRangePath(entry.path, { owner: OWNER });
+	assert.ok(await entry.originals.registerRead(reopened.id, { owner: OWNER }));
+	await entry.reads.release(reopened.id, { owner: OWNER });
+});
+
+test('concurrent project publications keep both selected files and at most one reusable permission', async context => {
+	const entry = await fixture(context, 'sscape', { maximumOriginalCount: 1 });
+	assert.ok(entry.descriptor.originalFile);
+	assert.equal(entry.originals.release(entry.descriptor.originalFile.id, { owner: OWNER }), true);
+	const paths = [join(entry.root, 'left.sscape'), join(entry.root, 'right.sscape')];
+	const staged = await Promise.all(paths.map(async (path, index) => {
+		const target = await entry.originals.registerProjectSave(path, { owner: OWNER });
+		const bytes = new TextEncoder().encode(`snapshot ${String(index)}`);
+		const { writeId } = await entry.saves.begin({ targetId: target.id, size: bytes.byteLength, owner: OWNER });
+		await entry.saves.writeChunk({ writeId, offset: 0, bytes, owner: OWNER });
+		return { target, writeId };
+	}));
+	const saved = await Promise.all(staged.map(({ writeId }) => entry.saves.finish(writeId, { owner: OWNER })));
+	assert.deepEqual(await Promise.all(paths.map(path => readFile(path, 'utf8'))), ['snapshot 0', 'snapshot 1']);
+	assert.equal(saved.filter(result => result.originalFile === null).length, 1);
+	const reusable = await Promise.all(staged.map(({ target }) => entry.originals.prepare(target.originalFile.id, {
+		owner: OWNER, allowProjectSavePicker: true,
+	})));
+	assert.equal(reusable.filter(Boolean).length, 1);
+	for (const target of reusable) if (target) entry.targets.release(target.id, { owner: OWNER });
+});
+
+test('parallel restoration cannot exceed the same reusable permission limit', async context => {
+	const entry = await fixture(context, 'sscape', { maximumOriginalCount: 1 });
+	assert.ok(entry.descriptor.originalFile);
+	const reference = entry.originals.projectReference(entry.descriptor.originalFile.id, { owner: OWNER });
+	assert.equal(entry.originals.release(entry.descriptor.originalFile.id, { owner: OWNER }), true);
+	const results = await Promise.allSettled([
+		entry.originals.restoreProjectReference(reference, { owner: OWNER }),
+		entry.originals.restoreProjectReference(reference, { owner: OWNER }),
+	]);
+	assert.equal(results.filter(result => result.status === 'fulfilled').length, 1);
+	const refused = results.find(result => result.status === 'rejected');
+	assert.match(String(refused?.reason), /Project file permission limit reached/u);
 });
 
 test('native import IPC grants original authority and releases it through owner-scoped endpoints', async (context) => {
