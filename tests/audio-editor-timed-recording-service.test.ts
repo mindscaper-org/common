@@ -154,7 +154,7 @@ for (const deadline of ['before activation', 'during activation']) {
 			getProjectId: () => 'project-1', normalizeStartTime: Number, currentTimeMs: () => now,
 			prepareInputs: async () => ({ inputKeys: [] }), prepareContext: async () => {},
 			startRecording: async () => { state.recorder = recorder; }, cancelRecordingStart: () => false,
-			finalizeRecording: async () => { finalizations += 1; state.recorder = null; },
+			finalizeRecording: async () => { finalizations += 1; state.recorder = null; return false; },
 			activatePreparedRecording: async (_scheduled, scope) => {
 				activations += 1;
 				began.resolve();

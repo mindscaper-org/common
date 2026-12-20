@@ -367,16 +367,10 @@ export function createRecordingComposition(dependencies: RecordingCompositionDep
 				abandon: ordinaryRecovery.abandon });
 		},
 		beginTakeCycleRecording: takeCycleSession.begin,
-		performLegacyFinalization: async (input) => {
-			if (input.discardRequested) await ordinaryRecovery.prepareDiscard();
-			try { await (await import('./internal/legacy-recording-finalization.ts')).createLegacyRecordingFinalization(finalizationRuntime).finalize(input); }
-			finally { await (input.discardRequested ? ordinaryRecovery.abandon() : ordinaryRecovery.complete()); }
-		},
-		performRoutedFinalization: async (input) => {
-			if (input.discardRequested) await ordinaryRecovery.prepareDiscard();
-			try { await (await import('./internal/routed-recording-finalization.ts')).createRoutedRecordingFinalization(routedFinalizationRuntime).finalize(input); }
-			finally { await (input.discardRequested ? ordinaryRecovery.abandon() : ordinaryRecovery.complete()); }
-		},
+		performLegacyFinalization: input => ordinaryRecovery.finalizeCapture(input, async () =>
+			(await import('./internal/legacy-recording-finalization.ts')).createLegacyRecordingFinalization(finalizationRuntime).finalize(input)),
+		performRoutedFinalization: input => ordinaryRecovery.finalizeCapture(input, async () =>
+			(await import('./internal/routed-recording-finalization.ts')).createRoutedRecordingFinalization(routedFinalizationRuntime).finalize(input)),
 		releaseUnretainedRecordingInputs,
 		retainInputs: () => state.preferences.recording.retainInputs,
 		playTransport: (onBeforeStart, rate = 1) => rate === 1
@@ -433,7 +427,10 @@ export function createRecordingComposition(dependencies: RecordingCompositionDep
 		},
 		startRecording: session.startRecording,
 		cancelRecordingStart: session.cancelRecordingStart,
-		finalizeRecording: session.finalizeRecording,
+		finalizeRecording: async (recorder, checkOutcome) => {
+			if (state.recorder === recorder) await session.finalizeRecording();
+			if (checkOutcome) return ordinaryRecovery.finalizedTimedCapture(recorder);
+		},
 		activatePreparedRecording: async (_scheduled, scope) => {
 			const backingStarted = await playTimedRecordingBacking(engine, scope,
 				() => state.recorder?.state === 'recording' && !state.recordingFinishing && !state.recordingFatalError,

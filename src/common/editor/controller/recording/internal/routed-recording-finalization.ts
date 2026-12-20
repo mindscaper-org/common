@@ -125,7 +125,7 @@ export function snapshotRoutedRecordingFinalization(
 export function createRoutedRecordingFinalization(runtime: RoutedRecordingFinalizationRuntime) {
 	async function finalize(
 		input: RecordingFinalizationInput & { readonly entries: readonly unknown[] },
-	): Promise<void> {
+	): Promise<boolean> {
 		const transaction = snapshotRoutedRecordingFinalization(input);
 		const committedSourceIds = new Set<string>();
 		let completionError: unknown = transaction.fatalError;
@@ -155,7 +155,7 @@ export function createRoutedRecordingFinalization(runtime: RoutedRecordingFinali
 						deleteStoredSource: runtime.deleteStoredSource,
 					});
 				}
-				return;
+				return false;
 			}
 			for (const entry of transaction.entries) {
 				try {
@@ -322,6 +322,7 @@ export function createRoutedRecordingFinalization(runtime: RoutedRecordingFinali
 			throwRecordingFinalizationFailure(error, cleanupFailures);
 		}
 		if (completionError) throw completionError;
+		return projectPublished;
 	}
 
 	return Object.freeze({ finalize });

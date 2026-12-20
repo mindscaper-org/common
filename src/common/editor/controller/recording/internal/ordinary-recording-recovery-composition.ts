@@ -13,6 +13,7 @@ import { createTakeCycleCurrentProjectPublicationService } from './take-cycle/ta
 import type { ProjectDocument } from '../../../storage/project-repository.ts';
 import type { RecordingSourceWriter } from '../recording-transaction-types.ts';
 import type { TakeCyclePendingOpenRecovery } from '../take-cycle-capture-orchestrator.ts';
+import type { RecordingControllerLike, RecordingFinalizationSnapshot } from './recording-session-service.ts';
 
 /** Ordinary captures share the existing explicit open-recovery owner and document fences. */
 export function createOrdinaryRecordingRecoveryComposition(dependencies: RecordingCompositionDependencies) {
@@ -103,6 +104,18 @@ export function createOrdinaryRecordingRecoveryComposition(dependencies: Recordi
 
 	let captureJournalEnabled = false;
 	const enabled = () => document.get()?.schemaFamily === 'soundscaper';
+	const completedCaptures = new WeakMap<RecordingControllerLike, Readonly<{
+		projectId: string;
+		published: boolean;
+		journalCompleted: boolean;
+	}>>();
+	async function complete() {
+		if (!service || !captureJournalEnabled) return;
+		try { await dependencies.flushProject({ forceCurrentSnapshot: true }); await service.complete(); }
+		catch (error) { state.takeCycleRecovery = await service.inspect(document.get()?.id ?? ''); dependencies.publishDocumentSnapshot(); throw error; }
+	}
+	async function abandon() { if (captureJournalEnabled) await service?.abandon(); }
+
 	return Object.freeze({
 		async begin() {
 			captureJournalEnabled = Boolean(service && enabled());
@@ -121,17 +134,26 @@ export function createOrdinaryRecordingRecoveryComposition(dependencies: Recordi
 				...(service && captureJournalEnabled && destination ? { onCheckpoint: (segment) => service.checkpoint(sourceId, segment) } : {}),
 			});
 		},
-		async complete() {
-			if (!service || !captureJournalEnabled) return;
-			try { await dependencies.flushProject({ forceCurrentSnapshot: true }); await service.complete(); }
-			catch (error) { state.takeCycleRecovery = await service.inspect(document.get()?.id ?? ''); dependencies.publishDocumentSnapshot(); throw error; }
+		async finalizeCapture(input: RecordingFinalizationSnapshot, publish: () => Promise<boolean>) {
+			const projectId = document.get()?.id;
+			const journalCompleted = Boolean(service && captureJournalEnabled && !input.discardRequested);
+			if (input.discardRequested && captureJournalEnabled) await service?.prepareDiscard();
+			let published: boolean;
+			try { published = await publish(); }
+			finally { await (input.discardRequested ? abandon() : complete()); }
+			if (projectId) completedCaptures.set(input.recorder, { projectId, published, journalCompleted });
+		},
+		async finalizedTimedCapture(recorder: RecordingControllerLike): Promise<boolean | undefined> {
+			const result = completedCaptures.get(recorder);
+			if (!result || document.get()?.id !== result.projectId) return undefined;
+			if (result.published && !result.journalCompleted) await dependencies.flushProject({ forceCurrentSnapshot: true });
+			return result.published;
 		},
 		async deleteCapturedSource(sourceId: string) {
 			if (service && captureJournalEnabled) await service.deleteCapturedSource(sourceId);
 			else await store.deleteSource(sourceId);
 		},
-		async prepareDiscard() { if (captureJournalEnabled) await service?.prepareDiscard(); },
-		async abandon() { if (captureJournalEnabled) await service?.abandon(); },
+		abandon,
 		async inspect(projectId: string) { return enabled() ? await service?.inspect(projectId) ?? null : null; },
 		async resolve(pending: TakeCyclePendingOpenRecovery, decision: 'recover' | 'discard') {
 			if (!service || pending.kind !== 'recording-pending-open-recovery' || pending.checkpointCount === undefined) throw new Error('Ordinary recording recovery is unavailable.');

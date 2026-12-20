@@ -90,7 +90,7 @@ export function snapshotLegacyRecordingFinalization(
 
 /** Commit one default-input take against an explicitly captured project. */
 export function createLegacyRecordingFinalization(runtime: RecordingFinalizationCommonRuntime) {
-	async function finalize(input: RecordingFinalizationInput): Promise<void> {
+	async function finalize(input: RecordingFinalizationInput): Promise<boolean> {
 		const transaction = snapshotLegacyRecordingFinalization(input);
 		const committedSourceIds = new Set<string>();
 		let completionError: unknown = transaction.fatalError;
@@ -114,7 +114,7 @@ export function createLegacyRecordingFinalization(runtime: RecordingFinalization
 						deleteStoredSource: runtime.deleteStoredSource,
 					});
 				}
-				return;
+				return false;
 			}
 			try {
 				runtime.appendPreview(transaction.preview, transaction.resampler?.finish?.());
@@ -128,7 +128,7 @@ export function createLegacyRecordingFinalization(runtime: RecordingFinalization
 					runtime.setTransportPosition(transaction.startFrame);
 				}
 				if (completionError) throw completionError;
-				return;
+				return false;
 			}
 			const projectRate = runtime.projectSampleRate(projectScope.project);
 			const sampleRate = transaction.sampleRate || projectRate;
@@ -234,6 +234,7 @@ export function createLegacyRecordingFinalization(runtime: RecordingFinalization
 			throwRecordingFinalizationFailure(error, cleanupFailures);
 		}
 		if (completionError) throw completionError;
+		return projectPublished;
 	}
 
 	return Object.freeze({ finalize });

@@ -117,7 +117,7 @@ export interface TimedRecordingServiceRuntime<TimerHandle = unknown> {
 	readonly prepareContext: () => MaybePromise<void>;
 	readonly startRecording: (options: RecordingStartOptions) => Promise<void> | undefined;
 	readonly cancelRecordingStart: () => boolean;
-	readonly finalizeRecording: () => Promise<void>;
+	readonly finalizeRecording: (recorder: RecordingControllerLike, checkOutcome: boolean) => Promise<boolean | void>;
 	readonly activatePreparedRecording: (
 		scheduled: TimedRecordingDescriptor,
 		scope: TimedRecordingActivationScope,
@@ -262,8 +262,8 @@ export function createTimedRecordingService<TimerHandle>(
 				state.timedRecordingCancelling = true;
 				if (expired) {
 					// The capture clock may already have collected part of the window.
-					await settleTimedRecorder(activation.recorder);
-					if (scheduled.generation === state.timedRecordingGeneration
+					const published = await settleTimedRecorder(activation.recorder, true);
+					if (published === false && scheduled.generation === state.timedRecordingGeneration
 						&& scheduled.projectId === runtime.getProjectId() && !state.disposed) handleError(error);
 				} else {
 					state.recordingDiscardRequested = true;
@@ -279,17 +279,26 @@ export function createTimedRecordingService<TimerHandle>(
 
 	async function settleTimedRecorder(
 		recorder: RecordingControllerLike | null = state.recorder,
-	): Promise<void> {
+		checkOutcome = false,
+	): Promise<boolean | void> {
+		let stopFailure: { reason: unknown } | null = null;
 		try {
-			if (recorder && state.recorder === recorder) {
+			if (!recorder) return;
+			if (state.recorder === recorder) {
 				try {
 					await recorder.stop?.();
-				} catch (error) {
-					handleError(error);
+				} catch (reason) {
+					if (checkOutcome) stopFailure = { reason };
+					else handleError(reason);
 				}
-				if (state.recorder === recorder) await runtime.finalizeRecording();
+			}
+			if (state.recorder === recorder || checkOutcome) {
+				const published = await runtime.finalizeRecording(recorder, checkOutcome && !stopFailure);
+				if (!stopFailure) return published;
 			}
 		} catch (error) {
+			if (stopFailure) handleError(stopFailure.reason);
+			stopFailure = null;
 			handleError(error);
 		} finally {
 			state.timedRecordingCancelling = false;
@@ -297,6 +306,7 @@ export function createTimedRecordingService<TimerHandle>(
 				syncInputs();
 				publish();
 			}
+			if (stopFailure) handleError(stopFailure.reason);
 		}
 	}
 
