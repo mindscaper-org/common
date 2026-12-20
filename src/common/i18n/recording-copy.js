@@ -40,6 +40,7 @@ export const RECORDING_COPY_BY_LOCALE = Object.freeze({
 			recordingInputSkipped: 'Skipped',
 			recordingInputUnavailable: 'Unavailable',
 			recordingInputDisconnected: 'Disconnected',
+			recordingTakeCycleInputStopped: 'A Take Cycle input stopped. The other inputs are still recording.',
 			recordNewTrack: 'Record new track',
 			recordToNewTrack: 'Record to new track',
 			recordAtSpeed: 'Record at speed',

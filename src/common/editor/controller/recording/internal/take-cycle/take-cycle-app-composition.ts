@@ -53,7 +53,7 @@ type TakeCycleAppProject = TakeCycleProjectDocument;
 type RoutedRuntimePorts = Pick<TakeCycleRoutedCaptureRuntime,
 	'capturePool' | 'engine' | 'sourceChunkFrames' | 'streamAudioChannelCount' | 'recordingInputSampleRate'
 	| 'recordingStreamIsLive' | 'createRecorder' | 'beginPlaybackCachePreparation'
-	| 'handleError' | 'stopRecording'
+	| 'handleError' | 'setStatus' | 'stopRecording'
 >;
 
 export interface TakeCycleAppCompositionDependencies {

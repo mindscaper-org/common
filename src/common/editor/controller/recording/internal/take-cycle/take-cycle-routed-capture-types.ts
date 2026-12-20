@@ -10,6 +10,7 @@ import type { TakeCycleRoutedCaptureProject } from './take-cycle-routed-capture-
 import type {
 	RecordingAudioContext,
 	RecordingCapturePool,
+	RecordingCaptureCommonRuntime,
 	RecordingControllerFactory,
 	RecordingMediaStream,
 	RecordingRoute,
@@ -48,6 +49,7 @@ export interface TakeCycleRoutedCaptureRuntime {
 	preflightStorage(requiredBytes: number, operation: 'take-cycle-recording', signal?: AbortSignal): Promise<void>;
 	beginPlaybackCachePreparation(project: TakeCycleRoutedCaptureProject): Promise<unknown>;
 	handleError(error: unknown): void;
+	readonly setStatus?: RecordingCaptureCommonRuntime['setStatus'];
 	stopRecording?(): PromiseLike<unknown> | unknown;
 	createResampler?: TakeCycleRoutedResamplerFactory;
 	releaseInputs?(): void;

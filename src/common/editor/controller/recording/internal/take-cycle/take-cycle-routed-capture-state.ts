@@ -40,6 +40,8 @@ export interface TakeCycleRoutedLiveSource {
 	tail: Promise<void>;
 	accepting: boolean;
 	stopping: boolean;
+	stopPromise?: Promise<void>;
+	disposePromise?: Promise<void>;
 	expectedFrameStart: number | null;
 }
 

@@ -35,11 +35,13 @@ export function observeTakeCycleRoutedCaptureLifetime<Source extends ObservedSou
 	onInterrupted(error: Error, source: Source | null): void;
 }>): () => void {
 	const removers: Array<() => void> = [];
-	let interrupted = false;
+	const interruptedSources = new Set<Source>();
+	let contextInterrupted = false;
 	let disposed = false;
 	const interrupt = (error: Error, source: Source | null) => {
-		if (interrupted || disposed) return;
-		interrupted = true;
+		if (disposed || contextInterrupted || (source && interruptedSources.has(source))) return;
+		if (source) interruptedSources.add(source);
+		else contextInterrupted = true;
 		try { options.onInterrupted(error, source); }
 		catch { /* Failure observers cannot escape the browser lifetime event. */ }
 	};

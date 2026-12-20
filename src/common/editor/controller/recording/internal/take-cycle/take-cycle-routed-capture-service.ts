@@ -37,11 +37,15 @@ import type {
 	TakeCycleRoutedLaneResult,
 } from './take-cycle-routed-capture-types.ts';
 import type { RecordingCaptureChunk } from '../../recording-transaction-types.ts';
-import type { RecordingCaptureControllerLike, RecordingStartScope } from '../recording-session-service.ts';
+import type { RecordingStartScope } from '../recording-session-service.ts';
 import {
 	pauseTakeCycleCaptureTransport,
 	reportTakeCycleCaptureError,
-	settleTakeCycleCaptureControllers,
+	disposeTakeCycleCaptureSources,
+	failTakeCycleCaptureLane,
+	publishTakeCycleInputStopped,
+	stopTakeCycleCaptureSource,
+	stopTakeCycleCaptureSources,
 	settleTakeCycleRecordingSessionAfterInterruption,
 } from './take-cycle-routed-capture-settlement.ts';
 import { acquireTakeCycleRoutedLiveSources } from './take-cycle-routed-source-acquisition.ts';
@@ -68,8 +72,9 @@ export function createTakeCycleRoutedCaptureService(
 	let lastResult: TakeCycleRoutedCaptureResult | null = null;
 	let inputsOwned = false;
 	const pendingInput = createTakeCyclePendingInputBinding();
+	const failLane = (lane: LiveLane, error: unknown) => failTakeCycleCaptureLane(lane, error, reportError);
 	return createTakeCycleRoutedCaptureControls(
-		() => phase === 'active' ? activeCapture?.sources ?? null : null,
+		() => phase === 'active' ? activeCapture?.sources.filter(source => !source.stopping) ?? null : null,
 		start,
 		stop,
 		pendingInput.read,
@@ -373,19 +378,6 @@ export function createTakeCycleRoutedCaptureService(
 		}
 	}
 
-	async function failLane(lane: LiveLane, error: unknown): Promise<void> {
-		if (!lane || lane.status !== 'capturing') return;
-		lane.status = 'failed';
-		lane.error = error;
-		if (!lane.capture) return;
-		try {
-			await lane.capture.discard();
-		} catch (cleanupError) {
-			lane.error = new AggregateError([error, cleanupError], 'Take cycle lane failure could not settle exactly.');
-			reportError(lane.error);
-		}
-	}
-
 	async function settleCapture(
 		capture: ActiveCapture,
 		options: TakeCycleRecordingOptions,
@@ -394,17 +386,12 @@ export function createTakeCycleRoutedCaptureService(
 		TakeCycleRoutedCaptureResult
 	> {
 		pauseTransport();
-		for (const source of capture.sources) source.stopping = true;
-		await settleControllerOperations(capture.sources, (controller) => controller?.stop());
+		await stopTakeCycleCaptureSources(capture.sources, reportError);
 		assertCaptureCurrent(capture);
-		for (const source of capture.sources) source.accepting = false;
 		capture.cleanupLifetime();
 		await Promise.all(capture.sources.map((source) => source.tail));
 		assertCaptureCurrent(capture);
-		await settleControllerOperations(
-			capture.sources,
-			(controller) => controller?.dispose?.({ stopTracks: false }),
-		);
+		await disposeTakeCycleCaptureSources(capture.sources, reportError);
 		assertCaptureCurrent(capture);
 		if (failure) for (const lane of failure.source?.lanes ?? capture.lanes) await failLane(lane, failure.reason);
 		for (const lane of capture.lanes) {
@@ -453,14 +440,9 @@ export function createTakeCycleRoutedCaptureService(
 	async function rollbackCapture(capture: ActiveCapture, reason: unknown): Promise<void> {
 		pauseTransport();
 		capture.cleanupLifetime();
-		for (const source of capture.sources) source.stopping = true;
-		await settleControllerOperations(capture.sources, (controller) => controller?.stop());
-		for (const source of capture.sources) source.accepting = false;
+		await stopTakeCycleCaptureSources(capture.sources, reportError);
 		await Promise.allSettled(capture.sources.map((source) => source.tail));
-		await settleControllerOperations(
-			capture.sources,
-			(controller) => controller?.dispose?.({ stopTracks: false }),
-		);
+		await disposeTakeCycleCaptureSources(capture.sources, reportError);
 		for (const lane of capture.lanes) await failLane(lane, reason);
 	}
 
@@ -502,13 +484,26 @@ export function createTakeCycleRoutedCaptureService(
 	}
 
 	function interruptCapture(capture: ActiveCapture, reason: unknown, source: LiveSource | null): void {
-		if (capture.abortReason || phase === 'stopping') return;
+		if (capture.abortReason || phase === 'stopping' || source?.stopping) return;
 		if (activeCapture !== capture || phase !== 'active') {
 			capture.abortReason = reason;
 			return;
 		}
+		const stale = captureCurrentError(capture);
+		if (stale) return scheduleStaleAbort(capture, stale);
+		if (reason instanceof MediaInputLostError && source && capture.sources.some(candidate =>
+			candidate.stream !== source.stream && !candidate.stopping && candidate.controller
+			&& candidate.lanes.some(isCapturingLane) && runtime.recordingStreamIsLive(candidate.stream, candidate.kind))) {
+			void stopTakeCycleCaptureSource(source, error => { if (!captureCurrentError(capture)) reportError(error); });
+			publishTakeCycleInputStopped(runtime.setStatus);
+			return;
+		}
 		reportError(reason);
-		settleTakeCycleRecordingSessionAfterInterruption(stopCapture({}, reason instanceof MediaInputLostError ? null : { reason, source }), runtime.stopRecording, reportError);
+		settleTakeCycleRecordingSessionAfterInterruption(stopCapture({}, reason instanceof MediaInputLostError ? null : { reason, source }), () => {
+			// A delayed outer Stop still belongs to the project activation that captured the audio.
+			try { assertScopeCurrent(capture.scope, capture.projectId); } catch { return; }
+			return runtime.stopRecording?.();
+		}, reportError);
 	}
 
 	function captureCurrentError(capture: ActiveCapture): unknown | null {
@@ -525,13 +520,6 @@ export function createTakeCycleRoutedCaptureService(
 		if (scope.projectId !== projectId || runtime.getProject().id !== projectId) {
 			throw takeCycleRoutedStaleProjectError();
 		}
-	}
-
-	async function settleControllerOperations(
-		sources: readonly LiveSource[],
-		operation: (controller: RecordingCaptureControllerLike | null) => unknown,
-	): Promise<void> {
-		await settleTakeCycleCaptureControllers(sources.map(({ controller }) => controller), operation, reportError);
 	}
 
 	function pauseTransport(): void {
