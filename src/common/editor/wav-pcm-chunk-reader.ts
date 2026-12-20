@@ -159,12 +159,14 @@ export function createWavBlobPcmChunkReader(
 	});
 }
 
-export function parseWavPcmFormat(bytes: Uint8Array, declaredBytes: number): WavPcmFormat {
+export function parseWavPcmFormat(
+	bytes: Uint8Array, declaredBytes: number, onByteRateCorrection?: () => void,
+): WavPcmFormat {
 	const view = dataView(bytes);
 	const formatTag = view.getUint16(0, true);
 	const channelCount = view.getUint16(2, true);
 	const sampleRate = view.getUint32(4, true);
-	const byteRate = view.getUint32(8, true);
+	const declaredByteRate = view.getUint32(8, true);
 	const blockAlign = view.getUint16(12, true);
 	const bitDepth = view.getUint16(14, true);
 	if (channelCount < 1 || channelCount > MAX_CHANNEL_COUNT) {
@@ -211,8 +213,11 @@ export function parseWavPcmFormat(bytes: Uint8Array, declaredBytes: number): Wav
 	if (blockAlign !== expectedBlockAlign) {
 		throw new Error(`WAV block alignment must be ${expectedBlockAlign} bytes for this format.`);
 	}
-	const expectedByteRate = sampleRate * blockAlign;
-	if (byteRate !== expectedByteRate) throw new Error(`WAV byte rate must be ${expectedByteRate}.`);
+	const byteRate = sampleRate * blockAlign;
+	if (declaredByteRate !== byteRate) {
+		if (!onByteRateCorrection || byteRate > 0xffff_ffff) throw new Error(`WAV byte rate must be ${byteRate}.`);
+		onByteRateCorrection();
+	}
 	const sampleFormat: WavPcmSampleFormat = encoding === 'ieee-float'
 		? bitDepth === 32 ? 'float32' : 'float64'
 		: bitDepth === 8 ? 'uint8'

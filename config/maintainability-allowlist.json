@@ -137,7 +137,7 @@
 		"tests/audio-editor-video-keyframe-edit-preservation.test.ts": 599,
 		"tests/audio-editor-video-proxy-relationship.test.ts": 553,
 		"tests/audio-editor-video-retime-curve.test.ts": 557,
-		"tests/audio-editor-wav-import.test.js": 579,
+		"tests/audio-editor-wav-import.test.js": 578,
 		"tests/browser/audio-editor-direct-wav-save.spec.js": 791,
 		"tests/browser/audio-editor-scape-open-compatibility.spec.js": 778,
 		"tests/browser/audio-editor-timeline-interactions.spec.js": 779,

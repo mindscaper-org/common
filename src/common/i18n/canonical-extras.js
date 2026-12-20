@@ -348,6 +348,7 @@ const COPY_ENTRIES = Object.freeze([
 	["bextMaxShortTermLoudness","Maximum short-term loudness (LUFS)"],
 	["bextCodingHistory","Coding history"],
 	["bextExportHint","These BEXT values apply only to this Broadcast WAV export and do not change project metadata."],
+	["wavByteRateCorrected","The WAV byte rate was corrected using the sample rate and frame size."],
 	["bextMetadataImportWarning","Some Broadcast WAV metadata was invalid or unsupported; usable audio was imported."],
 	["bextTimeReferenceConversionWarning","The BEXT time reference cannot be represented at the project sample rate."],
 	["bextSpotOutOfRangeWarning","The BEXT time reference produces a negative or unrepresentable timeline position; the source was placed at frame zero."],

@@ -24,6 +24,9 @@ export function createImportResultWithWarnings(copy: LegacyPort) {
 			if (warning?.code === 'bext-time-reference-conversion' || warning?.code === 'bext-spot-out-of-range') {
 				return remember(warning.message, warning.code === 'bext-time-reference-conversion' ? 'bextTimeReferenceConversionWarning' : 'bextSpotOutOfRangeWarning');
 			}
+			if (warning?.code === 'wav-byte-rate-corrected') {
+				return remember(copy.wavByteRateCorrected || warning.message, 'wavByteRateCorrected');
+			}
 			if (isBextMetadataWarning(warning)) {
 				return remember(copy.bextMetadataImportWarning || warning.message, 'bextMetadataImportWarning');
 			}

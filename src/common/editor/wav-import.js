@@ -160,7 +160,10 @@ export async function inspectWavBlobPcm(blob, options = {}) {
 			if (chunkBytes < WAV_PCM_MINIMUM_FORMAT_BYTES) throw new Error('The WAV format chunk is too small.');
 			const bytesToRead = Math.min(chunkBytes, WAV_PCM_EXTENSIBLE_FORMAT_BYTES);
 			const formatBytes = await readBlobBytes(blob, payloadOffset, payloadOffset + bytesToRead, signal);
-			format = parseWavPcmFormat(formatBytes, chunkBytes);
+			format = parseWavPcmFormat(formatBytes, chunkBytes, () => {
+				metadataWarnings.push(wavMetadataWarning('wav-byte-rate-corrected',
+					'The WAV byte rate was corrected using the sample rate and frame size.'));
+			});
 		} else if (chunkId === 'data' && !data) {
 			data = { offset: payloadOffset, byteLength: chunkBytes };
 		} else if (rf64 && chunkId === 'fact' && factSampleCount == null) {
@@ -319,11 +322,11 @@ export async function inspectWavBlobPcm(blob, options = {}) {
 	const frameCount = data.byteLength / format.blockAlign;
 	if (!Number.isSafeInteger(frameCount) || frameCount < 1) throw new Error('The WAV file contains no complete PCM frames.');
 	if (rf64) {
-		const sampleCount = factSampleCount != null && factSampleCount !== UINT32_SENTINEL
-			? factSampleCount
-			: ds64Directory.sampleCount;
+		// EBU Tech 3306 §3.4 uses ds64 only to substitute for the fact count.
+		const useFactCount = factSampleCount != null && factSampleCount !== UINT32_SENTINEL;
+		const sampleCount = useFactCount ? factSampleCount : ds64Directory.readSampleCount();
 		if (sampleCount !== frameCount) {
-			const source = factSampleCount != null && factSampleCount !== UINT32_SENTINEL ? 'fact' : 'ds64';
+			const source = useFactCount ? 'fact' : 'ds64';
 			throw new Error(`The RF64 ${source} sample count does not match the PCM frame count.`);
 		}
 	}

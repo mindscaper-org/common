@@ -37,9 +37,6 @@ export async function readDs64Directory(
 	const fixedView = dataView(fixedBytes);
 	const ds64RiffPayloadBytes = readSafeUint64(fixedView, 0, `${name} ds64 RIFF size`);
 	const dataByteLength = readSafeUint64(fixedView, 8, `${name} ds64 data size`);
-	const sampleCount = dialect === 'rf64'
-		? readSafeUint64(fixedView, 16, 'RF64 ds64 sample count')
-		: null;
 	const tableLength = fixedView.getUint32(24, true);
 	if (tableLength > maxRiffChunks) {
 		throw new Error(`The ${name} ds64 table exceeds the ${maxRiffChunks}-entry inspection limit.`);
@@ -80,7 +77,12 @@ export async function readDs64Directory(
 			queue.values.push(byteLength);
 		}
 	}
-	return { name, riffEnd, dataByteLength, sampleCount, nextOffset, table };
+	return {
+		name, riffEnd, dataByteLength, nextOffset, table,
+		readSampleCount() {
+			return dialect === 'rf64' ? readSafeUint64(fixedView, 16, 'RF64 ds64 sample count') : null;
+		},
+	};
 }
 
 export function consumeDs64TableSize(directory, chunkId) {

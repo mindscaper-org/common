@@ -376,7 +376,6 @@ test('malformed, compressed, truncated, and unsafe WAV structures fail with acti
 		await assert.rejects(inspectWavBlobPcm(createWaveBlob({ formatTag: 6, bitDepth: 8, frames: [[0]] })), /compressed or unsupported/);
 		await assert.rejects(inspectWavBlobPcm(createWaveBlob({ bitDepth: 12, frames: [[0]] })), /bit depth 12 is unsupported/);
 		await assert.rejects(inspectWavBlobPcm(createWaveBlob({ blockAlign: 8, frames: [[0]] })), /block alignment/);
-		await assert.rejects(inspectWavBlobPcm(createWaveBlob({ byteRate: 1, frames: [[0]] })), /byte rate/);
 	});
 	await t.test('invalid extensible metadata', async () => {
 		const badGuid = new Uint8Array(await createWaveBlob({ formatTag: 0xfffe, subFormatTag: 1, frames: [[0]] }).arrayBuffer());
