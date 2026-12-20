@@ -5,7 +5,8 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
 import { isWavFile } from '../src/common/editor/controller/shared/app-helpers.ts';
-import { inspectWavContainerSignature, inspectWavForImport } from '../src/common/editor/controller/import/internal/wav-import-routing.ts';
+import { inspectWavForImport } from '../src/common/editor/controller/import/internal/wav-import-routing.ts';
+import { inspectWavContainerSignature } from '../src/common/editor/wav-import-io.ts';
 import { inspectWavBlobPcm } from '../src/common/editor/wav-import.js';
 import { encodeWav } from '../src/common/editor/wav.js';
 

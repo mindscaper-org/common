@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { prepareStreamedAudioImport } from '../src/common/editor/browser-streamed-audio-import.ts';
 import { libsndfileRiffSamples, libsndfileRifxSamples } from './helpers/libsndfile-rifx-fixture.ts';
-import { inspectWavContainerSignature } from '../src/common/editor/controller/import/internal/wav-import-routing.ts';
+import { inspectWavContainerSignature } from '../src/common/editor/wav-import-io.ts';
 
 test('normal RIFX and RIFF files retain distinct import routing signatures', async () => {
 	assert.equal(await inspectWavContainerSignature(new File([libsndfileRifxSamples('s16')], 'big-endian.wav')), 'RIFX');

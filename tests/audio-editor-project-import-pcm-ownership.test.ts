@@ -3,7 +3,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { prepareStandalonePcm } from '../src/common/editor/controller/import/internal/standalone-pcm-import.ts';
-import { inspectWavContainerSignature, inspectWavForImport } from '../src/common/editor/controller/import/internal/wav-import-routing.ts';
+import { inspectWavForImport } from '../src/common/editor/controller/import/internal/wav-import-routing.ts';
+import { inspectWavContainerSignature } from '../src/common/editor/wav-import-io.ts';
 import { createFixture, deferred } from './audio-editor-project-import-service-fixture.ts';
 import type { SndfilePcmImport } from '../src/common/editor/sndfile-pcm-input.ts';
 import { createProjectImportService } from './helpers/project-import-runtime-fixture.ts';

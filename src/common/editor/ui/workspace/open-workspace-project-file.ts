@@ -63,7 +63,7 @@ async function routeWorkspaceProjectFile(
 		if (editorProjectEditSessionKey(controller, controller.project?.id) !== session) {
 			throw new DOMException('The project changed before the file could be imported.', 'AbortError');
 		}
-		if (!signature || signature === 'RIFX') throw new TypeError('Choose a supported project or import file.');
+		if (!signature) throw new TypeError('Choose a supported project or import file.');
 	}
 	const routed = partitionWorkspaceFiles([file]);
 	const { create } = controller.actions.project;

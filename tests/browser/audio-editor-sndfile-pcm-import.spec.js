@@ -2,6 +2,7 @@
 
 import { strFromU8, unzipSync } from 'fflate';
 import { encodeWav } from '../../src/common/editor/wav.js';
+import { libsndfileRifxSamples } from '../helpers/libsndfile-rifx-fixture.ts';
 import { expect, test } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseExportProjectFileAction, chooseFileAction, disableNativeSavePicker, downloadBytes } from './audio-editor-test-helpers.js';
 
@@ -56,6 +57,29 @@ test('File Import decodes WAV and CAF with libsndfile and keeps BW64 on the main
 		expect(pcm.readFloatLE(pcm.length - 4)).toBe(sample);
 	}
 	expect(project.timelineAnnotations.map(annotation => annotation.name).sort()).toEqual(['BW64 cue', 'WAV cue']);
+});
+
+test('File Open keeps exact PCM from an extensionless big-endian WAVE', async ({ page }) => {
+	await disableNativeSavePicker(page);
+	const editor = await bootEditor(page, '/embed/en/');
+	const originalProject = await editor.getAttribute('data-project-id');
+	const choosing = page.waitForEvent('filechooser');
+	await chooseFileAction(page, editor, 'Open');
+	const name = 'Big-endian field take';
+	await (await choosing).setFiles({ name, mimeType: 'application/octet-stream', buffer: Buffer.from(libsndfileRifxSamples('s24')) });
+	await expect(editor).not.toHaveAttribute('data-project-id', originalProject);
+	await expect(editor).toHaveAttribute('data-clip-count', '1');
+	const saving = page.waitForEvent('download');
+	await chooseExportProjectFileAction(page, editor);
+	const download = await saving;
+	try {
+		const archive = unzipSync(await downloadBytes(download));
+		const project = JSON.parse(strFromU8(archive['project.json']));
+		const source = project.sources.find(entry => entry.name === name);
+		expect(source).toMatchObject({ sampleRate: 48_000, frameCount: 4, channelCount: 1 });
+		const pcm = Buffer.from(archive[`audio/${source.id}.f32c`]);
+		expect(Array.from({ length: 4 }, (_, frame) => pcm.readFloatLE(4 + frame * 4))).toEqual([.25, -.5, 6291455 / 8388608, -8388607 / 8388608]);
+	} finally { await download.delete(); }
 });
 
 test('the Project Bin chooser exposes PCM files even if the operating system reports a generic MIME type', async ({ page }) => {
