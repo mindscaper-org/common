@@ -56,11 +56,6 @@ import {
 
 type SelectionCommand = Extract<AudioEditorCommand, { readonly type: 'selection/set' }>;
 
-interface CommitSelection {
-	readonly selectTrackId?: string | null;
-	readonly selectClipId?: string | null;
-}
-
 export interface ProjectBinServiceDependencies extends ProjectBinReplacementDependencies {
 	readonly store: ProjectBinReplacementDependencies['store'] & Pick<
 		ProjectBinLinkedAudioRelinkDependencies,
@@ -88,7 +83,6 @@ export interface ProjectBinServiceDependencies extends ProjectBinReplacementDepe
 	setSelectedTrackId(trackId: string | null): void;
 	getPreview(): ProjectBinPreview | null;
 	setPreview(preview: ProjectBinPreview | null): void;
-	commit(command: AudioEditorCommand, selection?: CommitSelection): unknown;
 	updateSelection(command: SelectionCommand): unknown;
 	getPositionFrames(): number;
 	normalizeTimelineStartFrame(frame: unknown): number;

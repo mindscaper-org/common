@@ -2,6 +2,8 @@
 
 import { isIdentityInterchangeChannelSelection, isUnboundInterchangeAudioSource, type UnboundInterchangeAudioSource } from './audio-media-kind.ts';
 import { collectAlternativeSourceIds } from './alternative-source-references.ts';
+import { readClipLoop } from './audio-clip-loop.ts';
+import { CLIP_SOURCE_STRETCH_EXTENSION } from './clip-source-stretch-memory.ts';
 import { readMidiClip, readMidiTrack } from './midi-model.ts';
 import { resolveRuntimeClipProjection, type RuntimeClipProject, type RuntimePersistedClip } from './runtime-clip-projection.ts';
 import { collectTakeGroupSourceIds } from './take-group-source-references.ts';
@@ -10,6 +12,7 @@ import type { AudioEditorCommandPayloads } from './commands/protocol.ts';
 export interface InterchangeAudioBindingClip extends RuntimePersistedClip {
 	readonly id: string;
 	readonly sourceId: string;
+	readonly trimStartFrames?: number;
 	readonly trimEndFrames?: number;
 	readonly renderCacheRevision?: number;
 }
@@ -63,15 +66,51 @@ export function cmxInterchangeChannelSelection(source: UnboundInterchangeAudioSo
 }
 
 export function admitsInterchangeAudioBinding(project: InterchangeAudioBindingProject, previous: UnboundInterchangeAudioSource, candidate: BindingSource): boolean {
+	return interchangeAudioBindingWindows(project, previous, candidate) !== null;
+}
+
+interface NativeSourceWindow {
+	readonly sourceStartFrame: number;
+	readonly sourceDurationFrames: number;
+	readonly trimStartFrames: number;
+	readonly trimEndFrames: number;
+}
+
+function exactSourceFrames(frame: number, oldRate: number, newRate: number): number | null {
+	const scaled = BigInt(frame) * BigInt(newRate);
+	const previous = BigInt(oldRate);
+	const result = Number(scaled / previous);
+	return scaled % previous === 0n && Number.isSafeInteger(result) ? result : null;
+}
+
+function interchangeAudioBindingWindows(project: InterchangeAudioBindingProject, previous: UnboundInterchangeAudioSource, candidate: BindingSource) {
+	const { sampleRate, frameCount } = candidate;
 	if (candidate.kind !== 'audio' || candidate.id === previous.id || isUnboundInterchangeAudioSource(candidate)
-		|| candidate.sampleRate !== previous.sampleRate || candidate.channelCount !== previous.channelCount
-		|| typeof candidate.frameCount !== 'number' || !Number.isSafeInteger(candidate.frameCount)) return false;
-	const references = [...project.clips, ...(project.projectBin?.clips ?? [])].filter(clip => clip.sourceId === previous.id);
-	const frameCount = candidate.frameCount;
-	return references.every(clip => {
+		|| candidate.channelCount !== previous.channelCount || typeof sampleRate !== 'number' || !Number.isSafeInteger(sampleRate) || sampleRate < 1
+		|| typeof frameCount !== 'number' || !Number.isSafeInteger(frameCount)) return null;
+	const changeClock = sampleRate !== previous.sampleRate;
+	const marker = previous.opaqueExtensions['soundscaper.interchange'];
+	if (changeClock && (marker.format !== 'otio' || !('sourceClockIsPlaceholder' in marker) || marker.sourceClockIsPlaceholder !== true)) return null;
+	const windows = new Map<string, NativeSourceWindow>();
+	for (const clip of [...project.clips, ...(project.projectBin?.clips ?? [])]) {
+		if (clip.sourceId !== previous.id) continue;
 		const resolved = resolveRuntimeClipProjection(project, clip);
-		return resolved.sourceStartFrame + resolved.sourceDurationFrames + (clip.trimEndFrames ?? 0) <= frameCount;
-	});
+		if (!changeClock) {
+			if (resolved.sourceEndFrame + (clip.trimEndFrames ?? 0) > frameCount) return null;
+			continue;
+		}
+		const extensions = clip.opaqueExtensions;
+		if (clip.kind !== 'audio' || clip.warpMap != null || readClipLoop(clip)
+			|| (extensions && typeof extensions === 'object' && CLIP_SOURCE_STRETCH_EXTENSION in extensions)) return null;
+		const sourceStartFrame = exactSourceFrames(resolved.sourceStartFrame, previous.sampleRate, sampleRate);
+		const sourceDurationFrames = exactSourceFrames(resolved.sourceDurationFrames, previous.sampleRate, sampleRate);
+		const trimStartFrames = exactSourceFrames(clip.trimStartFrames ?? 0, previous.sampleRate, sampleRate);
+		const trimEndFrames = exactSourceFrames(clip.trimEndFrames ?? 0, previous.sampleRate, sampleRate);
+		if (sourceStartFrame === null || sourceDurationFrames === null || trimStartFrames === null || trimEndFrames === null
+			|| sourceStartFrame + sourceDurationFrames + trimEndFrames > frameCount) return null;
+		windows.set(clip.id, { sourceStartFrame, sourceDurationFrames, trimStartFrames, trimEndFrames });
+	}
+	return windows;
 }
 
 /** Rebind the validated draft, then let its command owner retire the unreferenced source. */
@@ -83,10 +122,11 @@ export function replaceUnboundInterchangeAudio(project: ReconnectionProject, pro
 		throw new RangeError('The offline audio reference changed before it could be reconnected.');
 	}
 	const source = project.sources.find(candidate => candidate.id === binding.newSourceId);
-	if (!source || !admitsInterchangeAudioBinding(project, original, source)) {
+	const windows = source && interchangeAudioBindingWindows(project, original, source);
+	if (!source || !windows) {
 		throw new RangeError('The selected audio does not cover the original source ranges and layout.');
 	}
-	const reconnect = (clip: InterchangeAudioBindingClip) => clip.sourceId === original.id ? { ...clip, sourceId: source.id,
+	const reconnect = (clip: InterchangeAudioBindingClip) => clip.sourceId === original.id ? { ...clip, ...windows.get(clip.id), sourceId: source.id,
 		renderCacheRevision: (clip.renderCacheRevision ?? 0) + 1 } : clip;
 	project.clips = project.clips.map(reconnect);
 	projectBin.clips = projectBin.clips.map(reconnect);

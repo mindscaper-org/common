@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { createAafExport } from '../src/common/editor/aaf-export.ts';
 import { isUnboundInterchangeAudioSource } from '../src/common/editor/audio-media-kind.ts';
 import { createNativeProjectService } from '../src/common/editor/controller/document/native-project-service.ts';
 import type { NativeProjectClip } from '../src/common/editor/controller/document/native-project-types.ts';
@@ -98,18 +99,19 @@ for (const [format, file, primary, , rate, channels, , expected] of ALTERNATE_ME
 	assert.doesNotThrow(() => validateCurrentAudioEditorProject(result.project));
 });
 
-function omfFile() {
-	const omf = createOmfExport({ project: {
+function linkedAudioFile(format: 'aaf' | 'omf', frameCount: number) {
+	const write = format === 'aaf' ? createAafExport : createOmfExport;
+	const result = write({ project: {
 		title: 'Linked dialogue', sampleRate: 48_000,
-		sources: [{ id: 'voice', kind: 'audio', name: 'voice.wav', frameCount: 48_000, sampleRate: 48_000, channelCount: 1 }],
+		sources: [{ id: 'voice', kind: 'audio', name: 'voice.wav', frameCount, sampleRate: 48_000, channelCount: 1 }],
 		clips: [{ id: 'cut', kind: 'audio', sourceId: 'voice', timelineStartFrame: 24_000, sourceStartFrame: 12_000, durationFrames: 24_000 }],
 		tracks: [{ id: 'dialogue', type: 'audio', name: 'Dialogue', clipIds: ['cut'] }],
 	} });
-	return new File([Uint8Array.from(omf.bytes)], 'dialogue.omf');
+	return new File([Uint8Array.from(result.bytes)], `dialogue.${format}`);
 }
 
 for (const [format, file, path, extraPath] of [
-	['omf', omfFile, 'voice.wav', null],
+	['omf', () => linkedAudioFile('omf', 48_000), 'voice.wav', null],
 	['protools', () => new File([Uint8Array.from(proToolsFixture())], 'dialogue.ptx'), 'Audio Files/voice.wav', 'voice.wav'],
 ] as const) test(`${format} asks for approved media after an unusably short adjacent companion`, async () => {
 	const input = file();
@@ -147,6 +149,22 @@ for (const [format, file, path, extraPath] of [
 	assert.deepEqual(result.project.clips.map(geometry), [[24_000, 12_000, 24_000, 24_000]]);
 	assert.deepEqual(committed, [result.project.sources[0]?.id]);
 	assert.ok(samples.length && samples.every(sample => sample === .5));
+});
+
+for (const format of ['aaf', 'omf'] as const) test(`${format} keeps completely offline cuts past the declared recording duration`, async () => {
+	const file = linkedAudioFile(format, 18_000);
+	const { runtime, samples, committed } = fixture();
+	const result = await createNativeProjectService(runtime).openInterchange(file);
+	assert.ok(result);
+	assert.deepEqual(result.project.clips.map(geometry), [[24_000, 12_000, 24_000, 24_000]]);
+	const [source] = result.project.sources;
+	assert.ok(isUnboundInterchangeAudioSource(source));
+	assert.equal(source.frameCount, 36_000);
+	assert.ok(result.report.items.some(item => item.code === `${format}.media-missing` && item.data.placeholderGeometry === true));
+	assert.ok(!result.report.items.some(item => item.code === `${format}.clip-source-extent-converted`));
+	assert.deepEqual(samples, []);
+	assert.deepEqual(committed, []);
+	assert.ok(validateCurrentAudioEditorProject(result.project));
 });
 
 test('NHSX restores the complete offline cut when the audio pool duration ends before its in-point', async () => {

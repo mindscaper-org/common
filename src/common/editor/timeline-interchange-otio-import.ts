@@ -64,6 +64,9 @@ export function parseOtioTimeline(text: string): TimelineInterchangeDocument {
 				&& typeof record(record(node.metadata)[NAMESPACE]).clipId === 'string'
 				&& typeof reference.name === 'string' ? reference.name : '';
 			const key = path ? `${kind}\0${path}` : savedSourceId ? `missing\0${kind}\0${savedSourceId}` : `missing-${index}`;
+			const sourceMetadata = record(record(reference.metadata)[NAMESPACE]);
+			const audioGeometry = kind === 'audio' ? record(sourceMetadata.audioGeometry) : {};
+			const declaresNativeSampleRate = Object.hasOwn(audioGeometry, 'sampleRate');
 			let entry = media.get(key);
 			if (!entry) {
 				const preferredId = mediaIds.has(path) ? `${kind}:${path}` : path || `missing-${visited}`;
@@ -72,11 +75,9 @@ export function parseOtioTimeline(text: string): TimelineInterchangeDocument {
 				mediaIds.add(id);
 				const rateValue = record(available.duration).rate ?? record(range.duration).rate;
 				const sourceRate = rateValue ? rateFromDouble(Number(rateValue)) : undefined;
-				const sourceMetadata = record(record(reference.metadata)[NAMESPACE]);
 				const sourceDropFrame = sourceMetadata.sourceDropFrame;
 				const startTimecode = kind === 'video' && sourceRate && available.start_time && typeof sourceDropFrame === 'boolean'
 					? interchangeSourceStartTimecode(availableStart, sourceRate, sourceDropFrame) : null;
-				const audioGeometry = kind === 'audio' ? record(sourceMetadata.audioGeometry) : {};
 				const sampleRate = Number(audioGeometry.sampleRate), channelCount = Number(audioGeometry.channelCount);
 				const authoredName = typeof sourceMetadata.sourceName === 'string' ? sourceMetadata.sourceName : '';
 				const referenceName = !savedSourceId && typeof reference.name === 'string' ? reference.name : '';
@@ -89,8 +90,12 @@ export function parseOtioTimeline(text: string): TimelineInterchangeDocument {
 					...(path || companionName ? {} : { noAuthoredLocator: true }),
 					...(sourceRate ? { rate: sourceRate } : {}), ...(startTimecode ? { startTimecode } : {}),
 					...(isAudioEditorProjectSampleRate(sampleRate) ? { sampleRate } : {}),
+					...(kind === 'audio' && !declaresNativeSampleRate ? { nativeSampleRateUndeclared: true } : {}),
 					...(Number.isSafeInteger(channelCount) && channelCount > 0 && channelCount <= 64 ? { channelCount } : {}),
 					...(available.duration ? { duration: time(record(available.duration)) } : {}) };
+				media.set(key, entry);
+			} else if (entry.nativeSampleRateUndeclared && declaresNativeSampleRate) {
+				entry = { ...entry, nativeSampleRateUndeclared: false };
 				media.set(key, entry);
 			}
 			const clipRate = record(range.duration ?? available.duration).rate;

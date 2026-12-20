@@ -92,7 +92,7 @@ test('reconnect retires cancelled, short and mismatched staged audio', async con
 	const audio = (channels: readonly Float32Array[], rate = sampleRate) =>
 		new File([Uint8Array.from(encodeWav(channels, { sampleRate: rate, float: true }))], 'Voice.wav', { type: 'audio/wav' });
 	const short = pcm.subarray(0, 36_000);
-	for (const file of [audio([short, short]), audio([pcm]), audio([pcm, pcm], 44_100)]) {
+	for (const file of [audio([short, short]), audio([pcm]), audio([pcm, pcm], 44_099)]) {
 		const prior = retired.mock.callCount();
 		await assert.rejects(prepareReplacement(first.id, file, 'unbound-timeline-audio'), /original sample rate and channel layout.*covers every cut/iu);
 		assert.equal(retired.mock.callCount(), prior + 1);
@@ -172,4 +172,116 @@ test('relinking an OTIO clip tail preserves the playable prefix and exact source
 	controller.actions.edit.undo();
 	assert.deepEqual(controller.project?.clips, original.clips);
 	assert.deepEqual(controller.project?.sources, original.sources);
+});
+
+test('Relink recovers an undeclared OTIO source clock when its current native bounds map exactly', async context => {
+	const { controller, store, engine, native, project, source } = await openOffline(context);
+	const [cut] = project.clips;
+	assert.ok(cut);
+	const originalRate = 44_100;
+	const recording = new File([Uint8Array.from(encodeWav([pcm, pcm], { sampleRate: originalRate, float: true }))], wav.name, { type: wav.type });
+	const { prepareReplacement, applyReplacement } = controller.actions.projectBin;
+	const stage = await prepareReplacement(cut.id, recording, 'unbound-timeline-audio');
+	assert.ok(stage && !stage.requiresChoice);
+	assert.equal(applyReplacement(stage.token), cut.id);
+	const rebound: unknown = controller.project;
+	assert.ok(validateSoundscaperProject(rebound));
+	assert.deepEqual(rebound.clips.map(timing), [[24_000, 11_025, 24_000, 22_050], [48_000, 33_075, 12_000, 11_025]]);
+	assert.deepEqual(rebound.clips.map(clip => clip.id), project.clips.map(clip => clip.id));
+	assert.ok(rebound.clips.every(clip => clip.kind === 'audio' && clip.fadeInFrames === 0 && clip.fadeOutFrames === 0));
+	assert.deepEqual(rebound.mixer, project.mixer);
+	const [verified] = rebound.sources;
+	assert.ok(verified?.kind === 'audio' && verified.id !== source.id);
+	assert.deepEqual([verified.sampleRate, verified.channelCount, verified.frameCount], [originalRate, 2, pcm.length]);
+	const buffer = await store.loadSourceAudioBuffer(verified.storageKey, await engine.getAudioContext({ resume: false }));
+	assert.ok(buffer instanceof AudioBuffer);
+	assert.equal(buffer.getChannelData(0).findIndex((value, frame) => !Object.is(value, pcm[frame])), -1);
+	const repairedEngine = native.createEngine();
+	repairedEngine.loadProject(projectForRuntimeConsumers(rebound), new Map([[verified.id, buffer]]));
+	const rendered = await repairedEngine.renderMix({ startFrame: 24_000, endFrame: 60_000 });
+	assert.ok(rendered instanceof AudioBuffer);
+	controller.actions.edit.undo();
+	assert.deepEqual(controller.project?.clips, project.clips);
+	assert.deepEqual(controller.project?.sources, project.sources);
+	await controller.actions.project.openInterchange(new File([JSON.stringify(edit)], 'Dialogue.otio'), { mediaFiles: [recording] });
+	const direct: unknown = controller.project;
+	assert.ok(validateSoundscaperProject(direct));
+	assert.deepEqual(direct.clips.map(timing), rebound.clips.map(timing));
+	const [controlSource] = direct.sources;
+	assert.ok(controlSource?.kind === 'audio');
+	const controlEngine = native.createEngine();
+	controlEngine.loadProject(projectForRuntimeConsumers(direct), new Map([[controlSource.id, buffer]]));
+	const control = await controlEngine.renderMix({ startFrame: 24_000, endFrame: 60_000 });
+	assert.ok(control instanceof AudioBuffer && control.length === rendered.length);
+	for (let channel = 0; channel < rendered.numberOfChannels; channel++) {
+		const expected: Float32Array = control.getChannelData(channel);
+		const actual = rendered.getChannelData(channel);
+		const mismatch = actual.findIndex((value, frame) => !Object.is(value, expected[frame]));
+		assert.equal(mismatch, -1, `First mismatch at frame ${String(mismatch)}: ${String(actual[mismatch])} versus ${String(expected[mismatch])}`);
+	}
+});
+
+test('OTIO retains offline source timing when an authored or rounded clock cannot establish its native replacement', async context => {
+	const { controller } = await controllerSession(context);
+	const track = edit.tracks.children[0]!;
+	const cut = clip('First', 12_000, 24_000);
+	const declared = { ...cut, media_reference: { ...cut.media_reference, metadata: { 'media.kw.soundscaper': {
+		audioGeometry: { sampleRate, channelCount: 2 },
+	} } } };
+	const invalidDeclaration = { ...cut, media_reference: { ...cut.media_reference, metadata: { 'media.kw.soundscaper': {
+		audioGeometry: { sampleRate: 0 },
+	} } } };
+	const rounded = { ...cut, source_range: { ...cut.source_range, start_time: { ...time(48_001), rate: 192_000 } } };
+	for (const [children, rate, frames] of [[[declared], 44_100, 44_100], [[cut, declared], 44_100, 44_100],
+		[[invalidDeclaration], 44_100, 44_100], [[rounded], 96_000, 96_000],
+		[[clip('Unaligned', 12_001, 24_000)], 44_100, 44_100], [[cut], 44_100, 33_074]] as const) {
+		const timeline = { ...edit, tracks: { ...edit.tracks, children: [{ ...track, children }] } };
+		await openWorkspaceProjectFile(controller, new File([JSON.stringify(timeline)], 'Clock.otio'), () => assert.fail('Unexpected Scape open.'));
+		const original: unknown = controller.project;
+		assert.ok(validateSoundscaperProject(original));
+		const [target] = original.clips;
+		assert.ok(target);
+		const channels = new Float32Array(frames).fill(.25);
+		const recording = new File([Uint8Array.from(encodeWav([channels, channels], { sampleRate: rate, float: true }))], wav.name, { type: wav.type });
+		await assert.rejects(controller.actions.projectBin.prepareReplacement(target.id, recording, 'unbound-timeline-audio'), /original sample rate and channel layout/iu);
+		assert.deepEqual(controller.project?.clips, original.clips);
+		assert.deepEqual(controller.project?.sources, original.sources);
+	}
+});
+
+test('OTIO clock recovery preserves a trimmed cut and the separate original on its track', async context => {
+	const { controller } = await controllerSession(context);
+	const track = edit.tracks.children[0]!;
+	const room = clip('Room', 12_000, 12_000);
+	const timeline = { ...edit, tracks: { ...edit.tracks, children: [{ ...track, children: [
+		...track.children, { ...room, media_reference: { ...room.media_reference, target_url: 'media/Room.wav' } },
+	] }] } };
+	await openWorkspaceProjectFile(controller, new File([JSON.stringify(timeline)], 'Clock.otio'), () => assert.fail('Unexpected Scape open.'));
+	const opened: unknown = controller.project;
+	assert.ok(validateSoundscaperProject(opened));
+	const [target] = opened.clips;
+	assert.ok(target?.kind === 'audio');
+	await controller.actions.clip.trim(target.id, { timelineStartFrame: 25_600, durationFrames: 22_400 });
+	const before: unknown = controller.project;
+	assert.ok(validateSoundscaperProject(before));
+	const [trimmed, sibling, unrelated] = before.clips;
+	assert.ok(trimmed?.kind === 'audio' && sibling?.kind === 'audio' && unrelated?.kind === 'audio');
+	assert.deepEqual([trimmed.sourceStartFrame, trimmed.sourceDurationFrames, trimmed.trimStartFrames], [13_600, 22_400, 1_600]);
+	const recording = new File([Uint8Array.from(encodeWav([pcm, pcm], { sampleRate: 44_100, float: true }))], wav.name, { type: wav.type });
+	const stage = await controller.actions.projectBin.prepareReplacement(trimmed.id, recording, 'unbound-timeline-audio');
+	assert.ok(stage && controller.actions.projectBin.applyReplacement(stage.token) === trimmed.id);
+	const repaired: unknown = controller.project;
+	assert.ok(validateSoundscaperProject(repaired));
+	const [rebound, linkedSibling, unchanged] = repaired.clips;
+	assert.ok(rebound?.kind === 'audio' && linkedSibling?.kind === 'audio' && unchanged?.kind === 'audio');
+	assert.notEqual(rebound.sourceId, trimmed.sourceId);
+	assert.equal(linkedSibling.sourceId, rebound.sourceId);
+	assert.deepEqual([rebound.sourceStartFrame, rebound.sourceDurationFrames, rebound.trimStartFrames], [12_495, 20_580, 1_470]);
+	assert.deepEqual([rebound.timelineStartFrame, rebound.durationFrames, rebound.fadeInFrames, rebound.fadeOutFrames],
+		[trimmed.timelineStartFrame, trimmed.durationFrames, trimmed.fadeInFrames, trimmed.fadeOutFrames]);
+	assert.deepEqual(unchanged, unrelated);
+	assert.deepEqual(repaired.sources.find(item => item.id === unrelated.sourceId), before.sources.find(item => item.id === unrelated.sourceId));
+	controller.actions.edit.undo();
+	assert.deepEqual(controller.project?.clips, before.clips);
+	assert.deepEqual(controller.project?.sources, before.sources);
 });

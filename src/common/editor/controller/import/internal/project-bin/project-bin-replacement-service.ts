@@ -8,6 +8,7 @@ import { createAddSourceCommand } from '../../../../commands/factories.ts';
 import { admitsInterchangeAudioBinding, cmxInterchangeChannelSelection, unboundTimelineAudioSource } from '../../../../interchange-audio-binding.ts';
 import { readMidiClip } from '../../../../midi-model.ts';
 import type { AudioEditorCommand, CommandObject } from '../../../../commands/protocol.ts';
+import type { CommitSelection, ProjectChangedOptions } from '../../../document/project-mutation-service.ts';
 import type { ImportBusyClaim } from '../../../shared/import-busy-state.ts';
 import {
 	isCurrentAssertion,
@@ -83,7 +84,7 @@ export interface ProjectBinReplacementDependencies {
 	assertProject(token: EditorProjectToken): void;
 	getProject(): ProjectBinProject;
 	editingBlocked(): boolean;
-	commit(command: AudioEditorCommand): unknown;
+	commit(command: AudioEditorCommand, selection?: CommitSelection, options?: ProjectChangedOptions): unknown;
 	captureActiveDocument(): ProjectBinDocumentSnapshot;
 	restoreActiveDocument(snapshot: ProjectBinDocumentSnapshot): void;
 	readonly replacementSaves: {
@@ -364,7 +365,7 @@ export function createProjectBinReplacementService(
 				shortfallMode,
 			},
 		];
-		try { dependencies.commit({ type: 'batch', commands }); }
+		try { dependencies.commit({ type: 'batch', commands }, undefined, stage.target ? { microfadeNewClips: false } : undefined); }
 		catch (error) {
 			// A publication listener can fail after commit has already adopted the media.
 			try {

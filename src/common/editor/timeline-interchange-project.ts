@@ -80,10 +80,15 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 	const timingViews = new WeakMap<Readonly<Record<string, unknown>>, VideoSourceTimingView>();
 	const allClips = document.tracks.flatMap(track => track.clips);
 	const sourceExtent = new Map<string, Rational>();
+	const roundedOtioSourceBoundaries = new Set<string>();
 	for (const clip of allClips) {
 		const sourceDuration = clip.audioPlayback?.sourceDuration ?? clip.duration;
 		if (clip.start.num < 0 || clip.sourceStart.num < 0 || clip.duration.num <= 0 || sourceDuration.num <= 0) throw new RangeError('Imported clip ranges must be positive.');
 		const end = addRationals(clip.sourceStart, sourceDuration);
+		if (document.format === 'otio' && !roundedOtioSourceBoundaries.has(clip.mediaId)
+			&& [clip.sourceStart, end].some(boundary => (BigInt(boundary.num) * BigInt(sampleRate)) % BigInt(boundary.den) !== 0n)) {
+			roundedOtioSourceBoundaries.add(clip.mediaId);
+		}
 		const previous = sourceExtent.get(clip.mediaId);
 		if (!previous || compareRationals(end, previous) > 0) sourceExtent.set(clip.mediaId, end);
 	}
@@ -94,12 +99,13 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 		const authoredExtent = sourceExtent.get(item.id);
 		const midiProblem = midi.problems.get(item.id);
 		const audioEndsBeforeCuts = options.audioEndsBeforeCuts?.has(item.id) === true;
-		// An offline pool duration can be stale. These profiles use the authored cuts as a lower bound.
-		const cachedOfflineExtent = !info && ((document.format === 'hindenburg' && item.kind === 'audio')
+		// Without verified audio, the source is an offline placeholder for the authored cuts.
+		const cachedOfflineExtent = !info && ((item.kind === 'audio' && !item.midi)
 			|| (document.format === 'soundcraft' && item.kind === 'video'));
 		const keepAuthoredExtent = midiProblem || audioEndsBeforeCuts || cachedOfflineExtent;
-		const extent = item.duration && (!keepAuthoredExtent || !authoredExtent || compareRationals(item.duration, authoredExtent) >= 0)
-			? item.duration : authoredExtent ?? { num: 1, den: 1 };
+		const expandedOfflineExtent = Boolean(keepAuthoredExtent && item.duration && authoredExtent
+			&& compareRationals(item.duration, authoredExtent) < 0);
+		const extent = (expandedOfflineExtent ? authoredExtent : item.duration ?? authoredExtent) ?? { num: 1, den: 1 };
 		const sourceRate = Number(info?.sampleRate ?? item.sampleRate ?? sampleRate);
 		const frameRate = typeof info?.frameRate === 'number' ? rationalFromDouble(info.frameRate)
 			: info?.frameRate as Rational | undefined ?? item.rate ?? document.rate;
@@ -132,12 +138,16 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 			const mismatch = availableChannelCount === undefined ? {} : { availableChannelCount, requestedChannelIndices: item.channelIndices };
 			const unlocatedReason = availableChannelCount !== undefined ? 'The embedded audio lacks the channels required by the edit.'
 				: item.blob ? 'The embedded audio could not be imported.' : 'The session supplies no filename or path for this media.';
+			// Relink can convert a provisional clock only when these original source boundaries survived quantization.
+			const sourceClockIsPlaceholder = item.nativeSampleRateUndeclared === true && Boolean(item.path)
+				&& !roundedOtioSourceBoundaries.has(item.id);
 			source.opaqueExtensions = { 'soundscaper.interchange': { format: document.format, mediaId: item.id, path: item.path,
+				...(sourceClockIsPlaceholder ? { sourceClockIsPlaceholder: true } : {}),
 				...(item.channelIndices ? { channelIndices: item.channelIndices } : {}), ...locatorState, offline: true } };
 			addDeliveryReportItem(draft, { code: `${document.format}.media-missing`, disposition: 'missing',
 				severity: item.missingSourceRecord || item.noAuthoredLocator || availableChannelCount !== undefined || midiProblem || audioEndsBeforeCuts ? 'warning' : 'error',
 				scope: { kind: 'source', id: sourceId },
-				data: { mediaId: item.id, path: item.path, placeholderGeometry: item.kind === 'video' || item.missingSourceRecord === true || audioEndsBeforeCuts,
+				data: { mediaId: item.id, path: item.path, placeholderGeometry: item.kind === 'video' || item.missingSourceRecord === true || audioEndsBeforeCuts || expandedOfflineExtent,
 					...locatorState, ...mismatch, ...(midiProblem ? { midiProblem } : {}), ...(audioEndsBeforeCuts ? { audioEndsBeforeCuts } : {}) },
 				message: midiProblem
 					? `The MIDI source could not be imported. ${midiProblem} Affected cuts retain their timing offline.`

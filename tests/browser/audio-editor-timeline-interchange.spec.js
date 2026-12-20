@@ -183,7 +183,7 @@ for (const [extension, text] of [
 	await expect(preview).toHaveAttribute('data-video-preview-visual-error', '');
 });
 
-test('timeline Relink reconnects a genuinely unbound OTIO original without moving its cuts', async ({ page }) => {
+for (const sampleRate of [48_000, 44_100]) test(`timeline Relink reconnects an unbound OTIO original at ${sampleRate} Hz without moving its cuts`, async ({ page }) => {
 	const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
 	const time = value => ({ OTIO_SCHEMA: 'RationalTime.1', rate: 48_000, value });
 	const range = (start, duration) => ({ OTIO_SCHEMA: 'TimeRange.1', start_time: time(start), duration: time(duration) });
@@ -209,21 +209,25 @@ test('timeline Relink reconnects a genuinely unbound OTIO original without movin
 	await expect(relink).toBeVisible();
 	const choosing = page.waitForEvent('filechooser');
 	await relink.click();
-	const samples = new Float32Array(48_000).fill(.25);
+	const samples = new Float32Array(sampleRate).fill(.25);
 	await (await choosing).setFiles({ name: 'Voice.wav', mimeType: 'audio/wav',
-		buffer: Buffer.from(encodeWav([samples, samples], { sampleRate: 48_000, float: true })) });
+		buffer: Buffer.from(encodeWav([samples, samples], { sampleRate, float: true })) });
 	await expect.poll(async () => {
 		const snapshot = await persistedProject(page, projectId);
 		return Boolean(snapshot?.clips[0] && snapshot.clips[0].sourceId !== original.clips[0].sourceId);
 	}).toBe(true);
 	const restored = await persistedProject(page, projectId);
-	expect(restored.clips.map(geometry)).toEqual(original.clips.map(geometry));
+	expect(restored.clips.map(geometry)).toEqual(original.clips.map(clip => geometry({ ...clip,
+		sourceStartFrame: clip.sourceStartFrame * sampleRate / 48_000,
+		sourceDurationFrames: clip.sourceDurationFrames * sampleRate / 48_000,
+	})));
 	expect(restored.clips.map(clip => clip.sourceId)).toEqual([restored.sources[0].id, restored.sources[0].id]);
-	expect(restored.sources).toMatchObject([{ sampleRate: 48_000, channelCount: 2, frameCount: 48_000 }]);
+	expect(restored.sources).toMatchObject([{ sampleRate, channelCount: 2, frameCount: sampleRate }]);
 	expect(restored.projectBin.clips).toEqual([]);
 	await editor.getByRole('button', { name: 'Undo', exact: true }).click();
 	await expect.poll(async () => (await persistedProject(page, projectId))?.clips.map(clip => clip.sourceId))
 		.toEqual(original.clips.map(clip => clip.sourceId));
+	expect((await persistedProject(page, projectId)).clips.map(geometry)).toEqual(original.clips.map(geometry));
 });
 
 test('timeline Relink restores the authored CMX A2 channel from a full recording', async ({ page }) => {

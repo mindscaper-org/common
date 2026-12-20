@@ -83,6 +83,8 @@ export interface TimelineInterchangeMedia {
 	readonly height?: number;
 	readonly pixelAspectRatio?: VideoSourceAspectRatio;
 	readonly sampleRate?: number;
+	/** The format distinguishes an omitted source clock from an invalid declaration. */
+	readonly nativeSampleRateUndeclared?: boolean;
 	readonly channelCount?: number;
 	readonly startTimecode?: VideoSourceStartTimecode;
 	readonly blob?: Blob;
