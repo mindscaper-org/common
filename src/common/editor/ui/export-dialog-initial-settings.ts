@@ -53,6 +53,7 @@ export function createExportDialogInitialSettings(projectValue: unknown, range: 
 			.filter(([key]) => !['title', 'artist', 'album', 'trackNumber', 'year', 'genre', 'comments', 'copyright', 'id3Artwork'].includes(key))), null, 2),
 		metadataArtwork: String(tags.id3Artwork || ''),
 		bext: createBextMetadataEditorValue(project),
+		bextClockExplicit: projectMetadata.bext != null,
 		adm: createProjectAdmEditorValue(project),
 		customExtension: '',
 		customMimeType: 'application/octet-stream',

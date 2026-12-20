@@ -58,7 +58,11 @@ export default function ExportDialogMetadataPanel({
 							<BextMetadataFields
 								value={settings.bext}
 								copy={copy}
-								onCommit={(value) => onChange('bext', value)}
+								commitDefaultTimeReference={true}
+								onCommit={(value, field) => {
+									onChange('bext', value);
+									if (['timeReference', 'originationDate', 'originationTime'].includes(field)) onChange('bextClockExplicit', true);
+								}}
 							/>
 						</>
 					) : activeTab === 'adm' ? (

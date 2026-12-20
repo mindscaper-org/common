@@ -16,6 +16,9 @@ export function createMasteringSequenceBext(
 	// The gap already uses the output clock. Subtract it after the absolute
 	// source timestamp has been converted, retaining exact uint64 precision.
 	const timeReference = BigInt(metadata.timeReference) - BigInt(first.outputStartFrame);
-	if (timeReference < 0n) throw new RangeError('The mastering lead-in would place the first BWF sample before midnight.');
-	return normalizeBextMetadata({ ...metadata, timeReference: timeReference.toString() }, { version: 2 });
+	if (timeReference < 0n && (project.metadata?.bext != null || options.bext?.timeReference != null)) {
+		throw new RangeError('The mastering lead-in would place the first BWF sample before midnight.');
+	}
+	// With only synthesized metadata, the delivery has no clock to cross.
+	return normalizeBextMetadata({ ...metadata, timeReference: timeReference < 0n ? '0' : timeReference.toString() }, { version: 2 });
 }

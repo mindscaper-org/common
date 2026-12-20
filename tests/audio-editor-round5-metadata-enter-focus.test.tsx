@@ -16,6 +16,40 @@ const project = {
 	tracks: [{ id: 'track', type: 'audio', name: 'Voice', clipIds: ['clip'] }],
 };
 
+test('only an explicit export Time Reference confirmation commits the displayed default zero', async () => {
+	const dom = installReactTestDom();
+	const root = createRoot(dom.container as unknown as HTMLElement);
+	const globalAct = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
+	const previousAct = globalAct.IS_REACT_ACT_ENVIRONMENT;
+	globalAct.IS_REACT_ACT_ENVIRONMENT = true;
+	const commits: Array<Readonly<{ field: string; clock: string }>> = [];
+	const value = createBextMetadataEditorValue(project);
+	const render = async (explicitDefault: boolean) => {
+		await act(async () => root.render(<BextMetadataFields copy={{}} value={value}
+			commitDefaultTimeReference={explicitDefault}
+			onCommit={(next, field) => { commits.push({ field, clock: next.timeReference }); }}
+		/>));
+		const input = dom.container.querySelectorAll('input').find(field => field.name === 'timeReference');
+		assert.ok(input);
+		assert.equal(input.value, '0');
+		return input;
+	};
+	try {
+		const input = await render(false);
+		await act(async () => { reactProps(input).onKeyDown({ key: 'Enter', preventDefault() {} }); });
+		const exportClock = await render(true);
+		await act(async () => { reactProps(exportClock).onBlur({}); });
+		assert.deepEqual(commits, []);
+		await act(async () => { reactProps(exportClock).onKeyDown({ key: 'Enter', preventDefault() {} }); });
+		await act(async () => { reactProps(exportClock).onBlur({}); });
+		assert.deepEqual(commits, [{ field: 'timeReference', clock: '0' }]);
+	} finally {
+		await act(async () => root.unmount());
+		globalAct.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		dom.restore();
+	}
+});
+
 for (const kind of ['bext', 'adm-text', 'adm-number'] as const) test(`metadata Enter commits once and retains field focus: ${kind}`, async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);

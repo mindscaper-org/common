@@ -9,6 +9,8 @@ import { MasteringSequenceValidationError } from '../src/common/editor/mastering
 import { createDeliveryReportForPlan } from '../src/common/editor/delivery-conversion-inventory.ts';
 import { createDocumentMasteringSequenceSnapshot } from '../src/common/editor/controller/document/document-mastering-sequence-snapshot.ts';
 import { exportDialogOutputOptions } from '../src/common/editor/ui/export-dialog-output-options.ts';
+import { createExportDialogInitialSettings } from '../src/common/editor/ui/export-dialog-initial-settings.ts';
+import { createExportDialogRequest } from '../src/common/editor/ui/export-dialog-model.js';
 
 const NOW = '2026-08-18T00:00:00.000Z';
 
@@ -78,6 +80,64 @@ test('a sequence delivery is one ordinary plan whose length is the sequence', ()
 		{ startFrame: 0, endFrame: 1_180_000 },
 		'the range reports the span of the project the delivery reads',
 	);
+});
+
+test('a mastering lead-in on untimestamped audio can start a BWF delivery at output-relative zero', () => {
+	const project = albumProject([{ id: 'e1', annotationId: 'r-one', gapBeforeFrames: 12 }]);
+	assert.equal(project.metadata.bext, null);
+	const settings = { ...createExportDialogInitialSettings(project), format: 'bwf', masteringSequenceId: 'album-order' };
+	assert.equal(settings.bext.timeReference, '0', 'the metadata panel still displays the synthesized default');
+	const options = createExportDialogRequest(settings, {
+		project, bext: { ...settings.bext, description: 'Unstamped programme' },
+	});
+	assert.ok(options.bext && typeof options.bext === 'object');
+	assert.equal(Object.hasOwn(options.bext, 'timeReference'), false);
+	const plan = createExportPlan(project, options);
+	assert.equal(plan.bext?.timeReference, '0');
+	assert.equal(plan.bext?.description, 'Unstamped programme');
+	assert.equal(plan.masteringSequence?.segments[0]?.outputStartFrame, 12);
+	assert.equal(plan.outputFrames, 480_012);
+	assert.equal(plan.markers[0]?.sampleOffset, 12);
+	assert.equal(project.masteringSequences[0]?.entries[0]?.gapBeforeFrames, 12);
+	const laterProject = albumProject([{ id: 'e2', annotationId: 'r-two', gapBeforeFrames: 12 }]);
+	assert.equal(createExportPlan(laterProject, options).bext?.timeReference, '699988');
+});
+
+test('mastering does not rebase an explicitly authored midnight reference before zero', () => {
+	const entries = [{ id: 'e1', annotationId: 'r-one', gapBeforeFrames: 12 }];
+	const project = albumProject(entries);
+	const settings = {
+		...createExportDialogInitialSettings(project),
+		format: 'bwf', masteringSequenceId: 'album-order', bextClockExplicit: true,
+	};
+	const edited = createExportDialogRequest(settings, { project });
+	assert.ok(edited.bext && typeof edited.bext === 'object' && 'timeReference' in edited.bext);
+	assert.equal(edited.bext.timeReference, '0', 'an explicit zero carries the same authority as a nonzero edit');
+	assert.throws(() => createExportPlan(project, edited), /before midnight/u);
+	const imported = albumProject(entries, { metadata: { bext: {
+		timeReference: '0', originationDate: '2026-08-18', originationTime: '00:00:00',
+	} } });
+	const importedRequest = createExportDialogRequest({
+		...createExportDialogInitialSettings(imported), format: 'bwf', masteringSequenceId: 'album-order',
+	}, { project: imported });
+	assert.throws(() => createExportPlan(imported, importedRequest), /before midnight/u);
+});
+
+test('mastering preserves a near-day-end clock and its exact samples at the delivery rate', () => {
+	const lastSourceSampleOfDay = 86_400n * 48_000n - 1n;
+	const project = albumProject([{ id: 'e1', annotationId: 'r-one', gapBeforeFrames: 12 }], {
+		metadata: { bext: { timeReference: String(lastSourceSampleOfDay),
+			originationDate: '2026-08-18', originationTime: '23:59:59' } },
+	});
+	const options = { format: 'bwf', masteringSequenceId: 'album-order', sampleRate: 96_000 };
+	const plan = createExportPlan(project, options);
+	assert.equal(plan.bext?.timeReference, String(lastSourceSampleOfDay * 2n - 24n));
+	assert.equal(plan.bext?.originationDate, '2026-08-18');
+	assert.equal(plan.bext?.originationTime, '23:59:59');
+	assert.equal(plan.markers[0]?.sampleOffset, 24);
+	assert.throws(() => createExportPlan(project, { ...options, bext: {
+		timeReference: '18446744073709551615',
+	} }), /exceeds unsigned 64-bit samples/u);
 });
 
 test('the delivered cues are the sequence, at the positions the plan gives them', () => {

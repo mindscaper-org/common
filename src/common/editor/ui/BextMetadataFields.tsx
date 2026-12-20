@@ -20,7 +20,8 @@ interface BextMetadataFieldsProps {
 	readonly value: BextMetadataEditorValue;
 	readonly copy: Readonly<Record<string, string>>;
 	readonly disabled?: boolean;
-	readonly onCommit: (value: BextMetadataEditorValue) => void;
+	readonly commitDefaultTimeReference?: boolean;
+	readonly onCommit: (value: BextMetadataEditorValue, field: BextTextFieldName | BextNumberFieldName) => void;
 }
 
 interface DraftFieldProps {
@@ -34,6 +35,7 @@ interface DraftFieldProps {
 	readonly maxLength?: number;
 	readonly pattern?: string;
 	readonly step?: string;
+	readonly commitUnchangedOnEnter?: boolean;
 	readonly onCommit: (value: string) => void;
 }
 
@@ -52,15 +54,16 @@ function DraftField({
 	maxLength,
 	pattern,
 	step,
+	commitUnchangedOnEnter = false,
 	onCommit,
 }: DraftFieldProps) {
 	const presentedValue = displayValue(value);
 	const [draft, setDraft] = useState(presentedValue);
 	const blurCommitGuard = useRef(createDraftBlurCommitGuard()).current;
 	useEffect(() => setDraft(presentedValue), [presentedValue]);
-	const commit = () => {
+	const commit = (explicit = false) => {
 		if (!draftBlurShouldCommit(blurCommitGuard)) return;
-		if (draft !== presentedValue) onCommit(draft);
+		if (draft !== presentedValue || explicit) onCommit(draft);
 	};
 	const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
 		if (event.nativeEvent?.isComposing) return;
@@ -70,7 +73,7 @@ function DraftField({
 				event,
 				() => setDraft(presentedValue),
 			);
-		} else if (!multiline && event.key === 'Enter') { event.preventDefault(); commit(); }
+		} else if (!multiline && event.key === 'Enter') { event.preventDefault(); commit(commitUnchangedOnEnter); }
 	};
 	return (
 		<label>
@@ -82,7 +85,7 @@ function DraftField({
 					value={draft}
 					disabled={disabled}
 					onChange={(event) => setDraft(event.currentTarget.value)}
-					onBlur={commit}
+					onBlur={() => commit()}
 					onKeyDown={onKeyDown}
 				/>
 			) : (
@@ -96,7 +99,7 @@ function DraftField({
 					value={draft}
 					disabled={disabled}
 					onChange={(event) => setDraft(event.currentTarget.value)}
-					onBlur={commit}
+					onBlur={() => commit()}
 					onKeyDown={onKeyDown}
 				/>
 			)}
@@ -104,18 +107,18 @@ function DraftField({
 	);
 }
 
-export function BextMetadataFields({ value, copy, disabled = false, onCommit }: BextMetadataFieldsProps) {
+export function BextMetadataFields({ value, copy, disabled = false, commitDefaultTimeReference = false, onCommit }: BextMetadataFieldsProps) {
 	const commitText = (name: BextTextFieldName, nextValue: string) => {
-		onCommit(normalizeBextMetadataEditorValue({ ...value, [name]: nextValue }));
+		onCommit(normalizeBextMetadataEditorValue({ ...value, [name]: nextValue }), name);
 	};
 	const commitNumber = (name: BextNumberFieldName, nextValue: string) => {
 		const trimmed = nextValue.trim();
 		if (!trimmed) {
-			onCommit({ ...value, [name]: null });
+			onCommit({ ...value, [name]: null }, name);
 			return;
 		}
 		const number = Number(trimmed);
-		if (Number.isFinite(number)) onCommit({ ...value, [name]: number });
+		if (Number.isFinite(number)) onCommit({ ...value, [name]: number }, name);
 	};
 	const textFields: readonly Readonly<{
 		name: BextTextFieldName;
@@ -154,6 +157,7 @@ export function BextMetadataFields({ value, copy, disabled = false, onCommit }: 
 					{...field}
 					value={value[field.name]}
 					disabled={disabled}
+					commitUnchangedOnEnter={commitDefaultTimeReference && field.name === 'timeReference'}
 					onCommit={(nextValue) => commitText(field.name, nextValue)}
 				/>
 			))}

@@ -110,6 +110,9 @@ export function createExportDialogRequest(settings, options = {}) {
 		};
 	}
 	const floatingPoint = isFloatingPointExportSampleFormat(settings.sampleFormat);
+	const bext = options.bext ?? settings.bext;
+	const masteringBext = settings.format === 'bwf' && settings.masteringSequenceId && settings.bextClockExplicit === false
+		? withoutSynthesizedBextReference(bext) : bext;
 	return {
 		mode: settings.format === 'bw64' ? 'mix' : settings.mode,
 		...(settings.mode === 'chapters' ? { chapterSource: settings.chapterSource === 'markers' ? 'markers' : 'labels' } : {}),
@@ -117,7 +120,7 @@ export function createExportDialogRequest(settings, options = {}) {
 			? { chapterLabelTrackId: settings.chapterLabelTrackId } : {}),
 		range,
 		format: settings.format,
-		...(['bwf', 'bw64'].includes(settings.format) ? { bext: options.bext ?? settings.bext } : {}),
+		...(['bwf', 'bw64'].includes(settings.format) ? { bext: masteringBext } : {}),
 		...(settings.format === 'bw64' || settings.earLayout ? { adm: options.adm ?? settings.adm } : {}),
 		sampleFormat: settings.sampleFormat,
 		...(settings.format === 'raw' ? { byteOrder: settings.byteOrder } : {}),
@@ -151,6 +154,13 @@ export function createExportDialogRequest(settings, options = {}) {
 		...(settings.mode === 'mix' && settings.earLayout ? { earLayout: settings.earLayout } : {}),
 		...(settings.masteringSequenceId ? { masteringSequenceId: settings.masteringSequenceId } : {}),
 	};
+}
+
+function withoutSynthesizedBextReference(bext) {
+	if (!bext || typeof bext !== 'object') return bext;
+	const draft = { ...bext };
+	delete draft.timeReference;
+	return draft;
 }
 
 /** A dialog control the caller did not state falls back to its own default. */
