@@ -49,16 +49,31 @@ export function interchangeClipEnvelope(points: readonly InterchangeAutomationPo
 /** A shortened clip's ordinary fade-out handle would move its authored ramp. */
 export function interchangeCroppedFadeEnvelope(envelope: ClipEnvelope, duration: number, authoredDuration: number,
 	fadeOut: number, fadeInScale: number): ClipEnvelope | null {
-	const envelopeAt = createEnvelopeValueEvaluator(envelope, duration);
-	const fadeAt = (frame: number) => evaluateClipFadeAt(frame, authoredDuration, fadeOut, 'out');
-	const valueAt = (frame: number) => fadeInScale * envelopeAt(frame) * fadeAt(frame);
-	const anchors = new Set([0, duration, ...envelope.map(point => point.frame)]);
-	const fadeStart = authoredDuration - fadeOut;
-	if (fadeStart < duration) anchors.add(fadeStart);
+	return projectGainEnvelope(envelope, 0, duration, authoredDuration, 0, fadeOut, fadeInScale);
+}
+
+/** Preserve clip-local automation and the phase of a fade crossing the start of a retained tail. */
+export function interchangeTailEnvelope(envelope: ClipEnvelope, start: number, duration: number,
+	authoredDuration: number, fadeIn = 0, fadeOut = 0): ClipEnvelope | null {
+	return projectGainEnvelope(envelope, start, duration, authoredDuration, fadeIn, fadeOut, 1);
+}
+
+function projectGainEnvelope(envelope: ClipEnvelope, start: number, duration: number, authoredDuration: number,
+	fadeIn: number, fadeOut: number, scale: number): ClipEnvelope | null {
+	const envelopeValueAt = createEnvelopeValueEvaluator(envelope, start + duration);
+	const envelopeAt = (frame: number) => envelopeValueAt(frame + start);
+	const fadeInAt = (frame: number) => evaluateClipFadeAt(frame + start, authoredDuration, fadeIn, 'in');
+	const fadeOutAt = (frame: number) => evaluateClipFadeAt(frame + start, authoredDuration, fadeOut, 'out');
+	const factors = [envelopeAt, fadeInAt, fadeOutAt];
+	const valueAt = (frame: number) => scale * envelopeAt(frame) * fadeInAt(frame) * fadeOutAt(frame);
+	const anchors = new Set([0, duration]);
+	for (const frame of [...envelope.map(point => point.frame), fadeIn, authoredDuration - fadeOut]) {
+		if (start < frame && frame < start + duration) anchors.add(frame - start);
+	}
 	const boundaries = [...anchors].sort((a, b) => a - b);
 	const curves = boundaries.slice(1).map((right, index) => {
 		const left = boundaries[index]!;
-		return { left, right, nonlinear: envelopeAt(left) !== envelopeAt(right) && fadeAt(left) !== fadeAt(right) };
+		return { left, right, nonlinear: factors.filter(factor => factor(left) !== factor(right)).length > 1 };
 	});
 	const exact = boundaries.length + curves.reduce((extra, { left, right, nonlinear }) => extra + (nonlinear ? right - left - 1 : 0), 0)
 		<= MAXIMUM_ENVELOPE_POINTS;
@@ -77,8 +92,10 @@ export function interchangeCroppedFadeEnvelope(envelope: ClipEnvelope, duration:
 		const middle = left + Math.floor((right - left) / 2);
 		if (middle <= left) return true;
 		const value = valueAt(middle);
-		// Between anchors the product of two linear gains is quadratic.
-		if (Math.abs(value - (a + (b - a) * (middle - left) / (right - left))) <= 1e-5) return true;
+		const probe = left + Math.ceil((right - left) * 2 / 3);
+		const deviation = (frame: number, gain: number) => Math.abs(gain - (a + (b - a) * (frame - left) / (right - left)));
+		// Two interior values detect a curved product even when it crosses the linear approximation at its midpoint.
+		if (deviation(middle, value) <= 1e-5 && deviation(probe, valueAt(probe)) <= 1e-5) return true;
 		if (!appendApproximation(left, middle, a, value) || points.length >= MAXIMUM_ENVELOPE_POINTS) return false;
 		points.push({ frame: middle, value });
 		return appendApproximation(middle, right, value, b);

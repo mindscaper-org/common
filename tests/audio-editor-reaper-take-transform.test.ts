@@ -2,6 +2,8 @@
 
 import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
+import { evaluateClipFadeAt } from '../src/common/editor/audio-clip-transition-gain.ts';
+import { envelopeValueAtFrame } from '../src/common/editor/automation.js';
 import { projectForRuntimeConsumers } from '../src/common/editor/project-current-runtime.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
@@ -68,14 +70,16 @@ test('a linked 2x REAPER take plays a 500 Hz source at 1 kHz without rewriting i
 	assert.ok('frequency' in spectrum.peak && typeof spectrum.peak.frequency === 'number' && Math.abs(spectrum.peak.frequency - 1_000) < 25);
 });
 
-test('a decoded short 44.1 kHz source shortens a 2x cut at its real source clock', async context => {
+test('a decoded short 44.1 kHz source splits a 2x cut at its real source clock', async context => {
 	const text = reaperSession().replace('PLAYRATE 1 1 0', 'PLAYRATE 2 1 0');
 	const { project, report } = await openTake(context, text, [new Float32Array(33_075).fill(.25)], 44_100);
-	const [clip] = project.clips;
-	assert.ok(clip?.kind === 'audio');
+	const [clip, tail] = project.clips;
+	assert.ok(clip?.kind === 'audio' && tail?.kind === 'audio');
 	assert.deepEqual([clip.timelineStartFrame, clip.durationFrames, clip.sourceStartFrame, clip.sourceDurationFrames, clip.speedRatio, clip.linkPitchAndTempo],
 		[24_000, 12_000, 11_025, 22_050, 2, false]);
-	assert.ok(report.items.some(item => item.code === 'reaper.clip-source-extent-converted'));
+	assert.deepEqual([tail.timelineStartFrame, tail.durationFrames, tail.sourceStartFrame, tail.sourceDurationFrames, tail.speedRatio, tail.linkPitchAndTempo],
+		[36_000, 12_000, 33_075, 22_050, 2, false]);
+	assert.ok(report.items.some(item => item.code === 'reaper.clip-tail-retained-offline' && item.scope?.id === tail.id));
 });
 
 test('unlinked retiming on a three-channel REAPER source stays on the omission path', async context => {
@@ -89,7 +93,7 @@ for (const rate of [RATE, 44_100]) test(`a short ${rate} Hz REAPER source retain
 	const text = reaperSession();
 	const open = await takeSession(context);
 	const full = await open(text, [new Float32Array(rate).fill(.125)], rate);
-	const [fullClip] = full.project.clips;
+	const [fullClip] = projectForRuntimeConsumers(full.project).clips;
 	assert.ok(fullClip?.kind === 'audio');
 	assert.deepEqual([fullClip.durationFrames, fullClip.fadeInFrames, fullClip.fadeOutFrames], [24_000, 480, 960]);
 	assert.ok(!full.report.items.some(item => item.code === 'reaper.clip-source-extent-converted'));
@@ -114,11 +118,22 @@ for (const rate of [RATE, 44_100]) test(`a short ${rate} Hz REAPER source retain
 		const endFrame = 24_000 + durationFrames;
 		const expected = await render(full, endFrame);
 		const short = await open(text, [new Float32Array(retainedSourceFrames).fill(.125)], rate);
-		const [clip] = short.project.clips;
-		assert.ok(clip?.kind === 'audio');
+		const [clip, tail] = projectForRuntimeConsumers(short.project).clips;
+		assert.ok(clip?.kind === 'audio' && tail?.kind === 'audio');
 		assert.deepEqual([clip.timelineStartFrame, clip.durationFrames, clip.sourceStartFrame, clip.sourceDurationFrames],
 			[24_000, durationFrames, rate / 4, retainedSourceFrames - rate / 4]);
-		assert.equal(short.report.items.filter(item => item.code === 'reaper.clip-source-extent-converted').length, 1);
+		assert.deepEqual([tail.timelineStartFrame, tail.durationFrames, tail.sourceStartFrame, tail.sourceDurationFrames],
+			[endFrame, 24_000 - durationFrames, retainedSourceFrames, rate * .75 - retainedSourceFrames]);
+		assert.equal(short.report.items.filter(item => item.code === 'reaper.clip-tail-retained-offline').length, 1);
+		for (const frame of [0, Math.min(120, tail.durationFrames), Math.floor(tail.durationFrames / 2), tail.durationFrames]) {
+			assert.ok(Math.abs(gainAt(tail, frame) - gainAt(fullClip, durationFrames + frame)) < 1e-8);
+		}
 		assertPcmSamplesEqual(await render(short, endFrame), expected, `retaining ${seconds} seconds of source`);
 	}
 });
+
+function gainAt(clip: { durationFrames: number; fadeInFrames?: number; fadeOutFrames?: number; envelope?: unknown }, frame: number): number {
+	const { durationFrames, fadeInFrames = 0, fadeOutFrames = 0, envelope } = clip;
+	return envelopeValueAtFrame(envelope, frame, durationFrames) * evaluateClipFadeAt(frame, durationFrames, fadeInFrames, 'in')
+		* evaluateClipFadeAt(frame, durationFrames, fadeOutFrames, 'out');
+}

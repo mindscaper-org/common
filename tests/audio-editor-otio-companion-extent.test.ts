@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { isUnboundInterchangeAudioSource } from '../src/common/editor/audio-media-kind.ts';
 import { createNativeProjectService } from '../src/common/editor/controller/document/native-project-service.ts';
 import type { NativeProjectClip } from '../src/common/editor/controller/document/native-project-types.ts';
 import { createOtioExport } from '../src/common/editor/otio-export.ts';
@@ -83,13 +84,18 @@ test('OTIO keeps untouched offline cut timing when all known WAVs end before it'
 	assert.deepEqual(deletes, []);
 });
 
-test('partially usable exact OTIO media keeps its existing priority and available cut extent', async () => {
+test('partially usable exact OTIO media keeps its PCM and the remaining offline edit', async () => {
 	const exact = audio('original.wav', 18_000, .25);
 	const alias = audio('voice.wav', SAMPLE_RATE, .5);
 	const { result, staged } = await open(timeline(), exact, alias);
 	assert.deepEqual(result.companionFiles, [exact]);
-	assert.deepEqual(result.project.clips.map(audioGeometry), [[24_000, 12_000, 6_000]]);
-	assert.ok(result.report.items.some(item => item.code === 'otio.clip-source-extent-converted'));
+	assert.deepEqual(result.project.clips.map(audioGeometry), [[24_000, 12_000, 6_000], [30_000, 18_000, 18_000]]);
+	const [playable, offline] = result.project.clips;
+	assert.equal(playable?.sourceId, result.project.sources[0]?.id);
+	const offlineSource = result.project.sources.find(source => source.id === offline?.sourceId);
+	assert.ok(isUnboundInterchangeAudioSource(offlineSource));
+	assert.equal(offlineSource.frameCount, 36_000);
+	assert.ok(result.report.items.some(item => item.code === 'otio.clip-tail-retained-offline' && item.disposition === 'missing'));
 	assert.ok(staged.length && staged.every(sample => sample === .25));
 });
 
@@ -98,8 +104,9 @@ test('an earlier playable OTIO cut keeps exact media even if it cannot cover eve
 	const alias = audio('voice.wav', SAMPLE_RATE, .5);
 	const { result, staged } = await open(timeline(true), exact, alias);
 	assert.deepEqual(result.companionFiles, [exact]);
-	assert.deepEqual(result.project.clips.map(audioGeometry), [[0, 1_000, 3_000]]);
-	assert.ok(result.report.items.some(item => item.code === 'otio.clip-out-of-range'));
+	assert.deepEqual(result.project.clips.map(audioGeometry), [[0, 1_000, 3_000], [24_000, 12_000, 24_000]]);
+	assert.ok(isUnboundInterchangeAudioSource(result.project.sources.find(source => source.id === result.project.clips[1]?.sourceId)));
+	assert.ok(result.report.items.some(item => item.code === 'otio.clip-out-of-range' && item.disposition === 'missing'));
 	assert.ok(staged.length && staged.every(sample => sample === .25));
 });
 

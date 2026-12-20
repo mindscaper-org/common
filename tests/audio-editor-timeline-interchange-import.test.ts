@@ -174,7 +174,9 @@ test('interchange source trims respect decoded audio rate and source bounds', ()
 	assert.equal(project.clips[0]?.sourceStartFrame, 24006);
 	assert.equal(project.clips[0]?.sourceDurationFrames, 11994);
 	assert.equal(project.clips[0]?.durationFrames, 5997);
-	assert.ok(plan.report.items.some(item => item.code === 'otio.clip-source-extent-converted'));
+	assert.deepEqual(project.clips.slice(1).map(clip => [clip.timelineStartFrame, clip.durationFrames, clip.sourceStartFrame, clip.sourceDurationFrames]),
+		[[53998, 18005, 36000, 36010]]);
+	assert.ok(plan.report.items.some(item => item.code === 'otio.clip-tail-retained-offline' && item.disposition === 'missing'));
 });
 
 test('FCPXML clip components inherit duration and disabled wrappers stay silent', () => {

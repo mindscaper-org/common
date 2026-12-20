@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { isUnboundInterchangeAudioSource } from '../src/common/editor/audio-media-kind.ts';
 import { createNativeProjectService } from '../src/common/editor/controller/document/native-project-service.ts';
 import type { NativeProjectClip } from '../src/common/editor/controller/document/native-project-types.ts';
 import { registerDesktopReadCapability } from '../src/common/editor/desktop-read-capability-registry.ts';
@@ -51,7 +52,7 @@ function geometry(clip: NativeProjectClip) {
 	return [clip.timelineStartFrame, clip.sourceStartFrame, clip.durationFrames, clip.sourceDurationFrames];
 }
 
-for (const [format, file, primary, alias, rate, channels, cutoff, expected] of [
+const ALTERNATE_MEDIA_CASES = [
 	['aaf', () => new File([Uint8Array.from(createReferenceAaf('linked-alternate'))], 'dialogue.aaf'),
 		'Voice.wav', 'Voice backup.wav', 44_100, 1, 5512, [24_000, 11_025, 24_000, 22_050]],
 	['adl', () => new File([readFileSync(new URL('./fixtures/aes31/voice.adl', import.meta.url), 'utf8')], 'dialogue.adl'),
@@ -59,7 +60,9 @@ for (const [format, file, primary, alias, rate, channels, cutoff, expected] of [
 	['edl', () => new File([EDL], 'dialogue.edl'), 'voice.wav', 'voice alternate.wav', 48_000, 1, 6000, [0, 11_520, 23_040, 23_040]],
 	['fcpxml', () => new File([FCPXML], 'dialogue.fcpxml'), 'voice.wav', 'voice alternate.wav', 48_000, 1, 6000, [24_000, 12_000, 24_000, 24_000]],
 	['hindenburg', () => new File([NHSX], 'dialogue.nhsx'), 'voice.wav', 'voice alternate.wav', 48_000, 1, 6000, [24_000, 12_000, 24_000, 24_000]],
-] as const) test(`${format} checks the authored alias when the exact WAV ends before any cut`, async () => {
+] as const;
+
+for (const [format, file, primary, alias, rate, channels, cutoff, expected] of ALTERNATE_MEDIA_CASES) test(`${format} checks the authored alias when the exact WAV ends before any cut`, async () => {
 	const { runtime, samples, committed } = fixture();
 	const exact = wave(primary, rate, cutoff, channels, .25);
 	const full = wave(alias, rate, rate * 2, channels, .5);
@@ -71,6 +74,27 @@ for (const [format, file, primary, alias, rate, channels, cutoff, expected] of [
 	assert.deepEqual(committed, [result.project.sources[0]?.id]);
 	assert.ok(samples.length && samples.every(sample => sample === .5));
 	assert.ok(!result.report.items.some(item => item.code === `${format}.media-missing` || item.code === `${format}.clip-out-of-range`));
+	assert.doesNotThrow(() => validateCurrentAudioEditorProject(result.project));
+});
+
+for (const [format, file, primary, , rate, channels, , expected] of ALTERNATE_MEDIA_CASES) test(`${format} retains a missing audio tail at its authored timeline and source offsets`, async () => {
+	const { runtime, samples, committed } = fixture();
+	const [start, inPoint, duration, sourceDuration] = expected;
+	const available = Math.floor(sourceDuration / 2);
+	const retained = Math.floor(duration * available / sourceDuration);
+	const exact = wave(primary, rate, inPoint + available, channels, .25);
+	const result = await createNativeProjectService(runtime).openInterchange(file(), { mediaFiles: [exact] });
+	assert.ok(result);
+	assert.deepEqual(result.project.clips.map(geometry), [
+		[start, inPoint, retained, available],
+		[start + retained, inPoint + available, duration - retained, sourceDuration - available],
+	]);
+	const [original, offline] = result.project.sources;
+	assert.ok(isUnboundInterchangeAudioSource(offline));
+	assert.equal(offline.frameCount, inPoint + sourceDuration);
+	assert.deepEqual(committed, [original?.id]);
+	assert.ok(samples.length && samples.every(sample => sample === .25));
+	assert.ok(result.report.items.some(item => item.code === `${format}.clip-tail-retained-offline` && item.disposition === 'missing'));
 	assert.doesNotThrow(() => validateCurrentAudioEditorProject(result.project));
 });
 

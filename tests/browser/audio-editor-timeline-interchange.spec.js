@@ -44,6 +44,41 @@ test('File Import binds a valid OTIO alias when the exact companion is corrupt',
 	]);
 });
 
+test('File Import and portable Save keep the offline tail of an OTIO cut', async ({ page, browser }) => {
+	await disableNativeSavePicker(page);
+	const editor = await bootEditor(page, '/embed/en/', { defaultWorkspace: true });
+	const [timeline, companion] = fixtures();
+	const buffer = Buffer.from(encodeWav([new Float32Array(18_000).fill(.25)], { sampleRate: 48_000, float: true }));
+	await importFiles(editor, [timeline, { ...companion, buffer }]);
+	await expect(editor.getByRole('group', { name: /^Phrase clip,/u })).toHaveCount(2);
+	const geometry = {
+		clips: [
+			{ timelineStartFrame: 24_000, durationFrames: 6_000, sourceStartFrame: 12_000, sourceDurationFrames: 6_000 },
+			{ timelineStartFrame: 30_000, durationFrames: 18_000, sourceStartFrame: 18_000, sourceDurationFrames: 18_000 },
+		],
+		sources: [{ frameCount: 18_000 }, { frameCount: 36_000, opaqueExtensions: { 'soundscaper.interchange': { format: 'otio', offline: true } } }],
+	};
+	const projectId = await editor.getAttribute('data-project-id');
+	await expect.poll(() => persistedProject(page, projectId)).toMatchObject(geometry);
+	const downloading = page.waitForEvent('download');
+	await chooseFileAction(page, editor, 'Save project');
+	const download = await downloading;
+	const context = await browser.newContext();
+	try {
+		const reopened = await context.newPage();
+		const receivingEditor = await bootEditor(reopened, '/embed/en/', { defaultWorkspace: true });
+		const choosing = reopened.waitForEvent('filechooser');
+		await chooseFileAction(reopened, receivingEditor, 'Open');
+		await (await choosing).setFiles({ name: download.suggestedFilename(), mimeType: 'application/octet-stream', buffer: Buffer.from(await downloadBytes(download)) });
+		await expect(receivingEditor).toHaveAttribute('data-project-id', projectId);
+		await expect(receivingEditor.getByRole('group', { name: /^Phrase clip,/u })).toHaveCount(2);
+		await expect.poll(() => persistedProject(reopened, projectId)).toMatchObject(geometry);
+	} finally {
+		await context.close();
+		await download.delete();
+	}
+});
+
 test('shared Import binds OTIO media, Export Other downloads embedded OMF, and shared Open restores it', async ({ page }) => {
 	await disableNativeSavePicker(page);
 	const editor = await bootEditor(page, '/embed/en/', { defaultWorkspace: true });

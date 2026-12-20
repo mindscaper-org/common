@@ -7,7 +7,7 @@ import { resolveVideoSourceTimingViews } from './video-source-timing-views.ts';
 import { videoSourceTimingView, sourceTimeToVideoBoundary, videoBoundaryTime, compareSourceTimes, sourceTimeDifference, shiftSourceTime, type ExactSourceTime, type VideoSourceTimingView } from './video-source-timing-view.ts';
 import { rationalFromDouble } from './dawproject-format.ts';
 import { normalizeProjectSampleRate } from './project-sample-rate.ts';
-import { timelineImportIssue, type TimelineInterchangeDocument, type TimelineInterchangeClip } from './timeline-interchange-types.ts';
+import { timelineImportIssue, type TimelineInterchangeDocument, type TimelineInterchangeClip, type TimelineInterchangeMedia } from './timeline-interchange-types.ts';
 import { admitInterchangePitchPreservation, interchangeClipControls, interchangeTrackControls } from './timeline-interchange-audio-controls.ts';
 import { prepareTimelineInterchangeMidi, type TimelineInterchangeMidiSource } from './timeline-interchange-midi.ts';
 import { createArdourTempoClock } from './ardour-tempo-clock.ts';
@@ -74,7 +74,8 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 	const trackIds = new Map<string, string>();
 	const trackWidths = new Map<string, number>();
 	const folderIds = new Map(document.folders?.map(folder => [folder.id, options.createStableId('folder')]));
-	const sourceByMediaId = new Map<string, Record<string, unknown>>();
+	const sourceByMediaId = new Map<string, { source: Record<string, unknown>; media: TimelineInterchangeMedia; decoded: boolean }>();
+	const offlineRemainderByMediaId = new Map<string, Record<string, unknown>>();
 	const timingViews = new WeakMap<Readonly<Record<string, unknown>>, VideoSourceTimingView>();
 	const allClips = document.tracks.flatMap(track => track.clips);
 	const sourceExtent = new Map<string, Rational>();
@@ -149,32 +150,63 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 					? 'The edit requires channels absent from the matched audio. Its clips retain their timing offline.'
 					: 'Referenced media is unavailable. The edit and an offline source reference are retained; source extent and placeholder geometry describe the imported edit rather than a media probe.' });
 		} else bindings.push({ mediaId: item.id, sourceId });
-		sources.push(source); sourceByMediaId.set(item.id, source);
+		sources.push(source); sourceByMediaId.set(item.id, { source, media: item, decoded: Boolean(info) });
 	}
 	for (const track of document.tracks) {
 		const id = options.createStableId('track'); trackIds.set(track.id, id);
 		const clipIds: string[] = [];
 		let width = 1;
 		for (const authored of track.clips) {
-			const source = sourceByMediaId.get(authored.mediaId);
-			if (!source) throw new ReferenceError('Imported clip references an undeclared media item.');
+			const binding = sourceByMediaId.get(authored.mediaId);
+			if (!binding) throw new ReferenceError('Imported clip references an undeclared media item.');
+			const { source, media, decoded } = binding;
 			if (source.kind !== track.kind) throw new TypeError('Imported clip source kind differs from its track.');
 			const clipId = options.createStableId('clip');
 			const clip = buildClip(authored, source, document, sampleRate, clipId, timingViews);
+			if (clip && authored.audioPlayback && !authored.audioPlayback.linkPitchAndTempo
+				&& !admitInterchangePitchPreservation(clip, source, sampleRate, document.format, draft)) continue;
+			const shortened = clip?.shortened === true;
+			const remaining = decoded && media.kind === 'audio' && !media.midi && !authored.midi && (!clip || shortened)
+				? offlineRemainder() : null;
 			if (!clip) {
-				addDeliveryReportItem(draft, { code: `${document.format}.clip-out-of-range`, disposition: 'omitted', severity: 'warning', scope: { kind: 'clip', id: clipId }, message: 'The clip has no playable extent within the decoded source or on the target time grid.' });
+				addDeliveryReportItem(draft, { code: `${document.format}.clip-out-of-range`, disposition: remaining ? 'missing' : 'omitted', severity: 'warning', scope: { kind: 'clip', id: clipId },
+					message: remaining ? 'Matched audio ends before this cut can play. The cut retains its timing offline. Reopen the session with a complete copy of the recording to recover playback.'
+						: 'The clip has no playable extent within the decoded source or on the target time grid.' });
+				if (remaining) retainClip(remaining, 0);
 				continue;
 			}
-			const shortened = clip.shortened === true;
-			delete clip.shortened;
-			if (authored.audioPlayback && !authored.audioPlayback.linkPitchAndTempo
-				&& !admitInterchangePitchPreservation(clip, source, sampleRate, document.format, draft)) continue;
-			if (track.kind === 'audio') Object.assign(clip, interchangeClipControls(authored, sampleRate, Number(clip.durationFrames), document.format, draft, document.sampleRate));
-			if (authored.midi) Object.assign(clip, withMidiClipData(clip, authored.midi));
-			clips.push(clip); clipIds.push(clipId);
-			width = Math.max(width, Number(source.channelCount ?? 2));
-			if (shortened) {
+			retainClip(clip, 0);
+			if (remaining) {
+				retainClip(remaining, Number(clip.durationFrames));
+				addDeliveryReportItem(draft, { code: `${document.format}.clip-tail-retained-offline`, disposition: 'missing', severity: 'warning', scope: { kind: 'clip', id: String(remaining.id) },
+					message: 'Matched audio ends during this clip. The remaining cut retains its timing offline. Reopen the session with a complete copy of the recording to recover playback.' });
+			} else if (shortened) {
 				addDeliveryReportItem(draft, { code: `${document.format}.clip-source-extent-converted`, disposition: 'converted', severity: 'warning', scope: { kind: 'clip', id: clipId }, message: 'The clip was shortened to fit the decoded media extent.' });
+			}
+
+			function retainClip(value: Record<string, unknown>, offset: number) {
+				delete value.shortened;
+				if (track.kind === 'audio') Object.assign(value, interchangeClipControls(authored, sampleRate, Number(value.durationFrames), document.format, draft, document.sampleRate, offset));
+				if (authored.midi) Object.assign(value, withMidiClipData(value, authored.midi));
+				clips.push(value); clipIds.push(String(value.id));
+				width = Math.max(width, Number(source.channelCount ?? 2));
+			}
+
+			function offlineRemainder(): Record<string, unknown> | null {
+				const created = !offlineRemainderByMediaId.has(media.id);
+				const offline = offlineRemainderByMediaId.get(media.id) ?? offlineRemainderSource(source, media, document.format,
+					sourceExtent.get(media.id)!, options.createStableId('source'));
+				const full = buildClip(authored, offline, document, sampleRate, clip ? options.createStableId('clip') : clipId, timingViews);
+				if (!full || full.shortened) return null;
+				if (clip) {
+					const offset = Number(clip.durationFrames), sourceOffset = Number(clip.sourceDurationFrames);
+					full.timelineStartFrame = Number(full.timelineStartFrame) + offset;
+					full.durationFrames = Number(full.durationFrames) - offset;
+					full.sourceStartFrame = Number(full.sourceStartFrame) + sourceOffset;
+					full.sourceDurationFrames = Number(full.sourceDurationFrames) - sourceOffset;
+				}
+				if (created) { sources.push(offline); offlineRemainderByMediaId.set(media.id, offline); }
+				return full;
 			}
 		}
 		trackWidths.set(id, width);
@@ -213,6 +245,15 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 	if (midi.midiSources.length) addDeliveryReportItem(draft, { code: `${document.format}.midi-preserved`, disposition: 'preserved', severity: 'info',
 		data: { clips: midi.midiSources.length }, message: 'MIDI notes and channel events were imported as editable MIDI with synthesized audio sources.' });
 	return Object.freeze({ title, sampleRate, project, production, media: Object.freeze(bindings), midiSources: Object.freeze(midi.midiSources), report: Object.freeze({ ...sealDeliveryReport(draft), direction: 'import' as const }) });
+}
+
+function offlineRemainderSource(decoded: Readonly<Record<string, unknown>>, media: TimelineInterchangeMedia,
+	format: TimelineInterchangeDocument['format'], extent: Rational, id: string): Record<string, unknown> {
+	const sampleRate = Number(decoded.sampleRate);
+	return { id, storageKey: id, kind: 'audio', name: decoded.name, mimeType: 'audio/wav', sampleRate,
+		sampleFormat: 'float32', channelCount: decoded.channelCount, frameCount: Math.max(1, secondsToSampleFrame(extent, sampleRate, 'enclosingEnd')),
+		opaqueExtensions: { 'soundscaper.interchange': { format, mediaId: media.id, path: media.path,
+			...(media.channelIndices ? { channelIndices: media.channelIndices } : {}), offline: true } } };
 }
 
 function buildClip(authored: TimelineInterchangeClip, source: Readonly<Record<string, unknown>>, document: TimelineInterchangeDocument,
