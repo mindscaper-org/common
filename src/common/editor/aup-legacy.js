@@ -5,6 +5,8 @@ import {
 } from './aup-legacy-xml.ts';
 import {
 	decodeAuBlockFile,
+	inspectAuBlockFrameCount,
+	LEGACY_AU_HEADER_BYTES,
 	LEGACY_AUP_BLOCK_HARD_LIMITS,
 	LegacyAupBlockBudget,
 	resolveLegacyAupBlockLimits,
@@ -19,13 +21,7 @@ export {
 	LegacyAupError,
 };
 
-/**
- * Parse an Audacity 1.x/2.x `.aup` XML project plus user-selected `_data`
- * files into the structured representation consumed by the legacy AUP converter.
- */
-export async function decodeLegacyAupProject(projectFile, dataFiles, options = {}) {
-	const assertCurrent = () => { options.signal?.throwIfAborted(); options.assertCurrent?.(); };
-	const recoverMissingAudio = options.recoverMissingAudio === true;
+async function planLegacyAupProject(projectFile, dataFiles, options, assertCurrent, recoverMissingAudio, managedOnly = false, flatIndex = null) {
 	assertCurrent();
 	const blockLimits = resolveLegacyAupBlockLimits(options.blockLimits);
 	const root = await readLegacyAupXml(projectFile, options.parseLimits, options);
@@ -33,7 +29,7 @@ export async function decodeLegacyAupProject(projectFile, dataFiles, options = {
 	const project = root.name === 'project' ? root : findDescendant(root, 'project');
 	if (!project) throw new LegacyAupError('The AUP file has no project element.', 'INVALID_PROJECT_XML');
 	const budget = new LegacyAupBlockBudget(blockLimits);
-	const files = indexLegacyAupFiles(dataFiles || [], projectFile, attribute(project, 'projname'), budget);
+	const files = flatIndex ?? indexLegacyAupFiles(dataFiles || [], projectFile, attribute(project, 'projname'), budget);
 	const projectRate = positiveRate(attribute(project, 'rate', 44_100));
 	const waveTracks = children(project, 'wavetrack');
 	const missing = new Set();
@@ -71,6 +67,7 @@ export async function decodeLegacyAupProject(projectFile, dataFiles, options = {
 				}
 				const block = children(waveBlock, 'simpleblockfile')[0];
 				const alias = children(waveBlock, 'pcmaliasblockfile')[0];
+				if (managedOnly && (alias || !block)) return null;
 				if (alias) {
 					aliasReader ??= await import('./aup-legacy-aliases.ts');
 					assertCurrent();
@@ -137,6 +134,19 @@ export async function decodeLegacyAupProject(projectFile, dataFiles, options = {
 		budget.admitReferencedFile(referenced.filename, referenced.declaredSize);
 	}
 	const independentPairs = planLinkedTrackLayouts(physicalPlans, budget);
+	return { project, files, blockLimits, budget, projectRate, missingAudioSamples, aliasedFiles, aliasReader, referencedFiles, physicalPlans, independentPairs };
+}
+
+/**
+ * Parse an Audacity 1.x/2.x `.aup` XML project plus user-selected `_data`
+ * files into the structured representation consumed by the legacy AUP converter.
+ */
+export async function decodeLegacyAupProject(projectFile, dataFiles, options = {}) {
+	const assertCurrent = () => { options.signal?.throwIfAborted(); options.assertCurrent?.(); };
+	const recoverMissingAudio = options.recoverMissingAudio === true;
+	const { project, files, blockLimits, budget, projectRate, aliasedFiles, aliasReader, referencedFiles, physicalPlans, independentPairs,
+		missingAudioSamples: plannedMissingAudioSamples } = await planLegacyAupProject(projectFile, dataFiles, options, assertCurrent, recoverMissingAudio);
+	let missingAudioSamples = plannedMissingAudioSamples;
 	const physicalTracks = physicalPlans.map(materializePhysicalTrack);
 	const warnings = [];
 	const tracks = linkLegacyAupTracks(physicalTracks, independentPairs, warnings);
@@ -219,6 +229,33 @@ export async function decodeLegacyAupProject(projectFile, dataFiles, options = {
 		missingAudioSamples,
 		opaqueExtensions: { legacyAupProject: cloneNode(project) },
 	};
+}
+
+/**
+ * @param {File} projectFile
+ * @param {readonly File[]} dataFiles
+ * @param {() => void} assertCurrent
+ * @param {ReturnType<typeof indexLegacyAupFiles<File>> | null} flatIndex
+ * @returns {Promise<readonly File[] | null>}
+ */
+export async function inspectLegacyAupManagedBlocks(projectFile, dataFiles, assertCurrent, flatIndex) {
+	const plan = await planLegacyAupProject(projectFile, dataFiles, {}, assertCurrent, false, true, flatIndex);
+	if (!plan?.referencedFiles.size) return null;
+	if (!flatIndex) {
+		const directory = normalizedPath(plan.files.managedDataDirectory);
+		const projectPath = normalizedPath(projectFile.webkitRelativePath);
+		if (!directory || directory.slice(0, directory.lastIndexOf('/')) !== projectPath.slice(0, projectPath.lastIndexOf('/'))) return null;
+	}
+	const files = [];
+	for (const { file, placements, declaredSize } of plan.referencedFiles.values()) {
+		assertCurrent();
+		const header = new Uint8Array(await file.slice(0, LEGACY_AU_HEADER_BYTES).arrayBuffer());
+		assertCurrent();
+		const availableFrames = inspectAuBlockFrameCount(header, declaredSize);
+		if (placements.some(({ length }) => length > availableFrames)) return null;
+		files.push(file);
+	}
+	return files;
 }
 
 function readLegacyMetadata(project, fileName) {

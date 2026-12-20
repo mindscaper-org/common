@@ -42,6 +42,25 @@ export function importWorkspaceRoutedFiles({
 		const activeSession = () => editorProjectEditSessionKey(controller, controller.project?.id);
 		const outgoing = activeSession();
 		const outgoingRate = controller.project?.sampleRate;
+		if (routed.media.length === files.length && routed.media.filter(isLegacyAupFile).length > 1) {
+			const { planSelectedLegacyAupBatch } = await import('../../aup-legacy-batch-plan.ts');
+			const packages = await planSelectedLegacyAupBatch(files, () => {
+				if (activeSession() !== outgoing) throw workspaceImportRetired();
+				if (importOptions.signal instanceof AbortSignal) importOptions.signal.throwIfAborted();
+			});
+			if (activeSession() !== outgoing) throw workspaceImportRetired();
+			if (packages) {
+				let consumed = 0;
+				for (const members of packages) {
+					const result = await controller.actions.project.importFiles(members, {
+						destination: 'auto', projectBinVisible, ...importOptions, legacyCompanionsOnly: true, fileIndexOffset: 0,
+					});
+					if (!completedLegacyProjectImport(result)) return consumed;
+					consumed += members.length;
+				}
+				return consumed;
+			}
+		}
 		const failures: unknown[] = [];
 		const companionMedia = new Set<File>();
 		for (const file of routed.projects) {
@@ -166,6 +185,10 @@ function rebaseImportPlacement(options: Readonly<Record<string, unknown>>, fromR
 
 function importWasCancelled(result: unknown): boolean {
 	return result != null && typeof result === 'object' && 'cancelled' in result && result.cancelled === true;
+}
+
+function completedLegacyProjectImport(result: unknown): boolean {
+	return result != null && typeof result === 'object' && 'importedFileCount' in result && result.importedFileCount === 1;
 }
 
 function throwImportFailures(failures: unknown[]): void {

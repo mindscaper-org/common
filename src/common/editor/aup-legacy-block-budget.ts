@@ -4,7 +4,7 @@ import { LegacyAupError } from './aup-legacy-xml.ts';
 
 const MIB = 1024 * 1024;
 const FLOAT32_BYTES = Float32Array.BYTES_PER_ELEMENT;
-const AU_HEADER_BYTES = 24;
+export const LEGACY_AU_HEADER_BYTES = 24;
 
 export interface LegacyAupBlockLimits {
 	readonly maximumSelectedFiles: number;
@@ -141,11 +141,11 @@ export class LegacyAupBlockBudget {
 				{ filename },
 			);
 		}
-		if (byteLength < AU_HEADER_BYTES) {
+		if (byteLength < LEGACY_AU_HEADER_BYTES) {
 			throw new LegacyAupError(
 				`${filename} is shorter than an AU block header.`,
 				'CORRUPT_BLOCK_FILE',
-				{ filename, observed: byteLength, minimum: AU_HEADER_BYTES },
+				{ filename, observed: byteLength, minimum: LEGACY_AU_HEADER_BYTES },
 			);
 		}
 		this.admitReadBytes(byteLength, filename);
@@ -197,19 +197,40 @@ export function decodeAuBlockFile(
 	{ allowTruncatedPayload = false }: Readonly<{ allowTruncatedPayload?: boolean }> = {},
 ): Float32Array {
 	const limits = resolveLegacyAupBlockLimits(overrides);
-	if (!(bytes instanceof Uint8Array) || bytes.byteLength < AU_HEADER_BYTES) {
+	if (!(bytes instanceof Uint8Array)) {
 		throw new LegacyAupError('Audacity AU block file is truncated.', 'CORRUPT_BLOCK_FILE');
 	}
-	if (bytes.byteLength > limits.maximumBlockFileBytes) {
+	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const { dataOffset, bytesPerSample, littleEndian, encoding, frameCount } = readAuBlockLayout(view, bytes.byteLength, limits, allowTruncatedPayload);
+	const output = new Float32Array(frameCount);
+	for (let index = 0, offset = dataOffset; index < output.length; index += 1, offset += bytesPerSample) {
+		if (encoding === 3) output[index] = view.getInt16(offset, littleEndian) / 32_768;
+		else if (encoding === 4) output[index] = signed24(view, offset, littleEndian) / 8_388_608;
+		else if (encoding === 5) output[index] = view.getInt32(offset, littleEndian) / 2_147_483_648;
+		else if (encoding === 6) output[index] = finite(view.getFloat32(offset, littleEndian));
+		else output[index] = finite(view.getFloat64(offset, littleEndian));
+	}
+	return output;
+}
+
+export function inspectAuBlockFrameCount(header: Uint8Array, byteLength: number): number {
+	const view = new DataView(header.buffer, header.byteOffset, header.byteLength);
+	return readAuBlockLayout(view, byteLength, LEGACY_AUP_BLOCK_HARD_LIMITS, false).frameCount;
+}
+
+function readAuBlockLayout(view: DataView, byteLength: number, limits: Readonly<LegacyAupBlockLimits>, allowTruncatedPayload: boolean) {
+	if (view.byteLength < LEGACY_AU_HEADER_BYTES) {
+		throw new LegacyAupError('Audacity AU block file is truncated.', 'CORRUPT_BLOCK_FILE');
+	}
+	if (byteLength > limits.maximumBlockFileBytes) {
 		throw limitError(
 			'Audacity AU block file exceeds its byte limit.',
 			'PROJECT_BLOCK_FILE_TOO_LARGE',
 			'maximumBlockFileBytes',
 			limits.maximumBlockFileBytes,
-			bytes.byteLength,
+			byteLength,
 		);
 	}
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 	const magic = view.getUint32(0, false);
 	const littleEndian = magic === 0x646e732e;
 	if (magic !== 0x2e736e64 && !littleEndian) {
@@ -220,12 +241,12 @@ export function decodeAuBlockFile(
 	const encoding = view.getUint32(12, littleEndian);
 	const sampleRate = view.getUint32(16, littleEndian);
 	const channelCount = view.getUint32(20, littleEndian);
-	if (dataOffset < AU_HEADER_BYTES || dataOffset > bytes.byteLength || channelCount !== 1
+	if (dataOffset < LEGACY_AU_HEADER_BYTES || dataOffset > byteLength || channelCount !== 1
 		|| sampleRate < 1 || sampleRate > 768_000) {
 		throw new LegacyAupError('Audacity AU block header is invalid.', 'CORRUPT_BLOCK_FILE');
 	}
 	const bytesPerSample = bytesPerAuSample(encoding);
-	const available = bytes.byteLength - dataOffset;
+	const available = byteLength - dataOffset;
 	const expectedBytes = declaredBytes === 0xffff_ffff ? available : declaredBytes;
 	if (!allowTruncatedPayload && (expectedBytes > available || expectedBytes % bytesPerSample)) {
 		throw new LegacyAupError('Audacity AU block sample data is truncated.', 'CORRUPT_BLOCK_FILE');
@@ -249,15 +270,7 @@ export function decodeAuBlockFile(
 			frameCount,
 		);
 	}
-	const output = new Float32Array(frameCount);
-	for (let index = 0, offset = dataOffset; index < output.length; index += 1, offset += bytesPerSample) {
-		if (encoding === 3) output[index] = view.getInt16(offset, littleEndian) / 32_768;
-		else if (encoding === 4) output[index] = signed24(view, offset, littleEndian) / 8_388_608;
-		else if (encoding === 5) output[index] = view.getInt32(offset, littleEndian) / 2_147_483_648;
-		else if (encoding === 6) output[index] = finite(view.getFloat32(offset, littleEndian));
-		else output[index] = finite(view.getFloat64(offset, littleEndian));
-	}
-	return output;
+	return { dataOffset, bytesPerSample, littleEndian, encoding, frameCount };
 }
 
 function bytesPerAuSample(encoding: number): number {

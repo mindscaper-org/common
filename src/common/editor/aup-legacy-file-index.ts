@@ -56,6 +56,7 @@ export function indexLegacyAupFiles<File extends SelectedFile>(values: Iterable<
 		addPaths(managed, file, [normalizedPath(file.name), normalizedPath(file.webkitRelativePath), relativePath]);
 	}
 	return {
+		managedDataDirectory: selected.length === 1 ? folder?.path ?? null : null,
 		managedDataFiles: folder && selected.length === 1 ? folder.members.map(({ file }) => file) : null,
 		findBlock(filename: string): File | null {
 			// Two copies without project-directory authority can contain individually unique blocks.
