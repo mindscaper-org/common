@@ -189,10 +189,25 @@ export function createNativeAudacityProjectSave(
 			const warningOptions = { confirmFileSizeWarning: runtime.confirmFileSizeWarning, signal,
 				assertCurrent: () => dependencies.assertOwnership(operation.task, operation.projectToken) };
 			const writingClient = client, writingNativeId = nativeId;
-			const written = await withAudacityWorkerSizeAdmission((workerOptions) => {
+			let renderClipInvertFadeEdges: Aup4PortableOptions['renderClipInvertFadeEdges'] =
+				typeof globalThis.OfflineAudioContext === 'function' && !options.editableFades
+					? async (...args) => {
+						const renderer = await import('./audacity-clip-invert-edge-render.ts').catch(() => undefined);
+						return renderer?.renderAudacityClipInvertFadeEdges(...args);
+					} : undefined;
+			const written = await withAudacityWorkerSizeAdmission(async (workerOptions) => {
 				admittedPortable = workerOptions;
-				return writingClient.writeSnapshot(writingNativeId, workerSnapshot,
-					readAudacitySourceAudio(runtime, referencedSources, operation, dependencies.assertOwnership), workerOptions);
+				const write = () => writingClient.writeSnapshot(writingNativeId, workerSnapshot,
+					readAudacitySourceAudio(runtime, referencedSources, operation, dependencies.assertOwnership),
+					{ ...workerOptions, ...(renderClipInvertFadeEdges && { renderClipInvertFadeEdges }) });
+				try { return await write(); }
+				catch (error) {
+					if (!renderClipInvertFadeEdges || !(error instanceof Error) || !('code' in error)
+						|| error.code !== 'CLIP_INVERT_FADE_RENDER_UNAVAILABLE') throw error;
+					dependencies.assertOwnership(operation.task, operation.projectToken);
+					renderClipInvertFadeEdges = undefined;
+					return write();
+				}
 			},
 				admittedPortable, target.ensureFileName(options.fileName || snapshot.title), warningOptions, 'preflight');
 			dependencies.assertOwnership(operation.task, operation.projectToken);

@@ -64,6 +64,7 @@ function normalizeVariants(variants, sourceAudio) {
 			variant.transform,
 			playbackInputRate,
 			variant.targetRate,
+			preparedClipInvertFades(variant.transform?.clipInvertFades, sourceAudio.clipInvertFadePcm),
 		);
 		const channels = materializeAup4Loop(periodChannels, variant.transform?.loop ?? null);
 		if (channels.some((channel) => channel.length !== variant.source.frameCount)) {
@@ -71,6 +72,17 @@ function normalizeVariants(variants, sourceAudio) {
 		}
 		return { sourceId: variant.source.id, sampleRate: variant.targetRate, channels };
 	});
+}
+
+function preparedClipInvertFades(request, rendered) {
+	if (!request) return undefined;
+	const pcm = rendered?.find(edge => edge.clipId === request.clipId);
+	const matches = (channels, frameCount) => Array.isArray(channels) && channels.length === request.channelCount
+		&& channels.every(channel => channel instanceof Float32Array && channel.length === frameCount && channel.every(Number.isFinite));
+	if (!pcm || !matches(pcm.incoming, request.fadeInFrames) || !matches(pcm.outgoing, request.fadeOutFrames)) {
+		throw exportError(`Rendered clip fades for ${request.clipId} are missing or invalid.`, 'INVALID_SOURCE_AUDIO');
+	}
+	return pcm;
 }
 
 export function mapChannels(channels, targetChannels) {

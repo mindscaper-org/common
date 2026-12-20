@@ -20,6 +20,7 @@ export const REPORT_ITEM_COPY: Readonly<Record<string, string>> = Object.freeze(
 	"reportItem.AUP3_UNSUPPORTED_BINARY_FIELDS_OMITTED": "AUP3 unsupported binary fields omitted",
 	"reportItem.AUTOMATION_LANES_OMITTED": "Automation lanes were omitted; supported clip and track envelopes were exported.",
 	"reportItem.BUS_EFFECTS_OMITTED": "Bus effects omitted",
+	"reportItem.CLIP_FADES_BAKED_FOR_INVERT": "Clip fades baked into exported audio and no longer editable in this copy",
 	"reportItem.CLIP_GAIN_AUTOMATION_MERGED": "Clip gain automation merged",
 	"reportItem.CLIP_INVERT_RENDERED": "Clip Invert applied to exported audio",
 	"reportItem.CLIP_LOOP_RENDERED": "Clip loop rendered",

@@ -34,6 +34,7 @@ import {
 	validateAup4Database,
 } from '../../src/common/editor/aup4-database.js';
 import { AUP4_USER_VERSION } from '../../src/common/editor/aup4-profile.js';
+import { scheduleClipGain } from '../../src/common/editor/engine/clip-gain.ts';
 import { embedSoundscaperNativePluginStatesInAup4 } from '../../src/soundscaper/editor-native-plugin-state-aup4.ts';
 import { createSoundscaperProject } from '../../src/soundscaper/editor-project.ts';
 import { createAup3Fixture } from '../aup3-fixture.js';
@@ -71,6 +72,68 @@ test.describe('Audacity project worker client workflows', () => {
 				expect(actual).toHaveLength(expected.length);
 				expect(actual.every((sample, index) => Object.is(sample, expected[index]))).toBe(true);
 			} finally { database.close(); }
+		}
+	});
+
+	test('exports a clip Invert with default WAV import fades in both Audacity project formats', async ({ page }) => {
+		test.setTimeout(60_000);
+		const sampleRate = 48_000;
+		const source = createWavFixture({ name: 'Faded clip polarity.wav', frequency: 750, duration: .1, channelCount: 1 });
+		const frames = (source.buffer.length - 44) / 2;
+		const pattern = [8192, 0, -16384, 4096, -8192, 0];
+		const input = Array.from({ length: frames }, (_, frame) => pattern[frame % pattern.length] / 32_768);
+		for (const [frame, sample] of input.entries()) source.buffer.writeInt16LE(sample * 32_768, 44 + 2 * frame);
+		const SQL = await initSqlJs();
+		await disableNativeSavePicker(page);
+		const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
+		await importFiles(editor, [source]);
+		const properties = await openClipProperties(page, editor, editor.locator('[data-clip-id]').first());
+		await properties.getByText('Effects', { exact: true }).click();
+		await addRackEffect(page, properties, 'track', 'Invert');
+		await expect(properties.getByRole('group', { name: 'Invert', exact: true })).toBeVisible();
+		await closeClipProperties(properties);
+
+		const events = [[], [], []];
+		const params = events.map(list => ({
+			setValueAtTime(value, time) { list.push(['setValueAtTime', value, time]); },
+			linearRampToValueAtTime(value, time) { list.push(['linearRampToValueAtTime', value, time]); },
+		}));
+		scheduleClipGain(...params, { durationFrames: frames, fadeInFrames: 96, fadeOutFrames: 96, fadeInShape: 1, fadeOutShape: 1 },
+			0, frames, frames, 0, sampleRate);
+		// Render the whole clip reference in the browser so the export's two windows
+		// must reproduce the real scheduled fade ramps, including Float32 rounding.
+		const expected = await page.evaluate(async ({ events, input, sampleRate }) => {
+			const context = new OfflineAudioContext(1, input.length, sampleRate);
+			const source = context.createBufferSource();
+			const buffer = context.createBuffer(1, input.length, sampleRate);
+			buffer.getChannelData(0).set(input);
+			source.buffer = buffer;
+			const end = events.reduce((upstream, list) => {
+				const gain = context.createGain();
+				upstream.connect(gain);
+				for (const [method, value, time] of list) gain.gain[method](value, time);
+				return gain;
+			}, source);
+			end.connect(context.destination);
+			source.start();
+			return Array.from((await context.startRendering()).getChannelData(0), sample => -(sample || 0));
+		}, { events, input, sampleRate });
+		for (const [generation, validate] of [['AUP3', validateAup3Database], ['AUP4', validateAup4Database]]) {
+			const download = page.waitForEvent('download');
+			await chooseNestedCommandAction(page, editor, 'File', ['Export other', `Export ${generation}`]);
+			const database = new SQL.Database(prepareAudacitySerializedDatabase(await downloadBytes(await download)));
+			try {
+				expect(validate(database).references.distinctSampleBlockCount).toBe(1);
+				const [[format, pcm]] = database.exec('SELECT sampleformat, samples FROM sampleblocks')[0].values;
+				const actual = decodeAudacitySampleBlock(pcm, format);
+				expect(actual).toEqual(Float32Array.from(expected));
+			} finally { database.close(); }
+			const title = `${generation} Compatibility Report`;
+			await editor.getByRole('region', { name: title, exact: true }).getByRole('button', { name: 'View report', exact: true }).click();
+			const report = page.getByRole('dialog', { name: title, exact: true });
+			await expect(report.getByText('Clip Invert applied to exported audio', { exact: true })).toBeVisible();
+			await expect(report.getByText('Clip fades baked into exported audio and no longer editable in this copy', { exact: true })).toBeVisible();
+			await closeAup4CompatibilityReport(report);
 		}
 	});
 

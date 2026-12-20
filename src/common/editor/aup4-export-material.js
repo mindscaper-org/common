@@ -23,6 +23,7 @@ export function normalizeMaterialTransform(transform, inputFrameCount) {
 	const reversed = Boolean(transform?.reversed);
 	const inverted = Boolean(transform?.inverted);
 	const clipRackInvert = transform?.clipRackInvert === true;
+	const clipInvertFades = transform?.clipInvertFades;
 	const pcmGain = finiteNonNegative(transform?.pcmGain, 1);
 	const playbackRate = Number(transform?.playbackRate ?? 1);
 	const loop = normalizeAup4LoopMaterial(transform?.loop);
@@ -44,6 +45,7 @@ export function normalizeMaterialTransform(transform, inputFrameCount) {
 		reversed,
 		inverted,
 		...(clipRackInvert && { clipRackInvert }),
+		...(clipInvertFades && { clipInvertFades }),
 		pcmGain,
 		playbackRate,
 		loop,
@@ -52,12 +54,17 @@ export function normalizeMaterialTransform(transform, inputFrameCount) {
 }
 
 /** Render one described variant from a source's channels. */
-export function applyMaterialTransform(channels, transform, inputRate, outputRate) {
+export function applyMaterialTransform(channels, transform, inputRate, outputRate, clipInvertFadePcm) {
 	if (!transform) return channels;
 	const start = Math.min(channels[0].length - 1, scaleBoundary(transform.sliceStartFrame, inputRate, outputRate));
 	const end = Math.min(channels[0].length, Math.max(start + 1, scaleBoundary(transform.sliceEndFrame, inputRate, outputRate)));
-	return channels.map((input) => {
+	return channels.map((input, index) => {
 		const channel = transform.warp ? input.slice() : input.slice(start, end);
+		if (clipInvertFadePcm) {
+			const outgoing = clipInvertFadePcm.outgoing[index];
+			channel.set(clipInvertFadePcm.incoming[index]);
+			channel.set(outgoing, channel.length - outgoing.length);
+		}
 		if (transform.reversed) {
 			for (let left = 0, right = channel.length - 1; left < right; left += 1, right -= 1) {
 				const value = channel[left];

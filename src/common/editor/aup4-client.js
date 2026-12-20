@@ -1,3 +1,4 @@
+import { raceAbortablePromise } from '../foundation/abort-race.ts';
 import { annotateFormatFileFailure } from './format-file-parser-failure.ts';
 import { effectiveAup4SaveLimit } from './aup4-profile.js';
 import { WorkerRequestBroker } from './worker-request-broker.ts';
@@ -74,12 +75,22 @@ export class Aup4WorkerClient {
 				project,
 				autosave: options.autosave !== false,
 				...(options.editableFades === true ? { editableFades: true } : {}),
+				...(options.renderClipInvertFadeEdges && { renderClipInvertFades: true }),
 				...deviceOptions(options),
 			}, options);
 			snapshotId = started.snapshotId;
+			const fadeRequests = new Map();
+			for (const request of started.clipInvertFades ?? []) {
+				const requests = fadeRequests.get(request.sourceId);
+				if (requests) requests.push(request);
+				else fadeRequests.set(request.sourceId, [request]);
+			}
 			for await (const source of snapshotSourceIterable(sources, options.signal)) {
+				const requests = fadeRequests.get(source.sourceId);
+				const clippedFades = requests ? await renderSnapshotSourceFades(source, requests, options) : null;
 				const transfer = [];
 				const transferableSource = cloneSnapshotSource(source, transfer);
+				if (clippedFades) transferableSource.clipInvertFadePcm = clippedFades;
 				await this.call('append-snapshot-source', {
 					projectId,
 					snapshotId,
@@ -162,6 +173,19 @@ export class Aup4WorkerClient {
 	#handleFatal(error) {
 		this.requests.rejectAll(error);
 	}
+}
+
+async function renderSnapshotSourceFades(source, requests, { renderClipInvertFadeEdges, signal }) {
+	const rendered = [];
+	for (const request of requests) {
+		if (signal?.aborted) throw abortedSnapshotError();
+		const pending = renderClipInvertFadeEdges?.(request, source, signal);
+		const clip = await raceAbortablePromise(Promise.resolve(pending), signal, abortedSnapshotError);
+		if (signal?.aborted) throw abortedSnapshotError();
+		if (!clip) throw new Aup4ClientError('The export could not render the clip fade edges.', 'CLIP_INVERT_FADE_RENDER_UNAVAILABLE');
+		rendered.push(clip);
+	}
+	return rendered;
 }
 
 export async function saveAup4Result(result, options = {}) {

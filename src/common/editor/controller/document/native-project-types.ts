@@ -1,6 +1,7 @@
 import type { ProjectFileSavingPort } from './project-file-saving-composition.ts';
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import type { AudacityClipInvertFadeRenderer } from '../../aup4-clip-invert-projection.ts';
 import type { FileSizeWarningConfirmation } from '../shared/file-size-warning.ts';
 
 import type {
@@ -285,6 +286,7 @@ export interface Aup4Environment extends Readonly<Record<string, unknown>> {
 
 export interface Aup4PortableOptions {
 	readonly editableFades?: boolean;
+	readonly renderClipInvertFadeEdges?: AudacityClipInvertFadeRenderer;
 	readonly recover?: boolean;
 	readonly maxBytes?: number;
 	readonly fileSizeWarningApproved?: boolean;

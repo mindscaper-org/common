@@ -373,6 +373,34 @@ test('AUP4 snapshot cancellation interrupts a pending async source producer', as
 	}
 });
 
+test('AUP4 snapshot cancellation discards the write while a clip fade render is pending', async () => {
+	const worker = new FakeWorker(), client = createAup4Client({ worker });
+	const controller = new AbortController();
+	const { promise: rendering, resolve: entered } = Promise.withResolvers();
+	const { promise: result, resolve: release } = Promise.withResolvers();
+	const writing = client.writeSnapshot('project-1', {}, [{ sourceId: 'source-1', channels: [Float32Array.of(1)] }], {
+		signal: controller.signal,
+		renderClipInvertFadeEdges: () => { entered(); return result; },
+	});
+	const finished = writing.catch(() => undefined);
+	try {
+		const begin = worker.messages.at(-1);
+		worker.emit({ id: begin.id, result: { snapshotId: 'clip-fades', clipInvertFades: [{ clipId: 'clip-1', sourceId: 'source-1' }] } });
+		await rendering;
+		controller.abort();
+		await nextTask();
+		const abort = worker.messages.at(-1);
+		assert.equal(abort.type, 'abort-snapshot');
+		assert.equal(worker.messages.some(message => message.type === 'append-snapshot-source'), false);
+		worker.emit({ id: abort.id, result: true });
+		await assert.rejects(writing, { code: 'ABORTED' });
+	} finally {
+		release(undefined);
+		client.dispose();
+		await finished;
+	}
+});
+
 test('AUP4 file picker requests the native extension and remains optional', async () => {
 	const original = globalThis.showSaveFilePicker;
 	try {

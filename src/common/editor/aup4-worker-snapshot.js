@@ -47,7 +47,8 @@ export function createAup4SnapshotWrites({ requireWritableProject }) {
 		}
 		context.checkCancelled();
 		const targetGeneration = entry.targetGeneration === 'aup3' ? 'aup3' : 'aup4';
-		const plan = createAup4ExportPlan(args.project, { targetGeneration, editableFades: targetGeneration === 'aup4' && args.editableFades === true });
+		const plan = createAup4ExportPlan(args.project, { targetGeneration, editableFades: targetGeneration === 'aup4' && args.editableFades === true,
+			renderClipInvertFades: args.renderClipInvertFades === true });
 		plan.compatibilityReport.targetGeneration = targetGeneration;
 		if (targetGeneration === 'aup3') plan.compatibilityReport.format = 'audacity-project';
 		const estimatedBytes = estimatePlannedSnapshotBytes(plan.sources);
@@ -80,8 +81,10 @@ export function createAup4SnapshotWrites({ requireWritableProject }) {
 		};
 		snapshotWrites.set(snapshotId, session);
 		activeSnapshotByProject.set(entry.projectId, snapshotId);
+		const clipInvertFades = plan.sources.flatMap(variant => variant.transform?.clipInvertFades ? [variant.transform.clipInvertFades] : []);
 		return {
 			snapshotId,
+			...(clipInvertFades.length && { clipInvertFades }),
 			sourceCount: session.expectedSourceIds.size,
 			normalizedSourceCount: plan.sources.length,
 			estimatedBytes,
