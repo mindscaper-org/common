@@ -19,6 +19,9 @@ interface Props {
 	readonly onClose: () => void;
 }
 
+type Candidate = ProjectRecoveryUiInspection['candidates'][number];
+const canRecover = (candidate: Candidate | undefined): boolean => candidate?.status === 'usable' || candidate?.status === 'repairable';
+
 /** Inspection is read-only; publication requires the exact candidate the user reviewed. */
 export default function ProjectRecoveryDialog({ actions, initialProjectId = '', copy, run, onClose }: Props) {
 	const [projects, setProjects] = useState<readonly ProjectRecoverySummary[]>([]);
@@ -57,14 +60,15 @@ export default function ProjectRecoveryDialog({ actions, initialProjectId = '', 
 		void actions.inspect(projectId).then((value) => {
 			if (!current) return;
 			setInspection(value);
-			setCandidateIndex(Math.max(0, value.candidates.findIndex((candidate) => candidate.status !== 'unrecoverable')));
+			setCandidateIndex(Math.max(0, value.candidates.findIndex(canRecover)));
 		}).catch((failure: unknown) => { if (current) reportFailure(failure, 'projectRecoveryInspectFailed'); })
 			.finally(() => { if (current) setLoading(false); });
 		return () => { current = false; };
 	}, [actions, projectId, reportFailure, setError]);
 	const candidate = inspection?.candidates[candidateIndex];
+	const recoverable = canRecover(candidate);
 	const recover = (): void => {
-		if (admission.current || loading || !inspection || !candidate || candidate.status === 'unrecoverable') return;
+		if (admission.current || loading || !inspection || !recoverable) return;
 		admission.current = true;
 		setRecovering(true);
 		setError('');
@@ -73,15 +77,19 @@ export default function ProjectRecoveryDialog({ actions, initialProjectId = '', 
 			.catch((failure: unknown) => { if (current.current) reportFailure(failure, 'projectRecoveryCreateFailed'); })
 			.finally(() => { admission.current = false; if (current.current) setRecovering(false); });
 	};
-	const candidateLabel = (value: NonNullable<typeof candidate>): string => [
+	const candidateStatus = {
+		usable: copy.projectRecoveryUsable, repairable: copy.projectRecoveryRepairable,
+		unavailable: copy.projectRecoveryUnavailable, unrecoverable: copy.projectRecoveryUnrecoverable,
+	};
+	const candidateLabel = (value: Candidate): string => [
 		value.kind === 'current' ? copy.projectRecoveryCurrent : copy.projectRecoveryRevision.replace('{revision}', String(value.revision ?? '?')),
-		value.status === 'usable' ? copy.projectRecoveryUsable : value.status === 'repairable' ? copy.projectRecoveryRepairable : copy.projectRecoveryUnrecoverable,
+		candidateStatus[value.status],
 	].join(' — ');
 	return <AudioEditorDialogShell title={copy.projectRecoveryTitle} onClose={onClose}
 		ariaDescribedBy="project-recovery-description" dataAttributes={{ 'data-project-recovery-dialog': 'true' }} width={640}
 		footer={<DialogFooter className="audio-editor-dialog-footer" rightContent={<>
 			<Button variant="secondary" disabled={recovering} onClick={onClose}>{copy.close}</Button>
-			<Button variant="primary" disabled={loading || recovering || !candidate || candidate.status === 'unrecoverable'} onClick={recover}>
+			<Button variant="primary" disabled={loading || recovering || !recoverable} onClick={recover}>
 				{recovering ? copy.projectRecoveryCreating : copy.projectRecoveryCreate}
 			</Button>
 		</>} />}
@@ -103,7 +111,8 @@ export default function ProjectRecoveryDialog({ actions, initialProjectId = '', 
 					<h3>{copy.projectRecoveryChanges}</h3>
 					<ul>{candidate.changes.map((change, index) => <li key={index}>{change.path}: {projectRecoveryChangeLabel(change, copy)}<details><summary>{copy.projectRecoveryDiagnostic}</summary>{change.reason}</details></li>)}</ul>
 				</> : candidate?.status === 'usable' ? <p>{copy.projectRecoveryNoChanges}</p> : null}
-				{candidate?.error && <><p role="alert">{candidate.status === 'unrecoverable' ? copy.projectRecoveryCandidateFailed : copy.projectRecoveryDamageDetected}</p><details><summary>{copy.projectRecoveryDiagnostic}</summary>{candidate.error}</details></>}
+				{candidate?.error && <><p role="alert">{candidate.status === 'unavailable' ? copy.projectRecoveryCandidateUnavailable
+					: candidate.status === 'unrecoverable' ? copy.projectRecoveryCandidateFailed : copy.projectRecoveryDamageDetected}</p><details><summary>{copy.projectRecoveryDiagnostic}</summary>{candidate.error}</details></>}
 			</> : !loading && <p>{copy.projectRecoveryNoVersions}</p>}
 		</> : !loading && <p>{copy.projectRecoveryEmpty}</p>}
 		{failureDiagnostic && <details><summary>{copy.projectRecoveryDiagnostic}</summary>{failureDiagnostic}</details>}

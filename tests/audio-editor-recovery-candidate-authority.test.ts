@@ -10,6 +10,7 @@ import { createSoundscaperProjectRecoveryCopy, inspectSoundscaperProjectRecovery
 import { readSoundscaperRecoveryAvailableMediaSources } from '../src/soundscaper/editor-project-recovery-media.ts';
 import { repairSoundscaperProject } from '../src/soundscaper/editor-project-recovery-repair.ts';
 import { SoundscaperDesktopProjectLibraryCommittedError } from '../src/soundscaper/desktop-project-library-renderer-catalog.ts';
+import { bindSoundscaperProjectRecovery } from '../src/soundscaper/editor-project-recovery-binding.ts';
 
 async function audioProject(context: TestContext) {
 	const store = createSoundscaperEphemeralProjectStore();
@@ -121,6 +122,46 @@ test('a source repository timeout interrupts inspection so the entire candidate 
 	await assert.rejects(inspectSoundscaperProjectRecovery(store, project.id), error => error === timeout);
 	store.getSourceMetadata = read;
 	assert.equal((await inspectSoundscaperProjectRecovery(store, project.id)).candidates[0]?.status, 'usable');
+});
+
+test('a timed-out current revision leaves independent retained PCM recoverable', async context => {
+	const { project, store } = await audioProject(context);
+	const current = createSoundscaperProject({ id: project.id, title: 'Current project',
+		sources: [{ id: 'current-recording', frameCount: 4, sampleRate: 48_000, channelCount: 1 }],
+		clips: [{ id: 'clip', sourceId: 'current-recording', durationFrames: 4 }], tracks: [{ id: 'track', type: 'audio', clipIds: ['clip'] }],
+	});
+	await store.writeAudioBuffer('current-recording', {
+		sampleRate: 48_000, numberOfChannels: 1, length: 4,
+		getChannelData: () => Float32Array.of(0.5, 0.375, 0.25, 0.125),
+	}, current.sources[0]!);
+	await store.saveProject({ ...current, revision: 1 });
+	const readSource = store.getSourceMetadata.bind(store);
+	let refusal = new DOMException('Source permission expired.', 'NotAllowedError');
+	store.getSourceMetadata = id => id === 'current-recording' ? Promise.reject(refusal) : readSource(id);
+	const opened: string[] = [];
+	const actions = bindSoundscaperProjectRecovery(store, recovered => { opened.push(recovered.id); });
+	await assert.rejects(actions.inspect(project.id), (error: unknown) => error === refusal);
+	refusal = new DOMException('Timed out reading the current recording source.', 'TimeoutError');
+
+	const inspection = await actions.inspect(project.id);
+	const currentIndex = inspection.candidates.findIndex(row => row.kind === 'current');
+	const earlierIndex = inspection.candidates.findIndex(row => row.kind === 'revision' && row.revision === 0);
+	assert.equal(inspection.candidates[currentIndex]?.status, 'unavailable');
+	assert.equal(inspection.candidates[currentIndex]?.error, refusal.message);
+	assert.deepEqual(inspection.candidates[currentIndex]?.changes, []);
+	await assert.rejects(actions.recover(inspection, currentIndex), /cannot be restored/u);
+	assert.equal(inspection.candidates[earlierIndex]?.status, 'usable');
+	const recovered = await actions.recover(inspection, earlierIndex);
+	assert.deepEqual(opened, [recovered.project.id]);
+	assert.notEqual(recovered.project.id, project.id);
+	assert.deepEqual(recovered.changes, []);
+	assert.equal(recovered.sourceRevision, 0);
+	assert.equal(recovered.project.clips[0]?.durationFrames, 4);
+	const source = recovered.project.sources[0]!;
+	const samples: number[] = [];
+	for await (const chunk of store.readSourceChunks(source.storageKey ?? source.id)) samples.push(...chunk.channels[0]!);
+	assert.deepEqual(samples, [0.125, 0.25, 0.375, 0.5]);
+	assert.equal((await store.loadProject(project.id))?.title, current.title);
 });
 
 test('video recovery resets a damaged display name while preserving the verified original and its clip', async () => {

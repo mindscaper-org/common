@@ -121,6 +121,46 @@ test.describe('damaged local project recovery', () => {
 		await recovery.getByRole('button', { name: 'Recover as a new project' }).click();
 		await expect(reopened).toHaveAttribute('data-clip-count', '2');
 	});
+
+	test('Project Recovery offers a retained version when current audio times out', async ({ page }) => {
+		const editor = await bootEditor(page, '/embed/en/');
+		const originalId = await editor.getAttribute('data-project-id');
+		await importFiles(editor, [toneA]);
+		await expect(editor).toHaveAttribute('data-clip-count', '1');
+		await expect(editor.locator('[data-save-state]')).toHaveAttribute('data-state', 'saved');
+		const retained = await readProject(page, originalId);
+		await importFiles(editor, [toneB]);
+		await expect(editor).toHaveAttribute('data-clip-count', '2');
+		await expect(editor.locator('[data-save-state]')).toHaveAttribute('data-state', 'saved');
+		const current = await readProject(page, originalId);
+		const newSource = current.sources.find(source => !retained.sources.some(previous => previous.id === source.id));
+		expect(newSource).toBeTruthy();
+		await page.evaluate(blockedSource => {
+			const original = IDBObjectStore.prototype.get;
+			IDBObjectStore.prototype.get = function (key) {
+				if (this.name === 'sources' && key === blockedSource) throw new DOMException('Timed out reading the current source.', 'TimeoutError');
+				return original.call(this, key);
+			};
+		}, newSource.storageKey || newSource.id);
+
+		await chooseNestedCommandAction(page, editor, 'File', ['Project management', 'Recover a project']);
+		const recovery = page.getByRole('dialog', { name: 'Project recovery', exact: true });
+		await recovery.getByLabel('Project to recover').selectOption(originalId);
+		const candidates = recovery.getByLabel('Saved version');
+		const create = recovery.getByRole('button', { name: 'Recover as a new project', exact: true });
+		await expect(candidates.locator('option:checked')).toContainText('Ready to recover');
+		const ready = await candidates.inputValue();
+		const unavailable = candidates.locator('option').filter({ hasText: /Current.*Temporarily unavailable/u });
+		await candidates.selectOption(await unavailable.getAttribute('value'));
+		await expect(create).toBeDisabled();
+		await expect(recovery.getByRole('alert')).toContainText('This saved version could not be checked right now.');
+		await candidates.selectOption(ready);
+		await create.click();
+		await expect(recovery).toBeHidden();
+		await expect(editor).not.toHaveAttribute('data-project-id', originalId);
+		await expect(editor).toHaveAttribute('data-clip-count', '1');
+		expect((await readProject(page, originalId)).clips).toHaveLength(2);
+	});
 });
 
 async function damagedArchive(bytes, damage) {

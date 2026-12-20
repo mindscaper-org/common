@@ -10,7 +10,7 @@ export interface ProjectRecoveryUiInspection {
 		readonly key: string;
 		readonly revision: number | null;
 		readonly kind: 'current' | 'revision';
-		readonly status: 'usable' | 'repairable' | 'unrecoverable';
+		readonly status: 'usable' | 'repairable' | 'unavailable' | 'unrecoverable';
 		readonly changes: readonly ProjectRecoveryChange[];
 		readonly error: string | null;
 	}[];
