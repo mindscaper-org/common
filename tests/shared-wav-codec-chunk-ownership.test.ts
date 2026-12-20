@@ -97,6 +97,7 @@ test('paid neutral and presentation co-owners cannot turn codec failure support 
 		['src/common/foundation/abort-race.ts', 'project-interchange-foundations'],
 		['src/common/project-file-extensions.ts', 'product-profiles'],
 		['src/common/editor/import-file-extensions.ts', 'project-interchange-foundations'],
+		['src/common/editor/timeline-interchange-file.ts', 'project-interchange-foundations'],
 		['src/common/imaging/image-import-admission.ts', 'editor-imaging'],
 	]);
 	const pending = [...SUPPORT_MODULES.keys()].map(leaf => resolve(EDITOR_DIRECTORY, leaf));

@@ -464,7 +464,7 @@ export const FRAMESCAPER_TIMELINE_IMAGE_CHUNK_TEST = new RegExp(
  * Transfer reads also share the dependency-free abort race with the editors.
  */
 export const PROJECT_INTERCHANGE_FOUNDATION_CHUNK_TEST = new RegExp(
-	`(?:${editorPath}(?:import-file-extensions|project-schema-identity|scape-project-reopen|controller[\\\\/](?:document[\\\\/]deferred-archive-runtime|shared[\\\\/]file-size-warning(?:-confirmation)?))|src[\\\\/]common[\\\\/](?:canonical-json-sha256|cross-product-handoff-intent|project-file-extensions|project-size-limits|foundation[\\\\/]abort-race))\\.ts$`,
+	`(?:${editorPath}(?:import-file-extensions|project-schema-identity|scape-project-reopen|timeline-interchange-file|controller[\\\\/](?:document[\\\\/]deferred-archive-runtime|shared[\\\\/]file-size-warning(?:-confirmation)?))|src[\\\\/]common[\\\\/](?:canonical-json-sha256|cross-product-handoff-intent|project-file-extensions|project-size-limits|foundation[\\\\/]abort-race))\\.ts$`,
 );
 
 /** Flat editor modules and `assistance/` domain modules shared by the shell and dialogs. */
