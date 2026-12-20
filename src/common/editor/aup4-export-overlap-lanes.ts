@@ -116,11 +116,13 @@ function ownFrame(clips: readonly OverlapClip[], index: number, key: string): nu
 /** Each non-prefix lane occupies exactly one numeric heap slot, active or free. */
 class AvailableOverlapLanes {
 	private readonly active: number[];
+	private readonly ends: readonly number[];
 	private readonly free: number[] = [];
 	private releaseStart = -Infinity;
 	private prefixQueries = 0;
 	dormant = false;
-	constructor(private readonly ends: readonly number[]) {
+	constructor(ends: readonly number[]) {
+		this.ends = ends;
 		this.active = Array.from({ length: ends.length - LINEAR_PREFIX }, (_, offset) => offset + LINEAR_PREFIX);
 		for (let index = (this.active.length >>> 1) - 1; index >= 0; index--) siftDown(this.active, index, this.ends);
 	}
