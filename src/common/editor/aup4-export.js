@@ -135,7 +135,6 @@ export function createAup4ExportPlan(project, { editableFades = false, renderCli
 		&& (key !== 'audioAutomation' || !trackGainAutomation));
 	reportAup4EffectCompatibility(project, compatibilityReport);
 	flattenAup4MusicalMaps(project, normalizedProject, compatibilityReport);
-	flattenAup4TimelineAnnotations(project, normalizedProject, compatibilityReport);
 	for (let trackIndex = 0; trackIndex < project.tracks.length; trackIndex += 1) {
 		const track = project.tracks[trackIndex];
 		if (!isAup4AudioTrack(track)) continue;
@@ -476,6 +475,7 @@ export function createAup4ExportPlan(project, { editableFades = false, renderCli
 		}
 	}
 
+	flattenAup4TimelineAnnotations(project, normalizedProject, compatibilityReport);
 	if (trackReplacements.size) {
 		normalizedProject.tracks = normalizedProject.tracks.flatMap((track) => (
 			trackReplacements.get(track.id) || [track]

@@ -31,6 +31,7 @@ export interface AudacityAnnotationTrackInput {
 	readonly selected?: unknown;
 	readonly labels?: readonly AudacityAnnotationLabelInput[];
 	readonly opaqueExtensions?: unknown;
+	readonly nativePlacement?: Readonly<{ afterTrackId: string | null }>;
 }
 
 export interface AudacityAnnotationImportContext {
@@ -54,11 +55,19 @@ export function readAup4AnnotationTracks(
 	opaqueNode: (node: unknown) => unknown,
 	context: Readonly<{
 		idFactory: (prefix: string) => string;
+		audioTrackIdsByNode: ReadonlyMap<unknown, string>;
 		retainEmptyTrack: (node: unknown, track: ReturnType<typeof createLabelTrack>, selected: boolean) => void;
 	}>,
 ): readonly AudacityAnnotationTrackInput[] {
 	if (typeof opaqueNode !== 'function') throw new TypeError('AUP4 annotation import requires an opaque-node adapter.');
-	return xmlChildren(root, 'labeltrack').map((labelNode, index) => {
+	const tracks: AudacityAnnotationTrackInput[] = [];
+	let afterTrackId: string | null = null;
+	for (const labelNode of xmlChildren(root)) {
+		if (!labelNode || typeof labelNode !== 'object' || !('name' in labelNode) || labelNode.name !== 'labeltrack') {
+			afterTrackId = context.audioTrackIdsByNode.get(labelNode) ?? afterTrackId;
+			continue;
+		}
+		const index = tracks.length;
 		const labels = xmlChildren(labelNode, 'label').map((node) => ({
 			title: String(xmlAttribute(node, 'title', '')),
 			startSeconds: finiteNumber(xmlAttribute(node, 't', 0), 'AUP4 label start'),
@@ -91,18 +100,22 @@ export function readAup4AnnotationTracks(
 			selected: Boolean(xmlAttribute(labelNode, 'isSelected', false)),
 			labels,
 			opaqueExtensions: { aup4LabelTrack: opaqueNode(labelNode) },
+			nativePlacement: { afterTrackId },
 		};
 		if (!labels.length) {
 			const height = Number(xmlAttribute(labelNode, 'height', 96));
-			context.retainEmptyTrack(labelNode, createLabelTrack({
+			const empty = createLabelTrack({
 				id: context.idFactory('track'), name: track.name,
 				height: Number.isFinite(height) && height > 0 ? Math.max(40, Math.round(height)) : 96,
 				collapsed: Boolean(xmlAttribute(labelNode, 'minimized', height === 40)),
 				labels: [], opaqueExtensions: track.opaqueExtensions,
-			}), track.selected);
+			});
+			context.retainEmptyTrack(labelNode, empty, track.selected);
+			afterTrackId = empty.id;
 		}
-		return track;
-	});
+		tracks.push(track);
+	}
+	return tracks;
 }
 
 /** Convert Audacity label-track peers into fresh, batch-associated V11 annotations. */
@@ -136,14 +149,8 @@ export function createAudacityAnnotationImport(
 			const originalStart = finiteNumber(label.startSeconds, 'Audacity label startSeconds');
 			const endSeconds = finiteNumber(label.endSeconds ?? originalStart, 'Audacity label endSeconds');
 			if (endSeconds < originalStart) throw new RangeError('Audacity label endSeconds cannot precede startSeconds.');
-			if (endSeconds < 0 || (originalStart < 0 && endSeconds === 0)) continue;
-			const startSeconds = Math.max(0, originalStart);
-			const startFrame = secondsToSampleFrame(startSeconds, sampleRate, 'point');
-			const resolvedEndFrame = secondsToSampleFrame(endSeconds, sampleRate, 'point');
-			const positiveRegion = endSeconds > startSeconds;
-			const endFrame = positiveRegion && resolvedEndFrame <= startFrame
-				? safeAdd(startFrame, 1, 'minimum Audacity annotation region end')
-				: resolvedEndFrame;
+			const geometry = audacityAnnotationGeometry(originalStart, endSeconds, sampleRate);
+			if (!geometry) continue;
 			const id = canonicalId(context.idFactory('annotation'), 'imported annotation ID');
 			const originalTitle = String(label.title ?? '');
 			const common = {
@@ -156,6 +163,10 @@ export function createAudacityAnnotationImport(
 					...(label.retainCrossingTiming && originalStart < 0 ? {
 						audacityOriginCrossing: { id, sequenceId, sampleRate, startSeconds: originalStart, endSeconds },
 					} : {}),
+					...(track.nativePlacement ? {
+						audacityLabelTrackBinding: { id, sequenceId, batchId, sampleRate, count: labels.length,
+							afterTrackId: track.nativePlacement.afterTrackId },
+					} : {}),
 					audacityLabel: {
 						trackName,
 						trackIndex,
@@ -166,9 +177,9 @@ export function createAudacityAnnotationImport(
 					},
 				}, label.groupId ?? null),
 			};
-			candidates.push(positiveRegion
-				? { ...common, kind: 'region', anchor: 'sample', startFrame, endFrame }
-				: { ...common, kind: 'marker', anchor: 'sample', positionFrame: startFrame });
+			candidates.push(geometry.region
+				? { ...common, kind: 'region', anchor: 'sample', startFrame: geometry.startFrame, endFrame: geometry.endFrame }
+				: { ...common, kind: 'marker', anchor: 'sample', positionFrame: geometry.startFrame });
 			if (Boolean(track.selected) || Boolean(label.selected)) selectedAnnotationIds.push(id);
 		}
 	}
@@ -182,6 +193,18 @@ export function createAudacityAnnotationImport(
 		selectedAnnotationIds: Object.freeze(selectedAnnotationIds),
 		sourceTrackCount,
 	});
+}
+
+export function audacityAnnotationGeometry(startSeconds: number, endSeconds: number, sampleRate: number) {
+	if (endSeconds < 0 || (startSeconds < 0 && endSeconds === 0)) return null;
+	const clampedStart = Math.max(0, startSeconds);
+	const startFrame = secondsToSampleFrame(clampedStart, sampleRate, 'point');
+	const resolvedEnd = secondsToSampleFrame(endSeconds, sampleRate, 'point');
+	const region = endSeconds > clampedStart;
+	const endFrame = region && resolvedEnd <= startFrame
+		? safeAdd(startFrame, 1, 'minimum Audacity annotation region end')
+		: resolvedEnd;
+	return { startFrame, endFrame, region };
 }
 
 /** Use the native label text while its editable annotation name still matches the import. */

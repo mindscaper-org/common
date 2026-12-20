@@ -354,7 +354,7 @@ export async function decodeAudacityProjectTree(root, loadBlock, options = {}) {
 	}
 
 	const annotationTracks = readAup4AnnotationTracks(root, compatibilityReport, opaqueNode, {
-		idFactory,
+		idFactory, audioTrackIdsByNode: trackIdByRootNode,
 		retainEmptyTrack(node, track, selected) {
 			tracks.push(track);
 			trackIdByRootNode.set(node, track.id);

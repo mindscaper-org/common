@@ -2,6 +2,7 @@
 
 import { addAup4CompatibilityItem } from './aup4-profile.js';
 import { audacityAnnotationExportOriginCrossing, audacityAnnotationExportTitle } from './audacity-annotation-interchange.ts';
+import { retainedNativeAudacityLabelTracks } from './aup4-native-label-tracks.ts';
 import { projectForRuntimeConsumers } from './project-current-runtime.ts';
 import { isTimelineAnnotationProjectSchema } from './project-schema-version.ts';
 import { timelineMarkerGroupId } from './timeline-marker-groups.ts';
@@ -13,7 +14,7 @@ import {
 
 type DataRecord = Record<string, unknown>;
 
-/** Flatten current timeline annotations into one additional Audacity label track. */
+/** Restore verified Audacity tracks and put remaining annotations on a separate label track. */
 export function flattenAup4TimelineAnnotations(
 	projectValue: RuntimeClipProject,
 	normalizedProject: DataRecord,
@@ -41,48 +42,64 @@ export function flattenAup4TimelineAnnotations(
 		return;
 	}
 	const selectedIds = new Set(stringArray(recordOrNull(project.selection)?.annotationIds));
-	const labels = retained.map((annotation) => ({
+	const label = (annotation: RuntimeTimelineAnnotationProjection, nativeTiming = audacityAnnotationExportOriginCrossing(annotation, project.sampleRate)) => ({
 		id: `aup4-annotation-${annotation.id}`,
 		title: audacityAnnotationExportTitle(annotation),
 		startFrame: annotation.timelineStartFrame,
 		endFrame: annotation.timelineEndFrame,
-		nativeOriginCrossing: audacityAnnotationExportOriginCrossing(annotation, project.sampleRate),
+		nativeTiming,
 		color: 'auto',
 		selected: selectedIds.has(annotation.id),
 		groupId: timelineMarkerGroupId(annotation),
 		opaqueExtensions: {},
-	}));
+	});
 	const tracks = recordArray(normalizedProject.tracks, 'normalizedProject.tracks');
-	tracks.push({
-		schemaVersion: 2,
-		type: 'label',
-		id: uniqueTrackId(tracks, 'soundscaper-timeline-annotations'),
-		name: 'Timeline annotations',
-		labels,
-		color: 'auto',
-		collapsed: false,
-		height: 96,
-		opaqueExtensions: {},
-	});
-	normalizedProject.tracks = tracks;
-	addItem(compatibilityReport, {
-		code: 'TIMELINE_ANNOTATIONS_FLATTENED_TO_AUDACITY_LABEL_TRACK',
-		severity: 'info',
-		disposition: 'converted',
-		message: 'Timeline annotations were flattened in projected order to a distinct Audacity label track.',
-		scope: { kind: 'project' },
-		data: { count: retained.length, trackName: 'Timeline annotations' },
-	});
-	reportLosses(retained, compatibilityReport);
+	const trackIds = new Set(tracks.map(({ id }) => String(id)));
+	const restored = retainedNativeAudacityLabelTracks(retained, project.sampleRate, trackIds);
+	const placements = new Map<string | null, DataRecord[]>();
+	const restoredIds = new Set<string>();
+	const selectedTrackIds = new Set(stringArray(recordOrNull(normalizedProject.selection)?.trackIds));
+	for (const track of restored) {
+		const id = uniqueTrackId(trackIds, `audacity-label-track-${track.index}`);
+		const labels = track.members.map(({ annotation, timing }) => label(annotation, timing));
+		const sameAnchor = placements.get(track.afterTrackId) ?? [];
+		sameAnchor.push(labelTrack(id, track.name, labels, track.height, track.collapsed));
+		placements.set(track.afterTrackId, sameAnchor);
+		for (const { annotation } of track.members) restoredIds.add(annotation.id);
+		if (track.selected && labels.every(candidate => candidate.selected)) selectedTrackIds.add(id);
+	}
+	const normalizedTracks = [...(placements.get(null) ?? []), ...tracks.flatMap(track => [track, ...(placements.get(String(track.id)) ?? [])])];
+	const flattened = retained.filter(annotation => !restoredIds.has(annotation.id));
+	if (flattened.length) {
+		const name = 'Timeline annotations';
+		normalizedTracks.push(labelTrack(uniqueTrackId(trackIds, 'soundscaper-timeline-annotations'), name, flattened.map(annotation => label(annotation))));
+		addItem(compatibilityReport, {
+			code: 'TIMELINE_ANNOTATIONS_FLATTENED_TO_AUDACITY_LABEL_TRACK',
+			severity: 'info',
+			disposition: 'converted',
+			message: 'Timeline annotations were flattened in projected order to a distinct Audacity label track.',
+			scope: { kind: 'project' },
+			data: { count: flattened.length, trackName: name },
+		});
+	}
+	normalizedProject.tracks = normalizedTracks;
+	const normalizedSelection = recordOrNull(normalizedProject.selection);
+	if (normalizedSelection) normalizedSelection.trackIds = [...selectedTrackIds];
+	reportLosses(retained, flattened, compatibilityReport);
 	clearNormalizedAnnotations(normalizedProject);
+}
+
+function labelTrack(id: string, name: string, labels: readonly DataRecord[], height = 96, collapsed = false) {
+	return { schemaVersion: 2, type: 'label', id, name, labels, color: 'auto', collapsed, height, opaqueExtensions: {} };
 }
 
 function reportLosses(
 	annotations: readonly RuntimeTimelineAnnotationProjection[],
+	flattened: readonly RuntimeTimelineAnnotationProjection[],
 	report: DataRecord,
 ): void {
 	const musicalAnchorCount = annotations.filter(({ anchor }) => anchor === 'musical').length;
-	const batchIdentityCount = annotations.filter(({ batchId }) => batchId !== null).length;
+	const batchIdentityCount = flattened.filter(({ batchId }) => batchId !== null).length;
 	const colorCount = annotations.filter(({ color }) => color !== 'auto').length;
 	const opaqueCount = annotations.filter(({ opaqueExtensions }) => Object.keys(opaqueExtensions).length > 0).length;
 	if (musicalAnchorCount) addItem(report, {
@@ -133,11 +150,11 @@ function clearNormalizedAnnotations(project: DataRecord): void {
 	if (selection) selection.annotationIds = [];
 }
 
-function uniqueTrackId(tracks: readonly DataRecord[], base: string): string {
-	const used = new Set(tracks.map(({ id }) => String(id)));
+function uniqueTrackId(used: Set<string>, base: string): string {
 	let id = base;
 	let suffix = 1;
 	while (used.has(id)) id = `${base}-${String(++suffix)}`;
+	used.add(id);
 	return id;
 }
 

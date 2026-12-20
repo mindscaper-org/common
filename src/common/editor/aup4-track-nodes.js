@@ -269,7 +269,7 @@ export function createLabelTrackNode(track, sampleRate, selectedTrackIds, groupN
 	for (const label of track.labels || []) {
 		const opaqueLabel = label.opaqueExtensions?.aup4Label?.node;
 		const groupId = groupNumbers.get(label.groupId);
-		const nativeTiming = label.nativeOriginCrossing;
+		const nativeTiming = label.nativeTiming;
 		generatedLabels.push({
 			key: 'label',
 			entry: { kind: 'node', node: createAudacityXmlNode('label', mergeAttributes([
