@@ -46,10 +46,15 @@ interface NativeContextResource {
 }
 
 let activeFactory: object | null = null;
+const channelOwners = new WeakMap<ArrayBufferLike, nativeAudio.AudioBuffer>();
 
 /** Real native contexts host the shipping graph and worklets; no PCM, loader or readiness substitutes. */
 export function createNodeWebAudioEngineFactory(context: TestContext): NodeWebAudioEngineFactory {
 	if (activeFactory) throw new Error('Reuse one Node Web Audio factory for concurrent controllers in a test.');
+	const bufferPrototype = nativeAudio.AudioBuffer.prototype;
+	const getChannelData = bufferPrototype.getChannelData;
+	const channelDescriptor = Object.getOwnPropertyDescriptor(bufferPrototype, 'getChannelData');
+	if (!channelDescriptor) throw new Error('The native audio channel accessor is unavailable.');
 	const owner = {};
 	const engines: WebAudioEditorEngine[] = [];
 	const nativeContexts: NativeContextResource[] = [];
@@ -97,6 +102,7 @@ export function createNodeWebAudioEngineFactory(context: TestContext): NodeWebAu
 	};
 	const previous = new Map<string, PropertyDescriptor | undefined>();
 	const restoreGlobals = (): void => {
+		Object.defineProperty(bufferPrototype, 'getChannelData', channelDescriptor);
 		for (const [name, descriptor] of [...previous].reverse()) {
 			if (descriptor) Object.defineProperty(globalThis, name, descriptor);
 			else Reflect.deleteProperty(globalThis, name);
@@ -104,6 +110,14 @@ export function createNodeWebAudioEngineFactory(context: TestContext): NodeWebAu
 		if (activeFactory === owner) activeFactory = null;
 	};
 	try {
+		Object.defineProperty(bufferPrototype, 'getChannelData', { ...channelDescriptor,
+			value: function (this: nativeAudio.AudioBuffer, ...args: Parameters<typeof getChannelData>) {
+				const samples = getChannelData.apply(this, args);
+				// Keep the native buffer alive while any view of its channel storage is in use.
+				channelOwners.set(samples.buffer, this);
+				return samples;
+			},
+		});
 		for (const [name, value] of Object.entries(globals)) {
 			const descriptor = Object.getOwnPropertyDescriptor(globalThis, name);
 			Object.defineProperty(globalThis, name, { configurable: true, writable: true,
