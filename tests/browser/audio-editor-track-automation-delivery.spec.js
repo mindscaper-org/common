@@ -104,9 +104,10 @@ test.describe('Soundscaper track automation delivery', () => {
 			buffer: Buffer.from(await blob.arrayBuffer()) });
 		await expect(editor).toHaveAttribute('data-project-id', project.id, { timeout: 30_000 });
 		await waitForProjectActivation(editor);
+		const timecode = editor.getByRole('group', { name: 'Playhead', exact: true }).locator('.timecode__display');
+		await expect(timecode).toHaveText('00h00m00.00s');
 		await editor.getByRole('button', { name: 'Play', exact: true }).click();
-		const playhead = editor.getByRole('slider', { name: 'Playhead', exact: true });
-		await expect.poll(async () => Number(await playhead.getAttribute('aria-valuenow'))).toBeGreaterThan(4_800);
+		await expect(timecode).toHaveText(/^00h00m(?:00\.[1-9]\d|(?:0[1-9]|10)\.\d{2})s$/u);
 		await editor.getByRole('button', { name: 'Stop', exact: true }).click();
 		const samples = await exportSamples(page, editor);
 		const centre = TONE_AMPLITUDE * Math.SQRT1_2;

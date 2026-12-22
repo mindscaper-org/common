@@ -3,6 +3,7 @@
 import { expect, test, createWavFixture } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseCommandAction, chooseNestedCommandAction,
 	importFiles } from './audio-editor-test-helpers.js';
+import { persistedProject } from './helpers/complex-editing-workflows.js';
 import { SOUNDSCAPER_DATABASE_NAME, SOUNDSCAPER_OPFS_DIRECTORY_NAME } from './helpers/editor-databases.js';
 import { installDesktopSpeedWarmupManifest } from './helpers/desktop-speed-warmup-fixture.js';
 import { preparePackagedRuntimeSavingPreferences } from './helpers/packaged-runtime-page.js';
@@ -58,6 +59,7 @@ test('Desktop Stop and Quit cancels an active selection effect and keeps the rec
 	const dialog = page.getByRole('dialog', { name: 'Apply effect', exact: true });
 	await expect(editor.locator('[data-save-state]')).toHaveAttribute('data-state', 'saved');
 	const projectId = await editor.getAttribute('data-project-id');
+	await expect.poll(async () => (await persistedProject(page, projectId))?.selection?.endFrame).toBe(192_000);
 	const original = await cancellationSnapshot(page, projectId);
 
 	await dialog.getByRole('button', { name: 'Apply to selection', exact: true }).click();
