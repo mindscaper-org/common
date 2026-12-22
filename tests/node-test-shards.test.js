@@ -21,7 +21,7 @@ import {
 	parseNodeTestSelection,
 	selectNodeTestFiles,
 } from '../scripts/lib/node-test-shards.mjs';
-import { extractJob, readWorkflow } from './helpers/workflow-jobs.js';
+import { extractJob, readCommonWorkflow, readRepositoryWorkflow } from './helpers/workflow-jobs.js';
 
 const ROOT = new URL('../', import.meta.url).pathname.replace(/\/$/u, '');
 const SHARDED_WORKFLOWS = ['quality-suites.yml', 'desktop-preview.yml'];
@@ -249,9 +249,31 @@ test('the Electron CPU profiling test runs alone before the parallel Node batch'
 	assert.deepEqual(partitionNodeTestExecutionBatches([ordinary, probe]), [[probe], [ordinary]]);
 });
 
+test('the live Warp handoff runs alone before the parallel Soundscaper Node batch', () => {
+	const name = 'audio-editor-warp-naive-speed.test.ts';
+	const selected = selectedRootTests('soundscaper');
+	const file = selected.find((candidate) => basename(candidate) === name);
+	assert.ok(file, `${name} must remain in the Soundscaper shard`);
+	const batches = partitionNodeTestExecutionBatches(selected);
+	const index = batches.findIndex((batch) => batch.includes(file));
+	assert.equal(batches[index]?.length, 1, `${name} must run alone`);
+	assert.ok(index < batches.length - 1, `${name} must precede the parallel batch`);
+	assert.deepEqual(batches.flat().sort(), [...selected].sort());
+});
+
+function assertNativeNodeShard(workflowName, job, shardKind) {
+	assert.ok(job.includes(`--${shardKind}=\${{ matrix.shard }} --require-linux-native`),
+		`${workflowName} must turn native prerequisite skips into failures`);
+	const boostProvision = 'node scripts/ci-provision-framescaper-boost.mjs';
+	assert.match(job, /if: steps\.test-prerequisites\.outputs\.boost == 'true'\s+run: node scripts\/ci-provision-framescaper-boost\.mjs/u,
+		`${workflowName} must provision the pinned Boost closure for the selected native consumers`);
+	assert.ok(job.indexOf(boostProvision) < job.indexOf('npm run test'),
+		`${workflowName} must provision Boost before requiring native tests`);
+}
+
 for (const workflowName of SHARDED_WORKFLOWS) {
 	test(`${workflowName} runs one job per shard and no more`, async () => {
-		const job = extractJob(fullQualityMatrices(await readWorkflow(workflowName)), 'tests');
+		const job = extractJob(fullQualityMatrices(await readCommonWorkflow(workflowName)), 'tests');
 		let shardKind = 'module-shard';
 		if (workflowName === 'quality-suites.yml') {
 			const matrix = /shard: \[([^\]]+)\]/u.exec(job)?.[1];
@@ -266,18 +288,7 @@ for (const workflowName of SHARDED_WORKFLOWS) {
 			assert.deepEqual(shards('push'), [...NODE_TEST_SHARD_IDS]);
 			shardKind = '$TEST_SHARD_KIND';
 		}
-		assert.ok(job.includes(`--${shardKind}=\${{ matrix.shard }} --require-linux-native`),
-			`${workflowName} must turn native prerequisite skips into failures`);
-		const boostProvision = 'node scripts/ci-provision-framescaper-boost.mjs';
-		assert.match(
-			job,
-			/if: steps\.test-prerequisites\.outputs\.boost == 'true'\s+run: node scripts\/ci-provision-framescaper-boost\.mjs/u,
-			`${workflowName} must provision the pinned Boost closure for the selected native consumers`,
-		);
-		assert.ok(
-			job.indexOf(boostProvision) < job.indexOf('npm run test'),
-			`${workflowName} must provision Boost before requiring native tests`,
-		);
+		assertNativeNodeShard(workflowName, job, shardKind);
 	});
 }
 
@@ -286,7 +297,7 @@ test('the Electron protocol test shard restores its native binary before running
 	const shard = NODE_TEST_SHARD_IDS.find((id) => selectedRootTests(id)
 		.some((file) => basename(file) === testFile));
 	assert.ok(shard, `${testFile} must belong to a Node test shard`);
-	const job = extractJob(await readWorkflow('quality-suites.yml'), 'tests');
+	const job = extractJob(await readCommonWorkflow('quality-suites.yml'), 'tests');
 	const restore = /- name: Restore Electron binary for the desktop protocol test\n([\s\S]*?)(?=\n\s+- name:|$)/u.exec(job)?.[0];
 	assert.ok(restore, 'the Quality test job must restore the Electron binary');
 	assert.match(restore, /if: steps\.test-prerequisites\.outputs\.electron == 'true'/u);
@@ -294,8 +305,19 @@ test('the Electron protocol test shard restores its native binary before running
 	assert.ok(job.indexOf(restore) < job.indexOf('npm run test:shard'));
 });
 
-test('the tagged stable workflow also runs every execution shard once', async () => {
-	const job = extractJob(await readWorkflow('soundscaper-stable-1.yml'), 'tests');
-	const shards = [...job.matchAll(/^\s+- shard: ([\w-]+)$/gmu)].map((match) => match[1]);
-	assert.deepEqual(shards.sort(), [...NODE_TEST_SHARD_IDS].sort());
+test('Soundscaper Desktop Preview runs its own native Node shard', async () => {
+	const tests = extractJob(await readRepositoryWorkflow('Soundscaper', 'desktop-preview.yml'), 'tests');
+	assert.match(tests, /^\s*shard: \[soundscaper\]$/mu);
+	assert.match(tests, /^\s*TEST_SHARD_KIND: shard$/mu);
+	assertNativeNodeShard('Soundscaper Desktop Preview', tests, '$TEST_SHARD_KIND');
+});
+
+test('the tagged stable workflow runs Soundscaper Quality on the tag', async () => {
+	const stable = await readRepositoryWorkflow('Soundscaper', 'soundscaper-stable-1.yml');
+	assert.match(extractJob(stable, 'quality'), /^\s*uses: \.\/\.github\/workflows\/quality\.yml$/mu);
+	const quality = await readRepositoryWorkflow('Soundscaper', 'quality.yml');
+	const qualify = extractJob(quality, 'qualify');
+	assert.match(qualify, /^\s*uses: mindscaper-org\/common\/\.github\/workflows\/quality-suites\.yml@[a-f0-9]{40}$/mu);
+	assert.match(qualify, /^\s*scope: soundscaper$/mu);
+	assert.match(qualify, /^\s*repository_scope: true$/mu);
 });

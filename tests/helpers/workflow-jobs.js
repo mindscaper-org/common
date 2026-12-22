@@ -34,17 +34,21 @@ export async function readWorkflow(workflowName) {
 	}
 }
 
-/** Read the shared definition when the product's workflow has the same name. */
-export async function readCommonWorkflow(workflowName) {
+/** Read the active definition from the repository that owns the workflow. */
+export async function readRepositoryWorkflow(repository, workflowName) {
 	const manifest = new URL('.scape-workspace.json', ROOT);
 	if (existsSync(manifest)) {
 		const { owner, sources } = JSON.parse(await readFile(manifest, 'utf8'));
-		if (owner !== 'common') {
-			return execFileSync('git', ['--no-replace-objects', 'show', `${sources.common}:.github/workflows/${workflowName}`],
+		if (owner !== repository) {
+			return execFileSync('git', ['--no-replace-objects', 'show', `${sources[repository]}:.github/workflows/${workflowName}`],
 				{ cwd: ROOT, encoding: 'utf8' });
 		}
 	}
 	return readWorkflow(workflowName);
+}
+
+export function readCommonWorkflow(workflowName) {
+	return readRepositoryWorkflow('common', workflowName);
 }
 
 export function extractJob(workflow, jobName) {

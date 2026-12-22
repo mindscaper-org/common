@@ -41,6 +41,8 @@ const ISOLATED_NODE_TEST_NAMES = [
 	'desktop-cpu-profiling-panel.test.ts',
 	// The genuine above-64MiB HDR proof keeps its deadline without CPU contention.
 	'lightscaper-hdr-frame-handoff-current.test.ts',
+	// The native Warp handoff has to complete while the live context clock is running.
+	'audio-editor-warp-naive-speed.test.ts',
 ];
 
 export function listNodeTestFiles(repositoryRoot) {
