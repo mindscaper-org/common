@@ -6,9 +6,14 @@ import {
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { NIGHTLY_TEST_PAYLOAD_INPUTS } from '../../scripts/lib/desktop-nightly-tests-staging.mjs';
 import { NIGHTLY_MOTION_FIXTURE_INPUTS } from '../../scripts/lib/desktop-nightly-tests-motion-fixture-inputs.mjs';
 import { NIGHTLY_BROWSER_MEDIA_INPUTS } from '../../scripts/lib/desktop-nightly-tests-browser-media-inputs.mjs';
 import nativeFixtureSources from '../../scripts/lib/desktop-nightly-tests-native-fixture-inputs.cjs';
+
+const retainedBrowserFixtureInputs = NIGHTLY_TEST_PAYLOAD_INPUTS.filter(({ label }) => (
+	label === 'native file-capability browser fixture support' || label === 'ordinary browser workflow fixture support'
+));
 
 const BURN_IN_FONT_FILES = [
 	'inter-cyrillic-ext-600-normal.woff',
@@ -43,8 +48,10 @@ export async function createFixture(context) {
 			source, await readFile(new URL(`../../${source}`, import.meta.url), 'utf8'),
 		])),
 		...await Promise.all(NIGHTLY_MOTION_FIXTURE_INPUTS.map(async ({ source }) => [source, await readFile(new URL(`../../${source}`, import.meta.url))])),
+		...await Promise.all(retainedBrowserFixtureInputs.map(async ({ source }) => [
+			source, await readFile(new URL(`../../${source}`, import.meta.url)),
+		])),
 		['LICENSE', 'AGPL fixture\n'],
-		['tests/helpers/ses-fixture.ts', await readFile(new URL('./ses-fixture.ts', import.meta.url), 'utf8')],
 		['THIRD_PARTY_LICENSES.md', '# Fixture notices\n'],
 		['functions/download/index.ts', await readFile(new URL('../../functions/download/index.ts', import.meta.url), 'utf8')],
 		['vendor/interchange-conformance/.provisioned.json', '{"packages":[]}\n'],
@@ -93,10 +100,7 @@ export async function createFixture(context) {
 			`desktop/bundled-${format}-stream.ts`, 'export const fixtureSupport = true;\n',
 		]),
 		...await Promise.all([
-			'audiocom-authorization.ts', 'audiocom-links.ts', 'constants.js', 'desktop-video-h264-encoder.ts', 'file-associations.js', 'file-capabilities.js', 'freesound-integration.js',
-			'main-file-capability-ipc.mjs', 'product.json', 'protocol.js', 'read-capability-admission.js',
-			'read-capability-range-stream.js', 'read-capability-request-lease.js', 'read-capability-support.js',
-			'read-selection-service.js', 'save-publication-mode.js', 'save-space.js', 'save-targets.js', 'validation.js', 'original-file-identity.ts', 'original-file-overwrite.ts', 'read-capability-helper-grant.ts',
+			'audiocom-authorization.ts', 'audiocom-links.ts', 'desktop-video-h264-encoder.ts', 'original-file-identity.ts', 'original-file-overwrite.ts', 'read-capability-helper-grant.ts',
 		].map(async (file) => [`desktop/${file}`, await readFile(new URL(`../../desktop/${file}`, import.meta.url), 'utf8')])),
 		['desktop/desktop-audio-codec-capability-contract.ts', 'export const capability = true;\n'],
 		['desktop/desktop-audio-codec-encode-rates.ts', 'export const encodeRates = true;\n'],
@@ -210,15 +214,12 @@ export async function createFixture(context) {
 		['tests/helpers/rex-import-fixture.ts', await readFile(new URL('./rex-import-fixture.ts', import.meta.url), 'utf8')],
 		['tests/helpers/png-fixture.mjs', await readFile(new URL('./png-fixture.mjs', import.meta.url), 'utf8')],
 		['tests/helpers/translation-catalogs.ts', await readFile(new URL('./translation-catalogs.ts', import.meta.url), 'utf8')],
-		['tests/helpers/ses-fixture.ts', await readFile(new URL('./ses-fixture.ts', import.meta.url), 'utf8')],
 		...await Promise.all(['video-storage-native-publication-fixture.ts', 'video-storage-opfs-model-fixture.ts'].map(async (file) => [
 			`tests/helpers/${file}`, await readFile(new URL(`./${file}`, import.meta.url), 'utf8'),
 		])),
 		['tests/helpers/lightscaper-current-catalog-companions-fixture.ts', await readFile(new URL('./lightscaper-current-catalog-companions-fixture.ts', import.meta.url), 'utf8')],
 		['tests/helpers/lightscaper-current-library-loop-fixture.ts', await readFile(new URL('./lightscaper-current-library-loop-fixture.ts', import.meta.url), 'utf8')],
-		['tests/helpers/read-wave-pcm.ts', await readFile(new URL('./read-wave-pcm.ts', import.meta.url), 'utf8')],
-		['tests/helpers/read-riff-chunks.ts', await readFile(new URL('./read-riff-chunks.ts', import.meta.url), 'utf8')],
-		...await Promise.all(['audacity-large-shortcut-fixture.ts', 'desktop-preload-source.mjs', 'freesound-long-m4a-fixture.ts', 'framescaper-ordinary-animation-fixture.ts', 'framescaper-ordinary-high-precision-image-fixture.ts', 'ordinary-image-resource-fixture.ts', 'interchange-reference.ts', 'interchange-top-clip.ts', 'ordinary-cover-mp3-fixture.ts', 'more200-delivery-selection-fixture.ts', 'more200-legacy-aup-file.ts', 'p3-trim-preview-video.ts', 'native-original-import-fixture.ts', 'next-mastering-region-project.ts', 'next-mix-detector-project.ts', 'next-overlap-ripple-project.ts', 'next-route-ripple-project.ts', 'next-time-preserving-effect-project.ts', 'next-vca-print-project.ts', 'next-zero-crossing-route-project.ts', 'zero-crossing-detector-project.ts', 'ordinary-ogg-opus-fixture.ts', 'ogg-multiplexed-tail-fixture.ts', 'ordinary-tail-m4a-fixture.ts', 'localized-m4a-metadata-fixture.ts', 'surround-vorbis-fixture.ts', 'vorbis-timestamp-fixture.ts', 'vorbis-missing-granule-fixture.ts', 'dolby-native-audio-fixture.ts', 'dts-native-audio-fixture.ts', 'quicktime-pcm-audio-fixture.ts', 'repeated-vorbis-comments-fixture.ts', 'riff-info-length-fixtures.ts', 'os-audio-codec-fixtures.ts', 'round7-speech-preview-bridge.ts', 'round7-warp-drums.ts', 'scape-archive-rewrite.js', 'stored-zip.js', 'single-frame-poster-apng.ts', 'wavpack-import-fixture.ts', 'implicit-sbr-aac-fixture.ts', 'native-wave64-fixture.ts', 'native-nist-fixture.ts', 'native-ircam-fixture.ts', 'native-paf-fixture.ts', 'native-iff16sv-fixture.ts', 'native-voc-fixture.ts', 'native-ape-fixture.ts', 'foreign-scaf-aac-fixture.ts', 'native-quicktime-av-fixture.ts', 'native-video-audio-tail-fixture.ts', 'assert-pcm-samples.ts', 'native-opus-mp4-fixture.ts', 'gapped-opus-mp4-fixture.ts', 'unequal-av-preview-fixture.ts', 'oversized-video-audio-fixture.ts', 'native-ape-metadata-fixture.ts', 'native-amrwb-fixture.ts', 'native-ms-adpcm-fixture.ts', 'native-speex-fixture.ts', 'native-tta-fixture.ts', 'native-sbc-fixture.ts', 'native-mpeg-layer-one-fixture.ts', 'native-sds-fixture.ts', 'opaque-iso-aac-fixture.ts', 'native-g711-odd-wav-fixture.ts', 'low-clock-pcm-fixture.ts', 'next200-aiff-metadata-fixture.ts', 'midi-initial-meter-fixture.ts', 'midi-service-fixture.ts', 'spectrogram-scale-fixture.ts', 'take-fit-project.ts', 'wavpack-speaker-role-fixture.ts', 'dawproject-nested-fade-fixture.ts', 'dawproject-inactive-track-fixture.ts'].map(async (file) => [`tests/helpers/${file}`, await readFile(new URL(`./${file}`, import.meta.url), 'utf8')])),
+		...await Promise.all(['framescaper-ordinary-animation-fixture.ts', 'framescaper-ordinary-high-precision-image-fixture.ts', 'interchange-reference.ts', 'interchange-top-clip.ts'].map(async (file) => [`tests/helpers/${file}`, await readFile(new URL(`./${file}`, import.meta.url), 'utf8')])),
 		['tests/helpers/framescaper-native-sidecar-fixture.ts', await readFile(new URL('./framescaper-native-sidecar-fixture.ts', import.meta.url), 'utf8')],
 		['tests/helpers/libsndfile-rifx-fixture.ts', await readFile(new URL('./libsndfile-rifx-fixture.ts', import.meta.url), 'utf8')],
 		['tests/helpers/lightscaper-metadata-query-byte-fixture.ts', await readFile(new URL('./lightscaper-metadata-query-byte-fixture.ts', import.meta.url), 'utf8')],
