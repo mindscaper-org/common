@@ -123,11 +123,8 @@ test('the export and delivery split keeps its implementation behind the export o
 });
 
 test('the scape split keeps its lazy-only modules behind the archive owner', () => {
-	// The same gap the aup4 split left: `scape-project.js` is the only importer of
-	// either module, and it is placed by dynamic reachability.
 	for (const path of [
 		'src/common/editor/scape-import-capacity.ts',
-		'src/common/editor/scape-offline-audio-asset.ts',
 		'src/common/editor/sesx-channel-map.ts',
 		'src/common/editor/sesx-overlap-conversion.ts',
 		'src/common/editor/scape-project-admission.ts',

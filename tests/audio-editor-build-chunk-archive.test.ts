@@ -4,6 +4,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { chunkGroupForModulePath, EDITOR_OPTIONAL_ARCHIVE_CHUNK_TEST } from '../scripts/lib/build-chunk-groups.mjs';
 
+test('shared offline audio asset records belong to the Scape archive byte owner', () => {
+	assert.equal(chunkGroupForModulePath('src/common/editor/scape-offline-audio-asset.ts'), 'editor-scape-archive-bytes');
+});
+
 test('optional archive code and its ZIP vendor are placed by dynamic reachability', () => {
 	for (const path of [
 		'src/common/editor/scape-project-reopen-assets.ts',
@@ -14,7 +18,10 @@ test('optional archive code and its ZIP vendor are placed by dynamic reachabilit
 		'src/common/editor/aup-legacy.js',
 		'src/common/editor/aup-legacy-batch-plan.ts',
 		'src/common/editor/aup-legacy-file-index.ts',
+		'src/common/editor/aup4-annotation-interchange.ts',
 		'src/common/editor/aup4-client.js',
+		'src/common/editor/aup4-export-envelopes.js',
+		'src/common/editor/aup4-master-controls.ts',
 		'src/common/editor/aup4-native-label-tracks.ts',
 		'src/common/editor/dawproject-archive.ts',
 		'src/common/editor/archive-media-reader.ts',
