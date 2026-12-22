@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { expect, test, createWavFixture } from './audio-editor-test-fixtures.js';
-import { bootEditor, chooseCommandAction, chooseNestedCommandAction,
+import { bootEditor, chooseCommandAction, chooseNestedCommandAction, commitInput,
 	importFiles } from './audio-editor-test-helpers.js';
 import { persistedProject } from './helpers/complex-editing-workflows.js';
 import { SOUNDSCAPER_DATABASE_NAME, SOUNDSCAPER_OPFS_DIRECTORY_NAME } from './helpers/editor-databases.js';
@@ -55,6 +55,12 @@ test('Desktop Stop and Quit cancels an active selection effect and keeps the rec
 	await importFiles(editor, [createWavFixture({ name: 'close-recording.wav', frequency: 440,
 		duration: 4, channelCount: 1, channelAmplitudes: [0.1] })]);
 	await chooseCommandAction(page, editor, 'Select', 'Select all');
+	// Select all updates the live selection. Save a document edit before taking the disk baseline.
+	await chooseNestedCommandAction(page, editor, 'File', ['Project management', 'Rename project']);
+	const rename = page.getByRole('dialog', { name: 'Rename project', exact: true });
+	await commitInput(rename.locator('[data-project-name-input] input'), 'Close recording');
+	await rename.getByRole('button', { name: 'Save name', exact: true }).click();
+	await expect(rename).toBeHidden();
 	await chooseNestedCommandAction(page, editor, 'Effect', ['Delay and reverb', 'Reverb']);
 	const dialog = page.getByRole('dialog', { name: 'Apply effect', exact: true });
 	await expect(editor.locator('[data-save-state]')).toHaveAttribute('data-state', 'saved');
