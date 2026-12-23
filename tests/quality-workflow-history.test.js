@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
 import { NODE_TEST_SHARD_IDS } from '../scripts/lib/node-test-shards.mjs';
-import { expandNpmScript, extractJob, npmScriptsRunBy, readWorkflow } from './helpers/workflow-jobs.js';
+import { expandNpmScript, extractJob, npmScriptsRunBy, readCommonWorkflow, readWorkflow } from './helpers/workflow-jobs.js';
 
 // Both workflows run the static gate and Node suite. Quality also scores the
 // combined Node/Chromium coverage; desktop distribution only tests Electron.
@@ -162,7 +162,8 @@ for (const [workflowName, { staticJobs, buildJob, historyJobs, coverageGate }] o
 	});
 
 	test(`${workflowName} balances module suites across Node execution slots with coverage collected only for its union gate`, async () => {
-		const workflow = await readWorkflow(workflowName);
+		// Common owns the full Desktop matrix. The product preview selects Soundscaper alone.
+		const workflow = coverageGate ? await readWorkflow(workflowName) : await readCommonWorkflow(workflowName);
 		const tests = extractJob(fullQualityMatrices(workflow), 'tests');
 
 		for (const shard of coverageGate ? NODE_TEST_SHARD_IDS.slice(0, 5) : NODE_TEST_SHARD_IDS) {
