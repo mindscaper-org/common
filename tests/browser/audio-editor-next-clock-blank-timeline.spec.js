@@ -5,6 +5,7 @@ import { bootEditor, chooseCommandAction, chooseFileAction } from './audio-edito
 
 for (const docked of [false, true]) test(`the playhead clock reaches a CUE marker beyond audio; docked=${docked}`, async ({ page }) => {
 	const editor = await bootEditor(page, '/embed/en/');
+	const originalProjectId = await editor.getAttribute('data-project-id');
 	const choosing = page.waitForEvent('filechooser');
 	await chooseFileAction(page, editor, 'Open');
 	await (await choosing).setFiles({ name: 'Album.cue', mimeType: 'application/x-cue', buffer: Buffer.from(
@@ -12,6 +13,8 @@ for (const docked of [false, true]) test(`the playhead clock reaches a CUE marke
 	const destination = page.locator('[data-cue-import-choice]');
 	await destination.getByRole('button', { name: 'Markers', exact: true }).click();
 	await expect(destination).toBeHidden();
+	await expect(editor).not.toHaveAttribute('data-project-id', originalProjectId);
+	await expect(editor.locator('[data-project-name]')).toHaveText('Album');
 	await chooseCommandAction(page, editor, 'Window', 'Markers');
 	await expect(editor.getByRole('list', { name: 'Marker and region list' })).toContainText('Ten minute cue');
 	if (docked) await chooseCommandAction(page, editor, 'Window', 'Clock');

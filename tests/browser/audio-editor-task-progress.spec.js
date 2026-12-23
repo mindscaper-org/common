@@ -17,6 +17,7 @@ test.describe('audio editor task progress', () => {
 	test('announces blocking work in a dialog and removes it after completion', async ({ page }) => {
 		await page.addInitScript(() => {
 			globalThis.__releaseImportFile = {};
+			globalThis.__blockedImportFiles = new Set();
 			const gates = new Map(['first.wav', 'second.wav'].map(name => [
 				name, new Promise(resolve => { globalThis.__releaseImportFile[name] = resolve; }),
 			]));
@@ -24,18 +25,22 @@ test.describe('audio editor task progress', () => {
 			File.prototype.slice = function (...args) {
 				const part = slice.apply(this, args);
 				const gate = gates.get(this.name);
-				if (gate && part.size > 4096) {
+				// Pause at the first header read, before this file can advance progress.
+				if (gate) {
 					const read = part.arrayBuffer.bind(part);
-					part.arrayBuffer = async () => { await gate; return read(); };
+					part.arrayBuffer = async () => {
+						globalThis.__blockedImportFiles.add(this.name);
+						await gate;
+						return read();
+					};
 				}
 				return part;
 			};
 		});
 		const editor = await bootEditor(page, '/embed/en/');
 		const first = createWavFixture({ name: 'first.wav', frequency: 220, duration: 0.25, channelCount: 1 });
-		await editor.locator('[data-import-input]').setInputFiles([
-			first, { ...first, name: 'second.wav' },
-		]);
+		const second = createWavFixture({ name: 'second.wav', frequency: 440, duration: 0.02, channelCount: 1 });
+		await editor.locator('[data-import-input]').setInputFiles([first, second]);
 		const dialog = editor.getByRole('dialog', { name: 'Importing audio', exact: true });
 		const progress = dialog.getByRole('progressbar', { name: 'Importing audio' });
 		await expect(dialog).toHaveAttribute('aria-modal', 'true');
@@ -43,6 +48,7 @@ test.describe('audio editor task progress', () => {
 		await expect(progress).toHaveAttribute('aria-valuenow', '0');
 		await page.evaluate(() => { globalThis.__releaseImportFile['first.wav'](); });
 		await expect(dialog.getByRole('status')).toHaveText('Importing file 2 of 2');
+		await expect.poll(() => page.evaluate(() => globalThis.__blockedImportFiles.has('second.wav'))).toBe(true);
 		await expect(progress).toHaveAttribute('aria-valuenow', '50');
 		await page.evaluate(() => { globalThis.__releaseImportFile['second.wav'](); });
 

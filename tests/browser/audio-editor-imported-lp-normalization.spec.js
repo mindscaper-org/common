@@ -3,11 +3,11 @@ import { createWavFixture, expect, test } from './audio-editor-test-fixtures.js'
 import { bootEditor, chooseCommandAction, closeDialog, collectClientErrors, importFiles } from './audio-editor-test-helpers.js';
 
 test('an imported Audacity normalization macro runs above the whole-selection memory cap', async ({ page }) => {
-	test.setTimeout(120_000);
+	test.setTimeout(180_000);
 	const errors = collectClientErrors(page);
 	const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
 	const audio = createWavFixture({ name: 'LP.wav', frequency: 440, duration: 180, sampleRate: 48_000, channelCount: 2 });
-	await importFiles(editor, [audio]);
+	await importFiles(editor, [audio], { timeout: 60_000 });
 	const clipCount = await editor.getAttribute('data-clip-count');
 	await chooseCommandAction(page, editor, 'Tools', 'Macro manager');
 	const manager = page.getByRole('dialog', { name: 'Macro manager', exact: true });

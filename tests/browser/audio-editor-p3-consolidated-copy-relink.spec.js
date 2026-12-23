@@ -81,6 +81,7 @@ for (const choice of ['changed', 'exact']) test(`consolidated copies preserve or
 	const copyId = await editor.getAttribute('data-project-id');
 	const copyTitle = await editor.locator('[data-project-name]').innerText();
 	await chooseNestedCommandAction(page, editor, 'File', ['Project management', 'Consolidate media']);
+	await expect(editor.locator('[data-status]')).toContainText(/Media consolidated/u);
 	await expect.poll(() => boundProjects(page)).not.toContain(copyId);
 	await editor.getByRole('tab', { name: title, exact: true }).click();
 	await expect(editor).toHaveAttribute('data-project-id', originalId); await waitForProjectActivation(editor);
