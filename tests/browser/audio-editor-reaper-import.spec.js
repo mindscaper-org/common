@@ -21,10 +21,16 @@ for (const [product, path] of [['Soundscaper', '/embed/en/'], ['Framescaper', '/
 		await expect(report.getByText(/REAPER fade lengths use/u)).toBeVisible();
 		await expect(report.getByText(/Referenced media is unavailable/u)).toHaveCount(0);
 		await report.getByRole('button', { name: 'Close', exact: true }).last().click();
-		await chooseFileAction(page, editor, 'Save project');
+		const [download] = await Promise.all([
+			page.waitForEvent('download'),
+			chooseFileAction(page, editor, 'Save project'),
+		]);
+		expect(await download.failure()).toBeNull();
+		await download.delete();
 		await expect(editor.locator('[data-save-state]')).toHaveAttribute('data-state', 'saved');
 		const id = await editor.getAttribute('data-project-id');
-		await page.reload(); editor = await waitForEditor(page);
+		await page.reload();
+		editor = await waitForEditor(page);
 		await expect(editor).toHaveAttribute('data-project-id', id);
 		const saved = await page.evaluate(({ databaseName, id }) => new Promise((resolve, reject) => {
 			const opening = indexedDB.open(databaseName);
