@@ -77,10 +77,22 @@ export const SYNTHETIC_ENGINE_FAULTS = Object.freeze({
 	hang: 2,
 });
 
+/**
+ * @typedef {Pick<import('./helper-contract.ts').HelperJobMessage, 'jobId' | 'grant' | 'resourcePolicy'> & {
+ *   ports: readonly unknown[],
+ *   onProgress: (value: number) => void,
+ * }} NativeHelperJobRequest
+ * @typedef {(request: NativeHelperJobRequest) => {
+ *   completion: Promise<unknown>,
+ *   cancel: () => Promise<void>,
+ * }} NativeHelperJobRunner
+ */
+
 export function createNativeHelperWorker({
 	role = 'audio',
 	post,
 	runJob = null,
+	initializeJobRunner = /** @type {(() => Promise<NativeHelperJobRunner>) | null} */ (null),
 	// Transitional injected names keep the focused runner tests source-stable;
 	// only the runner matching `role` is ever retained or callable.
 	runDeviceJob = null,
@@ -98,7 +110,7 @@ export function createNativeHelperWorker({
 		'plugin-scanner': runScanJob,
 		'plugin-host': runHostJob,
 		'plugin-analyzer': runAnalyzerJob,
-	})[role];
+	})[role] ?? (typeof initializeJobRunner === 'function' ? deferredJobRunner(initializeJobRunner) : null);
 	if (typeof selectedRunner !== 'function') {
 		throw new TypeError(`The ${role} native helper role needs its one job runner.`);
 	}
@@ -111,6 +123,30 @@ export function createNativeHelperWorker({
 		clearIntervalImpl,
 		exit,
 	});
+}
+
+function deferredJobRunner(initialize) {
+	let initialized = null;
+	return (request) => {
+		let handle = null;
+		let cancelled = false;
+		initialized ??= Promise.resolve().then(initialize).catch((error) => {
+			initialized = null;
+			throw error;
+		});
+		const completion = initialized.then((runJob) => {
+			if (cancelled) return undefined;
+			handle = runJob(request);
+			return handle.completion;
+		});
+		return {
+			completion,
+			async cancel() {
+				cancelled = true;
+				await handle?.cancel();
+			},
+		};
+	};
 }
 
 export function nativeHelperRole(value) {
@@ -296,34 +332,41 @@ if (parentPort && typeof parentPort.on === 'function') {
 	const roleArgument = process.argv.find((value) => value.startsWith('--helper-role='));
 	const role = roleArgument ? roleArgument.slice('--helper-role='.length) : '';
 	nativeHelperRole(role);
+	const initialize = () => initializeNativeProcessRunner(config, role);
+	// The cold scanner hashes the bundled factory data before it can launch an
+	// isolated peer. Keep the control channel live during those verified reads.
+	const runner = role === 'plugin-scanner' && config.payloadKind === 'professional'
+		? { initializeJobRunner: initialize }
+		: { runJob: await initialize() };
+	const worker = createNativeHelperWorker({
+		role,
+		post: (message) => parentPort.postMessage(message),
+		...runner,
+		exit: (code) => process.exit(code),
+	});
+	parentPort.on('message', (event) => worker.handleMessage(event.data, event.ports ?? []));
+}
+
+async function initializeNativeProcessRunner(config, role) {
 	const { createHash } = await import('node:crypto');
 	const addonSeams = config.payloadKind === 'professional'
 		? await createProfessionalNativeHelperRoleSeams(config.location, role, {}, config.wine)
 		: { addonPath: config.addonPath, addonSha256: config.addonSha256, loadAddon: loadVerifiedNativeAddon };
 	const hashFile = authenticatePluginCandidate;
-	let runJob;
 	if (role === 'audio') {
 		const runOneShot = createNativeDeviceJobRunner({ ...addonSeams, hash: () => createHash('sha256') });
 		const runPersistent = createNativePersistentAudioJobRunner(addonSeams);
-		runJob = (request) => request.grant.persistentPort ? runPersistent(request) : runOneShot(request);
-	} else if (role === 'plugin-scanner') {
-		const { createNativePluginScanJobRunner } = await import('./native-helper-scan-job.js');
-		runJob = createNativePluginScanJobRunner({ ...addonSeams, hashFile });
-	} else if (role === 'plugin-analyzer') {
-		runJob = createNativePersistentVampAnalyzerJobRunner({ ...addonSeams, hashFile });
-	} else {
-		const { createNativePluginHostJobRunner } = await import('./native-helper-host-job.js');
-		const runOneShot = createNativePluginHostJobRunner({ ...addonSeams, hashFile, hash: () => createHash('sha256') });
-		const runPersistent = createNativePersistentPluginJobRunner({ ...addonSeams, hashFile });
-		runJob = (request) => request.grant.persistentPort ? runPersistent(request) : runOneShot(request);
+		return (request) => request.grant.persistentPort ? runPersistent(request) : runOneShot(request);
 	}
-	const worker = createNativeHelperWorker({
-		role,
-		post: (message) => parentPort.postMessage(message),
-		runJob,
-		exit: (code) => process.exit(code),
-	});
-	parentPort.on('message', (event) => worker.handleMessage(event.data, event.ports ?? []));
+	if (role === 'plugin-scanner') {
+		const { createNativePluginScanJobRunner } = await import('./native-helper-scan-job.js');
+		return createNativePluginScanJobRunner({ ...addonSeams, hashFile });
+	}
+	if (role === 'plugin-analyzer') return createNativePersistentVampAnalyzerJobRunner({ ...addonSeams, hashFile });
+	const { createNativePluginHostJobRunner } = await import('./native-helper-host-job.js');
+	const runOneShot = createNativePluginHostJobRunner({ ...addonSeams, hashFile, hash: () => createHash('sha256') });
+	const runPersistent = createNativePersistentPluginJobRunner({ ...addonSeams, hashFile });
+	return (request) => request.grant.persistentPort ? runPersistent(request) : runOneShot(request);
 }
 
 export async function createProfessionalNativeHelperRoleSeams(location, role, ports = {}, wine = null) {
