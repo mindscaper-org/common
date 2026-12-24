@@ -69,6 +69,23 @@ apt_options=(
 	-o 'DPkg::Lock::Timeout=60'
 )
 
+# A transfer that keeps trickling data can hit our wall clock before apt's
+# inactivity timeout. On hosted runners, let the configured public archive try
+# the remaining packages first while keeping the other Ubuntu mirrors available.
+prefer_public_ubuntu_archive() {
+	local mirror_file=/etc/apt/apt-mirrors.txt
+	local mirrors
+	local azure='(https?://azure\.archive\.ubuntu\.com/ubuntu/?[[:space:]]+)priority:1'
+	if [[ "${RUNNER_ENVIRONMENT:-}" != 'github-hosted' ]] || ! mirrors="$(sudo cat "$mirror_file" 2>/dev/null)"; then
+		return 0
+	fi
+	if grep -Eq "^${azure}$" <<< "$mirrors" \
+		&& grep -Eq '^https://archive\.ubuntu\.com/ubuntu/?([[:space:]]|$)' <<< "$mirrors" \
+		&& sudo sed -i -E "s#^${azure}\$#\\1priority:99#" "$mirror_file"; then
+		echo 'Preferring the configured public Ubuntu archive for the remaining downloads.'
+	fi
+}
+
 # `repairs_dpkg` asks for a `dpkg --configure -a` between attempts. Only the
 # install needs it: the wall clock can land between unpack and configure, and a
 # retry that inherits a half-applied database fails no matter how healthy the
@@ -79,6 +96,7 @@ run_apt() {
 	local deadline="$3"
 	shift 3
 	local attempt
+	local status=1
 	for ((attempt = 1; attempt <= attempt_limit; attempt++)); do
 		if ((attempt > 1)) && [[ "$repairs_dpkg" == 'repair' ]]; then
 			# A no-op when the database is already consistent.
@@ -94,13 +112,18 @@ run_apt() {
 		# process that ignored it.
 		if sudo timeout "--kill-after=${kill_after}s" "$deadline" apt-get "${apt_options[@]}" "$@"; then
 			return 0
+		else
+			status=$?
 		fi
-		echo "$description did not complete (attempt $attempt of $attempt_limit)." >&2
+		echo "$description failed with exit $status (attempt $attempt of $attempt_limit)." >&2
 		if ((attempt < attempt_limit)); then
+			if ((status == 124 || status == 137)); then
+				prefer_public_ubuntu_archive
+			fi
 			sleep "$retry_delay_seconds"
 		fi
 	done
-	echo "$description failed $attempt_limit times; the Ubuntu mirror is unreachable." >&2
+	echo "$description failed after $attempt_limit attempts (last exit $status)." >&2
 	return 1
 }
 

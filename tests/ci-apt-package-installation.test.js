@@ -221,6 +221,33 @@ test('the helper retries an apt-get call that a mirror failure aborted', () => {
 	}
 });
 
+test('a timed-out hosted download retries against the configured public Ubuntu archive', () => {
+	const azure = 'http://azure.archive.ubuntu.com/ubuntu/\tpriority:1';
+	const archive = 'https://archive.ubuntu.com/ubuntu/\tpriority:2';
+	const security = 'https://security.ubuntu.com/ubuntu/\tpriority:3';
+	const harness = createHarness({ installed: [], mirrorList: [azure, archive, security], slowAzure: true });
+	try {
+		const result = harness.run(['pulseaudio'], { RUNNER_ENVIRONMENT: 'github-hosted', CI_APT_ATTEMPTS: '2' });
+		assert.equal(result.status, 0, result.stderr);
+		assert.deepEqual(harness.mirrors(), [azure.replace('priority:1', 'priority:99'), archive, security]);
+		assert.equal(harness.aptCalls().filter(call => call.includes('install')).length, 2);
+	} finally {
+		harness.cleanup();
+	}
+});
+
+test('a timed-out self-hosted download leaves the existing mirror priorities in place', () => {
+	const mirrorList = ['http://azure.archive.ubuntu.com/ubuntu/\tpriority:1', 'https://archive.ubuntu.com/ubuntu/\tpriority:2'];
+	const harness = createHarness({ installed: [], mirrorList, slowAzure: true });
+	try {
+		const result = harness.run(['pulseaudio'], { RUNNER_ENVIRONMENT: 'self-hosted', CI_APT_ATTEMPTS: '2' });
+		assert.equal(result.status, 1);
+		assert.deepEqual(harness.mirrors(), mirrorList);
+	} finally {
+		harness.cleanup();
+	}
+});
+
 test('the helper repairs a half-applied dpkg state before retrying an install', () => {
 	const harness = createHarness({ installed: [], failuresBeforeSuccess: 1 });
 	try {
@@ -302,7 +329,7 @@ function unboundedPackageInstallSteps(workflow) {
 
 // The helper only ever reaches apt through `sudo timeout … apt-get`, so stubbing those
 // four commands on PATH exercises the real script without touching the host's packages.
-function createHarness({ installed, failuresBeforeSuccess = 0 }) {
+function createHarness({ installed, failuresBeforeSuccess = 0, mirrorList = [], slowAzure = false }) {
 	const root = mkdtempSync(join(tmpdir(), 'soundscaper-apt-'));
 	const binary = join(root, 'bin');
 	mkdirSync(binary);
@@ -310,6 +337,8 @@ function createHarness({ installed, failuresBeforeSuccess = 0 }) {
 	const dpkgLog = join(root, 'dpkg.log');
 	const timeoutLog = join(root, 'timeout.log');
 	const attemptCounter = join(root, 'attempts');
+	const mirrors = join(root, 'mirrors');
+	writeFileSync(mirrors, `${mirrorList.join('\n')}\n`);
 
 	writeStub(
 		join(binary, 'dpkg-query'),
@@ -320,7 +349,11 @@ function createHarness({ installed, failuresBeforeSuccess = 0 }) {
 			'done\n' +
 			'exit 1\n',
 	);
-	writeStub(join(binary, 'sudo'), 'exec "$@"\n');
+	writeStub(join(binary, 'sudo'), [
+		`if [ "$*" = 'cat /etc/apt/apt-mirrors.txt' ]; then exec cat '${mirrors}'; fi`,
+		`if [ "$1" = sed ] && [ "$5" = /etc/apt/apt-mirrors.txt ]; then exec "$1" "$2" "$3" "$4" '${mirrors}'; fi`,
+		'exec "$@"',
+	].join('\n'));
 	writeStub(join(binary, 'dpkg'), `printf '%s\\n' "$*" >> '${dpkgLog}'\n`);
 	writeStub(
 		join(binary, 'timeout'),
@@ -339,6 +372,7 @@ function createHarness({ installed, failuresBeforeSuccess = 0 }) {
 			'for argument in "$@"; do\n' +
 			'\tcase "$argument" in update|install) subcommand="$argument"; break ;; esac\n' +
 			'done\n' +
+			(slowAzure ? `if [ "$subcommand" = install ] && grep -q 'azure.*priority:1$' '${mirrors}'; then exit 124; fi\n` : '') +
 			`counter='${attemptCounter}'."$subcommand"\n` +
 			'attempts=$(cat "$counter" 2>/dev/null || printf 0)\n' +
 			'attempts=$((attempts + 1))\n' +
@@ -348,6 +382,9 @@ function createHarness({ installed, failuresBeforeSuccess = 0 }) {
 	);
 
 	return {
+		mirrors() {
+			return readLog(mirrors);
+		},
 		run(packages, overrides = {}) {
 			return spawnSync('bash', [helperPath, ...packages], {
 				encoding: 'utf8',
