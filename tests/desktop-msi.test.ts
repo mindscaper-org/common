@@ -41,6 +41,11 @@ test('MSI replacement runs the EXE migration after elevation and before installi
 		assert.match(output, /<DialogRef Id="ErrorDlg"\/>/u);
 		assert.match(output, /<CustomAction Id="RetireLegacyNsis" Directory="System64Folder" ExeCommand="[^"]+ -EncodedCommand [A-Za-z0-9+/=]+" Execute="deferred" Impersonate="no" Return="check"\/>/u);
 		assert.match(output, /<Custom Action="RetireLegacyNsis" Before="InstallFiles">NOT Installed<\/Custom>/u);
+		const payload = /-EncodedCommand ([A-Za-z0-9+/=]+)"/u.exec(output)?.[1];
+		assert.ok(payload);
+		const script = Buffer.from(payload, 'base64').toString('utf16le');
+		assert.match(script, /\$scratch = Join-Path \(\[IO.Path\]::GetDirectoryName\(\$location\)\)/u);
+		assert.match(script, /Assert-ProtectedPath \$scratch \$true[\s\S]+\$env:TEMP = \$scratch\n {4}\$env:TMP = \$scratch[\s\S]+--updated _\?=\$location/u);
 		assert.doesNotMatch(output, /<Condition[^\n]+EXE installation|\bLIMITUI\b/u);
 	}
 });

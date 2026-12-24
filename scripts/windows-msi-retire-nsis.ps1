@@ -46,18 +46,24 @@ foreach ($parent in $ancestors) { Assert-ProtectedPath $parent $false }
 Assert-ProtectedPath $location $true
 Assert-ProtectedPath $uninstaller $true
 
-# Running a copy lets NSIS remove its complete installation, including its own executable.
-$scratch = [IO.Path]::Combine([IO.Path]::GetTempPath(), "scape-nsis-" + [guid]::NewGuid().ToString('N'))
+# The NSIS update uninstaller renames installed files into its plugin directory.
+# Keep the temporary path short and on the application's volume.
+$scratch = Join-Path ([IO.Path]::GetDirectoryName($location)) ('s-' + [IO.Path]::GetRandomFileName())
 [void][IO.Directory]::CreateDirectory($scratch)
+$previousTemp = $env:TEMP
+$previousTmp = $env:TMP
 try {
     Assert-ProtectedPath $scratch $true
     $copy = Join-Path $scratch 'uninstall.exe'
     [IO.File]::Copy($uninstaller, $copy)
+    $env:TEMP = $scratch
+    $env:TMP = $scratch
     $process = Start-Process -FilePath $copy -WorkingDirectory $scratch `
         -ArgumentList "/S /allusers /KEEP_APP_DATA --updated _?=$location" -Wait -PassThru
-    if ($process.ExitCode -ne 0 -or (Test-Path -LiteralPath $uninstallKey)) {
-        throw "The previous EXE installation could not be removed (exit $($process.ExitCode))."
-    }
+    if ($process.ExitCode -ne 0) { throw "The previous EXE uninstaller exited with code $($process.ExitCode)." }
+    if (Test-Path -LiteralPath $uninstallKey) { throw 'The previous EXE uninstaller left its registration behind.' }
 } finally {
+    $env:TEMP = $previousTemp
+    $env:TMP = $previousTmp
     Remove-Item -LiteralPath $scratch -Recurse -Force
 }

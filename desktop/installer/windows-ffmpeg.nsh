@@ -15,6 +15,7 @@ Var ffmpegFailureEvent
 
 !macro customInit
 	StrCpy $ffmpegSelected ${BST_UNCHECKED}
+	!insertmacro scapeNativeInstallDirectory
 !macroend
 
 !macro customPageAfterChangeDir

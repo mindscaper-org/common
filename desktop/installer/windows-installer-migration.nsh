@@ -1,5 +1,20 @@
 ; SPDX-License-Identifier: AGPL-3.0-only
 
+; The ARM64-only package lacks electron-builder's APP_64 define, so its
+; x86 NSIS process otherwise defaults to the x86 Program Files folder.
+!macro scapeNativeInstallDirectory
+	!ifdef APP_ARM64
+		${If} ${IsNativeARM64}
+			ReadRegStr $0 HKLM "${INSTALL_REGISTRY_KEY}" InstallLocation
+			!insertmacro GetDParameter $R0
+			${If} $0 == ""
+			${AndIf} $R0 == ""
+				StrCpy $INSTDIR "$PROGRAMFILES64\${APP_FILENAME}"
+			${EndIf}
+		${EndIf}
+	!endif
+!macroend
+
 ; electron-builder calls this after its legacy EXE uninstall and before extraction.
 !macro customUnInstallCheck
 	IfErrors scapeReplaceMsi

@@ -47,9 +47,12 @@ try {
     Invoke-Installer '/fa' 'repair'
     if ($ExeArtifact) {
         $process = Start-Process -FilePath $ExeArtifact -ArgumentList '/S' -Wait -PassThru
-        if ($process.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $uninstaller) -or
-            $null -ne [Microsoft.Win32.Registry]::GetValue($key, 'ManagedByWindowsInstaller', $null)) {
-            throw "EXE replacement of MSI failed (exit $($process.ExitCode))"
+        if ($process.ExitCode -ne 0) { throw "The replacement EXE exited with code $($process.ExitCode)" }
+        if ($null -ne [Microsoft.Win32.Registry]::GetValue($key, 'ManagedByWindowsInstaller', $null)) {
+            throw 'The replacement EXE left the MSI ownership marker behind'
+        }
+        if (-not (Test-Path -LiteralPath $uninstaller)) {
+            throw "The replacement EXE did not install its uninstaller at $uninstaller"
         }
         $installed = $false
         if ($ProductName -eq 'Soundscaper') {
