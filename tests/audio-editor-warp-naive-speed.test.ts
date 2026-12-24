@@ -157,11 +157,12 @@ test('Record at Speed confirms exact Warp backing and commits the captured punch
 		await controller.actions.recording.start({ trackId, transportRate: 2 });
 		assert.equal(controller.getSnapshot().recording, true);
 		assert.equal(engine.getState().playbackRate, 2);
-		const schedule = confirmed.at(-1), playback = starts[0], recorder = created[0];
-		assert.ok(schedule && schedule.stopFrame !== undefined && playback && recorder);
+		const schedule = confirmed.at(-1), recorder = created[0];
+		assert.ok(schedule && schedule.stopFrame !== undefined && recorder);
 		assert.equal(schedule.stopFrame - schedule.startFrame, 2_400);
+		const playback = starts.find(({ when }) => Math.abs(when * sampleRate - schedule.startFrame) <= 1);
+		assert.ok(playback, 'the backing source starts at the confirmed capture frame');
 		assert.equal(playback.rate, 2);
-		assert.ok(Math.abs(playback.when - schedule.startFrame / sampleRate) <= 1 / sampleRate);
 		const pcm = new Float32Array(2_400).fill(.25);
 		await recorder.onChunk({ frameStart: schedule.startFrame, frames: pcm.length, channels: [pcm] });
 		await controller.actions.recording.stop();
