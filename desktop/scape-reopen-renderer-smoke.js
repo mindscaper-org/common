@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-export async function runScapeReopenRendererSmoke(scope, plan) {
+export async function runScapeReopenRendererSmoke(scope, plan, { requirePluginScan = false } = {}) {
 	const currentProjectSchemaVersion = 1;
 	const document = scope?.document;
 	const api = scope?.soundscaperProjectLibraryDesktop?.v1;
@@ -67,6 +67,7 @@ export async function runScapeReopenRendererSmoke(scope, plan) {
 		|| clip.sourceId !== plan.project.sourceId) {
 		throw new Error('Persisted shared project clip does not reference the expected source');
 	}
+	let pluginScanComplete = !requirePluginScan;
 	const assertCleanUi = () => {
 		const alerts = document.querySelectorAll('[role="alert"], [role="alertdialog"]');
 		const dialogs = document.querySelectorAll('[role="dialog"], [role="alertdialog"]');
@@ -81,6 +82,7 @@ export async function runScapeReopenRendererSmoke(scope, plan) {
 		}
 		// Actionable completion notices stay until closed; running scans have no Close button.
 		for (const alert of alerts) {
+			if (alert.closest?.('[data-editor-toast^="native-plugin-scan-"] .toast--success')) pluginScanComplete = true;
 			alert.closest?.('[data-editor-toast^="native-plugin-scan-"]')
 				?.querySelector?.('button.kw-audio-editor__toast-close')?.click();
 		}
@@ -184,7 +186,7 @@ export async function runScapeReopenRendererSmoke(scope, plan) {
 		}
 		const cleanUi = assertCleanUi();
 		const roots = document.querySelectorAll('[data-audio-editor][data-audio-editor-bound="true"]');
-		if (cleanUi && roots.length === 1) {
+		if (pluginScanComplete && cleanUi && roots.length === 1) {
 			const root = roots[0];
 			const escape = scope.CSS?.escape;
 			if (typeof escape !== 'function') {
@@ -255,7 +257,7 @@ export async function runScapeReopenRendererSmoke(scope, plan) {
 			}
 		}
 		if (now() >= deadline) {
-			throw new Error('Packaged Scape persisted-reopen smoke timed out waiting for persisted project UI');
+			throw new Error(`Packaged Scape persisted-reopen smoke timed out waiting for ${pluginScanComplete ? 'persisted project UI' : 'the packaged plug-in scan'}`);
 		}
 		await delay(25);
 	}

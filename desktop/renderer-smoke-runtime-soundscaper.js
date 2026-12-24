@@ -23,8 +23,8 @@ const OPERATIONS = Object.freeze({
 	'artifact-soundscaper': collectSoundscaperArtifactWitness,
 	'direct-wav': runDirectWavRendererSmoke,
 	'project-library-lease': runDesktopProjectLibraryLeaseRendererSmoke,
-	'scape-open': runScapeOpenRendererSmoke,
-	'scape-reopen': runScapeReopenRendererSmoke,
+	'scape-open': (scope, plan) => runScapeOpenRendererSmoke(scope, plan, { requirePluginScan: true }),
+	'scape-reopen': (scope, plan) => runScapeReopenRendererSmoke(scope, plan, { requirePluginScan: true }),
 	'video-timing': runDesktopVideoTimingProbeRendererSmoke,
 });
 

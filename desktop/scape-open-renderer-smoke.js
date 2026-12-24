@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-export async function runScapeOpenRendererSmoke(scope, plan) {
+export async function runScapeOpenRendererSmoke(scope, plan, { requirePluginScan = false } = {}) {
 	const document = scope?.document;
 	if (!document || typeof document.querySelectorAll !== 'function'
 		|| typeof scope?.setTimeout !== 'function') {
@@ -15,6 +15,7 @@ export async function runScapeOpenRendererSmoke(scope, plan) {
 	const delay = (milliseconds) => new Promise((resolve) => scope.setTimeout(resolve, milliseconds));
 	const deadline = now() + 45_000;
 	let chooserAnswers = 0;
+	let pluginScanComplete = !requirePluginScan;
 	while (true) {
 		// A fresh smoke profile is a first launch, so the workspace chooser opens
 		// over the editor as a dialog of its own. Answering it with the default
@@ -53,6 +54,7 @@ export async function runScapeOpenRendererSmoke(scope, plan) {
 		// Completed scan notices retain their Preferences action and never expire.
 		// Running scans have no Close button; wait for completion before dismissal.
 		for (const alert of alerts) {
+			if (alert.closest?.('[data-editor-toast^="native-plugin-scan-"] .toast--success')) pluginScanComplete = true;
 			alert.closest?.('[data-editor-toast^="native-plugin-scan-"]')
 				?.querySelector?.('button.kw-audio-editor__toast-close')?.click();
 		}
@@ -67,7 +69,7 @@ export async function runScapeOpenRendererSmoke(scope, plan) {
 			const tracks = root.querySelectorAll(trackSelector);
 			const clips = tracks.length === 1 ? tracks[0].querySelectorAll(clipSelector) : [];
 			const statuses = root.querySelectorAll('[data-editor-status][data-state="success"]');
-			if (root.getAttribute('data-project-id') === plan.project.id
+			if (pluginScanComplete && root.getAttribute('data-project-id') === plan.project.id
 				&& root.getAttribute('data-track-count') === '1'
 				&& root.getAttribute('data-clip-count') === '1'
 				&& alerts.length === 0
@@ -88,7 +90,7 @@ export async function runScapeOpenRendererSmoke(scope, plan) {
 				};
 			}
 		}
-		if (now() >= deadline) throw new Error('Packaged Scape-open smoke timed out waiting for project-open UI');
+		if (now() >= deadline) throw new Error(`Packaged Scape-open smoke timed out waiting for ${pluginScanComplete ? 'project-open UI' : 'the packaged plug-in scan'}`);
 		await delay(25);
 	}
 }

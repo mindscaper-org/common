@@ -7,8 +7,10 @@ import { lstat, mkdir, mkdtemp, readFile, rm, stat, unlink, writeFile } from 'no
 import { tmpdir } from 'node:os';
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path';
 
+import { readBoundedRegularFile } from '../../desktop/bounded-regular-file.ts';
 import { bundledJuceEffectsDirectory } from '../../desktop/bundled-juce-effects.ts';
 import { DesktopPluginConsent, rootIdFor } from '../../desktop/plugin-consent.ts';
+import { DesktopPluginQuarantine, MAXIMUM_QUARANTINE_FILE_BYTES } from '../../desktop/plugin-quarantine.ts';
 import {
 	DESKTOP_SCAPE_REOPEN_SMOKE_MODE,
 	DESKTOP_SCAPE_REOPEN_SMOKE_PREFIX,
@@ -274,7 +276,9 @@ async function runInvocation({
 	const args = useXvfb ? ['-a', executable, ...invocation.appArguments] : invocation.appArguments;
 	const child = await runChild(command, args, { cwd: repositoryRoot, environment });
 	if (child.code !== 0) {
-		throw new Error(`Packaged Scape ${label} smoke exited with code ${String(child.code)}.\n${childDiagnostics(child)}`);
+		const quarantine = await persistedQuarantineDiagnostics(invocation.userDataPath);
+		const diagnostics = [childDiagnostics(child), quarantine].filter(Boolean).join('\n');
+		throw new Error(`Packaged Scape ${label} smoke exited with code ${String(child.code)}.\n${diagnostics}`);
 	}
 	return child;
 }
@@ -399,4 +403,20 @@ function assertClosedRecord(value, keys, label) {
 
 function childDiagnostics(child) {
 	return [child.stdout, child.stderr].filter(Boolean).join('\n');
+}
+
+async function persistedQuarantineDiagnostics(userDataPath) {
+	const quarantine = new DesktopPluginQuarantine({
+		filePath: join(userDataPath, 'native-plugin-quarantine-v1.json'),
+		fileSystem: {
+			async readFile(path) {
+				const file = await readBoundedRegularFile(path, MAXIMUM_QUARANTINE_FILE_BYTES);
+				return file.status === 'available' ? Buffer.from(file.bytes).toString('utf8') : '';
+			},
+			async writeFile() { throw new Error('Packaged Scape diagnostics use read-only quarantine state'); },
+		},
+	});
+	await quarantine.load();
+	const faults = [...new Set(quarantine.snapshot().records.map(({ scope, kind }) => `${scope}: ${kind}`))];
+	return faults.length === 0 ? '' : `Persisted plug-in quarantine (${faults.join(', ')})`;
 }

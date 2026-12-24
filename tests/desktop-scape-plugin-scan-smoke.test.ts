@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { runDesktopRendererSmoke } from '../desktop/renderer-smoke-runtime-soundscaper.js';
 import { runScapeOpenRendererSmoke } from '../desktop/scape-open-renderer-smoke.js';
 import { runScapeReopenRendererSmoke } from '../desktop/scape-reopen-renderer-smoke.js';
 
@@ -28,6 +29,7 @@ const OPEN_PLAN = {
 const REOPEN_PLAN = { ...BASE_PLAN, mode: 'scape-persistent-reopen-v1' };
 const SCAN_SELECTOR = '[data-editor-toast^="native-plugin-scan-"] .toast--info, '
 	+ '[data-editor-toast^="native-plugin-scan-"] .toast--success';
+const SUCCESSFUL_SCAN_SELECTOR = '[data-editor-toast^="native-plugin-scan-"] .toast--success';
 const OPEN_RESULT = {
 	projectId: PROJECT.id,
 	trackCount: 1,
@@ -77,18 +79,55 @@ interface FixtureOptions {
 	alertsByPoll?: FakeElement[][];
 	alertsByFrame?: FakeElement[][];
 	persistentAlerts?: FakeElement[];
-	dismissibleAlerts?: { id: string; tone: string; afterFrame?: number }[];
+	dismissibleAlerts?: { id: string; tone: string; afterFrame?: number; afterPoll?: number }[];
 	dialogs?: FakeElement[];
 	tickMilliseconds?: number;
 	initialWaveformSource?: 'peaks' | 'pcm';
 }
 
 const probes = [
-	{ name: 'Scape-open', run: runScapeOpenRendererSmoke, plan: OPEN_PLAN, result: OPEN_RESULT },
-	{ name: 'Scape persisted-reopen', run: runScapeReopenRendererSmoke, plan: REOPEN_PLAN, result: REOPEN_RESULT },
+	{
+		name: 'Scape-open',
+		operation: 'scape-open',
+		run: runScapeOpenRendererSmoke,
+		plan: OPEN_PLAN,
+		result: OPEN_RESULT,
+	},
+	{
+		name: 'Scape persisted-reopen',
+		operation: 'scape-reopen',
+		run: runScapeReopenRendererSmoke,
+		plan: REOPEN_PLAN,
+		result: REOPEN_RESULT,
+	},
 ];
 
 for (const probe of probes) {
+	test(`${probe.name} keeps the packaged app open until the bundled scan has succeeded`, async () => {
+		const fixture = rendererFixture({
+			alertsByPoll: [[], [toast('native-plugin-scan-start', 'info')]],
+			dismissibleAlerts: [{ id: 'native-plugin-scan-complete', tone: 'success', afterPoll: 3 }],
+		});
+		const result: unknown = await runDesktopRendererSmoke(fixture.scope, {
+			operation: probe.operation,
+			arguments: [probe.plan],
+		});
+
+		assert.deepEqual(result, probe.result);
+		assert.deepEqual(fixture.dismissals, ['native-plugin-scan-complete']);
+		assert.equal(fixture.polls, 4);
+	});
+
+	test(`${probe.name} refuses to pass when the packaged scan never starts`, async () => {
+		const fixture = rendererFixture({ tickMilliseconds: 15_000 });
+		await assert.rejects(() => runDesktopRendererSmoke(fixture.scope, {
+			operation: probe.operation,
+			arguments: [probe.plan],
+		}),
+			/timed out waiting for the packaged plug-in scan/iu);
+		assert.deepEqual(fixture.actions, []);
+	});
+
 	for (const tone of ['info', 'success']) {
 		test(`${probe.name} dismisses the completed actionable ${tone} scan notice before accepting clean UI`, async () => {
 			const fixture = rendererFixture({
@@ -248,6 +287,7 @@ function toast(id: string, tone: string, role = 'alert', onDismiss?: () => void)
 		closest(selector) {
 			if (!id.startsWith('native-plugin-scan-')) return null;
 			if (selector === '[data-editor-toast^="native-plugin-scan-"]') return section;
+			if (selector === SUCCESSFUL_SCAN_SELECTOR) return tone === 'success' ? section : null;
 			return selector === SCAN_SELECTOR && (tone === 'info' || tone === 'success') ? section : null;
 		},
 	};
@@ -264,14 +304,14 @@ function rendererFixture(options: FixtureOptions = {}) {
 	let meterValue = -60;
 	const actions: { name: string; alertCount: number }[] = [];
 	const dismissals: string[] = [];
-	const dismissible = (options.dismissibleAlerts ?? []).map(({ id, tone, afterFrame = 0 }) => ({
-		id, afterFrame, alert: toast(id, tone, 'alert', () => { dismissals.push(id); }),
+	const dismissible = (options.dismissibleAlerts ?? []).map(({ id, tone, afterFrame = 0, afterPoll = 0 }) => ({
+		id, afterFrame, afterPoll, alert: toast(id, tone, 'alert', () => { dismissals.push(id); }),
 	}));
 	const transientAlerts = () => animationFrames > 0 && options.alertsByFrame
 		? options.alertsByFrame[animationFrames - 1] ?? []
 		: options.alertsByPoll?.[polls] ?? options.persistentAlerts ?? [];
 	const alerts = () => [...transientAlerts(), ...dismissible
-		.filter(({ id, afterFrame }) => animationFrames >= afterFrame && !dismissals.includes(id)).map(({ alert }) => alert)];
+		.filter(({ id, afterFrame, afterPoll }) => animationFrames >= afterFrame && polls >= afterPoll && !dismissals.includes(id)).map(({ alert }) => alert)];
 	const recordAction = (name: string) => { actions.push({ name, alertCount: alerts().length }); };
 	const waveform: FakeElement = {
 		textContent: '',

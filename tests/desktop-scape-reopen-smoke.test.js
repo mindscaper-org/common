@@ -212,6 +212,10 @@ test('persistence runner reports a failing reopen child and still cleans the sha
 		async runChild(_command, args) {
 			calls += 1;
 			if (calls === 2) {
+				await writeFile(resolve(profile, 'profile', 'native-plugin-quarantine-v1.json'), JSON.stringify({
+					schemaVersion: 1,
+					quarantined: [{ digest: 'c'.repeat(64), scope: 'scanner', kind: 'hang', quarantinedAt: Date.now() }],
+				}));
 				return { code: 7, stdout: '', stderr: 'injected reopen diagnostic' };
 			}
 			const encoded = args.find((value) => value.startsWith('--soundscaper-smoke-plan='))
@@ -219,7 +223,12 @@ test('persistence runner reports a failing reopen child and still cleans the sha
 			const plan = decodeDesktopScapeOpenSmokePlan(encoded);
 			return { code: 0, stdout: formatDesktopScapeOpenSmokeResult(validOpenResult(plan)), stderr: '' };
 		},
-	}), /reopen smoke exited with code 7[\s\S]*injected reopen diagnostic/iu);
+	}), (error) => {
+		assert.match(error.message, /reopen smoke exited with code 7[\s\S]*injected reopen diagnostic/iu);
+		assert.match(error.message, /persisted plug-in quarantine \(scanner: hang\)/iu);
+		assert.doesNotMatch(error.message, /c{64}/u);
+		return true;
+	});
 	assert.equal(calls, 2);
 	await assert.rejects(access(profile), /ENOENT/iu);
 });
