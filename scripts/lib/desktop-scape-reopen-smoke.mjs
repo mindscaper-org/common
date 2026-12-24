@@ -3,10 +3,12 @@
 import { deepFreeze } from './deep-freeze.ts';
 
 import { createHash, randomBytes } from 'node:crypto';
-import { lstat, mkdtemp, readFile, rm, stat, unlink } from 'node:fs/promises';
+import { lstat, mkdir, mkdtemp, readFile, rm, stat, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path';
 
+import { bundledJuceEffectsDirectory } from '../../desktop/bundled-juce-effects.ts';
+import { DesktopPluginConsent, rootIdFor } from '../../desktop/plugin-consent.ts';
 import {
 	DESKTOP_SCAPE_REOPEN_SMOKE_MODE,
 	DESKTOP_SCAPE_REOPEN_SMOKE_PREFIX,
@@ -196,6 +198,7 @@ export async function runDesktopScapePersistenceSmoke({
 			token,
 		});
 		const executable = await findExecutable(openInvocation);
+		await seedPackagedPluginConsent(openInvocation, executable, root);
 		const childEnvironment = childEnvironmentFor(environment);
 		const openChild = await runInvocation({
 			executable,
@@ -274,6 +277,19 @@ async function runInvocation({
 		throw new Error(`Packaged Scape ${label} smoke exited with code ${String(child.code)}.\n${childDiagnostics(child)}`);
 	}
 	return child;
+}
+
+async function seedPackagedPluginConsent({ arch, platform, userDataPath }, executable, applicationRoot) {
+	const resourcesPath = resolve(dirname(executable), platform === 'darwin' ? '../Resources' : 'resources');
+	const effectsDirectory = bundledJuceEffectsDirectory({ applicationRoot, resourcesPath, packaged: true, arch, platform });
+	// This project fixture admits the app-owned effects and never scans folders from the host profile.
+	const consent = new DesktopPluginConsent({ platform, bundledEffectsDirectory: effectsDirectory, pickDirectory: async () => null });
+	if (effectsDirectory !== undefined) {
+		consent.grant('clap');
+		consent.admitStandardRoot('clap', rootIdFor('clap', effectsDirectory));
+	}
+	await mkdir(userDataPath, { mode: 0o700 });
+	await writeFile(join(userDataPath, 'native-plugin-consent-v1.json'), JSON.stringify(consent.exportState()), { flag: 'wx', mode: 0o600 });
 }
 
 function childEnvironmentFor(environment) {

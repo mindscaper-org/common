@@ -132,6 +132,10 @@ test('persistence runner opens, removes the archive, then reopens from the same 
 			assert.equal(command, '/fake/packaged/soundscaper');
 			assert.equal(options.environment.ELECTRON_RUN_AS_NODE, undefined);
 			assert.equal(options.environment.SCAPE_PRODUCT, undefined);
+			const consent = JSON.parse(await readFile(join(profile, 'profile', 'native-plugin-consent-v1.json'), 'utf8'));
+			assert.deepEqual(consent.formats.map(({ format, granted, roots }) => [format, granted, roots.map(root => root.path)]), [
+				['clap', true, ['/fake/packaged/resources/runtime/native/soundscaper-professional-host/linux-x64/runtime/effects']],
+			]);
 			const encoded = args.find((value) => value.startsWith('--soundscaper-smoke-plan='))
 				?.slice('--soundscaper-smoke-plan='.length);
 			if (calls.length === 1) {
