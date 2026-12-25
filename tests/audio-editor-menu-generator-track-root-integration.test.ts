@@ -76,9 +76,11 @@ test('actual menus retain literal capability inventories, visibility glyphs and 
 
 	let current = await menu(session, 'View');
 	const eye = (label: string) => item(session, current, label).querySelector(':scope > .context-menu-item-content .context-menu-item-icon .musescore-icon');
-	assert.equal(item(session, current, 'Vertical rulers').getAttribute('aria-checked'), 'true');
+	const checked = (label: string) => item(session, current, label).querySelector('[data-audio-editor-menu-checked]')
+		?.getAttribute('data-audio-editor-menu-checked');
+	assert.equal(checked('Vertical rulers'), 'true');
 	assert.equal(eye('Vertical rulers')?.textContent, '\uEF53');
-	assert.equal(item(session, current, 'RMS in waveform').getAttribute('aria-checked'), 'false');
+	assert.equal(checked('RMS in waveform'), 'false');
 	assert.equal(eye('RMS in waveform')?.textContent, '\uEF54');
 	for (const label of ['Fade shape handles', 'Clipping in waveform', 'Master track', 'Markers', 'Status bar']) assert.ok(eye(label));
 	assert.equal(eye('Enable multi-track recording') === null, true);

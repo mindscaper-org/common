@@ -44,6 +44,7 @@ const REFERENCE_SEEDS: readonly ReferenceSeed[] = Object.freeze([
 	['overwrite-original-file', 'Overwrite original file', 'File', BOTH],
 	['save-aup3', 'Export AUP3', 'File > Export other', SOUNDSCAPER],
 	['save-aup4', 'Export AUP4', 'File > Export other', SOUNDSCAPER],
+	['save-aup4-editable-fades', 'Export AUP4 with editable fades (Audacity 4.1)', 'File > Export other', SOUNDSCAPER],
 	['export-edl', 'Export edit list (EDL)', 'File > Export other', BOTH],
 	['midi-export-file', 'Export MIDI (beta)', 'File > Export other', SOUNDSCAPER],
 	['midi-export-channel-map', 'Export MIDI with channel mapping', 'File > Export other', SOUNDSCAPER],

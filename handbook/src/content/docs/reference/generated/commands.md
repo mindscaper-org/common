@@ -194,6 +194,7 @@ Product availability follows each product profile’s command filters and each l
 | Export AES31 ADL | `export-adl` | — | File > Export other | Soundscaper, Framescaper | Soundscaper local |
 | Export AUP3 | `save-aup3` | — | File > Export other | Soundscaper | Soundscaper local |
 | Export AUP4 | `save-aup4` | — | File > Export other | Soundscaper | Soundscaper local |
+| Export AUP4 with editable fades (Audacity 4.1) | `save-aup4-editable-fades` | — | File > Export other | Soundscaper | Soundscaper local |
 | Export Allegro (beta) | `allegro-export-file` | — | File > Export other | Soundscaper | Soundscaper local |
 | Export DAWproject | `export-dawproject` | — | File > Export other | Soundscaper, Framescaper | Soundscaper local |
 | Export FCPXML | `export-fcpxml` | — | File > Export other | Soundscaper, Framescaper | Soundscaper local |

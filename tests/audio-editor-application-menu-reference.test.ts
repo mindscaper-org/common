@@ -434,6 +434,8 @@ function richFramescaperProject(grouped: boolean, selection: 'video' | 'audio') 
 		sources: [...options.sources as readonly unknown[], secondVideoSource],
 		clips: (options.clips as readonly Readonly<Record<string, unknown>>[]).map((clip) => ({
 			...clip, avLinkId: grouped ? 'picture-and-sound-link' : null,
+			...(grouped && clip.id === 'video-clip' ? { sourceInFrame: 1, sourceFrameCount: 8, sequenceFrameCount: 8 } : {}),
+			...(grouped && clip.id === 'audio-clip' ? { sourceDurationFrames: 38_400, durationFrames: 38_400 } : {}),
 		})),
 		tracks: (options.tracks as readonly Readonly<Record<string, unknown>>[]).map((track) => ({
 			...track, laneGroupId: 'picture-and-sound',

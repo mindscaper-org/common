@@ -55,6 +55,9 @@ for the current Audacity interchange profile. Each export produces a
 compatibility report describing conversions, unavailable effects, and omitted
 Soundscaper-only state.
 
+Choose **Export AUP4 with editable fades (Audacity 4.1)** to keep supported
+clip fades editable when you open the exported project in Audacity 4.1.
+
 Both formats are audio-only. Video is omitted, and browser preferences, undo
 history, mixer routing, and the browser's project library are not transferred.
 Do not use either as the sole backup of a Soundscaper or Framescaper project.

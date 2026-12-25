@@ -64,6 +64,7 @@ export const MENU_TOOLTIP_COMMANDS: Readonly<Record<string, readonly [string, st
 	"allegro-export-file": ["Export Allegro (beta)", "Write musical event data in a text format compatible with Audacity."],
 	"save-aup3": ["Export AUP3", "Create an editable session for Audacity 3, with supported media and edits."],
 	"save-aup4": ["Export AUP4", "Create an editable session for Audacity 4, with supported media and edits."],
+	"save-aup4-editable-fades": ["Export AUP4 with editable fades (Audacity 4.1)", "Create an Audacity 4.1 project with supported clip fades that you can edit after export."],
 	"export-labels": ["Export labels", "Write time annotations to a text file for reuse in another application."],
 	"export-edl": ["Export edit list (EDL)", "Describe picture cuts and source timings for transfer to another editing system."],
 	"export-otio": ["Export OpenTimelineIO", "Describe the timeline in an open interchange format for other editing systems."],

@@ -7,14 +7,15 @@ import { ClipFadePresetItems } from '../src/common/editor/ui/timeline/ClipFadePr
 
 void test('fade presets expose localized radio items, curve drawings and the existing handle shortcuts', () => {
 	const render = (hasFade: boolean, shape: number | undefined, edge: 'in' | 'out' = 'in') => renderToStaticMarkup(
-		<ClipFadePresetItems edge={edge} hasFade={hasFade} shape={shape} copy={{ fadeShapeLinear: 'Gerade' }} onSelect={() => {}} />,
+		<ClipFadePresetItems edge={edge} hasFade={hasFade} shape={shape} copy={{ fadeShapeLinear: 'Gerade', fadeShapeSquareRoot: 'Quadratwurzel' }} onSelect={() => {}} />,
 	);
 	const bare = render(false, 2);
-	assert.equal((bare.match(/role="menuitemradio"/gu) ?? []).length, 5);
-	assert.equal((bare.match(/<path /gu) ?? []).length, 5);
+	assert.equal((bare.match(/role="menuitemradio"/gu) ?? []).length, 6);
+	assert.equal((bare.match(/<path /gu) ?? []).length, 6);
 	assert.doesNotMatch(bare, /aria-checked="true"/u);
 	assert.match(bare, /Gerade/u);
-	for (const shortcut of [1, 2, 3, 4, 5]) assert.match(bare, new RegExp(`context-menu-item-shortcut">${shortcut}<`, 'u'));
+	assert.match(bare, /Quadratwurzel/u);
+	for (const shortcut of [1, 2, 3, 4, 5, 6]) assert.match(bare, new RegExp(`context-menu-item-shortcut">${shortcut}<`, 'u'));
 	assert.equal((render(true, undefined).match(/aria-checked="true"/gu) ?? []).length, 1);
 	assert.doesNotMatch(render(true, 2.345), /aria-checked="true"/u);
 	assert.notEqual(render(true, 2, 'in'), render(true, 2, 'out'), 'each side draws its own direction');
