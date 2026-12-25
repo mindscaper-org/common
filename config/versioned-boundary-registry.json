@@ -516,7 +516,8 @@
 		,
 		{ "path": "native/framescaper-media-host/src/unified_plan_v9_intent_authority.hpp", "kind": "native-contract", "justification": "unified_plan_v9_intent_authority.hpp is a compiled native ABI or execution-plan boundary paired with its native callers." }
 		,
-		{ "path": "native/framescaper-media-host/src/unified_plan_v9_semantics.hpp", "kind": "native-contract", "justification": "unified_plan_v9_semantics.hpp is a compiled native ABI or execution-plan boundary paired with its native callers." }
+		{ "path": "native/framescaper-media-host/src/unified_plan_v9_semantics.hpp", "kind": "native-contract", "justification": "unified_plan_v9_semantics.hpp is a compiled native ABI or execution-plan boundary paired with its native callers." },
+		{ "path": "native/framescaper-media-host/src/unified_plan_v9_time_authority.hpp", "kind": "native-contract", "justification": "Validates exact media timing for the version 9 native execution plan." }
 		,
 		{ "path": "native/framescaper-openfx-host/src/interact_v1_invocation.cpp", "kind": "native-contract", "justification": "interact_v1_invocation.cpp is a compiled native ABI or execution-plan boundary paired with its native callers." }
 		,
