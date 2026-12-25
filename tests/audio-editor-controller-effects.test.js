@@ -320,7 +320,7 @@ test('controller renders a macro as an ordered isolated rack and persists one de
 		};
 		const run = controller.actions.macros.run(request);
 		const duplicate = controller.actions.macros.run(request);
-		assert.equal(await duplicate, null);
+		await assert.rejects(duplicate, /a macro is already running/iu);
 		const result = await run;
 		assert.equal(result, true);
 		assert.equal(renderCalls.length, 1);

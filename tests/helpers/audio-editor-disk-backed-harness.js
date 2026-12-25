@@ -153,6 +153,9 @@ export function logicalChannel(length) {
 			const to = Math.max(from, Math.min(length, end == null ? length : Number(end) || 0));
 			return logicalChannel(to - from);
 		},
+		subarray(start, end) {
+			return new Float32Array(this.slice(start, end).length);
+		},
 	};
 }
 

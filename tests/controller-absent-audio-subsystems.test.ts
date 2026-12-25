@@ -22,6 +22,7 @@ const CONTEXT = Object.freeze({ productName: 'Framescaper' });
 /** Members a caller may invoke without having asked for the domain's work. */
 const SILENT_MEMBERS = new Set([
 	'cancel', 'cancelWorkers', 'cancelNyquistEvaluation', 'cancelEffectMacro', 'cancelSelectedAudacityEffect',
+	'cancelSelectionEffectForClose',
 ]);
 
 /** Members that refuse synchronously because the service they replace is synchronous. */
@@ -63,10 +64,11 @@ test('an absent subsystem refuses the work it was never composed for', async () 
 	}
 });
 
-test('cancelling work an absent subsystem never started is not an error', () => {
+test('cancelling work an absent subsystem never started is not an error', async () => {
 	assert.equal(SHAPES.analysis.cancel(), undefined);
 	assert.equal(SHAPES.selectionEffectWorker.cancelWorkers(), undefined);
 	assert.equal(SHAPES.nyquistHost.cancelNyquistEvaluation(), false);
 	assert.equal(SHAPES.effectMacro.cancelEffectMacro(), false);
 	assert.equal(SHAPES.selectionEffectExecution.cancelSelectedAudacityEffect(), false);
+	assert.equal(await SHAPES.selectionEffectExecution.cancelSelectionEffectForClose(), undefined);
 });

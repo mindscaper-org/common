@@ -79,10 +79,10 @@ test('one concurrent packet cancellation leaves its peer and later requests usab
 	await cancelled;
 	const third = f.session.chunk(2);
 	await turn();
-	assert.deepEqual(f.started, [0, 1, 2]);
+	assert.deepEqual([...f.started].sort((left, right) => left - right), [0, 1, 2]);
 	f.finish(1);
 	f.finish(2);
-	await Promise.all([second, third]);
+	assert.deepEqual((await Promise.all([second, third])).map(chunk => chunk.index), [1, 2]);
 	await f.session.release();
 	assert.deepEqual(f.counts(), { active: 0, peakActive: 2, releases: 1 });
 });

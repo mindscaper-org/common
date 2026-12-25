@@ -30,11 +30,14 @@ test('chirp supports the same waveforms as tone', () => {
 	const sine = generateAudioEditorSignal('chirp', { ...common, waveform: 'sine' });
 	const square = generateAudioEditorSignal('chirp', { ...common, waveform: 'square' });
 	const sawtooth = generateAudioEditorSignal('chirp', { ...common, waveform: 'sawtooth' });
+	const triangle = generateAudioEditorSignal('chirp', { ...common, waveform: 'triangle' });
 
 	assert.equal(sine.channels[0][0], 0);
 	assert.equal(square.channels[0][0], 0.5);
 	assert.equal(sawtooth.channels[0][0], -0.5);
-	assert.throws(() => generateAudioEditorSignal('chirp', { ...common, waveform: 'triangle' }), /waveform/);
+	assert.equal(triangle.channels[0][0], 0);
+	assert.equal(triangle.channels[0][2], 0.5);
+	assert.throws(() => generateAudioEditorSignal('chirp', { ...common, waveform: 'invalid' }), /waveform/);
 });
 
 test('chirp linearly sweeps from its start amplitude to its end amplitude', () => {

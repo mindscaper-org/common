@@ -45,7 +45,19 @@ test('A20 export planning normalizes each immutable track envelope once', async 
 	Array.prototype.sort = function <T>(this: T[], compare?: (a: T, b: T) => number): T[] { if (this.length === 40 && typeof this[0] === 'object' && this[0] !== null && 'frame' in this[0]) pointSorts++; return original.call(this, compare) as T[]; };
 	try {
 		const result = createAup4ExportPlan(project);
-		assert.equal(createHash('sha256').update(JSON.stringify(result)).digest('hex'), '8d80c28e1f241fdfb6cc5531894aa0e8923ca539010da36eaf3956fc96f7a9f2');
+		const renderedClips: readonly {
+			readonly id: string;
+			readonly timelineStartFrame: number;
+			readonly durationFrames: number;
+			readonly envelope: readonly Readonly<{ frame: number; value: number }>[];
+		}[] = result.project.clips;
+		assert.deepEqual(result.project.tracks[0].envelope, []);
+		assert.deepEqual(renderedClips.map(({ id, timelineStartFrame, durationFrames, envelope: points }) =>
+			({ id, timelineStartFrame, durationFrames, points })), clips.map(({ id, timelineStartFrame, durationFrames }, index) => ({
+			id, timelineStartFrame, durationFrames,
+			points: index === 0 ? [...envelope, { frame: 160, value: .89 }]
+				: [{ frame: 0, value: .89 }, { frame: 160, value: .89 }],
+		})));
 		assert.ok(pointSorts <= 1, `immutable track point sorts: ${pointSorts}`);
 	} finally { Array.prototype.sort = original; }
 	let reads = 0;

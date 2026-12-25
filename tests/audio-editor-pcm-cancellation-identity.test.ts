@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
-import { PcmRepository } from '../src/common/editor/storage/pcm-repository.ts';
+import { PcmRepository, RequiredWavPackEncodingError } from '../src/common/editor/storage/pcm-repository.ts';
 import { WavPackCodecClient } from '../src/common/editor/wavpack/client.js';
 import { crc32, decodePcmWithWavPack, encodePcmAdaptively, loadWavPackWasm, PCM_ENCODING_WAVPACK_F32_V1 } from '../src/common/editor/wavpack/index.js';
 
@@ -76,7 +76,8 @@ test('an unrelated real encode verification failure still opens the circuit when
 		await decode(...args); stop.abort(reason); throw failure;
 	});
 	const pcm = new PcmRepository({ codec }), input = new Float32Array(1_024).fill(0.25).buffer;
-	await rejectsWithIdentity(pcm.encode(input, { ...options, signal: stop.signal }), failure);
+	await assert.rejects(pcm.encode(input, { ...options, signal: stop.signal }), (error) =>
+		error instanceof RequiredWavPackEncodingError && error.cause === failure);
 	await assert.rejects(pcm.encode(input, options), /disabled for this session/u);
 	assert.equal(encodes, 1);
 });

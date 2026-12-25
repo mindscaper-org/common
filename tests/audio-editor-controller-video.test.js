@@ -416,7 +416,7 @@ test('bin-only missing audio is unavailable without blocking timeline transport'
 	const visuals = controller.actions.projectBin.getVisualData('missing-bin-clip');
 	assert.equal(visuals.available, false);
 	assert.equal(controller.getSnapshot().missingSourceIds.includes('missing-bin-source'), true);
-	assert.throws(
+	await assert.rejects(
 		() => controller.actions.projectBin.place('missing-bin-clip'),
 		/missing|source|audio/i,
 	);

@@ -7,7 +7,9 @@ import { deferred, remainsPending, waitForEvent } from './helpers/async-test-con
 test('capture Stop joins a Resume pause-span commit before sealing and publishing', async () => {
 	const f = captureSessionTransitionFixture();
 	const gate = deferred<void>();
-	await f.start(); await f.service.actions.pause();
+	await f.start();
+	await f.appendFirstCameraPacket();
+	await f.service.actions.pause();
 	f.gatePauseStorage(gate.promise);
 	const resuming = f.service.actions.resume();
 	await waitForEvent(f.events, 'pause:write');
@@ -18,6 +20,7 @@ test('capture Stop joins a Resume pause-span commit before sealing and publishin
 	await Promise.all([resuming, stopping]);
 	assert.equal(stopWasPending, true);
 	assert.equal(sealedEarly, false);
+	assert.ok(f.events.includes('seal'));
 	assert.ok(f.events.indexOf('pause:committed') < f.events.indexOf('seal'));
 	assert.equal(f.service.snapshot.phase, 'inactive');
 });

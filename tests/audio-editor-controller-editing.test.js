@@ -355,12 +355,12 @@ test('cut and delete accept clip selections without a time range', async (t) => 
 	controller.actions.timeline.selectClip('clip-edit-target');
 	controller.actions.edit.deleteAllTracksRipple();
 	let remaining = controller.getSnapshot().project.clips;
-	assert.deepEqual(remaining.map((clip) => clip.id), []);
+	assert.deepEqual(remaining.map(({ id, timelineStartFrame }) => [id, timelineStartFrame]), [['clip-edit-gap', 1_000]]);
 	controller.actions.edit.undo();
 	controller.actions.timeline.selectClip('clip-edit-target');
 	controller.actions.edit.cutAllTracksRipple();
 	remaining = controller.getSnapshot().project.clips;
-	assert.deepEqual(remaining.map((clip) => clip.id), []);
+	assert.deepEqual(remaining.map(({ id, timelineStartFrame }) => [id, timelineStartFrame]), [['clip-edit-gap', 1_000]]);
 	assert.equal(controller.getSnapshot().history.hasClipboard, true);
 	controller.actions.edit.undo();
 	controller.actions.timeline.selectClip('clip-edit-target');

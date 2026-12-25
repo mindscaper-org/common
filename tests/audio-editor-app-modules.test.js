@@ -43,8 +43,8 @@ test('desktop read callers retain capabilities for their scoped consumers', asyn
 		assert.match(source, /import \{ openDesktopWorkspaceFiles \} from '\.\/desktop-workspace-file-choice\.ts'/u);
 		assert.match(source, /openDesktopWorkspaceFiles\(\{/u);
 	}
-	assert.match(fileChoice, /runtime\.fileService\.withReadDescriptors\(descriptors, \{\}, async files =>/u);
-	assert.match(desktopBridge, /openDesktopProjectDescriptor\(descriptor\)/u);
+	assert.match(fileChoice, /runtime\.fileService\.withReadDescriptors\(descriptors, \{ signal: readOwner\.signal \}, async files =>/u);
+	assert.match(desktopBridge, /await openDesktopProjectDescriptor\(selected\)/u);
 	for (const source of [workspace, workspaceFiles, projectBin, desktopBridge, fileChoice]) {
 		assert.doesNotMatch(source, /fileService\.openReadDescriptor\(/u);
 	}

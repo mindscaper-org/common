@@ -2,6 +2,7 @@
 import { createFramescaperCaptureSessionService } from '../../src/common/editor/controller/capture/internal/framescaper-capture-session-service.ts';
 import { createFramescaperCaptureOriginGuard } from '../../src/common/editor/controller/capture/framescaper-capture-origin-guard.ts';
 import { createCaptureRuntimeAvailability } from '../../src/common/editor/framescaper-capture-domain.ts';
+import type { FramescaperCaptureRecorderRequest } from '../../src/common/editor/controller/capture/framescaper-capture-session-types.ts';
 
 export function captureSessionTransitionFixture(options: Readonly<{ onChange?: () => void }> = {}) {
 	const events: string[] = [];
@@ -19,6 +20,7 @@ export function captureSessionTransitionFixture(options: Readonly<{ onChange?: (
 	let sealGate: Promise<void> | undefined;
 	let discardGate: Promise<void> | undefined;
 	const errors = new Map<string, (error: unknown) => void>();
+	let camera: FramescaperCaptureRecorderRequest | undefined;
 	let clock = 100;
 	const service = createFramescaperCaptureSessionService({
 		enabled: true, embedded: false, originGuard: origin,
@@ -52,6 +54,7 @@ export function captureSessionTransitionFixture(options: Readonly<{ onChange?: (
 			origin: { sequenceId: 'main', playheadMicroseconds: 0, destination: 'both' as const } }),
 		createRecorder: request => {
 			const role = request.source.role;
+			if (role === 'camera') camera = request;
 			errors.set(role, request.onError);
 			if (recorderCreationFailure && role === 'camera') request.onError(recorderCreationFailure);
 			return { format: role === 'camera' ? { kind: 'encoded-media' as const, mimeType: 'video/webm' }
@@ -65,6 +68,13 @@ export function captureSessionTransitionFixture(options: Readonly<{ onChange?: (
 		waitCountdown: async () => undefined,
 	});
 	return { service, events, origin,
+		async appendFirstCameraPacket() {
+			if (!camera) throw new Error('The fixture has no camera recorder.');
+			await camera.onPacket({ sessionId: camera.sessionId, streamId: camera.streamId,
+				kind: 'encoded-video', role: 'camera', sequence: 0, presentationTimeUs: 0,
+				durationUs: 1000, receiptTimeMs: clock, droppedBefore: { value: 0, confidence: 'exact' },
+				byteLength: 1, bytes: Uint8Array.of(0), mimeType: 'video/webm', keyFrame: true });
+		},
 		endSource(role: string) { tracks.get(role)!.end(); },
 		failPauseStorage(error: unknown) { pauseStorageFailure = error; },
 		failPauseRecorder(error: unknown) { pauseRecorderFailure = error; },

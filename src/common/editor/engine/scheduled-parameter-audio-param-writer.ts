@@ -29,7 +29,7 @@ export function writeScheduledAudioParamEvents(
 		const time = contextStartTime + (latencySeconds + (event.frame - fromFrame) / framesPerSecond);
 		for (const { param, transformValue, transformLinearRamp } of bindings) {
 			const value = transformValue(event.value);
-			if (typeof value !== 'number' || !Number.isFinite(value)) throw new TypeError('transformed parameter value must be finite.');
+			if (typeof value !== 'number' || !Number.isFinite(value)) throw new TypeError('transformed parameter value must be a finite number.');
 			const from = previous;
 			if (event.kind === 'set') param.setValueAtTime(value, time);
 			else if (transformLinearRamp && from && time > from.time) transformLinearRamp(

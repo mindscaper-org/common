@@ -5,6 +5,7 @@ import test from 'node:test';
 import { createTransportFixture } from './helpers/audio-editor-transport-fixture.ts';
 import { createGroupedEditorActions } from '../src/common/editor/controller/composition/action-facade.ts';
 import { createActionFacadeRuntime } from './helpers/action-facade-runtime-fixture.ts';
+import { deferred } from './helpers/async-test-control.ts';
 
 function spectralFixture() {
 	const fixture = createTransportFixture();
@@ -131,37 +132,39 @@ test('spectral playback retires a paused cut preview before starting the selecte
 
 test('ordinary Play during spectral engine startup retires the listening filter', async () => {
 	const fixture = spectralFixture();
-	let finish!: () => void;
+	const started = deferred<void>(), finish = deferred<void>();
 	let starts = 0;
-	Object.assign(fixture.engine, { play: () => {
-		starts += 1;
-		return starts === 1 ? new Promise<void>((resolve) => { finish = resolve; }) : undefined;
-	} });
+	Object.assign(fixture.engine, {
+		play() { starts += 1; started.resolve(); return finish.promise; },
+		pause() { fixture.ranges.push(null); },
+	});
 	const spectral = fixture.service.handleTransport('play-spectral-selection');
-	await Promise.resolve();
-	await Promise.resolve();
+	await started.promise;
 	await fixture.service.handleTransport('play');
-	finish();
+	finish.resolve();
 	await spectral;
-	assert.equal(starts, 2);
+	assert.equal(starts, 1);
 	assert.deepEqual(fixture.ranges, [fixture.frequencyRange, null]);
 });
 
 test('a superseded failed spectral start cannot clear a newer audition', async () => {
 	const fixture = spectralFixture();
-	let fail!: (error: Error) => void;
+	const started = deferred<void>(), retired = deferred<void>();
 	let starts = 0;
-	Object.assign(fixture.engine, { play: () => {
-		starts += 1;
-		return starts === 1 ? new Promise<void>((_resolve, reject) => { fail = reject; }) : undefined;
-	} });
-	const first = fixture.service.handleTransport('play-spectral-selection');
-	await Promise.resolve();
-	await Promise.resolve();
+	Object.assign(fixture.engine, {
+		play() {
+			starts += 1;
+			if (starts === 1) { started.resolve(); return retired.promise; }
+		},
+		stop() { fixture.ranges.push(null); },
+	});
+	const first = assert.rejects(fixture.service.handleTransport('play-spectral-selection'), /retired start failed/u);
+	await started.promise;
+	await fixture.service.handleTransport('stop');
 	await fixture.service.handleTransport('play-spectral-selection');
-	fail(new Error('retired start failed'));
-	await assert.rejects(first, /retired start failed/u);
-	assert.deepEqual(fixture.ranges, [fixture.frequencyRange, fixture.frequencyRange]);
+	retired.reject(new Error('retired start failed'));
+	await first;
+	assert.deepEqual(fixture.ranges, [fixture.frequencyRange, null, fixture.frequencyRange]);
 });
 
 test('the metronome follows the audition timeline when playback suppresses a saved loop', async () => {
