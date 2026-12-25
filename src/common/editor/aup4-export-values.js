@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { scaleSampleFrame } from './timeline-time.ts';
+import { scaleSampleFrame, secondsToSampleFrame } from './timeline-time.ts';
 
 // Scalar guards, frame arithmetic and the error shape the AUP4 exporter
 // validates every snapshot value through. Split out of aup4-export.js to keep
@@ -10,7 +10,7 @@ export function scaleBoundary(frame, inputRate, outputRate) {
 	if (Number.isSafeInteger(inputRate) && Number.isSafeInteger(outputRate)) {
 		return scaleSampleFrame(frame, inputRate, outputRate, 'point');
 	}
-	return Math.max(0, Math.round(frame * (outputRate / inputRate)));
+	return Math.max(0, secondsToSampleFrame(frame / inputRate, outputRate, 'point'));
 }
 
 export function scaledRangeLength(startFrame, endFrame, inputRate, outputRate) {

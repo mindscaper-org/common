@@ -6,12 +6,6 @@ import type { FoundationTimeConversionSite } from './foundation-time-conversion-
 /** Source editor display and authoring share the owning project tempo and sample grid. */
 export const FOUNDATION_TIME_CONVERSION_SOURCE_EDITOR_SITES: readonly FoundationTimeConversionSite[] = deepFreezeAuditSites([
 	{
-		id: 'aes31-export-timecode-origin',
-		file: 'src/common/editor/aes31-export.ts',
-		behavior: 'AES31 export resolves the project timecode origin to the nearest project sample before writing edit positions.',
-		conversions: [{ helper: 'roundRational', policies: ['point'] }],
-	},
-	{
 		id: 'soundcraft-import-timecode-origin',
 		file: 'src/common/editor/soundcraft-import.ts',
 		behavior: 'Soundcraft import rounds the exact rational session origin onto the project timecode frame grid.',
@@ -20,8 +14,8 @@ export const FOUNDATION_TIME_CONVERSION_SOURCE_EDITOR_SITES: readonly Foundation
 	{
 		id: 'interchange-audio-fade-duration',
 		file: 'src/common/editor/timeline-interchange-audio-controls.ts',
-		behavior: 'Interchange fade durations resolve to nearest sample points before clamping to the clip duration; envelope points scale exactly from the interchange clock to nearest project samples.',
-		conversions: [{ helper: 'roundRational', policies: ['point'] }, { helper: 'scaleSampleFrame', policies: ['point'] }],
+		behavior: 'Interchange fade durations resolve to nearest sample points before clamping to the authored clip duration, while envelope points scale to nearest project samples.',
+		conversions: [{ helper: 'scaleSampleFrame', policies: ['point'] }, { helper: 'secondsToSampleFrame', policies: ['point'] }],
 	},
 	{
 		id: 'realtime-encoded-loop-length',
@@ -44,8 +38,8 @@ export const FOUNDATION_TIME_CONVERSION_SOURCE_EDITOR_SITES: readonly Foundation
 	{
 		id: 'timeline-interchange-import-clocks',
 		file: 'src/common/editor/timeline-interchange-project.ts',
-		behavior: 'Timeline imports round absolute clip endpoints and marker positions to nearest sequence and source frames; offline source extents round outward to enclose every referenced edit.',
-		conversions: [{ helper: 'roundRational', policies: ['point', 'enclosingEnd'] }, { helper: 'scaleSampleFrame', policies: ['point'] }],
+		behavior: 'Timeline import rounds sample and sequence boundaries to nearest points, encloses offline source extents, and rounds a proportionally shortened clip inward so it does not overrun its source.',
+		conversions: [{ helper: 'roundRational', policies: ['point', 'enclosingEnd', 'enclosingStart'] }, { helper: 'scaleSampleFrame', policies: ['point'] }, { helper: 'secondsToSampleFrame', policies: ['point', 'enclosingEnd'] }],
 	},
 	{
 		id: 'fcpxml-import-sequence-origin',
@@ -56,8 +50,8 @@ export const FOUNDATION_TIME_CONVERSION_SOURCE_EDITOR_SITES: readonly Foundation
 	{
 		id: 'otio-import-sequence-origin',
 		file: 'src/common/editor/timeline-interchange-otio-import.ts',
-		behavior: 'OpenTimelineIO imports resolve the rational global start time once to its nearest sequence frame while retaining rational clip ranges for their owning source clocks.',
-		conversions: [{ helper: 'roundRational', policies: ['point'] }],
+		behavior: 'OpenTimelineIO rounds its rational global start to the nearest sequence frame and resolves markers and range ends as nearest project samples.',
+		conversions: [{ helper: 'roundRational', policies: ['point'] }, { helper: 'secondsToSampleFrame', policies: ['point'] }],
 	},
 	{
 		id: 'timed-id3-delivery-milliseconds',
@@ -146,8 +140,8 @@ export const FOUNDATION_TIME_CONVERSION_SOURCE_EDITOR_SITES: readonly Foundation
 	{
 		id: 'reaper-marker-sample-clock',
 		file: 'src/common/editor/reaper-import.ts',
-		behavior: 'REAPER marker timestamps resolve to nearest interchange sample points while retaining their authored names and ordering.',
-		conversions: [{ helper: 'secondsToSampleFrame', policies: ['point'] }],
+		behavior: 'REAPER markers resolve to nearest interchange sample points. Its session timecode origin rounds to a nearest whole sequence frame.',
+		conversions: [{ helper: 'roundRational', policies: ['point'] }, { helper: 'secondsToSampleFrame', policies: ['point'] }],
 	},
 	{
 		id: 'timeline-interchange-midi-source-clock',
@@ -160,5 +154,65 @@ export const FOUNDATION_TIME_CONVERSION_SOURCE_EDITOR_SITES: readonly Foundation
 		file: 'src/common/editor/timeline-interchange-mix.ts',
 		behavior: 'Imported mixer automation scales each absolute authored sample position to the nearest project sample before unit conversion and native lane admission.',
 		conversions: [{ helper: 'scaleSampleFrame', policies: ['point'] }],
+	},
+	{
+		id: 'ardour-automation-sample-clock',
+		file: 'src/common/editor/ardour-import-mix.ts',
+		behavior: 'Ardour automation resolves a session timestamp or a region-relative duration to its nearest sample under the imported time map.',
+		conversions: [{ helper: 'secondsToSampleFrame', policies: ['point'] }],
+	},
+	{
+		id: 'ardour-tempo-tick-clock',
+		file: 'src/common/editor/ardour-tempo-clock.ts',
+		behavior: 'An Ardour tick position retains its rational tempo-derived duration until it rounds to the nearest destination sample.',
+		conversions: [{ helper: 'roundRational', policies: ['point'] }],
+	},
+	{
+		id: 'cue-program-sample-clock',
+		file: 'src/common/editor/controller/import/internal/cue-program-clock.ts',
+		behavior: 'A CUE program boundary retains its exact rational CD time until it rounds to the nearest native audio sample.',
+		conversions: [{ helper: 'roundRational', policies: ['point'] }],
+	},
+	{
+		id: 'interchange-audio-file-admission',
+		file: 'src/common/editor/controller/import/internal/interchange/timeline-interchange-audio-admission.ts',
+		behavior: 'Source compatibility checks compare the authored first and last audio cuts on the candidate media clock using nearest sample boundaries.',
+		conversions: [{ helper: 'secondsToSampleFrame', policies: ['point'] }],
+	},
+	{
+		id: 'interchange-audio-first-cut',
+		file: 'src/common/editor/controller/import/internal/interchange/timeline-interchange-media.ts',
+		behavior: 'Audio media admission compares an authored first cut with the stored extent at the nearest native sample.',
+		conversions: [{ helper: 'secondsToSampleFrame', policies: ['point'] }],
+	},
+	{
+		id: 'fcpxml-marker-boundaries',
+		file: 'src/common/editor/fcpxml-import-markers.ts',
+		behavior: 'FCPXML markers and visible range edges resolve their authored seconds to nearest project samples after source trimming.',
+		conversions: [{ helper: 'secondsToSampleFrame', policies: ['point'] }],
+	},
+	{
+		id: 'hindenburg-marker-clock',
+		file: 'src/common/editor/hindenburg-import.ts',
+		behavior: 'Hindenburg marker times round to their nearest project sample while retaining the imported label names.',
+		conversions: [{ helper: 'secondsToSampleFrame', policies: ['point'] }],
+	},
+	{
+		id: 'native-daw-annotation-clock',
+		file: 'src/common/editor/native-daw-import-metadata.ts',
+		behavior: 'Native DAW annotations resolve the imported project time coordinate to the nearest project sample before creating metadata.',
+		conversions: [{ helper: 'secondsToSampleFrame', policies: ['point'] }],
+	},
+	{
+		id: 'omf-export-source-clock',
+		file: 'src/common/editor/omf-export.ts',
+		behavior: 'OMF writes the clip source offset at the nearest source edit unit under the declared OMF media clock.',
+		conversions: [{ helper: 'roundRational', policies: ['point'] }],
+	},
+	{
+		id: 'reaper-item-offline-extent',
+		file: 'src/common/editor/reaper-import-item.ts',
+		behavior: 'REAPER import encloses the end of an item on the largest supported sample clock before admitting its source geometry.',
+		conversions: [{ helper: 'secondsToSampleFrame', policies: ['enclosingEnd'] }],
 	},
 ]);

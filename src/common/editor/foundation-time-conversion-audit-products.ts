@@ -118,9 +118,9 @@ export const FOUNDATION_TIME_CONVERSION_PRODUCT_SITES: readonly FoundationTimeCo
 	},
 	{
 		id: 'soundscaper-automation-capture-position',
-		file: 'src/soundscaper/editor-automation-session.ts',
+		file: 'src/soundscaper/editor-automation-capture.ts',
 		behavior: 'A musical-beat automation lane records each captured gesture point as the exact rational beat of the transport sample position under the authoritative tempo map, so the monotonicity comparison and a later tempo edit both keep the gesture; an absolute-sample lane stores the transport frame unconverted.',
-		conversions: [{ helper: 'sampleFrameToBeat', policies: ['exact'] }],
+		conversions: [{ helper: 'createSampleFrameBeatProjector', policies: ['exact'] }],
 	},
 	{
 		id: 'framescaper-v13-image-paste-placement',

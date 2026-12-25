@@ -260,8 +260,8 @@ const FOUNDATION_TIME_CONVERSION_EDITOR_SITES: readonly FoundationTimeConversion
 	{
 		id: 'aup4-conversion-wave-clips',
 		file: 'src/common/editor/aup4-conversion-wave-clips.js',
-		behavior: 'AUP4 wave clips derive their resampled destination length from the source extent and the two rates under point rounding.',
-		conversions: [{ helper: 'scaleSampleFrame', policies: ['point'] }],
+		behavior: 'AUP4 derives its resampled destination length and compares linked clip start instants by rounding each extent or start to the nearest sample.',
+		conversions: [{ helper: 'scaleSampleFrame', policies: ['point'] }, { helper: 'secondsToSampleFrame', policies: ['point'] }],
 	},
 	{
 		id: 'aup4-track-node-seconds',
@@ -283,15 +283,6 @@ const FOUNDATION_TIME_CONVERSION_EDITOR_SITES: readonly FoundationTimeConversion
 		file: 'src/common/editor/timeline-annotation-riff-interchange.ts',
 		behavior: 'RIFF cue import and export scale absolute range-relative sample boundaries once with nearest-point semantics at the source and destination rates.',
 		conversions: [{ helper: 'scaleSampleFrame', policies: ['point'] }],
-	},
-	{
-		id: 'dawproject-arrangement-timing',
-		file: 'src/common/editor/dawproject-import-timeline.ts',
-		behavior: 'DAWproject beat-timed arrangement positions resolve to nearest sample instants, and sample positions invert to exact beats so a re-read of an imported clip lands where it was written.',
-		conversions: [
-			{ helper: 'beatToSampleFrame', policies: ['point'] },
-			{ helper: 'sampleFrameToBeat', policies: ['exact'] },
-		],
 	},
 	{
 		id: 'design-system-time-controls',

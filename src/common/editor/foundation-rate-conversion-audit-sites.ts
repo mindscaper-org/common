@@ -43,8 +43,8 @@ export const FOUNDATION_RATE_CONVERSION_AUDIT_SITES: readonly FoundationTimeConv
 	{
 		id: 'dawproject-signature-seconds-position',
 		file: 'src/common/editor/dawproject-import-maps.ts',
-		behavior: 'Seconds-based signature automation rounds once onto the project sample grid, then converts exactly through the imported tempo map before meter changes are snapped to bars.',
-		conversions: [{ helper: 'sampleFrameToBeat', policies: ['exact'] }],
+		behavior: 'DAWproject annotation and automation positions resolve to nearest project samples on the imported tempo map. Beat-authored tempo extent also resolves as a nearest sample point.',
+		conversions: [{ helper: 'beatToSampleFrame', policies: ['point'] }, { helper: 'secondsToSampleFrame', policies: ['point'] }],
 	},
 	{
 		id: 'edl-camera-timecode-origin',
@@ -197,5 +197,29 @@ export const FOUNDATION_RATE_CONVERSION_AUDIT_SITES: readonly FoundationTimeConv
 		file: 'src/common/editor/controller/import/internal/project-bin/project-bin-runtime.ts',
 		behavior: 'Replacement admission maps source starts and extents from the prior media rate into the candidate rate under point rounding before checking for shortened clips.',
 		conversions: [{ helper: 'scaleSampleFrame', policies: ['point'] }],
+	},
+	{
+		id: 'aup4-export-source-boundaries',
+		file: 'src/common/editor/aup4-export-values.js',
+		behavior: 'AUP4 source boundaries round to the nearest output sample. Integer rates scale directly, while fractional effective rates first convert source frames to seconds.',
+		conversions: [{ helper: 'scaleSampleFrame', policies: ['point'] }, { helper: 'secondsToSampleFrame', policies: ['point'] }],
+	},
+	{
+		id: 'aup4-clip-fade-duration',
+		file: 'src/common/editor/aup4-clip-fades.ts',
+		behavior: 'Audacity 4.1 fade durations round to the nearest native sample within the existing clip extent.',
+		conversions: [{ helper: 'secondsToSampleFrame', policies: ['point'] }],
+	},
+	{
+		id: 'effect-preview-playback-extent',
+		file: 'src/common/editor/controller/effects/internal/effect-preview-buffer.ts',
+		behavior: 'Effect preview rescales the input PCM extent to the nearest sample at the playback clock before allocating the resampled buffer.',
+		conversions: [{ helper: 'scaleSampleFrame', policies: ['point'] }],
+	},
+	{
+		id: 'sequence-ruler-position',
+		file: 'src/common/editor/ui/timeline/sequence-ruler-model.ts',
+		behavior: 'The sequence ruler rounds its exact fractional mark position to the nearest whole displayed sequence frame.',
+		conversions: [{ helper: 'roundRational', policies: ['point'] }],
 	},
 ];
