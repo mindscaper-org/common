@@ -102,7 +102,10 @@ async function actualCaptionLifetime(context: test.TestContext): Promise<void> {
 		await render('replacement');
 		assert.equal(Boolean(reactProps(lifetimeButton(fixture.dom.container, 'Choose sidecar file')).disabled), false);
 		const before = await persisted(), history = structuredClone(controller.getSnapshot().history);
-		await act(async () => { reading.resolve(); await fixture.settle(); });
+		await act(async () => {
+			reading.resolve();
+			await assert.rejects(fixture.settle(), { name: 'AbortError' });
+		});
 		assert.equal(native.releases.length, 1, 'real host capability is retired after the complete caption consumer');
 		assert.deepEqual(await persisted(), before, 'late physical caption cannot mutate the replacement repository');
 		assert.deepEqual(controller.getSnapshot().history, history);
