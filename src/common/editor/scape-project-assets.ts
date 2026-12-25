@@ -2,7 +2,8 @@
 
 import type { ScapeArchiveEntry, ScapeAssetDescriptor } from '../scape/archive-envelope.ts';
 import type { ScapeExpandedByteBudget } from '../scape/expanded-byte-budget.ts';
-import { SCAPE_OFFLINE_AUDIO_ENCODING, assertScapeOfflineAudioAsset, verifyScapeOfflineAudioAsset } from './scape-offline-audio-asset.ts';
+import { assertScapeOfflineAudioAsset } from './scape-offline-audio-asset-admission.ts';
+import { SCAPE_OFFLINE_AUDIO_ENCODING } from './scape-offline-audio-asset-bytes.ts';
 import { EXTERNAL_MEDIA_ENCODING, externalMediaForSource } from './desktop-external-media.ts';
 import { SCAPE_PCM_AUDIO_ENCODING } from './scape-archive-media.ts';
 import { isUnboundInterchangeAudioSource } from './audio-media-kind.ts';
@@ -141,6 +142,7 @@ export async function verifyScapeProjectAssets(
 	for (const source of projectSources(project) as ReadonlyArray<Record<string, unknown>>) {
 		const asset = assets.get(String(source.id));
 		if (asset?.encoding === SCAPE_OFFLINE_AUDIO_ENCODING) {
+			const { verifyScapeOfflineAudioAsset } = await import('./scape-offline-audio-asset.ts');
 			await verifyScapeOfflineAudioAsset(source, asset, entryByName.get(asset.entry), budget, signal);
 		}
 	}

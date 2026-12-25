@@ -6,6 +6,7 @@ import { chunkGroupForModulePath, EDITOR_OPTIONAL_ARCHIVE_CHUNK_TEST } from '../
 
 test('shared offline audio asset records belong to the Scape archive byte owner', () => {
 	assert.equal(chunkGroupForModulePath('src/common/editor/scape-offline-audio-asset-bytes.ts'), 'editor-scape-archive-bytes');
+	assert.equal(chunkGroupForModulePath('src/common/editor/scape-offline-audio-asset-admission.ts'), 'editor-domain');
 });
 
 test('optional archive code and its ZIP vendor are placed by dynamic reachability', () => {

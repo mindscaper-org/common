@@ -4,20 +4,11 @@ import { awaitScapeOperation, throwIfScapeAborted } from '../scape/abort.ts';
 import { verifyScapeAssetBytes } from '../scape/asset-bytes.ts';
 import type { ScapeArchiveEntry, ScapeAssetDescriptor } from '../scape/archive-envelope.ts';
 import type { ScapeExpandedByteBudget } from '../scape/expanded-byte-budget.ts';
+import { assertScapeOfflineAudioAsset } from './scape-offline-audio-asset-admission.ts';
 import { scapeOfflineAudioAsset } from './scape-offline-audio-asset-bytes.ts';
-import { isUnboundInterchangeAudioSource, type UnboundInterchangeAudioSource } from './audio-media-kind.ts';
 
+export { assertScapeOfflineAudioAsset } from './scape-offline-audio-asset-admission.ts';
 export { SCAPE_OFFLINE_AUDIO_ENCODING, scapeOfflineAudioAsset } from './scape-offline-audio-asset-bytes.ts';
-
-export function assertScapeOfflineAudioAsset(source: Record<string, unknown>, asset: ScapeAssetDescriptor): asserts source is Record<string, unknown> & UnboundInterchangeAudioSource {
-	if (!isUnboundInterchangeAudioSource(source) || source.id !== asset.sourceId || asset.kind !== 'audio') {
-		throw new Error('The Scape offline audio reference does not match an intentional offline source.');
-	}
-	const expected = scapeOfflineAudioAsset(source);
-	if (asset.entry !== expected.entry || asset.mimeType !== expected.mimeType || asset.size !== expected.size) {
-		throw new Error('The Scape offline audio reference does not match its project source.');
-	}
-}
 
 export async function verifyScapeOfflineAudioAsset(
 	source: Record<string, unknown>,
