@@ -130,6 +130,7 @@ export function createDawprojectService(runtime: NativeProjectServiceRuntime, he
 			const sourceProvenance = new Map<string, SourceProvenanceV1>();
 			for (const [index, reference] of references.entries()) {
 				const entrySize = archive.entrySize(reference.path);
+				if (entrySize === null) continue;
 				let usesMemory = !temporaryDirectory;
 				let admittedWorkingBytes = DAWPROJECT_IMPORT_WORKING_BYTE_LIMIT;
 				const admitMemory = async (bytes: number) => {
@@ -138,7 +139,7 @@ export function createDawprojectService(runtime: NativeProjectServiceRuntime, he
 							confirmFileSizeWarning: runtime.confirmFileSizeWarning, signal, assertCurrent: assertReady });
 					usesMemory = true;
 				};
-				if (usesMemory && entrySize !== null) await admitMemory(entrySize);
+				if (usesMemory) await admitMemory(entrySize);
 				const blob = await archive.readEntry(reference.path, { admitMemoryFallback: admitMemory,
 					onDamagedPayload: () => { damagedMedia.add(reference.path); } });
 				assertReady();
