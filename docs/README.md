@@ -14,6 +14,8 @@ qualification plans belong in Git history, not in the maintained documentation s
 
 ## Understand or change the architecture
 
+- [Repository ownership](architecture/repository-ownership.md) identifies the
+  source owners and explains how to assemble and update the workspace.
 - [Architecture and maintainability](architecture/overview.md) explains source
   ownership, dependency directions, composition, and repository guardrails.
 - [Lightscaper application boundaries](architecture/lightscaper.md) defines

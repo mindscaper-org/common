@@ -15,12 +15,14 @@ function fixture(browser: boolean, toolingBrowser: boolean) {
 		mkdirSync(dirname(join(root, file)), { recursive: true });
 		writeFileSync(join(root, file), content);
 	};
-	for (const file of ['check-modules.ts', 'compact-v8-coverage.mjs', 'lib/check-module-repository.ts',
-		'lib/check-module-coverage.ts', 'lib/product-quality-plan.ts', 'lib/motion-link-browser-specs.mjs', 'lib/module-policy.ts', 'lib/module-test-plan.ts', 'lib/module-test-suites.ts',
-		'lib/module-dependency-graph.ts', 'lib/browser-product-site-plan.mjs', 'lib/product-aliases.mjs', 'lib/coverage-gates.mjs',
-		'lib/coverage-function-normalization.mjs', 'lib/v8-coverage-compaction.mjs', 'lib/coverage-script-identity.mjs']) {
-		mkdirSync(dirname(join(root, 'scripts', file)), { recursive: true });
-		cpSync(join(repository, 'scripts', file), join(root, 'scripts', file));
+	for (const file of ['scripts/check-modules.ts', 'scripts/compact-v8-coverage.mjs', 'scripts/lib/check-module-repository.ts',
+		'scripts/lib/check-module-coverage.ts', 'scripts/lib/product-quality-plan.ts', 'scripts/lib/motion-link-browser-specs.mjs',
+		'scripts/lib/module-policy.ts', 'scripts/lib/module-test-plan.ts', 'scripts/lib/module-test-suites.ts',
+		'scripts/lib/module-dependency-graph.ts', 'scripts/lib/browser-product-site-plan.mjs', 'scripts/lib/product-aliases.mjs',
+		'scripts/lib/coverage-gates.mjs', 'scripts/lib/coverage-function-normalization.mjs', 'scripts/lib/v8-coverage-compaction.mjs',
+		'scripts/lib/coverage-script-identity.mjs', '.github/actions/assemble-workspace/main.mjs', '.github/actions/assemble-workspace/git.mjs']) {
+		mkdirSync(dirname(join(root, file)), { recursive: true });
+		cpSync(join(repository, file), join(root, file));
 	}
 	write('package.json', '{"type":"module"}');
 	write('src/common/product-identities.js', readFileSync(join(repository, 'src/common/product-identities.js'), 'utf8'));
