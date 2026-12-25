@@ -1,11 +1,19 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { build } from 'esbuild';
-import { dirname } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 let bundle = null;
 const preloadPath = fileURLToPath(new URL('../../desktop/preload.mjs', import.meta.url));
+const runtimeImport = /^\.\/project-library-runtime\/(?:desktop|src\/common\/editor)\/[\w-]+\.js$/;
+
+/** Returns the maintained source beside or relative to the raw desktop preload. */
+export function desktopPreloadSourceSpecifier(specifier) {
+	if (!runtimeImport.test(specifier)) return null;
+	return specifier.replace('./project-library-runtime/desktop/', './')
+		.replace('./project-library-runtime/src/', '../src/').replace(/\.js$/u, '.ts');
+}
 
 /** Evaluate the same bundled sandbox entry that the packaged desktop executes. */
 export async function readDesktopPreloadSource(transformedSource = null) {
@@ -18,8 +26,8 @@ export async function readDesktopPreloadSource(transformedSource = null) {
 		plugins: [{
 			name: 'desktop-preload-runtime-source',
 			setup(builder) {
-				builder.onResolve({ filter: /^\.\/project-library-runtime\/(?:desktop|src\/common\/editor)\/[\w-]+\.js$/ }, (args) => ({
-					path: fileURLToPath(new URL(`../../${args.path.slice('./project-library-runtime/'.length).replace(/\.js$/u, '.ts')}`, import.meta.url)),
+				builder.onResolve({ filter: runtimeImport }, (args) => ({
+					path: resolve(dirname(preloadPath), desktopPreloadSourceSpecifier(args.path)),
 				}));
 			},
 		}],

@@ -40,6 +40,7 @@ module.exports = Object.freeze([
 	'desktop/assistance-runtime-family-job-contract.ts',
 	'desktop/plugin-bridge-grant.ts',
 	'desktop/project-saving-preload.ts',
+	'desktop/sesx-media-preload.ts',
 	'desktop/cpu-profile-preload.ts',
 	'desktop/ai-denoise-preload.ts',
 	'desktop/save-target-preload.ts',

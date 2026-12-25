@@ -9,14 +9,16 @@ import { pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 import nightlyConfig from '../config/electron/electron-builder.nightly-tests.config.cjs';
 import { NIGHTLY_TEST_PAYLOAD_INPUTS } from '../scripts/lib/desktop-nightly-tests-staging.mjs';
+import { desktopPreloadSourceSpecifier } from './helpers/desktop-preload-source.mjs';
 
 test('the declared nightly preload fixture builds from packaged sources without a generated desktop runtime', async (context) => {
 	const root = await mkdtemp(join(tmpdir(), 'soundscaper-nightly-preload-'));
 	context.after(() => rm(root, { recursive: true, force: true }));
 	const repository = resolve(import.meta.dirname, '..');
 	const preloadSource = await readFile(join(repository, 'desktop/preload.mjs'), 'utf8');
-	const runtimeSources = [...preloadSource.matchAll(/['"]\.\/project-library-runtime\/(desktop\/[^'"]+)\.js['"]/gu)]
-		.map(([, source]) => `${source}.ts`);
+	const runtimeSources = Array.from(preloadSource.matchAll(/['"](\.\/project-library-runtime\/[^'"]+)['"]/gu),
+		([, specifier]) => desktopPreloadSourceSpecifier(specifier))
+		.filter(Boolean).map(specifier => join('desktop', specifier).replaceAll('\\', '/'));
 	const sources = [
 		'tests/helpers/desktop-preload-source.mjs', 'desktop/preload.mjs',
 		...runtimeSources,

@@ -20,6 +20,7 @@ import {
 } from 'typescript';
 
 import { NIGHTLY_TEST_PAYLOAD_INPUTS } from '../scripts/lib/desktop-nightly-tests-staging.mjs';
+import { desktopPreloadSourceSpecifier } from './helpers/desktop-preload-source.mjs';
 
 const REPOSITORY_ROOT = resolve(import.meta.dirname, '..');
 const MODULE_FILE = /\.[cm]?[jt]sx?$/u;
@@ -43,25 +44,6 @@ const SOURCE_EXTENSION_SUBSTITUTIONS = Object.freeze({
 	'.jsx': Object.freeze(['.tsx']),
 	'.mjs': Object.freeze(['.mts']),
 	'.cjs': Object.freeze(['.cts']),
-});
-// readDesktopPreloadSource bundles these runtime imports from
-// their maintained TypeScript owners. Audit their staged destinations too.
-const PRELOAD_FIXTURE_ALIASES = Object.freeze({
-	'./project-library-runtime/desktop/update-preferences.js': './update-preferences.ts',
-	'./project-library-runtime/desktop/desktop-audio-codec-operation-contract.js': './desktop-audio-codec-operation-contract.ts',
-	'./project-library-runtime/desktop/desktop-audio-codec-capability-contract.js': './desktop-audio-codec-capability-contract.ts',
-	'./project-library-runtime/desktop/desktop-audio-stream-contract.js': './desktop-audio-stream-contract.ts',
-	'./project-library-runtime/desktop/project-saving-preload.js': './project-saving-preload.ts',
-	'./project-library-runtime/desktop/cpu-profile-preload.js': './cpu-profile-preload.ts',
-	'./project-library-runtime/desktop/ai-denoise-preload.js': './ai-denoise-preload.ts',
-	'./project-library-runtime/desktop/save-target-preload.js': './save-target-preload.ts',
-	'./project-library-runtime/desktop/audiocom-authorization.js': './audiocom-authorization.ts',
-	'./project-library-runtime/desktop/audiocom-links.js': './audiocom-links.ts',
-	'./project-library-runtime/desktop/ara-preload.js': './ara-preload.ts',
-	'./project-library-runtime/desktop/blender-preload.js': './blender-preload.ts',
-	'./project-library-runtime/desktop/headless-macro-ipc.js': './headless-macro-ipc.ts',
-	'./project-library-runtime/desktop/assistance-keyed-video-preload.js': './assistance-keyed-video-preload.ts',
-	'./project-library-runtime/desktop/framescaper-external-display-preload.js': './framescaper-external-display-preload.ts',
 });
 // These audits change the staging inventory, while their repository sources stay
 // fixed. Reuse parsed imports and filesystem resolution, never inventory verdicts.
@@ -372,7 +354,7 @@ function assertReachableDestination({ dependencyDestination, destinationPath, im
 }
 
 function preloadFixtureSpecifier(importer, specifier) {
-	return importer === 'desktop/preload.mjs' ? PRELOAD_FIXTURE_ALIASES[specifier] ?? specifier : specifier;
+	return importer === 'desktop/preload.mjs' ? desktopPreloadSourceSpecifier(specifier) ?? specifier : specifier;
 }
 
 function withoutQueryOrFragment(specifier) {

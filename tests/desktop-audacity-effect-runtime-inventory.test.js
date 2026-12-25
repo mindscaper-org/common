@@ -16,6 +16,8 @@ test('desktop staging owns the Audacity effect runtime inventory', () => {
 		'src/common/editor/audacity-effects/classic-filter-coefficients.js',
 		'src/common/editor/audacity-effects/curve-text.js',
 		'src/common/editor/audacity-effects/distortion-table.js',
+		'src/common/editor/audacity-effects/factory-preset-tables.js',
+		'src/common/editor/audacity-effects/factory-presets.js',
 		'src/common/editor/audacity-effects/live.js',
 		'src/common/editor/audacity-effects/live-dynamics-processors.js',
 		'src/common/editor/audacity-effects/live-processor-base.js',
