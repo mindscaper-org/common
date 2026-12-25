@@ -252,6 +252,7 @@ async function readDawprojectArchiveInput(
 				return withFormatFileParserFailureAsync('dawproject', 'ARCHIVE', async () => {
 					assertReadable();
 					const entry = find(path);
+					if (entry === null) throw new Error(`Ambiguous DAWproject entry path: ${path}.`);
 					const inflate = entry?.getData?.bind(entry);
 					if (!entry || !inflate) return null;
 					await confirmFileSizeWarning(entry.uncompressedSize, maximumEntryBytes, path,

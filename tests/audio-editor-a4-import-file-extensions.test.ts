@@ -11,7 +11,9 @@ import { chunkGroupForModulePath } from '../scripts/lib/build-chunk-groups.mjs';
 test('the complete import registry supplies chooser, MIME conflict and filename precedence together', () => {
 	assert.equal(new Set(IMPORT_FILE_EXTENSIONS).size, IMPORT_FILE_EXTENSIONS.length);
 	assert.equal(IMPORT_FILE_EXTENSION_LIST, IMPORT_FILE_EXTENSIONS.join(','));
-	assert.deepEqual(WORKSPACE_IMPORT_FILE_ACCEPT.split(',').filter(token => token.startsWith('.')), IMPORT_FILE_EXTENSIONS);
+	assert.deepEqual(WORKSPACE_IMPORT_FILE_ACCEPT.split(',').filter(token => token.startsWith('.')), [
+		...IMPORT_FILE_EXTENSIONS, '.zip', '.aup3', '.aup4', '.ses', '.sesx',
+	]);
 	for (const suffix of IMPORT_FILE_EXTENSIONS) {
 		const name = `Recording${suffix.toUpperCase()}`;
 		assert.equal(isImportFileName(name), true);
