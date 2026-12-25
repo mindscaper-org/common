@@ -78,7 +78,7 @@ export const SYNTHETIC_ENGINE_FAULTS = Object.freeze({
 });
 
 /**
- * @typedef {Pick<import('./helper-contract.ts').HelperJobMessage, 'jobId' | 'grant' | 'resourcePolicy'> & {
+ * @typedef {Pick<import('#desktop-runtime/helper-contract').HelperJobMessage, 'jobId' | 'grant' | 'resourcePolicy'> & {
  *   ports: readonly unknown[],
  *   onProgress: (value: number) => void,
  * }} NativeHelperJobRequest
