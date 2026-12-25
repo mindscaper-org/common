@@ -5,12 +5,13 @@ import test from 'node:test';
 import { chunkGroupForModulePath, EDITOR_OPTIONAL_ARCHIVE_CHUNK_TEST } from '../scripts/lib/build-chunk-groups.mjs';
 
 test('shared offline audio asset records belong to the Scape archive byte owner', () => {
-	assert.equal(chunkGroupForModulePath('src/common/editor/scape-offline-audio-asset.ts'), 'editor-scape-archive-bytes');
+	assert.equal(chunkGroupForModulePath('src/common/editor/scape-offline-audio-asset-bytes.ts'), 'editor-scape-archive-bytes');
 });
 
 test('optional archive code and its ZIP vendor are placed by dynamic reachability', () => {
 	for (const path of [
 		'src/common/editor/scape-project-reopen-assets.ts',
+		'src/common/editor/scape-offline-audio-asset.ts',
 		'src/common/editor/scape-project.js',
 		'src/common/editor/scape-archive-layout.ts',
 		'src/common/editor/scape-archive-layout-witness.ts',

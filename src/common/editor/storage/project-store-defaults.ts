@@ -1,6 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import type { FileSizeWarningOptions } from '../controller/shared/file-size-warning.ts';
-import { assertProjectDuplicationSource } from './project-duplication.ts';
 
 export function createProjectStoreId(prefix: string): string {
 	if (globalThis.crypto?.randomUUID) return `${prefix}-${globalThis.crypto.randomUUID()}`;
@@ -43,7 +42,10 @@ export function duplicateStoreProject<Result>(
 		loadProject: async (requestedId) => {
 			const source = await (typeof repository.loadProjectForDuplication === 'function'
 				? repository.loadProjectForDuplication(requestedId) : store.loadProject(requestedId));
-			if (source) assertProjectDuplicationSource(expectedSource, source);
+			if (source && expectedSource !== undefined) {
+				const { assertProjectDuplicationSource } = await import('./project-duplication.ts');
+				assertProjectDuplicationSource(expectedSource, source);
+			}
 			return source;
 		},
 		listProjects: () => store.listProjects(),

@@ -4,27 +4,10 @@ import { awaitScapeOperation, throwIfScapeAborted } from '../scape/abort.ts';
 import { verifyScapeAssetBytes } from '../scape/asset-bytes.ts';
 import type { ScapeArchiveEntry, ScapeAssetDescriptor } from '../scape/archive-envelope.ts';
 import type { ScapeExpandedByteBudget } from '../scape/expanded-byte-budget.ts';
-import { safeScapeEntryId } from './scape-archive-media.ts';
+import { scapeOfflineAudioAsset } from './scape-offline-audio-asset-bytes.ts';
 import { isUnboundInterchangeAudioSource, type UnboundInterchangeAudioSource } from './audio-media-kind.ts';
 
-export const SCAPE_OFFLINE_AUDIO_ENCODING = 'offline-audio-reference-v1';
-
-const MIME_TYPE = 'application/vnd.soundscaper.offline-audio-reference+json';
-const MAXIMUM_DESCRIPTOR_BYTES = 4096;
-const encoder = new TextEncoder();
-
-export function scapeOfflineAudioAsset(source: UnboundInterchangeAudioSource) {
-	const { id: sourceId, frameCount, sampleRate, channelCount } = source;
-	const body = encoder.encode(JSON.stringify({ sourceId, frameCount, sampleRate, channelCount }));
-	if (body.byteLength > MAXIMUM_DESCRIPTOR_BYTES) throw new RangeError('The Scape offline audio reference is too large.');
-	return {
-		entry: `references/${safeScapeEntryId(sourceId)}.offline.json`,
-		encoding: SCAPE_OFFLINE_AUDIO_ENCODING,
-		mimeType: MIME_TYPE,
-		size: body.byteLength,
-		body,
-	};
-}
+export { SCAPE_OFFLINE_AUDIO_ENCODING, scapeOfflineAudioAsset } from './scape-offline-audio-asset-bytes.ts';
 
 export function assertScapeOfflineAudioAsset(source: Record<string, unknown>, asset: ScapeAssetDescriptor): asserts source is Record<string, unknown> & UnboundInterchangeAudioSource {
 	if (!isUnboundInterchangeAudioSource(source) || source.id !== asset.sourceId || asset.kind !== 'audio') {
