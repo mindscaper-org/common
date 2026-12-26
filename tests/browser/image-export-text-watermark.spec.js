@@ -28,12 +28,14 @@ const PNG = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), pngCh
 for (const locale of ['en', 'de']) {
 	test(`${locale}: text glyph, copy and font stay cold behind the disabled Photo export menu`, async ({ page }) => {
 		const requests = [];
-		page.on('request', request => { requests.push(new URL(request.url()).pathname); });
+		page.on('request', request => { requests.push({ path: new URL(request.url()).pathname, type: request.resourceType() }); });
 		const { app, copy } = await open(page, locale);
 		await menu(page, app, copy.photoFileMenu);
 		for (const label of [photoPngExportMenuLabel(locale), photoJpegExportMenuLabel(locale)]) await expect(named(app, 'button', label)).toBeDisabled();
 		await expect(page.getByRole('dialog')).toHaveCount(0);
-		expect(requests.filter(path => /(?:editor-export-text|PhotoTextWatermarkFields|image-export-text-copy|inter-latin-600-normal)/u.test(path))).toEqual([]);
+		// The UI also uses Inter Semibold through CSS. Export reads the font bytes through fetch.
+		expect(requests.filter(({ path, type }) => /(?:editor-export-text|PhotoTextWatermarkFields|image-export-text-copy)/u.test(path)
+			|| (type !== 'font' && /inter-latin-600-normal/u.test(path)))).toEqual([]);
 	});
 
 	for (const format of ['png', 'jpeg']) observedTest(`${locale}: ${format} File export renders readable native text after resize, refuses unsupported glyphs and preserves catalog custody`, async ({ page, browserName }) => {
@@ -66,7 +68,6 @@ for (const locale of ['en', 'de']) {
 		if (format === 'png') expect(repeat.bytes).toEqual(first.bytes);
 		expect(await observe(page, photoId)).toEqual(before);
 		await page.reload(); await expect(app).toBeVisible();
-		await menu(page, app, copy.photoViewMenu); await keyboard(page, named(app, 'button', copy.photoShowLibrary));
 		await expect(card).toHaveCount(1); await expect(library).toHaveAttribute('aria-busy', 'false'); await keyboard(page, card);
 		assertReadableH(await decode((await exportText(false)).bytes, format), format === 'png' ? 0 : 8);
 		expect(await observe(page, photoId)).toEqual(before); expect(errors).toEqual([]);
