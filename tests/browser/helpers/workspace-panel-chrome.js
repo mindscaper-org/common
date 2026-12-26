@@ -49,8 +49,7 @@ export async function openWorkspacePanelMenu(editor, panelId) {
  */
 export async function closeWorkspacePanel(editor, panelId, copy = null) {
 	const panel = editor.locator(`[data-workspace-panel="${panelId}"]`);
-	await workspacePanelMenuButton(panel).click();
-	const menu = workspacePanelMenu(editor);
+	const menu = await openWorkspacePanelMenu(editor, panelId);
 	const close = menu.getByRole('menuitem', copy ? { name: copy.close, exact: true } : { name: CLOSE_MENU_LABEL });
 	await close.click();
 	await expect(panel).toBeHidden();
