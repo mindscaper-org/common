@@ -29,7 +29,8 @@ mediaTest('rapid preview seeks decode only the first and latest targets and pres
 		}
 	});
 	await page.goto(`${ROOT}/index.html`);
-	const result = await page.evaluate(async (root) => {
+	const final = videoRetimePreviewMedia.pixelOracle[2];
+	const result = await page.evaluate(async ({ root, finalTarget, finalFrameTime }) => {
 		const { synchronizeVideoPreviewMedia } = await import(`${root}/seek.js`);
 		const video = document.createElement('video');
 		video.muted = true;
@@ -48,19 +49,30 @@ mediaTest('rapid preview seeks decode only the first and latest targets and pres
 			set(value) { assignments.push(value); descriptor.set.call(this, value); },
 		});
 		try {
-			const finalTarget = 0.165;
 			const started = performance.now();
 			await new Promise((resolve, reject) => {
-				const timeout = setTimeout(() => {
-					video.removeEventListener('seeked', complete);
-					reject(new Error(`Latest preview seek did not complete: ${JSON.stringify({ time: video.currentTime, seeking: video.seeking, assignments })}`));
-				}, 5_000);
-				function complete() {
-					if (video.seeking || Math.abs(video.currentTime - finalTarget) > 0.000001) return;
+				let frameRequest, presentedTime;
+				function cleanup() {
 					clearTimeout(timeout);
 					video.removeEventListener('seeked', complete);
+					if (frameRequest !== undefined) video.cancelVideoFrameCallback(frameRequest);
+				}
+				const timeout = setTimeout(() => {
+					cleanup();
+					reject(new Error(`Latest preview frame was not presented: ${JSON.stringify({ time: video.currentTime, presentedTime, seeking: video.seeking, assignments })}`));
+				}, 5_000);
+				function observe(_now, { mediaTime }) {
+					presentedTime = mediaTime;
+					if (Math.abs(mediaTime - finalFrameTime) > 0.000001) frameRequest = video.requestVideoFrameCallback(observe);
+					else complete();
+				}
+				function complete() {
+					if (presentedTime === undefined || Math.abs(presentedTime - finalFrameTime) > 0.000001) return;
+					if (video.seeking || Math.abs(video.currentTime - finalTarget) > 0.000001) return;
+					cleanup();
 					resolve();
 				}
+				frameRequest = video.requestVideoFrameCallback(observe);
 				video.addEventListener('seeked', complete);
 				for (let index = 0; index < 100; index += 1) {
 					synchronizeVideoPreviewMedia(video, {
@@ -84,9 +96,9 @@ mediaTest('rapid preview seeks decode only the first and latest targets and pres
 			video.remove();
 			URL.revokeObjectURL(sourceUrl);
 		}
-	}, ROOT);
-	expect(result.assignments).toEqual([0.085, 0.165]);
-	expect(result.finalTime).toBeCloseTo(0.165, 6);
+	}, { root: ROOT, finalTarget: final.midpointSeconds, finalFrameTime: final.mediaTimeSeconds });
+	expect(result.assignments).toEqual([0.085, final.midpointSeconds]);
+	expect(result.finalTime).toBeCloseTo(final.midpointSeconds, 6);
 	expect(result.pixel[0]).toBeLessThan(50);
 	expect(result.pixel[1]).toBeLessThan(50);
 	expect(result.pixel[2]).toBeGreaterThan(200);
