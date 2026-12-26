@@ -37,7 +37,7 @@ export const editorUiChunkGroups = [
 		// Photo and timeline bootstraps share themes and component copy. File codecs
 		// that report errors can load the neutral foundations without React or UI.
 		name: 'editor-appearance',
-		test: /src[\\/]common[\\/](?:editor[\\/](?:controller[\\/]preferences[\\/]skin-preview\.ts|skin-preferences\.ts|ui[\\/](?:EditorComponentCopyProvider\.tsx|editor-theme\.ts|theme-contrast\.ts|skins[\\/](?:EditorSkinProvider\.tsx|skin-themes\.ts)))|i18n[\\/]editor-design-system-copy\.ts)$/,
+		test: /src[\\/]common[\\/](?:editor[\\/](?:controller[\\/]preferences[\\/]skin-preview\.ts|skin-preferences\.ts|ui[\\/](?:EditorComponentCopyProvider\.tsx|editor-theme\.ts|theme-contrast\.ts|skins[\\/](?:EditorSkinProvider\.tsx|(?:high-contrast-theme|skin-themes)\.ts)))|i18n[\\/]editor-design-system-copy\.ts)$/,
 		priority: 99,
 		minSize: 0,
 		maxSize: 400_000,
