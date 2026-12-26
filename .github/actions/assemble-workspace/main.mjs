@@ -3,7 +3,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { addAlternate, git, gitDirectory, importCheckout, originalCommitExists, originalGit, projectionGit } from './git.mjs';
+import { addAlternate, git, gitDirectory, importCheckout, originalCommitExists, originalGit, projectionGit, retryPinnedFetch } from './git.mjs';
 
 const REPOSITORIES = ['common', 'Framescaper', 'Lightscaper', 'Motionscaper', 'Soundscaper'];
 const MANIFEST = '.scape-workspace.json';
@@ -35,8 +35,8 @@ function fetchPin(directory, name, revision, sources) {
 	const pinRepository = join(directory, 'workspace-pins', name, revision);
 	mkdirSync(pinRepository, { recursive: true });
 	git(pinRepository, ['init', '--bare', '--quiet']);
-	originalGit(pinRepository, ['fetch', '--depth=1', '--no-tags', '--no-recurse-submodules',
-		`https://github.com/mindscaper-org/${name}.git`, revision]);
+	retryPinnedFetch(name, () => originalGit(pinRepository, ['fetch', '--depth=1', '--no-tags', '--no-recurse-submodules',
+		`https://github.com/mindscaper-org/${name}.git`, revision], { timeout: 120_000 }));
 	addAlternate(directory, join(pinRepository, 'objects'));
 	if (!originalCommitExists(directory, revision)) throw new Error(`${name} did not provide its pinned commit ${revision}.`);
 }

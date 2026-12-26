@@ -5,6 +5,25 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const MAX_OUTPUT = 64 * 1024 * 1024;
+const PIN_FETCH_RETRY_DELAYS = [1000, 3000];
+const TRANSIENT_FETCH_FAILURE = /(?:the requested URL returned error: (?:403|429|5\d{2})\b|operation timed out|connection (?:reset|timed out)|could not (?:resolve host|connect to server)|remote end hung up unexpectedly|HTTP\/2 stream .* was not closed cleanly)/iu;
+
+/** Retry the same public fetch after transport failures while preserving Git's final error. */
+export function retryPinnedFetch(name, fetch, wait = waitBeforeRetry) {
+	for (let attempt = 0; ; attempt++) {
+		try { fetch(); return; }
+		catch (error) {
+			const delay = PIN_FETCH_RETRY_DELAYS[attempt];
+			if (delay === undefined || (error.code !== 'ETIMEDOUT' && !TRANSIENT_FETCH_FAILURE.test(error.stderr ?? ''))) throw error;
+			process.stderr.write(`Git transport failed while fetching ${name}. Retrying the pinned fetch.\n`);
+			wait(delay);
+		}
+	}
+}
+
+function waitBeforeRetry(milliseconds) {
+	Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, milliseconds);
+}
 
 export function git(root, args, options = {}) {
 	return execFileSync('git', ['-C', root, ...args], {

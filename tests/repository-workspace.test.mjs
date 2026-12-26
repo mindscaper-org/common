@@ -9,6 +9,7 @@ import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 import { assembleWorkspace, materializeWorkspaceRevision } from '../.github/actions/assemble-workspace/main.mjs';
+import { retryPinnedFetch } from '../.github/actions/assemble-workspace/git.mjs';
 
 function git(root, ...args) {
 	return execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' }).trim();
@@ -125,4 +126,31 @@ test('fetches each public pin from an independent shallow object database', cont
 	}
 	assert.equal(git(output, 'rev-parse', 'HEAD'), revision);
 	assert.equal(git(output, 'status', '--porcelain'), '');
+});
+
+test('retries transient public pin transport failures within a fixed budget', () => {
+	const failures = [
+		Object.assign(new Error('Git timed out'), { code: 'ETIMEDOUT' }),
+		Object.assign(new Error('Git returned an HTTP error'), { stderr: 'The requested URL returned error: 403' }),
+	];
+	let attempts = 0;
+	const waits = [];
+	retryPinnedFetch('common', () => {
+		const failure = failures[attempts++];
+		if (failure) throw failure;
+	}, delay => { waits.push(delay); });
+	assert.equal(attempts, 3);
+	assert.deepEqual(waits, [1000, 3000]);
+
+	const exhausted = Object.assign(new Error('Git failed'), { stderr: 'Recv failure: Operation timed out' });
+	attempts = 0;
+	assert.throws(() => retryPinnedFetch('Lightscaper', () => { attempts++; throw exhausted; }, () => {}), error => error === exhausted);
+	assert.equal(attempts, 3);
+});
+
+test('reports an invalid public pin on the first attempt', () => {
+	const missing = Object.assign(new Error('Git could not find the pin'), { stderr: 'remote error: upload-pack: not our ref' });
+	let attempts = 0;
+	assert.throws(() => retryPinnedFetch('common', () => { attempts++; throw missing; }, () => assert.fail('Invalid pins must fail immediately.')), error => error === missing);
+	assert.equal(attempts, 1);
 });
