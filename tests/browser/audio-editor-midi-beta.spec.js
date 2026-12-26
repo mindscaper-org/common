@@ -38,8 +38,9 @@ test.describe('beta MIDI editing and shared transport', () => {
 		const panel = editor.getByLabel('Piano roll (beta)', { exact: true });
 		await addMidiNote(panel);
 		await expect(noteEditor.getByRole('spinbutton', { name: 'Pitch (MIDI number)', exact: true })).toHaveValue('60');
-		await noteEditor.getByRole('spinbutton', { name: 'Velocity', exact: true }).fill('85');
-		await expect(noteEditor.getByRole('spinbutton', { name: 'Velocity', exact: true })).toHaveValue('85');
+		const velocity = noteEditor.getByRole('spinbutton', { name: 'Velocity', exact: true });
+		await commitInput(velocity, '85');
+		await expect(velocity).toHaveValue('85');
 		await selectMidiOption(page, midiInstrument(editor), 'square');
 		await expect(midiInstrument(editor)).toContainText(midiInstrumentLabel('square'));
 		await editor.getByRole('button', { name: 'Play', exact: true }).click();
@@ -49,6 +50,7 @@ test.describe('beta MIDI editing and shared transport', () => {
 		await expect(noteEditor.getByRole('spinbutton', { name: 'Pitch (MIDI number)', exact: true })).toBeDisabled();
 		await editor.getByRole('button', { name: 'Undo', exact: true }).click();
 		await expect(noteEditor.getByRole('spinbutton', { name: 'Pitch (MIDI number)', exact: true })).toHaveValue('60');
+		await expect(velocity).toHaveValue('85');
 		await expect(editor.locator('[data-save-state]')).toHaveAttribute('data-state', 'saved');
 		await page.reload({ waitUntil: 'domcontentloaded' });
 		const restored = await waitForEditor(page);
@@ -297,6 +299,8 @@ test.describe('beta MIDI editing and shared transport', () => {
 		await note.click();
 		await expect(note).toHaveClass(/note-rect--selected/u);
 		const grid = pianoRollGrid(panel);
+		await expect(grid.locator('.note-rect[data-note-id]:not([data-note-id^="-"])')).toHaveCount(2);
+		await expect(grid).toHaveCSS('cursor', 'crosshair');
 		await expect(grid).toBeFocused();
 		await grid.press('ControlOrMeta+A');
 		await expect(panel.locator('.note-rect--selected')).toHaveCount(2);
