@@ -30,15 +30,17 @@ async function exactWarpCapture(context: TestContext, recording?: Pick<NonNullab
 	assert.equal(engine.getAudioWarpRenderStatus().path, 'exact-offline');
 	const clock = await engine.getAudioContext();
 	assert.ok(clock instanceof AudioContext);
-	const starts: Array<{ when: number; offset: number; duration: number; bufferFrames: number; rate: number; loop: boolean }> = [];
+	const starts: Array<{ when: number; offset: number; duration: number; bufferFrames: number; readonly rate: number; loop: boolean }> = [];
 	const create = clock.createBufferSource.bind(clock);
 	context.mock.method(clock, 'createBufferSource', () => {
 		const source = create();
+		const playbackRate = source.playbackRate;
 		const start = source.start.bind(source);
 		context.mock.method(source, 'start', (when = 0, offset = 0, duration?: number) => {
 			assert.ok(source.buffer);
+			// The native rate getter reflects the latest render quantum, which can precede this start.
 			starts.push({ when, offset, duration: duration ?? source.buffer.duration - offset,
-				bufferFrames: source.buffer.length, rate: source.playbackRate.value, loop: source.loop });
+				bufferFrames: source.buffer.length, get rate() { return playbackRate.value; }, loop: source.loop });
 			if (duration === undefined) start(when, offset); else start(when, offset, duration);
 		});
 		return source;
@@ -57,8 +59,7 @@ test('stock naive speed keeps adjacent exact Warp windows contiguous and pauses 
 		assert.equal(engine.getState().playbackRate, 2);
 		assert.equal(engine.getState().playbackStartFrame, 4_800);
 		assert.equal(engine.getState().playbackEndFrame, 6 * sampleRate);
-		assert.equal(first.rate, 2);
-		assert.equal(second.rate, 2);
+		await waitFor(() => first.rate === 2 && second.rate === 2, 'native rate on both exact Warp windows');
 		assert.equal(first.bufferFrames, 5 * sampleRate);
 		assert.equal(second.bufferFrames, 43_200);
 		assert.ok(Math.abs(second.when - first.when - first.duration / 2) < 1 / sampleRate);
@@ -67,8 +68,10 @@ test('stock naive speed keeps adjacent exact Warp windows contiguous and pauses 
 		controller.actions.transport.seek(5 * sampleRate + 24_000);
 		await controller.actions.transport.playPause();
 		assert.equal(engine.getState().playbackStartFrame, 5 * sampleRate + 24_000);
-		assert.equal(starts.at(-1)?.rate, 2);
-		assert.equal(starts.at(-1)?.bufferFrames, 24_000);
+		const resumed = starts.at(-1);
+		assert.ok(resumed);
+		await waitFor(() => resumed.rate === 2, 'native rate on the resumed Warp window');
+		assert.equal(resumed.bufferFrames, 24_000);
 	} finally { await controller.actions.transport.stop(); }
 });
 
@@ -116,6 +119,7 @@ test('an exact Warp speed honors the confirmed recording start and keeps a bound
 		assert.equal(scheduled, confirmations[0]);
 		assert.equal(engine.getState().playbackStartFrame, 12_000);
 		assert.equal(engine.getState().playbackEndFrame, 36_000);
+		await waitFor(() => starts[0]?.rate === 1.25, 'native rate on the confirmed Warp loop');
 		assert.deepEqual(starts, [{ when: scheduled, offset: 0, duration: .5, bufferFrames: 24_000, rate: 1.25, loop: true }]);
 	} finally { await controller.actions.transport.stop(); }
 });
@@ -162,7 +166,7 @@ test('Record at Speed confirms exact Warp backing and commits the captured punch
 		assert.equal(schedule.stopFrame - schedule.startFrame, 2_400);
 		const playback = starts.find(({ when }) => Math.abs(when * sampleRate - schedule.startFrame) <= 1);
 		assert.ok(playback, 'the backing source starts at the confirmed capture frame');
-		assert.equal(playback.rate, 2);
+		await waitFor(() => playback.rate === 2, 'native rate on the confirmed backing source');
 		const pcm = new Float32Array(2_400).fill(.25);
 		await recorder.onChunk({ frameStart: schedule.startFrame, frames: pcm.length, channels: [pcm] });
 		await controller.actions.recording.stop();
