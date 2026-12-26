@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, win32 } from 'node:path';
 import test from 'node:test';
 import { msiPackageVersion, prepareMsiProject, stageLongMsiSources } from '../scripts/lib/desktop-msi-project.ts';
 
@@ -45,6 +45,11 @@ test('MSI replacement runs the EXE migration after elevation and before installi
 		assert.ok(payload);
 		const script = Buffer.from(payload, 'base64').toString('utf16le');
 		assert.match(script, /\$scratch = Join-Path \(\[IO.Path\]::GetDirectoryName\(\$location\)\)/u);
+		const scratchLength = /\[IO.Path\]::GetRandomFileName\(\)\.Substring\(0, (\d+)\)/u.exec(script)?.[1];
+		assert.ok(scratchLength, 'The same-volume staging directory needs a fixed name length');
+		const notes = String.raw`resources\runtime\native\soundscaper-professional-host\win-arm64\runtime\instrument-data\surge-xt\tuning_library\Equal Linear Temperaments 17-71\A collection of Equal Linear-Temperaments 17-71 - Notes.pdf`;
+		const staged = win32.join('C:\\Program Files', 'a'.repeat(Number(scratchLength)), 'nsaFFFF.tmp', 'old-install', notes);
+		assert.ok(staged.length < 260, 'NSIS must be able to rename the Windows ARM64 payload into its plugin directory');
 		assert.match(script, /Assert-ProtectedPath \$scratch \$true[\s\S]+\$env:TEMP = \$scratch\n {4}\$env:TMP = \$scratch[\s\S]+--updated _\?=\$location/u);
 		assert.doesNotMatch(output, /<Condition[^\n]+EXE installation|\bLIMITUI\b/u);
 	}

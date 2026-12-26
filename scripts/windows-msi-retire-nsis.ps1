@@ -47,8 +47,9 @@ Assert-ProtectedPath $location $true
 Assert-ProtectedPath $uninstaller $true
 
 # The NSIS update uninstaller renames installed files into its plugin directory.
-# Keep the temporary path short and on the application's volume.
-$scratch = Join-Path ([IO.Path]::GetDirectoryName($location)) ('s-' + [IO.Path]::GetRandomFileName())
+# Keep its same-volume staging path within the Win32 path limit for the full payload.
+$scratch = Join-Path ([IO.Path]::GetDirectoryName($location)) ([IO.Path]::GetRandomFileName().Substring(0, 8))
+if (Test-Path -LiteralPath $scratch) { throw 'The previous installer staging path already exists.' }
 [void][IO.Directory]::CreateDirectory($scratch)
 $previousTemp = $env:TEMP
 $previousTmp = $env:TMP
