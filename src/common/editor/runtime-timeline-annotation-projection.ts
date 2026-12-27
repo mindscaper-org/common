@@ -146,7 +146,7 @@ export function assertRuntimeTimelineAnnotationsProjectionShape(
 	}
 	const annotations = project.timelineAnnotations;
 	const authoredTiming = annotations.map(ownAnnotationTiming);
-	const { resolveBeatFrame } = collectionProjectionContext(project, authoredTiming);
+	const { resolveBeatFrame } = collectionProjectionContext({ ...project }, authoredTiming);
 	let index = 0;
 	for (const timing of authoredTiming) resolveAnnotation(timing, resolveBeatFrame, assertMatchingProjection);
 

@@ -246,6 +246,12 @@ test('branding annotations validates timing without reading marker metadata', ()
 	const invalid = { ...branded, timelineAnnotations: [inherited] };
 	assert.throws(() => brandRuntimeProjectProjection(invalid), /annotation.positionFrame/iu);
 	assert.equal(isRuntimeProjectProjection(invalid), false);
+
+	const inheritedProject = { ...branded };
+	Reflect.deleteProperty(inheritedProject, 'tempoMap');
+	Object.setPrototypeOf(inheritedProject, { tempoMap });
+	assert.throws(() => brandRuntimeProjectProjection(inheritedProject), /project.tempoMap is required/iu);
+	assert.equal(isRuntimeProjectProjection(inheritedProject), false);
 });
 
 
