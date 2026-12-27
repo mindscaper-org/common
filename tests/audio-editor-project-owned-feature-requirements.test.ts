@@ -62,6 +62,28 @@ function videoClipWithEffect(id = 'video-effect-a', enabled = true) {
 	});
 }
 
+test('current construction reuses the already admitted feature manifest before final validation', context => {
+	const declaration = {
+		id: 'publisher-current-manifest',
+		featureId: 'com.example.editor.extension',
+		displayName: 'Publisher extension',
+		disposition: 'bypass',
+		fallback: null,
+	};
+	const trim = String.prototype.trim;
+	let admissions = 0;
+	context.mock.method(String.prototype, 'trim', function (this: string) {
+		if (this === declaration.id) admissions++;
+		return trim.call(this);
+	});
+
+	const project = createCurrentAudioEditorProject({ featureRequirements: { schemaVersion: 2, requirements: [declaration] } });
+
+	assert.equal(admissions, 4);
+	assert.deepEqual(project.featureRequirements.requirements, [declaration]);
+	assert.notEqual(project.featureRequirements.requirements[0], declaration);
+});
+
 test('owned audio-effect requirements follow maintained rack state across create and commit', () => {
 	const project = createCurrentAudioEditorProject({ tracks: [audioTrackWithEffect()] });
 	assert.deepEqual(project.featureRequirements.requirements, [{

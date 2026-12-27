@@ -56,6 +56,28 @@ test('the neutral retime step preserves exact current authority', () => {
 	assert.equal(validateProjectHierarchyDocument(actual, 17), true);
 });
 
+test('ordinary Bin clips pass through retime preparation without copies', () => {
+	const options = retimeOptions();
+	const template = options.projectBin.clips[0]!;
+	const ordinaryClips = Array.from({ length: 64 }, (_, index) => ({
+		...template, id: `ordinary-bin-${index}`, binItemId: `item-${index}`, retimeMap: null,
+	}));
+	let reused = 0;
+	const project = createProjectRetimeFoundation({
+		...options, projectBin: { clips: ordinaryClips },
+	}, foundationOptions => {
+		const bin = foundationOptions.projectBin as Readonly<{ clips: readonly unknown[] }>;
+		reused = bin.clips.filter((clip, index) => clip === ordinaryClips[index]).length;
+		assert.equal((foundationOptions.clips as ReadonlyArray<Readonly<{ retimeMap: unknown }>>)[0]?.retimeMap, null);
+		return createProjectStructureFoundation(foundationOptions, createProjectFoundation);
+	});
+
+	assert.equal(reused, ordinaryClips.length);
+	assert.ok(project.projectBin.clips.every(clip => clip.retimeMap === null));
+	assert.deepEqual(project.clips[0]?.retimeMap, options.clips[0]?.retimeMap);
+	assert.notStrictEqual(project.clips[0]?.retimeMap, options.clips[0]?.retimeMap);
+});
+
 test('neutral leaf validators retain strict current-document failures', () => {
 	const project = createProjectStructureFoundation(structureOptions(), createProjectFoundation);
 	const unlocked = structuredClone(project) as unknown as Record<string, unknown>;

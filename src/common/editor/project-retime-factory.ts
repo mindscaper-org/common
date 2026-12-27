@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { normalizeProjectFeatureRequirements } from './project-feature-requirements.ts';
+import { normalizeProjectFeatureRequirements, type ProjectFeatureRequirementsManifest } from './project-feature-requirements.ts';
 import { reconcileProjectOwnedFeatureRequirements } from './project-owned-feature-requirements.ts';
 import { normalizeVideoRetimeCurveV16 } from './video-retime-v16.ts';
 
@@ -19,6 +19,7 @@ export interface ProjectRetimeFoundation extends DataRecord {
 	readonly tracks: readonly Readonly<DataRecord>[];
 	readonly sequences: readonly Readonly<DataRecord>[];
 	readonly primarySequenceId: string;
+	readonly featureRequirements: ProjectFeatureRequirementsManifest;
 	readonly projectBin: Readonly<DataRecord> & {
 		readonly clips: readonly Readonly<DataRecord>[];
 	};
@@ -28,15 +29,10 @@ export type ProjectRetimeFoundationFactory = (
 	options: Readonly<DataRecord>,
 ) => Readonly<DataRecord>;
 
-interface RetimeSnapshot {
-	readonly present: boolean;
-	readonly value: unknown;
-}
-
 interface SanitizedProjectRetimeOptions {
 	readonly options: Readonly<DataRecord>;
-	readonly timeline: readonly RetimeSnapshot[];
-	readonly bin: readonly RetimeSnapshot[];
+	readonly timeline: readonly unknown[];
+	readonly bin: readonly unknown[];
 }
 
 /**
@@ -112,15 +108,15 @@ function sanitizeClipCollection(
 	name: string,
 ): {
 	readonly values: readonly DataRecord[] | null;
-	readonly snapshots: readonly RetimeSnapshot[];
+	readonly snapshots: readonly unknown[];
 } {
 	if (values === null) return { values: null, snapshots: [] };
-	const snapshots: RetimeSnapshot[] = [];
+	const snapshots: unknown[] = [];
 	const sanitized = values.map((value, index) => {
 		const clip = dataRecord(value, `${name}[${String(index)}]`);
 		const descriptor = Object.getOwnPropertyDescriptor(clip, 'retimeMap');
 		if (!descriptor) {
-			snapshots.push({ present: false, value: undefined });
+			snapshots.push(undefined);
 			return clip;
 		}
 		if (!descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) {
@@ -128,27 +124,28 @@ function sanitizeClipCollection(
 				`${name}[${String(index)}].retimeMap must be an enumerable data property.`,
 			);
 		}
-		snapshots.push({ present: true, value: descriptor.value });
-		return { ...clip, retimeMap: null };
+		const curve: unknown = descriptor.value;
+		snapshots.push(curve);
+		return curve === null ? clip : { ...clip, retimeMap: null };
 	});
 	return { values: sanitized, snapshots };
 }
 
 function restoreCurveMaps(
 	clips: readonly DataRecord[],
-	snapshots: readonly RetimeSnapshot[],
+	snapshots: readonly unknown[],
 	name: string,
 ): readonly DataRecord[] {
 	if (snapshots.length !== 0 && snapshots.length !== clips.length) {
 		throw new RangeError(`${name} changed length while creating the project retime foundation.`);
 	}
 	return clips.map((clip, index) => {
-		const snapshot = snapshots[index];
-		if (!snapshot?.present || snapshot.value == null) return clip;
+		const curve = snapshots[index];
+		if (curve == null) return clip;
 		if (dataValue(clip, 'kind', `${name}[${String(index)}]`) !== 'video') {
 			throw new TypeError(`${name}[${String(index)}] retime state requires a video clip.`);
 		}
-		const retimeMap = normalizeVideoRetimeCurveV16(snapshot.value, {
+		const retimeMap = normalizeVideoRetimeCurveV16(curve, {
 			sequenceFrameCount: dataValue(
 				clip,
 				'sequenceFrameCount',

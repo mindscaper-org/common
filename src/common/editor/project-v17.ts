@@ -1,6 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { normalizeProjectFeatureRequirements } from './project-feature-requirements.ts';
 import { reconcileProjectOwnedFeatureRequirements } from './project-owned-feature-requirements.ts';
 import { AUDIO_EDITOR_PROJECT_V17_SCHEMA_VERSION } from './project-schema-version.ts';
 import {
@@ -52,27 +51,14 @@ function createFoundation(options: AudioEditorProjectV17Options, resourceV2: boo
 			retimeOptions,
 			resourceV2 ? createProjectFoundationForFrameV2 : createProjectFoundation,
 		),
-	) as unknown as Record<string, unknown>;
+	);
 	const draft: Record<string, unknown> = {
 		...foundation,
 		schemaVersion: AUDIO_EDITOR_PROJECT_V17_SCHEMA_VERSION,
 		takeGroups: [],
 	};
 	draft.takeGroups = createTakeCompDocumentGroupsV17(takeGroupInput, draft);
-	const sources = recordArray(draft.sources, 'project.sources');
-	const clips = recordArray(draft.clips, 'project.clips');
-	const tracks = recordArray(draft.tracks, 'project.tracks');
-	const sequences = recordArray(draft.sequences, 'project.sequences');
-	const featureRequirements = normalizeProjectFeatureRequirements(draft.featureRequirements, {
-		sources,
-		clips,
-		tracks,
-		schemaVersion: draft.schemaVersion,
-		sampleRate: draft.sampleRate,
-		sequences,
-		primarySequenceId: draft.primarySequenceId,
-	});
-	draft.featureRequirements = reconcileProjectOwnedFeatureRequirements(draft, featureRequirements);
+	draft.featureRequirements = reconcileProjectOwnedFeatureRequirements(draft, foundation.featureRequirements);
 	(resourceV2 ? validateFrameResourceProjectFoundationV2 : validateAudioEditorProjectV17)(draft);
 	return draft as unknown as AudioEditorProjectV17;
 }
@@ -97,11 +83,6 @@ export function loadAudioEditorProjectV17(value: unknown): {
 	}
 	validateAudioEditorProjectV17(candidate);
 	return { project: clone(candidate), readOnly: false, reason: null };
-}
-
-function recordArray(value: unknown, name: string): Record<string, unknown>[] {
-	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((candidate, index) => dataRecord(candidate, `${name}[${String(index)}]`));
 }
 
 function dataRecord(value: unknown, name: string): Record<string, unknown> {
