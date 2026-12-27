@@ -52,7 +52,13 @@ export function createTakeCompDocumentGroupsV17(
 	value: unknown,
 	project: Readonly<Record<string, unknown>>,
 ): readonly TakeCompDocumentGroup[] {
-	const values = denseArray(value, 'project.takeGroups', 'document');
+	return normalizeDocumentGroups(denseArray(value, 'project.takeGroups', 'document'), project);
+}
+
+function normalizeDocumentGroups(
+	values: readonly unknown[],
+	project: Readonly<Record<string, unknown>>,
+): readonly TakeCompDocumentGroup[] {
 	const context = documentContext(project, values.length > 0);
 	if (!values.length) return Object.freeze([]);
 	const groups = values.map((candidate, index) => normalizeDocumentGroup(
@@ -78,8 +84,9 @@ export function admitCanonicalTakeCompDocumentGroupsV17(
 	value: unknown,
 	project: Readonly<Record<string, unknown>>,
 ): readonly TakeCompDocumentGroup[] {
-	const normalized = createTakeCompDocumentGroupsV17(value, project);
-	if (!equivalentData(value, normalized)) {
+	const values = denseArray(value, 'project.takeGroups', 'document');
+	const normalized = normalizeDocumentGroups(values, project);
+	if (!equivalentData(values, normalized)) {
 		throw new RangeError('project.takeGroups must use canonical lane, take, region, and group ordering.');
 	}
 	return normalized;
@@ -279,15 +286,19 @@ function safeInteger(value: unknown, minimum: number, name: string): number {
 function equivalentData(left: unknown, right: unknown): boolean {
 	if (Object.is(left, right)) return true;
 	if (!left || !right || typeof left !== 'object' || typeof right !== 'object') return false;
+	const equalOwnValue = (key: string) => {
+		const field = Object.getOwnPropertyDescriptor(left, key);
+		return Boolean(field?.enumerable && Object.hasOwn(field, 'value')
+			&& equivalentData(field.value, (right as DataRecord)[key]));
+	};
 	if (Array.isArray(left) || Array.isArray(right)) {
-		return Array.isArray(left) && Array.isArray(right) && left.length === right.length
-			&& left.every((value, index) => equivalentData(value, right[index]));
+		return Array.isArray(left) && Array.isArray(right)
+			&& Object.getOwnPropertyDescriptor(left, 'length')?.value === right.length
+			&& right.every((_, index) => equalOwnValue(String(index)));
 	}
 	const leftKeys = Object.keys(left);
-	const rightKeys = Object.keys(right);
-	return leftKeys.length === rightKeys.length
-		&& leftKeys.every((key) => rightKeys.includes(key)
-			&& equivalentData((left as DataRecord)[key], (right as DataRecord)[key]));
+	return leftKeys.length === Object.keys(right).length
+		&& leftKeys.every((key) => Object.hasOwn(right, key) && equalOwnValue(key));
 }
 
 function compareText(left: string, right: string): number {

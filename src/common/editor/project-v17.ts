@@ -15,7 +15,7 @@ import {
 	type ProjectStructureFoundationOptions,
 } from './project-structure-factory.ts';
 import {
-	validateAudioEditorProjectV17, validateFrameResourceProjectFoundationV2,
+	validateAudioEditorProjectV17, validateV17ProjectBody,
 	type AudioEditorProjectV17,
 } from './project-v17-validation.ts';
 import { createTakeCompDocumentGroupsV17 } from './take-comp-document-v17.ts';
@@ -59,7 +59,7 @@ function createFoundation(options: AudioEditorProjectV17Options, resourceV2: boo
 	};
 	draft.takeGroups = createTakeCompDocumentGroupsV17(takeGroupInput, draft);
 	draft.featureRequirements = reconcileProjectOwnedFeatureRequirements(draft, foundation.featureRequirements);
-	(resourceV2 ? validateFrameResourceProjectFoundationV2 : validateAudioEditorProjectV17)(draft);
+	validateV17ProjectBody(draft, {}, resourceV2);
 	return draft as unknown as AudioEditorProjectV17;
 }
 

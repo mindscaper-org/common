@@ -48,6 +48,14 @@ export function admitAudioEditorProjectV17TakeGroups(project: unknown): readonly
 function validateFoundation(
 	project: unknown, options: AudioEditorProjectV17ValidationOptions, resourceV2: boolean,
 ): readonly TakeCompDocumentGroup[] {
+	const candidate = validateV17ProjectBody(project, options, resourceV2);
+	return admitCanonicalTakeCompDocumentGroupsV17(dataValue(candidate, 'takeGroups', 'project'), candidate);
+}
+
+/** Body checks also used by the factory after it has normalized the draft's take graph. */
+export function validateV17ProjectBody(
+	project: unknown, options: AudioEditorProjectV17ValidationOptions, resourceV2: boolean,
+): Record<string, unknown> {
 	(resourceV2 ? validateProjectHierarchyDocumentForFrameV2 : validateProjectHierarchyDocument)(
 		project,
 		AUDIO_EDITOR_PROJECT_V17_SCHEMA_VERSION,
@@ -58,10 +66,7 @@ function validateFoundation(
 	validateVideoSourceCharacteristicsV14(candidate);
 	validateProjectTrackLocks(candidate);
 	validateProjectAudioWarpRuntimeAuthority(candidate);
-	return admitCanonicalTakeCompDocumentGroupsV17(
-		dataValue(candidate, 'takeGroups', 'project'),
-		candidate,
-	);
+	return candidate;
 }
 
 /** Current-schema native warp state must be consumable by the exact runtime. */
