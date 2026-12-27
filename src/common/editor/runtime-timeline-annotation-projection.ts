@@ -40,10 +40,15 @@ export function runtimeTimelineAnnotationContentRange(project: object | null | u
 	if (!Array.isArray(project.timelineAnnotations)) throw new TypeError('project.timelineAnnotations must be an array.');
 	if (project.timelineAnnotations.length === 0) return null;
 	const owner = 'primarySequenceId' in project ? project.primarySequenceId : undefined;
+	const annotationProject = project as RuntimeTimelineAnnotationProject;
+	const { resolveBeatFrame } = collectionProjectionContext(annotationProject);
 	let startFrame = Number.POSITIVE_INFINITY, endFrame = 0;
-	for (const annotation of resolveRuntimeTimelineAnnotationsInDocumentOrder(project as RuntimeTimelineAnnotationProject)) {
-		if (typeof owner === 'string' && annotation.sequenceId !== owner) continue;
-		startFrame = Math.min(startFrame, annotation.timelineStartFrame); endFrame = Math.max(endFrame, annotation.timelineEndFrame);
+	for (const annotation of annotationProject.timelineAnnotations) resolveAnnotation(annotation, resolveBeatFrame, include);
+
+	function include(annotation: TimelineAnnotationV11, start: number, end: number): void {
+		if (typeof owner === 'string' && annotation.sequenceId !== owner) return;
+		startFrame = Math.min(startFrame, start);
+		endFrame = Math.max(endFrame, end);
 	}
 	return startFrame === Infinity ? null : { startFrame, endFrame };
 }
@@ -54,7 +59,7 @@ export function resolveRuntimeTimelineAnnotationProjection(
 	annotation: TimelineAnnotationV11,
 ): RuntimeTimelineAnnotationProjection {
 	const context = projectionContext(project);
-	return resolveAnnotation(annotation, context.resolveBeatFrame);
+	return resolveAnnotation(annotation, context.resolveBeatFrame, projectedAnnotation);
 }
 
 /** Resolve and deterministically sort a transient annotation view. Persisted order is never changed. */
@@ -73,6 +78,11 @@ export function resolveRuntimeTimelineAnnotationsProjection(
 export function resolveRuntimeTimelineAnnotationsInDocumentOrder(
 	project: RuntimeTimelineAnnotationProject,
 ): readonly RuntimeTimelineAnnotationProjection[] {
+	const { resolveBeatFrame } = collectionProjectionContext(project);
+	return Object.freeze(project.timelineAnnotations.map(annotation => resolveAnnotation(annotation, resolveBeatFrame, projectedAnnotation)));
+}
+
+function collectionProjectionContext(project: RuntimeTimelineAnnotationProject) {
 	if (!project || typeof project !== 'object') throw new TypeError('An annotation project is required.');
 	if (!Array.isArray(project.timelineAnnotations)) {
 		throw new TypeError('project.timelineAnnotations must be an array.');
@@ -84,10 +94,7 @@ export function resolveRuntimeTimelineAnnotationsInDocumentOrder(
 	}
 	const sequenceOrder = projectSequenceOrder(project);
 	for (const annotation of project.timelineAnnotations) sequenceIndex(sequenceOrder, annotation.sequenceId);
-	const context = projectionContext(project);
-	return Object.freeze(project.timelineAnnotations.map((annotation) => (
-		resolveAnnotation(annotation, context.resolveBeatFrame)
-	)));
+	return projectionContext(project);
 }
 
 /**
@@ -208,10 +215,11 @@ function persistedCandidates(
 	});
 }
 
-function resolveAnnotation(
+function resolveAnnotation<Result>(
 	annotation: TimelineAnnotationV11,
 	resolveBeatFrame: BeatFrameResolver,
-): RuntimeTimelineAnnotationProjection {
+	read: (annotation: TimelineAnnotationV11, startFrame: number, endFrame: number, durationFrames: number) => Result,
+): Result {
 	if (!annotation || typeof annotation !== 'object') throw new TypeError('A timeline annotation is required.');
 	let timelineStartFrame: number;
 	let timelineEndFrame: number;
@@ -244,6 +252,15 @@ function resolveAnnotation(
 	if (annotation.kind === 'region' && durationFrames === 0) {
 		throw new RangeError('A projected annotation region must have a positive duration.');
 	}
+	return read(annotation, timelineStartFrame, timelineEndFrame, durationFrames);
+}
+
+function projectedAnnotation(
+	annotation: TimelineAnnotationV11,
+	timelineStartFrame: number,
+	timelineEndFrame: number,
+	durationFrames: number,
+): RuntimeTimelineAnnotationProjection {
 	return Object.freeze({
 		...annotation,
 		timelineStartFrame,

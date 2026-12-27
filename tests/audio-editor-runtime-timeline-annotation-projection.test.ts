@@ -8,6 +8,7 @@ import {
 	compareRuntimeTimelineAnnotations,
 	resolveRuntimeTimelineAnnotationProjection,
 	resolveRuntimeTimelineAnnotationsProjection,
+	runtimeTimelineAnnotationContentRange,
 	runtimeTimelineAnnotationExtent,
 	type RuntimeTimelineAnnotationProject,
 } from '../src/common/editor/runtime-timeline-annotation-projection.ts';
@@ -79,6 +80,33 @@ test('editor annotation extent follows active musical region ends and excludes o
 	assert.equal(runtimeTimelineAnnotationExtent(project), 384_000);
 	assert.equal(runtimeTimelineAnnotationExtent({}), 0);
 	assert.equal(runtimeTimelineAnnotationExtent({ timelineAnnotations: [] }), 0);
+});
+
+test('editor annotation bounds avoid copying annotation records and still validate inactive timing', () => {
+	let inactivePositionReads = 0;
+	let copiedFields = 0;
+	const inactive = Array.from({ length: 1_999 }, (_, index) => ({
+		...sampleMarker(`inactive-${index}`, 'sequence-b', 1_000_000 + index),
+		get positionFrame() { inactivePositionReads += 1; return 1_000_000 + index; },
+		get name() { copiedFields += 1; return `inactive-${index}`; },
+	}));
+	const active = [
+		sampleMarker('first', 'sequence-a', 20),
+		musicalRegion('active-region', 'sequence-a', { num: 1, den: 1 }, { num: 4, den: 1 }),
+	];
+	const project = {
+		...annotationProject([...inactive, ...active], TEMPO_MAP, ['sequence-a', 'sequence-b']),
+		primarySequenceId: 'sequence-a',
+	};
+	assert.deepEqual(runtimeTimelineAnnotationContentRange(project), { startFrame: 20, endFrame: 96_000 });
+	assert.equal(inactivePositionReads, 1_999);
+	assert.equal(copiedFields, 0);
+	assert.throws(() => runtimeTimelineAnnotationContentRange({
+		...project, timelineAnnotations: [...active, sampleMarker('invalid', 'sequence-b', -1)],
+	}), /annotation.positionFrame/iu);
+	assert.throws(() => runtimeTimelineAnnotationContentRange({
+		...project, timelineAnnotations: [...active, sampleMarker('missing-owner', 'missing', 0)],
+	}), /references missing sequence/iu);
 });
 
 test('the public comparator is a total order with locale-independent binary identity ties', () => {
