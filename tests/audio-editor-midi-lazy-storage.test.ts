@@ -54,7 +54,7 @@ test('MIDI edits publish immediately into the real store without allocating a sy
 	} finally { await store.close(); }
 });
 
-test('live seek cache origins cannot contaminate canonical export samples', async () => {
+test('point reads honor live seek origins without changing canonical export samples', async () => {
 	const original = globalThis.Worker; globalThis.Worker = NodeMidiWorker as unknown as typeof Worker;
 	const store = createProjectStore({ indexedDB: null, databaseName: `midi-origins-${crypto.randomUUID()}` });
 	const score = { ...data, notes: [{ ...data.notes[0]!, durationFrames: 48000 * 3600 }] };
@@ -62,6 +62,8 @@ test('live seek cache origins cannot contaminate canonical export samples', asyn
 		await store.writeMidiSource('fluid', { data: score, instrument: 'fluidsynth', sampleRate: 48000 }, { frameCount: 48000 * 3600 });
 		const session = await store.openSourceReadSession('fluid'); assert.ok(session);
 		const live = await session.chunk(1, { renderStartFrame: 1024 });
+		const direct = await store.readSourceChunk('fluid', 1, { renderStartFrame: 1024 });
+		assert.deepEqual(direct.channels[0], live.channels[0]);
 		await session.chunk(0);
 		const canonical = await session.chunk(1);
 		const independent = await openMidiAudioRenderer(score, 'fluidsynth', 48000);

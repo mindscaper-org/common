@@ -12,7 +12,10 @@ import type { PcmRepository } from './pcm-repository.ts';
 import {
 	combineSourceReadAbortSignals,
 	createSourcePcmReadSession,
+	releaseSourcePcmOwners,
 	sourceGenerationChangedError,
+	trackSourcePcmOpening,
+	type SourcePcmOpening,
 } from './source-pcm-read-session.ts';
 import type {
 	SourcePcmChunk,
@@ -49,11 +52,7 @@ export class OwnedSourcePcmReadSessionRepository {
 	readonly #midi = new MidiSourceRuntime();
 	readonly #options: OwnedSourcePcmReadSessionRepositoryOptions;
 	readonly #maximumDependencyCount: number;
-	readonly #openings = new Set<Readonly<{
-		sourceId: string;
-		abort: AbortController;
-		promise: Promise<SourcePcmReadSession | null>;
-	}>>();
+	readonly #openings = new Set<SourcePcmOpening>();
 	readonly #sessions = new Map<SourcePcmReadSession, string>();
 
 	constructor(options: OwnedSourcePcmReadSessionRepositoryOptions) {
@@ -95,13 +94,7 @@ export class OwnedSourcePcmReadSessionRepository {
 			this.#sessions.set(session, sourceId);
 			return session;
 		}).finally(signals.dispose);
-		const record = Object.freeze({ sourceId, abort, promise: opening });
-		this.#openings.add(record);
-		void opening.then(
-			() => { this.#openings.delete(record); },
-			() => { this.#openings.delete(record); },
-		);
-		return opening;
+		return trackSourcePcmOpening(this.#openings, sourceId, abort, opening);
 	}
 
 	async releaseSessions(sourceIds?: ReadonlySet<string>): Promise<void> {
@@ -109,20 +102,10 @@ export class OwnedSourcePcmReadSessionRepository {
 		// A provider may reopen while an aborted admission is still settling.
 		// Retire only the sessions owned when this cleanup started.
 		const sessions = [...this.#sessions].filter(([, sourceId]) => !sourceIds || sourceIds.has(sourceId));
-		for (const opening of openings) opening.abort.abort(SESSION_CLEANUP_REASON);
-		const results = await Promise.allSettled([
-			...openings.map(({ promise }) => promise),
-			...sessions.map(([session]) => Promise.resolve(session.release())),
+		return releaseSourcePcmOwners(openings, SESSION_CLEANUP_REASON, 'Owned source PCM read-session cleanup failed.', () => [
+			...sessions.map(([session]) => session.release()),
 			this.#midi.release(sourceIds),
 		]);
-		const failures = results
-			.filter((result): result is PromiseRejectedResult => result.status === 'rejected')
-			.filter(({ reason }) => reason !== SESSION_CLEANUP_REASON)
-			.map(({ reason }) => reason as unknown);
-		if (failures.length === 1) throw failures[0];
-		if (failures.length > 1) {
-			throw new AggregateError(failures, 'Owned source PCM read-session cleanup failed.');
-		}
 	}
 
 	async #captureGeneration(

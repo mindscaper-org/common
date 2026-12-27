@@ -7,6 +7,9 @@ import { crc32, PCM_ENCODING_RAW_F32LE } from '../src/common/editor/wavpack/inde
 import { OpfsRepository } from '../src/common/editor/storage/opfs-repository.ts';
 import { OpfsSyncRepositoryBridge } from '../src/common/editor/storage/opfs-sync-repository-bridge.ts';
 import { PcmRepository } from '../src/common/editor/storage/pcm-repository.ts';
+import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.ts';
+import { SourceReadRepository } from '../src/common/editor/storage/source-read-repository.ts';
+import { SourceRecordRepository } from '../src/common/editor/storage/source-record-repository.ts';
 import { boundedPositionalReadConcurrency } from '../src/common/editor/storage/opfs-pcm-read-view.ts';
 import {
 	syncBinaryWriter,
@@ -24,6 +27,7 @@ interface WorkerCall {
 	readonly operationId?: OpfsSyncOperationId;
 	readonly path?: string;
 	readonly length?: number;
+	readonly offset?: number;
 }
 
 class MemorySyncWorker implements OpfsSyncStoragePort {
@@ -42,7 +46,7 @@ class MemorySyncWorker implements OpfsSyncStoragePort {
 		path: string,
 		range: Readonly<{ offset: number; length: number }>,
 	): Promise<OpfsSyncReadResult> {
-		this.calls.push({ type: 'read', operationId, path, length: range.length });
+		this.calls.push({ type: 'read', operationId, path, length: range.length, offset: range.offset });
 		if (this.failReads) throw new Error('OPFS worker read failed');
 		const bytes = this.#file(path);
 		if (range.offset + range.length > bytes.byteLength) throw new RangeError('past EOF');
@@ -136,6 +140,34 @@ test('canonical positional view admission retains no asynchronous File snapshot'
 	const root = { async getDirectoryHandle() { return directory; } } as unknown as FileSystemDirectoryHandle;
 	const repository = new OpfsRepository({ preferOpfs: true, opfsRoot: root, syncWorkerClient: null });
 	assert.equal(await repository.openPcmContainerReadView({ path: 'not-a-container' }, async () => ({ index: 0, frames: 0, channels: [] })), null);
+});
+
+test('ordered COW over local PCM reads only the winning container payload', async () => {
+	const worker = new MemorySyncWorker();
+	const opfs = new OpfsRepository({ preferOpfs: true, opfsRoot: workerOnlyRoot(), syncWorkerClient: worker });
+	const pcm = new PcmRepository();
+	const records = new SourceRecordRepository({ memory: getMemoryDatabase(`overlay-opfs-${crypto.randomUUID()}`), database: async () => null });
+	const reader = new SourceReadRepository({ records, pcm, opfs });
+	try {
+		const writer = await opfs.createPcmWriter('overlay-test', { sampleRate: 48_000, chunkFrames: 2 });
+		assert.ok(writer);
+		for (const values of [[0.125, 0.25], [0.5, 0.75]]) {
+			const { buffer: payload } = Float32Array.from(values);
+			await writer.write({ encoding: PCM_ENCODING_RAW_F32LE, payload,
+				pcmCrc32: crc32(new Uint8Array(payload)), frames: 2, channelCount: 1, sampleRate: 48_000, chunkFrames: 2 });
+		}
+		await writer.close();
+		const geometry = { channelCount: 1, sampleRate: 48_000, chunkFrames: 2, chunkCount: 2, frameCount: 4 };
+		await records.putMetadata({ ...geometry, id: 'base', storage: 'opfs-pcm-v1', path: writer.path, sourceToken: 'base-token' });
+		await records.putMetadata({ ...geometry, id: 'edited', storage: 'copy-on-write', baseSourceId: 'base', sourceToken: 'edit-token' });
+		await records.writeChunk({ key: 'edit-token:0000000000', sourceToken: 'edit-token', index: 0,
+			frames: 2, channels: [Float32Array.of(-0.25, -0.5)] });
+		const values: number[] = [];
+		for await (const chunk of reader.chunks('edited')) values.push(...chunk.channels[0]!);
+		assert.deepEqual(values, [-0.25, -0.5, 0.5, 0.75]);
+		const payloads = worker.calls.filter(({ type, offset, length }) => type === 'read' && length === 8 && (offset === 32 || offset === 40));
+		assert.deepEqual(payloads.map(({ offset }) => offset), [40]);
+	} finally { opfs.close(); }
 });
 
 test('two positional read packets stay within encoded and decoded geometry admission', () => {

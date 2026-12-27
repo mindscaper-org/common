@@ -109,6 +109,20 @@ test('whole-buffer linked loading rejects PCM promoted during its first body rea
 	assert.deepEqual(current.getChannelData(), fixture.owned);
 });
 
+test('a pinned linked point read withdraws and releases its range on managed promotion', async (context) => {
+	let promote: (() => Promise<void>) | undefined;
+	const fixture = await readFixture(context, 'indexeddb', async (offset) => {
+		if (offset !== 44 || !promote) return;
+		const publish = promote;
+		promote = undefined;
+		await publish();
+	});
+	promote = fixture.publishOwned;
+	await assert.rejects(fixture.sources.chunk(source.storageKey, 0, { expectedSource: fixture.expected }), /generation changed/u);
+	assert.equal(fixture.releases, 1);
+	assert.deepEqual((await fixture.sources.chunk(source.storageKey, 0)).channels[0], fixture.owned.slice(0, 2));
+});
+
 test('pinned linked admission refuses a stale generation before leasing external bytes', async (context) => {
 	const fixture = await readFixture(context, 'indexeddb');
 

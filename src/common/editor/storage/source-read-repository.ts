@@ -4,13 +4,16 @@ import { PCM_CONTAINER_STORAGE_TYPE } from '../wavpack/index.js';
 import { createAbortGuard } from '../../foundation/abort-error.ts';
 import { sameStoredSourceIdentity, type StorageRecord } from './media-records.ts';
 import { OwnedSourcePcmReadSessionRepository } from './owned-source-pcm-read-session.ts';
-import type { OpfsRepository } from './opfs-repository.ts';
+import type { OpfsRepository, PcmChunkSelection } from './opfs-repository.ts';
 import type { PcmRepository } from './pcm-repository.ts';
 import {
 	combineSourceReadAbortSignals,
 	createSourcePcmReadSession,
+	releaseSourcePcmOwners,
 	SOURCE_PCM_READ_SESSION_RELEASED_ERROR_NAME,
 	sourceGenerationChangedError,
+	trackSourcePcmOpening,
+	type SourcePcmOpening,
 } from './source-pcm-read-session.ts';
 import type { SourceRecordRepository } from './source-record-repository.ts';
 import { SAMPLE_BLOCK_SOURCE_STORAGE } from './sample-block-source.ts';
@@ -56,7 +59,7 @@ export interface SourceReadOptions {
 
 /** Read-only canonical PCM supplied outside the owned source-record store. */
 export interface SourceReadFallback {
-	/** Session and streaming reads check the requested generation and owned-source precedence. */
+	/** PCM reads check the requested generation and owned-source precedence. */
 	readonly checksExpectedSource?: true;
 	getMetadata(sourceId: string): PromiseLike<StorageRecord | null> | StorageRecord | null;
 	openSession?(
@@ -76,11 +79,7 @@ export interface SourceReadFallback {
 export class SourceReadRepository {
 	readonly #options: SourceReadRepositoryOptions;
 	readonly #ownedSessions: OwnedSourcePcmReadSessionRepository;
-	readonly #openings = new Set<Readonly<{
-		sourceId: string;
-		abort: AbortController;
-		promise: Promise<SourcePcmReadSession | null>;
-	}>>();
+	readonly #openings = new Set<SourcePcmOpening>();
 
 	constructor(options: SourceReadRepositoryOptions) {
 		this.#options = options;
@@ -104,13 +103,7 @@ export class SourceReadRepository {
 			expectedSource,
 			signal: signals.signal,
 		})).finally(signals.dispose);
-		const record = Object.freeze({ sourceId, abort, promise: opening });
-		this.#openings.add(record);
-		void opening.then(
-			() => { this.#openings.delete(record); },
-			() => { this.#openings.delete(record); },
-		);
-		return opening;
+		return trackSourcePcmOpening(this.#openings, sourceId, abort, opening);
 	}
 
 	async #openSession(
@@ -167,41 +160,25 @@ export class SourceReadRepository {
 
 	async releaseSessions(sourceIds?: ReadonlySet<string>): Promise<void> {
 		const openings = [...this.#openings].filter((opening) => !sourceIds || sourceIds.has(opening.sourceId));
-		for (const opening of openings) opening.abort.abort(SESSION_CLEANUP_REASON);
-		const results = await Promise.allSettled([
-			...openings.map(({ promise }) => promise),
+		return releaseSourcePcmOwners(openings, SESSION_CLEANUP_REASON, 'Source PCM read-session cleanup failed.', () => [
 			this.#ownedSessions.releaseSessions(sourceIds),
 			Promise.resolve().then(() => this.#options.fallback?.releaseSessions?.(sourceIds)),
 		]);
-		const seenFailures = new Set<unknown>();
-		const failures = results
-			.filter((result): result is PromiseRejectedResult => result.status === 'rejected')
-			.filter(({ reason }) => reason !== SESSION_CLEANUP_REASON)
-			.map(({ reason }) => reason as unknown)
-			.filter((failure) => {
-				if (seenFailures.has(failure)) return false;
-				seenFailures.add(failure);
-				return true;
-			});
-		if (failures.length === 1) throw failures[0];
-		if (failures.length > 1) {
-			throw new AggregateError(failures, 'Source PCM read-session cleanup failed.');
-		}
 	}
 
-	async *chunks(
+	chunks(
 		sourceId: string,
-		{ signal }: SourceReadOptions = {},
+		{ signal, expectedSource }: SourceReadOptions = {},
 	): AsyncGenerator<SourcePcmChunk> {
-		throwIfAborted(signal);
-		yield* this.#chunks(sourceId, new Map(), signal);
-		throwIfAborted(signal);
+		return this.#streamChunks(sourceId, expectedSource && { ...expectedSource }, signal);
 	}
 
-	async chunk(sourceId: string, chunkIndex: number, { signal }: SourceReadOptions = {}): Promise<SourcePcmChunk> {
+	async chunk(sourceId: string, chunkIndex: number, options: SourceReadOptions = {}): Promise<SourcePcmChunk> {
 		if (!Number.isSafeInteger(chunkIndex) || chunkIndex < 0) throw new RangeError('Source chunk index must be a non-negative integer.');
+		const { signal, expectedSource } = options;
 		throwIfAborted(signal);
-		const result = await this.#chunk(sourceId, chunkIndex, new Set(), signal);
+		const pinned = expectedSource ? { ...options, expectedSource: { ...expectedSource } } : options;
+		const result = await this.#chunk(sourceId, chunkIndex, new Set(), pinned);
 		throwIfAborted(signal);
 		return result;
 	}
@@ -230,14 +207,39 @@ export class SourceReadRepository {
 		}
 		if (offset !== frameCount) throw new Error('The stored audio source frame count does not match its metadata.');
 		// Commit the buffer only after checking every owned generation in one snapshot.
-		if (generations.size) {
-			const current = await this.#options.records.getGenerationFences([...generations.keys()]);
-			let index = 0;
-			for (const expected of generations.values()) {
-				if (!sameStoredSourceIdentity(current[index++], expected)) throw sourceGenerationChangedError();
-			}
-		}
+		await this.#assertOwnedGenerations(generations);
 		return buffer;
+	}
+
+	async #assertOwnedGenerations(generations: ReadonlyMap<string, StorageRecord>, signal?: AbortSignal): Promise<void> {
+		throwIfAborted(signal);
+		if (!generations.size) return;
+		const current = await this.#options.records.getGenerationFences([...generations.keys()]);
+		throwIfAborted(signal);
+		let index = 0;
+		for (const expected of generations.values()) {
+			if (!sameStoredSourceIdentity(current[index++], expected)) throw sourceGenerationChangedError();
+		}
+	}
+
+	async *#streamChunks(
+		sourceId: string, expected?: StorageRecord, signal?: AbortSignal,
+	): AsyncGenerator<SourcePcmChunk> {
+		const generations = new Map<string, StorageRecord>();
+		if (expected) {
+			const check = async () => {
+				await this.#assertOwnedGenerations(generations, signal);
+				return undefined;
+			};
+			for await (const chunk of this.#chunks(sourceId, generations, signal, expected, check)) {
+				await check();
+				yield chunk;
+			}
+			await check();
+		} else {
+			yield* this.#chunks(sourceId, generations, signal);
+		}
+		throwIfAborted(signal);
 	}
 
 	async #assertExpectedSourceCurrent(
@@ -255,22 +257,29 @@ export class SourceReadRepository {
 		sourceId: string,
 		chunkIndex: number,
 		ancestors: Set<string>,
-		signal?: AbortSignal,
+		options: SourceReadOptions,
 	): Promise<SourcePcmChunk> {
+		const { signal, expectedSource, renderStartFrame } = options;
 		const source = await this.#options.records.getMetadata(sourceId);
 		throwIfAborted(signal);
 		if (!source) {
-			if (!this.#options.fallback) throw new Error('The requested audio source could not be found.');
-			return await this.#options.fallback.chunk(sourceId, chunkIndex, signal ? { signal } : {});
+			const fallback = this.#options.fallback;
+			if (!fallback) throw missingSourceError(expectedSource);
+			const outerFence = fallback.checksExpectedSource ? undefined : expectedSource;
+			if (outerFence) await this.#assertExpectedSourceCurrent(sourceId, outerFence, signal);
+			const chunk = await fallback.chunk(sourceId, chunkIndex, options);
+			if (outerFence) await this.#assertExpectedSourceCurrent(sourceId, outerFence, signal);
+			return chunk;
 		}
 		if (ancestors.has(sourceId)) throw new Error('The immutable source dependency graph contains a cycle.');
+		if (expectedSource && !sameStoredSourceIdentity(source, expectedSource)) throw sourceGenerationChangedError();
 		if (chunkIndex >= nonNegativeInteger(source.chunkCount, 0)) {
 			throw new RangeError(`Source storage chunk ${chunkIndex} does not exist.`);
 		}
-		if (source.storage === SAMPLE_BLOCK_SOURCE_STORAGE || isGeneratedMidiSource(source)) {
-			const session = await this.openSession(sourceId, { signal, expectedSource: source });
-			if (!session) throw new Error('Sample-block source disappeared during reading.');
-			try { return await session.chunk(chunkIndex, { signal }); }
+		if (expectedSource || source.storage === SAMPLE_BLOCK_SOURCE_STORAGE || isGeneratedMidiSource(source)) {
+			const session = await this.openSession(sourceId, { signal, expectedSource: expectedSource ?? source });
+			if (!session) throw sourceGenerationChangedError();
+			try { return await session.chunk(chunkIndex, { signal, renderStartFrame }); }
 			finally { await session.release(); }
 		}
 		if (source.storage === 'copy-on-write') {
@@ -278,7 +287,7 @@ export class SourceReadRepository {
 			throwIfAborted(signal);
 			return replacement
 				? await this.#options.pcm.decodeRecord(replacement, source, signal)
-				: await this.#chunk(source.baseSourceId as string, chunkIndex, ancestors.add(sourceId), signal);
+				: await this.#chunk(source.baseSourceId as string, chunkIndex, ancestors.add(sourceId), { signal });
 		}
 		if (source.storage === PCM_CONTAINER_STORAGE_TYPE) {
 			return this.#options.opfs.readPcmContainerChunk(
@@ -301,21 +310,23 @@ export class SourceReadRepository {
 		generations: Map<string, StorageRecord>,
 		signal?: AbortSignal,
 		expectedRoot?: StorageRecord,
+		select?: PcmChunkSelection,
 	): AsyncGenerator<SourcePcmChunk> {
 		throwIfAborted(signal);
 		const source = await this.#options.records.getMetadata(sourceId);
 		throwIfAborted(signal);
 		if (!source) {
 			const fallback = this.#options.fallback;
-			if (!fallback) {
-				if (expectedRoot) throw sourceGenerationChangedError();
-				throw new Error('The requested audio source could not be found.');
-			}
+			if (!fallback) throw missingSourceError(expectedRoot);
 			const expectedSource = expectedRoot && (generations.size ? await fallback.getMetadata(sourceId) : expectedRoot);
 			if (expectedRoot && !expectedSource) throw sourceGenerationChangedError();
 			const outerFence = expectedSource && !fallback.checksExpectedSource ? expectedSource : undefined;
 			if (outerFence) await this.#assertExpectedSourceCurrent(sourceId, outerFence, signal);
-			yield* fallback.chunks(sourceId, { signal, expectedSource: expectedSource ?? undefined });
+			for await (const chunk of fallback.chunks(sourceId, { signal, expectedSource: expectedSource ?? undefined })) {
+				if (outerFence) await this.#assertExpectedSourceCurrent(sourceId, outerFence, signal);
+				throwIfAborted(signal);
+				yield (select && await select(Number(chunk.index))) ?? chunk;
+			}
 			if (outerFence) await this.#assertExpectedSourceCurrent(sourceId, outerFence, signal);
 			return;
 		}
@@ -326,9 +337,11 @@ export class SourceReadRepository {
 		generations.set(sourceId, source);
 		if (source.storage === SAMPLE_BLOCK_SOURCE_STORAGE || isGeneratedMidiSource(source)) {
 			const session = await this.openSession(sourceId, { signal, expectedSource: source });
-			if (!session) throw new Error('Sample-block source disappeared during reading.');
+			if (!session) throw sourceGenerationChangedError();
 			try {
-				for (let index = 0; index < Number(source.chunkCount); index += 1) yield await session.chunk(index, { signal });
+				for (let index = 0; index < Number(source.chunkCount); index += 1) {
+					yield (select && await select(index)) ?? await session.chunk(index, { signal });
+				}
 			} finally { await session.release(); }
 			return;
 		}
@@ -337,27 +350,20 @@ export class SourceReadRepository {
 			try {
 				let replacement = await replacementIterator.next();
 				throwIfAborted(signal);
-				for await (const baseChunk of this.#chunks(
-					source.baseSourceId as string,
-					generations,
-					signal,
-					expectedRoot,
-				)) {
+				// Compare each overlay to the base extent before choosing which PCM to read.
+				let matched = false;
+				yield* this.#chunks(source.baseSourceId as string, generations, signal, expectedRoot, async (index) => {
+					if (matched) replacement = await replacementIterator.next();
 					throwIfAborted(signal);
-					if (!replacement.done && replacement.value.index < Number(baseChunk.index)) {
-						throw new Error('A derived source replacement points beyond its base source.');
-					}
-					if (replacement.done || replacement.value.index !== baseChunk.index) {
-						yield baseChunk;
-						continue;
-					}
-					const chunk = await this.#options.pcm.decodeRecord(replacement.value, source, signal);
-					throwIfAborted(signal);
-					yield chunk;
-					replacement = await replacementIterator.next();
-					throwIfAborted(signal);
-				}
-				if (!replacement.done) throw new Error('A derived source replacement points beyond its base source.');
+					const record = replacement.done ? undefined : replacement.value;
+					if (record && record.index < index) throw replacementExtentError();
+					matched = record?.index === index;
+					return (select && await select(index))
+						?? (matched && record ? await this.#options.pcm.decodeRecord(record, source, signal) : undefined);
+				});
+				if (matched) replacement = await replacementIterator.next();
+				throwIfAborted(signal);
+				if (!replacement.done) throw replacementExtentError();
 			} finally {
 				await replacementIterator.return?.(undefined);
 			}
@@ -367,24 +373,29 @@ export class SourceReadRepository {
 			yield* this.#options.opfs.readPcmContainerChunks(
 				source,
 				this.#options.pcm.decodeRecord.bind(this.#options.pcm),
-				{ signal },
+				{ signal, select },
 			);
 			return;
 		}
 		if (source.storage === 'opfs') {
-			for await (const chunk of this.#options.opfs.readLegacyChunks(source, { signal })) {
-				throwIfAborted(signal);
-				yield chunk;
-			}
+			yield* this.#options.opfs.readLegacyChunks(source, { signal, select });
 			return;
 		}
 		for await (const record of this.#options.records.chunks(source.sourceToken as string)) {
 			throwIfAborted(signal);
-			const chunk = await this.#options.pcm.decodeRecord(record, source, signal);
+			const chunk = (select && await select(Number(record.index))) ?? await this.#options.pcm.decodeRecord(record, source, signal);
 			throwIfAborted(signal);
 			yield chunk;
 		}
 	}
+}
+
+function missingSourceError(expected?: StorageRecord): Error {
+	return expected ? sourceGenerationChangedError() : new Error('The requested audio source could not be found.');
+}
+
+function replacementExtentError(): Error {
+	return new Error('A derived source replacement points beyond its base source.');
 }
 
 async function failOpenedSession(

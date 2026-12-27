@@ -390,8 +390,8 @@ export class AudioEditorProjectStore {
 		return this.mediaRepository.trimDerivatives({ maximumBytes, maximumEntries, maximumAgeMs, now });
 	}
 
-	async *readSourceChunks(sourceId, options = {}) {
-		yield* this.sourceRepository.chunks(sourceId, options);
+	readSourceChunks(sourceId, options = {}) {
+		return this.sourceRepository.chunks(sourceId, options);
 	}
 
 	async readSourceChunk(sourceId, chunkIndex, options = {}) {

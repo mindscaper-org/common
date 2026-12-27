@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { OpfsRepository } from '../src/common/editor/storage/opfs-repository.ts';
 import type { BlobLike } from '../src/common/editor/storage/media-records.ts';
+import { chunkRecord, sourceFixture, sourceRecord } from './helpers/owned-source-read-session-fixture.ts';
 
 test('legacy OPFS random reads materialize one bounded planar payload for every channel', async () => {
 	const fixture = legacyFixture();
@@ -22,6 +23,36 @@ test('legacy OPFS sequential reads coalesce each planar payload independently', 
 	assert.deepEqual(chunks.map((chunk) => chunk.frames), [2, 1]);
 	assert.deepEqual(chunks[0].channels.map((channel) => [...channel]), [[0.25, 0.5], [-0.25, -0.5], [0, 1]]);
 	assert.deepEqual(fixture.reads, [[0, 8], [8, 32], [32, 40], [40, 52]]);
+});
+
+test('a legacy seek without chunk geometry reads prior headers without copying prior payloads', async () => {
+	const fixture = legacyFixture();
+	const source = { ...fixture.source, chunkFrames: undefined };
+	const chunk = await fixture.repository.readLegacyChunk(source, 1);
+	assert.deepEqual(chunk.channels.map((channel) => [...channel]), [[0.75], [-0.75], [0.125]]);
+	assert.deepEqual(fixture.reads, [[0, 8], [32, 40], [40, 52]]);
+	await assert.rejects(fixture.repository.readLegacyChunk(source, 0.5), RangeError);
+	assert.deepEqual(fixture.reads, [[0, 8], [32, 40], [40, 52]]);
+});
+
+test('an ordered COW stream reads legacy headers but skips replaced OPFS payloads', async () => {
+	const fixture = legacyFixture();
+	const overlay = sourceFixture([
+		sourceRecord('overlay', 'edits', { storage: 'copy-on-write', baseSourceId: 'base', chunkCount: 2 }),
+		sourceRecord('base', 'audio', { ...fixture.source, chunkCount: 2 }),
+	], [{
+		...chunkRecord('edits', 0, -0.5), frames: 2,
+		channels: [Float32Array.of(-0.5, -0.25), Float32Array.of(0.5, 0.25), new Float32Array(2)],
+	}], { opfs: fixture.repository });
+	const frames: number[] = [];
+	const samples: number[] = [];
+	for await (const chunk of overlay.reader.chunks('overlay')) {
+		frames.push(chunk.frames);
+		samples.push(...chunk.channels[0]!);
+	}
+	assert.deepEqual(frames, [2, 1]);
+	assert.deepEqual(samples, [-0.5, -0.25, 0.75]);
+	assert.deepEqual(fixture.reads, [[0, 8], [32, 40], [40, 52]]);
 });
 
 test('legacy OPFS coalesced payloads reject truncation and cancellation before publication', async () => {

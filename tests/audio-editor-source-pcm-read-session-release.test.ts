@@ -134,3 +134,20 @@ test('an active backend AbortError remains a primary failure when no request or 
 	assert.deepEqual(f.counts(), { workerCloses: 1, releases: 1, releasedNotifications: 1 });
 	f.codec.close();
 });
+
+test('a failed backend close still retires the session exactly once', async () => {
+	const failure = new Error('OPFS range cleanup failed');
+	let releases = 0;
+	let retired = 0;
+	const session = createSourcePcmReadSession({
+		readChunk: async () => chunk,
+		async release() { releases++; throw failure; },
+		onRelease() { retired++; },
+	});
+	const closing = session.release();
+	await assert.rejects(closing, (error) => error === failure);
+	assert.equal(session.release(), closing);
+	assert.equal(releases, 1);
+	assert.equal(retired, 1);
+	await assert.rejects(session.chunk(0), /released/u);
+});

@@ -37,7 +37,10 @@ import type {
 import {
 	combineSourceReadAbortSignals,
 	createSourcePcmReadSession,
+	releaseSourcePcmOwners,
 	sourceGenerationChangedError,
+	trackSourcePcmOpening,
+	type SourcePcmOpening,
 } from './source-pcm-read-session.ts';
 
 export const LINKED_AUDIO_ORIGINAL_SOURCE_STORAGE_TYPE = 'linked-audio-original-v1' as const;
@@ -76,11 +79,7 @@ const throwIfAborted = createAbortGuard('Linked audio source loading was cancell
 export class LinkedAudioOriginalSourceReader implements SourceReadFallback {
 	readonly checksExpectedSource = true;
 	readonly #options: LinkedAudioOriginalSourceReaderOptions;
-	readonly #openings = new Set<Readonly<{
-		storageKey: string;
-		abort: AbortController;
-		promise: Promise<SourcePcmReadSession>;
-	}>>();
+	readonly #openings = new Set<SourcePcmOpening>();
 	readonly #sessions = new Map<SourcePcmReadSession, string>();
 
 	constructor(options: LinkedAudioOriginalSourceReaderOptions) {
@@ -120,42 +119,25 @@ export class LinkedAudioOriginalSourceReader implements SourceReadFallback {
 			this.#sessions.set(session, storageKey);
 			return session;
 		}).finally(signals.dispose);
-		const record = Object.freeze({ storageKey, abort, promise: opening });
-		this.#openings.add(record);
-		void opening.then(
-			() => { this.#openings.delete(record); },
-			() => { this.#openings.delete(record); },
-		);
-		return opening;
+		return trackSourcePcmOpening(this.#openings, storageKey, abort, opening);
 	}
 
 	async releaseSessions(sourceIds?: ReadonlySet<string>): Promise<void> {
-		const openings = [...this.#openings].filter((opening) => !sourceIds || sourceIds.has(opening.storageKey));
+		const openings = [...this.#openings].filter((opening) => !sourceIds || sourceIds.has(opening.sourceId));
 		const sessions = [...this.#sessions].filter(([, storageKey]) => !sourceIds || sourceIds.has(storageKey));
-		for (const opening of openings) opening.abort.abort(SESSION_CLEANUP_REASON);
-		const results = await Promise.allSettled([
-			...openings.map((opening) => opening.promise),
-			...sessions.map(([session]) => Promise.resolve(session.release())),
-		]);
-		const failures = results
-			.filter((result): result is PromiseRejectedResult => result.status === 'rejected')
-			.filter((result) => result.reason !== SESSION_CLEANUP_REASON)
-			.map((result) => result.reason as unknown);
-		if (failures.length === 1) throw failures[0];
-		if (failures.length > 1) {
-			throw new AggregateError(failures, 'Linked audio read-session cleanup failed.');
-		}
+		return releaseSourcePcmOwners(openings, SESSION_CLEANUP_REASON, 'Linked audio read-session cleanup failed.',
+			() => sessions.map(([session]) => session.release()));
 	}
 
 	async chunk(
 		storageKey: string,
 		chunkIndex: number,
-		{ signal }: SourceReadOptions = {},
+		{ signal, expectedSource }: SourceReadOptions = {},
 	): Promise<SourcePcmChunk> {
 		if (!Number.isSafeInteger(chunkIndex) || chunkIndex < 0) {
 			throw new RangeError('Source chunk index must be a non-negative integer.');
 		}
-		const session = await this.#startRead(storageKey, signal);
+		const session = await this.#startRead(storageKey, signal, expectedSource);
 		let primaryFailure: unknown = NO_PRIMARY_FAILURE;
 		try {
 			return await this.#readChunk(session, chunkIndex, signal);

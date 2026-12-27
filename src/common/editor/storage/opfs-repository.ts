@@ -49,6 +49,8 @@ interface PcmChunk {
 	readonly channels: readonly Float32Array[];
 }
 
+export type PcmChunkSelection = (index: number) => Promise<PcmChunk | undefined>;
+
 export interface OpfsBinaryWriter {
 	readonly path: string;
 	write(bytes: Uint8Array, options?: Readonly<{ signal?: AbortSignal }>): Promise<void>;
@@ -274,7 +276,9 @@ export class OpfsRepository {
 	async *readPcmContainerChunks(
 		source: StorageRecord,
 		decode: DecodeChunk,
-		{ priority = 'foreground', signal }: { readonly priority?: string; readonly signal?: AbortSignal } = {},
+		{ priority = 'foreground', signal, select }: {
+			readonly priority?: string; readonly signal?: AbortSignal; readonly select?: PcmChunkSelection;
+		} = {},
 	): AsyncGenerator<PcmChunk> {
 		throwIfAborted(signal);
 		const file = await this.#sourceFile(source, signal);
@@ -283,9 +287,12 @@ export class OpfsRepository {
 		throwIfAborted(signal);
 		for (const entry of index.entries) {
 			throwIfAborted(signal);
-			const payload = await readPcmContainerPayload(file, entry, { signal });
+			const selected = select && await select(entry.index);
+			const chunk = selected ?? await decode(
+				containerRecord(entry, await readPcmContainerPayload(file, entry, { signal })), source, signal, priority,
+			);
 			throwIfAborted(signal);
-			yield await decode(containerRecord(entry, payload), source, signal, priority);
+			yield chunk;
 		}
 	}
 
@@ -314,7 +321,9 @@ export class OpfsRepository {
 
 	async *readLegacyChunks(
 		source: StorageRecord,
-		{ signal }: { readonly signal?: AbortSignal } = {},
+		{ signal, select, firstIndex = 0 }: {
+			readonly signal?: AbortSignal; readonly select?: PcmChunkSelection; readonly firstIndex?: number;
+		} = {},
 	): AsyncGenerator<PcmChunk> {
 		throwIfAborted(signal);
 		const file = await this.#sourceFile(source, signal);
@@ -333,21 +342,24 @@ export class OpfsRepository {
 			if (!frames || !channelCount || offset + channelBytes * channelCount > file.size) {
 				throw new Error('The local audio source contains an invalid chunk.');
 			}
-			const channels = await readLegacyPlanarPayload(file, offset, frames, channelCount, signal);
+			if (index >= firstIndex) {
+				const chunk = (select && await select(index)) ?? {
+					index, frames, channels: await readLegacyPlanarPayload(file, offset, frames, channelCount, signal),
+				};
+				throwIfAborted(signal);
+				yield chunk;
+			}
 			offset += channelBytes * channelCount;
-			yield { index, frames, channels };
 			index += 1;
 		}
 	}
 
 	async readLegacyChunk(source: StorageRecord, chunkIndex: number, signal?: AbortSignal): Promise<PcmChunk> {
+		if (!Number.isSafeInteger(chunkIndex) || chunkIndex < 0) throw new RangeError(`Source storage chunk ${chunkIndex} does not exist.`);
 		const chunkFrames = nonNegativeInteger(source.chunkFrames, 0);
 		const channelCount = nonNegativeInteger(source.channelCount, 0);
 		if (!chunkFrames || !channelCount) {
-			for await (const chunk of this.readLegacyChunks(source, { signal })) {
-				throwIfAborted(signal);
-				if (chunk.index === chunkIndex) return chunk;
-			}
+			for await (const chunk of this.readLegacyChunks(source, { signal, firstIndex: chunkIndex })) return chunk;
 			throw new RangeError(`Source storage chunk ${chunkIndex} does not exist.`);
 		}
 		const file = await this.#sourceFile(source, signal);

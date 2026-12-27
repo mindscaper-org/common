@@ -30,6 +30,36 @@ export function isSourcePcmReadSessionReleasedError(error: unknown): boolean {
 		&& (error as Readonly<{ name?: unknown }>).name === SOURCE_PCM_READ_SESSION_RELEASED_ERROR_NAME;
 }
 
+export interface SourcePcmOpening {
+	readonly sourceId: string;
+	readonly abort: AbortController;
+	readonly promise: Promise<SourcePcmReadSession | null>;
+}
+
+export function trackSourcePcmOpening<Session extends SourcePcmReadSession | null>(
+	openings: Set<SourcePcmOpening>, sourceId: string, abort: AbortController, promise: Promise<Session>,
+): Promise<Session> {
+	const entry = { sourceId, abort, promise };
+	openings.add(entry);
+	const forget = () => { openings.delete(entry); };
+	void promise.then(forget, forget);
+	return promise;
+}
+
+export async function releaseSourcePcmOwners(
+	openings: readonly SourcePcmOpening[], reason: Error, failureMessage: string,
+	releaseActive: () => readonly PromiseLike<unknown>[],
+): Promise<void> {
+	for (const { abort } of openings) abort.abort(reason);
+	const results = await Promise.allSettled([...openings.map(({ promise }) => promise), ...releaseActive()]);
+	const failures = new Set<unknown>();
+	for (const result of results) {
+		if (result.status === 'rejected' && result.reason !== reason) failures.add(result.reason);
+	}
+	if (failures.size === 1) throw failures.values().next().value;
+	if (failures.size) throw new AggregateError(failures, failureMessage);
+}
+
 export interface SourcePcmReadSessionFactoryOptions {
 	/** Two is reserved for independently bounded positional backend requests. */
 	readonly maximumConcurrentReads?: number;
@@ -57,7 +87,7 @@ export function createSourcePcmReadSession(
 		if (!lifetime.signal.aborted) lifetime.abort(closedError);
 		releasePromise ??= Promise.all(queues)
 			.then(() => releaseSession(options.release, primaryFailure))
-			.then(options.onRelease);
+			.finally(options.onRelease);
 		return releasePromise;
 	};
 	const chunk = (
