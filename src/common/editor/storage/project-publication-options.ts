@@ -7,7 +7,7 @@ import {
 } from '../project-publication-admission.ts';
 import type { FileSizeWarningOptions } from '../controller/shared/file-size-warning.ts';
 import type { LinkedOriginalKind } from './linked-original-binding.ts';
-import { linkedOriginalBindingKey } from './linked-original-schema.ts';
+import { linkedOriginalCanonicalIdentity } from './linked-original-schema.ts';
 
 const MAXIMUM_PROTECTED_LINKED_ORIGINAL_SOURCE_REFERENCES = 100_000;
 const MAXIMUM_PROTECTED_LINKED_VIDEO_SOURCE_IDS = 100_000;
@@ -18,6 +18,7 @@ const PROJECT_SAVE_OPTION_NAMES = new Set([
 	'confirmFileSizeWarning', 'signal', 'assertCurrent',
 ]);
 const approvedDocumentBytesByStore = new WeakMap<object, Map<string, number>>();
+const admittedProtectedReferences = new WeakSet<readonly ProjectLinkedOriginalSourceReference[]>();
 const PROJECT_LINKED_ORIGINAL_SOURCE_REFERENCE_FIELDS = new Set(['kind', 'sourceId']);
 
 export type ProjectPublicationAdmission = (
@@ -98,6 +99,10 @@ export function projectProtectedLinkedOriginalSourceReferences(
 	const value = record.protectedLinkedOriginalSourceReferences;
 	const legacyValue = record.protectedLinkedVideoSourceIds;
 	if (value === undefined && legacyValue === undefined) return null;
+	// Controller and storage can share an already admitted, deeply frozen snapshot.
+	if (legacyValue === undefined && Array.isArray(value) && admittedProtectedReferences.has(value)) {
+		return value as readonly ProjectLinkedOriginalSourceReference[];
+	}
 	if (value !== undefined && (!Array.isArray(value)
 		|| value.length > MAXIMUM_PROTECTED_LINKED_ORIGINAL_SOURCE_REFERENCES)) {
 		throw new RangeError('Protected linked-original source references exceed their array limit.');
@@ -114,9 +119,11 @@ export function projectProtectedLinkedOriginalSourceReferences(
 	if (references.size > MAXIMUM_PROTECTED_LINKED_ORIGINAL_SOURCE_REFERENCES) {
 		throw new RangeError('Protected linked-original source references exceed their aggregate limit.');
 	}
-	return Object.freeze([...references.values()].sort((left, right) => (
+	const snapshot = Object.freeze([...references.values()].sort((left, right) => (
 		compareCodeUnits(left.kind, right.kind) || compareCodeUnits(left.sourceId, right.sourceId)
 	)));
+	admittedProtectedReferences.add(snapshot);
+	return snapshot;
 }
 
 /** Snapshot the complete caller-owned roots that make source cleanup Undo-safe. */
@@ -133,10 +140,7 @@ function protectedLinkedVideoSourceIds(value: unknown): readonly string[] | null
 	if (!Array.isArray(value) || value.length > MAXIMUM_PROTECTED_LINKED_VIDEO_SOURCE_IDS) {
 		throw new RangeError('Protected linked-video source IDs exceed their array limit.');
 	}
-	const sourceIds = value.map((sourceId) => {
-		linkedOriginalBindingKey('project-save-protection-validation', sourceId);
-		return sourceId as string;
-	});
+	const sourceIds = value.map((sourceId) => linkedOriginalCanonicalIdentity(sourceId, 'sourceId'));
 	if (new Set(sourceIds).size !== sourceIds.length) {
 		throw new Error('Protected linked-video source IDs contain duplicate identities.');
 	}
@@ -163,8 +167,7 @@ function projectLinkedOriginalSourceReference(
 	if (kind !== 'audio' && kind !== 'video') {
 		throw new TypeError('Protected linked-original source kind must be audio or video.');
 	}
-	linkedOriginalBindingKey('project-save-protection-validation', sourceId);
-	return Object.freeze({ kind, sourceId: sourceId as string });
+	return Object.freeze({ kind, sourceId: linkedOriginalCanonicalIdentity(sourceId, 'sourceId') });
 }
 
 function enumerableDataField(value: object, field: string): unknown {
@@ -178,7 +181,7 @@ function enumerableDataField(value: object, field: string): unknown {
 function projectLinkedOriginalSourceReferenceKey(
 	reference: ProjectLinkedOriginalSourceReference,
 ): string {
-	return JSON.stringify([reference.kind, reference.sourceId]);
+	return `${reference.kind}:${reference.sourceId}`;
 }
 
 function projectSaveOptionRecord(options: unknown): Record<string, unknown> {

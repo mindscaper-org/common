@@ -116,3 +116,48 @@ test('invalid or incomplete source protection cannot authorize destructive clean
 	);
 	assert.equal(projectProtectedLinkedVideoSourceIds({}), null);
 });
+
+test('storage reuses a complete protected-root snapshot admitted by the same module', () => {
+	const request = Array.from({ length: 256 }, (_, index) => ({
+		kind: index % 2 === 0 ? 'audio' : 'video',
+		sourceId: `retained-${String(index)}`,
+	}));
+	const roots = projectProtectedLinkedOriginalSourceReferences({ protectedLinkedOriginalSourceReferences: request });
+	assert.ok(roots);
+	assert.equal(roots.length, 256);
+
+	assert.equal(projectProtectedLinkedOriginalSourceReferences({ protectedLinkedOriginalSourceReferences: roots }), roots);
+	assert.deepEqual(projectProtectedLinkedOriginalSourceReferences({
+		protectedLinkedOriginalSourceReferences: roots,
+		protectedLinkedVideoSourceIds: ['extra-legacy-root'],
+	}), [...roots.slice(0, 128), { kind: 'video', sourceId: 'extra-legacy-root' }, ...roots.slice(128)]);
+	assert.throws(() => projectProtectedLinkedOriginalSourceReferences({
+		protectedLinkedOriginalSourceReferences: Object.freeze([
+			Object.freeze({ kind: 'video', sourceId: ' invalid' }),
+		]),
+	}), /canonical/iu);
+});
+
+test('protected-root admission validates and deduplicates identity without serializing binding keys', context => {
+	const stringify = JSON.stringify;
+	let keySerializations = 0;
+	context.mock.method(JSON, 'stringify', (...args: Parameters<typeof JSON.stringify>) => {
+		const value: unknown = args[0];
+		if (Array.isArray(value) && value.length === 2 && value[1] === 'shared:retained') keySerializations++;
+		return stringify(...args);
+	});
+
+	assert.deepEqual(projectProtectedLinkedOriginalSourceReferences({
+		protectedLinkedOriginalSourceReferences: [
+			{ kind: 'video', sourceId: 'shared:retained' },
+			{ kind: 'audio', sourceId: 'shared:retained' },
+		],
+		protectedLinkedVideoSourceIds: ['shared:retained'],
+	}), [
+		{ kind: 'audio', sourceId: 'shared:retained' },
+		{ kind: 'video', sourceId: 'shared:retained' },
+	]);
+	assert.equal(keySerializations, 0);
+	assert.throws(() => projectProtectedLinkedVideoSourceIds({ protectedLinkedVideoSourceIds: ['hidden\u202f\u200d'] }),
+		/control or formatting/u);
+});
