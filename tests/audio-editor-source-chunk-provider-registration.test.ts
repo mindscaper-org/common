@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { disposeUnpublishedProductAudioChunkProvider } from '../src/common/editor/controller/source/internal/product-audio-source-provider.ts';
 import { createSourceChunkProviderRegistration } from '../src/common/editor/controller/source/internal/source-chunk-provider-registration.ts';
 import { SourceChunkProviderRegistry } from '../src/common/editor/controller/source/source-chunk-provider-registry.ts';
 import {
@@ -91,4 +92,44 @@ test('unstreamable sources register no provider and retirement drains the regist
 	assert.equal(published.length, 2);
 	await registration.retireSourceChunkProvider('source');
 	assert.equal(published.length, 2);
+});
+
+test('unpublished product cleanup checks registry aliases without enumerating live providers', async (context) => {
+	const releases: string[] = [];
+	const makeProvider = (name: string) => ({ dispose() { releases.push(name); } });
+	const live = makeProvider('live');
+	const detached = makeProvider('detached');
+	const retired = makeProvider('retired');
+	const candidate = makeProvider('candidate');
+	const registry = new SourceChunkProviderRegistry([
+		['live', live], ['detached', detached], ['retired', retired],
+	]);
+	registry.delete('retired');
+	const replacement = registry.beginReplacement();
+	registry.set('live-alias', live);
+	const values = registry.values.bind(registry);
+	let scans = 0;
+	const observer = context.mock.method(registry, 'values', () => { scans += 1; return values(); });
+	try {
+		for (const provider of [live, detached, retired, candidate]) {
+			await disposeUnpublishedProductAudioChunkProvider(registry, provider);
+		}
+	} finally { observer.mock.restore(); }
+
+	await replacement.rollback();
+	assert.deepEqual(releases, ['retired', 'candidate']);
+	assert.equal(scans, 0);
+	registry.clear();
+	await registry.drain();
+	assert.deepEqual(releases, ['retired', 'candidate', 'live', 'detached']);
+});
+
+test('unpublished product cleanup still recognizes an alias in a plain map', async () => {
+	const releases: string[] = [];
+	const live = { dispose() { releases.push('live'); } };
+	const candidate = { dispose() { releases.push('candidate'); } };
+	const registry = new Map([['alias', live]]);
+	await disposeUnpublishedProductAudioChunkProvider(registry, live);
+	await disposeUnpublishedProductAudioChunkProvider(registry, candidate);
+	assert.deepEqual(releases, ['candidate']);
 });

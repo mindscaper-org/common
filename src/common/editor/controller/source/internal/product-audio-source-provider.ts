@@ -53,7 +53,11 @@ export async function resolveProductAudioChunkProvider<Project extends SourceLif
 
 export async function disposeUnpublishedProductAudioChunkProvider<Provider>(registry: SourceChunkProviderRegistryPort<string, Provider>, provider: Provider): Promise<void> {
 	if (registry.hasDetachedOrRetiredProvider?.(provider)) return;
-	for (const installed of registry.values()) if (installed === provider) return;
+	if (registry.hasLiveProvider) {
+		if (registry.hasLiveProvider(provider)) return;
+	} else {
+		for (const installed of registry.values()) if (installed === provider) return;
+	}
 	await disposeProductAudioChunkProvider(provider);
 }
 

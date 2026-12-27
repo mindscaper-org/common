@@ -102,6 +102,10 @@ export class SourceChunkProviderRegistry<Key, Value> extends Map<Key, Value> {
 		});
 	}
 
+	hasLiveProvider(value: Value): boolean {
+		return this.#liveProviders.has(value);
+	}
+
 	hasDetachedOrRetiredProvider(value: Value): boolean {
 		return this.#activeReplacement?.detachedProviders.has(value) === true
 			|| (isDisposable(value) && this.#cleanedProviders.has(value));
