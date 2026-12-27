@@ -42,8 +42,8 @@ test('a range on a primary store seeks by its key without calling the index-only
 			primaryKey: 'session:001',
 			continue(key: string) { assert.equal(key, 'session:064'); },
 			continuePrimaryKey() { throw new DOMException('The cursor is not from an index.', 'InvalidAccessError'); },
-		} as IDBCursorWithValue | null,
-	} as IDBRequest<IDBCursorWithValue | null>;
+		},
+	} as unknown as IDBRequest<IDBCursorWithValue | null>;
 	const store = { openCursor: () => pending } as unknown as IDBObjectStore;
 	const reading = readCursorPage(store, {
 		query: {} as IDBKeyRange,
