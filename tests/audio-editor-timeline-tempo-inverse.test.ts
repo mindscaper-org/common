@@ -50,3 +50,14 @@ test('sample-locked beat derivation reads each held tempo once', () => {
 	]);
 	assert.equal(bpmReads, rates.length);
 });
+
+test('inverse and sample-locked editing keep exact sample quanta at safe integer rates', () => {
+	const sampleRate = Number.MAX_SAFE_INTEGER - 8;
+	const tempoMap: HoldTempoMap = { mode: 'musical', events: [{ beat: { num: 0, den: 1 }, bpm: { num: 60, den: 1 } }] };
+	const expected = { num: 1, den: sampleRate };
+	assert.deepEqual(sampleFrameToBeat(1, tempoMap, sampleRate), expected);
+	assert.deepEqual(createSampleFrameBeatProjector(tempoMap, sampleRate)(1), expected);
+	assert.deepEqual(deriveSampleLockedTempoEventBeats([
+		{ samplePosition: 0, bpm: { num: 60, den: 1 } }, { samplePosition: 1, bpm: { num: 80, den: 1 } },
+	], sampleRate)[1], expected);
+});

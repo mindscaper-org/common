@@ -4,7 +4,6 @@ import {
 	addRationals,
 	validatedHoldTempoEvents,
 	compareRationals,
-	divideRationals,
 	multiplyRationals,
 	normalizeRational,
 	roundRational,
@@ -75,7 +74,7 @@ export function deriveSampleLockedTempoEventBeats(
 		if (previousBpm) {
 			beat = addRationals(beat, multiplyRationals(
 				sample - previousSample,
-				divideRationals(previousBpm, 60 * sampleRate),
+				beatsAtOneSample(previousBpm, sampleRate),
 			));
 		}
 		beats.push(beat);
@@ -146,7 +145,7 @@ function invertTempoFrame(
 	const active = tempoEvent(events, activeIndex);
 	const activeFrame = frameAt(eventFrames, activeIndex);
 	const sampleOffset = normalizeRational(frame - activeFrame);
-	const beatsPerSample = divideRationals(active.bpm, 60 * sampleRate);
+	const beatsPerSample = beatsAtOneSample(active.bpm, sampleRate);
 	return addRationals(active.beat, multiplyRationals(sampleOffset, beatsPerSample));
 }
 
@@ -166,7 +165,7 @@ export function createSampleFrameBeatProjector(
 		return {
 			frame, searchFrame,
 			beat: normalizeRational(event.beat, { maximumDenominator: Number.MAX_SAFE_INTEGER }),
-			beatsPerSample: divideRationals(event.bpm, 60 * sampleRate),
+			beatsPerSample: beatsAtOneSample(event.bpm, sampleRate),
 		};
 	});
 	return (frame): Rational => {
@@ -229,6 +228,16 @@ function frameAt(values: readonly number[], index: number): number {
 export function orderedBeatRange(start: Rational, end: Rational): true {
 	if (compareRationals(start, end) > 0) throw new RangeError('A musical range cannot have a negative extent.');
 	return true;
+}
+
+function beatsAtOneSample(bpm: Rational, sampleRate: number): Rational {
+	const tempo = bigRational(bpm);
+	const quantum = reduceBigRational(tempo.numerator, tempo.denominator * 60n * BigInt(sampleRate));
+	const num = Number(quantum.numerator), den = Number(quantum.denominator);
+	if (!Number.isSafeInteger(num) || !Number.isSafeInteger(den)) {
+		throw new RangeError('The rational result is outside the safe integer domain.');
+	}
+	return Object.freeze({ num, den });
 }
 
 function bigRational(value: Rational): Readonly<{ numerator: bigint; denominator: bigint }> {
