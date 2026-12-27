@@ -22,7 +22,10 @@ function fixture(options: Readonly<{ proxy?: boolean; beforeActivation?: () => P
 			revokeObjectURL(url) { revoked.push(url); } },
 	});
 	return { service, reads, revoked,
-		async activate() { assert.ok(project.sources[0]); await service.activateVideoSource(project.sources[0]); },
+		async activate(signal?: AbortSignal) {
+			assert.ok(project.sources[0]);
+			return service.activateVideoSource(project.sources[0], { signal });
+		},
 		change(storageKey: string) { this.update({ storageKey }); },
 		update(fields: Partial<ProjectVisualSource>) { project = { ...project, sources: [{ ...project.sources[0]!, ...fields }] }; },
 		hold() { let resolve!: (value: Blob) => void; const promise = new Promise<Blob>(done => { resolve = done; }); held = { resolve, promise }; return held; },
@@ -92,4 +95,19 @@ test('a retired product preview cannot start reading the original after yielding
 	resume();
 	await pending;
 	assert.deepEqual(f.reads, []);
+});
+
+test('an already cancelled activation does not retire the valid activation it would replace', async () => {
+	const f = fixture();
+	f.change('trimmed');
+	const held = f.hold();
+	const admitted = f.activate();
+	const reason = new Error('Cancel before opening another decoder.');
+	try {
+		await assert.rejects(f.activate(AbortSignal.abort(reason)), (error) => error === reason);
+		held.resolve(new Blob(['trimmed']));
+		assert.ok(await admitted);
+		assert.equal(await f.body(), 'trimmed');
+		assert.deepEqual(f.reads, ['trimmed']);
+	} finally { await f.service.dispose(); }
 });

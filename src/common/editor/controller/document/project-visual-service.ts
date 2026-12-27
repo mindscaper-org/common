@@ -160,6 +160,7 @@ export function createProjectVisualService(
 		options: Readonly<{ signal?: AbortSignal }> = {},
 	): Promise<Readonly<VideoVisual> | null> {
 		if (disposed) return null;
+		throwIfAborted(options.signal);
 		const mediaIdentity = videoVisualMediaIdentity(source);
 		const useRetainedDerivatives = videoVisuals.get(source.id)?.derivativesOnly
 			&& mediaIdentities.get(source.id) === mediaIdentity;
@@ -177,7 +178,6 @@ export function createProjectVisualService(
 		const ownedUrls: string[] = [];
 		let linkedPlaybackLease: LinkedVideoPlaybackLease | null = null;
 		try {
-			throwIfAborted(options.signal);
 			const composition = project && dependencies.resolveProductVideoSource ? await dependencies.resolveProductVideoSource({ project, source,
 				assertCurrent: () => { if (!isCurrent()) throw new DOMException('The composition preview project changed.', 'AbortError'); }, ...options }) : null;
 			throwIfAborted(options.signal);
