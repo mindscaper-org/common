@@ -56,19 +56,19 @@ export function reconcileProjectCommandResult(draft: DataRecord, persistedBase: 
 	};
 	const sequenceById = new Map(sequences.map((sequence) => [String(sequence.id), sequence]));
 	const primarySequenceId = String(draft.primarySequenceId);
-	const baseSources = new Map(recordArray(persistedBase.sources, 'project.sources').map((source) => [String(source.id), source]));
-	const sources = recordArray(draft.sources, 'project.sources').map((source) => {
-		if (source.kind !== 'video') return source;
-		const base = baseSources.get(String(source.id));
-		if (Number.isSafeInteger(source.frameCount)
-			&& (!base || Number(source.frameCount) !== Number(base.sampleFrameCount))) {
-			source.sampleFrameCount = source.frameCount;
+	const baseSourceRows = recordArray(persistedBase.sources, 'project.sources');
+	let baseSources: ReadonlyMap<string, DataRecord> | undefined;
+	const sources = recordArray(draft.sources, 'project.sources');
+	for (const source of sources) {
+		if (source.kind !== 'video') continue;
+		if (Number.isSafeInteger(source.frameCount)) {
+			const base = (baseSources ??= indexSourcesById(baseSourceRows)).get(String(source.id));
+			if (!base || Number(source.frameCount) !== Number(base.sampleFrameCount)) source.sampleFrameCount = source.frameCount;
 		}
 		delete source.frameCount;
-		return source;
-	});
+	}
 	draft.sources = sources;
-	const sourceById = new Map(sources.map((source) => [String(source.id), source]));
+	let sourceById: ReadonlyMap<string, DataRecord> | undefined;
 	const baseClips = new Map(recordArray(persistedBase.clips, 'project.clips').map((clip) => [String(clip.id), clip]));
 	const clips = recordArray(draft.clips, 'project.clips').map((clip) => ({ ...clip }));
 	const sequenceIdByClipId = sequenceIdsByClip(draft, sequences);
@@ -83,7 +83,7 @@ export function reconcileProjectCommandResult(draft: DataRecord, persistedBase: 
 			persistedBase,
 			draftSequenceProject,
 			sequenceById,
-			sourceById,
+			sourceById ??= indexSourcesById(sources),
 			primarySequenceId,
 			sampleRate,
 		);
@@ -129,7 +129,7 @@ export function reconcileProjectCommandResult(draft: DataRecord, persistedBase: 
 			persistedBase,
 			draftSequenceProject,
 			sequenceById,
-			sourceById,
+			sourceById ??= indexSourcesById(sources),
 			primarySequenceId,
 			sampleRate,
 		);
@@ -160,6 +160,10 @@ function reconcileTimelineAnnotations(draft: DataRecord): void {
 		delete persisted.coordinateDomain;
 		return persisted;
 	});
+}
+
+function indexSourcesById(sources: readonly DataRecord[]): ReadonlyMap<string, DataRecord> {
+	return new Map(sources.map(source => [String(source.id), source]));
 }
 
 function conformVideoClip(

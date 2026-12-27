@@ -3,6 +3,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { projectForCommand } from '../src/common/editor/command-project-view.ts';
+import { reconcileProjectCommandResult } from '../src/common/editor/project-command-projection.ts';
+import { createCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
+import { createAudioSource } from '../src/common/editor/project-media-factory.ts';
 import { projectForRuntimeConsumers } from '../src/common/editor/project-current-runtime.ts';
 import { isRuntimeProjectProjection, resolveRuntimeClipProjection, resolveRuntimeProjectProjection, type RuntimeClipProject, type RuntimePersistedClip } from '../src/common/editor/runtime-clip-projection.ts';
 
@@ -117,4 +120,20 @@ void test('the source command view projects the annotation clock only once', () 
 	assert.equal(isRuntimeProjectProjection(view), true);
 	assert.equal(view.timelineAnnotations?.[0]?.timelineStartFrame, 24_000);
 	assert.equal(tempoReads, 128);
+});
+
+void test('audio-only command reconciliation skips both video source indexes', () => {
+	const sources = Array.from({ length: 128 }, (_, index) => createAudioSource({ id: `audio-${index}`,
+		storageKey: `audio-${index}`, mimeType: 'audio/wav', frameCount: 48_000,
+		channelCount: 1, sampleRate: 48_000, originalSampleRate: 48_000, chunkFrames: 65_536 }));
+	const project = createCurrentAudioEditorProject({ sources });
+	let sourceIdReads = 0;
+	const countedSources = (values: typeof sources) => values.map(source => ({ ...source,
+		get id() { sourceIdReads++; return source.id; },
+	}));
+	const draft = { ...structuredClone(projectForCommand(project)), sources: countedSources(sources), title: 'Renamed' };
+	reconcileProjectCommandResult(draft, { ...project, sources: countedSources(sources) });
+	assert.equal(sourceIdReads, 0);
+	assert.equal(draft.sources.length, 128);
+	assert.equal(draft.title, 'Renamed');
 });
