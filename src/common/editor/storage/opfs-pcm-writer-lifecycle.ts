@@ -35,6 +35,7 @@ interface OpfsPcmWriterLifecycleOptions {
 	readonly writable: PcmContainerWritable;
 	readonly closeEmpty: () => Promise<unknown>;
 	readonly abortOpen: () => Promise<unknown>;
+	readonly abortRemovesPath?: true;
 	readonly invalidate: () => void;
 	readonly remove: () => Promise<void>;
 }
@@ -43,7 +44,7 @@ interface OpfsPcmWriterLifecycleOptions {
 export function createOpfsPcmWriterLifecycle(options: OpfsPcmWriterLifecycleOptions): OpfsPcmWriter {
 	let container: PcmContainerWriter | undefined;
 	let closing: Promise<Record<string, unknown>> | undefined;
-	let releasing: Promise<void> | undefined;
+	let releasing: Promise<boolean> | undefined;
 	let aborting: Promise<void> | undefined;
 	return { path: options.path, write, close, remove, abort };
 
@@ -69,8 +70,8 @@ export function createOpfsPcmWriterLifecycle(options: OpfsPcmWriterLifecycleOpti
 
 	function abort(): Promise<void> {
 		releasing ??= release();
-		return aborting ??= releasing.then(remove, async (error: unknown) => {
-			if (isOpfsOwnershipConflict(error)) throw error;
+		return aborting ??= releasing.then(removed => removed ? options.invalidate() : remove(), async (error: unknown) => {
+			if (options.abortRemovesPath || isOpfsOwnershipConflict(error)) throw error;
 			try { await remove(); }
 			catch (cleanup) { throw cleanupFailure(error, cleanup); }
 			throw error;
@@ -80,10 +81,12 @@ export function createOpfsPcmWriterLifecycle(options: OpfsPcmWriterLifecycleOpti
 		});
 	}
 
-	async function release(): Promise<void> {
+	async function release(): Promise<boolean> {
 		const closed = closing ? await closing.then(() => true, () => false) : false;
 		await container?.settleWrites();
-		if (!closed && !container?.writableReleased) await options.abortOpen();
+		if (closed || container?.writableReleased) return false;
+		await options.abortOpen();
+		return options.abortRemovesPath === true;
 	}
 }
 

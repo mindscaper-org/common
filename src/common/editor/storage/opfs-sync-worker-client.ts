@@ -31,6 +31,8 @@ export interface OpfsSyncReadResult {
 }
 
 export interface OpfsSyncWriter {
+	/** The worker retains sole authority to reclaim an unacknowledged writer. */
+	readonly abortRemovesPath?: true;
 	write(bytes: Uint8Array, signal?: AbortSignal): Promise<void>;
 	close(signal?: AbortSignal): Promise<void>;
 	abort(): Promise<void>;
@@ -208,6 +210,7 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 		let state: 'open' | 'closed' | 'aborted' = 'open';
 		let aborting: Promise<void> | null = null;
 		return Object.freeze({
+			abortRemovesPath: true as const,
 			write: async (bytes: Uint8Array, writeSignal?: AbortSignal): Promise<void> => {
 				if (state !== 'open') throw new Error('The OPFS synchronous writer is closed.');
 				const payload = copiedBuffer(bytes);

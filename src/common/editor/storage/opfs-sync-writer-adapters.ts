@@ -31,7 +31,8 @@ export function syncBinaryWriter(
 		abort: () => {
 			// An admitted abort removes its writer's generation in the worker.
 			// Explicit rollback after acknowledged close still owns the staged path.
-			return removal ??= Promise.resolve().then(() => writer.abort()).then(closed ? remove : undefined);
+			const releasePath = closed || !writer.abortRemovesPath ? remove : undefined;
+			return removal ??= Promise.resolve().then(() => writer.abort()).then(releasePath);
 		},
 	};
 }
@@ -58,6 +59,7 @@ export function syncPcmWriter(
 		writable,
 		closeEmpty: () => writer.close(),
 		abortOpen: () => writer.abort(),
+		abortRemovesPath: writer.abortRemovesPath,
 		invalidate,
 		remove,
 	});
