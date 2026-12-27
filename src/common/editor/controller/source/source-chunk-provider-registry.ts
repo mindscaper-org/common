@@ -16,7 +16,7 @@ interface CleanupFailure {
 
 interface ReplacementState<Key, Value> {
 	readonly detached: Map<Key, Value>;
-	readonly detachedProviders: Set<Value>;
+	readonly detachedProviders: Map<Value, number>;
 	finalized: boolean;
 	settling: boolean;
 }
@@ -29,6 +29,7 @@ export class SourceChunkProviderRegistry<Key, Value> extends Map<Key, Value> {
 	readonly #cleanedProviders = new WeakSet<object>();
 	readonly #cleanupFailures: CleanupFailure[] = [];
 	readonly #pendingCleanups = new Set<Promise<void>>();
+	#liveProviders = new Map<Value, number>();
 	#activeReplacement: ReplacementState<Key, Value> | null = null;
 	#retirementOrder = 0;
 
@@ -44,7 +45,10 @@ export class SourceChunkProviderRegistry<Key, Value> extends Map<Key, Value> {
 		const hadPriorValue = super.has(key);
 		const priorValue = super.get(key);
 		super.set(key, value);
-		if (hadPriorValue && priorValue !== value) this.#retireIfUnreferenced(priorValue as Value);
+		if (!hadPriorValue || priorValue !== value) {
+			this.#retain(value);
+			if (hadPriorValue) this.#release(priorValue as Value);
+		}
 		return this;
 	}
 
@@ -53,7 +57,7 @@ export class SourceChunkProviderRegistry<Key, Value> extends Map<Key, Value> {
 		if (!super.has(key)) return false;
 		const priorValue = super.get(key) as Value;
 		const deleted = super.delete(key);
-		if (deleted) this.#retireIfUnreferenced(priorValue);
+		if (deleted) this.#release(priorValue);
 		return deleted;
 	}
 
@@ -61,6 +65,7 @@ export class SourceChunkProviderRegistry<Key, Value> extends Map<Key, Value> {
 		this.#assertMutable();
 		const priorValues = new Set(super.values());
 		super.clear();
+		this.#liveProviders.clear();
 		for (const value of priorValues) this.#retireIfUnreferenced(value);
 	}
 
@@ -84,11 +89,12 @@ export class SourceChunkProviderRegistry<Key, Value> extends Map<Key, Value> {
 		const detached = new Map(super.entries());
 		const replacement: ReplacementState<Key, Value> = {
 			detached,
-			detachedProviders: new Set(detached.values()),
+			detachedProviders: this.#liveProviders,
 			finalized: false,
 			settling: false,
 		};
 		super.clear();
+		this.#liveProviders = new Map();
 		this.#activeReplacement = replacement;
 		return Object.freeze({
 			commit: () => this.#finalizeReplacement(replacement, false),
@@ -101,17 +107,25 @@ export class SourceChunkProviderRegistry<Key, Value> extends Map<Key, Value> {
 			|| (isDisposable(value) && this.#cleanedProviders.has(value));
 	}
 
-	#retireIfUnreferenced(value: Value, activeProviders?: ReadonlySet<Value>): void {
+	#retain(value: Value): void {
+		this.#liveProviders.set(value, (this.#liveProviders.get(value) ?? 0) + 1);
+	}
+
+	#release(value: Value): void {
+		const references = this.#liveProviders.get(value)!;
+		if (references > 1) {
+			this.#liveProviders.set(value, references - 1);
+			return;
+		}
+		this.#liveProviders.delete(value);
+		this.#retireIfUnreferenced(value);
+	}
+
+	#retireIfUnreferenced(value: Value): void {
 		if (!isDisposable(value) || this.#cleanedProviders.has(value)) return;
 		const replacement = this.#activeReplacement;
 		if (replacement && !replacement.settling && replacement.detachedProviders.has(value)) return;
-		if (activeProviders) {
-			if (activeProviders.has(value)) return;
-		} else {
-			for (const current of super.values()) {
-				if (current === value) return;
-			}
-		}
+		if (this.#liveProviders.has(value)) return;
 		this.#cleanedProviders.add(value);
 		const order = this.#retirementOrder;
 		this.#retirementOrder += 1;
@@ -146,10 +160,14 @@ export class SourceChunkProviderRegistry<Key, Value> extends Map<Key, Value> {
 		}
 		replacement.finalized = true;
 		replacement.settling = true;
-		if (rollback) this.#retireStagedProviders(replacement.detachedProviders);
-		else this.#retireDetachedProviders(replacement.detachedProviders);
 		if (rollback) {
-			for (const [key, value] of replacement.detached) super.set(key, value);
+			this.#retireStagedProviders(replacement.detachedProviders);
+			for (const [key, value] of replacement.detached) {
+				super.set(key, value);
+				this.#retain(value);
+			}
+		} else {
+			for (const value of new Set(replacement.detached.values())) this.#retireIfUnreferenced(value);
 		}
 		replacement.detached.clear();
 		replacement.detachedProviders.clear();
@@ -157,15 +175,10 @@ export class SourceChunkProviderRegistry<Key, Value> extends Map<Key, Value> {
 		await this.drain();
 	}
 
-	#retireDetachedProviders(detachedProviders: ReadonlySet<Value>): void {
-		if (detachedProviders.size === 0) return;
-		const activeProviders = new Set(super.values());
-		for (const value of detachedProviders) this.#retireIfUnreferenced(value, activeProviders);
-	}
-
-	#retireStagedProviders(detachedProviders: ReadonlySet<Value>): void {
+	#retireStagedProviders(detachedProviders: ReadonlyMap<Value, number>): void {
 		const stagedValues = new Set(super.values());
 		super.clear();
+		this.#liveProviders.clear();
 		for (const value of stagedValues) {
 			if (!detachedProviders.has(value)) this.#retireIfUnreferenced(value);
 		}

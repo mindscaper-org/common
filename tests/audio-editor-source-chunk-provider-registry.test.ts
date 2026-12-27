@@ -56,6 +56,35 @@ test('shared providers retire only after their final registry reference disappea
 	await registry.drain();
 });
 
+test('ordinary provider replacements do not scan live aliases', async (context) => {
+	const retired: number[] = [];
+	const registry = new SourceChunkProviderRegistry<number, object>(
+		Array.from({ length: 64 }, (_, index) => [index, { dispose() { retired.push(index); } }]),
+	);
+	let visited = 0;
+	const values: (this: Map<unknown, unknown>) => MapIterator<unknown> = Map.prototype.values;
+	const observer = context.mock.method(Map.prototype, 'values', function (this: Map<unknown, unknown>) {
+		const iterator = values.call(this);
+		if (this !== registry) return iterator;
+		const next = iterator.next.bind(iterator);
+		iterator.next = () => {
+			const step = next();
+			if (!step.done) visited += 1;
+			return step;
+		};
+		return iterator;
+	});
+
+	try {
+		for (let index = 0; index < 64; index += 1) registry.set(index, {});
+	} finally { observer.mock.restore(); }
+	await registry.drain();
+
+	assert.equal(visited, 0);
+	assert.deepEqual(retired, Array.from({ length: 64 }, (_, index) => index));
+	assert.equal(registry.size, 64);
+});
+
 test('clear retires each distinct disposable provider and accepts ordinary values', async () => {
 	const calls: string[] = [];
 	const first = { dispose: () => calls.push('first') };
@@ -170,7 +199,7 @@ test('replacement commit preserves a detached provider that is staged again', as
 	assert.equal(disposeCalls, 1);
 });
 
-test('replacement commit checks new provider ownership with one inventory scan', async (context) => {
+test('replacement commit checks new provider ownership without an inventory scan', async (context) => {
 	const disposed: number[] = [];
 	const prior = Array.from({ length: 32 }, (_, index) => ({ dispose() { disposed.push(index); } }));
 	const registry = new SourceChunkProviderRegistry<string, object>(prior.map((provider, index) => [`old-${String(index)}`, provider]));
@@ -190,7 +219,7 @@ test('replacement commit checks new provider ownership with one inventory scan',
 
 	assert.deepEqual(disposed, prior.slice(4).map((_, index) => index + 4));
 	assert.deepEqual([...registry.values()].slice(0, 4), kept);
-	assert.equal(inventoryReads, 1);
+	assert.equal(inventoryReads, 0);
 });
 
 test('replacement rollback restores detached providers before draining staged providers', async () => {
@@ -262,6 +291,22 @@ test('replacement rollback does not retire a detached provider staged under anot
 	await replacement.rollback();
 	assert.deepEqual([...registry.entries()], [['old-key', provider]]);
 	assert.equal(disposeCalls, 0);
+});
+
+test('rollback restores every live alias of a detached provider', async () => {
+	let releases = 0;
+	const shared = { dispose() { releases += 1; } };
+	const registry = new SourceChunkProviderRegistry<string, object>([['left', shared], ['right', shared]]);
+	const replacement = registry.beginReplacement();
+	registry.set('temporary', shared);
+	await replacement.rollback();
+
+	registry.delete('left');
+	assert.equal(releases, 0);
+	assert.strictEqual(registry.get('right'), shared);
+	registry.delete('right');
+	assert.equal(releases, 1);
+	await registry.drain();
 });
 
 for (const finalize of ['commit', 'rollback'] as const) {
