@@ -163,7 +163,7 @@ async function disposePreparedProviders<Provider>(
 	if (providers.size === 0) return;
 	if (!registry.hasLiveProvider) {
 		for (const [, provider] of registry) {
-			providers.delete(provider);
+			if (provider !== null && typeof provider === 'object') providers.delete(provider);
 			if (providers.size === 0) return;
 		}
 	}
