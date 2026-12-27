@@ -5,7 +5,6 @@ import test from 'node:test';
 import { digestMediaContent, type MediaContentDigestBlob } from '../src/common/media/content-digest.ts';
 import { deleteByIndex, readCursorPage, request, transact } from '../src/common/media/indexeddb.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
-import { compareInstrumentedKeys } from './helpers/instrumented-indexeddb-keys.ts';
 
 test('content hashing refuses incomplete blob providers and preserves read failures', async () => {
 	const failure = new Error('The retained media could not be read');
@@ -73,12 +72,6 @@ for (const after of ['row', undefined]) {
 
 for (const prefix of [undefined, 'group'] as const) {
 	test(`cursor page boundaries follow IndexedDB ordering for ${prefix ? 'compound' : 'numeric'} keys`, async (context) => {
-		const original = Object.getOwnPropertyDescriptor(globalThis, 'indexedDB');
-		Object.defineProperty(globalThis, 'indexedDB', { configurable: true, value: { cmp: compareInstrumentedKeys } });
-		context.after(() => {
-			if (original) Object.defineProperty(globalThis, 'indexedDB', original);
-			else Reflect.deleteProperty(globalThis, 'indexedDB');
-		});
 		const raw = createInstrumentedIndexedDB();
 		const opening = (raw as unknown as IDBFactory).open(context.name, 1);
 		opening.onupgradeneeded = () => { opening.result.createObjectStore('analysis', { keyPath: 'key' }); };

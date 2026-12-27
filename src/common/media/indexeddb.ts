@@ -55,12 +55,14 @@ export function readCursorPage<RecordValue = unknown>(
 		query,
 		afterPrimaryKey,
 		maximumPrimaryKey,
+		exclusiveMaximum = false,
 		limit = DEFAULT_INDEXEDDB_CURSOR_PAGE_SIZE,
 		project = identityCursorValue<RecordValue>,
 	}: {
 		readonly query?: IDBValidKey | IDBKeyRange;
 		readonly afterPrimaryKey?: IDBValidKey;
 		readonly maximumPrimaryKey?: IDBValidKey;
+		readonly exclusiveMaximum?: boolean;
 		readonly limit?: number;
 		readonly project?: IndexedDBCursorProjector<RecordValue>;
 	} = {},
@@ -84,7 +86,7 @@ export function readCursorPage<RecordValue = unknown>(
 			try {
 				const cursor = cursorRequest.result;
 				if (!cursor || (maximumPrimaryKey !== undefined
-					&& comparePrimaryKeys(cursor.primaryKey, maximumPrimaryKey) > 0)) {
+					&& comparePrimaryKeys(cursor.primaryKey, maximumPrimaryKey) >= (exclusiveMaximum ? 0 : 1))) {
 					resolve(records);
 					return;
 				}
@@ -145,7 +147,35 @@ export function deleteByIndex(index: IDBIndex, key: IDBValidKey): Promise<void> 
 }
 
 function comparePrimaryKeys(left: IDBValidKey, right: IDBValidKey): number {
-	if (typeof left !== 'string' || typeof right !== 'string') return globalThis.indexedDB.cmp(left, right);
+	if (typeof left === 'string' && typeof right === 'string') return scalarOrder(left, right);
+	return globalThis.indexedDB?.cmp(left, right) ?? comparePortableKeys(left, right);
+}
+
+/** An injected database can run without a realm-global IDBFactory. */
+function comparePortableKeys(left: IDBValidKey, right: IDBValidKey): number {
+	const a = sortableKey(left), b = sortableKey(right);
+	if (a.rank !== b.rank) return a.rank - b.rank;
+	if (typeof a.value === 'number' || typeof a.value === 'string') return scalarOrder(a.value, b.value as number | string);
+	const first = a.value, second = b.value as readonly IDBValidKey[] | Uint8Array;
+	for (let index = 0; index < Math.min(first.length, second.length); index++) {
+		const order = comparePortableKeys(first[index]!, second[index]!);
+		if (order) return order;
+	}
+	return first.length - second.length;
+}
+
+function sortableKey(value: IDBValidKey): { rank: number; value: number | string | readonly IDBValidKey[] | Uint8Array } {
+	if (typeof value === 'number') return { rank: 0, value };
+	if (value instanceof Date) return { rank: 1, value: value.getTime() };
+	if (typeof value === 'string') return { rank: 2, value };
+	if (Array.isArray(value)) return { rank: 4, value };
+	const bytes = ArrayBuffer.isView(value)
+		? new Uint8Array(value.buffer, value.byteOffset, value.byteLength)
+		: new Uint8Array(value);
+	return { rank: 3, value: bytes };
+}
+
+function scalarOrder(left: number | string, right: number | string): number {
 	return left === right ? 0 : left < right ? -1 : 1;
 }
 

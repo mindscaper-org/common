@@ -21,6 +21,8 @@ interface CustodyOptions { readonly signal?: AbortSignal }
 interface CatalogOriginalPageQueryV1 {
 	readonly catalogId: string; readonly importId?: string | null; readonly afterKey?: string | null;
 }
+const EMPTY_BINARY_KEY = new ArrayBuffer(0);
+
 export interface CatalogOriginalRootPageV1 {
 	readonly roots: readonly Readonly<CatalogOriginalRootV1>[];
 	readonly afterKey: string | null;
@@ -111,7 +113,9 @@ export class MediaCatalogOriginalRepositoryV1 {
 		const database = await this.#database(signal);
 		const scanned = await transact(database, 'mediaAssets', 'readonly', ({ mediaAssets }) => readCursorPage(
 			mediaAssets.index(MEDIA_ASSET_SHA256_INDEX_NAME), {
-				query: sha256, afterPrimaryKey: afterAssetId ?? undefined, limit: CATALOG_ORIGINAL_PAGE_SIZE,
+				// IndexedDB sorts all strings between the empty string and the first binary key.
+				query: sha256, afterPrimaryKey: afterAssetId ?? '', maximumPrimaryKey: EMPTY_BINARY_KEY, exclusiveMaximum: true,
+				limit: CATALOG_ORIGINAL_PAGE_SIZE,
 				project: (value, key) => {
 					const record = value as StorageRecord;
 					const validId = typeof key === 'string' && key.length > 0 && key.length <= 256 && key.trim() === key;
