@@ -87,6 +87,7 @@ export function createLinkedPcmImporter(runtime: LinkedPcmImportRuntime) {
 		const chunkFrames = positiveSafeInteger(SOURCE_CHUNK_FRAMES, 'Linked PCM chunk frames');
 		const locator = linkedAudioLocatorReferenceFromImportOptions(importOptions);
 		if (!locator) throw new TypeError('A linked PCM import requires one exact audio locator.');
+		const signal = importOptions.signal instanceof AbortSignal ? importOptions.signal : undefined;
 		let startingProjectId: string | null = null;
 		let sourceId: string | null = null;
 		let binding: any = null;
@@ -123,6 +124,7 @@ export function createLinkedPcmImporter(runtime: LinkedPcmImportRuntime) {
 			pcmMetadata.projectIxml, pcmMetadata.projectCart,
 			pcmMetadata.projectAdmCandidate, descriptorValue);
 			const assertImportProjectCurrent = (): void => {
+				signal?.throwIfAborted();
 				try {
 					assertProject(startingProjectToken);
 				} catch (error) {
@@ -145,7 +147,7 @@ export function createLinkedPcmImporter(runtime: LinkedPcmImportRuntime) {
 			const metadata = await store.getSourceMetadata(source.storageKey as string);
 			if (!metadata) throw new Error('The linked PCM canonical source is unavailable after binding.');
 			activationStarted = true;
-			await activateStoredSource(source, metadata);
+			await activateStoredSource(source, metadata, signal ? { signal } : undefined);
 			assertImportProjectCurrent();
 			commit(prepared.command, prepared.selection);
 			try { warnEnvelope(); } catch { /* The canonical linked import is already committed. */ }

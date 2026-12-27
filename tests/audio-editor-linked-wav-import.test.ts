@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { raceAbortableRead } from '../src/common/foundation/abort-race.ts';
 import { encodeAiff } from '../src/common/editor/aiff.js';
 import { createLinkedPcmImporter } from '../src/common/editor/controller/import/internal/linked-media/linked-wav-import-service.ts';
 import {
@@ -11,6 +12,7 @@ import {
 } from './helpers/project-import-runtime-fixture.ts';
 import { inspectWavBlobPcm } from '../src/common/editor/wav-import.js';
 import { encodeWav } from '../src/common/editor/wav.js';
+import { remainsPending } from './helpers/async-test-control.ts';
 
 const LOCATOR_ID = 'locator_0000000000000001';
 const LOCATOR_REVISION = 'revision_0000000000000001';
@@ -123,6 +125,35 @@ test('linked WAV import unlinks and releases its exact locator when activation f
 	assert.equal(fixture.sourceChunkProviders.has('source-1'), false);
 	assert.equal(fixture.sourcePeaks.has('source-1'), false);
 });
+
+for (const activationHonorsSignal of [true, false]) {
+	test(`linked PCM cancellation rolls back ${activationHonorsSignal ? 'a pending activation' : 'an activation that finishes late'}`, async () => {
+		const abort = new AbortController();
+		const entered = deferred();
+		const release = deferred();
+		const reason = new Error('Cancel linked PCM import');
+		let activationSignal: AbortSignal | undefined;
+		const fixture = importFixture({ activation: (signal) => {
+			activationSignal = signal;
+			entered.resolve();
+			return activationHonorsSignal ? raceAbortableRead(() => release.promise, signal) : release.promise;
+		} });
+		const pending = fixture.importLinkedPcm(fixture.file, fixture.descriptor,
+			{ ...fixture.options, signal: abort.signal }, fixture.wavMetadata);
+		const outcome = pending.catch((error: unknown) => error);
+		await entered.promise;
+		abort.abort(reason);
+		try {
+			if (activationHonorsSignal) assert.equal(await remainsPending(pending), false);
+		} finally { release.resolve(); await outcome; }
+		assert.strictEqual(await outcome, reason);
+		assert.strictEqual(activationSignal, abort.signal);
+		const actions = fixture.calls.map(([name]) => name);
+		assert.equal(actions.includes('commit-command'), false);
+		assert.deepEqual(actions.filter(action => ['delete-provider', 'unlink-audio', 'release-locator'].includes(action)),
+			['delete-provider', 'unlink-audio', 'release-locator']);
+	});
+}
 
 test('linked WAV rollback retains its binding and locator when provider cleanup fails', async () => {
 	const primary = new Error('activation failed');
@@ -368,6 +399,7 @@ test('project import admits and activates first-party linked AIFF-C without brow
 });
 
 interface FixtureOptions {
+	readonly activation?: (signal: AbortSignal | undefined) => Promise<void>;
 	readonly activationError?: Error;
 	readonly bindingError?: Error;
 	readonly providerDrainOperation?: () => Promise<void>;
@@ -411,12 +443,13 @@ function importFixture(options: FixtureOptions = {}) {
 	});
 	const importLinkedPcm = createLinkedPcmImporter({
 		SOURCE_CHUNK_FRAMES: 65_536,
-		activateStoredSource: async (_source, _metadata) => {
+		activateStoredSource: async (_source, _metadata, activationOptions?: Readonly<{ signal?: AbortSignal }>) => {
 			calls.push(['activate-source']);
 			sourceBuffers.set('source-1', {});
 			sourceChunkProviders.set('source-1', {});
 			sourcePeaks.set('source-1', {});
 			if (options.activationError) throw options.activationError;
+			await options.activation?.(activationOptions?.signal);
 		},
 		assertProject: () => { calls.push(['assert-project']); },
 		captureProject: () => { calls.push(['capture-project']); return 'project-generation-1'; },
