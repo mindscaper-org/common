@@ -86,3 +86,10 @@ for (const mode of ['musical', 'sampleLocked'] as const) test(`${mode} tempo ind
 	assert.equal(clock.beatAtTime(64), 128);
 	assert.equal(reads, 128);
 });
+
+test('the inverse clock keeps exact samples per minute across safe integer rates', () => {
+	const tempoMap: HoldTempoMap = { mode: 'musical', events: [{ beat: { num: 0, den: 1 }, bpm: { num: 60, den: 1 } }] };
+	const clock = createIndexedTempoClock(tempoMap, Number.MAX_SAFE_INTEGER - 8);
+	assert.equal(clock.timeAtBeat(7.99), 7.99);
+	assert.equal(clock.beatAtTime(7.99), 7.99);
+});

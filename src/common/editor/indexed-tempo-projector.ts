@@ -45,6 +45,7 @@ export function createIndexedTempoClock(tempoMap: HoldTempoMap, sampleRate: numb
 	timeAtBeat(beat: number): number;
 }> {
 	const events = indexTempoEvents(tempoMap, sampleRate);
+	const samplesPerMinute = integerFraction(60n * BigInt(sampleRate));
 	return Object.freeze({
 		beatAtTime(seconds: number) {
 			if (!Number.isFinite(seconds) || seconds < 0) throw new RangeError('Source seconds must be non-negative and finite.');
@@ -56,7 +57,7 @@ export function createIndexedTempoClock(tempoMap: HoldTempoMap, sampleRate: numb
 				else upper = middle;
 			}
 			const active = events[lower - 1]!;
-			return fractionNumber(add(active.beat, divide(multiply(subtract(position, active.samplePosition), active.bpm), integerFraction(60 * sampleRate))));
+			return fractionNumber(add(active.beat, divide(multiply(subtract(position, active.samplePosition), active.bpm), samplesPerMinute)));
 		},
 		timeAtBeat(beat: number) {
 			return fractionNumber(divide(samplePositionAtBeat(events, fraction(beat), sampleRate), integerFraction(sampleRate)));
@@ -133,7 +134,7 @@ function tempoSegmentSamples(
 	return divide(
 		multiply(
 			subtract(endBeat, startBeat),
-			Object.freeze({ numerator: 60n * BigInt(sampleRate), denominator: 1n }),
+			integerFraction(60n * BigInt(sampleRate)),
 		),
 		bpm,
 	);
@@ -162,7 +163,7 @@ function numberFraction(value: number): BigFraction {
 	return reduce(numerator, denominator);
 }
 
-function integerFraction(value: number): BigFraction {
+function integerFraction(value: number | bigint): BigFraction {
 	return Object.freeze({ numerator: BigInt(value), denominator: 1n });
 }
 
