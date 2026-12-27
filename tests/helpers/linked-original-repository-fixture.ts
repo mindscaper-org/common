@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { LINKED_ORIGINAL_BINDING_SCHEMA_VERSION, type LinkedOriginalBindingInput } from '../../src/common/editor/storage/linked-original-binding.ts';
 import { openDatabase } from '../../src/common/editor/storage/indexeddb-backend.ts';
 import { LinkedOriginalRepository } from '../../src/common/editor/storage/linked-original-repository.ts';
 import { LINKED_ORIGINAL_STORE_NAME } from '../../src/common/editor/storage/linked-original-schema.ts';
@@ -25,6 +26,7 @@ export async function repositoryFixture(
 	context?.after(() => { database?.close(); });
 	const memory = getMemoryDatabase(databaseName);
 	return {
+		databaseName,
 		indexedDB,
 		memory,
 		repository: new LinkedOriginalRepository({
@@ -45,5 +47,33 @@ export function deterministicOptions() {
 			token += 1;
 			return `binding_token_${String(token).padStart(8, '0')}`;
 		},
+	};
+}
+
+export function audioInput(overrides: Partial<LinkedOriginalBindingInput> = {}): LinkedOriginalBindingInput {
+	return {
+		schemaVersion: LINKED_ORIGINAL_BINDING_SCHEMA_VERSION,
+		kind: 'audio',
+		projectId: 'project-audio',
+		sourceId: 'source-audio',
+		storageKey: 'storage-audio',
+		locatorId: 'locator_audio_000000000001',
+		locatorRevision: 'snapshot_audio_0000000001',
+		mimeType: 'audio/wav',
+		byteLength: 131_116,
+		sha256: 'ab'.repeat(32),
+		sourceShape: audioShape(),
+		...overrides,
+	} as LinkedOriginalBindingInput;
+}
+
+function audioShape() {
+	return {
+		frameCount: 32_768,
+		channelCount: 2,
+		sampleRate: 48_000,
+		originalSampleRate: 48_000,
+		sampleFormat: 'float32' as const,
+		chunkFrames: 65_536,
 	};
 }

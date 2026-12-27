@@ -19,7 +19,7 @@ import {
 import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.ts';
 import { openDatabase } from '../src/common/editor/storage/indexeddb-backend.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
-import { deterministicOptions, NOW, repositoryFixture } from './helpers/linked-original-repository-fixture.ts';
+import { audioInput, deterministicOptions, NOW, repositoryFixture } from './helpers/linked-original-repository-fixture.ts';
 
 for (const backend of ['memory', 'indexeddb'] as const) {
 	test(`linked original repository persists discriminated audio and video bindings in ${backend}`, async (context) => {
@@ -480,23 +480,6 @@ test('a rooted unlink does not reread its binding after validating the exact pro
 	assert.equal(await fixture.repository.get(first.projectId, first.sourceId), null);
 });
 
-function audioInput(overrides: Partial<LinkedOriginalBindingInput> = {}): LinkedOriginalBindingInput {
-	return {
-		schemaVersion: LINKED_ORIGINAL_BINDING_SCHEMA_VERSION,
-		kind: 'audio',
-		projectId: 'project-audio',
-		sourceId: 'source-audio',
-		storageKey: 'storage-audio',
-		locatorId: 'locator_audio_000000000001',
-		locatorRevision: 'snapshot_audio_0000000001',
-		mimeType: 'audio/wav',
-		byteLength: 131_116,
-		sha256: 'ab'.repeat(32),
-		sourceShape: audioShape(),
-		...overrides,
-	} as LinkedOriginalBindingInput;
-}
-
 function videoInput(overrides: Partial<LinkedOriginalBindingInput> = {}): LinkedOriginalBindingInput {
 	return {
 		schemaVersion: LINKED_ORIGINAL_BINDING_SCHEMA_VERSION,
@@ -517,17 +500,6 @@ function videoInput(overrides: Partial<LinkedOriginalBindingInput> = {}): Linked
 function legacyVideoInput(): LinkedVideoOriginalBindingInput {
 	const { kind: _kind, ...input } = videoInput();
 	return { ...input, schemaVersion: 1 } as LinkedVideoOriginalBindingInput;
-}
-
-function audioShape() {
-	return {
-		frameCount: 32_768,
-		channelCount: 2,
-		sampleRate: 48_000,
-		originalSampleRate: 48_000,
-		sampleFormat: 'float32' as const,
-		chunkFrames: 65_536,
-	};
 }
 
 function videoShape() {

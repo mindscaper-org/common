@@ -48,6 +48,11 @@ export interface LinkedOriginalProvisionalRootMatcher {
 	inventory(): LinkedOriginalProvisionalRootInventory;
 }
 
+interface KnownBinding {
+	readonly key: string;
+	readonly binding: LinkedOriginalBinding | null;
+}
+
 export type PersistedLinkedOriginalBinding =
 	| LinkedOriginalBinding
 	| LegacyLinkedVideoOriginalBinding;
@@ -120,6 +125,7 @@ export function readMemoryLinkedOriginalProvisionalRootInventory(
 	bindings: ReadonlyMap<string, unknown>,
 	roots: ReadonlyMap<string, unknown>,
 	maximumRecordsValue: number = MAX_LINKED_ORIGINAL_PROVISIONAL_ROOTS,
+	known?: KnownBinding,
 ): LinkedOriginalProvisionalRootInventory {
 	const maximumRecords = inventoryLimit(maximumRecordsValue);
 	const pairs: LinkedOriginalProvisionalRootPair[] = [];
@@ -128,7 +134,7 @@ export function readMemoryLinkedOriginalProvisionalRootInventory(
 	for (const [key, value] of roots) {
 		count = nextInventoryCount(count, maximumRecords);
 		const root = storedRoot(value, key);
-		const binding = optionalStoredBinding(bindings.get(key), key);
+		const binding = key === known?.key ? known.binding : optionalStoredBinding(bindings.get(key), key);
 		if (!binding) orphanRootKeys.push(root.key);
 		else pairs.push(rootPair(root, binding));
 	}
@@ -139,20 +145,27 @@ export function readStoredLinkedOriginalProvisionalRootInventory(
 	bindings: IDBObjectStore,
 	roots: IDBObjectStore,
 	maximumRecordsValue: number = MAX_LINKED_ORIGINAL_PROVISIONAL_ROOTS,
+	known?: KnownBinding,
 ): Promise<LinkedOriginalProvisionalRootInventory> {
 	const pairs: LinkedOriginalProvisionalRootPair[] = [];
 	const orphanRootKeys: string[] = [];
 	return readStoredRoots(roots, maximumRecordsValue, (root, advance, reject) => {
+		const collect = (binding: LinkedOriginalBinding | null): void => {
+			if (!binding) orphanRootKeys.push(root.key);
+			else pairs.push(rootPair(root, binding));
+			advance();
+		};
+		if (root.key === known?.key) {
+			collect(known.binding);
+			return;
+		}
 		const bindingRequest = bindings.get(root.key);
 		bindingRequest.onerror = () => reject(
 			bindingRequest.error || new Error('Could not read a provisionally rooted linked original binding.'),
 		);
 		bindingRequest.onsuccess = () => {
 			try {
-				const binding = optionalStoredBinding(bindingRequest.result, root.key);
-				if (!binding) orphanRootKeys.push(root.key);
-				else pairs.push(rootPair(root, binding));
-				advance();
+				collect(optionalStoredBinding(bindingRequest.result, root.key));
 			} catch (error) { reject(error); }
 		};
 	}, () => frozenInventory(pairs, orphanRootKeys));

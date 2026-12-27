@@ -29,7 +29,9 @@ import {
 	LINKED_ORIGINAL_PROVISIONAL_ROOT_STORE_NAME,
 	linkedOriginalProvisionalRootPairPublication,
 	readMemoryLinkedOriginalProvisionalRootInventory,
+	readMemoryLinkedOriginalProvisionalRootMatcher,
 	readStoredLinkedOriginalProvisionalRootInventory,
+	readStoredLinkedOriginalProvisionalRootMatcher,
 	type LinkedOriginalProvisionalRootInventory,
 } from './linked-original-provisional-root.ts';
 import {
@@ -279,18 +281,24 @@ export class LinkedOriginalRepository {
 		if (!database) {
 			const records = this.#records();
 			const roots = this.#roots();
-			const rootInventory = readMemoryLinkedOriginalProvisionalRootInventory(
-				records,
-				roots,
-				this.#maximumInventoryRecords,
+			const readCurrent = () => storedLinkedOriginalBinding(
+				records.get(key), key, input.projectId, input.sourceId,
 			);
-			const rooted = bindingFromProvisionalInventory(rootInventory, key);
-			const current = rooted === undefined
-				? storedLinkedOriginalBinding(records.get(key), key, input.projectId, input.sourceId)
-				: rooted;
+			const candidate = expected === null ? undefined : readCurrent();
+			const matcher = candidate?.bindingToken === expected
+				? readMemoryLinkedOriginalProvisionalRootMatcher(roots, this.#maximumInventoryRecords)
+				: null;
+			const aliases = matcher ? memoryLinkedOriginalBindingsByStorageKey(
+				records, input.storageKey, this.#maximumInventoryRecords, matcher.matchBinding,
+			) : [];
+			const rootInventory = matcher?.inventory() ?? readMemoryLinkedOriginalProvisionalRootInventory(
+				records, roots, this.#maximumInventoryRecords,
+				candidate === undefined ? undefined : { key, binding: candidate },
+			);
+			const rooted = candidate === undefined ? bindingFromProvisionalInventory(rootInventory, key) : candidate;
+			const current = rooted === undefined ? readCurrent() : rooted;
 			if (!matchesExpectedBinding(current, expected)) return null;
 			const binding = this.#nextBinding(input, current);
-			const aliases = current ? memoryLinkedOriginalBindingsByStorageKey(records, binding.storageKey, this.#maximumInventoryRecords) : [];
 			const replacements = this.#relinkReplacements(input, current, binding, aliases,
 				Boolean(current && binding.kind === 'audio' && this.#port.memory.sources.has(binding.storageKey)));
 			assertLinkedOriginalProvisionalRootCapacity(
@@ -311,19 +319,27 @@ export class LinkedOriginalRepository {
 		], 'readwrite', async (stores) => {
 			const bindings = stores[LINKED_ORIGINAL_STORE_NAME];
 			const roots = stores[LINKED_ORIGINAL_PROVISIONAL_ROOT_STORE_NAME];
-			const rootInventory = await readStoredLinkedOriginalProvisionalRootInventory(
-				bindings,
-				roots,
-				this.#maximumInventoryRecords,
+			const readCurrent = async () => storedLinkedOriginalBinding(
+				await request(bindings.get(key)), key, input.projectId, input.sourceId,
 			);
-			const rooted = bindingFromProvisionalInventory(rootInventory, key);
-			const current = rooted === undefined
-				? storedLinkedOriginalBinding(await request(bindings.get(key)), key, input.projectId, input.sourceId)
-				: rooted;
+			const candidate = expected === null ? undefined : await readCurrent();
+			const matcher = candidate?.bindingToken === expected
+				? await readStoredLinkedOriginalProvisionalRootMatcher(roots, this.#maximumInventoryRecords)
+				: null;
+			const aliases = matcher ? await storedLinkedOriginalBindingsByStorageKey(
+				bindings, input.storageKey, this.#maximumInventoryRecords, matcher.matchBinding,
+			) : [];
+			const rootInventory = matcher?.inventory() ?? await readStoredLinkedOriginalProvisionalRootInventory(
+				bindings, roots, this.#maximumInventoryRecords,
+				candidate === undefined ? undefined : { key, binding: candidate },
+			);
+			const rooted = candidate === undefined ? bindingFromProvisionalInventory(rootInventory, key) : candidate;
+			const current = rooted === undefined ? await readCurrent() : rooted;
 			if (!matchesExpectedBinding(current, expected)) return null;
 			const binding = this.#nextBinding(input, current);
-			const aliases = current ? await storedLinkedOriginalBindingsByStorageKey(bindings, binding.storageKey, this.#maximumInventoryRecords) : [];
-			const ownedPcm = current && binding.kind === 'audio' ? await request(stores.sources.get(binding.storageKey)) : undefined;
+			const ownedPcm = current && binding.kind === 'audio'
+				? await request(stores.sources.getKey(binding.storageKey))
+				: undefined;
 			const replacements = this.#relinkReplacements(input, current, binding, aliases, ownedPcm !== undefined);
 			assertLinkedOriginalProvisionalRootCapacity(
 				rootInventory,

@@ -9,6 +9,9 @@ export function createRequestFailurePlan() {
 			failNextGetAllForStore(storeName, error = new Error(`Planned getAll failure for ${storeName}.`)) {
 				failNext('getAll', storeName, error);
 			},
+			failNextGetKeyForStore(storeName, error = new Error(`Planned getKey failure for ${storeName}.`)) {
+				failNext('getKey', storeName, error);
+			},
 			failNextPutForStore(storeName, error = new Error(`Planned put failure for ${storeName}.`)) {
 				failNext('put', storeName, error);
 			},

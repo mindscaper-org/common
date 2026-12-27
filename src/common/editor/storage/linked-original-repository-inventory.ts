@@ -224,44 +224,34 @@ export function memoryLinkedOriginalBindingsByStorageKey(
 	records: ReadonlyMap<string, unknown>,
 	storageKey: string,
 	maximumRecords: number,
+	onBinding?: (key: string, binding: LinkedOriginalBinding) => void,
 ): readonly LinkedOriginalBinding[] {
 	const bindings: LinkedOriginalBinding[] = [];
 	let recordCount = 0;
 	for (const [key, value] of records) {
 		recordCount = nextInventoryRecordCount(recordCount, maximumRecords);
 		const binding = validateLinkedOriginalInventoryBinding(value, key);
+		onBinding?.(key, binding);
 		if (binding.storageKey === storageKey) bindings.push(binding);
 	}
 	return exactStorageAliases(bindings);
 }
 
-export function storedLinkedOriginalBindingsByStorageKey(
+export async function storedLinkedOriginalBindingsByStorageKey(
 	store: IDBObjectStore,
 	storageKey: string,
 	maximumRecords: number,
+	onBinding?: (key: string, binding: LinkedOriginalBinding) => void,
 ): Promise<readonly LinkedOriginalBinding[]> {
-	return new Promise((resolve, reject) => {
-		const bindings: LinkedOriginalBinding[] = [];
-		let recordCount = 0;
-		let cursorRequest: IDBRequest<IDBCursorWithValue | null>;
-		try { cursorRequest = store.openCursor(); } catch (error) { reject(error); return; }
-		cursorRequest.onerror = () => reject(
-			cursorRequest.error || new Error('Could not enumerate linked original storage aliases.'),
-		);
-		cursorRequest.onsuccess = () => {
-			const cursor = cursorRequest.result;
-			if (!cursor) {
-				try { resolve(exactStorageAliases(bindings)); } catch (error) { reject(error); }
-				return;
-			}
-			try {
-				recordCount = nextInventoryRecordCount(recordCount, maximumRecords);
-				const binding = validateLinkedOriginalInventoryBinding(cursor.value, cursor.primaryKey);
-				if (binding.storageKey === storageKey) bindings.push(binding);
-				cursor.continue();
-			} catch (error) { reject(error); }
-		};
+	const bindings: LinkedOriginalBinding[] = [];
+	await visitBoundedLinkedOriginalBindings(store, maximumRecords, {
+		...bindingInventoryErrors,
+		enumerationError: 'Could not enumerate linked original storage aliases.',
+	}, (key, binding) => {
+		onBinding?.(key, binding);
+		if (binding.storageKey === storageKey) bindings.push(binding);
 	});
+	return exactStorageAliases(bindings);
 }
 
 function validateStoredBindingRecord(value: unknown, expectedKey: string): LinkedOriginalBinding {

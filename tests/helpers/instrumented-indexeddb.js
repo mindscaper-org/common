@@ -292,7 +292,11 @@ class FakeObjectStore {
 		});
 	}
 	getKey(key) {
-		return fakeRequest(this.transaction, () => this.data.records.has(key) ? key : undefined);
+		return fakeRequest(this.transaction, () => {
+			const failure = this.transaction.database.takeRequestFailure('getKey', this.data.name);
+			if (failure) throw failure;
+			return this.data.records.has(key) ? key : undefined;
+		});
 	}
 	getAll(query, count) {
 		if (this.data.name === 'sourceChunks') this.transaction.database.stats.sourceChunkGetAllCalls += 1;

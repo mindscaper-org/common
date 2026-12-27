@@ -36,7 +36,7 @@ for (const mode of ['changed', 'exact', 'read-failed', 'unconsolidated'] as cons
 	}
 	const before = await store.getLinkedOriginalBinding(project.id, source.id); assert.ok(before);
 	const failure = new DOMException('Cannot read owned PCM inventory', 'UnknownError');
-	if (mode === 'read-failed') indexedDB.onNextGetForStore('sources', () => { throw failure; });
+	if (mode === 'read-failed') indexedDB.failNextGetKeyForStore('sources', failure);
 	const operation = store.relinkLinkedAudioOriginal(project.id, source, 'replacement_locator_00001', {
 		expectedBindingToken: before.bindingToken, expectedSnapshot: replacement,
 		...(mode === 'changed' || mode === 'unconsolidated' ? { admission: 'changed-content' as const } : {}),
