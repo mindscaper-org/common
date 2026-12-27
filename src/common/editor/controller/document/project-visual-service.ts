@@ -7,7 +7,7 @@ import { createProjectVisualFrequencyReaders } from './internal/project-visual-f
 import { createProjectVisualLookup, readProjectBinClips } from './internal/project-visual-lookup.ts';
 import { createVisibleClipQuery } from './internal/project-visible-clips.ts';
 import {
-	createVideoVisualMediaSynchronizer, sameVideoVisualPreviewMetadata,
+	captureVideoVisualSource, captureVideoVisualSourceFence, createVideoVisualMediaSynchronizer,
 	videoVisualMediaIdentity, videoVisualPreviewMetadataIdentity, type VideoVisualPreviewDemand,
 } from './internal/video-visual-media-sync.ts';
 import { createVideoVisualDerivativePublisher, retainVideoVisualDerivatives } from './internal/video-visual-derivatives.ts';
@@ -207,28 +207,34 @@ export function createProjectVisualService(
 	): Promise<Readonly<VideoVisual> | null> {
 		if (disposed) return null;
 		throwIfAborted(options.signal);
-		const mediaIdentity = videoVisualMediaIdentity(source);
-		const previewMetadataIdentity = videoVisualPreviewMetadataIdentity(source);
-		const entry = videoVisuals.get(source.id);
+		const submitted = captureVideoVisualSource(source);
+		const { id: sourceId, mediaIdentity, previewMetadataIdentity } = submitted;
+		const entry = videoVisuals.get(sourceId);
 		const project = dependencies.getProject();
-		const previousSource = dependencies.immutableGenerations ? readProjectSource(project, source.id) : undefined;
-		const committedSource = previousSource === source ? source : undefined;
+		const previousSource = readProjectSource(project, sourceId);
+		const immutableGenerations = dependencies.immutableGenerations;
+		const committedSource = immutableGenerations && previousSource === source ? source : undefined;
+		const matchesSource = captureVideoVisualSourceFence(source, submitted, previousSource, immutableGenerations);
 		const projectId = project?.id;
 		const projectToken = projectId ? dependencies.captureProject(projectId) : null;
 		const isCurrent = () => {
 			throwIfAborted(options.signal);
-			return isActivationCurrent(source, operation, project, projectToken, previousSource);
+			if (disposed || activeVideoReads.get(sourceId) !== operation) return false;
+			if (projectToken !== null) dependencies.assertProject(projectToken);
+			const liveProject = dependencies.getProject();
+			if (liveProject?.id !== projectId) return false;
+			return matchesSource(immutableGenerations && liveProject?.sources === project?.sources
+				? previousSource : readProjectSource(liveProject, sourceId));
 		};
-		const previous = activeVideoReads.get(source.id);
+		const previous = activeVideoReads.get(sourceId);
 		const demand: VideoVisualPreviewDemand = {
 			committedSource, mediaIdentity, previewMetadataIdentity, state: 'pending',
-			previouslyPlayable: previewDemand.get(source.id)?.previouslyPlayable === true,
-			documentOwned: previousSource === undefined
-				? project?.sources?.some(row => row.id === source.id && row.kind === 'video') === true
-				: previousSource?.kind === 'video',
+			previouslyPlayable: previewDemand.get(sourceId)?.previouslyPlayable === true,
+			documentOwned: previousSource?.kind === 'video' || Boolean(previousSource && !immutableGenerations
+				&& project?.sources?.some(row => row.id === sourceId && row.kind === 'video')),
 		};
-		previewDemand.set(source.id, demand);
-		activeVideoReads.set(source.id, operation);
+		previewDemand.set(sourceId, demand);
+		activeVideoReads.set(sourceId, operation);
 		const onAbort = () => { startCandidateCleanup(operation); };
 		options.signal?.addEventListener('abort', onAbort, { once: true });
 		try {
@@ -241,7 +247,7 @@ export function createProjectVisualService(
 				retirementSignal: operation.retirement.signal,
 				leaseOriginal(lease) {
 					operation.lease = lease;
-					if (options.signal?.aborted || activeVideoReads.get(source.id) !== operation) startCandidateCleanup(operation);
+					if (options.signal?.aborted || activeVideoReads.get(sourceId) !== operation) startCandidateCleanup(operation);
 				},
 				originalLease: () => operation.lease,
 				releaseOriginal: () => releaseCandidate(operation),
@@ -249,17 +255,17 @@ export function createProjectVisualService(
 			if (!prepared || !isCurrent()) return null;
 			const { timingIndex, visual: preparedVisual, ...playback } = prepared;
 			const retain = retainDerivatives && preparedVisual.mediaKind !== 'composition';
-			if (!retain) await dropVisual(source.id);
+			if (!retain) await dropVisual(sourceId);
 			if (!isCurrent()) return null;
-			const retained = retain ? videoVisuals.get(source.id) : null;
+			const retained = retain ? videoVisuals.get(sourceId) : null;
 			const visual = retained ? Object.freeze({
 				...preparedVisual,
 				posterUrl: retained.visual.posterUrl ?? preparedVisual.posterUrl,
 				thumbnails: retained.visual.thumbnails,
 			}) : preparedVisual;
-			if (!visual.mediaKind && visual.mediaUrl) reportOriginalAvailable(source.id, mediaIdentity);
+			if (!visual.mediaKind && visual.mediaUrl) reportOriginalAvailable(sourceId, mediaIdentity);
 			const timingLease = timingIndex ? acquireVideoTimingIndex(source, timingIndex) : undefined;
-			videoVisuals.set(source.id, Object.freeze({
+			videoVisuals.set(sourceId, Object.freeze({
 				...playback, committedSource, mediaIdentity, previewMetadataIdentity, visual,
 				objectUrls: Object.freeze([...(retained?.objectUrls ?? []), ...operation.urls]),
 				linkedPlaybackLease: operation.lease, timingLease,
@@ -274,7 +280,7 @@ export function createProjectVisualService(
 			return await failActivation(primary, operation);
 		} finally {
 			options.signal?.removeEventListener('abort', onAbort);
-			if (activeVideoReads.get(source.id) === operation) activeVideoReads.delete(source.id);
+			if (activeVideoReads.get(sourceId) === operation) activeVideoReads.delete(sourceId);
 			if (demand.state === 'pending') demand.state = demand.previouslyPlayable ? 'retry' : 'inactive';
 			await releaseCandidate(operation);
 		}
@@ -431,29 +437,6 @@ export function createProjectVisualService(
 		disposePromise = revokeVideoVisuals();
 		void disposePromise.catch(() => undefined);
 		return disposePromise;
-	}
-
-	function isActivationCurrent(
-		source: ProjectVisualSource,
-		operation: VideoActivationRead,
-		project: ProjectVisualProject | null,
-		projectToken: unknown,
-		previousSource: ProjectVisualSource | null | undefined,
-	): boolean {
-		if (disposed || activeVideoReads.get(source.id) !== operation) return false;
-		if (projectToken !== null) dependencies.assertProject(projectToken);
-		const liveProject = dependencies.getProject();
-		if (liveProject?.id !== project?.id) return false;
-		if (!project || !liveProject || liveProject.sources === project.sources) return true;
-		const previous = previousSource === undefined ? findSource(project, source.id) : previousSource;
-		const live = readProjectSource(liveProject, source.id);
-		// An import may still be staged. Once the document has that ID, its
-		// source must agree with the snapshot or the media being staged.
-		if (!previous && !live) return true;
-		const expected = previous ?? source;
-		return live === expected || Boolean(live && live.kind === expected.kind
-			&& videoVisualMediaIdentity(live) === videoVisualMediaIdentity(expected)
-			&& sameVideoVisualPreviewMetadata(expected, live));
 	}
 
 	async function dropVisual(sourceId: string, preserveDerivatives = false): Promise<boolean> {

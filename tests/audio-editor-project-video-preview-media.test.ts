@@ -237,3 +237,35 @@ test('exact playback waits for a restored camera while an unrelated preview stay
 		await service.dispose();
 	}
 });
+
+for (const change of ['update the record', 'replace the row'] as const) {
+	test(`in-place source changes stop a pending original read when they ${change}`, async (context) => {
+		const source = { id: 'camera', kind: 'video', storageKey: 'old' };
+		const sources = [source];
+		const project = { id: 'project', schemaVersion: 1, sources, clips: [], tracks: [] };
+		const entered = deferred<void>(), original = deferred<Blob>();
+		const reads: string[] = [];
+		let allocated = 0;
+		const service = createProjectVisualService({ getProject: () => project, captureProject: () => null, assertProject() {},
+			missingSourceIds: new Set(), sourceBuffers: new Map(), sourcePeaks: new Map(), waveformPcmWindows: new Map(),
+			projectDurationFrames: () => 10,
+			store: { async loadMediaAsset(key) {
+				reads.push(key);
+				if (key === 'old') { entered.resolve(); return original.promise; }
+				return new Blob([key]);
+			}, listVideoDerivatives: async () => [], loadVideoDerivative: async () => null },
+			url: { createObjectURL: () => `blob:${++allocated}`, revokeObjectURL() {} },
+		});
+		context.after(() => service.dispose());
+		const pending = service.activateVideoSource(source);
+		await entered.promise;
+		if (change === 'update the record') source.storageKey = 'accepted';
+		else sources[0] = { ...source, storageKey: 'accepted' };
+		original.resolve(new Blob(['old']));
+		assert.equal(await pending, null);
+		assert.equal(allocated, 0);
+		assert.equal(await service.synchronizeVideoSources(), true);
+		assert.equal(service.getVideoSourceVisualData(source.id)?.mediaUrl, 'blob:1');
+		assert.deepEqual(reads, ['old', 'accepted']);
+	});
+}

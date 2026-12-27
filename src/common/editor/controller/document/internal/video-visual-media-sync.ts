@@ -74,11 +74,31 @@ export function createVideoVisualMediaSynchronizer(
 	};
 }
 
-export function sameVideoVisualPreviewMetadata(previous: ProjectVisualSource | undefined, source: ProjectVisualSource): boolean {
-	return samePersistedValue(previous?.timingAsset, source.timingAsset)
-		&& samePersistedValue(previous?.proxyAttachment, source.proxyAttachment);
+export function captureVideoVisualSource(source: ProjectVisualSource) {
+	return {
+		id: source.id, kind: source.kind, mediaIdentity: videoVisualMediaIdentity(source),
+		previewMetadataIdentity: videoVisualPreviewMetadataIdentity(source),
+	};
 }
 
-function samePersistedValue(left: unknown, right: unknown): boolean {
-	return left === right || JSON.stringify(left ?? null) === JSON.stringify(right ?? null);
+/** A staged activation may keep running until its source enters the document. */
+export function captureVideoVisualSourceFence(
+	source: ProjectVisualSource,
+	submitted: ReturnType<typeof captureVideoVisualSource>,
+	previous: ProjectVisualSource | null,
+	immutableGenerations: boolean | undefined,
+): (live: ProjectVisualSource | null) => boolean {
+	const expected = previous && previous !== source ? captureVideoVisualSource(previous) : submitted;
+	return live => {
+		if (!(immutableGenerations && previous === source) && !matchesSource(source, submitted)) return false;
+		if (!live) return previous === null;
+		return (immutableGenerations && live === previous) || (live === source && expected === submitted)
+			|| matchesSource(live, expected);
+	};
+}
+
+function matchesSource(source: ProjectVisualSource, snapshot: ReturnType<typeof captureVideoVisualSource>): boolean {
+	return source.id === snapshot.id && source.kind === snapshot.kind
+		&& videoVisualMediaIdentity(source) === snapshot.mediaIdentity
+		&& videoVisualPreviewMetadataIdentity(source) === snapshot.previewMetadataIdentity;
 }
