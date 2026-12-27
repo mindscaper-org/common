@@ -29,6 +29,7 @@ interface ProxyFileService extends FramescaperSidecarFileReader {
 	chooseFiles?(request: Readonly<{ readonly purpose: 'video'; readonly multiple: false }>):
 		PromiseLike<readonly unknown[]> | readonly unknown[];
 	chooseLinkedVideoOriginal?(request?: Readonly<{ readonly signal?: AbortSignal }>): PromiseLike<unknown> | unknown;
+	releaseLinkedVideoOriginal?(locator: FramescaperVideoProxyOriginalRelinkCandidate['locator']): PromiseLike<boolean> | boolean;
 }
 
 interface FramescaperVideoProxyDialogProps {
@@ -203,6 +204,7 @@ function ProjectVideoProxyDialog({
 		setError('');
 		void runAwaitedAudioEditorOperation(run, async () => {
 			const choice = relinkChoice(await fileService.chooseLinkedVideoOriginal!({ signal: abort.signal }));
+			if (choice && abort.signal.aborted) await releaseRelinkChoice(fileService, choice);
 			throwIfAborted(abort.signal);
 			if (!choice) return;
 			const result = await runtime.relinkOriginal(selectedSourceId, choice);
@@ -380,6 +382,12 @@ function relinkChoice(value: unknown): FramescaperVideoProxyOriginalRelinkCandid
 		file: choice.file,
 		locator: Object.freeze({ locatorId: choice.locatorId, locatorRevision: choice.locatorRevision }),
 	});
+}
+
+async function releaseRelinkChoice(fileService: ProxyFileService, choice: FramescaperVideoProxyOriginalRelinkCandidate): Promise<void> {
+	if (!await fileService.releaseLinkedVideoOriginal?.(choice.locator)) {
+		throw new Error('The unused linked-video locator was not released.');
+	}
 }
 
 function phaseLabel(copy: Readonly<Record<string, string>>, phase: string): string {
