@@ -83,6 +83,18 @@ test('a pulse that rounds to the visible endpoint remains visible', () => {
 	assert.deepEqual(ticks.map(tick => tick.frame), [0, 2]);
 });
 
+test('a bar that rounds down to the last visible frame gets its label', () => {
+	const viewport = {
+		tempoMap: { mode: 'musical' as const, events: [{ beat: { num: 0, den: 1 }, bpm: { num: 129, den: 1 } }] },
+		signatureMap: { events: [{ id: 'common', bar: 0, numerator: 4, denominator: 4 }] },
+		sampleRate: 48_000, startFrame: 0,
+	};
+	assert.equal(createMusicalRulerTicks({ ...viewport, endFrame: 89_301 }).some(tick => tick.bar === 1), false);
+	assert.deepEqual(createMusicalRulerTicks({ ...viewport, endFrame: 89_302 }).at(-1), {
+		frame: 89_302, bar: 1, beat: 0, major: true, label: '2',
+	});
+});
+
 test('the map-aware renderer is selected only for a changing beats-and-measures ruler', () => {
 	const changing = { tempoMap: TEMPO_MAP, signatureMap: SIGNATURE_MAP };
 	assert.equal(usesMusicalMapRuler({ ...changing, timeDisplay: { format: 'beats+measures' } }), true);

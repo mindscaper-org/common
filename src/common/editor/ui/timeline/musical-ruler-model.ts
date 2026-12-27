@@ -72,7 +72,8 @@ export function createMusicalRulerTicks(options: MusicalRulerTickOptions): reado
 		: positiveFinite(options.pixelsPerFrame, 'pixelsPerFrame');
 	const [startBeat, endBeat] = sampleFrameRangeToBeats(startFrame, endFrame, options.tempoMap, sampleRate);
 	const firstBar = Math.max(0, surroundingBarBoundaries(startBeat, options.signatureMap).lowerBar);
-	const lastBar = Math.max(firstBar, surroundingBarBoundaries(endBeat, options.signatureMap).lowerBar);
+	const endBars = surroundingBarBoundaries(endBeat, options.signatureMap);
+	const lastBar = Math.max(firstBar, endBars.lowerBar);
 	const barCount = lastBar - firstBar + 1;
 	const barPixels = minimumBarPixels(options, pixelsPerFrame);
 	const labelStride = readableBarStride(barPixels, MINIMUM_MAJOR_LABEL_PIXELS);
@@ -92,14 +93,16 @@ export function createMusicalRulerTicks(options: MusicalRulerTickOptions): reado
 		pulse: barStride === 1 && (!slowestTempo || minorPulsesMayBeVisible(denominator, slowestTempo, sampleRate, pixelsPerFrame))
 			? normalizeRational({ num: 4, den: denominator }) : null,
 	});
+	const appendBar = (bar: number, position: Rational): void => {
+		const frame = projectBeat(position);
+		if (frame === null || frame < startFrame || frame <= previousFrame) return;
+		const major = bar === 0 || bar % labelStride === 0;
+		ticks.push(Object.freeze({ frame, bar, beat: 0, major, label: major ? String(bar + 1) : '' }));
+		previousFrame = frame;
+	};
 	let signature = prepareSignature(options.signatureMap.events[signatureIndex]!);
 	for (let bar = alignedFirstBar; bar <= lastBar && ticks.length < MAXIMUM_TICKS; bar += barStride) {
-		const barFrame = projectBeat(barBeat);
-		if (barFrame !== null && barFrame >= startFrame && barFrame > previousFrame) {
-			const major = bar === 0 || bar % labelStride === 0;
-			ticks.push(Object.freeze({ frame: barFrame, bar, beat: 0, major, label: major ? String(bar + 1) : '' }));
-			previousFrame = barFrame;
-		}
+		appendBar(bar, barBeat);
 		if (signature.pulse) {
 			for (let beat = 1; beat < signature.numerator && ticks.length < MAXIMUM_TICKS; beat += 1) {
 				const position = addRationals(barBeat, multiplyRationals(beat, signature.pulse));
@@ -128,6 +131,10 @@ export function createMusicalRulerTicks(options: MusicalRulerTickOptions): reado
 			: multiplyRationals(remainingBars, signature.measure);
 		barBeat = addRationals(barBeat, offset);
 		cursorBar = nextBar;
+	}
+	// The next exact bar can still point-round onto the last visible frame.
+	if (ticks.length < MAXIMUM_TICKS && endBars.upperBar > lastBar && endBars.upperBar % barStride === 0) {
+		appendBar(endBars.upperBar, endBars.upperBeat);
 	}
 	return Object.freeze(ticks);
 }
