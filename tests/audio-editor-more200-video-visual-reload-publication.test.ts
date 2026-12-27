@@ -116,3 +116,19 @@ test('a visual reload cannot activate media or publish after the project reopens
 	assert.equal(activated, 0);
 	assert.equal(publications, 0);
 });
+
+test('a visual reload reads the current source after same-project media replacement', async () => {
+	const { scope } = reloadScope();
+	let source = { id: 'camera', kind: 'video', storageKey: 'before' };
+	const activations: string[] = [];
+	const pending = reloadPublishedVideoVisual(source.id, {
+		scope,
+		findSource: () => source,
+		async revoke() { source = { ...source, storageKey: 'replacement' }; },
+		async activate(current) { activations.push(current.storageKey); },
+		publish() {},
+	});
+
+	await pending;
+	assert.deepEqual(activations, ['replacement']);
+});

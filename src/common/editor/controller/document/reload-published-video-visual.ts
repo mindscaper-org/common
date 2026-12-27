@@ -26,7 +26,9 @@ export async function reloadPublishedVideoVisual<Source extends Readonly<{ id: s
 	try {
 		await runtime.revoke(source.id, undefined, { retainDerivatives: true });
 		assertCurrent();
-		return await runtime.activate(source);
+		const current = runtime.findSource(sourceId);
+		if (current?.kind !== 'video') throw new DOMException('The video source changed during preview reload.', 'AbortError');
+		return await runtime.activate(current);
 	} finally {
 		if (isCurrentAssertion(assertCurrent)) runtime.publish();
 	}
