@@ -234,7 +234,8 @@ export class SourceWriteRepository {
 								: { channels: memoryPlanes }),
 						});
 					}
-					assertWriteOpen(signal);
+					// The storage acknowledgement settles this packet. A writer abort still owns its cleanup.
+					assertWriteOpen();
 					channelCount ??= width;
 					if (nominalChunkFrames === null) nominalChunkFrames = frameLength;
 					else if (previousChunkFrames !== nominalChunkFrames || frameLength > nominalChunkFrames) regularChunkLayout = false;
