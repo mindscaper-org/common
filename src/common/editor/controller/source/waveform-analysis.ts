@@ -6,6 +6,7 @@ import { createLocalizedError } from '../../../i18n/presentation-message.ts'; im
 import { createWaveformPeakBuilder } from '../../waveform-peak-builder.ts';
 import { projectUnwarpedClipSourceRange } from '../../audio-clip-source-projection.ts';
 import { abortError, throwIfAborted } from '../shared/app-helpers.ts';
+import { requireWaveformPcmChunkLength } from './internal/waveform-pcm-chunk.ts';
 
 // Avoid worker startup for at most 64 KiB of PCM, counted across all channels.
 const MAXIMUM_LOCAL_WAVEFORM_SAMPLES = 16_384;
@@ -194,9 +195,10 @@ export async function readWaveformPcmWindow(
 			: provider.readStorageChunk(chunkIndex));
 		throwIfAborted(options.signal);
 		const channels = 'channels' in value ? value.channels : value;
+		const chunkLength = requireWaveformPcmChunkLength(channels, provider.channelCount, 'PCM');
 		const chunkStart = chunkIndex * provider.chunkFrames;
 		const from = Math.max(range.startFrame, chunkStart) - chunkStart;
-		const to = Math.min(range.endFrame, chunkStart + (channels[0]?.length || 0)) - chunkStart;
+		const to = Math.min(range.endFrame, chunkStart + chunkLength) - chunkStart;
 		if (to <= from) continue;
 		for (let channel = 0; channel < provider.channelCount; channel += 1) {
 			output[channel]!.set(channels[channel]!.subarray(from, to), outputOffset);

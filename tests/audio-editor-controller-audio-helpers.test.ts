@@ -153,6 +153,15 @@ test('waveform helpers map source windows and compute validated peak pyramids', 
 	assert.equal(legacyPeakCacheKey('source'), 'audio-editor-peaks-v1:source');
 });
 
+test('a waveform PCM window rejects a truncated channel instead of padding it with zeros', async () => {
+	const readStorageChunk = () => ({
+		channels: [Float32Array.of(1, 2, 3, 4), Float32Array.of(5, 6, 7)],
+	});
+	await assert.rejects(readWaveformPcmWindow({
+		channelCount: 2, chunkFrames: 4, readStorageChunk,
+	}, { startFrame: 0, endFrame: 4 }), /invalid PCM channels/u);
+});
+
 test('controller file helpers preserve formats, summaries, and compatibility counts', () => {
 	assert.equal(normalizeProjectSampleRate(96_000), 96_000);
 	assert.equal(normalizeProjectSampleRate(768_000), 768_000);

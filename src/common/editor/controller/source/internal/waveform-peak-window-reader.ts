@@ -5,6 +5,7 @@ import {
 	MAXIMUM_WAVEFORM_PEAK_WINDOW_CHANNEL_BUCKETS,
 } from '../../../waveform-peak-contract.ts';
 import { throwIfAborted } from '../../shared/app-helpers.ts';
+import { requireWaveformPcmChunkLength } from './waveform-pcm-chunk.ts';
 import type {
 	WaveformPcmProvider,
 	WaveformPcmRange,
@@ -52,13 +53,10 @@ export async function readWaveformPeakWindow(
 		const value = await (readOptions ? provider.readStorageChunk(chunkIndex, readOptions) : provider.readStorageChunk(chunkIndex));
 		throwIfAborted(signal);
 		const channels = 'channels' in value ? value.channels : value;
-		const chunkLength = channels[0]?.length;
-		if (channels.length !== channelCount || channels.some(channel => !(channel instanceof Float32Array) || channel.length !== chunkLength)) {
-			throw new Error('The waveform peak window received invalid PCM channels.');
-		}
+		const chunkLength = requireWaveformPcmChunkLength(channels, channelCount, 'peak');
 		const chunkStart = chunkIndex * chunkFrames;
 		const from = Math.max(startFrame, chunkStart) - chunkStart;
-		const to = Math.min(endFrame, chunkStart + (chunkLength || 0)) - chunkStart;
+		const to = Math.min(endFrame, chunkStart + chunkLength) - chunkStart;
 		for (let offset = from; offset < to;) {
 			const count = Math.min(blockSize - fill, to - offset);
 			const end = offset + count;
