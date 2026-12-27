@@ -208,9 +208,9 @@ function normalizeTempoMap(
 		} else delete normalized.samplePosition;
 		return normalized;
 	});
-	const result = { ...clone(map), mode, events } as unknown as HoldTempoMap & DataRecord;
-	if (mode === 'sampleLocked') validateSampleLockedTempoBeatAuthority(result, sampleRate);
-	validateTempoInverseRationalClosure(result, sampleRate);
+	const result = { ...cloneMusicalMapFields(map), mode, events } as unknown as HoldTempoMap & DataRecord;
+	if (mode === 'sampleLocked') validateSampleLockedTempoBeatAuthority(result, sampleRate, true);
+	else validateTempoInverseRationalClosure(result, sampleRate);
 	return result;
 }
 
@@ -225,7 +225,7 @@ function normalizeSignatureMap(value: unknown, base: DataRecord): DataRecord {
 		denominator: legacySignature.denominator,
 	}];
 	return {
-		...clone(map),
+		...cloneMusicalMapFields(map),
 		events: rawEvents.map((item, index) => {
 			const event = dataRecord(item, `signatureMap.events[${String(index)}]`);
 			return {
@@ -237,6 +237,12 @@ function normalizeSignatureMap(value: unknown, base: DataRecord): DataRecord {
 			};
 		}),
 	};
+}
+
+function cloneMusicalMapFields(map: DataRecord): DataRecord {
+	const fields = { ...map };
+	if (Object.hasOwn(fields, 'events')) fields.events = null;
+	return clone(fields);
 }
 
 function clipContext(

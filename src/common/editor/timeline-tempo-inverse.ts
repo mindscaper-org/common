@@ -82,34 +82,31 @@ export function deriveSampleLockedTempoEventBeats(
 	return Object.freeze(beats);
 }
 
-/** Require persisted derived beats to agree exactly with sample-locked authority. */
-export function validateSampleLockedTempoBeatAuthority(tempoMap: HoldTempoMap, sampleRate: number): true {
-	visitSampleLockedTempoBeats(tempoMap.events, sampleRate, assertSampleLockedBeat);
+/** Require exact sample authority and optionally validate the same rows for inverse closure. */
+export function validateSampleLockedTempoBeatAuthority(tempoMap: HoldTempoMap, sampleRate: number, withInverseClosure = false): true {
+	const samplesPerMinute = withInverseClosure ? 60n * BigInt(sampleRate) : undefined;
+	visitSampleLockedTempoBeats(tempoMap.events, sampleRate, (event, beat, index, bpm) => {
+		if (compareRationals(event.beat, beat) !== 0) {
+			throw new RangeError(`tempoMap.events[${String(index)}].beat must equal its exact sample authority.`);
+		}
+		if (samplesPerMinute !== undefined) validateEventInverseClosure(bigRational(beat), bpm, index, samplesPerMinute);
+	});
 	return true;
 }
 
 /** Check the persisted extent or sample authority together with exact inverse closure. */
 export function validateTempoMapGeometry(tempoMap: HoldTempoMap, sampleRate: number): void {
 	validateInverseTempoMap(tempoMap, sampleRate);
-	const samplesPerMinute = 60n * BigInt(sampleRate);
 	if (tempoMap.mode === 'sampleLocked') {
-		visitSampleLockedTempoBeats(tempoMap.events, sampleRate, (event, beat, index, bpm) => {
-			assertSampleLockedBeat(event, beat, index);
-			validateEventInverseClosure(bigRational(beat), bpm, index, samplesPerMinute);
-		});
-	} else {
-		let index = 0;
-		const end = visitTempoEventPositions(tempoMap, samplesPerMinute, (_, beat, bpm) => {
-			validateEventInverseClosure(beat, bpm, index++, samplesPerMinute);
-		});
-		roundRational(end.numerator, end.denominator, 'point');
+		validateSampleLockedTempoBeatAuthority(tempoMap, sampleRate, true);
+		return;
 	}
-}
-
-function assertSampleLockedBeat(event: HoldTempoMap['events'][number], beat: Rational, index: number): void {
-	if (compareRationals(event.beat, beat) !== 0) {
-		throw new RangeError(`tempoMap.events[${String(index)}].beat must equal its exact sample authority.`);
-	}
+	const samplesPerMinute = 60n * BigInt(sampleRate);
+	let index = 0;
+	const end = visitTempoEventPositions(tempoMap, samplesPerMinute, (_, beat, bpm) => {
+		validateEventInverseClosure(beat, bpm, index++, samplesPerMinute);
+	});
+	roundRational(end.numerator, end.denominator, 'point');
 }
 
 function visitSampleLockedTempoBeats<Event extends SampleLockedTempoEvent>(
