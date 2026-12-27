@@ -95,6 +95,32 @@ test('returning to cached waveform PCM keeps a caller-owned analysis read active
 	assert.equal(result.visibleEndFrame, 90);
 });
 
+test('releasing viewport demand stops the speculative read without starting storage work', async () => {
+	const fixture = createSourceLifecycleFixture({ ignoreWaveformAbort: true });
+	const pending = fixture.service.requestWaveformPcmWindow('clip', { startFrame: 80, endFrame: 90 });
+	assert.equal(await fixture.service.requestWaveformPcmWindow('clip', { releaseViewport: true }), null);
+	const prompt = await Promise.race([pending, nextTurn('still reading the old viewport')]);
+	fixture.resolveRead([new Float32Array(10)]);
+
+	assert.equal(prompt, null);
+	assert.equal(await pending, null);
+	assert.equal(fixture.waveformPcmReads(), 1);
+	assert.equal(fixture.waveformPcmReadSignals[0]?.aborted, true);
+	assert.equal(fixture.publishes(), 0);
+});
+
+test('releasing viewport demand preserves a padded analysis read even without a caller signal', async () => {
+	const fixture = createSourceLifecycleFixture();
+	const analysis = fixture.service.requestWaveformPcmWindow('clip', {
+		startFrame: 80, endFrame: 90, sourcePaddingFrames: 5,
+	});
+	assert.equal(await fixture.service.requestWaveformPcmWindow('clip', { releaseViewport: true }), null);
+	assert.equal(fixture.waveformPcmReadSignals[0]?.aborted, false);
+	fixture.resolveRead([new Float32Array(20)]);
+	assert.ok(await analysis);
+	assert.equal(fixture.waveformPcmReads(), 1);
+});
+
 test('clip windows outside the available source skip both cached and stored PCM', async () => {
 	for (const sourceStartFrame of [102, 120]) {
 		for (const warm of [false, true]) {

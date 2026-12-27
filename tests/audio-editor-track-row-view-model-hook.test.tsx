@@ -179,8 +179,8 @@ test('audio row reuses visual models on unrelated publications and refreshes whe
 		getClipVisualData: () => ({ ...visual }),
 	};
 	const observed: ReturnType<typeof useAudioTrackRowViewModel>[] = [];
-	function Harness({ publication, presentationProject = project, selectedId = null }: Readonly<{
-		publication: object; presentationProject?: object; selectedId?: string | null;
+	function Harness({ publication, presentationProject = project, selectedId = null, viewportStartFrame = 0 }: Readonly<{
+		publication: object; presentationProject?: object; selectedId?: string | null; viewportStartFrame?: number;
 	}>) {
 		observed.push(useAudioTrackRowViewModel({
 			controller,
@@ -190,7 +190,7 @@ test('audio row reuses visual models on unrelated publications and refreshes whe
 			clipLookup,
 			sourceLookup,
 			trackWindowRef: TRACK_WINDOW_REF,
-			renderViewportStartFrame: 0,
+			renderViewportStartFrame: viewportStartFrame,
 			viewportDurationFrames: 100,
 			viewModelRevision: publication,
 			pixelsPerSecond: 120,
@@ -237,8 +237,10 @@ test('audio row reuses visual models on unrelated publications and refreshes whe
 		assert.notEqual(ready.projectedClips, initial.projectedClips);
 		assert.ok(ready.projectedClips[0]?.audacityWaveform);
 		assert.notEqual(ready.projectedClips[0]?.waveformPending, true);
+		assert.deepEqual(requests[1], ['clip', { releaseViewport: true }]);
 		await act(async () => { root.render(<Harness publication={{ revision: 4, playhead: 43 }} />); });
 		assert.equal(observed.at(-1)?.projectedClips, ready.projectedClips);
+		assert.equal(requests.length, 2, 'a resident viewport does not keep sending cancellation requests');
 		await act(async () => { root.render(<Harness publication={{ revision: 5 }} selectedId="clip" />); });
 		assert.notEqual(observed.at(-1)?.projectedClips, ready.projectedClips);
 		assert.equal(observed.at(-1)?.projectedClips[0]?.selected, true);
@@ -250,6 +252,11 @@ test('audio row reuses visual models on unrelated publications and refreshes whe
 			presentationProject={{ ...project, tempoMap: { events: [] } }}
 		/>); });
 		assert.notEqual(observed.at(-1)?.projectedClips, beforeTempo, 'tempo edits refresh waveform plans');
+		visual = { ...visual, pcmWindow: null };
+		await act(async () => { root.render(<Harness publication={{ revision: 8 }} />); });
+		assert.equal(requests.length, 3, 'a visible clip needs PCM again after cache eviction');
+		await act(async () => { root.render(<Harness publication={{ revision: 9 }} viewportStartFrame={10_000} />); });
+		assert.deepEqual(requests[3], ['clip', { releaseViewport: true }], 'scrolling past the clip releases its pending read');
 	} finally {
 		await act(async () => root.unmount());
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;

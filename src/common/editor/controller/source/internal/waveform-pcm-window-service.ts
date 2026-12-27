@@ -91,6 +91,14 @@ export function createWaveformPcmWindowRequester<
 		clipId: string,
 		options: WaveformPcmWindowRequest = {},
 	): Promise<SourceLifecycleWaveformPcmWindow | SourceLifecycleWaveformPeakWindow | null> {
+		if (options.releaseViewport) {
+			const previous = clipWaveformPcmRequests.get(clipId);
+			if (previous?.viewport) {
+				clipWaveformPcmRequests.delete(clipId);
+				previous.abort();
+			}
+			return null;
+		}
 		const projectAtStart = getProject();
 		if (!projectAtStart) return null;
 		options.signal?.throwIfAborted();
@@ -170,7 +178,8 @@ export function createWaveformPcmWindowRequester<
 		let pending = clipWaveformPcmRequests.get(cacheKey);
 		const pendingCoversRange = pending?.sourceId === source.id && waveformPcmWindowContains(pending, range);
 		// A viewport can be satisfied synchronously while a disjoint viewport is still loading.
-		const obsoleteViewport = !pending?.signal && !options.signal && sourcePaddingFrames === 0 && !pendingCoversRange;
+		const viewport = !options.signal && sourcePaddingFrames === 0;
+		const obsoleteViewport = pending?.viewport && viewport && !pendingCoversRange;
 		if (pending && (pending.signal?.aborted || obsoleteViewport)) {
 			clipWaveformPcmRequests.delete(cacheKey);
 			pending.abort();
@@ -210,6 +219,7 @@ export function createWaveformPcmWindowRequester<
 		const signal = options.signal ? AbortSignal.any([options.signal, controller.signal]) : controller.signal;
 		const request: SourceLifecycleWaveformPcmRequest = {
 			sourceId: source.id,
+			viewport,
 			signal: options.signal,
 			abort: () => controller.abort(),
 			startFrame: range.startFrame,

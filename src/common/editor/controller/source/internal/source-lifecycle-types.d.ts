@@ -118,6 +118,7 @@ export interface SourceLifecycleWaveformPcmWindow extends WaveformPcmRange {
 
 export interface SourceLifecycleWaveformPcmRequest extends WaveformPcmRange {
 	readonly sourceId: string;
+	readonly viewport: boolean;
 	readonly signal?: AbortSignal;
 	readonly abort: () => void;
 	readonly promise: Promise<SourceLifecycleWaveformPcmWindow | null>;

@@ -6,6 +6,8 @@ export interface WaveformPcmWindowRequest {
 	readonly startFrame?: unknown;
 	readonly endFrame?: unknown;
 	readonly pixelWidth?: unknown;
+	/** Drop a speculative viewport read when the row no longer needs it. */
+	readonly releaseViewport?: boolean;
 	/** Extra source-domain context used by consumers with stateful analysis. */
 	readonly sourcePaddingFrames?: unknown;
 	readonly signal?: AbortSignal;

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import {
 	framesToSeconds,
@@ -197,6 +197,7 @@ export function useAudioTrackRowViewModel({
 		return () => { active = false; };
 	}, [displayMode, frequencyWaveformModule]);
 
+	const previousWaveformWindowRequests = useRef(null);
 	const waveformWindowRequests = useMemo(() => {
 		const requests = new Map();
 		for (const clip of waveformClips) {
@@ -220,6 +221,11 @@ export function useAudioTrackRowViewModel({
 	useEffect(() => {
 		const requestWindow = controller.actions.timeline.requestWaveformPcmWindow;
 		if (typeof requestWindow !== 'function') return;
+		const previousRequests = previousWaveformWindowRequests.current;
+		previousWaveformWindowRequests.current = waveformWindowRequests;
+		for (const clipId of previousRequests?.keys() ?? []) {
+			if (!waveformWindowRequests.has(clipId)) run(() => requestWindow(clipId, { releaseViewport: true }));
+		}
 		for (const { clip, pixelWidth } of waveformWindowRequests.values()) {
 			run(() => requestWindow(clip.id, {
 				startFrame: clip.waveformStartFrame,
