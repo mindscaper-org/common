@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createProjectVisualService, type ProjectVisualProject } from '../src/common/editor/controller/document/project-visual-service.ts';
+import { createProjectVisualService, type ProjectVisualProject, type ProjectVisualSource } from '../src/common/editor/controller/document/project-visual-service.ts';
 
 function fixture() {
 	let project: ProjectVisualProject = { id: 'project', schemaVersion: 1, sources: [{ id: 'camera', kind: 'video', storageKey: 'original' }], clips: [], tracks: [] };
@@ -12,6 +12,9 @@ function fixture() {
 		getProject: () => project, captureProject: () => project.id, assertProject: token => { assert.equal(token, project.id); },
 		missingSourceIds: new Set(), sourceBuffers: new Map(), sourcePeaks: new Map(), waveformPcmWindows: new Map(),
 		projectDurationFrames: () => 48_000,
+		resolveProductVideoPreviewMedia: async ({ source }) => source.proxyAttachment
+			? { mediaKind: 'proxy', body: new Blob(['proxy']) }
+			: null,
 		store: { async loadMediaAsset(key) { reads.push(key); return key === 'trimmed' && held ? held.promise : new Blob([key]); },
 			listVideoDerivatives: async () => [], loadVideoDerivative: async () => null },
 		url: { createObjectURL(blob) { const url = `blob:${++next}`; urls.set(url, blob); return url; },
@@ -19,7 +22,8 @@ function fixture() {
 	});
 	return { service, reads, revoked,
 		async activate() { assert.ok(project.sources[0]); await service.activateVideoSource(project.sources[0]); },
-		change(storageKey: string) { project = { ...project, sources: [{ ...project.sources[0]!, storageKey }] }; },
+		change(storageKey: string) { this.update({ storageKey }); },
+		update(fields: Partial<ProjectVisualSource>) { project = { ...project, sources: [{ ...project.sources[0]!, ...fields }] }; },
 		hold() { let resolve!: (value: Blob) => void; const promise = new Promise<Blob>(done => { resolve = done; }); held = { resolve, promise }; return held; },
 		async body() { const url = service.getVideoSourceVisualData('camera')?.mediaUrl; assert.ok(url); const blob = urls.get(url); assert.ok(blob); return blob.text(); },
 	};
@@ -35,6 +39,26 @@ test('rewritten video media follows Undo while the trimmed body is still loading
 		held.resolve(new Blob(['trimmed'])); assert.equal(await trimming, false);
 		assert.equal(await f.body(), 'original');
 		assert.deepEqual(f.reads, ['original', 'trimmed', 'original']);
+	} finally { await f.service.dispose(); }
+});
+
+test('Undo and Redo follow the proxy attachment without changing the original', async () => {
+	const f = fixture();
+	const proxyAttachment = { storageKey: 'proxy', sha256: 'a'.repeat(64) };
+	try {
+		f.update({ proxyAttachment });
+		await f.activate();
+		assert.equal(await f.body(), 'proxy');
+		f.update({ proxyAttachment: null });
+		assert.equal(await f.service.synchronizeVideoSources({ restoreHistory: true }), true);
+		assert.equal(await f.body(), 'original');
+		f.update({ proxyAttachment: { ...proxyAttachment } });
+		assert.equal(await f.service.synchronizeVideoSources({ restoreHistory: true }), true);
+		assert.equal(await f.body(), 'proxy');
+		f.update({ proxyAttachment: { ...proxyAttachment } });
+		assert.equal(await f.service.synchronizeVideoSources({ restoreHistory: true }), false);
+		assert.deepEqual(f.reads, ['original']);
+		assert.deepEqual(f.revoked, ['blob:1', 'blob:2']);
 	} finally { await f.service.dispose(); }
 });
 

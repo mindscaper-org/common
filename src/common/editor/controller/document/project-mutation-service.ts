@@ -91,6 +91,7 @@ export interface ProjectChangedOptions {
 	 * one, when an undo or a redo restored a position along with it.
 	 */
 	readonly restorePlayheadFrame?: number;
+	readonly restoreHistory?: boolean;
 }
 
 export interface ProjectMutationServiceDependencies<
@@ -130,7 +131,7 @@ export interface ProjectMutationServiceDependencies<
 	readonly saves: ProjectSavePort;
 	readonly stopProjectBinPreview: () => unknown;
 	readonly clearWaveformPcmWindows: () => void;
-	readonly synchronizeVideoSources?: () => PromiseLike<unknown>;
+	readonly synchronizeVideoSources?: (options: Readonly<{ restoreHistory?: boolean }>) => PromiseLike<unknown>;
 	/** Reconcile the recording owner's routing to the active track set. */
 	readonly reconcileRecordingRouting: (tracks: readonly Track[]) => boolean;
 	readonly persistRecordingRouting: () => Promise<unknown>;
@@ -321,7 +322,7 @@ export function createProjectMutationService<
 		dependencies.lifetime.assertActive();
 		if (dependencies.state.projectBinPreview) void dependencies.stopProjectBinPreview();
 		dependencies.clearWaveformPcmWindows();
-		if (dependencies.synchronizeVideoSources) void Promise.resolve(dependencies.synchronizeVideoSources()).catch((error: unknown) => {
+		if (dependencies.synchronizeVideoSources) void Promise.resolve(dependencies.synchronizeVideoSources(options)).catch((error: unknown) => {
 			if (!dependencies.isExpectedCancellation(error)) dependencies.handleError(error);
 		});
 		// Inside a macro these run once at the end instead of once per step. Both

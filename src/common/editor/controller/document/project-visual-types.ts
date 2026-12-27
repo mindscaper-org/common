@@ -205,7 +205,7 @@ export interface VideoVisualRetirementOptions {
 
 export interface ProjectVisualService {
 	publishVideoSourceDerivative(source: ProjectVisualSource, derivative: VideoDerivativeInput): boolean;
-	synchronizeVideoSources(): Promise<boolean>;
+	synchronizeVideoSources(options?: Readonly<{ restoreHistory?: boolean }>): Promise<boolean>;
 	getClipVisualData(clipId: string): Readonly<ClipVisualData> | null;
 	getProjectBinClipVisualData(clipId: string): Readonly<ClipVisualData> | null;
 	getVideoSourceVisualData(sourceId: string, options?: Readonly<{ sourceMonitor?: boolean }>): Readonly<VideoSourceVisualData> | null;

@@ -60,7 +60,7 @@ export function createEditorEditService(runtime: EditServiceRuntime): HandleEdit
 		state.history = step(previousHistory, { playheadFrame: playheadFrame() });
 		if (state.history === previousHistory) return;
 		restoreClipFocus(state.history.present);
-		projectChanged({ restorePlayheadFrame: state.history.playheadFrame });
+		projectChanged({ restorePlayheadFrame: state.history.playheadFrame, restoreHistory: true });
 	}
 
 	/** A restored exact selection owns the primary clip and its track. */

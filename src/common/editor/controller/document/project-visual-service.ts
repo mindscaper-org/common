@@ -37,12 +37,13 @@ export function createProjectVisualService(
 	const videoVisuals = new Map<string, Readonly<VideoVisualRecord>>();
 	const generations = new Map<string, number>();
 	const mediaIdentities = new Map<string, string>();
+	const proxyAttachments = new Map<string, unknown>();
 	const { sourceFrequencyAnalysis, clipFrequencyWindow } = createProjectVisualFrequencyReaders(dependencies);
 	const picturePlayback = createVideoPicturePlaybackUrls(dependencies.url);
 	let disposed = false;
 	let disposePromise: Promise<void> | null = null;
 	const synchronizeVideoSources = createVideoVisualMediaSynchronizer(
-		() => dependencies.getProject()?.sources ?? [], videoVisuals, mediaIdentities, revokeVideoVisual, activateVideoSource,
+		() => dependencies.getProject()?.sources ?? [], videoVisuals, mediaIdentities, proxyAttachments, revokeVideoVisual, activateVideoSource,
 	);
 	return Object.freeze({
 		publishVideoSourceDerivative: createVideoVisualDerivativePublisher(
@@ -163,6 +164,8 @@ export function createProjectVisualService(
 		const useRetainedDerivatives = videoVisuals.get(source.id)?.derivativesOnly
 			&& mediaIdentities.get(source.id) === mediaIdentity;
 		mediaIdentities.set(source.id, mediaIdentity);
+		if (source.proxyAttachment == null) proxyAttachments.delete(source.id);
+		else proxyAttachments.set(source.id, source.proxyAttachment);
 		const operation = nextGeneration(source.id);
 		const project = dependencies.getProject();
 		const projectId = project?.id ?? null;
@@ -324,6 +327,7 @@ export function createProjectVisualService(
 
 	async function revokeVideoVisuals(): Promise<void> {
 		mediaIdentities.clear();
+		proxyAttachments.clear();
 		const sourceIds = new Set([...generations.keys(), ...videoVisuals.keys()]);
 		for (const sourceId of sourceIds) nextGeneration(sourceId);
 		const records = [...videoVisuals.values()];
