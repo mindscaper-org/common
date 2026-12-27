@@ -15,9 +15,8 @@ export function readProjectBinClips(project: ProjectVisualProject | null): reado
 }
 
 /** Index only the inventories a visual query needs, preserving the first matching row. */
-export function createProjectVisualLookup(project: ProjectVisualProject) {
+export function createProjectVisualLookup(project: ProjectVisualProject, source = createSourceLookup(project.sources)) {
 	let clips: Map<string, ProjectVisualClip> | undefined;
-	let sources: Map<string, ProjectVisualSource> | undefined;
 	let trackByClip: Map<string, ProjectVisualTrack> | undefined;
 	let binClips: readonly ProjectVisualClip[] | undefined;
 	let binClipsById: Map<string, ProjectVisualClip> | undefined;
@@ -25,11 +24,16 @@ export function createProjectVisualLookup(project: ProjectVisualProject) {
 	const binInventory = () => binClips ??= readProjectBinClips(project);
 	return {
 		clip: (id: string) => (clips ??= indexById(project.clips)).get(id) ?? null,
-		source: (id: string) => (sources ??= indexById(project.sources)).get(id) ?? null,
+		source,
 		track: (id: string) => (trackByClip ??= indexTrackMembership(project.tracks)).get(id) ?? null,
 		binClip: (id: string) => (binClipsById ??= indexById(binInventory())).get(id) ?? null,
 		binItem: (id: BinItemId) => (binItemsById ??= indexBinItems(binInventory())).get(id),
 	};
+}
+
+function createSourceLookup(sources: readonly ProjectVisualSource[]) {
+	let byId: Map<string, ProjectVisualSource> | undefined;
+	return (id: string) => (byId ??= indexById(sources)).get(id) ?? null;
 }
 
 function indexById<Item extends { readonly id: string }>(items: readonly Item[]): Map<string, Item> {

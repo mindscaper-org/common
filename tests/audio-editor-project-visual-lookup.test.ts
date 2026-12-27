@@ -275,3 +275,22 @@ test('video synchronization reuses the source index when only one preview was re
 	assert.equal(await service.synchronizeVideoSources({ restoreHistory: true }), true);
 	assert.equal(service.getVideoSourceVisualData(camera.id)?.mediaUrl, 'blob:8');
 });
+
+test('Source Monitor retains the source inventory index through edits to other fields', (context) => {
+	const records = Array.from({ length: 2_000 }, (_, i) => Object.freeze({ id: `video-${i}`, kind: 'video' }));
+	const inventory = instrument(records);
+	const source = records[1_999]!;
+	let project: ProjectVisualProject = { id: 'project', schemaVersion: 1, title: 'Initial', sources: inventory.values, clips: [], tracks: [] };
+	const service = fixture(() => project, true);
+	context.after(() => service.dispose());
+	for (let index = 0; index < 100; index += 1) {
+		project = { ...project, title: `Title ${index}` };
+		assert.equal(service.getVideoSourceVisualData(source.id)?.source, source);
+	}
+	assert.equal(inventory.visits, 2_000);
+	const replacement = Object.freeze({ ...source, storageKey: 'replacement' });
+	project = { ...project, sources: Object.freeze([replacement]) };
+	assert.equal(service.getVideoSourceVisualData(source.id)?.source, replacement);
+	project = { ...project, sources: Object.freeze([]) };
+	assert.equal(service.getVideoSourceVisualData(source.id), null);
+});

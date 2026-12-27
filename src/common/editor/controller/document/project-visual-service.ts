@@ -404,7 +404,10 @@ export function createProjectVisualService(
 
 	function projectLookup(project: ProjectVisualProject) {
 		if (!dependencies.immutableGenerations) return createProjectVisualLookup(project);
-		if (retainedLookup?.project !== project) retainedLookup = { project, lookup: createProjectVisualLookup(project) };
+		if (retainedLookup?.project !== project) {
+			const source = retainedLookup?.project.sources === project.sources ? retainedLookup.lookup.source : undefined;
+			retainedLookup = { project, lookup: createProjectVisualLookup(project, source) };
+		}
 		return retainedLookup.lookup;
 	}
 
