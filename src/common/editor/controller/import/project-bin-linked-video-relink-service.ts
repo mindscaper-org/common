@@ -283,14 +283,14 @@ export function createProjectBinLinkedVideoRelinkService(
 					throw new TypeError('Changed-content binding confirmation must be synchronous.');
 				}
 			}
-			assertCurrent(dependencies, activeTask, projectToken);
-			if (!sameLocator(rebound, candidate)) {
-				throw new Error('The linked-video relink published an unexpected locator snapshot.');
-			}
-			if (changedContent) {
+			const publishedCandidate = sameLocator(rebound, candidate);
+			if (changedContent && publishedCandidate && operationOwnsProject(projectToken, operationId)) {
 				try { await dependencies.deleteVideoDerivatives(source.id); }
 				catch (purgeError) { cleanupFailures.push(purgeError); }
-				assertCurrent(dependencies, activeTask, projectToken);
+			}
+			assertCurrent(dependencies, activeTask, projectToken);
+			if (!publishedCandidate) {
+				throw new Error('The linked-video relink published an unexpected locator snapshot.');
 			}
 
 			activationStarted = true;

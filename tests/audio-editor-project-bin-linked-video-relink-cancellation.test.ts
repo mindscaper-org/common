@@ -5,7 +5,7 @@ import test from 'node:test';
 
 import { raceAbortableRead } from '../src/common/foundation/abort-race.ts';
 import { remainsPending } from './helpers/async-test-control.ts';
-import { createHarness, deferred, FIRST_LOCATOR, OLD_BINDING, replacementBinding, SECOND_LOCATOR, videoFile } from './helpers/project-bin-video-relink-harness.ts';
+import { changedVideoFile, createHarness, deferred, FIRST_LOCATOR, OLD_BINDING, replacementBinding, SECOND_LOCATOR, videoFile } from './helpers/project-bin-video-relink-harness.ts';
 
 test('disposing video relink releases the candidate while its binding lookup is held', async () => {
 	const entered = deferred<void>();
@@ -80,4 +80,55 @@ test('a later video relink cancels recovery as it takes ownership of the visual'
 	assert.equal(fixture.missingSourceIds.has('video-source'), false);
 	assert.deepEqual(fixture.revokedIds, ['video-source', 'video-source']);
 	assert.deepEqual(fixture.releases, [FIRST_LOCATOR]);
+});
+
+test('cancellation after a changed binding commits still purges the previous derivatives', async () => {
+	const invalidations: string[] = [];
+	const fixture = createHarness({
+		missing: false,
+		relink: (_projectId, _source, _locatorId, options) => {
+			options.assertCanPublish();
+			fixture.supersedeRelink();
+			return replacementBinding(FIRST_LOCATOR);
+		},
+		deleteDerivatives: (sourceId) => { invalidations.push(sourceId); },
+	});
+	let bindingConfirmed = false;
+	await assert.rejects(fixture.service.relinkLinkedVideo('bin-solo-video', changedVideoFile(), FIRST_LOCATOR, {
+		allowChangedContent: true,
+		changedContentProxyInvalidation: {
+			commit() {},
+			confirmBindingPublished() { bindingConfirmed = true; },
+		},
+	}), { name: 'AbortError' });
+	assert.equal(bindingConfirmed, true);
+	assert.deepEqual(invalidations, ['video-solo-source']);
+	assert.equal(fixture.order.includes('activate'), false);
+	assert.equal(fixture.missingSourceIds.has('video-solo-source'), true);
+	assert.deepEqual(fixture.releases, []);
+});
+
+test('a late changed binding acknowledgement leaves the successor derivatives owned', async () => {
+	const published = deferred<void>();
+	const acknowledged = deferred<void>();
+	const fixture = createHarness({
+		missing: false,
+		relink: async (_projectId, _source, locatorId, options) => {
+			options.assertCanPublish();
+			if (locatorId === FIRST_LOCATOR.locatorId) {
+				published.resolve(); await acknowledged.promise;
+				return replacementBinding(FIRST_LOCATOR);
+			}
+			return replacementBinding(SECOND_LOCATOR);
+		},
+	});
+	const first = assert.rejects(fixture.service.relinkLinkedVideo('bin-solo-video', changedVideoFile(), FIRST_LOCATOR,
+		{ allowChangedContent: true }), { name: 'AbortError' });
+	await published.promise;
+	try {
+		assert.equal(await fixture.service.relinkLinkedVideo('bin-solo-video', videoFile(), SECOND_LOCATOR), 'video-solo-source');
+	} finally { acknowledged.resolve(); await first; }
+	assert.equal(fixture.order.includes('derivatives'), false);
+	assert.equal(fixture.publishCount, 1);
+	assert.deepEqual(fixture.releases, []);
 });
