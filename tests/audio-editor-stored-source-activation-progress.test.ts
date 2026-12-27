@@ -7,7 +7,7 @@ import { generateStoredWaveformPeaksFallback, WAVEFORM_PEAKS_VERSION, type Store
 import type { SourceLifecycleCopy, SourceLifecycleSource } from '../src/common/editor/controller/source/source-lifecycle-service.ts';
 import { createSourceRuntimeComposition, type SourceRuntimeCompositionDependencies } from '../src/common/editor/controller/source/source-runtime-composition.ts';
 import { createProjectVisualService } from '../src/common/editor/controller/document/project-visual-service.ts';
-import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { deferred, remainsPending, settle } from './helpers/async-test-control.ts';
 
 test('the production source composition preserves progress and cancellation through its waveform adapter', async () => {
 	let pulls = 0;
@@ -232,6 +232,83 @@ test('late cancellation removes a waveform cache saved while cancellation was pe
 	}), { name: 'AbortError' });
 	assert.deepEqual(removed, ['source']);
 	assert.equal(fixture.sourcePeaks.size, 0);
+});
+
+for (const variant of ['different peaks', 'reused peaks', 'pending acknowledgement'] as const) {
+	test(`an obsolete activation cannot delete a newer write with ${variant}`, async () => {
+		const fixture = activationFixture();
+		const abort = new AbortController();
+		const entered = deferred<void>();
+		const release = deferred<void>();
+		const enteredNewer = deferred<void>();
+		const releaseNewer = deferred<void>();
+		const original = { levels: [1] };
+		const replacement = variant === 'reused peaks' ? original : { levels: [2] };
+		const stored = new Map<string, unknown>();
+		let writes = 0;
+		Object.assign(fixture.runtime.store, {
+			saveAnalysis: (key: string, value: unknown) => {
+				stored.set(key, value);
+				if (++writes !== 1) {
+					enteredNewer.resolve();
+					return variant === 'pending acknowledgement' ? releaseNewer.promise : undefined;
+				}
+				entered.resolve();
+				return release.promise;
+			},
+			deleteAnalysis: (key: string) => { stored.delete(key); },
+		});
+		const obsolete = activateStoredSourceWithProgress(fixture.runtime, fixture.source, null, {
+			peaks: original, signal: abort.signal,
+		});
+		const rejection = assert.rejects(obsolete, { name: 'AbortError' });
+		await entered.promise;
+		abort.abort();
+		const newer = activateStoredSourceWithProgress(fixture.runtime, fixture.source, null, { peaks: replacement });
+		try {
+			if (variant === 'pending acknowledgement') {
+				await enteredNewer.promise;
+				release.resolve();
+				await settle();
+				assert.strictEqual(stored.get('source'), replacement);
+			} else await newer;
+		} finally {
+			release.resolve();
+			releaseNewer.resolve();
+			await Promise.all([newer, rejection]);
+		}
+		assert.strictEqual(fixture.sourcePeaks.get('source'), replacement);
+		assert.strictEqual(stored.get('source'), replacement);
+	});
+}
+
+test('a failed replacement write leaves rollback of the obsolete activation responsible for its own cache row', async () => {
+	const fixture = activationFixture();
+	const abort = new AbortController();
+	const entered = deferred<void>();
+	const release = deferred<void>();
+	const original = { levels: [1] };
+	const replacement = { levels: [2] };
+	const stored = new Map<string, unknown>();
+	Object.assign(fixture.runtime.store, {
+		saveAnalysis: (key: string, value: unknown) => {
+			if (value !== original) throw new Error('Analysis store full');
+			stored.set(key, value);
+			entered.resolve();
+			return release.promise;
+		},
+		deleteAnalysis: (key: string) => { stored.delete(key); },
+	});
+	const obsolete = activateStoredSourceWithProgress(fixture.runtime, fixture.source, null, {
+		peaks: original, signal: abort.signal,
+	});
+	const rejection = assert.rejects(obsolete, { name: 'AbortError' });
+	await entered.promise;
+	abort.abort();
+	try { await activateStoredSourceWithProgress(fixture.runtime, fixture.source, null, { peaks: replacement }); }
+	finally { release.resolve(); await rejection; }
+	assert.strictEqual(fixture.sourcePeaks.get('source'), replacement);
+	assert.equal(stored.has('source'), false);
 });
 
 test('late cancellation preserves a failed waveform cache cleanup', async () => {

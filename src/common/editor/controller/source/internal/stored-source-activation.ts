@@ -3,7 +3,7 @@
 import type { ActivateStoredSourceOptions, SourceLifecycleServiceRuntime, SourceLifecycleSource } from './source-lifecycle-types.d.ts';
 import { raceAbortableRead } from '../../../../foundation/abort-race.ts';
 import { isUnsupportedNativeAudioBuffer } from '../../../source-pcm-contract.ts';
-import { saveOptionalWaveformPeaks } from './optional-waveform-cache.ts';
+import { beginStoredWaveformCacheWrite } from './stored-waveform-cache-write.ts';
 
 type ActivationRuntime<Buffer, Provider, Peaks, Metadata> = Pick<
 	SourceLifecycleServiceRuntime<Buffer, never, Provider, Peaks, Metadata>,
@@ -53,11 +53,12 @@ export async function activateStoredSourceWithProgress<Buffer, Provider, Peaks, 
 			...(signal ? { signal } : {}), onProgress: (value) => { signal?.throwIfAborted(); onProgress?.(0.98 * value); },
 		}), signal, 'immediate');
 	signal?.throwIfAborted();
-	const peakKey = runtime.peakCacheKey(source.id);
-	let saved = false;
+	const write = options.persistPeaks === false ? null : beginStoredWaveformCacheWrite(
+		runtime.store, runtime.peakCacheKey(source.id), peaks,
+	);
 	let previous: { present: boolean; value: Peaks | undefined } | undefined;
 	try {
-		if (options.persistPeaks !== false) saved = await saveOptionalWaveformPeaks(() => runtime.store.saveAnalysis(peakKey, peaks));
+		if (write) await write.saved;
 		signal?.throwIfAborted();
 		previous = { present: runtime.sourcePeaks.has(source.id), value: runtime.sourcePeaks.get(source.id) };
 		runtime.sourcePeaks.set(source.id, peaks);
@@ -68,12 +69,14 @@ export async function activateStoredSourceWithProgress<Buffer, Provider, Peaks, 
 			if (previous.present) runtime.sourcePeaks.set(source.id, previous.value as Peaks);
 			else runtime.sourcePeaks.delete(source.id);
 		}
-		if (saved) {
-			try { await runtime.store.deleteAnalysis!(peakKey); }
+		if (write) {
+			try { await write.rollback(); }
 			catch (cleanupError) {
 				throw new AggregateError([error, cleanupError], 'Source activation and waveform cleanup both failed.', { cause: cleanupError });
 			}
 		}
 		throw error;
+	} finally {
+		write?.release();
 	}
 }
