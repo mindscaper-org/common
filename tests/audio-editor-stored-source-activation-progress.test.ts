@@ -7,6 +7,7 @@ import { generateStoredWaveformPeaksFallback, WAVEFORM_PEAKS_VERSION, type Store
 import type { SourceLifecycleCopy, SourceLifecycleSource } from '../src/common/editor/controller/source/source-lifecycle-service.ts';
 import { createSourceRuntimeComposition, type SourceRuntimeCompositionDependencies } from '../src/common/editor/controller/source/source-runtime-composition.ts';
 import { createProjectVisualService } from '../src/common/editor/controller/document/project-visual-service.ts';
+import { deferred, remainsPending } from './helpers/async-test-control.ts';
 
 test('the production source composition preserves progress and cancellation through its waveform adapter', async () => {
 	let pulls = 0;
@@ -55,6 +56,40 @@ test('source activation carries cancellation through stored waveform scanning an
 	assert.equal(fixture.sourcePeaks.size, 0);
 	assert.equal(fixture.saved(), 0);
 });
+
+for (const heldPhase of ['audio context', 'PCM decode'] as const) {
+	test(`source activation can cancel while waiting for ${heldPhase}`, async () => {
+		const fixture = activationFixture();
+		const entered = deferred<void>();
+		const release = deferred<object>();
+		const abort = new AbortController();
+		const reason = new Error('Replace the active source');
+		const calls: string[] = [];
+		Object.assign(fixture.runtime, {
+			registerStoredChunkProvider: () => null,
+			engine: { getAudioContext: () => {
+				calls.push('context');
+				if (heldPhase === 'PCM decode') return {};
+				entered.resolve();
+				return release.promise;
+			} },
+			readStoredAudioBuffer: () => {
+				calls.push('decode');
+				entered.resolve();
+				return release.promise;
+			},
+			cacheSourceBuffer: () => { calls.push('cache'); },
+		});
+		const pending = activateStoredSourceWithProgress(fixture.runtime, fixture.source, null, { signal: abort.signal });
+		const rejection = assert.rejects(pending, (error: unknown) => error === reason);
+		await entered.promise;
+		abort.abort(reason);
+		try { assert.equal(await remainsPending(pending), false); }
+		finally { release.resolve({}); await rejection; }
+		assert.deepEqual(calls, heldPhase === 'PCM decode' ? ['context', 'decode'] : ['context']);
+		assert.equal(fixture.saved(), 0);
+	});
+}
 
 test('waveform activation reports final completion only after the analysis cache is stored', async () => {
 	const fixture = activationFixture();

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { ActivateStoredSourceOptions, SourceLifecycleServiceRuntime, SourceLifecycleSource } from './source-lifecycle-types.d.ts';
+import { raceAbortableRead } from '../../../../foundation/abort-race.ts';
 import { isUnsupportedNativeAudioBuffer } from '../../../source-pcm-contract.ts';
 import { saveOptionalWaveformPeaks } from './optional-waveform-cache.ts';
 
@@ -30,10 +31,16 @@ export async function activateStoredSourceWithProgress<Buffer, Provider, Peaks, 
 		|| runtime.sourcePcmBytes(source) > runtime.SHORT_SOURCE_AUDIO_BUFFER_MAX_BYTES)) {
 		runtime.sourceBuffers.delete(source.id);
 	} else {
-		const context = peakBuffer ? null : await runtime.engine.getAudioContext!({ resume: false });
+		const context = peakBuffer ? null : await raceAbortableRead(
+			() => runtime.engine.getAudioContext!({ resume: false }), signal, 'immediate',
+		);
 		signal?.throwIfAborted();
-		try { peakBuffer ||= await runtime.readStoredAudioBuffer(runtime.store, source, context); }
-		catch (error) {
+		try {
+			peakBuffer ||= await raceAbortableRead(
+				() => runtime.readStoredAudioBuffer(runtime.store, source, context), signal, 'immediate',
+			);
+	} catch (error) {
+			signal?.throwIfAborted();
 			if (!provider || !isUnsupportedNativeAudioBuffer(error)) throw error;
 			runtime.sourceBuffers.delete(source.id);
 		}
