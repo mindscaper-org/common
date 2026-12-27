@@ -31,13 +31,12 @@ export function validateTempoInverseRationalClosure(tempoMap: HoldTempoMap, samp
 	const end = eventIndex === undefined ? tempoMap.events.length : eventIndex + 1;
 	for (let index = eventIndex ?? 0; index < end; index++) {
 		const event = tempoMap.events[index]!;
-		validateEventInverseClosure(event.beat, bigRational(event.bpm), index, samplesPerMinute);
+		validateEventInverseClosure(bigRational(event.beat), bigRational(event.bpm), index, samplesPerMinute);
 	}
 	return true;
 }
 
-function validateEventInverseClosure(beatValue: Rational, bpm: ExactRational, index: number, samplesPerMinute: bigint): void {
-	const beat = bigRational(beatValue);
+function validateEventInverseClosure(beat: ExactRational, bpm: ExactRational, index: number, samplesPerMinute: bigint): void {
 	const beatsPerSample = reduceBigRational(bpm.numerator, bpm.denominator * samplesPerMinute);
 	const commonDenominator = beat.denominator
 		/ greatestCommonDivisor(beat.denominator, beatsPerSample.denominator)
@@ -68,7 +67,7 @@ export function reconcileSampleLockedTempoEventSuffix<Event extends SampleLocked
 ): void {
 	const samplesPerMinute = 60n * BigInt(sampleRate);
 	visitSampleLockedTempoBeats(events, sampleRate, (event, beat, index, bpm) => {
-		validateEventInverseClosure(beat, bpm, index, samplesPerMinute);
+		validateEventInverseClosure(bigRational(beat), bpm, index, samplesPerMinute);
 		events[index] = { ...event, beat };
 	}, firstChanged);
 }
@@ -85,12 +84,32 @@ export function deriveSampleLockedTempoEventBeats(
 
 /** Require persisted derived beats to agree exactly with sample-locked authority. */
 export function validateSampleLockedTempoBeatAuthority(tempoMap: HoldTempoMap, sampleRate: number): true {
-	visitSampleLockedTempoBeats(tempoMap.events, sampleRate, (event, beat, index) => {
-		if (compareRationals(event.beat, beat) !== 0) {
-			throw new RangeError(`tempoMap.events[${String(index)}].beat must equal its exact sample authority.`);
-		}
-	});
+	visitSampleLockedTempoBeats(tempoMap.events, sampleRate, assertSampleLockedBeat);
 	return true;
+}
+
+/** Check the persisted extent or sample authority together with exact inverse closure. */
+export function validateTempoMapGeometry(tempoMap: HoldTempoMap, sampleRate: number): void {
+	validateInverseTempoMap(tempoMap, sampleRate);
+	const samplesPerMinute = 60n * BigInt(sampleRate);
+	if (tempoMap.mode === 'sampleLocked') {
+		visitSampleLockedTempoBeats(tempoMap.events, sampleRate, (event, beat, index, bpm) => {
+			assertSampleLockedBeat(event, beat, index);
+			validateEventInverseClosure(bigRational(beat), bpm, index, samplesPerMinute);
+		});
+	} else {
+		let index = 0;
+		const end = visitTempoEventPositions(tempoMap, samplesPerMinute, (_, beat, bpm) => {
+			validateEventInverseClosure(beat, bpm, index++, samplesPerMinute);
+		});
+		roundRational(end.numerator, end.denominator, 'point');
+	}
+}
+
+function assertSampleLockedBeat(event: HoldTempoMap['events'][number], beat: Rational, index: number): void {
+	if (compareRationals(event.beat, beat) !== 0) {
+		throw new RangeError(`tempoMap.events[${String(index)}].beat must equal its exact sample authority.`);
+	}
 }
 
 function visitSampleLockedTempoBeats<Event extends SampleLockedTempoEvent>(
@@ -209,7 +228,17 @@ function visitTempoEventFrames(
 	sampleRate: number,
 	visit: (frame: number, beat: ExactRational, bpm: ExactRational) => void,
 ): void {
-	const samplesPerMinute = 60n * BigInt(sampleRate);
+	visitTempoEventPositions(map, 60n * BigInt(sampleRate), (position, beat, bpm) => {
+		const frame = typeof position === 'number' ? position : roundRational(position.numerator, position.denominator, 'point');
+		visit(frame, beat, bpm);
+	});
+}
+
+function visitTempoEventPositions(
+	map: HoldTempoMap,
+	samplesPerMinute: bigint,
+	visit: (position: number | ExactRational, beat: ExactRational, bpm: ExactRational) => void,
+): ExactRational {
 	let position = reduceBigRational(0n, 1n);
 	let previousBeat = position;
 	let previousBpm: typeof position | undefined;
@@ -225,10 +254,11 @@ function visitTempoEventFrames(
 				span.denominator * previousBpm.numerator,
 			));
 		}
-		visit(roundRational(position.numerator, position.denominator, 'point'), beat, bpm);
+		visit(position, beat, bpm);
 		previousBeat = beat;
 		previousBpm = bpm;
 	});
+	return position;
 }
 
 export function orderedBeatRange(start: Rational, end: Rational): true {

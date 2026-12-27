@@ -21,6 +21,7 @@ export const FOUNDATION_TIME_CONVERSION_HELPERS: readonly string[] = Object.free
 	'videoFrameRangeToSampleRange',
 	'beatToSampleFrame',
 	'tempoEventSampleFrames',
+	'validateTempoMapGeometry',
 	'countInSampleFrames',
 	'sampleFrameToBeat',
 	'sampleFrameRangeToBeats',
@@ -342,7 +343,10 @@ const FOUNDATION_TIME_CONVERSION_EDITOR_SITES: readonly FoundationTimeConversion
 		id: 'foundation-coordinate-validation',
 		file: 'src/common/editor/project-foundation-validation.ts',
 		behavior: 'Foundation validation resolves tempo events and musical extents as absolute point samples to prove ordering and safe ranges.',
-		conversions: [{ helper: 'beatToSampleFrame', policies: ['point'] }],
+		conversions: [
+			{ helper: 'beatToSampleFrame', policies: ['point'] },
+			{ helper: 'validateTempoMapGeometry', policies: ['point'] },
+		],
 	},
 	{
 		id: 'foundation-media-factory',

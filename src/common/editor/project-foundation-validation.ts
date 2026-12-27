@@ -13,13 +13,9 @@ import {
 	normalizeRational,
 	type BreakpointMap,
 	type HoldTempoMap,
-	type Rational,
 	validateBreakpointMap,
 } from './timeline-time.ts';
-import {
-	validateSampleLockedTempoBeatAuthority,
-	validateTempoInverseRationalClosure,
-} from './timeline-tempo-inverse.ts';
+import { validateTempoMapGeometry } from './timeline-tempo-inverse.ts';
 import { assertHoldTempoMapWireKeys } from './musical-map-contract.ts';
 import { validateTakeGraphTrackMaterial } from './project-foundation-take-graph.ts';
 import { normalizeVideoTimingAssetReference } from './video-timing-asset-reference.ts';
@@ -223,7 +219,6 @@ function validateTempoMap(value: unknown, sampleRate: number): void {
 	let previousBeat: { num: number; den: number } | null = null;
 	let previousSample = -1;
 	for (const [index, event] of events.entries()) {
-		projectString(event.id, `tempoMap.events[${String(index)}].id`);
 		const beat = canonicalCoordinateRational(event.beat, `tempoMap.events[${String(index)}].beat`);
 		const bpm = canonicalRational(event.bpm, `tempoMap.events[${String(index)}].bpm`, true);
 		if (bpm.num / bpm.den > 1_000) throw new RangeError('Tempo values cannot exceed 1000 BPM.');
@@ -239,12 +234,7 @@ function validateTempoMap(value: unknown, sampleRate: number): void {
 		}
 		previousBeat = beat;
 	}
-	if (map.mode === 'sampleLocked') validateSampleLockedTempoBeatAuthority(map as unknown as HoldTempoMap, sampleRate);
-	if (map.mode === 'musical') {
-		const tempoMap = map as unknown as HoldTempoMap;
-		beatToSampleFrame(events.at(-1)!.beat as Rational, tempoMap, sampleRate);
-	}
-	validateTempoInverseRationalClosure(map as unknown as HoldTempoMap, sampleRate);
+	validateTempoMapGeometry(map as unknown as HoldTempoMap, sampleRate);
 }
 
 function validateSignatureMap(value: unknown): void {
@@ -253,7 +243,6 @@ function validateSignatureMap(value: unknown): void {
 	projectUniqueIds(events, 'signatureMap.events');
 	let previousBar = -1;
 	for (const [index, event] of events.entries()) {
-		projectString(event.id, `signatureMap.events[${String(index)}].id`);
 		const bar = projectSafeInteger(event.bar, 0, `signatureMap.events[${String(index)}].bar`);
 		const numerator = projectSafeInteger(event.numerator, 1, `signatureMap.events[${String(index)}].numerator`);
 		const denominator = projectSafeInteger(event.denominator, 1, `signatureMap.events[${String(index)}].denominator`);
