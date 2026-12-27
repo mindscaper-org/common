@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import {
-	beatToSampleFrame,
+	validatedHoldTempoEvents,
 	roundRational,
 	type HoldTempoMap,
 	type RationalInput,
@@ -29,7 +29,6 @@ export function createIndexedBeatFrameProjector(
 	sampleRate: number,
 	options: Readonly<{ requireExact?: boolean }> = {},
 ): (beat: RationalInput) => SampleFrame {
-	beatToSampleFrame(0, tempoMap, sampleRate, 'point');
 	const events = indexTempoEvents(tempoMap, sampleRate);
 	return (beat) => {
 		const position = samplePositionAtBeat(events, fraction(beat), sampleRate);
@@ -45,7 +44,6 @@ export function createIndexedTempoClock(tempoMap: HoldTempoMap, sampleRate: numb
 	beatAtTime(seconds: number): number;
 	timeAtBeat(beat: number): number;
 }> {
-	beatToSampleFrame(0, tempoMap, sampleRate, 'point');
 	const events = indexTempoEvents(tempoMap, sampleRate);
 	return Object.freeze({
 		beatAtTime(seconds: number) {
@@ -89,26 +87,23 @@ function samplePositionAtBeat(events: readonly IndexedTempoEvent[], target: BigF
 }
 
 function indexTempoEvents(tempoMap: HoldTempoMap, sampleRate: number): readonly IndexedTempoEvent[] {
+	if (!Number.isSafeInteger(sampleRate)) throw new RangeError('sampleRate must be a safe integer.');
+	if (sampleRate <= 0) throw new RangeError('sampleRate must be positive.');
 	const result: IndexedTempoEvent[] = [];
 	let musicalPosition = integerFraction(0);
-	for (const [index, event] of tempoMap.events.entries()) {
-		const beat = fraction(event.beat);
-		const bpm = fraction(event.bpm);
-		if (tempoMap.mode === 'musical' && index > 0) {
-			const previous = indexedTempoEvent(result, index - 1);
+	validatedHoldTempoEvents(tempoMap, (beat, bpm, samplePosition) => {
+		if (samplePosition === undefined && result.length > 0) {
+			const previous = indexedTempoEvent(result, result.length - 1);
 			musicalPosition = add(
 				musicalPosition,
 				tempoSegmentSamples(beat, previous.beat, previous.bpm, sampleRate),
 			);
 		}
 		result.push(Object.freeze({
-			beat,
-			bpm,
-			samplePosition: tempoMap.mode === 'sampleLocked'
-				? integerFraction(Number(event.samplePosition))
-				: musicalPosition,
+			beat, bpm,
+			samplePosition: samplePosition === undefined ? musicalPosition : integerFraction(samplePosition),
 		}));
-	}
+	});
 	return Object.freeze(result);
 }
 

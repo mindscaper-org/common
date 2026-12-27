@@ -213,7 +213,7 @@ export function beatToSampleFrame(
 ): SampleFrame {
 	const rate = positiveSafeInteger(sampleRate, 'sampleRate');
 	const target = bigFraction(beat);
-	const events = normalizeTempoEvents(tempoMap);
+	const events = validatedHoldTempoEvents(tempoMap);
 	if (tempoMap.mode === 'sampleLocked') return sampleLockedBeatToFrame(target, events, rate, policy);
 	let position: BigFraction = { numerator: 0n, denominator: 1n };
 	const firstEvent = requiredArrayEntry(events, 0, 'tempo map');
@@ -314,24 +314,30 @@ export function createBreakpointMapEvaluator(map: BreakpointMap): (outer: Ration
 		throw new RangeError('The breakpoint position could not be evaluated.');
 	};
 }
-function normalizeTempoEvents(tempoMap: HoldTempoMap): readonly HoldTempoEvent[] {
+/** Read each tempo event once and optionally share its exact values with an index builder. */
+export function validatedHoldTempoEvents(
+	tempoMap: HoldTempoMap,
+	visit?: (beat: BigFraction, bpm: BigFraction, samplePosition: number | undefined) => void,
+): readonly HoldTempoEvent[] {
 	if (!tempoMap || typeof tempoMap !== 'object' || !['musical', 'sampleLocked'].includes(tempoMap.mode)) {
 		throw new TypeError('A hold tempo map is required.');
 	}
-	if (!Array.isArray(tempoMap.events) || !tempoMap.events.length || tempoMap.events.length > MAX_BREAKPOINTS) {
+	const { events, mode } = tempoMap;
+	if (!Array.isArray(events) || !events.length || events.length > MAX_BREAKPOINTS) {
 		throw new RangeError('A tempo map requires a bounded non-empty event list.');
 	}
 	let previous: BigFraction | null = null;
 	let previousSample = -1;
-	for (const [index, event] of tempoMap.events.entries()) {
+	for (const [index, event] of events.entries()) {
 		const beat = bigFraction(event.beat);
 		const bpm = bigFraction(event.bpm);
 		if (bpm.numerator <= 0n) throw new RangeError(`tempoMap.events[${String(index)}].bpm must be positive.`);
+		if (index === 0 && beat.numerator !== 0n) throw new RangeError('The first tempo event must begin at beat zero.');
 		if (previous && compareFractions(previous, beat) >= 0) {
 			throw new RangeError('Tempo event beats must be strictly increasing.');
 		}
-		if (tempoMap.mode === 'sampleLocked') {
-			const sample = event.samplePosition;
+		const sample = mode === 'sampleLocked' ? event.samplePosition : undefined;
+		if (mode === 'sampleLocked') {
 			if (typeof sample !== 'number' || !Number.isSafeInteger(sample)) {
 				throw new RangeError('Sample-locked tempo events require safe integer sample positions.');
 			}
@@ -341,11 +347,9 @@ function normalizeTempoEvents(tempoMap: HoldTempoMap): readonly HoldTempoEvent[]
 			previousSample = sample;
 		}
 		previous = beat;
+		visit?.(beat, bpm, sample);
 	}
-	if (compareFractions(bigFraction(requiredArrayEntry(tempoMap.events, 0, 'tempo map').beat), { numerator: 0n, denominator: 1n }) !== 0) {
-		throw new RangeError('The first tempo event must begin at beat zero.');
-	}
-	return tempoMap.events;
+	return events;
 }
 function sampleLockedBeatToFrame(
 	target: BigFraction,

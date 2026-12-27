@@ -67,3 +67,22 @@ for (const count of [100, 200]) test(`${count} admitted rational tempo events re
 	assert.ok(Number.isFinite(seconds), 'accumulated exact fractions must not overflow their floating conversion');
 	assert.equal(Math.round(seconds * 8_000), createIndexedBeatFrameProjector(tempoMap, 8_000)(count));
 });
+
+for (const mode of ['musical', 'sampleLocked'] as const) test(`${mode} tempo indexes validate and read each event once`, () => {
+	let reads = 0;
+	const events = new Proxy(Array.from({ length: 128 }, (_, index) => ({
+		beat: { num: index, den: 1 }, bpm: { num: 120, den: 1 },
+		...(mode === 'sampleLocked' ? { samplePosition: index * 24_000 } : {}),
+	})), { get(target, key, receiver) {
+		if (typeof key === 'string' && /^\d+$/u.test(key)) reads += 1;
+		return Reflect.get(target, key, receiver);
+	} });
+	const tempoMap = { mode, events };
+	assert.equal(createIndexedBeatFrameProjector(tempoMap, 48_000)(128), 3_072_000);
+	assert.equal(reads, 128);
+	reads = 0;
+	const clock = createIndexedTempoClock(tempoMap, 48_000);
+	assert.equal(clock.timeAtBeat(128), 64);
+	assert.equal(clock.beatAtTime(64), 128);
+	assert.equal(reads, 128);
+});
