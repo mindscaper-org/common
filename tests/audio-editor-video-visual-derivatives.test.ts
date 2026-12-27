@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createVideoVisualDerivativePublisher } from '../src/common/editor/controller/document/internal/video-visual-derivatives.ts';
+import { createVideoVisualDerivativePublisher, loadStoredVideoVisualDerivatives } from '../src/common/editor/controller/document/internal/video-visual-derivatives.ts';
 import { videoVisualMediaIdentity } from '../src/common/editor/controller/document/internal/video-visual-media-sync.ts';
 import type { ProjectVisualSource, VideoVisualRecord } from '../src/common/editor/controller/document/project-visual-types.ts';
 
@@ -61,4 +61,28 @@ test('retired and replaced sources refuse late pixels without allocating URLs', 
 		assert.equal(publish(source, { type: 'thumbnail', blob: new Blob(['late']) }), false);
 		assert.equal(allocations(), 0);
 	}
+});
+
+test('playback loads only cached derivative types it can render', async () => {
+	const source: ProjectVisualSource = { id: 'camera', kind: 'video' };
+	const ownedUrls: string[] = [];
+	const reads: string[] = [];
+	const poster = new Blob(['poster']);
+	const visual = await loadStoredVideoVisualDerivatives({
+		source, projectId: 'project', linkedBinding: null, ownedUrls,
+		isCurrent: () => true,
+		store: {
+			loadMediaAsset: async () => null,
+			listVideoDerivatives: async () => [{ type: 'contact-sheet-tile' }, { type: 'poster' }],
+			async loadVideoDerivative(_sourceId, derivative) {
+				reads.push(derivative.type);
+				if (derivative.type !== 'poster') throw new Error('The unrelated cached body has expired.');
+				return poster;
+			},
+		},
+		url: { createObjectURL: () => 'blob:poster', revokeObjectURL() {} },
+	});
+	assert.deepEqual(reads, ['poster']);
+	assert.deepEqual(visual, { posterUrl: 'blob:poster', thumbnails: [] });
+	assert.deepEqual(ownedUrls, ['blob:poster']);
 });

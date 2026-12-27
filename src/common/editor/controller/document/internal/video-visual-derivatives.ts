@@ -57,11 +57,12 @@ export function retainVideoVisualDerivatives(record: Readonly<VideoVisualRecord>
 	});
 }
 
-export function readVideoDerivative(value: unknown): VideoDerivative {
+function readPreviewDerivative(value: unknown): VideoDerivative | null {
 	if (typeof value !== 'object' || value === null || Array.isArray(value)
 		|| !('type' in value) || typeof value.type !== 'string') {
 		throw new TypeError('Stored video derivative metadata is invalid.');
 	}
+	if (value.type !== 'poster' && value.type !== 'thumbnail') return null;
 	const optionalNumber = (key: 'timestamp' | 'width' | 'height'): number | undefined => {
 		if (!(key in value)) return undefined;
 		const field: unknown = Reflect.get(value, key);
@@ -74,7 +75,6 @@ export function readVideoDerivative(value: unknown): VideoDerivative {
 	return { ...value, type: value.type, timestamp: optionalNumber('timestamp'),
 		width: optionalNumber('width'), height: optionalNumber('height') };
 }
-
 
 export async function loadStoredVideoVisualDerivatives(options: Readonly<{
 	store: ProjectVisualStore;
@@ -96,7 +96,8 @@ export async function loadStoredVideoVisualDerivatives(options: Readonly<{
 	let posterUrl: string | null = null;
 	const thumbnails: VideoThumbnail[] = [];
 	for (const storedDerivative of derivatives) {
-		const derivative = readVideoDerivative(storedDerivative);
+		const derivative = readPreviewDerivative(storedDerivative);
+		if (!derivative) continue;
 		const blob = linked
 			? await linked.load.call(store, linked.projectId, source, linkedBinding, derivative)
 			: await store.loadVideoDerivative(sourceId, derivative);
@@ -104,15 +105,14 @@ export async function loadStoredVideoVisualDerivatives(options: Readonly<{
 		if (!blob) continue;
 		const objectUrl = url.createObjectURL(requireVisualBlob(blob));
 		if (!objectUrl) continue;
+		ownedUrls.push(objectUrl);
 		if (derivative.type === 'poster') {
-			ownedUrls.push(objectUrl);
 			posterUrl = objectUrl;
-		} else if (derivative.type === 'thumbnail') {
-			ownedUrls.push(objectUrl);
+		} else {
 			const timestampSeconds = Number(derivative.timestamp) || 0;
 			thumbnails.push(Object.freeze({ sourceTimeSeconds: timestampSeconds, timestampSeconds,
 				url: objectUrl, width: derivative.width, height: derivative.height }));
-		} else url.revokeObjectURL(objectUrl);
+		}
 	}
 	return { posterUrl, thumbnails };
 }
