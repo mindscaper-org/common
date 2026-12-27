@@ -28,8 +28,7 @@ for (const [width, companionWidth] of [[1, 1], [2, 2], [6, 6], [1, 6]] as const)
 		const lifetime = new EditorControllerLifetime();
 		const service = createTakeCompService({ lifetime, getProject: () => history.present, editingBlocked: () => false,
 			commit: command => { history = executeSoundscaperProjectCommand(history, command); } });
-		const flatten = createTakeCompFlattenService({ lifetime, service, getProject: () => history.present,
-			editingBlocked: () => false, createId: prefix => `${prefix}-${++id}`,
+		const flatten = createTakeCompFlattenService({ lifetime, service, createId: prefix => `${prefix}-${++id}`,
 			captureProject: () => ({ projectId: before.id, generation: 0 }), assertProject: () => undefined,
 			sourceBuffers: new Map(), sourceChunkProviders: new Map(),
 			async renderSnapshot(model, options) {
