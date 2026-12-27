@@ -49,6 +49,35 @@ test('Source Monitor fragment views retain all authored timings and original enc
 	}
 });
 
+test('Programme disposal still releases later picture URLs when an earlier revocation fails', async () => {
+	const source = { kind: 'video', id: 'camera' };
+	const project: ProjectVisualProject = { id: 'picture-project', schemaVersion: 1, sources: [source], clips: [], tracks: [] };
+	const attempted: string[] = [];
+	const revokeError = new Error('The playback URL could not be revoked.');
+	let urls = 0;
+	const service = createProjectVisualService({
+		getProject: () => project, captureProject: () => project.id, assertProject: (id) => { assert.equal(id, project.id); },
+		missingSourceIds: new Set(), sourceBuffers: new Map(), sourcePeaks: new Map(), waveformPcmWindows: new Map(),
+		projectDurationFrames: () => 48_000,
+		store: {
+			loadMediaAsset: async () => new Blob(['video']),
+			listVideoDerivatives: async () => [{ type: 'poster' }, { type: 'thumbnail', timestamp: 0 }],
+			loadVideoDerivative: async () => new Blob(['preview']),
+		},
+		url: {
+			createObjectURL: () => `blob:${++urls}`,
+			revokeObjectURL(url) {
+				attempted.push(url);
+				if (url === 'blob:1') throw revokeError;
+			},
+		},
+	});
+
+	await service.activateVideoSource(source);
+	await assert.rejects(service.dispose(), (error) => error === revokeError);
+	assert.deepEqual(attempted, ['blob:1', 'blob:2', 'blob:3']);
+});
+
 test('owned Programme can normalize a complete video-only fragment picture clock', async () => {
 	const [fragment, fragmentWithAudio] = [videoOnlyFragmentedAvcFixture(), sourceMonitorFragmentedMedia()[1]!]
 		.map(({ buffer, mimeType }) => new Blob([Uint8Array.from(buffer)], { type: mimeType }));

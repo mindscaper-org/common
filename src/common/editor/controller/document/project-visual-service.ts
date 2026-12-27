@@ -482,16 +482,12 @@ export function createProjectVisualService(
 		lease: LinkedVideoPlaybackLease | null,
 	): Promise<void> {
 		const errors: unknown[] = [];
-		try { revokeUrls(urls); } catch (error) { errors.push(error); }
+		for (const url of new Set(urls)) {
+			try { picturePlayback.revoke(url); } catch (error) { errors.push(error); }
+		}
 		try { await lease?.release(); } catch (error) { errors.push(error); }
 		if (errors.length === 1) throw errors[0];
 		if (errors.length > 1) throw new AggregateError(errors, 'Video visual resource cleanup failed.');
-	}
-
-	function revokeUrls(urls: readonly (string | null | undefined)[]): void {
-		for (const url of new Set(urls.filter((value): value is string => Boolean(value)))) {
-			picturePlayback.revoke(url);
-		}
 	}
 }
 
