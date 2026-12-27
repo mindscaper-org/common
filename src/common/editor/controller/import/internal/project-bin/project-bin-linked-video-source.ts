@@ -91,3 +91,16 @@ export function compoundVideoItem(
 	if (!video && required) throw new Error('The Project Bin item must contain exactly one video source to relink.');
 	return video ? { source: video, hasAudioMember } : null;
 }
+
+export function requireMatchingVideoItem(
+	project: ProjectBinLinkedVideoRelinkProject,
+	projectId: string,
+	clipId: string,
+	source: VideoSource,
+): CompoundVideoItem {
+	const item = project.id === projectId ? compoundVideoItem(project, clipId, false) : null;
+	if (!item || !sameVideoSource(item.source, source)) {
+		throw new DOMException('The linked-video relink item changed.', 'AbortError');
+	}
+	return item;
+}

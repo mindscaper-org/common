@@ -38,6 +38,7 @@ export interface HarnessOptions {
 	readonly activate?: ProjectBinLinkedVideoRelinkDependencies['activateVideoSource'];
 	readonly admitCandidate?: ProjectBinLinkedVideoRelinkDependencies['admitChangedContentCandidate'];
 	readonly deleteDerivatives?: ProjectBinLinkedVideoRelinkDependencies['deleteVideoDerivatives'];
+	readonly digest?: ProjectBinLinkedVideoRelinkDependencies['digestContent'];
 	readonly getBinding?: ProjectBinLinkedVideoRelinkDependencies['getLinkedVideoOriginalBinding'];
 	readonly relink?: ProjectBinLinkedVideoRelinkDependencies['relinkLinkedVideoOriginal'];
 	readonly release?: ProjectBinLinkedVideoRelinkDependencies['releaseLinkedVideoOriginalLocator'];
@@ -81,8 +82,8 @@ export function createHarness(options: HarnessOptions = {}) {
 			order.push('binding');
 			return options.getBinding ? options.getBinding(projectId, sourceId) : OLD_BINDING;
 		},
-		async digestContent(blob) {
-			return `digest:${await (blob as Blob).text()}`;
+		async digestContent(blob, digestOptions) {
+			return options.digest ? options.digest(blob, digestOptions) : `digest:${await blob.text()}`;
 		},
 		async admitChangedContentCandidate(candidateFile, source, admitOptions) {
 			order.push('probe');

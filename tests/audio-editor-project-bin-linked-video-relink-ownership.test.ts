@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { changedVideoFile, createHarness, deferred, FIRST_LOCATOR, replacementBinding, videoFile } from './helpers/project-bin-video-relink-harness.ts';
+import { changedVideoFile, createHarness, deferred, FIRST_LOCATOR, OLD_BINDING, replacementBinding, videoFile } from './helpers/project-bin-video-relink-harness.ts';
 
 for (const heldPhase of ['binding acknowledgement', 'derivatives', 'activation'] as const) {
 	for (const change of ['remove', 'replace', 'unrelated'] as const) {
@@ -145,6 +145,38 @@ test('video item lookup deduplicates clips and respects the last record for a so
 	}] } });
 	assert.equal(await fixture.service.canRelinkLinkedVideo('bin-solo-video'), false);
 });
+
+for (const heldPhase of ['binding lookup', 'digest'] as const) {
+	for (const change of ['reassigned item', 'unrelated edit'] as const) {
+		test(`video classification rechecks a ${change} after ${heldPhase}`, async () => {
+			const entered = deferred<void>();
+			const release = deferred<void>();
+			const hold = () => { entered.resolve(); return release.promise; };
+			let digestReads = 0;
+			const fixture = createHarness({
+				getBinding: async () => {
+					if (heldPhase === 'binding lookup') await hold();
+					return OLD_BINDING;
+				},
+				digest: async () => {
+					digestReads++;
+					if (heldPhase === 'digest') await hold();
+					return OLD_BINDING.sha256;
+				},
+			});
+			const pending = fixture.service.classifyLinkedVideoRelink('bin-solo-video', videoFile()).catch((error: unknown) => error);
+			await entered.promise;
+			const clips = fixture.project.projectBin.clips.map(clip => change === 'reassigned item' && clip.id === 'bin-solo-video'
+				? { ...clip, sourceId: 'video-source' } : clip);
+			fixture.setProject({ ...fixture.project, projectBin: { clips } });
+			release.resolve();
+			const result = await pending;
+			if (change === 'unrelated edit') assert.equal(result, 'exact-content');
+			else assert.ok(result instanceof Error && result.name === 'AbortError');
+			assert.equal(digestReads, change === 'reassigned item' && heldPhase === 'binding lookup' ? 0 : 1);
+		});
+	}
+}
 
 for (const heldPhase of ['revocation', 'recovery activation'] as const) {
 	for (const change of ['remove', 'replace', 'unrelated'] as const) {
