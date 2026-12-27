@@ -478,6 +478,7 @@ export const EDITOR_DOMAIN_CHUNK_TEST = new RegExp([
 	String.raw`${editorPath}wmv[\\/](?:wmv-profile|bundled-video-delivery|legacy-video-(?:delivery|format|output))\.ts$`,
 	String.raw`${editorPath}ear[\\/]layouts\.ts$`,
 	String.raw`${editorPath}macro-script[\\/]protocol\.ts$`,
+	String.raw`${editorPath}internal[\\/]take-comp-validation\.ts$`,
 	String.raw`${editorPath}internal[\\/](?:image-develop-handoff-provenance|timeline-image-model-editable|video-cube-lut-project-references)-kernel-v1\.ts$`,
 	String.raw`src[\\/]common[\\/](?:(?:imaging|foundation|scape)[\\/][^\\/]+|media[\\/]bytes)\.(?:[cm]?[jt]s)$`,
 ].join('|'));
