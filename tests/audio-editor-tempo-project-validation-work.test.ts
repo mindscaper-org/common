@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
 import { validateProjectFoundation } from '../src/common/editor/project-foundation-validation.ts';
+import { createLabel, createLabelTrack } from '../src/common/editor/project-media-factory.ts';
 
 const NOW = '2026-08-14T11:00:00.000Z';
 const BPM = { num: 120, den: 1 };
@@ -86,4 +87,21 @@ test('tempo and signature stable IDs are admitted once per persisted map', conte
 	assert.throws(() => validateProjectFoundation({
 		...project, signatureMap: { events: [signatures[0]!, { ...signatures[1]!, id: signatures[0]!.id }] },
 	}, MEDIA), /duplicate ID/u);
+});
+
+test('musical labels reuse the tempo lookup throughout foundation validation', () => {
+	const { project, events } = fixture('musical');
+	const labels = Array.from({ length: 64 }, (_, index) => createLabel({
+		id: `label-${index}`, anchor: 'musical', startBeat: { num: index, den: 1 }, endBeat: { num: index + 1, den: 1 },
+	}));
+	const withLabels = createCurrentAudioEditorProject({ ...project, tracks: [createLabelTrack({ id: 'labels', labels })],
+		sequences: [{ id: 'main-sequence', rate: { num: 30, den: 1 }, trackIds: ['labels'] }],
+	});
+	const reads = watchBeats(events);
+	assert.equal(validateProjectFoundation({ ...withLabels, tempoMap: project.tempoMap },
+		{ ...MEDIA, tracks: withLabels.tracks }), true);
+	assert.ok(reads() <= 4 * events.length, `read ${reads()} tempo beats`);
+	const collapsedLabel = { ...labels[0]!, endBeat: { num: 1, den: 1_000_000 } };
+	assert.throws(() => validateProjectFoundation({ ...withLabels, tempoMap: project.tempoMap },
+		{ ...MEDIA, tracks: [{ ...withLabels.tracks[0], labels: [collapsedLabel] }] }), /ordered positive runtime range/u);
 });

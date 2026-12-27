@@ -8,6 +8,7 @@ import {
 	preparePunchCommand,
 	prepareRangeReplacementCommand,
 } from '../src/common/editor/commands/range-runtime.js';
+import { validateProjectFoundation } from '../src/common/editor/project-foundation-validation.ts';
 import { projectForCommand } from '../src/common/editor/project-command-projection.ts';
 import {
 	createAudioClip,
@@ -236,3 +237,59 @@ function linkedProject(secondPair = false) {
 		],
 	});
 }
+
+test('foundation validation resolves each linked timeline and Bin member once', context => {
+	const project = linkedProject();
+	const binClips = project.clips.filter(clip => clip.avLinkId).map(clip => ({ ...clip, id: `bin-${String(clip.id)}`, binItemId: 'bin-pair', avLinkId: null }));
+	const media = { sources: project.sources, tracks: project.tracks, clips: project.clips, binClips };
+	const freeze = Object.freeze;
+	const projections: Record<string, number> = {};
+	context.mock.method(Object, 'freeze', (value: unknown) => {
+		if (value && typeof value === 'object' && 'id' in value && typeof value.id === 'string'
+			&& 'coordinateDomain' in value && value.coordinateDomain === 'resolved-samples') {
+			projections[value.id] = (projections[value.id] ?? 0) + 1;
+		}
+		return freeze(value);
+	});
+
+	assert.equal(validateProjectFoundation(project, media), true);
+	assert.deepEqual(projections, { video: 1, audio: 1, extra: 1, 'bin-video': 1, 'bin-audio': 1 });
+	assert.throws(() => validateProjectFoundation(project, { ...media, clips: media.clips.map(clip => (
+		clip.id === 'audio' ? { ...clip, timelineStartFrame: 1 } : clip
+	)) }), /derived-equal presentation ranges/u);
+	assert.throws(() => validateProjectFoundation(project, { ...media, binClips: binClips.map(clip => (
+		clip.kind === 'audio' ? { ...clip, durationFrames: Number(clip.durationFrames) - 1 } : clip
+	)) }), /aligned resolved durations/u);
+});
+
+test('foundation validation shares a sequence lookup across repeated video ranges', () => {
+	const project = linkedProject();
+	const video = project.clips[0]!;
+	const binClips = Array.from({ length: 64 }, (_, index) => ({ ...video,
+		id: `bin-${index}`, binItemId: `item-${index}`, avLinkId: null,
+	}));
+	let reads = 0;
+	const sequence = { ...project.sequences[0]!, get id() { reads++; return 'main'; } };
+	assert.equal(validateProjectFoundation({ ...project, sequences: [sequence] },
+		{ sources: project.sources, tracks: project.tracks, clips: project.clips, binClips }), true);
+	assert.ok(reads <= 8, `read the shared sequence ID ${reads} times`);
+});
+
+test('unlinked projects skip the A/V track membership index', context => {
+	const project = linkedProject();
+	const clips = project.clips.map(clip => ({ ...clip, avLinkId: null }));
+	const tracks = new Set(project.tracks);
+	const set = Map.prototype.set;
+	let writes = 0;
+	context.mock.method(Map.prototype, 'set', function (this: Map<unknown, unknown>, key: unknown, value: unknown) {
+		if (tracks.has(value as (typeof project.tracks)[number])) writes++;
+		return set.call(this, key, value);
+	});
+
+	assert.equal(validateProjectFoundation(project, { sources: project.sources, tracks: project.tracks, clips, binClips: [] }), true);
+	assert.equal(writes, 0);
+	assert.throws(() => validateProjectFoundation(project, {
+		sources: project.sources, clips: project.clips, binClips: [],
+		tracks: project.tracks.map(track => track.id === 'audio-track' ? { ...track, laneGroupId: null } : track),
+	}), /share a media lane group/u);
+});

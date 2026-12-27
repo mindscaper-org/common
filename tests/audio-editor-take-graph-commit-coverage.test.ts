@@ -10,6 +10,7 @@ import {
 	createAudioTrack,
 } from '../src/common/editor/project-media-factory.ts';
 import { createAudioEditorProjectV17 } from '../src/common/editor/project-v17.ts';
+import { validateProjectFoundation } from '../src/common/editor/project-foundation-validation.ts';
 
 /**
  * A take graph left behind by an edit fails the commit that left it.
@@ -71,6 +72,24 @@ test('a recorded take graph with no material of its own stands alone', () => {
 
 test('material that covers only part of a take group is refused', () => {
 	assert.throws(() => takeProject({ takeClipDurationFrames: 4 }), /take group|take material/iu);
+});
+
+test('take material coverage uses the resolved timeline index without copying the raw clips', context => {
+	const project = takeProject();
+	const media = { sources: project.sources, tracks: project.tracks, clips: project.clips, binClips: [] };
+	const rawClips = new Set<unknown>(project.clips);
+	const set = Map.prototype.set;
+	let rawClipWrites = 0;
+	context.mock.method(Map.prototype, 'set', function (this: Map<unknown, unknown>, key: unknown, value: unknown) {
+		if (rawClips.has(value)) rawClipWrites++;
+		return set.call(this, key, value);
+	});
+
+	assert.equal(validateProjectFoundation(project, media), true);
+	assert.equal(rawClipWrites, 0);
+	assert.throws(() => validateProjectFoundation(project, { ...media, clips: media.clips.map(clip => (
+		clip.id === 'take-clip' ? { ...clip, timelineStartFrame: 200 } : clip
+	)) }), /take group|take material/iu);
 });
 
 interface TakeProjectOverrides {

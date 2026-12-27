@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { resolveRuntimeClipProjection } from './runtime-clip-projection.ts';
+import {
+	createRuntimeProjectionContext, resolveRuntimeClipProjection, type ResolvedRuntimeClip,
+} from './runtime-clip-projection.ts';
 import {
 	SEQUENCE_DROP_FRAME_RATES,
 	sequenceTimecodeFrameRate,
@@ -8,7 +10,6 @@ import {
 } from './sequence-timecode.ts';
 import { AUDIO_EDITOR_COORDINATE_MAXIMUM_DENOMINATOR } from './timeline-coordinate-limits.ts';
 import {
-	beatToSampleFrame,
 	compareRationals,
 	normalizeRational,
 	type BreakpointMap,
@@ -49,6 +50,8 @@ export const AUDIO_EDITOR_FOUNDATION_MAXIMUM_EVENTS = 4_096;
 
 const SHA256 = /^[a-f0-9]{64}$/u;
 const DROP_FRAME_RATES = new Set(SEQUENCE_DROP_FRAME_RATES);
+type FoundationClip = ResolvedRuntimeClip<ProjectDataRecord>;
+type FoundationTiming = ReturnType<typeof createRuntimeProjectionContext>;
 
 export interface ProjectFoundationCollections {
 	readonly sources: readonly ProjectDataRecord[];
@@ -75,7 +78,6 @@ export function validateProjectFoundation(
 	validateSignatureMap(project.signatureMap);
 	validateLegacyMusicalProjection(project);
 	const sourceById = new Map(media.sources.map((source) => [String(source.id), source]));
-	const sequenceById = new Map(sequences.map((sequence) => [String(sequence.id), sequence]));
 	const sequenceIdByTrackId = new Map<string, string>();
 	for (const sequence of sequences) for (const trackId of sequence.trackIds as readonly string[]) {
 		sequenceIdByTrackId.set(trackId, String(sequence.id));
@@ -87,26 +89,20 @@ export function validateProjectFoundation(
 		for (const clipId of track.clipIds) sequenceIdByClipId.set(String(clipId), sequenceId);
 	}
 	for (const source of media.sources) validateFoundationSource(source);
-	for (const clip of media.clips) {
-		validateFoundationClip(
-			project, clip, sourceById, sequenceById, sampleRate,
-			sequenceIdByClipId.get(String(clip.id)) ?? null,
-		);
-	}
-	for (const clip of media.binClips) {
-		validateFoundationClip(project, clip, sourceById, sequenceById, sampleRate, null);
-	}
-	validateFoundationBinItems(project, media.binClips);
-	for (const track of media.tracks) validateFoundationTrack(track, project, sampleRate);
-	const resolvedClipById = new Map(media.clips.map((clip) => {
-		const resolved = resolveRuntimeClipProjection(project, clip);
-		return [String(resolved.id), resolved];
-	}));
+	const timing = createRuntimeProjectionContext(project);
+	const resolvedClips = media.clips.map(clip => (
+		validateFoundationClip(project, clip, sourceById, sequenceIdByClipId.get(String(clip.id)), timing)
+	));
+	validateFoundationBinItems(media.binClips.map((clip) => (
+		validateFoundationClip(project, clip, sourceById, undefined, timing)
+	)));
+	for (const track of media.tracks) validateFoundationTrack(track, project.tempoMap as HoldTempoMap, sampleRate, timing);
+	const resolvedClipById = new Map(resolvedClips.map(clip => [String(clip.id), clip]));
 	for (const track of media.tracks) {
 		if (track.type === 'video') validateVideoTrackComposition(track, resolvedClipById);
 	}
-	validateDerivedAvLinks(project, media.clips, media.tracks);
-	validateTakeGraphTrackMaterial(project, media.tracks, media.clips, resolvedClipById);
+	validateDerivedAvLinks(resolvedClips, media.tracks);
+	validateTakeGraphTrackMaterial(project, media.tracks, resolvedClipById);
 	return true;
 }
 
@@ -126,8 +122,8 @@ function validateLegacyMusicalProjection(project: ProjectDataRecord): void {
 	}
 }
 
-function validateFoundationBinItems(project: ProjectDataRecord, clips: readonly ProjectDataRecord[]): void {
-	const byItem = new Map<string, ProjectDataRecord[]>();
+function validateFoundationBinItems(clips: readonly FoundationClip[]): void {
+	const byItem = new Map<string, FoundationClip[]>();
 	for (const clip of clips) {
 		const id = String(clip.binItemId);
 		const entries = byItem.get(id) ?? [];
@@ -146,9 +142,7 @@ function validateFoundationBinItems(project: ProjectDataRecord, clips: readonly 
 		if (audio.musicalExtent !== 'fixedSamples') {
 			throw new RangeError(`Project Bin item ${id} audio must use a fixed-sample extent to retain video duration.`);
 		}
-		const audioRange = resolveRuntimeClipProjection(project, audio);
-		const videoRange = resolveRuntimeClipProjection(project, video);
-		if (audioRange.durationFrames !== videoRange.durationFrames) {
+		if (audio.durationFrames !== video.durationFrames) {
 			throw new RangeError(`Project Bin item ${id} clips must have aligned resolved durations.`);
 		}
 	}
@@ -287,10 +281,9 @@ function validateFoundationClip(
 	project: ProjectDataRecord,
 	clip: ProjectDataRecord,
 	sourceById: ReadonlyMap<string, ProjectDataRecord>,
-	sequenceById: ReadonlyMap<string, ProjectDataRecord>,
-	sampleRate: number,
-	owningSequenceId: string | null,
-): void {
+	owningSequenceId: string | undefined,
+	timing: FoundationTiming,
+): FoundationClip {
 	const prefix = `clip ${String(clip.id)}`;
 	const source = sourceById.get(String(clip.sourceId));
 	if (!source) throw new ReferenceError(`${prefix} references a missing source.`);
@@ -310,34 +303,27 @@ function validateFoundationClip(
 			throw new RangeError(`${prefix}.retimeMap is supported only on video clips.`);
 		}
 		validateOptionalBreakpoint(clip.warpMap, 'audio-warp', `${prefix}.warpMap`);
-		validateResolvedClipRange(resolveRuntimeClipProjection(project, clip), prefix);
-		return;
-	}
-	forbidDerived(clip, ['timelineStartFrame', 'durationFrames', 'sourceStartFrame', 'sourceDurationFrames'], prefix);
-	const sequenceId = projectString(clip.sequenceId, `${prefix}.sequenceId`);
-	if (!sequenceById.has(sequenceId)) throw new ReferenceError(`${prefix} references missing sequence ${sequenceId}.`);
-	if (owningSequenceId && sequenceId !== owningSequenceId) {
-		throw new RangeError(`${prefix} must use its owning track sequence ${owningSequenceId}.`);
-	}
-	const sequenceStart = projectSafeInteger(clip.sequenceStartFrame, 0, `${prefix}.sequenceStartFrame`);
-	const sequenceCount = projectSafeInteger(clip.sequenceFrameCount, 1, `${prefix}.sequenceFrameCount`);
-	const sourceIn = projectSafeInteger(clip.sourceInFrame, 0, `${prefix}.sourceInFrame`);
-	const sourceCount = projectSafeInteger(clip.sourceFrameCount, 1, `${prefix}.sourceFrameCount`);
-	if (sourceIn + sourceCount > Number(source.sourceFrameCount)) throw new RangeError(`${prefix} exceeds source-frame bounds.`);
-	if (isVideoRetimeCurveProjectSchema(project)) {
-		normalizeVideoRetimeCurveV16(clip.retimeMap, {
-			sequenceFrameCount: sequenceCount,
-			sourceInFrame: sourceIn,
-			sourceFrameCount: sourceCount,
-		});
 	} else {
-		validateOptionalBreakpoint(clip.retimeMap, 'video-retime', `${prefix}.retimeMap`);
+		forbidDerived(clip, ['timelineStartFrame', 'durationFrames', 'sourceStartFrame', 'sourceDurationFrames'], prefix);
+		const sequenceId = projectString(clip.sequenceId, `${prefix}.sequenceId`);
+		if (!timing.lookupSequence(sequenceId)) throw new ReferenceError(`${prefix} references missing sequence ${sequenceId}.`);
+		if (owningSequenceId && sequenceId !== owningSequenceId) {
+			throw new RangeError(`${prefix} must use its owning track sequence ${owningSequenceId}.`);
+		}
+		projectSafeInteger(clip.sequenceStartFrame, 0, `${prefix}.sequenceStartFrame`);
+		const sequenceFrameCount = projectSafeInteger(clip.sequenceFrameCount, 1, `${prefix}.sequenceFrameCount`);
+		const sourceInFrame = projectSafeInteger(clip.sourceInFrame, 0, `${prefix}.sourceInFrame`);
+		const sourceFrameCount = projectSafeInteger(clip.sourceFrameCount, 1, `${prefix}.sourceFrameCount`);
+		if (sourceInFrame + sourceFrameCount > Number(source.sourceFrameCount)) throw new RangeError(`${prefix} exceeds source-frame bounds.`);
+		if (isVideoRetimeCurveProjectSchema(project)) {
+			normalizeVideoRetimeCurveV16(clip.retimeMap, { sequenceFrameCount, sourceInFrame, sourceFrameCount });
+		} else {
+			validateOptionalBreakpoint(clip.retimeMap, 'video-retime', `${prefix}.retimeMap`);
+		}
 	}
-	const resolved = resolveRuntimeClipProjection(project, clip);
+	const resolved = resolveRuntimeClipProjection(project, clip, timing);
 	validateResolvedClipRange(resolved, prefix);
-	if (sequenceStart + sequenceCount > Number.MAX_SAFE_INTEGER) {
-		throw new RangeError(`${prefix} does not resolve to a positive frame-grid range at ${String(sampleRate)} Hz.`);
-	}
+	return resolved;
 }
 
 function validateAudioAuthority(clip: ProjectDataRecord, prefix: string): void {
@@ -364,7 +350,9 @@ function validateAudioAuthority(clip: ProjectDataRecord, prefix: string): void {
 	if (duration.num <= 0) throw new RangeError(`${prefix}.musicalDurationBeats must be positive.`);
 }
 
-function validateFoundationTrack(track: ProjectDataRecord, project: ProjectDataRecord, sampleRate: number): void {
+function validateFoundationTrack(
+	track: ProjectDataRecord, tempoMap: HoldTempoMap, sampleRate: number, timing: FoundationTiming,
+): void {
 	if (track.type !== 'label') return;
 	for (const label of recordArray(track.labels, `track ${String(track.id)}.labels`)) {
 		const prefix = `label ${String(label.id)}`;
@@ -377,9 +365,8 @@ function validateFoundationTrack(track: ProjectDataRecord, project: ProjectDataR
 			const start = canonicalCoordinateRational(label.startBeat, `${prefix}.startBeat`);
 			const end = canonicalCoordinateRational(label.endBeat, `${prefix}.endBeat`);
 			if (compareRationals(start, end) > 0) throw new RangeError(`${prefix} has a negative musical range.`);
-			const tempoMap = project.tempoMap as HoldTempoMap;
-			const resolvedStart = beatToSampleFrame(start, tempoMap, sampleRate);
-			const resolvedEnd = beatToSampleFrame(end, tempoMap, sampleRate);
+			const resolvedStart = timing.resolveBeatFrame(start, tempoMap, sampleRate);
+			const resolvedEnd = timing.resolveBeatFrame(end, tempoMap, sampleRate);
 			if (resolvedStart < 0 || resolvedEnd < resolvedStart
 				|| (compareRationals(start, end) < 0 && resolvedStart === resolvedEnd)) {
 				throw new RangeError(`${prefix} must resolve to an ordered positive runtime range.`);
@@ -389,21 +376,21 @@ function validateFoundationTrack(track: ProjectDataRecord, project: ProjectDataR
 }
 
 function validateDerivedAvLinks(
-	project: ProjectDataRecord,
-	clips: readonly ProjectDataRecord[],
+	clips: readonly FoundationClip[],
 	tracks: readonly ProjectDataRecord[],
 ): void {
-	const trackByClip = new Map<string, ProjectDataRecord>();
-	for (const track of tracks) for (const clipId of Array.isArray(track.clipIds) ? track.clipIds : []) {
-		trackByClip.set(String(clipId), track);
-	}
-	const links = new Map<string, ProjectDataRecord[]>();
+	const links = new Map<string, FoundationClip[]>();
 	for (const clip of clips) {
 		const id = projectOptionalId(clip.avLinkId, `clip ${String(clip.id)}.avLinkId`);
 		if (!id) continue;
 		const entries = links.get(id) ?? [];
 		entries.push(clip);
 		links.set(id, entries);
+	}
+	if (!links.size) return;
+	const trackByClip = new Map<string, ProjectDataRecord>();
+	for (const track of tracks) for (const clipId of Array.isArray(track.clipIds) ? track.clipIds : []) {
+		trackByClip.set(String(clipId), track);
 	}
 	for (const [id, entries] of links) {
 		const audio = entries.find(({ kind }) => kind === 'audio');
@@ -412,9 +399,7 @@ function validateDerivedAvLinks(
 		if (audio.anchor !== 'sample') {
 			throw new RangeError(`A/V link ${id} audio clips must use a sample anchor to remain frame-locked.`);
 		}
-		const a = resolveRuntimeClipProjection(project, audio);
-		const v = resolveRuntimeClipProjection(project, video);
-		if (a.timelineStartFrame !== v.timelineStartFrame || a.timelineEndFrame !== v.timelineEndFrame) {
+		if (audio.timelineStartFrame !== video.timelineStartFrame || audio.timelineEndFrame !== video.timelineEndFrame) {
 			throw new RangeError(`A/V link ${id} clips must have derived-equal presentation ranges.`);
 		}
 		if (!trackByClip.get(String(audio.id))?.laneGroupId

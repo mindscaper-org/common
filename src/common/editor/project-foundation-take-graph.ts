@@ -3,6 +3,7 @@
 import type { ProjectDataRecord } from './project-validation-primitives.ts';
 
 interface ResolvedClipSpan {
+	readonly sourceId?: unknown;
 	readonly timelineStartFrame: number;
 	readonly timelineEndFrame: number;
 }
@@ -29,12 +30,10 @@ interface ResolvedClipSpan {
 export function validateTakeGraphTrackMaterial(
 	project: ProjectDataRecord,
 	tracks: readonly ProjectDataRecord[],
-	clips: readonly ProjectDataRecord[],
 	resolvedClipById: ReadonlyMap<string, ResolvedClipSpan>,
 ): void {
 	const groups = Array.isArray(project.takeGroups) ? project.takeGroups : null;
 	if (!groups?.length) return;
-	const clipById = new Map(clips.map((clip) => [String(clip.id), clip]));
 	const trackById = new Map(tracks.map((track) => [String(track.id), track]));
 	for (const value of groups as readonly unknown[]) {
 		// The V17 document validator owns the group's own shape; an unusable
@@ -49,7 +48,7 @@ export function validateTakeGraphTrackMaterial(
 		if (!track || !Array.isArray(track.clipIds)) continue;
 		const sourceIds = takeSourceIds(group.takes);
 		if (!sourceIds.size) continue;
-		const spans = takeMaterialSpans(track.clipIds, clipById, resolvedClipById, sourceIds);
+		const spans = takeMaterialSpans(track.clipIds, resolvedClipById, sourceIds);
 		if (!spans.length) continue;
 		if (!coversSpan(spans, Number(startSample), Number(endSample))) {
 			throw new RangeError(
@@ -70,17 +69,13 @@ function takeSourceIds(value: unknown): ReadonlySet<string> {
 
 function takeMaterialSpans(
 	clipIds: readonly unknown[],
-	clipById: ReadonlyMap<string, ProjectDataRecord>,
 	resolvedClipById: ReadonlyMap<string, ResolvedClipSpan>,
 	sourceIds: ReadonlySet<string>,
 ): readonly ResolvedClipSpan[] {
 	const spans: ResolvedClipSpan[] = [];
 	for (const clipId of clipIds) {
-		const id = String(clipId);
-		const clip = clipById.get(id);
-		if (!clip || typeof clip.sourceId !== 'string' || !sourceIds.has(clip.sourceId)) continue;
-		const resolved = resolvedClipById.get(id);
-		if (resolved) spans.push(resolved);
+		const clip = resolvedClipById.get(String(clipId));
+		if (typeof clip?.sourceId === 'string' && sourceIds.has(clip.sourceId)) spans.push(clip);
 	}
 	return spans;
 }
