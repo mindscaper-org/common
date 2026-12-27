@@ -378,7 +378,7 @@ function directBeatFrameResolver(
 	return beatToSampleFrame(beat, tempoMap, sampleRate, 'point');
 }
 
-function createRuntimeProjectionContext(project: RuntimeClipProject): RuntimeProjectionContext {
+export function createRuntimeProjectionContext(project: RuntimeClipProject): RuntimeProjectionContext {
 	let indexed: { tempoMap: HoldTempoMap; sampleRate: number; projectBeat: (beat: RationalInput) => number } | undefined;
 	let sequencesById: Map<unknown, Readonly<Record<string, unknown>>> | undefined;
 	let nextSequence = 0;

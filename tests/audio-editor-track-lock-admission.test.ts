@@ -214,6 +214,77 @@ test('signature events reuse locked-track snapshots while musical tempo edits st
 	] }, { now: NOW }), /Track locked-meter-labels is locked\./u);
 });
 
+test('tempo commands reuse sample-only locks and still capture a musical lock opened in the batch', context => {
+	const source = createAudioSource({ id: 'samples', storageKey: 'samples', frameCount: 48_000, channelCount: 1 });
+	const clips = Array.from({ length: 64 }, (_, index) => createAudioClip({
+		id: `locked-sample-${index}`, sourceId: source.id, anchor: 'sample',
+		timelineStartFrame: index * 480, durationFrames: 480, sourceStartFrame: 0, sourceDurationFrames: 480,
+	}));
+	const project = createCurrentAudioEditorProject({
+		now: NOW, sources: [source], clips,
+		tracks: [createAudioTrack({ id: 'locked-audio', locked: true, clipIds: clips.map(({ id }) => id) })],
+	});
+	const freeze = Object.freeze;
+	let snapshots = 0;
+	context.mock.method(Object, 'freeze', (value: unknown) => {
+		if (value && typeof value === 'object' && 'locations' in value && 'laneMembers' in value && 'avLinks' in value) snapshots++;
+		return freeze(value);
+	});
+	const commands = Array.from({ length: 32 }, (_, index) => ({
+		type: 'tempo-event/add' as const,
+		event: { id: `new-tempo-${index}`, beat: { num: index + 1, den: 1 }, bpm: { num: 90, den: 1 } },
+	}));
+	const changed = applyEditorCommand(project, { type: 'batch', commands }, { now: NOW });
+	assert.equal(snapshots, 3);
+	assert.equal(changed.tempoMap.events.length, 33);
+	assert.deepEqual(changed.clips, project.clips);
+
+	const musical = musicalProject(false);
+	assert.throws(() => applyEditorCommand(musical, { type: 'batch', commands: [
+		{ type: 'track/update', trackId: 'musical-track', changes: { locked: true } },
+		{ type: 'tempo/set', bpm: 60 },
+		{ type: 'tempo/set', bpm: 120 },
+	] }, { now: NOW }), /Track musical-track is locked/u);
+	assert.throws(() => applyEditorCommand(changed, { type: 'batch', commands: [
+		{ type: 'tempo/set', bpm: 60 },
+		{ type: 'clip/move', clipId: 'locked-sample-0', timelineStartFrame: 60_000 },
+	] }, { now: NOW }), /Track locked-audio is locked/u);
+});
+
+test('track-lock checks project only the clips and labels owned by locked tracks', context => {
+	const source = createAudioSource({ id: 'input', storageKey: 'input', frameCount: 48_000, channelCount: 1 });
+	const clips = ['locked', 'unrelated'].map((id, index) => createAudioClip({
+		id, sourceId: source.id, anchor: 'sample', timelineStartFrame: index * 480,
+		durationFrames: 480, sourceStartFrame: 0, sourceDurationFrames: 480,
+	}));
+	const project = createCurrentAudioEditorProject({
+		now: NOW, sources: [source], clips,
+		tracks: [
+			createAudioTrack({ id: 'owned', locked: true, clipIds: ['locked'] }),
+			createAudioTrack({ id: 'other', clipIds: ['unrelated'] }),
+			createLabelTrack({ id: 'other-labels', labels: [createLabel({
+				id: 'unrelated-label', title: 'Unrelated', anchor: 'musical',
+				startBeat: { num: 1, den: 1 }, endBeat: { num: 2, den: 1 },
+			})] }),
+		],
+		timelineAnnotations: [{ id: 'unrelated-marker', sequenceId: 'main-sequence', kind: 'marker',
+			anchor: 'sample', positionFrame: 0, name: 'Marker', color: 'auto', batchId: null, opaqueExtensions: {} }],
+	});
+	const raw = projectForCommandConsumers(project);
+	const freeze = Object.freeze;
+	const reads: Record<string, number> = {};
+	context.mock.method(Object, 'freeze', (value: unknown) => {
+		if (value && typeof value === 'object' && 'coordinateDomain' in value
+			&& value.coordinateDomain === 'resolved-samples'
+			&& 'id' in value && typeof value.id === 'string') reads[value.id] = (reads[value.id] ?? 0) + 1;
+		return freeze(value);
+	});
+	const admission = createTrackLockAdmission(project, raw);
+	admission.afterCommand(raw);
+	admission.assertPersistedResult(project);
+	assert.deepEqual(reads, { locked: 6 });
+});
+
 function audioProject(options: {
 	readonly locked: boolean;
 	readonly binaryOpaque?: boolean;

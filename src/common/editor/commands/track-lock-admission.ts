@@ -4,8 +4,11 @@ import { createTrackLockRelationshipReader, type TrackLockRelationshipReader } f
 import { createTrackLockSnapshotIndex, type TrackLockSnapshotIndex } from './track-lock-snapshot-index.ts';
 import type { AudioEditorCommand } from './protocol.ts';
 import type { CurrentAudioEditorMutationCommandV2 } from './clipboard-command-v2.ts';
+import { TEMPO_SIGNATURE_COMMAND_TYPES } from './tempo-signature.ts';
 import {
-	resolveRuntimeProjectProjection,
+	createRuntimeProjectionContext,
+	resolveRuntimeClipProjection,
+	resolveRuntimeTrackProjection,
 	type RuntimeClipProject,
 } from '../runtime-clip-projection.ts';
 import { isTrackLockProjectSchema } from '../project-schema-version.ts';
@@ -19,8 +22,7 @@ interface TrackSnapshotContext {
 	readonly tracks: readonly DataRecord[];
 	readonly clips: readonly DataRecord[];
 	readonly clipById: ReadonlyMap<string, DataRecord>;
-	readonly runtimeClipById: ReadonlyMap<string, DataRecord>;
-	readonly runtimeTrackById: ReadonlyMap<string, DataRecord>;
+	readonly timing: ReturnType<typeof createRuntimeProjectionContext>;
 	readonly sourceById: ReadonlyMap<string, DataRecord>;
 	readonly relationships: TrackLockRelationshipReader | null;
 	readonly snapshots: TrackLockSnapshotIndex | null;
@@ -95,20 +97,27 @@ export function createTrackLockAdmission(
 	if (!isTrackLockProjectSchema(persistedBase)) return NO_TRACK_LOCK_ADMISSION;
 	const commandProjection = record(commandProjectionValue, 'command project');
 	const baselines = new Map<string, TrackLockBaseline>();
+	const musicalLocks = new Set<string>();
 	const initiallyLocked = records(persistedBase.tracks, 'project.tracks')
 		.filter((track) => track.locked === true);
 	if (initiallyLocked.length > 0) {
-		const rawContext = createSnapshotContext(commandProjection, initiallyLocked.length);
-		const persistedContext = createSnapshotContext(persistedBase, initiallyLocked.length);
-		for (const track of initiallyLocked) {
-			const id = stableId(track.id, 'track ID');
-			baselines.set(id, Object.freeze({
-				id,
-				raw: protectedTrackSnapshot(rawContext, id, 'raw-full'),
-				final: protectedTrackSnapshot(persistedContext, id, 'persisted-full'),
-				finalKind: 'persisted',
-			}));
+		const raw = createSnapshotContext(commandProjection, initiallyLocked.length);
+		const persisted = createSnapshotContext(persistedBase, initiallyLocked.length);
+		for (const track of initiallyLocked) rememberLock(track, raw, persisted);
+	}
+
+	function rememberLock(track: DataRecord, raw: TrackSnapshotContext, persisted?: TrackSnapshotContext): void {
+		const id = stableId(track.id, 'track ID');
+		if (stringArray(track.clipIds, 'track.clipIds').some(clipId => raw.clipById.get(clipId)?.anchor === 'musical')
+			|| (track.type === 'label' && records(track.labels, 'track.labels').some(label => label.anchor === 'musical'))) {
+			musicalLocks.add(id);
 		}
+		baselines.set(id, Object.freeze({
+			id,
+			raw: protectedTrackSnapshot(raw, id, 'raw-full'),
+			final: protectedTrackSnapshot(persisted ?? raw, id, persisted ? 'persisted-full' : 'raw-semantic'),
+			finalKind: persisted ? 'persisted' : 'semantic',
+		}));
 	}
 
 	function beforeCommand(projectValue: unknown, command: CurrentAudioEditorMutationCommandV2): void {
@@ -151,28 +160,20 @@ export function createTrackLockAdmission(
 	}
 
 	function afterCommand(projectValue: unknown, command?: CurrentAudioEditorMutationCommandV2): void {
-		// Meter changes cannot reflow protected clips or labels. Tempo changes can.
-		if (command?.type.startsWith('signature-event/')) return;
+		const type = command?.type;
+		const mapsOnly = TEMPO_SIGNATURE_COMMAND_TYPES.some(candidate => candidate === type);
+		if (mapsOnly && (!musicalLocks.size || type?.startsWith('signature-event/'))) return;
 		const project = record(projectValue, 'command project');
-		const tracks = records(project.tracks, 'project.tracks');
-		const newlyLocked = tracks.filter((track) => (
+		const newlyLocked = mapsOnly ? [] : records(project.tracks, 'project.tracks').filter((track) => (
 			track.locked === true && !baselines.has(stableId(track.id, 'track ID'))
 		));
 		if (baselines.size === 0 && newlyLocked.length === 0) return;
 		const context = createSnapshotContext(project, baselines.size + newlyLocked.length * 2);
-		for (const baseline of baselines.values()) {
-			const actual = protectedTrackSnapshot(context, baseline.id, 'raw-full');
-			if (!sameSnapshot(actual, baseline.raw)) refuseLockedTrack(baseline.id);
+		for (const id of mapsOnly ? musicalLocks : baselines.keys()) {
+			const actual = protectedTrackSnapshot(context, id, 'raw-full');
+			if (!sameSnapshot(actual, baselines.get(id)!.raw)) refuseLockedTrack(id);
 		}
-		for (const track of newlyLocked) {
-			const id = stableId(track.id, 'track ID');
-			baselines.set(id, Object.freeze({
-				id,
-				raw: protectedTrackSnapshot(context, id, 'raw-full'),
-				final: protectedTrackSnapshot(context, id, 'raw-semantic'),
-				finalKind: 'semantic',
-			}));
-		}
+		for (const track of newlyLocked) rememberLock(track, context);
 	}
 
 	function assertPersistedResult(projectValue: unknown): void {
@@ -199,7 +200,8 @@ function protectedTrackSnapshot(
 	trackId: string,
 	mode: SnapshotMode,
 ): SnapshotValue {
-	const { project } = context;
+	const { project, timing } = context;
+	const runtime = project as RuntimeClipProject;
 	const track = context.snapshots ? context.snapshots.tracks.get(trackId) : context.tracks.find((candidate) => candidate.id === trackId);
 	if (!track) return Object.freeze({ missingTrack: trackId });
 	const semantic = mode.endsWith('semantic');
@@ -208,14 +210,14 @@ function protectedTrackSnapshot(
 	const clips = clipIds.map((clipId) => {
 		const clip = context.clipById.get(clipId);
 		if (!clip) return Object.freeze({ id: clipId, missing: true });
-		const runtimeClip = context.runtimeClipById.get(clipId);
 		return Object.freeze({
 			id: clipId,
 			data: semantic ? clipSemanticData(clip) : snapshotRecord(clip),
-			resolved: clipResolvedSnapshot(clip, runtimeClip, raw),
+			resolved: clipResolvedSnapshot(raw && clip.kind === 'video' ? clip : resolveRuntimeClipProjection(runtime, clip, timing)),
 		});
 	});
-	const labels = labelSnapshots(track, context.runtimeTrackById, trackId, semantic);
+	const labels = track.type === 'label'
+		? labelSnapshots(track, resolveRuntimeTrackProjection(runtime, track, timing.resolveBeatFrame), trackId, semantic) : Object.freeze([]);
 	const sourceIds = [...new Set(clipIds.flatMap((clipId) => {
 		const clip = context.clipById.get(clipId);
 		return typeof clip?.sourceId === 'string' ? [clip.sourceId] : [];
@@ -271,12 +273,7 @@ function clipSemanticData(clip: DataRecord): SnapshotValue {
 	return snapshotRecordWithout(clip, omitted);
 }
 
-function clipResolvedSnapshot(
-	clip: DataRecord,
-	runtimeClip: DataRecord | undefined,
-	raw: boolean,
-): SnapshotValue {
-	const resolved = raw && clip.kind === 'video' ? clip : runtimeClip ?? clip;
+function clipResolvedSnapshot(resolved: Readonly<DataRecord>): SnapshotValue {
 	return Object.freeze({
 		timelineStartFrame: snapshotValue(resolved.timelineStartFrame),
 		durationFrames: snapshotValue(resolved.durationFrames),
@@ -287,13 +284,11 @@ function clipResolvedSnapshot(
 
 function labelSnapshots(
 	track: DataRecord,
-	runtimeTrackById: ReadonlyMap<string, DataRecord>,
+	runtimeTrack: Readonly<DataRecord>,
 	trackId: string,
 	semantic: boolean,
 ): SnapshotValue {
-	if (track.type !== 'label') return Object.freeze([]);
-	const runtimeTrack = runtimeTrackById.get(trackId);
-	const runtimeLabels = indexById(records(runtimeTrack?.labels ?? [], 'runtime labels'), 'runtime label');
+	const runtimeLabels = indexById(records(runtimeTrack.labels, 'runtime labels'), 'runtime label');
 	return Object.freeze(records(track.labels, `track ${trackId}.labels`).map((label) => {
 		const id = stableId(label.id, 'label ID');
 		const resolved = runtimeLabels.get(id) ?? label;
@@ -445,12 +440,8 @@ function firstLockedClipOwner(
 	return null;
 }
 
-function runtimeSnapshot(project: DataRecord): DataRecord {
-	return resolveRuntimeProjectProjection(project as RuntimeClipProject) as unknown as DataRecord;
-}
-
 function createSnapshotContext(project: DataRecord, relationshipDemand: number): TrackSnapshotContext {
-	const runtime = runtimeSnapshot(project);
+	const timing = createRuntimeProjectionContext(project as RuntimeClipProject);
 	const tracks = records(project.tracks, 'project.tracks');
 	const clips = records(project.clips, 'project.clips');
 	const relationships = relationshipDemand >= 8 || clips.length >= 8 ? createTrackLockRelationshipReader(project, clips) : null;
@@ -459,8 +450,7 @@ function createSnapshotContext(project: DataRecord, relationshipDemand: number):
 		tracks,
 		clips,
 		clipById: indexById(clips, 'clip'),
-		runtimeClipById: indexById(records(runtime.clips, 'runtime clips'), 'runtime clip'),
-		runtimeTrackById: indexById(records(runtime.tracks, 'runtime tracks'), 'runtime track'),
+		timing,
 		sourceById: indexById(records(project.sources, 'project.sources'), 'source'),
 		relationships,
 		snapshots: relationships ? createTrackLockSnapshotIndex(project, tracks, snapshotValue, snapshotRecord) : null,
