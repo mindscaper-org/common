@@ -204,7 +204,9 @@ test('signature events reuse locked-track snapshots while musical tempo edits st
 	const edited = applyEditorCommand(project, { type: 'batch', commands }, { now: NOW });
 	assert.equal(snapshots, 3);
 	assert.deepEqual(edited.tracks, project.tracks);
-	assert.equal(edited.signatureMap.events.length, 17);
+	const signatures = edited.signatureMap.events;
+	assert.ok(Array.isArray(signatures));
+	assert.equal(signatures.length, 17);
 	assert.throws(() => applyEditorCommand(project, { type: 'batch', commands: [
 		commands[0]!,
 		{ type: 'tempo/set', bpm: 60 },
