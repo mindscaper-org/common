@@ -3,6 +3,7 @@
 import { EDITOR_PROJECT_TASK_SCOPE, type EditorLifetimeToken } from '../shared/lifecycle.ts'; import { publishedCopyFor } from '../shared/presentation-localization.ts'; import { setLocalizedStatus } from '../../../i18n/presentation-message.ts'; import { publishProjectReadOnlyStatus } from './project-read-only-status.ts'; import { createProjectActivationEditFence } from './project-activation-edit-fence.ts';
 import { inputId, isActiveProjectSwitchInput, prepareProjectSwitchHistory, projectSwitchPlayhead } from './internal/project/project-switch-input.ts'; import { verifyProjectSwitchStorageCurrent } from './internal/project/project-switch-storage-currentness.ts'; import { resetDesktopOriginal } from '../../desktop-overwrite-original.ts';
 import { createPlaybackProjectService } from '../source/playback-project-service.ts';
+import { withPlaybackActivationPreparation, type HoldPlaybackActivationPreparation } from './internal/project/project-switch-playback-preparation.ts';
 import { beginProjectSwitchInspectionFence, projectSwitchCleanupError } from './internal/project/project-switch-inspection-fence.ts';
 import type { ProjectLifecycleHistory, ProjectLifecycleLock, ProjectLifecycleProject } from './project-lifecycle-types.ts';
 import type {
@@ -94,7 +95,7 @@ export function createProjectSwitchService<
 				runtime.lifetime.assertActive(token);
 				await fence.wait();
 				runtime.lifetime.assertActive(token);
-				await performProjectSwitchUnderFence(nextProject, options, token);
+				await withPlaybackActivationPreparation((hold) => performProjectSwitchUnderFence(nextProject, options, token, hold));
 			},
 		);
 	}
@@ -110,14 +111,14 @@ export function createProjectSwitchService<
 		await activationEditFence.enqueue(beginScapeInspectionFence, async (fence) => {
 			await fence.wait();
 			runtime.lifetime.assertActive(token);
-			await performProjectSwitchUnderFence(nextProject, options, token);
+			await withPlaybackActivationPreparation((hold) => performProjectSwitchUnderFence(nextProject, options, token, hold));
 		});
 	}
 
 	async function performProjectSwitchUnderFence(
 		nextProject: Project | Input,
 		options: ProjectSwitchOptions<History>,
-		token: EditorLifetimeToken,
+		token: EditorLifetimeToken, hold: HoldPlaybackActivationPreparation,
 	): Promise<void> {
 		if (options.adoptSessionRevision !== true
 			&& isActiveProjectSwitchInput(nextProject, readyProjectId, runtime.getProject()?.id)) return;
@@ -135,9 +136,8 @@ export function createProjectSwitchService<
 		}));
 		fallbackAdmission.assertCurrent(activationProject);
 		if (playbackProjects.prepareProjectForActivation) {
-			await guard(playbackProjects.prepareProjectForActivation(activationProject, {
-				signal: runtime.lifetime.signal,
-			}));
+			hold(await playbackProjects.prepareProjectForActivation(activationProject, { signal: runtime.lifetime.signal }));
+			runtime.lifetime.assertActive(token);
 			fallbackAdmission.assertCurrent(activationProject);
 		}
 		const playbackAdmission = playbackProjects.projectForActivationAdmission

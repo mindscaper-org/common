@@ -18,6 +18,7 @@ import {
 	type ProjectSwitchState,
 } from '../src/common/editor/controller/document/project-switch-service.ts';
 import { createScapeInspectionQuiescence } from '../src/common/editor/controller/document/internal/scape/scape-inspection-quiescence.ts';
+import { createPlaybackProjectService } from '../src/common/editor/controller/source/playback-project-service.ts';
 import { SourceChunkProviderRegistry } from '../src/common/editor/controller/source/source-chunk-provider-registry.ts';
 import {
 	createSourceLifecycleService,
@@ -191,9 +192,31 @@ test('project activation loads a manifest-only video fallback before applying it
 	assert.ok(fixture.events.indexOf('source:video:fallback-video') < fixture.events.indexOf('engine:load'));
 });
 
+for (const outcome of ['loaded', 'stale', 'disposed'] as const) {
+	test(`playback preparation is released when project activation is ${outcome}`, async () => {
+		const fixture = createFixture({
+			withPlaybackPreparation: true,
+			failCurrentnessAt: outcome === 'stale' ? 2 : undefined,
+			disposeAfterPlaybackPreparation: outcome === 'disposed',
+		});
+		const activation = fixture.service.switchProject(fixture.incoming, { skipFlush: true });
+		if (outcome === 'loaded') await activation;
+		else if (outcome === 'stale') assert.strictEqual(await captureFailure(activation), fixture.currentnessFailure);
+		else await assert.rejects(activation, EditorDisposedError);
+
+		assert.deepEqual(
+			fixture.events.filter((event) => event.startsWith('playback:') || event === 'engine:load'),
+			outcome === 'loaded' ? ['playback:prepared', 'engine:load', 'playback:released']
+				: ['playback:prepared', 'playback:released'],
+		);
+	});
+}
+
 function createFixture(options: Readonly<{
 	collideDuringPreparation?: boolean;
 	disposeAfterProviderPreparation?: boolean;
+	disposeAfterPlaybackPreparation?: boolean;
+	withPlaybackPreparation?: boolean;
 	failCurrentnessAt?: number;
 	incoming?: TestProject;
 	priorProviderDisposalFailure?: Error;
@@ -362,8 +385,17 @@ function createFixture(options: Readonly<{
 		getProjectHistory: (projectId: string) => tabs.get(projectId)?.history ?? { present: incoming },
 		clipboardForProject: () => null, markProjectSaved() {},
 	};
+	const productCapabilities = options.productCapabilities ?? { audioEffects: false, videoEffects: true };
 	const runtime = {
-		state, productCapabilities: options.productCapabilities ?? { audioEffects: false, videoEffects: true },
+		state, productCapabilities,
+		...(options.withPlaybackPreparation ? { playbackProjectService: {
+			...createPlaybackProjectService(productCapabilities),
+			async prepareProjectForActivation() {
+				events.push('playback:prepared');
+				if (options.disposeAfterPlaybackPreparation) lifetime.beginDisposal();
+				return { release: () => { events.push('playback:released'); } };
+			},
+		} } : {}),
 		effectsState: { beginSwitch() {}, resetScope() {} },
 		lifetime, scapeInspectionQuiescence: createScapeInspectionQuiescence(),
 		projectGeneration: new EditorProjectGeneration(),

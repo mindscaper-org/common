@@ -50,12 +50,16 @@ export interface VideoRenderedFallbackDeliveryProjection<Project extends object>
 	readonly requiredVideoSourceIds: readonly string[];
 }
 
+export interface PreparedPlaybackActivation {
+	release(): void;
+}
+
 export interface PlaybackProjectService {
-	/** Prepare private media evidence before project/session publication can expose a synchronous projection. */
+	/** Hold verified media evidence until project activation settles. */
 	prepareProjectForActivation?<Project extends object>(
 		project: Project,
 		options?: Readonly<{ readonly signal?: AbortSignal }>,
-	): PromiseLike<void> | void;
+	): PromiseLike<PreparedPlaybackActivation | void> | PreparedPlaybackActivation | void;
 	/** Verify media introduced by an edit and report a changed playback admission. */
 	prepareProjectForPlayback?<Project extends object>(
 		project: Project,
