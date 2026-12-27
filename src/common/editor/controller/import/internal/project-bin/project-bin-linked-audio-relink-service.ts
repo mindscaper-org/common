@@ -113,7 +113,7 @@ export interface ProjectBinLinkedAudioRelinkDependencies {
 	releaseLinkedOriginalLocator(reference: LinkedAudioLocatorReference): MaybePromise<boolean>;
 	invalidateSourceRuntime(sourceId: string): MaybePromise<void>;
 	getSourceMetadata(storageKey: string): MaybePromise<unknown>;
-	activateStoredSource(source: AudioSource, metadata: unknown): MaybePromise<unknown>;
+	activateStoredSource(source: AudioSource, metadata: unknown, options?: Readonly<{ signal: AbortSignal }>): MaybePromise<unknown>;
 	publish(): void;
 }
 
@@ -317,7 +317,7 @@ export function createProjectBinLinkedAudioRelinkService(
 			);
 			assertCurrent(dependencies, activeTask, projectToken);
 			activationStarted = true;
-			const activation = await dependencies.activateStoredSource(source, metadata);
+			const activation = await dependencies.activateStoredSource(source, metadata, { signal: activeTask.signal });
 			if (activation == null) {
 				throw new Error('The relinked Project Bin audio source could not be activated.');
 			}

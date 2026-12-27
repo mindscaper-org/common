@@ -8,6 +8,8 @@ import {
 } from '../src/common/editor/controller/import/internal/project-bin/project-bin-linked-audio-relink-service.ts';
 import { PROJECT_BIN_LINKED_VIDEO_RELINK_TASK } from '../src/common/editor/controller/import/project-bin-linked-video-relink-service.ts';
 import { EDITOR_PROJECT_TASK_SCOPE } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { activateStoredSourceWithProgress } from '../src/common/editor/controller/source/internal/stored-source-activation.ts';
+import { remainsPending } from './helpers/async-test-control.ts';
 import {
 	audioFile,
 	createHarness,
@@ -54,6 +56,46 @@ test('project-scope cancellation promptly aborts a linked-audio relink', async (
 		await relinking;
 	}
 	assert.equal(aborted, true);
+});
+
+test('project cancellation reaches relink activation while its waveform reader is held', async () => {
+	const reading = deferred<void>();
+	const release = deferred<{ levels: number[] }>();
+	const reason = new Error('Cancel the relink during waveform analysis');
+	const sourcePeaks = new Map<string, { levels: number[] }>();
+	let activationSignal: AbortSignal | undefined;
+	const fixture = createHarness({
+		missing: false,
+		activate: (source, metadata, options) => {
+			activationSignal = options?.signal;
+			return activateStoredSourceWithProgress({
+				SHORT_SOURCE_AUDIO_BUFFER_MAX_BYTES: 16,
+				audioBufferChannels: () => [], cacheSourceBuffer: () => undefined, copy: {}, engine: {},
+				generateStoredWaveformPeaks: () => { reading.resolve(); return release.promise; },
+				generateWaveformPeaks: () => { throw new Error('Unexpected native decode'); },
+				peakCacheKey: id => id, readStoredAudioBuffer: () => { throw new Error('Unexpected PCM read'); },
+				registerStoredChunkProvider: () => ({}), sourcePcmBytes: () => 32, sourcePeaks,
+				sourceBuffers: Object.assign(new Map(), { setIfFits: () => false }),
+				store: { getSourceMetadata: () => null, loadAnalysis: () => null, saveAnalysis: () => undefined },
+			}, source, metadata, { ...options, requireChunkStream: true });
+		},
+	});
+	const pending = fixture.service.relinkLinkedAudio('bin-audio', audioFile(), FIRST_LOCATOR);
+	const error = pending.catch((failure: unknown) => failure);
+	await reading.promise;
+	fixture.lifetime.cancelScope(EDITOR_PROJECT_TASK_SCOPE, reason);
+	try {
+		assert.strictEqual(activationSignal, fixture.relinks[0]?.options.signal);
+		assert.equal(await remainsPending(pending), false);
+		assert.strictEqual(await error, reason);
+		assert.equal(fixture.missingSourceIds.has('audio-source'), true);
+		assert.equal(fixture.order.filter(stage => stage === 'retire').length, 2);
+	} finally {
+		release.resolve({ levels: [1] });
+		await error;
+	}
+	assert.equal(sourcePeaks.size, 0);
+	assert.deepEqual(fixture.releases, []);
 });
 
 test('linked-audio eligibility is binding-backed and project-generation fenced', async (context) => {
