@@ -302,8 +302,7 @@ export function createProjectVisualService(
 
 	function reportOriginalAvailable(sourceId: string, mediaIdentity: string): void {
 		if (!dependencies.missingSourceIds.has(sourceId) && !dependencies.offlineLinkedSourceIds?.has(sourceId)) return;
-		const project = dependencies.getProject();
-		const live = project && findSource(project, sourceId);
+		const live = readProjectSource(dependencies.getProject(), sourceId);
 		if (live?.kind === 'video' && videoVisualMediaIdentity(live) === mediaIdentity) {
 			dependencies.onVideoOriginalAvailable?.(sourceId);
 		}
@@ -321,8 +320,7 @@ export function createProjectVisualService(
 		activeVideoReads.delete(sourceId);
 		const demand = previewDemand.get(sourceId);
 		if (demand?.state === 'pending' || demand?.state === 'retry') demand.state = 'inactive';
-		const project = dependencies.getProject();
-		const source = options?.retainDerivatives && project ? findSource(project, sourceId) : null;
+		const source = options?.retainDerivatives ? readProjectSource(dependencies.getProject(), sourceId) : null;
 		const cleanup = dropVisual(sourceId, Boolean(source && current?.mediaIdentity === videoVisualMediaIdentity(source)));
 		if (operation) await joinCleanups([cleanup, ...retireCandidate(operation)]);
 		return cleanup;

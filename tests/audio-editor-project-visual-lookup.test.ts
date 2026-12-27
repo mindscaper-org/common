@@ -442,3 +442,31 @@ test('removing a newly identified video retires its preview in a mutable documen
 	assert.deepEqual(revoked, ['blob:2']);
 	assert.equal(service.getVideoSourceVisualData(first.id)?.mediaUrl, 'blob:1');
 });
+
+test('original recovery and carrier retirement use the live indexed source', async (context) => {
+	const camera = { id: 'camera', kind: 'video', storageKey: 'original' };
+	const inventory = instrument([
+		...Array.from({ length: 1_999 }, (_, index) => ({ id: `available-${index}`, kind: 'audio' })), camera,
+	]);
+	const project = { id: 'project', schemaVersion: 1, sources: inventory.values, clips: [], tracks: [] };
+	const missing = new Set([camera.id]);
+	let allocated = 0;
+	const service = createProjectVisualService({
+		getProject: () => project, immutableGenerations: true, captureProject: () => null, assertProject() {},
+		missingSourceIds: missing, onVideoOriginalAvailable: id => { missing.delete(id); },
+		sourceBuffers: new Map(), sourcePeaks: new Map(), waveformPcmWindows: new Map(), projectDurationFrames: () => 10,
+		store: { loadMediaAsset: async key => new Blob([key]), listVideoDerivatives: async () => [], loadVideoDerivative: async () => null },
+		url: { createObjectURL: () => `blob:${++allocated}`, revokeObjectURL() {} },
+	});
+	context.after(() => service.dispose());
+	assert.equal(service.getVideoSourceVisualData(camera.id)?.available, false);
+	const before = inventory.visits;
+	assert.equal((await service.activateVideoSource(camera))?.mediaUrl, 'blob:1');
+	assert.equal(service.getVideoSourceVisualData(camera.id)?.available, true);
+	assert.equal(service.publishVideoSourceDerivative(camera, { type: 'poster', blob: new Blob(['poster']) }), true);
+	assert.equal(await service.revokeVideoVisual(camera.id, 'blob:1', { retainDerivatives: true }), true);
+	const visual = service.getVideoSourceVisualData(camera.id);
+	assert.equal(visual?.mediaUrl, null);
+	assert.equal(visual?.posterUrl, 'blob:2');
+	assert.equal(inventory.visits - before, 0);
+});
