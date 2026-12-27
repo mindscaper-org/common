@@ -159,6 +159,94 @@ test('retime preservation opens and validates an ordinary project without indexi
 	assert.throws(() => admission.afterCommand(raw), /retime.*protected/iu);
 });
 
+function denseRetimeProject(size: number): DataRecord {
+	const base = persistedProject();
+	const clips = Array.from({ length: size }, (_, index) =>
+		videoClip(`dense-${index}`, 'video-source', RETIME, { sequenceId: `dense-sequence-${index}` }));
+	const tracks = clips.map(({ id }, index) => ({
+		id: `dense-track-${index}`, type: 'video', clipIds: [id],
+	}));
+	base.primarySequenceId = 'dense-sequence-0';
+	base.clips = clips;
+	base.tracks = tracks;
+	base.sequences = tracks.map(({ id }, index) => ({
+		id: `dense-sequence-${index}`, rate: { num: 24, den: 1 }, trackIds: [id],
+	}));
+	base.projectBin = { clips: [] };
+	return base;
+}
+
+test('retime projection reuses sequence timing across the protected inventory', () => {
+	const base = denseRetimeProject(64);
+	const raw = commandProjection(base);
+	const sequences = base.sequences as DataRecord[];
+	let sequenceVisits = 0;
+	for (const sequence of sequences) {
+		const id = sequence.id;
+		Object.defineProperty(sequence, 'id', { enumerable: true, get() { sequenceVisits++; return id; } });
+	}
+	const admission = createVideoRetimePreservationAdmission(base, raw);
+	admission.assertPersistedResult(base);
+	assert.ok(sequenceVisits <= 2 * sequences.length, `visited ${sequenceVisits} sequence IDs`);
+});
+
+test('retime protection indexes timeline ownership once per snapshot context', () => {
+	const base = denseRetimeProject(64);
+	const raw = commandProjection(base);
+	let membershipReads = 0;
+	for (const track of base.tracks as DataRecord[]) {
+		const clipIds = track.clipIds;
+		Object.defineProperty(track, 'clipIds', { enumerable: true, get() { membershipReads++; return clipIds; } });
+	}
+	const admission = createVideoRetimePreservationAdmission(base, raw);
+	admission.assertPersistedResult(base);
+	assert.equal(membershipReads, 128);
+	(raw.tracks as DataRecord[])[0]!.clipIds = ['dense-1'];
+	assert.throws(() => admission.afterCommand(raw), /retime.*protected/u);
+});
+
+test('retime protection indexes group membership in one pass for all protected clips', () => {
+	const base = denseRetimeProject(32);
+	const clips = base.clips as DataRecord[];
+	let peerReads = 0;
+	const peers = clips.map((clip, index) => {
+		const groupId = `group-${index}`;
+		clip.groupId = groupId;
+		return videoClip(`peer-${index}`, 'peer-source', null, { groupId, sequenceId: clip.sequenceId });
+	});
+	const inventory = [...clips, ...peers];
+	base.clips = inventory;
+	const raw = commandProjection(base);
+	for (const peer of peers) {
+		const groupId = peer.groupId;
+		Object.defineProperty(peer, 'groupId', { enumerable: true, get() { peerReads++; return groupId; } });
+	}
+	const admission = createVideoRetimePreservationAdmission(base, raw);
+	admission.assertPersistedResult(base);
+	assert.equal(peerReads, 64);
+	(raw.clips as DataRecord[])[32]!.groupId = null;
+	assert.throws(() => admission.afterCommand(raw), /retime.*protected/u);
+});
+
+test('retimed clips sharing a source reuse its exact byte snapshot within a context', context => {
+	const base = denseRetimeProject(64);
+	const source = (base.sources as DataRecord[])[0]!;
+	source.opaqueExtensions = { bytes: Uint8Array.of(0, 127, 255) };
+	const raw = commandProjection(base);
+	const descriptor = Object.getOwnPropertyDescriptor;
+	let reads = 0;
+	context.mock.method(Object, 'getOwnPropertyDescriptor', (value: object, key: PropertyKey) => {
+		if (value === source && key === 'opaqueExtensions') reads++;
+		return descriptor(value, key);
+	});
+	const admission = createVideoRetimePreservationAdmission(base, raw);
+	admission.assertPersistedResult(base);
+	assert.equal(reads, 2);
+	const bytes = (source.opaqueExtensions as { bytes: Uint8Array }).bytes;
+	bytes[1] = 128;
+	assert.throws(() => admission.assertPersistedResult(base), /retime.*protected/u);
+});
+
 test('current preservation freezes curve clips, sources, ownership, rates, and relation membership', () => {
 	const cases: ReadonlyArray<{
 		name: string;

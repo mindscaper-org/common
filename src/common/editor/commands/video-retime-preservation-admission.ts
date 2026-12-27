@@ -3,6 +3,7 @@
 import type { CurrentAudioEditorMutationCommandV2 } from './clipboard-command-v2.ts';
 import { TEMPO_SIGNATURE_COMMAND_TYPES } from './tempo-signature.ts';
 import {
+	createRuntimeProjectionContext,
 	resolveRuntimeClipProjection,
 	type RuntimeClipProject,
 } from '../runtime-clip-projection.ts';
@@ -12,6 +13,8 @@ import { createRecursiveBinarySnapshotAuthority } from './recursive-binary-snaps
 type DataRecord = Record<string, unknown>;
 type SnapshotValue = unknown;
 type ClipStore = 'timeline' | 'project-bin';
+type Relationship = 'groupId' | 'avLinkId' | 'binItemId';
+const EMPTY_MEMBERS: readonly string[] = Object.freeze([]);
 
 const DERIVED_VIDEO_FIELDS = new Set([
 	'timelineStartFrame', 'timelineEndFrame', 'durationFrames',
@@ -26,15 +29,15 @@ interface ClipEntry {
 }
 
 interface SnapshotContext {
-	readonly project: DataRecord;
-	readonly entries: readonly ClipEntry[];
 	readonly retimed: ReadonlyMap<string, ClipEntry>;
-	readonly runtimeById?: ReadonlyMap<string, DataRecord>;
-	readonly sourceById?: ReadonlyMap<string, DataRecord>;
+	readonly sources: ReadonlyMap<string, SnapshotValue>;
+	readonly sequence: ReturnType<typeof createRuntimeProjectionContext>['lookupSequence'];
+	resolve(clip: DataRecord): Readonly<DataRecord>;
+	trackOwners(clipId: string): readonly string[];
+	members(field: Relationship, id: string | null): readonly string[];
 }
 
 interface RetimeBaseline {
-	readonly id: string;
 	readonly raw: SnapshotValue;
 	readonly persisted: SnapshotValue;
 }
@@ -63,15 +66,12 @@ export function createVideoRetimePreservationAdmission(
 	const rawContext = createContext(commandProjection, true);
 	const persistedEntries = persistedContext.retimed;
 	const rawEntries = rawContext.retimed;
-	assertSameProtectedIds(persistedEntries, rawEntries);
+	if (persistedEntries.size !== rawEntries.size) refuseSet();
 	const baselines = new Map<string, RetimeBaseline>();
-	const protectedSourceIds = new Set<string>();
 	for (const entry of persistedEntries.values()) {
 		const rawEntry = rawEntries.get(entry.id);
-		if (!rawEntry) refuse(entry.id);
-		protectedSourceIds.add(stableId(dataValue(entry.clip, 'sourceId'), `clip ${entry.id}.sourceId`));
+		if (!rawEntry) refuseSet();
 		baselines.set(entry.id, Object.freeze({
-			id: entry.id,
 			raw: protectedClipSnapshot(rawContext, rawEntry),
 			persisted: protectedClipSnapshot(persistedContext, entry),
 		}));
@@ -79,7 +79,7 @@ export function createVideoRetimePreservationAdmission(
 
 	function beforeCommand(_projectValue: unknown, command: CurrentAudioEditorMutationCommandV2): void {
 		if (commandIntroducesRetimeState(command)) refuseSet();
-		const subject = protectedCommandSubject(command, baselines, protectedSourceIds);
+		const subject = protectedCommandSubject(command, baselines, persistedContext.sources);
 		if (subject !== null) refuse(subject);
 	}
 
@@ -96,11 +96,11 @@ export function createVideoRetimePreservationAdmission(
 	function assertContext(context: SnapshotContext, mode: 'raw' | 'persisted'): void {
 		const actualEntries = context.retimed;
 		if (actualEntries.size !== baselines.size) refuseSet();
-		for (const baseline of baselines.values()) {
-			const entry = actualEntries.get(baseline.id);
-			if (!entry) refuse(baseline.id);
+		for (const [id, baseline] of baselines) {
+			const entry = actualEntries.get(id);
+			if (!entry) refuse(id);
 			const expected = mode === 'raw' ? baseline.raw : baseline.persisted;
-			if (!sameSnapshot(protectedClipSnapshot(context, entry), expected)) refuse(baseline.id);
+			if (!sameSnapshot(protectedClipSnapshot(context, entry), expected)) refuse(id);
 		}
 	}
 
@@ -145,8 +145,6 @@ function hasV2RetimeMap(value: unknown): boolean {
 function protectedClipSnapshot(context: SnapshotContext, entry: ClipEntry): SnapshotValue {
 	const { clip, id, store } = entry;
 	const sourceId = stableId(dataValue(clip, 'sourceId'), `clip ${id}.sourceId`);
-	const source = context.sourceById?.get(sourceId);
-	const runtime = context.runtimeById?.get(id);
 	const groupId = optionalId(clip.groupId);
 	const avLinkId = optionalId(clip.avLinkId);
 	const binItemId = optionalId(clip.binItemId);
@@ -154,53 +152,27 @@ function protectedClipSnapshot(context: SnapshotContext, entry: ClipEntry): Snap
 		id,
 		store,
 		clip: snapshotRecordWithout(clip, DERIVED_VIDEO_FIELDS),
-		resolved: resolvedSnapshot(runtime ?? clip),
-		source: source ? snapshotRecordWithout(source, new Set(['frameCount'])) : Object.freeze({ missing: sourceId }),
+		resolved: resolvedSnapshot(context.resolve(clip)),
+		source: context.sources.get(sourceId) ?? Object.freeze({ missing: sourceId }),
 		owner: store === 'timeline'
-			? timelineOwnerSnapshot(context.project, id, clip)
-			: Object.freeze({
-				binItemId,
-				members: relatedBinMembers(context.entries, binItemId),
-			}),
-		groupMembers: relationshipMembers(context.entries, 'groupId', groupId),
-		avLinkMembers: relationshipMembers(context.entries, 'avLinkId', avLinkId),
+			? timelineOwnerSnapshot(context, id, clip)
+			: Object.freeze({ binItemId, members: context.members('binItemId', binItemId) }),
+		groupMembers: context.members('groupId', groupId),
+		avLinkMembers: context.members('avLinkId', avLinkId),
 	});
 }
 
-function timelineOwnerSnapshot(project: DataRecord, clipId: string, clip: DataRecord): SnapshotValue {
-	const tracks = records(project.tracks, 'project.tracks');
-	const owners = tracks.filter((track) => stringArray(track.clipIds).includes(clipId));
+function timelineOwnerSnapshot(context: SnapshotContext, clipId: string, clip: DataRecord): SnapshotValue {
 	const sequenceId = stableId(dataValue(clip, 'sequenceId'), `clip ${clipId}.sequenceId`);
-	const sequence = records(project.sequences, 'project.sequences')
-		.find((candidate) => candidate.id === sequenceId);
+	const sequence = context.sequence(sequenceId);
 	return Object.freeze({
-		trackIds: Object.freeze(owners.map((track) => stableId(track.id, 'track ID')).sort()),
+		trackIds: context.trackOwners(clipId),
 		sequenceId,
 		sequenceRate: sequence ? snapshotValue(dataValue(sequence, 'rate')) : Object.freeze({ missing: sequenceId }),
 	});
 }
 
-function relationshipMembers(
-	entries: readonly ClipEntry[],
-	field: 'groupId' | 'avLinkId',
-	value: string | null,
-): SnapshotValue {
-	if (value === null) return Object.freeze([]);
-	return Object.freeze(entries
-		.filter((entry) => entry.clip[field] === value)
-		.map((entry) => entryKey(entry.store, entry.id))
-		.sort());
-}
-
-function relatedBinMembers(entries: readonly ClipEntry[], binItemId: string | null): SnapshotValue {
-	if (binItemId === null) return Object.freeze([]);
-	return Object.freeze(entries
-		.filter((entry) => entry.store === 'project-bin' && entry.clip.binItemId === binItemId)
-		.map((entry) => entry.id)
-		.sort());
-}
-
-function resolvedSnapshot(value: DataRecord): SnapshotValue {
+function resolvedSnapshot(value: Readonly<DataRecord>): SnapshotValue {
 	return Object.freeze({
 		timelineStartFrame: snapshotValue(value.timelineStartFrame),
 		durationFrames: snapshotValue(value.durationFrames),
@@ -216,32 +188,78 @@ function resolvedSnapshot(value: DataRecord): SnapshotValue {
 function createContext(project: DataRecord, raw: boolean): SnapshotContext {
 	const entries = clipEntries(project);
 	const retimed = new Map<string, ClipEntry>();
-	for (const entry of entries) if (isV2VideoRetime(entry.clip)) retimed.set(entry.id, entry);
+	const sources = new Map<string, SnapshotValue>();
+	for (const entry of entries) if (isV2VideoRetime(entry.clip)) {
+		retimed.set(entry.id, entry);
+		sources.set(stableId(dataValue(entry.clip, 'sourceId'), `clip ${entry.id}.sourceId`), undefined);
+	}
+	if (sources.size) for (const source of records(project.sources, 'project.sources')) {
+		const id = stableId(source.id, 'source ID');
+		if (sources.has(id)) sources.set(id, snapshotRecordWithout(source, SOURCE_EXCLUSIONS));
+	}
+	const runtime = project as RuntimeClipProject;
+	const timing = createRuntimeProjectionContext(runtime);
+	const relations = new Map<Relationship, Map<string, string[]>>();
+	let trackOwners: Map<string, string[]> | undefined;
 	return Object.freeze({
-		project,
-		entries,
 		retimed,
-		runtimeById: raw ? undefined : new Map(Array.from(retimed.values(), ({ id, clip }) => [
-			id, resolveRuntimeClipProjection(project as RuntimeClipProject, clip) as unknown as DataRecord,
-		])),
-		sourceById: retimed.size ? new Map(records(project.sources, 'project.sources')
-			.map((source) => [stableId(source.id, 'source ID'), source])) : undefined,
+		sources,
+		sequence: timing.lookupSequence,
+		resolve: (clip: DataRecord) => raw ? clip : resolveRuntimeClipProjection(runtime, clip, timing),
+		trackOwners(clipId: string) {
+			if (!trackOwners) {
+				trackOwners = new Map();
+				for (const track of records(project.tracks, 'project.tracks')) {
+					for (const id of new Set(stringArray(track.clipIds))) {
+						if (retimed.has(id)) addMember(trackOwners, id, stableId(track.id, 'track ID'));
+					}
+				}
+			}
+			return orderedMembers(trackOwners, clipId);
+		},
+		members(field: Relationship, id: string | null) {
+			if (id === null) return EMPTY_MEMBERS;
+			let relation = relations.get(field);
+			if (!relation) {
+				relation = new Map();
+				relations.set(field, relation);
+				for (const entry of entries) {
+					const key = optionalId(entry.clip[field]);
+					if (key === null) continue;
+					if (field !== 'binItemId') addMember(relation, key, entryKey(entry.store, entry.id));
+					else if (entry.store === 'project-bin') addMember(relation, key, entry.id);
+				}
+			}
+			return orderedMembers(relation, id);
+		},
 	});
 }
 
+const SOURCE_EXCLUSIONS = new Set(['frameCount']);
+
+function addMember(index: Map<string, string[]>, id: string, member: string): void {
+	const members = index.get(id);
+	if (members) members.push(member);
+	else index.set(id, [member]);
+}
+
+function orderedMembers(index: ReadonlyMap<string, string[]>, id: string): readonly string[] {
+	const members = index.get(id);
+	return !members ? EMPTY_MEMBERS : Object.isFrozen(members) ? members : Object.freeze(members.sort());
+}
+
 function clipEntries(project: DataRecord): readonly ClipEntry[] {
-	const timeline = records(project.clips, 'project.clips').map((clip) => Object.freeze({
-		id: stableId(clip.id, 'clip ID'), store: 'timeline' as const, clip,
-	}));
-	const projectBin = record(project.projectBin, 'project.projectBin');
-	const bin = records(projectBin.clips, 'project.projectBin.clips').map((clip) => Object.freeze({
-		id: stableId(clip.id, 'Project Bin clip ID'), store: 'project-bin' as const, clip,
-	}));
-	const entries = [...timeline, ...bin];
+	const bin = record(project.projectBin, 'project.projectBin');
+	const entries: ClipEntry[] = [];
 	const seen = new Set<string>();
-	for (const entry of entries) {
-		if (seen.has(entry.id)) throw new RangeError(`Duplicate media clip ID: ${entry.id}.`);
-		seen.add(entry.id);
+	for (const [store, values] of [
+		['timeline', records(project.clips, 'project.clips')],
+		['project-bin', records(bin.clips, 'projectBin.clips')],
+	] as const) for (const clip of values) {
+		const id = stableId(clip.id, store === 'timeline' ? 'clip ID' : 'Project Bin clip ID');
+		if (seen.has(id)) throw new RangeError(`Duplicate media clip ID: ${id}.`);
+		seen.add(id);
+		entries.push(Object.freeze({ id, store, clip }));
 	}
 	return Object.freeze(entries);
 }
@@ -254,17 +272,10 @@ function isV2VideoRetime(clip: DataRecord): boolean {
 	return dataValue(candidate, 'feature') === 'video-retime' && dataValue(candidate, 'version') === 2;
 }
 
-function assertSameProtectedIds(
-	left: ReadonlyMap<string, ClipEntry>,
-	right: ReadonlyMap<string, ClipEntry>,
-): void {
-	if (left.size !== right.size || [...left.keys()].some((id) => !right.has(id))) refuseSet();
-}
-
 function protectedCommandSubject(
 	command: CurrentAudioEditorMutationCommandV2,
 	clips: ReadonlyMap<string, RetimeBaseline>,
-	sources: ReadonlySet<string>,
+	sources: ReadonlyMap<string, SnapshotValue>,
 ): string | null {
 	const protectedClip = (id: unknown): string | null => typeof id === 'string' && clips.has(id) ? id : null;
 	const protectedClips = (ids: readonly string[] | undefined): string | null => (
