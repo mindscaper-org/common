@@ -25,6 +25,7 @@ export interface MissingTimelineSourceOptions {
 	readonly audioOnly?: boolean;
 	readonly excludedSourceIds?: ReadonlySet<string>;
 	readonly allowOfflineAudio?: boolean;
+	readonly allowVerifiedVideoProxy?: boolean;
 	readonly allowOfflineLinkedMedia?: boolean;
 }
 
@@ -124,6 +125,7 @@ export interface VideoVisual {
 	readonly posterUrl: string | null;
 	readonly thumbnails: readonly VideoThumbnail[];
 	readonly mediaKind?: 'proxy' | 'composition';
+	readonly originalAvailable?: boolean;
 }
 
 export interface ProjectVideoPreviewMedia {
@@ -204,6 +206,12 @@ export interface ProjectVisualServiceDependencies {
 	readonly url: ObjectUrlPort;
 }
 
+export interface VideoVisualActivationOptions {
+	readonly signal?: AbortSignal;
+	/** Also check the original when the product selects a verified proxy. */
+	readonly verifyOriginal?: boolean;
+}
+
 export interface VideoVisualRetirementOptions {
 	readonly retainDerivatives?: boolean;
 }
@@ -221,7 +229,7 @@ export interface ProjectVisualService {
 	getVideoSourceVisualData(sourceId: string, options?: Readonly<{ sourceMonitor?: boolean }>): Readonly<VideoSourceVisualData> | null;
 	activateVideoSource(
 		source: ProjectVisualSource,
-		options?: Readonly<{ signal?: AbortSignal }>,
+		options?: VideoVisualActivationOptions,
 	): Promise<Readonly<VideoVisual> | null>;
 	revokeVideoVisual(sourceId: string, expectedMediaUrl?: string | null, options?: VideoVisualRetirementOptions): Promise<boolean>;
 	revokeVideoVisuals(): Promise<void>;

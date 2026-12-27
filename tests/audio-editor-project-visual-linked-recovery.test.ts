@@ -3,7 +3,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { createProjectVisualService, type ProjectVisualProject, type ProjectVisualStore } from '../src/common/editor/controller/document/project-visual-service.ts';
+import { createProjectVisualService, type ProjectVisualProject, type ProjectVisualServiceDependencies, type ProjectVisualStore } from '../src/common/editor/controller/document/project-visual-service.ts';
+import { createOfflineTimelineSourceRecovery } from '../src/common/editor/controller/source/internal/offline-timeline-sources.ts';
 import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createProjectStore } from '../src/common/editor/storage.js';
 import type { LinkedVideoOriginalPort } from '../src/common/editor/storage/linked-video-original-resolver.ts';
@@ -119,7 +120,64 @@ test('one slow linked playback release does not keep other sources open', async 
 	}
 });
 
-function visualFixture(store: ProjectVisualStore, currentProject: ProjectVisualProject = project) {
+test('linked recovery keeps a proxy playable without declaring its missing original restored', async (context) => {
+	const missingSourceIds = new Set([source.id]);
+	const offlineLinkedSourceIds = new Set([source.id]);
+	const currentProject = { ...project, clips: [{ id: 'clip', sourceId: source.id, kind: 'video' }] };
+	let originalPresent = false;
+	let originalReads = 0;
+	let originalReleases = 0;
+	const { service } = visualFixture({
+		loadMediaAsset: async () => null,
+		async leaseLinkedVideoOriginalPlayback() {
+			originalReads += 1;
+			return originalPresent ? {
+				binding: { bindingToken: 'recovered' },
+				mediaUrl: 'blob:verified-original',
+				release() { originalReleases += 1; },
+			} : null;
+		},
+		listVideoDerivatives: async () => [],
+		loadVideoDerivative: async () => null,
+	}, currentProject, {
+		missingSourceIds, offlineLinkedSourceIds,
+		resolveProductVideoPreviewMedia: async () => ({ mediaKind: 'proxy', body: new Blob(['verified proxy']) }),
+	});
+	context.after(() => service.dispose());
+	const recover = createOfflineTimelineSourceRecovery({
+		activateVideoSource: service.activateVideoSource, offlineLinkedSourceIds,
+		state: { missingSourceIds }, sourceBuffers: new Map(),
+		store: { getSourceMetadata: async () => null },
+	}, () => undefined);
+	const signal = new AbortController().signal;
+
+	assert.equal(await recover(currentProject, signal, () => undefined), true);
+	assert.equal(service.getVideoSourceVisualData(source.id)?.mediaKind, 'proxy');
+	assert.equal(missingSourceIds.has(source.id), true);
+	assert.equal(offlineLinkedSourceIds.has(source.id), true);
+	assert.equal(service.hasMissingTimelineSources(currentProject), true);
+	assert.equal(service.hasMissingTimelineSources(currentProject, { allowVerifiedVideoProxy: true }), false);
+	assert.equal(service.hasMissingTimelineSources(
+		{ ...currentProject, sources: [{ ...source, storageKey: 'replacement' }] },
+		{ allowVerifiedVideoProxy: true },
+	), true);
+	assert.equal(originalReads, 1);
+
+	originalPresent = true;
+	assert.equal(await recover(currentProject, signal, () => undefined), true);
+	assert.equal(service.getVideoSourceVisualData(source.id)?.mediaKind, 'proxy');
+	assert.equal(missingSourceIds.has(source.id), false);
+	assert.equal(offlineLinkedSourceIds.has(source.id), false);
+	assert.equal(service.hasMissingTimelineSources(currentProject), false);
+	assert.equal(originalReads, 2);
+	assert.equal(originalReleases, 1);
+});
+
+function visualFixture(
+	store: ProjectVisualStore,
+	currentProject: ProjectVisualProject = project,
+	options: Partial<Pick<ProjectVisualServiceDependencies, 'missingSourceIds' | 'offlineLinkedSourceIds' | 'resolveProductVideoPreviewMedia'>> = {},
+) {
 	const generation = new EditorProjectGeneration();
 	generation.activate(project.id);
 	const blobs = new Map<string, Blob>();
@@ -129,6 +187,7 @@ function visualFixture(store: ProjectVisualStore, currentProject: ProjectVisualP
 		captureProject: (id) => generation.capture(id),
 		assertProject: (token) => generation.assertCurrent(token as ReturnType<EditorProjectGeneration['capture']>),
 		missingSourceIds: new Set(),
+		...options,
 		sourceBuffers: new Map(),
 		sourcePeaks: new Map(),
 		waveformPcmWindows: new Map(),

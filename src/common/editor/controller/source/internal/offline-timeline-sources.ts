@@ -26,14 +26,21 @@ export function createOfflineTimelineSourceRecovery<Metadata>(
 			signal.throwIfAborted();
 			assertProject();
 		};
-		let restored = false;
+		let changed = false;
 		for (const source of project.sources) {
 			if (!offlineLinkedSourceIds.has(source.id) || !state.missingSourceIds.has(source.id)
 				|| !sourceIds.has(source.id)) continue;
 			assertCurrent();
 			try {
 				if (source.kind === 'video') {
-					if (!await activateVideoSource(source, { signal })) continue;
+					const visual = await activateVideoSource(source, { signal, verifyOriginal: true });
+					assertCurrent();
+					if (!visual) continue;
+					if (typeof visual === 'object' && 'mediaKind' in visual && visual.mediaKind === 'proxy'
+						&& (!('originalAvailable' in visual) || visual.originalAvailable !== true)) {
+						changed = true;
+						continue;
+					}
 				} else {
 					const binding = await store.getLinkedAudioOriginalMetadata?.(project.id, source);
 					if (!binding || !store.openSourceReadSession) continue;
@@ -57,8 +64,8 @@ export function createOfflineTimelineSourceRecovery<Metadata>(
 			assertCurrent();
 			offlineLinkedSourceIds.delete(source.id);
 			state.missingSourceIds.delete(source.id);
-			restored = true;
+			changed = true;
 		}
-		return restored;
+		return changed;
 	};
 }

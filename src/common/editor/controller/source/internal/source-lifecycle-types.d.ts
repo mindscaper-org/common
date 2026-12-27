@@ -167,7 +167,7 @@ export interface SourceLifecycleServiceRuntime<
 	readonly MAXIMUM_WAVEFORM_PCM_WINDOW_ENTRIES: number;
 	readonly MAXIMUM_WAVEFORM_PCM_WINDOW_FRAMES: number;
 	readonly SHORT_SOURCE_AUDIO_BUFFER_MAX_BYTES: number;
-	readonly activateVideoSource: (source: SourceLifecycleSource, options?: Readonly<{ signal?: AbortSignal }>) => Awaitable<unknown>;
+	readonly activateVideoSource: (source: SourceLifecycleSource, options?: Readonly<{ signal?: AbortSignal; verifyOriginal?: boolean }>) => Awaitable<unknown>;
 	readonly allProjectClips: (project: Project) => readonly SourceLifecycleClip[];
 	readonly audioBufferChannels: (buffer: Buffer) => readonly Float32Array[];
 	readonly clipSourceWindowRange: (

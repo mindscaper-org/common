@@ -56,7 +56,7 @@ export interface TransportCompositionDependencies<Project extends TransportCompo
 	readonly sampleRate: number;
 	readonly maximumPixelsPerSecond: number;
 	readonly microphoneMeter: Pick<MicrophoneMeterService, 'handleTransportState'>;
-	readonly hasMissingTimelineSources: (project: undefined, options: Readonly<{ allowOfflineAudio: true }>) => boolean;
+	readonly hasMissingTimelineSources: (project: undefined, options: Readonly<{ allowOfflineAudio: true; allowVerifiedVideoProxy: true }>) => boolean;
 }
 
 /**
@@ -85,7 +85,7 @@ export function createTransportComposition<Project extends TransportCompositionP
 		editorTimelineDurationFrames: dependencies.editorTimelineDurationFrames,
 		engine,
 		formatPlaybackRate: dependencies.formatPlaybackRate,
-		hasMissingTimelineSources: () => dependencies.hasMissingTimelineSources(undefined, { allowOfflineAudio: true }),
+		hasMissingTimelineSources: () => dependencies.hasMissingTimelineSources(undefined, { allowOfflineAudio: true, allowVerifiedVideoProxy: true }),
 		recoverOfflineTimelineSources: dependencies.recoverOfflineTimelineSources,
 		persistSetting: dependencies.persistSetting,
 		playAtSpeedPitchPreserver: dependencies.playAtSpeedPitchPreserver,
