@@ -137,8 +137,10 @@ export function createSourceEditorEffects<Buffer extends AudioBufferLike>(depend
 		const sourceId = selected.sourceId;
 		const source = findSource(dependencies.getProject(), sourceId);
 		if (!source) throw new RangeError('The selected source is no longer available.');
-		const windowed = await readWindows(source, startFrame, endFrame);
-		if (windowed) return windowed;
+		if (dependencies.loadSourceWindow) {
+			const output = Array.from({ length: source.channelCount }, () => new Float32Array(endFrame - startFrame));
+			if (await copySourceWindows(source, output, startFrame, endFrame)) return output;
+		}
 		const buffer = await readSource(sourceId);
 		return Array.from({ length: buffer.numberOfChannels }, (_, index) => {
 			const output = new Float32Array(endFrame - startFrame);
@@ -148,22 +150,27 @@ export function createSourceEditorEffects<Buffer extends AudioBufferLike>(depend
 			return output;
 		});
 	}
-	async function readWindows(source: SourceEditorAudioSource, startFrame: number, endFrame: number, signal?: AbortSignal | null): Promise<Float32Array[] | null> {
+	async function copySourceWindows(
+		source: SourceEditorAudioSource,
+		output: readonly Float32Array[],
+		startFrame: number,
+		endFrame: number,
+		signal?: AbortSignal | null,
+	): Promise<boolean> {
 		signal?.throwIfAborted();
 		const loadSourceWindow = dependencies.loadSourceWindow;
-		if (!loadSourceWindow) return null;
-		const output = Array.from({ length: source.channelCount }, () => new Float32Array(endFrame - startFrame));
-		let available = true;
-		for (let from = Math.max(0, startFrame); from < Math.min(source.frameCount, endFrame); from += SOURCE_CHUNK_FRAMES) {
-			const to = Math.min(source.frameCount, endFrame, from + SOURCE_CHUNK_FRAMES);
+		if (!loadSourceWindow) return false;
+		const end = Math.min(source.frameCount, endFrame);
+		for (let from = Math.max(0, startFrame); from < end; from += SOURCE_CHUNK_FRAMES) {
+			const to = Math.min(end, from + SOURCE_CHUNK_FRAMES);
 			const window = await raceAbortableRead(() => loadSourceWindow(source, {
 				startFrame: from, endFrame: to, ...(signal ? { signal } : {}),
 			}), signal ?? undefined);
 			signal?.throwIfAborted();
-			if (!window) { available = false; break; }
-			for (let channel = 0; channel < source.channelCount; channel++) output[channel]!.set(window.channels[channel]!, from - startFrame);
+			if (!window) return false;
+			for (const [channel, destination] of output.entries()) destination.set(window.channels[channel]!, from - startFrame);
 		}
-		return available ? output : null;
+		return true;
 	}
 	async function expandResult(resultTarget: EffectTarget, channels: Float32Array[], signal?: AbortSignal | null): Promise<Float32Array[]> {
 		signal?.throwIfAborted();
@@ -173,16 +180,23 @@ export function createSourceEditorEffects<Buffer extends AudioBufferLike>(depend
 		if (!source) throw new RangeError('The selected source is no longer available.');
 		const { startFrame, endFrame } = resultTarget;
 		if (startFrame === 0 && endFrame === source.frameCount) return channels;
-		const windowed = await readWindows(source, 0, source.frameCount, signal);
-		const buffer = windowed ? null : await raceAbortableRead(() => readSource(sourceId), signal ?? undefined);
-		return channels.map((channel, index) => {
-			const original = windowed?.[index] ?? buffer!.getChannelData(index);
-			const merged = new Float32Array(startFrame + channel.length + source.frameCount - endFrame);
-			merged.set(original.subarray(0, startFrame));
-			merged.set(channel, startFrame);
-			merged.set(original.subarray(endFrame), startFrame + channel.length);
-			return merged;
+		const suffixFrames = source.frameCount - endFrame;
+		const merged = channels.map(channel => {
+			const output = new Float32Array(startFrame + channel.length + suffixFrames);
+			output.set(channel, startFrame);
+			return output;
 		});
+		const suffix = merged.map(output => output.subarray(output.length - suffixFrames));
+		if (await copySourceWindows(source, merged, 0, startFrame, signal)
+			&& await copySourceWindows(source, suffix, endFrame, source.frameCount, signal)) return merged;
+		const buffer = await raceAbortableRead(() => readSource(sourceId), signal ?? undefined);
+		signal?.throwIfAborted();
+		for (const [index, output] of merged.entries()) {
+			const original = buffer.getChannelData(index);
+			output.set(original.subarray(0, startFrame));
+			suffix[index]!.set(original.subarray(endFrame));
+		}
+		return merged;
 	}
 	function readSourceSelection(): SourceEditorSelection | null {
 		const current = target();
