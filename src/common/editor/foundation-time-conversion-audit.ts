@@ -342,11 +342,8 @@ const FOUNDATION_TIME_CONVERSION_EDITOR_SITES: readonly FoundationTimeConversion
 	{
 		id: 'foundation-coordinate-validation',
 		file: 'src/common/editor/project-foundation-validation.ts',
-		behavior: 'Foundation validation resolves tempo events and musical extents as absolute point samples to prove ordering and safe ranges.',
-		conversions: [
-			{ helper: 'beatToSampleFrame', policies: ['point'] },
-			{ helper: 'validateTempoMapGeometry', policies: ['point'] },
-		],
+		behavior: 'Tempo map validation proves safe exact boundaries. Foundation admission resolves musical clip and label extents through the shared runtime point projection.',
+		conversions: [{ helper: 'validateTempoMapGeometry', policies: ['point'] }],
 	},
 	{
 		id: 'foundation-media-factory',
