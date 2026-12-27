@@ -160,7 +160,7 @@ export function createProjectVisualService(
 
 	function getVideoSourceVisualData(sourceId: string, options?: Readonly<{ sourceMonitor?: boolean }>): Readonly<VideoSourceVisualData> | null {
 		const project = dependencies.getProject();
-		const source = project ? findSource(project, sourceId) : null;
+		const source = project && (dependencies.immutableGenerations ? projectLookup(project).source(sourceId) : findSource(project, sourceId));
 		if (!source || source.kind !== 'video') return null;
 		const record = videoVisuals.get(source.id);
 		const visual = record?.visual;

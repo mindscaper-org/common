@@ -179,3 +179,29 @@ test('checking selected missing media skips source indexing when no timeline cli
 	assert.equal(service.hasMissingTimelineSources(project, { audioOnly: true }), true);
 	assert.equal(sources.visits, 2_000);
 });
+
+test('Source Monitor reads reuse the source index and refresh it on a new document generation', (context) => {
+	const sources = instrument(Array.from({ length: 2_000 }, (_, index) => ({ id: `video-${index}`, kind: 'video' })));
+	const sourceId = 'video-1999';
+	let project: ProjectVisualProject = { id: 'project', schemaVersion: 1, sources: sources.values, clips: [], tracks: [] };
+	const service = fixture(() => project, true);
+	context.after(() => service.dispose());
+	for (let index = 0; index < 100; index += 1) assert.equal(service.getVideoSourceVisualData(sourceId)?.source.id, sourceId);
+	assert.equal(sources.visits, 2_000);
+	const replacement = { id: sourceId, kind: 'video', storageKey: 'replacement' };
+	project = { ...project, sources: [replacement] };
+	assert.equal(service.getVideoSourceVisualData(sourceId)?.source, replacement);
+	project = { ...project, sources: [] };
+	assert.equal(service.getVideoSourceVisualData(sourceId), null);
+});
+
+test('Source Monitor lookup keeps reading the current source for mutable documents', (context) => {
+	const source = { id: 'video', kind: 'video' };
+	const replacement = { ...source, storageKey: 'new-media' };
+	const project = { id: 'project', schemaVersion: 1, sources: [source], clips: [], tracks: [] };
+	const service = fixture(() => project);
+	context.after(() => service.dispose());
+	assert.equal(service.getVideoSourceVisualData(source.id)?.source, source);
+	project.sources[0] = replacement;
+	assert.equal(service.getVideoSourceVisualData(source.id)?.source, replacement);
+});
