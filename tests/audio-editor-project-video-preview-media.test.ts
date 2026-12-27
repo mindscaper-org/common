@@ -3,7 +3,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { createProjectVisualService } from '../src/common/editor/controller/document/project-visual-service.ts';
+import { createProjectVisualService, type ProjectVisualProject } from '../src/common/editor/controller/document/project-visual-service.ts';
+import { createVideoTimingAssetPublication } from '../src/common/editor/video-timing-asset.ts';
+import { deferred } from './helpers/async-test-control.ts';
 
 test('an authenticated product proxy makes an offline video visual available without reading it as an original', async () => {
 	const source = Object.freeze({ id: 'video', kind: 'video', storageKey: 'original' });
@@ -80,3 +82,59 @@ test('a strict product preview refusal never falls through to the original loade
 	await assert.rejects(service.activateVideoSource(source), (error: unknown) => error === refusal);
 	assert.equal(originalReads, 0);
 });
+
+for (const stage of ['proxy', 'composition', 'timing'] as const) {
+	test(`a retired ${stage} preparation cannot report a failure over the replacement preview`, async () => {
+		const digest = '2'.repeat(64);
+		const timing = createVideoTimingAssetPublication(digest, {
+			timescale: 1_000, presentationTicks: [0n, 40n], finalFrameDurationTicks: 40n,
+		});
+		const source = { id: 'video', kind: 'video', storageKey: 'original', contentSha256: digest,
+			timingAsset: stage === 'timing' ? timing.reference : null };
+		let project: ProjectVisualProject = { id: 'project', schemaVersion: 1, sources: [source], clips: [], tracks: [] };
+		const retired = deferred<never>(), entered = deferred<void>();
+		let released = 0;
+		const service = createProjectVisualService({
+			getProject: () => project, captureProject: () => project.id, assertProject: token => { assert.equal(token, project.id); },
+			missingSourceIds: new Set(), sourceBuffers: new Map(), sourcePeaks: new Map(), waveformPcmWindows: new Map(),
+			store: {
+				async loadMediaAsset(key) {
+					if (key === timing.reference.storageKey) {
+						entered.resolve();
+						return retired.promise;
+					}
+					return key === 'original' ? null : new Blob(['replacement']);
+				},
+				async leaseLinkedVideoOriginalPlayback() {
+					return { binding: {}, mediaUrl: 'blob:original', release() { released += 1; } };
+				},
+				listVideoDerivatives: async () => [], loadVideoDerivative: async () => null,
+			},
+			async resolveProductVideoSource(request) {
+				if (stage !== 'composition' || request.source.storageKey !== 'original') return null;
+				entered.resolve();
+				return retired.promise;
+			},
+			async resolveProductVideoPreviewMedia(request) {
+				if (stage !== 'proxy' || request.source.storageKey !== 'original') return null;
+				assert.equal(await request.hasOriginal(), true);
+				entered.resolve();
+				return retired.promise;
+			},
+			projectDurationFrames: () => 10,
+			url: { createObjectURL: () => 'blob:replacement', revokeObjectURL() {} },
+		});
+		const oldActivation = service.activateVideoSource(source).then(value => ({ value }), error => ({ error }));
+		try {
+			await entered.promise;
+			const replacement = { ...source, storageKey: 'replacement', timingAsset: null };
+			project = { ...project, sources: [replacement] };
+			assert.equal((await service.activateVideoSource(replacement))?.mediaUrl, 'blob:replacement');
+		} finally { retired.reject(new Error('Superseded preparation failed')); }
+		try {
+			assert.deepEqual(await oldActivation, { value: null });
+			assert.equal(service.getVideoSourceVisualData(source.id)?.mediaUrl, 'blob:replacement');
+			assert.equal(released, stage === 'proxy' ? 1 : 0);
+		} finally { await service.dispose(); }
+	});
+}

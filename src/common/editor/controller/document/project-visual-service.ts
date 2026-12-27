@@ -7,6 +7,7 @@ import { createVideoVisualDocumentMembership, createVideoVisualMediaSynchronizer
 import { createVideoVisualDerivativePublisher, loadStoredVideoVisualDerivatives, requireVisualBlob, retainVideoVisualDerivatives } from './internal/video-visual-derivatives.ts';
 import { createVideoPicturePlaybackUrls } from './internal/video-picture-playback-urls.ts';
 import { createVideoPreviewOriginalReader } from './internal/video-preview-original-reader.ts';
+import { readVideoVisualResource } from './internal/video-visual-resource-read.ts';
 import {
 	resolveRuntimeProjectProjection,
 	type RuntimeClipProject,
@@ -185,8 +186,9 @@ export function createProjectVisualService(
 		const ownedUrls: string[] = [];
 		let linkedPlaybackLease: LinkedVideoPlaybackLease | null = null;
 		try {
-			const composition = project && dependencies.resolveProductVideoSource ? await dependencies.resolveProductVideoSource({ project, source,
-				assertCurrent: () => { if (!isCurrent()) throw new DOMException('The composition preview project changed.', 'AbortError'); }, ...options }) : null;
+			const resolveComposition = dependencies.resolveProductVideoSource;
+			const composition = project && resolveComposition ? await readVideoVisualResource(() => resolveComposition.call(dependencies, { project, source,
+				assertCurrent: () => { if (!isCurrent()) throw new DOMException('The composition preview project changed.', 'AbortError'); }, ...options }), isCurrent) : null;
 			throwIfAborted(signal);
 			if (!isCurrent()) return null;
 			if (composition) {
@@ -201,17 +203,17 @@ export function createProjectVisualService(
 			}
 			const timing = source.timingAsset == null
 				? null
-				: await loadVideoTimingAsset(dependencies.store, source.timingAsset, {
-					signal,
-					sourceSha256: source.contentSha256,
-				});
-			if (timing) {
+				: await readVideoVisualResource(() => loadVideoTimingAsset(dependencies.store, source.timingAsset, {
+					signal, sourceSha256: source.contentSha256,
+				}), isCurrent);
+			if (source.timingAsset != null) {
 				throwIfAborted(signal);
 				if (!isCurrent()) return null;
-				if (timing.status !== 'available' || !timing.index) throw new Error(`The video timing asset is ${timing.status}.`);
+				if (timing?.status !== 'available' || !timing.index) throw new Error(`The video timing asset is ${timing?.status ?? 'unavailable'}.`);
 			}
-			const productMedia = project && dependencies.resolveProductVideoPreviewMedia
-				? await dependencies.resolveProductVideoPreviewMedia({
+			const resolvePreview = dependencies.resolveProductVideoPreviewMedia;
+			const productMedia = project && resolvePreview
+				? await readVideoVisualResource(() => resolvePreview.call(dependencies, {
 					project,
 					source,
 					sourceTimingIndex: timing?.index ?? null,
@@ -222,7 +224,7 @@ export function createProjectVisualService(
 						}
 					},
 					...options,
-				})
+				}), isCurrent)
 				: null;
 			throwIfAborted(signal);
 			if (!isCurrent()) return cleanupLate(ownedUrls, originals.takeLease());
