@@ -121,11 +121,14 @@ export function createSourceLifecycleService<
 		const key = buffer && typeof buffer === 'object' ? bufferStorageKeys.get(buffer) : undefined;
 		return key !== undefined && key !== storageKey;
 	}
-	async function activateProductAudioSource(project: Project, source: SourceLifecycleSource, signal?: AbortSignal): Promise<boolean> {
-		const provider = await resolveProductAudioChunkProvider(runtime, project, source, signal);
-		if (!provider) return false;
-		sourceChunkProviders.set(source.id, provider); sourceBuffers.delete(source.id);
-		state.missingSourceIds.delete(source.id); engine.setChunkSources?.(sourceChunkProviders); return true;
+	async function activateProductAudioSource(project: Project, source: SourceLifecycleSource, signal?: AbortSignal, assertCurrent?: () => void): Promise<boolean> {
+		return Boolean(await resolveProductAudioChunkProvider(runtime, project, source, {
+			signal, assertCurrent,
+			publish(provider) {
+				sourceChunkProviders.set(source.id, provider); sourceBuffers.delete(source.id);
+				state.missingSourceIds.delete(source.id); engine.setChunkSources?.(sourceChunkProviders);
+			},
+		}));
 	}
 
 	function keepSourceOffline(source: SourceLifecycleSource, required: boolean): boolean {
@@ -326,7 +329,7 @@ export function createSourceLifecycleService<
 		try {
 			for (const source of project.sources.filter((candidate) => requiredSourceIds.has(candidate.id))) {
 				if (isUnboundInterchangeAudioSource(source)) assertRequiredSourceMetadata(source, null);
-				const productProvider = runtime.resolveProductAudioSource ? await resolveProductAudioChunkProvider(runtime, project, source, options.signal) : null;
+				const productProvider = runtime.resolveProductAudioSource ? await resolveProductAudioChunkProvider(runtime, project, source, { signal: options.signal }) : null;
 				if (productProvider) { prepared.set(source.id, Object.freeze({ kind: 'provider', value: productProvider })); continue; }
 				const metadata = await raceAbortableRead(
 					() => store.getSourceMetadata(source.storageKey || source.id),
@@ -439,7 +442,7 @@ export function createSourceLifecycleService<
 			const required = requiredSourceIds.has(source.id);
 			if (keepSourceOffline(source, required)) continue;
 			if (selectedAudioSourceIds && hasSourceAudio(source.id)) continue;
-			if (runtime.resolveProductAudioSource && await activateProductAudioSource(snapshot, source, options.signal)) continue;
+			if (runtime.resolveProductAudioSource && await activateProductAudioSource(snapshot, source, options.signal, assertReady)) continue;
 			if (required) {
 				const metadata = await raceAbortableRead(
 					() => store.getSourceMetadata(source.storageKey || source.id),

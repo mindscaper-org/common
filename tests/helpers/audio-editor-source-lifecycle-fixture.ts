@@ -150,6 +150,7 @@ interface RequiredSourceFixtureOptions {
 	readonly metadata?: Readonly<Record<string, unknown>> | null;
 	readonly metadataFailure?: Readonly<{ storageKey: string; error: Error }>;
 	readonly providerDisposalFailure?: Error;
+	readonly resolveProductAudioSource?: SourceLifecycleServiceRuntime['resolveProductAudioSource'];
 	readonly stall?: 'metadata' | 'context' | 'buffer';
 }
 
@@ -228,6 +229,7 @@ export function createRequiredSourceFixture(options: RequiredSourceFixtureOption
 		createStoredChunkProviderCandidate: () => (
 			options.streamable ?? options.long === true ? freshProvider : null
 		),
+		resolveProductAudioSource: options.resolveProductAudioSource,
 		engine: {
 			getAudioContext: async () => {
 				if (options.stall === 'context') {

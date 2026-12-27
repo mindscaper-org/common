@@ -1,13 +1,25 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import type { SourceLifecycleProject, SourceLifecycleServiceRuntime, SourceLifecycleSource } from './source-lifecycle-types.d.ts';
+import type { SourceChunkProviderRegistryPort } from './source-chunk-provider-registration.ts';
+
+interface ProductAudioProviderOptions<Provider> {
+	readonly signal?: AbortSignal;
+	readonly assertCurrent?: () => void;
+	readonly publish?: (provider: Provider) => void;
+}
 
 /** A product supplies a pinned source lease before any encoded-storage authority is consulted. */
 export async function resolveProductAudioChunkProvider<Project extends SourceLifecycleProject, Provider>(
-	runtime: Pick<SourceLifecycleServiceRuntime<unknown, Project, Provider>, 'resolveProductAudioSource' | 'getProject'>,
-	project: Project, source: SourceLifecycleSource, signal?: AbortSignal,
+	runtime: Pick<SourceLifecycleServiceRuntime<unknown, Project, Provider>, 'resolveProductAudioSource' | 'getProject' | 'sourceChunkProviders'>,
+	project: Project, source: SourceLifecycleSource, options: ProductAudioProviderOptions<Provider> = {},
 ): Promise<Provider | null> {
 	if (!runtime.resolveProductAudioSource) return null;
-	const assertCurrent = () => { signal?.throwIfAborted(); if (runtime.getProject()?.id !== project.id) throw new Error('The product audio source project changed.'); };
+	const { signal } = options;
+	const assertCurrent = (): void => {
+		signal?.throwIfAborted();
+		if (runtime.getProject()?.id !== project.id) throw new Error('The product audio source project changed.');
+		options.assertCurrent?.();
+	};
 	assertCurrent(); const provider = await runtime.resolveProductAudioSource({ project, source, signal, assertCurrent });
 	if (provider === null) { assertCurrent(); return null; }
 	try {
@@ -19,12 +31,21 @@ export async function resolveProductAudioChunkProvider<Project extends SourceLif
 				|| (source[field] !== undefined && actual !== source[field])) throw new RangeError(`Product PCM geometry differs from its pinned source: ${field}.`);
 		}
 		if (typeof Reflect.get(provider, 'readStorageChunk') !== 'function' || typeof Reflect.get(provider, 'dispose') !== 'function') throw new TypeError('A product PCM source requires read and dispose capabilities.');
+		assertCurrent();
+		options.publish?.(provider);
 		return provider;
 	} catch (error) {
-		try { await disposeProductAudioChunkProvider(provider); } catch (cleanup) { throw new AggregateError([error, cleanup], 'Product audio acquisition and cleanup failed.', { cause: cleanup }); }
+		try { await disposeUnpublishedProvider(runtime.sourceChunkProviders, provider); } catch (cleanup) { throw new AggregateError([error, cleanup], 'Product audio acquisition and cleanup failed.', { cause: cleanup }); }
 		throw error;
 	}
 }
+
+async function disposeUnpublishedProvider<Provider>(registry: SourceChunkProviderRegistryPort<string, Provider>, provider: Provider): Promise<void> {
+	if (registry.hasDetachedOrRetiredProvider?.(provider)) return;
+	for (const installed of registry.values()) if (installed === provider) return;
+	await disposeProductAudioChunkProvider(provider);
+}
+
 export async function disposeProductAudioChunkProvider(provider: unknown): Promise<void> {
 	if (!provider || typeof provider !== 'object') return;
 	const close: unknown = Reflect.get(provider, 'dispose');

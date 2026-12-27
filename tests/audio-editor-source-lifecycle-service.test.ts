@@ -351,6 +351,35 @@ test('selected audio keeps both PCM inputs when decoding evicts an earlier buffe
 	}
 });
 
+test('a late product provider cannot replace audio prepared for a newer revision of the same project', async () => {
+	const entered = deferred<void>();
+	const loaded = deferred<unknown>();
+	const fixture = createRequiredSourceFixture({ resolveProductAudioSource: () => {
+		entered.resolve();
+		return loaded.promise;
+	} });
+	const snapshot = { ...fixture.project, clips: [{ id: 'clip', sourceId: fixture.source.id }] };
+	const successor = { marker: 'new revision' };
+	const stale = new DOMException('The playback revision changed.', 'AbortError');
+	let current = snapshot;
+	fixture.setProject(current);
+	let candidateDisposals = 0;
+	const preparation = fixture.service.ensureProjectSourcesAvailable(snapshot, {
+		assertCurrent() { if (current !== snapshot) throw stale; },
+	});
+	const rejected = assert.rejects(preparation, (error: unknown) => error === stale);
+	await entered.promise;
+	current = { ...snapshot, clips: [...snapshot.clips] };
+	fixture.setProject(current);
+	fixture.sourceChunkProviders.set(fixture.source.id, successor);
+	loaded.resolve({ ...fixture.source, readStorageChunk() {}, dispose() { candidateDisposals += 1; } });
+
+	await rejected;
+	assert.strictEqual(fixture.sourceChunkProviders.get(fixture.source.id), successor);
+	assert.deepEqual(fixture.publishedProviders, []);
+	assert.equal(candidateDisposals, 1);
+});
+
 test('abort promptly and atomically cancels signal-ignoring required source readiness', async () => {
 	const timeout = Symbol('timeout');
 	const outcomes = [];

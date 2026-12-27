@@ -2,6 +2,7 @@
 
 export interface SourceChunkProviderRegistryPort<Key, Provider> extends Map<Key, Provider> {
 	drain?(): PromiseLike<void> | void;
+	hasDetachedOrRetiredProvider?(provider: Provider): boolean;
 }
 
 export interface SourceChunkProviderRegistrationSource {
