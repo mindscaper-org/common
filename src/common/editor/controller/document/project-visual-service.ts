@@ -330,19 +330,19 @@ export function createProjectVisualService(
 		project: TimelineSourceInventory | null = dependencies.getProject(),
 		options: MissingTimelineSourceOptions = {},
 	): boolean {
-		if (!dependencies.missingSourceIds.size) return false;
-		const sourceById = options.audioOnly || options.allowOfflineAudio || options.allowVerifiedVideoProxy
-			? new Map((project?.sources || []).map((source) => [source.id, source]))
-			: null;
-		return (project?.clips || []).some((clip) => (
-			(!options.audioOnly || (isAudioMediaKind(clip.kind) && isAudioMediaKind(sourceById?.get(clip.sourceId)?.kind)))
-			&& !options.excludedSourceIds?.has(clip.sourceId)
-			&& (!options.allowOfflineLinkedMedia || !dependencies.offlineLinkedSourceIds?.has(clip.sourceId))
-			&& dependencies.missingSourceIds.has(clip.sourceId)
-			&& (!options.allowOfflineAudio || !isOfflineInterchangeAudioSource(sourceById?.get(clip.sourceId)))
-			&& (!options.allowVerifiedVideoProxy || !hasCurrentVerifiedProxy(sourceById?.get(clip.sourceId)))
-			&& videoVisuals.get(clip.sourceId)?.visual.mediaKind !== 'composition'
-		));
+		if (!project || !dependencies.missingSourceIds.size) return false;
+		const needsSource = options.audioOnly || options.allowOfflineAudio || options.allowVerifiedVideoProxy;
+		let sourceById: ReadonlyMap<string, TimelineSourceInventory['sources'][number]> | undefined;
+		return (project.clips || []).some(({ sourceId, kind }) => {
+			if (!dependencies.missingSourceIds.has(sourceId) || options.excludedSourceIds?.has(sourceId)
+				|| (options.audioOnly && !isAudioMediaKind(kind))
+				|| (options.allowOfflineLinkedMedia && dependencies.offlineLinkedSourceIds?.has(sourceId))
+				|| videoVisuals.get(sourceId)?.visual.mediaKind === 'composition') return false;
+			const source = needsSource ? (sourceById ??= new Map((project.sources || []).map(item => [item.id, item]))).get(sourceId) : undefined;
+			return (!options.audioOnly || isAudioMediaKind(source?.kind))
+				&& (!options.allowOfflineAudio || !isOfflineInterchangeAudioSource(source))
+				&& (!options.allowVerifiedVideoProxy || !hasCurrentVerifiedProxy(source));
+		});
 	}
 
 	function hasCurrentVerifiedProxy(source: TimelineSourceInventory['sources'][number] | undefined): boolean {

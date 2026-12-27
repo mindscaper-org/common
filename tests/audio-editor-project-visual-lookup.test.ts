@@ -5,10 +5,10 @@ import test from 'node:test';
 
 import { createProjectVisualService, type ProjectVisualProject } from '../src/common/editor/controller/document/project-visual-service.ts';
 
-function fixture(getProject: () => ProjectVisualProject, immutableGenerations = false, projectDurationFrames = () => 2_000) {
+function fixture(getProject: () => ProjectVisualProject, immutableGenerations = false, projectDurationFrames = () => 2_000, missingSourceIds = new Set<string>()) {
 	return createProjectVisualService({
 		getProject, immutableGenerations, captureProject: () => null, assertProject() {},
-		missingSourceIds: new Set(), sourceBuffers: new Map(), sourcePeaks: new Map(), waveformPcmWindows: new Map(),
+		missingSourceIds, sourceBuffers: new Map(), sourcePeaks: new Map(), waveformPcmWindows: new Map(),
 		projectDurationFrames,
 		store: { loadMediaAsset: async () => null, listVideoDerivatives: async () => [], loadVideoDerivative: async () => null },
 		url: { createObjectURL: () => null, revokeObjectURL() {} },
@@ -163,4 +163,19 @@ test('mutable and legacy Bin lookups preserve their document-specific grouping r
 		assert.equal(reader.getProjectBinClipVisualData(audio.id)?.videoClip, undefined);
 		assert.deepEqual(reader.getProjectBinClipVisualData(video.id)?.itemClips, [video]);
 	}
+});
+
+test('checking selected missing media skips source indexing when no timeline clip can match', (context) => {
+	const sources = instrument(Array.from({ length: 2_000 }, (_, index) => ({ id: `source-${index}`, kind: 'audio' })));
+	const available = { id: 'available', kind: 'audio', sourceId: 'source-0' };
+	const missing = { id: 'missing', kind: 'audio', sourceId: 'source-1999' };
+	const project = { id: 'project', schemaVersion: 1, clips: [available, missing], sources: sources.values, tracks: [] };
+	const service = fixture(() => project, false, undefined, new Set([missing.sourceId]));
+	context.after(() => service.dispose());
+	assert.equal(service.hasMissingTimelineSources({ ...project, clips: [available] }, { allowVerifiedVideoProxy: true }), false);
+	assert.equal(service.hasMissingTimelineSources(project, { audioOnly: true, excludedSourceIds: new Set([missing.sourceId]) }), false);
+	assert.equal(service.hasMissingTimelineSources({ ...project, clips: [{ ...missing, kind: 'video' }] }, { audioOnly: true }), false);
+	assert.equal(sources.visits, 0, 'unmatchable clips need no source inventory');
+	assert.equal(service.hasMissingTimelineSources(project, { audioOnly: true }), true);
+	assert.equal(sources.visits, 2_000);
 });
