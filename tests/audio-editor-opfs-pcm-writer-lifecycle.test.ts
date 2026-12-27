@@ -152,6 +152,29 @@ async function waitFor(predicate: () => boolean): Promise<void> {
 	assert.equal(predicate(), true, 'expected the PCM write to reach its backend');
 }
 
+test('asynchronous PCM abort reports a stream failure after removing its file', async () => {
+	const failure = new Error('OPFS stream abort failed');
+	let removals = 0;
+	const directory = {
+		async getFileHandle() {
+			return {
+				async createWritable() {
+					return { async abort() { throw failure; } };
+				},
+			};
+		},
+		async removeEntry() { removals++; },
+	};
+	const repository = new OpfsRepository({
+		preferOpfs: true, syncWorkerClient: null,
+		opfsRoot: { getDirectoryHandle: async () => directory } as unknown as FileSystemDirectoryHandle,
+	});
+	const writer = await repository.createPcmWriter('broken-abort');
+	assert.ok(writer);
+	await assert.rejects(writer.abort(), failure);
+	assert.equal(removals, 1);
+});
+
 test('an OPFS discard prevents a later close from reporting a finalized container', async () => {
 	const writer = syncPcmWriter('discarded.scpcm', {
 		async write() {}, async close() {}, async abort() {},

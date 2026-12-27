@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { copyUint8ArrayToArrayBuffer } from './binary-copy.ts';
 import { inspectOpfsBinaryRecord, type OpfsBinaryInspection } from './opfs-binary-inspection.ts';
-import { createOpfsBlobWritePlan, deleteOpfsBlobPathExact, type OpfsBlobWritePlan } from './opfs-blob-write-plan.ts';
+import type { OpfsBlobWritePlan } from './opfs-blob-write-plan.ts';
 import { hasOpfsErrorName, isOpfsOwnershipConflict, normalizeOpfsWorkerPath } from './opfs-sync-worker-protocol.ts';
 
 import { readVideoDerivativeBytePayload } from './video-derivative-payload.ts';
@@ -17,11 +16,7 @@ import {
 	type BlobLike,
 	type StorageRecord,
 } from './media-records.ts';
-import { MediaAssetCleanupError } from './media-asset-cleanup-error.ts';
-import {
-	createOpfsPcmWriterLifecycle,
-	type OpfsPcmWriter,
-} from './opfs-pcm-writer-lifecycle.ts';
+import type { OpfsPcmWriter } from './opfs-pcm-writer-lifecycle.ts';
 import { OpfsSyncRepositoryBridge, sharedReadable } from './opfs-sync-repository-bridge.ts';
 import type { OpfsSyncStoragePort } from './opfs-sync-worker-client.ts';
 import type { OpfsSyncOperationId } from './opfs-sync-worker-protocol.ts';
@@ -60,6 +55,7 @@ export interface OpfsBinaryWriter {
 
 export interface OpfsBinaryWriterPlan {
 	readonly path: string;
+	readonly ownsFailedOpenCleanup?: true;
 	open(): Promise<OpfsBinaryWriter | null>;
 }
 
@@ -164,23 +160,26 @@ export class OpfsRepository {
 
 	async planBlobWrite(
 		prefix: string,
-		options: Readonly<{ signal?: AbortSignal; operationId?: OpfsSyncOperationId }> = {},
+		options: Readonly<{ signal?: AbortSignal; operationId?: OpfsSyncOperationId; exactCleanup?: boolean }> = {},
 	): Promise<OpfsBlobWritePlan | null> {
 		throwIfAborted(options.signal);
 		const directory = await this.directory();
 		throwIfAborted(options.signal);
-		return directory?.getFileHandle ? createOpfsBlobWritePlan(directory, prefix, this.#sync, options) : null;
+		if (!directory?.getFileHandle) return null;
+		const { createOpfsBlobWritePlan } = await import('./opfs-blob-write-plan.ts');
+		throwIfAborted(options.signal);
+		return createOpfsBlobWritePlan(directory, prefix, this.#sync, options);
 	}
 
 	async writeBlob(
 		prefix: string, blob: BlobLike,
 		options: Readonly<{ signal?: AbortSignal; operationId?: OpfsSyncOperationId }> = {},
 	): Promise<{ path: string } | null> {
-		const plan = await this.planBlobWrite(prefix, options);
+		const plan = await this.planBlobWrite(prefix, { ...options, exactCleanup: false });
 		if (!plan) return null;
 		try { await plan.write(blob); return { path: plan.path }; }
-		catch (error) {
-			if (!isOpfsOwnershipConflict(error)) await this.deletePath(plan.path);
+		catch {
+			await plan.discard().catch(() => undefined);
 			throwIfAborted(options.signal);
 			return null;
 		}
@@ -188,7 +187,7 @@ export class OpfsRepository {
 
 	async planBinaryWriter(
 		prefix: string,
-		{ signal }: { readonly signal?: AbortSignal } = {},
+		{ signal, exactCleanup }: { readonly signal?: AbortSignal; readonly exactCleanup?: boolean } = {},
 	): Promise<OpfsBinaryWriterPlan | null> {
 		throwIfAborted(signal);
 		const directory = await this.directory();
@@ -208,14 +207,15 @@ export class OpfsRepository {
 							return null;
 						});
 					return writer
-						? syncBinaryWriter(path, writer, () => this.deletePath(path), signal)
+						? syncBinaryWriter(path, writer, () => exactCleanup ? this.deletePathExact(path) : this.deletePath(path), signal)
 						: null;
 				},
 			};
 		}
 		return {
 			path,
-			open: () => openBinaryWriter(directory, path, signal),
+			ownsFailedOpenCleanup: true,
+			open: async () => (await import('./opfs-async-repository.ts')).openAsyncBinaryWriter(directory, path, signal, exactCleanup),
 		};
 	}
 
@@ -230,8 +230,8 @@ export class OpfsRepository {
 		this.#indexCache.delete(path);
 		const directory = await this.directory();
 		try {
-			if (directory && await this.#sync.remove(directory, path)) return;
-			await directory?.removeEntry(path);
+			if (!directory || await this.#sync.remove(directory, path)) return;
+			await (await import('./opfs-async-repository.ts')).removeAsyncOpfsPath(directory, path);
 		} catch { /* Missing and orphaned files are harmless. */ }
 	}
 
@@ -239,6 +239,7 @@ export class OpfsRepository {
 	async deletePathExact(pathValue: string): Promise<void> {
 		const path = normalizeOpfsWorkerPath(pathValue);
 		this.#indexCache.delete(path);
+		const { deleteOpfsBlobPathExact } = await import('./opfs-blob-write-plan.ts');
 		await deleteOpfsBlobPathExact(await this.directory(), this.#sync, path);
 	}
 
@@ -253,25 +254,7 @@ export class OpfsRepository {
 		const invalidate = () => this.invalidate(path);
 		const syncWriter = await this.#sync.openWriter(directory, 'canonical-pcm-chunk-write', path);
 		if (syncWriter) return syncPcmWriter(path, syncWriter, metadata, invalidate, () => this.deletePath(path));
-		try {
-			const handle = await directory.getFileHandle(path, { create: true });
-			const writable = await handle.createWritable();
-			return createOpfsPcmWriterLifecycle({
-				path,
-				metadata,
-				writable,
-				closeEmpty: () => writable.close(),
-				abortOpen: () => typeof writable.abort === 'function'
-					? writable.abort()
-					: writable.close(),
-				invalidate,
-				remove: async () => {
-					try { await directory.removeEntry(path); } catch { /* Already absent. */ }
-				},
-			});
-		} catch {
-			return null;
-		}
+		return (await import('./opfs-async-repository.ts')).openAsyncPcmWriter(directory, path, metadata, invalidate);
 	}
 
 	async *readPcmContainerChunks(
@@ -462,80 +445,9 @@ async function readLegacyPlanarPayload(
 	));
 }
 
-async function openBinaryWriter(
-	directory: FileSystemDirectoryHandle,
-	path: string,
-	defaultSignal?: AbortSignal,
-): Promise<OpfsBinaryWriter | null> {
-	const remove = (): Promise<void> => removeStagedPath(directory, path);
-	let writable: FileSystemWritableFileStream | undefined;
-	try {
-		const handle = await directory.getFileHandle(path, { create: true });
-		throwIfAborted(defaultSignal);
-		writable = await handle.createWritable();
-		throwIfAborted(defaultSignal);
-	} catch (error) {
-		try { await writable?.abort(); } catch { /* Creation may not have reached a writable stream. */ }
-		try {
-			await remove();
-		} catch (removeError) {
-			throw new MediaAssetCleanupError(
-				[error, removeError],
-				'OPFS media writer creation and staged-file removal both failed.',
-			);
-		}
-		throwIfAborted(defaultSignal);
-		return null;
-	}
-	let closed = false;
-	return {
-		path,
-		async write(bytes, options = {}) {
-			if (closed) throw new Error('The OPFS media writer is closed.');
-			throwIfAborted(options.signal ?? defaultSignal);
-			await writable?.write(copyUint8ArrayToArrayBuffer(bytes));
-			throwIfAborted(options.signal ?? defaultSignal);
-		},
-		async close(options = {}) {
-			if (closed) return;
-			throwIfAborted(options.signal ?? defaultSignal);
-			await writable?.close();
-			closed = true;
-			throwIfAborted(options.signal ?? defaultSignal);
-		},
-		async abort() {
-			let abortError: unknown;
-			if (!closed) {
-				closed = true;
-				try { await writable?.abort(); } catch (error) { abortError = error; }
-			}
-			try {
-				await remove();
-			} catch (removeError) {
-				if (abortError !== undefined) {
-					throw new MediaAssetCleanupError(
-						[abortError, removeError],
-						'OPFS media writer abort and staged-file removal both failed.',
-					);
-				}
-				throw removeError;
-			}
-		},
-	};
-}
-
 function createId(prefix: string): string {
 	if (globalThis.crypto?.randomUUID) return `${prefix}-${globalThis.crypto.randomUUID()}`;
 	return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
-}
-
-async function removeStagedPath(directory: FileSystemDirectoryHandle, path: string): Promise<void> {
-	try {
-		await directory.removeEntry(path);
-	} catch (error) {
-		if (hasOpfsErrorName(error, 'NotFoundError')) return;
-		throw error;
-	}
 }
 
 function nonNegativeInteger(value: unknown, fallback: number): number {

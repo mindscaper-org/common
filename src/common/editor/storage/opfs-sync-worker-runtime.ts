@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { acquireOpfsMutation, opfsMutationConflict, type OpfsMutationLockPort } from './opfs-mutation-lock.ts';
+
 import {
 	assertOpfsSyncOperationId,
 	MAXIMUM_OPFS_SYNC_CHUNK_BYTES,
@@ -41,19 +43,6 @@ interface OpfsReadLockPort {
 	): Promise<Result>;
 }
 
-interface OpfsMutationLockPort {
-	request(
-		name: string,
-		options: { readonly mode: 'exclusive'; readonly ifAvailable: true },
-		consume: (lock: unknown) => Promise<void>,
-	): Promise<void>;
-}
-
-interface OriginMutation {
-	readonly release: () => void;
-	readonly settled: Promise<void>;
-}
-
 type OpfsMutationScopeResolver = (directory: FileSystemDirectoryHandle) => Promise<readonly string[]>;
 
 interface OpfsSyncWorkerRuntimeOptions {
@@ -79,7 +68,7 @@ export class OpfsSyncWorkerRuntime {
 	readonly #writers = new Map<string, WorkerWriter>();
 	readonly #closingOwners = new Map<string, string>();
 	readonly #mutationPaths = new Set<string>();
-	readonly #originMutations = new Map<string, OriginMutation>();
+	readonly #originMutations = new Map<string, () => Promise<void>>();
 	readonly #active = new Set<string>();
 	readonly #cancelled = new Set<string>();
 	readonly #reads = new Map<string, Promise<void>>();
@@ -333,7 +322,7 @@ export class OpfsSyncWorkerRuntime {
 	}
 
 	#reserveMutationPath(path: string): Promise<void> | undefined {
-		if (this.#mutationPaths.has(path)) throw mutationConflict();
+		if (this.#mutationPaths.has(path)) throw opfsMutationConflict();
 		this.#mutationPaths.add(path);
 		if (this.#mutationLocks && !this.#originMutations.has(path)) {
 			return this.#acquireOriginMutation(this.#mutationLocks, path);
@@ -342,19 +331,9 @@ export class OpfsSyncWorkerRuntime {
 	}
 
 	async #acquireOriginMutation(locks: OpfsMutationLockPort, path: string): Promise<void> {
-		let admit!: (granted: boolean) => void;
-		let release!: () => void;
-		const admission = new Promise<boolean>(resolve => { admit = resolve; });
-		const lifetime = new Promise<void>(resolve => { release = resolve; });
 		try {
 			const scope = await this.#originMutationScope();
-			const name = `scape:opfs-write:${JSON.stringify([...scope, path])}`;
-			const settled = locks.request(name, { mode: 'exclusive', ifAvailable: true }, async lock => {
-				admit(Boolean(lock));
-				if (lock) await lifetime;
-			});
-			if (!await Promise.race([admission, settled.then(() => false)])) throw mutationConflict();
-			this.#originMutations.set(path, { release, settled });
+			this.#originMutations.set(path, await acquireOpfsMutation(locks, scope, path));
 		} catch (error) {
 			this.#mutationPaths.delete(path);
 			throw error;
@@ -378,8 +357,7 @@ export class OpfsSyncWorkerRuntime {
 		const origin = this.#originMutations.get(path);
 		if (!origin) return;
 		this.#originMutations.delete(path);
-		origin.release();
-		return origin.settled;
+		return origin();
 	}
 
 	async #fileHandle(path: string, create: boolean): Promise<SyncFileHandleLike> {
@@ -410,9 +388,6 @@ export class OpfsSyncWorkerRuntime {
 	}
 }
 
-function mutationConflict(): DOMException {
-	return new DOMException('An OPFS mutation already owns the requested path.', 'NoModificationAllowedError');
-}
 
 async function createSyncAccess(
 	handle: SyncFileHandleLike,

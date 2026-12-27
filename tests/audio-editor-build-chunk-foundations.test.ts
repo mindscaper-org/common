@@ -9,6 +9,16 @@ import { chunkGroupForModulePath, chunkGroups, workerChunkGroups } from '../scri
 import { motionChunkGroupsForBuild } from '../scripts/lib/build-motion-chunks.mjs';
 import { dynamicRelativeImports, staticRelativeDependencies } from './helpers/eager-chunk-group-crossings.ts';
 
+test('OPFS writable-stream fallback and Blob rollback stay out of the eager storage chunk', () => {
+	const group = chunkGroups.find(candidate => candidate.name === 'editor-opfs-mutations');
+	assert.ok(group);
+	assert.equal(group.minSize, 0);
+	assert.equal(group.includeDependenciesRecursively, false);
+	for (const module of ['async-repository', 'blob-write-plan', 'mutation-lock', 'sync-worker-runtime']) {
+		assert.equal(chunkGroupForModulePath(`src/common/editor/storage/opfs-${module}.ts`), group.name);
+	}
+});
+
 test('session snapshot model and archive inventory keep their semantic owners', () => {
 	for (const [path, owner] of [
 		['src/common/editor/session-snapshots.ts', 'editor-media-storage-contracts'],

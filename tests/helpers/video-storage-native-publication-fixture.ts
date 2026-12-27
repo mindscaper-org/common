@@ -110,7 +110,7 @@ export async function qualifyVideoStorageNativePublication(mode: Mode): Promise<
 		let writes = 0, stagedFile: File | undefined;
 		opfs.planBlobWrite = async (...args: Parameters<typeof planWrite>) => {
 			const plan = await planWrite(...args); ensure(plan, 'Actual native plan missing.');
-			return Object.freeze<OpfsBlobWritePlan>({ path: plan.path, directory: plan.directory, async write(blob) {
+			return Object.freeze<OpfsBlobWritePlan>({ ...plan, async write(blob) {
 				await plan.write(blob); writes++; stagedFile = await (await plan.directory.getFileHandle(plan.path)).getFile();
 				ensure(await stagedFile.text() === 'unpublished', 'Cancellation did not observe real staged bytes.'); controller.abort(reason);
 			} });

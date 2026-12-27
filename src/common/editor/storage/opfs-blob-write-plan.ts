@@ -3,71 +3,83 @@
 import { createAbortGuard } from '../../foundation/abort-error.ts';
 import type { BlobLike } from './media-records.ts';
 import type { OpfsSyncRepositoryBridge } from './opfs-sync-repository-bridge.ts';
-import { normalizeOpfsWorkerPath, type OpfsSyncOperationId } from './opfs-sync-worker-protocol.ts';
+import { MediaAssetCleanupError } from './media-asset-cleanup-error.ts';
+import { syncBinaryWriter } from './opfs-sync-writer-adapters.ts';
+import { isOpfsOwnershipConflict, normalizeOpfsWorkerPath, type OpfsSyncOperationId } from './opfs-sync-worker-protocol.ts';
 
 const throwIfAborted = createAbortGuard('Audio storage was cancelled.');
-const nativeExceptionName = Object.getOwnPropertyDescriptor(DOMException.prototype, 'name')!.get!;
 
 /** Path identity exists before any file creation; the caller owns durable cleanup. */
 export interface OpfsBlobWritePlan {
 	readonly path: string;
 	readonly directory: FileSystemDirectoryHandle;
 	write(blob: BlobLike): Promise<void>;
+	discard(): Promise<void>;
 }
 
 export function createOpfsBlobWritePlan(
 	directory: FileSystemDirectoryHandle,
 	prefix: string,
 	bridge: OpfsSyncRepositoryBridge,
-	{ signal, operationId = 'media-asset-chunk-write' }: Readonly<{
-		signal?: AbortSignal; operationId?: OpfsSyncOperationId;
+	{ signal, operationId = 'media-asset-chunk-write', exactCleanup = true }: Readonly<{
+		signal?: AbortSignal; operationId?: OpfsSyncOperationId; exactCleanup?: boolean;
 	}> = {},
 ): OpfsBlobWritePlan {
 	const stem = String(prefix || 'media').replace(/[^a-z0-9._-]+/giu, '-').slice(0, 80);
 	const random = globalThis.crypto?.randomUUID?.()
 		?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 	const path = normalizeOpfsWorkerPath(`${stem}-asset-${random.replace(/[^a-z0-9._-]+/giu, '-')}.blob`);
-	let entered = false;
+	let writing: Promise<void> | undefined;
+	let discard: (() => Promise<void>) | undefined;
+	let discarding: Promise<void> | undefined;
+	const remove = async () => {
+		if (exactCleanup) return deleteOpfsBlobPathExact(directory, bridge, path);
+		if (!await bridge.remove(directory, path)) {
+			await (await import('./opfs-async-repository.ts')).removeAsyncOpfsPath(directory, path);
+		}
+	};
 	return Object.freeze({
 		path,
 		directory,
-		async write(blob: BlobLike): Promise<void> {
-			if (entered) throw new Error('An OPFS Blob write plan can only be used once.');
-			entered = true;
-			throwIfAborted(signal);
-			// A route that fails after admission must not silently fall back over its owned path.
-			if (await bridge.available(directory)) {
-				throwIfAborted(signal);
-				if (!await bridge.writeBlob(directory, operationId, path, blob, signal)) {
-					throw new Error('The admitted OPFS worker Blob write did not complete.');
-				}
-				throwIfAborted(signal);
-				return;
-			}
-			let writable: FileSystemWritableFileStream | undefined;
-			let closed = false;
-			try {
-				throwIfAborted(signal);
-				const handle = await directory.getFileHandle(path, { create: true });
-				throwIfAborted(signal);
-				writable = await handle.createWritable();
-				throwIfAborted(signal);
-				await writable.write(blob as Blob);
-				throwIfAborted(signal);
-				await writable.close();
-				closed = true;
-				throwIfAborted(signal);
-			} catch (error) {
-				let abortFailure: unknown;
-				let abortFailed = false;
-				try { if (!closed) await writable?.abort(); } catch (failure) { abortFailure = failure; abortFailed = true; }
-				if (abortFailed) throw new AggregateError(
-					[error, abortFailure], 'OPFS Blob write and stream abort both failed.', { cause: error },
-				);
-				throw error;
-			}
+		discard: () => discarding ??= Promise.resolve().then(async () => {
+			await writing?.catch(() => undefined);
+			await discard?.();
+		}),
+		write(blob: BlobLike): Promise<void> {
+			if (writing || discarding) return Promise.reject(new Error('An OPFS Blob write plan can only be used once.'));
+			return writing = Promise.resolve().then(() => write(blob));
 		},
 	});
+
+	async function write(blob: BlobLike): Promise<void> {
+		throwIfAborted(signal);
+		if (await bridge.available(directory)) {
+			throwIfAborted(signal);
+			try {
+				if (!await bridge.writeBlob(directory, operationId, path, blob, signal, writer => {
+					discard = syncBinaryWriter(path, writer, remove, signal).abort;
+					return discard;
+				})) throw new Error('The admitted OPFS worker Blob write did not complete.');
+			} catch (error) {
+				if (!isOpfsOwnershipConflict(error)) discard ??= remove;
+				throw error;
+			}
+		} else {
+			const { openAsyncOpfsWriter } = await import('./opfs-async-repository.ts');
+			try {
+				const writer = await openAsyncOpfsWriter(directory, path, { signal, exact: exactCleanup, failOnOpenError: true });
+				if (!writer) throw new Error('The asynchronous OPFS Blob writer was unavailable.');
+				discard = writer.abort;
+				throwIfAborted(signal);
+				await writer.write(blob as Blob);
+				await writer.close(signal);
+			} catch (error) {
+				if (MediaAssetCleanupError.is(error)) discard ??= () => Promise.reject(error);
+				throw error;
+			}
+		}
+		throwIfAborted(signal);
+	}
 }
 
 /** An arbitrary error named NotFoundError cannot certify physical absence. */
@@ -83,27 +95,13 @@ export async function deleteOpfsBlobPathExact(
 	if (!directory?.getFileHandle || !directory.removeEntry) {
 		throw new Error('The exact OPFS deletion backend is unavailable.');
 	}
-	let removalFailure: unknown;
-	let removalFailed = false;
+	const { removeAsyncOpfsPath, verifyOpfsRemoval } = await import('./opfs-async-repository.ts');
+	let removal: { error: unknown } | undefined;
 	try {
-		if (!await bridge.remove(directory, path)) await directory.removeEntry(path);
-	} catch (error) { removalFailure = error; removalFailed = true; }
-	let verificationFailure: unknown;
-	let verificationFailed = false;
-	try { await directory.getFileHandle(path); }
-	catch (error) { verificationFailure = error; verificationFailed = true; }
-	if (verificationFailed) {
-		if (nativeNotFound(verificationFailure)) return;
-		if (removalFailed) throw new AggregateError(
-			[removalFailure, verificationFailure], 'Exact OPFS deletion could not verify its result.', { cause: removalFailure },
-		);
-		throw verificationFailure;
+		if (!await bridge.remove(directory, path)) return removeAsyncOpfsPath(directory, path, true);
+	} catch (error) {
+		if (isOpfsOwnershipConflict(error)) throw error;
+		removal = { error };
 	}
-	if (removalFailed) throw removalFailure;
-	throw new Error('Exact OPFS deletion left its referenced path present.');
-}
-
-function nativeNotFound(error: unknown): boolean {
-	try { return Reflect.apply(nativeExceptionName, error, []) === 'NotFoundError'; }
-	catch { return false; }
+	await verifyOpfsRemoval(directory, path, () => removal ? Promise.reject(removal.error) : Promise.resolve());
 }

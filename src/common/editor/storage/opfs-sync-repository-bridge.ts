@@ -69,9 +69,11 @@ export class OpfsSyncRepositoryBridge {
 		path: string,
 		blob: BlobLike,
 		signal?: AbortSignal,
+		stagedAbort?: (writer: OpfsSyncWriter) => () => Promise<void>,
 	): Promise<boolean> {
 		const writer = await this.openWriter(directory, operationId, path, signal);
 		if (!writer) return false;
+		const abort = stagedAbort?.(writer) ?? (() => writer.abort());
 		try {
 			for (let offset = 0; offset < blob.size; offset += MAXIMUM_OPFS_SYNC_CHUNK_BYTES) {
 				throwIfAborted(signal);
@@ -85,7 +87,7 @@ export class OpfsSyncRepositoryBridge {
 			return true;
 		} catch (error) {
 			let cleanupError: unknown = null;
-			try { await writer.abort(); } catch (failure) { cleanupError = failure; }
+			try { await abort(); } catch (failure) { cleanupError = failure; }
 			if (!this.#workerIsAvailable()) return false;
 			if (cleanupError !== null) throw new AggregateError(
 				[error, cleanupError], 'OPFS worker Blob write and cleanup both failed.',

@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { resolveOpfsMutationScope } from './opfs-mutation-lock.ts';
 import { serializeOpfsWorkerError } from './opfs-sync-worker-protocol.ts';
 import { OpfsSyncWorkerRuntime } from './opfs-sync-worker-runtime.ts';
 
@@ -11,12 +12,7 @@ interface WorkerScope {
 const scope = globalThis as unknown as WorkerScope;
 const runtime = new OpfsSyncWorkerRuntime({
 	mutationLocks: globalThis.navigator?.locks,
-	resolveMutationScope: async directory => {
-		const root = await navigator.storage.getDirectory();
-		const scope = await root.resolve(directory);
-		if (!scope) throw new DOMException('The OPFS mutation directory is outside this origin.', 'NoModificationAllowedError');
-		return scope;
-	},
+	resolveMutationScope: async directory => resolveOpfsMutationScope(directory, await navigator.storage.getDirectory()),
 });
 
 scope.onmessage = (event): void => {

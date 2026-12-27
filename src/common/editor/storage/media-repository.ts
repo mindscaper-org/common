@@ -149,7 +149,7 @@ export class MediaRepository {
 		const admission = new MediaAssetWriteAdmission(this.#assetLifecycle, signal);
 		let storedFile: { path: string } | null = null;
 		let pathLease: MediaAssetPathLease | null = null;
-		let stagedPath: string | null = null;
+		let discardStage: (() => Promise<void>) | undefined;
 		let attemptedPublication: StorageRecord | null = null;
 		try {
 			const previous = await this.getAssetMetadata(id);
@@ -165,7 +165,7 @@ export class MediaRepository {
 			if (plan && database) {
 				admission.setIdentity({ path: plan.path });
 				pathLease = await acquireMediaAssetPathLease(database, id, plan.path, plan.directory);
-				if (pathLease) stagedPath = plan.path;
+				if (pathLease) discardStage = plan.discard;
 				admission.throwIfCancelled();
 				if (pathLease) {
 					await plan.write(blob).catch((error: unknown) => {
@@ -226,8 +226,8 @@ export class MediaRepository {
 			let cleanupError: unknown;
 			let cleanupFailed = false;
 			try {
-				if (stagedPath) {
-					await this.#opfs.deletePathExact(stagedPath);
+				if (discardStage) {
+					await discardStage();
 					await pathLease?.release();
 				}
 			} catch (failure) {

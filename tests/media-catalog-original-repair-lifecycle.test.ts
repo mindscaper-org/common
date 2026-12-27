@@ -210,6 +210,133 @@ test('failed exact staged-file removal reports cleanup failure without a false r
 	assert.equal(f.opfs.files.size, 2);
 });
 
+test('repair rollback preserves a replacement published after writer-owned reclamation', async context => {
+	const f = await createRepairFixture(context), previous = f.row();
+	const replacement = new Blob(['successor']), failure = new Error('staged write refused');
+	let path: string | undefined, aborts = 0, removes = 0;
+	const sync: OpfsSyncStoragePort = {
+		initialize: async () => true,
+		read: async () => assert.fail('Unexpected worker read.'),
+		snapshot: async () => assert.fail('Unexpected worker snapshot.'),
+		openWriter: async (_operation, staged) => {
+			path = staged;
+			f.opfs.files.set(staged, new Blob(['partial stage']));
+			return {
+				abortRemovesPath: true,
+				write: async () => { throw failure; },
+				close: async () => assert.fail('Unexpected worker close.'),
+				abort: async () => {
+					aborts++;
+					assert.equal(f.opfs.files.delete(staged), true);
+					f.opfs.files.set(staged, replacement);
+				},
+			};
+		},
+		remove: async staged => { removes++; f.opfs.files.delete(staged); },
+		close() {},
+	};
+	const storage = new OpfsRepository({ preferOpfs: true, opfsRoot: f.opfs.directory as unknown as FileSystemDirectoryHandle, syncWorkerClient: sync });
+	const media = new MediaRepository(f.port, storage);
+	context.after(async () => { await media.beginAssetMaintenance({ permanent: true }).abortActive(); storage.close(); });
+	await assert.rejects(media.restoreCatalogOriginalBody(f.binding, new Blob([REPAIR_BYTES])), { cause: failure });
+	assert.ok(path);
+	assert.equal(f.opfs.files.get(path), replacement);
+	assert.deepEqual({ aborts, removes }, { aborts: 1, removes: 0 });
+	assert.deepEqual(f.row(), previous);
+	assertNoRepairLease(f);
+});
+
+for (const route of ['best-effort Blob', 'durable Blob', 'durable admission refusal'] as const) {
+	test(`${route} cleanup preserves a worker successor`, async context => {
+		const f = await createRepairFixture(context);
+		const replacement = new Blob(['successor']), failure = new Error('Blob write refused');
+		const conflict = new DOMException('Another writer owns the Blob path.', 'NoModificationAllowedError');
+		let path: string | undefined, aborts = 0, removes = 0;
+		const sync: OpfsSyncStoragePort = {
+			initialize: async () => true,
+			read: async () => assert.fail('Unexpected worker read.'),
+			snapshot: async () => assert.fail('Unexpected worker snapshot.'),
+			openWriter: async (_operation, staged) => {
+				path = staged;
+				if (route === 'durable admission refusal') {
+					f.opfs.files.set(staged, replacement);
+					throw conflict;
+				}
+				f.opfs.files.set(staged, new Blob(['partial Blob']));
+				return {
+					abortRemovesPath: true,
+					write: async () => { throw failure; },
+					close: async () => assert.fail('Unexpected worker close.'),
+					abort: async () => {
+						aborts++;
+						assert.equal(f.opfs.files.delete(staged), true);
+						f.opfs.files.set(staged, replacement);
+					},
+				};
+			},
+			remove: async staged => { removes++; f.opfs.files.delete(staged); },
+			close() {},
+		};
+		// The modeled handle is serializable through the in-memory IndexedDB port.
+		const root = { async getDirectoryHandle() { return directory; } } as unknown as FileSystemDirectoryHandle;
+		const directory = Object.create(f.opfs.directory) as FileSystemDirectoryHandle;
+		const saved = Object.getOwnPropertyDescriptor(globalThis, 'FileSystemHandle');
+		Object.defineProperty(globalThis, 'FileSystemHandle', { configurable: true, value: class {
+			async isSameEntry(candidate: unknown) { return Object.is(candidate, this); }
+		} });
+		context.after(() => {
+			if (saved) Object.defineProperty(globalThis, 'FileSystemHandle', saved);
+			else Reflect.deleteProperty(globalThis, 'FileSystemHandle');
+		});
+		const storage = new OpfsRepository({ preferOpfs: true, opfsRoot: root, syncWorkerClient: sync });
+		const media = new MediaRepository(f.port, storage);
+		context.after(async () => { await media.beginAssetMaintenance({ permanent: true }).abortActive(); storage.close(); });
+		if (route === 'best-effort Blob') assert.equal(await storage.writeBlob('model', new Blob(['body'])), null);
+		else await assert.rejects(media.writeAsset('new-asset', new Blob(['body'])),
+			{ cause: route === 'durable admission refusal' ? conflict : failure });
+		assert.ok(path);
+		assert.equal(f.opfs.files.get(path), replacement);
+		assert.deepEqual({ aborts, removes }, { aborts: route === 'durable admission refusal' ? 0 : 1, removes: 0 });
+		assert.equal(await media.getAssetMetadata('new-asset'), null);
+		assertNoRepairLease(f);
+	});
+}
+
+test('repair verifies a failed async acquisition once before switching to chunks', async context => {
+	const f = await createRepairFixture(context);
+	let staged: string | undefined, removals = 0;
+	const next = new Blob(['successor']);
+	const directory = {
+		async getFileHandle(path: string, options?: { create?: boolean }) {
+			if (options?.create) {
+				staged = path;
+				f.opfs.files.set(path, new Blob(['partial file']));
+				return { async createWritable() { throw new DOMException('Staging stream refused.', 'QuotaExceededError'); } };
+			}
+			assert.equal(path, staged);
+			assert.equal(f.opfs.files.has(path), false);
+			f.opfs.files.set(path, next);
+			throw new DOMException('The old stage is absent.', 'NotFoundError');
+		},
+		async removeEntry(path: string) {
+			removals++;
+			await f.opfs.directory.removeEntry(path);
+		},
+	};
+	const storage = new OpfsRepository({
+		preferOpfs: true, syncWorkerClient: null,
+		opfsRoot: { getDirectoryHandle: async () => directory } as unknown as FileSystemDirectoryHandle,
+	});
+	const media = new MediaRepository(f.port, storage);
+	context.after(async () => { await media.beginAssetMaintenance({ permanent: true }).abortActive(); storage.close(); });
+	await media.restoreCatalogOriginalBody(f.binding, new Blob([REPAIR_BYTES]));
+	assert.ok(staged);
+	assert.equal(removals, 1);
+	assert.equal(f.opfs.files.get(staged), next);
+	assert.equal(f.row()?.storage, 'indexeddb-media-chunks-v1');
+	assertNoRepairLease(f);
+});
+
 for (const removable of [false, true]) {
 	test(`failed sync writer admission ${removable ? 'verifies removal before chunk fallback' : 'retains its failed-path lease and refuses fallback'}`, async context => {
 		const f = await createRepairFixture(context), previous = f.row(), roots = f.roots();

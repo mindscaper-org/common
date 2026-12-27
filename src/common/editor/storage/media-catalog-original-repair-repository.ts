@@ -75,7 +75,7 @@ export class MediaCatalogOriginalRepairRepositoryV1 {
 			const cancelled = (Reflect.apply(nativeAborted, admission.signal, []) as boolean)
 				&& Object.is(Reflect.apply(nativeReason, admission.signal, []), primary);
 			if (!cancelled && isErrorInstance(primary, MediaPublicationReconciliationError)) keepBody = true;
-			try { if (prepared && !keepBody) await this.#cleanup(prepared); }
+			try { if (prepared && !keepBody) await abortPreparedMediaAssetStaging(prepared); }
 			catch (cleanup) {
 				admission.failCleanup(cleanup);
 				throw new MediaAssetCleanupError([primary, cleanup], 'Original repair and staged cleanup both failed.');
@@ -84,15 +84,6 @@ export class MediaCatalogOriginalRepairRepositoryV1 {
 			else admission.complete();
 			throw primary;
 		} finally { this.#active.delete(binding.assetId); admission.release(); }
-	}
-
-	async #cleanup(prepared: PreparedMediaAssetStaging): Promise<void> {
-		const failures: unknown[] = [];
-		try { await abortPreparedMediaAssetStaging(prepared); } catch (error) { failures.push(error); }
-		// Sync staging historically removes permissively. Confirm this exact new
-		// path is absent; no old locator is ever disposed by body repair.
-		if (prepared.sink.path) try { await this.#opfs.deletePathExact(prepared.sink.path); } catch (error) { failures.push(error); }
-		if (failures.length) throw new MediaAssetCleanupError(failures, 'Original repair staging could not be removed.');
 	}
 }
 

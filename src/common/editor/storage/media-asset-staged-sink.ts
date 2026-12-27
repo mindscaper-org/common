@@ -59,7 +59,7 @@ export async function prepareMediaAssetStaging({
 	/** Strict owners verify failed plan paths before giving up their durable lease. */
 	discardStagedPath?: (path: string) => Promise<void>;
 }>): Promise<PreparedMediaAssetStaging> {
-	const plan = database ? await opfs.planBinaryWriter(`media-${sourceId}`, { signal })
+	const plan = database ? await opfs.planBinaryWriter(`media-${sourceId}`, { signal, exactCleanup: Boolean(discardStagedPath) })
 		.catch((error: unknown) => { throw storageFailure('OPFS media planning', error, signal); }) : null;
 	if (plan) {
 		const lease = await staging.acquire(sourceId, { path: plan.path }, database);
@@ -67,13 +67,14 @@ export async function prepareMediaAssetStaging({
 		try {
 			writer = await plan.open();
 		} catch (error) {
-			if (discardStagedPath && !isOpfsOwnershipConflict(error)) {
+			if (discardStagedPath && plan.ownsFailedOpenCleanup && MediaAssetCleanupError.is(error) && !isCancellation(error, signal)) throw error;
+			if (discardStagedPath && !plan.ownsFailedOpenCleanup && !isOpfsOwnershipConflict(error)) {
 				await discardFailedPlan(plan.path, discardStagedPath, error);
 			}
 			return releaseLeaseAfterFailure(lease, storageFailure('OPFS media admission', error, signal));
 		}
 		if (writer) {
-			const sink = opfsSink(writer, lease, discardStagedPath);
+			const sink = opfsSink(writer, lease);
 			try {
 				await lease.checkpoint();
 			} catch (error) {
@@ -81,7 +82,7 @@ export async function prepareMediaAssetStaging({
 			}
 			return { sink, lease };
 		}
-		if (discardStagedPath) await discardFailedPlan(plan.path, discardStagedPath);
+		if (discardStagedPath && !plan.ownsFailedOpenCleanup) await discardFailedPlan(plan.path, discardStagedPath);
 		try {
 			await lease.release();
 		} catch (cleanupError) {
@@ -147,7 +148,7 @@ function chunkSink(
 	};
 }
 
-function opfsSink(writer: OpfsBinaryWriter, lease: MediaAssetStagingLease, discardStagedPath?: (path: string) => Promise<void>): StagedMediaSink {
+function opfsSink(writer: OpfsBinaryWriter, lease: MediaAssetStagingLease): StagedMediaSink {
 	return {
 		storage: 'opfs',
 		path: writer.path,
@@ -163,23 +164,17 @@ function opfsSink(writer: OpfsBinaryWriter, lease: MediaAssetStagingLease, disca
 			catch (error) { throw storageFailure('OPFS media close', error, signal); }
 			await lease.checkpoint();
 		},
-		abort: async () => {
-			if (!discardStagedPath) return writer.abort();
-			const errors: unknown[] = [];
-			try { await writer.abort(); } catch (error) {
-				if (isOpfsOwnershipConflict(error)) throw error;
-				errors.push(error);
-			}
-			try { await discardStagedPath(writer.path); } catch (error) { errors.push(error); }
-			if (errors.length) throw new MediaAssetCleanupError(errors, 'Strict staged OPFS cleanup failed.');
-		},
+		abort: () => writer.abort(),
 	};
 }
 
 function storageFailure(operation: string, primary: unknown, signal?: AbortSignal): unknown {
-	if (signal && (Reflect.apply(nativeAborted, signal, []) as boolean)
-		&& Object.is(Reflect.apply(nativeReason, signal, []), primary)) return primary;
-	return browserFileStorageFailure(operation, primary);
+	return isCancellation(primary, signal) ? primary : browserFileStorageFailure(operation, primary);
+}
+
+function isCancellation(error: unknown, signal?: AbortSignal): boolean {
+	return Boolean(signal && (Reflect.apply(nativeAborted, signal, []) as boolean)
+		&& Object.is(Reflect.apply(nativeReason, signal, []), error));
 }
 
 async function discardFailedPlan(path: string, discard: (path: string) => Promise<void>, primary?: unknown): Promise<void> {
