@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as nextTurn } from 'node:timers/promises';
 
 import { createSourceLifecycleFixture } from './helpers/audio-editor-source-lifecycle-fixture.ts';
 
@@ -90,6 +91,25 @@ test('contained waveform PCM requests reuse an unsignaled read without sharing o
 
 	fixture.resolveRead([new Float32Array(30)]);
 	assert.equal((await first)?.startFrame, 10);
+});
+
+test('cancelling a waveform PCM read detaches it before an unresponsive provider completes', async () => {
+	const fixture = createSourceLifecycleFixture({ ignoreWaveformAbort: true });
+	const controller = new AbortController();
+	const reason = new DOMException('Cancel the PCM window.', 'AbortError');
+	const terminal = fixture.service.requestWaveformPcmWindow('clip', {
+		startFrame: 0, endFrame: 20, signal: controller.signal,
+	}).then(window => window, (error: unknown) => error);
+	assert.equal(fixture.waveformPcmReads(), 1);
+	controller.abort(reason);
+	const prompt = await Promise.race([terminal, nextTurn('still reading')]);
+	fixture.resolveRead([new Float32Array(20)]);
+
+	assert.strictEqual(await terminal, reason);
+	assert.strictEqual(prompt, reason);
+	assert.equal(fixture.clipWaveformPcmRequests.size, 0);
+	assert.equal(fixture.clipWaveformPcmWindows.size, 0);
+	assert.equal(fixture.publishes(), 0);
 });
 
 test('an ordinary contained request does not inherit a frequency-owned read cancellation', async () => {

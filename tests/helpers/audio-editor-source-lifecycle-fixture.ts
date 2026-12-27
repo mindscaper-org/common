@@ -13,6 +13,7 @@ import { deferred } from './async-test-control.ts';
 
 export function createSourceLifecycleFixture(options: Readonly<{
 	reuseContainedWaveformRequests?: boolean;
+	ignoreWaveformAbort?: boolean;
 	additionalAudioClips?: number;
 	videoFailure?: Error;
 	maximumWaveformFrames?: number;
@@ -87,7 +88,7 @@ export function createSourceLifecycleFixture(options: Readonly<{
 			waveformPcmReadSignals.push(readOptions?.signal);
 			return new Promise<Float32Array[]>((resolve, reject) => {
 				resolveRead = resolve;
-				readOptions?.signal?.addEventListener('abort', () => reject(
+				if (!options.ignoreWaveformAbort) readOptions?.signal?.addEventListener('abort', () => reject(
 					readOptions.signal?.reason,
 				), { once: true });
 			});

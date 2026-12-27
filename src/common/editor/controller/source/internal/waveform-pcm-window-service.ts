@@ -202,17 +202,17 @@ export function createWaveformPcmWindowRequester<
 			}
 		}
 
-		let provider: Provider | null | undefined = sourceChunkProviders.get(source.id);
-		provider ??= await loadWaveformProvider(projectAtStart, source, options.signal);
+		const provider = sourceChunkProviders.get(source.id) ?? await loadWaveformProvider(projectAtStart, source, options.signal);
 		if (!provider) return null;
 		const request: SourceLifecycleWaveformPcmRequest = {
 			sourceId: source.id,
 			signal: options.signal,
 			startFrame: range.startFrame,
 			endFrame: range.endFrame,
-			promise: Promise.resolve(readWaveformPcmWindow(provider, range, { signal: options.signal })).then((channels) => {
+			promise: raceAbortableRead(() => readWaveformPcmWindow(provider, range, { signal: options.signal }), options.signal, 'immediate').then((channels) => {
 				if (clipWaveformPcmRequests.get(cacheKey) !== request) return null;
 				clipWaveformPcmRequests.delete(cacheKey);
+				options.signal?.throwIfAborted();
 				const currentProject = getProject();
 				if (!currentProject || currentProject !== projectAtStart || !findSource(currentProject, source.id)) return null;
 				const window: SourceLifecycleWaveformPcmWindow = Object.freeze({
