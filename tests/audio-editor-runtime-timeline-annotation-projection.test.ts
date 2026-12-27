@@ -109,6 +109,26 @@ test('editor annotation bounds avoid copying annotation records and still valida
 	}), /references missing sequence/iu);
 });
 
+test('sample-only annotation bounds validate tempo without building a beat index', () => {
+	let eventReads = 0;
+	const tempoEvents = Array.from({ length: 128 }, (_, index) => ({
+		beat: { num: index, den: 1 }, bpm: { num: 120, den: 1 },
+	}));
+	const events = new Proxy(tempoEvents, { get(target, key, receiver) {
+		if (typeof key === 'string' && /^\d+$/u.test(key)) eventReads += 1;
+		return Reflect.get(target, key, receiver);
+	} });
+	const project = annotationProject([sampleMarker('point', 'main', 400)], { mode: 'musical', events });
+	for (let run = 0; run < 100; run += 1) {
+		assert.deepEqual(runtimeTimelineAnnotationContentRange(project), { startFrame: 400, endFrame: 400 });
+	}
+	assert.ok(eventReads <= 13_100, `${eventReads} event reads for 100 sample-mode bounds`);
+	const invalid = { ...tempoEvents[127]!, bpm: { num: 0, den: 1 } };
+	assert.throws(() => runtimeTimelineAnnotationContentRange({
+		...project, tempoMap: { mode: 'musical', events: [...tempoEvents.slice(0, -1), invalid] },
+	}), /bpm must be positive/u);
+});
+
 test('the public comparator is a total order with locale-independent binary identity ties', () => {
 	const project = annotationProject([
 		sampleMarker('a10', 'sequence', 10),

@@ -8,6 +8,7 @@ import {
 	validateTimelineAnnotationsV11,
 } from './timeline-annotation.ts';
 import {
+	beatToSampleFrame,
 	compareRationals,
 	type HoldTempoMap,
 	type RationalInput,
@@ -68,7 +69,7 @@ export function resolveRuntimeTimelineAnnotationProjection(
 	project: RuntimeTimelineAnnotationProject,
 	annotation: TimelineAnnotationV11,
 ): RuntimeTimelineAnnotationProjection {
-	return resolveAnnotation(annotation, annotationBeatFrameResolver(project), projectedAnnotation);
+	return resolveAnnotation(annotation, annotationBeatFrameResolver(project, annotation?.anchor !== 'sample'), projectedAnnotation);
 }
 
 /** Resolve and deterministically sort a transient annotation view. Persisted order is never changed. */
@@ -105,8 +106,12 @@ function collectionProjectionContext(project: RuntimeTimelineAnnotationProject) 
 		);
 	}
 	const sequenceOrder = projectSequenceOrder(project);
-	for (const annotation of project.timelineAnnotations) sequenceIndex(sequenceOrder, annotation.sequenceId);
-	return { sequenceOrder, resolveBeatFrame: annotationBeatFrameResolver(project) };
+	let needsBeatProjection = false;
+	for (const annotation of project.timelineAnnotations) {
+		sequenceIndex(sequenceOrder, annotation.sequenceId);
+		needsBeatProjection ||= annotation.anchor !== 'sample';
+	}
+	return { sequenceOrder, resolveBeatFrame: annotationBeatFrameResolver(project, needsBeatProjection) };
 }
 
 /**
@@ -193,13 +198,17 @@ function authoritativeMusicalCompare(
 	return 0;
 }
 
-function annotationBeatFrameResolver(project: RuntimeTimelineAnnotationProject): BeatFrameResolver {
+function annotationBeatFrameResolver(project: RuntimeTimelineAnnotationProject, needsBeatProjection: boolean): BeatFrameResolver {
 	if (!project || typeof project !== 'object') throw new TypeError('An annotation project is required.');
 	const sampleRate = positiveSafeInteger(project.sampleRate, 'project.sampleRate');
 	if (!project.tempoMap || typeof project.tempoMap !== 'object') {
 		throw new TypeError('project.tempoMap is required for annotation projection.');
 	}
-	return createIndexedBeatFrameProjector(project.tempoMap, sampleRate);
+	const { tempoMap } = project;
+	if (needsBeatProjection) return createIndexedBeatFrameProjector(tempoMap, sampleRate);
+	// Keep the same tempo admission for sample-only queries without building the index.
+	beatToSampleFrame(0, tempoMap, sampleRate);
+	return beat => beatToSampleFrame(beat, tempoMap, sampleRate);
 }
 
 function collectionContext(project: RuntimeTimelineAnnotationProject) {
