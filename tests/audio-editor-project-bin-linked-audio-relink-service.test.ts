@@ -174,6 +174,37 @@ test('binding-backed relink quiesces consumers, publishes exact content, and act
 	assert.equal(JSON.stringify(fixture.project), projectBefore, 'relink must not edit the project document');
 });
 
+test('compound relink eligibility stops once it has resolved the selected item sources', async () => {
+	const project = projectFixture();
+	const unrelated = Array.from({ length: 4096 }, (_, index) => ({
+		id: `video-${index}`, kind: 'video' as const, storageKey: `video-storage-${index}`,
+	}));
+	let examined = 0;
+	const sources = new Proxy([...unrelated, ...project.sources], {
+		get(target, property, receiver) {
+			if (typeof property === 'string' && /^\d+$/u.test(property)) examined++;
+			return Reflect.get(target, property, receiver);
+		},
+	});
+	const fixture = createHarness({ project: { ...project, sources } });
+	assert.equal(await fixture.service.canRelinkLinkedAudio('bin-video'), true);
+	assert.equal(examined, 2);
+});
+
+test('compound relink resolves repeated clip references once and retains the last source record', async () => {
+	const project = projectFixture();
+	const bin = { clips: [...project.projectBin.clips, {
+		id: 'same-audio-again', sourceId: 'audio-source', kind: 'audio' as const, binItemId: 'compound-item',
+	}] };
+	const repeated = createHarness({ project: { ...project, projectBin: bin } });
+	assert.equal(await repeated.service.canRelinkLinkedAudio('bin-video'), true);
+	const shadowed = createHarness({ project: { ...project, projectBin: bin, sources: [...project.sources, {
+		id: 'audio-source', kind: 'video', storageKey: 'video-storage',
+	}] } });
+	assert.equal(await shadowed.service.canRelinkLinkedAudio('bin-video'), false);
+	assert.deepEqual(shadowed.order, []);
+});
+
 test('eligibility requires one compound audio source with an exact audio binding, not missing state', async (context) => {
 	await context.test('an unbound missing source is rejected before runtime side effects', async () => {
 		const fixture = createHarness({ missing: true, getBinding: async () => null });

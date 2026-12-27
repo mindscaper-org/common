@@ -57,20 +57,23 @@ export function compoundAudioSource(
 		if (required) throw new Error('The Project Bin item is unavailable.');
 		return null;
 	}
-	const itemClips = selected.binItemId
-		? clips.filter((clip) => clip.binItemId === selected.binItemId)
-		: [selected];
-	const sourceById = new Map(project.sources.map((source) => [source.id, source]));
-	const audioSources = new Map<string, AudioSource>();
-	for (const clip of itemClips) {
-		const source = sourceById.get(clip.sourceId);
-		if (source?.kind === 'audio') audioSources.set(source.id, source as AudioSource);
-	}
-	if (audioSources.size !== 1) {
-		if (required) {
-			throw new Error('The Project Bin item must contain exactly one audio source to relink.');
+	const sourceIds = new Set([selected.sourceId]);
+	if (selected.binItemId) {
+		for (const clip of clips) {
+			if (clip.binItemId === selected.binItemId) sourceIds.add(clip.sourceId);
 		}
-		return null;
 	}
-	return [...audioSources.values()][0] as AudioSource;
+	let audioSource: AudioSource | null = null;
+	// Consume only the selected source IDs, taking the last record for each ID.
+	for (let index = project.sources.length - 1; index >= 0 && sourceIds.size > 0; index--) {
+		const source = project.sources[index]!;
+		if (!sourceIds.delete(source.id) || source.kind !== 'audio') continue;
+		if (audioSource) {
+			audioSource = null;
+			break;
+		}
+		audioSource = source as AudioSource;
+	}
+	if (!audioSource && required) throw new Error('The Project Bin item must contain exactly one audio source to relink.');
+	return audioSource;
 }
