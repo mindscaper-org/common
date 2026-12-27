@@ -157,10 +157,8 @@ test('linked recovery keeps a proxy playable without declaring its missing origi
 	assert.equal(offlineLinkedSourceIds.has(source.id), true);
 	assert.equal(service.hasMissingTimelineSources(currentProject), true);
 	assert.equal(service.hasMissingTimelineSources(currentProject, { allowVerifiedVideoProxy: true }), false);
-	assert.equal(service.hasMissingTimelineSources(
-		{ ...currentProject, sources: [{ ...source, storageKey: 'replacement' }] },
-		{ allowVerifiedVideoProxy: true },
-	), true);
+	const replacementProject = { ...currentProject, sources: [{ ...source, storageKey: 'replacement' }] };
+	assert.equal(service.hasMissingTimelineSources(replacementProject, { allowVerifiedVideoProxy: true }), true);
 	assert.equal(originalReads, 1);
 
 	originalPresent = true;
