@@ -110,6 +110,7 @@ type BeatFrameResolver = (
 
 interface RuntimeProjectionContext {
 	readonly resolveBeatFrame: BeatFrameResolver;
+	lookupSequence(id: string): Readonly<Record<string, unknown>> | undefined;
 }
 
 /**
@@ -145,15 +146,13 @@ export function resolveRuntimeClipProjection<Clip extends RuntimePersistedClip>(
 	clip: Clip,
 	context?: RuntimeProjectionContext,
 ): ResolvedRuntimeClip<Clip> {
-	const resolveBeatFrame = context === undefined
-		? directBeatFrameResolver
-		: internalProjectionContext(context).resolveBeatFrame;
+	const timing = context === undefined ? undefined : internalProjectionContext(context);
 	if (!project || typeof project !== 'object') throw new TypeError('A project is required for clip projection.');
 	if (!clip || typeof clip !== 'object') throw new TypeError('A persisted clip is required for projection.');
 	const sampleRate = positiveSafeInteger(project.sampleRate, 'project.sampleRate');
 	const resolved = clip.kind === 'video' && usesFoundationCoordinates(project, clip)
-		? resolveVideoCoordinates(project, clip, sampleRate)
-		: resolveAudioOrLegacyCoordinates(project, clip, sampleRate, resolveBeatFrame);
+		? resolveVideoCoordinates(project, clip, sampleRate, timing)
+		: resolveAudioOrLegacyCoordinates(project, clip, sampleRate, timing?.resolveBeatFrame ?? directBeatFrameResolver);
 	const projection: RuntimeClipProjection = Object.freeze({
 		...clip,
 		...resolved,
@@ -165,7 +164,7 @@ export function resolveRuntimeClipProjection<Clip extends RuntimePersistedClip>(
 /** Resolve the timeline clip inventory through a shared timing context. */
 export function resolveRuntimeTimelineClips(
 	project: RuntimeClipProject,
-	context = createRuntimeProjectionContext(),
+	context = createRuntimeProjectionContext(project),
 ): readonly ResolvedRuntimeClip<RuntimePersistedClip>[] {
 	if (!project || typeof project !== 'object') throw new TypeError('A project is required for runtime projection.');
 	if (!Array.isArray(project.clips)) throw new TypeError('project.clips must be an array.');
@@ -175,7 +174,7 @@ export function resolveRuntimeTimelineClips(
 /** Read the duration owned by timeline clips and label tracks. */
 export function resolveRuntimeTimelineExtent(project: RuntimeClipProject): number {
 	const resolved = isRuntimeProjectProjection(project);
-	const context = resolved ? undefined : createRuntimeProjectionContext();
+	const context = resolved ? undefined : createRuntimeProjectionContext(project);
 	const clips = resolved ? project.clips : resolveRuntimeTimelineClips(project, context);
 	let endFrame = 0;
 	for (const clip of clips) endFrame = Math.max(endFrame, clip.timelineStartFrame + clip.durationFrames);
@@ -194,7 +193,7 @@ export function resolveRuntimeProjectProjection<Project extends RuntimeClipProje
 ): RuntimeProjectProjection<Project> {
 	if (!project || typeof project !== 'object') throw new TypeError('A project is required for runtime projection.');
 	if (!Array.isArray(project.clips)) throw new TypeError('project.clips must be an array.');
-	const context = createRuntimeProjectionContext();
+	const context = createRuntimeProjectionContext(project);
 	const projection: RuntimeClipProject = Object.freeze({
 		...project,
 		clips: resolveRuntimeTimelineClips(project, context),
@@ -365,12 +364,27 @@ function directBeatFrameResolver(
 	return beatToSampleFrame(beat, tempoMap, sampleRate, 'point');
 }
 
-function createRuntimeProjectionContext(): RuntimeProjectionContext {
+function createRuntimeProjectionContext(project: RuntimeClipProject): RuntimeProjectionContext {
 	let indexed: ((beat: RationalInput) => number) | null = null;
+	let sequencesById: Map<unknown, Readonly<Record<string, unknown>>> | undefined;
+	let nextSequence = 0;
 	const context = Object.freeze({
 		resolveBeatFrame: (beat: RationalInput, tempoMap: HoldTempoMap, sampleRate: number): number => {
 			indexed ??= createIndexedBeatFrameProjector(tempoMap, sampleRate);
 			return indexed(beat);
+		},
+		lookupSequence(id: string): Readonly<Record<string, unknown>> | undefined {
+			const byId = sequencesById ??= new Map();
+			const known = byId.get(id);
+			if (known) return known;
+			const sequences = project.sequences;
+			while (sequences && nextSequence < sequences.length) {
+				const sequence = sequences[nextSequence++]!;
+				const key = sequence.id;
+				if (!byId.has(key)) byId.set(key, sequence);
+				if (key === id) return sequence;
+			}
+			return undefined;
 		},
 	});
 	RUNTIME_PROJECTION_CONTEXTS.add(context);
@@ -388,8 +402,9 @@ function resolveVideoCoordinates(
 	project: RuntimeClipProject,
 	clip: RuntimePersistedClip,
 	sampleRate: number,
+	context?: RuntimeProjectionContext,
 ): RuntimeClipCoordinates {
-	const sequence = projectSequence(project, String(clip.sequenceId ?? project.primarySequenceId ?? ''));
+	const sequence = projectSequence(project, String(clip.sequenceId ?? project.primarySequenceId ?? ''), context);
 	const rate = rationalRate(sequence.rate, 'sequence.rate');
 	const sequenceStartFrame = nonNegativeSafeInteger(clip.sequenceStartFrame, 'clip.sequenceStartFrame');
 	const sequenceFrameCount = positiveSafeInteger(clip.sequenceFrameCount, 'clip.sequenceFrameCount');
@@ -413,9 +428,10 @@ function resolveVideoCoordinates(
 function projectSequence(
 	project: RuntimeClipProject,
 	sequenceId: string,
+	context?: RuntimeProjectionContext,
 ): Readonly<Record<string, unknown>> {
 	if (!sequenceId) throw new TypeError('A video clip requires a sequenceId.');
-	const sequence = project.sequences?.find((candidate) => candidate.id === sequenceId);
+	const sequence = context ? context.lookupSequence(sequenceId) : project.sequences?.find((candidate) => candidate.id === sequenceId);
 	if (!sequence) throw new ReferenceError(`Video clip sequence ${sequenceId} is missing.`);
 	return sequence;
 }

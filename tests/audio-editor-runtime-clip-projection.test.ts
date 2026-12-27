@@ -8,6 +8,7 @@ import {
 	isRuntimeProjectProjection,
 	resolveRuntimeClipProjection,
 	resolveRuntimeProjectProjection,
+	resolveRuntimeTimelineClips,
 } from '../src/common/editor/runtime-clip-projection.ts';
 import {
 	createCurrentAudioEditorProject,
@@ -88,6 +89,27 @@ test('frame-anchored video uses absolute sequence boundaries at fractional sampl
 	assert.equal(projected.durationFrames, 1_837);
 	assert.equal(projected.sourceStartFrame, 7);
 	assert.equal(projected.sourceEndFrame, 8);
+});
+
+test('projecting a timeline indexes its sequences once and keeps the first matching sequence', () => {
+	const sequences = [
+		...Array.from({ length: 127 }, (_, i) => ({ id: `sequence-${i}`, rate: { num: 25, den: 1 } })),
+		{ id: 'selected', rate: { num: 24, den: 1 } }, { id: 'selected', rate: { num: 30, den: 1 } },
+	];
+	let sequenceVisits = 0;
+	const observed = new Proxy(sequences, { get(target, key, receiver) {
+		if (typeof key === 'string' && /^\d+$/u.test(key)) sequenceVisits += 1;
+		return Reflect.get(target, key, receiver);
+	} });
+	const clips = Array.from({ length: 2_000 }, (_, index) => ({ id: `video-${index}`, kind: 'video', sequenceId: 'selected',
+		sequenceStartFrame: index, sequenceFrameCount: 1, sourceInFrame: 0, sourceFrameCount: 1,
+	}));
+	const project = { schemaVersion: 10, sampleRate: 48_000, clips, sequences: observed };
+	const projected = resolveRuntimeTimelineClips(project);
+	assert.equal(projected.at(-1)?.timelineEndFrame, 4_000_000);
+	assert.ok(sequenceVisits <= sequences.length, `${sequenceVisits} sequence reads for ${sequences.length} sequences`);
+	assert.equal(resolveRuntimeClipProjection(project, clips[0]!).durationFrames, 2_000);
+	assert.throws(() => resolveRuntimeTimelineClips({ ...project, sequences: [] }), /Video clip sequence selected is missing/u);
 });
 
 test('project projection replaces every consumer-facing clip while retaining persisted input', () => {
