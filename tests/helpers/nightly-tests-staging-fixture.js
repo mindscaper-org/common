@@ -219,6 +219,7 @@ export async function createFixture(context) {
 		])),
 		['tests/helpers/lightscaper-current-catalog-companions-fixture.ts', await readFile(new URL('./lightscaper-current-catalog-companions-fixture.ts', import.meta.url), 'utf8')],
 		['tests/helpers/lightscaper-current-library-loop-fixture.ts', await readFile(new URL('./lightscaper-current-library-loop-fixture.ts', import.meta.url), 'utf8')],
+		['tests/helpers/lightscaper-original-recovery-ui-fixture.ts', await readFile(new URL('./lightscaper-original-recovery-ui-fixture.ts', import.meta.url), 'utf8')],
 		...await Promise.all(['framescaper-ordinary-animation-fixture.ts', 'framescaper-ordinary-high-precision-image-fixture.ts', 'interchange-reference.ts', 'interchange-top-clip.ts'].map(async (file) => [`tests/helpers/${file}`, await readFile(new URL(`./${file}`, import.meta.url), 'utf8')])),
 		['tests/helpers/framescaper-native-sidecar-fixture.ts', await readFile(new URL('./framescaper-native-sidecar-fixture.ts', import.meta.url), 'utf8')],
 		['tests/helpers/libsndfile-rifx-fixture.ts', await readFile(new URL('./libsndfile-rifx-fixture.ts', import.meta.url), 'utf8')],
