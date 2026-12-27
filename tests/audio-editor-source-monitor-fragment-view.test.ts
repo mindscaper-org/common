@@ -6,6 +6,7 @@ import test from 'node:test';
 import { BlobSource, EncodedPacketSink, Input, MP4 } from 'mediabunny';
 import { prepareFragmentPlaybackView, prepareQualifiedFragmentPlaybackView } from '../src/common/editor/video-source-monitor-fragment-view.ts';
 import { createVideoPicturePlaybackUrls } from '../src/common/editor/controller/document/internal/video-picture-playback-urls.ts';
+import { createProjectVisualService, type ProjectVisualProject } from '../src/common/editor/controller/document/project-visual-service.ts';
 import { demuxVideoTiming } from '../src/common/editor/video-timing-demux.ts';
 import { createVideoTimingAssetPublication, validateVideoTimingAssetBytes } from '../src/common/editor/video-timing-asset.ts';
 import { sourceMonitorFragmentedMedia } from './browser/fixtures/video-timing-probe-media.js';
@@ -113,4 +114,35 @@ test('hybrid AV1 playback keeps all authored packets and requires its original d
 	const obu = av1Configuration + 10;
 	assert.equal(await prepareFragmentPlaybackView(patched(flags, 0x10), timing, signal), null);
 	assert.equal(await prepareFragmentPlaybackView(patched(obu, buffer[obu]! ^ 1), timing, signal), null);
+});
+
+test('a decoder failure can retire the exact Programme picture URL and its underlying source', async () => {
+	const { buffer, mimeType } = videoOnlyFragmentedAvcFixture();
+	const body = new Blob([Uint8Array.from(buffer)], { type: mimeType });
+	const contentSha256 = createHash('sha256').update(buffer).digest('hex');
+	const timing = createVideoTimingAssetPublication(contentSha256, await demuxVideoTiming(body));
+	const timingBody = new Blob([Uint8Array.from(timing.bytes)]);
+	const source = { kind: 'video', id: 'camera', storageKey: 'video-body', contentSha256, timingAsset: timing.reference };
+	const project: ProjectVisualProject = { id: 'picture-project', schemaVersion: 1, sources: [source], clips: [], tracks: [] };
+	const revoked: string[] = [];
+	let urls = 0;
+	const service = createProjectVisualService({
+		getProject: () => project, captureProject: () => project.id, assertProject: (id) => { assert.equal(id, project.id); },
+		missingSourceIds: new Set(), sourceBuffers: new Map(), sourcePeaks: new Map(), waveformPcmWindows: new Map(),
+		projectDurationFrames: () => 48_000,
+		store: {
+			loadMediaAsset: async (key) => key === timing.reference.storageKey ? timingBody : body,
+			listVideoDerivatives: async () => [], loadVideoDerivative: async () => null,
+		},
+		url: { createObjectURL: () => `blob:${++urls}`, revokeObjectURL: (url) => { revoked.push(url); } },
+	});
+	try {
+		const raw = await service.activateVideoSource(source);
+		const visual = service.getVideoSourceVisualData(source.id);
+		assert.equal(raw?.mediaUrl, 'blob:1');
+		assert.equal(visual?.mediaUrl, 'blob:2');
+		assert.equal(await service.revokeVideoVisual(source.id, visual.mediaUrl), true);
+		assert.equal(service.getVideoSourceVisualData(source.id)?.mediaUrl, null);
+		assert.deepEqual(revoked, ['blob:1', 'blob:2']);
+	} finally { await service.dispose(); }
 });

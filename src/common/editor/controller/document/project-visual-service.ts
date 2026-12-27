@@ -322,7 +322,8 @@ export function createProjectVisualService(
 		options?: VideoVisualRetirementOptions,
 	): Promise<boolean> {
 		const current = videoVisuals.get(sourceId);
-		if (expectedMediaUrl !== undefined && current?.visual.mediaUrl !== expectedMediaUrl) return false;
+		if (expectedMediaUrl !== undefined && current?.visual.mediaUrl !== expectedMediaUrl
+			&& current?.picturePlaybackUrl !== expectedMediaUrl) return false;
 		nextGeneration(sourceId);
 		const project = dependencies.getProject();
 		const source = options?.retainDerivatives && project ? findSource(project, sourceId) : null;
