@@ -20,6 +20,7 @@ export const FOUNDATION_TIME_CONVERSION_HELPERS: readonly string[] = Object.free
 	'sampleFrameToVideoFrame',
 	'videoFrameRangeToSampleRange',
 	'beatToSampleFrame',
+	'tempoEventSampleFrames',
 	'countInSampleFrames',
 	'sampleFrameToBeat',
 	'sampleFrameRangeToBeats',

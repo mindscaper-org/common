@@ -47,6 +47,7 @@ const POLICY_ARGUMENT = Object.freeze<Record<string, number | FoundationTimeConv
 	sampleFrameToVideoFrame: 3,
 	videoFrameRangeToSampleRange: 'point',
 	beatToSampleFrame: 3,
+	tempoEventSampleFrames: 'point',
 	countInSampleFrames: 'point',
 	sampleFrameToBeat: 'exact',
 	sampleFrameRangeToBeats: 'exact',

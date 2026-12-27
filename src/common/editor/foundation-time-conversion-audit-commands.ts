@@ -118,7 +118,7 @@ export const FOUNDATION_TIME_CONVERSION_COMMAND_SITES: readonly FoundationTimeCo
 		id: 'tempo-command-map-authority',
 		file: 'src/common/editor/commands/tempo-signature-runtime.ts',
 		behavior: 'Tempo mode conversion resolves exact musical event beats once to nearest authoritative sample positions before re-deriving continuous exact beats.',
-		conversions: [{ helper: 'beatToSampleFrame', policies: ['point'] }],
+		conversions: [{ helper: 'tempoEventSampleFrames', policies: ['point'] }],
 	},
 	{
 		id: 'framescaper-capture-canonical-duration',

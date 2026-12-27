@@ -171,14 +171,14 @@ test('sample-locked reconciliation validates the sample in the beat derivation p
 test('sample-locked batch edits rederive only the affected suffix with each child admitted', context => {
 	const bpm = { num: 120, den: 1 };
 	const size = 128;
+	const events = Array.from({ length: size }, (_, index) => ({
+		id: `old-${index}`, samplePosition: index * 24_000, beat: { num: index, den: 1 }, bpm,
+	}));
 	const project = createCurrentAudioEditorProject({
-		now: CREATED_AT, sampleRate: 48_000,
-		tempoMap: { mode: 'sampleLocked', events: Array.from({ length: size }, (_, index) => ({
-			id: `old-${index}`, samplePosition: index * 24_000, beat: { num: index, den: 1 }, bpm,
-		})) },
+		now: CREATED_AT, sampleRate: 48_000, tempoMap: { mode: 'sampleLocked', events },
 	});
 	const commands = [
-		...project.tempoMap.events.slice(1).reverse().map(({ id }) => createRemoveTempoEventCommand(id)),
+		...events.slice(1).reverse().map(({ id }) => createRemoveTempoEventCommand(id)),
 		...Array.from({ length: size - 1 }, (_, index) => createAddTempoEventCommand({
 			id: `new-${index}`, samplePosition: (index + 1) * 24_000, bpm,
 		})),
@@ -191,7 +191,7 @@ test('sample-locked batch edits rederive only the affected suffix with each chil
 	});
 	const replaced = apply(project, { type: 'batch', commands });
 	assert.ok(rationals < 30 * size, `reconciled ${rationals} rationals across ${size} events`);
-	assert.deepEqual(replaced.tempoMap.events.map(({ id }) => id),
+	assert.deepEqual(tempoEvents(replaced).map(({ id }) => id),
 		['old-0', ...Array.from({ length: size - 1 }, (_, index) => `new-${index}`)]);
 	assert.deepEqual(replaced.tempoMap.events.map(({ beat }) => beat), project.tempoMap.events.map(({ beat }) => beat));
 	assert.equal(replaced.revision, project.revision + 1);
