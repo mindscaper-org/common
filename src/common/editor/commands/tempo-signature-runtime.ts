@@ -59,7 +59,6 @@ export function createTempoSignatureRuntimeHandlers() {
 	const reconcile: ReconcileSampleLockedBeats = (project, tempoMap, first = 0) => {
 		const start = derived.has(tempoMap) ? first : 0;
 		derived.delete(tempoMap);
-		assertStrictSamplePositions(tempoMap.events, start);
 		reconcileSampleLockedTempoEventSuffix(tempoMap.events, projectSampleRate(project), start);
 		derived.add(tempoMap);
 	};
@@ -405,22 +404,6 @@ function requireEventIndex(events: readonly DataRecord[], id: string, name: stri
 function assertRootBeat(events: readonly TempoEventRecord[]): void {
 	if (compareRationals(events[0].beat, 0) !== 0) {
 		throw new RangeError('The first tempo event must remain at beat zero.');
-	}
-}
-
-function assertRootSamplePosition(events: readonly TempoEventRecord[]): void {
-	if (events[0].samplePosition !== 0) {
-		throw new RangeError('The first sample-locked tempo event must remain at sample zero.');
-	}
-}
-
-function assertStrictSamplePositions(events: readonly TempoEventRecord[], first: number): void {
-	if (first === 0) assertRootSamplePosition(events);
-	let previous = events[first - 1]?.samplePosition ?? -1;
-	for (let index = first; index < events.length; index++) {
-		const samplePosition = nonNegativeSafeInteger(events[index].samplePosition, 'tempo event samplePosition');
-		if (samplePosition <= previous) throw new RangeError('Sample-locked tempo positions must increase.');
-		previous = samplePosition;
 	}
 }
 

@@ -146,6 +146,28 @@ test('locking a dense musical map reads each held boundary once', () => {
 	assert.throws(() => apply(overlapping, createSetTempoMapModeCommand('sampleLocked')), /positions must increase/u);
 });
 
+test('sample-locked reconciliation validates the sample in the beat derivation pass', () => {
+	let reads = 0;
+	const tempoMap = { mode: 'sampleLocked', events: Array.from({ length: 64 }, (_, index) => ({
+		id: `tempo-${index}`, beat: { num: index, den: 1 }, bpm: { num: 120, den: 1 },
+		get samplePosition() {
+			if (index > 0) reads++;
+			return index * 24_000;
+		},
+	})) };
+	const signatureMap = { events: [{ id: 'signature-1', bar: 0, numerator: 4, denominator: 4 }] };
+	const project = { sampleRate: 48_000, tempo: { bpm: 120, timeSignature: { numerator: 4, denominator: 4 } },
+		tempoMap, signatureMap };
+	const set = createTempoSignatureRuntimeHandlers()['tempo/set'];
+	set(project, { type: 'tempo/set', bpm: 60 });
+	assert.equal(reads, 2 * 63);
+	assert.deepEqual(tempoMap.events[63]?.beat, { num: 125, den: 2 });
+	const malformed = { ...tempoMap, events: [
+		tempoMap.events[0]!, { ...tempoMap.events[1]!, samplePosition: '24000' },
+	] };
+	assert.throws(() => set({ ...project, tempoMap: malformed }, { type: 'tempo/set', bpm: 90 }), /positions must increase|samplePosition/u);
+});
+
 test('sample-locked batch edits rederive only the affected suffix with each child admitted', context => {
 	const bpm = { num: 120, den: 1 };
 	const size = 128;

@@ -102,8 +102,8 @@ function visitSampleLockedTempoBeats<Event extends SampleLockedTempoEvent>(
 	let previousBpm = preceding && bigRational(preceding.bpm);
 	for (let index = first; index < events.length; index++) {
 		const event = events[index]!;
-		const sample = Number(event.samplePosition);
-		if (!Number.isSafeInteger(sample) || sample < 0 || (index === 0 && sample !== 0) || sample <= previousSample) {
+		const sample = event.samplePosition;
+		if (typeof sample !== 'number' || !Number.isSafeInteger(sample) || sample <= previousSample || (index === 0 && sample !== 0)) {
 			throw new RangeError('Sample-locked tempo positions must increase from sample zero.');
 		}
 		const bpm = bigRational(event.bpm);
