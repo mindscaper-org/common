@@ -26,7 +26,7 @@ function createFixture(readFailure: unknown, overrides: Pick<Partial<SourceLifec
 	| 'clipWaveformPeakRequests' | 'clipWaveformPeakWindows'> = {}) {
 	const source = { id: 'source', kind: 'audio', frameCount: 100, storageKey: 'source' };
 	const clip = { id: 'clip', sourceId: source.id, durationFrames: 100 };
-	const project: FixtureProject = { id: 'project-a', clips: [clip], sources: [source] };
+	let project: FixtureProject = { id: 'project-a', clips: [clip], sources: [source] };
 	const clipWaveformPcmRequests = new Map<string, unknown>();
 	const clipWaveformPcmWindows = new Map<string, unknown>();
 	const sourceChunkProviders = new Map<string, unknown>([['source', { id: 'provider' }]]);
@@ -73,6 +73,7 @@ function createFixture(readFailure: unknown, overrides: Pick<Partial<SourceLifec
 	} as unknown as SourceLifecycleServiceRuntime;
 	return {
 		clipWaveformPcmRequests,
+		replaceProject() { project = { ...project, id: 'project-b' }; },
 		sourceChunkProviders,
 		service: createSourceLifecycleService(runtime),
 		statuses,
@@ -194,3 +195,36 @@ for (const reset of ['clear', 'invalidate'] as const) {
 		assert.equal(reads, 2);
 	});
 }
+
+for (const kind of ['PCM', 'peak'] as const) {
+	test(`a product source finishing after a project switch ends the obsolete ${kind} waveform request quietly`, async () => {
+		const entered = deferred<void>();
+		const loaded = deferred<unknown>();
+		const fixture = createFixture(undefined, {
+			MAXIMUM_WAVEFORM_PCM_WINDOW_FRAMES: kind === 'PCM' ? 100 : 16,
+			resolveProductAudioSource: () => { entered.resolve(); return loaded.promise; },
+			readWaveformPcmWindow: () => { throw new Error('An obsolete waveform must skip PCM reads.'); },
+			readWaveformPeakWindow: () => { throw new Error('An obsolete waveform must skip peak reads.'); },
+		});
+		fixture.sourceChunkProviders.clear();
+		const request = fixture.service.requestWaveformPcmWindow('clip', { startFrame: 0, endFrame: 80, pixelWidth: 8 });
+		await entered.promise;
+		fixture.replaceProject();
+		let disposals = 0;
+		loaded.resolve({ channelCount: 1, frameCount: 100, sampleRate: 48_000, chunkFrames: 100,
+			readStorageChunk() {}, dispose() { disposals += 1; },
+		});
+
+		assert.equal(await request, null);
+		assert.equal(disposals, 1);
+		assert.equal(fixture.sourceChunkProviders.size, 0);
+		assert.deepEqual(fixture.statuses, []);
+	});
+}
+
+test('a product waveform still reports acquisition errors for the current project', async () => {
+	const failure = new Error('The active product source could not be opened.');
+	const fixture = createFixture(undefined, { resolveProductAudioSource: () => { throw failure; } });
+	fixture.sourceChunkProviders.clear();
+	await assert.rejects(fixture.service.requestWaveformPcmWindow('clip', { startFrame: 0, endFrame: 20 }), (error: unknown) => error === failure);
+});

@@ -238,7 +238,7 @@ export function createWaveformPcmWindowRequester<
 				// A window is a speculative cache fill. Losing its provider to routine
 				// retirement is not a fault the user can act on, and reporting it put a
 				// generic error over an export that was still running fine.
-				if (isRetiredSourceReadError(error)) return null;
+				if (isRetiredSourceReadError(error) || (!options.signal?.aborted && getProject() !== projectAtStart)) return null;
 				throw error;
 			}),
 		};

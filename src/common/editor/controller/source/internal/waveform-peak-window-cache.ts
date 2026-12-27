@@ -120,7 +120,7 @@ export async function requestCachedWaveformPeakWindow<Provider>({
 			return window;
 		}).catch((error: unknown) => {
 			if (requests.get(cacheKey) === request) requests.delete(cacheKey);
-			if (controller.signal.aborted || isRetiredError(error)) return null;
+			if (controller.signal.aborted || isRetiredError(error) || !isCurrent()) return null;
 			throw error;
 		}),
 	};
