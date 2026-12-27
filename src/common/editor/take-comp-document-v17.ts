@@ -41,9 +41,7 @@ type DataRecord = Readonly<Record<string, unknown>>;
 interface DocumentContext {
 	readonly sources: ReadonlyMap<string, DataRecord>;
 	readonly tracks: ReadonlyMap<string, DataRecord>;
-	readonly sequenceOrder: ReadonlyMap<string, number>;
-	readonly trackOrder: ReadonlyMap<string, number>;
-	readonly sequenceTracks: ReadonlyMap<string, ReadonlySet<string>>;
+	readonly sequences: ReadonlyMap<string, Readonly<{ index: number; trackRanks: ReadonlyMap<string, number> }>>;
 }
 
 /** Normalize the complete schema-V17 take graph against project media ownership. */
@@ -51,11 +49,9 @@ export function createTakeCompDocumentGroupsV17(
 	value: unknown,
 	project: Readonly<Record<string, unknown>>,
 ): readonly TakeCompDocumentGroup[] {
-	const context = documentContext(project);
 	const values = denseArray(value, 'project.takeGroups');
-	if (values.length > TAKE_COMP_MAXIMUM_ENTITIES) {
-		throw new RangeError(`project.takeGroups cannot exceed ${String(TAKE_COMP_MAXIMUM_ENTITIES)} groups.`);
-	}
+	const context = documentContext(project, values.length > 0);
+	if (!values.length) return Object.freeze([]);
 	const groups = values.map((candidate, index) => normalizeDocumentGroup(
 		candidate,
 		`project.takeGroups[${String(index)}]`,
@@ -94,9 +90,9 @@ function normalizeDocumentGroup(
 	if (dataValue(track, 'type', `track ${trackId}`) !== 'audio') {
 		throw new RangeError(`${name} requires an audio track.`);
 	}
-	const sequenceTracks = context.sequenceTracks.get(sequenceId);
-	if (!sequenceTracks) throw new ReferenceError(`${name} references missing sequence ${sequenceId}.`);
-	if (!sequenceTracks.has(trackId)) {
+	const sequence = context.sequences.get(sequenceId);
+	if (!sequence) throw new ReferenceError(`${name} references missing sequence ${sequenceId}.`);
+	if (!sequence.trackRanks.has(trackId)) {
 		throw new RangeError(`${name} track ${trackId} does not belong to sequence ${sequenceId}.`);
 	}
 
@@ -124,7 +120,7 @@ function normalizeDocumentGroup(
 			1,
 			`source ${sourceId}.frameCount`,
 		);
-		if (sourceStartSample + endSample - startSample > sourceFrameCount) {
+		if (endSample - startSample > sourceFrameCount - sourceStartSample) {
 			throw new RangeError(`${takeName} exceeds source bounds.`);
 		}
 		const enriched = Object.freeze({
@@ -150,9 +146,8 @@ function normalizeDocumentGroup(
 			throw new RangeError(`Take ${take.id} must remain within take group ${core.id}.`);
 		}
 	}
-	const takeById = new Map(takes.map((take) => [take.id, take]));
 	for (const region of core.compRegions) {
-		const take = takeById.get(region.takeId)!;
+		const take = enrichedById.get(region.takeId)!;
 		if (region.startSample < take.startSample || region.endSample > take.endSample) {
 			throw new RangeError(`Comp region ${region.id} must remain within its available take span.`);
 		}
@@ -170,28 +165,26 @@ function normalizeDocumentGroup(
 	});
 }
 
-function documentContext(project: Readonly<Record<string, unknown>>): DocumentContext {
+function documentContext(project: Readonly<Record<string, unknown>>, indexTrackRanks: boolean): DocumentContext {
 	const sources = dataRecords(dataValue(project, 'sources', 'project'), 'project.sources');
 	const tracks = dataRecords(dataValue(project, 'tracks', 'project'), 'project.tracks');
 	const sequences = dataRecords(dataValue(project, 'sequences', 'project'), 'project.sequences');
 	const sourceMap = uniqueRecordMap(sources, 'source');
 	const trackMap = uniqueRecordMap(tracks, 'track');
-	const sequenceOrder = new Map<string, number>();
-	const trackOrder = new Map<string, number>();
-	const sequenceTracks = new Map<string, ReadonlySet<string>>();
-	for (const [sequenceIndex, sequence] of sequences.entries()) {
+	const sequenceIndex = new Map<string, { index: number; trackRanks: ReadonlyMap<string, number> }>();
+	for (const [index, sequence] of sequences.entries()) {
 		const sequenceId = stableId(dataValue(sequence, 'id', 'project sequence'), 'sequence ID');
-		if (sequenceOrder.has(sequenceId)) throw new RangeError(`Duplicate sequence ID ${sequenceId}.`);
-		sequenceOrder.set(sequenceId, sequenceIndex);
-		const ids = denseArray(dataValue(sequence, 'trackIds', `sequence ${sequenceId}`), `sequence ${sequenceId}.trackIds`)
-			.map((id, index) => stableId(id, `sequence ${sequenceId}.trackIds[${String(index)}]`));
-		sequenceTracks.set(sequenceId, new Set(ids));
-		for (const [index, trackId] of ids.entries()) {
+		if (sequenceIndex.has(sequenceId)) throw new RangeError(`Duplicate sequence ID ${sequenceId}.`);
+		const trackRanks = new Map<string, number>();
+		sequenceIndex.set(sequenceId, { index, trackRanks });
+		const ids = denseArray(dataValue(sequence, 'trackIds', `sequence ${sequenceId}`), `sequence ${sequenceId}.trackIds`);
+		for (const [rank, value] of ids.entries()) {
+			const trackId = stableId(value, `sequence ${sequenceId}.trackIds[${String(rank)}]`);
 			if (!trackMap.has(trackId)) throw new ReferenceError(`Sequence ${sequenceId} references missing track ${trackId}.`);
-			trackOrder.set(`${sequenceId}\u0000${trackId}`, index);
+			if (indexTrackRanks) trackRanks.set(trackId, rank);
 		}
 	}
-	return { sources: sourceMap, tracks: trackMap, sequenceOrder, trackOrder, sequenceTracks };
+	return { sources: sourceMap, tracks: trackMap, sequences: sequenceIndex };
 }
 
 function validateGlobalGraph(groups: readonly TakeCompDocumentGroup[]): void {
@@ -230,9 +223,10 @@ function compareGroups(
 	right: TakeCompDocumentGroup,
 	context: DocumentContext,
 ): number {
-	return (context.sequenceOrder.get(left.sequenceId)! - context.sequenceOrder.get(right.sequenceId)!)
-		|| (context.trackOrder.get(`${left.sequenceId}\u0000${left.trackId}`)!
-			- context.trackOrder.get(`${right.sequenceId}\u0000${right.trackId}`)!)
+	const leftSequence = context.sequences.get(left.sequenceId)!;
+	const rightSequence = context.sequences.get(right.sequenceId)!;
+	return (leftSequence.index - rightSequence.index)
+		|| (leftSequence.trackRanks.get(left.trackId)! - rightSequence.trackRanks.get(right.trackId)!)
 		|| left.startSample - right.startSample
 		|| compareText(left.id, right.id);
 }

@@ -111,6 +111,25 @@ test('V17 range copy clips take geometry and retains take-owned session source r
 	assert.deepEqual(session.sources.map(({ id }) => id), ['take-source-a', 'take-source-b']);
 });
 
+test('copy keeps the take source offset exact near the timeline sample limit', () => {
+	const source = project();
+	const group = source.takeGroups[0]!;
+	const endSample = Number.MAX_SAFE_INTEGER;
+	const startSample = endSample - 3;
+	const shifted = createAudioEditorProjectV17({
+		...source,
+		takeGroups: [{
+			...group, startSample, endSample,
+			takes: group.takes.map(take => ({ ...take, startSample, endSample, sourceStartSample: 3 })),
+			compRegions: [],
+		}],
+	});
+	const copied = createClipboardDescriptor(shifted, {
+		startFrame: endSample - 1, endFrame: endSample, trackIds: ['track-a'],
+	});
+	assert.deepEqual(copied.takeGroups[0]?.takes.map(take => [take.sourceStartFrame, take.endOffsetFrame]), [[5, 1], [5, 1]]);
+});
+
 test('one serializable paste restores a canonical, independently identified take graph', () => {
 	const source = project();
 	const clipboard = createClipboardDescriptor(source, {

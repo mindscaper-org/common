@@ -108,7 +108,7 @@ export function createTakeCompClipboardGroups(
 				sourceId: take.sourceId,
 				startOffsetFrame: takeStart - startFrame,
 				endOffsetFrame: takeEnd - startFrame,
-				sourceStartFrame: take.sourceStartSample + takeStart - take.startSample,
+				sourceStartFrame: take.sourceStartSample + (takeStart - take.startSample),
 			}];
 		});
 		if (takes.length === 0) return [];

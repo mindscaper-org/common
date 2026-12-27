@@ -218,7 +218,7 @@ function flattenSegmentClip(
 		title: take.id,
 		timelineStartFrame: segment.startSample,
 		durationFrames: duration,
-		sourceStartFrame: take.sourceStartSample + segment.startSample - take.startSample,
+		sourceStartFrame: take.sourceStartSample + (segment.startSample - take.startSample),
 		sourceDurationFrames: duration,
 		groupId: null,
 		avLinkId: null,

@@ -28,6 +28,7 @@ import {
 	type AudioEditorProjectV17,
 } from '../src/common/editor/project-v17.ts';
 import {
+	createTakeCompDocumentGroupsV17,
 	projectTakeCompDocumentGroupToCore,
 	type TakeCompDocumentGroup,
 } from '../src/common/editor/take-comp-document-v17.ts';
@@ -93,6 +94,59 @@ test('take-comp document projection has one core-domain authority', () => {
 	assert.equal(core.lanes, document.lanes);
 	assert.notEqual(core.takes, document.takes);
 	assert.equal(core.compRegions, document.compRegions);
+});
+
+test('take source bounds use the local span at the last safe timeline samples', () => {
+	const last = Number.MAX_SAFE_INTEGER;
+	const startSample = last - 2;
+	const base = {
+		tracks: [{ id: 'track-a', type: 'audio' }],
+		sequences: [{ id: 'main-sequence', trackIds: ['track-a'] }],
+	};
+	const candidate = (endSample: number, sourceStartSample: number) => [group({
+		startSample, endSample, laneOrder: ['lane-a'], lanes: [{ id: 'lane-a' }],
+		takes: [{ id: 'take-a', laneId: 'lane-a', sourceId: 'source-a', startSample, endSample, sourceStartSample }],
+		compRegions: [],
+	})];
+	const sources = (frameCount: number) => [{ id: 'source-a', kind: 'audio', frameCount }];
+
+	assert.throws(() => createTakeCompDocumentGroupsV17(candidate(last, 2), { ...base, sources: sources(3) }),
+		/exceeds source bounds/u);
+	const [valid] = createTakeCompDocumentGroupsV17(candidate(last - 1, 5), { ...base, sources: sources(6) });
+	assert.equal(valid?.takes[0]?.sourceStartSample, 5);
+});
+
+test('empty take-comp validates media ownership without recording track ranks', context => {
+	const sources = Array.from({ length: 256 }, (_, index) => ({ id: `source-${index}` }));
+	const tracks = Array.from({ length: 256 }, (_, index) => ({ id: `track-${index}` }));
+	const sequences = [{ id: 'sequence-a', trackIds: tracks.map(({ id }) => id) }];
+	const document = { sources, tracks, sequences };
+	const set = Map.prototype.set;
+	let writes = 0;
+	context.mock.method(Map.prototype, 'set', function (this: Map<unknown, unknown>, key: unknown, value: unknown) {
+		writes++;
+		return set.call(this, key, value);
+	});
+
+	assert.deepEqual(createTakeCompDocumentGroupsV17([], document), []);
+	assert.ok(writes <= 513, `wrote ${writes} inventory entries`);
+	assert.throws(() => createTakeCompDocumentGroupsV17([], { ...document, sources: [sources[0], sources[0]] }),
+		/Duplicate source ID/u);
+	assert.throws(() => createTakeCompDocumentGroupsV17([], {
+		...document, sequences: [{ ...sequences[0], trackIds: ['missing'] }],
+	}), /references missing track/u);
+});
+
+test('take document region checks reuse the enrolled source spans', context => {
+	const base = project();
+	const set = Map.prototype.set;
+	let enrolled = 0;
+	context.mock.method(Map.prototype, 'set', function (this: Map<unknown, unknown>, key: unknown, value: unknown) {
+		if (key === 'take-a' && value && typeof value === 'object' && 'sourceStartSample' in value) enrolled++;
+		return set.call(this, key, value);
+	});
+	assert.deepEqual(createTakeCompDocumentGroupsV17(base.takeGroups, base), base.takeGroups);
+	assert.equal(enrolled, 1);
 });
 
 test('serializable V17 commands create, replace, and remove canonical take groups fail-closed', () => {

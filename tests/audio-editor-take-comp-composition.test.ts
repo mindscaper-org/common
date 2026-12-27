@@ -234,6 +234,27 @@ test('flatten renders only the comp partition, persists exact media, and publish
 	assert.deepEqual(fixture.rollbacks, []);
 });
 
+test('flatten reads the exact source offset for a late comp region', async () => {
+	const initial = project(false);
+	const group = initial.takeGroups[0]!;
+	const endSample = Number.MAX_SAFE_INTEGER;
+	const startSample = endSample - 400;
+	const shifted = createAudioEditorProjectV17({
+		...initial, takeGroups: [{
+			...group, startSample, endSample,
+			takes: group.takes.map(take => ({ ...take, startSample, endSample, sourceStartSample: 3 })),
+			compRegions: [{ id: 'last-sample', takeId: 'take-a', startSample: endSample - 1, endSample }],
+		}],
+	});
+	const fixture = compositionFixture({ initialProject: shifted });
+	await fixture.composition.flatten('group-a');
+	const clip = fixture.renderedProjects[0]?.clips[0];
+	assert.equal(clip?.timelineStartFrame, endSample - 1);
+	assert.equal(clip?.sourceStartFrame, 402);
+	assert.equal(clip?.sourceDurationFrames, 1);
+	await fixture.composition.dispose();
+});
+
 test('locked and stale flatten attempts fail before publication and roll back persisted media', async () => {
 	const locked = compositionFixture({ locked: true });
 	await assert.rejects(() => locked.composition.flatten('group-a'), /locked/iu);
@@ -271,6 +292,7 @@ interface PreviewEngineFixture {
 }
 
 function compositionFixture(options: Readonly<{
+	initialProject?: AudioEditorProjectV17;
 	locked?: boolean;
 	onRender?(): void;
 	switchProjectAfterPersist?: boolean;
@@ -279,7 +301,7 @@ function compositionFixture(options: Readonly<{
 	copy?: Readonly<Record<string, string>>;
 	onStatus?(message: string, state?: string, localization?: LocalizedPresentationMessage): void;
 }> = {}) {
-	let current = project(options.locked === true);
+	let current = options.initialProject ?? project(options.locked === true);
 	const commands: AudioEditorCommand[] = [];
 	const previewEngines: PreviewEngineFixture[] = [];
 	const renderedProjects: Array<AudioEditorProjectV17> = [];
