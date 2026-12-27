@@ -3,7 +3,7 @@
 import { isAudioMediaKind, isOfflineInterchangeAudioSource } from '../../audio-media-kind.ts';
 import { hasProjectBinMediaAuthority } from '../../project-schema-version.ts';
 import { createProjectVisualFrequencyReaders } from './internal/project-visual-frequency-readers.ts';
-import { createVideoVisualMediaSynchronizer, sameVideoVisualPreviewMetadata, videoVisualMediaIdentity } from './internal/video-visual-media-sync.ts';
+import { createVideoVisualMediaSynchronizer, sameVideoVisualPreviewMetadata, videoVisualMediaIdentity, type VideoVisualPreviewDemand } from './internal/video-visual-media-sync.ts';
 import { createVideoVisualDerivativePublisher, loadStoredVideoVisualDerivatives, requireVisualBlob, retainVideoVisualDerivatives } from './internal/video-visual-derivatives.ts';
 import { createVideoPicturePlaybackUrls } from './internal/video-picture-playback-urls.ts';
 import { createVideoPreviewOriginalReader } from './internal/video-preview-original-reader.ts';
@@ -36,14 +36,13 @@ export function createProjectVisualService(
 ): Readonly<ProjectVisualService> {
 	const videoVisuals = new Map<string, Readonly<VideoVisualRecord>>();
 	const generations = new Map<string, number>();
-	const mediaIdentities = new Map<string, string>();
-	const previewSources = new Map<string, ProjectVisualSource>();
+	const previewDemand = new Map<string, VideoVisualPreviewDemand>();
 	const { sourceFrequencyAnalysis, clipFrequencyWindow } = createProjectVisualFrequencyReaders(dependencies);
 	const picturePlayback = createVideoPicturePlaybackUrls(dependencies.url);
 	let disposed = false;
 	let disposePromise: Promise<void> | null = null;
 	const synchronizeVideoSources = createVideoVisualMediaSynchronizer(
-		() => dependencies.getProject()?.sources ?? [], videoVisuals, mediaIdentities, previewSources, revokeVideoVisual, activateVideoSource,
+		() => dependencies.getProject()?.sources ?? [], videoVisuals, previewDemand, revokeVideoVisual, activateVideoSource,
 	);
 	return Object.freeze({
 		publishVideoSourceDerivative: createVideoVisualDerivativePublisher(
@@ -164,8 +163,6 @@ export function createProjectVisualService(
 		const mediaIdentity = videoVisualMediaIdentity(source);
 		const entry = videoVisuals.get(source.id);
 		const useRetainedDerivatives = entry?.derivativesOnly && entry.mediaIdentity === mediaIdentity;
-		mediaIdentities.set(source.id, mediaIdentity);
-		previewSources.set(source.id, source);
 		const operation = nextGeneration(source.id);
 		const project = dependencies.getProject();
 		const projectId = project?.id ?? null;
@@ -174,6 +171,12 @@ export function createProjectVisualService(
 		const originals = createVideoPreviewOriginalReader({ store: dependencies.store, projectId, source, options,
 			isCurrent: () => { throwIfAborted(options.signal); return isCurrent(); },
 		});
+		const previousDemand = previewDemand.get(source.id);
+		const demand: VideoVisualPreviewDemand = {
+			source, mediaIdentity, state: 'pending',
+			previouslyPlayable: previousDemand?.state === 'ready' || previousDemand?.previouslyPlayable === true,
+		};
+		previewDemand.set(source.id, demand);
 		const ownedUrls: string[] = [];
 		let linkedPlaybackLease: LinkedVideoPlaybackLease | null = null;
 		try {
@@ -188,6 +191,7 @@ export function createProjectVisualService(
 				const visual = Object.freeze({ mediaKind: composition.mediaKind, mediaUrl: null, posterUrl: null, thumbnails: Object.freeze([]) });
 				const timingLease = acquireVideoTimingIndex(source, composition.timingIndex);
 				videoVisuals.set(source.id, Object.freeze({ mediaIdentity, visual, objectUrls: Object.freeze([]), linkedPlaybackLease: null, timingLease }));
+				demand.state = 'ready';
 				return visual;
 			}
 			const timing = source.timingAsset == null
@@ -282,11 +286,14 @@ export function createProjectVisualService(
 				linkedPlaybackLease,
 				timingLease,
 			}));
+			demand.state = 'ready';
 			return visual;
 		} catch (error) {
 			let primary = error;
 			try { throwIfAborted(options.signal); } catch (abortError) { primary = abortError; }
-			return failActivation(primary, ownedUrls, linkedPlaybackLease ?? originals.takeLease());
+			return await failActivation(primary, ownedUrls, linkedPlaybackLease ?? originals.takeLease());
+		} finally {
+			if (demand.state === 'pending') demand.state = demand.previouslyPlayable ? 'retry' : 'inactive';
 		}
 	}
 
@@ -299,14 +306,15 @@ export function createProjectVisualService(
 		if (expectedMediaUrl !== undefined && current?.visual.mediaUrl !== expectedMediaUrl
 			&& current?.picturePlaybackUrl !== expectedMediaUrl) return false;
 		nextGeneration(sourceId);
+		const demand = previewDemand.get(sourceId);
+		if (demand && demand.state !== 'ready') demand.state = 'inactive';
 		const project = dependencies.getProject();
 		const source = options?.retainDerivatives && project ? findSource(project, sourceId) : null;
 		return dropVisual(sourceId, Boolean(source && current?.mediaIdentity === videoVisualMediaIdentity(source)));
 	}
 
 	async function revokeVideoVisuals(): Promise<void> {
-		mediaIdentities.clear();
-		previewSources.clear();
+		previewDemand.clear();
 		const sourceIds = new Set([...generations.keys(), ...videoVisuals.keys()]);
 		for (const sourceId of sourceIds) nextGeneration(sourceId);
 		const records = [...videoVisuals.values()];

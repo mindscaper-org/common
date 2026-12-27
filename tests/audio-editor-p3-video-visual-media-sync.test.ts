@@ -9,7 +9,7 @@ function fixture(options: Readonly<{ id?: string; proxy?: boolean; beforeActivat
 	let project: ProjectVisualProject = { id: options.id ?? 'project', schemaVersion: 1, sources: [{ id: 'camera', kind: 'video', storageKey: 'original' }], clips: [], tracks: [] };
 	let next = 0;
 	const urls = new Map<string, Blob>(), revoked: string[] = [], reads: string[] = [];
-	const bodies = new Map<string, Blob>();
+	const bodies = new Map<string, Blob>(), readFailures = new Map<string, Error>();
 	let held: { resolve: (value: Blob) => void; promise: Promise<Blob> } | null = null;
 	const service = createProjectVisualService({
 		getProject: () => project, captureProject: () => project.id, assertProject: token => { assert.equal(token, project.id); },
@@ -19,12 +19,16 @@ function fixture(options: Readonly<{ id?: string; proxy?: boolean; beforeActivat
 			await options.beforeActivation?.();
 			return source.proxyAttachment ? { mediaKind: 'proxy', body: new Blob(['proxy']) } : null;
 		} : undefined,
-		store: { async loadMediaAsset(key) { reads.push(key); return key === 'trimmed' && held ? held.promise : bodies.get(key) ?? new Blob([key]); },
+		store: { async loadMediaAsset(key) {
+			reads.push(key);
+			const failure = readFailures.get(key);
+			if (failure) throw failure;
+			return key === 'trimmed' && held ? held.promise : bodies.get(key) ?? new Blob([key]); },
 			listVideoDerivatives: async () => [], loadVideoDerivative: async () => null },
 		url: { createObjectURL(blob) { const url = `blob:${++next}`; urls.set(url, blob); return url; },
 			revokeObjectURL(url) { revoked.push(url); } },
 	});
-	return { service, reads, revoked, bodies,
+	return { service, reads, revoked, bodies, readFailures,
 		async activate(signal?: AbortSignal) {
 			assert.ok(project.sources[0]);
 			return service.activateVideoSource(project.sources[0], { signal });
@@ -47,6 +51,55 @@ test('rewritten video media follows Undo while the trimmed body is still loading
 		held.resolve(new Blob(['trimmed'])); assert.equal(await trimming, false);
 		assert.equal(await f.body(), 'original');
 		assert.deepEqual(f.reads, ['original', 'trimmed', 'original']);
+	} finally { await f.service.dispose(); }
+});
+
+test('a transient replacement read is retried once on the next synchronization', async () => {
+	const f = fixture();
+	try {
+		await f.activate();
+		f.change('trimmed');
+		f.readFailures.set('trimmed', new Error('Temporary video read failure'));
+		await assert.rejects(f.service.synchronizeVideoSources(), /Temporary video read failure/u);
+		assert.equal(f.service.getVideoSourceVisualData('camera')?.mediaUrl, null);
+		f.readFailures.delete('trimmed');
+
+		const held = f.hold();
+		const retry = f.service.synchronizeVideoSources();
+		try {
+			assert.equal(await f.service.synchronizeVideoSources(), false);
+			assert.deepEqual(f.reads, ['original', 'trimmed', 'trimmed']);
+		} finally { held.resolve(new Blob(['trimmed'])); }
+		assert.equal(await retry, true);
+		assert.equal(await f.body(), 'trimmed');
+		assert.equal(await f.service.synchronizeVideoSources(), false);
+		assert.deepEqual(f.reads, ['original', 'trimmed', 'trimmed']);
+	} finally { await f.service.dispose(); }
+});
+
+test('explicit retirement removes pending automatic preview retry demand', async () => {
+	const f = fixture();
+	try {
+		await f.activate();
+		f.change('trimmed');
+		f.readFailures.set('trimmed', new Error('Temporary video read failure'));
+		await assert.rejects(f.service.synchronizeVideoSources(), /Temporary video read failure/u);
+		await f.service.revokeVideoVisual('camera');
+		f.readFailures.delete('trimmed');
+
+		assert.equal(await f.service.synchronizeVideoSources(), false);
+		assert.equal(f.service.getVideoSourceVisualData('camera')?.mediaUrl, null);
+		assert.deepEqual(f.reads, ['original', 'trimmed']);
+	} finally { await f.service.dispose(); }
+});
+
+test('an unchanged source that has never been playable does not retry on unrelated edits', async () => {
+	const f = fixture();
+	try {
+		f.readFailures.set('original', new Error('Original is offline'));
+		await assert.rejects(f.activate(), /Original is offline/u);
+		assert.equal(await f.service.synchronizeVideoSources(), false);
+		assert.deepEqual(f.reads, ['original']);
 	} finally { await f.service.dispose(); }
 });
 
