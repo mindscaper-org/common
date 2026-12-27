@@ -7,6 +7,7 @@ import { hasProjectBinMediaAuthority } from '../../../../project-schema-version.
 import { createAddSourceCommand } from '../../../../commands/factories.ts';
 import { admitsInterchangeAudioBinding, interchangeOriginalChannelSelection, unboundTimelineAudioSource } from '../../../../interchange-audio-binding.ts';
 import { readMidiClip } from '../../../../midi-model.ts';
+import { acquireVideoTimingIndex, registeredVideoTimingIndex } from '../../../../video-source-time.ts';
 import type { AudioEditorCommand, CommandObject } from '../../../../commands/protocol.ts';
 import type { CommitSelection, ProjectChangedOptions } from '../../../document/project-mutation-service.ts';
 import type { ImportBusyClaim } from '../../../shared/import-busy-state.ts';
@@ -48,7 +49,7 @@ interface ReplacementStage {
 	readonly replacements: readonly ProjectBinReplacementEntry[];
 	readonly sources: readonly ProjectBinSource[];
 	readonly templates: readonly ProjectBinClip[];
-	readonly releaseProtection: () => void;
+	readonly releaseClaims: () => void;
 }
 
 interface ReplacementImport {
@@ -180,8 +181,8 @@ export function createProjectBinReplacementService(
 		const task = dependencies.lifetime.startTask(PROJECT_BIN_REPLACEMENT_TASK);
 		let restored = false;
 		const admission: { receipt: ReplacementImport | null } = { receipt: null };
-		let releaseProtection = (): void => undefined;
-		let protectionTransferred = false;
+		let releaseClaims = (): void => undefined;
+		let claimsTransferred = false;
 		let saveSuspended = false;
 		const importing = dependencies.claimImporting?.();
 		if (!importing) dependencies.setImporting(true);
@@ -207,6 +208,13 @@ export function createProjectBinReplacementService(
 				await dependencies.awaitVideoSourceActivation?.(source.id, { signal: task.signal });
 				assertCurrent(task, projectToken);
 				assertExactImport(checkpoint);
+				const index = registeredVideoTimingIndex(source);
+				if (index) {
+					// Restoring the base document retires the temporary visual's timing lease.
+					const lease = acquireVideoTimingIndex(source, index);
+					const release = releaseClaims;
+					releaseClaims = () => { lease.release(); release(); };
+				}
 			}
 			restoreBaseDocument();
 			const incompatibleOriginal = original && (!importedSources[0] || readMidiClip(importedItemClips[0])
@@ -245,9 +253,9 @@ export function createProjectBinReplacementService(
 				replacements: Object.freeze(replacements),
 				sources: Object.freeze(importedSources),
 				templates: Object.freeze(importedItemClips),
-				releaseProtection,
+				releaseClaims,
 			}));
-			protectionTransferred = true;
+			claimsTransferred = true;
 			return Object.freeze({
 				token,
 				requiresChoice: baseProject.clips.some((clip) => shortenedIds.has(clip.id)),
@@ -258,9 +266,9 @@ export function createProjectBinReplacementService(
 				if (!restored) settleActiveDocument();
 			} finally {
 				try {
-					if (!protectionTransferred) await retireImport(admission.receipt?.sources ?? []);
+					if (!claimsTransferred) await retireImport(admission.receipt?.sources ?? []);
 				} finally {
-					if (!protectionTransferred) releaseProtection();
+					if (!claimsTransferred) releaseClaims();
 					resumeProjectSaves();
 					task.finish();
 				}
@@ -279,7 +287,7 @@ export function createProjectBinReplacementService(
 				: importedClip ? [importedClip] : [];
 			const sources = clips.map((clip) => findProjectBinSource(checkpoint.project, clip.sourceId))
 				.filter((source): source is ProjectBinSource => Boolean(source));
-			releaseProtection = claimProtectedSources(sources.map(({ id }) => id), dependencies.protectedSourceIds);
+			releaseClaims = claimProtectedSources(sources.map(({ id }) => id), dependencies.protectedSourceIds);
 			admission.receipt = { checkpoint, clips, sources };
 			return admission.receipt;
 		}
@@ -376,7 +384,7 @@ export function createProjectBinReplacementService(
 			throw error;
 		}
 		stages.delete(token);
-		stage.releaseProtection();
+		stage.releaseClaims();
 		dependencies.replacementApplied?.(stage.projectId);
 		return stage.clipId;
 	}
@@ -386,7 +394,7 @@ export function createProjectBinReplacementService(
 		if (!stage) return false;
 		stages.delete(token);
 		const unretained = retained ? stage.sources.filter(({ id }) => !retained.has(id)) : stage.sources;
-		const retirement = discardImportedReplacement(unretained, stage.releaseProtection);
+		const retirement = discardImportedReplacement(unretained, stage.releaseClaims);
 		retiringStages.add(retirement);
 		try { await retirement; }
 		finally { retiringStages.delete(retirement); }
@@ -403,7 +411,7 @@ export function createProjectBinReplacementService(
 
 	async function discardImportedReplacement(
 		sources: readonly ProjectBinSource[],
-		releaseProtection?: () => void,
+		releaseClaims?: () => void,
 	): Promise<void> {
 		try {
 			for (const source of sources) {
@@ -442,7 +450,7 @@ export function createProjectBinReplacementService(
 					}
 				}
 			}
-		} finally { releaseProtection?.(); }
+		} finally { releaseClaims?.(); }
 	}
 }
 
