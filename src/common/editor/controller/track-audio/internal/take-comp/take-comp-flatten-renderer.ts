@@ -7,7 +7,8 @@ import { createAudioClip, createAudioSource } from '../../../../project-media-fa
 import { loadSourceProvenanceDerivation } from '../../../../source-provenance-derivation-loader.ts';
 import type { TakeCompDocumentGroup, TakeCompDocumentTake } from '../../../../take-comp-document-v17.ts';
 import type { TakeCompFlattenTakeSegment } from '../../../../take-comp-domain.ts';
-import { findControllerSource } from '../../track-domain-types.ts';
+import { isControllerPcmSource, type ControllerSource } from '../../track-domain-types.ts';
+import { rollbackTakeCompSource } from './take-comp-flatten-rollback.ts';
 import type { TakeCompFlattenServiceDependencies } from './take-comp-flatten-service.ts';
 import type { TakeCompProject } from './take-comp-project.ts';
 import type { PreparedTakeCompFlatten, TakeCompFlattenPublication } from './take-comp-service.ts';
@@ -23,36 +24,29 @@ export async function renderTakeCompPublication(
 	signal: AbortSignal,
 	assertCurrent: () => void,
 ): Promise<TakeCompFlattenPublication> {
-	const renderProject = flattenRenderProject(project, group, preparation, dependencies.createId);
-	const sourceIds = (renderProject.sources ?? []).map(({ id }) => String(id));
-	const audioSources = sourceIds.map((id) => {
-		const source = findControllerSource(project, id);
-		if (!source) throw new RangeError(`Take comp flatten requires a PCM source: ${id}.`);
-		return source;
-	});
-	const inputs = dependencies.prepareSources ? await dependencies.prepareSources(sourceIds, {
+	const { renderProject, sources } = flattenRenderProject(project, group, preparation, dependencies.createId);
+	const inputs = dependencies.prepareSources ? await dependencies.prepareSources(sources.map(({ id }) => id), {
 		signal,
 		assertCurrent,
 	}) : null;
 	assertCurrent();
+	const { startSample, endSample } = preparation.renderPlan;
+	const duration = endSample - startSample;
 	const rendered = await dependencies.renderSnapshot(renderProject, {
-		startFrame: preparation.renderPlan.startSample,
-		endFrame: preparation.renderPlan.endSample,
-		outputFrames: preparation.renderPlan.endSample - preparation.renderPlan.startSample,
+		startFrame: startSample,
+		endFrame: endSample,
+		outputFrames: duration,
 		includeMaster: false,
 		includeTrackPan: false,
 		respectMuteSolo: false,
 	}, inputs?.sourceBuffers ?? dependencies.sourceBuffers, signal, inputs?.chunkSources ?? dependencies.sourceChunkProviders, false);
 	assertCurrent();
-	const duration = preparation.renderPlan.endSample - preparation.renderPlan.startSample;
 	if (rendered.length !== duration || rendered.sampleRate !== project.sampleRate) {
 		throw new RangeError('Flatten renderer returned an inexact take group extent.');
 	}
-	const { deriveSourceProvenanceForIds } = await loadSourceProvenanceDerivation();
+	const { deriveSourceProvenance } = await loadSourceProvenanceDerivation();
 	assertCurrent();
-	const provenance = deriveSourceProvenanceForIds(
-		audioSources, sourceIds,
-	);
+	const provenance = deriveSourceProvenance(sources);
 	const record = await dependencies.derivedSources.persistRenderedMixSource(
 		rendered,
 		`${group.id} — flattened take.wav`,
@@ -67,14 +61,14 @@ export async function renderTakeCompPublication(
 				sourceId: record.source.id,
 				title: `${group.id} — flattened take`,
 				anchor: 'sample',
-				timelineStartFrame: preparation.renderPlan.startSample,
+				timelineStartFrame: startSample,
 				durationFrames: duration,
 				sourceStartFrame: 0,
 				sourceDurationFrames: duration,
 			})),
 		});
 	} catch (error) {
-		await dependencies.derivedSources.rollbackDerivedSources([record]);
+		await rollbackTakeCompSource(dependencies.derivedSources, record, error);
 		throw error;
 	}
 }
@@ -84,7 +78,7 @@ function flattenRenderProject(
 	group: TakeCompDocumentGroup,
 	preparation: PreparedTakeCompFlatten,
 	createId: (prefix: string) => string,
-): EngineProject {
+): { renderProject: EngineProject; sources: readonly ControllerSource[] } {
 	const takeById = new Map(group.takes.map((take) => [take.id, take]));
 	const clips: Readonly<Record<string, unknown>>[] = [];
 	const sourceIds = new Set<string>();
@@ -94,7 +88,14 @@ function flattenRenderProject(
 		clips.push(flattenSegmentClip(segment, take, createId('take-flatten-render-clip')));
 		sourceIds.add(take.sourceId);
 	}
-	const sources = project.sources.filter(({ id }) => sourceIds.has(String(id)));
+	const sources: ControllerSource[] = [];
+	let masterChannels = 0;
+	for (const source of project.sources) {
+		if (!sourceIds.has(source.id)) continue;
+		if (!isControllerPcmSource(source)) throw new RangeError(`Take comp flatten requires a PCM source: ${source.id}.`);
+		sources.push(source);
+		masterChannels = Math.max(masterChannels, source.channelCount);
+	}
 	const track = {
 		id: createId('take-flatten-render-track'),
 		name: 'Take comp render',
@@ -106,14 +107,15 @@ function flattenRenderProject(
 		mute: false,
 		solo: false,
 	};
-	return createAudioPreviewProject({
+	const renderProject = createAudioPreviewProject({
 		title: 'Take comp render',
 		sampleRate: project.sampleRate,
-		masterChannels: sources.length ? Math.max(...sources.map(source => Number(source.channelCount))) : 2,
+		masterChannels: masterChannels || 2,
 		sources,
 		clips,
 		tracks: [track],
 	});
+	return { renderProject, sources };
 }
 
 function flattenSegmentClip(

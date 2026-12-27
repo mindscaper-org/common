@@ -2,6 +2,7 @@
 
 import { setLocalizedStatus } from '../../../../../i18n/presentation-message.ts';
 import { readTakeCompProjectGroups, type PrepareTakeCompSources, type TakeCompProject } from './take-comp-project.ts';
+import { rollbackTakeCompSource } from './take-comp-flatten-rollback.ts';
 import type { TakeCompDocumentGroup } from '../../../../take-comp-document-v17.ts';
 import type { EngineChunkSourceInput, EngineSourceBufferInput } from '../../../../engine/public-api.ts';
 import type { EngineProject } from '../../../../engine/types.ts';
@@ -82,11 +83,12 @@ export function createTakeCompFlattenService(dependencies: TakeCompFlattenServic
 			if (!dependencies.renderPublication) derived = publicationRecord(publication);
 			assertOwned(ownership);
 			const commitResult = dependencies.service.publishFlatten(preparation, publication);
+			derived = null;
 			if (dependencies.setStatus) setLocalizedStatus(dependencies.setStatus, dependencies.copy ?? {},
 				'ui.takeComp.flattened', undefined, 'success', { fallback: 'Take comp flattened' });
 			return Object.freeze({ preparation, publication, commitResult });
 		} catch (error) {
-			if (derived) await dependencies.derivedSources.rollbackDerivedSources([derived]);
+			if (derived) await rollbackTakeCompSource(dependencies.derivedSources, derived, error);
 			throw error;
 		} finally {
 			ownership.task.finish();

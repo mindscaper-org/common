@@ -79,6 +79,55 @@ test('take flatten rolls back persisted audio if ownership expires before public
 	assert.equal(fixture.commitCount(), 0);
 });
 
+test('a failed take flatten success notification keeps the committed audio', async () => {
+	const error = new Error('Status sink failed.');
+	const fixture = flattenFixture(mixedProject(), {
+		setStatus(_message, state) {
+			if (state === 'success') throw error;
+		},
+	});
+
+	await assert.rejects(fixture.owner.flatten('take-group'), error);
+	assert.equal(fixture.commitCount(), 1);
+	assert.equal(fixture.rollbackCount(), 0);
+	assert.ok(fixture.project().sources.some(({ id }) => id === 'flat-source'));
+});
+
+test('take flatten preserves the primary error when staged audio cleanup also fails', async () => {
+	const cleanupError = new Error('Could not delete the output.');
+	for (const expiry of [{ expireAfterRender: true }, { expireOnPersist: true }]) {
+		const fixture = flattenFixture(mixedProject(), { ...expiry, rollbackError: cleanupError });
+		await assert.rejects(fixture.owner.flatten('take-group'), (error: unknown) => {
+			assert.ok(error instanceof AggregateError);
+			const [cause, cleanup]: unknown[] = error.errors;
+			assert.ok(cause instanceof RangeError);
+			assert.match(cause.message, /project changed/u);
+			assert.equal(error.cause, cause);
+			assert.equal(cleanup, cleanupError);
+			return true;
+		});
+		assert.equal(fixture.rollbackCount(), 1);
+		assert.equal(fixture.commitCount(), 0);
+	}
+});
+
+test('take flatten selects original PCM once for preparation and attribution', async () => {
+	let sourceSearches = 0;
+	const project = mixedProject();
+	const sources = new Proxy(project.sources, {
+		get(target, key, receiver) {
+			if (key === 'find') sourceSearches++;
+			return Reflect.get(target, key, receiver) as unknown;
+		},
+	});
+	const fixture = flattenFixture(project, { observeProject: current => ({ ...current, sources }) });
+
+	await fixture.owner.flatten('take-group');
+	assert.equal(sourceSearches, 0);
+	assert.deepEqual(fixture.renderedSourceIds, ['take-source']);
+	assert.deepEqual(fixture.provenance()?.contributions.map(({ id }) => id), ['audio-attribution']);
+});
+
 function mixedProject() {
 	const image = createFramescaperBaselineImageFixture({ imageOnly: true });
 	const audio = createAudioSource({ id: 'take-source', storageKey: 'take-source', name: 'Recorded take',
@@ -106,7 +155,13 @@ function mixedProject() {
 	] });
 }
 
-function flattenFixture(initial: TakeCompProject, options: { expireAfterRender?: boolean } = {}) {
+function flattenFixture(initial: TakeCompProject, options: {
+	expireAfterRender?: boolean;
+	expireOnPersist?: boolean;
+	rollbackError?: Error;
+	setStatus?: TakeCompFlattenServiceDependencies['setStatus'];
+	observeProject?(current: TakeCompProject): TakeCompProject;
+} = {}) {
 	let current = initial, commits = 0, persists = 0, rollbacks = 0;
 	let projectCurrent = true;
 	let expireAfterRender = options.expireAfterRender;
@@ -114,7 +169,7 @@ function flattenFixture(initial: TakeCompProject, options: { expireAfterRender?:
 	const renderedSourceIds: string[] = [];
 	const renderedClipSpans: number[][] = [];
 	const lifetime = new EditorControllerLifetime();
-	const provider = { getProject: () => current, lifetime, editingBlocked: () => false,
+	const provider = { getProject: () => options.observeProject?.(current) ?? current, lifetime, editingBlocked: () => false,
 		commit(command: Parameters<typeof applyFramescaperProjectCommand>[2]) {
 			current = applyFramescaperProjectCommand(PROFILE, current, command);
 			commits += 1;
@@ -123,6 +178,7 @@ function flattenFixture(initial: TakeCompProject, options: { expireAfterRender?:
 	const service = createTakeCompService(provider);
 	let nextId = 0;
 	const owner = createTakeCompFlattenService({ ...provider, service,
+		setStatus: options.setStatus,
 		sourceBuffers: new Map(), sourceChunkProviders: new Map(),
 		captureProject: () => ({ generation: 1, projectId: 'mixed-project' }),
 		assertProject() {
@@ -143,11 +199,15 @@ function flattenFixture(initial: TakeCompProject, options: { expireAfterRender?:
 		derivedSources: {
 			async persistRenderedMixSource(rendered, name, value) {
 				persists += 1; provenance = value;
+				if (options.expireOnPersist) projectCurrent = false;
 				return { source: createAudioSource({ id: 'flat-source', storageKey: 'flat-source', name,
 					mimeType: 'audio/wav', frameCount: rendered.length, channelCount: rendered.numberOfChannels,
 					sampleRate: rendered.sampleRate, ...(value ? { provenance: value } : {}) }), buffer: rendered, channels: null };
 			},
-			async rollbackDerivedSources() { rollbacks += 1; },
+			async rollbackDerivedSources() {
+				rollbacks += 1;
+				if (options.rollbackError) throw options.rollbackError;
+			},
 		},
 	});
 	return { owner, renderedSourceIds, renderedClipSpans, project: () => current, provenance: () => provenance,
