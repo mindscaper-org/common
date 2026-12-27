@@ -41,7 +41,7 @@ interface SynchronizedVideoVisual {
 
 /** Restore an activated visual when a new document changes its media. */
 export function createVideoVisualMediaSynchronizer(
-	getSources: () => readonly ProjectVisualSource[],
+	getSources: () => readonly (ProjectVisualSource | null)[],
 	records: ReadonlyMap<string, Readonly<VideoVisualRecord>>,
 	demandBySource: ReadonlyMap<string, VideoVisualPreviewDemand>,
 	revoke: (sourceId: string, expectedUrl?: string | null, options?: VideoVisualRetirementOptions) => Promise<boolean>,
@@ -51,8 +51,9 @@ export function createVideoVisualMediaSynchronizer(
 		if (!demandBySource.size) return false;
 		const liveIds = new Set<string>();
 		const operations = getSources().flatMap<Promise<SynchronizedVideoVisual | null>>(source => {
+			if (source?.kind !== 'video') return [];
 			const demand = demandBySource.get(source.id);
-			if (source.kind !== 'video' || !demand) return [];
+			if (!demand) return [];
 			liveIds.add(source.id);
 			demand.documentOwned = true;
 			const identity = videoVisualMediaIdentity(source), record = records.get(source.id);

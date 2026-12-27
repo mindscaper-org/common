@@ -246,3 +246,32 @@ test('synchronizing video previews skips the source inventory when no visual was
 	for (let index = 0; index < 100; index += 1) assert.equal(await service.synchronizeVideoSources(), false);
 	assert.equal(sources.visits, 0);
 });
+
+test('video synchronization reuses the source index when only one preview was requested', async (context) => {
+	const camera = { id: 'camera', kind: 'video', storageKey: 'original' };
+	const inventory = instrument([
+		...Array.from({ length: 1_999 }, (_, index) => ({ id: `audio-${index}`, kind: 'audio' })), camera,
+	]);
+	let project: ProjectVisualProject = { id: 'project', schemaVersion: 1, sources: inventory.values, clips: [], tracks: [] };
+	const service = createProjectVisualService({
+		getProject: () => project, immutableGenerations: true, captureProject: () => null, assertProject() {},
+		missingSourceIds: new Set(), sourceBuffers: new Map(), sourcePeaks: new Map(), waveformPcmWindows: new Map(),
+		projectDurationFrames: () => 10,
+		store: { loadMediaAsset: async key => new Blob([key]), listVideoDerivatives: async () => [], loadVideoDerivative: async () => null },
+		url: { createObjectURL: blob => `blob:${blob.size}`, revokeObjectURL() {} },
+	});
+	context.after(() => service.dispose());
+	assert.equal((await service.activateVideoSource(camera))?.mediaUrl, 'blob:8');
+	assert.equal(service.getVideoSourceVisualData(camera.id)?.mediaUrl, 'blob:8');
+	const visits = inventory.visits;
+	for (let index = 0; index < 100; index += 1) assert.equal(await service.synchronizeVideoSources(), false);
+	assert.equal(inventory.visits - visits, 0);
+	project = { ...project, sources: [{ ...camera, storageKey: 'replacement' }] };
+	assert.equal(await service.synchronizeVideoSources(), true);
+	assert.equal(service.getVideoSourceVisualData(camera.id)?.mediaUrl, 'blob:11');
+	project = { ...project, sources: [] };
+	assert.equal(await service.synchronizeVideoSources(), true);
+	project = { ...project, sources: [camera] };
+	assert.equal(await service.synchronizeVideoSources({ restoreHistory: true }), true);
+	assert.equal(service.getVideoSourceVisualData(camera.id)?.mediaUrl, 'blob:8');
+});

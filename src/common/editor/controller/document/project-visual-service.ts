@@ -61,7 +61,12 @@ export function createProjectVisualService(
 		runtimeClips?: ReturnType<typeof resolveRuntimeTimelineClips>;
 	} | null = null;
 	const synchronizeVideoSources = createVideoVisualMediaSynchronizer(
-		() => dependencies.getProject()?.sources ?? [], videoVisuals, previewDemand, revokeVideoVisual, activateVideoSource,
+		() => {
+			const project = dependencies.getProject();
+			if (!project || !dependencies.immutableGenerations) return project?.sources ?? [];
+			const { source } = projectLookup(project);
+			return Array.from(previewDemand.keys(), source);
+		}, videoVisuals, previewDemand, revokeVideoVisual, activateVideoSource,
 	);
 	return Object.freeze({
 		publishVideoSourceDerivative: createVideoVisualDerivativePublisher(
