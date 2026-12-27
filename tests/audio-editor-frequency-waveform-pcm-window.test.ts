@@ -130,6 +130,24 @@ test('contained waveform PCM requests reuse an unsignaled read without sharing o
 	assert.equal((await first)?.startFrame, 10);
 });
 
+test('a shared PCM read keeps analysis metadata private to each caller', async () => {
+	const fixture = createSourceLifecycleFixture({ reuseContainedWaveformRequests: true });
+	const padded = fixture.service.requestWaveformPcmWindow('clip', {
+		startFrame: 10, endFrame: 40, sourcePaddingFrames: 5,
+	});
+	const ordinary = fixture.service.requestWaveformPcmWindow('clip', { startFrame: 20, endFrame: 30 });
+	assert.equal(fixture.waveformPcmReads(), 1);
+	fixture.resolveRead([new Float32Array(40)]);
+
+	const [analysisWindow, ordinaryWindow] = await Promise.all([padded, ordinary]);
+	assert.ok(analysisWindow && 'visibleStartFrame' in analysisWindow);
+	assert.equal(analysisWindow.visibleStartFrame, 10);
+	assert.equal(analysisWindow.visibleEndFrame, 40);
+	assert.ok(ordinaryWindow);
+	assert.equal('visibleStartFrame' in ordinaryWindow, false);
+	assert.strictEqual(ordinaryWindow, fixture.clipWaveformPcmWindows.get('clip'));
+});
+
 test('cancelling a waveform PCM read detaches it before an unresponsive provider completes', async () => {
 	const fixture = createSourceLifecycleFixture({ ignoreWaveformAbort: true });
 	const controller = new AbortController();

@@ -230,7 +230,7 @@ export function createWaveformPcmWindowRequester<
 					channels: Object.freeze(channels),
 				});
 				if (clipWaveformPcmWindows.retain(cacheKey, window)) publishDocumentSnapshot();
-				return windowForCaller(window);
+				return window;
 			}).catch((error: unknown) => {
 				if (clipWaveformPcmRequests.get(cacheKey) === request) clipWaveformPcmRequests.delete(cacheKey);
 				// A window is a speculative cache fill. Losing its provider to routine
@@ -241,7 +241,9 @@ export function createWaveformPcmWindowRequester<
 			}),
 		};
 		clipWaveformPcmRequests.set(cacheKey, request);
-		return request.promise;
+		return sourcePaddingFrames > 0
+			? request.promise.then(window => window && windowForCaller(window))
+			: request.promise;
 	}
 
 	return requestWaveformPcmWindow;
