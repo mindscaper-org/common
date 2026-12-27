@@ -167,7 +167,11 @@ function ProjectVideoProxyDialog({
 		setProgress(null);
 		setStatus('');
 		setError('');
-		void runAwaitedAudioEditorOperation(run, () => operation(abort?.signal)).then(() => {
+		void runAwaitedAudioEditorOperation(run, () => {
+			throwIfAborted(abort?.signal);
+			assertProjectEditable();
+			return operation(abort?.signal);
+		}).then(() => {
 			setStatus(kind === 'detach'
 				? { key: 'videoProxyDetached' }
 				: kind === 'attach'
@@ -214,10 +218,13 @@ function ProjectVideoProxyDialog({
 					|| typeof fileService.openReadDescriptor === 'function')) return;
 			perform('attach', async (signal) => {
 				const descriptors = await fileService.chooseFiles!({ purpose: 'video', multiple: false });
+				throwIfAborted(signal);
+				assertProjectEditable();
 				const descriptor = descriptors[0];
 				if (descriptor === undefined) throw new DOMException('Proxy selection cancelled.', 'AbortError');
 				await withFramescaperVideoProxyFile(fileService, descriptor, signal, async (candidate) => {
 					throwIfAborted(signal);
+					assertProjectEditable();
 					await runtime.attachExisting(selectedSourceId, candidate, {
 						...(signal ? { signal } : {}),
 						onProgress: (next) => { setProgress(next); },
