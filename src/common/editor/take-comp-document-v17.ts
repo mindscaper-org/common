@@ -1,8 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import {
-	TAKE_COMP_MAXIMUM_ID_CHARACTERS,
-	TAKE_COMP_MAXIMUM_ENTITIES,
+	TAKE_COMP_MAXIMUM_ENTITIES, closedRecord, denseArray, stableId,
+	type TakeCompDataRecord as DataRecord,
+} from './internal/take-comp-validation.ts';
+import {
 	normalizeTakeCompGroup,
 	type TakeCompGroup,
 	type TakeCompTake,
@@ -38,8 +40,6 @@ export function projectTakeCompDocumentGroupToCore(group: TakeCompDocumentGroup)
 	};
 }
 
-type DataRecord = Readonly<Record<string, unknown>>;
-
 interface DocumentContext {
 	readonly sources: ReadonlyMap<string, DataRecord>;
 	readonly tracks: ReadonlyMap<string, DataRecord>;
@@ -51,7 +51,7 @@ export function createTakeCompDocumentGroupsV17(
 	value: unknown,
 	project: Readonly<Record<string, unknown>>,
 ): readonly TakeCompDocumentGroup[] {
-	const values = denseArray(value, 'project.takeGroups');
+	const values = denseArray(value, 'project.takeGroups', 'document');
 	const context = documentContext(project, values.length > 0);
 	if (!values.length) return Object.freeze([]);
 	const groups = values.map((candidate, index) => normalizeDocumentGroup(
@@ -98,7 +98,7 @@ function normalizeDocumentGroup(
 		throw new RangeError(`${name} track ${trackId} does not belong to sequence ${sequenceId}.`);
 	}
 
-	const takeValues = denseArray(input.takes, `${name}.takes`);
+	const takeValues = denseArray(input.takes, `${name}.takes`, 'document');
 	const enrichedById = new Map<string, TakeCompDocumentTake>();
 	const coreTakes = takeValues.map((candidate, index) => {
 		const takeName = `${name}.takes[${String(index)}]`;
@@ -181,7 +181,7 @@ function documentContext(project: Readonly<Record<string, unknown>>, indexTrackR
 		if (sequenceIndex.has(sequenceId)) throw new RangeError(`Duplicate sequence ID ${sequenceId}.`);
 		const trackRanks = new Map<string, number>();
 		sequenceIndex.set(sequenceId, { index, trackRanks });
-		const ids = denseArray(dataValue(sequence, 'trackIds', `sequence ${sequenceId}`), `sequence ${sequenceId}.trackIds`);
+		const ids = denseArray(dataValue(sequence, 'trackIds', `sequence ${sequenceId}`), `sequence ${sequenceId}.trackIds`, 'document');
 		for (const [rank, value] of ids.entries()) {
 			if (typeof value !== 'string' || !trackMap.has(value)) {
 				const trackId = stableId(value, `sequence ${sequenceId}.trackIds[${String(rank)}]`);
@@ -241,7 +241,7 @@ function uniqueRecordMap(values: readonly DataRecord[], label: string): Readonly
 }
 
 function dataRecords(value: unknown, name: string): readonly DataRecord[] {
-	return denseArray(value, name).map((entry, index) => dataRecord(entry, `${name}[${String(index)}]`));
+	return denseArray(value, name, 'document').map((entry, index) => dataRecord(entry, `${name}[${String(index)}]`));
 }
 
 function dataRecord(value: unknown, name: string): DataRecord {
@@ -255,50 +255,6 @@ function dataValue(value: DataRecord, key: string, name: string): unknown {
 		throw new TypeError(`${name}.${key} must be an enumerable data property.`);
 	}
 	return descriptor.value;
-}
-
-function closedRecord(value: unknown, name: string, expectedKeys: readonly string[]): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
-		|| ![Object.prototype, null].includes(Object.getPrototypeOf(value) as object | null)) {
-		throw new TypeError(`${name} must be a closed data record.`);
-	}
-	const record = value as Record<PropertyKey, unknown>;
-	const keys = Reflect.ownKeys(record);
-	if (keys.length !== expectedKeys.length
-		|| keys.some((key) => typeof key !== 'string' || !expectedKeys.includes(key))) {
-		throw new TypeError(`${name} has an invalid closed shape.`);
-	}
-	const result: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
-	for (const key of expectedKeys) result[key] = dataValue(record as DataRecord, key, name);
-	return Object.freeze(result);
-}
-
-function denseArray(value: unknown, name: string): readonly unknown[] {
-	if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype
-		|| value.length > TAKE_COMP_MAXIMUM_ENTITIES
-		|| Reflect.ownKeys(value).length !== value.length + 1) {
-		throw new TypeError(`${name} must be a standard dense data array.`);
-	}
-	const result: unknown[] = [];
-	for (let index = 0; index < value.length; index += 1) {
-		const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
-			throw new TypeError(`${name} must contain only enumerable data items.`);
-		}
-		result.push(descriptor.value);
-	}
-	return Object.freeze(result);
-}
-
-function stableId(value: unknown, name: string): string {
-	if (typeof value !== 'string' || !value.length || value !== value.trim()
-		|| value !== value.normalize('NFC') || /[\u0000-\u001f\u007f]/u.test(value)) {
-		throw new TypeError(`${name} must be a canonical non-empty string.`);
-	}
-	if (value.length > TAKE_COMP_MAXIMUM_ID_CHARACTERS) {
-		throw new RangeError(`${name} cannot exceed ${String(TAKE_COMP_MAXIMUM_ID_CHARACTERS)} characters.`);
-	}
-	return value;
 }
 
 function safeInteger(value: unknown, minimum: number, name: string): number {

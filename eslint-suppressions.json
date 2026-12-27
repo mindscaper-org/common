@@ -613,16 +613,6 @@
       "count": 1
     }
   },
-  "src/common/editor/take-comp-document-v17.ts": {
-    "no-control-regex": {
-      "count": 1
-    }
-  },
-  "src/common/editor/take-comp-domain.ts": {
-    "no-control-regex": {
-      "count": 1
-    }
-  },
   "src/common/editor/take-media-recovery-journal.ts": {
     "no-control-regex": {
       "count": 1

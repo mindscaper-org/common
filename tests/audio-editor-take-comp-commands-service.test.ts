@@ -134,8 +134,12 @@ test('global take identity checks consume admitted collections directly', () => 
 	const base = project();
 	const map = Array.prototype.map;
 	let identityArrays = 0;
-	Array.prototype.map = function (callback, thisArg) {
-		const result = map.call(this, callback, thisArg);
+	Array.prototype.map = function <Result>(
+		this: unknown[],
+		callback: (entry: unknown, index: number, entries: unknown[]) => Result,
+		thisArg?: unknown,
+	): Result[] {
+		const result = Reflect.apply(map, this, [callback, thisArg]) as Result[];
 		if (Object.isFrozen(this) && this.some(entry => entry && typeof entry === 'object' && 'id' in entry)
 			&& result.every(id => typeof id === 'string')) identityArrays++;
 		return result;
@@ -150,6 +154,29 @@ test('global take identity checks consume admitted collections directly', () => 
 	const [admitted] = base.takeGroups;
 	assert.throws(() => createTakeCompDocumentGroupsV17([admitted, { ...admitted, id: 'group-b' }], base),
 		/Duplicate take\/comp identity lane-a/u);
+});
+
+test('take document arrays use captured own length instead of proxy property reads', () => {
+	const base = project();
+	const sequence = base.sequences[0]!;
+	let lengthReads = 0;
+	function ownDataArray<Value>(entries: readonly Value[]): readonly Value[] {
+		return new Proxy(entries, {
+			get(target, key, receiver) {
+				if (key === 'length') {
+					lengthReads++;
+					throw new Error('ordinary length reads must not run during admission');
+				}
+				return Reflect.get(target, key, receiver) as unknown;
+			},
+		});
+	}
+	const input = {
+		...base, sources: ownDataArray(base.sources), tracks: ownDataArray(base.tracks),
+		sequences: ownDataArray([{ ...sequence, trackIds: ownDataArray(sequence.trackIds) }]),
+	};
+	assert.deepEqual(createTakeCompDocumentGroupsV17(ownDataArray(base.takeGroups), input), base.takeGroups);
+	assert.equal(lengthReads, 0);
 });
 
 test('take source bounds use the local span at the last safe timeline samples', () => {

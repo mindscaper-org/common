@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-export const TAKE_COMP_MAXIMUM_ID_CHARACTERS = 160;
-export const TAKE_COMP_MAXIMUM_ENTITIES = 4_096;
+import { TAKE_COMP_MAXIMUM_ENTITIES, closedRecord, denseArray, stableId } from './internal/take-comp-validation.ts';
+
+export { TAKE_COMP_MAXIMUM_ENTITIES, TAKE_COMP_MAXIMUM_ID_CHARACTERS } from './internal/take-comp-validation.ts';
 
 declare const takeCompGroupIdBrand: unique symbol;
 declare const takeLaneIdBrand: unique symbol;
@@ -132,7 +133,6 @@ export interface TakeCompFlattenPlan {
 	readonly preFlattenSnapshot: TakeCompGroup;
 }
 
-type DataRecord = Readonly<Record<string, unknown>>;
 // Reuse only the deeply frozen graphs created by this normalizer.
 const normalizedGroups = new WeakMap<object, ReadonlyMap<TakeId, TakeCompTake>>();
 
@@ -477,73 +477,9 @@ function compareRegions(left: TakeCompRegion, right: TakeCompRegion): number {
 		|| compareIds(left.id, right.id);
 }
 
-function stableId(value: unknown, name: string): string {
-	if (typeof value !== 'string' || !value.length || value !== value.trim()
-		|| value !== value.normalize('NFC') || /[\u0000-\u001f\u007f]/u.test(value)) {
-		throw new TypeError(`${name} must be a canonical non-empty string.`);
-	}
-	if (value.length > TAKE_COMP_MAXIMUM_ID_CHARACTERS) {
-		throw new RangeError(`${name} cannot exceed ${String(TAKE_COMP_MAXIMUM_ID_CHARACTERS)} characters.`);
-	}
-	return value;
-}
-
 function nonNegativeSafeInteger(value: unknown, name: string): number {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) {
 		throw new RangeError(`${name} must be a non-negative safe integer.`);
 	}
 	return Number(value);
-}
-
-function closedRecord(
-	value: unknown,
-	name: string,
-	requiredKeys: readonly string[],
-	optionalKeys: readonly string[] = [],
-): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
-		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
-		throw new TypeError(`${name} must be a closed data record.`);
-	}
-	const record = value as Record<PropertyKey, unknown>;
-	const keys = Reflect.ownKeys(record);
-	const allowed = new Set([...requiredKeys, ...optionalKeys]);
-	if (keys.some((key) => typeof key !== 'string' || !allowed.has(key))
-		|| requiredKeys.some((key) => !keys.includes(key))) {
-		throw new TypeError(`${name} has an invalid closed shape.`);
-	}
-	const result: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
-	for (const key of keys) {
-		const descriptor = Object.getOwnPropertyDescriptor(record, key);
-		if (typeof key !== 'string' || !descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
-			throw new TypeError(`${name}.${String(key)} must be an enumerable data property.`);
-		}
-		result[key] = descriptor.value;
-	}
-	return Object.freeze(result);
-}
-
-function denseArray(value: unknown, name: string): readonly unknown[] {
-	if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype) {
-		throw new TypeError(`${name} must be a standard dense data array.`);
-	}
-	const lengthDescriptor = Object.getOwnPropertyDescriptor(value, 'length');
-	const length = lengthDescriptor && Object.hasOwn(lengthDescriptor, 'value')
-		? lengthDescriptor.value : null;
-	if (!Number.isSafeInteger(length) || Number(length) < 0
-		|| Number(length) > TAKE_COMP_MAXIMUM_ENTITIES) {
-		throw new RangeError(`${name} must be an array with at most ${String(TAKE_COMP_MAXIMUM_ENTITIES)} items.`);
-	}
-	if (Reflect.ownKeys(value).length !== Number(length) + 1) {
-		throw new TypeError(`${name} must be dense and carry no extra keys.`);
-	}
-	const result: unknown[] = [];
-	for (let index = 0; index < Number(length); index += 1) {
-		const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
-			throw new TypeError(`${name} must contain only enumerable data items.`);
-		}
-		result.push(descriptor.value);
-	}
-	return Object.freeze(result);
 }
