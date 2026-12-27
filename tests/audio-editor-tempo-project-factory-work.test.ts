@@ -7,6 +7,7 @@ import { createCurrentAudioEditorProject } from '../src/common/editor/project-cu
 import {
 	deriveSampleLockedTempoEventBeats, validateTempoInverseRationalClosure, validateTempoMapGeometry,
 } from '../src/common/editor/timeline-tempo-inverse.ts';
+import type { SampleFrame } from '../src/common/editor/timeline-time.ts';
 
 const NOW = '2026-08-14T11:00:00.000Z';
 const BPM = { num: 120, den: 1 };
@@ -21,7 +22,7 @@ test('sample-locked validation shares each exact beat increment between forward 
 	});
 	const events = Array.from({ length: 128 }, (_, index) => ({
 		id: `sample-${index}`, beat: { num: index, den: 1 }, bpm: { num: index % 2 ? 90 : 120, den: 1 },
-		samplePosition: (Math.floor(index / 2) * 56_000) + (index % 2 ? 24_000 : 0),
+		samplePosition: (Math.floor(index / 2) * 56_000 + (index % 2 ? 24_000 : 0)) as SampleFrame,
 	}));
 	const map = { mode: 'sampleLocked' as const, events };
 	validateTempoMapGeometry(map, 48_000);
