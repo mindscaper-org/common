@@ -340,6 +340,36 @@ for (const heldPhase of ['waveform generation', 'save acknowledgement'] as const
 	});
 }
 
+for (const unsupported of [false, true]) {
+	test(`obsolete ${unsupported ? 'native decode fallback' : 'decoded PCM'} preserves the newer playable buffer`, async () => {
+		const fixture = activationFixture();
+		const entered = deferred<void>();
+		const decode = deferred<object>();
+		const original = { name: 'first buffer' };
+		const replacement = { name: 'active buffer' };
+		const buffers = new Map<string, unknown>();
+		let registrations = 0;
+		Object.assign(fixture.runtime, {
+			registerStoredChunkProvider: () => (registrations++ === 0 && unsupported) ? {} : null,
+			engine: { getAudioContext: () => ({}) },
+			readStoredAudioBuffer: () => { entered.resolve(); return decode.promise; },
+			cacheSourceBuffer: (sourceId: string, value: unknown) => { buffers.set(sourceId, value); },
+			generateWaveformPeaks: () => ({}),
+		});
+		Object.assign(fixture.runtime.sourceBuffers, { delete: (key: string) => buffers.delete(key) });
+		const older = activateStoredSourceWithProgress(fixture.runtime, fixture.source, null, {});
+		await entered.promise;
+		try {
+			await activateStoredSourceWithProgress(fixture.runtime, fixture.source, null, { buffer: replacement, peaks: {} });
+		} finally {
+			if (unsupported) decode.reject(new DOMException('Cannot decode into a native buffer', 'NotSupportedError'));
+			else decode.resolve(original);
+			await older;
+		}
+		assert.strictEqual(buffers.get('source'), replacement);
+	});
+}
+
 test('late cancellation preserves a failed waveform cache cleanup', async () => {
 	const fixture = activationFixture();
 	const controller = new AbortController();

@@ -50,7 +50,7 @@ async function completeStoredSourceActivation<Buffer, Provider, Peaks, Metadata>
 	let peakBuffer: Buffer | null = options.buffer ?? null;
 	if (provider && (options.peaks !== undefined || requireChunkStream
 		|| runtime.sourcePcmBytes(source) > runtime.SHORT_SOURCE_AUDIO_BUFFER_MAX_BYTES)) {
-		runtime.sourceBuffers.delete(source.id);
+		if (ownsSource()) runtime.sourceBuffers.delete(source.id);
 	} else {
 		const context = peakBuffer ? null : await raceAbortableRead(
 			() => runtime.engine.getAudioContext!({ resume: false }), signal, 'immediate',
@@ -60,13 +60,13 @@ async function completeStoredSourceActivation<Buffer, Provider, Peaks, Metadata>
 			peakBuffer ||= await raceAbortableRead(
 				() => runtime.readStoredAudioBuffer(runtime.store, source, context), signal, 'immediate',
 			);
-	} catch (error) {
+		} catch (error) {
 			signal?.throwIfAborted();
 			if (!provider || !isUnsupportedNativeAudioBuffer(error)) throw error;
-			runtime.sourceBuffers.delete(source.id);
+			if (ownsSource()) runtime.sourceBuffers.delete(source.id);
 		}
 		signal?.throwIfAborted();
-		if (peakBuffer) runtime.cacheSourceBuffer(source.id, peakBuffer);
+		if (peakBuffer && ownsSource()) runtime.cacheSourceBuffer(source.id, peakBuffer);
 	}
 	const peaks = options.peaks ?? await raceAbortableRead(() => peakBuffer
 		? runtime.generateWaveformPeaks(runtime.audioBufferChannels(peakBuffer), runtime.copy, signal)
