@@ -1,12 +1,16 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createProjectVisualService, type ProjectVisualProject, type ProjectVisualSource } from '../src/common/editor/controller/document/project-visual-service.ts';
+import { createProjectVisualService, type ProjectVisualProject, type ProjectVisualSource, type ProjectVisualStore } from '../src/common/editor/controller/document/project-visual-service.ts';
 import { createVideoTimingAssetPublication } from '../src/common/editor/video-timing-asset.ts';
 import { registeredVideoTimingIndex } from '../src/common/editor/video-source-time.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
 
-function fixture(options: Readonly<{ id?: string; proxy?: boolean; beforeActivation?: () => Promise<void> }> = {}) {
+function fixture(options: Readonly<{
+	id?: string; proxy?: boolean; beforeActivation?: () => Promise<void>;
+	derivatives?: Pick<ProjectVisualStore, 'listVideoDerivatives' | 'loadVideoDerivative'>;
+	revokeObjectURL?: (url: string) => void;
+}> = {}) {
 	let project: ProjectVisualProject = { id: options.id ?? 'project', schemaVersion: 1, sources: [{ id: 'camera', kind: 'video', storageKey: 'original' }], clips: [], tracks: [] };
 	let next = 0;
 	const urls = new Map<string, Blob>(), revoked: string[] = [], reads: string[] = [];
@@ -31,9 +35,9 @@ function fixture(options: Readonly<{ id?: string; proxy?: boolean; beforeActivat
 			const failure = readFailures.get(key);
 			if (failure) throw failure;
 			return key === 'trimmed' && held ? held.promise : bodies.get(key) ?? new Blob([key]); },
-			listVideoDerivatives: async () => [], loadVideoDerivative: async () => null },
+			listVideoDerivatives: async () => [], loadVideoDerivative: async () => null, ...options.derivatives },
 		url: { createObjectURL(blob) { const url = `blob:${++next}`; urls.set(url, blob); return url; },
-			revokeObjectURL(url) { revoked.push(url); } },
+			revokeObjectURL(url) { revoked.push(url); options.revokeObjectURL?.(url); } },
 	});
 	return { service, reads, revoked, bodies, readFailures, missingSourceIds, offlineLinkedSourceIds,
 		async activate(signal?: AbortSignal) {
@@ -448,6 +452,44 @@ for (const proxy of [false, true]) {
 			assert.equal(f.missingSourceIds.has('camera'), proxy);
 			assert.equal(f.offlineLinkedSourceIds.has('camera'), proxy);
 			assert.equal(f.service.hasMissingTimelineSources({ sources: [source], clips: [{ sourceId: source.id }] }), proxy);
+		} finally { await f.service.dispose(); }
+	});
+}
+
+for (const stage of ['listing', 'body', 'cleanup'] as const) {
+	test(`retired filmstrip ${stage} leaves the replacement visual intact`, async () => {
+		const entered = deferred<void>();
+		const stored = deferred<never>();
+		const cacheError = new Error('Filmstrip cache read failed');
+		const cleanupError = new Error('The old preview URL could not be revoked');
+		const f = fixture({
+			derivatives: {
+				async listVideoDerivatives(sourceId) {
+					if (sourceId !== 'trimmed') return [];
+					if (stage !== 'listing') return [{ type: 'thumbnail', timestamp: 0 }];
+					entered.resolve();
+					return stored.promise;
+				},
+				async loadVideoDerivative() {
+					entered.resolve();
+					return stored.promise;
+				},
+			},
+			revokeObjectURL(url) { if (stage === 'cleanup' && url === 'blob:2') throw cleanupError; },
+		});
+		try {
+			await f.activate();
+			f.change('trimmed');
+			const pending = f.service.synchronizeVideoSources();
+			const outcome = pending.then(value => ({ value }), error => ({ error }));
+			try {
+				await entered.promise;
+				f.change('original');
+				assert.equal(await f.service.synchronizeVideoSources({ restoreHistory: true }), true);
+			} finally { stored.reject(cacheError); }
+			assert.deepEqual(await outcome, stage === 'cleanup' ? { error: cleanupError } : { value: false });
+			assert.deepEqual(f.revoked, ['blob:1', 'blob:2']);
+			assert.equal(await f.body(), 'original');
 		} finally { await f.service.dispose(); }
 	});
 }

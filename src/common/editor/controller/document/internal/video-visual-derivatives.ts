@@ -3,6 +3,7 @@
 import type { VideoDerivativeInput } from '../../../storage/video-derivative-repository.ts';
 import type { ObjectUrlPort, ProjectVisualSource, ProjectVisualStore, VideoDerivative, VideoThumbnail, VideoVisual, VideoVisualRecord } from '../project-visual-types.ts';
 import { videoVisualMediaIdentity } from './video-visual-media-sync.ts';
+import { readVideoVisualResource } from './video-visual-resource-read.ts';
 
 /** Append live preview pixels without reloading the original or existing derivatives. */
 export function createVideoVisualDerivativePublisher(
@@ -88,10 +89,10 @@ export async function loadStoredVideoVisualDerivatives(options: Readonly<{
 	const sourceId = source.storageKey || source.id;
 	const linked = linkedBinding !== null && projectId && store.listLinkedVideoDerivatives && store.loadLinkedVideoDerivative
 		? { projectId, list: store.listLinkedVideoDerivatives, load: store.loadLinkedVideoDerivative } : null;
-	const derivatives = linked
-		? await linked.list.call(store, linked.projectId, source, linkedBinding)
-		: await store.listVideoDerivatives(sourceId);
-	if (!isCurrent()) return null;
+	const derivatives = await readVideoVisualResource(() => linked
+		? linked.list.call(store, linked.projectId, source, linkedBinding)
+		: store.listVideoDerivatives(sourceId), isCurrent);
+	if (!derivatives || !isCurrent()) return null;
 	const posterCandidates: VideoDerivative[] = [];
 	const thumbnails: VideoThumbnail[] = [];
 	const displayedTimestamps = new Set<number>();
@@ -124,9 +125,9 @@ export async function loadStoredVideoVisualDerivatives(options: Readonly<{
 	return { posterUrl, thumbnails };
 
 	function loadBody(derivative: VideoDerivative) {
-		return linked
+		return readVideoVisualResource(() => linked
 			? linked.load.call(store, linked.projectId, source, linkedBinding, derivative)
-			: store.loadVideoDerivative(sourceId, derivative);
+			: store.loadVideoDerivative(sourceId, derivative), isCurrent);
 	}
 
 	function allocateBody(blob: unknown): string | null {

@@ -2,6 +2,7 @@
 
 import { isMissingMediaAssetError } from '../../../storage/media-asset-load-repository.ts';
 import type { LinkedVideoPlaybackLease, ProjectVisualSource, ProjectVisualStore } from '../project-visual-types.ts';
+import { readVideoVisualResource } from './video-visual-resource-read.ts';
 
 interface OriginalPreviewMedia {
 	readonly body: unknown;
@@ -20,10 +21,7 @@ export function createVideoPreviewOriginalReader(input: Readonly<{
 	const { store, projectId, source, options, isCurrent } = input;
 	let pending: Promise<OriginalPreviewMedia | null> | undefined;
 	let lease: LinkedVideoPlaybackLease | null = null;
-	const read = () => pending ??= load().catch((error: unknown) => {
-		if (!isCurrent()) return null;
-		throw error;
-	});
+	const read = () => pending ??= readVideoVisualResource(load, isCurrent);
 	return {
 		read,
 		async hasOriginal(): Promise<boolean> {
