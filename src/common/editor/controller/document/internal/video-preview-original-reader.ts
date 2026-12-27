@@ -20,7 +20,10 @@ export function createVideoPreviewOriginalReader(input: Readonly<{
 	const { store, projectId, source, options, isCurrent } = input;
 	let pending: Promise<OriginalPreviewMedia | null> | undefined;
 	let lease: LinkedVideoPlaybackLease | null = null;
-	const read = () => pending ??= load();
+	const read = () => pending ??= load().catch((error: unknown) => {
+		if (!isCurrent()) return null;
+		throw error;
+	});
 	return {
 		read,
 		async hasOriginal(): Promise<boolean> {

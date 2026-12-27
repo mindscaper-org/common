@@ -11,7 +11,7 @@ function fixture(options: Readonly<{ id?: string; proxy?: boolean; beforeActivat
 	let next = 0;
 	const urls = new Map<string, Blob>(), revoked: string[] = [], reads: string[] = [];
 	const bodies = new Map<string, Blob>(), readFailures = new Map<string, Error>();
-	let held: { resolve: (value: Blob) => void; promise: Promise<Blob> } | null = null;
+	let held: ReturnType<typeof deferred<Blob>> | null = null;
 	const service = createProjectVisualService({
 		getProject: () => project, captureProject: () => project.id, assertProject: token => { assert.equal(token, project.id); },
 		missingSourceIds: new Set(), sourceBuffers: new Map(), sourcePeaks: new Map(), waveformPcmWindows: new Map(),
@@ -37,7 +37,7 @@ function fixture(options: Readonly<{ id?: string; proxy?: boolean; beforeActivat
 		change(storageKey: string) { this.update({ storageKey }); },
 		update(fields: Partial<ProjectVisualSource>) { project = { ...project, sources: [{ ...project.sources[0]!, ...fields }] }; },
 		remove() { project = { ...project, sources: [] }; },
-		hold() { let resolve!: (value: Blob) => void; const promise = new Promise<Blob>(done => { resolve = done; }); held = { resolve, promise }; return held; },
+		hold() { held = deferred<Blob>(); return held; },
 		async body() { const url = service.getVideoSourceVisualData('camera')?.mediaUrl; assert.ok(url); const blob = urls.get(url); assert.ok(blob); return blob.text(); },
 	};
 }
@@ -403,5 +403,24 @@ test('synchronization leaves an unattached staged video preview available for pu
 		f.remove();
 		assert.equal(await f.service.synchronizeVideoSources(), true);
 		assert.deepEqual(f.revoked, [visual.mediaUrl]);
+	} finally { await f.service.dispose(); }
+});
+
+test('a superseded replacement read cannot report a failure after Undo restores the original', async () => {
+	const f = fixture();
+	const failure = new Error('Superseded media read failed');
+	try {
+		await f.activate();
+		f.change('trimmed');
+		const held = f.hold();
+		const replacement = f.service.synchronizeVideoSources();
+		const outcome = replacement.then(value => ({ value }), error => ({ error }));
+		try {
+			f.change('original');
+			assert.equal(await f.service.synchronizeVideoSources({ restoreHistory: true }), true);
+			assert.equal(await f.body(), 'original');
+		} finally { held.reject(failure); }
+		assert.deepEqual(await outcome, { value: false });
+		assert.equal(await f.body(), 'original');
 	} finally { await f.service.dispose(); }
 });
