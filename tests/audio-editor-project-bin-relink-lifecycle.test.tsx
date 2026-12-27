@@ -14,6 +14,7 @@ const SECOND_CHOICE = { file: new File(['second'], 'second.mp4'), locatorId: 'se
 async function withRelinkPanel(exercise: (fixture: {
 	startChoice(): Promise<{ finish(choice: typeof FIRST_CHOICE): Promise<void> }>;
 	confirm(): Promise<void>;
+	retireTarget(change: 'revision' | 'activation'): void;
 	released: string[];
 	relinked: string[];
 }) => Promise<void>) {
@@ -27,12 +28,13 @@ async function withRelinkPanel(exercise: (fixture: {
 	const root = createRoot(dom.container as unknown as Element);
 	const clip = { id: 'clip', kind: 'video', sourceId: 'source', title: 'Video', durationFrames: 8,
 		sourceDurationFrames: 8, sourceStartFrame: 0 };
-	const project = { id: 'project', revision: 1, sampleRate: 48_000, tracks: [], clips: [],
+	let project = { id: 'project', revision: 1, sampleRate: 48_000, tracks: [], clips: [],
 		sources: [{ id: 'source', kind: 'video', frameCount: 8 }], projectBin: { clips: [clip] } };
+	let generation = 1;
 	const released: string[] = [];
 	const relinked: string[] = [];
 	const pending: ReturnType<typeof deferred<typeof FIRST_CHOICE>>[] = [];
-	const controller = { getSnapshot: () => ({ project }), actions: { project: {}, projectBin: {
+	const controller = { getSnapshot: () => ({ project }), captureProjectGeneration: () => ({ projectId: project.id, generation }), actions: { project: {}, projectBin: {
 		getVisualData: () => null, instanceCount: () => 0,
 		canRelinkLinkedVideo: async () => true,
 		classifyLinkedVideoRelink: async () => 'changed-content',
@@ -61,6 +63,10 @@ async function withRelinkPanel(exercise: (fixture: {
 		await exercise({
 			released,
 			relinked,
+			retireTarget(change) {
+				if (change === 'revision') project = { ...project, revision: project.revision + 1 };
+				else generation += 1;
+			},
 			async startChoice() {
 				const overflow = dom.one('.kw-audio-editor__project-bin-overflow');
 				await act(async () => { reactProps(overflow).onClick?.({ currentTarget: overflow }); });
@@ -78,7 +84,8 @@ async function withRelinkPanel(exercise: (fixture: {
 				const actions = dom.one('[data-project-bin-choice-actions]');
 				const replace = actions.querySelectorAll('button').find(button => button.textContent === ENGLISH_COPY.projectBinReplace);
 				assert.ok(replace, 'A changed-content confirmation is visible');
-				await act(async () => { reactProps(replace).onClick?.({}); await operation; });
+				await act(async () => { reactProps(replace).onClick?.({}); await operation.catch(() => undefined); });
+				await operation;
 			},
 		});
 	} finally {
@@ -114,3 +121,16 @@ test('a late Project Bin chooser cannot replace a newer confirmation', async () 
 		assert.deepEqual(relinked, ['second']);
 	});
 });
+
+for (const change of ['revision', 'activation'] as const) {
+	test(`Project Bin confirmation rechecks ${change} before the mounted snapshot catches up`, async () => {
+		await withRelinkPanel(async ({ startChoice, retireTarget, released, relinked, confirm }) => {
+			const request = await startChoice();
+			await request.finish(FIRST_CHOICE);
+			retireTarget(change);
+			await assert.rejects(confirm(), { name: 'AbortError' });
+			assert.deepEqual(relinked, []);
+			assert.deepEqual(released, ['first']);
+		});
+	});
+}

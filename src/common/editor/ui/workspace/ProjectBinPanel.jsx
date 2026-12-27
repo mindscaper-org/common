@@ -57,6 +57,12 @@ export default function ProjectBinPanel({ controller, snapshot, copy: providedCo
 	const projectId = project?.id;
 	const projectSession = editorProjectEditSessionKey(controller, projectId);
 	const projectRevision = project?.revision;
+	function isRelinkScopeCurrent(scope) {
+		if (linkedAudioRelinkProjectRef.current !== scope) return false;
+		const currentProject = controller.getSnapshot().project;
+		return currentProject?.id === scope.projectId && currentProject?.revision === scope.projectRevision
+			&& editorProjectEditSessionKey(controller, currentProject?.id) === scope.projectSession;
+	}
 	function storeRelinkChangedChoice(choice) {
 		const previous = relinkChangedChoiceRef.current;
 		relinkChangedChoiceRef.current = choice;
@@ -79,7 +85,7 @@ export default function ProjectBinPanel({ controller, snapshot, copy: providedCo
 		setItemMenu(null);
 		setRemoveConfirmation(null);
 		setReplacementClipId(null);
-		const relinkScope = Object.freeze({ projectId, projectRevision });
+		const relinkScope = Object.freeze({ projectId, projectRevision, projectSession });
 		linkedAudioRelinkProjectRef.current = relinkScope;
 		return () => {
 			linkedAudioRelinkRequestRef.current += 1;
@@ -183,7 +189,7 @@ export default function ProjectBinPanel({ controller, snapshot, copy: providedCo
 		const request = ++relinkChoiceRequestRef.current;
 		const prepared = await prepareLinkedAudioChoice({
 			choose: () => fileService.chooseLinkedAudioOriginal(),
-			isCurrent: (scope) => linkedAudioRelinkProjectRef.current === scope && relinkChoiceRequestRef.current === request,
+			isCurrent: (scope) => isRelinkScopeCurrent(scope) && relinkChoiceRequestRef.current === request,
 			release: (reference) => fileService.releaseLinkedAudioOriginal(reference),
 			classify: (file) => controller.actions.projectBin.classifyLinkedAudioRelink(clipId, file, relinkScope),
 		}, relinkScope);
@@ -197,9 +203,12 @@ export default function ProjectBinPanel({ controller, snapshot, copy: providedCo
 		}
 		await dispatchLinkedAudioChoice({
 			release: (reference) => fileService.releaseLinkedAudioOriginal(reference),
-			accept: (file, reference) => controller.actions.projectBin.relinkLinkedAudio(
-				clipId, file, reference, relinkScope,
-			),
+			accept: (file, reference) => {
+				if (!isRelinkScopeCurrent(relinkScope) || relinkChoiceRequestRef.current !== request) {
+					throw new DOMException('The linked-audio relink target changed.', 'AbortError');
+				}
+				return controller.actions.projectBin.relinkLinkedAudio(clipId, file, reference, relinkScope);
+			},
 		}, prepared);
 	});
 	const relinkLinkedVideo = (clipId) => run(async () => {
@@ -211,7 +220,7 @@ export default function ProjectBinPanel({ controller, snapshot, copy: providedCo
 		const { handoffLinkedVideoRelinkChoice } = await import('./linked-video-choice-handoff.ts');
 		await handoffLinkedVideoRelinkChoice(
 			controller, fileService, clipId, relinkScope,
-			(scope) => linkedAudioRelinkProjectRef.current === scope && (retained || relinkChoiceRequestRef.current === request),
+			(scope) => isRelinkScopeCurrent(scope) && (retained || relinkChoiceRequestRef.current === request),
 			({ file, locator, apply, discard }) => {
 				retained = true;
 				storeRelinkChangedChoice({ kind: 'video', clipId, file, locator, scope: relinkScope, apply, discard });
@@ -228,13 +237,14 @@ export default function ProjectBinPanel({ controller, snapshot, copy: providedCo
 		if (accepted.kind === 'audio') {
 			run(() => dispatchLinkedAudioChoice({
 				release: (reference) => fileService.releaseLinkedAudioOriginal(reference),
-				accept: (file, reference) => controller.actions.projectBin.relinkLinkedAudio(
-					accepted.clipId,
-					file,
-					reference,
-					accepted.scope,
-					{ allowChangedContent: true },
-				),
+				accept: (file, reference) => {
+					if (!isRelinkScopeCurrent(accepted.scope)) {
+						throw new DOMException('The linked-audio relink target changed.', 'AbortError');
+					}
+					return controller.actions.projectBin.relinkLinkedAudio(
+						accepted.clipId, file, reference, accepted.scope, { allowChangedContent: true },
+					);
+				},
 			}, {
 				classification: 'changed-content',
 				file: accepted.file,
