@@ -28,6 +28,7 @@ interface SourceBufferCachePort<Buffer> extends Iterable<readonly [string, Buffe
 interface SourceChunkProviderMap<Provider> extends Iterable<readonly [string, Provider]> {
 	delete(sourceId: string): unknown;
 	drain?(): PromiseLike<void> | void;
+	hasDetachedProvider?(provider: Provider): boolean;
 	set(sourceId: string, provider: Provider): unknown;
 }
 
@@ -144,13 +145,15 @@ export function createPreparedProjectSources<Buffer, Provider>(
 	}
 }
 
-async function disposePreparedProviders(
-	prepared: ReadonlyMap<string, PreparedProjectSourceEntry>,
-	registry: Iterable<readonly [string, unknown]>,
+async function disposePreparedProviders<Provider>(
+	prepared: ReadonlyMap<string, PreparedProjectSourceEntry<unknown, Provider>>,
+	registry: SourceChunkProviderMap<Provider>,
 ): Promise<void> {
 	const providers = new Map<unknown, Readonly<{ dispose(): PromiseLike<void> | void }>>();
 	for (const entry of prepared.values()) {
-		if (entry.kind === 'provider' && isDisposable(entry.value)) providers.set(entry.value, entry.value);
+		if (entry.kind === 'provider' && isDisposable(entry.value) && !registry.hasDetachedProvider?.(entry.value)) {
+			providers.set(entry.value, entry.value);
+		}
 	}
 	if (providers.size === 0) return;
 	for (const [, provider] of registry) {

@@ -195,6 +195,29 @@ test('discard only reads live provider ownership when a staged provider needs cl
 	assert.equal(stagedDisposals, 1);
 });
 
+for (const cancel of ['discard', 'failed application'] as const) {
+	test(`${cancel} preserves a candidate still owned by the detached project`, async () => {
+		let disposals = 0;
+		const prior = { dispose() { disposals += 1; } };
+		const providers = new SourceChunkProviderRegistry<string, object>([['previous', prior]]);
+		const replacement = providers.beginReplacement();
+		const handoff = createPreparedProjectSources({
+			prepared: new Map([['candidate', { kind: 'provider' as const, value: prior }]]),
+			sourceBuffers: new Map(), sourceChunkProviders: providers,
+			cacheSourceBuffer: () => undefined, throwIfAborted: () => undefined,
+		});
+
+		if (cancel === 'discard') await handoff.discard();
+		else await assert.rejects(handoff.commit(() => { throw new Error('Apply failed'); }), /apply failed/iu);
+		await replacement.rollback();
+		assert.strictEqual(providers.get('previous'), prior);
+		assert.equal(disposals, 0);
+		providers.clear();
+		await providers.drain();
+		assert.equal(disposals, 1);
+	});
+}
+
 interface Deferred<Value> {
 	readonly promise: Promise<Value>;
 	resolve(value: Value): void;
