@@ -26,6 +26,28 @@ test('disposing video relink releases the candidate while its binding lookup is 
 	assert.deepEqual(fixture.order, ['binding', 'release']);
 });
 
+test('disposing video relink releases its candidate while changed-content admission is held', async () => {
+	const entered = deferred<AbortSignal>();
+	const release = deferred<void>();
+	const fixture = createHarness({ admitCandidate: (_file, _source, options) => {
+		entered.resolve(options.signal);
+		return release.promise;
+	} });
+	const rejected = assert.rejects(fixture.service.relinkLinkedVideo('bin-solo-video', changedVideoFile(), FIRST_LOCATOR,
+		{ allowChangedContent: true }), { name: 'AbortError' });
+	const signal = await entered.promise;
+	const disposal = fixture.service.dispose();
+	try {
+		assert.equal(signal.aborted, true);
+		assert.equal(await remainsPending(disposal), false);
+		assert.deepEqual(fixture.releases, [FIRST_LOCATOR]);
+	} finally {
+		release.resolve();
+		await Promise.all([disposal, rejected]);
+	}
+	assert.deepEqual(fixture.order, ['binding', 'probe', 'release']);
+});
+
 test('cancellation before publication restores the still-owned previous visual', async () => {
 	const entered = deferred<AbortSignal>();
 	const fixture = createHarness({

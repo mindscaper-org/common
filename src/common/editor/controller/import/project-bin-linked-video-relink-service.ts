@@ -241,7 +241,8 @@ export function createProjectBinLinkedVideoRelinkService(
 				}
 				assertSilentVideoItem(item.hasAudioMember);
 				silentItemRequired = true;
-				await dependencies.admitChangedContentCandidate(file, source, { signal: activeTask.signal });
+				const { signal } = activeTask;
+				await raceAbortableRead(() => dependencies.admitChangedContentCandidate(file, selectedSource, { signal }), signal);
 				assertItemCurrent();
 				assertWritable(dependencies);
 			}
