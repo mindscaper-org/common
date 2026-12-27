@@ -67,7 +67,7 @@ export interface SourceRuntimeCompositionDependencies<
 	readonly timePitchCache: ClipTimePitchCacheServiceDependencies['cache'];
 	readonly sourceResolver: unknown;
 	readonly createRenderEngine: ClipTimePitchCacheServiceDependencies<RenderEngine>['createRenderEngine'];
-	readonly playbackProjects: Pick<PlaybackProjectService, 'projectForPlayback' | 'prepareProjectForPlayback'>;
+	readonly playbackProjects: Pick<PlaybackProjectService, 'projectForPlayback' | 'prepareProjectForPlayback' | 'projectForActivationAdmission'>;
 	readonly createProjectVisualService: (dependencies: ProjectVisualServiceDependencies) => Readonly<ProjectVisualService>;
 	readonly resolveProductVideoPreviewMedia?: ProjectVisualServiceDependencies['resolveProductVideoPreviewMedia'];
 	readonly resolveProductVideoSource?: ProjectVisualServiceDependencies['resolveProductVideoSource'];
