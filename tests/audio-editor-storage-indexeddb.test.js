@@ -69,7 +69,9 @@ test('IndexedDB copy-on-write iteration performs an ordered streaming merge acro
 	)));
 	assert.equal(indexedDB.stats.sourceChunkGetAllCalls, 0);
 	const replacementCursors = indexedDB.stats.cursorRequests.filter(({ query }) => String(query || '').includes(':cow:'));
-	assert.ok(replacementCursors.length >= 2, 'replacement chunks should page independently of their base');
+	assert.equal(replacementCursors.length, 2, 'the final partial replacement page proves exhaustion');
+	const baseCursors = indexedDB.stats.cursorRequests.filter(({ index, query }) => index === 'sourceToken' && query && !String(query).includes(':cow:'));
+	assert.equal(baseCursors.length, 3, 'the final partial base page proves exhaustion');
 });
 
 test('IndexedDB chunk paging remains correct when continuePrimaryKey is unavailable', async () => {

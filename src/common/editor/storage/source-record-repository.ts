@@ -313,9 +313,9 @@ export class SourceRecordRepository {
 					limit: SOURCE_CHUNK_CURSOR_PAGE_SIZE,
 				})
 			));
-			if (!records.length) return;
 			afterPrimaryKey = records.at(-1)?.key;
 			for (const record of records) yield record;
+			if (records.length < SOURCE_CHUNK_CURSOR_PAGE_SIZE) return;
 		}
 	}
 
