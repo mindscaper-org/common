@@ -253,7 +253,7 @@ test('linked playback admission failures do not retry through whole-Blob resolut
 
 test('superseded and cancelled linked playback activations release their exact lease', async () => {
 	const initialProject = projectFixture();
-	let currentProject = initialProject;
+	const acquiring = deferred<void>();
 	const admitted = deferred<Readonly<{
 		binding: Readonly<{ bindingToken: string }>;
 		mediaUrl: string;
@@ -263,7 +263,7 @@ test('superseded and cancelled linked playback activations release their exact l
 	const projectGeneration = new EditorProjectGeneration();
 	projectGeneration.activate(initialProject.id);
 	const staleService = createProjectVisualService({
-		getProject: () => currentProject,
+		getProject: () => initialProject,
 		captureProject: (projectId) => projectGeneration.capture(projectId),
 		assertProject: (token) => projectGeneration.assertCurrent(
 			token as ReturnType<EditorProjectGeneration['capture']>,
@@ -274,7 +274,7 @@ test('superseded and cancelled linked playback activations release their exact l
 		waveformPcmWindows: new Map(),
 		store: {
 			loadMediaAsset: async () => null,
-			leaseLinkedVideoOriginalPlayback: async () => admitted.promise,
+			async leaseLinkedVideoOriginalPlayback() { acquiring.resolve(); return admitted.promise; },
 			listVideoDerivatives: async () => [],
 			loadVideoDerivative: async () => null,
 		},
@@ -282,8 +282,7 @@ test('superseded and cancelled linked playback activations release their exact l
 		url: fakeUrlPort(),
 	});
 	const staleActivation = staleService.activateVideoSource(initialProject.sources[1]);
-	await Promise.resolve();
-	currentProject = { ...initialProject };
+	await acquiring.promise;
 	projectGeneration.invalidate();
 	projectGeneration.activate(initialProject.id);
 	admitted.resolve({
@@ -299,6 +298,7 @@ test('superseded and cancelled linked playback activations release their exact l
 	const controller = new AbortController();
 	const reason = new Error('cancel visual activation');
 	const derivatives = deferred<VideoDerivatives>();
+	const listing = deferred<void>();
 	let cancelledReleases = 0;
 	const cancelledService = createProjectVisualService({
 		getProject: () => initialProject,
@@ -319,7 +319,7 @@ test('superseded and cancelled linked playback activations release their exact l
 			},
 			listVideoDerivatives: async () => [],
 			loadVideoDerivative: async () => null,
-			listLinkedVideoDerivatives: async () => derivatives.promise,
+			async listLinkedVideoDerivatives() { listing.resolve(); return derivatives.promise; },
 			loadLinkedVideoDerivative: async () => null,
 		},
 		projectDurationFrames: () => 1_000,
@@ -328,8 +328,7 @@ test('superseded and cancelled linked playback activations release their exact l
 	const cancelledActivation = cancelledService.activateVideoSource(initialProject.sources[1], {
 		signal: controller.signal,
 	});
-	await Promise.resolve();
-	await Promise.resolve();
+	await listing.promise;
 	controller.abort(reason);
 	derivatives.resolve([]);
 	await assert.rejects(cancelledActivation, (error: unknown) => error === reason);
@@ -380,9 +379,10 @@ test('video replacement rechecks ownership after awaiting the previous lease rel
 	await releaseStarted.promise;
 	assert.equal(service.getVideoSourceVisualData('video')?.mediaUrl, null);
 	assert.equal(await service.revokeVideoVisual('video'), false);
+	assert.deepEqual(releases, ['1:start', '2:start', '2:done']);
 	firstRelease.resolve();
 	assert.equal(await replacement, null);
-	assert.deepEqual(releases, ['1:start', '1:done', '2:start', '2:done']);
+	assert.deepEqual(releases, ['1:start', '2:start', '2:done', '1:done']);
 });
 
 test('video cleanup preserves activation failures and drains every disposal lease', async () => {
