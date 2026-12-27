@@ -8,6 +8,7 @@ import {
 	OpfsSyncWorkerRuntime,
 } from '../src/common/editor/storage/opfs-sync-worker-runtime.ts';
 
+import { normalizeOpfsWorkerPath } from '../src/common/editor/storage/opfs-sync-worker-protocol.ts';
 import { deferred } from './helpers/async-test-control.ts';
 
 interface AccessCall {
@@ -462,4 +463,22 @@ test('a native OPFS writer lock refusal preserves the file owned by another cont
 	await assert.rejects(runtime.handle(writerOpen('refused')), (error) => error === refusal);
 	assert.deepEqual(fixture.files.get('shared.blob')?.bytes(), content);
 	assert.deepEqual(fixture.removals, []);
+});
+
+
+test('UTF-8 path validation can accept short names and refuse oversized input without encoding', context => {
+	const encode = TextEncoder.prototype.encode;
+	let calls = 0;
+	context.mock.method(TextEncoder.prototype, 'encode', function(this: TextEncoder, input?: string) {
+		calls++;
+		return encode.call(this, input);
+	});
+	const short = '\u0800'.repeat(85);
+	assert.equal(normalizeOpfsWorkerPath(short), short);
+	assert.throws(() => normalizeOpfsWorkerPath('x'.repeat(10_000)), /safe OPFS path/u);
+	assert.equal(calls, 0);
+	const maximum = '🙂'.repeat(63) + 'abc';
+	assert.equal(normalizeOpfsWorkerPath(maximum), maximum);
+	assert.throws(() => normalizeOpfsWorkerPath(maximum + 'd'), /safe OPFS path/u);
+	assert.equal(calls, 2);
 });

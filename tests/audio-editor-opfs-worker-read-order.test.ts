@@ -93,15 +93,16 @@ test('a failed OPFS read releases the next read of the same file', async () => {
 test('read and snapshot admit each worker path only once', async context => {
 	const f = fixture(); f.release();
 	await f.runtime.handle({ id: 'init', type: 'initialize', directory: f.directory });
+	const path = 'é'.repeat(86);
 	const original = TextEncoder.prototype.encode;
 	let encodes = 0;
 	context.mock.method(TextEncoder.prototype, 'encode', function(this: TextEncoder, value?: string) {
-		if (value === 'source.scpcm') encodes++;
+		if (value === path) encodes++;
 		return original.call(this, value);
 	});
-	const readResult = await f.runtime.handle(read('read'));
+	const readResult = await f.runtime.handle(read('read', path));
 	assert.deepEqual(new Uint8Array(readResult.bytes as ArrayBuffer), Uint8Array.of(42));
-	const snapshot = await f.runtime.handle({ id: 'snapshot', type: 'snapshot', operationId: 'media-asset-chunk-read', path: 'source.scpcm' });
+	const snapshot = await f.runtime.handle({ id: 'snapshot', type: 'snapshot', operationId: 'media-asset-chunk-read', path });
 	assert.equal((snapshot.file as Blob).size, 1);
 	assert.equal(encodes, 2);
 });

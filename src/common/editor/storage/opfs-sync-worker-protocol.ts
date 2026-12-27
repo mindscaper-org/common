@@ -22,14 +22,16 @@ export function assertOpfsSyncOperationId(value: unknown): asserts value is Opfs
 }
 
 export function normalizeOpfsWorkerPath(value: unknown): string {
+	// UTF-8 needs at most three bytes per UTF-16 code unit.
 	if (typeof value !== 'string'
 		|| !value
+		|| value.length > MAXIMUM_OPFS_PATH_BYTES
 		|| value === '.'
 		|| value === '..'
-		|| value.includes('/')
-		|| value.includes('\\')
+		|| /[/\\]/u.test(value)
 		|| value.includes('\0')
-		|| new TextEncoder().encode(value).byteLength > MAXIMUM_OPFS_PATH_BYTES) {
+		|| (value.length > MAXIMUM_OPFS_PATH_BYTES / 3
+			&& new TextEncoder().encode(value).byteLength > MAXIMUM_OPFS_PATH_BYTES)) {
 		throw new TypeError('A safe OPFS path is required.');
 	}
 	return value;
