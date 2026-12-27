@@ -16,6 +16,7 @@ const featureModules = {
 	blender: String.raw`(?:controller[\\/]export[\\/]blender-(?:live-session|publication)|blender-contract)\.ts`,
 	'import-codec-inspection': String.raw`(?:matroska-opus-end-padding|iso-audio-presentation-edit|controller[\\/]import[\\/]raw-pcm-detection)\.ts`,
 	'clip-fades': String.raw`ui[\\/]timeline[\\/]ClipFadesDialog\.tsx`,
+	'take-comp-flatten': String.raw`controller[\\/]track-audio[\\/]internal[\\/]take-comp[\\/]take-comp-flatten-renderer\.ts`,
 };
 
 /** @type {Array<{ name: string, test: RegExp, priority: number, minSize: number, maxSize: number, includeDependenciesRecursively: false }>} */

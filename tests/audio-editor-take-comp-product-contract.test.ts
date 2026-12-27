@@ -59,6 +59,26 @@ test('a real mixed media document flattens only attributed PCM and preserves ima
 	assert.equal(fixture.commitCount(), 1);
 });
 
+test('take flatten checks project ownership when its deferred renderer loads', async () => {
+	const fixture = flattenFixture(mixedProject());
+	const result = fixture.owner.flatten('take-group');
+	fixture.expireProject();
+
+	await assert.rejects(result, /project changed/u);
+	assert.deepEqual(fixture.renderedSourceIds, []);
+	assert.equal(fixture.persistCount(), 0);
+	assert.equal(fixture.commitCount(), 0);
+});
+
+test('take flatten rolls back persisted audio if ownership expires before publication', async () => {
+	const fixture = flattenFixture(mixedProject(), { expireAfterRender: true });
+
+	await assert.rejects(fixture.owner.flatten('take-group'), /project changed/u);
+	assert.equal(fixture.persistCount(), 1);
+	assert.equal(fixture.rollbackCount(), 1);
+	assert.equal(fixture.commitCount(), 0);
+});
+
 function mixedProject() {
 	const image = createFramescaperBaselineImageFixture({ imageOnly: true });
 	const audio = createAudioSource({ id: 'take-source', storageKey: 'take-source', name: 'Recorded take',
@@ -86,8 +106,10 @@ function mixedProject() {
 	] });
 }
 
-function flattenFixture(initial: TakeCompProject) {
+function flattenFixture(initial: TakeCompProject, options: { expireAfterRender?: boolean } = {}) {
 	let current = initial, commits = 0, persists = 0, rollbacks = 0;
+	let projectCurrent = true;
+	let expireAfterRender = options.expireAfterRender;
 	let provenance: SourceProvenanceV1 | undefined;
 	const renderedSourceIds: string[] = [];
 	const renderedClipSpans: number[][] = [];
@@ -102,7 +124,14 @@ function flattenFixture(initial: TakeCompProject) {
 	let nextId = 0;
 	const owner = createTakeCompFlattenService({ ...provider, service,
 		sourceBuffers: new Map(), sourceChunkProviders: new Map(),
-		captureProject: () => ({ generation: 1, projectId: 'mixed-project' }), assertProject() {},
+		captureProject: () => ({ generation: 1, projectId: 'mixed-project' }),
+		assertProject() {
+			if (!projectCurrent) throw new RangeError('The project changed.');
+			if (expireAfterRender && persists === 1) {
+				expireAfterRender = false;
+				queueMicrotask(() => { projectCurrent = false; });
+			}
+		},
 		createId: (prefix) => `${prefix}-${String(++nextId)}`,
 		async renderSnapshot(project) {
 			renderedSourceIds.push(...(project.sources ?? []).map(({ id }) => String(id)));
@@ -122,5 +151,6 @@ function flattenFixture(initial: TakeCompProject) {
 		},
 	});
 	return { owner, renderedSourceIds, renderedClipSpans, project: () => current, provenance: () => provenance,
-		persistCount: () => persists, commitCount: () => commits, rollbackCount: () => rollbacks };
+		persistCount: () => persists, commitCount: () => commits, rollbackCount: () => rollbacks,
+		expireProject() { projectCurrent = false; } };
 }
