@@ -52,7 +52,11 @@ export function createProjectVisualService(
 	const picturePlayback = createVideoPicturePlaybackUrls(dependencies.url);
 	let disposed = false;
 	let disposePromise: Promise<void> | null = null;
-	let retainedLookup: { project: ProjectVisualProject; lookup: ReturnType<typeof createProjectVisualLookup> } | null = null;
+	let retainedLookup: {
+		readonly project: ProjectVisualProject;
+		readonly lookup: ReturnType<typeof createProjectVisualLookup>;
+		runtimeClips?: ReturnType<typeof resolveRuntimeTimelineClips>;
+	} | null = null;
 	const synchronizeVideoSources = createVideoVisualMediaSynchronizer(
 		() => dependencies.getProject()?.sources ?? [], videoVisuals, previewDemand, revokeVideoVisual, activateVideoSource,
 	);
@@ -361,7 +365,10 @@ export function createProjectVisualService(
 	}> = {}): readonly (Readonly<ClipVisualData> | null)[] {
 		const project = dependencies.getProject();
 		if (!project) return Object.freeze([]);
-		const runtimeClips = resolveRuntimeTimelineClips(project as RuntimeClipProject);
+		const lookup = projectLookup(project);
+		const generation = retainedLookup?.project === project ? retainedLookup : null;
+		const runtimeClips = generation?.runtimeClips ?? resolveRuntimeTimelineClips(project as RuntimeClipProject);
+		if (generation) generation.runtimeClips = runtimeClips;
 		const startFrame = Math.max(0, Number.isSafeInteger(options.startFrame) ? options.startFrame || 0 : 0);
 		const endFrame = Math.max(
 			startFrame,
@@ -375,7 +382,6 @@ export function createProjectVisualService(
 		);
 		const visibleStart = Math.max(0, startFrame - overscanFrames);
 		const visibleEnd = endFrame + overscanFrames;
-		const lookup = projectLookup(project);
 		return Object.freeze(runtimeClips
 			.filter((clip) => clip.timelineStartFrame < visibleEnd
 				&& clip.timelineStartFrame + clip.durationFrames > visibleStart)

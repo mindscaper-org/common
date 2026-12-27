@@ -205,3 +205,35 @@ test('Source Monitor lookup keeps reading the current source for mutable documen
 	project.sources[0] = replacement;
 	assert.equal(service.getVideoSourceVisualData(source.id)?.source, replacement);
 });
+
+test('repeated viewports reuse exact geometry until the committed tempo changes', (context) => {
+	const fixed = { id: 'fixed', kind: 'audio', sourceId: 'original', timelineStartFrame: 48_001, sourceStartFrame: 0, durationFrames: 1 };
+	const musical = { id: 'musical', kind: 'audio', sourceId: 'original', anchor: 'musical', musicalExtent: 'beat',
+		musicalStartBeat: { num: 2, den: 1 }, musicalDurationBeats: { num: 1, den: 1 }, sourceStartFrame: 0, sourceDurationFrames: 24_000,
+	};
+	const unused = Array.from({ length: 1_998 }, (_, i) => ({ ...fixed, id: `outside-${i}`, timelineStartFrame: i }));
+	const clips = instrument([fixed, musical, ...unused]);
+	let project: ProjectVisualProject = { id: 'project', schemaVersion: 1, sampleRate: 48_000,
+		tempoMap: { mode: 'musical', events: [{ beat: { num: 0, den: 1 }, bpm: { num: 120, den: 1 } }] },
+		clips: clips.values, sources: [{ id: 'original', kind: 'audio' }], tracks: [],
+	};
+	const service = fixture(() => project, true);
+	context.after(() => service.dispose());
+	const bounds = { startFrame: 48_001, endFrame: 48_002, overscanFrames: 0 };
+	for (let i = 0; i < 20; i += 1) assert.deepEqual(service.getVisibleClips(bounds).map(visual => visual?.clip), [fixed, musical]);
+	assert.equal(clips.visits, 4_000);
+	project = { ...project, tempoMap: { mode: 'musical', events: [{ beat: { num: 0, den: 1 }, bpm: { num: 60, den: 1 } }] } };
+	assert.deepEqual(service.getVisibleClips(bounds).map(visual => visual?.clip), [fixed]);
+	assert.deepEqual(service.getVisibleClips({ startFrame: 96_000, endFrame: 96_001, overscanFrames: 0 }).map(visual => visual?.clip), [musical]);
+});
+
+test('viewport projections re-read geometry for mutable documents', (context) => {
+	const clip = { id: 'clip', kind: 'audio', sourceId: 'source', timelineStartFrame: 0, sourceStartFrame: 0, durationFrames: 5 };
+	const project = { id: 'project', schemaVersion: 1, sampleRate: 48_000, clips: [clip], sources: [], tracks: [] };
+	const service = fixture(() => project);
+	context.after(() => service.dispose());
+	const bounds = { startFrame: 0, endFrame: 10, overscanFrames: 0 };
+	assert.equal(service.getVisibleClips(bounds)[0]?.clip, clip);
+	clip.timelineStartFrame = 20;
+	assert.deepEqual(service.getVisibleClips(bounds), []);
+});
