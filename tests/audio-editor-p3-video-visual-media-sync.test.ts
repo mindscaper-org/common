@@ -12,9 +12,15 @@ function fixture(options: Readonly<{ id?: string; proxy?: boolean; beforeActivat
 	const urls = new Map<string, Blob>(), revoked: string[] = [], reads: string[] = [];
 	const bodies = new Map<string, Blob>(), readFailures = new Map<string, Error>();
 	let held: ReturnType<typeof deferred<Blob>> | null = null;
+	const missingSourceIds = new Set<string>(), offlineLinkedSourceIds = new Set<string>();
 	const service = createProjectVisualService({
 		getProject: () => project, captureProject: () => project.id, assertProject: token => { assert.equal(token, project.id); },
-		missingSourceIds: new Set(), sourceBuffers: new Map(), sourcePeaks: new Map(), waveformPcmWindows: new Map(),
+		missingSourceIds, offlineLinkedSourceIds,
+		onVideoOriginalAvailable(sourceId) {
+			missingSourceIds.delete(sourceId);
+			offlineLinkedSourceIds.delete(sourceId);
+		},
+		sourceBuffers: new Map(), sourcePeaks: new Map(), waveformPcmWindows: new Map(),
 		projectDurationFrames: () => 48_000,
 		resolveProductVideoPreviewMedia: options.proxy || options.beforeActivation ? async ({ source }) => {
 			await options.beforeActivation?.();
@@ -29,7 +35,7 @@ function fixture(options: Readonly<{ id?: string; proxy?: boolean; beforeActivat
 		url: { createObjectURL(blob) { const url = `blob:${++next}`; urls.set(url, blob); return url; },
 			revokeObjectURL(url) { revoked.push(url); } },
 	});
-	return { service, reads, revoked, bodies, readFailures,
+	return { service, reads, revoked, bodies, readFailures, missingSourceIds, offlineLinkedSourceIds,
 		async activate(signal?: AbortSignal) {
 			assert.ok(project.sources[0]);
 			return service.activateVideoSource(project.sources[0], { signal });
@@ -424,3 +430,24 @@ test('a superseded replacement read cannot report a failure after Undo restores 
 		assert.equal(await f.body(), 'original');
 	} finally { await f.service.dispose(); }
 });
+
+for (const proxy of [false, true]) {
+	test(`a synchronized ${proxy ? 'proxy preserves' : 'replacement original clears'} the prior missing-source marker`, async () => {
+		const f = fixture({ proxy });
+		try {
+			f.readFailures.set('original', new Error('Stored original unavailable'));
+			await assert.rejects(f.activate(), /Stored original unavailable/u);
+			f.missingSourceIds.add('camera');
+			f.offlineLinkedSourceIds.add('camera');
+			const source = { id: 'camera', kind: 'video', storageKey: proxy ? 'original' : 'replacement' };
+			f.update({ ...source, ...(proxy ? { proxyAttachment: { storageKey: 'proxy' } } : {}) });
+
+			assert.equal(await f.service.synchronizeVideoSources({ restoreHistory: true }), true);
+			assert.equal(await f.body(), proxy ? 'proxy' : 'replacement');
+			assert.equal(f.service.getVideoSourceVisualData('camera')?.available, true);
+			assert.equal(f.missingSourceIds.has('camera'), proxy);
+			assert.equal(f.offlineLinkedSourceIds.has('camera'), proxy);
+			assert.equal(f.service.hasMissingTimelineSources({ sources: [source], clips: [{ sourceId: source.id }] }), proxy);
+		} finally { await f.service.dispose(); }
+	});
+}

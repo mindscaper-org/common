@@ -283,6 +283,7 @@ export function createProjectVisualService(
 				...(productMedia ? { mediaKind: productMedia.mediaKind } : {}),
 				...(originalAvailable === undefined ? {} : { originalAvailable }),
 			});
+			if (!productMedia && mediaUrl) reportOriginalAvailable(source.id, mediaIdentity);
 			const timingLease = timing?.index ? acquireVideoTimingIndex(source, timing.index) : undefined;
 			videoVisuals.set(source.id, Object.freeze({
 				mediaIdentity, visual,
@@ -300,6 +301,15 @@ export function createProjectVisualService(
 			return await failActivation(primary, ownedUrls, linkedPlaybackLease ?? originals.takeLease());
 		} finally {
 			if (demand.state === 'pending') demand.state = demand.previouslyPlayable ? 'retry' : 'inactive';
+		}
+	}
+
+	function reportOriginalAvailable(sourceId: string, mediaIdentity: string): void {
+		if (!dependencies.missingSourceIds.has(sourceId) && !dependencies.offlineLinkedSourceIds?.has(sourceId)) return;
+		const project = dependencies.getProject();
+		const live = project && findSource(project, sourceId);
+		if (live?.kind === 'video' && videoVisualMediaIdentity(live) === mediaIdentity) {
+			dependencies.onVideoOriginalAvailable?.(sourceId);
 		}
 	}
 

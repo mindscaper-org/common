@@ -224,6 +224,10 @@ export function createSourceRuntimeComposition<RenderEngine extends ClipTimePitc
 		assertProject,
 		missingSourceIds: state.missingSourceIds,
 		offlineLinkedSourceIds,
+		onVideoOriginalAvailable(sourceId) {
+			state.missingSourceIds.delete(sourceId);
+			offlineLinkedSourceIds.delete(sourceId);
+		},
 		sourceBuffers,
 		sourcePeaks,
 		waveformPeakWindows,

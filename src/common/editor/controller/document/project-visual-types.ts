@@ -192,6 +192,7 @@ export interface ProjectVisualServiceDependencies {
 	assertProject(token: unknown): void;
 	readonly missingSourceIds: ReadonlySet<string>;
 	readonly offlineLinkedSourceIds?: ReadonlySet<string>;
+	onVideoOriginalAvailable?(sourceId: string): void;
 	readonly sourceBuffers: ReadonlyMap<string, unknown>;
 	readonly sourcePeaks: ReadonlyMap<string, unknown>;
 	readonly waveformPeakWindows?: ReadonlyMap<string, unknown>;
