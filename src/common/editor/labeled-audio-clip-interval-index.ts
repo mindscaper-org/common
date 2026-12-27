@@ -7,6 +7,10 @@ interface ClipInterval {
 
 /** Query sorted clips in their original order, pruning even long overlapping beds. */
 export function createLabeledClipIntervalIndex(clips: readonly ClipInterval[]) {
+	return createClipIntervalIndex(clips, true);
+}
+
+export function createClipIntervalIndex(clips: readonly ClipInterval[], includeTouching: boolean) {
 	const maximumEnds = new Float64Array(Math.max(1, clips.length * 4));
 	if (clips.length) build(1, 0, clips.length - 1);
 	return (startFrame: number, endFrame: number): readonly number[] => {
@@ -15,7 +19,10 @@ export function createLabeledClipIntervalIndex(clips: readonly ClipInterval[]) {
 		return selected;
 
 		function visit(node: number, first: number, last: number): void {
-			if (maximumEnds[node]! < startFrame || clips[first]!.timelineStartFrame > endFrame) return;
+			const end = maximumEnds[node]!;
+			if (includeTouching ? end < startFrame : end <= startFrame) return;
+			const start = clips[first]!.timelineStartFrame;
+			if (includeTouching ? start > endFrame : start >= endFrame) return;
 			if (first === last) { selected.push(first); return; }
 			const middle = (first + last) >>> 1;
 			visit(node * 2, first, middle);

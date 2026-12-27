@@ -316,3 +316,36 @@ test('missing-media checks reuse the current source index and inspect an explici
 	assert.equal(service.hasMissingTimelineSources({ ...alternate, sources: [missing] }, { audioOnly: true }), false);
 	assert.equal(service.hasMissingTimelineSources(null, { allowVerifiedVideoProxy: true }), false);
 });
+
+test('narrow viewports prune projected rows and preserve authored order around a long clip', (context) => {
+	const fixed = { kind: 'audio', sourceId: 'original', sourceStartFrame: 0, durationFrames: 1 };
+	const right = { ...fixed, id: 'outside-right', timelineStartFrame: 2_000 };
+	const near = { ...fixed, id: 'near', timelineStartFrame: 1_999 };
+	const long = { ...fixed, id: 'long', timelineStartFrame: 0, durationFrames: 4_000 };
+	const short = Array.from({ length: 1_997 }, (_, index) => ({ ...fixed, id: `short-${index}`, timelineStartFrame: index + 2 }));
+	let timingReads = 0;
+	const clips = new Proxy([right, near, long, ...short], {
+		get(target, key, receiver) {
+			if (key !== 'map') return Reflect.get(target, key, receiver);
+			return (projectClip: (clip: typeof fixed & { id: string; timelineStartFrame: number }) => object) => target.map(clip => (
+				new Proxy(projectClip(clip), { get(projected, field, record) {
+					if (field === 'timelineStartFrame' || field === 'durationFrames') timingReads += 1;
+					return Reflect.get(projected, field, record);
+				} })
+			));
+		},
+	});
+	const project = { id: 'project', schemaVersion: 1, sampleRate: 48_000, clips, sources: [], tracks: [] };
+	const service = fixture(() => project, true);
+	context.after(() => service.dispose());
+	const bounds = { startFrame: 1_999, endFrame: 2_000, overscanFrames: 0 };
+	assert.deepEqual(service.getVisibleClips(bounds).map(visual => visual?.clip), [near, long]);
+	assert.deepEqual(service.getVisibleClips(bounds).map(visual => visual?.clip), [near, long]);
+	timingReads = 0;
+	for (let index = 0; index < 100; index += 1) {
+		assert.deepEqual(service.getVisibleClips(bounds).map(visual => visual?.clip), [near, long]);
+	}
+	assert.equal(timingReads, 0, 'the index no longer reads projected rows during viewport queries');
+	assert.deepEqual(service.getVisibleClips({ startFrame: 2_000, endFrame: 2_001, overscanFrames: 1 }).map(visual => visual?.clip), [right, near, long]);
+	assert.deepEqual(service.getVisibleClips({ startFrame: 4_000, endFrame: 4_100, overscanFrames: 0 }), []);
+});
