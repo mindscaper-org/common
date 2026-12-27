@@ -221,7 +221,7 @@ export function createProjectVisualService(
 		};
 		const previous = activeVideoReads.get(source.id);
 		const demand: VideoVisualPreviewDemand = {
-			source, mediaIdentity, state: 'pending',
+			source, mediaIdentity, previewMetadataIdentity, state: 'pending',
 			previouslyPlayable: previewDemand.get(source.id)?.previouslyPlayable === true,
 			documentOwned: documentHasVideo(project?.sources, source.id),
 		};

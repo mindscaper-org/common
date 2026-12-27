@@ -192,6 +192,23 @@ test('Undo and Redo follow the proxy attachment without changing the original', 
 	} finally { await f.service.dispose(); }
 });
 
+test('history restoration reopens a proxy after its mutable attachment changes in place', async () => {
+	const f = fixture({ proxy: true });
+	const proxyAttachment = { storageKey: 'first-proxy', sha256: 'a'.repeat(64) };
+	try {
+		f.update({ proxyAttachment });
+		const previous = await f.activate();
+		assert.equal(previous?.mediaKind, 'proxy');
+		proxyAttachment.storageKey = 'restored-proxy';
+		assert.equal(f.service.getVideoSourceVisualData('camera')?.mediaUrl, null);
+		assert.equal(await f.service.synchronizeVideoSources({ restoreHistory: true }), true);
+		assert.equal(await f.body(), 'proxy');
+		assert.equal(f.service.getVideoSourceVisualData('camera')?.mediaUrl, 'blob:2');
+		assert.deepEqual(f.revoked, ['blob:1']);
+		assert.equal(await f.service.synchronizeVideoSources({ restoreHistory: true }), false);
+	} finally { await f.service.dispose(); }
+});
+
 test('ordinary edits with unchanged video media preserve their URL and avoid storage reads', async () => {
 	const f = fixture();
 	try {

@@ -14,6 +14,7 @@ export function videoVisualPreviewMetadataIdentity(source: ProjectVisualSource):
 export interface VideoVisualPreviewDemand {
 	readonly source: ProjectVisualSource;
 	readonly mediaIdentity: string;
+	readonly previewMetadataIdentity: string | undefined;
 	previouslyPlayable: boolean;
 	documentOwned: boolean;
 	state: 'pending' | 'ready' | 'retry' | 'inactive' | 'removed';
@@ -59,7 +60,7 @@ export function createVideoVisualMediaSynchronizer(
 			const identity = videoVisualMediaIdentity(source), record = records.get(source.id);
 			const sameOriginal = demand.mediaIdentity === identity;
 			if (sameOriginal && demand.state !== 'retry' && demand.state !== 'removed'
-				&& (!restoreHistory || sameVideoVisualPreviewMetadata(demand.source, source))) return [];
+				&& (!restoreHistory || demand.previewMetadataIdentity === videoVisualPreviewMetadataIdentity(source))) return [];
 			// Both calls begin synchronously against this activation. Retirement
 			// removes the old record before yielding; activation captures its own
 			// project/generation fence before any storage read can finish.
