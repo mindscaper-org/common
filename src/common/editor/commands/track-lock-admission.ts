@@ -36,8 +36,8 @@ interface TrackLockBaseline {
 export interface TrackLockAdmission {
 	/** Reject destructive structural intent before its subject disappears or moves. */
 	beforeCommand(project: unknown, command: CurrentAudioEditorMutationCommandV2): void;
-	/** Assert the raw command projection after every non-batch child and capture new locks. */
-	afterCommand(project: unknown): void;
+	/** Assert owned state after each relevant child and capture new locks. */
+	afterCommand(project: unknown, command?: CurrentAudioEditorMutationCommandV2): void;
 	/** Assert the fully reconciled persisted result before it leaves applyEditorCommand. */
 	assertPersistedResult(project: unknown): void;
 }
@@ -150,7 +150,9 @@ export function createTrackLockAdmission(
 		if (lockedId !== null) refuseLockedTrack(lockedId);
 	}
 
-	function afterCommand(projectValue: unknown): void {
+	function afterCommand(projectValue: unknown, command?: CurrentAudioEditorMutationCommandV2): void {
+		// Meter changes cannot reflow protected clips or labels. Tempo changes can.
+		if (command?.type.startsWith('signature-event/')) return;
 		const project = record(projectValue, 'command project');
 		const tracks = records(project.tracks, 'project.tracks');
 		const newlyLocked = tracks.filter((track) => (

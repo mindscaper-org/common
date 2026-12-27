@@ -110,6 +110,34 @@ test('V16 unrelated history preserves exact curve bytes through undo and redo', 
 	assert.deepEqual(redone.present.clips[0]?.retimeMap, expected);
 });
 
+test('tempo and signature batches preserve retimed video without rebuilding its raw clip inventory after each child', context => {
+	const base = project();
+	const frozen = Object.freeze;
+	let entries = 0;
+	context.mock.method(Object, 'freeze', (value: unknown) => {
+		if (value && typeof value === 'object' && 'id' in value && value.id === 'retimed'
+			&& 'store' in value && value.store === 'timeline' && 'clip' in value && !('resolved' in value)) entries++;
+		return frozen(value);
+	});
+	const commands = [
+		...Array.from({ length: 16 }, (_, index) => ({
+			type: 'tempo-event/add' as const, event: {
+				id: `retime-test-tempo-${index}`, beat: { num: index + 1, den: 1 }, bpm: { num: 90, den: 1 },
+			},
+		})),
+		{ type: 'signature-event/add', event: { id: 'new-meter', bar: 2, numerator: 3, denominator: 4 } },
+	] as const;
+	const edited = applyEditorCommand(base, { type: 'batch', commands }, { now: NOW });
+	assert.equal(entries, 3);
+	assert.equal(edited.tempoMap.events.length, 17);
+	assert.deepEqual(edited.clips, base.clips);
+	assert.throws(() => applyEditorCommand(base, { type: 'batch', commands: [
+		commands[0]!,
+		{ type: 'sequence/update', sequenceId: 'main', changes: { rate: { num: 25, den: 1 } } },
+		{ type: 'sequence/update', sequenceId: 'main', changes: { rate: { num: 24, den: 1 } } },
+	] }, { now: NOW }), /retime.*protected/iu);
+});
+
 test('V16 all-null projects retain ordinary command behavior but V2 introduction refuses', () => {
 	const base = project(null);
 	const renamed = applyEditorCommand(base, { type: 'project/rename', title: 'Writable' }, { now: NOW });

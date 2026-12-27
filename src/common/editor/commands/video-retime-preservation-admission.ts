@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { CurrentAudioEditorMutationCommandV2 } from './clipboard-command-v2.ts';
+import { TEMPO_SIGNATURE_COMMAND_TYPES } from './tempo-signature.ts';
 import {
 	resolveRuntimeClipProjection,
 	type RuntimeClipProject,
@@ -39,7 +40,7 @@ interface RetimeBaseline {
 
 export interface VideoRetimePreservationAdmission {
 	beforeCommand(project: unknown, command: CurrentAudioEditorMutationCommandV2): void;
-	afterCommand(project: unknown): void;
+	afterCommand(project: unknown, command?: CurrentAudioEditorMutationCommandV2): void;
 	assertPersistedResult(project: unknown): void;
 }
 
@@ -83,7 +84,9 @@ export function createVideoRetimePreservationAdmission(
 		if (subject !== null) refuse(subject);
 	}
 
-	function afterCommand(projectValue: unknown): void {
+	function afterCommand(projectValue: unknown, command?: CurrentAudioEditorMutationCommandV2): void {
+		// Musical map handlers leave raw video geometry, source and ownership unchanged.
+		if (TEMPO_SIGNATURE_COMMAND_TYPES.some(type => type === command?.type)) return;
 		assertContext(createContext(record(projectValue, 'command project'), true), 'raw');
 	}
 

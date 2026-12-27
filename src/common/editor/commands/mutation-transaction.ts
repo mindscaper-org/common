@@ -35,7 +35,7 @@ type DataRecord = Record<PropertyKey, unknown>;
 
 interface CommandAdmission {
 	beforeCommand(project: unknown, command: CurrentAudioEditorMutationCommandV2): void;
-	afterCommand(project: unknown): void;
+	afterCommand(project: unknown, command: CurrentAudioEditorMutationCommandV2): void;
 	assertPersistedResult(project: unknown): void;
 }
 
@@ -95,8 +95,8 @@ function createCommandAdmission(
 		beforeCommand: (project: unknown, command: CurrentAudioEditorMutationCommandV2) => {
 			for (const admission of admissions) admission.beforeCommand(project, command);
 		},
-		afterCommand: (project: unknown) => {
-			for (const admission of admissions) admission.afterCommand(project);
+		afterCommand: (project: unknown, command: CurrentAudioEditorMutationCommandV2) => {
+			for (const admission of admissions) admission.afterCommand(project, command);
 		},
 		assertPersistedResult: (project: unknown) => {
 			for (const admission of admissions) admission.assertPersistedResult(project);
@@ -136,11 +136,12 @@ function mutateCommand(
 		&& !(Array.isArray(project.trackFolders) && project.trackFolders.length > 0)) {
 		project[LEGACY_TRACK_STRUCTURE_EDIT] = true;
 	}
-	if (isFoundationProjectAuthority(project) && isChild && commandCanChangeClipTiming(command)) {
-		const clips = recordArray(project.clips, 'project.clips');
-		const before = new Map(clips.map((clip) => [clip.id, commandTimingSignature(clip)]));
-		dispatchMutationCommand(handlers, project, command, resourceV2);
-		reconcileMidi?.();
+	const before = isChild && isFoundationProjectAuthority(project) && commandCanChangeClipTiming(command)
+		? new Map(recordArray(project.clips, 'project.clips').map(clip => [clip.id, commandTimingSignature(clip)]))
+		: undefined;
+	dispatchMutationCommand(handlers, project, command, resourceV2);
+	reconcileMidi?.();
+	if (before) {
 		const operation = {};
 		for (const clip of recordArray(project.clips, 'project.clips')) {
 			const previous = before.get(clip.id);
@@ -148,12 +149,8 @@ function mutateCommand(
 				clip[FOUNDATION_EDIT_OPERATION] = operation;
 			}
 		}
-		admission.afterCommand(project);
-		return;
 	}
-	dispatchMutationCommand(handlers, project, command, resourceV2);
-	reconcileMidi?.();
-	if (isChild) admission.afterCommand(project);
+	if (isChild) admission.afterCommand(project, command);
 }
 
 function dispatchMutationCommand(handlers: Readonly<EditorCommandHandlerRegistry>, project: DataRecord,

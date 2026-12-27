@@ -179,6 +179,39 @@ test('resolved sequence and musical timing changes refuse on locked tracks', () 
 	);
 });
 
+test('signature events reuse locked-track snapshots while musical tempo edits still check intermediate geometry', context => {
+	const project = createCurrentAudioEditorProject({
+		now: NOW,
+		tracks: [createLabelTrack({
+			id: 'locked-meter-labels', locked: true,
+			labels: [createLabel({
+				id: 'musical-mark', title: 'Marker', anchor: 'musical',
+				startBeat: { num: 1, den: 1 }, endBeat: { num: 1, den: 1 },
+			})],
+		})],
+	});
+	const frozen = Object.freeze;
+	let snapshots = 0;
+	context.mock.method(Object, 'freeze', (value: unknown) => {
+		if (value && typeof value === 'object'
+			&& 'locations' in value && 'laneMembers' in value && 'avLinks' in value) snapshots++;
+		return frozen(value);
+	});
+	const commands = Array.from({ length: 16 }, (_, index) => ({
+		type: 'signature-event/add' as const,
+		event: { id: `meter-${index}`, bar: index + 1, numerator: 7, denominator: 8 },
+	}));
+	const edited = applyEditorCommand(project, { type: 'batch', commands }, { now: NOW });
+	assert.equal(snapshots, 3);
+	assert.deepEqual(edited.tracks, project.tracks);
+	assert.equal(edited.signatureMap.events.length, 17);
+	assert.throws(() => applyEditorCommand(project, { type: 'batch', commands: [
+		commands[0]!,
+		{ type: 'tempo/set', bpm: 60 },
+		{ type: 'tempo/set', bpm: 120 },
+	] }, { now: NOW }), /Track locked-meter-labels is locked\./u);
+});
+
 function audioProject(options: {
 	readonly locked: boolean;
 	readonly binaryOpaque?: boolean;
