@@ -28,3 +28,33 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 		assert.equal((await records.getMetadata('second'))?.sourceToken, 'second-token');
 	});
 }
+
+test('IndexedDB source metadata point, batch, and catalog reads reuse detached request results', async (context) => {
+	const name = `metadata-detach-${crypto.randomUUID()}`;
+	const database = await openDatabase(createInstrumentedIndexedDB() as unknown as IDBFactory, name);
+	context.after(() => database.close());
+	const records = new SourceRecordRepository({ memory: getMemoryDatabase(name), database: async () => database });
+	const id = 'detached-source';
+	const original = { id, sourceToken: 'generation', opaque: { frames: [4, 8, 12] } };
+	await records.putMetadata(original);
+
+	const clone = globalThis.structuredClone;
+	let copies = 0;
+	context.mock.method(globalThis, 'structuredClone', (value: unknown) => {
+		if (value && typeof value === 'object' && 'id' in value && value.id === id) copies++;
+		return clone(value);
+	});
+
+	const opened = await records.getMetadata(id);
+	const batch = await records.getMetadataMany([id, id, 'missing']);
+	const catalog = await records.list();
+	assert.deepEqual(opened, original);
+	assert.deepEqual(batch, [original, original, null]);
+	assert.deepEqual(catalog, [original]);
+	assert.equal(copies, 4, 'one native snapshot per delivered record');
+	(opened?.opaque as typeof original.opaque).frames[0] = -1;
+	(batch[0]?.opaque as typeof original.opaque).frames[1] = -1;
+	(catalog[0]?.opaque as typeof original.opaque).frames[2] = -1;
+	assert.deepEqual(batch[1], original);
+	assert.deepEqual(await records.getMetadata(id), original);
+});

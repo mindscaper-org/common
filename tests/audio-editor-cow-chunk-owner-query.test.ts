@@ -89,3 +89,32 @@ test('owned COW sessions use fresh bounded owner lookup while preserving all gen
 	await records.putMetadata({ ...metadata, sourceToken: 'changed' });
 	await assert.rejects(session.chunk(0), /generation changed/iu); await session.release();
 });
+
+test('IndexedDB point and owner reads hand off the request payload without copying it again', async (context) => {
+	const name = `owner-payload-detach-${crypto.randomUUID()}`;
+	const database = await openDatabase(createInstrumentedIndexedDB() as unknown as IDBFactory, name);
+	context.after(() => database.close());
+	const records = new SourceRecordRepository({ memory: getMemoryDatabase(name), database: async () => database });
+	const expected = Uint8Array.of(7, 37, 73);
+	await records.writeChunk({ key: 'overlay:0000000003', sourceToken: 'overlay', index: 3, payload: expected.buffer });
+
+	const originalSlice = ArrayBuffer.prototype.slice;
+	let slices = 0;
+	context.mock.method(ArrayBuffer.prototype, 'slice', function (this: ArrayBuffer, start: number, end?: number) {
+		if (this.byteLength === expected.length && new Uint8Array(this)[0] === expected[0]) slices++;
+		return originalSlice.call(this, start, end);
+	});
+	const point = (await records.chunk('overlay', 3))?.payload;
+	const selected = (await records.firstChunk(['newer', 'overlay'], 3))?.record.payload;
+	assert.ok(point instanceof ArrayBuffer && selected instanceof ArrayBuffer);
+	assert.equal(slices, 0);
+	new Uint8Array(point).fill(0);
+	assert.deepEqual(new Uint8Array(selected), expected);
+	new Uint8Array(selected).fill(0);
+	assert.deepEqual(new Uint8Array((await records.chunk('overlay', 3))?.payload as ArrayBuffer), expected);
+	const legacyView = Uint8Array.of(0, 7, 37, 73, 0).subarray(1, 4);
+	await records.writeChunk({ key: 'overlay:0000000004', sourceToken: 'overlay', index: 4, payload: legacyView });
+	const legacyResult = (await records.chunk('overlay', 4))?.payload;
+	assert.ok(legacyResult instanceof ArrayBuffer);
+	assert.deepEqual(new Uint8Array(legacyResult), expected);
+});

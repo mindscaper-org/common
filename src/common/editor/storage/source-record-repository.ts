@@ -49,15 +49,16 @@ export class SourceRecordRepository {
 
 	async getMetadata(sourceId: string): Promise<StorageRecord | null> {
 		const database = await this.#port.database();
-		const value = !database
-			? this.#port.memory.sources.get(sourceId)
-			: await transact(database, 'sources', 'readonly', ({ sources }) => request(sources.get(sourceId)));
-		return value ? clone(value as StorageRecord) : null;
+		if (database) {
+			const stored = await transact(database, 'sources', 'readonly', ({ sources }) => request(sources.get(sourceId)));
+			return (stored as StorageRecord | undefined) ?? null;
+		}
+		return clone(this.#port.memory.sources.get(sourceId) as StorageRecord | undefined) ?? null;
 	}
 
 	/** Read detached complete records together from one readonly database snapshot. */
 	async getMetadataMany(sourceIds: readonly string[]): Promise<readonly (StorageRecord | null)[]> {
-		return (await this.#readMetadataMany(sourceIds)).map((value) => value ? clone(value) : null);
+		return (await this.#readMetadataMany(sourceIds, true)).map((value) => value ?? null);
 	}
 
 	/** Fresh scalar generation identities share one readonly snapshot without cloning immutable layouts. */
@@ -68,22 +69,22 @@ export class SourceRecordRepository {
 		} : null);
 	}
 
-	async #readMetadataMany(sourceIds: readonly string[]): Promise<readonly (StorageRecord | undefined)[]> {
+	async #readMetadataMany(sourceIds: readonly string[], detachMemory = false): Promise<readonly (StorageRecord | undefined)[]> {
 		const database = await this.#port.database();
-		return !database
-			? sourceIds.map((sourceId) => this.#port.memory.sources.get(sourceId) as StorageRecord | undefined)
-			: transact(database, 'sources', 'readonly', ({ sources }) => Promise.all(
-				sourceIds.map((sourceId) => request(sources.get(sourceId)) as Promise<StorageRecord | undefined>),
-			));
+		if (database) return transact(database, 'sources', 'readonly', ({ sources }) => Promise.all(
+			sourceIds.map((sourceId) => request(sources.get(sourceId)) as Promise<StorageRecord | undefined>),
+		));
+		return sourceIds.map((sourceId) => {
+			const value = this.#port.memory.sources.get(sourceId) as StorageRecord | undefined;
+			return detachMemory ? clone(value) : value;
+		});
 	}
 
 	async list(): Promise<StorageRecord[]> {
 		const database = await this.#port.database();
-		const values = !database
-			? [...this.#port.memory.sources.values()]
-			: await transact(database, 'sources', 'readonly', ({ sources }) => request(sources.getAll()));
-		for (let index = 0; index < values.length; index++) values[index] = clone(values[index] as StorageRecord);
-		return values as StorageRecord[];
+		return database
+			? transact(database, 'sources', 'readonly', ({ sources }) => request(sources.getAll()))
+			: Array.from(this.#port.memory.sources.values(), (value) => clone(value as StorageRecord));
 	}
 
 	async putMetadata(record: StorageRecord): Promise<void> {
@@ -326,7 +327,7 @@ export class SourceRecordRepository {
 			? this.#port.memory.sourceChunks.get(key)
 			: await transact(database, 'sourceChunks', 'readonly', ({ sourceChunks }) => request(sourceChunks.get(key)));
 		const record = asChunk(value);
-		return record ? cloneChunk(record) as SourceChunkRecord : null;
+		return record ? detachChunk(record, Boolean(database)) : null;
 	}
 
 	/** Fresh bounded owner discovery reads keys together and only one newest PCM payload. */
@@ -354,7 +355,7 @@ export class SourceRecordRepository {
 				if (!record || record.sourceToken !== tokens[offset + position] || record.index !== index || record.key !== key) {
 					throw new Error('The COW owner record does not match its immutable source generation.');
 				}
-				return { ownerIndex: offset + position, record: cloneChunk(record) as SourceChunkRecord };
+				return { ownerIndex: offset + position, record: detachChunk(record, Boolean(store)) };
 			};
 			const found = database ? await transact(database, 'sourceChunks', 'readonly', ({ sourceChunks }) => read(sourceChunks)) : await read(null);
 			signal?.throwIfAborted();
@@ -507,6 +508,11 @@ function deleteChunkTail(index: IDBIndex, token: string, firstIndex: number): Pr
 			cursor.continue();
 		};
 	});
+}
+
+function detachChunk(record: SourceChunkRecord, ownsRecord: boolean): SourceChunkRecord {
+	// IndexedDB returns detached data. Older typed payload views still need an exact buffer.
+	return ownsRecord && !ArrayBuffer.isView(record.payload) ? record : cloneChunk(record) as SourceChunkRecord;
 }
 
 function asChunk(value: unknown): SourceChunkRecord | null {
