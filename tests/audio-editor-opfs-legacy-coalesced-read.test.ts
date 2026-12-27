@@ -55,6 +55,17 @@ test('an ordered COW stream reads legacy headers but skips replaced OPFS payload
 	assert.deepEqual(fixture.reads, [[0, 8], [32, 40], [40, 52]]);
 });
 
+test('legacy OPFS rejects a replacement with a different extent from its physical header', async () => {
+	const fixture = legacyFixture();
+	const overlay = sourceFixture([
+		sourceRecord('overlay', 'edits', { storage: 'copy-on-write', baseSourceId: 'base', chunkCount: 2 }),
+		sourceRecord('base', 'audio', { ...fixture.source, chunkCount: 2 }),
+	], [chunkRecord('edits', 0, -0.5)], { opfs: fixture.repository });
+	await assert.rejects(overlay.reader.chunks('overlay').next(), /replacement.*frame count/u);
+	assert.deepEqual(overlay.decoded, []);
+	assert.deepEqual(fixture.reads, [[0, 8]]);
+});
+
 test('legacy OPFS coalesced payloads reject truncation and cancellation before publication', async () => {
 	const abort = new AbortController();
 	const reason = new Error('cancel pending payload');

@@ -325,7 +325,9 @@ export class SourceReadRepository {
 			for await (const chunk of fallback.chunks(sourceId, { signal, expectedSource: expectedSource ?? undefined })) {
 				if (outerFence) await this.#assertExpectedSourceCurrent(sourceId, outerFence, signal);
 				throwIfAborted(signal);
-				yield (select && await select(Number(chunk.index))) ?? chunk;
+				const replacement = select && await select(Number(chunk.index), chunk.frames);
+				if (replacement && expectedSource) await this.#assertExpectedSourceCurrent(sourceId, expectedSource, signal);
+				yield replacement ?? chunk;
 			}
 			if (outerFence) await this.#assertExpectedSourceCurrent(sourceId, outerFence, signal);
 			return;
@@ -339,8 +341,12 @@ export class SourceReadRepository {
 			const session = await this.openSession(sourceId, { signal, expectedSource: source });
 			if (!session) throw sourceGenerationChangedError();
 			try {
-				for (let index = 0; index < Number(source.chunkCount); index += 1) {
-					yield (select && await select(index)) ?? await session.chunk(index, { signal });
+				const chunkFrames = Number(source.chunkFrames);
+				const chunkCount = Number(source.chunkCount);
+				const frameCount = Number(source.frameCount ?? source.frameLength);
+				for (let index = 0; index < chunkCount; index += 1) {
+					const frames = Math.min(chunkFrames, frameCount - index * chunkFrames);
+					yield (select && await select(index, frames)) ?? await session.chunk(index, { signal });
 				}
 			} finally { await session.release(); }
 			return;
@@ -351,19 +357,33 @@ export class SourceReadRepository {
 				let replacement = await replacementIterator.next();
 				throwIfAborted(signal);
 				// Compare each overlay to the base extent before choosing which PCM to read.
+				const overrideCount = source.overrideChunkCount === undefined ? undefined : Number(source.overrideChunkCount);
 				let matched = false;
-				yield* this.#chunks(source.baseSourceId as string, generations, signal, expectedRoot, async (index) => {
+				let replacements = 0;
+				yield* this.#chunks(source.baseSourceId as string, generations, signal, expectedRoot, async (index, frames) => {
 					if (matched) replacement = await replacementIterator.next();
 					throwIfAborted(signal);
 					const record = replacement.done ? undefined : replacement.value;
 					if (record && record.index < index) throw replacementExtentError();
+					if (!record) requireCompleteReplacements(overrideCount, replacements);
 					matched = record?.index === index;
-					return (select && await select(index))
-						?? (matched && record ? await this.#options.pcm.decodeRecord(record, source, signal) : undefined);
+					if (matched) {
+						replacements++;
+						if (overrideCount !== undefined && replacements > overrideCount) {
+							throw new Error('A derived source has extra stored replacement chunks.');
+						}
+					}
+					const inherited = select && await select(index, frames);
+					if (inherited || !matched || !record) return inherited;
+					if (Number(record.frames) !== frames) {
+						throw new Error('A derived source replacement has the wrong frame count.');
+					}
+					return this.#options.pcm.decodeRecord(record, source, signal);
 				});
 				if (matched) replacement = await replacementIterator.next();
 				throwIfAborted(signal);
 				if (!replacement.done) throw replacementExtentError();
+				requireCompleteReplacements(overrideCount, replacements);
 			} finally {
 				await replacementIterator.return?.(undefined);
 			}
@@ -381,17 +401,33 @@ export class SourceReadRepository {
 			yield* this.#options.opfs.readLegacyChunks(source, { signal, select });
 			return;
 		}
+		const chunkCount = source.chunkCount === undefined ? undefined : Number(source.chunkCount);
+		let index = 0;
 		for await (const record of this.#options.records.chunks(source.sourceToken as string)) {
 			throwIfAborted(signal);
-			const chunk = (select && await select(Number(record.index))) ?? await this.#options.pcm.decodeRecord(record, source, signal);
+			if (index >= (chunkCount ?? Infinity)) throw invalidStoredChunkCount();
+			if (Number(record.index) !== index) throw new Error('A stored audio source chunk index is out of sequence.');
+			const chunk = (select && await select(index, Number(record.frames))) ?? await this.#options.pcm.decodeRecord(record, source, signal);
 			throwIfAborted(signal);
+			index++;
 			yield chunk;
 		}
+		if (chunkCount !== undefined && index !== chunkCount) throw invalidStoredChunkCount();
 	}
 }
 
 function missingSourceError(expected?: StorageRecord): Error {
 	return expected ? sourceGenerationChangedError() : new Error('The requested audio source could not be found.');
+}
+
+function invalidStoredChunkCount(): Error {
+	return new Error('The stored audio source chunk count does not match its metadata.');
+}
+
+function requireCompleteReplacements(expected: number | undefined, actual: number): void {
+	if (expected !== undefined && actual !== expected) {
+		throw new Error('A derived source is missing stored replacement chunks.');
+	}
 }
 
 function replacementExtentError(): Error {

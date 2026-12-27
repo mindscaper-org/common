@@ -49,7 +49,7 @@ interface PcmChunk {
 	readonly channels: readonly Float32Array[];
 }
 
-export type PcmChunkSelection = (index: number) => Promise<PcmChunk | undefined>;
+export type PcmChunkSelection = (index: number, frames: number) => Promise<PcmChunk | undefined>;
 
 export interface OpfsBinaryWriter {
 	readonly path: string;
@@ -287,7 +287,7 @@ export class OpfsRepository {
 		throwIfAborted(signal);
 		for (const entry of index.entries) {
 			throwIfAborted(signal);
-			const selected = select && await select(entry.index);
+			const selected = select && await select(entry.index, entry.frames);
 			const chunk = selected ?? await decode(
 				containerRecord(entry, await readPcmContainerPayload(file, entry, { signal })), source, signal, priority,
 			);
@@ -343,7 +343,7 @@ export class OpfsRepository {
 				throw new Error('The local audio source contains an invalid chunk.');
 			}
 			if (index >= firstIndex) {
-				const chunk = (select && await select(index)) ?? {
+				const chunk = (select && await select(index, frames)) ?? {
 					index, frames, channels: await readLegacyPlanarPayload(file, offset, frames, channelCount, signal),
 				};
 				throwIfAborted(signal);

@@ -121,9 +121,85 @@ test('an ordered COW stream decodes only the winning record across stacked overr
 test('a missing base extent still rejects an overlay record, even when it could provide samples', async () => {
 	const fixture = sourceFixture([
 		sourceRecord('derived', 'overlay', { storage: 'copy-on-write', baseSourceId: 'base', chunkCount: 2 }),
-		sourceRecord('base', 'base-token', { chunkCount: 2 }),
+		sourceRecord('base', 'base-token'),
 	], [chunkRecord('overlay', 1, -0.5), chunkRecord('base-token', 0, 0.25)]);
 	const stream = fixture.reader.chunks('derived');
 	assert.equal((await stream.next()).done, false);
 	await assert.rejects(stream.next(), /replacement points beyond/u);
+});
+
+test('ordered PCM rejects a duplicate base index even when total frames would match', async () => {
+	const fixture = sourceFixture([sourceRecord('base', 'token', { chunkCount: 2, frameCount: 2 })], [
+		chunkRecord('token', 0, 0.125), { ...chunkRecord('token', 1, 0.75), index: 0 },
+	]);
+	const stream = fixture.reader.chunks('base');
+	assert.equal((await stream.next()).done, false);
+	await assert.rejects(stream.next(), /chunk index/u);
+	assert.deepEqual(fixture.decoded, ['token:0']);
+});
+
+test('ordered PCM rejects premature exhaustion of its declared base extent', async () => {
+	const fixture = sourceFixture([sourceRecord('base', 'token', { chunkCount: 2 })], [
+		chunkRecord('token', 0, 0.125),
+	]);
+	const stream = fixture.reader.chunks('base');
+	assert.equal((await stream.next()).done, false);
+	await assert.rejects(stream.next(), /chunk count/u);
+});
+
+test('ordered COW reports a missing committed override instead of completing with original audio', async () => {
+	const fixture = sourceFixture([
+		sourceRecord('derived', 'overlay', { storage: 'copy-on-write', baseSourceId: 'base', chunkCount: 2, overrideChunkCount: 2 }),
+		sourceRecord('base', 'token', { chunkCount: 2 }),
+	], [chunkRecord('overlay', 0, -0.5), chunkRecord('token', 0, 0.125), chunkRecord('token', 1, 0.75)]);
+	const stream = fixture.reader.chunks('derived');
+	assert.equal((await stream.next()).done, false);
+	await assert.rejects(stream.next(), /missing.*replacement/u);
+	assert.deepEqual(fixture.decoded, ['overlay:0']);
+});
+
+test('pinned COW rejects a fallback generation changed while its overlay is decoded', async () => {
+	const overlay = sourceRecord('derived', 'overlay', { storage: 'copy-on-write', baseSourceId: 'external' });
+	let external = sourceRecord('external', 'original', { storage: 'external-pcm' });
+	const fallbackChunk = { index: 0, frames: 1, channels: [Float32Array.of(0.125)] };
+	const fixture = sourceFixture([overlay], [chunkRecord('overlay', 0, -0.5)], {
+		afterDecode() { external = { ...external, sourceToken: 'replacement' }; },
+		fallback: {
+			getMetadata: () => external,
+			chunk: () => fallbackChunk,
+			async *chunks() { yield fallbackChunk; },
+		},
+	});
+	const stream = fixture.reader.chunks('derived', { expectedSource: overlay });
+	await assert.rejects(stream.next(), /generation changed/u);
+	assert.deepEqual(await stream.next(), { done: true, value: undefined });
+});
+
+test('ordered COW rejects an extra undeclared override before its samples reach the consumer', async () => {
+	const fixture = sourceFixture([
+		sourceRecord('derived', 'overlay', { storage: 'copy-on-write', baseSourceId: 'base', overrideChunkCount: 0 }),
+		sourceRecord('base', 'token'),
+	], [chunkRecord('overlay', 0, -0.5), chunkRecord('token', 0, 0.125)]);
+	await assert.rejects(fixture.reader.chunks('derived').next(), /extra.*replacement/u);
+	assert.deepEqual(fixture.decoded, []);
+});
+
+test('ordered PCM rejects a base chunk beyond declared storage before decoding it', async () => {
+	const fixture = sourceFixture([sourceRecord('base', 'token')], [
+		chunkRecord('token', 0, 0.125), chunkRecord('token', 1, 0.75),
+	]);
+	const stream = fixture.reader.chunks('base');
+	assert.equal((await stream.next()).done, false);
+	await assert.rejects(stream.next(), /chunk count/u);
+	assert.deepEqual(fixture.decoded, ['token:0']);
+});
+
+test('ordered COW rejects replacement frames that disagree with the physical IndexedDB chunk', async () => {
+	const fixture = sourceFixture([
+		sourceRecord('derived', 'overlay', { storage: 'copy-on-write', baseSourceId: 'base' }),
+		sourceRecord('base', 'token'),
+	], [{ ...chunkRecord('overlay', 0, -0.5), frames: 2, channels: [Float32Array.of(-0.5, 0.5)] },
+		chunkRecord('token', 0, 0.125)]);
+	await assert.rejects(fixture.reader.chunks('derived').next(), /replacement.*frame count/u);
+	assert.deepEqual(fixture.decoded, []);
 });

@@ -167,6 +167,11 @@ test('ordered COW over local PCM reads only the winning container payload', asyn
 		assert.deepEqual(values, [-0.25, -0.5, 0.5, 0.75]);
 		const payloads = worker.calls.filter(({ type, offset, length }) => type === 'read' && length === 8 && (offset === 32 || offset === 40));
 		assert.deepEqual(payloads.map(({ offset }) => offset), [40]);
+		await records.writeChunk({ key: 'edit-token:0000000000', sourceToken: 'edit-token', index: 0,
+			frames: 1, channels: [Float32Array.of(-0.25)] });
+		worker.calls.length = 0;
+		await assert.rejects(reader.chunks('edited').next(), /replacement.*frame count/u);
+		assert.ok(!worker.calls.some(({ type, offset, length }) => type === 'read' && offset === 32 && length === 8));
 	} finally { opfs.close(); }
 });
 
