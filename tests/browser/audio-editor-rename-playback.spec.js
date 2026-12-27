@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { expect, halfMinuteTone, test } from './audio-editor-test-fixtures.js';
-import { bootEditor, clipByName, clipNameAccessiblePattern, collectClientErrors, importFiles, waitForEditor } from './audio-editor-test-helpers.js';
+import { bootEditor, chooseNestedCommandAction, clipByName, clipNameAccessiblePattern, collectClientErrors, importFiles, waitForEditor } from './audio-editor-test-helpers.js';
 
-test('track and clip renaming keeps the running audio graph and remains usable without restarting', async ({ page }) => {
+test('project, track, and clip renaming keeps the running audio graph and remains usable without restarting', async ({ page }) => {
 	await page.addInitScript(() => {
 		globalThis.__renamePlaybackGraph = { connections: 0, disconnections: 0 };
 		const connect = AudioNode.prototype.connect;
@@ -27,6 +27,14 @@ test('track and clip renaming keeps the running audio graph and remains usable w
 	await expect(pause).toBeVisible();
 	await expect.poll(() => page.evaluate(() => globalThis.__renamePlaybackGraph.connections)).toBeGreaterThan(0);
 	const graph = await page.evaluate(() => globalThis.__renamePlaybackGraph);
+	await chooseNestedCommandAction(page, editor, 'File', ['Project management', 'Rename project']);
+	const dialog = page.getByRole('dialog', { name: 'Rename project', exact: true });
+	await dialog.getByRole('textbox').fill('Interview edit');
+	await dialog.getByRole('button', { name: 'Save name', exact: true }).click();
+	await expect(dialog).toHaveCount(0);
+	await expect(editor.locator('[data-project-name]')).toHaveText('Interview edit');
+	await expect(pause).toBeVisible();
+	expect(await page.evaluate(() => globalThis.__renamePlaybackGraph)).toEqual(graph);
 	for (const name of ['Dialogue', 'Final dialogue']) {
 		const trackName = track.getByRole('button', { name: /^Rename track:/u });
 		await trackName.dblclick();
@@ -62,6 +70,7 @@ test('track and clip renaming keeps the running audio graph and remains usable w
 	await expect(editor.locator('[data-save-state]')).toHaveAttribute('data-state', 'saved');
 	await page.reload();
 	const reopened = await waitForEditor(page);
+	await expect(reopened.locator('[data-project-name]')).toHaveText('Interview edit');
 	await expect(reopened.getByRole('button', { name: 'Rename track: Final dialogue', exact: true })).toBeVisible();
 	await expect(clipByName(reopened, 'Final opening')).toBeVisible();
 	expect(errors).toEqual([]);

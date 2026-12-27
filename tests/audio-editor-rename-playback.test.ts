@@ -11,6 +11,7 @@ import { createProjectMutationService } from '../src/common/editor/controller/do
 const namingCommands = [
 	{ type: 'track/update', trackId: 'track', changes: { name: 'Dialogue' } },
 	{ type: 'clip/update', clipId: 'clip', changes: { title: 'Opening' } },
+	{ type: 'project/rename', title: 'Interview edit' },
 ] as const satisfies readonly AudioEditorCommand[];
 
 for (const command of namingCommands) test(`${command.type} naming preserves playback and still publishes undoable, saved state`, async () => {
@@ -43,7 +44,7 @@ for (const command of [
 	assert.deepEqual(fixture.applied, [fixture.project()]);
 });
 
-for (const followup of ['rename', 'selection', 'notes'] as const)
+for (const followup of ['rename', 'project title', 'selection', 'notes'] as const)
 for (const phase of ['preparing', 'applying'] as const) test(`a ${followup} change during pending playback ${phase} still applies the latest audio edit`, async () => {
 	let release!: () => void;
 	const pending = new Promise<void>(resolve => { release = resolve; });
@@ -65,7 +66,7 @@ for (const phase of ['preparing', 'applying'] as const) test(`a ${followup} chan
 			fixture.service.updateSelection({ type: 'selection/set', startFrame: 0, endFrame: 1 });
 		} else if (followup === 'notes') {
 			fixture.service.commit({ type: 'project/recording-notes-set', notes: 'Session notes' }, {}, { skipPlaybackEngine: true });
-		} else fixture.service.commit(namingCommands[0]);
+		} else fixture.service.commit(namingCommands[followup === 'project title' ? 2 : 0]);
 		await nextTurn();
 	} finally {
 		release();
