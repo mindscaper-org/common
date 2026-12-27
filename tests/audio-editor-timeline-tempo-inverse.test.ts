@@ -3,8 +3,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { sampleFrameToBeat } from '../src/common/editor/timeline-tempo-inverse.ts';
-import { beatToSampleFrame } from '../src/common/editor/timeline-time.ts';
+import { createSampleFrameBeatProjector, sampleFrameRangeToBeats, sampleFrameToBeat } from '../src/common/editor/timeline-tempo-inverse.ts';
+import { beatToSampleFrame, type HoldTempoMap, type SampleFrame } from '../src/common/editor/timeline-time.ts';
 
 test('maximum-size tempo maps invert one frame without quadratic event projections', () => {
 	const tempoMap = {
@@ -22,4 +22,18 @@ test('maximum-size tempo maps invert one frame without quadratic event projectio
 	const elapsed = performance.now() - startedAt;
 	assert.deepEqual(resolved, targetBeat);
 	assert.ok(elapsed < 750, `tempo-map inversion took ${String(Math.round(elapsed))} ms`);
+});
+
+for (const mode of ['musical', 'sampleLocked'] as const) test(`inverse ${mode} boundaries use the validated event facts`, () => {
+	let reads = 0;
+	const tempoMap: HoldTempoMap = { mode, events: Array.from({ length: 128 }, (_, index) => ({
+		get beat() { reads++; return { num: index, den: 1 }; }, bpm: { num: 120, den: 1 },
+		...(mode === 'sampleLocked' ? { samplePosition: (24_000 * index) as SampleFrame } : {}),
+	})) };
+	assert.deepEqual(sampleFrameRangeToBeats(12_000, 3_060_000, tempoMap, 48_000), [{ num: 1, den: 2 }, { num: 255, den: 2 }]);
+	assert.equal(reads, 130);
+	reads = 0;
+	const projectBeat = createSampleFrameBeatProjector(tempoMap, 48_000);
+	assert.deepEqual(projectBeat(3_060_000), { num: 255, den: 2 });
+	assert.equal(reads, 256);
 });

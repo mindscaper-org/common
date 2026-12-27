@@ -510,10 +510,7 @@ const FOUNDATION_TIME_CONVERSION_EDITOR_SITES: readonly FoundationTimeConversion
 		id: 'tempo-map-sample-inverse',
 		file: 'src/common/editor/timeline-tempo-inverse.ts',
 		behavior: 'Tempo inversion accumulates exact event spans, point-rounds each event boundary, and returns the edited sample position as an exact rational beat.',
-		conversions: [
-			{ helper: 'beatToSampleFrame', policies: ['point'] },
-			{ helper: 'roundRational', policies: ['point'] },
-		],
+		conversions: [{ helper: 'roundRational', policies: ['point'] }],
 	},
 ]);
 

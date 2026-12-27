@@ -2,7 +2,7 @@
 
 import {
 	addRationals,
-	beatToSampleFrame,
+	validatedHoldTempoEvents,
 	compareRationals,
 	divideRationals,
 	multiplyRationals,
@@ -103,7 +103,7 @@ export function sampleFrameToBeat(
 ): Rational {
 	validateInverseFrame(frame);
 	const events = inverseTempoEvents(tempoMap, sampleRate);
-	return invertTempoFrame(frame, events, tempoEventFrames(events, tempoMap, sampleRate), sampleRate);
+	return invertTempoFrame(frame, events, tempoEventFrames(tempoMap, sampleRate), sampleRate);
 }
 
 /** Invert both viewport edges using a single exact tempo-frame preparation. */
@@ -116,7 +116,7 @@ export function sampleFrameRangeToBeats(
 	validateInverseFrame(startFrame);
 	validateInverseFrame(endFrame);
 	const events = inverseTempoEvents(tempoMap, sampleRate);
-	const frames = tempoEventFrames(events, tempoMap, sampleRate);
+	const frames = tempoEventFrames(tempoMap, sampleRate);
 	return [invertTempoFrame(startFrame, events, frames, sampleRate), invertTempoFrame(endFrame, events, frames, sampleRate)];
 }
 
@@ -155,7 +155,7 @@ export function createSampleFrameBeatProjector(
 	sampleRate: number,
 ): (frame: number) => Rational {
 	const events = inverseTempoEvents(tempoMap, sampleRate);
-	const frames = tempoEventFrames(events, tempoMap, sampleRate);
+	const frames = tempoEventFrames(tempoMap, sampleRate);
 	let searchFrame = 0;
 	const facts = events.map((event, index) => {
 		const frame = frameAt(frames, index);
@@ -182,38 +182,28 @@ export function createSampleFrameBeatProjector(
 	};
 }
 
-function tempoEventFrames(
-	events: readonly HoldTempoEvent[],
-	map: HoldTempoMap,
-	sampleRate: number,
-): readonly number[] {
-	const firstEvent = tempoEvent(events, 0);
-	beatToSampleFrame(firstEvent.beat, map, sampleRate, 'point');
-	if (map.mode === 'sampleLocked') {
-		return events.map((event) => {
-			if (!Number.isSafeInteger(event.samplePosition) || Number(event.samplePosition) < 0) {
-				throw new RangeError('Sample-locked tempo events require non-negative sample positions.');
-			}
-			return Number(event.samplePosition);
-		});
-	}
-	const frames = [0];
+function tempoEventFrames(map: HoldTempoMap, sampleRate: number): readonly number[] {
+	const frames: number[] = [];
+	const samplesPerMinute = 60n * BigInt(sampleRate);
 	let position = reduceBigRational(0n, 1n);
-	let previousBeat = bigRational(firstEvent.beat);
-	let previousBpm = bigRational(firstEvent.bpm);
-	for (let index = 1; index < events.length; index += 1) {
-		const event = tempoEvent(events, index);
-		const beat = bigRational(event.beat);
-		const span = subtractBigRational(beat, previousBeat);
-		const segment = reduceBigRational(
-			span.numerator * 60n * BigInt(sampleRate) * previousBpm.denominator,
-			span.denominator * previousBpm.numerator,
-		);
-		position = addBigRational(position, segment);
+	let previousBeat = position;
+	let previousBpm: typeof position | undefined;
+	validatedHoldTempoEvents(map, (beat, bpm, samplePosition) => {
+		if (samplePosition !== undefined) {
+			frames.push(samplePosition);
+			return;
+		}
+		if (previousBpm) {
+			const span = subtractBigRational(beat, previousBeat);
+			position = addBigRational(position, reduceBigRational(
+				span.numerator * samplesPerMinute * previousBpm.denominator,
+				span.denominator * previousBpm.numerator,
+			));
+		}
 		frames.push(roundRational(position.numerator, position.denominator, 'point'));
 		previousBeat = beat;
-		previousBpm = bigRational(event.bpm);
-	}
+		previousBpm = bpm;
+	});
 	return frames;
 }
 
