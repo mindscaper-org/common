@@ -17,6 +17,7 @@ const sharedFramescaperRuntimeModules = [
 	'editor-session-video-proxy-detach',
 	'editor-project-playback-projection',
 	'editor-project-playback-retime',
+	'editor-project-playback-timing',
 	'editor-project-playback-admission',
 	'editor-project-playback-finishing',
 	'editor-project-playback-native-media',
