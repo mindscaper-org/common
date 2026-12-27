@@ -170,19 +170,20 @@ export function createProjectVisualService(
 		const project = dependencies.getProject();
 		const projectId = project?.id ?? null;
 		const projectToken = projectId ? dependencies.captureProject(projectId) : null;
+		const isCurrent = () => isActivationCurrent(source.id, operation, project, projectToken);
 		const sourceId = source.storageKey || source.id;
 		const ownedUrls: string[] = [];
 		let linkedPlaybackLease: LinkedVideoPlaybackLease | null = null;
 		try {
 			throwIfAborted(options.signal);
 			const composition = project && dependencies.resolveProductVideoSource ? await dependencies.resolveProductVideoSource({ project, source,
-				assertCurrent: () => { if (!isActivationCurrent(source.id, operation, project, projectToken)) throw new DOMException('The composition preview project changed.', 'AbortError'); }, ...options }) : null;
+				assertCurrent: () => { if (!isCurrent()) throw new DOMException('The composition preview project changed.', 'AbortError'); }, ...options }) : null;
 			throwIfAborted(options.signal);
+			if (!isCurrent()) return null;
 			if (composition) {
 				if (composition.mediaKind !== 'composition' || !composition.timingIndex) throw new TypeError('Invalid product composition source activation.');
-				if (!isActivationCurrent(source.id, operation, project, projectToken)) return null;
 				await dropVisual(source.id); throwIfAborted(options.signal);
-				if (!isActivationCurrent(source.id, operation, project, projectToken)) return null;
+				if (!isCurrent()) return null;
 				const visual = Object.freeze({ mediaKind: composition.mediaKind, mediaUrl: null, posterUrl: null, thumbnails: Object.freeze([]) });
 				registerVideoTimingIndex(source, composition.timingIndex);
 				videoVisuals.set(source.id, Object.freeze({ visual, objectUrls: Object.freeze([]), linkedPlaybackLease: null }));
@@ -194,8 +195,10 @@ export function createProjectVisualService(
 					signal: options.signal,
 					sourceSha256: source.contentSha256,
 				});
-			if (timing && (timing.status !== 'available' || !timing.index)) {
-				throw new Error(`The video timing asset is ${timing.status}.`);
+			if (timing) {
+				throwIfAborted(options.signal);
+				if (!isCurrent()) return null;
+				if (timing.status !== 'available' || !timing.index) throw new Error(`The video timing asset is ${timing.status}.`);
 			}
 			const productMedia = project && dependencies.resolveProductVideoPreviewMedia
 				? await dependencies.resolveProductVideoPreviewMedia({
@@ -203,7 +206,7 @@ export function createProjectVisualService(
 					source,
 					sourceTimingIndex: timing?.index ?? null,
 					assertCurrent: () => {
-						if (!isActivationCurrent(source.id, operation, project, projectToken)) {
+						if (!isCurrent()) {
 							throw new DOMException('The video preview project changed.', 'AbortError');
 						}
 					},
@@ -211,6 +214,7 @@ export function createProjectVisualService(
 				})
 				: null;
 			throwIfAborted(options.signal);
+			if (!isCurrent()) return null;
 			if (productMedia && (productMedia.mediaKind !== 'proxy'
 				|| !(productMedia.body instanceof Blob))) {
 				throw new TypeError('A product video-preview media resolver returned an invalid result.');
@@ -225,7 +229,7 @@ export function createProjectVisualService(
 			}
 			const ownedOriginal = !productMedia && mediaBlob instanceof Blob ? mediaBlob : null;
 			throwIfAborted(options.signal);
-			if (!isActivationCurrent(source.id, operation, project, projectToken)) {
+			if (!isCurrent()) {
 				return cleanupLate(ownedUrls, linkedPlaybackLease);
 			}
 			let linkedBinding: unknown = null;
@@ -235,7 +239,7 @@ export function createProjectVisualService(
 					dependencies.store, projectId, source, options,
 				);
 				throwIfAborted(options.signal);
-				if (!isActivationCurrent(source.id, operation, project, projectToken)) {
+				if (!isCurrent()) {
 					return cleanupLate(ownedUrls, linkedPlaybackLease);
 				}
 				linkedBinding = linkedPlaybackLease?.binding ?? null;
@@ -246,7 +250,7 @@ export function createProjectVisualService(
 					dependencies.store, projectId, source, options,
 				);
 				throwIfAborted(options.signal);
-				if (!isActivationCurrent(source.id, operation, project, projectToken)) {
+				if (!isCurrent()) {
 					return cleanupLate(ownedUrls, linkedPlaybackLease);
 				}
 				linkedBinding = linkedOriginal?.binding ?? null;
@@ -260,7 +264,7 @@ export function createProjectVisualService(
 				mediaBlob = await (await import('../../video-webm-decoder-source.ts'))
 					.prepareVideoWebmDecoderSource(mediaBlob, options);
 				throwIfAborted(options.signal);
-				if (!isActivationCurrent(source.id, operation, project, projectToken)) {
+				if (!isCurrent()) {
 					return cleanupLate(ownedUrls, linkedPlaybackLease);
 				}
 			}
@@ -272,7 +276,7 @@ export function createProjectVisualService(
 					store: dependencies.store, url: dependencies.url, source, projectId, linkedBinding, ownedUrls,
 					isCurrent: () => {
 						throwIfAborted(options.signal);
-						return isActivationCurrent(source.id, operation, project, projectToken);
+						return isCurrent();
 					},
 				});
 			if (!derivatives) return cleanupLate(ownedUrls, linkedPlaybackLease);
@@ -280,12 +284,12 @@ export function createProjectVisualService(
 				? await picturePlayback.create(ownedOriginal, timing.index, options.signal) : null;
 			if (picturePlaybackUrl) ownedUrls.push(picturePlaybackUrl);
 			throwIfAborted(options.signal);
-			if (!isActivationCurrent(source.id, operation, project, projectToken)) {
+			if (!isCurrent()) {
 				return cleanupLate(ownedUrls, linkedPlaybackLease);
 			}
 			if (!useRetainedDerivatives) await dropVisual(source.id);
 			throwIfAborted(options.signal);
-			if (!isActivationCurrent(source.id, operation, project, projectToken)) {
+			if (!isCurrent()) {
 				return cleanupLate(ownedUrls, linkedPlaybackLease);
 			}
 			const retained = useRetainedDerivatives ? videoVisuals.get(source.id) : null;

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createProjectVisualService, type ProjectVisualProject, type ProjectVisualSource } from '../src/common/editor/controller/document/project-visual-service.ts';
 
-function fixture() {
+function fixture(options: Readonly<{ proxy?: boolean; beforeActivation?: () => Promise<void> }> = {}) {
 	let project: ProjectVisualProject = { id: 'project', schemaVersion: 1, sources: [{ id: 'camera', kind: 'video', storageKey: 'original' }], clips: [], tracks: [] };
 	let next = 0;
 	const urls = new Map<string, Blob>(), revoked: string[] = [], reads: string[] = [];
@@ -12,9 +12,10 @@ function fixture() {
 		getProject: () => project, captureProject: () => project.id, assertProject: token => { assert.equal(token, project.id); },
 		missingSourceIds: new Set(), sourceBuffers: new Map(), sourcePeaks: new Map(), waveformPcmWindows: new Map(),
 		projectDurationFrames: () => 48_000,
-		resolveProductVideoPreviewMedia: async ({ source }) => source.proxyAttachment
-			? { mediaKind: 'proxy', body: new Blob(['proxy']) }
-			: null,
+		resolveProductVideoPreviewMedia: options.proxy || options.beforeActivation ? async ({ source }) => {
+			await options.beforeActivation?.();
+			return source.proxyAttachment ? { mediaKind: 'proxy', body: new Blob(['proxy']) } : null;
+		} : undefined,
 		store: { async loadMediaAsset(key) { reads.push(key); return key === 'trimmed' && held ? held.promise : new Blob([key]); },
 			listVideoDerivatives: async () => [], loadVideoDerivative: async () => null },
 		url: { createObjectURL(blob) { const url = `blob:${++next}`; urls.set(url, blob); return url; },
@@ -43,7 +44,7 @@ test('rewritten video media follows Undo while the trimmed body is still loading
 });
 
 test('Undo and Redo follow the proxy attachment without changing the original', async () => {
-	const f = fixture();
+	const f = fixture({ proxy: true });
 	const proxyAttachment = { storageKey: 'proxy', sha256: 'a'.repeat(64) };
 	try {
 		f.update({ proxyAttachment });
@@ -80,4 +81,15 @@ test('disposal during a media rewrite cannot republish the retired decoder', asy
 	assert.equal(await pending, false);
 	assert.equal(f.service.getVideoSourceVisualData('camera')?.mediaUrl, null);
 	assert.deepEqual(f.revoked, ['blob:1']);
+});
+
+test('a retired product preview cannot start reading the original after yielding', async () => {
+	let resume!: () => void;
+	const gate = new Promise<void>((resolve) => { resume = resolve; });
+	const f = fixture({ beforeActivation: () => gate });
+	const pending = f.activate();
+	await f.service.dispose();
+	resume();
+	await pending;
+	assert.deepEqual(f.reads, []);
 });
