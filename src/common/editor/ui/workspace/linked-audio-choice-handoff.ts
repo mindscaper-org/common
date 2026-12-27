@@ -78,6 +78,7 @@ export async function prepareLinkedAudioChoice<Scope extends object>(
 	dependencies: LinkedAudioChoicePreparation<Scope>,
 	scope: Scope,
 ): Promise<Readonly<PreparedLinkedAudioChoice> | null> {
+	if (!dependencies.isCurrent(scope)) return null;
 	const choice = await dependencies.choose();
 	if (!choice) return null;
 	const reference = Object.freeze({

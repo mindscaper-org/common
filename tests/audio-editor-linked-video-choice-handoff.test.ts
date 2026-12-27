@@ -13,6 +13,16 @@ import {
 
 const PROJECT_SCOPE = Object.freeze({ projectId: 'project-bin-relink-project', revision: 1 });
 
+test('a relink request retired before handoff never opens a native picker', async () => {
+	const fixture = createHarness();
+	let pickerCount = 0;
+	await handoffLinkedVideoRelinkChoice({ actions: { projectBin: fixture.service } }, {
+		chooseLinkedVideoOriginal: () => { pickerCount += 1; return null; },
+		releaseLinkedVideoOriginal: () => assert.fail('No locator should have been chosen.'),
+	}, 'bin-solo-video', PROJECT_SCOPE, () => false, () => assert.fail('No choice can be retained.'));
+	assert.equal(pickerCount, 0);
+});
+
 test('one retained video choice dispatches at most once across repeated confirmations', async () => {
 	const choices: RetainedLinkedVideoRelinkChoice[] = [];
 	const relinks: unknown[] = [];
