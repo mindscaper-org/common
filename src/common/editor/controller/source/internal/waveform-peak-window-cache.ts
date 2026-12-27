@@ -73,17 +73,19 @@ export async function requestCachedWaveformPeakWindow<Provider>({
 		return cached;
 	}
 	if (pending && pendingMatches) return pending.observe(observerSignal);
-	const superseded = pending;
 	requests.delete(cacheKey);
-	superseded?.abort();
 	if (Math.ceil((plan.endFrame - plan.startFrame) / blockSize)
-		> MAXIMUM_WAVEFORM_PEAK_WINDOW_BUCKETS) return null;
+		> MAXIMUM_WAVEFORM_PEAK_WINDOW_BUCKETS) {
+		pending?.abort();
+		return null;
+	}
+	const displaced = pending ? [pending] : [];
 	while (requests.size >= maximumEntries) {
 		const oldestKey = requests.keys().next().value;
 		if (oldestKey === undefined) break;
 		const oldest = requests.get(oldestKey);
 		requests.delete(oldestKey);
-		oldest?.abort();
+		if (oldest) displaced.push(oldest);
 	}
 	const controller = new AbortController();
 	let startProvider!: (provider: Promise<Provider | null>) => void;
@@ -163,6 +165,7 @@ export async function requestCachedWaveformPeakWindow<Provider>({
 	const observed = request.observe(observerSignal);
 	// Join source acquisition before the caller retires the previous viewport representation.
 	startProvider(raceAbortableRead(() => getProvider(controller.signal), controller.signal, 'immediate'));
+	for (const previous of displaced) previous.abort();
 	return observed;
 }
 

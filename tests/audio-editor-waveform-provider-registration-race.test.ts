@@ -11,7 +11,7 @@ import { createStoredChunkProvider } from '../src/common/editor/controller/sourc
 import type { SourceLifecycleServiceRuntime } from '../src/common/editor/controller/source/source-lifecycle-service.ts';
 import { deferred } from './helpers/async-test-control.ts';
 
-function fixture(peak: boolean, product = false) {
+function fixture(peak: boolean, product = false, maximumEntries = 4) {
 	const source = { id: 'source', storageKey: 'source', kind: 'audio', frameCount: 1000, channelCount: 1, sampleRate: 48_000, chunkFrames: 1000 };
 	const metadata = { id: source.id, frameLength: source.frameCount, channelCount: 1, sampleRate: 48_000, chunkFrames: 1000, chunkCount: 1 };
 	const project = { id: 'project', sources: [source], clips: [
@@ -37,7 +37,7 @@ function fixture(peak: boolean, product = false) {
 	});
 	const buffers = new Map<string, unknown>();
 	const runtime: SourceLifecycleServiceRuntime<unknown, typeof project, Provider> = {
-		MAXIMUM_WAVEFORM_PCM_WINDOW_ENTRIES: 4, MAXIMUM_WAVEFORM_PCM_WINDOW_FRAMES: peak ? 16 : 1000,
+		MAXIMUM_WAVEFORM_PCM_WINDOW_ENTRIES: maximumEntries, MAXIMUM_WAVEFORM_PCM_WINDOW_FRAMES: peak ? 16 : 1000,
 		SHORT_SOURCE_AUDIO_BUFFER_MAX_BYTES: 1000, activateVideoSource: () => undefined,
 		allProjectClips: value => value.clips, audioBufferChannels: () => [],
 		clipSourceWindowRange: (_clip, startFrame, endFrame) => ({ startFrame, endFrame }),
@@ -258,6 +258,27 @@ for (const zoomOut of [false, true]) {
 		assert.equal(obsolete, null);
 		assert.ok(latest);
 		assert.equal('blockSize' in latest, zoomOut);
+		assert.deepEqual(f.readProviders, [live]);
+	});
+}
+
+for (const replacementClip of ['first', 'second']) {
+	test(`a peak viewport replacing the first request with ${replacementClip} keeps the source acquisition`, async () => {
+		const f = fixture(true, true, 1);
+		const previous = f.request('first', { startFrame: 0, endFrame: 100, pixelWidth: 4 });
+		await f.productStarted.promise;
+		const replacement = f.request(replacementClip, { startFrame: 200, endFrame: 300, pixelWidth: 20 });
+		await nextTurn();
+		const acquisitions = f.productSignals.length;
+		const cancelled = f.productSignals[0]?.aborted;
+		const live = f.createProvider();
+		f.productResult.resolve(live);
+		const [obsolete, latest] = await Promise.all([previous, replacement]);
+
+		assert.equal(acquisitions, 1);
+		assert.equal(cancelled, false);
+		assert.equal(obsolete, null);
+		assert.ok(latest && 'blockSize' in latest);
 		assert.deepEqual(f.readProviders, [live]);
 	});
 }
