@@ -4,7 +4,7 @@ import { bytesToHex } from '@noble/hashes/utils.js';
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../../foundation/closed-domain-value.ts';
 import { OpfsRepository, type OpfsBinaryWriter, type OpfsBinaryWriterPlan } from './opfs-repository.ts';
 import { acquireTemporaryExportLease } from './temporary-export-sink.ts';
-import { normalizeOpfsWorkerPath } from './opfs-sync-worker-protocol.ts';
+import { isOpfsOwnershipConflict, normalizeOpfsWorkerPath } from './opfs-sync-worker-protocol.ts';
 
 export interface ImageHdrPixelStagingHandleV1 { readonly byteLength: number; readonly sha256: string; }
 export interface ImageHdrPixelStagingWriterV1 { write(bytes: Uint8Array<ArrayBuffer>): Promise<void>; }
@@ -30,7 +30,7 @@ interface Entry {
 	readonly path: string;
 	readonly byteLength: number;
 	release?: () => Promise<void>;
-	opened?: boolean;
+	deletePath?: boolean;
 	writer?: OpfsBinaryWriter;
 	snapshot?: Blob;
 }
@@ -80,17 +80,25 @@ export async function withImageHdrPixelStagingV1<Result>(
 				if (typeof produce !== 'function') throw new TypeError('HDR staging requires a scoped pixel writer.');
 				const rawPlan = await prepared.backend.planBinaryWriter('hdr-canonical', { signal });
 				if (!rawPlan) { check(); throw new Error('Persistent OPFS pixel staging is unavailable.'); }
-				const plan = record(rawPlan, 'HDR staging write plan', ['path', 'open']);
+				const plan = record(rawPlan, 'HDR staging write plan', ['path', 'open', 'ownsFailedOpenCleanup'], ['path', 'open']);
+				const ownsCleanup = Object.hasOwn(plan, 'ownsFailedOpenCleanup')
+					? field(plan, 'ownsFailedOpenCleanup', 'HDR staging write plan') : undefined;
+				if (ownsCleanup !== undefined && ownsCleanup !== true) throw new TypeError('HDR staging cleanup authority must be explicit.');
 				const path = normalizeOpfsWorkerPath(field(plan, 'path', 'HDR staging write plan'));
 				const open = method(plan, 'open'), entry: Entry = { path, byteLength }; entries.push(entry); declared += byteLength;
 				entry.release = await prepared.lease(path);
 				if (typeof entry.release !== 'function') throw new TypeError('HDR staging lease did not return a release function.');
-				check(); entry.opened = true;
-				const writerValue = await open();
+				check(); entry.deletePath = !ownsCleanup;
+				let writerValue: unknown;
+				try { writerValue = await open(); }
+				catch (error) {
+					if (entry.deletePath && isOpfsOwnershipConflict(error)) entry.deletePath = false;
+					throw error;
+				}
 				if (!writerValue) { check(); throw new Error('Persistent OPFS pixel writer is unavailable.'); }
 				entry.writer = captureWriter(writerValue, path); check();
 				const writtenHash = await writePixels(entry.writer, byteLength, produce, check);
-				await entry.writer.close({ signal }); entry.writer = undefined; check();
+				await entry.writer.close({ signal }); entry.writer = undefined; entry.deletePath = true; check();
 				const snapshot = await prepared.backend.read(path); check();
 				if (Number(Reflect.apply(BLOB_SIZE, snapshot, [])) !== byteLength) throw new RangeError('HDR staging native snapshot length differs from its declaration.');
 				entry.snapshot = snapshot as Blob;
@@ -127,7 +135,7 @@ export async function withImageHdrPixelStagingV1<Result>(
 	try { check(); } catch (error) { add(failures, error); }
 	for (const entry of entries) {
 		if (entry.writer) { try { await entry.writer.abort(); } catch (error) { add(failures, error); } }
-		if (entry.opened) { try { await prepared.backend.deletePathExact(entry.path); } catch (error) { add(failures, error); } }
+		if (entry.deletePath) { try { await prepared.backend.deletePathExact(entry.path); } catch (error) { add(failures, error); } }
 		entry.snapshot = undefined;
 		// An ended owner releases even a failed deletion, allowing existing startup
 		// recovery to retry the retained path. The cleanup failure suppresses result.
@@ -221,7 +229,7 @@ function method(input: Readonly<Record<string, unknown>>, name: string): (...arg
 function nativeBackend(): ImageHdrPixelStagingBackendV1 {
 	const repository = new OpfsRepository({ preferOpfs: true, storageManager: globalThis.navigator?.storage,
 		opfsDirectoryName: 'audio-editor-exports', syncWorkerClient: null });
-	return { async ready() { return Boolean(await repository.directory()); }, planBinaryWriter: repository.planBinaryWriter.bind(repository),
+	return { async ready() { return Boolean(await repository.directory()); }, planBinaryWriter: (prefix, options) => repository.planBinaryWriter(prefix, { ...options, exactCleanup: true }),
 		read: path => repository.loadBinaryRecord({ storage: 'opfs', path }, 'The staged HDR pixels are missing.'),
 		deletePathExact: repository.deletePathExact.bind(repository), close: repository.close.bind(repository) };
 }
