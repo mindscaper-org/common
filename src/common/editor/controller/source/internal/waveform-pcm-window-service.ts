@@ -152,7 +152,7 @@ export function createWaveformPcmWindowRequester<
 				);
 			}
 			if (maximumBlockSize < 1) return null;
-			return requestCachedWaveformPeakWindow({
+			return raceAbortableRead(() => requestCachedWaveformPeakWindow({
 				cacheKey, sourceId: source.id, sourceFrameCount, range: peakRange, pixelWidth, maximumBlockSize,
 				maximumEntries: MAXIMUM_WAVEFORM_PCM_WINDOW_ENTRIES,
 				requests: clipWaveformPeakRequests, windows: clipWaveformPeakWindows,
@@ -164,7 +164,7 @@ export function createWaveformPcmWindowRequester<
 					&& Boolean(findSource(projectAtStart, source.id)),
 				isRetiredError: isRetiredSourceReadError,
 				publish: publishDocumentSnapshot,
-			});
+			}), options.signal, 'immediate');
 		}
 		const cached = clipWaveformPcmWindows.get(cacheKey);
 		if (cached && cached.sourceId === source.id && waveformPcmWindowContains(cached, range)) {

@@ -194,6 +194,38 @@ for (const reset of ['clear', 'invalidate'] as const) {
 	});
 }
 
+test('a cancelled peak observer stops waiting while a concurrent observer shares the result', async () => {
+	const entered = deferred<void>();
+	const finish = deferred<void>();
+	let reads = 0;
+	const fixture = createFixture(undefined, {
+		MAXIMUM_WAVEFORM_PCM_WINDOW_FRAMES: 16,
+		readWaveformPeakWindow: async (_provider, range) => {
+			reads += 1;
+			entered.resolve();
+			await finish.promise;
+			return { ...range, blockSize: 8, pixelsPerSample: 1 / 8, channels: [] };
+		},
+	});
+	const viewport = { startFrame: 0, endFrame: 80, pixelWidth: 8 };
+	const controller = new AbortController();
+	const reason = new Error('Cancel this waveform observer.');
+	const terminal = fixture.service.requestWaveformPcmWindow('clip', { ...viewport, signal: controller.signal })
+		.then(result => result, (error: unknown) => error);
+	await entered.promise;
+	const shared = fixture.service.requestWaveformPcmWindow('clip', viewport);
+	controller.abort(reason);
+	const prompt = await Promise.race([terminal, nextTurn('still analyzing')]);
+	finish.resolve();
+
+	assert.equal(prompt, reason);
+	assert.equal(await terminal, reason);
+	const peak = await shared;
+	assert.ok(peak && 'blockSize' in peak);
+	assert.equal(peak.blockSize, 8);
+	assert.equal(reads, 1);
+});
+
 for (const kind of ['PCM', 'peak'] as const) {
 	test(`a product source finishing after a project switch ends the obsolete ${kind} waveform request quietly`, async () => {
 		const entered = deferred<void>();
