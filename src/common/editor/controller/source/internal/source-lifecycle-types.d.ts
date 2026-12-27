@@ -197,7 +197,9 @@ export interface SourceLifecycleServiceRuntime<
 		copy: SourceLifecycleCopy,
 		options?: StoredWaveformAnalysisOptions,
 	) => Awaitable<Peaks>;
-	readonly generateWaveformPeaks: (channels: readonly Float32Array[], copy: SourceLifecycleCopy) => Awaitable<Peaks>;
+	readonly generateWaveformPeaks: (
+		channels: readonly Float32Array[], copy: SourceLifecycleCopy, signal?: AbortSignal,
+	) => Awaitable<Peaks>;
 	readonly getProject: () => Project | null;
 	readonly legacyPeakCacheKey: (sourceId: string) => string;
 	readonly peakCacheKey: (sourceId: string) => string;

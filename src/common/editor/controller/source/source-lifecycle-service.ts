@@ -4,7 +4,8 @@ import { isOfflineInterchangeAudioSource, isUnboundInterchangeAudioSource } from
 import { raceAbortableRead } from '../../../foundation/abort-race.ts';
 import { isGeneratedMidiSource } from '../../storage/midi-source.ts';
 import { LinkedOriginalRegistryUnavailableError } from '../../storage/linked-original-registry-unavailable.ts';
-import { loadOptionalWaveformPeaks, saveOptionalWaveformPeaks } from './internal/optional-waveform-cache.ts';
+import { loadOptionalWaveformPeaks } from './internal/optional-waveform-cache.ts';
+import { finishProjectSourceWaveform } from './internal/project-source-waveform.ts';
 import { isUnsupportedNativeAudioBuffer } from '../../source-pcm-contract.ts';
 import { localizedErrorMessage, publishLocalizedStatus } from '../../../i18n/presentation-message.ts';
 import {
@@ -56,13 +57,6 @@ function throwIfSourceLoadAborted(signal?: AbortSignal): void {
 	if (signal?.aborted) throw signal.reason;
 }
 
-function hasWaveformPeakLevels<Value>(
-	value: Value | null | undefined,
-): value is Value & Readonly<{ levels: unknown }> {
-	return typeof value === 'object' && value !== null && 'levels' in value
-		&& Boolean((value as Readonly<{ levels?: unknown }>).levels);
-}
-
 import {
 	assertRequiredSourceBuffer,
 	assertRequiredSourceMetadata,
@@ -89,12 +83,11 @@ export function createSourceLifecycleService<
 			runtime.MAXIMUM_WAVEFORM_PCM_WINDOW_ENTRIES, runtime.MAXIMUM_WAVEFORM_PCM_WINDOW_FRAMES),
 		createStoredChunkProviderCandidate: buildStoredChunkProviderCandidate,
 		engine, generateStoredWaveformPeaks, generateWaveformPeaks,
-		legacyPeakCacheKey, peakCacheKey,
+		peakCacheKey,
 		offlineLinkedSourceIds,
 		readStoredAudioBuffer,
 		setStatus, sourceAudioBufferBytes, sourceBuffers, sourceChunkProviders,
 		sourcePcmBytes, sourcePeaks, state, store,
-		waveformPeaksHaveRms,
 	} = runtime;
 
 	const {
@@ -254,7 +247,7 @@ export function createSourceLifecycleService<
 				}
 				const chunkProvider = registerStoredChunkProvider(source, metadata);
 				let useChunkStream = Boolean(chunkProvider) && requiresChunkStream;
-				let peaks = await raceAbortableRead(
+				const peaks = await raceAbortableRead(
 					() => loadOptionalWaveformPeaks(() => store.loadAnalysis(peakCacheKey(source.id))),
 					options.signal,
 				);
@@ -276,23 +269,12 @@ export function createSourceLifecycleService<
 				}
 				if (useChunkStream) {
 					sourceBuffers.delete(source.id);
-					if (!waveformPeaksHaveRms(peaks, source)) {
-						peaks = await generateStoredWaveformPeaks(store, source, copy);
-						const generatedPeaks = peaks;
-						await saveOptionalWaveformPeaks(() => store.saveAnalysis(peakCacheKey(source.id), generatedPeaks));
-					}
 				} else {
 					if (!buffer) continue;
 					cacheSourceBuffer(source.id, buffer, source.storageKey);
 					if (!chunkProvider) transientBuffers.set(source.id, buffer);
-					if (!waveformPeaksHaveRms(peaks, source)) {
-						peaks = await generateWaveformPeaks(audioBufferChannels(buffer), copy);
-						const generatedPeaks = peaks;
-						await saveOptionalWaveformPeaks(() => store.saveAnalysis(peakCacheKey(source.id), generatedPeaks));
-					}
 				}
-				await Promise.resolve(store.deleteAnalysis?.(legacyPeakCacheKey(source.id))).catch(() => undefined);
-				if (hasWaveformPeakLevels(peaks)) sourcePeaks.set(source.id, peaks);
+				await finishProjectSourceWaveform(runtime, source, useChunkStream ? null : buffer ?? null, peaks, options.signal);
 			} catch (error) {
 				throwIfSourceLoadAborted(options.signal);
 				if (options.onlyRequiredAudioSources) throw error;

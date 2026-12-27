@@ -1,0 +1,39 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+
+import { raceAbortableRead } from '../../../../foundation/abort-race.ts';
+import { saveOptionalWaveformPeaks } from './optional-waveform-cache.ts';
+import type { SourceLifecycleServiceRuntime, SourceLifecycleSource } from './source-lifecycle-types.d.ts';
+
+type ProjectSourceWaveformRuntime<Buffer, Peaks, Metadata> = Pick<
+	SourceLifecycleServiceRuntime<Buffer, never, unknown, Peaks, Metadata>,
+	'audioBufferChannels' | 'copy' | 'generateStoredWaveformPeaks' | 'generateWaveformPeaks'
+	| 'legacyPeakCacheKey' | 'peakCacheKey' | 'sourcePeaks' | 'store' | 'waveformPeaksHaveRms'
+>;
+
+/** Finalize disposable waveform data while the project load still owns it. */
+export async function finishProjectSourceWaveform<Buffer, Peaks, Metadata>(
+	runtime: ProjectSourceWaveformRuntime<Buffer, Peaks, Metadata>,
+	source: SourceLifecycleSource,
+	buffer: Buffer | null,
+	peaks: Peaks | null,
+	signal?: AbortSignal,
+): Promise<void> {
+	const { audioBufferChannels, copy, generateStoredWaveformPeaks, generateWaveformPeaks, store } = runtime;
+	if (!runtime.waveformPeaksHaveRms(peaks, source)) {
+		const generated = await raceAbortableRead(() => buffer === null
+			? generateStoredWaveformPeaks(store, source, copy, { signal })
+			: generateWaveformPeaks(audioBufferChannels(buffer), copy, signal), signal);
+		signal?.throwIfAborted();
+		await raceAbortableRead(() => saveOptionalWaveformPeaks(
+			() => store.saveAnalysis(runtime.peakCacheKey(source.id), generated),
+		), signal);
+		peaks = generated;
+	}
+	await raceAbortableRead(() => saveOptionalWaveformPeaks(
+		() => store.deleteAnalysis?.(runtime.legacyPeakCacheKey(source.id)),
+	), signal);
+	signal?.throwIfAborted();
+	if (typeof peaks === 'object' && peaks !== null && 'levels' in peaks && peaks.levels) {
+		runtime.sourcePeaks.set(source.id, peaks);
+	}
+}

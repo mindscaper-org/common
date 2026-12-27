@@ -13,6 +13,7 @@ import { EditorDisposedError } from '../src/common/editor/controller/shared/life
 interface Peaks { readonly levels: readonly number[]; readonly rms: boolean; }
 const cachedPeaks: Peaks = Object.freeze({ levels: [1], rms: true });
 const generatedPeaks: Peaks = Object.freeze({ levels: [2], rms: true });
+type WaveformPhase = 'generation' | 'cache write' | 'legacy cleanup';
 
 function deferred<Value>() {
 	let resolve!: (value: Value) => void;
@@ -24,7 +25,7 @@ function deferred<Value>() {
 	return { promise, resolve, reject };
 }
 
-function fixture(long: boolean) {
+function fixture(long: boolean, held?: WaveformPhase) {
 	const source = { id: 'source', kind: 'audio', frameCount: 4, sampleRate: 48_000, channelCount: 1 };
 	const project = { id: 'project', sources: [source], clips: [{ id: 'clip', sourceId: source.id }] };
 	const buffer = { byteLength: 16, channels: [new Float32Array(4)] };
@@ -35,9 +36,19 @@ function fixture(long: boolean) {
 	const effects: string[] = [];
 	const read = deferred<Peaks | null>();
 	const readStarted = deferred<void>();
-	const generate = (): Promise<Peaks> => {
+	const heldPhaseStarted = deferred<void>();
+	const finishPhase = deferred<void>();
+	const analysisSignals: Array<AbortSignal | undefined> = [];
+	const waitAt = (phase: WaveformPhase) => {
+		if (phase !== held) return;
+		heldPhaseStarted.resolve();
+		return finishPhase.promise;
+	};
+	const generate = async (signal?: AbortSignal): Promise<Peaks> => {
 		effects.push('generate');
-		return Promise.resolve(generatedPeaks);
+		analysisSignals.push(signal);
+		await waitAt('generation');
+		return generatedPeaks;
 	};
 	const runtime: SourceLifecycleServiceRuntime<typeof buffer, typeof project, object, Peaks> = {
 		MAXIMUM_WAVEFORM_PCM_WINDOW_ENTRIES: 2, MAXIMUM_WAVEFORM_PCM_WINDOW_FRAMES: 100,
@@ -50,7 +61,8 @@ function fixture(long: boolean) {
 		createStoredChunkProviderCandidate: () => ({}),
 		engine: { getAudioContext: () => { effects.push('context'); return {}; } },
 		findClip: value => value.clips[0], findSource: value => value.sources[0],
-		generateStoredWaveformPeaks: generate, generateWaveformPeaks: generate,
+		generateStoredWaveformPeaks: (_store, _source, _copy, options) => generate(options?.signal),
+		generateWaveformPeaks: (_channels, _copy, signal?: AbortSignal) => generate(signal),
 		getProject: () => project,
 		legacyPeakCacheKey: id => `legacy:${id}`, peakCacheKey: id => `peak:${id}`,
 		publishDocumentSnapshot: () => { effects.push('publish'); },
@@ -69,14 +81,14 @@ function fixture(long: boolean) {
 		store: {
 			getSourceMetadata: () => ({}),
 			loadAnalysis: () => { readStarted.resolve(); return read.promise; },
-			saveAnalysis: () => { effects.push('save'); },
-			deleteAnalysis: key => { effects.push(`delete:${key}`); },
+			saveAnalysis: () => { effects.push('save'); return waitAt('cache write'); },
+			deleteAnalysis: key => { effects.push(`delete:${key}`); return waitAt('legacy cleanup'); },
 		},
 		waveformPcmWindowContains: () => false,
 		waveformPeaksHaveRms: value => Boolean(value?.rms),
 	};
 	return { service: createSourceLifecycleService(runtime), project, buffers, buffer, peaks, providers,
-		missingSourceIds, effects, read, readStarted };
+		missingSourceIds, effects, read, readStarted, analysisSignals, heldPhaseStarted, finishPhase };
 }
 
 async function cancelPending(
@@ -144,6 +156,27 @@ test('an abort queued after analysis resolution still fences the cache publicati
 	assert.strictEqual(run.buffers.get('source'), run.buffer);
 	assert.strictEqual(run.peaks.get('source'), cachedPeaks);
 });
+
+const finalizationCancellations: readonly (readonly [boolean, WaveformPhase])[] = [
+	[true, 'generation'], [false, 'generation'], [false, 'cache write'], [true, 'legacy cleanup'],
+];
+for (const [long, phase] of finalizationCancellations) {
+	test(`${long ? 'streamed' : 'buffered'} source activation cancels during waveform ${phase}`, async () => {
+		const run = fixture(long, phase);
+		const abort = new AbortController();
+		const cancellation = new EditorDisposedError();
+		run.read.resolve(null);
+		const pending = run.service.loadProjectSources(run.project, { signal: abort.signal });
+		await run.heldPhaseStarted.promise;
+		const effectsBeforeCancel = [...run.effects];
+
+		await cancelPending(pending, abort, () => { run.finishPhase.resolve(); }, cancellation);
+		assert.deepEqual(run.effects, effectsBeforeCancel, 'a retired analysis cannot start another cache operation');
+		assert.deepEqual(run.analysisSignals, [abort.signal]);
+		assert.strictEqual(run.peaks.get('source'), cachedPeaks);
+		assert.equal(run.missingSourceIds.size, 0);
+	});
+}
 
 test('active source loading preserves cached analyses and replaces missing RMS before retiring legacy entries', async () => {
 	for (const long of [false, true]) {

@@ -162,8 +162,8 @@ export function createSourceRuntimeComposition<RenderEngine extends ClipTimePitc
 		generateStoredWaveformPeaks: (_store, source, workerCopy, options) => (
 			generateStoredWaveformPeaks(store, requireStoredAudioSource(source), requireWorkerCopy(workerCopy), options)
 		),
-		generateWaveformPeaks: (channels, workerCopy) => (
-			generateWaveformPeaks([...channels], requireWorkerCopy(workerCopy))
+		generateWaveformPeaks: (channels, workerCopy, signal) => (
+			generateWaveformPeaks([...channels], requireWorkerCopy(workerCopy), undefined, signal)
 		),
 		readStoredAudioBuffer: (_store, source, context) => (
 			readStoredAudioBuffer<AudioBuffer>(store, source, audioBufferContext(context))
