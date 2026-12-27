@@ -47,7 +47,13 @@ test('flatten revalidates the submitted group snapshot without readmitting a sib
 		return set.call(this, id, value);
 	});
 
-	const result = applyEditorCommand(base, command, { now: NOW });
-	assert.deepEqual(result.takeGroups, [base.takeGroups[1]]);
-	assert.equal(siblingEnrollments, 2);
+	const traceLimit = Error.stackTraceLimit;
+	Error.stackTraceLimit = 32;
+	try {
+		const result = applyEditorCommand(base, command, { now: NOW });
+		assert.deepEqual(result.takeGroups, [base.takeGroups[1]]);
+		assert.equal(siblingEnrollments, 2);
+	} finally {
+		Error.stackTraceLimit = traceLimit;
+	}
 });
