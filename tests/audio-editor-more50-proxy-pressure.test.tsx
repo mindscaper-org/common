@@ -42,3 +42,44 @@ test('automatic proxy demand follows physical Retina pixels and chosen preview r
 		if (prior) Object.defineProperty(globalThis, 'devicePixelRatio', prior); else Reflect.deleteProperty(globalThis, 'devicePixelRatio');
 	}
 });
+
+test('proxy pressure does not measure or observe a preview without a reporter or visible video', async () => {
+	const dom = installReactTestDom();
+	const previousAct = Reflect.get(globalThis, 'IS_REACT_ACT_ENVIRONMENT');
+	const priorObserver = Object.getOwnPropertyDescriptor(globalThis, 'ResizeObserver');
+	Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true);
+	let observers = 0;
+	let disconnected = 0;
+	Object.defineProperty(globalThis, 'ResizeObserver', { configurable: true, value: class {
+		constructor() { observers += 1; }
+		observe() {}
+		disconnect() { disconnected += 1; }
+	} });
+	const { createRoot } = await import('react-dom/client');
+	const root = createRoot(dom.container as unknown as Element);
+	let measurements = 0;
+	const canvas = { current: { getBoundingClientRect: () => { measurements += 1; return { width: 960, height: 540 }; } } as HTMLCanvasElement };
+	const elements = { current: new Map<string, HTMLVideoElement>() };
+	const run = (operation: () => Promise<void>) => operation();
+	const reporter = () => undefined;
+	const video = [{ clipId: 'clip', sourceId: 'source' }];
+	function Probe({ enabled, visible }: Readonly<{ enabled: boolean; visible: boolean }>) {
+		useFramescaperVideoProxyPreviewPressure({ canvas, elements, reporter: enabled ? reporter : null, run,
+			entries: visible ? video : [], referenceWidth: 1920, referenceHeight: 1080, playing: true });
+		return null;
+	}
+	try {
+		await act(async () => { root.render(<Probe enabled={false} visible />); });
+		await act(async () => { root.render(<Probe enabled visible={false} />); });
+		assert.deepEqual([measurements, observers], [0, 0]);
+		await act(async () => { root.render(<Probe enabled visible />); });
+		assert.deepEqual([measurements, observers], [1, 1]);
+		await act(async () => { root.render(<Probe enabled visible={false} />); });
+		assert.deepEqual([measurements, observers, disconnected], [1, 1, 1]);
+	} finally {
+		await act(async () => { root.unmount(); }); dom.restore();
+		Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', previousAct);
+		if (priorObserver) Object.defineProperty(globalThis, 'ResizeObserver', priorObserver);
+		else Reflect.deleteProperty(globalThis, 'ResizeObserver');
+	}
+});
