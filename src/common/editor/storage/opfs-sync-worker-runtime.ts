@@ -54,10 +54,13 @@ interface OriginMutation {
 	readonly settled: Promise<void>;
 }
 
+type OpfsMutationScopeResolver = (directory: FileSystemDirectoryHandle) => Promise<readonly string[]>;
+
 interface OpfsSyncWorkerRuntimeOptions {
 	readonly supportsSyncAccessHandles?: () => boolean;
 	readonly locks?: OpfsReadLockPort | null;
 	readonly mutationLocks?: OpfsMutationLockPort | null;
+	readonly resolveMutationScope?: OpfsMutationScopeResolver;
 }
 
 interface WorkerRequest extends Record<string, unknown> {
@@ -72,6 +75,7 @@ export class OpfsSyncWorkerRuntime {
 	readonly #supportsSyncAccessHandles: () => boolean;
 	readonly #locks: OpfsReadLockPort | null;
 	readonly #mutationLocks: OpfsMutationLockPort | null;
+	readonly #resolveMutationScope: OpfsMutationScopeResolver;
 	readonly #writers = new Map<string, WorkerWriter>();
 	readonly #closingOwners = new Map<string, string>();
 	readonly #mutationPaths = new Set<string>();
@@ -80,6 +84,7 @@ export class OpfsSyncWorkerRuntime {
 	readonly #cancelled = new Set<string>();
 	readonly #reads = new Map<string, Promise<void>>();
 	#directory: FileSystemDirectoryHandle | null = null;
+	#mutationScope: Promise<readonly string[]> | undefined;
 	#initialized = false;
 
 	constructor(options: OpfsSyncWorkerRuntimeOptions = {}) {
@@ -88,6 +93,7 @@ export class OpfsSyncWorkerRuntime {
 		const nativeLocks = globalThis.navigator?.locks ?? null;
 		this.#locks = options.locks === undefined ? nativeLocks : options.locks;
 		this.#mutationLocks = options.mutationLocks ?? null;
+		this.#resolveMutationScope = options.resolveMutationScope ?? (directory => Promise.resolve([directory.name]));
 	}
 
 	async handle(value: unknown): Promise<Record<string, unknown>> {
@@ -341,7 +347,8 @@ export class OpfsSyncWorkerRuntime {
 		const admission = new Promise<boolean>(resolve => { admit = resolve; });
 		const lifetime = new Promise<void>(resolve => { release = resolve; });
 		try {
-			const name = `scape:opfs-write:${JSON.stringify([this.#directory!.name, path])}`;
+			const scope = await this.#originMutationScope();
+			const name = `scape:opfs-write:${JSON.stringify([...scope, path])}`;
 			const settled = locks.request(name, { mode: 'exclusive', ifAvailable: true }, async lock => {
 				admit(Boolean(lock));
 				if (lock) await lifetime;
@@ -352,6 +359,13 @@ export class OpfsSyncWorkerRuntime {
 			this.#mutationPaths.delete(path);
 			throw error;
 		}
+	}
+
+	#originMutationScope(): Promise<readonly string[]> {
+		return this.#mutationScope ??= this.#resolveMutationScope(this.#directory!).catch((error: unknown) => {
+			this.#mutationScope = undefined;
+			throw error;
+		});
 	}
 
 	#finishMutationPath(path: string): Promise<void> | undefined {

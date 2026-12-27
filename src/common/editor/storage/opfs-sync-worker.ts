@@ -9,7 +9,15 @@ interface WorkerScope {
 }
 
 const scope = globalThis as unknown as WorkerScope;
-const runtime = new OpfsSyncWorkerRuntime({ mutationLocks: globalThis.navigator?.locks });
+const runtime = new OpfsSyncWorkerRuntime({
+	mutationLocks: globalThis.navigator?.locks,
+	resolveMutationScope: async directory => {
+		const root = await navigator.storage.getDirectory();
+		const scope = await root.resolve(directory);
+		if (!scope) throw new DOMException('The OPFS mutation directory is outside this origin.', 'NoModificationAllowedError');
+		return scope;
+	},
+});
 
 scope.onmessage = (event): void => {
 	const request = event.data as { readonly id?: unknown; readonly type?: unknown };

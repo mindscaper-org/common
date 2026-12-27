@@ -35,6 +35,7 @@
 	],
 	"files": [
 		"../../tests/helpers/lightscaper-opfs-cross-worker-read-native.ts",
+		"../../tests/helpers/lightscaper-opfs-cross-worker-write-native.ts",
 		"../../tests/browser/lightscaper-photo-raster-export-matrix-current.spec.ts",
 		"../../tests/browser/helpers/lightscaper-raster-export-matrix-current.ts",
 		"../../tests/browser/lightscaper-photo-raster-export-process-crash-current.spec.ts",
