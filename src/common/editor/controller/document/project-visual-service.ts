@@ -7,7 +7,7 @@ import { createProjectVisualFrequencyReaders } from './internal/project-visual-f
 import { createProjectVisualLookup, readProjectBinClips } from './internal/project-visual-lookup.ts';
 import { createVisibleClipQuery } from './internal/project-visible-clips.ts';
 import {
-	createVideoVisualDocumentMembership, createVideoVisualMediaSynchronizer, sameVideoVisualPreviewMetadata,
+	createVideoVisualMediaSynchronizer, sameVideoVisualPreviewMetadata,
 	videoVisualMediaIdentity, videoVisualPreviewMetadataIdentity, type VideoVisualPreviewDemand,
 } from './internal/video-visual-media-sync.ts';
 import { createVideoVisualDerivativePublisher, retainVideoVisualDerivatives } from './internal/video-visual-derivatives.ts';
@@ -51,7 +51,6 @@ export function createProjectVisualService(
 	const activeVideoReads = new Map<string, VideoActivationRead>();
 	const previewDemand = new Map<string, VideoVisualPreviewDemand>();
 	const pendingRetirements = new Set<Promise<void>>();
-	const documentHasVideo = createVideoVisualDocumentMembership();
 	const { sourceFrequencyAnalysis, clipFrequencyWindow } = createProjectVisualFrequencyReaders(dependencies);
 	const picturePlayback = createVideoPicturePlaybackUrls(dependencies.url);
 	let disposed = false;
@@ -223,7 +222,9 @@ export function createProjectVisualService(
 		const demand: VideoVisualPreviewDemand = {
 			source, mediaIdentity, previewMetadataIdentity, state: 'pending',
 			previouslyPlayable: previewDemand.get(source.id)?.previouslyPlayable === true,
-			documentOwned: previousSource === undefined ? documentHasVideo(project?.sources, source.id) : previousSource?.kind === 'video',
+			documentOwned: previousSource === undefined
+				? project?.sources?.some(row => row.id === source.id && row.kind === 'video') === true
+				: previousSource?.kind === 'video',
 		};
 		previewDemand.set(source.id, demand);
 		activeVideoReads.set(source.id, operation);

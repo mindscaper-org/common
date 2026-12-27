@@ -418,3 +418,27 @@ test('publishing derivatives reuses the live source index and releases only the 
 	assert.equal(service.publishVideoSourceDerivative(camera, derivative), false);
 	assert.equal(allocated, 101);
 });
+
+test('removing a newly identified video retires its preview in a mutable document', async (context) => {
+	const first = { id: 'existing-video', kind: 'video' };
+	const second = { id: 'identified-video', kind: 'audio' };
+	let project: ProjectVisualProject = { id: 'project', schemaVersion: 1,
+		sources: Object.freeze([first, second]), clips: [], tracks: [],
+	};
+	let allocated = 0;
+	const revoked: string[] = [];
+	const service = createProjectVisualService({
+		getProject: () => project, captureProject: () => null, assertProject() {}, missingSourceIds: new Set(),
+		sourceBuffers: new Map(), sourcePeaks: new Map(), waveformPcmWindows: new Map(), projectDurationFrames: () => 10,
+		store: { loadMediaAsset: async key => new Blob([key]), listVideoDerivatives: async () => [], loadVideoDerivative: async () => null },
+		url: { createObjectURL: () => `blob:${++allocated}`, revokeObjectURL: url => { revoked.push(url); } },
+	});
+	context.after(() => service.dispose());
+	assert.equal((await service.activateVideoSource(first))?.mediaUrl, 'blob:1');
+	second.kind = 'video';
+	assert.equal((await service.activateVideoSource(second))?.mediaUrl, 'blob:2');
+	project = { ...project, sources: Object.freeze([first]) };
+	assert.equal(await service.synchronizeVideoSources(), true);
+	assert.deepEqual(revoked, ['blob:2']);
+	assert.equal(service.getVideoSourceVisualData(first.id)?.mediaUrl, 'blob:1');
+});

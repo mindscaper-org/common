@@ -20,21 +20,6 @@ export interface VideoVisualPreviewDemand {
 	state: 'pending' | 'ready' | 'retry' | 'inactive' | 'removed';
 }
 
-/** Reuse the ID inventory across activations within one immutable source snapshot. */
-export function createVideoVisualDocumentMembership() {
-	let snapshot: readonly ProjectVisualSource[] | undefined;
-	let ids = new Set<string>();
-	return (sources: readonly ProjectVisualSource[] | undefined, id: string): boolean => {
-		if (!sources) return false;
-		if (!Object.isFrozen(sources)) return sources.some(source => source.id === id && source.kind === 'video');
-		if (snapshot !== sources) {
-			snapshot = sources;
-			ids = new Set(sources.filter(source => source.kind === 'video').map(source => source.id));
-		}
-		return ids.has(id);
-	};
-}
-
 interface SynchronizedVideoVisual {
 	readonly sourceId: string;
 	readonly visual: Readonly<VideoVisual> | null;
