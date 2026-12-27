@@ -252,10 +252,12 @@ test('legacy durable video reconciliation preserves and never returns audio rows
 		sourceId: 'source-video-orphan',
 	}, null));
 
+	indexedDB.stats.getRequests.length = 0;
 	assert.deepEqual(await video.reconcileDurableLocatorReferences(['project-video']), [{
 		locatorId: 'locator_video_000000000001',
 		locatorRevision: 'snapshot_video_0000000001',
 	}]);
+	assert.equal(indexedDB.stats.getRequests.filter(({ store }) => store === LINKED_ORIGINAL_STORE_NAME).length, 0);
 	assert.ok(await generic.get('project-audio-orphan', 'source-audio'));
 	assert.equal(await video.get('project-video-orphan', 'source-video-orphan'), null);
 });
@@ -287,10 +289,12 @@ test('generic durable reconciliation prunes absent mixed aliases and returns liv
 		}),
 	]) assert.ok(await repository.putIfCurrent(input, null));
 
+	indexedDB.stats.getRequests.length = 0;
 	const references = await repository.reconcileDurableLocatorReferences([
 		'project-audio',
 		'project-video',
 	]);
+	assert.equal(indexedDB.stats.getRequests.filter(({ store }) => store === LINKED_ORIGINAL_STORE_NAME).length, 0);
 	assert.deepEqual(references, [{
 		kind: 'audio',
 		locatorId: sharedLocatorId,
@@ -446,6 +450,37 @@ test('generic reconciliation rolls back a failed mixed-binding deletion', async 
 	assert.equal(indexedDB.recordCount(databaseName, LINKED_ORIGINAL_STORE_NAME), 1);
 });
 
+test('a rooted relink reuses the already validated current binding', async (context) => {
+	const fixture = await repositoryFixture(context, 'rooted-relink-read', 'indexeddb');
+	const indexedDB = fixture.indexedDB;
+	assert.ok(indexedDB);
+	const first = await fixture.repository.putIfCurrent(audioInput(), null);
+	assert.ok(first);
+	indexedDB.stats.getRequests.length = 0;
+
+	const updated = await fixture.repository.putIfCurrent(
+		audioInput({ locatorId: 'replacement_locator_0001' }),
+		first.bindingToken,
+	);
+
+	assert.equal(updated?.locatorId, 'replacement_locator_0001');
+	assert.equal(indexedDB.stats.getRequests.filter(({ store }) => store === LINKED_ORIGINAL_STORE_NAME).length, 1);
+});
+
+test('a rooted unlink does not reread its binding after validating the exact provisional pair', async (context) => {
+	const fixture = await repositoryFixture(context, 'rooted-unlink-read', 'indexeddb');
+	const indexedDB = fixture.indexedDB;
+	assert.ok(indexedDB);
+	const first = await fixture.repository.putIfCurrent(audioInput(), null);
+	assert.ok(first);
+	indexedDB.stats.getRequests.length = 0;
+
+	assert.equal(await fixture.repository.deleteIfCurrent(first.projectId, first.sourceId, first.bindingToken), true);
+
+	assert.equal(indexedDB.stats.getRequests.filter(({ store }) => store === LINKED_ORIGINAL_STORE_NAME).length, 1);
+	assert.equal(await fixture.repository.get(first.projectId, first.sourceId), null);
+});
+
 function audioInput(overrides: Partial<LinkedOriginalBindingInput> = {}): LinkedOriginalBindingInput {
 	return {
 		schemaVersion: LINKED_ORIGINAL_BINDING_SCHEMA_VERSION,
@@ -526,6 +561,7 @@ async function repositoryFixture(
 	context?.after(() => { database?.close(); });
 	const memory = getMemoryDatabase(databaseName);
 	return {
+		indexedDB,
 		memory,
 		repository: new LinkedOriginalRepository({
 			memory,

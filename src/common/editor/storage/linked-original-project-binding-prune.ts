@@ -7,8 +7,10 @@ import {
 } from './linked-original-inventory.ts';
 import { validateLinkedOriginalInventoryBinding } from './linked-original-repository-inventory.ts';
 import { linkedOriginalProjectSourceKey } from './linked-original-project-source-reference.ts';
-import type {
-	LinkedOriginalProvisionalRootInventory,
+import {
+	readMemoryLinkedOriginalProvisionalRootMatcher,
+	readStoredLinkedOriginalProvisionalRootMatcher,
+	type LinkedOriginalProvisionalRootInventory,
 } from './linked-original-provisional-root.ts';
 import type { LinkedOriginalLocatorReference } from './linked-original-repository.ts';
 import type {
@@ -25,7 +27,7 @@ export interface LinkedOriginalProjectBindingPrunePlan {
 /** Validate the complete memory inventory before planning binding/root deletion. */
 export function planMemoryLinkedOriginalProjectBindingPrune(
 	records: ReadonlyMap<string, unknown>,
-	rootInventory: LinkedOriginalProvisionalRootInventory,
+	roots: ReadonlyMap<string, unknown>,
 	projectId: string,
 	durableSourceKeys: Pick<ReadonlySet<string>, 'has'>,
 	retainedSourceKeys: ReadonlySet<string>,
@@ -35,6 +37,7 @@ export function planMemoryLinkedOriginalProjectBindingPrune(
 	maximumReferences: number,
 	maximumReachabilityRoots: number,
 ): LinkedOriginalProjectBindingPrunePlan {
+	const matcher = readMemoryLinkedOriginalProvisionalRootMatcher(roots, maximumRecords);
 	const rows: LinkedOriginalBindingInventoryRow[] = [];
 	let count = 0;
 	for (const [primaryKey, value] of records) {
@@ -43,11 +46,12 @@ export function planMemoryLinkedOriginalProjectBindingPrune(
 			throw new RangeError('Linked original project binding inventory exceeds its record limit.');
 		}
 		const binding = validateLinkedOriginalInventoryBinding(value, primaryKey);
+		matcher.matchBinding(primaryKey, binding);
 		rows.push(Object.freeze({ key: primaryKey, binding }));
 	}
 	return projectBindingPrunePlan(
 		rows,
-		rootInventory,
+		matcher.inventory(),
 		projectId,
 		durableSourceKeys,
 		retainedSourceKeys,
@@ -61,7 +65,7 @@ export function planMemoryLinkedOriginalProjectBindingPrune(
 /** Validate the complete IndexedDB inventory before planning binding/root deletion. */
 export async function planStoredLinkedOriginalProjectBindingPrune(
 	store: IDBObjectStore,
-	rootInventory: LinkedOriginalProvisionalRootInventory,
+	roots: IDBObjectStore,
 	projectId: string,
 	durableSourceKeys: Pick<ReadonlySet<string>, 'has'>,
 	retainedSourceKeys: ReadonlySet<string>,
@@ -71,13 +75,14 @@ export async function planStoredLinkedOriginalProjectBindingPrune(
 	maximumReferences: number,
 	maximumReachabilityRoots: number,
 ): Promise<LinkedOriginalProjectBindingPrunePlan> {
+	const matcher = await readStoredLinkedOriginalProvisionalRootMatcher(roots, maximumRecords);
 	const rows = await readBoundedLinkedOriginalBindingRows(store, maximumRecords, {
 		enumerationError: 'Could not enumerate linked original project bindings.',
 		limitError: 'Linked original project binding inventory exceeds its record limit.',
-	});
+	}, matcher.matchBinding);
 	return projectBindingPrunePlan(
 		rows,
-		rootInventory,
+		matcher.inventory(),
 		projectId,
 		durableSourceKeys,
 		retainedSourceKeys,

@@ -2,6 +2,7 @@
 import { projectString } from '../project-validation-primitives.ts';
 import { compareCodeUnits } from '../code-unit-order.ts';
 import {
+	LEGACY_LINKED_VIDEO_ORIGINAL_BINDING_SCHEMA_VERSION,
 	normalizeLegacyLinkedVideoOriginalBinding,
 	normalizeLinkedOriginalBinding,
 	type LegacyLinkedVideoOriginalBinding,
@@ -40,6 +41,11 @@ export interface LinkedOriginalProvisionalRootPair {
 export interface LinkedOriginalProvisionalRootInventory {
 	readonly pairs: readonly LinkedOriginalProvisionalRootPair[];
 	readonly orphanRootKeys: readonly string[];
+}
+
+export interface LinkedOriginalProvisionalRootMatcher {
+	matchBinding(key: string, binding: LinkedOriginalBinding): void;
+	inventory(): LinkedOriginalProvisionalRootInventory;
 }
 
 export type PersistedLinkedOriginalBinding =
@@ -96,9 +102,13 @@ export function linkedOriginalProvisionalRoot(
 	value: LinkedOriginalBinding,
 ): LinkedOriginalProvisionalRoot {
 	const binding = normalizeLinkedOriginalBinding(value);
-	return normalizeLinkedOriginalProvisionalRoot({
+	return rootFromBinding(binding, linkedOriginalBindingKey(binding.projectId, binding.sourceId));
+}
+
+function rootFromBinding(binding: LinkedOriginalBinding, key: string): LinkedOriginalProvisionalRoot {
+	return Object.freeze({
 		schemaVersion: LINKED_ORIGINAL_PROVISIONAL_ROOT_SCHEMA_VERSION,
-		key: linkedOriginalBindingKey(binding.projectId, binding.sourceId),
+		key,
 		projectId: binding.projectId,
 		kind: binding.kind,
 		sourceId: binding.sourceId,
@@ -130,10 +140,71 @@ export function readStoredLinkedOriginalProvisionalRootInventory(
 	roots: IDBObjectStore,
 	maximumRecordsValue: number = MAX_LINKED_ORIGINAL_PROVISIONAL_ROOTS,
 ): Promise<LinkedOriginalProvisionalRootInventory> {
+	const pairs: LinkedOriginalProvisionalRootPair[] = [];
+	const orphanRootKeys: string[] = [];
+	return readStoredRoots(roots, maximumRecordsValue, (root, advance, reject) => {
+		const bindingRequest = bindings.get(root.key);
+		bindingRequest.onerror = () => reject(
+			bindingRequest.error || new Error('Could not read a provisionally rooted linked original binding.'),
+		);
+		bindingRequest.onsuccess = () => {
+			try {
+				const binding = optionalStoredBinding(bindingRequest.result, root.key);
+				if (!binding) orphanRootKeys.push(root.key);
+				else pairs.push(rootPair(root, binding));
+				advance();
+			} catch (error) { reject(error); }
+		};
+	}, () => frozenInventory(pairs, orphanRootKeys));
+}
+
+/** The complete binding scan feeds this matcher after validating each row's storage identity. */
+export function readMemoryLinkedOriginalProvisionalRootMatcher(
+	roots: ReadonlyMap<string, unknown>,
+	maximumRecordsValue: number,
+): LinkedOriginalProvisionalRootMatcher {
+	const maximumRecords = inventoryLimit(maximumRecordsValue);
+	const pending = new Map<string, LinkedOriginalProvisionalRoot>();
+	let count = 0;
+	for (const [key, value] of roots) {
+		count = nextInventoryCount(count, maximumRecords);
+		pending.set(key, storedRoot(value, key));
+	}
+	return rootMatcher(pending);
+}
+
+export function readStoredLinkedOriginalProvisionalRootMatcher(
+	roots: IDBObjectStore,
+	maximumRecordsValue: number,
+): Promise<LinkedOriginalProvisionalRootMatcher> {
+	const pending = new Map<string, LinkedOriginalProvisionalRoot>();
+	return readStoredRoots(roots, maximumRecordsValue, (root, advance) => {
+		pending.set(root.key, root);
+		advance();
+	}, () => rootMatcher(pending));
+}
+
+function rootMatcher(pending: Map<string, LinkedOriginalProvisionalRoot>): LinkedOriginalProvisionalRootMatcher {
+	const pairs: LinkedOriginalProvisionalRootPair[] = [];
+	return {
+		matchBinding(key, binding) {
+			const root = pending.get(key);
+			if (!root) return;
+			pairs.push(rootPair(root, binding));
+			pending.delete(key);
+		},
+		inventory: () => frozenInventory([...pairs], [...pending.keys()]),
+	};
+}
+
+function readStoredRoots<Result>(
+	roots: IDBObjectStore,
+	maximumRecordsValue: number,
+	consume: (root: LinkedOriginalProvisionalRoot, advance: () => void, reject: (error: unknown) => void) => void,
+	finish: () => Result,
+): Promise<Result> {
 	const maximumRecords = inventoryLimit(maximumRecordsValue);
 	return new Promise((resolve, reject) => {
-		const pairs: LinkedOriginalProvisionalRootPair[] = [];
-		const orphanRootKeys: string[] = [];
 		let count = 0;
 		let cursorRequest: IDBRequest<IDBCursorWithValue | null>;
 		try { cursorRequest = roots.openCursor(); } catch (error) { reject(error); return; }
@@ -141,29 +212,12 @@ export function readStoredLinkedOriginalProvisionalRootInventory(
 			cursorRequest.error || new Error('Could not enumerate linked original provisional roots.'),
 		);
 		cursorRequest.onsuccess = () => {
-			const cursor = cursorRequest.result;
-			if (!cursor) {
-				resolve(frozenInventory(pairs, orphanRootKeys));
-				return;
-			}
-			let root: LinkedOriginalProvisionalRoot;
-			let bindingRequest: IDBRequest<unknown>;
 			try {
+				const cursor = cursorRequest.result;
+				if (!cursor) { resolve(finish()); return; }
 				count = nextInventoryCount(count, maximumRecords);
-				root = storedRoot(cursor.value, cursor.primaryKey);
-				bindingRequest = bindings.get(root.key);
-			} catch (error) { reject(error); return; }
-			bindingRequest.onerror = () => reject(
-				bindingRequest.error || new Error('Could not read a provisionally rooted linked original binding.'),
-			);
-			bindingRequest.onsuccess = () => {
-				try {
-					const binding = optionalStoredBinding(bindingRequest.result, root.key);
-					if (!binding) orphanRootKeys.push(root.key);
-					else pairs.push(rootPair(root, binding));
-					cursor.continue();
-				} catch (error) { reject(error); }
-			};
+				consume(storedRoot(cursor.value, cursor.primaryKey), () => cursor.continue(), reject);
+			} catch (error) { reject(error); }
 		};
 	});
 }
@@ -174,26 +228,21 @@ export function linkedOriginalProvisionalRootPairPublication(
 	persistedValue: PersistedLinkedOriginalBinding = bindingValue,
 ): LinkedOriginalProvisionalRootPairPublication {
 	const binding = normalizeLinkedOriginalBinding(bindingValue);
-	const persisted = normalizePersistedBinding(persistedValue);
-	if (JSON.stringify(normalizeLinkedOriginalBinding(persisted)) !== JSON.stringify(binding)) {
+	const legacy = persistedValue != null && Object.getOwnPropertyDescriptor(persistedValue, 'schemaVersion')?.value
+		=== LEGACY_LINKED_VIDEO_ORIGINAL_BINDING_SCHEMA_VERSION;
+	const persisted = legacy
+		? normalizeLegacyLinkedVideoOriginalBinding(persistedValue)
+		: persistedValue === bindingValue ? binding : normalizeLinkedOriginalBinding(persistedValue);
+	if (persisted !== binding && JSON.stringify(legacy ? normalizeLinkedOriginalBinding(persisted) : persisted)
+		!== JSON.stringify(binding)) {
 		throw new Error('Persisted linked original binding does not match its logical rooted binding.');
 	}
 	const key = linkedOriginalBindingKey(binding.projectId, binding.sourceId);
 	return Object.freeze({
 		key,
 		record: Object.freeze({ key, projectId: binding.projectId, binding: persisted }),
-		root: linkedOriginalProvisionalRoot(binding),
+		root: rootFromBinding(binding, key),
 	});
-}
-
-function normalizePersistedBinding(
-	value: PersistedLinkedOriginalBinding,
-): PersistedLinkedOriginalBinding {
-	const binding = normalizeLinkedOriginalBinding(value);
-	const descriptor = Object.getOwnPropertyDescriptor(value, 'schemaVersion');
-	return descriptor?.value === 1
-		? normalizeLegacyLinkedVideoOriginalBinding(value)
-		: binding;
 }
 
 function rootPair(

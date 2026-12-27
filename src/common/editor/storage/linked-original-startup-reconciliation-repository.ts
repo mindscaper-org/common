@@ -20,7 +20,7 @@ import {
 	MAX_LINKED_ORIGINAL_PROJECT_REVISIONS,
 } from './linked-original-project-reachability-repository.ts';
 import {
-	readStoredLinkedOriginalProvisionalRootInventory,
+	readStoredLinkedOriginalProvisionalRootMatcher,
 	type LinkedOriginalProvisionalRootInventory,
 } from './linked-original-provisional-root.ts';
 import {
@@ -148,6 +148,7 @@ export class LinkedOriginalStartupReconciliationRepository {
 			if (await this.#port.retentionSessionGuard?.hasOtherOrLostSession(stores.settings)) return null;
 			const bindings = stores[LINKED_ORIGINAL_STORE_NAME];
 			const provisionalRoots = stores[LINKED_ORIGINAL_PROVISIONAL_ROOT_STORE_NAME];
+			const matcher = await readStoredLinkedOriginalProvisionalRootMatcher(provisionalRoots, this.#maximumInventoryRecords);
 			const rows = await readBoundedLinkedOriginalBindingRows(
 				bindings,
 				this.#maximumInventoryRecords,
@@ -155,15 +156,13 @@ export class LinkedOriginalStartupReconciliationRepository {
 					enumerationError: 'Could not enumerate startup linked-original bindings.',
 					limitError: 'Linked-original startup binding inventory exceeds its record limit.',
 				},
+				matcher.matchBinding,
 			);
-			const provisionalRootInventory = await readStoredLinkedOriginalProvisionalRootInventory(
-				bindings,
-				provisionalRoots,
-				this.#maximumInventoryRecords,
-			);
-			const liveOwners = new Set(rows
-				.filter(({ binding }) => managedKinds.has(binding.kind) && catalog.has(binding.projectId))
-				.map(({ binding }) => binding.projectId));
+			const provisionalRootInventory = matcher.inventory();
+			const liveOwners = new Set<string>();
+			for (const { binding } of rows) {
+				if (managedKinds.has(binding.kind) && catalog.has(binding.projectId)) liveOwners.add(binding.projectId);
+			}
 			const roots = new Map<string, ReadonlySet<string> | null>();
 			let aggregateRoots = 0;
 			let aggregateVerifiable = true;

@@ -1,16 +1,15 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { LinkedOriginalBinding, LinkedOriginalKind } from './linked-original-binding.ts';
-import { validateLinkedOriginalInventoryBinding } from './linked-original-repository-inventory.ts';
+import {
+	visitBoundedLinkedOriginalBindings,
+	type LinkedOriginalBindingEnumerationErrors,
+} from './linked-original-repository-inventory.ts';
+export type { LinkedOriginalBindingEnumerationErrors } from './linked-original-repository-inventory.ts';
 
 export interface LinkedOriginalBindingInventoryRow {
 	readonly key: string;
 	readonly binding: LinkedOriginalBinding;
-}
-
-export interface LinkedOriginalBindingEnumerationErrors {
-	readonly enumerationError: string;
-	readonly limitError: string;
 }
 
 /** Parse the exact non-empty subset of linked-original media kinds managed by a facade. */
@@ -32,28 +31,16 @@ export function linkedOriginalManagedKinds(
 }
 
 /** Enumerate and validate one complete bounded durable binding inventory. */
-export function readBoundedLinkedOriginalBindingRows(
+export async function readBoundedLinkedOriginalBindingRows(
 	store: IDBObjectStore,
 	maximumRecords: number,
 	errors: LinkedOriginalBindingEnumerationErrors,
+	onBinding?: (key: string, binding: LinkedOriginalBinding) => void,
 ): Promise<readonly LinkedOriginalBindingInventoryRow[]> {
-	return new Promise((resolve, reject) => {
-		const rows: LinkedOriginalBindingInventoryRow[] = [];
-		let cursorRequest: IDBRequest<IDBCursorWithValue | null>;
-		try { cursorRequest = store.openCursor(); } catch (error) { reject(error); return; }
-		cursorRequest.onerror = () => reject(
-			cursorRequest.error || new Error(errors.enumerationError),
-		);
-		cursorRequest.onsuccess = () => {
-			const cursor = cursorRequest.result;
-			if (!cursor) { resolve(Object.freeze(rows)); return; }
-			try {
-				if (rows.length >= maximumRecords) throw new RangeError(errors.limitError);
-				const key = cursor.primaryKey;
-				const binding = validateLinkedOriginalInventoryBinding(cursor.value, key);
-				rows.push(Object.freeze({ key: key as string, binding }));
-				cursor.continue();
-			} catch (error) { reject(error); }
-		};
+	const rows: LinkedOriginalBindingInventoryRow[] = [];
+	await visitBoundedLinkedOriginalBindings(store, maximumRecords, errors, (key, binding) => {
+		onBinding?.(key, binding);
+		rows.push(Object.freeze({ key, binding }));
 	});
+	return Object.freeze(rows);
 }

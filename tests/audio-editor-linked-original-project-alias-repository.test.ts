@@ -10,6 +10,7 @@ import {
 } from '../src/common/editor/storage/linked-original-binding.ts';
 import { LinkedOriginalProjectAliasRepository } from '../src/common/editor/storage/linked-original-project-alias-repository.ts';
 import { LinkedOriginalRepository } from '../src/common/editor/storage/linked-original-repository.ts';
+import { LINKED_ORIGINAL_STORE_NAME } from '../src/common/editor/storage/linked-original-schema.ts';
 import type { LinkedOriginalSource } from '../src/common/editor/storage/linked-original-resolver.ts';
 import { openDatabase } from '../src/common/editor/storage/indexeddb-backend.ts';
 import { getMemoryDatabase, type EditorMemoryDatabase } from '../src/common/editor/storage/memory-backend.ts';
@@ -152,7 +153,39 @@ test('complete mixed inventory validation happens before alias publication', asy
 	assert.equal(await fixture.bindings.get(DESTINATION_PROJECT_ID, audio.id), null);
 });
 
+test('IndexedDB alias publication pairs source roots from the alias binding inventory', async (context) => {
+	const fixture = await createFixture(context, 'indexeddb');
+	const indexedDB = fixture.indexedDB;
+	assert.ok(indexedDB);
+	const source = audioSource('alias-inventory-source');
+	const binding = await seedBinding(fixture, source, 'alias_inventory_locator', 'alias_inventory_revision');
+	indexedDB.stats.getRequests.length = 0;
+
+	const [copy] = await fixture.aliases.copyReachableAliases(SOURCE_PROJECT_ID, DESTINATION_PROJECT_ID, [source]);
+
+	assert.equal(copy?.locatorId, binding.locatorId);
+	assert.notEqual(copy?.bindingToken, binding.bindingToken);
+	assert.equal(indexedDB.stats.getRequests.filter(({ store }) => store === LINKED_ORIGINAL_STORE_NAME).length, 0);
+});
+
+test('IndexedDB rollback settles exact aliases from its existing binding scan', async (context) => {
+	const fixture = await createFixture(context, 'indexeddb');
+	const indexedDB = fixture.indexedDB;
+	assert.ok(indexedDB);
+	const source = audioSource('rollback-inventory-source');
+	await seedBinding(fixture, source, 'rollback_inventory_locator', 'rollback_inventory_revision');
+	const aliases = await fixture.aliases.copyReachableAliases(SOURCE_PROJECT_ID, DESTINATION_PROJECT_ID, [source]);
+	indexedDB.stats.getRequests.length = 0;
+
+	await fixture.aliases.rollbackAliases(aliases);
+
+	assert.equal(indexedDB.stats.getRequests.filter(({ store }) => store === LINKED_ORIGINAL_STORE_NAME).length, 0);
+	assert.equal(await fixture.bindings.get(DESTINATION_PROJECT_ID, source.id), null);
+	assert.ok(await fixture.bindings.get(SOURCE_PROJECT_ID, source.id));
+});
+
 interface Fixture {
+	readonly indexedDB: ReturnType<typeof createInstrumentedIndexedDB> | null;
 	readonly aliases: LinkedOriginalProjectAliasRepository;
 	readonly bindings: LinkedOriginalRepository;
 	readonly memory: EditorMemoryDatabase;
@@ -173,6 +206,7 @@ async function createFixture(
 	let seedToken = 0;
 	let aliasToken = 0;
 	return {
+		indexedDB,
 		aliases: new LinkedOriginalProjectAliasRepository(port, {
 			now: () => new Date(ALIAS_NOW),
 			createBindingToken: () => {

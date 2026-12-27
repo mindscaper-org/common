@@ -30,6 +30,7 @@ import {
 	linkedOriginalProvisionalRootPairPublication,
 	readMemoryLinkedOriginalProvisionalRootInventory,
 	readStoredLinkedOriginalProvisionalRootInventory,
+	type LinkedOriginalProvisionalRootInventory,
 } from './linked-original-provisional-root.ts';
 import {
 	LINKED_ORIGINAL_STORE_NAME,
@@ -232,17 +233,15 @@ export class LinkedOriginalRepository {
 		const expected = requiredBindingToken(expectedBindingToken);
 		const database = await this.#port.database();
 		if (!database) {
-			readMemoryLinkedOriginalProvisionalRootInventory(
+			const rootInventory = readMemoryLinkedOriginalProvisionalRootInventory(
 				this.#records(),
 				this.#roots(),
 				this.#maximumInventoryRecords,
 			);
-			const current = storedLinkedOriginalBinding(
-				this.#records().get(key),
-				key,
-				projectId,
-				sourceId,
-			);
+			const rooted = bindingFromProvisionalInventory(rootInventory, key);
+			const current = rooted === undefined
+				? storedLinkedOriginalBinding(this.#records().get(key), key, projectId, sourceId)
+				: rooted;
 			if (current?.bindingToken !== expected) return false;
 			deleteMemoryLinkedOriginalPairs(this.#records(), this.#roots(), [key]);
 			return true;
@@ -253,17 +252,15 @@ export class LinkedOriginalRepository {
 		], 'readwrite', async (stores) => {
 			const bindings = stores[LINKED_ORIGINAL_STORE_NAME];
 			const roots = stores[LINKED_ORIGINAL_PROVISIONAL_ROOT_STORE_NAME];
-			await readStoredLinkedOriginalProvisionalRootInventory(
+			const rootInventory = await readStoredLinkedOriginalProvisionalRootInventory(
 				bindings,
 				roots,
 				this.#maximumInventoryRecords,
 			);
-			const current = storedLinkedOriginalBinding(
-				await request(bindings.get(key)),
-				key,
-				projectId,
-				sourceId,
-			);
+			const rooted = bindingFromProvisionalInventory(rootInventory, key);
+			const current = rooted === undefined
+				? storedLinkedOriginalBinding(await request(bindings.get(key)), key, projectId, sourceId)
+				: rooted;
 			if (current?.bindingToken !== expected) return false;
 			await Promise.all([request(bindings.delete(key)), request(roots.delete(key))]);
 			return true;
@@ -287,12 +284,10 @@ export class LinkedOriginalRepository {
 				roots,
 				this.#maximumInventoryRecords,
 			);
-			const current = storedLinkedOriginalBinding(
-				records.get(key),
-				key,
-				input.projectId,
-				input.sourceId,
-			);
+			const rooted = bindingFromProvisionalInventory(rootInventory, key);
+			const current = rooted === undefined
+				? storedLinkedOriginalBinding(records.get(key), key, input.projectId, input.sourceId)
+				: rooted;
 			if (!matchesExpectedBinding(current, expected)) return null;
 			const binding = this.#nextBinding(input, current);
 			const aliases = current ? memoryLinkedOriginalBindingsByStorageKey(records, binding.storageKey, this.#maximumInventoryRecords) : [];
@@ -321,12 +316,10 @@ export class LinkedOriginalRepository {
 				roots,
 				this.#maximumInventoryRecords,
 			);
-			const current = storedLinkedOriginalBinding(
-				await request(bindings.get(key)),
-				key,
-				input.projectId,
-				input.sourceId,
-			);
+			const rooted = bindingFromProvisionalInventory(rootInventory, key);
+			const current = rooted === undefined
+				? storedLinkedOriginalBinding(await request(bindings.get(key)), key, input.projectId, input.sourceId)
+				: rooted;
 			if (!matchesExpectedBinding(current, expected)) return null;
 			const binding = this.#nextBinding(input, current);
 			const aliases = current ? await storedLinkedOriginalBindingsByStorageKey(bindings, binding.storageKey, this.#maximumInventoryRecords) : [];
@@ -383,6 +376,15 @@ export class LinkedOriginalRepository {
 	#roots(): Map<string, unknown> {
 		return this.#port.memory.linkedOriginalProvisionalRoots;
 	}
+}
+
+/** Undefined means the root scan did not look up this key. Null is a verified orphan. */
+function bindingFromProvisionalInventory(
+	inventory: LinkedOriginalProvisionalRootInventory,
+	key: string,
+): LinkedOriginalBinding | null | undefined {
+	const paired = inventory.pairs.find(({ root }) => root.key === key);
+	return paired ? paired.binding : inventory.orphanRootKeys.includes(key) ? null : undefined;
 }
 
 function persistedBinding(binding: LinkedOriginalBinding, legacyVideo: boolean) {

@@ -25,6 +25,7 @@ import {
 	LINKED_ORIGINAL_STORE_NAME,
 	linkedOriginalBindingKey,
 } from '../src/common/editor/storage/linked-original-schema.ts';
+import { assertLinkedOriginalProvisionalRootCapacity } from '../src/common/editor/storage/linked-original-pair-writer.ts';
 import { openDatabase } from '../src/common/editor/storage/indexeddb-backend.ts';
 import { request, transact } from '../src/common/media/indexeddb.ts';
 import { getMemoryDatabase, type EditorMemoryDatabase } from '../src/common/editor/storage/memory-backend.ts';
@@ -104,6 +105,59 @@ test('the pure pair publication preserves validated current and raw schema-v1 bi
 	assert.throws(
 		() => linkedOriginalProvisionalRootPairPublication(current, legacy),
 		/does not match/iu,
+	);
+});
+
+test('a provisional root derived from an admitted binding computes its storage key once', (context) => {
+	const binding = audioBinding();
+	const stringify = JSON.stringify;
+	let keyEncodings = 0;
+	context.mock.method(JSON, 'stringify', (...args: Parameters<typeof JSON.stringify>) => {
+		const value: unknown = args[0];
+		if (Array.isArray(value) && value[0] === binding.projectId && value[1] === binding.sourceId) keyEncodings++;
+		return stringify(...args);
+	});
+
+	const root = linkedOriginalProvisionalRoot(binding);
+
+	assert.equal(root.projectId, binding.projectId);
+	assert.equal(root.bindingToken, binding.bindingToken);
+	assert.equal(keyEncodings, 1);
+});
+
+test('default pair publication admits its single current binding once', (context) => {
+	const binding = audioBinding();
+	const freeze = Object.freeze;
+	let normalizedBindings = 0;
+	context.mock.method(Object, 'freeze', (value: unknown) => {
+		if (value && typeof value === 'object' && 'bindingToken' in value
+			&& value.bindingToken === binding.bindingToken && 'storageKey' in value) normalizedBindings++;
+		return freeze(value);
+	});
+
+	const publication = linkedOriginalProvisionalRootPairPublication(binding);
+
+	assert.deepEqual(publication.record.binding, binding);
+	assert.equal(publication.root.key, publication.key);
+	assert.equal(publication.root.bindingToken, publication.record.binding.bindingToken);
+	assert.equal(normalizedBindings, 1);
+});
+
+test('provisional root capacity skips key collection when the upper bound fits', () => {
+	const binding = audioBinding();
+	const root = linkedOriginalProvisionalRoot(binding);
+	let keyReads = 0;
+	const inventory = {
+		pairs: [{ get root() { keyReads++; return root; }, binding }],
+		orphanRootKeys: ['orphan-key'],
+	};
+
+	assert.doesNotThrow(() => assertLinkedOriginalProvisionalRootCapacity(inventory, ['new-key'], 3));
+	assert.equal(keyReads, 0);
+	assert.doesNotThrow(() => assertLinkedOriginalProvisionalRootCapacity(inventory, [root.key, 'orphan-key'], 2));
+	assert.throws(
+		() => assertLinkedOriginalProvisionalRootCapacity(inventory, ['new-key'], 2),
+		/root record limit/u,
 	);
 });
 

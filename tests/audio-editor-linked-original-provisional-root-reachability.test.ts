@@ -19,7 +19,7 @@ import {
 } from '../src/common/editor/storage/linked-original-provisional-root.ts';
 import { LinkedOriginalProjectReachabilityRepository } from '../src/common/editor/storage/linked-original-project-reachability-repository.ts';
 import { LinkedOriginalRepository } from '../src/common/editor/storage/linked-original-repository.ts';
-import { linkedOriginalBindingKey } from '../src/common/editor/storage/linked-original-schema.ts';
+import { LINKED_ORIGINAL_STORE_NAME, linkedOriginalBindingKey } from '../src/common/editor/storage/linked-original-schema.ts';
 import { openDatabase } from '../src/common/editor/storage/indexeddb-backend.ts';
 import { request, transact } from '../src/common/media/indexeddb.ts';
 import { getMemoryDatabase, type EditorMemoryDatabase } from '../src/common/editor/storage/memory-backend.ts';
@@ -135,7 +135,52 @@ test('valid orphan roots clean only after the complete binding inventory validat
 	assert.equal(await readRoot(fixture), undefined);
 });
 
+test('IndexedDB pruning pairs provisional roots from its complete binding inventory', async (context) => {
+	const fixture = await createFixture(context, 'indexeddb');
+	const indexedDB = fixture.indexedDB;
+	assert.ok(indexedDB);
+	await fixture.projects.save(project());
+	for (let index = 0; index < 32; index++) {
+		const sourceId = `provisional-inventory-${String(index)}`;
+		assert.ok(await fixture.bindings.putIfCurrent({
+			...bindingInput(`locator_inventory_${String(index).padStart(16, '0')}`),
+			sourceId,
+			storageKey: `storage-${sourceId}`,
+		}, null));
+	}
+	indexedDB.stats.getRequests.length = 0;
+	indexedDB.stats.cursorRequests.length = 0;
+
+	const result = await fixture.ownerReachability.pruneProjectBindings(PROJECT_ID, []);
+
+	assert.deepEqual(result?.removedLocatorReferences, []);
+	assert.equal(indexedDB.stats.getRequests.filter(({ store }) => store === LINKED_ORIGINAL_STORE_NAME).length, 0);
+	assert.equal(indexedDB.stats.cursorRequests.filter(({ store }) => store === LINKED_ORIGINAL_STORE_NAME).length, 1);
+});
+
+test('memory pruning consumes the single validated binding inventory for durable settlement', async (context) => {
+	const fixture = await createFixture(context, 'memory');
+	await fixture.projects.save(project(true));
+	const binding = await fixture.bindings.putIfCurrent(bindingInput('locator_inventory_memory'), null);
+	assert.ok(binding);
+	const inventory = fixture.memory.linkedVideoOriginalBindings;
+	const get = Map.prototype.get;
+	let bindingPointReads = 0;
+	context.mock.method(Map.prototype, 'get', function (this: ReadonlyMap<unknown, unknown>, key: unknown): unknown {
+		if (this === inventory) bindingPointReads++;
+		return get.call(this, key);
+	});
+
+	const result = await fixture.foreignReachability.pruneProjectBindings(PROJECT_ID, []);
+
+	assert.deepEqual(result?.durableSourceReferences, [{ kind: 'audio', sourceId: SOURCE_ID }]);
+	assert.equal(bindingPointReads, 0);
+	assert.equal(await readRoot(fixture), undefined);
+	assert.ok(await fixture.bindings.get(PROJECT_ID, SOURCE_ID));
+});
+
 interface Fixture {
+	readonly indexedDB: ReturnType<typeof createInstrumentedIndexedDB> | null;
 	readonly database: IDBDatabase | null;
 	readonly memory: EditorMemoryDatabase;
 	readonly projects: ProjectRepository;
@@ -170,6 +215,7 @@ async function createFixture(
 		},
 	};
 	return {
+		indexedDB,
 		database,
 		memory,
 		projects: new ProjectRepository(port, 20),

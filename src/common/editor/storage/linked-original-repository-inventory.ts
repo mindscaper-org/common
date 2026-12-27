@@ -6,7 +6,7 @@ import {
 	type LegacyLinkedVideoOriginalBinding,
 	type LinkedOriginalBinding,
 } from './linked-original-binding.ts';
-import { readStoredLinkedOriginalProvisionalRootInventory } from './linked-original-provisional-root.ts';
+import { readStoredLinkedOriginalProvisionalRootMatcher } from './linked-original-provisional-root.ts';
 import { linkedOriginalBindingKey } from './linked-original-schema.ts';
 import { request } from '../../media/indexeddb.ts';
 
@@ -39,6 +39,38 @@ export function validateLinkedOriginalInventoryBinding(
 		throw new Error('Stored linked original binding record does not have a string primary key.');
 	}
 	return validateStoredBindingRecord(value, primaryKey);
+}
+
+export interface LinkedOriginalBindingEnumerationErrors {
+	readonly enumerationError: string;
+	readonly limitError: string;
+}
+
+/** Stream one bounded, validated binding inventory under the caller's transaction. */
+export function visitBoundedLinkedOriginalBindings(
+	store: IDBObjectStore,
+	maximumRecords: number,
+	errors: LinkedOriginalBindingEnumerationErrors,
+	visit: (key: string, binding: LinkedOriginalBinding) => void,
+): Promise<void> {
+	return new Promise((resolve, reject) => {
+		let count = 0;
+		let cursorRequest: IDBRequest<IDBCursorWithValue | null>;
+		try { cursorRequest = store.openCursor(); } catch (error) { reject(error); return; }
+		cursorRequest.onerror = () => reject(cursorRequest.error || new Error(errors.enumerationError));
+		cursorRequest.onsuccess = () => {
+			const cursor = cursorRequest.result;
+			if (!cursor) { resolve(); return; }
+			try {
+				if (count >= maximumRecords) throw new RangeError(errors.limitError);
+				count++;
+				const key = cursor.primaryKey;
+				const binding = validateLinkedOriginalInventoryBinding(cursor.value, key);
+				visit(key as string, binding);
+				cursor.continue();
+			} catch (error) { reject(error); }
+		};
+	});
 }
 
 export function storedLinkedOriginalRecord(
@@ -112,58 +144,23 @@ export async function reconcileStoredLinkedOriginalLocatorReferences(
 	maximumRecords: number,
 	maximumReferences: number,
 ): Promise<readonly LinkedOriginalLocatorReference[]> {
-	const rootInventory = await readStoredLinkedOriginalProvisionalRootInventory(
-		store,
-		rootStore,
-		maximumRecords,
-	);
-	return new Promise((resolve, reject) => {
-		const references = new Map<string, LinkedOriginalLocatorReference>();
-		const reachableReferences = new Set<string>();
-		const storageAliases = new Map<string, string>();
-		const unreachableKeys: string[] = [];
-		let recordCount = 0;
-		let cursorRequest: IDBRequest<IDBCursorWithValue | null>;
-		try { cursorRequest = store.openCursor(); } catch (error) { reject(error); return; }
-		cursorRequest.onerror = () => reject(
-			cursorRequest.error || new Error('Could not enumerate linked original bindings.'),
-		);
-		cursorRequest.onsuccess = () => {
-			const cursor = cursorRequest.result;
-			if (!cursor) {
-				const liveReferences = new Map([...references]
-					.filter(([key]) => reachableReferences.has(key)));
-				let deletions: Promise<unknown>[];
-				try {
-					deletions = pairAndOrphanDeletions(
-						store,
-						rootStore,
-						unreachableKeys,
-						rootInventory.orphanRootKeys,
-					);
-				}
-				catch (error) { reject(error); return; }
-				void Promise.all(deletions).then(
-					() => resolve(frozenLocatorReferences(liveReferences)),
-					reject,
-				);
-				return;
-			}
-			try {
-				recordCount = nextInventoryRecordCount(recordCount, maximumRecords);
-				const binding = validateLinkedOriginalInventoryBinding(cursor.value, cursor.primaryKey);
-				assertConsistentStorageAlias(storageAliases, binding);
-				addLocatorReference(references, binding, maximumReferences);
-				const referenceKey = locatorReferenceKey(binding.kind, binding.locatorId);
-				if (canonicalProjectIds.has(binding.projectId)) {
-					reachableReferences.add(referenceKey);
-				} else {
-					unreachableKeys.push(linkedOriginalBindingKey(binding.projectId, binding.sourceId));
-				}
-				cursor.continue();
-			} catch (error) { reject(error); }
-		};
+	const matcher = await readStoredLinkedOriginalProvisionalRootMatcher(rootStore, maximumRecords);
+	const references = new Map<string, LinkedOriginalLocatorReference>();
+	const reachableReferences = new Set<string>();
+	const storageAliases = new Map<string, string>();
+	const unreachableKeys: string[] = [];
+	await visitBoundedLinkedOriginalBindings(store, maximumRecords, bindingInventoryErrors, (key, binding) => {
+		matcher.matchBinding(key, binding);
+		assertConsistentStorageAlias(storageAliases, binding);
+		addLocatorReference(references, binding, maximumReferences);
+		if (canonicalProjectIds.has(binding.projectId)) {
+			reachableReferences.add(locatorReferenceKey(binding.kind, binding.locatorId));
+		} else unreachableKeys.push(key);
 	});
+	const { orphanRootKeys } = matcher.inventory();
+	await Promise.all(pairAndOrphanDeletions(store, rootStore, unreachableKeys, orphanRootKeys));
+	for (const key of references.keys()) if (!reachableReferences.has(key)) references.delete(key);
+	return frozenLocatorReferences(references);
 }
 
 export async function reconcileStoredLinkedVideoLocatorReferences(
@@ -173,69 +170,42 @@ export async function reconcileStoredLinkedVideoLocatorReferences(
 	maximumRecords: number,
 	maximumReferences: number,
 ): Promise<readonly LinkedOriginalLocatorReference[]> {
-	const rootInventory = await readStoredLinkedOriginalProvisionalRootInventory(
-		store,
-		rootStore,
-		maximumRecords,
-	);
-	return new Promise((resolve, reject) => {
-		let cursorRequest: IDBRequest<IDBCursorWithValue | null>;
-		try { cursorRequest = store.openCursor(); } catch (error) { reject(error); return; }
-		const references = new Map<string, { locatorRevision: string; reachable: boolean }>();
-		const unreachableKeys: string[] = [];
-		let recordCount = 0;
-		cursorRequest.onerror = () => reject(
-			cursorRequest.error || new Error('Could not enumerate linked original bindings.'),
-		);
-		cursorRequest.onsuccess = () => {
-			const cursor = cursorRequest.result;
-			if (!cursor) {
-				const liveReferences = Object.freeze([...references]
-					.filter(([, reference]) => reference.reachable)
-					.sort(([left], [right]) => compareCodeUnits(left, right))
-					.map(([locatorId, reference]) => Object.freeze({
-						kind: 'video' as const,
-						locatorId,
-						locatorRevision: reference.locatorRevision,
-					})));
-				let deletions: Promise<unknown>[];
-				try {
-					deletions = pairAndOrphanDeletions(
-						store,
-						rootStore,
-						unreachableKeys,
-						rootInventory.orphanRootKeys,
-					);
-				}
-				catch (error) { reject(error); return; }
-				void Promise.all(deletions).then(() => resolve(liveReferences), reject);
-				return;
-			}
-			try {
-				recordCount = nextInventoryRecordCount(recordCount, maximumRecords);
-				const binding = validateLinkedOriginalInventoryBinding(cursor.value, cursor.primaryKey);
-				if (binding.kind !== 'video') { cursor.continue(); return; }
-				const current = references.get(binding.locatorId);
-				if (current && current.locatorRevision !== binding.locatorRevision) {
-					throw new Error('Linked original binding inventory contains conflicting locator revisions.');
-				}
-				const reachable = canonicalProjectIds.has(binding.projectId);
-				references.set(binding.locatorId, {
-					locatorRevision: binding.locatorRevision,
-					reachable: reachable || current?.reachable === true,
-				});
-				if (!reachable) unreachableKeys.push(linkedOriginalBindingKey(
-					binding.projectId,
-					binding.sourceId,
-				));
-				if (references.size > maximumReferences) {
-					throw new RangeError('Linked original binding inventory exceeds its reference limit.');
-				}
-				cursor.continue();
-			} catch (error) { reject(error); }
-		};
+	const matcher = await readStoredLinkedOriginalProvisionalRootMatcher(rootStore, maximumRecords);
+	const references = new Map<string, { locatorRevision: string; reachable: boolean }>();
+	const unreachableKeys: string[] = [];
+	await visitBoundedLinkedOriginalBindings(store, maximumRecords, bindingInventoryErrors, (key, binding) => {
+		matcher.matchBinding(key, binding);
+		if (binding.kind !== 'video') return;
+		const current = references.get(binding.locatorId);
+		if (current && current.locatorRevision !== binding.locatorRevision) {
+			throw new Error('Linked original binding inventory contains conflicting locator revisions.');
+		}
+		const reachable = canonicalProjectIds.has(binding.projectId);
+		references.set(binding.locatorId, {
+			locatorRevision: binding.locatorRevision,
+			reachable: reachable || current?.reachable === true,
+		});
+		if (!reachable) unreachableKeys.push(key);
+		if (references.size > maximumReferences) {
+			throw new RangeError('Linked original binding inventory exceeds its reference limit.');
+		}
 	});
+	const { orphanRootKeys } = matcher.inventory();
+	await Promise.all(pairAndOrphanDeletions(store, rootStore, unreachableKeys, orphanRootKeys));
+	return Object.freeze([...references]
+		.filter(([, reference]) => reference.reachable)
+		.sort(([left], [right]) => compareCodeUnits(left, right))
+		.map(([locatorId, reference]) => Object.freeze({
+			kind: 'video' as const,
+			locatorId,
+			locatorRevision: reference.locatorRevision,
+		})));
 }
+
+const bindingInventoryErrors: LinkedOriginalBindingEnumerationErrors = {
+	enumerationError: 'Could not enumerate linked original bindings.',
+	limitError: 'Linked original binding inventory exceeds its record limit.',
+};
 
 function pairAndOrphanDeletions(
 	bindings: IDBObjectStore,

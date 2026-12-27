@@ -18,10 +18,6 @@ import {
 	type LinkedOriginalProjectBindingPrunePlan,
 } from './linked-original-project-binding-prune.ts';
 import {
-	readMemoryLinkedOriginalProvisionalRootInventory,
-	readStoredLinkedOriginalProvisionalRootInventory,
-} from './linked-original-provisional-root.ts';
-import {
 	LINKED_ORIGINAL_PROVISIONAL_ROOT_STORE_NAME,
 } from './linked-original-provisional-root-schema.ts';
 import {
@@ -166,14 +162,9 @@ export class LinkedOriginalProjectReachabilityRepository {
 			if (!state) return null;
 			const bindings = this.#port.memory.linkedVideoOriginalBindings;
 			const roots = this.#port.memory.linkedOriginalProvisionalRoots;
-			const rootInventory = readMemoryLinkedOriginalProvisionalRootInventory(
-				bindings,
-				roots,
-				this.#maximumInventoryRecords,
-			);
 			const plan = planMemoryLinkedOriginalProjectBindingPrune(
 				bindings,
-				rootInventory,
+				roots,
 				projectId,
 				state.accumulator.durable,
 				state.accumulator.retained,
@@ -220,14 +211,9 @@ export class LinkedOriginalProjectReachabilityRepository {
 			if (!revisionsValid) return null;
 			const bindings = stores[LINKED_ORIGINAL_STORE_NAME];
 			const roots = stores[LINKED_ORIGINAL_PROVISIONAL_ROOT_STORE_NAME];
-			const rootInventory = await readStoredLinkedOriginalProvisionalRootInventory(
-				bindings,
-				roots,
-				this.#maximumInventoryRecords,
-			);
 			const plan = await planStoredLinkedOriginalProjectBindingPrune(
 				bindings,
-				rootInventory,
+				roots,
 				projectId,
 				state.accumulator.durable,
 				state.accumulator.retained,

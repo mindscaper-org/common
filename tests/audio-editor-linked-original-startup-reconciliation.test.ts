@@ -275,6 +275,28 @@ test('binding deletion failure aborts the complete startup transaction and a ret
 	assert.equal(await fixture.bindings.get('startup-delete-rollback-absent', absent.id), null);
 });
 
+test('startup pairs provisional roots from the binding rows it already scanned', async (context) => {
+	const fixture = await createFixture(context);
+	const projectId = 'startup-provisional-inventory';
+	const current = audioSource('startup-inventory-current');
+	await fixture.projects.save(project(projectId, 1, current));
+	const binding = await fixture.bindings.putIfCurrent(
+		bindingInput(projectId, current, 'locator_startup_inventory'),
+		null,
+	);
+	assert.ok(binding);
+	fixture.indexedDB.stats.getRequests.length = 0;
+	fixture.indexedDB.stats.cursorRequests.length = 0;
+
+	const references = await fixture.startup.reconcileDurableLocatorReferences([{ id: projectId, revision: 1 }]);
+
+	assert.deepEqual(references, [{
+		kind: 'audio', locatorId: binding.locatorId, locatorRevision: binding.locatorRevision,
+	}]);
+	assert.equal(fixture.indexedDB.stats.getRequests.filter(({ store }) => store === LINKED_ORIGINAL_STORE_NAME).length, 0);
+	assert.equal(fixture.indexedDB.stats.cursorRequests.filter(({ store }) => store === LINKED_ORIGINAL_STORE_NAME).length, 1);
+});
+
 interface TestSource extends Readonly<Record<string, unknown>> {
 	readonly kind: 'audio' | 'video';
 	readonly id: string;

@@ -39,10 +39,9 @@ export function assertLinkedOriginalProvisionalRootCapacity(
 	prospectiveKeys: readonly string[],
 	maximumRecords: number,
 ): void {
-	const keys = new Set([
-		...inventory.pairs.map(({ root }) => root.key),
-		...inventory.orphanRootKeys,
-	]);
+	if (inventory.pairs.length + inventory.orphanRootKeys.length + prospectiveKeys.length <= maximumRecords) return;
+	const keys = new Set(inventory.orphanRootKeys);
+	for (const { root } of inventory.pairs) keys.add(root.key);
 	for (const key of prospectiveKeys) keys.add(key);
 	if (keys.size > maximumRecords) {
 		throw new RangeError('Linked original prospective provisional roots exceed the root record limit.');

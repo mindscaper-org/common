@@ -21,10 +21,10 @@ import {
 import {
 	LINKED_ORIGINAL_PROVISIONAL_ROOT_STORE_NAME,
 	linkedOriginalProvisionalRootPairPublication,
-	readMemoryLinkedOriginalProvisionalRootInventory,
-	readStoredLinkedOriginalProvisionalRootInventory,
+	readMemoryLinkedOriginalProvisionalRootMatcher,
+	readStoredLinkedOriginalProvisionalRootMatcher,
 } from './linked-original-provisional-root.ts';
-import { validateLinkedOriginalInventoryBinding } from './linked-original-repository-inventory.ts';
+import { validateLinkedOriginalInventoryBinding, visitBoundedLinkedOriginalBindings } from './linked-original-repository-inventory.ts';
 import {
 	MAX_LINKED_ORIGINAL_INVENTORY_RECORDS,
 	MAX_LINKED_ORIGINAL_INVENTORY_REFERENCES,
@@ -113,21 +113,18 @@ export class LinkedOriginalProjectAliasRepository {
 		const database = await this.#port.database();
 		if (!database) {
 			const roots = this.#port.memory.linkedOriginalProvisionalRoots;
-			const rootInventory = readMemoryLinkedOriginalProvisionalRootInventory(
-				this.#port.memory.linkedVideoOriginalBindings,
-				roots,
-				this.#maximumInventoryRecords,
-			);
+			const matcher = readMemoryLinkedOriginalProvisionalRootMatcher(roots, this.#maximumInventoryRecords);
 			const inventory = memoryInventory(
 				this.#port.memory.linkedVideoOriginalBindings,
-					this.#maximumInventoryRecords,
-					this.#maximumInventoryReferences,
-					this.#managedKinds,
+				this.#maximumInventoryRecords,
+				this.#maximumInventoryReferences,
+				this.#managedKinds,
+				matcher.matchBinding,
 			);
 			const aliases = this.#planAliases(inventory, sourceProjectId, destinationProjectId, sources, options);
 			const publications = this.#publications(aliases);
 			assertLinkedOriginalProvisionalRootCapacity(
-				rootInventory,
+				matcher.inventory(),
 				publications.map(({ key }) => key),
 				this.#maximumInventoryRecords,
 			);
@@ -144,21 +141,18 @@ export class LinkedOriginalProjectAliasRepository {
 		], 'readwrite', async (stores) => {
 			const bindings = stores[LINKED_ORIGINAL_STORE_NAME];
 			const roots = stores[LINKED_ORIGINAL_PROVISIONAL_ROOT_STORE_NAME];
-			const rootInventory = await readStoredLinkedOriginalProvisionalRootInventory(
-				bindings,
-				roots,
-				this.#maximumInventoryRecords,
-			);
+			const matcher = await readStoredLinkedOriginalProvisionalRootMatcher(roots, this.#maximumInventoryRecords);
 			const inventory = await indexedDbInventory(
 				bindings,
 				this.#maximumInventoryRecords,
 				this.#maximumInventoryReferences,
 				this.#managedKinds,
+				matcher.matchBinding,
 			);
 			const aliases = this.#planAliases(inventory, sourceProjectId, destinationProjectId, sources, options);
 			const publications = this.#publications(aliases);
 			assertLinkedOriginalProvisionalRootCapacity(
-				rootInventory,
+				matcher.inventory(),
 				publications.map(({ key }) => key),
 				this.#maximumInventoryRecords,
 			);
@@ -177,16 +171,13 @@ export class LinkedOriginalProjectAliasRepository {
 		if (!database) {
 			const records = this.#port.memory.linkedVideoOriginalBindings;
 			const roots = this.#port.memory.linkedOriginalProvisionalRoots;
-			readMemoryLinkedOriginalProvisionalRootInventory(
-				records,
-				roots,
-				this.#maximumInventoryRecords,
-			);
+			const matcher = readMemoryLinkedOriginalProvisionalRootMatcher(roots, this.#maximumInventoryRecords);
 			const inventory = memoryInventory(
 				records,
-					this.#maximumInventoryRecords,
-					this.#maximumInventoryReferences,
-					this.#managedKinds,
+				this.#maximumInventoryRecords,
+				this.#maximumInventoryReferences,
+				this.#managedKinds,
+				matcher.matchBinding,
 			);
 			const keys = rollbackKeys(inventory, aliases);
 			deleteMemoryLinkedOriginalPairs(records, roots, keys);
@@ -198,16 +189,13 @@ export class LinkedOriginalProjectAliasRepository {
 		], 'readwrite', async (stores) => {
 			const bindings = stores[LINKED_ORIGINAL_STORE_NAME];
 			const roots = stores[LINKED_ORIGINAL_PROVISIONAL_ROOT_STORE_NAME];
-			await readStoredLinkedOriginalProvisionalRootInventory(
-				bindings,
-				roots,
-				this.#maximumInventoryRecords,
-			);
+			const matcher = await readStoredLinkedOriginalProvisionalRootMatcher(roots, this.#maximumInventoryRecords);
 			const inventory = await indexedDbInventory(
 				bindings,
 				this.#maximumInventoryRecords,
 				this.#maximumInventoryReferences,
 				this.#managedKinds,
+				matcher.matchBinding,
 			);
 			const keys = rollbackKeys(inventory, aliases);
 			await Promise.all(keys.flatMap((key) => [
@@ -294,51 +282,36 @@ function memoryInventory(
 	maximumRecords: number,
 	maximumReferences: number,
 	managedKindsValue: ReadonlySet<LinkedOriginalKind>,
+	onBinding: (key: string, binding: LinkedOriginalBinding) => void,
 ): BindingInventory {
 	const accumulator = inventoryAccumulator();
 	for (const [key, value] of records) {
-		addInventoryBinding(
-			accumulator,
-			value,
-			key,
-			maximumRecords,
-			maximumReferences,
-			managedKindsValue,
-		);
+		if (accumulator.recordCount >= maximumRecords) {
+			throw new RangeError('Linked original project-alias inventory exceeds its record limit.');
+		}
+		const binding = validateLinkedOriginalInventoryBinding(value, key);
+		onBinding(key, binding);
+		addInventoryBinding(accumulator, key, binding, maximumReferences, managedKindsValue);
 	}
 	return finishInventory(accumulator);
 }
 
-function indexedDbInventory(
+async function indexedDbInventory(
 	store: IDBObjectStore,
 	maximumRecords: number,
 	maximumReferences: number,
 	managedKindsValue: ReadonlySet<LinkedOriginalKind>,
+	onBinding: (key: string, binding: LinkedOriginalBinding) => void,
 ): Promise<BindingInventory> {
-	return new Promise((resolve, reject) => {
-		const accumulator = inventoryAccumulator();
-		let cursorRequest: IDBRequest<IDBCursorWithValue | null>;
-		try { cursorRequest = store.openCursor(); }
-		catch (error) { reject(error); return; }
-		cursorRequest.onerror = () => reject(
-			cursorRequest.error || new Error('Could not enumerate linked original project aliases.'),
-		);
-		cursorRequest.onsuccess = () => {
-			const cursor = cursorRequest.result;
-			if (!cursor) { resolve(finishInventory(accumulator)); return; }
-			try {
-				addInventoryBinding(
-					accumulator,
-					cursor.value,
-					cursor.primaryKey,
-					maximumRecords,
-					maximumReferences,
-					managedKindsValue,
-				);
-				cursor.continue();
-			} catch (error) { reject(error); }
-		};
+	const accumulator = inventoryAccumulator();
+	await visitBoundedLinkedOriginalBindings(store, maximumRecords, {
+		enumerationError: 'Could not enumerate linked original project aliases.',
+		limitError: 'Linked original project-alias inventory exceeds its record limit.',
+	}, (key, binding) => {
+		onBinding(key, binding);
+		addInventoryBinding(accumulator, key, binding, maximumReferences, managedKindsValue);
 	});
+	return finishInventory(accumulator);
 }
 
 function inventoryAccumulator(): {
@@ -359,18 +332,13 @@ function inventoryAccumulator(): {
 
 function addInventoryBinding(
 	accumulator: ReturnType<typeof inventoryAccumulator>,
-	value: unknown,
-	primaryKey: IDBValidKey,
-	maximumRecords: number,
+	key: string,
+	binding: LinkedOriginalBinding,
 	maximumReferences: number,
 	managedKindsValue: ReadonlySet<LinkedOriginalKind>,
 ): void {
 	accumulator.recordCount += 1;
-	if (accumulator.recordCount > maximumRecords) {
-		throw new RangeError('Linked original project-alias inventory exceeds its record limit.');
-	}
-	const binding = validateLinkedOriginalInventoryBinding(value, primaryKey);
-	accumulator.bindingKeys.add(linkedOriginalBindingKey(binding.projectId, binding.sourceId));
+	accumulator.bindingKeys.add(key);
 	accumulator.bindingTokens.add(binding.bindingToken);
 	if (!managedKindsValue.has(binding.kind)) return;
 	const referenceKey = JSON.stringify([binding.kind, binding.locatorId]);
