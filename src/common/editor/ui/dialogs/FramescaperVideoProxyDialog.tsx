@@ -92,8 +92,9 @@ function ProjectVideoProxyDialog({
 	const modeMutationRef = useRef<Promise<void>>(Promise.resolve());
 	const selected = model.sources.find(({ id }) => id === selectedSourceId) ?? null;
 	const previewTrust = selected && runtime ? runtime.previewTrust(selected.id) : 'unverified';
+	const isCurrentProjectSession = () => live.current && editorProjectEditSessionKey(controller, projectId) === projectSession;
 	const assertProjectSession = () => {
-		if (editorProjectEditSessionKey(controller, projectId) !== projectSession) {
+		if (!isCurrentProjectSession()) {
 			throw new DOMException('The active video proxy project changed.', 'AbortError');
 		}
 	};
@@ -141,15 +142,16 @@ function ProjectVideoProxyDialog({
 		const sourceId = selectedSourceId;
 		setStatus('');
 		setError('');
+		const isCurrentPreview = () => isCurrentProjectSession() && framescaperVideoProxyActionRuntimeFor(controller) === runtime;
 		const mutation = modeMutationRef.current.then(() => (
-			runAwaitedAudioEditorOperation(run, () => live.current ? runtime.setMode(sourceId, next) : undefined)
+			runAwaitedAudioEditorOperation(run, () => isCurrentPreview() ? runtime.setMode(sourceId, next) : undefined)
 		));
 		modeMutationRef.current = mutation.catch(() => undefined);
 		void mutation.then(() => {
-			if (modeGenerationRef.current !== generation) return;
+			if (modeGenerationRef.current !== generation || !isCurrentPreview()) return;
 			setStatus({ key: 'videoProxyModeUpdated' });
 		}, (operationError: unknown) => {
-			if (modeGenerationRef.current !== generation) return;
+			if (modeGenerationRef.current !== generation || !isCurrentPreview()) return;
 			setMode(runtime.mode(sourceId));
 			setError(feedbackFailure(operationError));
 		});
