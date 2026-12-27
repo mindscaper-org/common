@@ -3,6 +3,7 @@
 import { compareCodeUnits } from '../code-unit-order.ts';
 import {
 	normalizeLinkedOriginalBinding,
+	sameLinkedOriginalStorageAlias,
 	type LegacyLinkedVideoOriginalBinding,
 	type LinkedOriginalBinding,
 } from './linked-original-binding.ts';
@@ -337,11 +338,8 @@ function exactStorageAliases(bindings: LinkedOriginalBinding[]): readonly Linked
 		compareCodeUnits(left.projectId, right.projectId) || compareCodeUnits(left.sourceId, right.sourceId)
 	));
 	const expected = bindings[0];
-	if (expected) {
-		const exactIdentity = storageAliasIdentity(expected);
-		if (bindings.some((binding) => storageAliasIdentity(binding) !== exactIdentity)) {
-			throw new Error('Linked original storage aliases conflict in kind, geometry, or content identity.');
-		}
+	if (expected && bindings.some((binding) => !sameLinkedOriginalStorageAlias(binding, expected))) {
+		throw new Error('Linked original storage aliases conflict in kind, geometry, or content identity.');
 	}
 	return Object.freeze(bindings);
 }

@@ -10,14 +10,17 @@ import {
 	type AiffPcmDescriptor,
 } from '../aiff-pcm-chunk-reader.ts';
 import { inspectWavBlobPcm } from '../wav-import.js';
-import { ascii } from '../wav-import-io.ts';
 import {
 	createWavBlobPcmChunkReader,
 	type WavBlobPcmChunkReader,
 	type WavBlobPcmSource,
 	type WavPcmDescriptor,
 } from '../wav-pcm-chunk-reader.ts';
-import type { LinkedAudioOriginalBinding } from './linked-original-binding.ts';
+import {
+	sameCanonicalLinkedOriginalBinding,
+	type LinkedAudioOriginalBinding,
+	type LinkedOriginalBinding,
+} from './linked-original-binding.ts';
 import {
 	type LinkedAudioOriginalSource,
 	type LinkedOriginalResolver,
@@ -43,9 +46,10 @@ export interface LinkedAudioOriginalSourceReaderOptions {
 	readonly resolver: LinkedOriginalResolver;
 }
 
+type LinkedAudioAliasGroup = readonly [LinkedAudioOriginalBinding, ...LinkedAudioOriginalBinding[]];
+
 interface LinkedAudioReadSession {
-	readonly aliases: readonly LinkedAudioOriginalBinding[];
-	readonly binding: LinkedAudioOriginalBinding;
+	readonly aliases: LinkedAudioAliasGroup;
 	readonly rangeSignals: LinkedAudioRangeSignalScope | null;
 	readonly reader: LinkedAudioPcmChunkReader;
 	release(): Promise<void>;
@@ -81,8 +85,7 @@ export class LinkedAudioOriginalSourceReader implements SourceReadFallback {
 			throw new TypeError('A linked original binding repository is required.');
 		}
 		if (!options.resolver || typeof options.resolver.resolve !== 'function'
-			|| typeof options.resolver.resolveRange !== 'function'
-			|| typeof options.resolver.assertBindingCurrent !== 'function') {
+			|| typeof options.resolver.resolveRange !== 'function') {
 			throw new TypeError('A linked original resolver is required.');
 		}
 		this.#options = options;
@@ -90,7 +93,7 @@ export class LinkedAudioOriginalSourceReader implements SourceReadFallback {
 
 	async getMetadata(storageKey: string): Promise<StorageRecord | null> {
 		const aliases = await this.#audioAliases(storageKey);
-		return aliases ? sourceMetadata(aliases[0] as LinkedAudioOriginalBinding) : null;
+		return aliases ? sourceMetadata(aliases[0]) : null;
 	}
 
 	openSession(
@@ -186,7 +189,7 @@ export class LinkedAudioOriginalSourceReader implements SourceReadFallback {
 		throwIfAborted(signal);
 		const aliases = await this.#audioAliases(storageKey);
 		if (!aliases) throw new Error('The requested audio source could not be found.');
-		const binding = aliases[0] as LinkedAudioOriginalBinding;
+		const binding = aliases[0];
 		const source = sourceFromBinding(binding);
 		const ranged = await this.#options.resolver.resolveRange(
 			binding.projectId,
@@ -195,10 +198,9 @@ export class LinkedAudioOriginalSourceReader implements SourceReadFallback {
 		);
 		if (ranged) {
 			try {
-				if (ranged.binding.kind !== 'audio' || !sameBinding(ranged.binding, binding)) {
+				if (!sameCanonicalLinkedOriginalBinding(ranged.binding, binding)) {
 					throw new Error('The linked audio original binding changed during range resolution.');
 				}
-				assertMaterializedBinding(binding);
 				if (ranged.source.type !== binding.mimeType) {
 					throw new Error('The linked audio original MIME type changed during range resolution.');
 				}
@@ -214,8 +216,8 @@ export class LinkedAudioOriginalSourceReader implements SourceReadFallback {
 					descriptor,
 					binding.sourceShape.chunkFrames,
 				);
-				await this.#assertAliasesCurrent(aliases, binding, signal);
-				return Object.freeze({ aliases, binding, rangeSignals, reader, release: ranged.release });
+				await this.#assertAliasesCurrent(aliases, signal);
+				return Object.freeze({ aliases, rangeSignals, reader, release: ranged.release });
 			} catch (error) {
 				return failReadSessionStart(error, ranged.release);
 			}
@@ -225,11 +227,9 @@ export class LinkedAudioOriginalSourceReader implements SourceReadFallback {
 			source,
 			signal ? { signal } : {},
 		);
-		if (!resolved || resolved.binding.kind !== 'audio'
-			|| !sameBinding(resolved.binding, binding)) {
+		if (!resolved || !sameCanonicalLinkedOriginalBinding(resolved.binding, binding)) {
 			throw new Error('The linked audio original binding changed during resolution.');
 		}
-		assertMaterializedBinding(binding);
 		if (resolved.blob.type !== binding.mimeType) {
 			throw new Error('The linked audio original MIME type changed during resolution.');
 		}
@@ -240,8 +240,8 @@ export class LinkedAudioOriginalSourceReader implements SourceReadFallback {
 			descriptor,
 			binding.sourceShape.chunkFrames,
 		);
-		await this.#assertAliasesCurrent(aliases, binding, signal);
-		return Object.freeze({ aliases, binding, rangeSignals: null, reader, release: noOpRelease });
+		await this.#assertAliasesCurrent(aliases, signal);
+		return Object.freeze({ aliases, rangeSignals: null, reader, release: noOpRelease });
 	}
 
 	async #readChunk(
@@ -249,13 +249,15 @@ export class LinkedAudioOriginalSourceReader implements SourceReadFallback {
 		chunkIndex: number,
 		signal?: AbortSignal,
 	): Promise<SourcePcmChunk> {
-		await this.#assertAliasesCurrent(session.aliases, session.binding, signal);
-		const read = async (): Promise<SourcePcmChunk> =>
-			await session.reader.readChunk(chunkIndex, signal ? { signal } : {});
+		await this.#assertAliasesCurrent(session.aliases, signal);
+		const read = () => preserveCancellation<SourcePcmChunk>(
+			() => session.reader.readChunk(chunkIndex, signal ? { signal } : {}),
+			signal,
+		);
 		const chunk = session.rangeSignals
 			? await session.rangeSignals.run(signal, read)
 			: await read();
-		await this.#assertAliasesCurrent(session.aliases, session.binding, signal);
+		await this.#assertAliasesCurrent(session.aliases, signal);
 		return Object.freeze({
 			index: chunk.index,
 			frames: chunk.frames,
@@ -263,54 +265,42 @@ export class LinkedAudioOriginalSourceReader implements SourceReadFallback {
 		});
 	}
 
-	async #audioAliases(storageKey: string): Promise<readonly LinkedAudioOriginalBinding[] | null> {
+	async #audioAliases(storageKey: string): Promise<LinkedAudioAliasGroup | null> {
 		const aliases = await this.#options.bindings.listByStorageKey(storageKey);
 		if (!aliases.length || aliases[0]?.kind === 'video') return null;
 		if (aliases.some((binding) => binding.kind !== 'audio')) {
 			throw new Error('Linked original storage aliases contain mixed media kinds.');
 		}
-		const audioAliases = aliases as readonly LinkedAudioOriginalBinding[];
-		assertMaterializedBinding(audioAliases[0] as LinkedAudioOriginalBinding);
+		const audioAliases = aliases as LinkedAudioAliasGroup;
+		assertMaterializedBinding(audioAliases[0]);
 		return audioAliases;
 	}
 
 	async #assertAliasesCurrent(
-		expected: readonly LinkedAudioOriginalBinding[],
-		binding: LinkedAudioOriginalBinding,
+		expected: LinkedAudioAliasGroup,
 		signal?: AbortSignal,
 	): Promise<void> {
 		throwIfAborted(signal);
-		await this.#options.resolver.assertBindingCurrent(
-			binding.projectId,
-			sourceFromBinding(binding),
-			binding,
-			signal ? { signal } : {},
-		);
+		const binding = expected[0];
 		const current = await this.#options.bindings.listByStorageKey(binding.storageKey);
 		throwIfAborted(signal);
 		if (!sameAliases(current, expected)) {
+			if (!current.some((alias) => sameCanonicalLinkedOriginalBinding(alias, binding))) {
+				throw new Error('The linked audio original binding changed during resolution.');
+			}
 			throw new Error('The linked audio original alias group changed during resolution.');
 		}
 	}
 }
 
-async function inspectLinkedWav(source: WavBlobPcmSource, signal?: AbortSignal): Promise<WavPcmDescriptor> {
-	if (source.size < 4) throw new Error('The linked WAV file is too small to contain a RIFF header.');
-	const signature = ascii(await readWavSourceBytes(source, 0, 4, signal), 0, 4);
-	if (signature !== 'RIFF' && signature !== 'RF64' && signature !== 'BW64') {
-		throw new Error('Linked audio fallback supports RIFF, RF64, and BW64 WAV containers only.');
-	}
-	const descriptor = await inspectWavBlobPcm(source, signal ? { signal } : {});
-	return descriptor as WavPcmDescriptor;
-}
-
-async function inspectLinkedAudio(
+function inspectLinkedAudio(
 	source: WavBlobPcmSource,
 	mimeType: string,
 	signal?: AbortSignal,
 ): Promise<LinkedAudioPcmDescriptor> {
-	if (mimeType === 'audio/aiff') return inspectAiffBlobPcm(source, signal ? { signal } : {});
-	return inspectLinkedWav(source, signal);
+	return preserveCancellation<LinkedAudioPcmDescriptor>(() => (
+		mimeType === 'audio/aiff' ? inspectAiffBlobPcm(source, { signal }) : inspectWavBlobPcm(source, { signal })
+	), signal);
 }
 
 function createLinkedAudioPcmChunkReader(
@@ -323,19 +313,16 @@ function createLinkedAudioPcmChunkReader(
 		: createAiffBlobPcmChunkReader(source, { descriptor, chunkFrames });
 }
 
-async function readWavSourceBytes(
-	source: WavBlobPcmSource,
-	start: number,
-	end: number,
+async function preserveCancellation<Value>(
+	operation: () => Promise<Value>,
 	signal?: AbortSignal,
-): Promise<Uint8Array> {
-	throwIfAborted(signal);
-	const buffer = await source.slice(start, end).arrayBuffer();
-	throwIfAborted(signal);
-	if (!(buffer instanceof ArrayBuffer) || buffer.byteLength !== end - start) {
-		throw new Error('A linked WAV range returned an unexpected number of bytes.');
+): Promise<Value> {
+	try {
+		return await operation();
+	} catch (error) {
+		if (error instanceof Error && error.name === 'AbortError') throwIfAborted(signal);
+		throw error;
 	}
-	return new Uint8Array(buffer);
 }
 
 async function failReadSessionStart(
@@ -399,7 +386,6 @@ function createRangeSignalScope(): LinkedAudioRangeSignalScope {
 }
 
 function sourceMetadata(binding: LinkedAudioOriginalBinding): StorageRecord {
-	assertMaterializedBinding(binding);
 	const shape = binding.sourceShape;
 	return Object.freeze({
 		id: binding.storageKey,
@@ -461,13 +447,12 @@ function assertCanonicalGeometry(
 }
 
 function sameAliases(
-	current: readonly unknown[],
+	current: readonly LinkedOriginalBinding[],
 	expected: readonly LinkedAudioOriginalBinding[],
 ): boolean {
 	return current.length === expected.length
-		&& current.every((binding, index) => JSON.stringify(binding) === JSON.stringify(expected[index]));
-}
-
-function sameBinding(left: LinkedAudioOriginalBinding, right: LinkedAudioOriginalBinding): boolean {
-	return JSON.stringify(left) === JSON.stringify(right);
+		&& expected.every((binding, index) => {
+			const alias = current[index];
+			return alias !== undefined && sameCanonicalLinkedOriginalBinding(alias, binding);
+		});
 }

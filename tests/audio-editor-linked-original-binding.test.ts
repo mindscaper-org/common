@@ -8,6 +8,9 @@ import {
 	normalizeLinkedOriginalBinding,
 	normalizeLinkedOriginalBindingInput,
 	normalizeLinkedOriginalLocatorRevision,
+	sameCanonicalLinkedOriginalBinding,
+	sameLinkedOriginalStorageAlias,
+	sameLinkedOriginalStorageContent,
 } from '../src/common/editor/storage/linked-original-binding.ts';
 
 const SHA256 = 'ab'.repeat(32);
@@ -42,6 +45,40 @@ test('linked original binding reads schema-v1 rows as discriminated video withou
 	});
 	assert.equal(Object.hasOwn(legacy, 'kind'), false);
 	assert.equal(legacy.schemaVersion, 1);
+});
+
+test('canonical binding comparisons preserve each prior serialized identity boundary', () => {
+	const audio = binding({ kind: 'audio', mimeType: 'audio/wav', sourceShape: audioShape() });
+	const video = binding();
+	const commonChanges = [
+		{ projectId: 'other-project' }, { sourceId: 'other-source' }, { storageKey: 'other-storage' },
+		{ locatorId: 'other_locator_0001' }, { locatorRevision: 'other_revision_0001' },
+		{ byteLength: 65_538 }, { sha256: 'bc'.repeat(32) }, { bindingToken: 'other_binding_token_0001' },
+		{ boundAt: '2026-08-03T10:11:12.345Z' },
+	];
+	const rows = [
+		audio,
+		{ ...audio, mimeType: 'audio/aiff' },
+		...commonChanges.map(fields => ({ ...audio, ...fields })),
+		...Object.entries({ frameCount: 48_001, channelCount: 4, sampleRate: 96_000, originalSampleRate: 48_000, chunkFrames: 32_768 })
+			.map(([key, value]) => ({ ...audio, sourceShape: { ...audioShape(), [key]: value } })),
+		video,
+		legacyVideoBinding(),
+		{ ...video, mimeType: 'video/webm' },
+		...commonChanges.map(fields => ({ ...video, ...fields })),
+		...Object.entries({ frameCount: 48_001, sampleRate: 96_000, width: 800, height: 600, frameRate: 30, videoCodec: 'vp9', audioCodec: null, hasAudio: false })
+			.map(([key, value]) => ({ ...video, sourceShape: { ...videoShape(), [key]: value } })),
+	].map(normalizeLinkedOriginalBinding);
+	for (const left of rows) {
+		for (const right of rows) {
+			const body = (value: typeof left) => [value.kind, value.storageKey, value.mimeType, value.byteLength, value.sha256, value.sourceShape];
+			const sameBody = JSON.stringify(body(left)) === JSON.stringify(body(right));
+			assert.equal(sameLinkedOriginalStorageContent(left, right), sameBody);
+			assert.equal(sameLinkedOriginalStorageAlias(left, right),
+				sameBody && left.locatorId === right.locatorId && left.locatorRevision === right.locatorRevision);
+			assert.equal(sameCanonicalLinkedOriginalBinding(left, right), JSON.stringify(left) === JSON.stringify(right));
+		}
+	}
 });
 
 test('linked original input excludes repository-owned fields and requires schema v2', () => {

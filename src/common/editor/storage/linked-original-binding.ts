@@ -61,6 +61,38 @@ export interface LinkedVideoOriginalSourceShape {
 	readonly hasAudio: boolean;
 }
 
+/** Compare immutable, already admitted media geometry and content. */
+export function sameLinkedOriginalStorageContent(left: LinkedOriginalBinding, right: LinkedOriginalBinding): boolean {
+	if (left.storageKey !== right.storageKey || left.mimeType !== right.mimeType
+		|| left.byteLength !== right.byteLength || left.sha256 !== right.sha256
+		|| left.sourceShape.frameCount !== right.sourceShape.frameCount
+		|| left.sourceShape.sampleRate !== right.sourceShape.sampleRate) return false;
+	if (left.kind === 'audio' && right.kind === 'audio') {
+		const leftShape = left.sourceShape;
+		const rightShape = right.sourceShape;
+		return leftShape.channelCount === rightShape.channelCount && leftShape.originalSampleRate === rightShape.originalSampleRate
+			&& leftShape.sampleFormat === rightShape.sampleFormat && leftShape.chunkFrames === rightShape.chunkFrames;
+	}
+	if (left.kind === 'video' && right.kind === 'video') {
+		const leftShape = left.sourceShape;
+		const rightShape = right.sourceShape;
+		return leftShape.width === rightShape.width && leftShape.height === rightShape.height && leftShape.frameRate === rightShape.frameRate
+			&& leftShape.videoCodec === rightShape.videoCodec && leftShape.audioCodec === rightShape.audioCodec && leftShape.hasAudio === rightShape.hasAudio;
+	}
+	return false;
+}
+
+export function sameLinkedOriginalStorageAlias(left: LinkedOriginalBinding, right: LinkedOriginalBinding): boolean {
+	return left === right || (left.locatorId === right.locatorId && left.locatorRevision === right.locatorRevision
+		&& sameLinkedOriginalStorageContent(left, right));
+}
+
+export function sameCanonicalLinkedOriginalBinding(left: LinkedOriginalBinding, right: LinkedOriginalBinding): boolean {
+	return left === right || (left.bindingToken === right.bindingToken && left.boundAt === right.boundAt
+		&& left.schemaVersion === right.schemaVersion && left.projectId === right.projectId && left.sourceId === right.sourceId
+		&& sameLinkedOriginalStorageAlias(left, right));
+}
+
 export interface LegacyLinkedVideoOriginalBinding {
 	readonly schemaVersion: typeof LEGACY_LINKED_VIDEO_ORIGINAL_BINDING_SCHEMA_VERSION;
 	readonly projectId: string;
