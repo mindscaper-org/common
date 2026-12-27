@@ -148,11 +148,9 @@ export function createSampleFrameBeatProjector(
 	sampleRate: number,
 ): (frame: number) => Rational {
 	validateInverseTempoMap(tempoMap, sampleRate);
-	const facts: { frame: number; searchFrame: number; beat: Rational; beatsPerSample: Rational }[] = [];
-	let searchFrame = 0;
+	const facts: { frame: number; beat: Rational; beatsPerSample: Rational }[] = [];
 	visitTempoEventFrames(tempoMap, sampleRate, (frame, beat, bpm) => {
-		if (facts.length > 0) searchFrame = Math.max(searchFrame, frame);
-		facts.push({ frame, searchFrame, beat: publicRational(beat), beatsPerSample: beatsAtOneSample(bpm, sampleRate) });
+		facts.push({ frame, beat: publicRational(beat), beatsPerSample: beatsAtOneSample(bpm, sampleRate) });
 	});
 	return (frame): Rational => {
 		validateInverseFrame(frame);
@@ -160,7 +158,7 @@ export function createSampleFrameBeatProjector(
 		let upper = facts.length;
 		while (lower < upper) {
 			const middle = lower + Math.floor((upper - lower) / 2);
-			if (facts[middle]!.searchFrame <= frame) lower = middle + 1;
+			if (facts[middle]!.frame <= frame) lower = middle + 1;
 			else upper = middle;
 		}
 		const active = facts[lower - 1]!;

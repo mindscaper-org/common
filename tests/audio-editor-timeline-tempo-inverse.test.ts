@@ -86,3 +86,26 @@ test('one-shot inversion retains the admitted tempo at the chosen boundary', () 
 	assert.deepEqual(sampleFrameToBeat(12_000, tempoMap, 48_000), { num: 1, den: 2 });
 	assert.equal(reads, 1);
 });
+
+test('prepared inverse searches the validated frame order without a prefix pass', context => {
+	const tempoMap: HoldTempoMap = { mode: 'musical', events: Array.from({ length: 128 }, (_, index) => ({
+		beat: { num: index, den: 1 }, bpm: { num: 120, den: 1 },
+	})) };
+	let prefixComparisons = 0;
+	const max = Math.max;
+	context.mock.method(Math, 'max', (...values: number[]) => {
+		if (values.length === 2 && values[1] === values[0]! + 24_000) prefixComparisons++;
+		return max(...values);
+	});
+	const projectBeat = createSampleFrameBeatProjector(tempoMap, 48_000);
+	assert.deepEqual(projectBeat(3_048_001), { num: 3_048_001, den: 24_000 });
+	assert.equal(prefixComparisons, 0);
+	const aliasedFrames: HoldTempoMap = { mode: 'musical', events: [
+		{ beat: { num: 0, den: 1 }, bpm: { num: 120, den: 1 } },
+		{ beat: { num: 1, den: 1_000_000 }, bpm: { num: 60, den: 1 } },
+		{ beat: { num: 1, den: 500_000 }, bpm: { num: 180, den: 1 } },
+	] };
+	const projectAliased = createSampleFrameBeatProjector(aliasedFrames, 48_000);
+	assert.deepEqual(projectAliased(0), { num: 1, den: 500_000 });
+	assert.deepEqual(projectAliased(1), { num: 129, den: 2_000_000 });
+});
