@@ -271,6 +271,30 @@ test('publication admission rechecks writable project ownership after quiescence
 	assert.equal(fixture.publishCount, 0);
 });
 
+for (const heldPhase of ['timeline', 'preview', 'editing lease'] as const) {
+	test(`quiescing ${heldPhase} revalidates the target before retiring linked audio`, async () => {
+		const entered = deferred<void>();
+		const resume = deferred<void>();
+		let editingBlocked = false;
+		const hold = () => { entered.resolve(); return resume.promise; };
+		const fixture = createHarness({
+			stopTimeline: heldPhase === 'timeline' ? hold : undefined,
+			stopPreview: heldPhase === 'timeline' ? undefined : hold,
+			editingBlocked: () => editingBlocked,
+		});
+		const pending = fixture.service.relinkLinkedAudio('bin-audio', audioFile(), FIRST_LOCATOR);
+		const outcome = assert.rejects(pending, heldPhase === 'editing lease' ? /editing is blocked/iu : /project target changed/iu);
+		await entered.promise;
+		if (heldPhase === 'editing lease') editingBlocked = true;
+		else fixture.setProject({ ...fixture.project, revision: fixture.project.revision + 1 });
+		resume.resolve();
+		await outcome;
+		assert.deepEqual(fixture.order, heldPhase === 'timeline'
+			? ['binding', 'timeline', 'release'] : ['binding', 'timeline', 'preview', 'release']);
+		assert.deepEqual(fixture.releases, [{ kind: 'audio', ...FIRST_LOCATOR }]);
+	});
+}
+
 test('retirement failure is prepublication and recovers a possibly detached provider', async () => {
 	const retirementFailure = new Error('provider drain failed');
 	const fixture = createHarness({ missing: false, retire: async () => { throw retirementFailure; } });

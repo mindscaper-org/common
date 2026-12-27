@@ -42,6 +42,8 @@ export interface HarnessOptions {
 	readonly relink?: ProjectBinLinkedAudioRelinkDependencies['relinkLinkedAudioOriginal'];
 	readonly release?: ProjectBinLinkedAudioRelinkDependencies['releaseLinkedOriginalLocator'];
 	readonly retire?: ProjectBinLinkedAudioRelinkDependencies['retireSourceChunkProvider'];
+	readonly stopTimeline?: ProjectBinLinkedAudioRelinkDependencies['stopTimelinePlayback'];
+	readonly stopPreview?: ProjectBinLinkedAudioRelinkDependencies['stopProjectBinPreview'];
 	readonly invalidate?: ProjectBinLinkedAudioRelinkDependencies['invalidateSourceRuntime'];
 	readonly metadata?: ProjectBinLinkedAudioRelinkDependencies['getSourceMetadata'];
 	readonly activate?: ProjectBinLinkedAudioRelinkDependencies['activateStoredSource'];
@@ -52,6 +54,7 @@ export function createHarness(options: HarnessOptions = {}) {
 	const lifetime = new EditorControllerLifetime();
 	const projectGeneration = new EditorProjectGeneration();
 	const project = options.project ?? projectFixture();
+	let currentProject = project;
 	projectGeneration.activate(project.id);
 	const missingSourceIds = new Set(options.missing === false ? [] : ['audio-source']);
 	const order: string[] = [];
@@ -70,7 +73,7 @@ export function createHarness(options: HarnessOptions = {}) {
 		lifetime,
 		missingSourceIds,
 		editingBlocked: options.editingBlocked ?? (() => false),
-		getProject: () => project,
+		getProject: () => currentProject,
 		captureProject: () => projectGeneration.capture(),
 		assertProject: (token) => projectGeneration.assertCurrent(token),
 		async getLinkedOriginalBinding(projectId, sourceId) {
@@ -84,10 +87,11 @@ export function createHarness(options: HarnessOptions = {}) {
 			order.push('probe');
 			return options.admitCandidate?.(file, source, admitOptions);
 		},
-		async stopTimelinePlayback() { order.push('timeline'); },
+		async stopTimelinePlayback() { order.push('timeline'); await options.stopTimeline?.(); },
 		async stopProjectBinPreview(stopOptions) {
 			order.push('preview');
 			previewOptions.push(stopOptions);
+			await options.stopPreview?.(stopOptions);
 		},
 		async retireSourceChunkProvider(sourceId) {
 			assert.equal(sourceId, 'audio-source');
@@ -159,6 +163,7 @@ export function createHarness(options: HarnessOptions = {}) {
 		startSharedRelink: () => lifetime.startTask(PROJECT_BIN_LINKED_VIDEO_RELINK_TASK),
 		supersedeRelink: () => lifetime.startTask(PROJECT_BIN_LINKED_VIDEO_RELINK_TASK).finish(),
 		invalidateProject: () => projectGeneration.invalidate(),
+		setProject: (value: typeof project) => { currentProject = value; },
 		get publishCount() { return publishCount; },
 	};
 }

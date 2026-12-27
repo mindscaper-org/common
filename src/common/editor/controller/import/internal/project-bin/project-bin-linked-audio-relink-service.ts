@@ -245,8 +245,11 @@ export function createProjectBinLinkedAudioRelinkService(
 
 			await dependencies.stopTimelinePlayback();
 			assertCurrent(dependencies, activeTask, projectToken);
+			assertProjectTarget(dependencies.getProject(), expectedTarget);
 			await dependencies.stopProjectBinPreview({ dispose: true });
 			assertCurrent(dependencies, activeTask, projectToken);
+			assertProjectTarget(dependencies.getProject(), expectedTarget);
+			assertWritable(dependencies);
 			operationId = ++operationSequence;
 			retirementStarted = true;
 			await dependencies.retireSourceChunkProvider(source.id);
