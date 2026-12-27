@@ -285,6 +285,40 @@ test('track-lock checks project only the clips and labels owned by locked tracks
 	assert.deepEqual(reads, { locked: 6 });
 });
 
+test('label-only locks do not traverse unrelated clip metadata during tempo edits', context => {
+	const source = createAudioSource({ id: 'outside-source', frameCount: 48_000, channelCount: 1 });
+	const clips = Array.from({ length: 256 }, (_, index) => createAudioClip({
+		id: `outside-${index}`, sourceId: source.id, timelineStartFrame: index * 64, durationFrames: 64, sourceDurationFrames: 64,
+	}));
+	const project = createCurrentAudioEditorProject({
+		now: NOW, sources: [source], clips,
+		tracks: [
+			createAudioTrack({ id: 'unlocked-audio', clipIds: clips.map(({ id }) => id) }),
+			createLabelTrack({ id: 'locked-marker', locked: true, labels: [createLabel({
+				id: 'beat-one', anchor: 'musical', startBeat: { num: 1, den: 1 }, endBeat: { num: 1, den: 1 },
+			})] }),
+		],
+	});
+	const descriptors = Object.getOwnPropertyDescriptors;
+	let inventories = 0;
+	context.mock.method(Object, 'getOwnPropertyDescriptors', (value: object) => {
+		if ('id' in value && typeof value.id === 'string' && value.id.startsWith('outside-') && 'anchor' in value) inventories++;
+		return descriptors(value);
+	});
+	const commands = Array.from({ length: 32 }, (_, index) => ({
+		type: 'tempo-event/add' as const,
+		event: { id: `later-${index}`, beat: { num: index + 2, den: 1 }, bpm: { num: 90, den: 1 } },
+	}));
+	const changed = applyEditorCommand(project, { type: 'batch', commands }, { now: NOW });
+	assert.deepEqual(changed.tracks, project.tracks);
+	assert.equal(changed.tempoMap.events.length, 33);
+	assert.equal(inventories, 0);
+	assert.throws(() => applyEditorCommand(project, { type: 'batch', commands: [
+		{ type: 'tempo/set', bpm: 60 },
+		{ type: 'tempo/set', bpm: 120 },
+	] }, { now: NOW }), /Track locked-marker is locked/u);
+});
+
 function audioProject(options: {
 	readonly locked: boolean;
 	readonly binaryOpaque?: boolean;

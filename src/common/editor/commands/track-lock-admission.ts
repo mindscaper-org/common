@@ -101,8 +101,9 @@ export function createTrackLockAdmission(
 	const initiallyLocked = records(persistedBase.tracks, 'project.tracks')
 		.filter((track) => track.locked === true);
 	if (initiallyLocked.length > 0) {
-		const raw = createSnapshotContext(commandProjection, initiallyLocked.length);
-		const persisted = createSnapshotContext(persistedBase, initiallyLocked.length);
+		const ids = new Set(initiallyLocked.map(track => stableId(track.id, 'track ID')));
+		const raw = createSnapshotContext(commandProjection, ids);
+		const persisted = createSnapshotContext(persistedBase, ids);
 		for (const track of initiallyLocked) rememberLock(track, raw, persisted);
 	}
 
@@ -168,8 +169,9 @@ export function createTrackLockAdmission(
 			track.locked === true && !baselines.has(stableId(track.id, 'track ID'))
 		));
 		if (baselines.size === 0 && newlyLocked.length === 0) return;
-		const context = createSnapshotContext(project, baselines.size + newlyLocked.length * 2);
-		for (const id of mapsOnly ? musicalLocks : baselines.keys()) {
+		const locks = mapsOnly ? musicalLocks : baselines;
+		const context = createSnapshotContext(project, locks, newlyLocked.length);
+		for (const id of locks.keys()) {
 			const actual = protectedTrackSnapshot(context, id, 'raw-full');
 			if (!sameSnapshot(actual, baselines.get(id)!.raw)) refuseLockedTrack(id);
 		}
@@ -179,7 +181,7 @@ export function createTrackLockAdmission(
 	function assertPersistedResult(projectValue: unknown): void {
 		if (baselines.size === 0) return;
 		const project = record(projectValue, 'persisted project');
-		const context = createSnapshotContext(project, baselines.size);
+		const context = createSnapshotContext(project, baselines);
 		for (const baseline of baselines.values()) {
 			const actual = protectedTrackSnapshot(
 				context,
@@ -440,18 +442,22 @@ function firstLockedClipOwner(
 	return null;
 }
 
-function createSnapshotContext(project: DataRecord, relationshipDemand: number): TrackSnapshotContext {
+function createSnapshotContext(
+	project: DataRecord, owners: ReadonlySet<string> | ReadonlyMap<string, TrackLockBaseline>, newlyLocked = 0,
+): TrackSnapshotContext {
 	const timing = createRuntimeProjectionContext(project as RuntimeClipProject);
 	const tracks = records(project.tracks, 'project.tracks');
-	const clips = records(project.clips, 'project.clips');
-	const relationships = relationshipDemand >= 8 || clips.length >= 8 ? createTrackLockRelationshipReader(project, clips) : null;
+	const ownsClips = tracks.some(track => (owners.has(track.id as string) || newlyLocked > 0 && track.locked === true)
+		&& Array.isArray(track.clipIds) && track.clipIds.length > 0);
+	const clips = ownsClips ? records(project.clips, 'project.clips') : [];
+	const relationships = owners.size + newlyLocked * 2 >= 8 || clips.length >= 8 ? createTrackLockRelationshipReader(project, clips) : null;
 	return Object.freeze({
 		project,
 		tracks,
 		clips,
 		clipById: indexById(clips, 'clip'),
 		timing,
-		sourceById: indexById(records(project.sources, 'project.sources'), 'source'),
+		sourceById: indexById(ownsClips ? records(project.sources, 'project.sources') : [], 'source'),
 		relationships,
 		snapshots: relationships ? createTrackLockSnapshotIndex(project, tracks, snapshotValue, snapshotRecord) : null,
 	});
