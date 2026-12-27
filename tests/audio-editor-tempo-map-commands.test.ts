@@ -222,6 +222,31 @@ test('sample-locked batch edits rederive only the affected suffix with each chil
 	assert.equal(replaced.tempoMap.events.length, size);
 });
 
+test('a musical batch proves exact inverse closure at each changed tempo event', context => {
+	const size = 128;
+	const project = createCurrentAudioEditorProject({ now: CREATED_AT });
+	const bpm = { num: 120, den: 1 };
+	const commands = Array.from({ length: size - 1 }, (_, index) => createAddTempoEventCommand({
+		id: `held-${index}`, beat: { num: 7 * index + 1, den: 7 }, bpm,
+	}));
+	const freeze = Object.freeze;
+	let exactQuanta = 0;
+	context.mock.method(Object, 'freeze', (value: unknown) => {
+		if (value && typeof value === 'object' && 'numerator' in value && value.numerator === 1n
+			&& 'denominator' in value && value.denominator === 24_000n) exactQuanta++;
+		return freeze(value);
+	});
+	const edited = apply(project, { type: 'batch', commands });
+	assert.ok(exactQuanta < 5 * size, `checked ${exactQuanta} sample quanta across ${size} events`);
+	assert.deepEqual(edited.tempoMap.events.slice(1).map(({ beat }) => beat), commands.map(({ event }) => event.beat));
+	assert.throws(() => apply(project, { type: 'batch', commands: [
+		commands[0]!,
+		createAddTempoEventCommand({ id: 'overflow', beat: { num: 1, den: Number.MAX_SAFE_INTEGER }, bpm }),
+		createRemoveTempoEventCommand('overflow'),
+	] }), /safe rational denominator/u);
+	assert.equal(project.tempoMap.events.length, 1);
+});
+
 test('sample-locked tempo CRUD derives exact beats from authoritative sample positions', () => {
 	let project = createCurrentAudioEditorProject({
 		id: 'sample-locked-crud', now: CREATED_AT, sampleRate: 48_000,

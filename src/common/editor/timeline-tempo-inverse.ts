@@ -20,12 +20,17 @@ interface SampleLockedTempoEvent {
 	readonly samplePosition?: number;
 }
 
-/** Prove that each tempo segment can add exact sample quanta inside the JSON-safe rational domain. */
-export function validateTempoInverseRationalClosure(tempoMap: HoldTempoMap, sampleRate: number): true {
-	if (!Number.isSafeInteger(sampleRate) || sampleRate <= 0) throw new RangeError('sampleRate must be positive.');
-	if (!Array.isArray(tempoMap?.events) || !tempoMap.events.length) throw new TypeError('A hold tempo map is required.');
+/** Prove exact inverse closure for a map, or for one changed event of an admitted map. */
+export function validateTempoInverseRationalClosure(tempoMap: HoldTempoMap, sampleRate: number, eventIndex?: number): true {
+	validateInverseTempoMap(tempoMap, sampleRate);
 	const samplesPerMinute = 60n * BigInt(sampleRate);
-	for (const [index, event] of tempoMap.events.entries()) {
+	if (eventIndex !== undefined
+		&& (!Number.isSafeInteger(eventIndex) || eventIndex < 0 || eventIndex >= tempoMap.events.length)) {
+		throw new RangeError('The tempo event index is outside the map.');
+	}
+	const end = eventIndex === undefined ? tempoMap.events.length : eventIndex + 1;
+	for (let index = eventIndex ?? 0; index < end; index++) {
+		const event = tempoMap.events[index]!;
 		validateEventInverseClosure(event.beat, bigRational(event.bpm), index, samplesPerMinute);
 	}
 	return true;
