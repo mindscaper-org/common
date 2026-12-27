@@ -28,7 +28,7 @@ export async function resolveProductAudioChunkProvider<Project extends SourceLif
 		provider = await raceAbortablePromise(acquisition, signal);
 	} catch (error) {
 		if (signal?.aborted) void acquisition.then(async (lateProvider) => {
-			if (lateProvider !== null) await disposeUnpublishedProvider(runtime.sourceChunkProviders, lateProvider);
+			if (lateProvider !== null) await disposeUnpublishedProductAudioChunkProvider(runtime.sourceChunkProviders, lateProvider);
 		}).catch(() => undefined);
 		throw error;
 	}
@@ -46,18 +46,18 @@ export async function resolveProductAudioChunkProvider<Project extends SourceLif
 		options.publish?.(provider);
 		return provider;
 	} catch (error) {
-		try { await disposeUnpublishedProvider(runtime.sourceChunkProviders, provider); } catch (cleanup) { throw new AggregateError([error, cleanup], 'Product audio acquisition and cleanup failed.', { cause: cleanup }); }
+		try { await disposeUnpublishedProductAudioChunkProvider(runtime.sourceChunkProviders, provider); } catch (cleanup) { throw new AggregateError([error, cleanup], 'Product audio acquisition and cleanup failed.', { cause: cleanup }); }
 		throw error;
 	}
 }
 
-async function disposeUnpublishedProvider<Provider>(registry: SourceChunkProviderRegistryPort<string, Provider>, provider: Provider): Promise<void> {
+export async function disposeUnpublishedProductAudioChunkProvider<Provider>(registry: SourceChunkProviderRegistryPort<string, Provider>, provider: Provider): Promise<void> {
 	if (registry.hasDetachedOrRetiredProvider?.(provider)) return;
 	for (const installed of registry.values()) if (installed === provider) return;
 	await disposeProductAudioChunkProvider(provider);
 }
 
-export async function disposeProductAudioChunkProvider(provider: unknown): Promise<void> {
+async function disposeProductAudioChunkProvider(provider: unknown): Promise<void> {
 	if (!provider || typeof provider !== 'object') return;
 	const close: unknown = Reflect.get(provider, 'dispose');
 	if (typeof close === 'function') await Reflect.apply(close, provider, []) as unknown;

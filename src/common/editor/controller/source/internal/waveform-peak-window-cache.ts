@@ -24,7 +24,7 @@ interface WaveformPeakWindowCacheOptions<Provider> {
 	readonly maximumEntries: number;
 	readonly requests: Map<string, SourceLifecycleWaveformPeakRequest>;
 	readonly windows: Map<string, SourceLifecycleWaveformPeakWindow>;
-	readonly getProvider: () => Promise<Provider | null>;
+	readonly getProvider: (signal: AbortSignal) => Promise<Provider | null>;
 	readonly readWindow: (
 		provider: Provider,
 		range: WaveformPcmRange,
@@ -88,7 +88,7 @@ export async function requestCachedWaveformPeakWindow<Provider>({
 		blockSize,
 		abort: () => controller.abort(),
 		promise: Promise.resolve().then(async () => {
-			const provider = await getProvider();
+			const provider = await getProvider(controller.signal);
 			if (!provider || controller.signal.aborted || requests.get(cacheKey) !== request || !isCurrent()) return null;
 			return readWindow(provider, { startFrame: plan.startFrame, endFrame: plan.endFrame }, {
 				pixelWidth: plan.pixelWidth, maximumBlockSize: plan.maximumBlockSize, signal: controller.signal,

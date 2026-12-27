@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as nextTurn } from 'node:timers/promises';
 import { deferred } from './helpers/async-test-control.ts';
 
 import {
@@ -21,7 +22,8 @@ interface FixtureProject {
 }
 
 function createFixture(readFailure: unknown, overrides: Pick<Partial<SourceLifecycleServiceRuntime>,
-	'resolveProductAudioSource' | 'readWaveformPcmWindow'> = {}) {
+	'resolveProductAudioSource' | 'readWaveformPcmWindow' | 'readWaveformPeakWindow' | 'MAXIMUM_WAVEFORM_PCM_WINDOW_FRAMES'
+	| 'clipWaveformPeakRequests' | 'clipWaveformPeakWindows'> = {}) {
 	const source = { id: 'source', kind: 'audio', frameCount: 100, storageKey: 'source' };
 	const clip = { id: 'clip', sourceId: source.id, durationFrames: 100 };
 	const project: FixtureProject = { id: 'project-a', clips: [clip], sources: [source] };
@@ -135,3 +137,37 @@ test('an in-flight product waveform acquisition preserves a provider already ins
 	assert.equal(fixture.sourceChunkProviders.get('source'), live);
 	assert.equal(disposals, 1);
 });
+
+for (const kind of ['PCM', 'peak'] as const) {
+	test(`cancelling ${kind} waveform provider preparation releases the late result without installing it`, async () => {
+		const entered = deferred<void>();
+		const loaded = deferred<unknown>();
+		const fixture = createFixture(undefined, {
+			MAXIMUM_WAVEFORM_PCM_WINDOW_FRAMES: kind === 'PCM' ? 100 : 16,
+			clipWaveformPeakRequests: new Map(), clipWaveformPeakWindows: new Map(),
+			resolveProductAudioSource: () => { entered.resolve(); return loaded.promise; },
+			readWaveformPcmWindow: () => { throw new Error('A cancelled waveform must skip PCM reads.'); },
+			readWaveformPeakWindow: () => { throw new Error('A cancelled waveform must skip peak reads.'); },
+		});
+		fixture.sourceChunkProviders.clear();
+		const controller = new AbortController();
+		const reason = new DOMException('Cancel waveform provider preparation.', 'AbortError');
+		const terminal = fixture.service.requestWaveformPcmWindow('clip', {
+			startFrame: 0, endFrame: 80, pixelWidth: 8, ...(kind === 'PCM' ? { signal: controller.signal } : {}),
+		}).then(result => result, (error: unknown) => error);
+		await entered.promise;
+		if (kind === 'PCM') controller.abort(reason);
+		else await fixture.service.invalidateSourceRuntime('source');
+		const prompt = await Promise.race([terminal, nextTurn('still waiting')]);
+		let disposals = 0;
+		loaded.resolve({ channelCount: 1, frameCount: 100, sampleRate: 48_000, chunkFrames: 100,
+			readStorageChunk() {}, dispose() { disposals += 1; },
+		});
+		await terminal;
+		await nextTurn();
+		assert.strictEqual(prompt, kind === 'PCM' ? reason : null);
+		assert.equal(disposals, 1);
+		assert.equal(fixture.sourceChunkProviders.size, 0);
+		assert.deepEqual(fixture.statuses, []);
+	});
+}
