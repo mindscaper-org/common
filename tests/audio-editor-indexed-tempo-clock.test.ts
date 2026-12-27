@@ -31,6 +31,17 @@ test('sample-locked clock events remain active at their authoritative sample pos
 	}
 });
 
+test('sample-locked clocks require increasing positions from sample zero', () => {
+	for (const positions of [[0, 96_000, 48_000], [0, 48_000, 48_000], [3, 48_000, 96_000]]) {
+		const malformed: HoldTempoMap = { mode: 'sampleLocked', events: positions.map((samplePosition, index) => ({
+			beat: { num: index, den: 1 }, bpm: { num: 120, den: 1 }, samplePosition,
+		})) };
+		assert.throws(() => createIndexedTempoClock(malformed, 48_000), /increase from sample zero/u);
+		assert.throws(() => createIndexedBeatFrameProjector(malformed, 48_000), /increase from sample zero/u);
+		assert.throws(() => beatToSampleFrame(1, malformed, 48_000), /increase from sample zero/u);
+	}
+});
+
 test('indexed frame callers retain point rounding and exact-frame admission', () => {
 	const project = createIndexedBeatFrameProjector(musical, 8_000);
 	for (const beat of [0, .250125, 7.99, 8, 8.125, 16.125]) assert.equal(project(beat), beatToSampleFrame(beat, musical, 8_000));

@@ -322,6 +322,7 @@ function normalizeTempoEvents(tempoMap: HoldTempoMap): readonly HoldTempoEvent[]
 		throw new RangeError('A tempo map requires a bounded non-empty event list.');
 	}
 	let previous: BigFraction | null = null;
+	let previousSample = -1;
 	for (const [index, event] of tempoMap.events.entries()) {
 		const beat = bigFraction(event.beat);
 		const bpm = bigFraction(event.bpm);
@@ -329,8 +330,15 @@ function normalizeTempoEvents(tempoMap: HoldTempoMap): readonly HoldTempoEvent[]
 		if (previous && compareFractions(previous, beat) >= 0) {
 			throw new RangeError('Tempo event beats must be strictly increasing.');
 		}
-		if (tempoMap.mode === 'sampleLocked' && !Number.isSafeInteger(event.samplePosition)) {
-			throw new RangeError('Sample-locked tempo events require safe integer sample positions.');
+		if (tempoMap.mode === 'sampleLocked') {
+			const sample = event.samplePosition;
+			if (typeof sample !== 'number' || !Number.isSafeInteger(sample)) {
+				throw new RangeError('Sample-locked tempo events require safe integer sample positions.');
+			}
+			if (index === 0 ? sample !== 0 : sample <= previousSample) {
+				throw new RangeError('Sample-locked tempo positions must increase from sample zero.');
+			}
+			previousSample = sample;
 		}
 		previous = beat;
 	}
