@@ -38,6 +38,7 @@ export function createProjectVisualService(
 	const videoVisuals = new Map<string, Readonly<VideoVisualRecord>>();
 	const generations = new Map<string, number>();
 	const previewDemand = new Map<string, VideoVisualPreviewDemand>();
+	const pendingRetirements = new Set<Promise<void>>();
 	const documentHasVideo = createVideoVisualDocumentMembership();
 	const { sourceFrequencyAnalysis, clipFrequencyWindow } = createProjectVisualFrequencyReaders(dependencies);
 	const picturePlayback = createVideoPicturePlaybackUrls(dependencies.url);
@@ -232,7 +233,7 @@ export function createProjectVisualService(
 			const originalAvailable = productMedia && verifyOriginal ? await originals.hasOriginal() : undefined;
 			const original = productMedia ? null : await originals.read();
 			const lease = originals.takeLease();
-			if (productMedia && lease) await lease.release();
+			if (productMedia && lease) await cleanupOwnedResources([], lease);
 			else linkedPlaybackLease = lease;
 			throwIfAborted(signal);
 			if (!isCurrent()) return cleanupLate(ownedUrls, linkedPlaybackLease);
@@ -477,7 +478,7 @@ export function createProjectVisualService(
 
 	async function cleanupRecords(records: readonly Readonly<VideoVisualRecord>[]): Promise<void> {
 		const errors: unknown[] = [];
-		for (const result of await Promise.allSettled(records.map(cleanupRecord))) {
+		for (const result of await Promise.allSettled([...pendingRetirements, ...records.map(cleanupRecord)])) {
 			if (result.status === 'rejected') errors.push(result.reason);
 		}
 		if (errors.length === 1) throw errors[0];
@@ -489,17 +490,22 @@ export function createProjectVisualService(
 		return cleanupOwnedResources(record.objectUrls, record.linkedPlaybackLease);
 	}
 
-	async function cleanupOwnedResources(
+	function cleanupOwnedResources(
 		urls: readonly string[],
 		lease: LinkedVideoPlaybackLease | null,
 	): Promise<void> {
-		const errors: unknown[] = [];
-		for (const url of new Set(urls)) {
-			try { picturePlayback.revoke(url); } catch (error) { errors.push(error); }
-		}
-		try { await lease?.release(); } catch (error) { errors.push(error); }
-		if (errors.length === 1) throw errors[0];
-		if (errors.length > 1) throw new AggregateError(errors, 'Video visual resource cleanup failed.');
+		if (!urls.length && !lease) return Promise.resolve();
+		const cleanup = Promise.resolve().then(async () => {
+			const errors: unknown[] = [];
+			for (const url of new Set(urls)) {
+				try { picturePlayback.revoke(url); } catch (error) { errors.push(error); }
+			}
+			try { await lease?.release(); } catch (error) { errors.push(error); }
+			if (errors.length === 1) throw errors[0];
+			if (errors.length > 1) throw new AggregateError(errors, 'Video visual resource cleanup failed.');
+		}).finally(() => { pendingRetirements.delete(cleanup); });
+		pendingRetirements.add(cleanup);
+		return cleanup;
 	}
 }
 

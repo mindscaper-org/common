@@ -8,6 +8,7 @@ import { createOfflineTimelineSourceRecovery } from '../src/common/editor/contro
 import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createProjectStore } from '../src/common/editor/storage.js';
 import type { LinkedVideoOriginalPort } from '../src/common/editor/storage/linked-video-original-resolver.ts';
+import { deferred, remainsPending } from './helpers/async-test-control.ts';
 
 const source = {
 	kind: 'video', id: 'recovered-video', storageKey: 'saved-video-storage', mimeType: 'video/mp4',
@@ -195,6 +196,40 @@ for (const carrier of ['managed body', 'linked body', 'ranged lease'] as const) 
 		assert.equal(visual?.mediaKind, 'proxy');
 		assert.equal(visual.originalAvailable, false);
 		assert.equal(released, carrier === 'ranged lease' ? 1 : 0);
+	});
+}
+
+for (const reset of ['source', 'project'] as const) {
+	test(`disposal waits for an in-flight ${reset} video retirement`, async () => {
+		const second = { ...source, id: 'other-video', storageKey: 'other-video' };
+		const firstRelease = deferred<void>();
+		const released: string[] = [];
+		const { service } = visualFixture({
+			loadMediaAsset: async () => null,
+			leaseLinkedVideoOriginalPlayback: async (_projectId, current) => ({
+				binding: { bindingToken: current.id },
+				mediaUrl: `blob:${current.id}`,
+				async release() {
+					released.push(current.id);
+					if (current.id === source.id) await firstRelease.promise;
+				},
+			}),
+			listVideoDerivatives: async () => [],
+			loadVideoDerivative: async () => null,
+		}, { ...project, sources: [source, second] });
+		await service.activateVideoSource(source);
+		await service.activateVideoSource(second);
+		const retiring = reset === 'source' ? service.revokeVideoVisual(source.id) : service.revokeVideoVisuals();
+		const disposal = service.dispose();
+		try {
+			assert.equal(await remainsPending(disposal), true);
+			assert.deepEqual(released, [source.id, second.id]);
+		} finally {
+			firstRelease.resolve();
+			await retiring;
+			await disposal;
+		}
+		assert.deepEqual(released, [source.id, second.id]);
 	});
 }
 
