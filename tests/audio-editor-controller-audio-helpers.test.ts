@@ -162,6 +162,23 @@ test('a waveform PCM window rejects a truncated channel instead of padding it wi
 	}, { startFrame: 0, endFrame: 4 }), /invalid PCM channels/u);
 });
 
+test('a waveform PCM read validates the provider and frame range before asking for chunks', async () => {
+	let reads = 0;
+	const provider = {
+		channelCount: 1, chunkFrames: 4,
+		readStorageChunk() { reads += 1; throw new Error('An invalid request reached storage.'); },
+	};
+	const range = { startFrame: 1, endFrame: 3 };
+	for (const shape of [{ chunkFrames: 0 }, { chunkFrames: 1.5 }, { channelCount: 0 }]) {
+		await assert.rejects(readWaveformPcmWindow({ ...provider, ...shape }, range), /valid provider geometry/u);
+	}
+	for (const invalid of [{ startFrame: 0.5, endFrame: 3 }, { startFrame: -1, endFrame: 3 }, { startFrame: 3, endFrame: 2 }]) {
+		await assert.rejects(readWaveformPcmWindow(provider, invalid), /safe frame range/u);
+	}
+	assert.deepEqual(await readWaveformPcmWindow(provider, { startFrame: 3, endFrame: 3 }), [new Float32Array()]);
+	assert.equal(reads, 0);
+});
+
 test('controller file helpers preserve formats, summaries, and compatibility counts', () => {
 	assert.equal(normalizeProjectSampleRate(96_000), 96_000);
 	assert.equal(normalizeProjectSampleRate(768_000), 768_000);

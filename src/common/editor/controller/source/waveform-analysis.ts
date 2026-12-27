@@ -6,7 +6,7 @@ import { createLocalizedError } from '../../../i18n/presentation-message.ts'; im
 import { createWaveformPeakBuilder } from '../../waveform-peak-builder.ts';
 import { projectUnwarpedClipSourceRange } from '../../audio-clip-source-projection.ts';
 import { abortError, throwIfAborted } from '../shared/app-helpers.ts';
-import { requireWaveformPcmChunkLength } from './internal/waveform-pcm-chunk.ts';
+import { requireWaveformPcmChunkLength, requireWaveformPcmGeometry } from './internal/waveform-pcm-chunk.ts';
 import { raceAbortableRead } from '../../../foundation/abort-race.ts';
 
 // Avoid worker startup for at most 64 KiB of PCM, counted across all channels.
@@ -183,11 +183,13 @@ export async function readWaveformPcmWindow(
 ): Promise<Float32Array[]> {
 	const { signal } = options;
 	signal?.throwIfAborted();
+	requireWaveformPcmGeometry(provider, range, 'PCM');
 	const readOptions = signal ? { signal } : undefined;
 	const output = Array.from(
 		{ length: provider.channelCount },
 		() => new Float32Array(range.endFrame - range.startFrame),
 	);
+	if (range.endFrame === range.startFrame) return output;
 	const firstChunk = Math.floor(range.startFrame / provider.chunkFrames);
 	const lastChunk = Math.max(firstChunk, Math.ceil(range.endFrame / provider.chunkFrames) - 1);
 	let outputOffset = 0;

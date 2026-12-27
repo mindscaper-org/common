@@ -5,7 +5,7 @@ import {
 	MAXIMUM_WAVEFORM_PEAK_WINDOW_CHANNEL_BUCKETS,
 } from '../../../waveform-peak-contract.ts';
 import { throwIfAborted } from '../../shared/app-helpers.ts';
-import { requireWaveformPcmChunkLength } from './waveform-pcm-chunk.ts';
+import { requireWaveformPcmChunkLength, requireWaveformPcmGeometry } from './waveform-pcm-chunk.ts';
 import type {
 	WaveformPcmProvider,
 	WaveformPcmRange,
@@ -19,7 +19,8 @@ export async function readWaveformPeakWindow(
 	range: WaveformPcmRange,
 	options: WaveformPeakWindowOptions,
 ): Promise<WaveformPeakWindow> {
-	validateRequest(provider, range, options);
+	requireWaveformPcmGeometry(provider, range, 'peak');
+	validateOptions(options);
 	throwIfAborted(options.signal);
 	const frameCount = range.endFrame - range.startFrame;
 	const blockSize = Math.min(
@@ -99,19 +100,7 @@ export async function readWaveformPeakWindow(
 	};
 }
 
-function validateRequest(
-	provider: WaveformPcmProvider,
-	range: WaveformPcmRange,
-	options: WaveformPeakWindowOptions,
-): void {
-	if (!Number.isSafeInteger(provider.channelCount) || provider.channelCount < 1 || provider.channelCount > 1_024
-		|| !Number.isSafeInteger(provider.chunkFrames) || provider.chunkFrames < 1) {
-		throw new RangeError('A waveform peak window requires valid provider geometry.');
-	}
-	if (!Number.isSafeInteger(range.startFrame) || range.startFrame < 0
-		|| !Number.isSafeInteger(range.endFrame) || range.endFrame <= range.startFrame) {
-		throw new RangeError('A waveform peak window requires a positive safe frame range.');
-	}
+function validateOptions(options: WaveformPeakWindowOptions): void {
 	if (!Number.isFinite(options.pixelWidth) || options.pixelWidth <= 0) {
 		throw new RangeError('A waveform peak window requires a positive finite pixel width.');
 	}
