@@ -1,8 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { createAudioPreviewProject } from '../../../../engine/audio-preview-project.ts';
-import { readTakeCompProjectGroups, type PrepareTakeCompSources, type TakeCompProject } from './take-comp-project.ts';
-import type { TakeCompDocumentGroup, TakeCompDocumentTake } from '../../../../take-comp-document-v17.ts';
+import type { PrepareTakeCompSources, TakeCompProject } from './take-comp-project.ts';
 import type { EngineChunkSourceInput, EngineSourceBufferInput } from '../../../../engine/public-api.ts';
 import type { EngineProject, EngineSourceResolver } from '../../../../engine/types.ts';
 import {
@@ -102,11 +100,10 @@ export function createTakeCompPreviewService(
 	): Promise<Readonly<TakeCompPreviewState>> {
 		dependencies.lifetime.assertActive();
 		if (active?.key === key && active.state !== 'stopped') return toggleActive();
-		await stop();
 		const token = dependencies.captureProject();
+		await stop();
+		dependencies.assertProject(token);
 		const project = dependencies.getProject();
-		const group = requireGroup(project, groupId);
-		const selectedTakes = takeIds.map((takeId) => requireTake(group, takeId));
 		const task = dependencies.lifetime.startTask(TAKE_COMP_PREVIEW_TASK, { scope: EDITOR_PROJECT_TASK_SCOPE });
 		const generation = ++previewGeneration;
 		activeTask = task;
@@ -127,6 +124,9 @@ export function createTakeCompPreviewService(
 		let retained = false;
 		const assertCurrent = () => { task.assertCurrent(); dependencies.assertProject(token); };
 		try {
+			const { createTakeCompPreviewProject, selectTakeCompPreviewTakes } = await import('./take-comp-preview-project.ts');
+			assertCurrent();
+			const { group, takes: selectedTakes } = selectTakeCompPreviewTakes(project, groupId, takeIds);
 			await dependencies.stopPlayback();
 			assertCurrent();
 			const sourceIds = [...new Set(selectedTakes.map(({ sourceId }) => sourceId))];
@@ -134,7 +134,7 @@ export function createTakeCompPreviewService(
 			assertCurrent();
 			engine ??= createOwnedPreviewEngine();
 			engine.setSourceResolver?.(dependencies.sourceResolver);
-			engine.loadProject(previewProject(project, group, selectedTakes, dependencies.createId), inputs?.sourceBuffers ?? dependencies.sourceBuffers, {
+			engine.loadProject(createTakeCompPreviewProject(project, group, selectedTakes, dependencies.createId), inputs?.sourceBuffers ?? dependencies.sourceBuffers, {
 				chunkSources: inputs?.chunkSources ?? dependencies.sourceChunkProviders,
 			});
 			previewEndFrame = selectedTakes.reduce((end, take) => Math.max(end, take.endSample - group.startSample), 0);
@@ -233,56 +233,4 @@ export function createTakeCompPreviewService(
 		});
 		if (active.state === 'stopped') releaseTask?.();
 	}
-}
-
-function previewProject(
-	project: TakeCompProject,
-	group: TakeCompDocumentGroup,
-	takes: readonly TakeCompDocumentTake[],
-	createId: (prefix: string) => string,
-): EngineProject {
-	const sourceIds = new Set(takes.map(({ sourceId }) => sourceId));
-	const sources = project.sources.filter(({ id }) => sourceIds.has(String(id)));
-	const clips = takes.map((take) => ({
-		id: createId('take-preview-clip'),
-		sourceId: take.sourceId,
-		title: String(project.sources.find(({ id }) => id === take.sourceId)?.name ?? take.id),
-		timelineStartFrame: take.startSample - group.startSample,
-		sourceStartFrame: take.sourceStartSample,
-		sourceDurationFrames: take.endSample - take.startSample,
-		durationFrames: take.endSample - take.startSample,
-		groupId: null,
-		avLinkId: null,
-		binItemId: null,
-	}));
-	const track = {
-		id: createId('take-preview-track'),
-		name: 'Take preview',
-		clipIds: clips.map(({ id }) => id),
-		armed: false,
-		effects: [],
-		gain: 1,
-		pan: 0,
-		mute: false,
-		solo: false,
-	};
-	return createAudioPreviewProject({
-		title: 'Take preview',
-		sampleRate: project.sampleRate,
-		sources,
-		clips,
-		tracks: [track],
-	});
-}
-
-function requireGroup(project: TakeCompProject, groupId: string): TakeCompDocumentGroup {
-	const group = readTakeCompProjectGroups(project).find((candidate) => candidate.id === groupId);
-	if (!group) throw new ReferenceError(`Unknown take group: ${groupId}.`);
-	return group;
-}
-
-function requireTake(group: TakeCompDocumentGroup, takeId: string): TakeCompDocumentTake {
-	const take = group.takes.find((candidate) => candidate.id === takeId);
-	if (!take) throw new ReferenceError(`Unknown take: ${takeId}.`);
-	return take;
 }

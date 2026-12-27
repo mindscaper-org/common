@@ -112,10 +112,86 @@ test('stopping an audition aborts pending source preparation before the isolated
 	assert.deepEqual(fixture.commands, []);
 });
 
+test('a take audition cannot start in a different project after its initial stop', async () => {
+	const fixture = compositionFixture();
+	const pending = fixture.composition.auditionTake('group-a', 'take-b');
+	fixture.replaceProject({ ...fixture.project(), id: 'another-project' });
+
+	await assert.rejects(pending, /project changed/u);
+	assert.equal(fixture.previewEngines.length, 0);
+});
+
+test('an audition resolves clip titles from the selected source inventory', async () => {
+	const initialProject = project(false);
+	let countLookups = false;
+	let sourceLookups = 0;
+	const sources = new Proxy(initialProject.sources, {
+		get(target, key, receiver) {
+			if (countLookups && key === 'find') sourceLookups++;
+			return Reflect.get(target, key, receiver) as unknown;
+		},
+	});
+	const fixture = compositionFixture({
+		initialProject: { ...initialProject, sources },
+		async prepareSources() {
+			countLookups = true;
+			return { sourceBuffers: new Map(), chunkSources: new Map() };
+		},
+	});
+
+	await fixture.composition.auditionTake('group-a', 'take-b');
+	const loaded = fixture.previewEngines[0]?.loaded[0] as AudioEditorProjectV17;
+	assert.equal(loaded.clips[0]?.title, 'Take B');
+	assert.equal(sourceLookups, 0);
+	await fixture.composition.dispose();
+});
+
+test('whole-lane audition resolves its takes without a fresh search for each ID', async () => {
+	const base = project(false);
+	const group = base.takeGroups[0]!;
+	const takes = Array.from({ length: 64 }, (_, index) => ({
+		...group.takes[0], id: `multi-take-${String(index).padStart(2, '0')}`, sourceStartSample: index,
+	}));
+	const initialProject = createAudioEditorProjectV17({
+		...base, takeGroups: [{ ...group, takes, compRegions: [{ ...group.compRegions[0], takeId: takes[0]?.id }] }],
+	});
+	const fixture = compositionFixture({ initialProject });
+	const descriptor = Object.getOwnPropertyDescriptor(Array.prototype, 'find')!;
+	const find = Array.prototype.find;
+	let takeSearches = 0;
+	Object.defineProperty(Array.prototype, 'find', {
+		value(this: unknown[], predicate: unknown, thisArg: unknown): unknown {
+			const first = this[0];
+			if (first && typeof first === 'object' && 'laneId' in first && 'sourceStartSample' in first) takeSearches++;
+			return Reflect.apply(find, this, [predicate, thisArg]) as unknown;
+		},
+	});
+	try {
+		const result = await fixture.composition.auditionLane('group-a', 'lane-a');
+		assert.deepEqual(result.takeIds, takes.map(({ id }) => id));
+	} finally {
+		Object.defineProperty(Array.prototype, 'find', descriptor);
+		await fixture.composition.dispose();
+	}
+	assert.equal(takeSearches, 0);
+});
+
 test('flattening the auditioned take group retires its isolated preview after publication', async () => {
 	const fixture = compositionFixture();
 	await fixture.composition.auditionTake('group-a', 'take-b');
 	await fixture.composition.flatten('group-a');
+	assert.deepEqual(fixture.project().takeGroups, []);
+	assert.equal(fixture.previewEngines[0]?.stopCount, 1);
+});
+
+test('an audition stops after flatten publication even if its success status throws', async () => {
+	const error = new Error('Status sink failed.');
+	const fixture = compositionFixture({ onStatus(_message, state) {
+		if (state === 'success') throw error;
+	} });
+	await fixture.composition.auditionTake('group-a', 'take-b');
+
+	await assert.rejects(fixture.composition.flatten('group-a'), error);
 	assert.deepEqual(fixture.project().takeGroups, []);
 	assert.equal(fixture.previewEngines[0]?.stopCount, 1);
 });
@@ -388,6 +464,7 @@ function compositionFixture(options: Readonly<{
 	return {
 		composition, commands, previewEngines, renderedProjects, renderRanges, rollbacks,
 		project: () => current,
+		replaceProject(value: AudioEditorProjectV17) { current = value; },
 		get persistedProvenance() { return persistedProvenance; },
 		get playbackStops() { return playbackStops; },
 	};

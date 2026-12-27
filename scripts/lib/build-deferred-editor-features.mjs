@@ -17,6 +17,7 @@ const featureModules = {
 	'import-codec-inspection': String.raw`(?:matroska-opus-end-padding|iso-audio-presentation-edit|controller[\\/]import[\\/]raw-pcm-detection)\.ts`,
 	'clip-fades': String.raw`ui[\\/]timeline[\\/]ClipFadesDialog\.tsx`,
 	'take-comp-flatten': String.raw`controller[\\/]track-audio[\\/]internal[\\/]take-comp[\\/]take-comp-flatten-renderer\.ts`,
+	'take-comp-preview': String.raw`controller[\\/]track-audio[\\/]internal[\\/]take-comp[\\/]take-comp-preview-project\.ts`,
 };
 
 /** @type {Array<{ name: string, test: RegExp, priority: number, minSize: number, maxSize: number, includeDependenciesRecursively: false }>} */
