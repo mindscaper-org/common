@@ -135,7 +135,8 @@ export function isRuntimeProjectProjection(
  * complete resolved shape is checked before the unforgeable brand is granted.
  */
 export function brandRuntimeProjectProjection<Project extends RuntimeClipProject>(project: Project): Project {
-	assertRuntimeProjectProjectionShape(project);
+	assertRuntimeClipAndTrackProjectionShape(project);
+	if (hasTimelineAnnotationCapability(project)) assertRuntimeTimelineAnnotationsProjectionShape(project);
 	RUNTIME_PROJECT_PROJECTIONS.add(project);
 	return project;
 }
@@ -212,12 +213,13 @@ export function resolveRuntimeProjectProjection<Project extends RuntimeClipProje
 		} : {}),
 		runtimeProjectionVersion: RUNTIME_CLIP_PROJECTION_VERSION,
 	});
-	// The spread retains every non-projected key; the shape check below verifies
-	// the replacement fields before this owner publishes the generic relationship.
-	return brandRuntimeProjectProjection(projection) as RuntimeProjectProjection<Project>;
+	// The annotation projector already validated the timing for these new rows.
+	assertRuntimeClipAndTrackProjectionShape(projection);
+	RUNTIME_PROJECT_PROJECTIONS.add(projection);
+	return projection as RuntimeProjectProjection<Project>;
 }
 
-function assertRuntimeProjectProjectionShape(project: RuntimeClipProject): void {
+function assertRuntimeClipAndTrackProjectionShape(project: RuntimeClipProject): void {
 	if (project.runtimeProjectionVersion !== RUNTIME_CLIP_PROJECTION_VERSION) {
 		throw new TypeError('A resolved runtime projection requires the exact projection version.');
 	}
@@ -248,11 +250,6 @@ function assertRuntimeProjectProjectionShape(project: RuntimeClipProject): void 
 				throw new TypeError('A resolved runtime projection requires resolved musical labels.');
 			}
 		}
-	}
-	if (hasTimelineAnnotationCapability(project)) {
-		assertRuntimeTimelineAnnotationsProjectionShape(
-			project as unknown as RuntimeTimelineAnnotationProject,
-		);
 	}
 }
 

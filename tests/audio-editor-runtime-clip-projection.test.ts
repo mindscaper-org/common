@@ -198,3 +198,25 @@ test('timeline annotation projection follows explicit capability for a family-qu
 		domain: annotation.coordinateDomain,
 	})), [{ id: 'v1-marker', start: 24_000, domain: 'resolved-samples' }]);
 });
+
+test('projecting and branding a document resolves its generated annotations once', () => {
+	let sequenceReads = 0;
+	const sequences = Array.from({ length: 128 }, (_, index) => ({
+		get id() { sequenceReads += 1; return `sequence-${index}`; },
+	}));
+	const timelineAnnotations = Array.from({ length: 2_000 }, (_, index) => ({
+		id: `marker-${index}`, sequenceId: `sequence-${index % 128}`, kind: 'marker', anchor: 'sample', positionFrame: index,
+	}));
+	const project = { sampleRate: 48_000, tempoMap, clips: [], tracks: [], sequences, timelineAnnotations };
+	const projected = resolveRuntimeProjectProjection(project);
+	assert.equal(isRuntimeProjectProjection(projected), true);
+	assert.equal(projected.timelineAnnotations?.length, 2_000);
+	assert.equal(projected.timelineAnnotations?.[1_999]?.timelineStartFrame, 1_999);
+	assert.equal(sequenceReads, 128);
+
+	const supplied = { ...projected, timelineAnnotations: projected.timelineAnnotations?.map(annotation => ({
+		...annotation, timelineEndFrame: annotation.timelineEndFrame + 1,
+	})) };
+	assert.throws(() => brandRuntimeProjectProjection(supplied), /resolved timeline annotations/iu);
+	assert.equal(isRuntimeProjectProjection(supplied), false);
+});
