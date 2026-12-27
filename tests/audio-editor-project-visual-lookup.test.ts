@@ -470,3 +470,26 @@ test('original recovery and carrier retirement use the live indexed source', asy
 	assert.equal(visual?.posterUrl, 'blob:2');
 	assert.equal(inventory.visits - before, 0);
 });
+
+test('publishing a changed staged source never exposes or retains its old preview', async (context) => {
+	const staged = { id: 'camera', kind: 'video', storageKey: 'staged' };
+	let project: ProjectVisualProject = { id: 'project', schemaVersion: 1, sources: [], clips: [], tracks: [] };
+	const reads: string[] = [], revoked: string[] = [];
+	let allocated = 0;
+	const service = createProjectVisualService({
+		getProject: () => project, immutableGenerations: true, captureProject: () => null, assertProject() {}, missingSourceIds: new Set(),
+		sourceBuffers: new Map(), sourcePeaks: new Map(), waveformPcmWindows: new Map(), projectDurationFrames: () => 10,
+		store: { async loadMediaAsset(key) { reads.push(key); return new Blob([key]); },
+			listVideoDerivatives: async () => [], loadVideoDerivative: async () => null },
+		url: { createObjectURL: () => `blob:${++allocated}`, revokeObjectURL: url => { revoked.push(url); } },
+	});
+	context.after(() => service.dispose());
+	assert.equal((await service.activateVideoSource(staged))?.mediaUrl, 'blob:1');
+	staged.storageKey = 'accepted';
+	project = { ...project, sources: [staged] };
+	assert.equal(service.getVideoSourceVisualData(staged.id)?.mediaUrl, null);
+	assert.equal(await service.synchronizeVideoSources(), true);
+	assert.equal(service.getVideoSourceVisualData(staged.id)?.mediaUrl, 'blob:2');
+	assert.deepEqual(reads, ['staged', 'accepted']);
+	assert.deepEqual(revoked, ['blob:1']);
+});

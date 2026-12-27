@@ -11,7 +11,6 @@ function fixture() {
 	const source: ProjectVisualSource = { id: 'video', kind: 'video', storageKey: 'video', contentSha256: 'a'.repeat(64) };
 	const sources: ProjectVisualSource[] = [source];
 	const records = new Map<string, Readonly<VideoVisualRecord>>([[source.id, {
-		source,
 		mediaIdentity: videoVisualMediaIdentity(source),
 		visual: Object.freeze({ mediaUrl: 'blob:original', posterUrl: null, thumbnails: [] }),
 		objectUrls: ['blob:original'], linkedPlaybackLease: null,

@@ -12,7 +12,7 @@ export function videoVisualPreviewMetadataIdentity(source: ProjectVisualSource):
 }
 
 export interface VideoVisualPreviewDemand {
-	readonly source: ProjectVisualSource;
+	readonly committedSource?: ProjectVisualSource;
 	readonly mediaIdentity: string;
 	readonly previewMetadataIdentity: string | undefined;
 	previouslyPlayable: boolean;
@@ -32,7 +32,6 @@ export function createVideoVisualMediaSynchronizer(
 	demandBySource: ReadonlyMap<string, VideoVisualPreviewDemand>,
 	revoke: (sourceId: string, expectedUrl?: string | null, options?: VideoVisualRetirementOptions) => Promise<boolean>,
 	activate: (source: ProjectVisualSource) => Promise<Readonly<VideoVisual> | null>,
-	immutableGenerations = false,
 ): (options?: VideoVisualSynchronizationOptions) => Promise<boolean> {
 	return async ({ restoreHistory = false, onVisualChange } = {}) => {
 		if (!demandBySource.size) return false;
@@ -43,7 +42,7 @@ export function createVideoVisualMediaSynchronizer(
 			if (!demand) return [];
 			liveIds.add(source.id);
 			demand.documentOwned = true;
-			const identity = immutableGenerations && demand.source === source ? demand.mediaIdentity : videoVisualMediaIdentity(source);
+			const identity = demand.committedSource === source ? demand.mediaIdentity : videoVisualMediaIdentity(source);
 			const sameOriginal = demand.mediaIdentity === identity;
 			if (sameOriginal && demand.state !== 'retry' && demand.state !== 'removed'
 				&& (!restoreHistory || demand.previewMetadataIdentity === videoVisualPreviewMetadataIdentity(source))) return [];

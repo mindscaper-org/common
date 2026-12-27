@@ -144,7 +144,8 @@ export interface ProjectVideoSourceActivation {
 export type ProjectVideoSourceActivationRequest = Omit<ProjectVideoPreviewMediaRequest, 'sourceTimingIndex' | 'hasOriginal'>;
 
 export interface VideoVisualRecord {
-	readonly source: ProjectVisualSource;
+	/** A source already in the immutable document when activation began. */
+	readonly committedSource?: ProjectVisualSource;
 	readonly mediaIdentity: string;
 	readonly previewMetadataIdentity?: string;
 	readonly derivativesOnly?: true;

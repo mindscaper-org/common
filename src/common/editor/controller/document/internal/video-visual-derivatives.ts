@@ -51,7 +51,7 @@ export function retainVideoVisualDerivatives(record: Readonly<VideoVisualRecord>
 	if (!posterUrl && !thumbnails.length) return null;
 	const imageUrls = new Set([posterUrl, ...thumbnails.map(({ url }) => url)]);
 	return Object.freeze({
-		source: record.source, mediaIdentity: record.mediaIdentity, derivativesOnly: true,
+		committedSource: record.committedSource, mediaIdentity: record.mediaIdentity, derivativesOnly: true,
 		visual: Object.freeze({ mediaUrl: null, posterUrl, thumbnails }),
 		objectUrls: Object.freeze(record.objectUrls.filter(url => imageUrls.has(url))),
 		linkedPlaybackLease: null,

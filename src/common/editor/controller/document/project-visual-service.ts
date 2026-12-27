@@ -66,7 +66,7 @@ export function createProjectVisualService(
 			if (!project || !dependencies.immutableGenerations) return project?.sources ?? [];
 			const { source } = projectLookup(project);
 			return Array.from(previewDemand.keys(), source);
-		}, videoVisuals, previewDemand, revokeVideoVisual, activateVideoSource, dependencies.immutableGenerations,
+		}, videoVisuals, previewDemand, revokeVideoVisual, activateVideoSource,
 	);
 	return Object.freeze({
 		publishVideoSourceDerivative: createVideoVisualDerivativePublisher(
@@ -189,7 +189,7 @@ export function createProjectVisualService(
 	function readBoundVideoVisual(source: ProjectVisualSource | null | undefined) {
 		if (source?.kind !== 'video') return undefined;
 		const record = videoVisuals.get(source.id);
-		if (!record || (dependencies.immutableGenerations && record.source === source)) return record;
+		if (!record || record.committedSource === source) return record;
 		if (record.mediaIdentity !== videoVisualMediaIdentity(source)) return undefined;
 		return record.derivativesOnly || record.previewMetadataIdentity === videoVisualPreviewMetadataIdentity(source) ? record : undefined;
 	}
@@ -212,6 +212,7 @@ export function createProjectVisualService(
 		const entry = videoVisuals.get(source.id);
 		const project = dependencies.getProject();
 		const previousSource = dependencies.immutableGenerations ? readProjectSource(project, source.id) : undefined;
+		const committedSource = previousSource === source ? source : undefined;
 		const projectId = project?.id;
 		const projectToken = projectId ? dependencies.captureProject(projectId) : null;
 		const isCurrent = () => {
@@ -220,7 +221,7 @@ export function createProjectVisualService(
 		};
 		const previous = activeVideoReads.get(source.id);
 		const demand: VideoVisualPreviewDemand = {
-			source, mediaIdentity, previewMetadataIdentity, state: 'pending',
+			committedSource, mediaIdentity, previewMetadataIdentity, state: 'pending',
 			previouslyPlayable: previewDemand.get(source.id)?.previouslyPlayable === true,
 			documentOwned: previousSource === undefined
 				? project?.sources?.some(row => row.id === source.id && row.kind === 'video') === true
@@ -259,7 +260,7 @@ export function createProjectVisualService(
 			if (!visual.mediaKind && visual.mediaUrl) reportOriginalAvailable(source.id, mediaIdentity);
 			const timingLease = timingIndex ? acquireVideoTimingIndex(source, timingIndex) : undefined;
 			videoVisuals.set(source.id, Object.freeze({
-				...playback, source, mediaIdentity, previewMetadataIdentity, visual,
+				...playback, committedSource, mediaIdentity, previewMetadataIdentity, visual,
 				objectUrls: Object.freeze([...(retained?.objectUrls ?? []), ...operation.urls]),
 				linkedPlaybackLease: operation.lease, timingLease,
 			}));
