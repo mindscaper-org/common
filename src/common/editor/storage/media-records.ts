@@ -3,9 +3,9 @@
 import {
 	PCM_CONTAINER_STORAGE_TYPE,
 	PcmStorageCorruptionError,
-	exactArrayBuffer,
 	pcmRawByteLength,
 } from '../wavpack/index.js';
+import { copyUint8ArrayToArrayBuffer } from './binary-copy.ts';
 import { trustedMediaContentSha256 } from './media-content-provenance.ts';
 import { cloneStorageValue as cloneValue } from './storage-clone.ts';
 
@@ -235,11 +235,11 @@ export function sourceChunkFromLegacyRecord(record: Record<string, unknown>): Re
 		);
 	}
 	const channels = record.channels.map((input) => {
-		let buffer: ArrayBuffer;
+		let bytes: Uint8Array;
 		try {
-			const payload = exactArrayBuffer(input);
-			buffer = new ArrayBuffer(payload.byteLength);
-			new Uint8Array(buffer).set(new Uint8Array(payload));
+			if (input instanceof ArrayBuffer) bytes = new Uint8Array(input);
+			else if (ArrayBuffer.isView(input)) bytes = new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
+			else throw new TypeError('An ArrayBuffer or typed-array view is required.');
 		} catch (error) {
 			throw new PcmStorageCorruptionError(
 				'Legacy PCM channel payload is invalid.',
@@ -247,13 +247,13 @@ export function sourceChunkFromLegacyRecord(record: Record<string, unknown>): Re
 				{ cause: error },
 			);
 		}
-		if (buffer.byteLength !== channelBytes) {
+		if (bytes.byteLength !== channelBytes) {
 			throw new PcmStorageCorruptionError(
 				'Legacy PCM channel payload does not match its declared frame count.',
 				'PCM_RECORD_GEOMETRY',
 			);
 		}
-		return new Float32Array(buffer);
+		return new Float32Array(copyUint8ArrayToArrayBuffer(bytes));
 	});
 	return { index, frames, channels };
 }
