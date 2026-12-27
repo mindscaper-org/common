@@ -195,7 +195,23 @@ export const editorUiChunkGroups = [
 /** @param {import('rolldown').CodeSplittingGroup[]} chunkGroups @param {string | undefined} productId */
 export function chunkGroupsForProduct(chunkGroups, productId) {
 	if (productId === 'lightscaper') return chunkGroups.map(group => {
-		if (group.name !== 'editor-codec-foundations' || !(group.test instanceof RegExp)) return group;
+		if (!(group.test instanceof RegExp)) return group;
+		if (group.name === 'editor-media-storage-contracts') {
+			// OPFS uses PCM geometry and container framing during custody work.
+			const pcmStorage = /wavpack[\\/](?:container|pcm)\.js$/.source;
+			return { ...group, test: new RegExp(`${group.test.source}|${editorPath}${pcmStorage}`) };
+		}
+		if (group.name === 'editor-media-custody-storage') {
+			// Shared transaction writes and cleanup errors have no source-reader dependencies.
+			const storageLeaves = /storage[\\/](?:key-value-put|source-write-common)\.ts$/.source;
+			return { ...group, test: new RegExp(`${group.test.source}|${editorPath}${storageLeaves}`) };
+		}
+		if (group.name === 'editor-neutral-foundations') {
+			// The photo preview cache uses the pinned decoder identity at startup.
+			const rawManifest = /(?:^|[\\/])config[\\/]lightscaper-libraw-runtime-manifest\.json$/.source;
+			return { ...group, test: new RegExp(`${group.test.source}|${rawManifest}`) };
+		}
+		if (group.name !== 'editor-codec-foundations') return group;
 		// Archive codecs share export settings and chapter projections. Keep this
 		// finite dependency closure out of the timeline's broad domain owner.
 		const mediaExport = [
