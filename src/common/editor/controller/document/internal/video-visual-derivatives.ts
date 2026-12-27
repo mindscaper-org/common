@@ -11,17 +11,25 @@ export function createVideoVisualDerivativePublisher(
 	url: ObjectUrlPort,
 ): (source: ProjectVisualSource, derivative: VideoDerivativeInput) => boolean {
 	return (source, derivative) => {
-		const record = records.get(source.id);
+		const sourceId = source.id;
+		const record = records.get(sourceId);
 		if (!record) return false;
 		const { committedSource, mediaIdentity } = record;
 		if (source !== committedSource && videoVisualMediaIdentity(source) !== mediaIdentity) return false;
-		const current = getSource(source.id);
-		if (!current || (current !== committedSource && videoVisualMediaIdentity(current) !== mediaIdentity)) return false;
+		const matchesOriginal = () => {
+			const current = getSource(sourceId);
+			return Boolean(current && (current === committedSource || videoVisualMediaIdentity(current) === mediaIdentity));
+		};
+		if (!matchesOriginal()) return false;
 		if (!(derivative.blob instanceof Blob) || !['poster', 'thumbnail'].includes(derivative.type ?? '')) return false;
 		const timestamp = derivative.timestamp ?? 0;
 		if (!Number.isFinite(timestamp) || timestamp < 0) return false;
 		const objectUrl = url.createObjectURL(derivative.blob);
 		if (!objectUrl) return false;
+		if (records.get(sourceId) !== record || !matchesOriginal()) {
+			url.revokeObjectURL(objectUrl);
+			return false;
+		}
 		const { visual } = record;
 		const replaced = derivative.type === 'poster' ? visual.posterUrl
 			: visual.thumbnails.find(frame => frame.timestampSeconds === timestamp)?.url;
@@ -36,7 +44,7 @@ export function createVideoVisualDerivativePublisher(
 			: visual.posterUrl ?? objectUrl;
 		// A poster may borrow a thumbnail URL until a real poster arrives.
 		const keepReplaced = replaced && thumbnails.some(frame => frame.url === replaced);
-		records.set(source.id, Object.freeze({
+		records.set(sourceId, Object.freeze({
 			...record, visual: Object.freeze({ ...visual, posterUrl, thumbnails }),
 			objectUrls: Object.freeze([...record.objectUrls.filter(value => !replaced || keepReplaced || value !== replaced), objectUrl]),
 		}));

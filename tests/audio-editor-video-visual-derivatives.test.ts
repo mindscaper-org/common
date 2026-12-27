@@ -64,6 +64,30 @@ test('retired and replaced sources refuse late pixels without allocating URLs', 
 	}
 });
 
+test('a derivative releases its URL when allocation retires its preview record', () => {
+	const { source, records, sources } = fixture();
+	const revoked: string[] = [];
+	const publish = createVideoVisualDerivativePublisher(id => sources.find(candidate => candidate.id === id) ?? null, records, {
+		createObjectURL() { records.delete(source.id); return 'blob:late'; },
+		revokeObjectURL(url) { revoked.push(url); },
+	});
+	assert.equal(publish(source, { type: 'poster', blob: new Blob(['late']) }), false);
+	assert.equal(records.has(source.id), false);
+	assert.deepEqual(revoked, ['blob:late']);
+});
+
+test('a derivative releases its URL when allocation exposes a changed original', () => {
+	const { source, records, sources } = fixture();
+	const revoked: string[] = [];
+	const publish = createVideoVisualDerivativePublisher(id => sources.find(candidate => candidate.id === id) ?? null, records, {
+		createObjectURL() { sources[0] = { ...source, storageKey: 'replacement' }; return 'blob:late'; },
+		revokeObjectURL(url) { revoked.push(url); },
+	});
+	assert.equal(publish(source, { type: 'poster', blob: new Blob(['late']) }), false);
+	assert.equal(records.get(source.id)?.visual.posterUrl, null);
+	assert.deepEqual(revoked, ['blob:late']);
+});
+
 test('playback loads only cached derivative types it can render', async () => {
 	const source: ProjectVisualSource = { id: 'camera', kind: 'video' };
 	const ownedUrls: string[] = [];
