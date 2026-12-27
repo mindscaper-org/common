@@ -146,6 +146,7 @@ export type ProjectVideoSourceActivationRequest = Omit<ProjectVideoPreviewMediaR
 export interface VideoVisualRecord {
 	readonly source: ProjectVisualSource;
 	readonly mediaIdentity: string;
+	readonly previewMetadataIdentity?: string;
 	readonly derivativesOnly?: true;
 	readonly visual: Readonly<VideoVisual>;
 	readonly picturePlaybackUrl?: string;

@@ -36,6 +36,30 @@ test('a replaced composition cannot exempt missing media or appear in Source Mon
 	assert.equal(service.getProjectBinClipVisualData(bin.id)?.mediaKind, undefined);
 });
 
+test('a same-original proxy change invalidates the previously published picture and admission', async (context) => {
+	const source = { id: 'video', kind: 'video', storageKey: 'original', proxyAttachment: { storageKey: 'proxy-old' } };
+	const clip = { id: 'clip', sourceId: source.id, kind: 'video' };
+	let project: ProjectVisualProject = { id: 'project', schemaVersion: 17, sources: [source], clips: [clip], tracks: [] };
+	const service = createProjectVisualService({ getProject: () => project, captureProject: () => null, assertProject() {},
+		resolveProductVideoPreviewMedia: async () => ({ mediaKind: 'proxy', body: new Blob(['proxy']) }),
+		missingSourceIds: new Set([source.id]), sourceBuffers: new Map(), sourcePeaks: new Map(), waveformPcmWindows: new Map(),
+		projectDurationFrames: () => 10,
+		store: { loadMediaAsset: async () => null, listVideoDerivatives: async () => [], loadVideoDerivative: async () => null },
+		url: { createObjectURL: () => 'blob:proxy', revokeObjectURL() {} },
+	});
+	context.after(() => service.dispose());
+	assert.equal((await service.activateVideoSource(source))?.mediaKind, 'proxy');
+	const equivalent = { ...source, proxyAttachment: { ...source.proxyAttachment } };
+	project = { ...project, sources: [equivalent] };
+	assert.equal(service.getClipVisualData(clip.id)?.mediaUrl, 'blob:proxy');
+	assert.equal(service.hasMissingTimelineSources(project, { allowVerifiedVideoProxy: true }), false);
+	project = { ...project, sources: [source] };
+	source.proxyAttachment.storageKey = 'proxy-new';
+	assert.equal(service.hasMissingTimelineSources(project, { allowVerifiedVideoProxy: true }), true);
+	assert.equal(service.getClipVisualData(clip.id)?.mediaUrl, null);
+	assert.equal(service.getVideoSourceVisualData(source.id)?.available, false);
+});
+
 test('an authenticated product proxy makes an offline video visual available without reading it as an original', async () => {
 	const source = Object.freeze({ id: 'video', kind: 'video', storageKey: 'original' });
 	const project = Object.freeze({

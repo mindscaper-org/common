@@ -5,6 +5,12 @@ export function videoVisualMediaIdentity(source: ProjectVisualSource): string {
 	return JSON.stringify([source.storageKey || source.id, source.contentSha256 ?? null]);
 }
 
+export function videoVisualPreviewMetadataIdentity(source: ProjectVisualSource): string | undefined {
+	const { timingAsset, proxyAttachment } = source;
+	if (timingAsset == null && proxyAttachment == null) return undefined;
+	return JSON.stringify([timingAsset ?? null, proxyAttachment ?? null]);
+}
+
 export interface VideoVisualPreviewDemand {
 	readonly source: ProjectVisualSource;
 	readonly mediaIdentity: string;

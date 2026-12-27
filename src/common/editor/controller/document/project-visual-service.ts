@@ -5,7 +5,10 @@ import { isAudioMediaKind, isOfflineInterchangeAudioSource } from '../../audio-m
 import { hasProjectBinMediaAuthority } from '../../project-schema-version.ts';
 import { createProjectVisualFrequencyReaders } from './internal/project-visual-frequency-readers.ts';
 import { createProjectVisualLookup, readProjectBinClips } from './internal/project-visual-lookup.ts';
-import { createVideoVisualDocumentMembership, createVideoVisualMediaSynchronizer, sameVideoVisualPreviewMetadata, videoVisualMediaIdentity, type VideoVisualPreviewDemand } from './internal/video-visual-media-sync.ts';
+import {
+	createVideoVisualDocumentMembership, createVideoVisualMediaSynchronizer, sameVideoVisualPreviewMetadata,
+	videoVisualMediaIdentity, videoVisualPreviewMetadataIdentity, type VideoVisualPreviewDemand,
+} from './internal/video-visual-media-sync.ts';
 import { createVideoVisualDerivativePublisher, retainVideoVisualDerivatives } from './internal/video-visual-derivatives.ts';
 import { createVideoPicturePlaybackUrls } from './internal/video-picture-playback-urls.ts';
 import {
@@ -183,7 +186,8 @@ export function createProjectVisualService(
 		if (source?.kind !== 'video') return undefined;
 		const record = videoVisuals.get(source.id);
 		if (!record || (dependencies.immutableGenerations && record.source === source)) return record;
-		return record.mediaIdentity === videoVisualMediaIdentity(source) ? record : undefined;
+		if (record.mediaIdentity !== videoVisualMediaIdentity(source)) return undefined;
+		return record.derivativesOnly || record.previewMetadataIdentity === videoVisualPreviewMetadataIdentity(source) ? record : undefined;
 	}
 
 	function activateVideoSource(source: ProjectVisualSource, options: VideoVisualActivationOptions = {}) {
@@ -200,6 +204,7 @@ export function createProjectVisualService(
 		if (disposed) return null;
 		throwIfAborted(options.signal);
 		const mediaIdentity = videoVisualMediaIdentity(source);
+		const previewMetadataIdentity = videoVisualPreviewMetadataIdentity(source);
 		const entry = videoVisuals.get(source.id);
 		const project = dependencies.getProject();
 		const projectId = project?.id;
@@ -247,7 +252,7 @@ export function createProjectVisualService(
 			if (!visual.mediaKind && visual.mediaUrl) reportOriginalAvailable(source.id, mediaIdentity);
 			const timingLease = timingIndex ? acquireVideoTimingIndex(source, timingIndex) : undefined;
 			videoVisuals.set(source.id, Object.freeze({
-				...playback, source, mediaIdentity, visual,
+				...playback, source, mediaIdentity, previewMetadataIdentity, visual,
 				objectUrls: Object.freeze([...(retained?.objectUrls ?? []), ...operation.urls]),
 				linkedPlaybackLease: operation.lease, timingLease,
 			}));
@@ -359,11 +364,7 @@ export function createProjectVisualService(
 
 	function hasCurrentVerifiedProxy(source: TimelineSourceInventory['sources'][number] | undefined): boolean {
 		if (source?.kind !== 'video') return false;
-		const demand = previewDemand.get(source.id);
-		const current = source as ProjectVisualSource;
-		return demand?.state === 'ready' && videoVisuals.get(source.id)?.visual.mediaKind === 'proxy'
-			&& demand.mediaIdentity === videoVisualMediaIdentity(current)
-			&& sameVideoVisualPreviewMetadata(demand.source, current);
+		return previewDemand.get(source.id)?.state === 'ready' && readBoundVideoVisual(source as ProjectVisualSource)?.visual.mediaKind === 'proxy';
 	}
 
 	function getVisibleClips(options: Readonly<{
