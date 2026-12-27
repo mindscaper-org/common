@@ -3,7 +3,7 @@
 interface ProjectBinLinkedVideoRelinkSource {
 	readonly id: string;
 	readonly kind?: string;
-	readonly storageKey?: string | null;
+	readonly storageKey?: string;
 	readonly mimeType?: string;
 	readonly hasAudio?: boolean;
 	readonly width?: number;
