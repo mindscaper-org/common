@@ -8,7 +8,7 @@ import {
 	type LinkedOriginalBinding,
 	type LinkedOriginalKind,
 } from './linked-original-binding.ts';
-import { linkedOriginalBindingKey } from './linked-original-schema.ts';
+import { linkedOriginalBindingKey, linkedOriginalCanonicalIdentity } from './linked-original-schema.ts';
 import {
 	LINKED_ORIGINAL_PROVISIONAL_ROOT_PROJECT_INDEX_NAME,
 	LINKED_ORIGINAL_PROVISIONAL_ROOT_SCHEMA_VERSION,
@@ -77,7 +77,7 @@ export function normalizeLinkedOriginalProvisionalRoot(
 	}
 	const kind = linkedOriginalKind(candidate.kind);
 	const projectId = projectString(candidate.projectId, 'projectId');
-	const sourceId = canonicalIdentity(candidate.sourceId, 'sourceId');
+	const sourceId = linkedOriginalCanonicalIdentity(candidate.sourceId, 'sourceId');
 	const key = linkedOriginalBindingKey(projectId, sourceId);
 	if (candidate.key !== key) {
 		throw new Error('Linked original provisional-root key does not match its project/source identity.');
@@ -294,14 +294,6 @@ function closedRootRecord(value: unknown): Record<string, unknown> {
 		output[field] = descriptor.value;
 	}
 	return output;
-}
-
-function canonicalIdentity(value: unknown, field: string): string {
-	linkedOriginalBindingKey(
-		field === 'projectId' ? value : 'provisional-root-project-validation',
-		field === 'sourceId' ? value : 'provisional-root-source-validation',
-	);
-	return value as string;
 }
 
 function linkedOriginalKind(value: unknown): LinkedOriginalKind {

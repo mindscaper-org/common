@@ -26,6 +26,7 @@ import { request, transact } from '../src/common/media/indexeddb.ts';
 import { getMemoryDatabase, type EditorMemoryDatabase } from '../src/common/editor/storage/memory-backend.ts';
 import { ProjectRepository } from '../src/common/editor/storage/project-repository.ts';
 import type { StorageRepositoryPort } from '../src/common/editor/storage/repository-port.ts';
+import { projectProtectedLinkedOriginalSourceReferences } from '../src/common/editor/storage/project-publication-options.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 
 const NOW = '2026-08-02T12:00:00.000Z';
@@ -125,6 +126,128 @@ interface TestSource extends Readonly<Record<string, unknown>> {
 	readonly kind: 'audio' | 'video';
 	readonly id: string;
 }
+
+test('durable root collection avoids indexing the full source inventory', async (context) => {
+	const fixture = await createFixture(context, 'memory');
+	const live = audioSource('live-source');
+	const project = rootedProject(1, live);
+	const unused = Array.from({ length: 256 }, (_, index) => audioSource(`unused-source-${String(index)}`));
+	const retained = { ...project, sources: [...project.sources, ...unused] };
+	await fixture.projects.save(retained);
+	// The production writer compacts unused source metadata before save.
+	const saved = fixture.memory.projects.get(PROJECT_ID) as AudioEditorProjectCurrent;
+	fixture.memory.projects.set(PROJECT_ID, { ...saved, sources: retained.sources });
+	const sourceArrays = new Set(fixture.memory.projects.values());
+	for (const revision of fixture.memory.revisions.values()) {
+		sourceArrays.add((revision as { project: unknown }).project);
+	}
+	const knownSourceArrays = new Set<unknown>([...sourceArrays].map((row) => (row as AudioEditorProjectCurrent).sources));
+	const repository = new LinkedOriginalProjectReachabilityRepository(fixture.port, {
+		validateProject: (value) => sourceArrays.has(value),
+	});
+	const map = Array.prototype.map;
+	let fullSourceMaps = 0;
+	Array.prototype.map = function <Value, Result>(
+		this: Value[], select: (value: Value, index: number, array: Value[]) => Result, thisArg?: unknown,
+	): Result[] {
+		if (knownSourceArrays.has(this)) fullSourceMaps++;
+		return Reflect.apply(map, this, [select, thisArg]) as Result[];
+	};
+	try {
+		const result = await repository.pruneProjectBindings(PROJECT_ID, []);
+		assert.deepEqual(result?.durableSourceReferences, [{ kind: 'audio', sourceId: live.id }]);
+		assert.equal(fullSourceMaps, 0);
+	} finally {
+		Array.prototype.map = map;
+	}
+});
+
+test('retained revisions only create one durable reference for a shared kind and source ID', async (context) => {
+	const fixture = await createFixture(context, 'memory');
+	const shared = audioSource('repeated-root');
+	for (let revision = 1; revision <= 5; revision++) await fixture.projects.save(rootedProject(revision, shared));
+	const freeze = Object.freeze;
+	let durableReferences = 0;
+	context.mock.method(Object, 'freeze', (value: unknown) => {
+		if (value && typeof value === 'object' && 'sourceId' in value && value.sourceId === shared.id
+			&& 'kind' in value && value.kind === 'audio' && Object.keys(value).length === 2) durableReferences++;
+		return freeze(value);
+	});
+
+	const result = await fixture.reachability.pruneProjectBindings(PROJECT_ID, []);
+
+	assert.deepEqual(result?.durableSourceReferences, [{ kind: 'audio', sourceId: shared.id }]);
+	assert.equal(durableReferences, 1);
+});
+
+test('durable and protected source checks do not build throwaway storage keys', async (context) => {
+	const fixture = await createFixture(context, 'memory');
+	const live = audioSource('durable-check-root');
+	const protectedRoot = { kind: 'audio', sourceId: 'protected-check-root' } as const;
+	await fixture.projects.save(rootedProject(1, live));
+	const stringify = JSON.stringify;
+	let discardedKeys = 0;
+	context.mock.method(JSON, 'stringify', (...args: Parameters<typeof JSON.stringify>) => {
+		const value: unknown = args[0];
+		if (Array.isArray(value) && value.length === 2 && (
+			value[0] === PROJECT_ID && value[1] === live.id
+			|| value[0] === 'project-source-reference-validation' && value[1] === protectedRoot.sourceId
+		)) discardedKeys++;
+		return stringify(...args);
+	});
+
+	const result = await fixture.reachability.pruneProjectBindings(PROJECT_ID, [protectedRoot]);
+
+	assert.deepEqual(result?.durableSourceReferences, [{ kind: 'audio', sourceId: live.id }]);
+	assert.equal(discardedKeys, 0);
+});
+
+test('reachability reuses admitted protected records and still enforces the repository policy', async (context) => {
+	const fixture = await createFixture(context, 'memory');
+	await fixture.projects.save(rootedProject(1));
+	const protectedRoots = projectProtectedLinkedOriginalSourceReferences({
+		protectedLinkedOriginalSourceReferences: [
+			{ kind: 'audio', sourceId: 'caller-audio' }, { kind: 'video', sourceId: 'caller-video' },
+		],
+	});
+	assert.ok(protectedRoots);
+	const source = audioSource('caller-audio');
+	await seedBinding(fixture, source, 'caller_audio_0000000001');
+	const ownKeys = Reflect.ownKeys;
+	let repeatedChecks = 0;
+	context.mock.method(Reflect, 'ownKeys', (target: object) => {
+		if (protectedRoots.some((reference) => reference === target)) repeatedChecks++;
+		return ownKeys(target);
+	});
+
+	assert.ok(await fixture.reachability.pruneProjectBindings(PROJECT_ID, protectedRoots));
+	assert.ok(await fixture.bindings.get(PROJECT_ID, source.id));
+	assert.equal(repeatedChecks, 0);
+	for (const limits of [{ maximumRoots: 1 }, { managedKinds: ['audio'] as const }]) {
+		const narrower = new LinkedOriginalProjectReachabilityRepository(fixture.port, limits);
+		assert.equal(await narrower.pruneProjectBindings(PROJECT_ID, protectedRoots), null);
+		assert.ok(await fixture.bindings.get(PROJECT_ID, source.id));
+	}
+});
+
+test('binding pruning uses the durable root index directly for provisional ownership', async (context) => {
+	const fixture = await createFixture(context, 'memory');
+	const live = audioSource('live-provisional-root');
+	await fixture.projects.save(rootedProject(1, live));
+	assert.ok(await fixture.bindings.putIfCurrent(bindingInput(PROJECT_ID, live, 'live_locator_0000000001'), null));
+	const keys = Map.prototype.keys;
+	let duplicateRootIndexes = 0;
+	context.mock.method(Map.prototype, 'keys', function (this: ReadonlyMap<unknown, unknown>) {
+		if (this.get('["audio","live-provisional-root"]') || this.get('audio:live-provisional-root')) duplicateRootIndexes++;
+		return keys.call(this);
+	});
+
+	assert.ok(await fixture.reachability.pruneProjectBindings(PROJECT_ID, []));
+
+	assert.equal(duplicateRootIndexes, 0);
+	assert.ok(await fixture.bindings.get(PROJECT_ID, live.id));
+	assert.equal(fixture.memory.linkedOriginalProvisionalRoots.size, 0);
+});
 
 interface Fixture {
 	readonly port: StorageRepositoryPort;

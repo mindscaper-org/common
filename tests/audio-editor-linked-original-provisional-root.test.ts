@@ -64,6 +64,22 @@ test('provisional roots are closed exact binding-token records', () => {
 	assert.throws(() => normalizeLinkedOriginalProvisionalRoot(accessor), /data field/iu);
 });
 
+test('provisional-root validation encodes only its authoritative binding key', (context) => {
+	const root = linkedOriginalProvisionalRoot(audioBinding());
+	const stringify = JSON.stringify;
+	let keyEncodings = 0;
+	context.mock.method(JSON, 'stringify', (...args: Parameters<typeof JSON.stringify>) => {
+		const value: unknown = args[0];
+		if (Array.isArray(value) && value[1] === root.sourceId) keyEncodings++;
+		return stringify(...args);
+	});
+
+	assert.deepEqual(normalizeLinkedOriginalProvisionalRoot(root), root);
+	assert.equal(keyEncodings, 1);
+	assert.throws(() => normalizeLinkedOriginalProvisionalRoot({ ...root, sourceId: ' untrimmed' }), /canonical/u);
+	assert.throws(() => normalizeLinkedOriginalProvisionalRoot({ ...root, key: 'other' }), /authoritative|does not match/u);
+});
+
 test('the pure pair publication preserves validated current and raw schema-v1 bindings', () => {
 	const current = audioBinding();
 	const currentPublication = linkedOriginalProvisionalRootPairPublication(current);

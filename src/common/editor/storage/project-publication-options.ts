@@ -18,7 +18,7 @@ const PROJECT_SAVE_OPTION_NAMES = new Set([
 	'confirmFileSizeWarning', 'signal', 'assertCurrent',
 ]);
 const approvedDocumentBytesByStore = new WeakMap<object, Map<string, number>>();
-const admittedProtectedReferences = new WeakSet<readonly ProjectLinkedOriginalSourceReference[]>();
+const admittedProtectedReferences = new WeakSet<object>();
 const PROJECT_LINKED_ORIGINAL_SOURCE_REFERENCE_FIELDS = new Set(['kind', 'sourceId']);
 
 export type ProjectPublicationAdmission = (
@@ -99,10 +99,7 @@ export function projectProtectedLinkedOriginalSourceReferences(
 	const value = record.protectedLinkedOriginalSourceReferences;
 	const legacyValue = record.protectedLinkedVideoSourceIds;
 	if (value === undefined && legacyValue === undefined) return null;
-	// Controller and storage can share an already admitted, deeply frozen snapshot.
-	if (legacyValue === undefined && Array.isArray(value) && admittedProtectedReferences.has(value)) {
-		return value as readonly ProjectLinkedOriginalSourceReference[];
-	}
+	if (legacyValue === undefined && isAdmittedProtectedLinkedOriginalSourceReferences(value)) return value;
 	if (value !== undefined && (!Array.isArray(value)
 		|| value.length > MAXIMUM_PROTECTED_LINKED_ORIGINAL_SOURCE_REFERENCES)) {
 		throw new RangeError('Protected linked-original source references exceed their array limit.');
@@ -124,6 +121,13 @@ export function projectProtectedLinkedOriginalSourceReferences(
 	)));
 	admittedProtectedReferences.add(snapshot);
 	return snapshot;
+}
+
+/** Recognize immutable snapshots validated by the publication-options boundary. */
+export function isAdmittedProtectedLinkedOriginalSourceReferences(
+	value: unknown,
+): value is readonly ProjectLinkedOriginalSourceReference[] {
+	return Array.isArray(value) && admittedProtectedReferences.has(value);
 }
 
 /** Snapshot the complete caller-owned roots that make source cleanup Undo-safe. */

@@ -6,11 +6,11 @@ import {
 	type LinkedOriginalBindingInventoryRow,
 } from './linked-original-inventory.ts';
 import { validateLinkedOriginalInventoryBinding } from './linked-original-repository-inventory.ts';
+import { linkedOriginalProjectSourceKey } from './linked-original-project-source-reference.ts';
 import type {
 	LinkedOriginalProvisionalRootInventory,
 } from './linked-original-provisional-root.ts';
 import type { LinkedOriginalLocatorReference } from './linked-original-repository.ts';
-import { linkedOriginalBindingKey } from './linked-original-schema.ts';
 import type {
 	LinkedOriginalTransientBindingReference,
 } from './linked-original-transient-binding-reference.ts';
@@ -27,7 +27,7 @@ export function planMemoryLinkedOriginalProjectBindingPrune(
 	records: ReadonlyMap<string, unknown>,
 	rootInventory: LinkedOriginalProvisionalRootInventory,
 	projectId: string,
-	durableSourceKeys: ReadonlySet<string>,
+	durableSourceKeys: Pick<ReadonlySet<string>, 'has'>,
 	retainedSourceKeys: ReadonlySet<string>,
 	ownedTransientBindings: readonly LinkedOriginalTransientBindingReference[],
 	managedKinds: ReadonlySet<LinkedOriginalKind>,
@@ -43,7 +43,7 @@ export function planMemoryLinkedOriginalProjectBindingPrune(
 			throw new RangeError('Linked original project binding inventory exceeds its record limit.');
 		}
 		const binding = validateLinkedOriginalInventoryBinding(value, primaryKey);
-		rows.push(Object.freeze({ key: linkedOriginalBindingKey(binding.projectId, binding.sourceId), binding }));
+		rows.push(Object.freeze({ key: primaryKey, binding }));
 	}
 	return projectBindingPrunePlan(
 		rows,
@@ -63,7 +63,7 @@ export async function planStoredLinkedOriginalProjectBindingPrune(
 	store: IDBObjectStore,
 	rootInventory: LinkedOriginalProvisionalRootInventory,
 	projectId: string,
-	durableSourceKeys: ReadonlySet<string>,
+	durableSourceKeys: Pick<ReadonlySet<string>, 'has'>,
 	retainedSourceKeys: ReadonlySet<string>,
 	ownedTransientBindings: readonly LinkedOriginalTransientBindingReference[],
 	managedKinds: ReadonlySet<LinkedOriginalKind>,
@@ -129,7 +129,7 @@ function projectBindingPrunePlan(
 	rows: readonly LinkedOriginalBindingInventoryRow[],
 	rootInventory: LinkedOriginalProvisionalRootInventory,
 	projectId: string,
-	durableSourceKeys: ReadonlySet<string>,
+	durableSourceKeys: Pick<ReadonlySet<string>, 'has'>,
 	retainedSourceKeysValue: ReadonlySet<string>,
 	ownedTransientBindings: readonly LinkedOriginalTransientBindingReference[],
 	managedKinds: ReadonlySet<LinkedOriginalKind>,
@@ -138,10 +138,10 @@ function projectBindingPrunePlan(
 ): LinkedOriginalProjectBindingPrunePlan {
 	const retainedSourceKeys = new Set(retainedSourceKeysValue);
 	const rootDeletionKeys = new Set(rootInventory.orphanRootKeys);
-	const ownedBySource = new Map(ownedTransientBindings.map((owner) => [sourceReferenceKey(owner), owner]));
+	const ownedBySource = new Map(ownedTransientBindings.map((owner) => [linkedOriginalProjectSourceKey(owner.kind, owner.sourceId), owner]));
 	for (const { root } of rootInventory.pairs) {
 		if (root.projectId !== projectId || !managedKinds.has(root.kind)) continue;
-		const sourceKey = sourceReferenceKey(root);
+		const sourceKey = linkedOriginalProjectSourceKey(root.kind, root.sourceId);
 		retainedSourceKeys.add(sourceKey);
 		if (retainedSourceKeys.size > maximumReachabilityRoots) {
 			throw new RangeError('Linked original project reachability exceeds its aggregate root limit.');
@@ -159,7 +159,7 @@ function projectBindingPrunePlan(
 		if (!managedKinds.has(binding.kind)) continue;
 		addInventoryReference(inventoryReferences, binding, maximumReferences);
 		if (binding.projectId !== projectId
-			|| retainedSourceKeys.has(sourceReferenceKey(binding))) continue;
+			|| retainedSourceKeys.has(linkedOriginalProjectSourceKey(binding.kind, binding.sourceId))) continue;
 		bindingDeletionKeys.push(key);
 		const reference = locatorReference(binding);
 		removedReferences.set(locatorReferenceKey(reference), reference);
@@ -194,10 +194,6 @@ function locatorReference(binding: LinkedOriginalBinding): LinkedOriginalLocator
 		locatorId: binding.locatorId,
 		locatorRevision: binding.locatorRevision,
 	});
-}
-
-function sourceReferenceKey(value: Pick<LinkedOriginalBinding, 'kind' | 'sourceId'>): string {
-	return JSON.stringify([value.kind, value.sourceId]);
 }
 
 function locatorReferenceKey(value: Pick<LinkedOriginalBinding, 'kind' | 'locatorId'>): string {

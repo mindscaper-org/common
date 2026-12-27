@@ -74,6 +74,24 @@ test('bounded linked-original enumeration preserves caller-specific transport wo
 	);
 });
 
+test('bounded binding enumeration reuses the already validated primary key', async context => {
+	const stringify = JSON.stringify;
+	let keyEncodings = 0;
+	context.mock.method(JSON, 'stringify', (...args: Parameters<typeof JSON.stringify>) => {
+		const value: unknown = args[0];
+		if (Array.isArray(value) && value[0] === BINDING.projectId && value[1] === BINDING.sourceId) keyEncodings++;
+		return stringify(...args);
+	});
+
+	const rows = await readBoundedLinkedOriginalBindingRows(cursorStore([BINDING]), 1, {
+		enumerationError: 'enumeration failed',
+		limitError: 'inventory limit exceeded',
+	});
+
+	assert.deepEqual(rows.map(({ key }) => key), ['["inventory-project","inventory-source"]']);
+	assert.equal(keyEncodings, 1);
+});
+
 function cursorStore(values: readonly unknown[]): IDBObjectStore {
 	return {
 		openCursor: () => {

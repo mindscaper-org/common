@@ -5,6 +5,11 @@ import { validateCurrentAudioEditorProject, type AudioEditorProjectCurrent } fro
 import { collectProjectSourceIds } from '../retention.js';
 import { request, transact } from '../../media/indexeddb.ts';
 import type { LinkedOriginalKind } from './linked-original-binding.ts';
+import {
+	linkedOriginalProjectSourceKey,
+	readLinkedOriginalProjectSource,
+} from './linked-original-project-source-reference.ts';
+import { isAdmittedProtectedLinkedOriginalSourceReferences } from './project-publication-options.ts';
 import { linkedOriginalManagedKinds } from './linked-original-inventory.ts';
 import {
 	applyMemoryLinkedOriginalProjectBindingPrune,
@@ -27,6 +32,7 @@ import {
 import {
 	LINKED_ORIGINAL_STORE_NAME,
 	linkedOriginalBindingKey,
+	linkedOriginalCanonicalIdentity,
 } from './linked-original-schema.ts';
 import {
 	normalizeLinkedOriginalTransientBindingReference,
@@ -44,6 +50,7 @@ export interface LinkedOriginalProjectSourceReference {
 }
 
 export interface LinkedOriginalProjectBindingPruneResult {
+	/** Unique references in media-kind and source-ID code-unit order. */
 	readonly durableSourceReferences: readonly LinkedOriginalProjectSourceReference[];
 	readonly removedLocatorReferences: readonly LinkedOriginalLocatorReference[];
 	readonly settledTransientBindings: readonly LinkedOriginalTransientBindingReference[];
@@ -168,7 +175,7 @@ export class LinkedOriginalProjectReachabilityRepository {
 				bindings,
 				rootInventory,
 				projectId,
-				new Set(state.accumulator.durable.keys()),
+				state.accumulator.durable,
 				state.accumulator.retained,
 				ownedTransientBindings,
 				this.#managedKinds,
@@ -222,7 +229,7 @@ export class LinkedOriginalProjectReachabilityRepository {
 				bindings,
 				rootInventory,
 				projectId,
-				new Set(state.accumulator.durable.keys()),
+				state.accumulator.durable,
 				state.accumulator.retained,
 				ownedTransientBindings,
 				this.#managedKinds,
@@ -258,7 +265,7 @@ function currentProjectRootState(
 			maximumRoots,
 			managedKinds: managedKindsValue ?? linkedOriginalManagedKinds(),
 		};
-		collectOriginalRoots(project, projectId, accumulator);
+		collectOriginalRoots(project, accumulator);
 		return {
 			accumulator,
 			revision: project.revision,
@@ -292,7 +299,7 @@ function memoryRootState(
 			count += 1;
 			if (count > maximumRetainedRevisions) return null;
 			const revision = storedProjectRevision(value, primaryKey, projectId, validateProject);
-			collectOriginalRoots(revision.project, projectId, state.accumulator);
+			collectOriginalRoots(revision.project, state.accumulator);
 			if (revision.revision === state.revision) matchingCurrent = true;
 		}
 	} catch { return null; }
@@ -326,7 +333,7 @@ function collectIndexedDbRevisionRoots(
 					projectId,
 					validateProject,
 				);
-				collectOriginalRoots(revision.project, projectId, state.accumulator);
+				collectOriginalRoots(revision.project, state.accumulator);
 				if (revision.revision === state.revision) matchingCurrent = true;
 				cursor.continue();
 			} catch { resolve(false); }
@@ -388,24 +395,23 @@ function closedRevisionRecord(value: unknown): Record<string, unknown> {
 	return record;
 }
 
-function collectOriginalRoots(
-	project: AudioEditorProjectCurrent,
-	projectId: string,
-	accumulator: RootAccumulator,
-): void {
-	const sourceById = new Map(project.sources.map((source) => [String(source.id), source]));
-	for (const sourceId of collectProjectSourceIds(project) as Set<string>) {
-		const source = sourceById.get(sourceId);
-		if ((source?.kind !== 'audio' && source?.kind !== 'video')
-			|| !accumulator.managedKinds.has(source.kind)) continue;
-		linkedOriginalBindingKey(projectId, sourceId);
-		const reference = Object.freeze({ kind: source.kind, sourceId });
-		const key = sourceReferenceKey(reference);
-		accumulator.durable.set(key, reference);
+function collectOriginalRoots(project: AudioEditorProjectCurrent, accumulator: RootAccumulator): void {
+	const sourceIds = collectProjectSourceIds(project) as Set<string>;
+	// A repeated source ID resolves to its last inventory row, as in the document index.
+	for (let index = project.sources.length - 1; index >= 0; index--) {
+		const source = project.sources[index]!;
+		const sourceId = String(source.id);
+		if (!sourceIds.delete(sourceId)) continue;
+		const { kind } = source;
+		if ((kind !== 'audio' && kind !== 'video') || !accumulator.managedKinds.has(kind)) continue;
+		const key = linkedOriginalProjectSourceKey(kind, sourceId);
+		if (accumulator.durable.has(key)) continue;
+		linkedOriginalCanonicalIdentity(sourceId, 'sourceId');
 		accumulator.retained.add(key);
 		if (accumulator.retained.size > accumulator.maximumRoots) {
 			throw new RangeError('Linked original project reachability exceeds its aggregate root limit.');
 		}
+		accumulator.durable.set(key, Object.freeze({ kind, sourceId }));
 	}
 }
 
@@ -416,13 +422,19 @@ function canonicalProtectedRoots(
 ): ReadonlySet<string> | null {
 	if (!Array.isArray(value) || value.length > maximumRoots) return null;
 	const roots = new Set<string>();
+	const add = (kind: LinkedOriginalKind, sourceId: string): boolean => {
+		const key = linkedOriginalProjectSourceKey(kind, sourceId);
+		if (!managedKindsValue.has(kind) || roots.has(key)) return false;
+		roots.add(key);
+		return true;
+	};
 	try {
-		for (const candidate of value) {
-			const reference = projectSourceReference(candidate);
-			if (!managedKindsValue.has(reference.kind)) return null;
-			const key = sourceReferenceKey(reference);
-			if (roots.has(key)) return null;
-			roots.add(key);
+		if (isAdmittedProtectedLinkedOriginalSourceReferences(value)) {
+			for (const { kind, sourceId } of value) if (!add(kind, sourceId)) return null;
+		} else {
+			for (const candidate of value as readonly unknown[]) {
+				if (!readLinkedOriginalProjectSource(candidate, add)) return null;
+			}
 		}
 	} catch { return null; }
 	return roots;
@@ -439,7 +451,7 @@ function canonicalOwnedTransientBindings(
 		for (const candidate of value) {
 			const reference = normalizeLinkedOriginalTransientBindingReference(candidate);
 			if (!managedKindsValue.has(reference.kind)) return null;
-			const key = sourceReferenceKey(reference);
+			const key = linkedOriginalProjectSourceKey(reference.kind, reference.sourceId);
 			if (references.has(key)) return null;
 			references.set(key, reference);
 		}
@@ -466,43 +478,6 @@ function frozenResult(
 		removedLocatorReferences,
 		settledTransientBindings: plan.settledTransientBindings,
 	});
-}
-
-function projectSourceReference(value: unknown): LinkedOriginalProjectSourceReference {
-	const record = closedReference(value, ['kind', 'sourceId'], 'project source');
-	if (record.kind !== 'audio' && record.kind !== 'video') {
-		throw new TypeError('Linked original project source kind must be audio or video.');
-	}
-	linkedOriginalBindingKey('project-source-reference-validation', record.sourceId);
-	return Object.freeze({ kind: record.kind, sourceId: record.sourceId as string });
-}
-
-function sourceReferenceKey(value: LinkedOriginalProjectSourceReference): string {
-	return JSON.stringify([value.kind, value.sourceId]);
-}
-
-function closedReference(
-	value: unknown,
-	fields: readonly string[],
-	label: string,
-): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		throw new TypeError(`A linked original ${label} reference is required.`);
-	}
-	const keys = Reflect.ownKeys(value);
-	if (keys.length !== fields.length
-		|| keys.some((key) => typeof key !== 'string' || !fields.includes(key))) {
-		throw new TypeError(`A linked original ${label} reference contains an unsupported field.`);
-	}
-	const output: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
-	for (const field of fields) {
-		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
-			throw new TypeError(`Linked original ${label} ${field} must be an enumerable data field.`);
-		}
-		output[field] = descriptor.value;
-	}
-	return output;
 }
 
 function isPotentialTargetMemoryRevision(primaryKey: string, value: unknown, projectId: string): boolean {

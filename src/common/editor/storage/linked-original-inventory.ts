@@ -2,7 +2,6 @@
 
 import type { LinkedOriginalBinding, LinkedOriginalKind } from './linked-original-binding.ts';
 import { validateLinkedOriginalInventoryBinding } from './linked-original-repository-inventory.ts';
-import { linkedOriginalBindingKey } from './linked-original-schema.ts';
 
 export interface LinkedOriginalBindingInventoryRow {
 	readonly key: string;
@@ -50,11 +49,9 @@ export function readBoundedLinkedOriginalBindingRows(
 			if (!cursor) { resolve(Object.freeze(rows)); return; }
 			try {
 				if (rows.length >= maximumRecords) throw new RangeError(errors.limitError);
-				const binding = validateLinkedOriginalInventoryBinding(cursor.value, cursor.primaryKey);
-				rows.push(Object.freeze({
-					key: linkedOriginalBindingKey(binding.projectId, binding.sourceId),
-					binding,
-				}));
+				const key = cursor.primaryKey;
+				const binding = validateLinkedOriginalInventoryBinding(cursor.value, key);
+				rows.push(Object.freeze({ key: key as string, binding }));
 				cursor.continue();
 			} catch (error) { reject(error); }
 		};
