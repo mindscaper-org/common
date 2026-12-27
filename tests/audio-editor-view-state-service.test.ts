@@ -16,6 +16,7 @@ function createFixture() {
 	let blocked = false;
 	let sampleEditing = false;
 	let contentDurationFrames = 48_000;
+	let editorDurationReads = 0;
 	const commands: unknown[] = [];
 	let project: { tracks: Array<{ id: string; height?: number }> } = {
 		tracks: [{ id: 'track', height: 100 }, { id: 'second', height: 114 }],
@@ -42,7 +43,7 @@ function createFixture() {
 		commit: (command: unknown) => { commands.push(command); return project; },
 		copy: { trackNotFound: 'Track not found.' },
 		editingBlocked: () => blocked,
-		editorTimelineDurationFrames: () => 48_000,
+		editorTimelineDurationFrames: () => { editorDurationReads += 1; return 48_000; },
 		findTrack: (value: typeof project, id: unknown) => value.tracks.find((track) => track.id === id),
 		getProject: () => project,
 		handleMicrophoneMeterTransportState: (previousState: string, nextState: string) => {
@@ -62,6 +63,7 @@ function createFixture() {
 		commands,
 		transportTransitions,
 		telemetryPublishes: () => telemetryPublishes,
+		editorDurationReads: () => editorDurationReads,
 		projectPublishes: () => projectPublishes,
 		metronomeSynchronizations: () => metronomeSynchronizations,
 		setBlocked(value: boolean) { blocked = value; },
@@ -198,4 +200,23 @@ test('Fit project shows a complete hour-long imported recording inside its actua
 		assert.ok(scale * durationSeconds <= fixture.state.timelineViewportWidth,
 			'the View > Zoom > Fit project command must not leave most of the recording off screen');
 	}
+});
+
+test('Fit project skips the editor fallback when the document has media or annotations', () => {
+	const fixture = createFixture();
+	assert.equal(fixture.service.updateZoom('fit', 960), 960);
+	assert.equal(fixture.editorDurationReads(), 0);
+	fixture.setContentDurationFrames(0);
+	const markedProject = {
+		tracks: [], sampleRate: 48_000,
+		tempoMap: { mode: 'musical', events: [{ beat: { num: 0, den: 1 }, bpm: { num: 120, den: 1 } }] },
+		sequences: [{ id: 'main' }], primarySequenceId: 'main',
+		timelineAnnotations: [{ id: 'marker', sequenceId: 'main', kind: 'marker', anchor: 'sample', positionFrame: 96_000 }],
+	};
+	fixture.setProject(markedProject);
+	assert.equal(fixture.service.updateZoom('fit', 960), (960 - 24) / 2);
+	assert.equal(fixture.editorDurationReads(), 0);
+	fixture.setProject({ tracks: [] });
+	assert.equal(fixture.service.updateZoom('fit', 960), 960);
+	assert.equal(fixture.editorDurationReads(), 1);
 });

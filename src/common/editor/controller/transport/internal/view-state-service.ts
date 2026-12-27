@@ -113,13 +113,12 @@ export function createViewStateService<Project extends ViewStateProject = ViewSt
 		if (action === 'fit') {
 			const viewport = Math.max(1, Number(requestedViewportWidth) || state.timelineViewportWidth || 960);
 			const sampleRate = projectSampleRate();
-			const editorDurationSeconds = editorTimelineDurationFrames(project, sampleRate) / sampleRate;
 			const annotationEndFrame = runtimeTimelineAnnotationExtent(project);
 			const contentDurationFrames = Math.max(projectDurationFrames(project), annotationEndFrame,
 				takeCompContentRange(project)?.endFrame ?? 0);
 			const fitDurationSeconds = contentDurationFrames > 0
 				? contentDurationFrames / sampleRate
-				: editorDurationSeconds;
+				: editorTimelineDurationFrames(project, sampleRate) / sampleRate;
 			// Leave room for the ruler inset and marker glyph at the fitted endpoint.
 			const fitViewport = annotationEndFrame > 0 ? Math.max(1, viewport - 24) : viewport;
 			state.pixelsPerSecond = Math.max(AUDIO_EDITOR_MIN_PIXELS_PER_SECOND, Math.min(MAX_PIXELS_PER_SECOND, fitViewport / fitDurationSeconds));
