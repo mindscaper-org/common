@@ -191,11 +191,12 @@ export function resolveRuntimeTimelineExtent(project: RuntimeClipProject): numbe
 /** Clone a document into a transient runtime-only project projection. */
 export function resolveRuntimeProjectProjection<Project extends RuntimeClipProject>(
 	project: Project,
+	playbackSpeedForClip?: (clip: RuntimeClipProjection, sampleRate: number) => number | undefined,
 ): RuntimeProjectProjection<Project> {
 	if (!project || typeof project !== 'object') throw new TypeError('A project is required for runtime projection.');
 	if (!Array.isArray(project.clips)) throw new TypeError('project.clips must be an array.');
 	const context = createRuntimeProjectionContext(project);
-	const projection: RuntimeClipProject = Object.freeze({
+	const projection = {
 		...project,
 		clips: resolveRuntimeTimelineClips(project, context),
 		tracks: Object.freeze((Array.isArray(project.tracks) ? project.tracks : []).map((track) => (
@@ -212,7 +213,16 @@ export function resolveRuntimeProjectProjection<Project extends RuntimeClipProje
 			),
 		} : {}),
 		runtimeProjectionVersion: RUNTIME_CLIP_PROJECTION_VERSION,
-	});
+	};
+	if (playbackSpeedForClip) {
+		projection.clips = Object.freeze(projection.clips.map(clip => {
+			const speedRatio = playbackSpeedForClip(clip, projection.sampleRate!);
+			if (speedRatio === undefined) return clip;
+			if (!Number.isFinite(speedRatio) || speedRatio <= 0) throw new RangeError('Invalid playback speed for a resolved clip.');
+			return Object.freeze({ ...clip, speedRatio });
+		}));
+	}
+	Object.freeze(projection);
 	// The annotation projector already validated the timing for these new rows.
 	assertRuntimeClipAndTrackProjectionShape(projection);
 	RUNTIME_PROJECT_PROJECTIONS.add(projection);

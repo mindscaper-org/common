@@ -10,7 +10,7 @@ import { createAudioEditorEngine } from '../src/common/editor/engine.js';
 import { MockAudioBuffer, MockAudioContext } from './helpers/mock-audio-context.js';
 import { processedSpectrogramPreparation } from '../src/common/editor/controller/source/internal/processed-spectrogram-pcm.ts';
 import { clipTimePitchPlaybackProjection, resolveTimePitchPlaybackProject } from '../src/common/editor/clip-time-pitch-playback-projection.ts';
-import { resolveRuntimeClipProjection } from '../src/common/editor/runtime-clip-projection.ts';
+import { isRuntimeProjectProjection, resolveRuntimeClipProjection } from '../src/common/editor/runtime-clip-projection.ts';
 import { deriveClipTimePitchCachePlan } from '../src/common/editor/clip-time-pitch-cache-plan.js';
 import type { EngineProject } from '../src/common/editor/engine/types.ts';
 import { renderClipNormalizationAudio } from '../src/common/editor/controller/clip-video/internal/clip-normalization-render.ts';
@@ -142,6 +142,23 @@ test('playback projects the source clocks only when a musical clip needs its rat
 	});
 	assert.deepEqual(projected.clips.map(clip => clip.speedRatio), [1, 2, 1]);
 	assert.equal(sourceReads, 2_000);
+});
+
+test('playback computes a musical scalar without resolving the projected annotations again', () => {
+	const base = document(240);
+	let sequenceReads = 0;
+	const sequences = Array.from({ length: 128 }, (_, index) => ({
+		get id() { sequenceReads += 1; return `sequence-${index}`; },
+	}));
+	const timelineAnnotations = Array.from({ length: 2_000 }, (_, index) => ({
+		id: `annotation-${index}`, sequenceId: `sequence-${index % 128}`, kind: 'marker', anchor: 'sample', positionFrame: index,
+	}));
+	const projected = resolveTimePitchPlaybackProject({ ...base, sequences, timelineAnnotations });
+	assert.equal(isRuntimeProjectProjection(projected), true);
+	assert.equal(projected.clips[0]?.speedRatio, 2);
+	assert.equal(projected.timelineAnnotations?.length, 2_000);
+	assert.equal(projected.timelineAnnotations?.[1_999]?.timelineStartFrame, 1_999);
+	assert.equal(sequenceReads, 128);
 });
 
 test('tempo-derived rate changes cache identity and output length without changing source custody', async () => {

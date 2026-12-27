@@ -2,7 +2,6 @@
 
 import { readClipLoop } from './audio-clip-loop.ts';
 import {
-	brandRuntimeProjectProjection,
 	resolveRuntimeClipProjection,
 	resolveRuntimeProjectProjection,
 	type RuntimeClipProject,
@@ -45,19 +44,14 @@ function effectivePlaybackSpeed(clip: RuntimeClipProjection, sampleRate: number,
 export function resolveTimePitchPlaybackProject<Project extends RuntimeClipProject>(
 	project: Project,
 ): RuntimeProjectProjection<Project> {
-	const resolved = resolveRuntimeProjectProjection(project);
 	const inventory = project.sources;
-	if (!Array.isArray(inventory)) return resolved;
+	if (!Array.isArray(inventory)) return resolveRuntimeProjectProjection(project);
 	let sources: ReturnType<typeof indexPlaybackSources> | undefined;
-	let changed = false;
-	const clips = resolved.clips.map(clip => {
-		if (!needsEffectivePlaybackSpeed(clip)) return clip;
+	return resolveRuntimeProjectProjection(project, (clip, sampleRate) => {
+		if (!needsEffectivePlaybackSpeed(clip)) return undefined;
 		const source = (sources ??= indexPlaybackSources(inventory)).get(clip.sourceId);
-		if (!source) return clip;
-		changed = true;
-		return Object.freeze({ ...clip, speedRatio: effectivePlaybackSpeed(clip, resolved.sampleRate!, source.sampleRate) });
+		return source && effectivePlaybackSpeed(clip, sampleRate, source.sampleRate);
 	});
-	return changed ? brandRuntimeProjectProjection({ ...resolved, clips: Object.freeze(clips) }) : resolved;
 }
 
 function indexPlaybackSources(inventory: readonly unknown[]) {
