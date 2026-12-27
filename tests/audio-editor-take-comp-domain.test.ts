@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import {
+	TAKE_COMP_MAXIMUM_ENTITIES,
 	TAKE_COMP_MAXIMUM_ID_CHARACTERS,
 	normalizeTakeCompGroup,
 	planCompRegionBoundaryEdit,
@@ -193,6 +194,60 @@ test('comp regions reference member takes and remain ordered, positive, non-over
 		() => normalizeTakeCompGroup(fixture({ endSample: Number.MAX_SAFE_INTEGER + 1 })),
 		/safe integer/u,
 	);
+});
+
+test('region edits keep the admitted lanes, takes and untouched regions', () => {
+	const group = normalizeTakeCompGroup(fixture());
+	const plans = [
+		planCompRegionBoundaryEdit(group, { regionId: 'region-a', edge: 'end', boundarySample: 201 }),
+		planSharedCompBoundaryEdit(group, { leftRegionId: 'region-b', rightRegionId: 'region-c', boundarySample: 399 }),
+		planTakePromotion(group, { takeId: 'take-b', regionId: 'promoted', startSample: 200, endSample: 250 }),
+	];
+	for (const { nextGroup } of plans) {
+		assert.equal(nextGroup.lanes, group.lanes);
+		assert.equal(nextGroup.laneOrder, group.laneOrder);
+		assert.equal(nextGroup.takes, group.takes);
+		assert.equal(normalizeTakeCompGroup(nextGroup), nextGroup);
+		assert.deepEqual(normalizeTakeCompGroup(structuredClone(nextGroup)), nextGroup);
+	}
+	assert.equal(plans[0]!.nextGroup.compRegions[1], group.compRegions[1]);
+	assert.equal(plans[1]!.nextGroup.compRegions[0], group.compRegions[0]);
+	assert.equal(plans[2]!.nextGroup.compRegions[0], group.compRegions[0]);
+	assert.throws(() => planCompRegionBoundaryEdit(group, {
+		regionId: 'region-a', edge: 'end', boundarySample: 251,
+	}), /must not overlap/u);
+	assert.throws(() => planSharedCompBoundaryEdit(group, {
+		leftRegionId: 'region-b', rightRegionId: 'region-c', boundarySample: 500,
+	}), /positive extent/u);
+});
+
+test('promotion cannot expand an admitted graph beyond its identity limit', () => {
+	const compRegions = Array.from({ length: TAKE_COMP_MAXIMUM_ENTITIES - 3 }, (_, index) => ({
+		id: `region-${index}`, takeId: 'take-a', startSample: index * 2, endSample: index * 2 + 1,
+	}));
+	const group = normalizeTakeCompGroup(fixture({
+		startSample: 0, endSample: TAKE_COMP_MAXIMUM_ENTITIES * 2,
+		laneOrder: ['lane-a'], lanes: [{ id: 'lane-a' }], takes: [{ id: 'take-a', laneId: 'lane-a' }], compRegions,
+	}));
+	assert.throws(() => planTakePromotion(group, {
+		takeId: 'take-a', regionId: 'promoted', startSample: 1, endSample: 2,
+	}), /exceeds .*identities/u);
+});
+
+test('flatten reuses take membership after planning a region edit', context => {
+	const group = normalizeTakeCompGroup(fixture());
+	const { nextGroup } = planCompRegionBoundaryEdit(group, { regionId: 'region-a', edge: 'end', boundarySample: 201 });
+	const set = Map.prototype.set;
+	let writes = 0;
+	context.mock.method(Map.prototype, 'set', function (this: Map<unknown, unknown>, key: unknown, value: unknown) {
+		if (typeof key === 'string' && key.startsWith('take-')) writes++;
+		return set.call(this, key, value);
+	});
+
+	assert.equal(planTakeAudition(nextGroup, 'take-a').laneId, 'lane-a');
+	const plan = planTakeCompFlatten(nextGroup, { operationId: 'flatten', outputId: 'rendered' });
+	assert.equal(plan.segments[0]?.endSample, 201);
+	assert.equal(writes, 0);
 });
 
 test('audition planning resolves a take and lane without mutating domain state', () => {

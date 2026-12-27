@@ -175,15 +175,14 @@ function flattenRenderProject(
 	createId: (prefix: string) => string,
 ): EngineProject {
 	const takeById = new Map(group.takes.map((take) => [take.id, take]));
-	const takeSegments = preparation.renderPlan.segments.filter(
-		(segment): segment is TakeCompFlattenTakeSegment => segment.kind === 'take',
-	);
-	const clips = takeSegments.map((segment) => flattenSegmentClip(
-		segment,
-		requireTake(takeById, segment.takeId),
-		createId('take-flatten-render-clip'),
-	));
-	const sourceIds = new Set(takeSegments.map(({ takeId }) => requireTake(takeById, takeId).sourceId));
+	const clips: Readonly<Record<string, unknown>>[] = [];
+	const sourceIds = new Set<string>();
+	for (const segment of preparation.renderPlan.segments) {
+		if (segment.kind === 'silence') continue;
+		const take = requireTake(takeById, segment.takeId);
+		clips.push(flattenSegmentClip(segment, take, createId('take-flatten-render-clip')));
+		sourceIds.add(take.sourceId);
+	}
 	const sources = project.sources.filter(({ id }) => sourceIds.has(String(id)));
 	const track = {
 		id: createId('take-flatten-render-track'),

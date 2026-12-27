@@ -23,9 +23,11 @@ export interface TakeCompDocumentGroup extends Omit<TakeCompGroup, 'takes'> {
 	readonly takes: readonly TakeCompDocumentTake[];
 }
 
+const admittedCoreGroups = new WeakMap<TakeCompDocumentGroup, TakeCompGroup>();
+
 /** Project persisted media-enriched take state onto the pure comp-planning domain. */
 export function projectTakeCompDocumentGroupToCore(group: TakeCompDocumentGroup): TakeCompGroup {
-	return {
+	return admittedCoreGroups.get(group) ?? {
 		id: group.id,
 		startSample: group.startSample,
 		endSample: group.endSample,
@@ -152,7 +154,7 @@ function normalizeDocumentGroup(
 			throw new RangeError(`Comp region ${region.id} must remain within its available take span.`);
 		}
 	}
-	return Object.freeze({
+	const group = Object.freeze({
 		id: core.id,
 		sequenceId,
 		trackId,
@@ -163,6 +165,8 @@ function normalizeDocumentGroup(
 		takes: Object.freeze(takes),
 		compRegions: core.compRegions,
 	});
+	admittedCoreGroups.set(group, core);
+	return group;
 }
 
 function documentContext(project: Readonly<Record<string, unknown>>, indexTrackRanks: boolean): DocumentContext {
@@ -179,9 +183,11 @@ function documentContext(project: Readonly<Record<string, unknown>>, indexTrackR
 		sequenceIndex.set(sequenceId, { index, trackRanks });
 		const ids = denseArray(dataValue(sequence, 'trackIds', `sequence ${sequenceId}`), `sequence ${sequenceId}.trackIds`);
 		for (const [rank, value] of ids.entries()) {
-			const trackId = stableId(value, `sequence ${sequenceId}.trackIds[${String(rank)}]`);
-			if (!trackMap.has(trackId)) throw new ReferenceError(`Sequence ${sequenceId} references missing track ${trackId}.`);
-			if (indexTrackRanks) trackRanks.set(trackId, rank);
+			if (typeof value !== 'string' || !trackMap.has(value)) {
+				const trackId = stableId(value, `sequence ${sequenceId}.trackIds[${String(rank)}]`);
+				throw new ReferenceError(`Sequence ${sequenceId} references missing track ${trackId}.`);
+			}
+			if (indexTrackRanks) trackRanks.set(value, rank);
 		}
 	}
 	return { sources: sourceMap, tracks: trackMap, sequences: sequenceIndex };
@@ -190,16 +196,18 @@ function documentContext(project: Readonly<Record<string, unknown>>, indexTrackR
 function validateGlobalGraph(groups: readonly TakeCompDocumentGroup[]): void {
 	const identities = new Set<string>();
 	const previousByTrack = new Map<string, TakeCompDocumentGroup>();
-	let count = 0;
-	for (const group of groups) {
-		for (const id of groupIdentities(group)) {
-			count += 1;
-			if (count > TAKE_COMP_MAXIMUM_ENTITIES) {
-				throw new RangeError(`Take comp document exceeds ${String(TAKE_COMP_MAXIMUM_ENTITIES)} identities.`);
-			}
-			if (identities.has(id)) throw new RangeError(`Duplicate take/comp identity ${id}.`);
-			identities.add(id);
+	function admitIdentity(id: string): void {
+		if (identities.size === TAKE_COMP_MAXIMUM_ENTITIES) {
+			throw new RangeError(`Take comp document exceeds ${String(TAKE_COMP_MAXIMUM_ENTITIES)} identities.`);
 		}
+		if (identities.has(id)) throw new RangeError(`Duplicate take/comp identity ${id}.`);
+		identities.add(id);
+	}
+	for (const group of groups) {
+		admitIdentity(group.id);
+		for (const { id } of group.lanes) admitIdentity(id);
+		for (const { id } of group.takes) admitIdentity(id);
+		for (const { id } of group.compRegions) admitIdentity(id);
 		const key = `${group.sequenceId}\u0000${group.trackId}`;
 		const previous = previousByTrack.get(key);
 		if (previous && group.startSample < previous.endSample) {
@@ -207,15 +215,6 @@ function validateGlobalGraph(groups: readonly TakeCompDocumentGroup[]): void {
 		}
 		previousByTrack.set(key, group);
 	}
-}
-
-function groupIdentities(group: TakeCompDocumentGroup): readonly string[] {
-	return [
-		group.id,
-		...group.lanes.map(({ id }) => id),
-		...group.takes.map(({ id }) => id),
-		...group.compRegions.map(({ id }) => id),
-	];
 }
 
 function compareGroups(

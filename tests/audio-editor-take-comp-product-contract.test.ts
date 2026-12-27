@@ -35,13 +35,21 @@ test('take-comp owners accept the actual Framescaper document without changing i
 	assert.equal(commits, 0);
 });
 
-test('a real mixed media document flattens only attributed PCM and preserves image custody', async () => {
+test('a real mixed media document flattens only attributed PCM and preserves image custody', async context => {
 	const project = mixedProject();
 	const image = project.sources.find(({ kind }) => kind === 'image');
 	assert.ok(image && image.schemaVersion === 1);
 	const fixture = flattenFixture(project);
+	const get = Map.prototype.get;
+	let renderTakeLookups = 0;
+	context.mock.method(Map.prototype, 'get', function (this: Map<unknown, unknown>, id: unknown) {
+		if (id === 'take' && new Error().stack?.includes('flattenRenderProject')) renderTakeLookups++;
+		return get.call(this, id);
+	});
 	const result = await fixture.owner.flatten('take-group');
 	assert.deepEqual(fixture.renderedSourceIds, ['take-source']);
+	assert.equal(renderTakeLookups, 2);
+	assert.deepEqual(fixture.renderedClipSpans, [[0, 1, 0], [2, 2, 2]]);
 	assert.deepEqual(fixture.provenance()?.contributions.map(({ id }) => id), ['audio-attribution']);
 	assert.equal(fixture.provenance()?.classification, 'derived');
 	assert.equal(fixture.persistCount(), 1);
@@ -66,7 +74,10 @@ function mixedProject() {
 		takeGroups: [{ id: 'take-group', sequenceId: 'main-sequence', trackId: 'take-track',
 			startSample: 0, endSample: 4, laneOrder: ['lane'], lanes: [{ id: 'lane' }],
 			takes: [{ id: 'take', laneId: 'lane', sourceId: audio.id, startSample: 0, endSample: 4, sourceStartSample: 0 }],
-			compRegions: [{ id: 'region', takeId: 'take', startSample: 0, endSample: 4 }] }],
+			compRegions: [
+				{ id: 'region-a', takeId: 'take', startSample: 0, endSample: 1 },
+				{ id: 'region-b', takeId: 'take', startSample: 2, endSample: 4 },
+			] }],
 	});
 	return applyFramescaperProjectCommand(PROFILE, project, { type: 'batch', commands: [
 		{ type: 'image-source/set', sourceId: image.source.id, expectedSource: null, source: image.source },
@@ -79,6 +90,7 @@ function flattenFixture(initial: TakeCompProject) {
 	let current = initial, commits = 0, persists = 0, rollbacks = 0;
 	let provenance: SourceProvenanceV1 | undefined;
 	const renderedSourceIds: string[] = [];
+	const renderedClipSpans: number[][] = [];
 	const lifetime = new EditorControllerLifetime();
 	const provider = { getProject: () => current, lifetime, editingBlocked: () => false,
 		commit(command: Parameters<typeof applyFramescaperProjectCommand>[2]) {
@@ -94,6 +106,9 @@ function flattenFixture(initial: TakeCompProject) {
 		createId: (prefix) => `${prefix}-${String(++nextId)}`,
 		async renderSnapshot(project) {
 			renderedSourceIds.push(...(project.sources ?? []).map(({ id }) => String(id)));
+			for (const clip of project.clips ?? []) {
+				renderedClipSpans.push([Number(clip.timelineStartFrame), Number(clip.durationFrames), Number(clip.sourceStartFrame)]);
+			}
 			return { length: 4, numberOfChannels: 1, sampleRate: 48_000, getChannelData: () => new Float32Array(4) };
 		},
 		derivedSources: {
@@ -106,6 +121,6 @@ function flattenFixture(initial: TakeCompProject) {
 			async rollbackDerivedSources() { rollbacks += 1; },
 		},
 	});
-	return { owner, renderedSourceIds, project: () => current, provenance: () => provenance,
+	return { owner, renderedSourceIds, renderedClipSpans, project: () => current, provenance: () => provenance,
 		persistCount: () => persists, commitCount: () => commits, rollbackCount: () => rollbacks };
 }

@@ -32,6 +32,7 @@ import {
 	projectTakeCompDocumentGroupToCore,
 	type TakeCompDocumentGroup,
 } from '../src/common/editor/take-comp-document-v17.ts';
+import { normalizeTakeCompGroup } from '../src/common/editor/take-comp-domain.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 
 const NOW = '2026-08-12T12:00:00.000Z';
@@ -94,6 +95,61 @@ test('take-comp document projection has one core-domain authority', () => {
 	assert.equal(core.lanes, document.lanes);
 	assert.notEqual(core.takes, document.takes);
 	assert.equal(core.compRegions, document.compRegions);
+});
+
+test('an admitted take document projects its already normalized planning group', () => {
+	const admitted = project().takeGroups[0]!;
+	const core = projectTakeCompDocumentGroupToCore(admitted);
+
+	assert.equal(projectTakeCompDocumentGroupToCore(admitted), core);
+	assert.equal(normalizeTakeCompGroup(core), core);
+	assert.equal(core.compRegions, admitted.compRegions);
+	assert.equal(Object.isFrozen(core), true);
+
+	const mutable = structuredClone(admitted);
+	assert.notEqual(projectTakeCompDocumentGroupToCore(mutable), core);
+	assert.equal(Object.isFrozen(mutable), false);
+	const shortenedSource = { ...project(), sources: [{ id: 'source-a', kind: 'audio', frameCount: 20 }] };
+	assert.throws(() => createTakeCompDocumentGroupsV17([admitted], shortenedSource), /exceeds source bounds/u);
+});
+
+test('sequence membership reuses the canonical track IDs admitted by take documents', context => {
+	const ids = Array.from({ length: 64 }, (_, index) => `owned-track-${index}`);
+	const tracks = ids.map(id => ({ id, type: 'audio' }));
+	const sequence = { id: 'take-sequence', trackIds: ids };
+	const normalize = String.prototype.normalize;
+	let validations = 0;
+	context.mock.method(String.prototype, 'normalize', function (this: string, form?: string) {
+		if (this.startsWith('owned-track-')) validations++;
+		return normalize.call(this, form);
+	});
+	assert.deepEqual(createTakeCompDocumentGroupsV17([], { sources: [], tracks, sequences: [sequence] }), []);
+	assert.equal(validations, ids.length);
+	assert.throws(() => createTakeCompDocumentGroupsV17([], {
+		sources: [], tracks, sequences: [{ ...sequence, trackIds: [' malformed'] }],
+	}), /canonical non-empty string/u);
+});
+
+test('global take identity checks consume admitted collections directly', () => {
+	const base = project();
+	const map = Array.prototype.map;
+	let identityArrays = 0;
+	Array.prototype.map = function (callback, thisArg) {
+		const result = map.call(this, callback, thisArg);
+		if (Object.isFrozen(this) && this.some(entry => entry && typeof entry === 'object' && 'id' in entry)
+			&& result.every(id => typeof id === 'string')) identityArrays++;
+		return result;
+	};
+	try {
+		assert.deepEqual(createTakeCompDocumentGroupsV17(base.takeGroups, base), base.takeGroups);
+	} finally {
+		Array.prototype.map = map;
+	}
+	assert.equal(identityArrays, 0);
+
+	const [admitted] = base.takeGroups;
+	assert.throws(() => createTakeCompDocumentGroupsV17([admitted, { ...admitted, id: 'group-b' }], base),
+		/Duplicate take\/comp identity lane-a/u);
 });
 
 test('take source bounds use the local span at the last safe timeline samples', () => {

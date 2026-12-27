@@ -134,7 +134,7 @@ export interface TakeCompFlattenPlan {
 
 type DataRecord = Readonly<Record<string, unknown>>;
 // Reuse only the deeply frozen graphs created by this normalizer.
-const normalizedGroups = new WeakSet<object>();
+const normalizedGroups = new WeakMap<object, ReadonlyMap<TakeId, TakeCompTake>>();
 
 export function normalizeTakeCompGroupId(value: unknown): TakeCompGroupId {
 	return stableId(value, 'take group ID') as TakeCompGroupId;
@@ -193,24 +193,25 @@ export function normalizeTakeCompGroup(value: unknown): TakeCompGroup {
 
 	const takeValues = denseArray(input.takes, 'take comp group takes');
 	if (takeValues.length === 0) throw new RangeError('A take comp group requires at least one take.');
-	const takeIds = new Set<string>();
+	const takeById = new Map<TakeId, TakeCompTake>();
 	const takes = takeValues.map((takeValue, index): TakeCompTake => {
 		const take = closedRecord(takeValue, `take comp group takes[${String(index)}]`, ['id', 'laneId']);
 		const takeId = normalizeTakeId(take.id);
-		if (takeIds.has(takeId)) throw new RangeError(`Duplicate take ID ${takeId}.`);
-		takeIds.add(takeId);
+		if (takeById.has(takeId)) throw new RangeError(`Duplicate take ID ${takeId}.`);
 		const laneId = normalizeTakeLaneId(take.laneId);
 		if (!laneById.has(laneId)) throw new ReferenceError(`Take ${takeId} references missing lane ${laneId}.`);
-		return Object.freeze({ id: takeId, laneId });
+		const normalized = Object.freeze({ id: takeId, laneId });
+		takeById.set(takeId, normalized);
+		return normalized;
 	}).sort((left, right) => (
 		(laneIndex.get(left.laneId)! - laneIndex.get(right.laneId)!) || compareIds(left.id, right.id)
 	));
 
 	const regionValues = denseArray(input.compRegions, 'take comp group compRegions');
 	const regionIds = new Set<string>();
-	let previousStart = -1;
-	let previousEnd = -1;
-	const compRegions = regionValues.map((regionValue, index): TakeCompRegion => {
+	const extent = { id, startSample, endSample };
+	const compRegions: TakeCompRegion[] = [];
+	for (const [index, regionValue] of regionValues.entries()) {
 		const region = closedRecord(regionValue, `take comp group compRegions[${String(index)}]`, [
 			'id', 'takeId', 'startSample', 'endSample',
 		]);
@@ -218,26 +219,18 @@ export function normalizeTakeCompGroup(value: unknown): TakeCompGroup {
 		if (regionIds.has(regionId)) throw new RangeError(`Duplicate comp region ID ${regionId}.`);
 		regionIds.add(regionId);
 		const takeId = normalizeTakeId(region.takeId);
-		if (!takeIds.has(takeId)) {
+		if (!takeById.has(takeId)) {
 			throw new ReferenceError(`Comp region ${regionId} references missing take ${takeId}.`);
 		}
 		const regionStart = nonNegativeSafeInteger(region.startSample, `comp region ${regionId} startSample`);
 		const regionEnd = nonNegativeSafeInteger(region.endSample, `comp region ${regionId} endSample`);
-		if (regionEnd <= regionStart) throw new RangeError(`Comp region ${regionId} must have positive extent.`);
-		if (regionStart < startSample || regionEnd > endSample) {
-			throw new RangeError(`Comp region ${regionId} must remain within take group ${id}.`);
-		}
-		if (regionStart < previousStart) throw new RangeError('Comp regions must be ordered by startSample.');
-		if (regionStart < previousEnd) throw new RangeError('Comp regions must not overlap.');
-		previousStart = regionStart;
-		previousEnd = regionEnd;
-		return Object.freeze({ id: regionId, takeId, startSample: regionStart, endSample: regionEnd });
-	});
-
-	const identities = [id, ...laneById.keys(), ...takeIds, ...regionIds];
-	if (identities.length > TAKE_COMP_MAXIMUM_ENTITIES) {
-		throw new RangeError(`Take comp domain exceeds ${String(TAKE_COMP_MAXIMUM_ENTITIES)} identities.`);
+		const normalized = { id: regionId, takeId, startSample: regionStart, endSample: regionEnd };
+		validateRegionGeometry(extent, normalized, compRegions.at(-1));
+		compRegions.push(Object.freeze(normalized));
 	}
+
+	const identities = [id, ...laneById.keys(), ...takeById.keys(), ...regionIds];
+	assertIdentityLimit(identities.length);
 	const allIds = new Set<string>();
 	for (const identity of identities) {
 		if (allIds.has(identity)) throw new RangeError(`Duplicate domain identity ${identity}.`);
@@ -251,7 +244,7 @@ export function normalizeTakeCompGroup(value: unknown): TakeCompGroup {
 		takes: Object.freeze(takes),
 		compRegions: Object.freeze(compRegions),
 	});
-	normalizedGroups.add(group);
+	normalizedGroups.set(group, takeById);
 	return group;
 }
 
@@ -259,7 +252,7 @@ export function normalizeTakeCompGroup(value: unknown): TakeCompGroup {
 export function planTakeAudition(groupValue: unknown, takeIdValue: unknown): TakeAuditionPlan {
 	const group = normalizeTakeCompGroup(groupValue);
 	const takeId = normalizeTakeId(takeIdValue);
-	const take = group.takes.find(({ id }) => id === takeId);
+	const take = normalizedGroups.get(group)!.get(takeId);
 	if (!take) throw new ReferenceError(`Take ${takeId} does not belong to take group ${group.id}.`);
 	return Object.freeze({
 		kind: 'audition-take', groupId: group.id, takeId: take.id, laneId: take.laneId,
@@ -277,7 +270,7 @@ export function planTakePromotion(
 		'startSample', 'endSample', 'rightRemainderRegionId',
 	]);
 	const takeId = normalizeTakeId(request.takeId);
-	const take = group.takes.find(({ id }) => id === takeId);
+	const take = normalizedGroups.get(group)!.get(takeId);
 	if (!take) throw new ReferenceError(`Take ${takeId} does not belong to take group ${group.id}.`);
 	const regionId = normalizeCompRegionId(request.regionId);
 	assertFreshIdentity(group, regionId);
@@ -320,7 +313,7 @@ export function planTakePromotion(
 	const nextGroup = groupWithRegions(group, nextRegions);
 	return Object.freeze({
 		kind: 'promote-take', groupId: group.id, takeId, laneId: take.laneId,
-		promotedRegion: nextGroup.compRegions.find(({ id }) => id === regionId)!, nextGroup,
+		promotedRegion, nextGroup,
 	});
 }
 
@@ -401,7 +394,7 @@ export function planTakeCompFlatten(
 	if (operationId === outputId) throw new RangeError('Flatten operationId and outputId must be distinct.');
 	assertFreshIdentity(group, operationId);
 	assertFreshIdentity(group, outputId, operationId);
-	const takeById = new Map(group.takes.map((take) => [take.id, take]));
+	const takeById = normalizedGroups.get(group)!;
 	const segments: TakeCompFlattenSegment[] = [];
 	let cursor = group.startSample;
 	for (const region of group.compRegions) {
@@ -426,7 +419,36 @@ export function planTakeCompFlatten(
 }
 
 function groupWithRegions(group: TakeCompGroup, compRegions: readonly TakeCompRegion[]): TakeCompGroup {
-	return normalizeTakeCompGroup({ ...group, compRegions });
+	// Planner callers retain admitted take IDs, check new region IDs, and freeze changed regions.
+	assertIdentityLimit(1 + group.lanes.length + group.takes.length + compRegions.length);
+	let previous: TakeCompRegion | undefined;
+	for (const region of compRegions) {
+		validateRegionGeometry(group, region, previous);
+		previous = region;
+	}
+	const nextGroup = Object.freeze({ ...group, compRegions: Object.freeze(compRegions) });
+	normalizedGroups.set(nextGroup, normalizedGroups.get(group)!);
+	return nextGroup;
+}
+
+function assertIdentityLimit(count: number): void {
+	if (count > TAKE_COMP_MAXIMUM_ENTITIES) {
+		throw new RangeError(`Take comp domain exceeds ${String(TAKE_COMP_MAXIMUM_ENTITIES)} identities.`);
+	}
+}
+
+function validateRegionGeometry(
+	group: Pick<TakeCompGroup, 'id' | 'startSample' | 'endSample'>,
+	region: TakeCompRegion,
+	previous: TakeCompRegion | undefined,
+): void {
+	const { id, startSample, endSample } = region;
+	if (endSample <= startSample) throw new RangeError(`Comp region ${id} must have positive extent.`);
+	if (startSample < group.startSample || endSample > group.endSample) {
+		throw new RangeError(`Comp region ${id} must remain within take group ${group.id}.`);
+	}
+	if (previous && startSample < previous.startSample) throw new RangeError('Comp regions must be ordered by startSample.');
+	if (previous && startSample < previous.endSample) throw new RangeError('Comp regions must not overlap.');
 }
 
 function assertFreshIdentity(group: TakeCompGroup, value: string, additionallyReserved?: string): void {
