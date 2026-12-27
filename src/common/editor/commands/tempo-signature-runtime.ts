@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import {
-	deriveSampleLockedTempoEventBeats,
+	reconcileSampleLockedTempoEventSuffix,
 	tempoEventSampleFrames,
 	validateTempoInverseRationalClosure,
 } from '../timeline-tempo-inverse.ts';
@@ -51,19 +51,32 @@ interface SignatureMapRecord extends DataRecord {
 	events: SignatureEventRecord[];
 }
 
+type ReconcileSampleLockedBeats = (project: DataRecord, tempoMap: TempoMapRecord, first?: number) => void;
+
 export function createTempoSignatureRuntimeHandlers() {
+	// Each command transaction owns this registry and its mutable tempo maps.
+	const derived = new WeakSet<TempoMapRecord>();
+	const reconcile: ReconcileSampleLockedBeats = (project, tempoMap, first = 0) => {
+		const start = derived.has(tempoMap) ? first : 0;
+		derived.delete(tempoMap);
+		assertStrictSamplePositions(tempoMap.events, start);
+		reconcileSampleLockedTempoEventSuffix(tempoMap.events, projectSampleRate(project), start);
+		derived.add(tempoMap);
+	};
 	return defineTempoSignatureCommandHandlers({
-		'tempo/set': (project, command) => setLegacyTempo(record(project), command),
-		'tempo-map/mode-set': (project, command) => setTempoMapMode(record(project), command.mode),
-		'tempo-event/add': (project, command) => addTempoEvent(record(project), command.event),
+		'tempo/set': (project, command) => setLegacyTempo(record(project), command, reconcile),
+		'tempo-map/mode-set': (project, command) => setTempoMapMode(record(project), command.mode, reconcile),
+		'tempo-event/add': (project, command) => addTempoEvent(record(project), command.event, reconcile),
 		'tempo-event/update': (project, command) => updateTempoEvent(
 			record(project),
 			stableId(command.eventId, 'tempo event ID'),
 			command.changes,
+			reconcile,
 		),
 		'tempo-event/remove': (project, command) => removeTempoEvent(
 			record(project),
 			stableId(command.eventId, 'tempo event ID'),
+			reconcile,
 		),
 		'signature-event/add': (project, command) => addSignatureEvent(record(project), command.event),
 		'signature-event/update': (project, command) => updateSignatureEvent(
@@ -81,6 +94,7 @@ export function createTempoSignatureRuntimeHandlers() {
 function setLegacyTempo(
 	project: DataRecord,
 	command: Readonly<{ bpm?: number; numerator?: number; denominator?: number }>,
+	reconcile: ReconcileSampleLockedBeats,
 ): void {
 	const legacy = legacyTempo(project);
 	const bpm = command.bpm == null ? legacy.bpm : Number(command.bpm);
@@ -106,7 +120,7 @@ function setLegacyTempo(
 			...tempoMap.events[0],
 			bpm: approximatePositiveRational(bpm, MAXIMUM_BPM_DENOMINATOR),
 		};
-		if (tempoMap.mode === 'sampleLocked') deriveSampleLockedBeats(project, tempoMap);
+		if (tempoMap.mode === 'sampleLocked') reconcile(project, tempoMap);
 	}
 	if (command.numerator != null || command.denominator != null) {
 		signatureMap.events[0] = {
@@ -118,7 +132,7 @@ function setLegacyTempo(
 	syncLegacyTempo(project, tempoMap, signatureMap);
 }
 
-function setTempoMapMode(project: DataRecord, mode: TempoMapMode): void {
+function setTempoMapMode(project: DataRecord, mode: TempoMapMode, reconcile: ReconcileSampleLockedBeats): void {
 	if (mode !== 'musical' && mode !== 'sampleLocked') throw new RangeError('tempoMap.mode is unsupported.');
 	const tempoMap = requireTempoMap(project);
 	if (tempoMap.mode === mode) return;
@@ -126,7 +140,7 @@ function setTempoMapMode(project: DataRecord, mode: TempoMapMode): void {
 		const frames = tempoEventSampleFrames(tempoMap as HoldTempoMap, projectSampleRate(project));
 		tempoMap.mode = mode;
 		tempoMap.events = tempoMap.events.map((event, index) => ({ ...event, samplePosition: frames[index] }));
-		deriveSampleLockedBeats(project, tempoMap);
+		reconcile(project, tempoMap);
 	} else {
 		tempoMap.mode = mode;
 		tempoMap.events = tempoMap.events.map(({ samplePosition: _samplePosition, ...event }) => event as TempoEventRecord);
@@ -134,7 +148,7 @@ function setTempoMapMode(project: DataRecord, mode: TempoMapMode): void {
 	syncLegacyTempo(project, tempoMap, requireSignatureMap(project));
 }
 
-function addTempoEvent(project: DataRecord, value: TempoEventCommandValue): void {
+function addTempoEvent(project: DataRecord, value: TempoEventCommandValue, reconcile: ReconcileSampleLockedBeats): void {
 	const tempoMap = requireTempoMap(project);
 	if (tempoMap.events.length >= MAXIMUM_TEMPO_EVENTS) {
 		throw new RangeError(`tempoMap.events cannot exceed ${String(MAXIMUM_TEMPO_EVENTS)} events.`);
@@ -148,11 +162,10 @@ function addTempoEvent(project: DataRecord, value: TempoEventCommandValue): void
 		if (Object.hasOwn(input, 'beat')) throw new RangeError('A sample-locked tempo event cannot set a beat coordinate.');
 		const samplePosition = nonNegativeSafeInteger(input.samplePosition, 'tempo event samplePosition');
 		assertUnusedSamplePosition(tempoMap.events, samplePosition);
-		tempoMap.events = [...tempoMap.events, {
-			id, bpm, beat: { num: 0, den: 1 }, samplePosition,
-		}].sort(compareTempoSamples);
-		assertRootSamplePosition(tempoMap.events);
-		deriveSampleLockedBeats(project, tempoMap);
+		const event = { id, bpm, beat: { num: 0, den: 1 }, samplePosition };
+		tempoMap.events.push(event);
+		tempoMap.events.sort(compareTempoSamples);
+		reconcile(project, tempoMap, tempoMap.events.indexOf(event));
 	} else {
 		if (Object.hasOwn(input, 'samplePosition')) {
 			throw new RangeError('A musical tempo event cannot set a samplePosition.');
@@ -166,7 +179,7 @@ function addTempoEvent(project: DataRecord, value: TempoEventCommandValue): void
 	syncLegacyTempo(project, tempoMap, requireSignatureMap(project));
 }
 
-function updateTempoEvent(project: DataRecord, eventId: string, value: TempoEventCommandChanges): void {
+function updateTempoEvent(project: DataRecord, eventId: string, value: TempoEventCommandChanges, reconcile: ReconcileSampleLockedBeats): void {
 	const tempoMap = requireTempoMap(project);
 	const changes = commandRecord(value, 'tempo event changes');
 	assertOnlyKeys(changes, ['beat', 'bpm', 'samplePosition'], 'tempo event changes');
@@ -183,10 +196,10 @@ function updateTempoEvent(project: DataRecord, eventId: string, value: TempoEven
 			? nonNegativeSafeInteger(changes.samplePosition, 'tempo event samplePosition')
 			: nonNegativeSafeInteger(current.samplePosition, 'tempo event samplePosition');
 		assertUnusedSamplePosition(tempoMap.events, samplePosition, eventId);
-		tempoMap.events[index] = { ...current, bpm, samplePosition };
+		const updated = { ...current, bpm, samplePosition };
+		tempoMap.events[index] = updated;
 		tempoMap.events.sort(compareTempoSamples);
-		assertRootSamplePosition(tempoMap.events);
-		deriveSampleLockedBeats(project, tempoMap);
+		reconcile(project, tempoMap, Math.min(index, tempoMap.events.indexOf(updated)));
 	} else {
 		if (Object.hasOwn(changes, 'samplePosition')) {
 			throw new RangeError('A musical tempo event cannot update a samplePosition.');
@@ -201,12 +214,12 @@ function updateTempoEvent(project: DataRecord, eventId: string, value: TempoEven
 	syncLegacyTempo(project, tempoMap, requireSignatureMap(project));
 }
 
-function removeTempoEvent(project: DataRecord, eventId: string): void {
+function removeTempoEvent(project: DataRecord, eventId: string, reconcile: ReconcileSampleLockedBeats): void {
 	const tempoMap = requireTempoMap(project);
 	const index = requireEventIndex(tempoMap.events, eventId, 'tempo');
 	if (index === 0) throw new RangeError('The tempo event at beat zero cannot be removed.');
 	tempoMap.events.splice(index, 1);
-	if (tempoMap.mode === 'sampleLocked') deriveSampleLockedBeats(project, tempoMap);
+	if (tempoMap.mode === 'sampleLocked') reconcile(project, tempoMap, index);
 	syncLegacyTempo(project, tempoMap, requireSignatureMap(project));
 }
 
@@ -251,14 +264,6 @@ function removeSignatureEvent(project: DataRecord, eventId: string): void {
 	if (index === 0) throw new RangeError('The signature event at bar zero cannot be removed.');
 	signatureMap.events.splice(index, 1);
 	syncLegacyTempo(project, requireTempoMap(project), signatureMap);
-}
-
-function deriveSampleLockedBeats(project: DataRecord, tempoMap: TempoMapRecord): void {
-	assertStrictSamplePositions(tempoMap.events);
-	const sampleRate = projectSampleRate(project);
-	const beats = deriveSampleLockedTempoEventBeats(tempoMap.events, sampleRate);
-	tempoMap.events = tempoMap.events.map((event, index) => ({ ...event, beat: beats[index] }));
-	validateTempoInverseRationalClosure(tempoMap as HoldTempoMap, sampleRate);
 }
 
 function syncLegacyTempo(
@@ -409,11 +414,11 @@ function assertRootSamplePosition(events: readonly TempoEventRecord[]): void {
 	}
 }
 
-function assertStrictSamplePositions(events: readonly TempoEventRecord[]): void {
-	assertRootSamplePosition(events);
-	let previous = -1;
-	for (const event of events) {
-		const samplePosition = nonNegativeSafeInteger(event.samplePosition, 'tempo event samplePosition');
+function assertStrictSamplePositions(events: readonly TempoEventRecord[], first: number): void {
+	if (first === 0) assertRootSamplePosition(events);
+	let previous = events[first - 1]?.samplePosition ?? -1;
+	for (let index = first; index < events.length; index++) {
+		const samplePosition = nonNegativeSafeInteger(events[index].samplePosition, 'tempo event samplePosition');
 		if (samplePosition <= previous) throw new RangeError('Sample-locked tempo positions must increase.');
 		previous = samplePosition;
 	}

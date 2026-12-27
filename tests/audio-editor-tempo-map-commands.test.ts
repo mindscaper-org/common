@@ -146,6 +146,60 @@ test('locking a dense musical map reads each held boundary once', () => {
 	assert.throws(() => apply(overlapping, createSetTempoMapModeCommand('sampleLocked')), /positions must increase/u);
 });
 
+test('sample-locked batch edits rederive only the affected suffix with each child admitted', context => {
+	const bpm = { num: 120, den: 1 };
+	const size = 128;
+	const project = createCurrentAudioEditorProject({
+		now: CREATED_AT, sampleRate: 48_000,
+		tempoMap: { mode: 'sampleLocked', events: Array.from({ length: size }, (_, index) => ({
+			id: `old-${index}`, samplePosition: index * 24_000, beat: { num: index, den: 1 }, bpm,
+		})) },
+	});
+	const commands = [
+		...project.tempoMap.events.slice(1).reverse().map(({ id }) => createRemoveTempoEventCommand(id)),
+		...Array.from({ length: size - 1 }, (_, index) => createAddTempoEventCommand({
+			id: `new-${index}`, samplePosition: (index + 1) * 24_000, bpm,
+		})),
+	];
+	const freeze = Object.freeze;
+	let rationals = 0;
+	context.mock.method(Object, 'freeze', (value: unknown) => {
+		if (value && typeof value === 'object' && 'num' in value && 'den' in value) rationals++;
+		return freeze(value);
+	});
+	const replaced = apply(project, { type: 'batch', commands });
+	assert.ok(rationals < 30 * size, `reconciled ${rationals} rationals across ${size} events`);
+	assert.deepEqual(replaced.tempoMap.events.map(({ id }) => id),
+		['old-0', ...Array.from({ length: size - 1 }, (_, index) => `new-${index}`)]);
+	assert.deepEqual(replaced.tempoMap.events.map(({ beat }) => beat), project.tempoMap.events.map(({ beat }) => beat));
+	assert.equal(replaced.revision, project.revision + 1);
+
+	const mixed = [
+		createUpdateTempoEventCommand('new-0', { bpm: { num: 60, den: 1 }, samplePosition: 84_000 }),
+		createRemoveTempoEventCommand('new-5'),
+		createSetTempoMapModeCommand('musical'),
+		createSetTempoMapModeCommand('sampleLocked'),
+		createUpdateTempoEventCommand('new-3', { samplePosition: 36_000 }),
+	];
+	assert.deepEqual(apply(replaced, { type: 'batch', commands: mixed }).tempoMap,
+		mixed.reduce((current, command) => apply(current, command), replaced).tempoMap);
+
+	assert.throws(() => apply(replaced, { type: 'batch', commands: [
+		createUpdateTempoEventCommand('new-126', { bpm: { num: 997, den: 1 } }),
+		createAddTempoEventCommand({ id: 'overflow', samplePosition: Number.MAX_SAFE_INTEGER - 1, bpm }),
+		createRemoveTempoEventCommand('overflow'),
+	] }), /safe integer domain/u);
+	assert.throws(() => apply(replaced, { type: 'batch', commands: [
+		createRemoveTempoEventCommand('new-126'),
+		createAddTempoEventCommand({ id: 'new-2', samplePosition: 3_120_000, bpm }),
+	] }), /ID.*already exists/u);
+	assert.throws(() => apply(replaced, { type: 'batch', commands: [
+		createRemoveTempoEventCommand('new-126'),
+		createAddTempoEventCommand({ id: 'duplicate', samplePosition: 24_000, bpm }),
+	] }), /sample position.*already exists/u);
+	assert.equal(replaced.tempoMap.events.length, size);
+});
+
 test('sample-locked tempo CRUD derives exact beats from authoritative sample positions', () => {
 	let project = createCurrentAudioEditorProject({
 		id: 'sample-locked-crud', now: CREATED_AT, sampleRate: 48_000,

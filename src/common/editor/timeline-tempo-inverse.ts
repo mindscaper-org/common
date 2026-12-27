@@ -15,6 +15,7 @@ const MAXIMUM_SAFE_RATIONAL_COMPONENT = BigInt(Number.MAX_SAFE_INTEGER);
 type ExactRational = Readonly<{ numerator: bigint; denominator: bigint }>;
 
 interface SampleLockedTempoEvent {
+	readonly beat?: Rational;
 	readonly bpm: Rational;
 	readonly samplePosition?: number;
 }
@@ -23,34 +24,48 @@ interface SampleLockedTempoEvent {
 export function validateTempoInverseRationalClosure(tempoMap: HoldTempoMap, sampleRate: number): true {
 	if (!Number.isSafeInteger(sampleRate) || sampleRate <= 0) throw new RangeError('sampleRate must be positive.');
 	if (!Array.isArray(tempoMap?.events) || !tempoMap.events.length) throw new TypeError('A hold tempo map is required.');
+	const samplesPerMinute = 60n * BigInt(sampleRate);
 	for (const [index, event] of tempoMap.events.entries()) {
-		const beat = bigRational(event.beat);
-		const bpm = bigRational(event.bpm);
-		const beatsPerSample = reduceBigRational(
-			bpm.numerator,
-			bpm.denominator * 60n * BigInt(sampleRate),
-		);
-		const commonDenominator = beat.denominator
-			/ greatestCommonDivisor(beat.denominator, beatsPerSample.denominator)
-			* beatsPerSample.denominator;
-		if (commonDenominator > MAXIMUM_SAFE_RATIONAL_COMPONENT) {
-			throw new RangeError(
-				`tempoMap.events[${String(index)}] cannot reconcile exact sample edits to a safe rational denominator.`,
-			);
-		}
-		const sum = reduceBigRational(
-			beat.numerator * (commonDenominator / beat.denominator)
-				+ beatsPerSample.numerator * (commonDenominator / beatsPerSample.denominator),
-			commonDenominator,
-		);
-		if (absoluteBigInt(sum.numerator) > MAXIMUM_SAFE_RATIONAL_COMPONENT
-			|| sum.denominator > MAXIMUM_SAFE_RATIONAL_COMPONENT) {
-			throw new RangeError(
-				`tempoMap.events[${String(index)}] cannot reconcile exact sample edits to a safe rational value.`,
-			);
-		}
+		validateEventInverseClosure(event.beat, bigRational(event.bpm), index, samplesPerMinute);
 	}
 	return true;
+}
+
+function validateEventInverseClosure(beatValue: Rational, bpm: ExactRational, index: number, samplesPerMinute: bigint): void {
+	const beat = bigRational(beatValue);
+	const beatsPerSample = reduceBigRational(bpm.numerator, bpm.denominator * samplesPerMinute);
+	const commonDenominator = beat.denominator
+		/ greatestCommonDivisor(beat.denominator, beatsPerSample.denominator)
+		* beatsPerSample.denominator;
+	if (commonDenominator > MAXIMUM_SAFE_RATIONAL_COMPONENT) {
+		throw new RangeError(
+			`tempoMap.events[${String(index)}] cannot reconcile exact sample edits to a safe rational denominator.`,
+		);
+	}
+	const sum = reduceBigRational(
+		beat.numerator * (commonDenominator / beat.denominator)
+			+ beatsPerSample.numerator * (commonDenominator / beatsPerSample.denominator),
+		commonDenominator,
+	);
+	if (absoluteBigInt(sum.numerator) > MAXIMUM_SAFE_RATIONAL_COMPONENT
+		|| sum.denominator > MAXIMUM_SAFE_RATIONAL_COMPONENT) {
+		throw new RangeError(
+			`tempoMap.events[${String(index)}] cannot reconcile exact sample edits to a safe rational value.`,
+		);
+	}
+}
+
+/** Update a private command draft, starting after any unchanged, previously validated prefix. */
+export function reconcileSampleLockedTempoEventSuffix<Event extends SampleLockedTempoEvent & { beat: Rational }>(
+	events: Event[],
+	sampleRate: number,
+	firstChanged: number,
+): void {
+	const samplesPerMinute = 60n * BigInt(sampleRate);
+	visitSampleLockedTempoBeats(events, sampleRate, (event, beat, index, bpm) => {
+		validateEventInverseClosure(beat, bpm, index, samplesPerMinute);
+		events[index] = { ...event, beat };
+	}, firstChanged);
 }
 
 /** Derive every beat from authoritative integer sample positions and preceding held tempos. */
@@ -76,24 +91,27 @@ export function validateSampleLockedTempoBeatAuthority(tempoMap: HoldTempoMap, s
 function visitSampleLockedTempoBeats<Event extends SampleLockedTempoEvent>(
 	events: readonly Event[],
 	sampleRate: number,
-	visit: (event: Event, beat: Rational, index: number) => void,
+	visit: (event: Event, beat: Rational, index: number, bpm: ExactRational) => void,
+	first = 0,
 ): void {
 	if (!Number.isSafeInteger(sampleRate) || sampleRate <= 0) throw new RangeError('sampleRate must be positive.');
 	if (!Array.isArray(events) || !events.length) throw new TypeError('Sample-locked tempo events are required.');
-	let beat = normalizeRational(0);
-	let previousSample = -1;
-	let previousBpm: Rational | undefined;
-	for (const [index, event] of events.entries()) {
+	const preceding = first > 0 ? events[first - 1] : undefined;
+	let beat = preceding?.beat ?? normalizeRational(0);
+	let previousSample = preceding?.samplePosition ?? -1;
+	let previousBpm = preceding && bigRational(preceding.bpm);
+	for (let index = first; index < events.length; index++) {
+		const event = events[index]!;
 		const sample = Number(event.samplePosition);
 		if (!Number.isSafeInteger(sample) || sample < 0 || (index === 0 && sample !== 0) || sample <= previousSample) {
 			throw new RangeError('Sample-locked tempo positions must increase from sample zero.');
 		}
-		const bpm = normalizeRational(event.bpm, { maximumDenominator: Number.MAX_SAFE_INTEGER });
-		if (bpm.num <= 0) throw new RangeError('Sample-locked tempo values must be positive.');
+		const bpm = bigRational(event.bpm);
+		if (bpm.numerator <= 0n) throw new RangeError('Sample-locked tempo values must be positive.');
 		if (previousBpm) {
-			beat = addMultiplyDivideRationals(beat, sample - previousSample, beatsAtOneSample(bigRational(previousBpm), sampleRate), 1);
+			beat = addMultiplyDivideRationals(beat, sample - previousSample, beatsAtOneSample(previousBpm, sampleRate), 1);
 		}
-		visit(event, beat, index);
+		visit(event, beat, index, bpm);
 		previousSample = sample;
 		previousBpm = bpm;
 	}
