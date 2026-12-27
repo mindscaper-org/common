@@ -174,6 +174,29 @@ test('empty take-comp validates media ownership without recording track ranks', 
 	}), /references missing track/u);
 });
 
+test('take document admission validates inventory from its existing data snapshot', () => {
+	const base = project();
+	const inventory = new Set<unknown>([base.sources[0], base.tracks[0], base.sequences[0]]);
+	const map = Array.prototype.map;
+	let copies = 0;
+	Array.prototype.map = function <Value, Result>(
+		this: Value[], select: (value: Value, index: number, array: Value[]) => Result, thisArg?: unknown,
+	): Result[] {
+		if (inventory.has(this[0])) copies++;
+		return Reflect.apply(map, this, [select, thisArg]) as Result[];
+	};
+	let admitted: ReturnType<typeof createTakeCompDocumentGroupsV17>;
+	try {
+		admitted = createTakeCompDocumentGroupsV17(base.takeGroups, base);
+	} finally {
+		Array.prototype.map = map;
+	}
+
+	assert.deepEqual(admitted, base.takeGroups);
+	assert.equal(copies, 0);
+	assert.throws(() => createTakeCompDocumentGroupsV17([], { ...base, tracks: [null] }), /project.tracks\[0\] must be an object/u);
+});
+
 test('take document region checks reuse the enrolled source spans', context => {
 	const base = project();
 	const set = Map.prototype.set;

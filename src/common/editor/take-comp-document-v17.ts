@@ -251,12 +251,14 @@ function uniqueRecordMap(values: readonly DataRecord[], label: string): Readonly
 }
 
 function dataRecords(value: unknown, name: string): readonly DataRecord[] {
-	return denseArray(value, name, 'document').map((entry, index) => dataRecord(entry, `${name}[${String(index)}]`));
-}
-
-function dataRecord(value: unknown, name: string): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as DataRecord;
+	const records = denseArray(value, name, 'document');
+	for (let index = 0; index < records.length; index += 1) {
+		const entry = records[index];
+		if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+			throw new TypeError(`${name}[${String(index)}] must be an object.`);
+		}
+	}
+	return records as readonly DataRecord[];
 }
 
 function dataValue(value: DataRecord, key: string, name: string): unknown {
