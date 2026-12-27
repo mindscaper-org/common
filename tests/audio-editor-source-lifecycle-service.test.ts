@@ -4,11 +4,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { setImmediate as nextTurn, setTimeout as delay } from 'node:timers/promises';
 
-import {
-	createSourceLifecycleService,
-	type SourceLifecycleServiceRuntime,
-} from '../src/common/editor/controller/source/source-lifecycle-service.ts';
-import { createSourceLifecycleFixture } from './helpers/audio-editor-source-lifecycle-fixture.ts';
+import { createSourceLifecycleService } from '../src/common/editor/controller/source/source-lifecycle-service.ts';
+import { createRequiredSourceFixture, createSourceLifecycleFixture } from './helpers/audio-editor-source-lifecycle-fixture.ts';
+import { deferred } from './helpers/async-test-control.ts';
 
 test('visual-only still, generator, and timeline image sources do not enter the PCM missing-source fence', async () => {
 	for (const kind of ['still', 'generator', 'image']) {
@@ -133,173 +131,6 @@ test('source runtime invalidation clears only that source and suppresses its lat
 	assert.equal(await pending, null);
 	assert.equal(fixture.publishes(), 0);
 });
-
-interface RequiredSourceFixtureOptions {
-	readonly generatedMidi?: boolean;
-	readonly long?: boolean;
-	readonly streamable?: boolean;
-	readonly buffer?: Readonly<Record<string, unknown>> | null;
-	readonly cacheFits?: boolean;
-	readonly metadata?: Readonly<Record<string, unknown>> | null;
-	readonly metadataFailure?: Readonly<{ storageKey: string; error: Error }>;
-	readonly providerDisposalFailure?: Error;
-	readonly stall?: 'metadata' | 'context' | 'buffer';
-}
-
-function deferred<T>() {
-	let resolvePromise: (value: T) => void = () => undefined;
-	const promise = new Promise<T>((resolve) => { resolvePromise = resolve; });
-	return Object.freeze({ promise, resolve: resolvePromise });
-}
-
-function createRequiredSourceFixture(options: RequiredSourceFixtureOptions = {}) {
-	const source = Object.freeze({
-		id: 'fallback-source', kind: 'audio', storageKey: 'fallback-storage',
-		frameCount: 4, channelCount: 2, sampleRate: 48_000, chunkFrames: 4,
-	});
-	const project = Object.freeze({
-		id: 'fallback-project',
-		clips: Object.freeze([]),
-		projectBin: Object.freeze({ clips: Object.freeze([]) }),
-		sources: Object.freeze([source]),
-	});
-	const defaultBuffer = Object.freeze({
-		length: 4,
-		numberOfChannels: 2,
-		sampleRate: 48_000,
-		getChannelData: () => new Float32Array(4),
-	});
-	const loadedBuffer = options.buffer === undefined ? defaultBuffer : options.buffer;
-	const metadata = options.metadata === undefined ? Object.freeze({
-		...(options.generatedMidi ? { storage: 'midi-generated-v1' } : {}),
-		id: source.id,
-		frameCount: source.frameCount,
-		channelCount: source.channelCount,
-		sampleRate: source.sampleRate,
-		chunkFrames: source.chunkFrames,
-		chunkCount: 1,
-	}) : options.metadata;
-	const metadataStall = deferred<typeof metadata>();
-	const audioContext = Object.freeze({ createBuffer() {} });
-	const contextStall = deferred<typeof audioContext>();
-	const bufferStall = deferred<typeof loadedBuffer>();
-	const stallStarted = deferred<void>();
-	const cachedBuffers = new Map<string, Readonly<Record<string, unknown>>>([
-		['fallback-source', Object.freeze({ stale: true })],
-	]);
-	const sourceBuffers = {
-		[Symbol.iterator]: () => cachedBuffers[Symbol.iterator](),
-		has: (id: string) => cachedBuffers.has(id),
-		get: (id: string) => cachedBuffers.get(id),
-		delete: (id: string) => cachedBuffers.delete(id),
-		setIfFits(id: string, value: Readonly<Record<string, unknown>>) {
-			if (options.cacheFits === false) return false;
-			cachedBuffers.set(id, value);
-			return true;
-		},
-	};
-	const sourceChunkProviders = new Map<string, unknown>([[source.id, Object.freeze({ stale: true })]]);
-	const publishedProviders: Array<ReadonlyMap<string, unknown>> = [];
-	let providerDisposals = 0;
-	const freshProvider = Object.freeze({
-		marker: 'fresh-provider',
-		async dispose() {
-			providerDisposals += 1;
-			if (options.providerDisposalFailure) throw options.providerDisposalFailure;
-		},
-	});
-	const statuses: string[] = [];
-	const missingSourceIds = new Set<string>();
-	let bufferReads = 0;
-	const runtime: SourceLifecycleServiceRuntime<Readonly<Record<string, unknown>>> = {
-		MAXIMUM_WAVEFORM_PCM_WINDOW_ENTRIES: 2,
-		MAXIMUM_WAVEFORM_PCM_WINDOW_FRAMES: 100,
-		SHORT_SOURCE_AUDIO_BUFFER_MAX_BYTES: 16,
-		activateVideoSource: async () => undefined,
-		allProjectClips: (value) => [...value.clips, ...(value.projectBin?.clips ?? [])],
-		audioBufferChannels: () => [],
-		clipSourceWindowRange: (_value, startFrame, endFrame) => ({ startFrame, endFrame }),
-		clipWaveformPcmRequests: new Map(),
-		clipWaveformPcmWindows: new Map(),
-		copy: {},
-		createStoredChunkProviderCandidate: () => (
-			options.streamable ?? options.long === true ? freshProvider : null
-		),
-		engine: {
-			getAudioContext: async () => {
-				if (options.stall === 'context') {
-					stallStarted.resolve();
-					return contextStall.promise;
-				}
-				return audioContext;
-			},
-			setChunkSources(providers: ReadonlyMap<string, unknown>) {
-				publishedProviders.push(new Map(providers));
-			},
-		},
-		findClip: () => null,
-		findSource: () => source,
-		generateStoredWaveformPeaks: async () => ({ levels: [] }),
-		generateWaveformPeaks: async () => ({ levels: [] }),
-		getProject: () => project,
-		legacyPeakCacheKey: (id) => `legacy:${id}`,
-		peakCacheKey: (id) => `peak:${id}`,
-		publishDocumentSnapshot: () => undefined,
-		readStoredAudioBuffer: async () => {
-			bufferReads += 1;
-			if (options.stall === 'buffer') {
-				stallStarted.resolve();
-				return bufferStall.promise;
-			}
-			return loadedBuffer;
-		},
-		readWaveformPcmWindow: async () => [],
-		setStatus: (message) => { statuses.push(String(message)); },
-		sourceAudioBufferBytes: (value) => Number(value.length) * Number(value.numberOfChannels) * 4,
-		sourceBuffers,
-		sourceChunkProviders,
-		sourcePcmBytes: () => options.long ? 32 : 8,
-		sourcePeaks: new Map(),
-		state: { missingSourceIds },
-		store: {
-			getSourceMetadata: async (storageKey: string) => {
-				if (options.metadataFailure?.storageKey === storageKey) {
-					throw options.metadataFailure.error;
-				}
-				if (options.stall === 'metadata') {
-					stallStarted.resolve();
-					return metadataStall.promise;
-				}
-				return metadata;
-			},
-			readSourceChunk: async () => ({ channels: [] }),
-			loadAnalysis: async () => null,
-			saveAnalysis: async () => undefined,
-			deleteAnalysis: async () => undefined,
-		},
-		waveformPcmWindowContains: () => false,
-		waveformPeaksHaveRms: () => true,
-	};
-	return {
-		bufferReads: () => bufferReads,
-		cachedBuffers,
-		missingSourceIds,
-		project,
-		providerDisposals: () => providerDisposals,
-		publishedProviders,
-		resolveStall() {
-			if (options.stall === 'metadata') metadataStall.resolve(metadata);
-			if (options.stall === 'context') contextStall.resolve(audioContext);
-			if (options.stall === 'buffer') bufferStall.resolve(loadedBuffer);
-		},
-		service: createSourceLifecycleService(runtime),
-		source,
-		sourceChunkProviders,
-		freshProvider,
-		stallStarted: stallStarted.promise,
-		statuses,
-	};
-}
 
 test('generated MIDI stays streamed through activation and graph preparation even for short clips', async () => {
 	for (const operation of ['loadProjectSources', 'ensureProjectSourcesAvailable', 'prepareRequiredProjectSources'] as const) {
@@ -470,6 +301,34 @@ test('playback reapply source preparation enforces required fallback readiness',
 		}),
 		/rendered fallback|required.*source|unavailable/iu,
 	);
+});
+
+test('required buffer publication carries stored keys without searching the inventory again', async () => {
+	const fixture = createRequiredSourceFixture({ cacheByteLimit: 32 });
+	const records = Array.from({ length: 64 }, (_, index) => ({ ...fixture.source,
+		id: `source-${String(index)}`, storageKey: `stored-${String(index)}`,
+	}));
+	let inventorySearches = 0;
+	const sources = new Proxy(records, {
+		get(target, key, receiver) {
+			if (key === 'find') inventorySearches += 1;
+			return Reflect.get(target, key, receiver) as unknown;
+		},
+	});
+	const requiredAudioSourceIds = records.filter((_, index) => index % 4 === 3).map(({ id }) => id);
+	const prepared = await fixture.service.prepareRequiredProjectSources({ ...fixture.project, sources }, { requiredAudioSourceIds });
+	await prepared.commit(inputs => {
+		assert.ok(requiredAudioSourceIds.every(id => inputs.sourceBuffers.get(id)?.length === 4));
+	});
+	assert.equal(fixture.bufferReads(), requiredAudioSourceIds.length);
+	assert.equal(inventorySearches, 0);
+
+	const last = records.at(-1)!;
+	const current = { ...fixture.project, clips: [{ id: 'clip', sourceId: last.id }], sources: [last] };
+	await fixture.service.ensureProjectSourcesAvailable(current);
+	assert.equal(fixture.bufferReads(), requiredAudioSourceIds.length, 'the saved storage key still owns its cached PCM');
+	await fixture.service.ensureProjectSourcesAvailable({ ...current, sources: [{ ...last, storageKey: 'replacement-storage' }] });
+	assert.equal(fixture.bufferReads(), requiredAudioSourceIds.length + 1, 'a new storage key invalidates the cached PCM');
 });
 
 test('abort promptly and atomically cancels signal-ignoring required source readiness', async () => {

@@ -18,7 +18,7 @@ export interface PreparedRequiredProjectSources<Buffer = unknown, Provider = unk
 }
 
 export type PreparedProjectSourceEntry<Buffer = unknown, Provider = unknown> =
-	| Readonly<{ kind: 'buffer'; value: Buffer }>
+	| Readonly<{ kind: 'buffer'; value: Buffer; storageKey?: string }>
 	| Readonly<{ kind: 'provider'; value: Provider }>;
 
 interface SourceBufferCachePort<Buffer> extends Iterable<readonly [string, Buffer]> {
@@ -36,7 +36,7 @@ export interface PreparedProjectSourcesOptions<Buffer = unknown, Provider = unkn
 	readonly signal?: AbortSignal;
 	readonly sourceBuffers: SourceBufferCachePort<Buffer>;
 	readonly sourceChunkProviders: SourceChunkProviderMap<Provider>;
-	readonly cacheSourceBuffer: (sourceId: string, buffer: Buffer) => unknown;
+	readonly cacheSourceBuffer: (sourceId: string, buffer: Buffer, storageKey?: string) => unknown;
 	readonly throwIfAborted: (signal?: AbortSignal) => void;
 }
 
@@ -96,7 +96,7 @@ export function createPreparedProjectSources<Buffer, Provider>(
 					options.sourceBuffers.delete(sourceId);
 					continue;
 				}
-				options.cacheSourceBuffer(sourceId, entry.value);
+				options.cacheSourceBuffer(sourceId, entry.value, entry.storageKey);
 				options.sourceChunkProviders.delete(sourceId);
 			}
 			state = 'committed';

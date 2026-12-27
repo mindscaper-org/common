@@ -318,7 +318,7 @@ export function createSourceLifecycleService<
 			signal: options.signal,
 			sourceBuffers,
 			sourceChunkProviders,
-			cacheSourceBuffer: (id, buffer) => cacheSourceBuffer(id, buffer, project.sources.find(source => source.id === id)?.storageKey),
+			cacheSourceBuffer,
 			throwIfAborted: throwIfSourceLoadAborted,
 		});
 		throwIfSourceLoadAborted(options.signal);
@@ -354,7 +354,7 @@ export function createSourceLifecycleService<
 				throwIfSourceLoadAborted(options.signal);
 				if (buffer == null) throw new Error(`Required rendered fallback source ${source.id} is unavailable.`);
 				assertRequiredSourceBuffer(source, buffer);
-				prepared.set(source.id, Object.freeze({ kind: 'buffer', value: buffer }));
+				prepared.set(source.id, Object.freeze({ kind: 'buffer', value: buffer, storageKey: source.storageKey || source.id }));
 			}
 		} catch (error) {
 			try {
