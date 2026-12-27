@@ -2,7 +2,8 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createVideoVisualDerivativePublisher, loadStoredVideoVisualDerivatives } from '../src/common/editor/controller/document/internal/video-visual-derivatives.ts';
+import { createVideoVisualDerivativePublisher } from '../src/common/editor/controller/document/internal/video-visual-derivatives.ts';
+import { loadStoredVideoVisualDerivatives } from '../src/common/editor/controller/document/internal/video-visual-derivative-load.ts';
 import { videoVisualMediaIdentity } from '../src/common/editor/controller/document/internal/video-visual-media-sync.ts';
 import type { ProjectVisualSource, VideoVisualRecord } from '../src/common/editor/controller/document/project-visual-types.ts';
 

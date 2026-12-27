@@ -5,7 +5,7 @@ import { isAudioMediaKind, isOfflineInterchangeAudioSource } from '../../audio-m
 import { hasProjectBinMediaAuthority } from '../../project-schema-version.ts';
 import { createProjectVisualFrequencyReaders } from './internal/project-visual-frequency-readers.ts';
 import { createVideoVisualDocumentMembership, createVideoVisualMediaSynchronizer, sameVideoVisualPreviewMetadata, videoVisualMediaIdentity, type VideoVisualPreviewDemand } from './internal/video-visual-media-sync.ts';
-import { createVideoVisualDerivativePublisher, loadStoredVideoVisualDerivatives, requireVisualBlob, retainVideoVisualDerivatives } from './internal/video-visual-derivatives.ts';
+import { createVideoVisualDerivativePublisher, requireVisualBlob, retainVideoVisualDerivatives } from './internal/video-visual-derivatives.ts';
 import { createVideoPicturePlaybackUrls } from './internal/video-picture-playback-urls.ts';
 import { createVideoPreviewOriginalReader } from './internal/video-preview-original-reader.ts';
 import { readVideoVisualResource } from './internal/video-visual-resource-read.ts';
@@ -271,7 +271,7 @@ export function createProjectVisualService(
 				?? (mediaBlob ? dependencies.url.createObjectURL(requireVisualBlob(mediaBlob)) : null);
 			if (mediaBlob && mediaUrl) ownedUrls.push(mediaUrl);
 			const derivatives = useRetainedDerivatives ? { posterUrl: null, thumbnails: [] }
-				: await loadStoredVideoVisualDerivatives({
+				: await (await import('./internal/video-visual-derivative-load.ts')).loadStoredVideoVisualDerivatives({
 					store: dependencies.store, url: dependencies.url, source, projectId, linkedBinding, ownedUrls,
 					isCurrent: () => {
 						throwIfAborted(signal);
