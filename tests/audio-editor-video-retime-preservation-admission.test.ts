@@ -8,6 +8,8 @@ import {
 } from '../src/common/editor/commands/video-retime-preservation-admission.ts';
 import { createClipboardDescriptor } from '../src/common/editor/commands/clipboard-runtime.js';
 import { normalizeAudioEditorClipboardDescriptor } from '../src/common/editor/commands/clipboard-codec.ts';
+import { createEditorCommandMutationTransaction } from '../src/common/editor/commands/mutation-transaction.ts';
+import { RUNTIME_CLIP_PROJECTION_VERSION } from '../src/common/editor/runtime-clip-projection.ts';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 
 type DataRecord = Record<string, unknown>;
@@ -175,6 +177,31 @@ function denseRetimeProject(size: number): DataRecord {
 	base.projectBin = { clips: [] };
 	return base;
 }
+
+test('selection leaves retime snapshots untouched until persisted validation', context => {
+	const base = denseRetimeProject(64);
+	const raw = commandProjection(base);
+	raw.runtimeProjectionVersion = RUNTIME_CLIP_PROJECTION_VERSION;
+	const freeze = Object.freeze;
+	let snapshots = 0;
+	context.mock.method(Object, 'freeze', (value: unknown) => {
+		if (value && typeof value === 'object' && 'clip' in value && 'owner' in value && 'source' in value) snapshots++;
+		return freeze(value);
+	});
+	const transaction = createEditorCommandMutationTransaction(base, raw);
+	assert.equal(snapshots, 128);
+	transaction.mutate(raw, { type: 'selection/set', startFrame: 0, endFrame: 0, clipIds: ['dense-0'] });
+	assert.equal(snapshots, 128);
+	assert.deepEqual((raw.selection as DataRecord).clipIds, ['dense-0']);
+	transaction.assertPersistedResult(base);
+	assert.equal(snapshots, 192);
+	assert.throws(() => transaction.mutate(raw, {
+		type: 'clip/move', clipId: 'dense-0', timelineStartFrame: 2_000,
+	}), /retime.*protected/iu);
+	const drifted = structuredClone(base);
+	(drifted.clips as DataRecord[])[0]!.sequenceStartFrame = 1;
+	assert.throws(() => transaction.assertPersistedResult(drifted), /retime.*protected/iu);
+});
 
 test('retime projection reuses sequence timing across the protected inventory', () => {
 	const base = denseRetimeProject(64);

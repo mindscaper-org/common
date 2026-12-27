@@ -84,8 +84,8 @@ export function createVideoRetimePreservationAdmission(
 	}
 
 	function afterCommand(projectValue: unknown, command?: CurrentAudioEditorMutationCommandV2): void {
-		// Musical map handlers leave raw video geometry, source and ownership unchanged.
-		if (TEMPO_SIGNATURE_COMMAND_TYPES.some(type => type === command?.type)) return;
+		// Selection and musical maps leave raw video geometry, source and ownership unchanged.
+		if (command?.type === 'selection/set' || TEMPO_SIGNATURE_COMMAND_TYPES.some(type => type === command?.type)) return;
 		assertContext(createContext(record(projectValue, 'command project'), true), 'raw');
 	}
 
