@@ -30,9 +30,9 @@ test('monotonic projection reads the original tempo facts once across all ticks'
 		let beatReads = 0;
 		const secondBeat = { num: 4, den: 1 };
 		const events = [{
-			get beat() { beatReads++; return { num: 0, den: 1 }; }, bpm: { num: 120, den: 1 }, samplePosition: 0,
+			get beat() { beatReads++; return { num: 0, den: 1 }; }, bpm: { num: 120, den: 1 }, samplePosition: secondsToSampleFrame(0, 48_000),
 		}, {
-			get beat() { beatReads++; return secondBeat; }, bpm: { num: 60, den: 1 }, samplePosition: 96_000,
+			get beat() { beatReads++; return secondBeat; }, bpm: { num: 60, den: 1 }, samplePosition: secondsToSampleFrame(2, 48_000),
 		}];
 		const projectBeat = createMonotonicBeatFrameProjector({ mode, events }, 48_000);
 		for (let tick = 0; tick < 96; tick++) assert.equal(projectBeat(tick / 32), tick * 750);

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createIndexedBeatFrameProjector, createIndexedTempoClock } from '../src/common/editor/indexed-tempo-projector.ts';
-import { beatToSampleFrame, secondsToSampleFrame, type HoldTempoMap } from '../src/common/editor/timeline-time.ts';
+import { beatToSampleFrame, secondsToSampleFrame, type HoldTempoMap, type SampleFrame } from '../src/common/editor/timeline-time.ts';
 import { createCurrentAudioEditorProject, validateCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
 
 const musical: HoldTempoMap = { mode: 'musical', events: [
@@ -34,7 +34,7 @@ test('sample-locked clock events remain active at their authoritative sample pos
 test('sample-locked clocks require increasing positions from sample zero', () => {
 	for (const positions of [[0, 96_000, 48_000], [0, 48_000, 48_000], [3, 48_000, 96_000]]) {
 		const malformed: HoldTempoMap = { mode: 'sampleLocked', events: positions.map((samplePosition, index) => ({
-			beat: { num: index, den: 1 }, bpm: { num: 120, den: 1 }, samplePosition,
+			beat: { num: index, den: 1 }, bpm: { num: 120, den: 1 }, samplePosition: samplePosition as SampleFrame,
 		})) };
 		assert.throws(() => createIndexedTempoClock(malformed, 48_000), /increase from sample zero/u);
 		assert.throws(() => createIndexedBeatFrameProjector(malformed, 48_000), /increase from sample zero/u);
@@ -72,7 +72,7 @@ for (const mode of ['musical', 'sampleLocked'] as const) test(`${mode} tempo ind
 	let reads = 0;
 	const events = new Proxy(Array.from({ length: 128 }, (_, index) => ({
 		beat: { num: index, den: 1 }, bpm: { num: 120, den: 1 },
-		...(mode === 'sampleLocked' ? { samplePosition: index * 24_000 } : {}),
+		...(mode === 'sampleLocked' ? { samplePosition: (index * 24_000) as SampleFrame } : {}),
 	})), { get(target, key, receiver) {
 		if (typeof key === 'string' && /^\d+$/u.test(key)) reads += 1;
 		return Reflect.get(target, key, receiver);
@@ -92,7 +92,7 @@ for (const mode of ['musical', 'sampleLocked'] as const) test(`${mode} single-be
 	const events = Array.from({ length: 128 }, (_, index) => ({
 		get beat() { reads++; return { num: index, den: 1 }; },
 		bpm: { num: index < 64 ? 120 : 60, den: 1 },
-		...(mode === 'sampleLocked' ? { samplePosition: (Math.min(index, 64) + Math.max(0, index - 64) * 2) * 24_000 } : {}),
+		...(mode === 'sampleLocked' ? { samplePosition: ((Math.min(index, 64) + Math.max(0, index - 64) * 2) * 24_000) as SampleFrame } : {}),
 	}));
 	const tempoMap = { mode, events };
 	assert.equal(beatToSampleFrame(128, tempoMap, 48_000), 4_608_000);
