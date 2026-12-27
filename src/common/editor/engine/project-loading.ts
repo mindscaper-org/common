@@ -7,6 +7,7 @@ import { configureMasterLoudnessMeterChannelCount, configureNativeSurroundDestin
 import { inheritTrackFolderMediaStateProjectionV12, projectTrackFolderMediaStateV12 } from '../track-folder-media-runtime.ts';
 import { resolveProjectGraphSelection } from './project-graph-selection.ts';
 import { resolveTimePitchPlaybackProject } from '../clip-time-pitch-playback-projection.ts';
+import { resolvedTimelineAnnotationExtent } from '../runtime-timeline-annotation-projection.ts';
 import { capturePlaybackSourceResolver } from './playback-source-resolver.ts';
 import { discardCachedCutPreview } from './cut-preview.ts';
 import { preloadPlaybackWorklets } from './playback-worklet-preload.ts';
@@ -24,12 +25,10 @@ loadProject(project, sourceBuffers = new Map(), options = {}) {
 		discardCachedCutPreview(this);
 		discardWarmPlaybackMixer(this);
 		const mediaProject = project ? projectTrackFolderMediaStateV12(project) : project;
-		const resolvedProject = mediaProject?.schemaVersion
-			? resolveTimePitchPlaybackProject(mediaProject)
-			: mediaProject;
+		const resolvedProject = mediaProject?.schemaVersion ? resolveTimePitchPlaybackProject(mediaProject) : undefined;
 		const runtimeProject = mediaProject && resolvedProject
 			? inheritTrackFolderMediaStateProjectionV12(mediaProject, resolvedProject)
-			: resolvedProject;
+			: mediaProject;
 		this.project = runtimeProject || null;
 		capturePlaybackSourceResolver(this);
 		// One builder per session. Resolved here, and only here, so a scheduler,
@@ -62,7 +61,8 @@ loadProject(project, sourceBuffers = new Map(), options = {}) {
 		this.sources = sourceBuffers instanceof Map ? new Map(sourceBuffers) : new Map(Object.entries(sourceBuffers || {}));
 		if (options.chunkSources !== undefined) this.setChunkSources(options.chunkSources);
 		this.durationFrames = getProjectDurationFrames(runtimeProject);
-		this.playbackDurationFrames = getProjectTimelineDurationFrames(runtimeProject, this.durationFrames);
+		const annotationEnd = resolvedProject && resolvedTimelineAnnotationExtent(resolvedProject.timelineAnnotations, resolvedProject.primarySequenceId);
+		this.playbackDurationFrames = getProjectTimelineDurationFrames(runtimeProject, this.durationFrames, annotationEnd);
 		this.playbackRate = 1;
 		this.playbackMode = 'normal';
 		this.preparedSpeedPlayback = null;

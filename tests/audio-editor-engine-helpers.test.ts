@@ -54,6 +54,25 @@ test('engine load reads media duration once while preserving a later marker curs
 	assert.equal(durations, size);
 });
 
+test('engine load uses resolved annotation timing for the active programme cursor bound', (context) => {
+	let sequenceReads = 0;
+	const sequences = Array.from({ length: 128 }, (_, index) => ({
+		get id() { sequenceReads += 1; return `sequence-${index}`; },
+	}));
+	const timelineAnnotations = Array.from({ length: 1_999 }, (_, index) => ({
+		id: `distant-${index}`, kind: 'marker', anchor: 'sample', positionFrame: 3_000_000 + index, sequenceId: 'sequence-127',
+	})).concat({ id: 'active', kind: 'marker', anchor: 'sample', positionFrame: 1_600_000, sequenceId: 'sequence-0' });
+	const engine = createAudioEditorEngine();
+	context.after(() => engine.dispose());
+	engine.loadProject({ id: 'project', schemaVersion: 11, sampleRate: 48_000, clips: [], tracks: [], sequences,
+		primarySequenceId: 'sequence-0', timelineAnnotations,
+		tempoMap: { mode: 'musical', events: [{ beat: { num: 0, den: 1 }, bpm: { num: 120, den: 1 } }] },
+	});
+	assert.equal(engine.getState().durationFrames, 0);
+	assert.equal(engine.getState().playbackEndFrame, 3_200_000);
+	assert.equal(sequenceReads, 128);
+});
+
 test('the engine seek limit reaches a late promoted take without expanding its clip duration', () => {
 	const sampleRate = 48_000, frameCount = 4_800;
 	const startSample = 1_600_000, endSample = startSample + frameCount, compEnd = endSample - 900;

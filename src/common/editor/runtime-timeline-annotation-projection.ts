@@ -34,6 +34,16 @@ export function runtimeTimelineAnnotationExtent(project: object | null | undefin
 	return runtimeTimelineAnnotationContentRange(project)?.endFrame ?? 0;
 }
 
+/** Read the playback bound from annotations already resolved by the runtime projector. */
+export function resolvedTimelineAnnotationExtent(annotations: readonly RuntimeTimelineAnnotationProjection[] | undefined, owner: unknown): number {
+	let endFrame = 0;
+	for (const annotation of annotations ?? []) {
+		if (typeof owner === 'string' && annotation.sequenceId !== owner) continue;
+		endFrame = Math.max(endFrame, annotation.timelineEndFrame);
+	}
+	return endFrame;
+}
+
 /** Both selection edges follow the same active programme and owning timing projection. */
 export function runtimeTimelineAnnotationContentRange(project: object | null | undefined): Readonly<{ startFrame: number; endFrame: number }> | null {
 	if (!project || !('timelineAnnotations' in project) || project.timelineAnnotations === undefined) return null;
