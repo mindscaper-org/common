@@ -218,6 +218,7 @@ export function createProjectBinLinkedAudioRelinkService(
 			source = compoundAudioSource(project, clipId, true);
 			const binding = await dependencies.getLinkedOriginalBinding(project.id, source.id);
 			assertCurrent(dependencies, activeTask, projectToken);
+			assertProjectTarget(dependencies.getProject(), expectedTarget);
 			assertWritable(dependencies);
 			if (binding?.kind !== 'audio') {
 				throw new Error('The Project Bin audio source is not currently bound to a linked audio original.');
@@ -255,6 +256,7 @@ export function createProjectBinLinkedAudioRelinkService(
 			retirementStarted = true;
 			await dependencies.retireSourceChunkProvider(source.id);
 			assertCurrent(dependencies, activeTask, projectToken);
+			assertProjectTarget(dependencies.getProject(), expectedTarget);
 			assertWritable(dependencies);
 
 			const rebound = await dependencies.relinkLinkedAudioOriginal(

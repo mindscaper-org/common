@@ -1,0 +1,30 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+import { audioFile, createHarness, deferred, FIRST_LOCATOR, OLD_BINDING } from './helpers/project-bin-audio-relink-harness.ts';
+
+for (const heldPhase of ['binding', 'retirement'] as const) {
+	test(`a relink rechecks the requested revision after ${heldPhase}`, async () => {
+		const entered = deferred<void>();
+		const release = deferred<void>();
+		const hold = () => { entered.resolve(); return release.promise; };
+		const fixture = createHarness(heldPhase === 'binding'
+			? { getBinding: async () => { await hold(); return OLD_BINDING; } }
+			: { retire: hold });
+		const file = audioFile();
+		const text = file.text.bind(file);
+		let digestReads = 0;
+		Object.assign(file, { text: () => { digestReads++; return text(); } });
+		const pending = assert.rejects(fixture.service.relinkLinkedAudio('bin-audio', file, FIRST_LOCATOR), /project target changed/u);
+		await entered.promise;
+		fixture.setProject({ ...fixture.project, revision: fixture.project.revision + 1 });
+		release.resolve();
+		await pending;
+		assert.equal(digestReads, heldPhase === 'binding' ? 0 : 1);
+		assert.equal(fixture.relinks.length, 0);
+		assert.equal(fixture.order.includes('activate'), heldPhase === 'retirement');
+		assert.deepEqual(fixture.releases, [{ kind: 'audio', ...FIRST_LOCATOR }]);
+	});
+}
