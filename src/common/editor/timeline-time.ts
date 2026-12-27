@@ -213,27 +213,17 @@ export function beatToSampleFrame(
 ): SampleFrame {
 	const rate = positiveSafeInteger(sampleRate, 'sampleRate');
 	const target = bigFraction(beat);
-	const events = validatedHoldTempoEvents(tempoMap);
-	if (tempoMap.mode === 'sampleLocked') return sampleLockedBeatToFrame(target, events, rate, policy);
 	let position: BigFraction = { numerator: 0n, denominator: 1n };
-	const firstEvent = requiredArrayEntry(events, 0, 'tempo map');
-	let eventBeat = bigFraction(firstEvent.beat);
-	let tempo = bigFraction(firstEvent.bpm);
-	if (compareFractions(target, eventBeat) < 0) {
-		return fractionToInteger(tempoSegmentSamples(target, eventBeat, tempo, rate), policy) as SampleFrame;
-	}
-	for (let index = 1; index < events.length; index += 1) {
-		const event = requiredArrayEntry(events, index, 'tempo map');
-		const nextBeat = bigFraction(event.beat);
-		if (compareFractions(target, nextBeat) <= 0) {
-			position = addFractions(position, tempoSegmentSamples(target, eventBeat, tempo, rate));
-			return fractionToInteger(position, policy) as SampleFrame;
-		}
-		position = addFractions(position, tempoSegmentSamples(nextBeat, eventBeat, tempo, rate));
+	let eventBeat = position;
+	let tempo: BigFraction | undefined;
+	validatedHoldTempoEvents(tempoMap, (nextBeat, nextTempo, samplePosition) => {
+		if (tempo && compareFractions(target, nextBeat) < 0) return;
+		if (samplePosition !== undefined) position = { numerator: BigInt(samplePosition), denominator: 1n };
+		else if (tempo) position = addFractions(position, tempoSegmentSamples(nextBeat, eventBeat, tempo, rate));
 		eventBeat = nextBeat;
-		tempo = bigFraction(event.bpm);
-	}
-	position = addFractions(position, tempoSegmentSamples(target, eventBeat, tempo, rate));
+		tempo = nextTempo;
+	});
+	position = addFractions(position, tempoSegmentSamples(target, eventBeat, tempo!, rate));
 	return fractionToInteger(position, policy) as SampleFrame;
 }
 export function countInSampleFrames(
@@ -318,7 +308,7 @@ export function createBreakpointMapEvaluator(map: BreakpointMap): (outer: Ration
 export function validatedHoldTempoEvents(
 	tempoMap: HoldTempoMap,
 	visit?: (beat: BigFraction, bpm: BigFraction, samplePosition: number | undefined) => void,
-): readonly HoldTempoEvent[] {
+): void {
 	if (!tempoMap || typeof tempoMap !== 'object' || !['musical', 'sampleLocked'].includes(tempoMap.mode)) {
 		throw new TypeError('A hold tempo map is required.');
 	}
@@ -349,23 +339,6 @@ export function validatedHoldTempoEvents(
 		previous = beat;
 		visit?.(beat, bpm, sample);
 	}
-	return events;
-}
-function sampleLockedBeatToFrame(
-	target: BigFraction,
-	events: readonly HoldTempoEvent[],
-	sampleRate: number,
-	policy: TimeRoundingPolicy,
-): SampleFrame {
-	let active = requiredArrayEntry(events, 0, 'tempo map');
-	for (let index = 1; index < events.length; index += 1) {
-		const event = requiredArrayEntry(events, index, 'tempo map');
-		if (compareFractions(target, bigFraction(event.beat)) < 0) break;
-		active = event;
-	}
-	const relative = tempoSegmentSamples(target, bigFraction(active.beat), bigFraction(active.bpm), sampleRate);
-	const absolute = addFractions(bigFraction(active.samplePosition ?? 0), relative);
-	return fractionToInteger(absolute, policy) as SampleFrame;
 }
 function tempoSegmentSamples(
 	endBeat: BigFraction,

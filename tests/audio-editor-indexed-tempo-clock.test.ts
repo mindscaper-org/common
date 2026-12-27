@@ -87,6 +87,23 @@ for (const mode of ['musical', 'sampleLocked'] as const) test(`${mode} tempo ind
 	assert.equal(reads, 128);
 });
 
+for (const mode of ['musical', 'sampleLocked'] as const) test(`${mode} single-beat projection reads each tempo event once`, () => {
+	let reads = 0;
+	const events = Array.from({ length: 128 }, (_, index) => ({
+		get beat() { reads++; return { num: index, den: 1 }; },
+		bpm: { num: index < 64 ? 120 : 60, den: 1 },
+		...(mode === 'sampleLocked' ? { samplePosition: (Math.min(index, 64) + Math.max(0, index - 64) * 2) * 24_000 } : {}),
+	}));
+	const tempoMap = { mode, events };
+	assert.equal(beatToSampleFrame(128, tempoMap, 48_000), 4_608_000);
+	assert.equal(reads, 128);
+	assert.equal(beatToSampleFrame(-0.25, tempoMap, 48_000), -6_000);
+	assert.equal(beatToSampleFrame(64, tempoMap, 48_000), 1_536_000);
+	assert.equal(beatToSampleFrame(64.00001, tempoMap, 48_000, 'enclosingEnd'), 1_536_001);
+	Reflect.set(events[127]!.bpm, 'num', 0);
+	assert.throws(() => beatToSampleFrame(1, tempoMap, 48_000), /bpm must be positive/u);
+});
+
 test('the inverse clock keeps exact samples per minute across safe integer rates', () => {
 	const tempoMap: HoldTempoMap = { mode: 'musical', events: [{ beat: { num: 0, den: 1 }, bpm: { num: 60, den: 1 } }] };
 	const clock = createIndexedTempoClock(tempoMap, Number.MAX_SAFE_INTEGER - 8);
