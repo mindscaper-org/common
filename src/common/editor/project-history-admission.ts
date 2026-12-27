@@ -3,6 +3,7 @@
 import { readClosedDomainArray, readClosedDomainRecord } from '../foundation/closed-domain-value.ts';
 import type {
 	EditorHistoryCommandOptions,
+	EditorHistoryDocument,
 	EditorProjectHistoryEntry,
 	EditorProjectHistoryRevision,
 	EditorProjectHistoryState,
@@ -109,11 +110,13 @@ export function validateStack<Command, Options extends EditorHistoryCommandOptio
 		const entry = readEntry(item, name, revision);
 		playheadPosition(entry.playheadFrame, revision);
 		revision.validateProject(entry.project);
-		if (entry.project.id !== projectId) {
-			throw new RangeError(`Every ${revision.label} history snapshot must have the present project ID.`);
-		}
+		assertHistorySnapshotProjectId(entry.project, projectId, revision.label);
 		revision.snapshotCommand(entry.command);
 	}
+}
+
+export function assertHistorySnapshotProjectId(project: EditorHistoryDocument, projectId: string, label: string): void {
+	if (project.id !== projectId) throw new RangeError(`Every ${label} history snapshot must have the present project ID.`);
 }
 
 /** One stack, read as far as its own shape goes and no further. */

@@ -2,6 +2,7 @@
 
 import {
 	admitCommandTarget,
+	assertHistorySnapshotProjectId,
 	droppedCount,
 	historyLimit,
 	playheadPosition,
@@ -375,6 +376,7 @@ function restore<Command, Options extends EditorHistoryCommandOptions>(
 	dropped: number = droppedCount(history.dropped, revision),
 ): State<Command> {
 	const present = revision.cloneProject(entry.project);
+	assertHistorySnapshotProjectId(present, String(history.present.id), revision.label);
 	const next = Number(history.present.revision) + 1;
 	if (!Number.isSafeInteger(next)) throw new RangeError(`${revision.label} history revision overflowed.`);
 	present.revision = next;
