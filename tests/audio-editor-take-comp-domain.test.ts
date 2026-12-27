@@ -263,6 +263,35 @@ test('audition planning resolves a take and lane without mutating domain state',
 	assert.throws(() => planTakeAudition(group, 'missing'), /does not belong to take group group-1/u);
 });
 
+test('promotion preserves the admitted region order without sorting the edited array', () => {
+	const group = normalizeTakeCompGroup(fixture({
+		startSample: 0, endSample: 1024,
+		compRegions: Array.from({ length: 64 }, (_, index) => ({
+			id: `region-${String(index)}`, takeId: 'take-a', startSample: index * 16 + 4, endSample: index * 16 + 12,
+		})),
+	}));
+	const sort = Array.prototype.sort;
+	let sorts = 0;
+	Array.prototype.sort = function <Value>(this: Value[], compare?: (left: Value, right: Value) => number): Value[] {
+		sorts++;
+		return Reflect.apply(sort, this, [compare]) as Value[];
+	};
+	const plans: ReturnType<typeof planTakePromotion>[] = [];
+	try {
+		plans.push(planTakePromotion(group, { takeId: 'take-b', regionId: 'before', startSample: 0, endSample: 2 }));
+		plans.push(planTakePromotion(group, {
+			takeId: 'take-b', regionId: 'between', startSample: 518, endSample: 522, rightRemainderRegionId: 'remainder',
+		}));
+		plans.push(planTakePromotion(group, { takeId: 'take-b', regionId: 'after', startSample: 1021, endSample: 1024 }));
+	} finally {
+		Array.prototype.sort = sort;
+	}
+	assert.equal(sorts, 0);
+	assert.deepEqual(plans[0]?.nextGroup.compRegions.slice(0, 2).map(({ id }) => id), ['before', 'region-0']);
+	assert.deepEqual(plans[1]?.nextGroup.compRegions.slice(32, 35).map(({ id }) => id), ['region-32', 'between', 'remainder']);
+	assert.deepEqual(plans[2]?.nextGroup.compRegions.slice(-2).map(({ id }) => id), ['region-63', 'after']);
+});
+
 test('promotion deterministically replaces a range and uses an explicit identity for a split remainder', () => {
 	const group = normalizeTakeCompGroup(fixture({
 		compRegions: [

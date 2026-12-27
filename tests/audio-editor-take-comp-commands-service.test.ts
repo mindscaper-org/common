@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { applyEditorCommand } from '../src/common/editor/commands.js';
-import type { AudioEditorCommand, CommandObject } from '../src/common/editor/commands/protocol.ts';
+import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 import {
 	createTakeCompService,
 } from '../src/common/editor/controller/track-audio/internal/take-comp/take-comp-service.ts';
@@ -19,11 +19,6 @@ import {
 	loadCurrentAudioEditorProject,
 } from '../src/common/editor/project-current.ts';
 import {
-	createAudioClip,
-	createAudioSource,
-	createAudioTrack,
-} from '../src/common/editor/project-media-factory.ts';
-import {
 	createAudioEditorProjectV17,
 	type AudioEditorProjectV17,
 } from '../src/common/editor/project-v17.ts';
@@ -35,50 +30,9 @@ import {
 import { normalizeTakeCompGroup } from '../src/common/editor/take-comp-domain.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 
-const NOW = '2026-08-12T12:00:00.000Z';
-
-function group(overrides: Record<string, unknown> = {}): Record<string, unknown> {
-	return {
-		id: 'group-a', sequenceId: 'main-sequence', trackId: 'track-a',
-		startSample: 100, endSample: 500,
-		laneOrder: ['lane-a', 'lane-b'],
-		lanes: [{ id: 'lane-a' }, { id: 'lane-b' }],
-		takes: [
-			{
-				id: 'take-a', laneId: 'lane-a', sourceId: 'source-a',
-				startSample: 100, endSample: 500, sourceStartSample: 0,
-			},
-			{
-				id: 'take-b', laneId: 'lane-b', sourceId: 'source-b',
-				startSample: 100, endSample: 500, sourceStartSample: 25,
-			},
-		],
-		compRegions: [{
-			id: 'original', takeId: 'take-a', startSample: 100, endSample: 500,
-		}],
-		...overrides,
-	};
-}
-
-function project(takeGroups: readonly unknown[] = [group()], locked = false): AudioEditorProjectV17 {
-	return createAudioEditorProjectV17({
-		id: 'take-command-project', title: 'Take command project', now: NOW,
-		sources: [
-			createAudioSource({
-				id: 'source-a', storageKey: 'source-a', name: 'Take A',
-				frameCount: 1_000, channelCount: 1, sampleRate: 48_000,
-			}),
-			createAudioSource({
-				id: 'source-b', storageKey: 'source-b', name: 'Take B',
-				frameCount: 1_000, channelCount: 1, sampleRate: 48_000,
-			}),
-		],
-		tracks: [createAudioTrack({ id: 'track-a', name: 'Vocal', clipIds: [], locked })],
-		sequences: [{ id: 'main-sequence', trackIds: ['track-a'] }],
-		primarySequenceId: 'main-sequence',
-		takeGroups,
-	});
-}
+import {
+	TAKE_COMMAND_NOW as NOW, commandObject, flattenPublication, takeCommandGroup as group, takeCommandProject as project,
+} from './helpers/take-comp-command-fixture.ts';
 
 test('take-comp document projection has one core-domain authority', () => {
 	const document = group() as unknown as TakeCompDocumentGroup;
@@ -322,7 +276,7 @@ test('the controller plans audition and commits promotion and boundary edits as 
 	assert.equal(fixture.commands.length, 3);
 });
 
-test('the controller reads take plans from exact Soundscaper V21 authority', () => {
+test('the controller reads take plans from exact Soundscaper V21 authority in one admission', context => {
 	const v17 = project();
 	const v21 = createSoundscaperProject({
 		...v17,
@@ -334,10 +288,39 @@ test('the controller reads take plans from exact Soundscaper V21 authority', () 
 		editingBlocked: () => false,
 		commit: () => undefined,
 	});
+	const normalize = String.prototype.normalize;
+	let groupNormalizations = 0;
+	context.mock.method(String.prototype, 'normalize', function (this: string, form?: string) {
+		if (this === 'group-a') groupNormalizations++;
+		return normalize.call(this, form);
+	});
 	assert.deepEqual(service.auditionTake('group-a', 'take-b'), {
 		kind: 'audition-take', groupId: 'group-a', takeId: 'take-b', laneId: 'lane-b',
 		startSample: 100, endSample: 500,
 	});
+	assert.equal(groupNormalizations, 2);
+});
+
+test('a controller comp edit retains the admitted media-enriched take inventory', context => {
+	const base = project();
+	const commands: AudioEditorCommand[] = [];
+	const service = createTakeCompService({
+		lifetime: { assertActive: () => undefined }, getProject: () => base, editingBlocked: () => false,
+		commit(command) { commands.push(command); },
+	});
+	const set = Map.prototype.set;
+	let takeEnrollments = 0;
+	context.mock.method(Map.prototype, 'set', function (this: Map<unknown, unknown>, id: unknown, value: unknown) {
+		if (id === 'take-a' && value && typeof value === 'object' && 'sourceStartSample' in value) takeEnrollments++;
+		return set.call(this, id, value);
+	});
+
+	service.editCompBoundary('group-a', { regionId: 'original', edge: 'end', boundarySample: 425 });
+	assert.equal(takeEnrollments, 2);
+	const [command] = commands;
+	assert.ok(command?.type === 'take-comp/group-update');
+	assert.deepEqual(command.group.takes, base.takeGroups[0]?.takes);
+	assert.deepEqual(command.group.compRegions, [{ id: 'original', takeId: 'take-a', startSample: 100, endSample: 425 }]);
 });
 
 test('the controller creates, replaces, and removes groups only after full document validation', () => {
@@ -449,19 +432,6 @@ test('flatten rejects inexact publications and a rendered snapshot invalidated b
 	);
 });
 
-function flattenPublication(): { source: CommandObject; clip: CommandObject } {
-	const source = createAudioSource({
-		id: 'flat-source', storageKey: 'flat-source', name: 'Flattened comp',
-		frameCount: 400, channelCount: 1, sampleRate: 48_000,
-	});
-	const clip = createAudioClip({
-		id: 'flat-clip', sourceId: 'flat-source', kind: 'audio', anchor: 'sample',
-		timelineStartFrame: 100, durationFrames: 400,
-		sourceStartFrame: 0, sourceDurationFrames: 400,
-	});
-	return { source: commandObject(source), clip: commandObject(clip) };
-}
-
 function serviceFixture(initial: AudioEditorProjectV17): {
 	readonly service: ReturnType<typeof createTakeCompService>;
 	readonly commands: AudioEditorCommand[];
@@ -487,8 +457,4 @@ function serviceFixture(initial: AudioEditorProjectV17): {
 		present: () => present,
 		setEditingBlocked: (value) => { blocked = value; },
 	};
-}
-
-function commandObject(value: object): CommandObject {
-	return value as unknown as CommandObject;
 }

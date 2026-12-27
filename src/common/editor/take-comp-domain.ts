@@ -284,16 +284,19 @@ export function planTakePromotion(
 	if (rightRemainderId) assertFreshIdentity(group, rightRemainderId, regionId);
 
 	let usedRightRemainderId = false;
+	let promotedIndex = 0;
 	const nextRegions: TakeCompRegion[] = [];
 	for (const region of group.compRegions) {
 		if (region.endSample <= startSample || region.startSample >= endSample) {
 			nextRegions.push(region);
+			if (region.endSample <= startSample) promotedIndex = nextRegions.length;
 			continue;
 		}
 		const retainsLeft = region.startSample < startSample;
 		const retainsRight = region.endSample > endSample;
 		if (retainsLeft) {
 			nextRegions.push(Object.freeze({ ...region, endSample: startSample }));
+			promotedIndex = nextRegions.length;
 		}
 		if (retainsRight) {
 			if (retainsLeft && !rightRemainderId) {
@@ -308,8 +311,7 @@ export function planTakePromotion(
 		throw new RangeError('take promotion rightRemainderRegionId is only valid when one region is split.');
 	}
 	const promotedRegion = Object.freeze({ id: regionId, takeId, startSample, endSample });
-	nextRegions.push(promotedRegion);
-	nextRegions.sort(compareRegions);
+	nextRegions.splice(promotedIndex, 0, promotedRegion);
 	const nextGroup = groupWithRegions(group, nextRegions);
 	return Object.freeze({
 		kind: 'promote-take', groupId: group.id, takeId, laneId: take.laneId,
@@ -389,11 +391,7 @@ export function planTakeCompFlatten(
 ): TakeCompFlattenPlan {
 	const group = normalizeTakeCompGroup(groupValue);
 	const request = closedRecord(requestValue, 'take comp flatten request', ['operationId', 'outputId']);
-	const operationId = stableId(request.operationId, 'take comp flatten operationId');
-	const outputId = stableId(request.outputId, 'take comp flatten outputId');
-	if (operationId === outputId) throw new RangeError('Flatten operationId and outputId must be distinct.');
-	assertFreshIdentity(group, operationId);
-	assertFreshIdentity(group, outputId, operationId);
+	const { operationId, outputId } = validateTakeCompFlattenIdentities(group, request.operationId, request.outputId);
 	const takeById = normalizedGroups.get(group)!;
 	const segments: TakeCompFlattenSegment[] = [];
 	let cursor = group.startSample;
@@ -416,6 +414,20 @@ export function planTakeCompFlatten(
 		startSample: group.startSample, endSample: group.endSample,
 		segments: Object.freeze(segments), preFlattenSnapshot: group,
 	});
+}
+
+/** Check flatten IDs against an admitted group without preparing a render. */
+export function validateTakeCompFlattenIdentities(
+	group: TakeCompGroup,
+	operationIdValue: unknown,
+	outputIdValue: unknown,
+): TakeCompFlattenRequest {
+	const operationId = stableId(operationIdValue, 'take comp flatten operationId');
+	const outputId = stableId(outputIdValue, 'take comp flatten outputId');
+	if (operationId === outputId) throw new RangeError('Flatten operationId and outputId must be distinct.');
+	assertFreshIdentity(group, operationId);
+	assertFreshIdentity(group, outputId);
+	return { operationId, outputId };
 }
 
 function groupWithRegions(group: TakeCompGroup, compRegions: readonly TakeCompRegion[]): TakeCompGroup {
@@ -469,12 +481,6 @@ function assertExtent(group: TakeCompGroup, startSample: number, endSample: numb
 
 function compareIds(left: string, right: string): number {
 	return left < right ? -1 : left > right ? 1 : 0;
-}
-
-function compareRegions(left: TakeCompRegion, right: TakeCompRegion): number {
-	return left.startSample - right.startSample
-		|| left.endSample - right.endSample
-		|| compareIds(left.id, right.id);
 }
 
 function nonNegativeSafeInteger(value: unknown, name: string): number {

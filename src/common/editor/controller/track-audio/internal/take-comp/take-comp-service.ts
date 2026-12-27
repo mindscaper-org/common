@@ -18,7 +18,7 @@ import {
 	type SharedCompBoundaryEditRequest,
 	type TakeAuditionPlan,
 	type TakeCompFlattenPlan,
-	type TakeCompGroup,
+	type TakeCompRegion,
 	type TakePromotionRequest,
 } from '../../../../take-comp-domain.ts';
 import {
@@ -139,20 +139,20 @@ export function createTakeCompService(
 	}
 
 	function promoteTake(groupId: string, request: TakePromotionRequest): unknown {
-		return updateFromPlan(groupId, (group) => (
-			planTakePromotion(projectTakeCompDocumentGroupToCore(group), request).nextGroup
+		return updateCompRegions(groupId, (group) => (
+			planTakePromotion(projectTakeCompDocumentGroupToCore(group), request).nextGroup.compRegions
 		));
 	}
 
 	function editCompBoundary(groupId: string, request: CompRegionBoundaryEditRequest): unknown {
-		return updateFromPlan(groupId, (group) => (
-			planCompRegionBoundaryEdit(projectTakeCompDocumentGroupToCore(group), request).nextGroup
+		return updateCompRegions(groupId, (group) => (
+			planCompRegionBoundaryEdit(projectTakeCompDocumentGroupToCore(group), request).nextGroup.compRegions
 		));
 	}
 
 	function editSharedCompBoundary(groupId: string, request: SharedCompBoundaryEditRequest): unknown {
-		return updateFromPlan(groupId, (group) => (
-			planSharedCompBoundaryEdit(projectTakeCompDocumentGroupToCore(group), request).nextGroup
+		return updateCompRegions(groupId, (group) => (
+			planSharedCompBoundaryEdit(projectTakeCompDocumentGroupToCore(group), request).nextGroup.compRegions
 		));
 	}
 
@@ -183,14 +183,14 @@ export function createTakeCompService(
 		}, {}, { microfadeNewClips: false });
 	}
 
-	function updateFromPlan(
+	function updateCompRegions(
 		groupId: string,
-		plan: (group: TakeCompDocumentGroup) => TakeCompGroup,
+		plan: (group: TakeCompDocumentGroup) => readonly TakeCompRegion[],
 	): unknown {
 		const project = writableProject();
 		const group = requireGroup(project, groupId);
 		assertTrackWritable(project, group.trackId);
-		const next = documentGroupWithCore(group, plan(group));
+		const next = { ...group, compRegions: plan(group) };
 		return dependencies.commit({
 			type: 'take-comp/group-update', groupId: group.id, group: commandObject(next),
 		});
@@ -214,7 +214,6 @@ export function createTakeCompService(
 			throw new RangeError(`Take comps require the current project authority, received ${String(schemaVersion)}.`);
 		}
 		if (schemaVersion === 17) validateAudioEditorProjectV17(project);
-		else readTakeCompProjectGroups(project);
 		return project;
 	}
 }
@@ -240,24 +239,6 @@ function assertTrackWritable(project: TakeCompProject, trackId: string): void {
 	const track = project.tracks.find((candidate) => candidate.id === trackId);
 	if (!track) throw new ReferenceError(`Unknown take group track: ${trackId}.`);
 	if (track.locked === true) throw new RangeError(`Track ${trackId} is locked.`);
-}
-
-function documentGroupWithCore(
-	current: TakeCompDocumentGroup,
-	next: TakeCompGroup,
-): TakeCompDocumentGroup {
-	const takeById = new Map(current.takes.map((take) => [take.id, take]));
-	return {
-		id: next.id,
-		sequenceId: current.sequenceId,
-		trackId: current.trackId,
-		startSample: next.startSample,
-		endSample: next.endSample,
-		laneOrder: next.laneOrder,
-		lanes: next.lanes,
-		takes: next.takes.map(({ id }) => takeById.get(id)!),
-		compRegions: next.compRegions,
-	};
 }
 
 function commandObject(value: object): CommandObject {

@@ -7,7 +7,7 @@ import {
 } from '../take-comp-document-v17.ts';
 import {
 	normalizeTakeCompGroupId,
-	planTakeCompFlatten,
+	validateTakeCompFlattenIdentities,
 } from '../take-comp-domain.ts';
 import { isTakeCompProjectSchema } from '../project-schema-version.ts';
 import {
@@ -97,21 +97,17 @@ function flattenGroup(
 ): void {
 	const groupId = normalizeTakeCompGroupId(command.groupId);
 	const current = groups(project);
-	const index = current.findIndex((candidate) => candidate.id === groupId);
-	if (index < 0) throw new ReferenceError(`Unknown take group: ${groupId}.`);
-	const group = current[index]!;
-	const snapshotGroups = current.map((candidate, candidateIndex) => (
-		candidateIndex === index ? command.preFlattenSnapshot : candidate
-	));
-	const normalizedSnapshot = createTakeCompDocumentGroupsV17(snapshotGroups, project)[index];
+	const group = current.find((candidate) => candidate.id === groupId);
+	if (!group) throw new ReferenceError(`Unknown take group: ${groupId}.`);
+	// The current graph is admitted as a whole. A matching snapshot has its same cross-group constraints.
+	const [normalizedSnapshot] = createTakeCompDocumentGroupsV17([command.preFlattenSnapshot], project);
 	if (!normalizedSnapshot || !sameData(normalizedSnapshot, group)) {
 		throw new RangeError(`Take group ${groupId} changed after flatten rendering began.`);
 	}
-	const plan = planTakeCompFlatten(projectTakeCompDocumentGroupToCore(group), {
-		operationId: command.operationId,
-		outputId: command.outputId,
-	});
-	assertPublication(project, group, plan.outputId, command.source, command.clip);
+	const { outputId } = validateTakeCompFlattenIdentities(
+		projectTakeCompDocumentGroupToCore(group), command.operationId, command.outputId,
+	);
+	assertPublication(project, group, outputId, command.source, command.clip);
 	dispatchChild(project, { type: 'source/add', source: command.source });
 	dispatchChild(project, { type: 'clip/add', trackId: group.trackId, clip: command.clip });
 	replaceGroups(project, current.filter((candidate) => candidate.id !== groupId));
