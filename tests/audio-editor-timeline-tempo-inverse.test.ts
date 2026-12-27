@@ -110,6 +110,43 @@ test('prepared inverse searches the validated frame order without a prefix pass'
 	assert.deepEqual(projectAliased(1), { num: 129, den: 2_000_000 });
 });
 
+test('prepared inverse retains exact clock increments and advances once per query', context => {
+	const tempoMap: HoldTempoMap = { mode: 'musical', events: [{
+		beat: { num: 0, den: 1 }, bpm: { num: 120, den: 1 },
+	}] };
+	const freeze = Object.freeze;
+	let exactFractions = 0;
+	let publicIncrements = 0;
+	context.mock.method(Object, 'freeze', (value: unknown) => {
+		if (value && typeof value === 'object') {
+			if ('numerator' in value && typeof value.numerator === 'bigint') exactFractions++;
+			if ('num' in value && value.num === 1 && 'den' in value && value.den === 24_000) publicIncrements++;
+		}
+		return freeze(value);
+	});
+
+	const projectBeat = createSampleFrameBeatProjector(tempoMap, 48_000);
+	assert.equal(publicIncrements, 0);
+	exactFractions = 0;
+	assert.deepEqual(projectBeat(12_000), { num: 1, den: 2 });
+	assert.equal(exactFractions, 1);
+});
+
+test('one-shot inversion reuses the exact increment for edges in the same tempo segment', context => {
+	const tempoMap: HoldTempoMap = { mode: 'musical', events: [{
+		beat: { num: 0, den: 1 }, bpm: { num: 120, den: 1 },
+	}] };
+	const freeze = Object.freeze;
+	let increments = 0;
+	context.mock.method(Object, 'freeze', (value: unknown) => {
+		if (value && typeof value === 'object' && 'numerator' in value
+			&& value.numerator === 1n && 'denominator' in value && value.denominator === 24_000n) increments++;
+		return freeze(value);
+	});
+	assert.deepEqual(sampleFrameRangeToBeats(12_000, 18_000, tempoMap, 48_000), [{ num: 1, den: 2 }, { num: 3, den: 4 }]);
+	assert.equal(increments, 1);
+});
+
 test('sample-locked authority validates each event in one derivation pass', () => {
 	let reads = 0;
 	const raw = Array.from({ length: 128 }, (_, index) => ({

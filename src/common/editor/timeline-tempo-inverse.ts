@@ -1,7 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import {
-	addMultiplyDivideRationals,
 	validatedHoldTempoEvents,
 	compareRationals,
 	normalizeRational,
@@ -129,10 +128,7 @@ function visitSampleLockedTempoBeats<Event extends SampleLockedTempoEvent>(
 		const increment = exactBeatsPerSample(bpm, samplesPerMinute);
 		if (previousIncrement) {
 			assertSafeRational(previousIncrement);
-			beat = reduceBigRational(
-				beat.numerator * previousIncrement.denominator + previousIncrement.numerator * BigInt(sample - previousSample) * beat.denominator,
-				beat.denominator * previousIncrement.denominator,
-			);
+			beat = addScaledRational(beat, previousIncrement, BigInt(sample - previousSample));
 			assertSafeRational(beat);
 		}
 		visit(event, beat, index, increment);
@@ -178,16 +174,25 @@ function invertTempoFrames(frames: readonly number[], map: HoldTempoMap, sampleR
 		return { targetFrame, eventFrame: 0 };
 	});
 	validateInverseTempoMap(map, sampleRate);
-	visitTempoEventFrames(map, sampleRate, (frame, beat, bpm) => {
+	const samplesPerMinute = 60n * BigInt(sampleRate);
+	visitTempoEventFrames(map, samplesPerMinute, (frame, beat, bpm) => {
 		for (const query of queries) if (frame <= query.targetFrame) {
 			query.eventFrame = frame;
 			query.beat = beat;
 			query.bpm = bpm;
 		}
 	});
+	let previousBpm: ExactRational | undefined;
+	let increment: ExactRational | undefined;
 	return queries.map(({ targetFrame, eventFrame, beat, bpm }) => {
 		if (!beat || !bpm) throw new RangeError('The tempo event list is incomplete.');
-		return addMultiplyDivideRationals(publicRational(beat), targetFrame - eventFrame, beatsAtOneSample(bpm, sampleRate), 1);
+		assertSafeRational(beat);
+		if (!increment || bpm !== previousBpm) {
+			increment = exactBeatsPerSample(bpm, samplesPerMinute);
+			assertSafeRational(increment);
+			previousBpm = bpm;
+		}
+		return publicRational(addScaledRational(beat, increment, BigInt(targetFrame - eventFrame)));
 	});
 }
 
@@ -197,9 +202,13 @@ export function createSampleFrameBeatProjector(
 	sampleRate: number,
 ): (frame: number) => Rational {
 	validateInverseTempoMap(tempoMap, sampleRate);
-	const facts: { frame: number; beat: Rational; beatsPerSample: Rational }[] = [];
-	visitTempoEventFrames(tempoMap, sampleRate, (frame, beat, bpm) => {
-		facts.push({ frame, beat: publicRational(beat), beatsPerSample: beatsAtOneSample(bpm, sampleRate) });
+	const samplesPerMinute = 60n * BigInt(sampleRate);
+	const facts: { frame: number; beat: ExactRational; increment: ExactRational }[] = [];
+	visitTempoEventFrames(tempoMap, samplesPerMinute, (frame, beat, bpm) => {
+		assertSafeRational(beat);
+		const increment = exactBeatsPerSample(bpm, samplesPerMinute);
+		assertSafeRational(increment);
+		facts.push({ frame, beat, increment });
 	});
 	return (frame): Rational => {
 		validateInverseFrame(frame);
@@ -211,7 +220,7 @@ export function createSampleFrameBeatProjector(
 			else upper = middle;
 		}
 		const active = facts[lower - 1]!;
-		return addMultiplyDivideRationals(active.beat, frame - active.frame, active.beatsPerSample, 1);
+		return publicRational(addScaledRational(active.beat, active.increment, BigInt(frame - active.frame)));
 	};
 }
 
@@ -219,16 +228,16 @@ export function createSampleFrameBeatProjector(
 export function tempoEventSampleFrames(tempoMap: HoldTempoMap, sampleRate: number): readonly number[] {
 	validateInverseTempoMap(tempoMap, sampleRate);
 	const frames: number[] = [];
-	visitTempoEventFrames(tempoMap, sampleRate, (frame) => { frames.push(frame); });
+	visitTempoEventFrames(tempoMap, 60n * BigInt(sampleRate), (frame) => { frames.push(frame); });
 	return frames;
 }
 
 function visitTempoEventFrames(
 	map: HoldTempoMap,
-	sampleRate: number,
+	samplesPerMinute: bigint,
 	visit: (frame: number, beat: ExactRational, bpm: ExactRational) => void,
 ): void {
-	visitTempoEventPositions(map, 60n * BigInt(sampleRate), (position, beat, bpm) => {
+	visitTempoEventPositions(map, samplesPerMinute, (position, beat, bpm) => {
 		const frame = typeof position === 'number' ? position : roundRational(position.numerator, position.denominator, 'point');
 		visit(frame, beat, bpm);
 	});
@@ -248,8 +257,8 @@ function visitTempoEventPositions(
 			return;
 		}
 		if (previousBpm) {
-			const span = subtractBigRational(beat, previousBeat);
-			position = addBigRational(position, reduceBigRational(
+			const span = addScaledRational(beat, previousBeat, -1n);
+			position = addScaledRational(position, reduceBigRational(
 				span.numerator * samplesPerMinute * previousBpm.denominator,
 				span.denominator * previousBpm.numerator,
 			));
@@ -266,8 +275,11 @@ export function orderedBeatRange(start: Rational, end: Rational): true {
 	return true;
 }
 
-function beatsAtOneSample(bpm: ExactRational, sampleRate: number): Rational {
-	return publicRational(exactBeatsPerSample(bpm, 60n * BigInt(sampleRate)));
+function addScaledRational(left: ExactRational, right: ExactRational, scale = 1n): ExactRational {
+	return reduceBigRational(
+		left.numerator * right.denominator + right.numerator * scale * left.denominator,
+		left.denominator * right.denominator,
+	);
 }
 
 function exactBeatsPerSample(bpm: ExactRational, samplesPerMinute: bigint): ExactRational {
@@ -297,26 +309,6 @@ function reduceBigRational(
 	if (denominator <= 0n) throw new RangeError('A positive rational denominator is required.');
 	const divisor = greatestCommonDivisor(absoluteBigInt(numerator), denominator);
 	return Object.freeze({ numerator: numerator / divisor, denominator: denominator / divisor });
-}
-
-function addBigRational(
-	left: ExactRational,
-	right: ExactRational,
-): ExactRational {
-	return reduceBigRational(
-		left.numerator * right.denominator + right.numerator * left.denominator,
-		left.denominator * right.denominator,
-	);
-}
-
-function subtractBigRational(
-	left: ExactRational,
-	right: ExactRational,
-): ExactRational {
-	return reduceBigRational(
-		left.numerator * right.denominator - right.numerator * left.denominator,
-		left.denominator * right.denominator,
-	);
 }
 
 function greatestCommonDivisor(left: bigint, right: bigint): bigint {
