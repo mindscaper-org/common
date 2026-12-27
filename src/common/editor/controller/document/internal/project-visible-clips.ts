@@ -1,10 +1,15 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { createClipIntervalIndex } from '../../../labeled-audio-clip-interval-index.ts';
-import type { RuntimeClipProjection } from '../../../runtime-clip-projection.ts';
+
+interface ProjectedClipInterval {
+	readonly id?: unknown;
+	readonly timelineStartFrame: number;
+	readonly durationFrames: number;
+}
 
 /** A one-off viewport uses a linear pass. Repeated viewports share an interval index. */
-export function createVisibleClipQuery(clips: readonly RuntimeClipProjection[]) {
+export function createVisibleClipQuery(clips: readonly ProjectedClipInterval[]) {
 	let queried = false;
 	let query: ReturnType<typeof createIndexedQuery> | undefined;
 	return (startFrame: number, endFrame: number): readonly string[] => {
@@ -15,7 +20,7 @@ export function createVisibleClipQuery(clips: readonly RuntimeClipProjection[]) 
 	};
 }
 
-function createIndexedQuery(clips: readonly RuntimeClipProjection[]) {
+function createIndexedQuery(clips: readonly ProjectedClipInterval[]) {
 	const ordered = clips.map(({ id, timelineStartFrame, durationFrames }, ordinal) => ({
 		id: String(id), timelineStartFrame, durationFrames, ordinal,
 	})).sort((left, right) => left.timelineStartFrame - right.timelineStartFrame);

@@ -233,7 +233,22 @@ test('registered projection boundaries terminate at the owned clip and project r
 		if (boundary.root) {
 			assert.equal(findCalls(implementation, 'resolveRuntimeTimelineClips').length, 1);
 			assert.equal(findCalls(implementation, 'resolveRuntimeClipProjection').length, 1);
-			assert.ok(findCalls(implementation, 'brandRuntimeProjectProjection').length === 1);
+			const [annotations] = findCalls(implementation, 'resolveRuntimeTimelineAnnotationsInDocumentOrder');
+			const [clipCheck] = findCalls(implementation, 'assertRuntimeClipAndTrackProjectionShape');
+			const [internalBrand] = findCalls(implementation, 'add');
+			assert.ok(annotations && clipCheck && internalBrand);
+			assert.equal(internalBrand.expression.getText(source), 'RUNTIME_PROJECT_PROJECTIONS.add');
+			assert.equal(callFirstIdentifier(internalBrand), 'projection');
+			assert.ok(annotations.getEnd() < clipCheck.getStart() && clipCheck.getEnd() < internalBrand.getStart());
+
+			const derived = findFunction(source, 'brandRuntimeProjectProjection');
+			const [derivedClipCheck] = findCalls(derived, 'assertRuntimeClipAndTrackProjectionShape');
+			const [derivedAnnotations] = findCalls(derived, 'assertRuntimeTimelineAnnotationsProjectionShape');
+			const [derivedBrand] = findCalls(derived, 'add');
+			assert.ok(derivedClipCheck && derivedAnnotations && derivedBrand);
+			assert.equal(derivedBrand.expression.getText(source), 'RUNTIME_PROJECT_PROJECTIONS.add');
+			assert.equal(callFirstIdentifier(derivedBrand), 'project');
+			assert.ok(derivedClipCheck.getEnd() < derivedBrand.getStart() && derivedAnnotations.getEnd() < derivedBrand.getStart());
 			continue;
 		}
 		assert.ok(boundary.delegate);
