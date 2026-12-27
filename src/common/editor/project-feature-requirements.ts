@@ -124,8 +124,8 @@ function normalizeFallback(
 	manifestSchemaVersion: 1 | 2,
 	featureId: string,
 	sourcesById: ReadonlyMap<string, ProjectSourceReference>,
-	clips: ReadonlyMap<unknown, ProjectTimelineClipReference | null>,
-	tracks: ReadonlyMap<unknown, ProjectTrackReference | null>,
+	clips: () => ReadonlyMap<unknown, ProjectTimelineClipReference | null>,
+	tracks: () => ReadonlyMap<unknown, ProjectTrackReference | null>,
 	options: NormalizeProjectFeatureRequirementsOptions,
 ): ProjectFeatureFallback {
 	const candidate = objectValue(value, 'requirement.fallback');
@@ -170,7 +170,7 @@ function normalizeFallback(
 			PROJECT_FEATURE_REQUIREMENTS_LIMITS.maximumSourceIdLength,
 		);
 		validateAudioTrackFallback(
-			featureId, targetTrackId, sourceId, candidate.sha256, source, clips, tracks,
+			featureId, targetTrackId, sourceId, candidate.sha256, source, clips(), tracks(),
 		);
 		return Object.freeze({
 			role,
@@ -188,7 +188,7 @@ function normalizeFallback(
 		'requirement.fallback.targetClipId',
 		PROJECT_FEATURE_REQUIREMENTS_LIMITS.maximumSourceIdLength,
 	);
-	validateVideoClipFallback(featureId, targetClipId, sourceId, source, sourcesById, clips, options);
+	validateVideoClipFallback(featureId, targetClipId, sourceId, source, sourcesById, clips(), options);
 	return Object.freeze({
 		role,
 		kind: 'video',
@@ -422,8 +422,8 @@ export function normalizeProjectFeatureRequirements(
 		throw new RangeError('Too many project feature requirements; the maximum requirements limit was exceeded.');
 	}
 	const sourcesById = sourceMap(options.sources);
-	const clips = exactRecordIdIndex(timelineClips(options.clips ?? []));
-	const tracks = exactRecordIdIndex(timelineTracks(options.tracks ?? []));
+	const clips = fallbackTargetIndex(options.clips ?? [], 'Project timeline clips', 'project timeline clip');
+	const tracks = fallbackTargetIndex(options.tracks ?? [], 'Project tracks', 'project track');
 	const ids = new Set<string>();
 	const requirements = Array.from(candidate.requirements, (value, index) => {
 		const requirement = objectValue(value, `project.featureRequirements.requirements[${String(index)}]`);
@@ -457,14 +457,11 @@ export function normalizeProjectFeatureRequirements(
 	});
 }
 
-function timelineClips(value: readonly ProjectTimelineClipReference[]): readonly ProjectTimelineClipReference[] {
-	if (!Array.isArray(value)) throw new TypeError('Project timeline clips must be an array.');
-	return value.map((clip) => objectValue(clip, 'project timeline clip') as ProjectTimelineClipReference);
-}
-
-function timelineTracks(value: readonly ProjectTrackReference[]): readonly ProjectTrackReference[] {
-	if (!Array.isArray(value)) throw new TypeError('Project tracks must be an array.');
-	return value.map((track) => objectValue(track, 'project track') as ProjectTrackReference);
+function fallbackTargetIndex<T extends { readonly id?: unknown }>(values: readonly T[], name: string, entry: string) {
+	if (!Array.isArray(values)) throw new TypeError(`${name} must be an array.`);
+	const records = Array.from({ length: values.length }, (_, index) => objectValue(values[index], entry) as T);
+	let indexed: ReadonlyMap<unknown, T | null> | undefined;
+	return () => indexed ??= exactRecordIdIndex(records);
 }
 
 export function remapProjectFeatureRequirementSourceIds(

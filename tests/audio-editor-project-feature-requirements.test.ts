@@ -10,6 +10,7 @@ import {
 	remapProjectFeatureRequirementSourceIds,
 } from '../src/common/editor/project-feature-requirements.ts';
 import { PROJECT_FEATURE_CAPABILITY_IDS } from '../src/common/editor/project-feature-capabilities.ts';
+import { exactRecordIdIndex } from '../src/common/editor/exact-record-id-index.ts';
 import { createVideoEffect } from '../src/common/editor/video-effects.js';
 
 const AUDIO_DIGEST = 'ab'.repeat(32);
@@ -75,6 +76,57 @@ function clipFallbackFixture() {
 	});
 	return { targetSource, fallbackSource, clip, fallback };
 }
+
+test('bypass and full-project fallbacks avoid building timeline target indexes', context => {
+	const clips = Array.from({ length: 256 }, (_, index) => ({ id: `clip-${index}` }));
+	const tracks = [{ id: 'target-track' }];
+	const set = Map.prototype.set;
+	let targets = 0;
+	context.mock.method(Map.prototype, 'set', function (this: Map<unknown, unknown>, key: unknown, value: unknown) {
+		if (typeof key === 'string' && (key.startsWith('clip-') || key === 'target-track')) targets++;
+		return set.call(this, key, value);
+	});
+
+	const input = manifest([requirement(), requirement({
+		id: 'mix', disposition: 'rendered-fallback',
+		fallback: { kind: 'audio', sourceId: 'rendered-audio', sha256: AUDIO_DIGEST },
+	})]);
+	const options = { sources: SOURCES, clips, tracks };
+	assert.equal(normalizeProjectFeatureRequirements(input, options).requirements[1]?.fallback?.role, 'project-audio-mix-v1');
+	assert.equal(targets, 0);
+	assert.throws(() => normalizeProjectFeatureRequirements(input,
+		{ ...options, clips: [null as unknown as (typeof clips)[number]] }), /project timeline clip.*object/iu);
+	assert.throws(() => normalizeProjectFeatureRequirements(input,
+		{ ...options, tracks: [null as unknown as (typeof tracks)[number]] }), /project track.*object/iu);
+	const sparseTracks = new Array<(typeof tracks)[number]>(2);
+	sparseTracks[1] = tracks[0]!;
+	assert.throws(() => normalizeProjectFeatureRequirements(input, { ...options, tracks: sparseTracks }), TypeError);
+});
+
+test('multiple clip-local fallbacks share their clip index without indexing tracks', () => {
+	const fixture = clipFallbackFixture();
+	let clipReads = 0, trackReads = 0;
+	const clip = { ...fixture.clip, get id() { clipReads++; return fixture.clip.id; } };
+	const track = { get id() { trackReads++; return 'unrelated-track'; } };
+	const declarations = ['first', 'second'].map(id => requirement({
+		id, featureId: PROJECT_FEATURE_CAPABILITY_IDS.videoEffects, disposition: 'rendered-fallback', fallback: fixture.fallback,
+	}));
+	const result = normalizeProjectFeatureRequirements(currentManifest(declarations), {
+		sources: [fixture.targetSource, fixture.fallbackSource], clips: [clip], tracks: [track],
+	});
+	assert.equal(result.requirements.length, 2);
+	assert.ok(clipReads <= 2, `read the target clip ID ${clipReads} times`);
+	assert.equal(trackReads, 0);
+});
+
+test('exact membership reads each ID once and keeps duplicates ambiguous', () => {
+	let reads = 0;
+	const members = ['first', 'duplicate', 'duplicate'].map(id => ({ get id() { reads++; return id; } }));
+	const index = exactRecordIdIndex(members);
+	assert.equal(reads, members.length);
+	assert.equal(index.get('first'), members[0]);
+	assert.equal(index.get('duplicate'), null);
+});
 
 test('feature requirements normalize available, unavailable, and unknown native features', () => {
 	const availableFeature = 'org.soundscaper.native.linear-phase-eq';

@@ -3,6 +3,9 @@
 /** Operation-owned membership index: a duplicate remains distinguishable from one record. */
 export function exactRecordIdIndex<T extends { readonly id?: unknown }>(records: readonly T[]): ReadonlyMap<unknown, T | null> {
 	const byId = new Map<unknown, T | null>();
-	for (const record of records) byId.set(record.id, byId.has(record.id) ? null : record);
+	for (const record of records) {
+		const id = record.id;
+		byId.set(id, byId.has(id) ? null : record);
+	}
 	return byId;
 }

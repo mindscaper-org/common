@@ -50,7 +50,7 @@
 		"src/common/editor/mixer-graph-v21.ts": 596,
 		"src/common/editor/native-media-graph-plan-admission.ts": 551,
 		"src/common/editor/native-queue-record.ts": 575,
-		"src/common/editor/project-feature-requirements.ts": 574,
+		"src/common/editor/project-feature-requirements.ts": 571,
 		"src/common/editor/project-media-factory.ts": 572,
 		"src/common/editor/staffpad/native/StaffPad/TimeAndPitch.cpp": 559,
 		"src/common/editor/storage.js": 567,
