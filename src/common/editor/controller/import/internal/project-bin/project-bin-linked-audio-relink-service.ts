@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { raceAbortableRead } from '../../../../../foundation/abort-race.ts';
 import {
 	EDITOR_PROJECT_TASK_SCOPE,
 	isCurrentAssertion,
@@ -9,6 +10,7 @@ import {
 } from '../../../shared/lifecycle.ts';
 import { changedContentRelinkClassification } from '../linked-media/changed-content-relink-attribution.ts';
 import { PROJECT_BIN_LINKED_ORIGINAL_RELINK_TASK } from './project-bin-linked-original-relink-task.ts';
+import { compoundAudioSource, type AudioSource, type ProjectBinLinkedAudioRelinkProject } from './project-bin-linked-audio-source.ts';
 export const PROJECT_BIN_LINKED_AUDIO_RELINK_TASK = PROJECT_BIN_LINKED_ORIGINAL_RELINK_TASK;
 type MaybePromise<Value> = PromiseLike<Value> | Value;
 
@@ -30,42 +32,6 @@ interface LinkedOriginalBinding extends ProjectBinLinkedAudioRelinkLocator {
 	readonly byteLength?: number;
 	readonly sha256?: string;
 }
-
-interface ProjectBinLinkedAudioRelinkSource {
-	readonly id: string;
-	readonly kind?: string;
-	readonly storageKey?: string | null;
-	readonly mimeType?: string;
-	readonly frameCount?: number;
-	readonly channelCount?: number;
-	readonly sampleRate?: number;
-	readonly originalSampleRate?: number;
-}
-
-interface ProjectBinLinkedAudioRelinkClip {
-	readonly id: string;
-	readonly sourceId: string;
-	readonly binItemId?: string | null;
-}
-
-interface ProjectBinLinkedAudioRelinkProject {
-	readonly id: string;
-	readonly revision: number;
-	readonly sources: readonly ProjectBinLinkedAudioRelinkSource[];
-	readonly projectBin?: Readonly<{
-		readonly clips?: readonly ProjectBinLinkedAudioRelinkClip[];
-	}>;
-}
-
-type AudioSource = ProjectBinLinkedAudioRelinkSource & Readonly<{
-	kind: 'audio';
-	storageKey: string;
-	mimeType: string;
-	frameCount: number;
-	channelCount: number;
-	sampleRate: number;
-	originalSampleRate: number;
-}>;
 
 interface RelinkOptions {
 	readonly admission?: 'exact-content' | 'changed-content';
@@ -312,8 +278,9 @@ export function createProjectBinLinkedAudioRelinkService(
 
 			await dependencies.invalidateSourceRuntime(source.id);
 			assertCurrent(dependencies, activeTask, projectToken);
+			const storageKey = source.storageKey || source.id;
 			const metadata = requiredSourceMetadata(
-				await dependencies.getSourceMetadata(source.storageKey || source.id),
+				await raceAbortableRead(() => dependencies.getSourceMetadata(storageKey), activeTask.signal),
 			);
 			assertCurrent(dependencies, activeTask, projectToken);
 			activationStarted = true;
@@ -498,45 +465,6 @@ function requiredAudioRelinkBinding(
 		throw new Error('The linked Project Bin audio binding has invalid content identity.');
 	}
 	return binding as ProjectBinLinkedAudioRelinkBinding;
-}
-
-function compoundAudioSource(
-	project: ProjectBinLinkedAudioRelinkProject,
-	clipId: string,
-	required: true,
-): AudioSource;
-function compoundAudioSource(
-	project: ProjectBinLinkedAudioRelinkProject,
-	clipId: string,
-	required: false,
-): AudioSource | null;
-function compoundAudioSource(
-	project: ProjectBinLinkedAudioRelinkProject,
-	clipId: string,
-	required: boolean,
-): AudioSource | null {
-	const clips = Array.isArray(project.projectBin?.clips) ? project.projectBin.clips : [];
-	const selected = clips.find((clip) => clip.id === clipId);
-	if (!selected) {
-		if (required) throw new Error('The Project Bin item is unavailable.');
-		return null;
-	}
-	const itemClips = selected.binItemId
-		? clips.filter((clip) => clip.binItemId === selected.binItemId)
-		: [selected];
-	const sourceById = new Map(project.sources.map((source) => [source.id, source]));
-	const audioSources = new Map<string, AudioSource>();
-	for (const clip of itemClips) {
-		const source = sourceById.get(clip.sourceId);
-		if (source?.kind === 'audio') audioSources.set(source.id, source as AudioSource);
-	}
-	if (audioSources.size !== 1) {
-		if (required) {
-			throw new Error('The Project Bin item must contain exactly one audio source to relink.');
-		}
-		return null;
-	}
-	return [...audioSources.values()][0] as AudioSource;
 }
 
 function assertCurrent(

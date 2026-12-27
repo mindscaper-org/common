@@ -417,6 +417,29 @@ test('postpublication activation rejects invalid metadata before installing a pr
 	assert.deepEqual(fixture.releases, []);
 });
 
+test('cancelling postpublication metadata lookup does not wait for storage or activate late', async () => {
+	const reading = deferred<void>();
+	const metadata = deferred<object>();
+	const reason = new Error('Cancel before installing the rebound source');
+	const fixture = createHarness({ missing: false, metadata: () => { reading.resolve(); return metadata.promise; } });
+	const pending = fixture.service.relinkLinkedAudio('bin-audio', audioFile(), FIRST_LOCATOR);
+	const outcome = pending.catch((error: unknown) => error);
+	await reading.promise;
+	fixture.lifetime.cancelScope(EDITOR_PROJECT_TASK_SCOPE, reason);
+	try {
+		assert.equal(await remainsPending(pending), false);
+		assert.strictEqual(await outcome, reason);
+		assert.equal(fixture.missingSourceIds.has('audio-source'), true);
+	} finally {
+		metadata.resolve({ chunkCount: 1 });
+		await outcome;
+	}
+	assert.deepEqual(fixture.order, [
+		'binding', 'timeline', 'preview', 'retire', 'relink', 'invalidate', 'metadata', 'publish',
+	]);
+	assert.deepEqual(fixture.releases, []);
+});
+
 test('postpublication provider cleanup failures are preserved and reported by disposal', async () => {
 	const activationFailure = new Error('peak generation failed');
 	const cleanupFailure = new Error('partial provider drain failed');
