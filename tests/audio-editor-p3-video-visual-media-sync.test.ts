@@ -493,3 +493,23 @@ for (const stage of ['listing', 'body', 'cleanup'] as const) {
 		} finally { await f.service.dispose(); }
 	});
 }
+
+test('resetting visuals permits a fresh activation of the same ID while the old read is pending', async () => {
+	const f = fixture();
+	f.change('trimmed');
+	const held = f.hold();
+	const older = f.activate();
+	try {
+		await f.service.revokeVideoVisuals();
+		f.change('original');
+		assert.ok(await f.activate());
+		held.resolve(new Blob(['trimmed']));
+		assert.equal(await older, null);
+		assert.equal(await f.body(), 'original');
+		assert.deepEqual(f.reads, ['trimmed', 'original']);
+	} finally {
+		held.resolve(new Blob(['trimmed']));
+		await older;
+		await f.service.dispose();
+	}
+});

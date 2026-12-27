@@ -37,7 +37,7 @@ export function createProjectVisualService(
 	dependencies: ProjectVisualServiceDependencies,
 ): Readonly<ProjectVisualService> {
 	const videoVisuals = new Map<string, Readonly<VideoVisualRecord>>();
-	const generations = new Map<string, number>();
+	const activeVideoReads = new Map<string, symbol>();
 	const previewDemand = new Map<string, VideoVisualPreviewDemand>();
 	const pendingRetirements = new Set<Promise<void>>();
 	const documentHasVideo = createVideoVisualDocumentMembership();
@@ -168,7 +168,7 @@ export function createProjectVisualService(
 		const mediaIdentity = videoVisualMediaIdentity(source);
 		const entry = videoVisuals.get(source.id);
 		const useRetainedDerivatives = entry?.derivativesOnly && entry.mediaIdentity === mediaIdentity;
-		const operation = nextGeneration(source.id);
+		const operation = Symbol();
 		const project = dependencies.getProject();
 		const projectId = project?.id ?? null;
 		const projectToken = projectId ? dependencies.captureProject(projectId) : null;
@@ -183,6 +183,7 @@ export function createProjectVisualService(
 			documentOwned: documentHasVideo(project?.sources, source.id),
 		};
 		previewDemand.set(source.id, demand);
+		activeVideoReads.set(source.id, operation);
 		const ownedUrls: string[] = [];
 		let linkedPlaybackLease: LinkedVideoPlaybackLease | null = null;
 		try {
@@ -303,6 +304,7 @@ export function createProjectVisualService(
 			try { throwIfAborted(signal); } catch (abortError) { primary = abortError; }
 			return await failActivation(primary, ownedUrls, linkedPlaybackLease ?? originals.takeLease());
 		} finally {
+			if (activeVideoReads.get(source.id) === operation) activeVideoReads.delete(source.id);
 			if (demand.state === 'pending') demand.state = demand.previouslyPlayable ? 'retry' : 'inactive';
 		}
 	}
@@ -324,7 +326,7 @@ export function createProjectVisualService(
 		const current = videoVisuals.get(sourceId);
 		if (expectedMediaUrl !== undefined && current?.visual.mediaUrl !== expectedMediaUrl
 			&& current?.picturePlaybackUrl !== expectedMediaUrl) return false;
-		nextGeneration(sourceId);
+		activeVideoReads.delete(sourceId);
 		const demand = previewDemand.get(sourceId);
 		if (demand?.state === 'pending' || demand?.state === 'retry') demand.state = 'inactive';
 		const project = dependencies.getProject();
@@ -334,8 +336,7 @@ export function createProjectVisualService(
 
 	async function revokeVideoVisuals(): Promise<void> {
 		previewDemand.clear();
-		const sourceIds = new Set([...generations.keys(), ...videoVisuals.keys()]);
-		for (const sourceId of sourceIds) nextGeneration(sourceId);
+		activeVideoReads.clear();
 		const records = [...videoVisuals.values()];
 		videoVisuals.clear();
 		await cleanupRecords(records);
@@ -416,23 +417,13 @@ export function createProjectVisualService(
 		return disposePromise;
 	}
 
-	function nextGeneration(sourceId: string): number {
-		const next = (generations.get(sourceId) || 0) + 1;
-		generations.set(sourceId, next);
-		return next;
-	}
-
-	function isCurrent(sourceId: string, generation: number): boolean {
-		return !disposed && generations.get(sourceId) === generation;
-	}
-
 	function isActivationCurrent(
 		source: ProjectVisualSource,
-		generation: number,
+		operation: symbol,
 		project: ProjectVisualProject | null,
 		projectToken: unknown,
 	): boolean {
-		if (!isCurrent(source.id, generation)) return false;
+		if (disposed || activeVideoReads.get(source.id) !== operation) return false;
 		if (projectToken !== null) dependencies.assertProject(projectToken);
 		const liveProject = dependencies.getProject();
 		if (liveProject?.id !== project?.id) return false;
