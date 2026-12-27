@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import {
-	brandRuntimeProjectProjection, resolveRuntimeProjectProjection,
+	resolveRuntimeProjectProjection,
 	type RuntimeClipProject, type RuntimeProjectProjection,
 } from './runtime-clip-projection.ts';
 
@@ -18,17 +18,16 @@ export type CommandProjectView<Project extends RuntimeClipProject> = {
 
 export function projectForCommand<Project extends RuntimeClipProject>(project: Project): CommandProjectView<Project>;
 export function projectForCommand(project: RuntimeClipProject): RuntimeClipProject {
-	const runtime = resolveRuntimeProjectProjection(project);
+	record(project, 'project');
 	const bin = record(project.projectBin, 'project.projectBin');
 	if (!Array.isArray(bin.clips)) throw new TypeError('project.projectBin.clips must be an array.');
-	const projected = {
-		...runtime,
+	return resolveRuntimeProjectProjection({
+		...project,
 		sources: Array.isArray(project.sources) ? project.sources.map((value: unknown) => {
 			const source = record(value, 'source');
 			return source.kind === 'video' ? { ...source, frameCount: source.sampleFrameCount } : source;
 		}) : [],
-	};
-	return brandRuntimeProjectProjection(projected);
+	});
 }
 
 function record(value: unknown, name: string): DataRecord {

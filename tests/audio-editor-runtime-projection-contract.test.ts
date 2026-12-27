@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { projectForCommand } from '../src/common/editor/command-project-view.ts';
 import { projectForRuntimeConsumers } from '../src/common/editor/project-current-runtime.ts';
-import { resolveRuntimeClipProjection, resolveRuntimeProjectProjection, type RuntimeClipProject, type RuntimePersistedClip } from '../src/common/editor/runtime-clip-projection.ts';
+import { isRuntimeProjectProjection, resolveRuntimeClipProjection, resolveRuntimeProjectProjection, type RuntimeClipProject, type RuntimePersistedClip } from '../src/common/editor/runtime-clip-projection.ts';
 
 void test('runtime projection retains named document fields while replacing persisted coordinates', () => {
 	const project: RuntimeClipProject & Readonly<{ id: string; title: string }> = {
@@ -102,4 +102,19 @@ void test('command projection preserves source identity and supplies only the vi
 		}
 	}
 	assert.equal(Object.hasOwn(video, 'frameCount'), false);
+});
+
+void test('the source command view projects the annotation clock only once', () => {
+	let tempoReads = 0;
+	const tempoMap = { mode: 'musical' as const, events: Array.from({ length: 128 }, (_, index) => ({
+		get beat() { tempoReads++; return { num: index, den: 1 }; }, bpm: { num: 120, den: 1 },
+	})) };
+	const project = { sampleRate: 48_000, tempoMap, clips: [], tracks: [], projectBin: { clips: [] },
+		sequences: [{ id: 'main' }], sources: [{ id: 'video', kind: 'video', sampleFrameCount: 48_000 }],
+		timelineAnnotations: [{ id: 'cue', sequenceId: 'main', kind: 'marker', anchor: 'musical', positionBeat: { num: 1, den: 1 } }],
+	};
+	const view = projectForCommand(project);
+	assert.equal(isRuntimeProjectProjection(view), true);
+	assert.equal(view.timelineAnnotations?.[0]?.timelineStartFrame, 24_000);
+	assert.equal(tempoReads, 128);
 });
