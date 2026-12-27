@@ -84,11 +84,12 @@ export function createMusicalRulerTicks(options: MusicalRulerTickOptions): reado
 	let cursorBar = alignedFirstBar;
 	let barBeat = barStartBeat(alignedFirstBar, options.signatureMap);
 	let signatureIndex = signatureIndexAtBar(alignedFirstBar, options.signatureMap);
-	const slowestTempo = slowestTempoBpm(options.tempoMap, startBeat, endBeat);
+	const slowestTempo = barStride === 1 && Number.isFinite(pixelsPerFrame)
+		? slowestTempoBpm(options.tempoMap, startBeat, endBeat) : undefined;
 	const prepareSignature = ({ numerator, denominator }: SignatureEvent): PreparedRulerSignature => ({
 		numerator,
 		measure: normalizeRational({ num: numerator * 4, den: denominator }),
-		pulse: barStride === 1 && minorPulsesMayBeVisible(denominator, slowestTempo, sampleRate, pixelsPerFrame)
+		pulse: barStride === 1 && (!slowestTempo || minorPulsesMayBeVisible(denominator, slowestTempo, sampleRate, pixelsPerFrame))
 			? normalizeRational({ num: 4, den: denominator }) : null,
 	});
 	let signature = prepareSignature(options.signatureMap.events[signatureIndex]!);
@@ -166,7 +167,6 @@ function minorPulsesMayBeVisible(
 	sampleRate: number,
 	pixelsPerFrame: number,
 ): boolean {
-	if (!Number.isFinite(pixelsPerFrame)) return true;
 	const pulseBeats = 4 / denominator;
 	const slowestBpm = slowestTempo.num / slowestTempo.den;
 	const maximumPulseFrames = sampleRate * 60 * pulseBeats / slowestBpm;

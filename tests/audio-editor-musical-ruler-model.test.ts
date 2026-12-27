@@ -111,6 +111,20 @@ test('a singleton compound-meter ruler uses denominator pulses instead of vendor
 	assert.equal(ticks.at(-1)?.label, '2');
 });
 
+test('ruler widths that already settle pulse visibility skip the extra tempo scan', () => {
+	for (const pixelsPerFrame of [0.000001, undefined]) {
+		let beatReads = 0;
+		const eventCount = 128;
+		const tempoMap = { mode: 'musical' as const, events: Array.from({ length: eventCount }, (_, index) => ({
+			get beat() { beatReads++; return { num: index, den: 1 }; }, bpm: { num: 120, den: 1 },
+		})) };
+		const ticks = createMusicalRulerTicks({ tempoMap, signatureMap: SIGNATURE_MAP,
+			sampleRate: 48_000, startFrame: 0, endFrame: 127 * 24_000, pixelsPerFrame });
+		assert.equal(ticks[0]?.frame, 0);
+		assert.equal(beatReads, eventCount * 2 + 2);
+	}
+});
+
 test('musical ruler ticks follow variable tempo and bar-indexed signature maps', () => {
 	const ticks = createMusicalRulerTicks({
 		tempoMap: TEMPO_MAP,
