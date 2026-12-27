@@ -14,6 +14,7 @@ import {
 } from '../src/common/editor/commands/clipboard-codec.ts';
 import type { AudioEditorClipboard, AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 import {
+	normalizeTakeCompClipboardGroups,
 	prepareTakeCompClipboardPasteIds,
 	stageTakeCompClipboardPaste,
 } from '../src/common/editor/commands/take-comp-clipboard.ts';
@@ -127,7 +128,8 @@ test('copy keeps the take source offset exact near the timeline sample limit', (
 	const copied = createClipboardDescriptor(shifted, {
 		startFrame: endSample - 1, endFrame: endSample, trackIds: ['track-a'],
 	});
-	assert.deepEqual(copied.takeGroups[0]?.takes.map(take => [take.sourceStartFrame, take.endOffsetFrame]), [[5, 1], [5, 1]]);
+	const [copiedGroup] = normalizeTakeCompClipboardGroups(copied.takeGroups);
+	assert.deepEqual(copiedGroup?.takes.map(take => [take.sourceStartFrame, take.endOffsetFrame]), [[5, 1], [5, 1]]);
 });
 
 test('one serializable paste restores a canonical, independently identified take graph', () => {
