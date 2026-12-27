@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { VideoTimingIndex } from '../../video-timing-asset.ts';
+import type { VideoTimingIndexLease } from '../../video-source-time.ts';
 import type { VideoSourceCharacteristics } from '../../video-source-characteristics.ts';
 import type { PrepareSpectrogramProcessedPcm } from '../../spectrogram-processed-pcm-contract.ts';
 import type { VideoDerivativeInput } from '../../storage/video-derivative-repository.ts';
@@ -147,6 +148,7 @@ export interface VideoVisualRecord {
 	readonly sourceMonitorBlob?: Blob;
 	readonly objectUrls: readonly string[];
 	readonly linkedPlaybackLease: LinkedVideoPlaybackLease | null;
+	readonly timingLease?: VideoTimingIndexLease;
 }
 
 export interface ClipVisualData {

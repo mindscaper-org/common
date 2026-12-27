@@ -12,7 +12,7 @@ import {
 	type RuntimeClipProject,
 } from '../../runtime-clip-projection.ts';
 import { loadVideoTimingAsset } from '../../video-timing-storage.ts';
-import { registerVideoTimingIndex, unregisterVideoTimingIndex } from '../../video-source-time.ts';
+import { acquireVideoTimingIndex } from '../../video-source-time.ts';
 export type * from './project-visual-types.ts';
 import type {
 	ClipVisualData,
@@ -186,8 +186,8 @@ export function createProjectVisualService(
 				await dropVisual(source.id); throwIfAborted(options.signal);
 				if (!isCurrent()) return null;
 				const visual = Object.freeze({ mediaKind: composition.mediaKind, mediaUrl: null, posterUrl: null, thumbnails: Object.freeze([]) });
-				registerVideoTimingIndex(source, composition.timingIndex);
-				videoVisuals.set(source.id, Object.freeze({ visual, objectUrls: Object.freeze([]), linkedPlaybackLease: null }));
+				const timingLease = acquireVideoTimingIndex(source, composition.timingIndex);
+				videoVisuals.set(source.id, Object.freeze({ visual, objectUrls: Object.freeze([]), linkedPlaybackLease: null, timingLease }));
 				return visual;
 			}
 			const timing = source.timingAsset == null
@@ -273,14 +273,14 @@ export function createProjectVisualService(
 				thumbnails: retained?.visual.thumbnails ?? Object.freeze(derivatives.thumbnails),
 				...(productMedia ? { mediaKind: productMedia.mediaKind } : {}),
 			});
-			if (timing?.index) registerVideoTimingIndex(source, timing.index);
-			else unregisterVideoTimingIndex(source.id);
+			const timingLease = timing?.index ? acquireVideoTimingIndex(source, timing.index) : undefined;
 			videoVisuals.set(source.id, Object.freeze({
 				visual,
 				...(picturePlaybackUrl ? { picturePlaybackUrl } : !productMedia && mediaBlob instanceof Blob
 					? { sourceMonitorBlob: mediaBlob } : {}),
 				objectUrls: Object.freeze([...(retained?.objectUrls ?? []), ...ownedUrls]),
 				linkedPlaybackLease,
+				timingLease,
 			}));
 			return visual;
 		} catch (error) {
@@ -310,7 +310,6 @@ export function createProjectVisualService(
 		const sourceIds = new Set([...generations.keys(), ...videoVisuals.keys()]);
 		for (const sourceId of sourceIds) nextGeneration(sourceId);
 		const records = [...videoVisuals.values()];
-		for (const sourceId of videoVisuals.keys()) unregisterVideoTimingIndex(sourceId);
 		videoVisuals.clear();
 		await cleanupRecords(records);
 	}
@@ -415,7 +414,7 @@ export function createProjectVisualService(
 		const retained = preserveDerivatives ? retainVideoVisualDerivatives(record) : null;
 		if (retained) videoVisuals.set(sourceId, retained);
 		else videoVisuals.delete(sourceId);
-		unregisterVideoTimingIndex(sourceId);
+		record.timingLease?.release();
 		const retiredUrls = retained ? record.objectUrls.filter(url => !retained.objectUrls.includes(url)) : record.objectUrls;
 		await cleanupOwnedResources(retiredUrls, record.linkedPlaybackLease);
 		return true;
@@ -456,6 +455,7 @@ export function createProjectVisualService(
 	}
 
 	function cleanupRecord(record: Readonly<VideoVisualRecord>): Promise<void> {
+		record.timingLease?.release();
 		return cleanupOwnedResources(record.objectUrls, record.linkedPlaybackLease);
 	}
 

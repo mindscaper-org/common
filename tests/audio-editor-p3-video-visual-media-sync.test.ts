@@ -5,8 +5,8 @@ import { createProjectVisualService, type ProjectVisualProject, type ProjectVisu
 import { createVideoTimingAssetPublication } from '../src/common/editor/video-timing-asset.ts';
 import { registeredVideoTimingIndex } from '../src/common/editor/video-source-time.ts';
 
-function fixture(options: Readonly<{ proxy?: boolean; beforeActivation?: () => Promise<void> }> = {}) {
-	let project: ProjectVisualProject = { id: 'project', schemaVersion: 1, sources: [{ id: 'camera', kind: 'video', storageKey: 'original' }], clips: [], tracks: [] };
+function fixture(options: Readonly<{ id?: string; proxy?: boolean; beforeActivation?: () => Promise<void> }> = {}) {
+	let project: ProjectVisualProject = { id: options.id ?? 'project', schemaVersion: 1, sources: [{ id: 'camera', kind: 'video', storageKey: 'original' }], clips: [], tracks: [] };
 	let next = 0;
 	const urls = new Map<string, Blob>(), revoked: string[] = [], reads: string[] = [];
 	const bodies = new Map<string, Blob>();
@@ -70,6 +70,38 @@ test('Undo and Redo restore the exact timing asset from a video re-probe', async
 		assert.deepEqual(registeredVideoTimingIndex(exact)?.presentationTicks, [0n, 40n, 130n]);
 	} finally { await f.service.dispose(); }
 });
+
+for (const sharedReference of [false, true]) {
+	test(`disposing a preview preserves another project's timing with ${sharedReference ? 'a shared' : 'its own'} reference`, async () => {
+		const earlier = fixture({ id: 'earlier-project' });
+		const later = fixture({ id: 'later-project' });
+		const contentSha256 = 'c'.repeat(64);
+		const timing = (tick: bigint) => createVideoTimingAssetPublication(contentSha256, {
+			timescale: 1_000, presentationTicks: [0n, tick], finalFrameDurationTicks: 40n,
+		});
+		const earlierTiming = timing(40n);
+		const laterTiming = sharedReference ? earlierTiming : timing(80n);
+		const earlierSource = { id: 'camera', contentSha256, timingAsset: earlierTiming.reference };
+		const laterSource = { id: 'camera', contentSha256, timingAsset: laterTiming.reference };
+		earlier.bodies.set(earlierTiming.reference.storageKey, new Blob([Uint8Array.from(earlierTiming.bytes)]));
+		later.bodies.set(laterTiming.reference.storageKey, new Blob([Uint8Array.from(laterTiming.bytes)]));
+		earlier.update(earlierSource);
+		later.update(laterSource);
+		try {
+			await earlier.activate();
+			await later.activate();
+			const registered = registeredVideoTimingIndex(laterSource);
+			assert.ok(registered);
+			await earlier.service.dispose();
+			assert.equal(registeredVideoTimingIndex(laterSource), registered);
+			await later.service.revokeVideoVisual(laterSource.id);
+			assert.equal(registeredVideoTimingIndex(laterSource), undefined);
+			assert.equal(registeredVideoTimingIndex(earlierSource), undefined);
+		} finally {
+			await Promise.all([earlier.service.dispose(), later.service.dispose()]);
+		}
+	});
+}
 
 test('Undo and Redo follow the proxy attachment without changing the original', async () => {
 	const f = fixture({ proxy: true });
