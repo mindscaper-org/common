@@ -50,7 +50,7 @@ test('the real transport can seek to a CUE marker beyond the media ending', asyn
 	const markerFrame = 600 * 48_000;
 	controller.actions.transport.seek(markerFrame);
 	assert.equal(engine.getPositionFrames(), markerFrame, 'a visible marker stays reachable while playback applies the edited document');
-	await waitFor(() => engine.getState().playbackEndFrame >= markerFrame, 'the transport to finish applying the marker');
+	await waitFor(() => (engine.getState().playbackEndFrame ?? 0) >= markerFrame, 'the transport to finish applying the marker');
 	assert.equal(engine.getPositionFrames(), markerFrame);
 	assert.equal(projectDurationFrames(controller.project), 0, 'annotation seeking does not lengthen rendered media');
 	await controller.actions.edit.undo();
