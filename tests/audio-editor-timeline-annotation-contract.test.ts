@@ -93,6 +93,21 @@ test('sample-only collections validate tempo events without allocating a beat in
 	assert.throws(() => validateTimelineAnnotationsV11(collection, options), /bpm must be positive/u);
 });
 
+test('collection creation checks each canonical musical row only once', context => {
+	let canonicalBeats = 0;
+	const freeze = Object.freeze;
+	context.mock.method(Object, 'freeze', (value: unknown) => {
+		if (value !== null && typeof value === 'object' && 'num' in value && value.num === 3
+			&& 'den' in value && value.den === 2) canonicalBeats++;
+		return freeze(value);
+	});
+	const markers = Array.from({ length: 64 }, (_, index) => musicalMarker({ id: `marker-${index}` }));
+	assert.deepEqual(createTimelineAnnotationsV11(markers, COLLECTION_CONTEXT), markers);
+	assert.equal(canonicalBeats, markers.length * 2);
+	assert.throws(() => createTimelineAnnotationsV11([markers[0], markers[0]], COLLECTION_CONTEXT), /duplicate annotation ID/u);
+	assert.throws(() => createTimelineAnnotationsV11([musicalMarker({ sequenceId: 'missing' })], COLLECTION_CONTEXT), /missing sequence/u);
+});
+
 test('timeline annotations expose all four closed authoritative wire variants', () => {
 	const values = [sampleMarker(), musicalMarker(), sampleRegion(), musicalRegion()];
 	assert.deepEqual(values.map((value) => createTimelineAnnotationV11(value, TEMPORAL_CONTEXT)), values);

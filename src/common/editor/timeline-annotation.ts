@@ -131,14 +131,14 @@ export function createTimelineAnnotationsV11(
 	const candidates = annotationArray(value, 'project.timelineAnnotations');
 	const resolveBeatFrame = collectionBeatFrameResolver(context, candidates);
 	const readCoordinate = options.requireCanonicalCoordinates ? canonicalCoordinate : normalizeCoordinate;
-	const annotations = candidates.map((candidate, index) => createAnnotation(
+	const annotations = Array.from(candidates, (candidate, index) => createAnnotation(
 		candidate,
 		context,
 		`project.timelineAnnotations[${String(index)}]`,
 		resolveBeatFrame,
 		readCoordinate,
 	));
-	validateAnnotationCollection(annotations, context, 'project.timelineAnnotations', resolveBeatFrame);
+	checkAnnotationCollection(annotations, context, 'project.timelineAnnotations');
 	return annotations;
 }
 
@@ -157,12 +157,9 @@ export function validateTimelineAnnotationsV11(
 	context: TimelineAnnotationCollectionContext,
 ): value is readonly TimelineAnnotationV11[] {
 	const annotations = annotationArray(value, 'project.timelineAnnotations');
-	validateAnnotationCollection(
-		annotations,
-		context,
-		'project.timelineAnnotations',
-		collectionBeatFrameResolver(context, annotations),
-	);
+	const resolveBeatFrame = collectionBeatFrameResolver(context, annotations);
+	checkAnnotationCollection(annotations, context, 'project.timelineAnnotations',
+		(annotation, name) => validateAnnotation(annotation, context, name, resolveBeatFrame));
 	return true;
 }
 
@@ -260,18 +257,19 @@ function validateAnnotation(
 	}
 }
 
-function validateAnnotationCollection(
+function checkAnnotationCollection(
 	annotations: readonly unknown[],
 	context: TimelineAnnotationCollectionContext,
 	name: string,
-	resolveBeatFrame: BeatFrameResolver | undefined,
-): asserts annotations is readonly TimelineAnnotationV11[] {
+	validateRow?: (value: unknown, name: string) => void,
+): void {
 	const sequenceIds = sequenceIdSet(context?.sequenceIds);
 	const annotationIds = new Set<string>();
 	const batchSequences = new Map<string, string>();
-	for (const [index, annotation] of annotations.entries()) {
+	for (const [index, value] of annotations.entries()) {
 		const itemName = `${name}[${String(index)}]`;
-		validateAnnotation(annotation, context, itemName, resolveBeatFrame);
+		validateRow?.(value, itemName);
+		const annotation = value as TimelineAnnotationV11;
 		if (annotationIds.has(annotation.id)) {
 			throw new RangeError(`${name} cannot contain duplicate annotation ID: ${annotation.id}.`);
 		}
