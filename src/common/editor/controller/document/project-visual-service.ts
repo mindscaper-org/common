@@ -172,8 +172,7 @@ export function createProjectVisualService(
 	}
 
 	function getVideoSourceVisualData(sourceId: string, options?: Readonly<{ sourceMonitor?: boolean }>): Readonly<VideoSourceVisualData> | null {
-		const project = dependencies.getProject();
-		const source = project && (dependencies.immutableGenerations ? projectLookup(project).source(sourceId) : findSource(project, sourceId));
+		const source = readProjectSource(dependencies.getProject(), sourceId);
 		if (!source || source.kind !== 'video') return null;
 		const record = readBoundVideoVisual(source);
 		const visual = record?.visual;
@@ -213,17 +212,18 @@ export function createProjectVisualService(
 		const previewMetadataIdentity = videoVisualPreviewMetadataIdentity(source);
 		const entry = videoVisuals.get(source.id);
 		const project = dependencies.getProject();
+		const previousSource = dependencies.immutableGenerations ? readProjectSource(project, source.id) : undefined;
 		const projectId = project?.id;
 		const projectToken = projectId ? dependencies.captureProject(projectId) : null;
 		const isCurrent = () => {
 			throwIfAborted(options.signal);
-			return isActivationCurrent(source, operation, project, projectToken);
+			return isActivationCurrent(source, operation, project, projectToken, previousSource);
 		};
 		const previous = activeVideoReads.get(source.id);
 		const demand: VideoVisualPreviewDemand = {
 			source, mediaIdentity, previewMetadataIdentity, state: 'pending',
 			previouslyPlayable: previewDemand.get(source.id)?.previouslyPlayable === true,
-			documentOwned: documentHasVideo(project?.sources, source.id),
+			documentOwned: previousSource === undefined ? documentHasVideo(project?.sources, source.id) : previousSource?.kind === 'video',
 		};
 		previewDemand.set(source.id, demand);
 		activeVideoReads.set(source.id, operation);
@@ -407,6 +407,10 @@ export function createProjectVisualService(
 		return Object.freeze(visibleClips(visibleStart, visibleEnd).map(id => readIndexedClipVisual(project, lookup, id)));
 	}
 
+	function readProjectSource(project: ProjectVisualProject | null, id: string): ProjectVisualSource | null {
+		return project && (dependencies.immutableGenerations ? projectLookup(project).source(id) : findSource(project, id));
+	}
+
 	function projectLookup(project: ProjectVisualProject) {
 		if (!dependencies.immutableGenerations) return createProjectVisualLookup(project);
 		if (retainedLookup?.project !== project) {
@@ -434,14 +438,15 @@ export function createProjectVisualService(
 		operation: VideoActivationRead,
 		project: ProjectVisualProject | null,
 		projectToken: unknown,
+		previousSource: ProjectVisualSource | null | undefined,
 	): boolean {
 		if (disposed || activeVideoReads.get(source.id) !== operation) return false;
 		if (projectToken !== null) dependencies.assertProject(projectToken);
 		const liveProject = dependencies.getProject();
 		if (liveProject?.id !== project?.id) return false;
 		if (!project || !liveProject || liveProject.sources === project.sources) return true;
-		const previous = findSource(project, source.id);
-		const live = findSource(liveProject, source.id);
+		const previous = previousSource === undefined ? findSource(project, source.id) : previousSource;
+		const live = readProjectSource(liveProject, source.id);
 		// An import may still be staged. Once the document has that ID, its
 		// source must agree with the snapshot or the media being staged.
 		if (!previous && !live) return true;

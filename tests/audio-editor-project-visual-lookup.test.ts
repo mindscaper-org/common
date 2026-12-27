@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { createProjectVisualService, type ProjectVisualProject } from '../src/common/editor/controller/document/project-visual-service.ts';
+import { deferred } from './helpers/async-test-control.ts';
 
 function fixture(getProject: () => ProjectVisualProject, immutableGenerations = false, projectDurationFrames = () => 2_000, missingSourceIds = new Set<string>()) {
 	return createProjectVisualService({
@@ -353,4 +354,37 @@ test('narrow viewports prune projected rows and preserve authored order around a
 	assert.equal(timingReads, 0, 'the index no longer reads projected rows during viewport queries');
 	assert.deepEqual(service.getVisibleClips({ startFrame: 2_000, endFrame: 2_001, overscanFrames: 1 }).map(visual => visual?.clip), [right, near, long]);
 	assert.deepEqual(service.getVisibleClips({ startFrame: 4_000, endFrame: 4_100, overscanFrames: 0 }), []);
+});
+
+
+test('a pending video activation indexes each source inventory once across an unrelated edit', async () => {
+	const camera = { id: 'camera', kind: 'video', storageKey: 'original' };
+	const unrelated = Array.from({ length: 1_999 }, (_, index) => ({ id: `audio-${index}`, kind: 'audio' }));
+	const original = instrument([...unrelated, camera]);
+	const edited = instrument([{ ...unrelated[0]!, id: 'new-audio' }, ...unrelated.slice(1), camera]);
+	let project: ProjectVisualProject = { id: 'project', schemaVersion: 1, sources: original.values, clips: [], tracks: [] };
+	const entered = deferred<void>(), body = deferred<Blob>();
+	const service = createProjectVisualService({
+		getProject: () => project, immutableGenerations: true, captureProject: () => null, assertProject() {},
+		missingSourceIds: new Set(), sourceBuffers: new Map(), sourcePeaks: new Map(), waveformPcmWindows: new Map(),
+		projectDurationFrames: () => 10,
+		store: { async loadMediaAsset() { entered.resolve(); return body.promise; },
+			listVideoDerivatives: async () => [], loadVideoDerivative: async () => null },
+		url: { createObjectURL: () => 'blob:camera', revokeObjectURL() {} },
+	});
+	const pending = service.activateVideoSource(camera);
+	try {
+		await entered.promise;
+		const previousReads = original.visits;
+		project = { ...project, sources: edited.values };
+		body.resolve(new Blob(['original']));
+		assert.equal((await pending)?.mediaUrl, 'blob:camera');
+		assert.ok(original.visits - previousReads <= 2_000, `${original.visits - previousReads} visits to the original source inventory`);
+		assert.equal(service.getVideoSourceVisualData(camera.id)?.mediaUrl, 'blob:camera');
+		assert.equal(edited.visits, 2_000);
+	} finally {
+		body.resolve(new Blob(['original']));
+		await service.dispose();
+		await pending;
+	}
 });
