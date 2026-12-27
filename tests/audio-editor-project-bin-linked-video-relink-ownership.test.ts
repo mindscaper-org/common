@@ -88,6 +88,26 @@ test('adding audio while a silent changed-content candidate is inspected prevent
 	assert.deepEqual(fixture.releases, [FIRST_LOCATOR]);
 });
 
+for (const change of ['remove item', 'reassign item', 'replace source', 'unrelated edit'] as const) {
+	test(`linked video eligibility checks the current item after ${change}`, async () => {
+		const entered = deferred<void>();
+		const release = deferred<void>();
+		const fixture = createHarness({ getBinding: async () => {
+			entered.resolve(); await release.promise; return replacementBinding(FIRST_LOCATOR);
+		} });
+		const eligibility = fixture.service.canRelinkLinkedVideo('bin-solo-video');
+		await entered.promise;
+		const sources = fixture.project.sources.map(source => source.id === 'video-solo-source' && change === 'replace source'
+			? { ...source, storageKey: 'replacement' } : { ...source });
+		const clips = fixture.project.projectBin.clips.filter(clip => change !== 'remove item' || clip.id !== 'bin-solo-video')
+			.map(clip => change === 'reassign item' && clip.id === 'bin-solo-video'
+				? { ...clip, sourceId: 'video-source' } : clip);
+		fixture.setProject({ ...fixture.project, sources, projectBin: { clips } });
+		release.resolve();
+		assert.equal(await eligibility, change === 'unrelated edit');
+	});
+}
+
 for (const heldPhase of ['revocation', 'recovery activation'] as const) {
 	for (const change of ['remove', 'replace', 'unrelated'] as const) {
 		test(`video relink recovery respects ${change} edits during ${heldPhase}`, async () => {

@@ -149,7 +149,10 @@ export function createProjectBinLinkedVideoRelinkService(
 		assertNotDisposed(disposed);
 		dependencies.lifetime.assertActive();
 		dependencies.assertProject(projectToken);
-		return Boolean(binding);
+		if (!binding) return false;
+		const current = dependencies.getProject();
+		return current === project
+			|| (current.id === project.id && sameVideoSource(compoundVideoSource(current, clipId, false), source));
 	}
 
 	function relinkLinkedVideo(
