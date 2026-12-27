@@ -39,7 +39,15 @@ export function createWaveformSourceProviderLoader<Project extends SourceLifecyc
 		if (getProject() !== project) return null;
 		const installed = sourceChunkProviders.get(source.id);
 		if (installed !== undefined) return installed;
-		const metadata = await raceAbortableRead(() => store.getSourceMetadata(source.storageKey || source.id), signal, 'immediate');
+		let metadata: Metadata | null | undefined;
+		try {
+			metadata = await raceAbortableRead(() => store.getSourceMetadata(source.storageKey || source.id), signal, 'immediate');
+		} catch (error) {
+			signal.throwIfAborted();
+			const replacement = getProject() === project ? sourceChunkProviders.get(source.id) : undefined;
+			if (replacement !== undefined) return replacement;
+			throw error;
+		}
 		signal.throwIfAborted();
 		if (getProject() !== project) return null;
 		// Playback can register the source while the waveform is preparing it.

@@ -166,6 +166,30 @@ test('a provider installed during a product miss bypasses stored waveform metada
 	assert.deepEqual(f.readProviders, [installed]);
 });
 
+test('a failed stored waveform lookup can use the live provider acquired by playback', async () => {
+	const f = fixture(false);
+	const reading = f.request('first', { startFrame: 0, endFrame: 100 });
+	await f.lookupStarted.promise;
+	const installed = f.registration.registerStoredChunkProvider(f.source, f.metadata);
+	f.storedMetadata.reject(new Error('The superseded metadata lookup failed.'));
+
+	assert.equal((await reading)?.startFrame, 0);
+	assert.deepEqual(f.readProviders, [installed]);
+	assert.equal(f.createdProviders(), 1);
+});
+
+test('a failed stored waveform lookup still reports its error when no provider is live', async () => {
+	const f = fixture(false);
+	const failure = new Error('Stored metadata is unavailable.');
+	const reading = f.request('first', { startFrame: 0, endFrame: 100 });
+	await f.lookupStarted.promise;
+	f.storedMetadata.reject(failure);
+
+	await assert.rejects(reading, error => error === failure);
+	assert.equal(f.createdProviders(), 0);
+	assert.deepEqual(f.readProviders, []);
+});
+
 test('cancelling the final waveform observer disposes a late private product provider once', async () => {
 	const f = fixture(false, true);
 	const stopFirst = new AbortController();
