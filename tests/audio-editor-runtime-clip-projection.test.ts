@@ -12,11 +12,28 @@ import {
 import {
 	createCurrentAudioEditorProject,
 } from '../src/common/editor/project-current.ts';
+import { projectDurationFrames } from '../src/common/editor/project.js';
 
 const tempoMap = {
 	mode: 'musical' as const,
 	events: [{ beat: { num: 0, den: 1 }, bpm: { num: 120, den: 1 } }],
 };
+
+test('project duration resolves musical labels and clips without reading Project Bin media', () => {
+	let binReads = 0;
+	const bin = Array.from({ length: 2_000 }, (_, index) => ({
+		id: `bin-${index}`, kind: 'audio', timelineStartFrame: 0, sourceStartFrame: 0, durationFrames: 240_000,
+	}));
+	const project = { schemaVersion: 9, sampleRate: 48_000, tempoMap, clips: [{
+		id: 'clip', kind: 'audio', anchor: 'musical', musicalStartBeat: { num: 1, den: 1 }, musicalExtent: 'beat',
+		musicalDurationBeats: { num: 1, den: 1 }, sourceStartFrame: 0, sourceDurationFrames: 24_000,
+	}], tracks: [{ id: 'labels', type: 'label', labels: [
+		{ id: 'marker', anchor: 'musical', startBeat: { num: 1, den: 1 }, endBeat: { num: 3, den: 1 } },
+	] }], projectBin: { get clips() { binReads += 1; return bin; } } };
+	assert.equal(projectDurationFrames(project), 72_000);
+	assert.equal(binReads, 0);
+	assert.equal(projectDurationFrames(resolveRuntimeProjectProjection(project)), 72_000);
+});
 
 test('schema-v9 clips project to an immutable resolved sample surface without mutation', () => {
 	const clip = {

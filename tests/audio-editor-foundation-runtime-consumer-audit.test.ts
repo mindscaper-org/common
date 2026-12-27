@@ -202,7 +202,8 @@ test('every projection importer or member delegate is an owned boundary or one e
 test('registered projection boundaries terminate at the owned clip and project resolvers', async () => {
 	const roots = FOUNDATION_RUNTIME_PROJECTION_BOUNDARIES.filter(({ root }) => root);
 	assert.deepEqual(roots.map(({ boundary }) => boundary), [
-		'resolveRuntimeClipProjection', 'resolveRuntimeTimelineClips', 'resolveRuntimeTrackProjection', 'resolveRuntimeProjectProjection',
+		'resolveRuntimeClipProjection', 'resolveRuntimeTimelineClips', 'resolveRuntimeTimelineExtent',
+		'resolveRuntimeTrackProjection', 'resolveRuntimeProjectProjection',
 	]);
 	for (const boundary of FOUNDATION_RUNTIME_PROJECTION_BOUNDARIES) {
 		const source = await parsedSource(boundary.file);
@@ -220,6 +221,13 @@ test('registered projection boundaries terminate at the owned clip and project r
 		if (boundary.root && boundary.boundary === 'resolveRuntimeTimelineClips') {
 			assert.equal(findCalls(implementation, 'resolveRuntimeClipProjection').length, 1);
 			assert.equal(findCalls(implementation, 'brandRuntimeProjectProjection').length, 0);
+			continue;
+		}
+		if (boundary.root && boundary.boundary === 'resolveRuntimeTimelineExtent') {
+			assert.equal(findCalls(implementation, 'isRuntimeProjectProjection').length, 1);
+			assert.equal(findCalls(implementation, 'resolveRuntimeTimelineClips').length, 1);
+			assert.equal(findCalls(implementation, 'resolveRuntimeTrackProjection').length, 1);
+			assert.equal(findCalls(implementation, 'resolveRuntimeProjectProjection').length, 0);
 			continue;
 		}
 		if (boundary.root) {

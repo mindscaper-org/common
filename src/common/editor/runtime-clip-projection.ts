@@ -172,6 +172,22 @@ export function resolveRuntimeTimelineClips(
 	return Object.freeze(project.clips.map((clip) => resolveRuntimeClipProjection(project, clip, context)));
 }
 
+/** Read the duration owned by timeline clips and label tracks. */
+export function resolveRuntimeTimelineExtent(project: RuntimeClipProject): number {
+	const resolved = isRuntimeProjectProjection(project);
+	const context = resolved ? undefined : createRuntimeProjectionContext();
+	const clips = resolved ? project.clips : resolveRuntimeTimelineClips(project, context);
+	let endFrame = 0;
+	for (const clip of clips) endFrame = Math.max(endFrame, clip.timelineStartFrame + clip.durationFrames);
+	for (const value of Array.isArray(project.tracks) ? project.tracks : []) {
+		const track = value as Readonly<{ type?: string; labels?: readonly Readonly<{ endFrame: number }>[] }>;
+		if (track.type !== 'label') continue;
+		const { labels } = context ? resolveRuntimeTrackProjection(project, track, context.resolveBeatFrame) : track;
+		for (const label of labels || []) endFrame = Math.max(endFrame, label.endFrame);
+	}
+	return endFrame;
+}
+
 /** Clone a document into a transient runtime-only project projection. */
 export function resolveRuntimeProjectProjection<Project extends RuntimeClipProject>(
 	project: Project,

@@ -57,6 +57,7 @@ export const FOUNDATION_RUNTIME_PROJECTION_BOUNDARIES: readonly FoundationRuntim
 	{ boundary: 'projectedClipContentRange', file: 'src/common/editor/clip-content-range.ts', root: false, delegate: 'resolveRuntimeClipProjection', guardsBrand: false },
 	{ boundary: 'resolveRuntimeClipProjection', file: 'src/common/editor/runtime-clip-projection.ts', root: true, delegate: null, guardsBrand: false },
 	{ boundary: 'resolveRuntimeTimelineClips', file: 'src/common/editor/runtime-clip-projection.ts', root: true, delegate: null, guardsBrand: false },
+	{ boundary: 'resolveRuntimeTimelineExtent', file: 'src/common/editor/runtime-clip-projection.ts', root: true, delegate: null, guardsBrand: true },
 	{ boundary: 'clipTimePitchPlaybackProjection', file: 'src/common/editor/clip-time-pitch-playback-projection.ts', root: false, delegate: 'resolveRuntimeClipProjection', guardsBrand: false },
 	{ boundary: 'resolveTimePitchPlaybackProject', file: 'src/common/editor/clip-time-pitch-playback-projection.ts', root: false, delegate: 'resolveRuntimeProjectProjection', guardsBrand: false },
 	{ boundary: 'resolveRuntimeTrackProjection', file: 'src/common/editor/runtime-clip-projection.ts', root: true, delegate: null, guardsBrand: false },
@@ -134,7 +135,7 @@ export const FOUNDATION_RUNTIME_PROJECTION_BOUNDARIES: readonly FoundationRuntim
 		boundary: 'projectDurationFrames',
 		file: 'src/common/editor/project.js',
 		root: false,
-		delegate: 'projectForRuntimeConsumers',
+		delegate: 'resolveRuntimeTimelineExtent',
 		guardsBrand: false,
 	},
 ]);

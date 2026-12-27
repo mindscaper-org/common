@@ -418,8 +418,8 @@ const entries: FoundationRuntimeConsumerEvidence[] = [
 		file: 'src/common/editor/project.js',
 		entryPoint: 'projectDurationFrames',
 		inputIdentifier: 'project',
-		projectedIdentifier: 'runtimeProject',
-		boundary: 'projectForRuntimeConsumers',
+		projectedIdentifier: null,
+		boundary: 'resolveRuntimeTimelineExtent',
 		evidence: 'Project and label duration navigation derives its maximum endpoint from resolved clips and projected musical labels.',
 	},
 	{

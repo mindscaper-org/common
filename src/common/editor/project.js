@@ -2,9 +2,9 @@
 
 import {
 	preparePersistedProjectCommandDraft,
-	projectForRuntimeConsumers,
 	validateCurrentAudioEditorProject,
 } from './project-current-runtime.ts';
+import { resolveRuntimeTimelineExtent } from './runtime-clip-projection.ts';
 import { runtimeTimelineAnnotationExtent } from './runtime-timeline-annotation-projection.ts';
 import { takeCompContentRange } from './take-comp-content-range.ts';
 
@@ -82,13 +82,7 @@ export function clipsOverlap(first, second) {
 }
 
 export function projectDurationFrames(project) {
-	const runtimeProject = projectForRuntimeConsumers(project);
-	let endFrame = runtimeProject.clips.reduce((maximum, clip) => Math.max(maximum, clipEndFrame(clip)), 0);
-	for (const track of runtimeProject.tracks || []) {
-		if (track.type !== 'label') continue;
-		for (const label of track.labels || []) endFrame = Math.max(endFrame, label.endFrame);
-	}
-	return endFrame;
+	return resolveRuntimeTimelineExtent(project);
 }
 
 export function editorTimelineDurationFrames(project, sampleRate = project.sampleRate) {
