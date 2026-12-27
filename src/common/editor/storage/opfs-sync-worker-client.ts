@@ -31,7 +31,7 @@ export interface OpfsSyncReadResult {
 }
 
 export interface OpfsSyncWriter {
-	/** The worker retains sole authority to reclaim an unacknowledged writer. */
+	/** True while abort reclaims this writer's own path. */
 	readonly abortRemovesPath?: true;
 	write(bytes: Uint8Array, signal?: AbortSignal): Promise<void>;
 	close(signal?: AbortSignal): Promise<void>;
@@ -200,7 +200,7 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 			}
 			writerId = identity;
 			if (cancelled) {
-				try { await this.#reclaim({ type: 'abort-writer', path, writerId }); }
+				try { await this.#finishWriter({ type: 'abort-writer', path, writerId }); }
 				catch (error) { throw writerReclamationFailure(reason, error); }
 				throw reason;
 			}
@@ -209,9 +209,9 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 		}
 		let state: 'open' | 'closed' | 'aborted' = 'open';
 		let aborting: Promise<void> | null = null;
-		let handoff: Promise<unknown> | undefined;
+		let handoff: Promise<void> | undefined;
 		return Object.freeze({
-			abortRemovesPath: true as const,
+			get abortRemovesPath(): true | undefined { return state === 'closed' ? undefined : true; },
 			write: async (bytes: Uint8Array, writeSignal?: AbortSignal): Promise<void> => {
 				if (state !== 'open') throw new Error('The OPFS synchronous writer is closed.');
 				const payload = copiedBuffer(bytes);
@@ -222,17 +222,17 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 					await this.#request({ type: 'close-writer', writerId }, closeSignal);
 					if (state === 'open') {
 						state = 'closed';
-						handoff = this.#ownedResult({ type: 'release-writer', path, writerId });
+						handoff = this.#finishWriter({ type: 'release-writer', path, writerId });
 					}
 				}
 				await handoff;
 			},
 			abort: (): Promise<void> => {
 				if (aborting) return aborting;
-				if (state !== 'open') return Promise.resolve();
+				if (state !== 'open') return handoff ?? Promise.resolve();
 				state = 'aborted';
 				// Cache before dispatch so reentry joins the same physical cleanup.
-				aborting = Promise.resolve().then(() => this.#reclaim({ type: 'abort-writer', path, writerId }));
+				aborting = Promise.resolve().then(() => this.#finishWriter({ type: 'abort-writer', path, writerId }));
 				return aborting;
 			},
 		});
@@ -263,7 +263,7 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 	async remove(pathValue: string): Promise<void> {
 		const path = normalizeOpfsWorkerPath(pathValue);
 		this.#assertSupported();
-		await this.#reclaim({ type: 'remove', path });
+		await this.#finishWriter({ type: 'remove', path });
 	}
 
 	close(): void {
@@ -350,14 +350,11 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 		for (const id of this.#ownedWriterRequests.keys()) this.#settleWriterRequest(id, { ok: false, error, nativeTerminal: false });
 	}
 
-	async #ownedResult(message: Record<string, unknown>): Promise<unknown> {
+	async #finishWriter(message: Record<string, unknown>): Promise<void> {
 		const outcome = await this.#ownedWriterRequest(message).terminal;
 		if (!outcome.ok) throw outcome.error;
-		return outcome.value;
-	}
-
-	async #reclaim(message: Record<string, unknown>): Promise<void> {
-		const result = await this.#ownedResult(message) as WorkerAbortResult | null;
+		if (message.type === 'release-writer') return;
+		const result = outcome.value as WorkerAbortResult | null;
 		if (result?.removed === true) return;
 		if (result?.removed === false && message.type === 'abort-writer') {
 			throw new DOMException('The OPFS writer no longer owns the staged path.', 'NoModificationAllowedError');
