@@ -41,7 +41,7 @@ export interface HarnessOptions {
 	readonly getBinding?: ProjectBinLinkedVideoRelinkDependencies['getLinkedVideoOriginalBinding'];
 	readonly relink?: ProjectBinLinkedVideoRelinkDependencies['relinkLinkedVideoOriginal'];
 	readonly release?: ProjectBinLinkedVideoRelinkDependencies['releaseLinkedVideoOriginalLocator'];
-	readonly revoke?: (missingSourceIds: Set<string>) => void;
+	readonly revoke?: (missingSourceIds: Set<string>) => void | PromiseLike<void>;
 }
 
 export function createHarness(options: HarnessOptions = {}) {
@@ -97,7 +97,7 @@ export function createHarness(options: HarnessOptions = {}) {
 		async revokeVideoVisual(sourceId) {
 			revokedIds.push(sourceId);
 			order.push('revoke');
-			options.revoke?.(missingSourceIds);
+			await options.revoke?.(missingSourceIds);
 		},
 		async relinkLinkedVideoOriginal(projectId, source, locatorId, relinkOptions) {
 			order.push('relink');

@@ -355,7 +355,7 @@ export function createProjectBinLinkedVideoRelinkService(
 	): Promise<unknown> {
 		const failures: unknown[] = [];
 		if (restoreVisual && source && projectToken
-			&& operationOwnsProject(projectToken, operationId)) {
+			&& operationOwnsSource(projectToken, operationId, source)) {
 			let recovery: EditorTaskScope | null = null;
 			let recoveryStarted = false;
 			try {
@@ -365,18 +365,18 @@ export function createProjectBinLinkedVideoRelinkService(
 				if (visual === null) {
 					throw new Error('The previous Project Bin video could not be restored.');
 				}
-				if (operationOwnsProject(projectToken, operationId)
+				if (operationOwnsSource(projectToken, operationId, source)
 					&& dependencies.missingSourceIds.has(source.id)) {
 					dependencies.missingSourceIds.delete(source.id);
 					dependencies.publish();
 				}
 			} catch (recoveryError) {
 				if (!recovery?.signal.aborted || recoveryError !== recovery.signal.reason) failures.push(recoveryError);
-				if (recoveryStarted && operationOwnsProject(projectToken, operationId)) {
+				if (recoveryStarted && operationOwnsSource(projectToken, operationId, source)) {
 					try { await dependencies.revokeVideoVisual(source.id); }
 					catch (cleanupError) { failures.push(cleanupError); }
 				}
-				if (operationOwnsProject(projectToken, operationId)) {
+				if (operationOwnsSource(projectToken, operationId, source)) {
 					try {
 						dependencies.missingSourceIds.add(source.id);
 						dependencies.publish();
@@ -405,16 +405,12 @@ export function createProjectBinLinkedVideoRelinkService(
 		return failure;
 	}
 
-	function operationOwnsProject(projectToken: EditorProjectToken, operationId: number): boolean {
+	function operationOwnsSource(projectToken: EditorProjectToken, operationId: number, source: VideoSource): boolean {
 		if (disposed || operationId !== operationSequence) return false;
-		return isCurrentAssertion(() => {
+		if (!isCurrentAssertion(() => {
 			dependencies.lifetime.assertActive();
 			dependencies.assertProject(projectToken);
-		});
-	}
-
-	function operationOwnsSource(projectToken: EditorProjectToken, operationId: number, source: VideoSource): boolean {
-		if (!operationOwnsProject(projectToken, operationId)) return false;
+		})) return false;
 		const project = dependencies.getProject();
 		return project.id === projectToken.projectId && projectOwnsVideoSource(project, source);
 	}
