@@ -260,6 +260,7 @@ function heldPeakFixture() {
 	const signals: AbortSignal[] = [];
 	const fixture = createFixture(undefined, {
 		MAXIMUM_WAVEFORM_PCM_WINDOW_FRAMES: 16,
+		readWaveformPcmWindow: (_provider, range) => [new Float32Array(range.endFrame - range.startFrame)],
 		readWaveformPeakWindow: async (_provider, range, options) => {
 			if (options.signal) signals.push(options.signal);
 			started.resolve();
@@ -313,6 +314,46 @@ test('cancelled final peak observer releases its pending analysis', async () => 
 	fixture.finish.resolve();
 
 	assert.equal(stopped, true);
+});
+
+test('zooming in replaces a speculative peak request with exact waveform PCM', async () => {
+	const fixture = heldPeakFixture();
+	const pending = fixture.service.requestWaveformPcmWindow('clip', fixture.viewport);
+	await fixture.started.promise;
+	const exact = await fixture.service.requestWaveformPcmWindow('clip', { startFrame: 0, endFrame: 10 });
+	const prompt = await Promise.race([pending, nextTurn('still analyzing the previous zoom')]);
+	fixture.finish.resolve();
+
+	assert.ok(exact && !('blockSize' in exact));
+	assert.equal(prompt, null);
+	assert.equal(await pending, null);
+	assert.equal(fixture.signals[0]?.aborted, true);
+});
+
+test('zooming out replaces a speculative exact PCM request with waveform peaks', async () => {
+	const started = deferred<void>();
+	const finish = deferred<void>();
+	const signals: AbortSignal[] = [];
+	const fixture = createFixture(undefined, {
+		MAXIMUM_WAVEFORM_PCM_WINDOW_FRAMES: 16,
+		readWaveformPcmWindow: async (_provider, range, options) => {
+			if (options?.signal) signals.push(options.signal);
+			started.resolve();
+			await finish.promise;
+			return [new Float32Array(range.endFrame - range.startFrame)];
+		},
+		readWaveformPeakWindow: (_provider, range) => ({ ...range, blockSize: 8, pixelsPerSample: 1 / 8, channels: [] }),
+	});
+	const pending = fixture.service.requestWaveformPcmWindow('clip', { startFrame: 0, endFrame: 10 });
+	await started.promise;
+	const peak = await fixture.service.requestWaveformPcmWindow('clip', { startFrame: 0, endFrame: 80, pixelWidth: 8 });
+	const prompt = await Promise.race([pending, nextTurn('still reading exact PCM from the previous zoom')]);
+	finish.resolve();
+
+	assert.ok(peak && 'blockSize' in peak);
+	assert.equal(prompt, null);
+	assert.equal(await pending, null);
+	assert.equal(signals[0]?.aborted, true);
 });
 
 for (const kind of ['PCM', 'peak'] as const) {

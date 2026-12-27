@@ -86,6 +86,8 @@ export async function requestCachedWaveformPeakWindow<Provider>({
 		oldest?.abort();
 	}
 	const controller = new AbortController();
+	let startProvider!: (provider: Promise<Provider | null>) => void;
+	const providerReady = new Promise<Provider | null>(resolve => { startProvider = resolve; });
 	let neededByViewport = false;
 	let observers = 0;
 	function releaseIfIdle() {
@@ -121,9 +123,7 @@ export async function requestCachedWaveformPeakWindow<Provider>({
 				return aborted.reason;
 			}).finally(detach);
 		},
-		promise: Promise.resolve().then(async () => {
-			controller.signal.throwIfAborted();
-			const provider = await getProvider(controller.signal);
+		promise: providerReady.then((provider) => {
 			if (!provider || controller.signal.aborted || requests.get(cacheKey) !== request || !isCurrent()) return null;
 			return raceAbortableRead(() => readWindow(provider, { startFrame: plan.startFrame, endFrame: plan.endFrame }, {
 				pixelWidth: plan.pixelWidth, maximumBlockSize: plan.maximumBlockSize, signal: controller.signal,
@@ -160,7 +160,10 @@ export async function requestCachedWaveformPeakWindow<Provider>({
 		}),
 	};
 	requests.set(cacheKey, request);
-	return request.observe(observerSignal);
+	const observed = request.observe(observerSignal);
+	// Join source acquisition before the caller retires the previous viewport representation.
+	startProvider(raceAbortableRead(() => getProvider(controller.signal), controller.signal, 'immediate'));
+	return observed;
 }
 
 function peakRequestContains(

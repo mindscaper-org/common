@@ -113,6 +113,7 @@ export function createWaveformPcmWindowRequester<
 			options.sourcePaddingFrames,
 			MAXIMUM_WAVEFORM_PCM_WINDOW_FRAMES,
 		);
+		const viewport = !options.signal && sourcePaddingFrames === 0;
 		const windowForCaller = (window: SourceLifecycleWaveformPcmWindow) => sourcePaddingFrames > 0
 			? waveformPcmWindowForVisibleRange(window, visibleRange)
 			: window;
@@ -143,7 +144,7 @@ export function createWaveformPcmWindowRequester<
 				);
 			}
 			if (maximumBlockSize < 1) return null;
-			return requestCachedWaveformPeakWindow({
+			const peak = requestCachedWaveformPeakWindow({
 				cacheKey, sourceId: source.id, sourceFrameCount, range: peakRange, pixelWidth, maximumBlockSize,
 				maximumEntries: MAXIMUM_WAVEFORM_PCM_WINDOW_ENTRIES,
 				observerSignal: options.signal,
@@ -156,11 +157,13 @@ export function createWaveformPcmWindowRequester<
 				isRetiredError: isRetiredSourceReadError,
 				publish: publishDocumentSnapshot,
 			});
+			if (viewport) releasePcmViewport(cacheKey);
+			return peak;
 		}
+		const peakViewport = viewport ? clipWaveformPeakRequests.get(cacheKey) : undefined;
 		let pending = clipWaveformPcmRequests.get(cacheKey);
 		const pendingCoversRange = pending?.sourceId === source.id && waveformPcmWindowContains(pending, range);
 		// A viewport can be satisfied synchronously while a disjoint viewport is still loading.
-		const viewport = !options.signal && sourcePaddingFrames === 0;
 		const obsoleteViewport = pending?.viewport && viewport && !pendingCoversRange;
 		if (pending?.signal?.aborted) {
 			clipWaveformPcmRequests.delete(cacheKey);
@@ -169,11 +172,13 @@ export function createWaveformPcmWindowRequester<
 		}
 		const cached = clipWaveformPcmWindows.get(cacheKey);
 		if (cached && cached.sourceId === source.id && waveformPcmWindowContains(cached, range)) {
+			peakViewport?.releaseViewport();
 			if (obsoleteViewport) releasePcmViewport(cacheKey);
 			clipWaveformPcmWindows.touch(cacheKey);
 			return windowForCaller(cached);
 		}
 		if (pending && pendingCoversRange && (!pending.signal || pending.signal === options.signal)) {
+			peakViewport?.releaseViewport();
 			return raceAbortableRead(() => pending.promise, options.signal).then((window) => window
 				? windowForCaller(window)
 				: null);
@@ -183,6 +188,7 @@ export function createWaveformPcmWindowRequester<
 		if (buffer) {
 			const bufferChannels = audioBufferChannels(buffer);
 			if (bufferChannels.length) {
+				peakViewport?.releaseViewport();
 				if (obsoleteViewport) releasePcmViewport(cacheKey);
 				const channels = bufferChannels.map((channel) => (
 					channel.slice(range.startFrame, range.endFrame)
@@ -244,6 +250,7 @@ export function createWaveformPcmWindowRequester<
 		};
 		clipWaveformPcmRequests.set(cacheKey, request);
 		pending?.abort();
+		peakViewport?.releaseViewport();
 		return sourcePaddingFrames > 0
 			? request.promise.then(window => window && windowForCaller(window))
 			: request.promise;

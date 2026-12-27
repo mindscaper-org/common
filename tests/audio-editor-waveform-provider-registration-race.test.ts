@@ -238,6 +238,30 @@ test('a later viewport of the same clip keeps its cold source acquisition', asyn
 	assert.deepEqual(f.readProviders, [live]);
 });
 
+for (const zoomOut of [false, true]) {
+	test(`zooming ${zoomOut ? 'out' : 'in'} keeps an in-flight waveform provider acquisition`, async () => {
+		const f = fixture(true, true);
+		const pcm = { startFrame: 0, endFrame: 10 };
+		const peak = { startFrame: 0, endFrame: 100, pixelWidth: 4 };
+		const previous = f.request('first', zoomOut ? pcm : peak);
+		await f.productStarted.promise;
+		const replacement = f.request('first', zoomOut ? peak : pcm);
+		await nextTurn();
+		const acquisitions = f.productSignals.length;
+		const cancelled = f.productSignals[0]?.aborted;
+		const live = f.createProvider();
+		f.productResult.resolve(live);
+		const [obsolete, latest] = await Promise.all([previous, replacement]);
+
+		assert.equal(acquisitions, 1);
+		assert.equal(cancelled, false);
+		assert.equal(obsolete, null);
+		assert.ok(latest);
+		assert.equal('blockSize' in latest, zoomOut);
+		assert.deepEqual(f.readProviders, [live]);
+	});
+}
+
 test('contained PCM windows share the metadata lookup and sample read for one clip', async () => {
 	const f = fixture(false);
 	const first = f.request('first', { startFrame: 0, endFrame: 100 });
