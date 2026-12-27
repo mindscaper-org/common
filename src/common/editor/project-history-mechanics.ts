@@ -113,6 +113,8 @@ export interface EditorProjectHistoryRevision<
 	cloneProject(project: unknown): EditorHistoryDocument;
 	/** Copy a document after admission has already run for this history operation. */
 	cloneAdmittedProject?(project: unknown): EditorHistoryDocument;
+	/** Admit and clone a raw entry. Restoration validates the clone after stamping. */
+	cloneProjectForRestore?(project: unknown): EditorHistoryDocument;
 	snapshotCommand(command: unknown): Command;
 	applyCommand(project: EditorHistoryDocument, command: Command, options: Options): EditorHistoryDocument;
 	/** Settles derived state on a restored document before it is validated. */
@@ -375,7 +377,7 @@ function restore<Command, Options extends EditorHistoryCommandOptions>(
 	options: Options,
 	dropped: number = droppedCount(history.dropped, revision),
 ): State<Command> {
-	const present = revision.cloneProject(entry.project);
+	const present = revision.cloneProjectForRestore?.(entry.project) ?? revision.cloneProject(entry.project);
 	assertHistorySnapshotProjectId(present, String(history.present.id), revision.label);
 	const next = Number(history.present.revision) + 1;
 	if (!Number.isSafeInteger(next)) throw new RangeError(`${revision.label} history revision overflowed.`);
