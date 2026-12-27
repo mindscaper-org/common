@@ -331,6 +331,27 @@ test('required buffer publication carries stored keys without searching the inve
 	assert.equal(fixture.bufferReads(), requiredAudioSourceIds.length + 1, 'a new storage key invalidates the cached PCM');
 });
 
+test('selected audio keeps both PCM inputs when decoding evicts an earlier buffer', async () => {
+	for (const warm of [false, true]) {
+		const firstBuffer = { length: 4, numberOfChannels: 2, sampleRate: 48_000, getChannelData: () => new Float32Array(4).fill(0.25) };
+		const nextBuffer = { ...firstBuffer, getChannelData: () => new Float32Array(4).fill(-0.5) };
+		const fixture = createRequiredSourceFixture({ cacheByteLimit: 32, cacheCapacityBytes: 32, buffer: nextBuffer });
+		fixture.sourceChunkProviders.clear();
+		const second = { ...fixture.source, id: 'second', storageKey: 'second-stored' };
+		fixture.setProject({ ...fixture.project, sources: [fixture.source, second] });
+		if (warm) assert.equal(fixture.service.cacheSourceBuffer(fixture.source.id, firstBuffer, fixture.source.storageKey), true);
+
+		const selected = await fixture.service.prepareSelectedAudioSources([fixture.source.id, second.id], {
+			signal: new AbortController().signal, assertCurrent: () => undefined,
+		});
+
+		assert.strictEqual(selected.sourceBuffers.get(fixture.source.id), warm ? firstBuffer : nextBuffer);
+		assert.strictEqual(selected.sourceBuffers.get(second.id), nextBuffer);
+		assert.equal(fixture.bufferReads(), warm ? 1 : 2);
+		assert.deepEqual([...fixture.cachedBuffers.keys()], [second.id]);
+	}
+});
+
 test('abort promptly and atomically cancels signal-ignoring required source readiness', async () => {
 	const timeout = Symbol('timeout');
 	const outcomes = [];

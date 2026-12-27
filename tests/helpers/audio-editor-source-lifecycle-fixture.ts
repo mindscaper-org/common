@@ -3,10 +3,12 @@
 import {
 	createSourceLifecycleService,
 	type SourceLifecycleClip,
+	type SourceLifecycleProject,
 	type SourceLifecycleServiceRuntime,
 	type SourceLifecycleWaveformPcmRequest,
 	type SourceLifecycleWaveformPcmWindow,
 } from '../../src/common/editor/controller/source/source-lifecycle-service.ts';
+import { createSourceBufferCache } from '../../src/common/editor/source-buffer-cache.js';
 import { deferred } from './async-test-control.ts';
 
 export function createSourceLifecycleFixture(options: Readonly<{
@@ -144,6 +146,7 @@ interface RequiredSourceFixtureOptions {
 	readonly buffer?: Readonly<Record<string, unknown>> | null;
 	readonly cacheFits?: boolean;
 	readonly cacheByteLimit?: number;
+	readonly cacheCapacityBytes?: number;
 	readonly metadata?: Readonly<Record<string, unknown>> | null;
 	readonly metadataFailure?: Readonly<{ storageKey: string; error: Error }>;
 	readonly providerDisposalFailure?: Error;
@@ -161,6 +164,7 @@ export function createRequiredSourceFixture(options: RequiredSourceFixtureOption
 		projectBin: Object.freeze({ clips: Object.freeze([]) }),
 		sources: Object.freeze([source]),
 	});
+	let currentProject: SourceLifecycleProject = project;
 	const defaultBuffer = Object.freeze({
 		length: 4,
 		numberOfChannels: 2,
@@ -182,10 +186,11 @@ export function createRequiredSourceFixture(options: RequiredSourceFixtureOption
 	const contextStall = deferred<typeof audioContext>();
 	const bufferStall = deferred<typeof loadedBuffer>();
 	const stallStarted = deferred<void>();
-	const cachedBuffers = new Map<string, Readonly<Record<string, unknown>>>([
+	const boundedCache = options.cacheCapacityBytes === undefined ? null : createSourceBufferCache({ maxBytes: options.cacheCapacityBytes });
+	const cachedBuffers: Map<string, Readonly<Record<string, unknown>>> = boundedCache ?? new Map([
 		['fallback-source', Object.freeze({ stale: true })],
 	]);
-	const sourceBuffers = {
+	const sourceBuffers = boundedCache ?? {
 		[Symbol.iterator]: () => cachedBuffers[Symbol.iterator](),
 		has: (id: string) => cachedBuffers.has(id),
 		get: (id: string) => cachedBuffers.get(id),
@@ -239,7 +244,7 @@ export function createRequiredSourceFixture(options: RequiredSourceFixtureOption
 		findSource: () => source,
 		generateStoredWaveformPeaks: async () => ({ levels: [] }),
 		generateWaveformPeaks: async () => ({ levels: [] }),
-		getProject: () => project,
+		getProject: () => currentProject,
 		legacyPeakCacheKey: (id) => `legacy:${id}`,
 		peakCacheKey: (id) => `peak:${id}`,
 		publishDocumentSnapshot: () => undefined,
@@ -291,6 +296,7 @@ export function createRequiredSourceFixture(options: RequiredSourceFixtureOption
 			if (options.stall === 'buffer') bufferStall.resolve(loadedBuffer);
 		},
 		service: createSourceLifecycleService(runtime),
+		setProject(snapshot: SourceLifecycleProject) { currentProject = snapshot; },
 		source,
 		sourceChunkProviders,
 		freshProvider,
