@@ -14,10 +14,11 @@ const SECOND_CHOICE = { file: new File(['second'], 'second.mp4'), locatorId: 'se
 async function withRelinkPanel(exercise: (fixture: {
 	startChoice(): Promise<{ finish(choice: typeof FIRST_CHOICE): Promise<void> }>;
 	confirm(): Promise<void>;
+	cancel(): Promise<void>;
 	retireTarget(change: 'revision' | 'activation'): void;
 	released: string[];
 	relinked: string[];
-}) => Promise<void>) {
+}) => Promise<void>, { kind = 'video', releaseSucceeds = true }: { kind?: 'video' | 'audio'; releaseSucceeds?: boolean } = {}) {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean; React?: typeof React };
 	const previousReact = globals.React;
@@ -26,31 +27,42 @@ async function withRelinkPanel(exercise: (fixture: {
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
-	const clip = { id: 'clip', kind: 'video', sourceId: 'source', title: 'Video', durationFrames: 8,
+	const clip = { id: 'clip', kind, sourceId: 'source', title: 'Recording', durationFrames: 8,
 		sourceDurationFrames: 8, sourceStartFrame: 0 };
 	let project = { id: 'project', revision: 1, sampleRate: 48_000, tracks: [], clips: [],
-		sources: [{ id: 'source', kind: 'video', frameCount: 8 }], projectBin: { clips: [clip] } };
+		sources: [{ id: 'source', kind, frameCount: 8, sampleRate: 48_000, channelCount: 1 }], projectBin: { clips: [clip] } };
 	let generation = 1;
 	const released: string[] = [];
 	const relinked: string[] = [];
 	const pending: ReturnType<typeof deferred<typeof FIRST_CHOICE>>[] = [];
+	const canRelink = async () => true;
+	const classify = async () => 'changed-content';
+	const relink = async (_clipId: string, _file: File, locator: { locatorId: string }) => {
+		relinked.push(locator.locatorId);
+		return clip.id;
+	};
 	const controller = { getSnapshot: () => ({ project }), captureProjectGeneration: () => ({ projectId: project.id, generation }), actions: { project: {}, projectBin: {
 		getVisualData: () => null, instanceCount: () => 0,
-		canRelinkLinkedVideo: async () => true,
-		classifyLinkedVideoRelink: async () => 'changed-content',
-		relinkLinkedVideo: async (_clipId: string, _file: File, locator: { locatorId: string }) => {
-			relinked.push(locator.locatorId);
-			return clip.id;
-		},
+		canRelinkLinkedVideo: canRelink, canRelinkLinkedAudio: canRelink,
+		classifyLinkedVideoRelink: classify, classifyLinkedAudioRelink: classify,
+		relinkLinkedVideo: relink, relinkLinkedAudio: relink,
 	} } };
+	const choose = () => { const choice = deferred<typeof FIRST_CHOICE>(); pending.push(choice); return choice.promise; };
+	const release = async (locator: { locatorId: string }) => { released.push(locator.locatorId); return releaseSucceeds; };
 	const fileService = {
-		linkedAudioOriginalsAvailable: false,
-		linkedVideoOriginalsAvailable: true,
-		chooseLinkedVideoOriginal() { const choice = deferred<typeof FIRST_CHOICE>(); pending.push(choice); return choice.promise; },
-		releaseLinkedVideoOriginal: async (locator: { locatorId: string }) => { released.push(locator.locatorId); return true; },
+		linkedAudioOriginalsAvailable: kind === 'audio', linkedVideoOriginalsAvailable: kind === 'video',
+		chooseLinkedVideoOriginal: choose, chooseLinkedAudioOriginal: choose,
+		releaseLinkedVideoOriginal: release, releaseLinkedAudioOriginal: release,
 	};
 	let operation: Promise<unknown> = Promise.resolve();
 	const run = (callback: () => unknown) => { operation = Promise.resolve(callback()); void operation.catch(() => undefined); };
+	async function clickChoice(label: string) {
+		const actions = dom.one('[data-project-bin-choice-actions]');
+		const button = actions.querySelectorAll('button').find(candidate => candidate.textContent === label);
+		assert.ok(button, `A changed-content confirmation offers ${label}`);
+		await act(async () => { reactProps(button).onClick?.({}); await operation.catch(() => undefined); });
+		await operation;
+	}
 	try {
 		await act(async () => root.render(<div id="kw-audio-editor-design-system">
 			<div data-editor-overlay-layer /><ProjectBinPanel controller={controller} snapshot={{ project, missingSourceIds: [] }}
@@ -80,13 +92,8 @@ async function withRelinkPanel(exercise: (fixture: {
 				const started = operation;
 				return { async finish(choice) { await act(async () => { pending[index]!.resolve(choice); await started; }); } };
 			},
-			async confirm() {
-				const actions = dom.one('[data-project-bin-choice-actions]');
-				const replace = actions.querySelectorAll('button').find(button => button.textContent === ENGLISH_COPY.projectBinReplace);
-				assert.ok(replace, 'A changed-content confirmation is visible');
-				await act(async () => { reactProps(replace).onClick?.({}); await operation.catch(() => undefined); });
-				await operation;
-			},
+			confirm: () => clickChoice(ENGLISH_COPY.projectBinRelinkChangedReplace),
+			cancel: () => clickChoice(ENGLISH_COPY.projectBinRelinkChangedCancel),
 		});
 	} finally {
 		await act(async () => root.unmount());
@@ -134,3 +141,13 @@ for (const change of ['revision', 'activation'] as const) {
 		});
 	});
 }
+
+test('cancelling a Project Bin audio confirmation reports a refused locator release', async () => {
+	await withRelinkPanel(async ({ startChoice, cancel, released, relinked }) => {
+		const request = await startChoice();
+		await request.finish(FIRST_CHOICE);
+		await assert.rejects(cancel(), /locator was not released/u);
+		assert.deepEqual(relinked, []);
+		assert.deepEqual(released, ['first']);
+	}, { kind: 'audio', releaseSucceeds: false });
+});

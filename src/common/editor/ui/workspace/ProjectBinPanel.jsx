@@ -20,6 +20,7 @@ import { WorkspacePanelOverlayPortal } from './WorkspacePanelOverlayPortal.tsx';
 import {
 	dispatchLinkedAudioChoice,
 	prepareLinkedAudioChoice,
+	retainLinkedAudioChoice,
 } from './linked-audio-choice-handoff.ts';
 import { projectBinColorName } from './project-bin-model.ts';
 import { useProjectBinItems, useProjectBinSources } from './useProjectBinPresentation.ts';
@@ -67,7 +68,7 @@ export default function ProjectBinPanel({ controller, snapshot, copy: providedCo
 		const previous = relinkChangedChoiceRef.current;
 		relinkChangedChoiceRef.current = choice;
 		setRelinkChangedChoice(choice);
-		if (previous) run(() => releaseRelinkChangedChoice(previous));
+		if (previous) run(previous.discard);
 	}
 	function takeRelinkChangedChoice() {
 		const choice = relinkChangedChoiceRef.current;
@@ -75,11 +76,6 @@ export default function ProjectBinPanel({ controller, snapshot, copy: providedCo
 		setRelinkChangedChoice(null);
 		return choice;
 	}
-	const releaseRelinkChangedChoice = useCallback((choice) => {
-		return choice.kind === 'audio'
-			? fileService.releaseLinkedAudioOriginal(choice.locator)
-			: choice.discard();
-	}, [fileService]);
 	useEffect(() => {
 		linkedAudioRelinkRequestRef.current += 1;
 		setItemMenu(null);
@@ -93,13 +89,13 @@ export default function ProjectBinPanel({ controller, snapshot, copy: providedCo
 			if (pending?.scope === relinkScope) {
 				relinkChangedChoiceRef.current = null;
 				setRelinkChangedChoice(null);
-				run(() => releaseRelinkChangedChoice(pending));
+				run(pending.discard);
 			}
 			if (linkedAudioRelinkProjectRef.current === relinkScope) {
 				linkedAudioRelinkProjectRef.current = null;
 			}
 		};
-	}, [projectId, projectRevision, projectSession, releaseRelinkChangedChoice, run]);
+	}, [controller, fileService, projectId, projectRevision, projectSession, run]);
 	const clips = project?.projectBin?.clips;
 	const items = useProjectBinItems(clips);
 	const hasVideoItems = useMemo(() => items.some(item => item.primaryClip.kind === 'video'), [items]);
@@ -187,27 +183,37 @@ export default function ProjectBinPanel({ controller, snapshot, copy: providedCo
 		const relinkScope = linkedAudioRelinkProjectRef.current;
 		if (!relinkScope) return;
 		const request = ++relinkChoiceRequestRef.current;
+		const release = (reference) => fileService.releaseLinkedAudioOriginal(reference);
+		const isCurrent = (scope) => isRelinkScopeCurrent(scope) && relinkChoiceRequestRef.current === request;
 		const prepared = await prepareLinkedAudioChoice({
 			choose: () => fileService.chooseLinkedAudioOriginal(),
-			isCurrent: (scope) => isRelinkScopeCurrent(scope) && relinkChoiceRequestRef.current === request,
-			release: (reference) => fileService.releaseLinkedAudioOriginal(reference),
+			isCurrent,
+			release,
 			classify: (file) => controller.actions.projectBin.classifyLinkedAudioRelink(clipId, file, relinkScope),
 		}, relinkScope);
 		if (!prepared) return;
-		if (prepared.classification === 'changed-content') {
-			storeRelinkChangedChoice({
-				kind: 'audio', clipId, file: prepared.file,
-				locator: prepared.reference, scope: relinkScope,
-			});
-			return;
-		}
 		await dispatchLinkedAudioChoice({
-			release: (reference) => fileService.releaseLinkedAudioOriginal(reference),
+			release,
 			accept: (file, reference) => {
-				if (!isRelinkScopeCurrent(relinkScope) || relinkChoiceRequestRef.current !== request) {
+				if (!isCurrent(relinkScope)) {
 					throw new DOMException('The linked-audio relink target changed.', 'AbortError');
 				}
-				return controller.actions.projectBin.relinkLinkedAudio(clipId, file, reference, relinkScope);
+				if (prepared.classification === 'exact-content') {
+					return controller.actions.projectBin.relinkLinkedAudio(clipId, file, reference, relinkScope);
+				}
+				const choice = retainLinkedAudioChoice({
+					release,
+					accept: (file, reference) => {
+						if (!isRelinkScopeCurrent(relinkScope)) {
+							throw new DOMException('The linked-audio relink target changed.', 'AbortError');
+						}
+						return controller.actions.projectBin.relinkLinkedAudio(
+							clipId, file, reference, relinkScope, { allowChangedContent: true },
+						);
+					},
+				}, prepared);
+				storeRelinkChangedChoice({ kind: 'audio', scope: relinkScope, ...choice });
+				return undefined;
 			},
 		}, prepared);
 	});
@@ -221,38 +227,19 @@ export default function ProjectBinPanel({ controller, snapshot, copy: providedCo
 		await handoffLinkedVideoRelinkChoice(
 			controller, fileService, clipId, relinkScope,
 			(scope) => isRelinkScopeCurrent(scope) && (retained || relinkChoiceRequestRef.current === request),
-			({ file, locator, apply, discard }) => {
+			({ apply, discard }) => {
 				retained = true;
-				storeRelinkChangedChoice({ kind: 'video', clipId, file, locator, scope: relinkScope, apply, discard });
+				storeRelinkChangedChoice({ kind: 'video', scope: relinkScope, apply, discard });
 			},
 		);
 	});
 	const cancelRelinkChangedChoice = () => {
 		const declined = takeRelinkChangedChoice();
-		if (declined) run(() => releaseRelinkChangedChoice(declined));
+		if (declined) run(declined.discard);
 	};
 	const applyRelinkChangedChoice = () => {
 		const accepted = takeRelinkChangedChoice();
-		if (!accepted) return;
-		if (accepted.kind === 'audio') {
-			run(() => dispatchLinkedAudioChoice({
-				release: (reference) => fileService.releaseLinkedAudioOriginal(reference),
-				accept: (file, reference) => {
-					if (!isRelinkScopeCurrent(accepted.scope)) {
-						throw new DOMException('The linked-audio relink target changed.', 'AbortError');
-					}
-					return controller.actions.projectBin.relinkLinkedAudio(
-						accepted.clipId, file, reference, accepted.scope, { allowChangedContent: true },
-					);
-				},
-			}, {
-				classification: 'changed-content',
-				file: accepted.file,
-				reference: accepted.locator,
-			}));
-			return;
-		}
-		run(accepted.apply);
+		if (accepted) run(accepted.apply);
 	};
 	const closeItemMenu = () => { linkedAudioRelinkRequestRef.current += 1; setItemMenu(null); };
 	const openItemMenu = (event, item) => {

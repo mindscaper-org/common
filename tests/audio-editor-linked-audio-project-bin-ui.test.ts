@@ -42,7 +42,7 @@ test('the Project Bin resolves placement at click time without subscribing the p
 
 test('a project change retires a destructive Project Bin confirmation', async () => {
 	const source = await readFile(PANEL_URL, 'utf8');
-	const projectEffect = /useEffect\(\(\) => \{([\s\S]*?)\n\t\}, \[projectId, projectRevision, projectSession, releaseRelinkChangedChoice, run\]\);/u.exec(source);
+	const projectEffect = /useEffect\(\(\) => \{([\s\S]*?)\n\t\}, \[controller, fileService, projectId, projectRevision, projectSession, run\]\);/u.exec(source);
 	assert.ok(projectEffect, 'the project-identity effect is present');
 	assert.match(projectEffect[1]!, /setRemoveConfirmation\(null\)/u);
 });
@@ -70,7 +70,7 @@ test('a binding-backed Project Bin audio member exposes exact-content relink wit
 	assert.match(source, /const audioClip = item\.clips\.find\(\(clip\) => clip\.kind === 'audio' \|\| clip\.kind == null\) \|\| null;/u);
 	assert.match(source, /controller\.actions\.projectBin\.canRelinkLinkedAudio\(audioClip\.id\)/u);
 	assert.match(source, /const closeItemMenu = \(\) => \{\s*linkedAudioRelinkRequestRef\.current \+= 1;\s*setItemMenu\(null\);/u);
-	assert.match(source, /useEffect\(\(\) => \{\s*linkedAudioRelinkRequestRef\.current \+= 1;\s*setItemMenu\(null\);[\s\S]*\}, \[projectId, projectRevision, projectSession, releaseRelinkChangedChoice, run\]\);/u);
+	assert.match(source, /useEffect\(\(\) => \{\s*linkedAudioRelinkRequestRef\.current \+= 1;\s*setItemMenu\(null\);[\s\S]*\}, \[controller, fileService, projectId, projectRevision, projectSession, run\]\);/u);
 	assert.match(source, /linkedAudioRelinkProjectRef\.current === relinkScope/u);
 	assert.match(source, /requestId !== linkedAudioRelinkRequestRef\.current/u);
 	assert.match(source, /current\.itemId === item\.id[\s\S]*current\.projectId === requestedProjectId[\s\S]*current\.projectRevision === requestedProjectRevision/u);
@@ -83,12 +83,11 @@ test('linked-audio relink classifies a scoped choice and transfers changed conte
 	const source = await readFile(PANEL_URL, 'utf8');
 
 	assert.match(source, /const relinkScope = linkedAudioRelinkProjectRef\.current;\s*if \(!relinkScope\) return;/u);
-	assert.match(source, /prepareLinkedAudioChoice\(\{\s*choose: \(\) => fileService\.chooseLinkedAudioOriginal\(\),\s*isCurrent: \(scope\) => isRelinkScopeCurrent\(scope\) && relinkChoiceRequestRef\.current === request,\s*release: \(reference\) => fileService\.releaseLinkedAudioOriginal\(reference\),/u);
+	assert.match(source, /prepareLinkedAudioChoice\(\{\s*choose: \(\) => fileService\.chooseLinkedAudioOriginal\(\),\s*isCurrent,\s*release,/u);
 	assert.match(source, /classify: \(file\) => controller\.actions\.projectBin\.classifyLinkedAudioRelink\(clipId, file, relinkScope\)/u);
-	assert.match(source, /prepared\.classification === 'changed-content'[\s\S]{0,250}kind: 'audio'/u);
-	assert.match(source, /dispatchLinkedAudioChoice\([\s\S]{0,560}relinkLinkedAudio\(\s*clipId,\s*file,\s*reference,\s*relinkScope/u);
-	assert.match(source, /accepted\.kind === 'audio'[\s\S]{0,650}\{ allowChangedContent: true \}/u);
-	assert.match(source, /releaseRelinkChangedChoice[\s\S]{0,350}releaseLinkedAudioOriginal\(choice\.locator\)/u);
+	assert.match(source, /prepared\.classification === 'exact-content'[\s\S]{0,180}relinkLinkedAudio\(clipId, file, reference, relinkScope\)/u);
+	assert.match(source, /retainLinkedAudioChoice\(\{[\s\S]{0,500}\{ allowChangedContent: true \}[\s\S]{0,150}storeRelinkChangedChoice\(\{ kind: 'audio'/u);
+	assert.match(source, /cancelRelinkChangedChoice[\s\S]{0,200}run\(declined\.discard\)/u);
 	assert.match(source, /onClick=\{\(\) => menuAudioClip && relinkLinkedAudio\(menuAudioClip\.id\)\}/u);
 	assert.doesNotMatch(source, /relinkLinkedAudio[\s\S]{0,500}choice\.(?:name|path|mimeType|size|lastModified)/u);
 	assert.equal(ENGLISH_COPY.projectBinRelinkAudioChangedTitle, 'Replace linked audio');

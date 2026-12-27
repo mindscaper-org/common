@@ -47,7 +47,7 @@ test('a bound Project Bin video can relink through only the pathless chooser sna
 	assert.equal(ENGLISH_COPY.projectBinRelink, 'Relink');
 	assert.equal(GERMAN_COPY.projectBinRelink, 'Neu verknüpfen');
 	assert.match(source, /const relinkLinkedVideo = \(clipId\) => run\(async \(\) => \{\s*if \(mutationBlocked\) return;\s*const relinkScope = linkedAudioRelinkProjectRef\.current;\s*if \(!relinkScope\) return;[\s\S]{0,120}const \{ handoffLinkedVideoRelinkChoice \} = await import\('\.\/linked-video-choice-handoff\.ts'\)/u);
-	assert.match(source, /handoffLinkedVideoRelinkChoice\(\s*controller, fileService, clipId, relinkScope,[\s\S]{0,280}storeRelinkChangedChoice\(\{[\s\S]{0,100}kind: 'video', clipId, file, locator, scope: relinkScope, apply/u);
+	assert.match(source, /handoffLinkedVideoRelinkChoice\(\s*controller, fileService, clipId, relinkScope,[\s\S]{0,280}storeRelinkChangedChoice\(\{ kind: 'video', scope: relinkScope, apply, discard/u);
 	assert.match(handoff, /prepareLinkedAudioChoice\(\{[\s\S]{0,250}release,[\s\S]{0,150}classifyLinkedVideoRelink\(clipId, file\)/u, 'the UI owns the locator through classification');
 	assert.match(handoff, /dispatchLinkedAudioChoice\(dispatch\(false\), prepared\)/u);
 	assert.match(
@@ -55,7 +55,7 @@ test('a bound Project Bin video can relink through only the pathless chooser sna
 		/applyRelinkChangedChoice[\s\S]{0,900}run\(accepted\.apply\)/u,
 		'changed content dispatches only through the explicit confirmation',
 	);
-	assert.match(source, /releaseRelinkChangedChoice[\s\S]{0,350}choice\.discard\(\)/u);
+	assert.match(source, /cancelRelinkChangedChoice[\s\S]{0,200}run\(declined\.discard\)/u);
 	assert.match(source, /fileService\.linkedVideoOriginalsAvailable && menuVideoRelinkEligible[\s\S]*label=\{copy\.projectBinRelink\}/u);
 	assert.match(source, /canRelinkLinkedVideo\(videoClip\.id\)/u, 'menu eligibility asks the controller for the binding, not missing-source state');
 	assert.doesNotMatch(source, /menuVideoMissing/u, 'missing-source state is no longer relink eligibility');
