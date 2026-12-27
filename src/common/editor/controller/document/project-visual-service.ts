@@ -214,6 +214,7 @@ export function createProjectVisualService(
 			const retainDerivatives = entry?.derivativesOnly === true && entry.mediaIdentity === mediaIdentity;
 			const prepared = await prepareVideoVisual({
 				dependencies, project, source, options, retainDerivatives, ownedUrls: operation.urls, picturePlayback, isCurrent,
+				retirementSignal: operation.retirement.signal,
 				leaseOriginal(lease) {
 					operation.lease = lease;
 					if (options.signal?.aborted || activeVideoReads.get(source.id) !== operation) startCandidateCleanup(operation);

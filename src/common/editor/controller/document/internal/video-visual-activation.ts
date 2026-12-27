@@ -24,6 +24,7 @@ export async function prepareVideoVisual(input: Readonly<{
 	project: ProjectVisualProject | null;
 	source: ProjectVisualSource;
 	options: VideoVisualActivationOptions;
+	retirementSignal: AbortSignal;
 	retainDerivatives: boolean;
 	ownedUrls: string[];
 	picturePlayback: ReturnType<typeof createVideoPicturePlaybackUrls>;
@@ -81,7 +82,10 @@ export async function prepareVideoVisual(input: Readonly<{
 	if (mediaBlob && mediaUrl) ownedUrls.push(mediaUrl);
 	if (typeof mediaUrl !== 'string' || !mediaUrl.trim()) throw new TypeError('Video playback requires a media URL.');
 	const derivatives = retainDerivatives ? { posterUrl: null, thumbnails: [] }
-		: await loadStoredVideoVisualDerivatives({ store, url, source, projectId, linkedBinding: original?.linkedBinding ?? null, ownedUrls, signal, isCurrent });
+		: await loadStoredVideoVisualDerivatives({
+			store, url, source, projectId, linkedBinding: original?.linkedBinding ?? null, ownedUrls, isCurrent,
+			signal: signal ? AbortSignal.any([signal, input.retirementSignal]) : input.retirementSignal,
+		});
 	if (!derivatives) return null;
 	const picturePlaybackUrl = ownedOriginal && timing?.index && source.contentSha256
 		? await picturePlayback.create(ownedOriginal, timing.index, signal) : null;

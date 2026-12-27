@@ -300,3 +300,39 @@ for (const transport of ['managed', 'linked'] as const) {
 		});
 	}
 }
+
+for (const retireBy of ['source removal', 'replacement'] as const) {
+	test(`${retireBy} settles a retired preview while its filmstrip listing is stalled`, async () => {
+		const entered = deferred<void>(), blocked = deferred<never>();
+		const replacement = { ...source, storageKey: 'replacement' };
+		let current: ProjectVisualProject = project;
+		let settled = false;
+		const { service, revoked } = fixture({ getProject: () => current, store: {
+			loadMediaAsset: async () => new Blob(['video']),
+			async listVideoDerivatives(key) {
+				if (key !== source.storageKey) return [];
+				entered.resolve();
+				return blocked.promise;
+			},
+			loadVideoDerivative: async () => null,
+		} });
+		const outcome = service.activateVideoSource(source).then(result => { settled = true; return result; });
+		try {
+			await entered.promise;
+			if (retireBy === 'source removal') {
+				current = { ...project, sources: [] };
+				await service.synchronizeVideoSources();
+			} else {
+				current = { ...project, sources: [replacement] };
+				assert.equal((await service.activateVideoSource(replacement))?.mediaUrl, 'blob:2');
+			}
+			await waitFor(() => settled, 'retired preview settlement while filmstrip storage is pending', { turns: 10 });
+			assert.equal(await outcome, null);
+			assert.deepEqual(revoked, ['blob:1']);
+		} finally {
+			blocked.reject(new Error('Filmstrip storage rejected after retirement'));
+			await outcome;
+			await service.dispose();
+		}
+	});
+}
