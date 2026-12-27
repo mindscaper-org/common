@@ -103,3 +103,45 @@ test('the latest held tempo and signature events resolve directly for removal', 
 	assert.throws(() => handlers['tempo-event/remove'](draft, { type: 'tempo-event/remove', eventId: 'tempo-127' }), /Unknown tempo event/u);
 	assert.throws(() => handlers['signature-event/remove'](draft, { type: 'signature-event/remove', eventId: 'signature-0' }), /bar zero/u);
 });
+
+test('repeated additions reuse admitted stable event IDs and release removed IDs', () => {
+	const handlers = createTempoSignatureRuntimeHandlers();
+	const draft = projectDraft('musical');
+	draft.signatureMap.events = Array.from({ length: 128 }, (_, index) => ({
+		id: `signature-${index}`, bar: index, numerator: 4, denominator: 4,
+	}));
+	const tempoReads = countReads(draft.tempoMap.events, 'id');
+	const signatureReads = countReads(draft.signatureMap.events, 'id');
+	for (let index = 128; index < 256; index++) {
+		handlers['tempo-event/add'](draft, {
+			type: 'tempo-event/add', event: { id: `tempo-${index}`, beat: { num: index, den: 1 }, bpm: BPM },
+		});
+		handlers['signature-event/add'](draft, {
+			type: 'signature-event/add', event: { id: `signature-${index}`, bar: index, numerator: 4, denominator: 4 },
+		});
+	}
+	assert.ok(tempoReads() <= 256, `tempo additions read ${tempoReads()} initial IDs`);
+	assert.ok(signatureReads() <= 256, `signature additions read ${signatureReads()} initial IDs`);
+	const project = createCurrentAudioEditorProject({ now: NOW });
+	const batch = { type: 'batch', commands: [
+		{ type: 'tempo-event/add', event: { id: 'temporary', beat: { num: 3, den: 1 }, bpm: BPM } },
+		{ type: 'tempo-event/add', event: { id: 'second', beat: { num: 4, den: 1 }, bpm: BPM } },
+		{ type: 'tempo-map/mode-set', mode: 'sampleLocked' },
+		{ type: 'tempo-event/remove', eventId: 'temporary' },
+		{ type: 'tempo-event/add', event: { id: 'temporary', samplePosition: 12_000, bpm: BPM } },
+	] } as const;
+	const edited = applyEditorCommand(project, batch, { now: NOW });
+	assert.deepEqual(edited.tempoMap.events.map(({ samplePosition }) => samplePosition), [0, 12_000, 96_000]);
+	assert.equal(edited.revision, project.revision + 1);
+	assert.throws(() => applyEditorCommand(project, { type: 'batch', commands: [...batch.commands,
+		{ type: 'tempo-event/add', event: { id: 'second', samplePosition: 120_000, bpm: BPM } },
+	] }, { now: NOW }), /tempo event ID second already exists/u);
+	assert.throws(() => handlers['signature-event/add'](draft, {
+		type: 'signature-event/add', event: { id: 'signature-41', bar: 256, numerator: 7, denominator: 8 },
+	}), /signature event ID signature-41 already exists/u);
+	handlers['signature-event/remove'](draft, { type: 'signature-event/remove', eventId: 'signature-41' });
+	handlers['signature-event/add'](draft, {
+		type: 'signature-event/add', event: { id: 'signature-41', bar: 256, numerator: 7, denominator: 8 },
+	});
+	assert.equal(draft.signatureMap.events.at(-1)?.id, 'signature-41');
+});

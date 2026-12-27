@@ -51,12 +51,15 @@ interface SignatureMapRecord extends DataRecord {
 	events: SignatureEventRecord[];
 }
 
+type DraftEventIds = WeakMap<TempoMapRecord | SignatureMapRecord, Set<string> | null>;
+
 type ReconcileTempoCommand = (project: DataRecord, tempoMap: TempoMapRecord, first?: number) => void;
 
 export function createTempoSignatureRuntimeHandlers() {
 	// Each transaction owns its tempo drafts. A different root also invalidates
 	// the previous proof after legacy tempo/set or a mode change.
 	const admittedRoots = new WeakMap<TempoMapRecord, TempoEventRecord>();
+	const eventIds: DraftEventIds = new WeakMap();
 	const reconcile: ReconcileTempoCommand = (project, tempoMap, first = 0) => {
 		const admitted = admittedRoots.get(tempoMap) === tempoMap.events[0];
 		admittedRoots.delete(tempoMap);
@@ -71,7 +74,7 @@ export function createTempoSignatureRuntimeHandlers() {
 	return defineTempoSignatureCommandHandlers({
 		'tempo/set': (project, command) => setLegacyTempo(record(project), command, reconcile),
 		'tempo-map/mode-set': (project, command) => setTempoMapMode(record(project), command.mode, reconcile),
-		'tempo-event/add': (project, command) => addTempoEvent(record(project), command.event, reconcile),
+		'tempo-event/add': (project, command) => addTempoEvent(record(project), command.event, reconcile, eventIds),
 		'tempo-event/update': (project, command) => updateTempoEvent(
 			record(project),
 			stableId(command.eventId, 'tempo event ID'),
@@ -82,8 +85,9 @@ export function createTempoSignatureRuntimeHandlers() {
 			record(project),
 			stableId(command.eventId, 'tempo event ID'),
 			reconcile,
+			eventIds,
 		),
-		'signature-event/add': (project, command) => addSignatureEvent(record(project), command.event),
+		'signature-event/add': (project, command) => addSignatureEvent(record(project), command.event, eventIds),
 		'signature-event/update': (project, command) => updateSignatureEvent(
 			record(project),
 			stableId(command.eventId, 'signature event ID'),
@@ -92,6 +96,7 @@ export function createTempoSignatureRuntimeHandlers() {
 		'signature-event/remove': (project, command) => removeSignatureEvent(
 			record(project),
 			stableId(command.eventId, 'signature event ID'),
+			eventIds,
 		),
 	});
 }
@@ -153,7 +158,9 @@ function setTempoMapMode(project: DataRecord, mode: TempoMapMode, reconcile: Rec
 	syncLegacyTempo(project, tempoMap, requireSignatureMap(project));
 }
 
-function addTempoEvent(project: DataRecord, value: TempoEventCommandValue, reconcile: ReconcileTempoCommand): void {
+function addTempoEvent(
+	project: DataRecord, value: TempoEventCommandValue, reconcile: ReconcileTempoCommand, eventIds: DraftEventIds,
+): void {
 	const tempoMap = requireTempoMap(project);
 	if (tempoMap.events.length >= MAXIMUM_TEMPO_EVENTS) {
 		throw new RangeError(`tempoMap.events cannot exceed ${String(MAXIMUM_TEMPO_EVENTS)} events.`);
@@ -161,22 +168,24 @@ function addTempoEvent(project: DataRecord, value: TempoEventCommandValue, recon
 	const input = commandRecord(value, 'tempo event');
 	assertOnlyKeys(input, ['id', 'beat', 'bpm', 'samplePosition'], 'tempo event');
 	const id = stableId(input.id, 'tempo event ID');
-	assertUnusedEventId(tempoMap.events, id, 'tempo');
+	const ids = unusedEventIds(eventIds, tempoMap, id, 'tempo');
 	const bpm = tempoBpm(input.bpm, 'tempo event bpm');
+	let inserted: number;
 	if (tempoMap.mode === 'sampleLocked') {
 		if (Object.hasOwn(input, 'beat')) throw new RangeError('A sample-locked tempo event cannot set a beat coordinate.');
 		const samplePosition = nonNegativeSafeInteger(input.samplePosition, 'tempo event samplePosition');
 		const event = { id, bpm, beat: { num: 0, den: 1 }, samplePosition };
-		reconcile(project, tempoMap, placeOrderedEvent(tempoMap.events, event, compareTempoSamples, 'tempo event sample position'));
+		inserted = placeOrderedEvent(tempoMap.events, event, compareTempoSamples, 'tempo event sample position');
 	} else {
 		if (Object.hasOwn(input, 'samplePosition')) {
 			throw new RangeError('A musical tempo event cannot set a samplePosition.');
 		}
 		const beat = tempoBeat(input.beat, 'tempo event beat');
-		const inserted = placeOrderedEvent(tempoMap.events, { id, beat, bpm }, compareTempoBeats, 'tempo event beat');
-		assertRootBeat(tempoMap.events);
-		reconcile(project, tempoMap, inserted);
+		inserted = placeOrderedEvent(tempoMap.events, { id, beat, bpm }, compareTempoBeats, 'tempo event beat');
 	}
+	ids?.add(id);
+	if (tempoMap.mode === 'musical') assertRootBeat(tempoMap.events);
+	reconcile(project, tempoMap, inserted);
 	syncLegacyTempo(project, tempoMap, requireSignatureMap(project));
 }
 
@@ -211,16 +220,19 @@ function updateTempoEvent(project: DataRecord, eventId: string, value: TempoEven
 	syncLegacyTempo(project, tempoMap, requireSignatureMap(project));
 }
 
-function removeTempoEvent(project: DataRecord, eventId: string, reconcile: ReconcileTempoCommand): void {
+function removeTempoEvent(
+	project: DataRecord, eventId: string, reconcile: ReconcileTempoCommand, eventIds: DraftEventIds,
+): void {
 	const tempoMap = requireTempoMap(project);
 	const index = requireEventIndex(tempoMap.events, eventId, 'tempo');
 	if (index === 0) throw new RangeError('The tempo event at beat zero cannot be removed.');
 	tempoMap.events.splice(index, 1);
+	eventIds.get(tempoMap)?.delete(eventId);
 	if (tempoMap.mode === 'sampleLocked') reconcile(project, tempoMap, index);
 	syncLegacyTempo(project, tempoMap, requireSignatureMap(project));
 }
 
-function addSignatureEvent(project: DataRecord, value: SignatureEventCommandValue): void {
+function addSignatureEvent(project: DataRecord, value: SignatureEventCommandValue, eventIds: DraftEventIds): void {
 	const signatureMap = requireSignatureMap(project);
 	if (signatureMap.events.length >= MAXIMUM_TEMPO_EVENTS) {
 		throw new RangeError(`signatureMap.events cannot exceed ${String(MAXIMUM_TEMPO_EVENTS)} events.`);
@@ -228,8 +240,9 @@ function addSignatureEvent(project: DataRecord, value: SignatureEventCommandValu
 	const input = commandRecord(value, 'signature event');
 	assertOnlyKeys(input, ['id', 'bar', 'numerator', 'denominator'], 'signature event');
 	const event = signatureEvent(input);
-	assertUnusedEventId(signatureMap.events, event.id, 'signature');
+	const ids = unusedEventIds(eventIds, signatureMap, event.id, 'signature');
 	placeOrderedEvent(signatureMap.events, event, compareSignatureBars, 'signature event bar');
+	ids?.add(event.id);
 	assertRootBar(signatureMap.events);
 	syncLegacyTempo(project, requireTempoMap(project), signatureMap);
 }
@@ -252,11 +265,12 @@ function updateSignatureEvent(project: DataRecord, eventId: string, value: Signa
 	syncLegacyTempo(project, requireTempoMap(project), signatureMap);
 }
 
-function removeSignatureEvent(project: DataRecord, eventId: string): void {
+function removeSignatureEvent(project: DataRecord, eventId: string, eventIds: DraftEventIds): void {
 	const signatureMap = requireSignatureMap(project);
 	const index = requireEventIndex(signatureMap.events, eventId, 'signature');
 	if (index === 0) throw new RangeError('The signature event at bar zero cannot be removed.');
 	signatureMap.events.splice(index, 1);
+	eventIds.get(signatureMap)?.delete(eventId);
 	syncLegacyTempo(project, requireTempoMap(project), signatureMap);
 }
 
@@ -364,8 +378,17 @@ function exactRational(
 	);
 }
 
-function assertUnusedEventId(events: readonly DataRecord[], id: string, name: string): void {
-	if (events.some((event) => event.id === id)) throw new RangeError(`${name} event ID ${id} already exists.`);
+function unusedEventIds(
+	cache: DraftEventIds, map: TempoMapRecord | SignatureMapRecord, id: string, name: string,
+): Set<string> | null | undefined {
+	let ids = cache.get(map);
+	// A single add needs only a scan. Index once when this transaction adds again.
+	if (ids === null) cache.set(map, ids = new Set(map.events.map(event => event.id)));
+	if (ids?.has(id) ?? map.events.some(event => event.id === id)) {
+		throw new RangeError(`${name} event ID ${id} already exists.`);
+	}
+	if (!ids) cache.set(map, null);
+	return ids;
 }
 
 // Edit the ordered draft only after the new coordinate has cleared collision checks.
