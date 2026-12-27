@@ -279,6 +279,34 @@ test('replacement rollback restores detached providers before reporting cleanup 
 	await assert.rejects(registry.drain(), (error: unknown) => error === failure);
 });
 
+for (const finalize of ['commit', 'rollback'] as const) {
+	test(`replacement ${finalize} finalizes ownership when a provider disposal accessor throws`, async () => {
+		const failure = new Error('Cannot obtain the disposal method.');
+		let accessorReads = 0;
+		let peerReleases = 0;
+		const broken = { get dispose(): () => void { accessorReads += 1; throw failure; } };
+		const peer = { dispose() { peerReleases += 1; } };
+		const stable = {};
+		const registry = new SourceChunkProviderRegistry<string, object>(finalize === 'commit'
+			? [['broken', broken], ['peer', peer]]
+			: [['stable', stable]]);
+		const replacement = registry.beginReplacement();
+		if (finalize === 'commit') registry.set('stable', stable);
+		else {
+			registry.set('broken', broken);
+			registry.set('peer', peer);
+		}
+
+		await assert.rejects(replacement[finalize](), error => error === failure);
+		assert.deepEqual([...registry], [['stable', stable]]);
+		assert.equal(peerReleases, 1);
+		assert.equal(registry.hasDetachedOrRetiredProvider(broken), true);
+		assert.equal(accessorReads, 1);
+		assert.doesNotThrow(() => registry.set('another', {}));
+		await assert.rejects(registry.drain(), error => error === failure);
+	});
+}
+
 test('replacement rollback does not retire a detached provider staged under another key', async () => {
 	let disposeCalls = 0;
 	const provider = { dispose: () => {

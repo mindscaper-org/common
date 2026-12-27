@@ -21,10 +21,6 @@ interface ReplacementState<Key, Value> {
 	settling: boolean;
 }
 
-interface RuntimeDisposable {
-	dispose(): unknown;
-}
-
 export class SourceChunkProviderRegistry<Key, Value> extends Map<Key, Value> {
 	readonly #cleanedProviders = new WeakSet<object>();
 	readonly #cleanupFailures: CleanupFailure[] = [];
@@ -108,7 +104,7 @@ export class SourceChunkProviderRegistry<Key, Value> extends Map<Key, Value> {
 
 	hasDetachedOrRetiredProvider(value: Value): boolean {
 		return this.#activeReplacement?.detachedProviders.has(value) === true
-			|| (isDisposable(value) && this.#cleanedProviders.has(value));
+			|| (isObject(value) && this.#cleanedProviders.has(value));
 	}
 
 	#retain(value: Value): void {
@@ -125,17 +121,25 @@ export class SourceChunkProviderRegistry<Key, Value> extends Map<Key, Value> {
 		this.#retireIfUnreferenced(value);
 	}
 
-	#retireIfUnreferenced(value: Value): void {
-		if (!isDisposable(value) || this.#cleanedProviders.has(value)) return;
+	#isReferenced(value: Value): boolean {
 		const replacement = this.#activeReplacement;
-		if (replacement && !replacement.settling && replacement.detachedProviders.has(value)) return;
-		if (this.#liveProviders.has(value)) return;
+		return this.#liveProviders.has(value)
+			|| Boolean(replacement && !replacement.settling && replacement.detachedProviders.has(value));
+	}
+
+	#retireIfUnreferenced(value: Value): void {
+		if (!isObject(value) || this.#cleanedProviders.has(value) || this.#isReferenced(value)) return;
 		this.#cleanedProviders.add(value);
 		const order = this.#retirementOrder;
 		this.#retirementOrder += 1;
 		let cleanup: unknown;
 		try {
-			cleanup = value.dispose();
+			const dispose: unknown = Reflect.get(value, 'dispose');
+			if (typeof dispose !== 'function' || this.#isReferenced(value)) {
+				this.#cleanedProviders.delete(value);
+				return;
+			}
+			cleanup = Reflect.apply(dispose, value, []);
 		} catch (error) {
 			this.#cleanupFailures.push({ error, order });
 			return;
@@ -195,7 +199,6 @@ export class SourceChunkProviderRegistry<Key, Value> extends Map<Key, Value> {
 	}
 }
 
-function isDisposable(value: unknown): value is object & RuntimeDisposable {
-	if ((typeof value !== 'object' || value === null) && typeof value !== 'function') return false;
-	return typeof (value as Partial<RuntimeDisposable>).dispose === 'function';
+function isObject(value: unknown): value is object {
+	return (typeof value === 'object' && value !== null) || typeof value === 'function';
 }
