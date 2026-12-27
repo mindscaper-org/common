@@ -6,15 +6,17 @@ import { videoVisualMediaIdentity } from './video-visual-media-sync.ts';
 
 /** Append live preview pixels without reloading the original or existing derivatives. */
 export function createVideoVisualDerivativePublisher(
-	getSources: () => readonly ProjectVisualSource[],
+	getSource: (id: string) => ProjectVisualSource | null,
 	records: Map<string, Readonly<VideoVisualRecord>>,
 	url: ObjectUrlPort,
 ): (source: ProjectVisualSource, derivative: VideoDerivativeInput) => boolean {
 	return (source, derivative) => {
-		const current = getSources().find(candidate => candidate.id === source.id);
 		const record = records.get(source.id);
+		if (!record) return false;
 		const mediaIdentity = videoVisualMediaIdentity(source);
-		if (!current || record?.mediaIdentity !== mediaIdentity || videoVisualMediaIdentity(current) !== mediaIdentity) return false;
+		if (record.mediaIdentity !== mediaIdentity) return false;
+		const current = getSource(source.id);
+		if (!current || videoVisualMediaIdentity(current) !== mediaIdentity) return false;
 		if (!(derivative.blob instanceof Blob) || !['poster', 'thumbnail'].includes(derivative.type ?? '')) return false;
 		const timestamp = derivative.timestamp ?? 0;
 		if (!Number.isFinite(timestamp) || timestamp < 0) return false;

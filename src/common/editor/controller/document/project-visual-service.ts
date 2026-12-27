@@ -71,7 +71,7 @@ export function createProjectVisualService(
 	);
 	return Object.freeze({
 		publishVideoSourceDerivative: createVideoVisualDerivativePublisher(
-			() => dependencies.getProject()?.sources ?? [], videoVisuals, dependencies.url,
+			id => readProjectSource(dependencies.getProject(), id), videoVisuals, dependencies.url,
 		),
 		synchronizeVideoSources,
 		getClipVisualData,

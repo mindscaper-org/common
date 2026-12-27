@@ -18,7 +18,7 @@ function fixture() {
 	}]]);
 	const revoked: string[] = [];
 	let allocated = 0;
-	const publish = createVideoVisualDerivativePublisher(() => sources, records, {
+	const publish = createVideoVisualDerivativePublisher(id => sources.find(candidate => candidate.id === id) ?? null, records, {
 		createObjectURL: () => `blob:preview-${++allocated}`,
 		revokeObjectURL: url => { revoked.push(url); },
 	});

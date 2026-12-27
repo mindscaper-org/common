@@ -388,3 +388,33 @@ test('a pending video activation indexes each source inventory once across an un
 		await pending;
 	}
 });
+
+test('publishing derivatives reuses the live source index and releases only the owned picture', async (context) => {
+	const camera = { id: 'camera', kind: 'video', storageKey: 'original' };
+	const inventory = instrument([
+		...Array.from({ length: 1_999 }, (_, index) => ({ id: `available-${index}`, kind: 'audio' })), camera,
+	]);
+	let project: ProjectVisualProject = { id: 'project', schemaVersion: 1, sources: inventory.values, clips: [], tracks: [] };
+	let allocated = 0;
+	const released: string[] = [];
+	const service = createProjectVisualService({
+		getProject: () => project, immutableGenerations: true, captureProject: () => null, assertProject() {},
+		missingSourceIds: new Set(), sourceBuffers: new Map(), sourcePeaks: new Map(), waveformPcmWindows: new Map(),
+		projectDurationFrames: () => 10,
+		store: { loadMediaAsset: async key => new Blob([key]), listVideoDerivatives: async () => [], loadVideoDerivative: async () => null },
+		url: { createObjectURL: () => `blob:${++allocated}`, revokeObjectURL: url => { released.push(url); } },
+	});
+	context.after(() => service.dispose());
+	assert.equal((await service.activateVideoSource(camera))?.mediaUrl, 'blob:1');
+	assert.equal(service.getVideoSourceVisualData(camera.id)?.mediaUrl, 'blob:1');
+	const reads = inventory.visits;
+	const derivative = { type: 'poster', blob: new Blob(['poster']) };
+	for (let update = 0; update < 100; update += 1) assert.equal(service.publishVideoSourceDerivative(camera, derivative), true);
+	assert.equal(inventory.visits - reads, 0);
+	assert.equal(service.getVideoSourceVisualData(camera.id)?.posterUrl, 'blob:101');
+	assert.equal(released.length, 99);
+	assert.ok(!released.includes('blob:1'));
+	project = { ...project, sources: [{ ...camera, storageKey: 'replacement' }] };
+	assert.equal(service.publishVideoSourceDerivative(camera, derivative), false);
+	assert.equal(allocated, 101);
+});
