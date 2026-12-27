@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { handoffLinkedVideoRelinkChoice } from '../src/common/editor/ui/workspace/linked-video-choice-handoff.ts';
+import { handoffLinkedVideoRelinkChoice, type RetainedLinkedVideoRelinkChoice } from '../src/common/editor/ui/workspace/linked-video-choice-handoff.ts';
 import {
 	FIRST_LOCATOR,
 	changedVideoFile,
@@ -12,6 +12,26 @@ import {
 } from './helpers/project-bin-video-relink-harness.ts';
 
 const PROJECT_SCOPE = Object.freeze({ projectId: 'project-bin-relink-project', revision: 1 });
+
+test('a stale changed-video confirmation releases the choice before a reassigned clip can relink', async () => {
+	const fixture = createHarness();
+	const choices: RetainedLinkedVideoRelinkChoice[] = [];
+	const releases: unknown[] = [];
+	let current = true;
+	await handoffLinkedVideoRelinkChoice({ actions: { projectBin: fixture.service } }, {
+		chooseLinkedVideoOriginal: () => ({ ...FIRST_LOCATOR, file: changedVideoFile() }),
+		releaseLinkedVideoOriginal: (reference) => { releases.push(reference); return true; },
+	}, 'bin-solo-video', PROJECT_SCOPE, () => current, choice => { choices.push(choice); });
+	assert.equal(choices.length, 1);
+	fixture.setProject({ ...fixture.project, projectBin: { clips: fixture.project.projectBin.clips.map(clip => (
+		clip.id === 'bin-solo-video' ? { ...clip, sourceId: 'video-source' } : clip
+	)) } });
+	current = false;
+	await assert.rejects(choices[0]!.apply(), { name: 'AbortError' });
+	assert.deepEqual(releases, [FIRST_LOCATOR]);
+	assert.deepEqual(fixture.relinks, []);
+	assert.equal(fixture.publishCount, 0);
+});
 
 test('attributed changed-video refusal releases the UI-owned candidate without relink side effects', async () => {
 	const fixture = createHarness({

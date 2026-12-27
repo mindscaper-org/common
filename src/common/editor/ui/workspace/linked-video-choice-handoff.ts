@@ -56,20 +56,25 @@ export async function handoffLinkedVideoRelinkChoice<Scope extends object>(
 		classify: (file) => controller.actions.projectBin.classifyLinkedVideoRelink(clipId, file),
 	}, scope);
 	if (!prepared) return;
+	const assertCurrent = () => {
+		if (!isCurrent(scope)) throw new DOMException('The linked-video relink target changed.', 'AbortError');
+	};
 	const dispatch = (allowChangedContent: boolean) => dispatchLinkedAudioChoice({
 		release,
-		accept: (file, locator) => allowChangedContent
-			? controller.actions.projectBin.relinkLinkedVideo(clipId, file, locator, { allowChangedContent: true })
-			: controller.actions.projectBin.relinkLinkedVideo(clipId, file, locator),
+		accept: (file, locator) => {
+			assertCurrent();
+			return allowChangedContent
+				? controller.actions.projectBin.relinkLinkedVideo(clipId, file, locator, { allowChangedContent: true })
+				: controller.actions.projectBin.relinkLinkedVideo(clipId, file, locator);
+		},
 	}, prepared);
 	if (prepared.classification === 'changed-content') {
 		await dispatchLinkedAudioChoice({
 			release,
-			accept: (file, locator) => retain(Object.freeze({
-				file,
-				locator,
-				apply: () => dispatch(true),
-			})),
+			accept: (file, locator) => {
+				assertCurrent();
+				retain(Object.freeze({ file, locator, apply: () => dispatch(true) }));
+			},
 		}, prepared);
 		return;
 	}
