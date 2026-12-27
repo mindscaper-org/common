@@ -96,8 +96,9 @@ export class SourceChunkProviderRegistry<Key, Value> extends Map<Key, Value> {
 		});
 	}
 
-	hasDetachedProvider(value: Value): boolean {
-		return this.#activeReplacement?.detachedProviders.has(value) === true;
+	hasDetachedOrRetiredProvider(value: Value): boolean {
+		return this.#activeReplacement?.detachedProviders.has(value) === true
+			|| (isDisposable(value) && this.#cleanedProviders.has(value));
 	}
 
 	#retireIfUnreferenced(value: Value, activeProviders?: ReadonlySet<Value>): void {

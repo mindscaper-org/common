@@ -28,7 +28,7 @@ interface SourceBufferCachePort<Buffer> extends Iterable<readonly [string, Buffe
 interface SourceChunkProviderMap<Provider> extends Iterable<readonly [string, Provider]> {
 	delete(sourceId: string): unknown;
 	drain?(): PromiseLike<void> | void;
-	hasDetachedProvider?(provider: Provider): boolean;
+	hasDetachedOrRetiredProvider?(provider: Provider): boolean;
 	set(sourceId: string, provider: Provider): unknown;
 }
 
@@ -149,20 +149,22 @@ async function disposePreparedProviders<Provider>(
 	prepared: ReadonlyMap<string, PreparedProjectSourceEntry<unknown, Provider>>,
 	registry: SourceChunkProviderMap<Provider>,
 ): Promise<void> {
-	const providers = new Map<unknown, Readonly<{ dispose(): PromiseLike<void> | void }>>();
+	const providers = new Map<Provider, Readonly<{ dispose(): PromiseLike<void> | void }>>();
 	for (const entry of prepared.values()) {
-		if (entry.kind === 'provider' && isDisposable(entry.value) && !registry.hasDetachedProvider?.(entry.value)) {
-			providers.set(entry.value, entry.value);
-		}
+		if (entry.kind === 'provider' && isDisposable(entry.value)) providers.set(entry.value, entry.value);
+	}
+	if (providers.size === 0) return;
+	// A newer handoff can adopt a provider before this deferred cleanup begins.
+	await Promise.resolve();
+	for (const provider of providers.keys()) {
+		if (registry.hasDetachedOrRetiredProvider?.(provider)) providers.delete(provider);
 	}
 	if (providers.size === 0) return;
 	for (const [, provider] of registry) {
 		providers.delete(provider);
 		if (providers.size === 0) return;
 	}
-	const results = await Promise.allSettled([...providers.values()].map(
-		(provider) => Promise.resolve().then(() => provider.dispose()),
-	));
+	const results = await Promise.allSettled(Array.from(providers.values(), async (provider) => provider.dispose()));
 	const failures = results
 		.filter((result): result is PromiseRejectedResult => result.status === 'rejected')
 		.map((result) => result.reason as unknown);

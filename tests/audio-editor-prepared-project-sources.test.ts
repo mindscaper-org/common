@@ -218,6 +218,33 @@ for (const cancel of ['discard', 'failed application'] as const) {
 	});
 }
 
+for (const transfer of ['active adoption', 'detached adoption', 'registry retirement'] as const) {
+	test(`deferred cleanup checks provider ownership after ${transfer}`, async () => {
+		let disposals = 0;
+		const provider = { dispose() { disposals += 1; } };
+		const providers = new SourceChunkProviderRegistry<string, object>();
+		const handoff = createPreparedProjectSources({
+			prepared: new Map([['candidate', { kind: 'provider' as const, value: provider }]]),
+			sourceBuffers: new Map(), sourceChunkProviders: providers,
+			cacheSourceBuffer: () => undefined, throwIfAborted: () => undefined,
+		});
+
+		const discarding = handoff.discard();
+		providers.set('adopted', provider);
+		const replacement = transfer === 'detached adoption' ? providers.beginReplacement() : null;
+		if (transfer === 'registry retirement') providers.delete('adopted');
+		await discarding;
+		await replacement?.rollback();
+
+		const stillOwned = transfer !== 'registry retirement';
+		assert.strictEqual(providers.get('adopted'), stillOwned ? provider : undefined);
+		assert.equal(disposals, stillOwned ? 0 : 1);
+		providers.clear();
+		await providers.drain();
+		assert.equal(disposals, 1);
+	});
+}
+
 interface Deferred<Value> {
 	readonly promise: Promise<Value>;
 	resolve(value: Value): void;
