@@ -26,7 +26,12 @@ export interface ProjectBinLinkedVideoRelinkProject {
 
 export type VideoSource = ProjectBinLinkedVideoRelinkSource & Readonly<{ kind: 'video' }>;
 
-export function sameVideoSource(current: ProjectBinLinkedVideoRelinkSource | null, source: VideoSource): boolean {
+interface CompoundVideoItem {
+	readonly source: VideoSource;
+	readonly hasAudioMember: boolean;
+}
+
+export function sameVideoSource(current: ProjectBinLinkedVideoRelinkSource | undefined, source: VideoSource): boolean {
 	return current?.kind === 'video' && current.id === source.id
 		&& (current.storageKey || current.id) === (source.storageKey || source.id)
 		&& current.width === source.width && current.height === source.height && current.hasAudio === source.hasAudio
@@ -42,45 +47,47 @@ export function projectOwnsVideoSource(project: ProjectBinLinkedVideoRelinkProje
 	return false;
 }
 
-export function compoundVideoSource(
+export function compoundVideoItem(
+	project: ProjectBinLinkedVideoRelinkProject,
+	clipId: string,
+	required: true,
+): CompoundVideoItem;
+export function compoundVideoItem(
+	project: ProjectBinLinkedVideoRelinkProject,
+	clipId: string,
+	required: false,
+): CompoundVideoItem | null;
+export function compoundVideoItem(
 	project: ProjectBinLinkedVideoRelinkProject,
 	clipId: string,
 	required: boolean,
-): VideoSource | null {
+): CompoundVideoItem | null {
 	const clips = Array.isArray(project.projectBin?.clips) ? project.projectBin.clips : [];
 	const selected = clips.find((clip) => clip.id === clipId);
 	if (!selected) {
 		if (required) throw new Error('The Project Bin item is unavailable.');
 		return null;
 	}
-	const itemClips = selected.binItemId
-		? clips.filter((clip) => clip.binItemId === selected.binItemId)
-		: [selected];
-	const sourceById = new Map(project.sources.map((source) => [source.id, source]));
-	const videos = new Map<string, VideoSource>();
-	for (const clip of itemClips) {
-		const source = sourceById.get(clip.sourceId);
-		if (source?.kind === 'video') videos.set(source.id, source as VideoSource);
-	}
-	if (videos.size !== 1) {
-		if (required) {
-			throw new Error('The Project Bin item must contain exactly one video source to relink.');
+	const sourceIds = new Set([selected.sourceId]);
+	if (selected.binItemId) {
+		for (const clip of clips) {
+			if (clip.binItemId === selected.binItemId) sourceIds.add(clip.sourceId);
 		}
-		return null;
 	}
-	return [...videos.values()][0] as VideoSource;
-}
-
-export function itemHasAudioMember(
-	project: ProjectBinLinkedVideoRelinkProject,
-	clipId: string,
-): boolean {
-	const clips = Array.isArray(project.projectBin?.clips) ? project.projectBin.clips : [];
-	const selected = clips.find((clip) => clip.id === clipId);
-	if (!selected) return false;
-	const itemClips = selected.binItemId
-		? clips.filter((clip) => clip.binItemId === selected.binItemId)
-		: [selected];
-	const sourceById = new Map(project.sources.map((source) => [source.id, source]));
-	return itemClips.some((clip) => sourceById.get(clip.sourceId)?.kind === 'audio');
+	let video: VideoSource | null = null;
+	let hasAudioMember = false;
+	// Consume only the selected source IDs, taking the last record for each ID.
+	for (let index = project.sources.length - 1; index >= 0 && sourceIds.size > 0; index--) {
+		const source = project.sources[index]!;
+		if (!sourceIds.delete(source.id)) continue;
+		if (source.kind === 'audio') hasAudioMember = true;
+		if (source.kind !== 'video') continue;
+		if (video) {
+			video = null;
+			break;
+		}
+		video = source as VideoSource;
+	}
+	if (!video && required) throw new Error('The Project Bin item must contain exactly one video source to relink.');
+	return video ? { source: video, hasAudioMember } : null;
 }

@@ -10,7 +10,7 @@ import {
 } from '../shared/lifecycle.ts';
 import { changedContentRelinkClassification } from './internal/linked-media/changed-content-relink-attribution.ts';
 import { PROJECT_BIN_LINKED_ORIGINAL_RELINK_TASK } from './internal/project-bin/project-bin-linked-original-relink-task.ts';
-import { compoundVideoSource, itemHasAudioMember, projectOwnsVideoSource, sameVideoSource, type ProjectBinLinkedVideoRelinkProject, type VideoSource } from './internal/project-bin/project-bin-linked-video-source.ts';
+import { compoundVideoItem, projectOwnsVideoSource, sameVideoSource, type ProjectBinLinkedVideoRelinkProject, type VideoSource } from './internal/project-bin/project-bin-linked-video-source.ts';
 export const PROJECT_BIN_LINKED_VIDEO_RELINK_TASK = PROJECT_BIN_LINKED_ORIGINAL_RELINK_TASK;
 const CLASSIFY_VIDEO_RELINK_TASK = 'project-bin-classify-linked-video';
 const RECOVER_VIDEO_RELINK_TASK = 'project-bin-recover-linked-video';
@@ -127,7 +127,7 @@ export function createProjectBinLinkedVideoRelinkService(
 		try {
 			const project = dependencies.getProject();
 			const projectToken = dependencies.captureProject();
-			const source = compoundVideoSource(project, clipId, true) as VideoSource;
+			const { source } = compoundVideoItem(project, clipId, true);
 			const binding = await raceAbortableRead(() => dependencies.getLinkedVideoOriginalBinding(project.id, source.id), signal);
 			assertCurrent(dependencies, task, projectToken);
 			if (!binding) throw new Error('The Project Bin video is not currently bound to a linked original.');
@@ -143,7 +143,7 @@ export function createProjectBinLinkedVideoRelinkService(
 		dependencies.lifetime.assertActive();
 		const project = dependencies.getProject();
 		const projectToken = dependencies.captureProject();
-		const source = compoundVideoSource(project, clipId, false);
+		const source = compoundVideoItem(project, clipId, false)?.source;
 		if (!source) return false;
 		const binding = await dependencies.getLinkedVideoOriginalBinding(project.id, source.id);
 		assertNotDisposed(disposed);
@@ -152,7 +152,7 @@ export function createProjectBinLinkedVideoRelinkService(
 		if (!binding) return false;
 		const current = dependencies.getProject();
 		return current === project
-			|| (current.id === project.id && sameVideoSource(compoundVideoSource(current, clipId, false), source));
+			|| (current.id === project.id && sameVideoSource(compoundVideoItem(current, clipId, false)?.source, source));
 	}
 
 	function relinkLinkedVideo(
@@ -198,7 +198,8 @@ export function createProjectBinLinkedVideoRelinkService(
 			const activeToken = dependencies.captureProject();
 			projectToken = activeToken;
 			assertWritable(dependencies);
-			const selectedSource = compoundVideoSource(project, clipId, true) as VideoSource;
+			let item = compoundVideoItem(project, clipId, true);
+			const selectedSource = item.source;
 			source = selectedSource;
 			let itemProject = project;
 			let silentItemRequired = false;
@@ -206,10 +207,12 @@ export function createProjectBinLinkedVideoRelinkService(
 				assertCurrent(dependencies, activeTask, activeToken);
 				const current = dependencies.getProject();
 				if (current === itemProject) return;
-				if (current.id !== project.id || !sameVideoSource(compoundVideoSource(current, clipId, false), selectedSource)) {
+				const currentItem = current.id === project.id ? compoundVideoItem(current, clipId, false) : null;
+				if (!currentItem || !sameVideoSource(currentItem.source, selectedSource)) {
 					throw new DOMException('The linked-video relink item changed.', 'AbortError');
 				}
-				if (silentItemRequired) assertSilentVideoItem(current, clipId);
+				if (silentItemRequired) assertSilentVideoItem(currentItem.hasAudioMember);
+				item = currentItem;
 				itemProject = current;
 			};
 			oldBinding = await raceAbortableRead(() => dependencies.getLinkedVideoOriginalBinding(project.id, selectedSource.id), activeTask.signal);
@@ -236,7 +239,7 @@ export function createProjectBinLinkedVideoRelinkService(
 						+ 'changed-content relink requires a silent video source.',
 					);
 				}
-				assertSilentVideoItem(itemProject, clipId);
+				assertSilentVideoItem(item.hasAudioMember);
 				silentItemRequired = true;
 				await dependencies.admitChangedContentCandidate(file, source, { signal: activeTask.signal });
 				assertItemCurrent();
@@ -448,8 +451,8 @@ function assertNotDisposed(disposed: boolean): void {
 	if (disposed) throw new DOMException('The linked-video relink service is disposed.', 'AbortError');
 }
 
-function assertSilentVideoItem(project: ProjectBinLinkedVideoRelinkProject, clipId: string): void {
-	if (itemHasAudioMember(project, clipId)) {
+function assertSilentVideoItem(hasAudioMember: boolean): void {
+	if (hasAudioMember) {
 		throw new Error('The Project Bin item pairs the video with an audio member; changed-content relink requires a silent video item.');
 	}
 }
