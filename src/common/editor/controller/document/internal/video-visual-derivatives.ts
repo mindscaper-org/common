@@ -18,7 +18,7 @@ export function createVideoVisualDerivativePublisher(
 		if (source !== committedSource && videoVisualMediaIdentity(source) !== mediaIdentity) return false;
 		const matchesOriginal = () => {
 			const current = getSource(sourceId);
-			return Boolean(current && (current === committedSource || videoVisualMediaIdentity(current) === mediaIdentity));
+			return current?.kind === 'video' && (current === committedSource || videoVisualMediaIdentity(current) === mediaIdentity);
 		};
 		if (!matchesOriginal()) return false;
 		if (!(derivative.blob instanceof Blob) || !['poster', 'thumbnail'].includes(derivative.type ?? '')) return false;

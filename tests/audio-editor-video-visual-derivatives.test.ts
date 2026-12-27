@@ -64,6 +64,16 @@ test('retired and replaced sources refuse late pixels without allocating URLs', 
 	}
 });
 
+test('a video derivative cannot attach to an audio source sharing the original identity', () => {
+	const { source, sources, records, publish, allocations, revoked } = fixture();
+	const original = records.get(source.id);
+	sources[0] = { ...source, kind: 'audio' };
+	assert.equal(publish(source, { type: 'poster', blob: new Blob(['old picture']) }), false);
+	assert.equal(allocations(), 0);
+	assert.equal(records.get(source.id), original);
+	assert.deepEqual(revoked, []);
+});
+
 test('a derivative releases its URL when allocation retires its preview record', () => {
 	const { source, records, sources } = fixture();
 	const revoked: string[] = [];
