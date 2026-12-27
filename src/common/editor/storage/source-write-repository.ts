@@ -4,9 +4,9 @@ import {
 	PCM_CONTAINER_STORAGE_TYPE, PCM_CONTAINER_EXTENSION,
 	PCM_ENCODING_WAVPACK_F32_V1,
 	compressionStatistics,
-	crc32,
 	normalizePcmSampleRate,
 	packPlanarFloat32,
+	validatePcmGeometry,
 } from '../wavpack/index.js';
 import { normalizeChannels, type StorageRecord } from './media-records.ts';
 import {
@@ -16,25 +16,15 @@ import {
 import { writeDerivedSource } from './derived-source-write.ts';
 import type { OpfsRepository } from './opfs-repository.ts';
 import type { PcmRepository } from './pcm-repository.ts';
-import type { SourceChunkRecord, SourceRecordRepository } from './source-record-repository.ts';
+import type { SourceRecordRepository } from './source-record-repository.ts';
 import { normalizePcmChunkFrames } from './pcm-chunk-geometry.ts';
 import { browserFileStorageFailure } from '../web-file-limit-failure.ts';
 import {
 	PENDING_SOURCE_RETENTION_MS,
 	cleanupFailure,
 	createId,
-	positiveInteger,
 } from './source-write-common.ts';
 import { cloneStorageValue } from './storage-clone.ts';
-
-interface StoredChunk {
-	readonly encoding: string | null;
-	readonly payload?: ArrayBuffer;
-	readonly channels?: ArrayBuffer[];
-	readonly pcmCrc32: number;
-	readonly uncompressedBytes: number;
-	readonly storedBytes: number;
-}
 
 export interface AudioSourceWriter {
 	readonly framesWritten: number;
@@ -113,17 +103,18 @@ export class SourceWriteRepository {
 		receiptValue: unknown,
 		metadata: Record<string, unknown> = {},
 	): Promise<OwnedAudioSourceWriter> {
-		const { requirePersistentPcm, pcmEncodingPolicy, ...persistedMetadata } = metadata;
+		const { requirePersistentPcm, pcmEncodingPolicy, ...sourceMetadata } = metadata;
+		const persistedMetadata = cloneStorageValue(sourceMetadata);
 		if (pcmEncodingPolicy !== undefined && pcmEncodingPolicy !== 'wavpack-required') {
 			throw new RangeError('The explicit PCM encoding policy must require WavPack.');
 		}
 		const requireWavPack = pcmEncodingPolicy === 'wavpack-required';
 		const stageReceipt = normalizeAudioSourceStageReceipt(receiptValue);
 		const { sourceId, sourceToken: token } = stageReceipt;
-		const writeSampleRate = normalizePcmSampleRate(metadata.sampleRate ?? 48_000);
-		const declaredChunkFrames = metadata.chunkFrames == null
+		const writeSampleRate = normalizePcmSampleRate(persistedMetadata.sampleRate ?? 48_000);
+		const declaredChunkFrames = persistedMetadata.chunkFrames == null
 			? null
-			: normalizePcmChunkFrames(metadata.chunkFrames);
+			: normalizePcmChunkFrames(persistedMetadata.chunkFrames);
 		const database = await this.#options.database();
 		const opfsWriter = await this.#options.opfs.createPcmWriter(token, persistedMetadata)
 			.catch((error: unknown) => { throw browserFileStorageFailure('OPFS audio source admission', error); });
@@ -146,7 +137,6 @@ export class SourceWriteRepository {
 		let totalFrames = 0;
 		let channelCount: number | null = null;
 		let nominalChunkFrames: number | null = null;
-		let opfsChunkFrames: number | null = null;
 		let previousChunkFrames: number | null = null;
 		let regularChunkLayout = true;
 		let uncompressedBytes = 0;
@@ -163,7 +153,8 @@ export class SourceWriteRepository {
 				else await options.records.deleteChunks(token);
 			} finally { await stage.release(); }
 		};
-		const assertWriteOpen = (): void => {
+		const assertWriteOpen = (signal?: AbortSignal): void => {
+			throwIfAborted(signal);
 			if (state !== 'open') throw new Error('The source writer was closed during an active write.');
 		};
 		const abortOpenWriter = (): Promise<void> => {
@@ -205,76 +196,56 @@ export class SourceWriteRepository {
 				let finishWrite!: () => void;
 				activeWrite = new Promise<void>((resolve) => { finishWrite = resolve; });
 				try {
-					await stage.checkpoint();
 					const channels = normalizeChannels(inputChannels);
 					if (!channels.length) return;
 					const frameLength = channels[0].length;
-					if (channels.some((channel) => channel.length !== frameLength)) {
-						throw new Error('All source channels must contain the same number of frames.');
+					const width = channels.length;
+					if (channelCount !== null && width !== channelCount) throw new Error('Source channel count changed during a write.');
+					const payload = persistEncodedChunks ? packPlanarFloat32(channels) : null;
+					let memoryPlanes: ArrayBuffer[] | undefined;
+					if (!payload) {
+						validatePcmGeometry(frameLength, width);
+						if (channels.some((channel) => channel.length !== frameLength)) {
+							throw new Error('All source channels must contain the same number of frames.');
+						}
+						memoryPlanes = channels.map((channel) => new Float32Array(channel).buffer);
 					}
-					if (channelCount === null) channelCount = channels.length;
-					if (channels.length !== channelCount) throw new Error('Source channel count changed during a write.');
+					await stage.checkpoint();
+					assertWriteOpen(signal);
+					const stored = payload ? await options.pcm.encode(payload, {
+						frames: frameLength, channelCount: width, sampleRate: writeSampleRate,
+						priority: requireWavPack ? 'migration' : 'foreground',
+						signal, allowRawOnFailure: !requireWavPack, requireWavPack,
+					}) : null;
+					assertWriteOpen(signal);
+					if (opfsWriter && stored) {
+						try {
+							await opfsWriter.write({
+								...stored, frames: frameLength, channelCount: width, sampleRate: writeSampleRate,
+								chunkFrames: declaredChunkFrames ?? nominalChunkFrames ?? frameLength,
+							});
+						} catch (error) { throw browserFileStorageFailure('OPFS audio source write', error); }
+					} else {
+						await options.records.writeChunk({
+							key: `${token}:${String(chunkIndex).padStart(10, '0')}`, sourceToken: token,
+							index: chunkIndex, frames: frameLength, createdAt: Date.now(),
+							...(stored
+								? { encoding: stored.encoding, payload: stored.payload, pcmCrc32: stored.pcmCrc32 }
+								: { channels: memoryPlanes }),
+						});
+					}
+					assertWriteOpen(signal);
+					channelCount ??= width;
 					if (nominalChunkFrames === null) nominalChunkFrames = frameLength;
 					else if (previousChunkFrames !== nominalChunkFrames || frameLength > nominalChunkFrames) regularChunkLayout = false;
 					previousChunkFrames = frameLength;
-					let storedChunk: StoredChunk;
-					if (persistEncodedChunks) {
-						storedChunk = await options.pcm.encode(packPlanarFloat32(channels), {
-							frames: frameLength,
-							channelCount,
-							sampleRate: writeSampleRate,
-							priority: requireWavPack ? 'migration' : 'foreground',
-							signal,
-							allowRawOnFailure: !requireWavPack,
-							requireWavPack,
-						});
-						throwIfAborted(signal);
-						assertWriteOpen();
-					} else {
-						const snapshots = channels.map((channel) => channel.slice());
-						const rawBytes = snapshots.reduce((sum, channel) => sum + channel.byteLength, 0);
-						storedChunk = {
-							encoding: null,
-							channels: snapshots.map((channel) => channel.buffer as ArrayBuffer),
-							pcmCrc32: crc32(packPlanarFloat32(snapshots)),
-							uncompressedBytes: rawBytes,
-							storedBytes: rawBytes,
-						};
-					}
-					const record: SourceChunkRecord = {
-						key: `${token}:${String(chunkIndex).padStart(10, '0')}`,
-						sourceToken: token,
-						index: chunkIndex,
-						frames: frameLength,
-						...(storedChunk.encoding
-							? { encoding: storedChunk.encoding, payload: storedChunk.payload, pcmCrc32: storedChunk.pcmCrc32 }
-							: { channels: storedChunk.channels }),
-						createdAt: Date.now(),
-					};
-					if (opfsWriter) {
-						const writerChunkFrames = positiveInteger(declaredChunkFrames ?? nominalChunkFrames, 0);
-						if (!writerChunkFrames) throw new RangeError('A positive source chunk size is required.');
-						if (opfsChunkFrames === null) opfsChunkFrames = writerChunkFrames;
-						try { await opfsWriter.write({
-							...storedChunk,
-							frames: frameLength,
-							channelCount,
-							sampleRate: writeSampleRate,
-							chunkFrames: opfsChunkFrames,
-						}); } catch (error) { throw browserFileStorageFailure('OPFS audio source write', error); }
-						throwIfAborted(signal);
-						assertWriteOpen();
-					} else {
-						await options.records.writeChunk(record);
-						throwIfAborted(signal);
-						assertWriteOpen();
-					}
-					chunkIndex += 1;
+					chunkIndex++;
 					totalFrames += frameLength;
-					uncompressedBytes += storedChunk.uncompressedBytes;
-					storedBytes += storedChunk.storedBytes;
-					if (storedChunk.encoding === PCM_ENCODING_WAVPACK_F32_V1) wavpackChunkCount += 1;
-					else rawChunkCount += 1;
+					const rawBytes = frameLength * width * Float32Array.BYTES_PER_ELEMENT;
+					uncompressedBytes += stored?.uncompressedBytes ?? rawBytes;
+					storedBytes += stored?.storedBytes ?? rawBytes;
+					if (stored?.encoding === PCM_ENCODING_WAVPACK_F32_V1) wavpackChunkCount++;
+					else rawChunkCount++;
 				} finally {
 					activeWrite = null;
 					finishWrite();
@@ -294,20 +265,20 @@ export class SourceWriteRepository {
 				if (!chunkIndex || !channelCount || !totalFrames) {
 					throw new Error('A persisted audio source must contain at least one PCM frame.');
 				}
-				if (extraMetadata.sampleRate != null
-					&& normalizePcmSampleRate(extraMetadata.sampleRate) !== writeSampleRate) {
+				const authored = cloneStorageValue(extraMetadata);
+				if (authored.sampleRate != null && normalizePcmSampleRate(authored.sampleRate) !== writeSampleRate) {
 					throw new Error('Source sample rate changed between beginSourceWrite() and commit().');
 				}
-				const declaredChannelCount = extraMetadata.channelCount ?? metadata.channelCount;
+				const declaredChannelCount = authored.channelCount ?? persistedMetadata.channelCount;
 				if (declaredChannelCount != null && Number(declaredChannelCount) !== channelCount) {
 					throw new Error('Source channel count changed between beginSourceWrite() and commit().');
 				}
-				const requestedChunkFrames = extraMetadata.chunkFrames
-					?? declaredChunkFrames
-					?? (opfsWriter ? opfsChunkFrames : (regularChunkLayout ? nominalChunkFrames : null));
+				const requestedChunkFrames = authored.chunkFrames ?? declaredChunkFrames ?? (regularChunkLayout ? nominalChunkFrames : null);
 				const committedChunkFrames = requestedChunkFrames == null ? null : normalizePcmChunkFrames(requestedChunkFrames);
-				if (opfsWriter && opfsChunkFrames !== null && committedChunkFrames !== opfsChunkFrames) {
-					throw new Error('Source chunk size changed between beginSourceWrite() and commit().');
+				if (opfsWriter && committedChunkFrames !== (declaredChunkFrames ?? nominalChunkFrames)
+					|| committedChunkFrames !== null && (!regularChunkLayout
+						|| (chunkIndex === 1 ? totalFrames > committedChunkFrames : nominalChunkFrames !== committedChunkFrames))) {
+					throw new Error('The source chunk size does not match the stored chunks.');
 				}
 				state = 'committing';
 				let previous: StorageRecord | null;
@@ -336,8 +307,8 @@ export class SourceWriteRepository {
 					rawChunkCount,
 				});
 				const record: StorageRecord = {
-					...cloneStorageValue(persistedMetadata),
-					...cloneStorageValue(extraMetadata),
+					...persistedMetadata,
+					...authored,
 					id: sourceId,
 					storage: opfsWriter ? PCM_CONTAINER_STORAGE_TYPE : 'indexeddb-chunks',
 					sourceToken: token,
