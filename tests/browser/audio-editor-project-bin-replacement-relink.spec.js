@@ -9,6 +9,7 @@ import { showClipTimingFields,
 	bootEditor,
 	clipByName,
 	closeClipProperties,
+	closeDialog,
 	collectClientErrors,
 	openClipProperties,
 	registerAudioEditorHooks,
@@ -33,6 +34,7 @@ const locatorIds = Object.freeze({
 	accepted: '4'.repeat(64),
 	switched: '5'.repeat(64),
 	late: '6'.repeat(64),
+	proxyDeclined: '7'.repeat(64),
 });
 
 test.describe('Project Bin replacement and linked original relink', () => {
@@ -203,6 +205,20 @@ test.describe('Project Bin replacement and linked original relink', () => {
 		await expect.poll(() => page.evaluate(() => globalThis.__projectBinLinkedVideoFixture.released))
 			.toContainEqual({ locatorId: locatorIds.declined, locatorRevision: 'c'.repeat(64) });
 		await expect.poll(() => linkedOriginalLocatorId(page, projectId, 'video')).toBe(locatorIds.exact);
+
+		await page.evaluate(() => { globalThis.__projectBinLinkedVideoFixture.next = 'proxyDeclined'; });
+		await card.getByRole('button', { name: /More file actions/u }).click();
+		await page.getByRole('menuitem', { name: 'Video proxies', exact: true }).click();
+		const proxy = page.getByRole('dialog', { name: 'Video proxies', exact: true });
+		await proxy.getByRole('button', { name: 'Relink original', exact: true }).click();
+		const confirm = proxy.getByRole('button', { name: 'Relink changed original', exact: true });
+		await expect(confirm).toBeVisible();
+		await proxy.getByRole('button', { name: 'Cancel', exact: true }).click();
+		await expect(confirm).toBeHidden();
+		await expect.poll(() => page.evaluate(() => globalThis.__projectBinLinkedVideoFixture.released))
+			.toContainEqual({ locatorId: locatorIds.proxyDeclined, locatorRevision: '0'.repeat(64) });
+		await expect.poll(() => linkedOriginalLocatorId(page, projectId, 'video')).toBe(locatorIds.exact);
+		await closeDialog(proxy);
 
 		await chooseVideoRelink(page, card, 'accepted');
 		await expect(changedDialog).toBeVisible();
@@ -505,6 +521,7 @@ async function installLinkedVideoBridge(page) {
 		accepted: { media: changed, locatorId: locatorIds.accepted, revision: 'd'.repeat(64), readId: '9'.repeat(64) },
 		switched: { media: changed, locatorId: locatorIds.switched, revision: 'e'.repeat(64), readId: 'a'.repeat(64) },
 		late: { media: changed, locatorId: locatorIds.late, revision: 'f'.repeat(64), readId: 'b'.repeat(64) },
+		proxyDeclined: { media: changed, locatorId: locatorIds.proxyDeclined, revision: '0'.repeat(64), readId: 'c'.repeat(64) },
 	};
 	await page.route('**/__e2e-project-bin-linked-video/*', (route) => {
 		const key = new URL(route.request().url()).pathname.split('/').at(-1);

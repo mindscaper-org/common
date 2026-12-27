@@ -3,7 +3,7 @@ import { usePresentationFeedback, feedbackFailure } from '../presentation-feedba
 
 import { VIDEO_PROXY_ADDITIONAL_COPY } from '../../../i18n/editor-video-proxy-additional-copy.ts';
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import AudioEditorDialogShell from '../AudioEditorDialogShell.tsx';
 import {
@@ -75,6 +75,7 @@ function ProjectVideoProxyDialog({
 	const [status, setStatus] = usePresentationFeedback(copy, VIDEO_PROXY_ADDITIONAL_COPY, 'videoProxy');
 	const [error, setError] = usePresentationFeedback(copy, VIDEO_PROXY_ADDITIONAL_COPY, 'videoProxy');
 	const [changedRelink, setChangedRelink] = useState<FramescaperVideoProxyOriginalRelinkCandidate | null>(null);
+	const changedRelinkRef = useRef<FramescaperVideoProxyOriginalRelinkCandidate | null>(null);
 	const abortRef = useRef<AbortController | null>(null);
 	const live = useRef(false);
 	const existingFileRef = useRef<HTMLInputElement | null>(null);
@@ -82,6 +83,15 @@ function ProjectVideoProxyDialog({
 	const modeMutationRef = useRef<Promise<void>>(Promise.resolve());
 	const selected = model.sources.find(({ id }) => id === selectedSourceId) ?? null;
 	const previewTrust = selected && runtime ? runtime.previewTrust(selected.id) : 'unverified';
+	const discardChangedRelink = useCallback(() => {
+		const choice = changedRelinkRef.current;
+		if (!choice) return;
+		changedRelinkRef.current = null;
+		if (live.current) setChangedRelink(null);
+		void runAwaitedAudioEditorOperation(run, () => releaseRelinkChoice(fileService, choice)).catch((failure: unknown) => {
+			if (live.current) setError(feedbackFailure(failure));
+		});
+	}, [fileService, run, setError]);
 
 	useEffect(() => {
 		if (!model.sources.some(({ id }) => id === selectedSourceId)) {
@@ -91,8 +101,8 @@ function ProjectVideoProxyDialog({
 	useEffect(() => {
 		modeGenerationRef.current += 1;
 		setMode(selectedSourceId && runtime ? runtime.mode(selectedSourceId) : 'auto');
-		setChangedRelink(null);
 	}, [runtime, selectedSourceId]);
+	useEffect(() => discardChangedRelink, [discardChangedRelink, runtime, selectedSourceId]);
 	useLayoutEffect(() => {
 		live.current = true;
 		return () => {
@@ -208,7 +218,9 @@ function ProjectVideoProxyDialog({
 			throwIfAborted(abort.signal);
 			if (!choice) return;
 			const result = await runtime.relinkOriginal(selectedSourceId, choice);
+			discardChangedRelink();
 			if (result === 'confirmation-required') {
+				changedRelinkRef.current = choice;
 				setChangedRelink(choice);
 				return;
 			}
@@ -222,8 +234,10 @@ function ProjectVideoProxyDialog({
 		});
 	};
 	const confirmChangedOriginal = (): void => {
-		if (!runtime || !selectedSourceId || !changedRelink) return;
-		const choice = changedRelink;
+		const choice = changedRelinkRef.current;
+		if (!runtime || !selectedSourceId || !choice) return;
+		changedRelinkRef.current = null;
+		setChangedRelink(null);
 		setPending('relink');
 		setError('');
 		void runAwaitedAudioEditorOperation(run, () => runtime.relinkOriginal(
@@ -231,7 +245,6 @@ function ProjectVideoProxyDialog({
 			choice,
 			{ allowChangedContent: true },
 		)).then(() => {
-			setChangedRelink(null);
 			setStatus({ key: 'videoProxyOriginalRelinkedChanged' });
 		}, (operationError: unknown) => {
 			setError(feedbackFailure(operationError));
@@ -327,7 +340,7 @@ function ProjectVideoProxyDialog({
 				<button type="button" disabled={pending !== null} onClick={confirmChangedOriginal}>{
 					label(copy, 'videoProxyConfirmChangedOriginal', VIDEO_PROXY_ADDITIONAL_COPY.videoProxyConfirmChangedOriginal)
 				}</button>
-				<button type="button" disabled={pending !== null} onClick={() => { setChangedRelink(null); }}>{
+				<button type="button" disabled={pending !== null} onClick={discardChangedRelink}>{
 					label(copy, 'cancel', 'Cancel')
 				}</button>
 			</div>}
