@@ -90,6 +90,25 @@ test('pinned linked admission captures the requested generation before asynchron
 	}
 });
 
+test('whole-buffer linked loading rejects PCM promoted during its first body read and releases its range', async (context) => {
+	let promote: (() => Promise<void>) | undefined;
+	const fixture = await readFixture(context, 'indexeddb', async (offset) => {
+		if (offset !== 44 || !promote) return;
+		const publish = promote;
+		promote = undefined;
+		await publish();
+	});
+	promote = fixture.publishOwned;
+	const createBuffer = (_channels: number, frames: number) => {
+		const data = new Float32Array(frames);
+		return { getChannelData: () => data };
+	};
+	await assert.rejects(fixture.sources.loadAudioBuffer(source.storageKey, { createBuffer }), /generation changed/u);
+	assert.equal(fixture.releases, 1);
+	const current = await fixture.sources.loadAudioBuffer(source.storageKey, { createBuffer });
+	assert.deepEqual(current.getChannelData(), fixture.owned);
+});
+
 test('pinned linked admission refuses a stale generation before leasing external bytes', async (context) => {
 	const fixture = await readFixture(context, 'indexeddb');
 

@@ -350,13 +350,21 @@ test('fallback session chunks recheck the admitted identity before and after eve
 	mutateDuringRead = true;
 	await assert.rejects(session.chunk(1), /generation changed/iu, 'a mid-read replacement fails the post-read fence');
 	assert.equal(reads, 2, 'the post-read fence rejects after the underlying read observed the mutation');
-
-	mutateDuringRead = false;
-	await assert.rejects(session.chunk(2), /generation changed/iu, 'a stale identity fails the pre-read fence');
-	assert.equal(reads, 2, 'the pre-read fence rejects before the underlying read runs');
-
+	assert.equal(releases, 1, 'a failed post-read fence closes the fallback session before returning');
+	await assert.rejects(session.chunk(2), /released/iu);
 	await session.release();
 	assert.equal(releases, 1);
+
+	mutateDuringRead = false;
+	current = clone(expected);
+	const next = await fixture.reader.openSession('external', { expectedSource: expected });
+	assert.ok(next);
+	current = { ...current, sourceToken: 'replacement-token' };
+	await assert.rejects(next.chunk(2), /generation changed/iu, 'a stale identity fails the pre-read fence');
+	assert.equal(reads, 2, 'the pre-read fence rejects before the underlying read runs');
+
+	await next.release();
+	assert.equal(releases, 2);
 });
 
 test('bulk cleanup aborts and awaits fallback metadata admission without a late session', async () => {

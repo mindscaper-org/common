@@ -169,9 +169,9 @@ export class LinkedAudioOriginalSourceReader implements SourceReadFallback {
 
 	async *chunks(
 		storageKey: string,
-		{ signal }: SourceReadOptions = {},
+		{ signal, expectedSource }: SourceReadOptions = {},
 	): AsyncGenerator<SourcePcmChunk> {
-		const session = await this.#startRead(storageKey, signal);
+		const session = await this.#startRead(storageKey, signal, expectedSource);
 		let primaryFailure: unknown = NO_PRIMARY_FAILURE;
 		try {
 			for (let index = 0; index < session.reader.chunkCount; index += 1) {

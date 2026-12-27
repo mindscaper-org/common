@@ -6,9 +6,9 @@ import { SourceReadRepository } from '../../src/common/editor/storage/source-rea
 export function copyOnWriteFixture() {
 	return sourceFixture([
 		sourceRecord('derived', 'derived-token', {
-			storage: 'copy-on-write', baseSourceId: 'base', chunkCount: 2,
+			storage: 'copy-on-write', baseSourceId: 'base', chunkCount: 2, frameCount: 2, frameLength: 2,
 		}),
-		sourceRecord('base', 'base-token', { chunkCount: 2 }),
+		sourceRecord('base', 'base-token', { chunkCount: 2, frameCount: 2, frameLength: 2 }),
 	], [
 		chunkRecord('derived-token', 0, -0.5),
 		chunkRecord('base-token', 0, 0.25),
@@ -46,6 +46,13 @@ export function sourceFixture(
 		async chunk(sourceToken: string, chunkIndex: number) {
 			const value = storedChunks.get(chunkKey(sourceToken, chunkIndex));
 			return value ? clone(value) : null;
+		},
+		async firstChunk(tokens: readonly string[], chunkIndex: number) {
+			for (const [ownerIndex, token] of tokens.entries()) {
+				const value = storedChunks.get(chunkKey(token, chunkIndex));
+				if (value) return { ownerIndex, record: clone(value) };
+			}
+			return null;
 		},
 		async *chunks(sourceToken: string) {
 			for (const value of [...storedChunks.values()]
