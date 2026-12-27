@@ -466,8 +466,8 @@ export function createProjectVisualService(
 
 	async function cleanupRecords(records: readonly Readonly<VideoVisualRecord>[]): Promise<void> {
 		const errors: unknown[] = [];
-		for (const record of records) {
-			try { await cleanupRecord(record); } catch (error) { errors.push(error); }
+		for (const result of await Promise.allSettled(records.map(cleanupRecord))) {
+			if (result.status === 'rejected') errors.push(result.reason);
 		}
 		if (errors.length === 1) throw errors[0];
 		if (errors.length > 1) throw new AggregateError(errors, 'Multiple video visual cleanups failed.');

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { createProjectVisualService, type ProjectVisualStore } from '../src/common/editor/controller/document/project-visual-service.ts';
+import { createProjectVisualService, type ProjectVisualProject, type ProjectVisualStore } from '../src/common/editor/controller/document/project-visual-service.ts';
 import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createProjectStore } from '../src/common/editor/storage.js';
 import type { LinkedVideoOriginalPort } from '../src/common/editor/storage/linked-video-original-resolver.ts';
@@ -89,13 +89,43 @@ test('a denied or cancelled managed read does not resolve a linked original', as
 	assert.equal(blobs.size, 0);
 });
 
-function visualFixture(store: ProjectVisualStore) {
+test('one slow linked playback release does not keep other sources open', async () => {
+	const second = { ...source, id: 'other-video', storageKey: 'other-video' };
+	let finishFirst!: () => void;
+	const firstRelease = new Promise<void>((resolve) => { finishFirst = resolve; });
+	const released: string[] = [];
+	const { service } = visualFixture({
+		loadMediaAsset: async () => null,
+		leaseLinkedVideoOriginalPlayback: async (_projectId, current) => ({
+			binding: { bindingToken: current.id },
+			mediaUrl: `soundscaper-app://bundle/_desktop/read/linked-video-range-v1/${current.id}/video.mp4`,
+			async release() {
+				released.push(current.id);
+				if (current.id === source.id) await firstRelease;
+			},
+		}),
+		listVideoDerivatives: async () => [],
+		loadVideoDerivative: async () => null,
+	}, { ...project, sources: [source, second] });
+	await service.activateVideoSource(source);
+	await service.activateVideoSource(second);
+	const closing = service.dispose();
+	try {
+		await Promise.resolve();
+		assert.deepEqual([...released], [source.id, second.id]);
+	} finally {
+		finishFirst();
+		await closing;
+	}
+});
+
+function visualFixture(store: ProjectVisualStore, currentProject: ProjectVisualProject = project) {
 	const generation = new EditorProjectGeneration();
 	generation.activate(project.id);
 	const blobs = new Map<string, Blob>();
 	let sequence = 0;
 	const service = createProjectVisualService({
-		getProject: () => project,
+		getProject: () => currentProject,
 		captureProject: (id) => generation.capture(id),
 		assertProject: (token) => generation.assertCurrent(token as ReturnType<EditorProjectGeneration['capture']>),
 		missingSourceIds: new Set(),
