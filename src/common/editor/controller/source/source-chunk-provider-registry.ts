@@ -96,12 +96,16 @@ export class SourceChunkProviderRegistry<Key, Value> extends Map<Key, Value> {
 		});
 	}
 
-	#retireIfUnreferenced(value: Value): void {
+	#retireIfUnreferenced(value: Value, activeProviders?: ReadonlySet<Value>): void {
 		if (!isDisposable(value) || this.#cleanedProviders.has(value)) return;
 		const replacement = this.#activeReplacement;
 		if (replacement && !replacement.settling && replacement.detachedProviders.has(value)) return;
-		for (const current of super.values()) {
-			if (current === value) return;
+		if (activeProviders) {
+			if (activeProviders.has(value)) return;
+		} else {
+			for (const current of super.values()) {
+				if (current === value) return;
+			}
 		}
 		this.#cleanedProviders.add(value);
 		const order = this.#retirementOrder;
@@ -149,7 +153,9 @@ export class SourceChunkProviderRegistry<Key, Value> extends Map<Key, Value> {
 	}
 
 	#retireDetachedProviders(detachedProviders: ReadonlySet<Value>): void {
-		for (const value of detachedProviders) this.#retireIfUnreferenced(value);
+		if (detachedProviders.size === 0) return;
+		const activeProviders = new Set(super.values());
+		for (const value of detachedProviders) this.#retireIfUnreferenced(value, activeProviders);
 	}
 
 	#retireStagedProviders(detachedProviders: ReadonlySet<Value>): void {

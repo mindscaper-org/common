@@ -170,6 +170,29 @@ test('replacement commit preserves a detached provider that is staged again', as
 	assert.equal(disposeCalls, 1);
 });
 
+test('replacement commit checks new provider ownership with one inventory scan', async (context) => {
+	const disposed: number[] = [];
+	const prior = Array.from({ length: 32 }, (_, index) => ({ dispose() { disposed.push(index); } }));
+	const registry = new SourceChunkProviderRegistry<string, object>(prior.map((provider, index) => [`old-${String(index)}`, provider]));
+	const replacement = registry.beginReplacement();
+	const kept = prior.slice(0, 4);
+	for (const [index, provider] of kept.entries()) registry.set(`kept-${String(index)}`, provider);
+	for (let index = 0; index < 32; index += 1) registry.set(`new-${String(index)}`, {});
+
+	let inventoryReads = 0;
+	const values: (this: Map<unknown, unknown>) => MapIterator<unknown> = Map.prototype.values;
+	const observer = context.mock.method(Map.prototype, 'values', function (this: Map<unknown, unknown>) {
+		if (this === registry) inventoryReads += 1;
+		return values.call(this);
+	});
+	try { await replacement.commit(); }
+	finally { observer.mock.restore(); }
+
+	assert.deepEqual(disposed, prior.slice(4).map((_, index) => index + 4));
+	assert.deepEqual([...registry.values()].slice(0, 4), kept);
+	assert.equal(inventoryReads, 1);
+});
+
 test('replacement rollback restores detached providers before draining staged providers', async () => {
 	const cleanup = deferred<void>();
 	let priorDisposeCalls = 0;
