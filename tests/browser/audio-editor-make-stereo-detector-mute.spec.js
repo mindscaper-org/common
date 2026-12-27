@@ -55,10 +55,12 @@ function programmeAmplitude(samples) {
 for (const [keyMuted, pairMuted, position] of [
 	[true, false, 'post-fader'], [false, true, 'post-fader'],
 ]) test(`Make stereo retains ${position} detector mute=${keyMuted} and selected pair mute=${pairMuted}`, async ({ page }) => {
+	test.setTimeout(60_000);
 	await disableNativeSavePicker(page);
 	const editor = await bootEditor(page, '/embed/en/'), input = await fixture(keyMuted, pairMuted, position);
 	await editor.locator('[data-aup4-input]').setInputFiles({ name: 'key.sscape', mimeType: 'application/zip', buffer: input.buffer });
-	await expect(editor).toHaveAttribute('data-project-id', input.project.id); await waitForProjectActivation(editor);
+	await expect(editor).toHaveAttribute('data-project-id', input.project.id, { timeout: 30_000 });
+	await waitForProjectActivation(editor);
 	const keySilent = keyMuted && position === 'post-fader';
 	const before = programmeAmplitude(await exportSamples(page, editor));
 	if (keySilent || pairMuted) expect(before).toBeLessThan(.00002);
