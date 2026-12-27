@@ -67,7 +67,7 @@ export function createProjectVisualService(
 			if (!project || !dependencies.immutableGenerations) return project?.sources ?? [];
 			const { source } = projectLookup(project);
 			return Array.from(previewDemand.keys(), source);
-		}, videoVisuals, previewDemand, revokeVideoVisual, activateVideoSource,
+		}, videoVisuals, previewDemand, revokeVideoVisual, activateVideoSource, dependencies.immutableGenerations,
 	);
 	return Object.freeze({
 		publishVideoSourceDerivative: createVideoVisualDerivativePublisher(

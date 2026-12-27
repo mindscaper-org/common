@@ -248,7 +248,10 @@ test('synchronizing video previews skips the source inventory when no visual was
 });
 
 test('video synchronization reuses the source index when only one preview was requested', async (context) => {
-	const camera = { id: 'camera', kind: 'video', storageKey: 'original' };
+	let identityReads = 0;
+	const camera = { id: 'camera', kind: 'video', storageKey: 'original',
+		get contentSha256() { identityReads += 1; return 'a'.repeat(64); },
+	};
 	const inventory = instrument([
 		...Array.from({ length: 1_999 }, (_, index) => ({ id: `audio-${index}`, kind: 'audio' })), camera,
 	]);
@@ -264,8 +267,10 @@ test('video synchronization reuses the source index when only one preview was re
 	assert.equal((await service.activateVideoSource(camera))?.mediaUrl, 'blob:8');
 	assert.equal(service.getVideoSourceVisualData(camera.id)?.mediaUrl, 'blob:8');
 	const visits = inventory.visits;
+	identityReads = 0;
 	for (let index = 0; index < 100; index += 1) assert.equal(await service.synchronizeVideoSources(), false);
 	assert.equal(inventory.visits - visits, 0);
+	assert.equal(identityReads, 0, 'unchanged immutable source rows reuse their accepted original identity');
 	project = { ...project, sources: [{ ...camera, storageKey: 'replacement' }] };
 	assert.equal(await service.synchronizeVideoSources(), true);
 	assert.equal(service.getVideoSourceVisualData(camera.id)?.mediaUrl, 'blob:11');

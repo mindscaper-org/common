@@ -47,6 +47,7 @@ export function createVideoVisualMediaSynchronizer(
 	demandBySource: ReadonlyMap<string, VideoVisualPreviewDemand>,
 	revoke: (sourceId: string, expectedUrl?: string | null, options?: VideoVisualRetirementOptions) => Promise<boolean>,
 	activate: (source: ProjectVisualSource) => Promise<Readonly<VideoVisual> | null>,
+	immutableGenerations = false,
 ): (options?: VideoVisualSynchronizationOptions) => Promise<boolean> {
 	return async ({ restoreHistory = false, onVisualChange } = {}) => {
 		if (!demandBySource.size) return false;
@@ -57,13 +58,14 @@ export function createVideoVisualMediaSynchronizer(
 			if (!demand) return [];
 			liveIds.add(source.id);
 			demand.documentOwned = true;
-			const identity = videoVisualMediaIdentity(source), record = records.get(source.id);
+			const identity = immutableGenerations && demand.source === source ? demand.mediaIdentity : videoVisualMediaIdentity(source);
 			const sameOriginal = demand.mediaIdentity === identity;
 			if (sameOriginal && demand.state !== 'retry' && demand.state !== 'removed'
 				&& (!restoreHistory || demand.previewMetadataIdentity === videoVisualPreviewMetadataIdentity(source))) return [];
 			// Both calls begin synchronously against this activation. Retirement
 			// removes the old record before yielding; activation captures its own
 			// project/generation fence before any storage read can finish.
+			const record = records.get(source.id);
 			const retired = revoke(source.id, record?.visual.mediaUrl, { retainDerivatives: record?.mediaIdentity === identity });
 			const activated = activate(source).then(visual => visual ? { sourceId: source.id, visual } : null);
 			return [retired.then(() => null), activated];
