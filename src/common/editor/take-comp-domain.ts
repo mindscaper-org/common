@@ -133,6 +133,8 @@ export interface TakeCompFlattenPlan {
 }
 
 type DataRecord = Readonly<Record<string, unknown>>;
+// Reuse only the deeply frozen graphs created by this normalizer.
+const normalizedGroups = new WeakSet<object>();
 
 export function normalizeTakeCompGroupId(value: unknown): TakeCompGroupId {
 	return stableId(value, 'take group ID') as TakeCompGroupId;
@@ -152,6 +154,7 @@ export function normalizeCompRegionId(value: unknown): CompRegionId {
 
 /** Capture and validate a schema-independent take/comp identity graph. */
 export function normalizeTakeCompGroup(value: unknown): TakeCompGroup {
+	if (value && typeof value === 'object' && normalizedGroups.has(value)) return value as TakeCompGroup;
 	const input = closedRecord(value, 'take comp group', [
 		'id', 'startSample', 'endSample', 'laneOrder', 'lanes', 'takes', 'compRegions',
 	]);
@@ -162,33 +165,30 @@ export function normalizeTakeCompGroup(value: unknown): TakeCompGroup {
 
 	const laneValues = denseArray(input.lanes, 'take comp group lanes');
 	if (laneValues.length === 0) throw new RangeError('A take comp group requires at least one take lane.');
-	const laneIds = new Set<string>();
-	const lanes = laneValues.map((laneValue, index): TakeCompLane => {
+	const laneById = new Map<TakeLaneId, TakeCompLane>();
+	for (const [index, laneValue] of laneValues.entries()) {
 		const lane = closedRecord(laneValue, `take comp group lanes[${String(index)}]`, ['id']);
 		const laneId = normalizeTakeLaneId(lane.id);
-		if (laneIds.has(laneId)) throw new RangeError(`Duplicate take lane ID ${laneId}.`);
-		laneIds.add(laneId);
-		return Object.freeze({ id: laneId });
-	});
+		if (laneById.has(laneId)) throw new RangeError(`Duplicate take lane ID ${laneId}.`);
+		laneById.set(laneId, Object.freeze({ id: laneId }));
+	}
 
 	const orderValues = denseArray(input.laneOrder, 'take comp group laneOrder');
-	const orderedIds = new Set<string>();
-	const laneOrder = orderValues.map((laneIdValue): TakeLaneId => {
+	const laneIndex = new Map<TakeLaneId, number>();
+	const laneOrder = orderValues.map((laneIdValue, index) => {
 		const laneId = normalizeTakeLaneId(laneIdValue);
-		if (orderedIds.has(laneId)) {
+		if (laneIndex.has(laneId)) {
 			throw new RangeError(`Take comp group laneOrder cannot contain duplicate lane ID ${laneId}.`);
 		}
-		orderedIds.add(laneId);
-		if (!laneIds.has(laneId)) {
+		laneIndex.set(laneId, index);
+		if (!laneById.has(laneId)) {
 			throw new ReferenceError(`Take comp group laneOrder references missing take lane ${laneId}.`);
 		}
 		return laneId;
 	});
-	if (laneOrder.length !== lanes.length) {
+	if (laneOrder.length !== laneById.size) {
 		throw new RangeError('Take comp group laneOrder must contain every take lane exactly once.');
 	}
-	const laneIndex = new Map(laneOrder.map((laneId, index) => [laneId, index]));
-	const laneById = new Map(lanes.map(lane => [lane.id, lane]));
 	const orderedLanes = laneOrder.map(laneId => laneById.get(laneId)!);
 
 	const takeValues = denseArray(input.takes, 'take comp group takes');
@@ -200,7 +200,7 @@ export function normalizeTakeCompGroup(value: unknown): TakeCompGroup {
 		if (takeIds.has(takeId)) throw new RangeError(`Duplicate take ID ${takeId}.`);
 		takeIds.add(takeId);
 		const laneId = normalizeTakeLaneId(take.laneId);
-		if (!laneIds.has(laneId)) throw new ReferenceError(`Take ${takeId} references missing lane ${laneId}.`);
+		if (!laneById.has(laneId)) throw new ReferenceError(`Take ${takeId} references missing lane ${laneId}.`);
 		return Object.freeze({ id: takeId, laneId });
 	}).sort((left, right) => (
 		(laneIndex.get(left.laneId)! - laneIndex.get(right.laneId)!) || compareIds(left.id, right.id)
@@ -234,7 +234,7 @@ export function normalizeTakeCompGroup(value: unknown): TakeCompGroup {
 		return Object.freeze({ id: regionId, takeId, startSample: regionStart, endSample: regionEnd });
 	});
 
-	const identities = [id, ...laneIds, ...takeIds, ...regionIds];
+	const identities = [id, ...laneById.keys(), ...takeIds, ...regionIds];
 	if (identities.length > TAKE_COMP_MAXIMUM_ENTITIES) {
 		throw new RangeError(`Take comp domain exceeds ${String(TAKE_COMP_MAXIMUM_ENTITIES)} identities.`);
 	}
@@ -244,13 +244,15 @@ export function normalizeTakeCompGroup(value: unknown): TakeCompGroup {
 		allIds.add(identity);
 	}
 
-	return Object.freeze({
+	const group = Object.freeze({
 		id, startSample, endSample,
 		laneOrder: Object.freeze(laneOrder),
 		lanes: Object.freeze(orderedLanes),
 		takes: Object.freeze(takes),
 		compRegions: Object.freeze(compRegions),
 	});
+	normalizedGroups.add(group);
+	return group;
 }
 
 /** Resolve one take audition without mutating project or playback state. */
@@ -428,18 +430,12 @@ function groupWithRegions(group: TakeCompGroup, compRegions: readonly TakeCompRe
 }
 
 function assertFreshIdentity(group: TakeCompGroup, value: string, additionallyReserved?: string): void {
-	if (value === additionallyReserved || domainIdentitySet(group).has(value)) {
+	if (value === additionallyReserved || group.id === value
+		|| group.lanes.some(({ id }) => id === value)
+		|| group.takes.some(({ id }) => id === value)
+		|| group.compRegions.some(({ id }) => id === value)) {
 		throw new RangeError(`Identity ${value} collides with domain identity ${value}.`);
 	}
-}
-
-function domainIdentitySet(group: TakeCompGroup): ReadonlySet<string> {
-	return new Set([
-		group.id,
-		...group.lanes.map(({ id }) => id),
-		...group.takes.map(({ id }) => id),
-		...group.compRegions.map(({ id }) => id),
-	]);
 }
 
 function assertExtent(group: TakeCompGroup, startSample: number, endSample: number, name: string): void {

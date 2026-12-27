@@ -101,6 +101,52 @@ test('stable IDs are canonical, length-bounded, and unique across the group grap
 	);
 });
 
+test('planners reuse only the deeply immutable take groups admitted by the domain', context => {
+	const group = normalizeTakeCompGroup(fixture());
+	const freeze = Object.freeze;
+	let laneCopies = 0;
+	context.mock.method(Object, 'freeze', (value: unknown) => {
+		if (value && typeof value === 'object' && 'id' in value && value.id === 'lane-a') laneCopies++;
+		return freeze(value);
+	});
+
+	assert.equal(normalizeTakeCompGroup(group), group);
+	assert.equal(planTakeAudition(group, 'take-a').laneId, 'lane-a');
+	assert.equal(planTakeCompFlatten(group, { operationId: 'flatten', outputId: 'rendered' }).preFlattenSnapshot, group);
+	assert.equal(laneCopies, 0);
+	const lookalike = Object.freeze({ ...group, lanes: [{ id: 'wrong-lane' }, group.lanes[1]] });
+	assert.throws(() => normalizeTakeCompGroup(lookalike), /references missing take lane/u);
+});
+
+test('lane lookup and sorting reuse their admission indexes', context => {
+	const set = Set.prototype.add;
+	let laneWrites = 0;
+	context.mock.method(Set.prototype, 'add', function (this: Set<unknown>, value: unknown) {
+		if (value === 'lane-a' || value === 'lane-b') laneWrites++;
+		return set.call(this, value);
+	});
+	const ordered = normalizeTakeCompGroup(fixture());
+	assert.deepEqual(ordered.lanes.map(({ id }) => id), ['lane-b', 'lane-a']);
+	assert.deepEqual(ordered.takes.map(({ id }) => id), ['take-b', 'take-a', 'take-c']);
+	assert.equal(laneWrites, 2);
+});
+
+test('new flatten IDs are checked without rebuilding the group identity inventory', context => {
+	const group = normalizeTakeCompGroup(fixture());
+	const add = Set.prototype.add;
+	let writes = 0;
+	context.mock.method(Set.prototype, 'add', function (this: Set<unknown>, value: unknown) {
+		if (typeof value === 'string' && /^(?:group|lane|take|region)-/u.test(value)) writes++;
+		return add.call(this, value);
+	});
+
+	const plan = planTakeCompFlatten(group, { operationId: 'render-job', outputId: 'rendered-clip' });
+	assert.equal(writes, 0);
+	assert.equal(plan.preFlattenSnapshot, group);
+	assert.throws(() => planTakeCompFlatten(group, { operationId: 'render-job', outputId: 'region-a' }),
+		/collides with domain identity region-a/u);
+});
+
 test('lane order is a unique exact inventory and all takes have valid lane membership', () => {
 	for (const [laneOrder, message] of [
 		[['lane-a', 'lane-a'], /laneOrder cannot contain duplicate lane ID lane-a/u],
