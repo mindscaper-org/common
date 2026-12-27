@@ -6,7 +6,6 @@ import {
 	createTimelineAnnotationsV11,
 	type TimelineAnnotationCommonV11,
 	type TimelineAnnotationV11,
-	validateTimelineAnnotationsV11,
 } from './timeline-annotation.ts';
 import {
 	beatToSampleFrame,
@@ -132,9 +131,7 @@ export function restoreTimelineAnnotationsFromRuntimeProjection(
 		throw new TypeError('project.timelineAnnotations must be an array.');
 	}
 	const candidates = persistedCandidates(project.timelineAnnotations);
-	const context = collectionContext(project);
-	validateTimelineAnnotationsV11(candidates, context);
-	return createTimelineAnnotationsV11(candidates, context);
+	return createTimelineAnnotationsV11(candidates, collectionContext(project), { requireCanonicalCoordinates: true });
 }
 
 /** Validate the complete derived timing shape without re-running linear tempo scans. */

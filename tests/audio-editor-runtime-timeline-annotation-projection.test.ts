@@ -7,6 +7,8 @@ import test from 'node:test';
 import {
 	compareRuntimeTimelineAnnotations,
 	resolveRuntimeTimelineAnnotationProjection,
+	resolveRuntimeTimelineAnnotationsInDocumentOrder,
+	restoreTimelineAnnotationsFromRuntimeProjection,
 	resolveRuntimeTimelineAnnotationsProjection,
 	runtimeTimelineAnnotationContentRange,
 	runtimeTimelineAnnotationExtent,
@@ -66,6 +68,27 @@ test('annotation projection resolves timing, freezes transients, sorts exactly, 
 
 	const single = resolveRuntimeTimelineAnnotationProjection(project, annotations[0]);
 	assert.deepEqual(single, projected.find(({ id }) => id === 'z-region'));
+});
+
+test('restoring projected annotations builds one tempo index and preserves strict wire timing', () => {
+	let tempoReads = 0;
+	const tempoMap: HoldTempoMap = { mode: 'musical', events: Array.from({ length: 128 }, (_, index) => ({
+		get beat() { tempoReads++; return { num: index, den: 1 }; }, bpm: { num: 120, den: 1 },
+	})) };
+	const tag = { comment: 'original' };
+	const annotations = [{ ...musicalMarker('beat-marker', 'sequence', { num: 3, den: 2 }),
+		opaqueExtensions: { tag } }, sampleMarker('sample-marker', 'sequence', 10)];
+	const project = annotationProject(annotations, tempoMap);
+	const projected = { ...project, timelineAnnotations: resolveRuntimeTimelineAnnotationsInDocumentOrder(project) };
+	tempoReads = 0;
+	const restored = restoreTimelineAnnotationsFromRuntimeProjection(projected);
+	assert.equal(tempoReads, 128);
+	assert.deepEqual(restored, annotations);
+	assert.notEqual(restored[0]!.opaqueExtensions.tag, tag);
+	const original = projected.timelineAnnotations[0]!;
+	assert.throws(() => restoreTimelineAnnotationsFromRuntimeProjection({ ...projected, timelineAnnotations: [
+		{ ...original, kind: 'marker', anchor: 'musical', positionBeat: { num: 6, den: 4 } },
+	] }), /must be canonically reduced/u);
 });
 
 test('editor annotation extent follows active musical region ends and excludes other sequences', () => {

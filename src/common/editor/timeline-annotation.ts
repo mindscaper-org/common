@@ -125,14 +125,17 @@ export function createTimelineAnnotationV11(
 export function createTimelineAnnotationsV11(
 	value: unknown,
 	context: TimelineAnnotationCollectionContext,
+	options: Readonly<{ requireCanonicalCoordinates?: boolean }> = {},
 ): readonly TimelineAnnotationV11[] {
 	const candidates = annotationArray(value, 'project.timelineAnnotations');
 	const resolveBeatFrame = indexedBeatFrameResolver(context);
+	const readCoordinate = options.requireCanonicalCoordinates ? canonicalCoordinate : normalizeCoordinate;
 	const annotations = candidates.map((candidate, index) => createAnnotation(
 		candidate,
 		context,
 		`project.timelineAnnotations[${String(index)}]`,
 		resolveBeatFrame,
+		readCoordinate,
 	));
 	validateAnnotationCollection(annotations, context, 'project.timelineAnnotations', resolveBeatFrame);
 	return annotations;
@@ -167,6 +170,7 @@ function createAnnotation(
 	context: TimelineAnnotationTemporalContext,
 	name: string,
 	resolveBeatFrame?: BeatFrameResolver,
+	readCoordinate = normalizeCoordinate,
 ): TimelineAnnotationV11 {
 	const candidate = annotationRecord(value, name);
 	const kind = annotationKind(candidate.kind, `${name}.kind`);
@@ -188,7 +192,7 @@ function createAnnotation(
 			...common,
 			kind,
 			anchor: 'musical',
-			positionBeat: normalizeCoordinate(candidate.positionBeat, `${name}.positionBeat`),
+			positionBeat: readCoordinate(candidate.positionBeat, `${name}.positionBeat`),
 		};
 	} else if (anchor === 'sample') {
 		result = {
@@ -203,8 +207,8 @@ function createAnnotation(
 			...common,
 			kind,
 			anchor,
-			startBeat: normalizeCoordinate(candidate.startBeat, `${name}.startBeat`),
-			endBeat: normalizeCoordinate(candidate.endBeat, `${name}.endBeat`),
+			startBeat: readCoordinate(candidate.startBeat, `${name}.startBeat`),
+			endBeat: readCoordinate(candidate.endBeat, `${name}.endBeat`),
 		};
 	}
 	validateAnnotation(result, context, name, resolveBeatFrame);
