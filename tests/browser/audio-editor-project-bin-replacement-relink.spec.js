@@ -20,6 +20,7 @@ import { createDeterministicSilentVideoFixture } from './fixtures/deterministic-
 import { FRAMESCAPER_DATABASE_NAME } from './helpers/editor-databases.js';
 import { expectDominantLinkedTone, exportLinkedAudioTone } from './helpers/linked-audio-export-probe.js';
 import { savedWorkspacePanels } from './helpers/workspace-preferences.js';
+import { deferred } from '../helpers/async-test-control.ts';
 
 const shorterTone = createWavFixture({ name: 'shorter-project-bin-tone.wav', frequency: 550, duration: 0.4 });
 const originalFrameCount = 38_400;
@@ -31,6 +32,7 @@ const locatorIds = Object.freeze({
 	declined: '3'.repeat(64),
 	accepted: '4'.repeat(64),
 	switched: '5'.repeat(64),
+	late: '6'.repeat(64),
 });
 
 test.describe('Project Bin replacement and linked original relink', () => {
@@ -179,9 +181,22 @@ test.describe('Project Bin replacement and linked original relink', () => {
 		await expect(page.locator('[data-project-bin-relink-changed-dialog]')).toHaveCount(0);
 		await expect.poll(() => linkedOriginalLocatorId(page, projectId, 'video')).toBe(locatorIds.exact);
 
-		await chooseVideoRelink(page, card, 'declined');
+		const lateRead = deferred();
+		await page.route('**/__e2e-project-bin-linked-video/late', async (route) => {
+			await lateRead.promise;
+			await route.fallback();
+		});
 		const changedDialog = page.locator('[data-project-bin-relink-changed-dialog]');
-		await expect(changedDialog).toBeVisible();
+		try {
+			await chooseVideoRelink(page, card, 'late');
+			await expect.poll(() => page.evaluate(() => globalThis.__projectBinLinkedVideoFixture.choices)).toContain('late');
+			await chooseVideoRelink(page, card, 'declined');
+			await expect(changedDialog).toBeVisible();
+		} finally {
+			lateRead.resolve();
+		}
+		await expect.poll(() => page.evaluate(() => globalThis.__projectBinLinkedVideoFixture.released))
+			.toContainEqual({ locatorId: locatorIds.late, locatorRevision: 'f'.repeat(64) });
 		await expect(changedDialog).toContainText('different content');
 		await changedDialog.getByRole('button', { name: 'Cancel', exact: true }).click();
 		await expect(changedDialog).toBeHidden();
@@ -489,6 +504,7 @@ async function installLinkedVideoBridge(page) {
 		declined: { media: changed, locatorId: locatorIds.declined, revision: 'c'.repeat(64), readId: '8'.repeat(64) },
 		accepted: { media: changed, locatorId: locatorIds.accepted, revision: 'd'.repeat(64), readId: '9'.repeat(64) },
 		switched: { media: changed, locatorId: locatorIds.switched, revision: 'e'.repeat(64), readId: 'a'.repeat(64) },
+		late: { media: changed, locatorId: locatorIds.late, revision: 'f'.repeat(64), readId: 'b'.repeat(64) },
 	};
 	await page.route('**/__e2e-project-bin-linked-video/*', (route) => {
 		const key = new URL(route.request().url()).pathname.split('/').at(-1);

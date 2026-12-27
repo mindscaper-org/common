@@ -43,6 +43,7 @@ export default function ProjectBinPanel({ controller, snapshot, copy: providedCo
 	const requestReplacement = useProjectBinReplacementRequest();
 	const linkedAudioRelinkRequestRef = useRef(0);
 	const linkedAudioRelinkProjectRef = useRef(null);
+	const relinkChoiceRequestRef = useRef(0);
 	const relinkChangedChoiceRef = useRef(null);
 	const proxyProjectSessionRef = useRef(null);
 	const openItemMenuRef = useRef(null);
@@ -179,9 +180,10 @@ export default function ProjectBinPanel({ controller, snapshot, copy: providedCo
 		if (mutationBlocked) return;
 		const relinkScope = linkedAudioRelinkProjectRef.current;
 		if (!relinkScope) return;
+		const request = ++relinkChoiceRequestRef.current;
 		const prepared = await prepareLinkedAudioChoice({
 			choose: () => fileService.chooseLinkedAudioOriginal(),
-			isCurrent: (scope) => linkedAudioRelinkProjectRef.current === scope,
+			isCurrent: (scope) => linkedAudioRelinkProjectRef.current === scope && relinkChoiceRequestRef.current === request,
 			release: (reference) => fileService.releaseLinkedAudioOriginal(reference),
 			classify: (file) => controller.actions.projectBin.classifyLinkedAudioRelink(clipId, file, relinkScope),
 		}, relinkScope);
@@ -204,13 +206,16 @@ export default function ProjectBinPanel({ controller, snapshot, copy: providedCo
 		if (mutationBlocked) return;
 		const relinkScope = linkedAudioRelinkProjectRef.current;
 		if (!relinkScope) return;
+		const request = ++relinkChoiceRequestRef.current;
+		let retained = false;
 		const { handoffLinkedVideoRelinkChoice } = await import('./linked-video-choice-handoff.ts');
 		await handoffLinkedVideoRelinkChoice(
 			controller, fileService, clipId, relinkScope,
-			(scope) => linkedAudioRelinkProjectRef.current === scope,
-			({ file, locator, apply, discard }) => storeRelinkChangedChoice({
-				kind: 'video', clipId, file, locator, scope: relinkScope, apply, discard,
-			}),
+			(scope) => linkedAudioRelinkProjectRef.current === scope && (retained || relinkChoiceRequestRef.current === request),
+			({ file, locator, apply, discard }) => {
+				retained = true;
+				storeRelinkChangedChoice({ kind: 'video', clipId, file, locator, scope: relinkScope, apply, discard });
+			},
 		);
 	});
 	const cancelRelinkChangedChoice = () => {

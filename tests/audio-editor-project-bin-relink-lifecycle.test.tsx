@@ -93,12 +93,24 @@ async function withRelinkPanel(exercise: (fixture: {
 test('a replaced Project Bin confirmation releases its original chosen locator', async () => {
 	await withRelinkPanel(async ({ startChoice, released, relinked, confirm }) => {
 		const first = await startChoice();
-		const second = await startChoice();
 		await first.finish(FIRST_CHOICE);
+		const second = await startChoice();
 		await second.finish(SECOND_CHOICE);
 		assert.deepEqual(released, ['first']);
 		await confirm();
 		assert.deepEqual(relinked, ['second']);
 		assert.deepEqual(released, ['first']);
+	});
+});
+
+test('a late Project Bin chooser cannot replace a newer confirmation', async () => {
+	await withRelinkPanel(async ({ startChoice, released, relinked, confirm }) => {
+		const first = await startChoice();
+		const second = await startChoice();
+		await second.finish(SECOND_CHOICE);
+		await first.finish(FIRST_CHOICE);
+		assert.deepEqual(released, ['first']);
+		await confirm();
+		assert.deepEqual(relinked, ['second']);
 	});
 });
