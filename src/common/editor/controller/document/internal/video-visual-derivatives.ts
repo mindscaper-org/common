@@ -31,15 +31,25 @@ export function createVideoVisualDerivativePublisher(
 			return false;
 		}
 		const { visual } = record;
-		const replaced = derivative.type === 'poster' ? visual.posterUrl
-			: visual.thumbnails.find(frame => frame.timestampSeconds === timestamp)?.url;
-		const thumbnails = derivative.type === 'poster' ? visual.thumbnails : Object.freeze([
-			...visual.thumbnails.filter(frame => frame.timestampSeconds !== timestamp),
-			Object.freeze({ sourceTimeSeconds: timestamp, timestampSeconds: timestamp, url: objectUrl,
+		let { thumbnails } = visual;
+		let replaced: string | null | undefined = visual.posterUrl;
+		if (derivative.type === 'thumbnail') {
+			let first = 0, last = thumbnails.length;
+			while (first < last) {
+				const middle = (first + last) >>> 1;
+				if (thumbnails[middle]!.timestampSeconds < timestamp) first = middle + 1;
+				else last = middle;
+			}
+			const existing = thumbnails[first];
+			replaced = existing?.timestampSeconds === timestamp ? existing.url : undefined;
+			const next = thumbnails.slice();
+			next.splice(first, replaced === undefined ? 0 : 1, Object.freeze({
+				sourceTimeSeconds: timestamp, timestampSeconds: timestamp, url: objectUrl,
 				...(typeof derivative.metadata?.width === 'number' ? { width: derivative.metadata.width } : {}),
 				...(typeof derivative.metadata?.height === 'number' ? { height: derivative.metadata.height } : {}),
-			}),
-		].sort((left, right) => left.timestampSeconds - right.timestampSeconds));
+			}));
+			thumbnails = Object.freeze(next);
+		}
 		const posterUrl = derivative.type === 'poster' || visual.posterUrl === replaced ? objectUrl
 			: visual.posterUrl ?? objectUrl;
 		// A poster may borrow a thumbnail URL until a real poster arrives.

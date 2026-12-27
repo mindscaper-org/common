@@ -40,6 +40,30 @@ test('incremental derivatives preserve the decoder URL and publish immutable sor
 	assert.equal(current.objectUrls.length, 4, 'All live URLs must remain owned for teardown.');
 });
 
+test('publishing a live thumbnail searches the existing filmstrip by timestamp', () => {
+	const { source, records, publish, revoked } = fixture();
+	const blob = new Blob(['preview']);
+	for (let timestamp = 1; timestamp <= 200; timestamp++) {
+		assert.equal(publish(source, { type: 'thumbnail', timestamp, blob }), true);
+	}
+	const record = records.get(source.id)!;
+	let timestampReads = 0;
+	const previous = Object.freeze(record.visual.thumbnails.map(frame => Object.freeze({
+		...frame,
+		get timestampSeconds() { timestampReads++; return frame.timestampSeconds; },
+	})));
+	records.set(source.id, { ...record, visual: { ...record.visual, thumbnails: previous } });
+	assert.equal(publish(source, { type: 'thumbnail', timestamp: 0, blob }), true);
+	assert.equal(publish(source, { type: 'thumbnail', timestamp: 100.5, blob }), true);
+	assert.equal(publish(source, { type: 'thumbnail', timestamp: 100, blob }), true);
+	const { thumbnails } = records.get(source.id)!.visual;
+	assert.ok(timestampReads <= 30, `Read ${timestampReads} timestamps across three updates.`);
+	assert.equal(previous.length, 200);
+	assert.equal(thumbnails.length, 202);
+	assert.deepEqual(thumbnails.slice(99, 104).map(frame => frame.timestampSeconds), [99, 100, 100.5, 101, 102]);
+	assert.deepEqual(revoked, ['blob:preview-100']);
+});
+
 test('replaced previews release only their own URLs and preserve a borrowed poster', () => {
 	const { source, records, publish, revoked } = fixture();
 	publish(source, { type: 'thumbnail', timestamp: 0, blob: new Blob(['first']) });
@@ -133,9 +157,9 @@ test('stored preview only reads as many posters as it needs to display one', asy
 			loadMediaAsset: async () => null,
 			listVideoDerivatives: async () => [
 				{ type: 'poster', timestamp: 0 },
-				{ type: 'thumbnail', timestamp: 1 },
-				{ type: 'poster', timestamp: 2 },
 				{ type: 'thumbnail', timestamp: 3 },
+				{ type: 'poster', timestamp: 2 },
+				{ type: 'thumbnail', timestamp: 1 },
 				{ type: 'poster', timestamp: 4 },
 			],
 			async loadVideoDerivative(_sourceId, derivative) {

@@ -72,6 +72,7 @@ export async function loadStoredVideoVisualDerivatives(options: Readonly<{
 		posterUrl = allocateBody(blob);
 		if (posterUrl) break;
 	}
+	thumbnails.sort((left, right) => left.timestampSeconds - right.timestampSeconds);
 	return { posterUrl, thumbnails };
 
 	function loadBody(derivative: VideoDerivative) {
