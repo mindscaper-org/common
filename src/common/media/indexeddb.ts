@@ -69,6 +69,7 @@ export function readCursorPage<RecordValue = unknown>(
 		positiveInteger(limit, DEFAULT_INDEXEDDB_CURSOR_PAGE_SIZE),
 		MAX_INDEXEDDB_CURSOR_PAGE_SIZE,
 	);
+	const fromIndex = 'objectStore' in source;
 	return new Promise((resolve, reject) => {
 		const records: RecordValue[] = [];
 		let cursorRequest: IDBRequest<IDBCursorWithValue | null>;
@@ -80,47 +81,35 @@ export function readCursorPage<RecordValue = unknown>(
 		}
 		cursorRequest.onerror = () => reject(cursorRequest.error || new Error('Could not enumerate IndexedDB records.'));
 		cursorRequest.onsuccess = () => {
-			const cursor = cursorRequest.result;
-			if (!cursor) {
-				resolve(records);
-				return;
-			}
-			if (maximumPrimaryKey !== undefined
-				&& compareStringKeys(cursor.primaryKey, maximumPrimaryKey) > 0) {
-				resolve(records);
-				return;
-			}
-			if (afterPrimaryKey !== undefined) {
-				const comparison = compareStringKeys(cursor.primaryKey, afterPrimaryKey);
-				if (comparison < 0) {
-					try {
-						if (query !== undefined) {
+			try {
+				const cursor = cursorRequest.result;
+				if (!cursor || (maximumPrimaryKey !== undefined
+					&& comparePrimaryKeys(cursor.primaryKey, maximumPrimaryKey) > 0)) {
+					resolve(records);
+					return;
+				}
+				if (afterPrimaryKey !== undefined) {
+					const comparison = comparePrimaryKeys(cursor.primaryKey, afterPrimaryKey);
+					if (comparison < 0) {
+						if (fromIndex) {
 							if (typeof cursor.continuePrimaryKey === 'function') cursor.continuePrimaryKey(cursor.key, afterPrimaryKey);
 							else cursor.continue();
 						} else {
 							cursor.continue(afterPrimaryKey);
 						}
-					} catch (error) {
-						reject(error);
+						return;
 					}
-					return;
+					if (comparison === 0) {
+						cursor.continue();
+						return;
+					}
 				}
-				if (comparison === 0) {
-					cursor.continue();
-					return;
-				}
-			}
-			try {
 				records.push(project(cursor.value, cursor.primaryKey));
+				if (records.length >= maximumRecords) resolve(records);
+				else cursor.continue();
 			} catch (error) {
 				reject(error);
-				return;
 			}
-			if (records.length >= maximumRecords) {
-				resolve(records);
-				return;
-			}
-			cursor.continue();
 		};
 	});
 }
@@ -144,15 +133,20 @@ export function deleteByIndex(index: IDBIndex, key: IDBValidKey): Promise<void> 
 				resolve();
 				return;
 			}
-			index.objectStore.delete(cursor.primaryKey);
-			cursor.continue();
+			try {
+				const deletion = index.objectStore.delete(cursor.primaryKey);
+				deletion.onerror = () => reject(deletion.error || new Error('Could not delete an IndexedDB record.'));
+				cursor.continue();
+			} catch (error) {
+				reject(error);
+			}
 		};
 	});
 }
 
-function compareStringKeys(left: IDBValidKey, right: IDBValidKey): number {
-	if (left === right) return 0;
-	return String(left) < String(right) ? -1 : 1;
+function comparePrimaryKeys(left: IDBValidKey, right: IDBValidKey): number {
+	if (typeof left !== 'string' || typeof right !== 'string') return globalThis.indexedDB.cmp(left, right);
+	return left === right ? 0 : left < right ? -1 : 1;
 }
 
 function positiveInteger(value: unknown, fallback: number): number {
