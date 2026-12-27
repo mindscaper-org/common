@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { createAbortGuard } from '../../foundation/abort-error.ts';
 import type { BlobLike } from './media-records.ts';
 import { copyUint8ArrayToArrayBuffer } from './binary-copy.ts';
 import { WAVPACK_PCM_MAXIMUM_ENCODED_BYTES } from '../wavpack/pcm.js';
@@ -12,6 +13,8 @@ import {
 	MAXIMUM_OPFS_SYNC_CHUNK_BYTES,
 	type OpfsSyncOperationId,
 } from './opfs-sync-worker-protocol.ts';
+
+const throwIfAborted = createAbortGuard('OPFS storage was cancelled.');
 
 export interface OpfsSyncRepositoryBridgeOptions {
 	readonly client?: OpfsSyncStoragePort | null;
@@ -184,50 +187,39 @@ class OpfsSyncReadableBlob implements BlobLike {
 	}
 
 	async arrayBuffer(): Promise<ArrayBuffer> {
-		throwIfAborted(this.signal);
 		if (this.size > MAXIMUM_OPFS_SYNC_CHUNK_BYTES && this.size <= WAVPACK_PCM_MAXIMUM_ENCODED_BYTES
 			&& this.operationId === 'canonical-pcm-chunk-read') {
 			const bytes = new Uint8Array(this.size);
 			for (let offset = 0; offset < this.size; offset += MAXIMUM_OPFS_SYNC_CHUNK_BYTES) {
-				throwIfAborted(this.signal);
 				const length = Math.min(MAXIMUM_OPFS_SYNC_CHUNK_BYTES, this.size - offset);
-				let result;
-				try {
-					result = await this.client.read(this.operationId, this.path, { offset: this.start + offset, length }, this.signal);
-				} catch {
-					throwIfAborted(this.signal);
-					const file = await (await this.directory.getFileHandle(this.path)).getFile();
-					throwIfAborted(this.signal);
-					if (file.size !== this.fileSize) throw new Error('The OPFS file changed during a bounded read.');
-					const segment = await file.slice(this.start + offset, this.start + offset + length).arrayBuffer();
-					result = { size: file.size, bytes: new Uint8Array(segment) };
-				}
-				throwIfAborted(this.signal);
-				if (result.size !== this.fileSize) throw new Error('The OPFS file changed during a bounded read.');
-				if (result.bytes.byteLength !== length) throw new Error('The OPFS PCM packet is truncated.');
-				bytes.set(result.bytes, offset);
+				const segment = await this.#readSegment(this.start + offset, length);
+				bytes.set(segment instanceof ArrayBuffer ? new Uint8Array(segment) : segment, offset);
 			}
 			return bytes.buffer;
 		}
+		const segment = await this.#readSegment(this.start, this.size);
+		return segment instanceof ArrayBuffer ? segment : copyUint8ArrayToArrayBuffer(segment);
+	}
+
+	async #readSegment(offset: number, length: number): Promise<ArrayBuffer | Uint8Array> {
+		throwIfAborted(this.signal);
 		let result;
 		try {
-			result = await this.client.read(
-				this.operationId,
-				this.path,
-				{ offset: this.start, length: this.size },
-				this.signal,
-			);
+			result = await this.client.read(this.operationId, this.path, { offset, length }, this.signal);
 		} catch {
 			throwIfAborted(this.signal);
 			const file = await (await this.directory.getFileHandle(this.path)).getFile();
 			throwIfAborted(this.signal);
-			if (file.size !== this.fileSize) throw new Error('The OPFS file changed during a bounded read.');
-			const bytes = await file.slice(this.start, this.start + this.size).arrayBuffer();
+			if (file.size !== this.fileSize) throw fileChanged();
+			const bytes = await file.slice(offset, offset + length).arrayBuffer();
 			throwIfAborted(this.signal);
+			if (bytes.byteLength !== length) throw shortRead();
 			return bytes;
 		}
-		if (result.size !== this.fileSize) throw new Error('The OPFS file changed during a bounded read.');
-		return copyUint8ArrayToArrayBuffer(result.bytes);
+		throwIfAborted(this.signal);
+		if (result.size !== this.fileSize) throw fileChanged();
+		if (result.bytes.byteLength !== length) throw shortRead();
+		return result.bytes;
 	}
 
 	withType(type: string): BlobLike {
@@ -241,15 +233,10 @@ class OpfsSyncReadableBlob implements BlobLike {
 	}
 }
 
+function fileChanged(): Error { return new Error('The OPFS file changed during a bounded read.'); }
+function shortRead(): Error { return new Error('The OPFS range is truncated.'); }
+
 function sliceIndex(value: number, size: number): number {
 	const integer = Number.isFinite(value) ? Math.trunc(value) : 0;
 	return integer < 0 ? Math.max(size + integer, 0) : Math.min(integer, size);
-}
-
-function throwIfAborted(signal?: AbortSignal): void {
-	if (!signal?.aborted) return;
-	if (signal.reason !== undefined) throw signal.reason;
-	const error = new Error('OPFS storage was cancelled.');
-	error.name = 'AbortError';
-	throw error;
 }

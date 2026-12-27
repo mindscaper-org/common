@@ -13,7 +13,7 @@ const runtime = new OpfsSyncWorkerRuntime();
 
 scope.onmessage = (event): void => {
 	const request = event.data as { readonly id?: unknown; readonly type?: unknown };
-	if (request?.type === 'cancel') {
+	if (request?.type === 'cancel' || request?.type === 'release-writer') {
 		void runtime.handle(request).catch(() => undefined);
 		return;
 	}

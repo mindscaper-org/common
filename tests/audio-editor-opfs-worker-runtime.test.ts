@@ -216,6 +216,19 @@ test('OPFS worker runtime permits cleanup after a close acknowledgement races ca
 	assert.equal(fixture.files.has('staged.blob'), false);
 });
 
+test('a stale close acknowledgement cannot retire a replacement writer’s cleanup identity', async () => {
+	const fixture = fakeDirectory();
+	const runtime = await initializedRuntime(fixture.directory);
+	const path = 'shared.blob';
+	const older = await runtime.handle(writerOpen('older', path));
+	await runtime.handle({ id: 'old-close', type: 'close-writer', writerId: older.writerId });
+	const newer = await runtime.handle(writerOpen('newer', path));
+	await runtime.handle({ id: 'new-close', type: 'close-writer', writerId: newer.writerId });
+	await runtime.handle({ id: 'old-ack', type: 'release-writer', writerId: older.writerId, path });
+	assert.deepEqual(await runtime.handle({ id: 'new-abort', type: 'abort-writer', writerId: newer.writerId, path }), { removed: true });
+	assert.deepEqual(fixture.removals, [path]);
+});
+
 test('OPFS worker runtime releases a writer whose flush fails', async () => {
 	const fixture = fakeDirectory();
 	const runtime = new OpfsSyncWorkerRuntime({ supportsSyncAccessHandles: () => true });

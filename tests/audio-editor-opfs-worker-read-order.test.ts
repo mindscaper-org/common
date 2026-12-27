@@ -89,3 +89,40 @@ test('a failed OPFS read releases the next read of the same file', async () => {
 	assert.equal(results[0]?.status === 'rejected' && results[0].reason, f.failure);
 	assert.deepEqual(f.attempts, ['source.scpcm', 'source.scpcm']);
 });
+
+test('read and snapshot admit each worker path only once', async context => {
+	const f = fixture(); f.release();
+	await f.runtime.handle({ id: 'init', type: 'initialize', directory: f.directory });
+	const original = TextEncoder.prototype.encode;
+	let encodes = 0;
+	context.mock.method(TextEncoder.prototype, 'encode', function(this: TextEncoder, value?: string) {
+		if (value === 'source.scpcm') encodes++;
+		return original.call(this, value);
+	});
+	const readResult = await f.runtime.handle(read('read'));
+	assert.deepEqual(new Uint8Array(readResult.bytes as ArrayBuffer), Uint8Array.of(42));
+	const snapshot = await f.runtime.handle({ id: 'snapshot', type: 'snapshot', operationId: 'media-asset-chunk-read', path: 'source.scpcm' });
+	assert.equal((snapshot.file as Blob).size, 1);
+	assert.equal(encodes, 2);
+});
+
+test('a snapshot cancelled during getFile releases its owner without returning stale bytes', async () => {
+	const f = fixture(); f.release();
+	const nativeHandle = f.directory.getFileHandle.bind(f.directory);
+	let release!: () => void, entered!: () => void;
+	const ready = new Promise<void>(resolve => { entered = resolve; });
+	const held = new Promise<void>(resolve => { release = resolve; });
+	f.directory.getFileHandle = async (path, options) => {
+		const handle = await nativeHandle(path, options);
+		const original = handle.getFile.bind(handle);
+		handle.getFile = async () => { entered(); await held; return original(); };
+		return handle;
+	};
+	await f.runtime.handle({ id: 'init', type: 'initialize', directory: f.directory });
+	const snapshot = f.runtime.handle({ id: 'snapshot', type: 'snapshot', operationId: 'media-asset-chunk-read', path: 'source.scpcm' });
+	const rejected = assert.rejects(snapshot, { name: 'AbortError' });
+	await ready;
+	try { await f.runtime.handle({ id: 'snapshot', type: 'cancel' }); }
+	finally { release(); await rejected; }
+	assert.deepEqual(new Uint8Array((await f.runtime.handle(read('following'))).bytes as ArrayBuffer), Uint8Array.of(42));
+});

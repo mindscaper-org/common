@@ -3,7 +3,7 @@
 import { copyUint8ArrayToArrayBuffer } from './binary-copy.ts';
 import { inspectOpfsBinaryRecord, type OpfsBinaryInspection } from './opfs-binary-inspection.ts';
 import { createOpfsBlobWritePlan, deleteOpfsBlobPathExact, type OpfsBlobWritePlan } from './opfs-blob-write-plan.ts';
-import { normalizeOpfsWorkerPath } from './opfs-sync-worker-protocol.ts';
+import { hasOpfsErrorName, isOpfsOwnershipConflict, normalizeOpfsWorkerPath } from './opfs-sync-worker-protocol.ts';
 
 import { readVideoDerivativeBytePayload } from './video-derivative-payload.ts';
 import {
@@ -123,7 +123,7 @@ export class OpfsRepository {
 			return file;
 		} catch (error) {
 			throwIfAborted(signal);
-			if (hasErrorName(error, 'NotFoundError')) return null;
+			if (hasOpfsErrorName(error, 'NotFoundError')) return null;
 			throw error;
 		}
 	}
@@ -180,7 +180,7 @@ export class OpfsRepository {
 		if (!plan) return null;
 		try { await plan.write(blob); return { path: plan.path }; }
 		catch (error) {
-			if (!hasErrorName(error, 'NoModificationAllowedError')) await this.deletePath(plan.path);
+			if (!isOpfsOwnershipConflict(error)) await this.deletePath(plan.path);
 			throwIfAborted(options.signal);
 			return null;
 		}
@@ -202,7 +202,7 @@ export class OpfsRepository {
 				open: async () => {
 					const writer = await this.#sync.openWriter(directory, 'media-asset-chunk-write', path, signal)
 						.catch(async (error: unknown) => {
-							if (hasErrorName(error, 'NoModificationAllowedError')) throw error;
+							if (isOpfsOwnershipConflict(error)) throw error;
 							await this.deletePath(path);
 							throwIfAborted(signal);
 							return null;
@@ -533,14 +533,9 @@ async function removeStagedPath(directory: FileSystemDirectoryHandle, path: stri
 	try {
 		await directory.removeEntry(path);
 	} catch (error) {
-		if (hasErrorName(error, 'NotFoundError')) return;
+		if (hasOpfsErrorName(error, 'NotFoundError')) return;
 		throw error;
 	}
-}
-
-function hasErrorName(error: unknown, name: string): boolean {
-	try { return (error as { readonly name?: unknown } | null)?.name === name; }
-	catch { return false; }
 }
 
 function nonNegativeInteger(value: unknown, fallback: number): number {

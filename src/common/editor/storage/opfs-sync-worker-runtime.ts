@@ -58,10 +58,10 @@ export class OpfsSyncWorkerRuntime {
 	readonly #supportsSyncAccessHandles: () => boolean;
 	readonly #locks: OpfsReadLockPort | null;
 	readonly #writers = new Map<string, WorkerWriter>();
+	readonly #closingOwners = new Map<string, string>();
 	readonly #mutationPaths = new Set<string>();
 	readonly #active = new Set<string>();
 	readonly #cancelled = new Set<string>();
-	readonly #readOwners = new Map<string, Promise<void>>();
 	readonly #reads = new Map<string, Promise<void>>();
 	#directory: FileSystemDirectoryHandle | null = null;
 	#initialized = false;
@@ -90,6 +90,7 @@ export class OpfsSyncWorkerRuntime {
 			if (type === 'write') return this.#write(request, id);
 			if (type === 'close-writer') return this.#closeWriter(request, id);
 			if (type === 'abort-writer') return await this.#abortWriter(request, id);
+			if (type === 'release-writer') return this.#releaseWriter(request);
 			if (type === 'remove') return await this.#remove(request, id);
 			throw new TypeError('A known OPFS worker request type is required.');
 		} finally {
@@ -102,45 +103,20 @@ export class OpfsSyncWorkerRuntime {
 		// Some engines grant exclusive access even for read-only handles. Keep
 		// overlapping waveform and playback reads on this worker, ordered by file.
 		const path = normalizeOpfsWorkerPath(request.path);
-		const admitted = Object.freeze({ path, operationId: readOperation(request.operationId),
-			...(type === 'read' ? normalizeOpfsReadRange(request.offset, request.length) : {}) });
+		const operationId = readOperation(request.operationId);
+		const range = type === 'read' ? normalizeOpfsReadRange(request.offset, request.length) : null;
 		const previous = this.#reads.get(path);
-		let release = (): void => {};
+		let release!: () => void;
 		const completed = new Promise<void>(resolve => { release = resolve; });
 		this.#reads.set(path, completed);
 		try {
-			await previous;
+			if (previous) await previous;
 			this.#throwIfCancelled(id);
-			return type === 'read' ? await this.#read(admitted, id) : await this.#snapshot(admitted, id);
+			return await this.#withReadOwner(path, () => this.#read(path, operationId, range, id));
 		} finally {
 			release();
 			if (this.#reads.get(path) === completed) this.#reads.delete(path);
 		}
-	}
-
-	async #snapshot(request: WorkerRequest, requestIdValue: string): Promise<Record<string, unknown>> {
-		const operationId = readOperation(request.operationId);
-		const path = normalizeOpfsWorkerPath(request.path);
-		return this.#withReadOwner(path, requestIdValue, async () => {
-			const fileHandle = await this.#fileHandle(path, false);
-			this.#throwIfCancelled(requestIdValue);
-			const access = await createSyncAccess(fileHandle, true);
-			let size: number;
-			try {
-				size = access.getSize();
-				if (!Number.isSafeInteger(size) || size < 0) {
-					throw new Error('OPFS synchronous access returned an invalid file size.');
-				}
-			} finally {
-				access.close();
-			}
-			this.#throwIfCancelled(requestIdValue);
-			const file = await fileHandle.getFile();
-			if (!(file instanceof Blob) || file.size !== size) {
-				throw new Error('The OPFS file changed during snapshot acquisition.');
-			}
-			return Object.freeze({ operationId, size, file });
-		});
 	}
 
 	#initialize(request: WorkerRequest): Record<string, unknown> {
@@ -152,61 +128,54 @@ export class OpfsSyncWorkerRuntime {
 		return Object.freeze({ supported: Boolean(this.#directory) });
 	}
 
-	async #read(request: WorkerRequest, requestIdValue: string): Promise<Record<string, unknown>> {
-		const operationId = readOperation(request.operationId);
-		const path = normalizeOpfsWorkerPath(request.path);
-		const { offset, length } = normalizeOpfsReadRange(request.offset, request.length);
-		return this.#withReadOwner(path, requestIdValue, async () => {
-			const fileHandle = await this.#fileHandle(path, false);
-			this.#throwIfCancelled(requestIdValue);
-			const access = await createSyncAccess(fileHandle, true);
-			try {
-				const size = access.getSize();
-				if (!Number.isSafeInteger(size) || size < 0) {
-					throw new Error('OPFS synchronous access returned an invalid file size.');
-				}
+	async #read(
+		path: string,
+		operationId: OpfsSyncOperationId,
+		range: ReturnType<typeof normalizeOpfsReadRange> | null,
+		id: string,
+	): Promise<Record<string, unknown>> {
+		this.#throwIfCancelled(id);
+		const fileHandle = await this.#fileHandle(path, false);
+		this.#throwIfCancelled(id);
+		const access = await createSyncAccess(fileHandle, true);
+		let size: number;
+		try {
+			size = access.getSize();
+			if (!Number.isSafeInteger(size) || size < 0) {
+				throw new Error('OPFS synchronous access returned an invalid file size.');
+			}
+			if (range) {
+				const { offset, length } = range;
 				if (offset + length > size) throw new RangeError('The requested range exceeds the OPFS file.');
-				this.#throwIfCancelled(requestIdValue);
+				this.#throwIfCancelled(id);
 				const bytes = new Uint8Array(length);
 				const read = access.read(bytes, { at: offset });
 				if (read !== length) throw new Error('OPFS synchronous access returned a short read.');
 				return Object.freeze({ operationId, size, bytes: bytes.buffer });
-			} finally {
-				access.close();
 			}
-		});
+		} finally {
+			access.close();
+		}
+		this.#throwIfCancelled(id);
+		const file = await fileHandle.getFile();
+		this.#throwIfCancelled(id);
+		if (!(file instanceof Blob) || file.size !== size) {
+			throw new Error('The OPFS file changed during snapshot acquisition.');
+		}
+		return Object.freeze({ operationId, size, file });
 	}
 
-	/** Native access and getFile must finish under the same path owner. A
-	 * queued read never delays cancellation or a writer's close request. */
-	async #withReadOwner<Result>(path: string, id: string, consume: () => Promise<Result>): Promise<Result> {
-		const previous = this.#readOwners.get(path);
-		let release!: () => void;
-		const terminal = new Promise<void>(resolve => { release = resolve; });
-		this.#readOwners.set(path, terminal);
-		await previous;
-		try {
-			const owned = async () => {
-				this.#throwIfCancelled(id);
-				return consume();
-			};
-			// Read-only native handles can still exclude another worker's reader.
-			// Coordinate by physical directory and path through getFile completion.
-			if (this.#locks) {
-				const name = `scape:opfs-read:${JSON.stringify([this.#directory!.name, path])}`;
-				// Firefox logs rejected lock callbacks even when the caller handles the error.
-				const outcome = await this.#locks.request(name, { mode: 'exclusive' }, async () => {
-					try { return { ok: true, value: await owned() } as const; }
-					catch (error) { return { ok: false, error } as const; }
-				});
-				if (!outcome.ok) throw outcome.error;
-				return outcome.value;
-			}
-			return await owned();
-		} finally {
-			release();
-			if (this.#readOwners.get(path) === terminal) this.#readOwners.delete(path);
-		}
+	/** Keep native access and getFile under the same cross-worker owner. */
+	async #withReadOwner<Result>(path: string, consume: () => Promise<Result>): Promise<Result> {
+		if (!this.#locks) return consume();
+		const name = `scape:opfs-read:${JSON.stringify([this.#directory!.name, path])}`;
+		// Firefox logs rejected lock callbacks even when the caller handles the error.
+		const outcome = await this.#locks.request(name, { mode: 'exclusive' }, async () => {
+			try { return { ok: true, value: await consume() } as const; }
+			catch (error) { return { ok: false, error } as const; }
+		});
+		if (!outcome.ok) throw outcome.error;
+		return outcome.value;
 	}
 
 	async #openWriter(request: WorkerRequest, requestIdValue: string): Promise<Record<string, unknown>> {
@@ -219,6 +188,7 @@ export class OpfsSyncWorkerRuntime {
 			this.#throwIfCancelled(requestIdValue);
 			access = await createSyncAccess(fileHandle, false);
 			this.#throwIfCancelled(requestIdValue);
+			this.#closingOwners.delete(path);
 			access.truncate(0);
 			const id = `opfs-writer-${nextWriterId++}`;
 			this.#writers.set(id, { id, path, operationId, access, offset: 0 });
@@ -269,6 +239,7 @@ export class OpfsSyncWorkerRuntime {
 		try { writer.access.flush(); } catch (error) { flushError = error; }
 		try { writer.access.close(); } catch (error) { closeError = error; }
 		this.#writers.delete(writer.id);
+		this.#closingOwners.set(writer.path, writer.id);
 		this.#mutationPaths.delete(writer.path);
 		if (flushError !== undefined && closeError !== undefined) throw new AggregateError(
 			[flushError, closeError], 'OPFS writer flush and close both failed.', { cause: flushError },
@@ -278,18 +249,26 @@ export class OpfsSyncWorkerRuntime {
 		return Object.freeze({ size: writer.offset });
 	}
 
+	#releaseWriter(request: WorkerRequest): Record<string, unknown> {
+		const path = normalizeOpfsWorkerPath(request.path);
+		const current = this.#closingOwners.get(path);
+		if (current && current === request.writerId) this.#closingOwners.delete(path);
+		return Object.freeze({ released: true });
+	}
+
 	async #abortWriter(request: WorkerRequest, requestIdValue: string): Promise<Record<string, unknown>> {
 		const writerId = typeof request.writerId === 'string' ? request.writerId : '';
 		const writer = this.#writers.get(writerId);
-		// A cancelled close can finish in the worker after its caller has already
-		// received AbortError. Cleanup still needs to remove the staged path.
-		if (!writer) return Object.freeze({ removed: false });
+		const path = writer?.path ?? (request.path === undefined ? undefined : normalizeOpfsWorkerPath(request.path));
+		if (!path || (!writer && this.#closingOwners.get(path) !== writerId)) return Object.freeze({ removed: false });
 		this.#throwIfCancelled(requestIdValue);
-		this.#writers.delete(writer.id);
+		if (!writer) this.#reserveMutationPath(path);
+		this.#writers.delete(writerId);
+		this.#closingOwners.delete(path);
 		let closeError: unknown;
-		try { writer.access.close(); } catch (error) { closeError = error; }
+		try { writer?.access.close(); } catch (error) { closeError = error; }
 		try {
-			await this.#directory?.removeEntry(writer.path);
+			await this.#directory?.removeEntry(path);
 		} catch (removeError) {
 			if (!isNotFoundError(removeError)) {
 				if (closeError !== undefined) {
@@ -298,7 +277,7 @@ export class OpfsSyncWorkerRuntime {
 				throw removeError;
 			}
 		} finally {
-			this.#mutationPaths.delete(writer.path);
+			this.#mutationPaths.delete(path);
 		}
 		if (closeError !== undefined) throw closeError;
 		return Object.freeze({ removed: true });
@@ -315,6 +294,7 @@ export class OpfsSyncWorkerRuntime {
 		} finally {
 			this.#mutationPaths.delete(path);
 		}
+		this.#closingOwners.delete(path);
 		return Object.freeze({ removed: true });
 	}
 

@@ -88,6 +88,7 @@ test('OPFS sync worker client detects support before issuing bounded operations'
 		'open-writer',
 		'write',
 		'close-writer',
+		'release-writer',
 	]);
 	assert.deepEqual(worker.posted[1], {
 		id: worker.posted[1].id,
@@ -185,6 +186,7 @@ test('OPFS sync worker client reclaims a writer returned after its open was canc
 	assert.deepEqual(worker.posted.at(-1), {
 		id: worker.posted.at(-1)?.id,
 		type: 'abort-writer',
+		path: 'late-writer.blob',
 		writerId: 'writer-late',
 	});
 	assert.equal(await remainsPending(pending), true);
@@ -199,7 +201,7 @@ test('OPFS sync worker client removes a staged path when close finished after ca
 	const worker = new FakeWorker((message) => {
 		if (message.type === 'initialize') return { type: 'result', result: { supported: true } };
 		if (message.type === 'open-writer') return { type: 'result', result: { writerId: 'writer-1' } };
-		if (message.type === 'abort-writer') return { type: 'result', result: { removed: false } };
+		if (message.type === 'abort-writer') return { type: 'result', result: { removed: true } };
 		if (message.type === 'remove') return { type: 'result', result: { removed: true } };
 		return null;
 	});
@@ -216,8 +218,28 @@ test('OPFS sync worker client removes a staged path when close finished after ca
 	} });
 
 	await writer.abort();
-	assert.deepEqual(worker.posted.slice(-2).map(({ type }) => type), ['abort-writer', 'remove']);
+	assert.equal(worker.posted.at(-1)?.type, 'abort-writer');
+	assert.equal(worker.posted.at(-1)?.path, 'staged.blob');
+	assert.equal(worker.posted.some(({ type }) => type === 'remove'), false);
 	client.close();
+});
+
+test('a timed-out writer still reclaims its late identity while the worker remains available', async () => {
+	const worker = new FakeWorker((message) => message.type === 'initialize'
+		? { type: 'result', result: { supported: true } }
+		: null);
+	const client = new OpfsSyncWorkerClient({ workerFactory: () => worker, timeoutMs: 20 });
+	await client.initialize({} as FileSystemDirectoryHandle);
+	try {
+		const open = client.openWriter('media-asset-chunk-write', 'late.blob');
+		const request = worker.posted.at(-1)!;
+		await assert.rejects(open, { name: 'TimeoutError' });
+		worker.emit('message', { data: { id: request.id, type: 'result', result: { writerId: 'late-id' } } });
+		await settle();
+		assert.equal(worker.posted.at(-1)?.type, 'abort-writer');
+		assert.equal(worker.posted.at(-1)?.writerId, 'late-id');
+		assert.equal(client.isAvailable(), true);
+	} finally { client.close(); }
 });
 
 test('a cancelled writer refusal cannot dispatch a path-only deletion', async () => {

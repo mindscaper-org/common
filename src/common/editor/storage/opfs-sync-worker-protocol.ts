@@ -50,6 +50,15 @@ export function normalizeOpfsReadRange(
 	return Object.freeze({ offset, length });
 }
 
+export function hasOpfsErrorName(error: unknown, name: string): boolean {
+	try { return (error as { readonly name?: unknown } | null)?.name === name; }
+	catch { return false; }
+}
+
+export function isOpfsOwnershipConflict(error: unknown): boolean {
+	return hasOpfsErrorName(error, 'NoModificationAllowedError');
+}
+
 export function serializeOpfsWorkerError(error: unknown): Readonly<{
 	name: string;
 	message: string;

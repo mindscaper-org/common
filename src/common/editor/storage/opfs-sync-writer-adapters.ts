@@ -19,13 +19,19 @@ export function syncBinaryWriter(
 	close(options?: Readonly<{ signal?: AbortSignal }>): Promise<void>;
 	abort(): Promise<void>;
 }> {
+	let closed = false;
 	let removal: Promise<void> | null = null;
 	return {
 		path,
 		write: (bytes, options = {}) => writer.write(bytes, options.signal ?? defaultSignal),
-		close: (options = {}) => writer.close(options.signal ?? defaultSignal),
-		abort: async () => {
-			try { await writer.abort(); } finally { await (removal ??= remove()); }
+		close: async (options = {}) => {
+			await writer.close(options.signal ?? defaultSignal);
+			closed = true;
+		},
+		abort: () => {
+			// An admitted abort removes its writer's generation in the worker.
+			// Explicit rollback after acknowledged close still owns the staged path.
+			return removal ??= Promise.resolve().then(() => writer.abort()).then(closed ? remove : undefined);
 		},
 	};
 }

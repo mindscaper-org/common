@@ -15,6 +15,7 @@ import {
 } from './media-asset-staging-repository.ts';
 import type { OpfsBinaryWriter, OpfsRepository } from './opfs-repository.ts';
 import { copyUint8ArrayToArrayBuffer } from './binary-copy.ts';
+import { isOpfsOwnershipConflict } from './opfs-sync-worker-protocol.ts';
 
 const throwIfAborted = createAbortGuard('Media storage was cancelled.');
 const nativeAborted = Object.getOwnPropertyDescriptor(AbortSignal.prototype, 'aborted')!.get!;
@@ -66,7 +67,9 @@ export async function prepareMediaAssetStaging({
 		try {
 			writer = await plan.open();
 		} catch (error) {
-			if (discardStagedPath) await discardFailedPlan(plan.path, discardStagedPath, error);
+			if (discardStagedPath && !isOpfsOwnershipConflict(error)) {
+				await discardFailedPlan(plan.path, discardStagedPath, error);
+			}
 			return releaseLeaseAfterFailure(lease, storageFailure('OPFS media admission', error, signal));
 		}
 		if (writer) {
@@ -163,7 +166,10 @@ function opfsSink(writer: OpfsBinaryWriter, lease: MediaAssetStagingLease, disca
 		abort: async () => {
 			if (!discardStagedPath) return writer.abort();
 			const errors: unknown[] = [];
-			try { await writer.abort(); } catch (error) { errors.push(error); }
+			try { await writer.abort(); } catch (error) {
+				if (isOpfsOwnershipConflict(error)) throw error;
+				errors.push(error);
+			}
 			try { await discardStagedPath(writer.path); } catch (error) { errors.push(error); }
 			if (errors.length) throw new MediaAssetCleanupError(errors, 'Strict staged OPFS cleanup failed.');
 		},

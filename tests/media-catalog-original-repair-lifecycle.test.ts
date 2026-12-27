@@ -239,6 +239,32 @@ for (const removable of [false, true]) {
 	});
 }
 
+test('repair releases its losing stage lease without deleting a competing OPFS writer body', async context => {
+	const f = await createRepairFixture(context), previous = f.row(), roots = f.roots();
+	let removes = 0;
+	const conflict = new DOMException('Another writer owns the staging path.', 'NoModificationAllowedError');
+	const sync: OpfsSyncStoragePort = {
+		initialize: async () => true,
+		read: async () => assert.fail('Unexpected worker read.'),
+		snapshot: async () => assert.fail('Unexpected worker snapshot.'),
+		openWriter: async (_operation, path) => {
+			f.opfs.files.set(path, new Blob(['competing owner']));
+			throw conflict;
+		},
+		remove: async path => { removes++; f.opfs.files.delete(path); },
+		close() {},
+	};
+	const storage = new OpfsRepository({ preferOpfs: true, opfsRoot: f.opfs.directory as unknown as FileSystemDirectoryHandle, syncWorkerClient: sync });
+	const media = new MediaRepository(f.port, storage);
+	context.after(async () => { await media.beginAssetMaintenance({ permanent: true }).abortActive(); storage.close(); });
+	await assert.rejects(media.restoreCatalogOriginalBody(f.binding, new Blob([REPAIR_BYTES])),
+		(error: unknown) => error instanceof Error && error.cause === conflict);
+	assertNoRepairLease(f);
+	assert.equal(removes, 0);
+	assert.equal(await [...f.opfs.files.values()][0]?.text(), 'competing owner');
+	assert.deepEqual(f.row(), previous); assert.deepEqual(f.roots(), roots);
+});
+
 function loseRepairAcknowledgement(f: RepairFixture, completed: () => void, reconciliationError?: Error,
 	held?: { entered: ReturnType<typeof deferred>; resume: ReturnType<typeof deferred> }): void {
 	const nativeTransaction = f.database.transaction.bind(f.database); let injected = false;

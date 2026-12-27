@@ -5,6 +5,7 @@ import {
 	compressionStatistics,
 } from '../wavpack/container.js';
 import type { StorageRecord } from './media-records.ts';
+import { isOpfsOwnershipConflict } from './opfs-sync-worker-protocol.ts';
 import { cleanupFailure } from './source-write-common.ts';
 
 export interface OpfsPcmChunk extends Record<string, unknown> {
@@ -69,6 +70,7 @@ export function createOpfsPcmWriterLifecycle(options: OpfsPcmWriterLifecycleOpti
 	function abort(): Promise<void> {
 		releasing ??= release();
 		return aborting ??= releasing.then(remove, async (error: unknown) => {
+			if (isOpfsOwnershipConflict(error)) throw error;
 			try { await remove(); }
 			catch (cleanup) { throw cleanupFailure(error, cleanup); }
 			throw error;

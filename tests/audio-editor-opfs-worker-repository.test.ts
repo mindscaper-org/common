@@ -495,6 +495,20 @@ test('asynchronous PCM writer aborts its stream after container close fails', as
 	assert.equal(removals, 1);
 });
 
+test('a short acknowledged positional OPFS range never reaches the Blob consumer', async () => {
+	const worker = new class extends MemorySyncWorker {
+		override async read(...input: Parameters<MemorySyncWorker['read']>): Promise<OpfsSyncReadResult> {
+			const result = await super.read(...input);
+			return { ...result, bytes: result.bytes.subarray(0, -1) };
+		}
+	}();
+	worker.files.set('staged.blob', Uint8Array.of(1, 2, 3));
+	const bridge = new OpfsSyncRepositoryBridge({ client: worker });
+	const blob = await bridge.readable({} as FileSystemDirectoryHandle, 'media-asset-chunk-read', 'staged.blob');
+	assert.ok(blob);
+	await assert.rejects(blob.arrayBuffer(), /range is truncated/u);
+});
+
 function unavailableSyncWorker(): OpfsSyncStoragePort {
 	return {
 		async initialize() { return false; },
