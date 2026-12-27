@@ -74,6 +74,22 @@ export function createFramescaperVideoProxyDialogModel(
 	});
 }
 
+/** Review follows the selected original and its exact Project Bin occurrence through unrelated edits. */
+export function framescaperVideoProxyRelinkTargetMatches(
+	previous: unknown, current: unknown, sourceId: string, clipId: string,
+): boolean {
+	if (previous === current) return true;
+	const before = record(previous);
+	const after = record(current);
+	if (!before || !after || before.id !== after.id || !isFramescaperVideoProxyProjectSchema(after)) return false;
+	const selected = records(before.sources).find(source => source.id === sourceId);
+	const latest = records(after.sources).find(source => source.id === sourceId);
+	if (selected?.kind !== 'video' || latest?.kind !== 'video' || !Object.hasOwn(latest, 'proxyAttachment')
+		|| selected.storageKey !== latest.storageKey || selected.contentSha256 !== latest.contentSha256) return false;
+	const clips = records(record(after.projectBin)?.clips).filter(clip => clip.kind === 'video' && clip.sourceId === sourceId);
+	return clips.length === 1 && clips[0]?.id === clipId;
+}
+
 function unsupported(): Readonly<FramescaperVideoProxyDialogModel> {
 	return Object.freeze({
 		supported: false,

@@ -15,6 +15,7 @@ import {
 } from '../../../../framescaper/editor-video-proxy-action-runtime.ts';
 import {
 	createFramescaperVideoProxyDialogModel,
+	framescaperVideoProxyRelinkTargetMatches,
 } from '../framescaper-video-proxy-dialog-model.ts';
 import { runAwaitedAudioEditorOperation } from '../workspace/audio-editor-workspace-runner.ts';
 import { WebFileLoadLimitError, withWebFileLoadLimitContext } from '../../web-file-limit-failure.ts';
@@ -49,6 +50,11 @@ interface FramescaperVideoProxyDialogProps {
 	readonly onClose: () => void;
 }
 
+interface StagedOriginalRelink {
+	confirm(signal: AbortSignal): Promise<'relinked' | 'confirmation-required'>;
+	release(): Promise<void>;
+}
+
 export default function FramescaperVideoProxyDialog(props: FramescaperVideoProxyDialogProps) {
 	const projectId = (props.snapshot.project as Readonly<{ id?: unknown }> | null)?.id;
 	const projectSession = editorProjectEditSessionKey(props.controller, projectId);
@@ -76,8 +82,8 @@ function ProjectVideoProxyDialog({
 	const [progress, setProgress] = useState<Readonly<FramescaperVideoProxyProgress> | null>(null);
 	const [status, setStatus] = usePresentationFeedback(copy, VIDEO_PROXY_ADDITIONAL_COPY, 'videoProxy');
 	const [error, setError] = usePresentationFeedback(copy, VIDEO_PROXY_ADDITIONAL_COPY, 'videoProxy');
-	const [changedRelink, setChangedRelink] = useState<FramescaperVideoProxyOriginalRelinkCandidate | null>(null);
-	const changedRelinkRef = useRef<FramescaperVideoProxyOriginalRelinkCandidate | null>(null);
+	const [hasChangedRelink, setHasChangedRelink] = useState(false);
+	const changedRelinkRef = useRef<StagedOriginalRelink | null>(null);
 	const abortRef = useRef<AbortController | null>(null);
 	const live = useRef(false);
 	const existingFileRef = useRef<HTMLInputElement | null>(null);
@@ -94,11 +100,11 @@ function ProjectVideoProxyDialog({
 		const choice = changedRelinkRef.current;
 		if (!choice) return;
 		changedRelinkRef.current = null;
-		if (live.current) setChangedRelink(null);
-		void runAwaitedAudioEditorOperation(run, () => releaseRelinkChoice(fileService, choice)).catch((failure: unknown) => {
+		if (live.current) setHasChangedRelink(false);
+		void runAwaitedAudioEditorOperation(run, choice.release).catch((failure: unknown) => {
 			if (live.current) setError(feedbackFailure(failure));
 		});
-	}, [fileService, run, setError]);
+	}, [run, setError]);
 
 	useEffect(() => {
 		if (!model.sources.some(({ id }) => id === selectedSourceId)) {
@@ -109,7 +115,7 @@ function ProjectVideoProxyDialog({
 		modeGenerationRef.current += 1;
 		setMode(selectedSourceId && runtime ? runtime.mode(selectedSourceId) : 'auto');
 	}, [runtime, selectedSourceId]);
-	useEffect(() => discardChangedRelink, [discardChangedRelink, runtime, selectedSourceId]);
+	useEffect(() => discardChangedRelink, [discardChangedRelink, fileService, runtime, selectedSourceId]);
 	useLayoutEffect(() => {
 		live.current = true;
 		return () => {
@@ -213,14 +219,23 @@ function ProjectVideoProxyDialog({
 		existingFileRef.current?.click();
 	};
 	const chooseOriginal = (): void => {
-		if (!runtime || !selectedSourceId || typeof fileService.chooseLinkedVideoOriginal !== 'function') return;
+		const clipId = selected?.projectBinClipId;
+		if (!runtime || !selectedSourceId || !clipId || typeof fileService.chooseLinkedVideoOriginal !== 'function') return;
+		const assertTarget = () => {
+			assertProjectSession();
+			const currentProject = 'project' in controller ? controller.project : snapshot.project;
+			if (framescaperVideoProxyActionRuntimeFor(controller) !== runtime
+				|| !framescaperVideoProxyRelinkTargetMatches(snapshot.project, currentProject, selectedSourceId, clipId)) {
+				throw new DOMException('The selected video proxy original changed.', 'AbortError');
+			}
+		};
 		const abort = new AbortController();
 		abortRef.current = abort;
 		setPending('relink');
 		setStatus('');
 		setError('');
 		void runAwaitedAudioEditorOperation(run, async () => {
-			assertProjectSession();
+			assertTarget();
 			const choice = relinkChoice(await fileService.chooseLinkedVideoOriginal!({ signal: abort.signal }));
 			if (!choice) {
 				throwIfAborted(abort.signal);
@@ -228,11 +243,16 @@ function ProjectVideoProxyDialog({
 			}
 			const result = await applyOriginalRelink(runtime, fileService, selectedSourceId, choice, {
 				signal: abort.signal,
-				assertCurrent: assertProjectSession,
+				assertCurrent: assertTarget,
 				retain: () => {
 					discardChangedRelink();
-					changedRelinkRef.current = choice;
-					setChangedRelink(choice);
+					changedRelinkRef.current = {
+						confirm: signal => applyOriginalRelink(runtime, fileService, selectedSourceId, choice, {
+							signal, assertCurrent: assertTarget, allowChangedContent: true,
+						}),
+						release: () => releaseRelinkChoice(fileService, choice),
+					};
+					setHasChangedRelink(true);
 				},
 			});
 			if (result === 'relinked') {
@@ -249,17 +269,14 @@ function ProjectVideoProxyDialog({
 	};
 	const confirmChangedOriginal = (): void => {
 		const choice = changedRelinkRef.current;
-		if (!runtime || !selectedSourceId || !choice) return;
+		if (!choice) return;
 		changedRelinkRef.current = null;
-		setChangedRelink(null);
+		setHasChangedRelink(false);
 		const abort = new AbortController();
 		abortRef.current = abort;
 		setPending('relink');
 		setError('');
-		void runAwaitedAudioEditorOperation(run, () => applyOriginalRelink(
-			runtime, fileService, selectedSourceId, choice,
-			{ signal: abort.signal, assertCurrent: assertProjectSession, allowChangedContent: true },
-		)).then(() => {
+		void runAwaitedAudioEditorOperation(run, () => choice.confirm(abort.signal)).then(() => {
 			setStatus({ key: 'videoProxyOriginalRelinkedChanged' });
 		}, (operationError: unknown) => {
 			if (isProxyCancellation(operationError)) setStatus({ key: 'videoProxyCancelled' });
@@ -353,7 +370,7 @@ function ProjectVideoProxyDialog({
 			</div>}
 			{pending && abortRef.current && <button type="button" data-video-proxy-cancel
 				onClick={() => { abortRef.current?.abort(); }}>{label(copy, 'cancel', 'Cancel')}</button>}
-			{changedRelink && <div role="alert">
+			{hasChangedRelink && <div role="alert">
 				<p>{label(copy, 'videoProxyChangedOriginalWarning',
 					VIDEO_PROXY_ADDITIONAL_COPY.videoProxyChangedOriginalWarning)}</p>
 				<button type="button" disabled={pending !== null} onClick={confirmChangedOriginal}>{
