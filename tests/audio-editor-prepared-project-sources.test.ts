@@ -246,6 +246,45 @@ for (const indexed of [true, false]) {
 	});
 }
 
+test('a failed disposal lookup in a prepared batch does not prevent other releases', async () => {
+	const failure = new Error('Cannot obtain the prepared provider disposal method.');
+	let releases = 0;
+	const broken = { get dispose(): () => void { throw failure; } };
+	const peer = { dispose() { releases += 1; } };
+	const handoff = createPreparedProjectSources({
+		prepared: new Map([
+			['broken', { kind: 'provider' as const, value: broken }],
+			['peer', { kind: 'provider' as const, value: peer }],
+		]),
+		sourceBuffers: new Map(),
+		sourceChunkProviders: new SourceChunkProviderRegistry<string, object>(),
+		cacheSourceBuffer: () => undefined,
+		throwIfAborted: () => undefined,
+	});
+
+	await assert.rejects(async () => handoff.discard(), error => error === failure);
+	assert.equal(releases, 1);
+	await assert.rejects(async () => handoff.discard(), error => error === failure);
+	assert.equal(releases, 1);
+});
+
+test('discard skips disposal lookup for live aliases in a prepared batch', async () => {
+	let accessorReads = 0;
+	const live = { get dispose(): () => void { accessorReads += 1; throw new Error('The active owner disposes this provider.'); } };
+	const providers = new SourceChunkProviderRegistry<string, object>([['playback', live]]);
+	const handoff = createPreparedProjectSources({
+		prepared: new Map([['alias', { kind: 'provider' as const, value: live }]]),
+		sourceBuffers: new Map(),
+		sourceChunkProviders: providers,
+		cacheSourceBuffer: () => undefined,
+		throwIfAborted: () => undefined,
+	});
+
+	await handoff.discard();
+	assert.equal(accessorReads, 0);
+	assert.strictEqual(providers.get('playback'), live);
+});
+
 for (const cancel of ['discard', 'failed application'] as const) {
 	test(`${cancel} preserves a candidate still owned by the detached project`, async () => {
 		let disposals = 0;

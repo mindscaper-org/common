@@ -150,9 +150,9 @@ async function disposePreparedProviders<Provider>(
 	prepared: ReadonlyMap<string, PreparedProjectSourceEntry<unknown, Provider>>,
 	registry: SourceChunkProviderMap<Provider>,
 ): Promise<void> {
-	const providers = new Map<Provider, Readonly<{ dispose(): PromiseLike<void> | void }>>();
+	const providers = new Set<Provider & object>();
 	for (const entry of prepared.values()) {
-		if (entry.kind === 'provider' && isDisposable(entry.value)) providers.set(entry.value, entry.value);
+		if (entry.kind === 'provider' && entry.value !== null && typeof entry.value === 'object') providers.add(entry.value);
 	}
 	if (providers.size === 0) return;
 	// A newer handoff can adopt a provider before this deferred cleanup begins.
@@ -168,7 +168,7 @@ async function disposePreparedProviders<Provider>(
 		}
 	}
 	let cleanupStarted = false;
-	const results = await Promise.allSettled(Array.from(providers, async ([provider, resource]) => {
+	const results = await Promise.allSettled(Array.from(providers, async (provider) => {
 		if (registry.hasDetachedOrRetiredProvider?.(provider)) return;
 		if (registry.hasLiveProvider) {
 			if (registry.hasLiveProvider(provider)) return;
@@ -177,7 +177,8 @@ async function disposePreparedProviders<Provider>(
 			for (const [, live] of registry) if (live === provider) return;
 		}
 		cleanupStarted = true;
-		await resource.dispose();
+		const dispose: unknown = Reflect.get(provider, 'dispose');
+		if (typeof dispose === 'function') await Reflect.apply(dispose, provider, []) as unknown;
 	}));
 	const failures = results
 		.filter((result): result is PromiseRejectedResult => result.status === 'rejected')
@@ -186,11 +187,4 @@ async function disposePreparedProviders<Provider>(
 	if (failures.length > 1) {
 		throw new AggregateError(failures, 'Required source provider cleanup failed.');
 	}
-}
-
-function isDisposable(value: unknown): value is Readonly<{
-	dispose(): PromiseLike<void> | void;
-}> {
-	return Boolean(value && typeof value === 'object'
-		&& typeof (value as Readonly<{ dispose?: unknown }>).dispose === 'function');
 }
