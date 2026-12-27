@@ -88,7 +88,8 @@ export function acquireVideoTimingIndex(
 export function unregisterVideoTimingIndex(sourceValue: unknown): void {
 	let changed = false;
 	if (typeof sourceValue === 'string' && sourceValue) {
-		for (const key of VIDEO_TIMING_INDEXES.keys()) if (key.startsWith(`${sourceValue}:`)) {
+		const sourcePrefix = `${JSON.stringify(sourceValue)}:`;
+		for (const key of VIDEO_TIMING_INDEXES.keys()) if (key.startsWith(sourcePrefix)) {
 			changed = true;
 			VIDEO_TIMING_INDEXES.delete(key);
 			VIDEO_TIMING_LEASES.delete(key);
@@ -340,7 +341,7 @@ export function videoSourceCoordinateRate(clipValue: unknown, sourceValue: unkno
 
 function videoTimingKey(source: DataRecord): string {
 	if (typeof source.id !== 'string' || !source.id) throw new TypeError('A video timing source requires an ID.');
-	return `${source.id}:${typeof source.contentSha256 === 'string' ? source.contentSha256 : ''}`;
+	return `${JSON.stringify(source.id)}:${typeof source.contentSha256 === 'string' ? source.contentSha256 : ''}`;
 }
 
 function timingIndexForClip(

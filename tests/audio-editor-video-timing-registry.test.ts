@@ -7,6 +7,7 @@ import {
 	acquireVideoTimingIndex,
 	mapVideoTimelineFrameToSource,
 	registerVideoTimingIndex,
+	registeredVideoTimingIndex,
 	unregisterVideoTimingIndex,
 	videoTimingRegistryToken,
 } from '../src/common/editor/video-source-time.ts';
@@ -81,6 +82,27 @@ test('the registry identity changes only when the active timing authority change
 	assert.notEqual(removed, restored);
 	unregisterVideoTimingIndex(source);
 	assert.equal(videoTimingRegistryToken(), removed, 'a missing unregister is a no-op');
+});
+
+test('retiring a source ID preserves timing for a longer ID that starts the same way', () => {
+	const earlier = { ...source, contentSha256: '22'.repeat(32) };
+	const sibling = { ...source, id: `${source.id}:alternate` };
+	const index = timing([0n, 50n, 200n], 400n);
+	registerVideoTimingIndex(source, index);
+	registerVideoTimingIndex(earlier, index);
+	const otherLease = acquireVideoTimingIndex(sibling, index);
+	try {
+		unregisterVideoTimingIndex(source.id);
+		assert.equal(registeredVideoTimingIndex(source), undefined);
+		assert.equal(registeredVideoTimingIndex(earlier), undefined);
+		assert.equal(registeredVideoTimingIndex(sibling), index);
+		assert.equal(otherLease.release(), true);
+	} finally {
+		otherLease.release();
+		unregisterVideoTimingIndex(source);
+		unregisterVideoTimingIndex(earlier);
+		unregisterVideoTimingIndex(sibling);
+	}
 });
 
 function mappedSourceFrame(): number {
