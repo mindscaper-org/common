@@ -28,6 +28,7 @@ function fixture(options: Readonly<{ proxy?: boolean; beforeActivation?: () => P
 		},
 		change(storageKey: string) { this.update({ storageKey }); },
 		update(fields: Partial<ProjectVisualSource>) { project = { ...project, sources: [{ ...project.sources[0]!, ...fields }] }; },
+		remove() { project = { ...project, sources: [] }; },
 		hold() { let resolve!: (value: Blob) => void; const promise = new Promise<Blob>(done => { resolve = done; }); held = { resolve, promise }; return held; },
 		async body() { const url = service.getVideoSourceVisualData('camera')?.mediaUrl; assert.ok(url); const blob = urls.get(url); assert.ok(blob); return blob.text(); },
 	};
@@ -111,3 +112,20 @@ test('an already cancelled activation does not retire the valid activation it wo
 		assert.deepEqual(f.reads, ['trimmed']);
 	} finally { await f.service.dispose(); }
 });
+
+for (const change of ['replace', 'remove'] as const) {
+	test(`an active original read stops when the same project ${change}s that source`, async () => {
+		const f = fixture();
+		f.change('trimmed');
+		const held = f.hold();
+		const pending = f.activate();
+		try {
+			if (change === 'remove') f.remove();
+			else f.change('replacement');
+			held.resolve(new Blob(['trimmed']));
+			assert.equal(await pending, null);
+			assert.equal(f.service.getVideoSourceVisualData('camera')?.mediaUrl ?? null, null);
+			assert.deepEqual(f.revoked, []);
+		} finally { await f.service.dispose(); }
+	});
+}

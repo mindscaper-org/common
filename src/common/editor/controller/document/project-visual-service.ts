@@ -399,7 +399,15 @@ export function createProjectVisualService(
 	): boolean {
 		if (!isCurrent(sourceId, generation)) return false;
 		if (projectToken !== null) dependencies.assertProject(projectToken);
-		return dependencies.getProject()?.id === project?.id;
+		const liveProject = dependencies.getProject();
+		if (liveProject?.id !== project?.id) return false;
+		if (!project || !liveProject || liveProject.sources === project.sources) return true;
+		const previous = findSource(project, sourceId);
+		// Import may activate a staged source before any document owns its ID.
+		if (!previous) return true;
+		const live = findSource(liveProject, sourceId);
+		return live === previous || Boolean(live && live.kind === previous.kind
+			&& videoVisualMediaIdentity(live) === videoVisualMediaIdentity(previous));
 	}
 
 	async function dropVisual(sourceId: string, preserveDerivatives = false): Promise<boolean> {
