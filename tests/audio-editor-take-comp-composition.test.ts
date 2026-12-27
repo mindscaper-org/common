@@ -153,6 +153,21 @@ test('a rejected take preview stops its engine and the next audition retries pla
 	assert.equal(fixture.previewEngines[0]?.stopCount, 3);
 });
 
+test('a failed replacement audition stops its player after superseding a pending audition', async () => {
+	const fixture = compositionFixture({ previewPlayFails: true });
+	const first = fixture.composition.auditionTake('group-a', 'take-a');
+	const replacement = fixture.composition.auditionTake('group-a', 'take-b');
+	await Promise.all([
+		assert.rejects(first, { name: 'AbortError' }),
+		assert.rejects(replacement, /preview play failed/u),
+	]);
+	assert.equal(fixture.previewEngines.length, 1);
+	assert.equal(fixture.previewEngines[0]?.playCount, 1);
+	assert.equal(fixture.previewEngines[0]?.stopCount, 1);
+	assert.deepEqual(fixture.commands, []);
+	await fixture.composition.dispose();
+});
+
 test('range promotion supplies exact split identities and boundary edits remain one command each', () => {
 	const fixture = compositionFixture();
 	fixture.composition.promoteTake('group-a', {

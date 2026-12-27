@@ -103,12 +103,12 @@ export function createTakeCompPreviewService(
 		dependencies.lifetime.assertActive();
 		if (active?.key === key && active.state !== 'stopped') return toggleActive();
 		await stop();
-		const generation = ++previewGeneration;
 		const token = dependencies.captureProject();
 		const project = dependencies.getProject();
 		const group = requireGroup(project, groupId);
 		const selectedTakes = takeIds.map((takeId) => requireTake(group, takeId));
 		const task = dependencies.lifetime.startTask(TAKE_COMP_PREVIEW_TASK, { scope: EDITOR_PROJECT_TASK_SCOPE });
+		const generation = ++previewGeneration;
 		activeTask = task;
 		activeGroupId = groupId;
 		const retire = (): void => {
