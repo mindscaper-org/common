@@ -57,8 +57,10 @@ export default function ProjectBinPanel({ controller, snapshot, copy: providedCo
 	const projectSession = editorProjectEditSessionKey(controller, projectId);
 	const projectRevision = project?.revision;
 	function storeRelinkChangedChoice(choice) {
+		const previous = relinkChangedChoiceRef.current;
 		relinkChangedChoiceRef.current = choice;
 		setRelinkChangedChoice(choice);
+		if (previous) run(() => releaseRelinkChangedChoice(previous));
 	}
 	function takeRelinkChangedChoice() {
 		const choice = relinkChangedChoiceRef.current;
