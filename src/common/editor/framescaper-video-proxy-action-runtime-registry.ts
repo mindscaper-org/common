@@ -34,6 +34,7 @@ export interface FramescaperVideoProxyOriginalRelinkCandidate {
 
 export interface FramescaperVideoProxyOriginalRelinkOptions {
 	readonly allowChangedContent?: boolean;
+	readonly signal?: AbortSignal;
 	/** The Project Bin controller now owns cleanup of the selected locator. */
 	readonly onLocatorTransferred?: () => void;
 }

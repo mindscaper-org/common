@@ -218,13 +218,16 @@ function ProjectVideoProxyDialog({
 			if (choice && abort.signal.aborted) await releaseRelinkChoice(fileService, choice);
 			throwIfAborted(abort.signal);
 			if (!choice) return;
-			const result = await applyOriginalRelink(runtime, fileService, selectedSourceId, choice);
-			discardChangedRelink();
+			const result = await applyOriginalRelink(runtime, fileService, selectedSourceId, choice, abort.signal);
 			if (result === 'confirmation-required') {
+				if (abort.signal.aborted) await releaseRelinkChoice(fileService, choice);
+				throwIfAborted(abort.signal);
+				discardChangedRelink();
 				changedRelinkRef.current = choice;
 				setChangedRelink(choice);
 				return;
 			}
+			discardChangedRelink();
 			setStatus({ key: 'videoProxyOriginalRelinked' });
 		}).catch((operationError: unknown) => {
 			if (isProxyCancellation(operationError)) setStatus({ key: 'videoProxyCancelled' });
@@ -239,15 +242,21 @@ function ProjectVideoProxyDialog({
 		if (!runtime || !selectedSourceId || !choice) return;
 		changedRelinkRef.current = null;
 		setChangedRelink(null);
+		const abort = new AbortController();
+		abortRef.current = abort;
 		setPending('relink');
 		setError('');
 		void runAwaitedAudioEditorOperation(run, () => applyOriginalRelink(
-			runtime, fileService, selectedSourceId, choice, true,
+			runtime, fileService, selectedSourceId, choice, abort.signal, true,
 		)).then(() => {
 			setStatus({ key: 'videoProxyOriginalRelinkedChanged' });
 		}, (operationError: unknown) => {
-			setError(feedbackFailure(operationError));
-		}).finally(() => { setPending(null); });
+			if (isProxyCancellation(operationError)) setStatus({ key: 'videoProxyCancelled' });
+			else setError(feedbackFailure(operationError));
+		}).finally(() => {
+			if (abortRef.current === abort) abortRef.current = null;
+			setPending(null);
+		});
 	};
 	const mutationsDisabled = model.mutationsDisabled || !runtime || pending !== null || !selected;
 	const attachExistingAvailable = !fileService.isDesktop || (
@@ -407,14 +416,19 @@ async function applyOriginalRelink(
 	fileService: ProxyFileService,
 	sourceId: string,
 	choice: FramescaperVideoProxyOriginalRelinkCandidate,
+	signal: AbortSignal,
 	allowChangedContent?: true,
 ): Promise<'relinked' | 'confirmation-required'> {
 	let transferred = false;
 	try {
-		return await runtime.relinkOriginal(sourceId, choice, {
+		throwIfAborted(signal);
+		const result = await runtime.relinkOriginal(sourceId, choice, {
 			...(allowChangedContent ? { allowChangedContent } : {}),
+			signal,
 			onLocatorTransferred: () => { transferred = true; },
 		});
+		if (result === 'confirmation-required') throwIfAborted(signal);
+		return result;
 	} catch (error) {
 		if (transferred) throw error;
 		try { await releaseRelinkChoice(fileService, choice); }
