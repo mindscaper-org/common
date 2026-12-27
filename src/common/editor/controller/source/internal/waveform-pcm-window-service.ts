@@ -12,6 +12,7 @@ import {
 } from '../../../audio-warp-runtime.ts';
 import { isRetiredSourceReadError } from '../source-audio.ts';
 import { requestCachedWaveformPeakWindow } from './waveform-peak-window-cache.ts';
+import type { WaveformPcmWindowCache } from './waveform-pcm-window-cache.ts';
 import {
 	isAudioWarpRuntimeClip,
 	isAudioWarpRuntimeProject,
@@ -35,7 +36,6 @@ import type {
 	SourceLifecycleWaveformPcmWindow,
 } from './source-lifecycle-types.d.ts';
 
-const MAXIMUM_PCM_CACHE_WINDOWS = 256;
 
 /** Own bounded PCM reads and the ordinary waveform's oversized peak fallback. */
 export function createWaveformPcmWindowRequester<
@@ -45,7 +45,9 @@ export function createWaveformPcmWindowRequester<
 	Peaks,
 	Metadata,
 >(
-	runtime: SourceLifecycleServiceRuntime<Buffer, Project, Provider, Peaks, Metadata>,
+	runtime: SourceLifecycleServiceRuntime<Buffer, Project, Provider, Peaks, Metadata> & {
+		readonly clipWaveformPcmWindows: WaveformPcmWindowCache;
+	},
 	registerStoredChunkProvider: (
 		source: SourceLifecycleSource,
 		metadata: Metadata | null | undefined,
@@ -61,9 +63,6 @@ export function createWaveformPcmWindowRequester<
 		readWaveformPeakWindow, readWaveformPcmWindow,
 		sourceBuffers, sourceChunkProviders, store, waveformPcmWindowContains,
 	} = runtime;
-	// Preserve the capacity of the previous cache filled with maximum-size stereo windows.
-	const maximumPcmBytes = MAXIMUM_WAVEFORM_PCM_WINDOW_ENTRIES * MAXIMUM_WAVEFORM_PCM_WINDOW_FRAMES
-		* 2 * Float32Array.BYTES_PER_ELEMENT;
 
 	async function loadWaveformProvider(projectAtStart: Project, source: SourceLifecycleSource, signal?: AbortSignal) {
 		const product = await resolveProductAudioChunkProvider(runtime, projectAtStart, source, { signal });
@@ -169,8 +168,7 @@ export function createWaveformPcmWindowRequester<
 		}
 		const cached = clipWaveformPcmWindows.get(cacheKey);
 		if (cached && cached.sourceId === source.id && waveformPcmWindowContains(cached, range)) {
-			clipWaveformPcmWindows.delete(cacheKey);
-			clipWaveformPcmWindows.set(cacheKey, cached);
+			clipWaveformPcmWindows.touch(cacheKey);
 			return windowForCaller(cached);
 		}
 		const pending = clipWaveformPcmRequests.get(cacheKey);
@@ -197,7 +195,7 @@ export function createWaveformPcmWindowRequester<
 					endFrame: range.endFrame,
 					channels: Object.freeze(channels),
 				});
-				if (retainWaveformPcmWindow(cacheKey, window)) publishDocumentSnapshot();
+				if (clipWaveformPcmWindows.retain(cacheKey, window)) publishDocumentSnapshot();
 				return windowForCaller(window);
 			}
 		}
@@ -231,7 +229,7 @@ export function createWaveformPcmWindowRequester<
 					endFrame: range.endFrame,
 					channels: Object.freeze(channels),
 				});
-				if (retainWaveformPcmWindow(cacheKey, window)) publishDocumentSnapshot();
+				if (clipWaveformPcmWindows.retain(cacheKey, window)) publishDocumentSnapshot();
 				return windowForCaller(window);
 			}).catch((error: unknown) => {
 				if (clipWaveformPcmRequests.get(cacheKey) === request) clipWaveformPcmRequests.delete(cacheKey);
@@ -246,24 +244,5 @@ export function createWaveformPcmWindowRequester<
 		return request.promise;
 	}
 
-	function retainWaveformPcmWindow(cacheKey: string, window: SourceLifecycleWaveformPcmWindow): boolean {
-		const bytes = waveformWindowPcmBytes(window);
-		if (bytes > maximumPcmBytes) return false;
-		clipWaveformPcmWindows.delete(cacheKey);
-		let retainedBytes = bytes;
-		for (const retained of clipWaveformPcmWindows.values()) retainedBytes += waveformWindowPcmBytes(retained);
-		for (const [key, retained] of clipWaveformPcmWindows) {
-			if (retainedBytes <= maximumPcmBytes && clipWaveformPcmWindows.size < MAXIMUM_PCM_CACHE_WINDOWS) break;
-			clipWaveformPcmWindows.delete(key);
-			retainedBytes -= waveformWindowPcmBytes(retained);
-		}
-		clipWaveformPcmWindows.set(cacheKey, window);
-		return true;
-	}
-
 	return requestWaveformPcmWindow;
-}
-
-function waveformWindowPcmBytes(window: SourceLifecycleWaveformPcmWindow): number {
-	return window.channels.reduce((bytes, channel) => bytes + channel.byteLength, 0);
 }

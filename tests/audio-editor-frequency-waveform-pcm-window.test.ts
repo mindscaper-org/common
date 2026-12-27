@@ -71,6 +71,43 @@ test('visible short stored waveform windows settle within the PCM byte budget', 
 	assert.deepEqual([...fixture.clipWaveformPcmWindows.keys()], largeClips.map(clip => clip.id));
 });
 
+test('admitting a waveform window only measures the incoming samples', async () => {
+	const fixture = createSourceLifecycleFixture({ additionalAudioClips: 63 });
+	let measured = 0;
+	class MeasuredChannel extends Float32Array {
+		override get byteLength() {
+			measured += 1;
+			return super.byteLength;
+		}
+	}
+	for (const clip of fixture.clips) {
+		const reading = fixture.service.requestWaveformPcmWindow(clip.id, { startFrame: 0, endFrame: 4 });
+		fixture.resolveRead([new MeasuredChannel(4)]);
+		await reading;
+	}
+	assert.equal(fixture.clipWaveformPcmWindows.size, 64);
+	assert.equal(measured, 64);
+});
+
+test('waveform cache resets release bytes for later windows', async () => {
+	for (const reset of ['clear', 'invalidate'] as const) {
+		const fixture = createSourceLifecycleFixture({ additionalAudioClips: 3 });
+		const readWindow = async (clipId: string) => {
+			const read = fixture.service.requestWaveformPcmWindow(clipId);
+			fixture.resolveRead([new Float32Array(100), new Float32Array(100)]);
+			return await read;
+		};
+		for (const clip of fixture.clips.slice(0, 2)) await readWindow(clip.id);
+		assert.equal(fixture.clipWaveformPcmWindows.size, 2);
+		if (reset === 'clear') fixture.service.clearWaveformPcmWindows();
+		else await fixture.service.invalidateSourceRuntime(fixture.source.id);
+		assert.equal(fixture.clipWaveformPcmWindows.size, 0);
+		const laterClips = fixture.clips.slice(2);
+		for (const clip of laterClips) await readWindow(clip.id);
+		assert.deepEqual([...fixture.clipWaveformPcmWindows.keys()], laterClips.map(clip => clip.id));
+	}
+});
+
 test('contained waveform PCM requests reuse an unsignaled read without sharing observer cancellation', async () => {
 	const fixture = createSourceLifecycleFixture({ reuseContainedWaveformRequests: true });
 	const observer = new AbortController();

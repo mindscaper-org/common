@@ -41,7 +41,6 @@ function fixture() {
 		allProjectClips: (value) => value.clips,
 		audioBufferChannels: () => [],
 		clipWaveformPcmRequests: new Map(),
-		clipWaveformPcmWindows: new Map(),
 		clipSourceWindowRange: (_clip, startFrame, endFrame) => ({ startFrame, endFrame }),
 		copy: {},
 		createStoredChunkProviderCandidate: () => ({}),

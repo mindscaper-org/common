@@ -8,6 +8,7 @@ import type {
 	WaveformPcmReadOptions,
 } from '../waveform-analysis.ts';
 import type { SourceChunkProviderRegistryPort } from './source-chunk-provider-registration.ts';
+import type { WaveformPcmWindowCache } from './waveform-pcm-window-cache.ts';
 
 type Awaitable<Value> = PromiseLike<Value> | Value;
 
@@ -174,7 +175,7 @@ export interface SourceLifecycleServiceRuntime<
 	readonly clipWaveformPeakRequests?: Map<string, SourceLifecycleWaveformPeakRequest>;
 	readonly clipWaveformPeakWindows?: Map<string, SourceLifecycleWaveformPeakWindow>;
 	readonly clipWaveformPcmRequests: Map<string, SourceLifecycleWaveformPcmRequest>;
-	readonly clipWaveformPcmWindows: Map<string, SourceLifecycleWaveformPcmWindow>;
+	readonly clipWaveformPcmWindows?: WaveformPcmWindowCache;
 	readonly copy: SourceLifecycleCopy;
 	readonly createStoredChunkProviderCandidate: (
 		source: SourceLifecycleSource,

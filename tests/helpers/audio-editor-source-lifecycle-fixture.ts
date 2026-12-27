@@ -6,8 +6,8 @@ import {
 	type SourceLifecycleProject,
 	type SourceLifecycleServiceRuntime,
 	type SourceLifecycleWaveformPcmRequest,
-	type SourceLifecycleWaveformPcmWindow,
 } from '../../src/common/editor/controller/source/source-lifecycle-service.ts';
+import { createWaveformPcmWindowCache } from '../../src/common/editor/controller/source/internal/waveform-pcm-window-cache.ts';
 import { createSourceBufferCache } from '../../src/common/editor/source-buffer-cache.js';
 import { deferred } from './async-test-control.ts';
 
@@ -36,7 +36,7 @@ export function createSourceLifecycleFixture(options: Readonly<{
 	const waveformPcmReadSignals: Array<AbortSignal | undefined> = [];
 	let publishes = 0;
 	const clipWaveformPcmRequests = new Map<string, SourceLifecycleWaveformPcmRequest>();
-	const clipWaveformPcmWindows = new Map<string, SourceLifecycleWaveformPcmWindow>();
+	const clipWaveformPcmWindows = createWaveformPcmWindowCache(2, options.maximumWaveformFrames ?? 100);
 	const sourceChunkProviders = new Map<string, unknown>([['source', { id: 'provider' }]]);
 	const sourcePeaks = new Map<string, unknown>();
 	const cachedBuffers = new Map<string, unknown>();
@@ -225,7 +225,6 @@ export function createRequiredSourceFixture(options: RequiredSourceFixtureOption
 		audioBufferChannels: () => [],
 		clipSourceWindowRange: (_value, startFrame, endFrame) => ({ startFrame, endFrame }),
 		clipWaveformPcmRequests: new Map(),
-		clipWaveformPcmWindows: new Map(),
 		copy: {},
 		createStoredChunkProviderCandidate: () => (
 			options.streamable ?? options.long === true ? freshProvider : null

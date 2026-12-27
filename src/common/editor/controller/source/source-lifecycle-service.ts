@@ -17,6 +17,7 @@ import { createSourceChunkProviderRegistration } from './internal/source-chunk-p
 import { resolveProductAudioChunkProvider } from './internal/product-audio-source-provider.ts';
 import { storedChunkProviderStorageKey } from './source-audio.ts';
 import { createWaveformPcmWindowRequester } from './internal/waveform-pcm-window-service.ts';
+import { createWaveformPcmWindowCache } from './internal/waveform-pcm-window-cache.ts';
 import type {
 	ActivateStoredSourceOptions,
 	SourceLifecycleLoadOptions,
@@ -83,7 +84,9 @@ export function createSourceLifecycleService<
 		audioBufferChannels,
 		clipWaveformPeakRequests = new Map<string, SourceLifecycleWaveformPeakRequest>(),
 		clipWaveformPeakWindows = new Map<string, SourceLifecycleWaveformPeakWindow>(),
-		clipWaveformPcmRequests, clipWaveformPcmWindows, copy,
+		clipWaveformPcmRequests, copy,
+		clipWaveformPcmWindows = createWaveformPcmWindowCache(
+			runtime.MAXIMUM_WAVEFORM_PCM_WINDOW_ENTRIES, runtime.MAXIMUM_WAVEFORM_PCM_WINDOW_FRAMES),
 		createStoredChunkProviderCandidate: buildStoredChunkProviderCandidate,
 		engine, generateStoredWaveformPeaks, generateWaveformPeaks,
 		legacyPeakCacheKey, peakCacheKey,
@@ -142,7 +145,7 @@ export function createSourceLifecycleService<
 	}
 
 	const requestWaveformPcmWindow = createWaveformPcmWindowRequester({
-		...runtime, clipWaveformPeakRequests, clipWaveformPeakWindows,
+		...runtime, clipWaveformPeakRequests, clipWaveformPeakWindows, clipWaveformPcmWindows,
 	}, registerStoredChunkProvider);
 	function clearWaveformPcmWindows() {
 		for (const request of clipWaveformPeakRequests.values()) request.abort();

@@ -46,7 +46,7 @@ function fixture(long: boolean) {
 		allProjectClips: value => value.clips,
 		audioBufferChannels: value => value.channels,
 		clipSourceWindowRange: (_clip, startFrame, endFrame) => ({ startFrame, endFrame }),
-		clipWaveformPcmRequests: new Map(), clipWaveformPcmWindows: new Map(), copy: {},
+		clipWaveformPcmRequests: new Map(), copy: {},
 		createStoredChunkProviderCandidate: () => ({}),
 		engine: { getAudioContext: () => { effects.push('context'); return {}; } },
 		findClip: value => value.clips[0], findSource: value => value.sources[0],

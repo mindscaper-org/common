@@ -188,7 +188,7 @@ export interface ProjectVisualServiceDependencies {
 	readonly sourceBuffers: ReadonlyMap<string, unknown>;
 	readonly sourcePeaks: ReadonlyMap<string, unknown>;
 	readonly waveformPeakWindows?: ReadonlyMap<string, unknown>;
-	readonly waveformPcmWindows: ReadonlyMap<string, unknown>;
+	readonly waveformPcmWindows: Pick<ReadonlyMap<string, unknown>, 'get'>;
 	readonly sourceFrequencyAnalyses?: ReadonlyMap<string, unknown>;
 	readonly sourceFrequencyWindows?: ReadonlyMap<string, unknown>;
 	readonly store: ProjectVisualStore;

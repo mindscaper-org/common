@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createWaveformPcmWindowRequester } from '../src/common/editor/controller/source/internal/waveform-pcm-window-service.ts';
+import { createWaveformPcmWindowCache } from '../src/common/editor/controller/source/internal/waveform-pcm-window-cache.ts';
 import { createSourceChunkProviderRegistration } from '../src/common/editor/controller/source/internal/source-chunk-provider-registration.ts';
 import { SourceChunkProviderRegistry } from '../src/common/editor/controller/source/source-chunk-provider-registry.ts';
 import { createStoredChunkProvider } from '../src/common/editor/controller/source/source-audio.ts';
@@ -41,7 +42,7 @@ function fixture(peak: boolean) {
 		SHORT_SOURCE_AUDIO_BUFFER_MAX_BYTES: 1000, activateVideoSource: () => undefined,
 		allProjectClips: value => value.clips, audioBufferChannels: () => [],
 		clipSourceWindowRange: (_clip, startFrame, endFrame) => ({ startFrame, endFrame }),
-		clipWaveformPcmRequests: new Map(), clipWaveformPcmWindows: new Map(), copy: {},
+		clipWaveformPcmRequests: new Map(), copy: {},
 		createStoredChunkProviderCandidate: () => createStoredChunkProvider(store, source, metadata), engine: {},
 		findClip: (value, id) => value.clips.find(clip => clip.id === id),
 		findSource: (value, id) => value.sources.find(candidate => candidate.id === id),
@@ -67,7 +68,10 @@ function fixture(peak: boolean) {
 		waveformPcmWindowContains: (window, range) => Boolean(window && window.startFrame <= range.startFrame && window.endFrame >= range.endFrame),
 		waveformPeaksHaveRms: () => false,
 	};
-	return { request: createWaveformPcmWindowRequester(runtime, registration.registerStoredChunkProvider),
+	const clipWaveformPcmWindows = createWaveformPcmWindowCache(
+		runtime.MAXIMUM_WAVEFORM_PCM_WINDOW_ENTRIES, runtime.MAXIMUM_WAVEFORM_PCM_WINDOW_FRAMES,
+	);
+	return { request: createWaveformPcmWindowRequester({ ...runtime, clipWaveformPcmWindows }, registration.registerStoredChunkProvider),
 		registration, registry, readProviders, source, metadata, storedMetadata, lookupStarted,
 		createdProviders: () => createdProviders, metadataReads: () => metadataReads };
 }

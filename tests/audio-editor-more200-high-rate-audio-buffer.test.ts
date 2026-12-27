@@ -126,7 +126,7 @@ function activationFixture(failure: Error, validProvider = true, beforeFailure: 
 		SHORT_SOURCE_AUDIO_BUFFER_MAX_BYTES: 1024, activateVideoSource: async () => undefined,
 		allProjectClips: value => value.clips, audioBufferChannels: value => [value.getChannelData(0)],
 		clipSourceWindowRange: (_clip, startFrame, endFrame) => ({ startFrame, endFrame }),
-		clipWaveformPcmRequests: new Map(), clipWaveformPcmWindows: new Map(), copy: {},
+		clipWaveformPcmRequests: new Map(), copy: {},
 		createStoredChunkProviderCandidate: () => validProvider ? 'playable-provider' : null,
 		engine: { getAudioContext: async () => ({}) },
 		findClip: (value, id) => value.clips.find(clip => clip.id === id),

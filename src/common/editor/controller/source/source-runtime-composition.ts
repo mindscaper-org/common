@@ -33,7 +33,6 @@ import {
 	type SourceLifecycleWaveformPeakRequest,
 	type SourceLifecycleWaveformPeakWindow,
 	type SourceLifecycleWaveformPcmRequest,
-	type SourceLifecycleWaveformPcmWindow,
 } from './source-lifecycle-service.ts';
 import type {
 	SourceRuntimeCompositionDependencies,
@@ -53,6 +52,7 @@ import {
 } from './waveform-analysis.ts';
 import { frequencyWaveformCacheKey } from '../../source-analysis-cache.ts';
 import { processedSpectrogramPreparation } from './internal/processed-spectrogram-pcm.ts';
+import { createWaveformPcmWindowCache } from './internal/waveform-pcm-window-cache.ts';
 
 export type {
 	SourceRuntimeCompositionCopy,
@@ -185,7 +185,9 @@ export function createSourceRuntimeComposition<RenderEngine extends ClipTimePitc
 	};
 	const waveformPeakWindows = new Map<string, SourceLifecycleWaveformPeakWindow>();
 	const waveformPeakRequests = new Map<string, SourceLifecycleWaveformPeakRequest>();
-	const waveformPcmWindows = new Map<string, SourceLifecycleWaveformPcmWindow>();
+	const waveformPcmWindows = createWaveformPcmWindowCache(
+		MAXIMUM_WAVEFORM_PCM_WINDOW_ENTRIES, MAXIMUM_WAVEFORM_PCM_WINDOW_FRAMES,
+	);
 	const waveformPcmRequests = new Map<string, SourceLifecycleWaveformPcmRequest>();
 	const sourceFrequencyAnalyses = new Map<string, FrequencyWaveformRuntimeEntry>();
 	const sourceFrequencyWindows = new Map<string, FrequencyWaveformRuntimeWindowEntry>();

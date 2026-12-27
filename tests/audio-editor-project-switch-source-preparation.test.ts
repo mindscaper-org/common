@@ -251,7 +251,6 @@ function createFixture(options: Readonly<{
 		audioBufferChannels: () => [],
 		clipSourceWindowRange: () => ({ startFrame: 0, endFrame: 0 }),
 		clipWaveformPcmRequests: new Map(),
-		clipWaveformPcmWindows: new Map(),
 		copy: {},
 		createStoredChunkProviderCandidate: (source) => {
 			if (source.id !== FALLBACK_SOURCE_ID) return null;

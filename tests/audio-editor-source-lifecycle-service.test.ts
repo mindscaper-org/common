@@ -95,7 +95,7 @@ test('clearing waveform windows also forgets in-flight ownership', () => {
 	fixture.clipWaveformPcmRequests.set('clip', {
 		sourceId: 'source', startFrame: 0, endFrame: 1, promise: Promise.resolve(null),
 	});
-	fixture.clipWaveformPcmWindows.set('clip', {
+	fixture.clipWaveformPcmWindows.retain('clip', {
 		clipId: 'clip', sourceId: 'source', startFrame: 0, endFrame: 1, channels: [],
 	});
 	fixture.service.clearWaveformPcmWindows();
@@ -107,10 +107,10 @@ test('source runtime invalidation clears only that source and suppresses its lat
 	const fixture = createSourceLifecycleFixture();
 	fixture.cachedBuffers.set('source', {}); fixture.cachedBuffers.set('other', {});
 	fixture.sourcePeaks.set('source', {}); fixture.sourcePeaks.set('other', {});
-	fixture.clipWaveformPcmWindows.set('cached', {
+	fixture.clipWaveformPcmWindows.retain('cached', {
 		clipId: 'cached', sourceId: 'source', startFrame: 0, endFrame: 1, channels: [],
 	});
-	fixture.clipWaveformPcmWindows.set('other', {
+	fixture.clipWaveformPcmWindows.retain('other', {
 		clipId: 'other', sourceId: 'other', startFrame: 0, endFrame: 1, channels: [],
 	});
 	const pending = fixture.service.requestWaveformPcmWindow('clip', { startFrame: 0, endFrame: 20 });

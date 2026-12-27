@@ -137,7 +137,6 @@ test('project switching cancels signal-ignoring playback source readiness before
 		audioBufferChannels: () => [],
 		clipSourceWindowRange: (_clip: unknown, startFrame: number, endFrame: number) => ({ startFrame, endFrame }),
 		clipWaveformPcmRequests: new Map(),
-		clipWaveformPcmWindows: new Map(),
 		copy: {},
 		createStoredChunkProviderCandidate: () => null,
 		engine,

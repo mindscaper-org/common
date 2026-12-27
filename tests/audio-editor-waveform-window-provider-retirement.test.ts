@@ -28,7 +28,6 @@ function createFixture(readFailure: unknown, overrides: Pick<Partial<SourceLifec
 	const clip = { id: 'clip', sourceId: source.id, durationFrames: 100 };
 	let project: FixtureProject = { id: 'project-a', clips: [clip], sources: [source] };
 	const clipWaveformPcmRequests = new Map<string, unknown>();
-	const clipWaveformPcmWindows = new Map<string, unknown>();
 	const sourceChunkProviders = new Map<string, unknown>([['source', { id: 'provider' }]]);
 	const statuses: Array<readonly [string, string]> = [];
 	const runtime = {
@@ -40,7 +39,6 @@ function createFixture(readFailure: unknown, overrides: Pick<Partial<SourceLifec
 		audioBufferChannels: () => [],
 		clipSourceWindowRange: (_value: unknown, startFrame: number, endFrame: number) => ({ startFrame, endFrame }),
 		clipWaveformPcmRequests,
-		clipWaveformPcmWindows,
 		copy: {},
 		createStoredChunkProviderCandidate: () => ({ id: 'created-provider' }),
 		engine: { getAudioContext: async () => null },
