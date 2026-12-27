@@ -161,7 +161,7 @@ export class MediaAssetWriteRepository {
 			} finally {
 				admission.release();
 				if (cleanupFailed) admission.failCleanup(cleanupError);
-				else if (error instanceof MediaAssetCleanupError) admission.failCleanup(error);
+				else if (MediaAssetCleanupError.is(error)) admission.failCleanup(error);
 				else admission.complete();
 			}
 			if (cleanupFailed) {

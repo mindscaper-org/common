@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { createAbortGuard } from '../../foundation/abort-error.ts';
+import { MediaAssetCleanupError } from './media-asset-cleanup-error.ts';
 import type { BlobLike } from './media-records.ts';
 import { copyUint8ArrayToArrayBuffer } from './binary-copy.ts';
 import { WAVPACK_PCM_MAXIMUM_ENCODED_BYTES } from '../wavpack/pcm.js';
@@ -96,6 +97,8 @@ export class OpfsSyncRepositoryBridge {
 		}
 	}
 
+	get ownsFailedOpenCleanup(): true | undefined { return this.#client?.ownsFailedOpenCleanup; }
+
 	async openWriter(
 		directory: FileSystemDirectoryHandle,
 		operationId: OpfsSyncOperationId,
@@ -103,6 +106,15 @@ export class OpfsSyncRepositoryBridge {
 		signal?: AbortSignal,
 	): Promise<OpfsSyncWriter | null> {
 		if (!await this.available(directory)) return null;
+		if (this.ownsFailedOpenCleanup) {
+			let released = false;
+			try {
+				return await this.#client!.openWriter(operationId, path, signal, value => { released = value; });
+			} catch (error) {
+				if (released) throw error;
+				throw new MediaAssetCleanupError([error], 'OPFS writer admission could not establish reclamation.');
+			}
+		}
 		try {
 			return await this.#client!.openWriter(operationId, path, signal);
 		} catch (error) {

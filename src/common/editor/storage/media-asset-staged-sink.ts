@@ -67,7 +67,7 @@ export async function prepareMediaAssetStaging({
 		try {
 			writer = await plan.open();
 		} catch (error) {
-			if (discardStagedPath && plan.ownsFailedOpenCleanup && MediaAssetCleanupError.is(error) && !isCancellation(error, signal)) throw error;
+			if (plan.ownsFailedOpenCleanup && MediaAssetCleanupError.is(error) && !isCancellation(error, signal)) throw error;
 			if (discardStagedPath && !plan.ownsFailedOpenCleanup && !isOpfsOwnershipConflict(error)) {
 				await discardFailedPlan(plan.path, discardStagedPath, error);
 			}

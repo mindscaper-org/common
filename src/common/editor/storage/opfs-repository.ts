@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { MediaAssetCleanupError } from './media-asset-cleanup-error.ts';
 import { inspectOpfsBinaryRecord, type OpfsBinaryInspection } from './opfs-binary-inspection.ts';
 import type { OpfsBlobWritePlan } from './opfs-blob-write-plan.ts';
 import { hasOpfsErrorName, isOpfsOwnershipConflict, normalizeOpfsWorkerPath } from './opfs-sync-worker-protocol.ts';
@@ -196,13 +197,17 @@ export class OpfsRepository {
 		const stem = String(prefix || 'media').replace(/[^a-z0-9._-]+/giu, '-').slice(0, 80);
 		const path = `${stem}-${createId('asset').replace(/[^a-z0-9._-]+/giu, '-')}.blob`;
 		if (await this.#sync.available(directory)) {
+			const ownsFailedOpenCleanup = this.#sync.ownsFailedOpenCleanup;
 			return {
 				path,
+				...(ownsFailedOpenCleanup && { ownsFailedOpenCleanup }),
 				open: async () => {
 					const writer = await this.#sync.openWriter(directory, 'media-asset-chunk-write', path, signal)
 						.catch(async (error: unknown) => {
+							if (MediaAssetCleanupError.is(error)) throw error;
+							if (ownsFailedOpenCleanup) throwIfAborted(signal);
 							if (isOpfsOwnershipConflict(error)) throw error;
-							await this.deletePath(path);
+							if (!ownsFailedOpenCleanup) await this.deletePath(path);
 							throwIfAborted(signal);
 							return null;
 						});

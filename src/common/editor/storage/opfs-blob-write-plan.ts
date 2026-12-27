@@ -61,7 +61,8 @@ export function createOpfsBlobWritePlan(
 					return discard;
 				})) throw new Error('The admitted OPFS worker Blob write did not complete.');
 			} catch (error) {
-				if (!isOpfsOwnershipConflict(error)) discard ??= remove;
+				if (MediaAssetCleanupError.is(error)) discard ??= () => Promise.reject(error);
+				else if (!bridge.ownsFailedOpenCleanup && !isOpfsOwnershipConflict(error)) discard ??= remove;
 				throw error;
 			}
 		} else {

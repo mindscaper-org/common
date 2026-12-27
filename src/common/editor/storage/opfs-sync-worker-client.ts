@@ -6,6 +6,7 @@ import { createWorkerRequestId } from '../worker-protocol.ts';
 import {
 	assertOpfsSyncOperationId,
 	deserializeOpfsWorkerError,
+	hasOpfsOpenRelease,
 	normalizeOpfsReadRange,
 	normalizeOpfsWorkerPath,
 	type OpfsSyncOperationId,
@@ -38,7 +39,10 @@ export interface OpfsSyncWriter {
 	abort(): Promise<void>;
 }
 
+type OpfsFailedOpenReceipt = (released: boolean) => void;
+
 export interface OpfsSyncStoragePort {
+	readonly ownsFailedOpenCleanup?: true;
 	initialize(directory: FileSystemDirectoryHandle): Promise<boolean>;
 	isAvailable?(): boolean;
 	read(
@@ -48,7 +52,9 @@ export interface OpfsSyncStoragePort {
 		signal?: AbortSignal,
 	): Promise<OpfsSyncReadResult>;
 	snapshot(operationId: OpfsSyncOperationId, path: string, signal?: AbortSignal): Promise<Blob>;
-	openWriter(operationId: OpfsSyncOperationId, path: string, signal?: AbortSignal): Promise<OpfsSyncWriter>;
+	openWriter(
+		operationId: OpfsSyncOperationId, path: string, signal?: AbortSignal, failedOpen?: OpfsFailedOpenReceipt,
+	): Promise<OpfsSyncWriter>;
 	remove(path: string): Promise<void>;
 	close(): void;
 }
@@ -94,6 +100,7 @@ let nextRequestId = 1;
 
 /** Capability-detected request client for the dedicated synchronous OPFS worker. */
 export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
+	readonly ownsFailedOpenCleanup = true as const;
 	readonly #workerName: string;
 	readonly #workerFactory: (workerName: string) => OpfsWorkerLike;
 	readonly #broker: WorkerRequestBroker;
@@ -146,66 +153,73 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 		operationId: OpfsSyncOperationId,
 		pathValue: string,
 		signal?: AbortSignal,
+		failedOpen?: OpfsFailedOpenReceipt,
 	): Promise<OpfsSyncWriter> {
-		assertOpfsSyncOperationId(operationId);
-		if (!operationId.endsWith('-write')) throw new TypeError('An OPFS write operation id is required.');
-		const path = normalizeOpfsWorkerPath(pathValue);
-		this.#assertSupported();
-		if (signal && Reflect.apply(SIGNAL_ABORTED, signal, []) === true) throw Reflect.apply(SIGNAL_REASON, signal, []);
-		const worker = this.#worker!;
+		let posted = false, released = false;
+		let path: string, writerId: string;
+		let cancelled = false, reason: unknown;
+		const worker = this.#worker;
 		const requestId = createWorkerRequestId('opfs', nextRequestId++);
-		let cancelled = false, posted = false;
-		let reason: unknown;
+		const postCancel = () => postBestEffort(worker!, { type: 'cancel', id: requestId });
 		const cancel = () => {
 			if (cancelled) return;
 			cancelled = true; reason = Reflect.apply(SIGNAL_REASON, signal, []);
-			if (posted) postBestEffort(worker, { type: 'cancel', id: requestId });
+			if (posted) postCancel();
 		};
-		let writerId: string;
+		let listening = false;
 		try {
+			assertOpfsSyncOperationId(operationId);
+			if (!operationId.endsWith('-write')) throw new TypeError('An OPFS write operation id is required.');
+			path = normalizeOpfsWorkerPath(pathValue);
+			this.#assertSupported();
 			if (signal) {
 				Reflect.apply(ADD_LISTENER, signal, ['abort', cancel, { once: true }]);
+				listening = true;
 				if (Reflect.apply(SIGNAL_ABORTED, signal, []) === true) cancel();
 			}
 			if (cancelled) throw reason;
 			posted = true;
 			const request = this.#ownedWriterRequest({ type: 'open-writer', operationId, path }, requestId);
 			let outcome = await request.normal;
-			// A broker deadline cannot retire a cancelled native acquisition.
-			if (cancelled) outcome = await request.terminal;
+			const interrupt = failedOpen && !outcome.ok && !outcome.nativeTerminal ? { reason: outcome.error } : undefined;
+			// A staging lease must outlive the native acquisition and any late reclamation.
+			if (interrupt && !cancelled && worker === this.#worker) postCancel();
+			if (cancelled || interrupt) outcome = await request.terminal;
+			const abandoned = cancelled ? { reason } : interrupt;
 			if (!outcome.ok) {
-				if (!cancelled) {
-					void request.terminal.then(late => {
-						if (!late.ok) return;
-						const writerId = openedWriterId(late.value);
-						if (writerId) postBestEffort(worker, { id: createWorkerRequestId('opfs', nextRequestId++), type: 'abort-writer', writerId });
+				released = outcome.nativeTerminal && hasOpfsOpenRelease(outcome.error);
+				if (!abandoned) {
+					if (!outcome.nativeTerminal) void request.terminal.then(late => {
+						const writerId = late.ok && openedWriterId(late.value);
+						if (writerId) postBestEffort(worker!, { id: createWorkerRequestId('opfs', nextRequestId++), type: 'abort-writer', writerId });
 					});
 					throw outcome.error;
 				}
-				if (!outcome.nativeTerminal) throw new AggregateError([reason, outcome.error],
-					'OPFS worker acquisition terminated before reclamation.', { cause: reason });
-				// The worker has settled acquisition and any cleanup. Only a returned
-				// identity authorizes the caller to reclaim a writer.
-				if (outcome.error instanceof Error && outcome.error.name === 'AggregateError') {
-					throw writerReclamationFailure(reason, outcome.error);
+				if (!outcome.nativeTerminal) throw new AggregateError([abandoned.reason, outcome.error],
+					'OPFS worker acquisition terminated before reclamation.', { cause: abandoned.reason });
+				if (!released && (failedOpen || (outcome.error instanceof Error && outcome.error.name === 'AggregateError'))) {
+					throw writerReclamationFailure(abandoned.reason, outcome.error);
 				}
-				throw reason;
+				throw abandoned.reason;
 			}
 			const identity = openedWriterId(outcome.value);
 			if (!identity) {
 				const error = new Error('OPFS worker returned an invalid writer identity.');
-				this.#failWorker(worker, error);
-				if (cancelled) throw new AggregateError([reason, error], 'OPFS worker acquisition failed.', { cause: reason });
+				this.#failWorker(worker!, error);
+				if (abandoned) throw writerReclamationFailure(abandoned.reason, error);
 				throw error;
 			}
 			writerId = identity;
-			if (cancelled) {
-				try { await this.#finishWriter({ type: 'abort-writer', path, writerId }); }
-				catch (error) { throw writerReclamationFailure(reason, error); }
-				throw reason;
+			if (abandoned) {
+				try { await this.#finishWriter({ type: 'abort-writer', path, writerId }); released = true; }
+				catch (error) { throw writerReclamationFailure(abandoned.reason, error); }
+				throw abandoned.reason;
 			}
+		} catch (error) {
+			failedOpen?.(!posted || released);
+			throw error;
 		} finally {
-			if (signal) Reflect.apply(REMOVE_LISTENER, signal, ['abort', cancel]);
+			if (listening) Reflect.apply(REMOVE_LISTENER, signal, ['abort', cancel]);
 		}
 		let state: 'open' | 'closed' | 'aborted' = 'open';
 		let aborting: Promise<void> | null = null;
@@ -328,15 +342,19 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 			const terminal = Promise.resolve(outcome);
 			return { normal: terminal, terminal };
 		}
-		let settle!: (outcome: WorkerOutcome) => void;
-		const terminal = new Promise<WorkerOutcome>(resolve => { settle = resolve; });
-		this.#ownedWriterRequests.set(id, settle);
+		let receipt: WorkerOutcome | undefined;
+		const terminal = new Promise<WorkerOutcome>(resolve => {
+			this.#ownedWriterRequests.set(id, outcome => { receipt = outcome; resolve(outcome); });
+		});
 		const normal = this.#broker.request({ id, post: () => {
 			try { worker.postMessage({ id, ...message }); }
 			catch (error) {
 				this.#settleWriterRequest(id, { ok: false, error, nativeTerminal: false }); throw error;
 			}
-		} }).then((value): WorkerOutcome => ({ ok: true, value }), (error: unknown): WorkerOutcome => ({ ok: false, error, nativeTerminal: false }));
+		} }).then((value): WorkerOutcome => ({ ok: true, value }), (error: unknown): WorkerOutcome => {
+			if (receipt?.ok === false && Object.is(receipt.error, error)) return receipt;
+			return { ok: false, error, nativeTerminal: false };
+		});
 		return { normal, terminal };
 	}
 
@@ -429,7 +447,7 @@ function abortError(signal?: AbortSignal): Error {
 }
 
 function writerReclamationFailure(reason: unknown, failure: unknown): AggregateError {
-	return new AggregateError([reason, failure], 'Cancelled OPFS writer reclamation failed.', { cause: reason });
+	return new AggregateError([reason, failure], 'Interrupted OPFS writer reclamation failed.', { cause: reason });
 }
 
 function openedWriterId(value: unknown): string | null {

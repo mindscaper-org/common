@@ -7,6 +7,7 @@ import {
 	MAXIMUM_OPFS_SYNC_CHUNK_BYTES,
 	normalizeOpfsReadRange,
 	normalizeOpfsWorkerPath,
+	markOpfsOpenReleased,
 	type OpfsSyncOperationId,
 } from './opfs-sync-worker-protocol.ts';
 
@@ -194,8 +195,12 @@ export class OpfsSyncWorkerRuntime {
 	async #openWriter(request: WorkerRequest, requestIdValue: string): Promise<Record<string, unknown>> {
 		const operationId = writeOperation(request.operationId);
 		const path = normalizeOpfsWorkerPath(request.path);
-		const admission = this.#reserveMutationPath(path);
-		if (admission) await admission;
+		try {
+			const admission = this.#reserveMutationPath(path);
+			if (admission) await admission;
+		} catch (error) {
+			throw markOpfsOpenReleased(error);
+		}
 		let touchedPath = false;
 		let access: SyncAccessHandleLike | null = null;
 		try {
@@ -213,14 +218,14 @@ export class OpfsSyncWorkerRuntime {
 		} catch (error) {
 			try {
 				// A refused native lock leaves custody with the other context.
-				if (!touchedPath || (!access && nativeExceptionName(error) === 'NoModificationAllowedError')) throw error;
+				if (!touchedPath || (!access && nativeExceptionName(error) === 'NoModificationAllowedError')) throw markOpfsOpenReleased(error);
 				const failures: unknown[] = [];
 				try { access?.close(); } catch (failure) { failures.push(failure); }
 				try { await this.#directory?.removeEntry(path); } catch (failure) {
 					if (nativeExceptionName(failure) !== 'NotFoundError') failures.push(failure);
 				}
 				if (failures.length) throw new AggregateError([error, ...failures], 'OPFS writer acquisition and cleanup failed.', { cause: error });
-				throw error;
+				throw markOpfsOpenReleased(error);
 			} finally {
 				await this.#finishMutationPath(path);
 			}

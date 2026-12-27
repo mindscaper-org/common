@@ -61,10 +61,23 @@ export function isOpfsOwnershipConflict(error: unknown): boolean {
 	return hasOpfsErrorName(error, 'NoModificationAllowedError');
 }
 
+const releasedOpfsOpens = new WeakSet<object>();
+
+export function markOpfsOpenReleased(cause: unknown): Error {
+	const error = cause instanceof Error ? cause : new Error('OPFS writer did not open.', { cause });
+	releasedOpfsOpens.add(error);
+	return error;
+}
+
+export function hasOpfsOpenRelease(error: unknown): boolean {
+	return error !== null && typeof error === 'object' && releasedOpfsOpens.has(error);
+}
+
 export function serializeOpfsWorkerError(error: unknown): Readonly<{
 	name: string;
 	message: string;
 	code?: string;
+	openReleased?: true;
 }> {
 	const candidate = error && typeof error === 'object'
 		? error as { readonly name?: unknown; readonly message?: unknown; readonly code?: unknown }
@@ -75,12 +88,13 @@ export function serializeOpfsWorkerError(error: unknown): Readonly<{
 			? candidate.message
 			: String(error || 'OPFS worker failed.'),
 		...(typeof candidate?.code === 'string' && candidate.code ? { code: candidate.code } : {}),
+		...(hasOpfsOpenRelease(error) ? { openReleased: true as const } : {}),
 	});
 }
 
 export function deserializeOpfsWorkerError(value: unknown): Error {
 	const candidate = value && typeof value === 'object'
-		? value as { readonly name?: unknown; readonly message?: unknown; readonly code?: unknown }
+		? value as { readonly name?: unknown; readonly message?: unknown; readonly code?: unknown; readonly openReleased?: unknown }
 		: null;
 	const error = new Error(
 		typeof candidate?.message === 'string' && candidate.message
@@ -91,5 +105,5 @@ export function deserializeOpfsWorkerError(value: unknown): Error {
 	if (typeof candidate?.code === 'string' && candidate.code) {
 		(error as Error & { code?: string }).code = candidate.code;
 	}
-	return error;
+	return candidate?.openReleased === true ? markOpfsOpenReleased(error) : error;
 }
