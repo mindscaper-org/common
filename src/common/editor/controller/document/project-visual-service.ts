@@ -263,7 +263,9 @@ export function createProjectVisualService(
 				posterUrl: retained.visual.posterUrl ?? preparedVisual.posterUrl,
 				thumbnails: retained.visual.thumbnails,
 			}) : preparedVisual;
-			if (!visual.mediaKind && visual.mediaUrl) reportOriginalAvailable(sourceId, mediaIdentity);
+			if (!visual.mediaKind && visual.mediaUrl && reportOriginalAvailable(sourceId, mediaIdentity)) {
+				if (!isCurrent()) return null;
+			}
 			const timingLease = timingIndex ? acquireVideoTimingIndex(source, timingIndex) : undefined;
 			videoVisuals.set(sourceId, Object.freeze({
 				...playback, committedSource, mediaIdentity, previewMetadataIdentity, visual,
@@ -307,12 +309,13 @@ export function createProjectVisualService(
 		}
 	}
 
-	function reportOriginalAvailable(sourceId: string, mediaIdentity: string): void {
-		if (!dependencies.missingSourceIds.has(sourceId) && !dependencies.offlineLinkedSourceIds?.has(sourceId)) return;
+	function reportOriginalAvailable(sourceId: string, mediaIdentity: string): boolean {
+		if (!dependencies.onVideoOriginalAvailable) return false;
+		if (!dependencies.missingSourceIds.has(sourceId) && !dependencies.offlineLinkedSourceIds?.has(sourceId)) return false;
 		const live = readProjectSource(dependencies.getProject(), sourceId);
-		if (live?.kind === 'video' && videoVisualMediaIdentity(live) === mediaIdentity) {
-			dependencies.onVideoOriginalAvailable?.(sourceId);
-		}
+		if (live?.kind !== 'video' || videoVisualMediaIdentity(live) !== mediaIdentity) return false;
+		dependencies.onVideoOriginalAvailable(sourceId);
+		return true;
 	}
 
 	async function revokeVideoVisual(

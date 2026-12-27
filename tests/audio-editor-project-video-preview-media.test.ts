@@ -269,3 +269,25 @@ for (const change of ['update the record', 'replace the row'] as const) {
 		assert.deepEqual(reads, ['old', 'accepted']);
 	});
 }
+
+test('original recovery cannot publish a preview retired by its recovery callback', async (context) => {
+	const source = { id: 'camera', kind: 'video', storageKey: 'original' };
+	const project = { id: 'project', schemaVersion: 1, sources: [source], clips: [], tracks: [] };
+	const missing = new Set([source.id]);
+	const revoked: string[] = [];
+	let retirement: Promise<void> | undefined;
+	const service = createProjectVisualService({ getProject: () => project, captureProject: () => null, assertProject() {},
+		missingSourceIds: missing, sourceBuffers: new Map(), sourcePeaks: new Map(), waveformPcmWindows: new Map(),
+		onVideoOriginalAvailable(id) { missing.delete(id); retirement = service.revokeVideoVisuals(); },
+		projectDurationFrames: () => 10,
+		store: { loadMediaAsset: async () => new Blob(['original']), listVideoDerivatives: async () => [], loadVideoDerivative: async () => null },
+		url: { createObjectURL: () => 'blob:original', revokeObjectURL: url => { revoked.push(url); } },
+	});
+	context.after(() => service.dispose());
+	const result = await service.activateVideoSource(source);
+	assert.ok(retirement);
+	await retirement;
+	assert.equal(result, null);
+	assert.equal(service.getVideoSourceVisualData(source.id)?.mediaUrl, null);
+	assert.deepEqual(revoked, ['blob:original']);
+});
