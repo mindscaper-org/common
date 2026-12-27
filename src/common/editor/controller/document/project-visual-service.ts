@@ -9,7 +9,7 @@ import { createVideoVisualDocumentMembership, createVideoVisualMediaSynchronizer
 import { createVideoVisualDerivativePublisher, retainVideoVisualDerivatives } from './internal/video-visual-derivatives.ts';
 import { createVideoPicturePlaybackUrls } from './internal/video-picture-playback-urls.ts';
 import {
-	resolveRuntimeProjectProjection,
+	resolveRuntimeTimelineClips,
 	type RuntimeClipProject,
 } from '../../runtime-clip-projection.ts';
 import { acquireVideoTimingIndex } from '../../video-source-time.ts';
@@ -356,7 +356,7 @@ export function createProjectVisualService(
 	}> = {}): readonly (Readonly<ClipVisualData> | null)[] {
 		const project = dependencies.getProject();
 		if (!project) return Object.freeze([]);
-		const runtimeProject = resolveRuntimeProjectProjection(project as RuntimeClipProject);
+		const runtimeClips = resolveRuntimeTimelineClips(project as RuntimeClipProject);
 		const startFrame = Math.max(0, Number.isSafeInteger(options.startFrame) ? options.startFrame || 0 : 0);
 		const endFrame = Math.max(
 			startFrame,
@@ -371,7 +371,7 @@ export function createProjectVisualService(
 		const visibleStart = Math.max(0, startFrame - overscanFrames);
 		const visibleEnd = endFrame + overscanFrames;
 		const lookup = projectLookup(project);
-		return Object.freeze(runtimeProject.clips
+		return Object.freeze(runtimeClips
 			.filter((clip) => clip.timelineStartFrame < visibleEnd
 				&& clip.timelineStartFrame + clip.durationFrames > visibleStart)
 			.map((clip) => readIndexedClipVisual(project, lookup, String(clip.id))));

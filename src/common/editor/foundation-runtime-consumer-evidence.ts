@@ -540,9 +540,9 @@ const entries: FoundationRuntimeConsumerEvidence[] = [
 		file: 'src/common/editor/controller/document/project-visual-service.ts',
 		entryPoint: 'getVisibleClips',
 		inputIdentifier: 'project',
-		projectedIdentifier: 'runtimeProject',
-		boundary: 'resolveRuntimeProjectProjection',
-		evidence: 'Waveform visual preparation filters and maps the resolved clip array, so musical and frame-backed placement never leak through.',
+		projectedIdentifier: 'runtimeClips',
+		boundary: 'resolveRuntimeTimelineClips',
+		evidence: 'Waveform visual preparation filters timeline clips by resolved musical and frame-backed placement.',
 	},
 ];
 

@@ -95,3 +95,23 @@ function instrument<Value>(items: Value[]) {
 	});
 	return { values, get visits() { return visits; } };
 }
+
+test('a viewport resolves musical timeline clips without projecting Project Bin rows', (context) => {
+	const clip = { id: 'musical', sourceId: 'original', kind: 'audio', anchor: 'musical',
+		musicalStartBeat: { num: 2, den: 1 }, musicalExtent: 'beat', musicalDurationBeats: { num: 1, den: 1 },
+		sourceStartFrame: 0, sourceDurationFrames: 24_000,
+	};
+	const bin = instrument(Array.from({ length: 2_000 }, (_, index) => ({
+		id: `bin-${index}`, sourceId: clip.sourceId, kind: 'audio', timelineStartFrame: 0, sourceStartFrame: 0, durationFrames: 12,
+	})));
+	const project = { id: 'project', schemaVersion: 1, sampleRate: 48_000,
+		tempoMap: { mode: 'musical', events: [{ beat: { num: 0, den: 1 }, bpm: { num: 120, den: 1 } }] },
+		clips: [clip], sources: [{ id: clip.sourceId, kind: 'audio' }], tracks: [], projectBin: { clips: bin.values },
+	};
+	const service = fixture(() => project);
+	context.after(() => service.dispose());
+	assert.deepEqual(service.getVisibleClips({ startFrame: 0, endFrame: 48_000, overscanFrames: 0 }), []);
+	assert.equal(service.getVisibleClips({ startFrame: 48_000, endFrame: 48_001, overscanFrames: 0 })[0]?.clip, clip);
+	assert.deepEqual(service.getVisibleClips({ startFrame: 72_000, endFrame: 72_001, overscanFrames: 0 }), []);
+	assert.equal(bin.visits, 0, 'unrelated Project Bin rows stay outside the viewport projection');
+});

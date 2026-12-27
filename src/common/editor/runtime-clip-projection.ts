@@ -162,6 +162,16 @@ export function resolveRuntimeClipProjection<Clip extends RuntimePersistedClip>(
 	return projection as ResolvedRuntimeClip<Clip>;
 }
 
+/** Resolve the timeline clip inventory through a shared timing context. */
+export function resolveRuntimeTimelineClips(
+	project: RuntimeClipProject,
+	context = createRuntimeProjectionContext(),
+): readonly ResolvedRuntimeClip<RuntimePersistedClip>[] {
+	if (!project || typeof project !== 'object') throw new TypeError('A project is required for runtime projection.');
+	if (!Array.isArray(project.clips)) throw new TypeError('project.clips must be an array.');
+	return Object.freeze(project.clips.map((clip) => resolveRuntimeClipProjection(project, clip, context)));
+}
+
 /** Clone a document into a transient runtime-only project projection. */
 export function resolveRuntimeProjectProjection<Project extends RuntimeClipProject>(
 	project: Project,
@@ -171,7 +181,7 @@ export function resolveRuntimeProjectProjection<Project extends RuntimeClipProje
 	const context = createRuntimeProjectionContext();
 	const projection: RuntimeClipProject = Object.freeze({
 		...project,
-		clips: Object.freeze(project.clips.map((clip) => resolveRuntimeClipProjection(project, clip, context))),
+		clips: resolveRuntimeTimelineClips(project, context),
 		tracks: Object.freeze((Array.isArray(project.tracks) ? project.tracks : []).map((track) => (
 			resolveRuntimeTrackProjection(project, track, context.resolveBeatFrame)
 		))),
