@@ -52,6 +52,17 @@ test('a failed monotonic projection leaves the previous tempo cursor available',
 	assert.throws(() => projectBeat(4), /cannot move backwards/u);
 });
 
+test('extreme zoom-out keeps the ruler aligned at the session origin', () => {
+	for (const pixelsPerFrame of [1e-26, Number.MIN_VALUE]) {
+		const viewport = { tempoMap: TEMPO_MAP, signatureMap: SIGNATURE_MAP,
+			sampleRate: 48_000, endFrame: 96_000, pixelsPerFrame };
+		assert.deepEqual(createMusicalRulerTicks({ ...viewport, startFrame: 0 }), [
+			{ frame: 0, bar: 0, beat: 0, major: true, label: '1' },
+		]);
+		assert.deepEqual(createMusicalRulerTicks({ ...viewport, startFrame: 1 }), []);
+	}
+});
+
 test('the map-aware renderer is selected only for a changing beats-and-measures ruler', () => {
 	const changing = { tempoMap: TEMPO_MAP, signatureMap: SIGNATURE_MAP };
 	assert.equal(usesMusicalMapRuler({ ...changing, timeDisplay: { format: 'beats+measures' } }), true);

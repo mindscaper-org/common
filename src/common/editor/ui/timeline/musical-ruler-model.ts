@@ -77,7 +77,7 @@ export function createMusicalRulerTicks(options: MusicalRulerTickOptions): reado
 	const barPixels = minimumBarPixels(options, pixelsPerFrame);
 	const labelStride = readableBarStride(barPixels, MINIMUM_MAJOR_LABEL_PIXELS);
 	const barStride = Math.max(readableBarStride(barPixels, MINIMUM_MINOR_TICK_PIXELS), Math.ceil(barCount / MAXIMUM_MAJOR_TICKS));
-	const alignedFirstBar = Math.floor(firstBar / barStride) * barStride;
+	const alignedFirstBar = firstBar < barStride ? 0 : Math.floor(firstBar / barStride) * barStride;
 	const projectBeat = createMonotonicBeatFrameProjector(options.tempoMap, sampleRate);
 	const ticks: MusicalRulerTick[] = [];
 	let previousFrame = -1;
@@ -95,7 +95,7 @@ export function createMusicalRulerTicks(options: MusicalRulerTickOptions): reado
 	for (let bar = alignedFirstBar; bar <= lastBar && ticks.length < MAXIMUM_TICKS; bar += barStride) {
 		const barFrame = projectBeat(barBeat);
 		if (barFrame >= startFrame && barFrame <= endFrame && barFrame > previousFrame) {
-			const major = bar % labelStride === 0;
+			const major = bar === 0 || bar % labelStride === 0;
 			ticks.push(Object.freeze({ frame: barFrame, bar, beat: 0, major, label: major ? String(bar + 1) : '' }));
 			previousFrame = barFrame;
 		}
@@ -110,6 +110,7 @@ export function createMusicalRulerTicks(options: MusicalRulerTickOptions): reado
 			}
 		}
 		const nextBar = bar + barStride;
+		if (nextBar > lastBar || ticks.length === MAXIMUM_TICKS) break;
 		while (signatureIndex + 1 < options.signatureMap.events.length
 			&& options.signatureMap.events[signatureIndex + 1]!.bar <= nextBar) {
 			const nextSignature = options.signatureMap.events[++signatureIndex]!;
