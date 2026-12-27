@@ -17,21 +17,16 @@ export function createVideoPreviewOriginalReader(input: Readonly<{
 	source: ProjectVisualSource;
 	options: Readonly<{ signal?: AbortSignal }>;
 	isCurrent(): boolean;
+	leaseOriginal(lease: LinkedVideoPlaybackLease): void;
 }>) {
-	const { store, projectId, source, options, isCurrent } = input;
+	const { store, projectId, source, options, isCurrent, leaseOriginal } = input;
 	let pending: Promise<OriginalPreviewMedia | null> | undefined;
-	let lease: LinkedVideoPlaybackLease | null = null;
 	const read = () => pending ??= readVideoVisualResource(load, isCurrent);
 	return {
 		read,
 		async hasOriginal(): Promise<boolean> {
 			try { return await read() !== null; }
 			catch { return false; } // A verified proxy can cover an unreadable original.
-		},
-		takeLease(): LinkedVideoPlaybackLease | null {
-			const held = lease;
-			lease = null;
-			return held;
 		},
 	};
 
@@ -47,7 +42,8 @@ export function createVideoPreviewOriginalReader(input: Readonly<{
 		}
 		if (!projectId) return null;
 		if (store.leaseLinkedVideoOriginalPlayback) {
-			lease = await store.leaseLinkedVideoOriginalPlayback(projectId, source, options);
+			const lease = await store.leaseLinkedVideoOriginalPlayback(projectId, source, options);
+			if (lease) leaseOriginal(lease);
 			if (!isCurrent()) return null;
 			if (lease) {
 				if (typeof lease.mediaUrl !== 'string' || !lease.mediaUrl.trim()) {

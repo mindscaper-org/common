@@ -1,0 +1,137 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+import { createProjectVisualService, type ProjectVisualProject, type ProjectVisualServiceDependencies } from '../src/common/editor/controller/document/project-visual-service.ts';
+import { deferred } from './helpers/async-test-control.ts';
+
+const source = { kind: 'video', id: 'camera', storageKey: 'camera-original' };
+const project = { id: 'project', schemaVersion: 1, sources: [source], clips: [], tracks: [] };
+
+function fixture(overrides: Partial<ProjectVisualServiceDependencies> = {}) {
+	const revoked: string[] = [];
+	let nextUrl = 0;
+	const service = createProjectVisualService({
+		getProject: () => project, captureProject: () => project.id,
+		assertProject: token => { assert.equal(token, project.id); },
+		missingSourceIds: new Set(), sourceBuffers: new Map(), sourcePeaks: new Map(), waveformPcmWindows: new Map(),
+		projectDurationFrames: () => 10,
+		store: {
+			loadMediaAsset: async () => new Blob(['video']),
+			listVideoDerivatives: async () => [], loadVideoDerivative: async () => null,
+		},
+		url: { createObjectURL: () => `blob:${++nextUrl}`, revokeObjectURL: url => { revoked.push(url); } },
+		...overrides,
+	});
+	return { service, revoked };
+}
+
+for (const stage of ['proxy', 'derivatives'] as const) {
+	test(`project close releases a native original held during unfinished ${stage} preparation`, async () => {
+		const entered = deferred<void>(), unblock = deferred<void>();
+		let releases = 0;
+		const { service } = fixture({
+			store: {
+				loadMediaAsset: async () => null,
+				leaseLinkedVideoOriginalPlayback: async () => ({ binding: null, mediaUrl: 'linked:camera', release() { releases += 1; } }),
+				async listVideoDerivatives() {
+					entered.resolve();
+					await unblock.promise;
+					return [];
+				},
+				loadVideoDerivative: async () => null,
+			},
+			...(stage === 'proxy' ? { async resolveProductVideoPreviewMedia({ hasOriginal }) {
+				assert.equal(await hasOriginal(), true);
+				entered.resolve();
+				await unblock.promise;
+				return null;
+			} } : {}),
+		});
+		const activation = service.activateVideoSource(source);
+		try {
+			await entered.promise;
+			await service.dispose();
+			assert.equal(releases, 1, 'close releases the admitted native lease while the read is still blocked');
+		} finally {
+			unblock.resolve();
+			assert.equal(await activation, null);
+			await service.dispose();
+		}
+		assert.equal(releases, 1);
+	});
+}
+
+for (const retireBy of ['source removal', 'replacement'] as const) {
+	test(`${retireBy} revokes provisional playback and filmstrip URLs`, async () => {
+		const entered = deferred<void>(), unblock = deferred<Blob>();
+		const replacement = { ...source, storageKey: 'replacement' };
+		let current: ProjectVisualProject = project;
+		const { service, revoked } = fixture({ getProject: () => current, store: {
+			loadMediaAsset: async () => new Blob(['video']),
+			listVideoDerivatives: async key => key === source.storageKey ? [
+				{ type: 'thumbnail', timestamp: 0 }, { type: 'thumbnail', timestamp: 1 },
+			] : [],
+			async loadVideoDerivative(_key, derivative) {
+				if (derivative.timestamp === 0) return new Blob(['first frame']);
+				entered.resolve();
+				return unblock.promise;
+			},
+		} });
+		const activation = service.activateVideoSource(source);
+		try {
+			await entered.promise;
+			if (retireBy === 'source removal') {
+				current = { ...project, sources: [] };
+				await service.synchronizeVideoSources();
+			} else {
+				current = { ...project, sources: [replacement] };
+				assert.equal((await service.activateVideoSource(replacement))?.mediaUrl, 'blob:3');
+			}
+			assert.deepEqual(revoked, ['blob:1', 'blob:2']);
+		} finally {
+			unblock.resolve(new Blob(['late frame']));
+			assert.equal(await activation, null);
+			assert.deepEqual(revoked, ['blob:1', 'blob:2']);
+			await service.dispose();
+		}
+	});
+}
+
+test('a late native lease closes while its retired proxy resolver is still blocked', async () => {
+	const acquiring = deferred<void>(), admitLease = deferred<void>();
+	const checked = deferred<void>(), unblockResolver = deferred<void>();
+	let releases = 0;
+	const { service } = fixture({
+		store: {
+			loadMediaAsset: async () => null,
+			async leaseLinkedVideoOriginalPlayback() {
+				acquiring.resolve();
+				await admitLease.promise;
+				return { binding: null, mediaUrl: 'linked:camera', release() { releases += 1; } };
+			},
+			listVideoDerivatives: async () => [], loadVideoDerivative: async () => null,
+		},
+		async resolveProductVideoPreviewMedia({ hasOriginal }) {
+			assert.equal(await hasOriginal(), false);
+			checked.resolve();
+			await unblockResolver.promise;
+			return null;
+		},
+	});
+	const activation = service.activateVideoSource(source);
+	try {
+		await acquiring.promise;
+		await service.dispose();
+		admitLease.resolve();
+		await checked.promise;
+		assert.equal(releases, 1);
+	} finally {
+		admitLease.resolve();
+		unblockResolver.resolve();
+		assert.equal(await activation, null);
+		await service.dispose();
+	}
+	assert.equal(releases, 1);
+});

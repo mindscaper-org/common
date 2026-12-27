@@ -5,15 +5,12 @@ import { isAudioMediaKind, isOfflineInterchangeAudioSource } from '../../audio-m
 import { hasProjectBinMediaAuthority } from '../../project-schema-version.ts';
 import { createProjectVisualFrequencyReaders } from './internal/project-visual-frequency-readers.ts';
 import { createVideoVisualDocumentMembership, createVideoVisualMediaSynchronizer, sameVideoVisualPreviewMetadata, videoVisualMediaIdentity, type VideoVisualPreviewDemand } from './internal/video-visual-media-sync.ts';
-import { createVideoVisualDerivativePublisher, requireVisualBlob, retainVideoVisualDerivatives } from './internal/video-visual-derivatives.ts';
+import { createVideoVisualDerivativePublisher, retainVideoVisualDerivatives } from './internal/video-visual-derivatives.ts';
 import { createVideoPicturePlaybackUrls } from './internal/video-picture-playback-urls.ts';
-import { createVideoPreviewOriginalReader } from './internal/video-preview-original-reader.ts';
-import { readVideoVisualResource } from './internal/video-visual-resource-read.ts';
 import {
 	resolveRuntimeProjectProjection,
 	type RuntimeClipProject,
 } from '../../runtime-clip-projection.ts';
-import { loadVideoTimingAsset } from '../../video-timing-storage.ts';
 import { acquireVideoTimingIndex } from '../../video-source-time.ts';
 export type * from './project-visual-types.ts';
 import type {
@@ -35,6 +32,9 @@ import type {
 } from './project-visual-types.ts';
 
 interface VideoActivationRead {
+	readonly urls: string[];
+	lease: LinkedVideoPlaybackLease | null;
+	lateLeaseRelease?: Promise<void>;
 	result?: Promise<Readonly<VideoVisual> | null>;
 }
 
@@ -165,159 +165,83 @@ export function createProjectVisualService(
 	}
 
 	function activateVideoSource(source: ProjectVisualSource, options: VideoVisualActivationOptions = {}) {
-		const operation: VideoActivationRead = {};
+		const operation: VideoActivationRead = { urls: [], lease: null };
 		operation.result = prepareVideoSource(source, options, operation);
 		return operation.result;
 	}
 
 	async function prepareVideoSource(
 		source: ProjectVisualSource,
-		{ signal, verifyOriginal = false }: VideoVisualActivationOptions,
+		options: VideoVisualActivationOptions,
 		operation: VideoActivationRead,
 	): Promise<Readonly<VideoVisual> | null> {
 		if (disposed) return null;
-		throwIfAborted(signal);
-		const options = signal ? { signal } : {};
+		throwIfAborted(options.signal);
 		const mediaIdentity = videoVisualMediaIdentity(source);
 		const entry = videoVisuals.get(source.id);
-		const useRetainedDerivatives = entry?.derivativesOnly && entry.mediaIdentity === mediaIdentity;
 		const project = dependencies.getProject();
-		const projectId = project?.id ?? null;
+		const projectId = project?.id;
 		const projectToken = projectId ? dependencies.captureProject(projectId) : null;
-		const isCurrent = () => isActivationCurrent(source, operation, project, projectToken);
-		const originals = createVideoPreviewOriginalReader({ store: dependencies.store, projectId, source, options,
-			isCurrent: () => { throwIfAborted(signal); return isCurrent(); },
-		});
-		const previousDemand = previewDemand.get(source.id);
+		const isCurrent = () => {
+			throwIfAborted(options.signal);
+			return isActivationCurrent(source, operation, project, projectToken);
+		};
+		const previous = activeVideoReads.get(source.id);
 		const demand: VideoVisualPreviewDemand = {
 			source, mediaIdentity, state: 'pending',
-			previouslyPlayable: previousDemand?.previouslyPlayable === true,
+			previouslyPlayable: previewDemand.get(source.id)?.previouslyPlayable === true,
 			documentOwned: documentHasVideo(project?.sources, source.id),
 		};
 		previewDemand.set(source.id, demand);
 		activeVideoReads.set(source.id, operation);
-		const ownedUrls: string[] = [];
-		let linkedPlaybackLease: LinkedVideoPlaybackLease | null = null;
 		try {
-			const resolveComposition = dependencies.resolveProductVideoSource;
-			const composition = project && resolveComposition ? await readVideoVisualResource(() => resolveComposition.call(dependencies, { project, source,
-				assertCurrent: () => { if (!isCurrent()) throw new DOMException('The composition preview project changed.', 'AbortError'); }, ...options }), isCurrent) : null;
-			throwIfAborted(signal);
+			if (previous) await releaseCandidate(previous);
+			const { prepareVideoVisual } = await import('./internal/video-visual-activation.ts');
 			if (!isCurrent()) return null;
-			if (composition) {
-				if (composition.mediaKind !== 'composition' || !composition.timingIndex) throw new TypeError('Invalid product composition source activation.');
-				await dropVisual(source.id); throwIfAborted(signal);
-				if (!isCurrent()) return null;
-				const visual = Object.freeze({ mediaKind: composition.mediaKind, mediaUrl: null, posterUrl: null, thumbnails: Object.freeze([]) });
-				const timingLease = acquireVideoTimingIndex(source, composition.timingIndex);
-				videoVisuals.set(source.id, Object.freeze({ mediaIdentity, visual, objectUrls: Object.freeze([]), linkedPlaybackLease: null, timingLease }));
-				demand.state = 'ready'; demand.previouslyPlayable = true;
-				return visual;
-			}
-			const timing = source.timingAsset == null
-				? null
-				: await readVideoVisualResource(() => loadVideoTimingAsset(dependencies.store, source.timingAsset, {
-					signal, sourceSha256: source.contentSha256,
-				}), isCurrent);
-			if (source.timingAsset != null) {
-				throwIfAborted(signal);
-				if (!isCurrent()) return null;
-				if (timing?.status !== 'available' || !timing.index) throw new Error(`The video timing asset is ${timing?.status ?? 'unavailable'}.`);
-			}
-			const resolvePreview = dependencies.resolveProductVideoPreviewMedia;
-			const productMedia = project && resolvePreview
-				? await readVideoVisualResource(() => resolvePreview.call(dependencies, {
-					project,
-					source,
-					sourceTimingIndex: timing?.index ?? null,
-					hasOriginal: originals.hasOriginal,
-					assertCurrent: () => {
-						if (!isCurrent()) {
-							throw new DOMException('The video preview project changed.', 'AbortError');
-						}
-					},
-					...options,
-				}), isCurrent)
-				: null;
-			throwIfAborted(signal);
-			if (!isCurrent()) return cleanupLate(ownedUrls, originals.takeLease());
-			if (productMedia && (productMedia.mediaKind !== 'proxy'
-				|| !(productMedia.body instanceof Blob))) {
-				throw new TypeError('A product video-preview media resolver returned an invalid result.');
-			}
-			const originalAvailable = productMedia && verifyOriginal ? await originals.hasOriginal() : undefined;
-			const original = productMedia ? null : await originals.read();
-			const lease = originals.takeLease();
-			if (productMedia && lease) await cleanupOwnedResources([], lease);
-			else linkedPlaybackLease = lease;
-			throwIfAborted(signal);
-			if (!isCurrent()) return cleanupLate(ownedUrls, linkedPlaybackLease);
-			let mediaBlob = productMedia?.body ?? original?.body ?? null;
-			const ownedOriginal = original?.owned && mediaBlob instanceof Blob ? mediaBlob : null;
-			const linkedBinding = original?.linkedBinding ?? null;
-			if (!mediaBlob && !linkedPlaybackLease) {
-				throw new Error('The original video file is missing.');
-			}
-			if (mediaBlob instanceof Blob && (/^(?:video|audio)\/webm(?:;|$)/iu.test(mediaBlob.type)
-				|| ('name' in mediaBlob && typeof mediaBlob.name === 'string' && /\.webm$/iu.test(mediaBlob.name)))) {
-				mediaBlob = await (await import('../../video-webm-decoder-source.ts'))
-					.prepareVideoWebmDecoderSource(mediaBlob, options);
-				throwIfAborted(signal);
-				if (!isCurrent()) {
-					return cleanupLate(ownedUrls, linkedPlaybackLease);
-				}
-			}
-			const mediaUrl = linkedPlaybackLease?.mediaUrl
-				?? (mediaBlob ? dependencies.url.createObjectURL(requireVisualBlob(mediaBlob)) : null);
-			if (mediaBlob && mediaUrl) ownedUrls.push(mediaUrl);
-			const derivatives = useRetainedDerivatives ? { posterUrl: null, thumbnails: [] }
-				: await (await import('./internal/video-visual-derivative-load.ts')).loadStoredVideoVisualDerivatives({
-					store: dependencies.store, url: dependencies.url, source, projectId, linkedBinding, ownedUrls,
-					isCurrent: () => {
-						throwIfAborted(signal);
-						return isCurrent();
-					},
-				});
-			if (!derivatives) return cleanupLate(ownedUrls, linkedPlaybackLease);
-			const picturePlaybackUrl = ownedOriginal && timing?.index && source.contentSha256
-				? await picturePlayback.create(ownedOriginal, timing.index, signal) : null;
-			if (picturePlaybackUrl) ownedUrls.push(picturePlaybackUrl);
-			throwIfAborted(signal);
-			if (!isCurrent()) {
-				return cleanupLate(ownedUrls, linkedPlaybackLease);
-			}
-			if (!useRetainedDerivatives) await dropVisual(source.id);
-			throwIfAborted(signal);
-			if (!isCurrent()) {
-				return cleanupLate(ownedUrls, linkedPlaybackLease);
-			}
-			const retained = useRetainedDerivatives ? videoVisuals.get(source.id) : null;
-			const visual = Object.freeze({
-				mediaUrl,
-				posterUrl: retained?.visual.posterUrl ?? derivatives.posterUrl ?? derivatives.thumbnails[0]?.url ?? null,
-				thumbnails: retained?.visual.thumbnails ?? Object.freeze(derivatives.thumbnails),
-				...(productMedia ? { mediaKind: productMedia.mediaKind } : {}),
-				...(originalAvailable === undefined ? {} : { originalAvailable }),
+			const retainDerivatives = entry?.derivativesOnly === true && entry.mediaIdentity === mediaIdentity;
+			const prepared = await prepareVideoVisual({
+				dependencies, project, source, options, retainDerivatives, ownedUrls: operation.urls, picturePlayback, isCurrent,
+				leaseOriginal(lease) {
+					operation.lease = lease;
+					if (activeVideoReads.get(source.id) !== operation) {
+						const late = releaseCandidate(operation);
+						operation.lateLeaseRelease = late;
+						void late.catch(() => undefined);
+					}
+				},
+				originalLease: () => operation.lease,
+				releaseOriginal: () => releaseCandidate(operation),
 			});
-			if (!productMedia && mediaUrl) reportOriginalAvailable(source.id, mediaIdentity);
-			const timingLease = timing?.index ? acquireVideoTimingIndex(source, timing.index) : undefined;
+			if (!prepared || !isCurrent()) return null;
+			const { timingIndex, visual: preparedVisual, ...playback } = prepared;
+			const retain = retainDerivatives && preparedVisual.mediaKind !== 'composition';
+			if (!retain) await dropVisual(source.id);
+			if (!isCurrent()) return null;
+			const retained = retain ? videoVisuals.get(source.id) : null;
+			const visual = retained ? Object.freeze({
+				...preparedVisual,
+				posterUrl: retained.visual.posterUrl ?? preparedVisual.posterUrl,
+				thumbnails: retained.visual.thumbnails,
+			}) : preparedVisual;
+			if (!visual.mediaKind && visual.mediaUrl) reportOriginalAvailable(source.id, mediaIdentity);
+			const timingLease = timingIndex ? acquireVideoTimingIndex(source, timingIndex) : undefined;
 			videoVisuals.set(source.id, Object.freeze({
-				mediaIdentity, visual,
-				...(picturePlaybackUrl ? { picturePlaybackUrl } : !productMedia && mediaBlob instanceof Blob
-					? { sourceMonitorBlob: mediaBlob } : {}),
-				objectUrls: Object.freeze([...(retained?.objectUrls ?? []), ...ownedUrls]),
-				linkedPlaybackLease,
-				timingLease,
+				...playback, mediaIdentity, visual,
+				objectUrls: Object.freeze([...(retained?.objectUrls ?? []), ...operation.urls]),
+				linkedPlaybackLease: operation.lease, timingLease,
 			}));
+			operation.urls.length = 0;
+			operation.lease = null;
 			demand.state = 'ready'; demand.previouslyPlayable = true;
 			return visual;
 		} catch (error) {
 			let primary = error;
-			try { throwIfAborted(signal); } catch (abortError) { primary = abortError; }
-			return await failActivation(primary, ownedUrls, linkedPlaybackLease ?? originals.takeLease());
+			try { throwIfAborted(options.signal); } catch (abortError) { primary = abortError; }
+			return await failActivation(primary, operation);
 		} finally {
 			if (activeVideoReads.get(source.id) === operation) activeVideoReads.delete(source.id);
 			if (demand.state === 'pending') demand.state = demand.previouslyPlayable ? 'retry' : 'inactive';
+			await releaseCandidate(operation);
 		}
 	}
 
@@ -350,20 +274,24 @@ export function createProjectVisualService(
 		const current = videoVisuals.get(sourceId);
 		if (expectedMediaUrl !== undefined && current?.visual.mediaUrl !== expectedMediaUrl
 			&& current?.picturePlaybackUrl !== expectedMediaUrl) return false;
+		const operation = activeVideoReads.get(sourceId);
 		activeVideoReads.delete(sourceId);
 		const demand = previewDemand.get(sourceId);
 		if (demand?.state === 'pending' || demand?.state === 'retry') demand.state = 'inactive';
 		const project = dependencies.getProject();
 		const source = options?.retainDerivatives && project ? findSource(project, sourceId) : null;
-		return dropVisual(sourceId, Boolean(source && current?.mediaIdentity === videoVisualMediaIdentity(source)));
+		const cleanup = dropVisual(sourceId, Boolean(source && current?.mediaIdentity === videoVisualMediaIdentity(source)));
+		if (operation) await joinCleanups([cleanup, releaseCandidate(operation)]);
+		return cleanup;
 	}
 
 	async function revokeVideoVisuals(): Promise<void> {
 		previewDemand.clear();
+		const operations = [...activeVideoReads.values()];
 		activeVideoReads.clear();
 		const records = [...videoVisuals.values()];
 		videoVisuals.clear();
-		await cleanupRecords(records);
+		await joinCleanups([...pendingRetirements, ...records.map(cleanupRecord), ...operations.map(releaseCandidate)]);
 	}
 	function projectBinClips(
 		project: ProjectVisualProject | null = dependencies.getProject(),
@@ -475,27 +403,24 @@ export function createProjectVisualService(
 		return true;
 	}
 
-	async function cleanupLate(
-		urls: readonly string[],
-		lease: LinkedVideoPlaybackLease | null,
-	): Promise<null> {
-		await cleanupOwnedResources(urls, lease);
-		return null;
+	function releaseCandidate(operation: VideoActivationRead): Promise<void> {
+		const lease = operation.lease;
+		operation.lease = null;
+		const cleanup = cleanupOwnedResources(operation.urls.splice(0), lease);
+		const late = operation.lateLeaseRelease;
+		delete operation.lateLeaseRelease;
+		return late ? joinCleanups([cleanup, late]) : cleanup;
 	}
 
-	async function failActivation(
-		error: unknown,
-		urls: readonly string[],
-		lease: LinkedVideoPlaybackLease | null,
-	): Promise<never> {
-		const cleanupFailure = await cleanupOwnedResources(urls, lease).catch((cleanupError: unknown) =>
+	async function failActivation(error: unknown, operation: VideoActivationRead): Promise<never> {
+		const cleanupFailure = await releaseCandidate(operation).catch((cleanupError: unknown) =>
 			new AggregateError([error, cleanupError], 'Video visual activation and cleanup both failed.', { cause: error }));
 		throw cleanupFailure ?? error;
 	}
 
-	async function cleanupRecords(records: readonly Readonly<VideoVisualRecord>[]): Promise<void> {
+	async function joinCleanups(cleanups: readonly Promise<unknown>[]): Promise<void> {
 		const errors: unknown[] = [];
-		for (const result of await Promise.allSettled([...pendingRetirements, ...records.map(cleanupRecord)])) {
+		for (const result of await Promise.allSettled(cleanups)) {
 			if (result.status === 'rejected') errors.push(result.reason);
 		}
 		if (errors.length === 1) throw errors[0];
