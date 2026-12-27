@@ -6,6 +6,7 @@ import { openDatabase } from '../src/common/editor/storage/indexeddb-backend.ts'
 import { LINKED_ORIGINAL_STORE_NAME } from '../src/common/editor/storage/linked-original-schema.ts';
 import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.ts';
 import { createStorageRepositories } from '../src/common/editor/storage/repositories.ts';
+import type { SourcePcmChunk } from '../src/common/editor/storage/source-read-repository.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 
@@ -40,7 +41,7 @@ test('a pinned linked session shares alias and owned-source checks at admission 
 		indexedDB.stats.cursorRequests.length = 0;
 		transaction.mock.resetCalls();
 		for (let index = 0; index < 12; index++) {
-			const chunk = await session.chunk(index);
+			const chunk: SourcePcmChunk = await session.chunk(index);
 			assert.deepEqual(chunk.channels[0], fixture.samples.slice(index * 2, index * 2 + 2));
 		}
 		assert.equal(indexedDB.stats.getRequests.length, 0);
