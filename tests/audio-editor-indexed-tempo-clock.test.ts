@@ -49,6 +49,32 @@ test('indexed frame callers retain point rounding and exact-frame admission', ()
 	assert.throws(() => createIndexedBeatFrameProjector(musical, 8_000, { requireExact: true })(.250125), /exact sample frame/u);
 });
 
+test('indexed frame queries read each authored fraction component once', () => {
+	const resolve = createIndexedBeatFrameProjector(musical, 48_000);
+	const reads = { numerator: 0, denominator: 0 };
+	const target = {
+		get num() { reads.numerator++; return 3; },
+		get den() { reads.denominator++; return 2; },
+	};
+	assert.equal(resolve(target), 36_000);
+	assert.deepEqual(reads, { numerator: 1, denominator: 1 });
+});
+
+test('a prepared tempo index derives the sample clock scale once for indexing and queries', context => {
+	const rate = 44_123;
+	const bigInt = BigInt;
+	let rateReads = 0;
+	context.mock.method(globalThis, 'BigInt', (value: string | number | bigint | boolean) => {
+		if (value === rate) rateReads++;
+		return bigInt(value);
+	});
+	const resolve = createIndexedBeatFrameProjector(musical, rate);
+	assert.equal(resolve(8), rate * 4);
+	assert.equal(resolve(9), rate * 5);
+	assert.equal(resolve(10), rate * 6);
+	assert.equal(rateReads, 1);
+});
+
 test('the prepared clock detaches event facts and rejects invalid elapsed seconds', () => {
 	const input = structuredClone(musical);
 	const clock = createIndexedTempoClock(input, 48_000);

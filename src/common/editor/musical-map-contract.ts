@@ -2,6 +2,9 @@
 
 type DataRecord = Record<string, unknown>;
 
+export const HOLD_TEMPO_MAXIMUM_EVENTS = 4_096;
+export const HOLD_TEMPO_MAXIMUM_BPM = 1_000;
+
 const TEMPO_MAP_KEYS = new Set(['mode', 'events', 'opaqueExtensions']);
 const TEMPO_EVENT_KEYS = new Set(['id', 'beat', 'bpm', 'samplePosition', 'opaqueExtensions']);
 

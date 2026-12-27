@@ -1,6 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { requiredArrayEntry } from './required-array-entry.ts';
+import { HOLD_TEMPO_MAXIMUM_EVENTS } from './musical-map-contract.ts';
+import {
+	absoluteBigInt, addFractions, bigFraction, compareFractions, createExactRationalReader,
+	divideFractions, finiteNumber, gcdNumber, multiplyFractions, nonZeroSafeInteger,
+	normalizeBigFraction, normalizeRational, positiveSafeInteger, publicRational, safeInteger,
+	subtractFractions, tempoSegmentSamples, type BigFraction, type Rational, type RationalInput,
+} from './timeline-rational-arithmetic.ts';
 import {
 	roundingPolicy,
 	type TimeRoundingDirection,
@@ -8,6 +15,7 @@ import {
 } from './timeline-rounding-policy.ts';
 
 export type { TimeRoundingDirection, TimeRoundingPolicy } from './timeline-rounding-policy.ts';
+export { normalizeRational, type Rational, type RationalInput } from './timeline-rational-arithmetic.ts';
 
 declare const sampleFrameBrand: unique symbol;
 declare const videoFrameBrand: unique symbol;
@@ -16,8 +24,6 @@ declare const sourceTicksBrand: unique symbol;
 export type SampleFrame = number & { readonly [sampleFrameBrand]: 'SampleFrame' };
 export type VideoFrame = number & { readonly [videoFrameBrand]: 'VideoFrame' };
 export type SourceTicks = number & { readonly [sourceTicksBrand]: 'SourceTicks' };
-export interface Rational { readonly num: number; readonly den: number }
-export type RationalInput = Rational | number;
 export interface RationalRate { readonly num: number; readonly den: number }
 export interface HoldTempoEvent {
 	readonly beat: Rational;
@@ -38,27 +44,7 @@ export interface BreakpointMap {
 	readonly feature: 'audio-warp' | 'video-retime';
 	readonly points: readonly Breakpoint[];
 }
-interface BigFraction {
-	readonly numerator: bigint;
-	readonly denominator: bigint;
-}
 const MAX_BREAKPOINTS = 4_096;
-const MAX_RATIONAL_DENOMINATOR = 1_000_000;
-export function normalizeRational(
-	value: RationalInput,
-	options: Readonly<{ maximumDenominator?: number }> = {},
-): Rational {
-	const maximumDenominator = positiveSafeInteger(
-		options.maximumDenominator ?? MAX_RATIONAL_DENOMINATOR,
-		'maximumDenominator',
-	);
-	const fraction = bigFraction(value);
-	const result = publicRational(fraction);
-	if (result.den > maximumDenominator) {
-		throw new RangeError(`Rational denominator exceeds ${String(maximumDenominator)}.`);
-	}
-	return result;
-}
 export function addRationals(left: RationalInput, right: RationalInput): Rational {
 	return publicRational(addFractions(bigFraction(left), bigFraction(right)));
 }
@@ -71,10 +57,7 @@ export function multiplyRationals(left: RationalInput, right: RationalInput): Ra
 export function divideRationals(left: RationalInput, right: RationalInput): Rational {
 	const divisor = bigFraction(right);
 	if (divisor.numerator === 0n) throw new RangeError('Cannot divide by zero.');
-	return publicRational(multiplyFractions(bigFraction(left), {
-		numerator: divisor.denominator,
-		denominator: divisor.numerator,
-	}));
+	return publicRational(divideFractions(bigFraction(left), divisor));
 }
 export function multiplyDivideRationals(left: RationalInput, right: RationalInput, divisor: RationalInput): Rational {
 	return publicRational(divideFractions(multiplyFractions(bigFraction(left), bigFraction(right)), bigFraction(divisor))); }
@@ -82,10 +65,7 @@ export function addMultiplyDivideRationals(addend: RationalInput, left: Rational
 	return publicRational(addFractions(bigFraction(addend), divideFractions(multiplyFractions(bigFraction(left), bigFraction(right)), bigFraction(divisor)))); }
 export function compareRationalSum(left: RationalInput, right: RationalInput, target: RationalInput): -1 | 0 | 1 { const difference = subtractFractions(addFractions(bigFraction(left), bigFraction(right)), bigFraction(target)); return difference.numerator < 0n ? -1 : difference.numerator > 0n ? 1 : 0; }
 export function compareRationals(left: RationalInput, right: RationalInput): -1 | 0 | 1 {
-	const a = bigFraction(left);
-	const b = bigFraction(right);
-	const difference = a.numerator * b.denominator - b.numerator * a.denominator;
-	return difference < 0n ? -1 : difference > 0n ? 1 : 0;
+	return compareFractions(bigFraction(left), bigFraction(right));
 }
 /** Round an exact integer ratio under an explicitly named timeline policy. */
 export function roundRational(
@@ -211,7 +191,7 @@ export function beatToSampleFrame(
 	sampleRate: number,
 	policy: TimeRoundingPolicy = 'point',
 ): SampleFrame {
-	const rate = positiveSafeInteger(sampleRate, 'sampleRate');
+	const samplesPerMinute = 60n * BigInt(positiveSafeInteger(sampleRate, 'sampleRate'));
 	const target = bigFraction(beat);
 	let position: BigFraction = { numerator: 0n, denominator: 1n };
 	let eventBeat = position;
@@ -219,11 +199,11 @@ export function beatToSampleFrame(
 	validatedHoldTempoEvents(tempoMap, (nextBeat, nextTempo, samplePosition) => {
 		if (tempo && compareFractions(target, nextBeat) < 0) return;
 		if (samplePosition !== undefined) position = { numerator: BigInt(samplePosition), denominator: 1n };
-		else if (tempo) position = addFractions(position, tempoSegmentSamples(nextBeat, eventBeat, tempo, rate));
+		else if (tempo) position = addFractions(position, tempoSegmentSamples(nextBeat, eventBeat, tempo, samplesPerMinute));
 		eventBeat = nextBeat;
 		tempo = nextTempo;
 	});
-	position = addFractions(position, tempoSegmentSamples(target, eventBeat, tempo!, rate));
+	position = addFractions(position, tempoSegmentSamples(target, eventBeat, tempo!, samplesPerMinute));
 	return fractionToInteger(position, policy) as SampleFrame;
 }
 export function countInSampleFrames(
@@ -245,7 +225,9 @@ export function countInSampleFrames(
 		BigInt(measures) * BigInt(numerator) * 4n,
 		BigInt(denominator),
 	);
-	const samples = tempoSegmentSamples(quarterBeats, { numerator: 0n, denominator: 1n }, bigFraction(tempo.bpm), sampleRate);
+	const bpm = bigFraction(tempo.bpm);
+	const samples = tempoSegmentSamples(quarterBeats, { numerator: 0n, denominator: 1n }, bpm,
+		60n * BigInt(positiveSafeInteger(sampleRate, 'sampleRate')));
 	return fractionToInteger(samples, 'point') as SampleFrame;
 }
 
@@ -313,14 +295,15 @@ export function validatedHoldTempoEvents(
 		throw new TypeError('A hold tempo map is required.');
 	}
 	const { events, mode } = tempoMap;
-	if (!Array.isArray(events) || !events.length || events.length > MAX_BREAKPOINTS) {
+	if (!Array.isArray(events) || !events.length || events.length > HOLD_TEMPO_MAXIMUM_EVENTS) {
 		throw new RangeError('A tempo map requires a bounded non-empty event list.');
 	}
 	let previous: BigFraction | null = null;
 	let previousSample = -1;
+	const readTempo = createExactRationalReader();
 	for (const [index, event] of events.entries()) {
 		const beat = bigFraction(event.beat);
-		const bpm = bigFraction(event.bpm);
+		const bpm = readTempo(event.bpm);
 		if (bpm.numerator <= 0n) throw new RangeError(`tempoMap.events[${String(index)}].bpm must be positive.`);
 		if (index === 0 && beat.numerator !== 0n) throw new RangeError('The first tempo event must begin at beat zero.');
 		if (previous && compareFractions(previous, beat) >= 0) {
@@ -340,20 +323,6 @@ export function validatedHoldTempoEvents(
 		visit?.(beat, bpm, sample);
 	}
 }
-function tempoSegmentSamples(
-	endBeat: BigFraction,
-	startBeat: BigFraction,
-	bpm: BigFraction,
-	sampleRate: number,
-): BigFraction {
-	const beatSpan = subtractFractions(endBeat, startBeat);
-	const samplesPerMinute = multiplyFractions(
-		bigFraction(60),
-		bigFraction(positiveSafeInteger(sampleRate, 'sampleRate')),
-	);
-	return multiplyFractions(beatSpan, divideFractions(samplesPerMinute, bpm));
-}
-
 function normalizeBreakpoint(point: Breakpoint, index: number): Readonly<{ outer: BigFraction; source: BigFraction; mode: BreakpointMode }> {
 	if (!point || typeof point !== 'object' || !['forward', 'freeze', 'reverse'].includes(point.mode)) {
 		throw new TypeError(`breakpoint[${String(index)}] is invalid.`);
@@ -442,81 +411,6 @@ function fractionToInteger(
 	return roundRational(fraction.numerator, fraction.denominator, policy, direction);
 }
 
-function bigFraction(value: RationalInput): BigFraction {
-	if (typeof value === 'number') return numberFraction(value);
-	if (!value || typeof value !== 'object') throw new TypeError('A rational value is required.');
-	return normalizeBigFraction(
-		BigInt(safeInteger(value.num, 'rational.num')),
-		BigInt(nonZeroSafeInteger(value.den, 'rational.den')),
-	);
-}
-
-function numberFraction(value: number): BigFraction {
-	const number = finiteNumber(value, 'rational');
-	if (Number.isSafeInteger(number)) return { numerator: BigInt(number), denominator: 1n };
-	const match = /^(-?)(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/iu.exec(number.toString());
-	if (!match) throw new RangeError('The number cannot be represented as a finite rational.');
-	const sign = match[1] === '-' ? -1n : 1n;
-	const decimals = match[3] ?? '';
-	const exponent = Number(match[4] ?? 0) - decimals.length;
-	let numerator = BigInt(`${match[2]}${decimals}`) * sign;
-	let denominator = 1n;
-	if (exponent >= 0) numerator *= 10n ** BigInt(exponent);
-	else denominator = 10n ** BigInt(-exponent);
-	return normalizeBigFraction(numerator, denominator);
-}
-
-function normalizeBigFraction(numerator: bigint, denominator: bigint): BigFraction {
-	if (denominator === 0n) throw new RangeError('A rational denominator cannot be zero.');
-	if (denominator < 0n) {
-		numerator = -numerator;
-		denominator = -denominator;
-	}
-	const divisor = gcdBigInt(absoluteBigInt(numerator), denominator);
-	return Object.freeze({ numerator: numerator / divisor, denominator: denominator / divisor });
-}
-
-function publicRational(value: BigFraction): Rational {
-	// Fraction arithmetic and input parsing already reduce to a positive denominator.
-	const num = Number(value.numerator);
-	const den = Number(value.denominator);
-	if (!Number.isSafeInteger(num) || !Number.isSafeInteger(den)) {
-		throw new RangeError('The rational result is outside the safe integer domain.');
-	}
-	return Object.freeze({ num, den });
-}
-
-function addFractions(left: BigFraction, right: BigFraction): BigFraction {
-	return normalizeBigFraction(
-		left.numerator * right.denominator + right.numerator * left.denominator,
-		left.denominator * right.denominator,
-	);
-}
-
-function subtractFractions(left: BigFraction, right: BigFraction): BigFraction {
-	return normalizeBigFraction(
-		left.numerator * right.denominator - right.numerator * left.denominator,
-		left.denominator * right.denominator,
-	);
-}
-
-function multiplyFractions(left: BigFraction, right: BigFraction): BigFraction {
-	return normalizeBigFraction(left.numerator * right.numerator, left.denominator * right.denominator);
-}
-
-function divideFractions(left: BigFraction, right: BigFraction): BigFraction {
-	if (right.numerator === 0n) throw new RangeError('Cannot divide by zero.');
-	return multiplyFractions(left, {
-		numerator: right.denominator,
-		denominator: right.numerator,
-	});
-}
-
-function compareFractions(left: BigFraction, right: BigFraction): -1 | 0 | 1 {
-	const difference = left.numerator * right.denominator - right.numerator * left.denominator;
-	return difference < 0n ? -1 : difference > 0n ? 1 : 0;
-}
-
 function safeProduct(factors: readonly number[]): number | null {
 	let product = 1;
 	for (const factor of factors) {
@@ -526,19 +420,6 @@ function safeProduct(factors: readonly number[]): number | null {
 	return product;
 }
 
-function gcdNumber(left: number, right: number): number {
-	left = Math.abs(left);
-	right = Math.abs(right);
-	while (right) [left, right] = [right, left % right];
-	return left || 1;
-}
-
-function gcdBigInt(left: bigint, right: bigint): bigint {
-	while (right) [left, right] = [right, left % right];
-	return left || 1n;
-}
-
-function absoluteBigInt(value: bigint): bigint { return value < 0n ? -value : value; }
 function safeRoundedResult(value: number): number {
 	if (!Number.isSafeInteger(value)) throw new RangeError('The resolved timeline value is outside the safe integer range.'); return value;
 }
@@ -549,30 +430,8 @@ function safeSum(left: number, right: number, name: string): number {
 	return result;
 }
 
-function finiteNumber(value: number, name: string): number {
-	if (!Number.isFinite(value)) throw new RangeError(`${name} must be finite.`);
-	return value;
-}
-
-function safeInteger(value: number, name: string): number {
-	if (!Number.isSafeInteger(value)) throw new RangeError(`${name} must be a safe integer.`);
-	return value;
-}
-
 function nonNegativeSafeInteger(value: number, name: string): number {
 	const result = safeInteger(value, name);
 	if (result < 0) throw new RangeError(`${name} must be non-negative.`);
-	return result;
-}
-
-function positiveSafeInteger(value: number, name: string): number {
-	const result = safeInteger(value, name);
-	if (result <= 0) throw new RangeError(`${name} must be positive.`);
-	return result;
-}
-
-function nonZeroSafeInteger(value: number, name: string): number {
-	const result = safeInteger(value, name);
-	if (!result) throw new RangeError(`${name} cannot be zero.`);
 	return result;
 }

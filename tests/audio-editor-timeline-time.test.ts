@@ -177,7 +177,7 @@ test('shared breakpoint maps enforce audio and video direction semantics', () =>
 	assert.deepEqual(evaluateBreakpointMap(video, { num: 5, den: 2 }), { num: 2, den: 1 });
 });
 
-test('public rational conversion allocates one exact record for normalized input', context => {
+test('public rational conversion reduces safe integer pairs without allocating an exact record', context => {
 	const freeze = Object.freeze;
 	let exactRecords = 0;
 	context.mock.method(Object, 'freeze', (value: unknown) => {
@@ -188,7 +188,7 @@ test('public rational conversion allocates one exact record for normalized input
 	});
 
 	assert.deepEqual(normalizeRational({ num: -6, den: -14 }), { num: 3, den: 7 });
-	assert.equal(exactRecords, 1);
+	assert.equal(exactRecords, 0);
 	assert.throws(() => normalizeRational({ num: 3, den: 7 }, { maximumDenominator: 6 }), /denominator exceeds/u);
 });
 

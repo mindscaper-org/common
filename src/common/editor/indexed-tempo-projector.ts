@@ -7,11 +7,10 @@ import {
 	type RationalInput,
 	type SampleFrame,
 } from './timeline-time.ts';
-
-interface BigFraction {
-	readonly numerator: bigint;
-	readonly denominator: bigint;
-}
+import {
+	absoluteBigInt, addFractions, bigFraction, compareFractions, divideFractions, integerFraction,
+	multiplyFractions, subtractFractions, tempoSegmentSamples, type BigFraction,
+} from './timeline-rational-arithmetic.ts';
 
 interface IndexedTempoEvent {
 	readonly beat: BigFraction;
@@ -29,9 +28,9 @@ export function createIndexedBeatFrameProjector(
 	sampleRate: number,
 	options: Readonly<{ requireExact?: boolean }> = {},
 ): (beat: RationalInput) => SampleFrame {
-	const events = indexTempoEvents(tempoMap, sampleRate);
+	const { events, samplesPerMinute } = indexTempoEvents(tempoMap, sampleRate);
 	return (beat) => {
-		const position = samplePositionAtBeat(events, fraction(beat), sampleRate);
+		const position = samplePositionAtBeat(events, bigFraction(beat), samplesPerMinute);
 		if (options.requireExact && position.denominator !== 1n) {
 			throw new RangeError('The requested beat cannot be represented as an exact sample frame.');
 		}
@@ -44,23 +43,25 @@ export function createIndexedTempoClock(tempoMap: HoldTempoMap, sampleRate: numb
 	beatAtTime(seconds: number): number;
 	timeAtBeat(beat: number): number;
 }> {
-	const events = indexTempoEvents(tempoMap, sampleRate);
-	const samplesPerMinute = integerFraction(60n * BigInt(sampleRate));
+	const { events, samplesPerMinute } = indexTempoEvents(tempoMap, sampleRate);
+	const minute = integerFraction(samplesPerMinute);
+	const second = integerFraction(sampleRate);
 	return Object.freeze({
 		beatAtTime(seconds: number) {
 			if (!Number.isFinite(seconds) || seconds < 0) throw new RangeError('Source seconds must be non-negative and finite.');
-			const position = multiply(fraction(seconds), integerFraction(sampleRate));
+			const position = multiplyFractions(bigFraction(seconds), second);
 			let lower = 1, upper = events.length;
 			while (lower < upper) {
 				const middle = lower + Math.floor((upper - lower) / 2);
-				if (compare(events[middle]!.samplePosition, position) <= 0) lower = middle + 1;
+				if (compareFractions(events[middle]!.samplePosition, position) <= 0) lower = middle + 1;
 				else upper = middle;
 			}
 			const active = events[lower - 1]!;
-			return fractionNumber(add(active.beat, divide(multiply(subtract(position, active.samplePosition), active.bpm), samplesPerMinute)));
+			const ticks = multiplyFractions(subtractFractions(position, active.samplePosition), active.bpm);
+			return fractionNumber(addFractions(active.beat, divideFractions(ticks, minute)));
 		},
 		timeAtBeat(beat: number) {
-			return fractionNumber(divide(samplePositionAtBeat(events, fraction(beat), sampleRate), integerFraction(sampleRate)));
+			return fractionNumber(divideFractions(samplePositionAtBeat(events, bigFraction(beat), samplesPerMinute), second));
 		},
 	});
 }
@@ -82,22 +83,25 @@ function fractionNumber(value: BigFraction): number {
 	return value.numerator < 0n ? -magnitude : magnitude;
 }
 
-function samplePositionAtBeat(events: readonly IndexedTempoEvent[], target: BigFraction, rate: number): BigFraction {
+function samplePositionAtBeat(events: readonly IndexedTempoEvent[], target: BigFraction, samplesPerMinute: bigint): BigFraction {
 	const active = indexedTempoEvent(events, activeEventIndex(events, target));
-	return add(active.samplePosition, tempoSegmentSamples(target, active.beat, active.bpm, rate));
+	return addFractions(active.samplePosition, tempoSegmentSamples(target, active.beat, active.bpm, samplesPerMinute));
 }
 
-function indexTempoEvents(tempoMap: HoldTempoMap, sampleRate: number): readonly IndexedTempoEvent[] {
+function indexTempoEvents(tempoMap: HoldTempoMap, sampleRate: number): Readonly<{
+	events: readonly IndexedTempoEvent[]; samplesPerMinute: bigint;
+}> {
 	if (!Number.isSafeInteger(sampleRate)) throw new RangeError('sampleRate must be a safe integer.');
 	if (sampleRate <= 0) throw new RangeError('sampleRate must be positive.');
+	const samplesPerMinute = 60n * BigInt(sampleRate);
 	const result: IndexedTempoEvent[] = [];
 	let musicalPosition = integerFraction(0);
 	validatedHoldTempoEvents(tempoMap, (beat, bpm, samplePosition) => {
 		if (samplePosition === undefined && result.length > 0) {
 			const previous = indexedTempoEvent(result, result.length - 1);
-			musicalPosition = add(
+			musicalPosition = addFractions(
 				musicalPosition,
-				tempoSegmentSamples(beat, previous.beat, previous.bpm, sampleRate),
+				tempoSegmentSamples(beat, previous.beat, previous.bpm, samplesPerMinute),
 			);
 		}
 		result.push(Object.freeze({
@@ -105,7 +109,7 @@ function indexTempoEvents(tempoMap: HoldTempoMap, sampleRate: number): readonly 
 			samplePosition: samplePosition === undefined ? musicalPosition : integerFraction(samplePosition),
 		}));
 	});
-	return Object.freeze(result);
+	return { events: Object.freeze(result), samplesPerMinute };
 }
 
 function activeEventIndex(events: readonly IndexedTempoEvent[], target: BigFraction): number {
@@ -113,7 +117,7 @@ function activeEventIndex(events: readonly IndexedTempoEvent[], target: BigFract
 	let upper = events.length;
 	while (lower < upper) {
 		const middle = lower + Math.floor((upper - lower) / 2);
-		if (compare(indexedTempoEvent(events, middle).beat, target) <= 0) lower = middle + 1;
+		if (compareFractions(indexedTempoEvent(events, middle).beat, target) <= 0) lower = middle + 1;
 		else upper = middle;
 	}
 	return lower - 1;
@@ -123,99 +127,4 @@ function indexedTempoEvent(events: readonly IndexedTempoEvent[], index: number):
 	const event = events[index];
 	if (!event) throw new RangeError('The indexed tempo map is incomplete.');
 	return event;
-}
-
-function tempoSegmentSamples(
-	endBeat: BigFraction,
-	startBeat: BigFraction,
-	bpm: BigFraction,
-	sampleRate: number,
-): BigFraction {
-	return divide(
-		multiply(
-			subtract(endBeat, startBeat),
-			integerFraction(60n * BigInt(sampleRate)),
-		),
-		bpm,
-	);
-}
-
-function fraction(value: RationalInput): BigFraction {
-	if (typeof value === 'number') return numberFraction(value);
-	if (!value || typeof value !== 'object') throw new TypeError('A rational value is required.');
-	if (!Number.isSafeInteger(value.num)) throw new RangeError('rational.num must be a safe integer.');
-	if (!Number.isSafeInteger(value.den)) throw new RangeError('rational.den must be a safe integer.');
-	if (value.den === 0) throw new RangeError('rational.den cannot be zero.');
-	return reduce(BigInt(value.num), BigInt(value.den));
-}
-
-function numberFraction(value: number): BigFraction {
-	if (!Number.isFinite(value)) throw new RangeError('rational must be finite.');
-	if (Number.isSafeInteger(value)) return integerFraction(value);
-	const match = /^(-?)(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/iu.exec(value.toString());
-	if (!match) throw new RangeError('The number cannot be represented as a finite rational.');
-	const decimals = match[3] ?? '';
-	const exponent = Number(match[4] ?? 0) - decimals.length;
-	let numerator = BigInt(`${match[2]}${decimals}`) * (match[1] === '-' ? -1n : 1n);
-	let denominator = 1n;
-	if (exponent >= 0) numerator *= 10n ** BigInt(exponent);
-	else denominator = 10n ** BigInt(-exponent);
-	return reduce(numerator, denominator);
-}
-
-function integerFraction(value: number | bigint): BigFraction {
-	return Object.freeze({ numerator: BigInt(value), denominator: 1n });
-}
-
-function add(left: BigFraction, right: BigFraction): BigFraction {
-	const divisor = greatestCommonDivisor(left.denominator, right.denominator);
-	return reduce(
-		left.numerator * (right.denominator / divisor)
-			+ right.numerator * (left.denominator / divisor),
-		(left.denominator / divisor) * right.denominator,
-	);
-}
-
-function subtract(left: BigFraction, right: BigFraction): BigFraction {
-	return add(left, Object.freeze({ numerator: -right.numerator, denominator: right.denominator }));
-}
-
-function multiply(left: BigFraction, right: BigFraction): BigFraction {
-	const leftDivisor = greatestCommonDivisor(absoluteBigInt(left.numerator), right.denominator);
-	const rightDivisor = greatestCommonDivisor(absoluteBigInt(right.numerator), left.denominator);
-	return reduce(
-		(left.numerator / leftDivisor) * (right.numerator / rightDivisor),
-		(left.denominator / rightDivisor) * (right.denominator / leftDivisor),
-	);
-}
-
-function divide(left: BigFraction, right: BigFraction): BigFraction {
-	if (right.numerator === 0n) throw new RangeError('Cannot divide by zero.');
-	return multiply(left, Object.freeze({ numerator: right.denominator, denominator: right.numerator }));
-}
-
-function compare(left: BigFraction, right: BigFraction): -1 | 0 | 1 {
-	const difference = left.numerator * right.denominator - right.numerator * left.denominator;
-	return difference < 0n ? -1 : difference > 0n ? 1 : 0;
-}
-
-function reduce(numerator: bigint, denominator: bigint): BigFraction {
-	if (denominator === 0n) throw new RangeError('A rational denominator cannot be zero.');
-	if (denominator < 0n) {
-		numerator = -numerator;
-		denominator = -denominator;
-	}
-	const divisor = greatestCommonDivisor(absoluteBigInt(numerator), denominator);
-	return Object.freeze({ numerator: numerator / divisor, denominator: denominator / divisor });
-}
-
-function greatestCommonDivisor(left: bigint, right: bigint): bigint {
-	let a = absoluteBigInt(left);
-	let b = absoluteBigInt(right);
-	while (b !== 0n) [a, b] = [b, a % b];
-	return a || 1n;
-}
-
-function absoluteBigInt(value: bigint): bigint {
-	return value < 0n ? -value : value;
 }
