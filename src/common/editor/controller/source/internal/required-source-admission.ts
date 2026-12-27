@@ -61,6 +61,10 @@ export function sourceIdSet(values: readonly string[], label: string): Set<strin
 	return ids;
 }
 
+export function assertRequiredVideoActivation(sourceId: string, visual: unknown): void {
+	if (visual === null) throw new DOMException(`Required video source ${sourceId} activation was retired.`, 'AbortError');
+}
+
 export function assertRequiredSourceMetadata(source: any, metadata: any) {
 	if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) {
 		throw new Error(`Required rendered fallback source ${source.id} has no stored metadata.`);

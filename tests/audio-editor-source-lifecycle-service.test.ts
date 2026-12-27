@@ -70,6 +70,21 @@ test('required rendered-video activation rejects missing, wrong-kind, and unread
 	);
 });
 
+for (const operation of ['loadProjectSources', 'ensureProjectSourcesAvailable'] as const) {
+	test(`${operation} rejects a required video whose activation was retired`, async () => {
+		const fixture = createSourceLifecycleFixture({ videoResult: null });
+		const source = { id: 'fallback-video', kind: 'video' };
+		const project = { id: 'project', clips: [], sources: [source] };
+
+		await assert.rejects(fixture.service[operation](project, { requiredVideoSourceIds: [source.id] }), {
+			name: 'AbortError',
+			message: /fallback-video/u,
+		});
+		assert.deepEqual(fixture.activatedVideoSources, [source]);
+		assert.deepEqual([...fixture.missingSourceIds], []);
+	});
+}
+
 test('late waveform PCM completion is discarded after a project switch', async () => {
 	const fixture = createSourceLifecycleFixture();
 	const pending = fixture.service.requestWaveformPcmWindow('clip', { startFrame: 0, endFrame: 20 });

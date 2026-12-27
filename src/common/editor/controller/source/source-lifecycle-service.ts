@@ -60,6 +60,7 @@ function throwIfSourceLoadAborted(signal?: AbortSignal): void {
 import {
 	assertRequiredSourceBuffer,
 	assertRequiredSourceMetadata,
+	assertRequiredVideoActivation,
 	requiredAudioSourceIdSet,
 	requiredVideoSourceIdSet,
 	sourceIdSet,
@@ -189,8 +190,9 @@ export function createSourceLifecycleService<
 			const required = requiredSourceIds.has(source.id) || requiredVideoSourceIds.has(source.id);
 			try {
 				if (source.kind === 'video') {
-					await raceAbortableRead(() => activateVideoSource(source, { signal: options.signal }), options.signal);
+					const visual = await raceAbortableRead(() => activateVideoSource(source, { signal: options.signal }), options.signal);
 					throwIfSourceLoadAborted(options.signal);
+					if (required) assertRequiredVideoActivation(source.id, visual);
 					continue;
 				}
 				// Maintained still, generator, and image bodies are resolved by the visual
@@ -277,7 +279,8 @@ export function createSourceLifecycleService<
 				await finishProjectSourceWaveform(runtime, source, useChunkStream ? null : buffer ?? null, peaks, options.signal);
 			} catch (error) {
 				throwIfSourceLoadAborted(options.signal);
-				if (options.onlyRequiredAudioSources) throw error;
+				if (options.onlyRequiredAudioSources || (required && source.kind === 'video'
+					&& error instanceof DOMException && error.name === 'AbortError')) throw error;
 				state.missingSourceIds.add(source.id);
 				if (!required && offlineLinkedSourceIds && error instanceof LinkedOriginalRegistryUnavailableError) {
 					// The video lookup already checks its project binding. Audio reads can start from storage aliases.
@@ -421,8 +424,9 @@ export function createSourceLifecycleService<
 		for (const source of (snapshot?.sources || []).filter((candidate) => (
 			requiredVideoSourceIds.has(candidate.id)
 		))) {
-			await raceAbortableRead(() => activateVideoSource(source, { signal: options.signal }), options.signal);
+			const visual = await raceAbortableRead(() => activateVideoSource(source, { signal: options.signal }), options.signal);
 			assertReady();
+			assertRequiredVideoActivation(source.id, visual);
 		}
 		let context: unknown = null;
 		for (const source of (snapshot?.sources || []).filter((candidate) => (

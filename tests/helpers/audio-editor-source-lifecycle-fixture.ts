@@ -16,6 +16,7 @@ export function createSourceLifecycleFixture(options: Readonly<{
 	ignoreWaveformAbort?: boolean;
 	additionalAudioClips?: number;
 	videoFailure?: Error;
+	videoResult?: null;
 	maximumWaveformFrames?: number;
 	clipSourceWindowRange?: (
 		clip: SourceLifecycleClip,
@@ -62,6 +63,7 @@ export function createSourceLifecycleFixture(options: Readonly<{
 			if (options.videoFailure) throw options.videoFailure;
 			activatedVideoSources.push(candidate);
 			activatedVideoSignals.push(activationOptions?.signal);
+			return options.videoResult;
 		},
 		allProjectClips: (value) => value.clips,
 		audioBufferChannels: (value) => (
