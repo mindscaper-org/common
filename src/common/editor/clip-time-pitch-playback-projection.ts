@@ -6,6 +6,7 @@ import {
 	resolveRuntimeClipProjection,
 	resolveRuntimeProjectProjection,
 	type RuntimeClipProject,
+	type RuntimeClipProjection,
 	type RuntimePersistedClip,
 	type RuntimeProjectProjection,
 } from './runtime-clip-projection.ts';
@@ -21,17 +22,23 @@ export function clipTimePitchPlaybackProjection<Clip extends RuntimePersistedCli
 	clip: Clip,
 	source: Readonly<{ sampleRate?: unknown }>,
 ): Clip {
-	if (clip.kind !== 'audio' || clip.anchor !== 'musical' || clip.musicalExtent !== 'beat'
-		|| clip.linkPitchAndTempo === true || clip.warpMap != null || readClipLoop(clip)) return clip;
+	if (!needsEffectivePlaybackSpeed(clip)) return clip;
 	const resolved = resolveRuntimeClipProjection(project, clip);
-	const sourceRate = source.sampleRate;
+	return Object.freeze({ ...clip, ...resolved, speedRatio: effectivePlaybackSpeed(resolved, project.sampleRate!, source.sampleRate) });
+}
+
+function needsEffectivePlaybackSpeed(clip: RuntimePersistedClip): boolean {
+	return clip.kind === 'audio' && clip.anchor === 'musical' && clip.musicalExtent === 'beat'
+		&& clip.linkPitchAndTempo !== true && clip.warpMap == null && !readClipLoop(clip);
+}
+
+function effectivePlaybackSpeed(clip: RuntimeClipProjection, sampleRate: number, sourceRate: unknown): number {
 	if (typeof sourceRate !== 'number' || !Number.isSafeInteger(sourceRate) || sourceRate < 1) {
 		throw new RangeError('The musical clip source sample rate is unavailable.');
 	}
-	const speedRatio = (resolved.sourceDurationFrames / sourceRate)
-		/ (resolved.durationFrames / project.sampleRate!);
+	const speedRatio = (clip.sourceDurationFrames / sourceRate) / (clip.durationFrames / sampleRate);
 	if (!Number.isFinite(speedRatio) || speedRatio <= 0) throw new RangeError('Invalid musical clip playback rate.');
-	return Object.freeze({ ...clip, ...resolved, speedRatio });
+	return speedRatio;
 }
 
 /** Publish the same effective scalar to the engine that cache preparation receives. */
@@ -47,7 +54,9 @@ export function resolveTimePitchPlaybackProject<Project extends RuntimeClipProje
 	let changed = false;
 	const clips = resolved.clips.map(clip => {
 		const source = sources.get(clip.sourceId);
-		const next = source ? clipTimePitchPlaybackProjection(resolved, clip, source) : clip;
+		const next = source && needsEffectivePlaybackSpeed(clip)
+			? Object.freeze({ ...clip, speedRatio: effectivePlaybackSpeed(clip, resolved.sampleRate!, source.sampleRate) })
+			: clip;
 		changed ||= next !== clip;
 		return next;
 	});

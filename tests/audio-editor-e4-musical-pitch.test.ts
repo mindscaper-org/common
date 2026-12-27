@@ -9,7 +9,7 @@ import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common
 import { createAudioEditorEngine } from '../src/common/editor/engine.js';
 import { MockAudioBuffer, MockAudioContext } from './helpers/mock-audio-context.js';
 import { processedSpectrogramPreparation } from '../src/common/editor/controller/source/internal/processed-spectrogram-pcm.ts';
-import { clipTimePitchPlaybackProjection } from '../src/common/editor/clip-time-pitch-playback-projection.ts';
+import { clipTimePitchPlaybackProjection, resolveTimePitchPlaybackProject } from '../src/common/editor/clip-time-pitch-playback-projection.ts';
 import { resolveRuntimeClipProjection } from '../src/common/editor/runtime-clip-projection.ts';
 import { deriveClipTimePitchCachePlan } from '../src/common/editor/clip-time-pitch-cache-plan.js';
 import type { EngineProject } from '../src/common/editor/engine/types.ts';
@@ -99,6 +99,28 @@ test('scalar projection respects source clocks and leaves other timing owners un
 		assert.equal(clipTimePitchPlaybackProjection(project, other, { sampleRate: 48_000 }), other);
 	}
 	assert.equal(resolveRuntimeClipProjection(project, clip).speedRatio, 1, 'general command geometry retains authored speed');
+});
+
+test('playback rate projection reuses resolved musical timing across a large clip batch', () => {
+	let eventReads = 0;
+	const events = new Proxy(Array.from({ length: 128 }, (_, index) => ({
+		beat: { num: index, den: 1 }, bpm: { num: index % 2 ? 60 : 120, den: 1 },
+	})), { get(target, key, receiver) {
+		if (typeof key === 'string' && /^\d+$/u.test(key)) eventReads += 1;
+		return Reflect.get(target, key, receiver);
+	} });
+	const clips = Array.from({ length: 500 }, (_, index) => ({
+		id: `clip-${index}`, kind: 'audio', sourceId: 'original', anchor: 'musical', musicalExtent: 'beat',
+		musicalStartBeat: { num: 129, den: 1 }, musicalDurationBeats: { num: 1, den: 1 },
+		sourceStartFrame: 0, sourceDurationFrames: 48_000, speedRatio: 0.5,
+	}));
+	const projected = resolveTimePitchPlaybackProject({ schemaVersion: 11, sampleRate: 48_000,
+		tempoMap: { mode: 'musical', events }, sources: [{ id: 'original', sampleRate: 24_000 }], clips, tracks: [],
+	});
+	assert.equal(projected.clips.length, 500);
+	assert.ok(projected.clips.every(clip => clip.speedRatio === 2 && clip.durationFrames === 48_000));
+	assert.ok(clips.every(clip => clip.speedRatio === 0.5));
+	assert.ok(eventReads < 1_000, `${eventReads} tempo reads for one 128-event map`);
 });
 
 test('tempo-derived rate changes cache identity and output length without changing source custody', async () => {
