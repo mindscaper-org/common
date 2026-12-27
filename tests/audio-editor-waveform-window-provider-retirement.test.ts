@@ -118,10 +118,11 @@ test('retired-source read recognition covers both retirement paths and nothing e
 
 test('an in-flight product waveform acquisition preserves a provider already installed by playback', async () => {
 	const candidate = deferred<unknown>();
+	const started = deferred<void>();
 	let disposals = 0;
 	const live = Object.freeze({ id: 'playback-provider' });
 	const fixture = createFixture(undefined, {
-		resolveProductAudioSource: () => candidate.promise,
+		resolveProductAudioSource: () => { started.resolve(); return candidate.promise; },
 		readWaveformPcmWindow: (provider) => {
 			assert.equal(provider, live);
 			return [new Float32Array(20).fill(0.5)];
@@ -129,6 +130,7 @@ test('an in-flight product waveform acquisition preserves a provider already ins
 	});
 	fixture.sourceChunkProviders.delete('source');
 	const request = fixture.service.requestWaveformPcmWindow('clip', { startFrame: 0, endFrame: 20 });
+	await started.promise;
 	fixture.sourceChunkProviders.set('source', live);
 	candidate.resolve({ channelCount: 1, frameCount: 100, sampleRate: 48_000, chunkFrames: 100,
 		readStorageChunk: async () => [], dispose() { disposals++; } });

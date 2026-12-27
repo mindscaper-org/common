@@ -2,20 +2,16 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as nextTurn } from 'node:timers/promises';
 import { createWaveformPcmWindowRequester } from '../src/common/editor/controller/source/internal/waveform-pcm-window-service.ts';
 import { createWaveformPcmWindowCache } from '../src/common/editor/controller/source/internal/waveform-pcm-window-cache.ts';
 import { createSourceChunkProviderRegistration } from '../src/common/editor/controller/source/internal/source-chunk-provider-registration.ts';
 import { SourceChunkProviderRegistry } from '../src/common/editor/controller/source/source-chunk-provider-registry.ts';
 import { createStoredChunkProvider } from '../src/common/editor/controller/source/source-audio.ts';
 import type { SourceLifecycleServiceRuntime } from '../src/common/editor/controller/source/source-lifecycle-service.ts';
+import { deferred } from './helpers/async-test-control.ts';
 
-function deferred<Value>() {
-	let resolve!: (value: Value) => void;
-	const promise = new Promise<Value>(complete => { resolve = complete; });
-	return { promise, resolve };
-}
-
-function fixture(peak: boolean) {
+function fixture(peak: boolean, product = false) {
 	const source = { id: 'source', storageKey: 'source', kind: 'audio', frameCount: 1000, channelCount: 1, sampleRate: 48_000, chunkFrames: 1000 };
 	const metadata = { id: source.id, frameLength: source.frameCount, channelCount: 1, sampleRate: 48_000, chunkFrames: 1000, chunkCount: 1 };
 	const project = { id: 'project', sources: [source], clips: [
@@ -29,6 +25,9 @@ function fixture(peak: boolean) {
 	type Provider = ReturnType<typeof createStoredChunkProvider>;
 	const registry = new SourceChunkProviderRegistry<string, Provider>();
 	const readProviders: Provider[] = [];
+	const productResult = deferred<Provider | null>();
+	const productStarted = deferred<void>();
+	const productSignals: (AbortSignal | undefined)[] = [];
 	let createdProviders = 0;
 	let metadataReads = 0;
 	const registration = createSourceChunkProviderRegistration({
@@ -44,6 +43,11 @@ function fixture(peak: boolean) {
 		clipSourceWindowRange: (_clip, startFrame, endFrame) => ({ startFrame, endFrame }),
 		clipWaveformPcmRequests: new Map(), copy: {},
 		createStoredChunkProviderCandidate: () => createStoredChunkProvider(store, source, metadata), engine: {},
+		...(product ? { resolveProductAudioSource: ({ signal }: Readonly<{ signal?: AbortSignal }>) => {
+			productSignals.push(signal);
+			productStarted.resolve();
+			return productResult.promise;
+		} } : {}),
 		findClip: (value, id) => value.clips.find(clip => clip.id === id),
 		findSource: (value, id) => value.sources.find(candidate => candidate.id === id),
 		generateStoredWaveformPeaks: () => null, generateWaveformPeaks: () => null,
@@ -73,6 +77,7 @@ function fixture(peak: boolean) {
 	);
 	return { request: createWaveformPcmWindowRequester({ ...runtime, clipWaveformPcmWindows }, registration.registerStoredChunkProvider),
 		registration, registry, readProviders, source, metadata, storedMetadata, lookupStarted,
+		productResult, productStarted, productSignals, createProvider: () => createStoredChunkProvider(store, source, metadata),
 		createdProviders: () => createdProviders, metadataReads: () => metadataReads };
 }
 
@@ -92,17 +97,84 @@ for (const peak of [false, true]) {
 	});
 }
 
-test('concurrent waveform lookups of two clips sharing one source publish one live provider', async () => {
+test('two clips sharing one source read distinct PCM windows after a single metadata lookup', async () => {
 	const f = fixture(false);
 	const first = f.request('first', { startFrame: 0, endFrame: 100 });
-	const second = f.request('second', { startFrame: 0, endFrame: 100 });
+	const second = f.request('second', { startFrame: 100, endFrame: 200 });
 	await f.lookupStarted.promise;
 	f.storedMetadata.resolve(f.metadata);
-	await Promise.all([first, second]);
+	const [a, b] = await Promise.all([first, second]);
+	assert.equal(a?.startFrame, 0);
+	assert.equal(b?.startFrame, 100);
+	assert.equal(f.metadataReads(), 1);
 	assert.equal(f.createdProviders(), 1);
 	assert.equal(f.readProviders.length, 2);
 	assert.strictEqual(f.readProviders[0], f.readProviders[1]);
 	assert.doesNotThrow(() => f.readProviders[0]!.readStorageChunk(0));
+});
+
+test('an oversized peak window and an exact PCM window share their source lookup', async () => {
+	const f = fixture(true);
+	const peak = f.request('first', { startFrame: 0, endFrame: 100, pixelWidth: 4 });
+	const pcm = f.request('second', { startFrame: 100, endFrame: 110 });
+	await f.lookupStarted.promise;
+	f.storedMetadata.resolve(f.metadata);
+	const [summary, exact] = await Promise.all([peak, pcm]);
+	assert.ok(summary && 'blockSize' in summary);
+	assert.ok(exact && !('blockSize' in exact));
+	assert.equal(exact.startFrame, 100);
+	assert.equal(f.metadataReads(), 1);
+	assert.equal(f.readProviders.length, 2);
+	assert.strictEqual(f.readProviders[0], f.readProviders[1]);
+});
+
+test('cancelling one waveform leaves shared product acquisition alive for another clip', async () => {
+	const f = fixture(false, true);
+	const controller = new AbortController();
+	const reason = new Error('Cancel one waveform observer.');
+	const first = f.request('first', { startFrame: 0, endFrame: 100, signal: controller.signal })
+		.then(result => result, (error: unknown) => error);
+	const second = f.request('second', { startFrame: 100, endFrame: 200 });
+	await f.productStarted.promise;
+	controller.abort(reason);
+	const prompt = await Promise.race([first, nextTurn('still waiting for product PCM')]);
+	const live = f.createProvider();
+	f.productResult.resolve(live);
+
+	assert.equal(prompt, reason);
+	assert.equal(await first, reason);
+	assert.equal((await second)?.startFrame, 100);
+	assert.equal(f.productSignals.length, 1);
+	assert.equal(f.productSignals[0]?.aborted, false);
+	assert.strictEqual(f.registry.get(f.source.id), live);
+	assert.deepEqual(f.readProviders, [live]);
+});
+
+test('cancelling the final waveform observer disposes a late private product provider once', async () => {
+	const f = fixture(false, true);
+	const stopFirst = new AbortController();
+	const stopSecond = new AbortController();
+	const first = f.request('first', { startFrame: 0, endFrame: 100, signal: stopFirst.signal })
+		.then(result => result, (error: unknown) => error);
+	const second = f.request('second', { startFrame: 100, endFrame: 200, signal: stopSecond.signal })
+		.then(result => result, (error: unknown) => error);
+	await f.productStarted.promise;
+	await nextTurn();
+	stopFirst.abort();
+	stopSecond.abort();
+	await Promise.all([first, second]);
+	const provider = f.createProvider();
+	let releases = 0;
+	f.productResult.resolve({
+		...provider, dispose() { releases += 1; return provider.dispose(); },
+	});
+	await nextTurn();
+
+	assert.equal(f.productSignals.length, 1);
+	assert.equal(f.productSignals[0]?.aborted, true);
+	assert.equal(releases, 1);
+	assert.equal(f.registry.size, 0);
+	assert.deepEqual(f.readProviders, []);
 });
 
 test('contained PCM windows share the metadata lookup and sample read for one clip', async () => {

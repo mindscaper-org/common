@@ -2,7 +2,6 @@
 
 import { isUnboundInterchangeAudioSource } from '../../../audio-media-kind.ts';
 import { raceAbortableRead } from '../../../../foundation/abort-race.ts';
-import { disposeUnpublishedProductAudioChunkProvider, resolveProductAudioChunkProvider } from './product-audio-source-provider.ts';
 import { isMidiClip } from '../../../midi-model.ts';
 import {
 	audioWarpMinimumSourceSpanPerColumn,
@@ -13,6 +12,7 @@ import {
 import { isRetiredSourceReadError } from '../source-audio.ts';
 import { requestCachedWaveformPeakWindow } from './waveform-peak-window-cache.ts';
 import type { WaveformPcmWindowCache } from './waveform-pcm-window-cache.ts';
+import { createWaveformSourceProviderLoader } from './waveform-source-provider.ts';
 import {
 	isAudioWarpRuntimeClip,
 	isAudioWarpRuntimeProject,
@@ -61,31 +61,9 @@ export function createWaveformPcmWindowRequester<
 		clipWaveformPcmRequests, clipWaveformPcmWindows,
 		findClip, findSource, getProject, publishDocumentSnapshot,
 		readWaveformPeakWindow, readWaveformPcmWindow,
-		sourceBuffers, sourceChunkProviders, store, waveformPcmWindowContains,
+		sourceBuffers, sourceChunkProviders, waveformPcmWindowContains,
 	} = runtime;
-
-	async function loadWaveformProvider(projectAtStart: Project, source: SourceLifecycleSource, signal?: AbortSignal) {
-		const product = await resolveProductAudioChunkProvider(runtime, projectAtStart, source, { signal });
-		if (product) {
-			const installed = sourceChunkProviders.get(source.id);
-			if (signal?.aborted || installed !== undefined || getProject() !== projectAtStart) {
-				if (installed !== product) await disposeUnpublishedProductAudioChunkProvider(sourceChunkProviders, product);
-				signal?.throwIfAborted();
-				return getProject() === projectAtStart ? sourceChunkProviders.get(source.id) ?? null : null;
-			}
-			sourceChunkProviders.set(source.id, product);
-			runtime.engine.setChunkSources?.(sourceChunkProviders);
-			return product;
-		}
-		const metadata = await raceAbortableRead(() => store.getSourceMetadata(source.storageKey || source.id), signal, 'immediate');
-		signal?.throwIfAborted();
-		if (getProject() !== projectAtStart) return null;
-		// Playback preparation or another clip's waveform can publish this source
-		// while metadata is loading. Replacing that provider would retire the read
-		// session already captured by the audio scheduler.
-		const provider = sourceChunkProviders.get(source.id) ?? registerStoredChunkProvider(source, metadata);
-		return provider && getProject() === projectAtStart ? provider : null;
-	}
+	const loadWaveformProvider = createWaveformSourceProviderLoader(runtime, registerStoredChunkProvider);
 
 	async function requestWaveformPcmWindow(
 		clipId: string,
@@ -165,8 +143,7 @@ export function createWaveformPcmWindowRequester<
 				cacheKey, sourceId: source.id, sourceFrameCount, range: peakRange, pixelWidth, maximumBlockSize,
 				maximumEntries: MAXIMUM_WAVEFORM_PCM_WINDOW_ENTRIES,
 				requests: clipWaveformPeakRequests, windows: clipWaveformPeakWindows,
-				getProvider: async signal => sourceChunkProviders.get(source.id)
-					?? await loadWaveformProvider(projectAtStart, source, signal),
+				getProvider: signal => loadWaveformProvider(projectAtStart, source, signal),
 				readWindow: readWaveformPeakWindow,
 				isCurrent: () => getProject() === projectAtStart
 					&& findClip(projectAtStart, clipId)?.sourceId === source.id
