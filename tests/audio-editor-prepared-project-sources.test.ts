@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { createPreparedProjectSources } from '../src/common/editor/controller/source/internal/prepared-project-sources.ts';
+import { createPreparedProjectSources, type PreparedProjectSourceEntry } from '../src/common/editor/controller/source/internal/prepared-project-sources.ts';
 import { SourceChunkProviderRegistry } from '../src/common/editor/controller/source/source-chunk-provider-registry.ts';
 
 test('prepared provider publication transfers ownership before awaiting prior cleanup', async () => {
@@ -171,6 +171,28 @@ test('failed application reports retirement and provider cleanup failures togeth
 		return true;
 	});
 	await assert.rejects(async () => ownership.discard(), (error: unknown) => error === cleanupFailure);
+});
+
+test('discard only reads live provider ownership when a staged provider needs cleanup', async () => {
+	let inventoryReads = 0;
+	let aliasDisposals = 0;
+	let stagedDisposals = 0;
+	const alias = { dispose() { aliasDisposals += 1; } };
+	const staged = { dispose() { stagedDisposals += 1; } };
+	const providers = new class extends Map<string, typeof alias> {
+		override [Symbol.iterator]() { inventoryReads += 1; return super[Symbol.iterator](); }
+	}([['other-source', alias]]);
+	const prepare = (entries: readonly (readonly [string, PreparedProjectSourceEntry<string, typeof alias>])[]) => createPreparedProjectSources({
+		prepared: new Map(entries), sourceBuffers: new Map(), sourceChunkProviders: providers,
+		cacheSourceBuffer: () => undefined, throwIfAborted: () => undefined,
+	});
+
+	await prepare([['buffer', { kind: 'buffer', value: 'PCM' }]]).discard();
+	assert.equal(inventoryReads, 0);
+	await prepare([['different-owner', { kind: 'provider', value: alias }], ['fresh', { kind: 'provider', value: staged }]]).discard();
+	assert.equal(inventoryReads, 1);
+	assert.equal(aliasDisposals, 0);
+	assert.equal(stagedDisposals, 1);
 });
 
 interface Deferred<Value> {

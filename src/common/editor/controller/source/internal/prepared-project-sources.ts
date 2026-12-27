@@ -148,12 +148,16 @@ async function disposePreparedProviders(
 	prepared: ReadonlyMap<string, PreparedProjectSourceEntry>,
 	registry: Iterable<readonly [string, unknown]>,
 ): Promise<void> {
-	const providers = new Set<Readonly<{ dispose(): PromiseLike<void> | void }>>();
-	const registryOwned = new Set([...registry].map(([, provider]) => provider));
+	const providers = new Map<unknown, Readonly<{ dispose(): PromiseLike<void> | void }>>();
 	for (const entry of prepared.values()) {
-		if (entry.kind === 'provider' && isDisposable(entry.value) && !registryOwned.has(entry.value)) providers.add(entry.value);
+		if (entry.kind === 'provider' && isDisposable(entry.value)) providers.set(entry.value, entry.value);
 	}
-	const results = await Promise.allSettled([...providers].map(
+	if (providers.size === 0) return;
+	for (const [, provider] of registry) {
+		providers.delete(provider);
+		if (providers.size === 0) return;
+	}
+	const results = await Promise.allSettled([...providers.values()].map(
 		(provider) => Promise.resolve().then(() => provider.dispose()),
 	));
 	const failures = results
