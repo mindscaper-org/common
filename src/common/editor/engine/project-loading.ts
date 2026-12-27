@@ -62,7 +62,7 @@ loadProject(project, sourceBuffers = new Map(), options = {}) {
 		this.sources = sourceBuffers instanceof Map ? new Map(sourceBuffers) : new Map(Object.entries(sourceBuffers || {}));
 		if (options.chunkSources !== undefined) this.setChunkSources(options.chunkSources);
 		this.durationFrames = getProjectDurationFrames(runtimeProject);
-		this.playbackDurationFrames = getProjectTimelineDurationFrames(runtimeProject);
+		this.playbackDurationFrames = getProjectTimelineDurationFrames(runtimeProject, this.durationFrames);
 		this.playbackRate = 1;
 		this.playbackMode = 'normal';
 		this.preparedSpeedPlayback = null;

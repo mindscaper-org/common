@@ -71,10 +71,10 @@ export function getProjectDurationFrames(project: EngineProject | null | undefin
 	return duration;
 }
 
-export function getProjectTimelineDurationFrames(project: EngineProject | null | undefined): number {
+export function getProjectTimelineDurationFrames(project: EngineProject | null | undefined, mediaDurationFrames = getProjectDurationFrames(project)): number {
 	const sampleRate = positiveInteger(project?.sampleRate, DEFAULT_SAMPLE_RATE);
 	return Math.max(
-		Math.max(getProjectDurationFrames(project), runtimeTimelineAnnotationExtent(project)) * 2,
+		Math.max(mediaDurationFrames, runtimeTimelineAnnotationExtent(project)) * 2,
 		takeCompPromotedEndFrame(project),
 		Math.round(sampleRate * EDITOR_TIMELINE_MINIMUM_SECONDS),
 	);

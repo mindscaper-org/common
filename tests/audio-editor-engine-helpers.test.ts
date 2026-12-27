@@ -13,6 +13,7 @@ import {
 } from '../src/common/editor/engine/clip-schedule-plan.ts';
 import { effectRackLatencyFrames } from '../src/common/editor/engine/effect-rack.ts';
 import { projectGraphLatencyFrames } from '../src/common/editor/engine/project-graph.ts';
+import { createAudioEditorEngine } from '../src/common/editor/engine/runtime-class.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 
 test('duration helpers preserve legacy clips and the minimum editor timeline', () => {
@@ -30,6 +31,27 @@ test('duration helpers preserve legacy clips and the minimum editor timeline', (
 		startFrame: 0,
 		endFrame: 100,
 	});
+});
+
+test('engine load reads media duration once while preserving a later marker cursor bound', (context) => {
+	const size = 2_000, marker = 1_600_000;
+	let starts = 0, durations = 0;
+	const clips = Array.from({ length: size }, (_, i) => ({ id: `clip-${i}`, kind: 'audio', sourceId: 'original',
+		get timelineStartFrame() { starts += 1; return i; }, get durationFrames() { durations += 1; return 1; },
+	}));
+	const engine = createAudioEditorEngine();
+	context.after(() => engine.dispose());
+	engine.loadProject({ id: 'project', sampleRate: 48_000, clips, tracks: [],
+		primarySequenceId: 'main', sequences: [{ id: 'main' }],
+		tempoMap: { mode: 'musical', events: [{ beat: { num: 0, den: 1 }, bpm: { num: 120, den: 1 } }] },
+		timelineAnnotations: [{ id: 'marker', name: 'Cue', sequenceId: 'main', kind: 'marker', anchor: 'sample',
+			positionFrame: marker, color: 'default', batchId: null, opaqueExtensions: {},
+		}],
+	});
+	assert.equal(engine.getState().durationFrames, size);
+	assert.equal(engine.getState().playbackEndFrame, marker * 2);
+	assert.equal(starts, size);
+	assert.equal(durations, size);
 });
 
 test('the engine seek limit reaches a late promoted take without expanding its clip duration', () => {
