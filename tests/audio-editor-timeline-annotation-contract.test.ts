@@ -69,6 +69,30 @@ function musicalRegion(overrides: Readonly<Record<string, unknown>> = {}): Recor
 	};
 }
 
+test('sample-only collections validate tempo events without allocating a beat index', context => {
+	let indexedRows = 0;
+	const freeze = Object.freeze;
+	context.mock.method(Object, 'freeze', (value: unknown) => {
+		if (value !== null && typeof value === 'object' && 'beat' in value && 'bpm' in value && 'samplePosition' in value) {
+			indexedRows++;
+		}
+		return freeze(value);
+	});
+	const tempoMap: HoldTempoMap = { mode: 'musical', events: Array.from({ length: 128 }, (_, index) => ({
+		beat: { num: index, den: 1 }, bpm: { num: 120, den: 1 },
+	})) };
+	const collection = [sampleMarker(), sampleRegion()];
+	const options = { ...COLLECTION_CONTEXT, tempoMap };
+	assert.deepEqual(createTimelineAnnotationsV11(collection, options), collection);
+	assert.equal(validateTimelineAnnotationsV11(collection, options), true);
+	assert.equal(indexedRows, 0);
+	assert.equal(validateTimelineAnnotationsV11([musicalMarker()], options), true);
+	assert.equal(indexedRows, 128);
+	Reflect.set(tempoMap.events[127]!.bpm, 'num', 0);
+	assert.throws(() => createTimelineAnnotationsV11(collection, options), /bpm must be positive/u);
+	assert.throws(() => validateTimelineAnnotationsV11(collection, options), /bpm must be positive/u);
+});
+
 test('timeline annotations expose all four closed authoritative wire variants', () => {
 	const values = [sampleMarker(), musicalMarker(), sampleRegion(), musicalRegion()];
 	assert.deepEqual(values.map((value) => createTimelineAnnotationV11(value, TEMPORAL_CONTEXT)), values);

@@ -4,6 +4,7 @@ import {
 	beatToSampleFrame,
 	compareRationals,
 	normalizeRational,
+	validatedHoldTempoEvents,
 	type HoldTempoMap,
 	type Rational,
 	type RationalInput,
@@ -128,7 +129,7 @@ export function createTimelineAnnotationsV11(
 	options: Readonly<{ requireCanonicalCoordinates?: boolean }> = {},
 ): readonly TimelineAnnotationV11[] {
 	const candidates = annotationArray(value, 'project.timelineAnnotations');
-	const resolveBeatFrame = indexedBeatFrameResolver(context);
+	const resolveBeatFrame = collectionBeatFrameResolver(context, candidates);
 	const readCoordinate = options.requireCanonicalCoordinates ? canonicalCoordinate : normalizeCoordinate;
 	const annotations = candidates.map((candidate, index) => createAnnotation(
 		candidate,
@@ -160,7 +161,7 @@ export function validateTimelineAnnotationsV11(
 		annotations,
 		context,
 		'project.timelineAnnotations',
-		indexedBeatFrameResolver(context),
+		collectionBeatFrameResolver(context, annotations),
 	);
 	return true;
 }
@@ -263,7 +264,7 @@ function validateAnnotationCollection(
 	annotations: readonly unknown[],
 	context: TimelineAnnotationCollectionContext,
 	name: string,
-	resolveBeatFrame: BeatFrameResolver,
+	resolveBeatFrame: BeatFrameResolver | undefined,
 ): asserts annotations is readonly TimelineAnnotationV11[] {
 	const sequenceIds = sequenceIdSet(context?.sequenceIds);
 	const annotationIds = new Set<string>();
@@ -422,9 +423,16 @@ function assertResolvedPoint(
 	if (resolved < 0) throw new RangeError(`${name} must resolve to a non-negative sample position.`);
 }
 
-function indexedBeatFrameResolver(context: TimelineAnnotationTemporalContext): BeatFrameResolver {
+function collectionBeatFrameResolver(
+	context: TimelineAnnotationTemporalContext,
+	annotations: readonly unknown[],
+): BeatFrameResolver | undefined {
 	const sampleRate = positiveSafeInteger(context?.sampleRate, 'annotation context sampleRate');
-	return createIndexedBeatFrameProjector(context.tempoMap, sampleRate);
+	const sampleOnly = annotations.every(annotation => annotation !== null && typeof annotation === 'object'
+		&& Object.getOwnPropertyDescriptor(annotation, 'anchor')?.value === 'sample');
+	if (!sampleOnly) return createIndexedBeatFrameProjector(context.tempoMap, sampleRate);
+	validatedHoldTempoEvents(context.tempoMap);
+	return undefined;
 }
 
 function sequenceIdSet(value: Iterable<string> | undefined): ReadonlySet<string> {
