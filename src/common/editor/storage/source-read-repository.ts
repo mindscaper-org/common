@@ -5,7 +5,11 @@ import { sameStoredSourceIdentity, type StorageRecord } from './media-records.ts
 import { OwnedSourcePcmReadSessionRepository } from './owned-source-pcm-read-session.ts';
 import type { OpfsRepository } from './opfs-repository.ts';
 import type { PcmRepository } from './pcm-repository.ts';
-import { combineSourceReadAbortSignals, SOURCE_PCM_READ_SESSION_RELEASED_ERROR_NAME } from './source-pcm-read-session.ts';
+import {
+	combineSourceReadAbortSignals,
+	SOURCE_PCM_READ_SESSION_RELEASED_ERROR_NAME,
+	sourceGenerationChangedError,
+} from './source-pcm-read-session.ts';
 import type { SourceRecordRepository } from './source-record-repository.ts';
 import { SAMPLE_BLOCK_SOURCE_STORAGE } from './sample-block-source.ts';
 import { isGeneratedMidiSource } from './midi-source.ts';
@@ -49,6 +53,8 @@ export interface SourceReadOptions {
 
 /** Read-only canonical PCM supplied outside the owned source-record store. */
 export interface SourceReadFallback {
+	/** The fallback checks the requested generation and owned-source precedence at admission and around reads. */
+	readonly checksExpectedSource?: true;
 	getMetadata(sourceId: string): PromiseLike<StorageRecord | null> | StorageRecord | null;
 	openSession?(
 		sourceId: string,
@@ -89,8 +95,10 @@ export class SourceReadRepository {
 	): Promise<SourcePcmReadSession | null> {
 		const abort = new AbortController();
 		const signals = combineSourceReadAbortSignals(abort.signal, options.signal);
+		const expectedSource = options.expectedSource ? { ...options.expectedSource } : undefined;
 		const opening = Promise.resolve().then(() => this.#openSession(sourceId, {
 			...options,
+			expectedSource,
 			signal: signals.signal,
 		})).finally(signals.dispose);
 		const record = Object.freeze({ sourceId, abort, promise: opening });
@@ -108,7 +116,7 @@ export class SourceReadRepository {
 	): Promise<SourcePcmReadSession | null> {
 		const owned = await this.#ownedSessions.openSession(sourceId, options);
 		try {
-			throwIfSessionAdmissionAborted(options.signal);
+			throwIfAborted(options.signal);
 		} catch (error) {
 			if (owned) return failOpenedSession(error, owned);
 			throw error;
@@ -119,24 +127,18 @@ export class SourceReadRepository {
 			if (options.expectedSource) throw sourceGenerationChangedError();
 			return null;
 		}
-		if (options.expectedSource) {
-			await this.#assertExpectedSourceCurrent(sourceId, options.expectedSource, options.signal);
-		}
+		const outerExpected = fallback.checksExpectedSource ? undefined : options.expectedSource;
+		if (outerExpected) await this.#assertExpectedSourceCurrent(sourceId, outerExpected, options.signal);
 		const session = await fallback.openSession(sourceId, options);
 		try {
-			throwIfSessionAdmissionAborted(options.signal);
-			if (options.expectedSource) {
-				await this.#assertExpectedSourceCurrent(sourceId, options.expectedSource, options.signal);
-			}
+			throwIfAborted(options.signal);
+			if (outerExpected) await this.#assertExpectedSourceCurrent(sourceId, outerExpected, options.signal);
 		} catch (error) {
 			if (session) return failOpenedSession(error, session);
 			throw error;
 		}
-		if (options.expectedSource) {
-			if (!session) throw sourceGenerationChangedError();
-			return this.#fencedFallbackSession(sourceId, options.expectedSource, session);
-		}
-		return session;
+		if (!session && options.expectedSource) throw sourceGenerationChangedError();
+		return session && outerExpected ? this.#fencedFallbackSession(sourceId, outerExpected, session) : session;
 	}
 
 	/**
@@ -233,9 +235,9 @@ export class SourceReadRepository {
 		expected: StorageRecord,
 		signal?: AbortSignal,
 	): Promise<void> {
-		throwIfSessionAdmissionAborted(signal);
+		throwIfAborted(signal);
 		const current = await this.getMetadata(sourceId);
-		throwIfSessionAdmissionAborted(signal);
+		throwIfAborted(signal);
 		if (!sameStoredSourceIdentity(current, expected)) throw sourceGenerationChangedError();
 	}
 
@@ -385,16 +387,6 @@ async function failOpenedSession(
 		);
 	}
 	throw error;
-}
-
-function throwIfSessionAdmissionAborted(signal?: AbortSignal): void {
-	if (!signal?.aborted) return;
-	if (signal.reason !== undefined) throw signal.reason;
-	throwIfAborted(signal);
-}
-
-function sourceGenerationChangedError(): Error {
-	return new Error('The source PCM generation changed during reading.');
 }
 
 function nonNegativeInteger(value: unknown, fallback: number): number {

@@ -137,23 +137,25 @@ export class LinkedOriginalRepository {
 	}
 
 	/** Return every exact alias for one storage identity after a complete bounded scan. */
-	async listByStorageKey(storageKeyValue: string): Promise<readonly LinkedOriginalBinding[]> {
+	listByStorageKey(storageKeyValue: string): Promise<readonly LinkedOriginalBinding[]>;
+	/** An owned-source key in the same snapshot overrides the linked aliases. */
+	listByStorageKey(storageKeyValue: string, requireUnowned: boolean): Promise<readonly LinkedOriginalBinding[] | null>;
+	async listByStorageKey(storageKeyValue: string, requireUnowned = false): Promise<readonly LinkedOriginalBinding[] | null> {
 		const storageKey = linkedOriginalCanonicalIdentity(storageKeyValue, 'storageKey');
 		const database = await this.#port.database();
 		if (!database) {
+			if (requireUnowned && this.#port.memory.sources.has(storageKey)) return null;
 			return memoryLinkedOriginalBindingsByStorageKey(
 				this.#records(),
 				storageKey,
 				this.#maximumInventoryRecords,
 			);
 		}
-		return transact(database, LINKED_ORIGINAL_STORE_NAME, 'readonly', (stores) => (
-			storedLinkedOriginalBindingsByStorageKey(
-				stores[LINKED_ORIGINAL_STORE_NAME],
-				storageKey,
-				this.#maximumInventoryRecords,
-			)
-		));
+		const stores = requireUnowned ? [LINKED_ORIGINAL_STORE_NAME, 'sources'] : LINKED_ORIGINAL_STORE_NAME;
+		return transact(database, stores, 'readonly', async (rows) => {
+			if (requireUnowned && await request(rows.sources.getKey(storageKey)) !== undefined) return null;
+			return storedLinkedOriginalBindingsByStorageKey(rows[LINKED_ORIGINAL_STORE_NAME], storageKey, this.#maximumInventoryRecords);
+		});
 	}
 
 	/** Validate and prune the complete durable mixed-kind binding catalog atomically. */

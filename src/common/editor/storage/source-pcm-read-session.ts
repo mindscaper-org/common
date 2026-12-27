@@ -21,6 +21,10 @@ const throwIfAborted = createAbortGuard('Source PCM reading was cancelled.');
  */
 export const SOURCE_PCM_READ_SESSION_RELEASED_ERROR_NAME = 'SourcePcmReadSessionReleasedError';
 
+export function sourceGenerationChangedError(): Error {
+	return new Error('The source PCM generation changed during reading.');
+}
+
 export function isSourcePcmReadSessionReleasedError(error: unknown): boolean {
 	return typeof error === 'object' && error !== null
 		&& (error as Readonly<{ name?: unknown }>).name === SOURCE_PCM_READ_SESSION_RELEASED_ERROR_NAME;
