@@ -10,7 +10,7 @@ import {
 } from '../../../shared/lifecycle.ts';
 import { changedContentRelinkClassification } from '../linked-media/changed-content-relink-attribution.ts';
 import { PROJECT_BIN_LINKED_ORIGINAL_RELINK_TASK } from './project-bin-linked-original-relink-task.ts';
-import { compoundAudioSource, type AudioSource, type ProjectBinLinkedAudioRelinkProject } from './project-bin-linked-audio-source.ts';
+import { compoundAudioSource, projectOwnsAudioSource, type AudioSource, type ProjectBinLinkedAudioRelinkProject } from './project-bin-linked-audio-source.ts';
 export const PROJECT_BIN_LINKED_AUDIO_RELINK_TASK = PROJECT_BIN_LINKED_ORIGINAL_RELINK_TASK;
 type MaybePromise<Value> = PromiseLike<Value> | Value;
 
@@ -371,19 +371,18 @@ export function createProjectBinLinkedAudioRelinkService(
 	): Promise<unknown> {
 		const failures: unknown[] = [];
 		if (retirementStarted && source && projectToken
-			&& operationOwnsProject(projectToken, operationId)) {
+			&& operationOwnsSource(projectToken, operationId, source)) {
 			let recoveryActivationStarted = false;
 			try {
-				const metadata = requiredSourceMetadata(
-					await dependencies.getSourceMetadata(source.storageKey || source.id),
-				);
-				if (operationOwnsProject(projectToken, operationId)) {
+				const metadata = await dependencies.getSourceMetadata(source.storageKey || source.id);
+				if (operationOwnsSource(projectToken, operationId, source)) {
+					const storedMetadata = requiredSourceMetadata(metadata);
 					recoveryActivationStarted = true;
-					const activation = await dependencies.activateStoredSource(source, metadata);
+					const activation = await dependencies.activateStoredSource(source, storedMetadata);
 					if (activation == null) {
 						throw new Error('The previous Project Bin audio source could not be restored.');
 					}
-					if (operationOwnsProject(projectToken, operationId)
+					if (operationOwnsSource(projectToken, operationId, source)
 						&& dependencies.missingSourceIds.has(source.id)) {
 						dependencies.missingSourceIds.delete(source.id);
 						dependencies.publish();
@@ -391,15 +390,15 @@ export function createProjectBinLinkedAudioRelinkService(
 				}
 			} catch (recoveryError) {
 				failures.push(recoveryError);
-				if (recoveryActivationStarted && operationOwnsProject(projectToken, operationId)) {
+				if (recoveryActivationStarted && operationOwnsSource(projectToken, operationId, source)) {
 					try { await dependencies.retireSourceChunkProvider(source.id); }
 					catch (cleanupError) { failures.push(cleanupError); }
-					if (operationOwnsProject(projectToken, operationId)) {
+					if (operationOwnsSource(projectToken, operationId, source)) {
 						try { await dependencies.invalidateSourceRuntime(source.id); }
 						catch (cleanupError) { failures.push(cleanupError); }
 					}
 				}
-				if (operationOwnsProject(projectToken, operationId)) {
+				if (operationOwnsSource(projectToken, operationId, source)) {
 					try {
 						dependencies.missingSourceIds.add(source.id);
 						dependencies.publish();
@@ -434,6 +433,12 @@ export function createProjectBinLinkedAudioRelinkService(
 			dependencies.lifetime.assertActive();
 			dependencies.assertProject(projectToken);
 		});
+	}
+
+	function operationOwnsSource(projectToken: EditorProjectToken, operationId: number, source: AudioSource): boolean {
+		if (!operationOwnsProject(projectToken, operationId)) return false;
+		const project = dependencies.getProject();
+		return project.id === projectToken.projectId && projectOwnsAudioSource(project, source);
 	}
 
 	function dispose(): Promise<void> {

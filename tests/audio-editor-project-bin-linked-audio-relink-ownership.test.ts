@@ -28,3 +28,33 @@ for (const heldPhase of ['binding', 'retirement'] as const) {
 		assert.deepEqual(fixture.releases, [{ kind: 'audio', ...FIRST_LOCATOR }]);
 	});
 }
+
+for (const heldPhase of ['retirement', 'recovery metadata'] as const) {
+	for (const change of ['remove audio', 'replace audio', 'unrelated edit'] as const) {
+		test(`relink recovery respects ${change} during ${heldPhase}`, async () => {
+			const entered = deferred<void>();
+			const release = deferred<void>();
+			const storageFailure = new Error('Candidate could not publish');
+			const hold = () => { entered.resolve(); return release.promise; };
+			const fixture = createHarness(heldPhase === 'retirement' ? { retire: hold } : {
+				relink: () => { throw storageFailure; },
+				metadata: async () => { await hold(); return { chunkCount: 1 }; },
+			});
+			const finished = fixture.service.relinkLinkedAudio('bin-audio', audioFile(), FIRST_LOCATOR).catch((error: unknown) => error);
+			await entered.promise;
+			const sources = change === 'remove audio'
+				? fixture.project.sources.filter(source => source.id !== 'audio-source')
+				: fixture.project.sources.map(source => source.id === 'audio-source'
+					? { ...source, storageKey: change === 'replace audio' ? 'replacement-pcm' : source.storageKey }
+					: source);
+			fixture.setProject({ ...fixture.project, revision: fixture.project.revision + 1, sources });
+			release.resolve();
+			const error = await finished;
+			if (heldPhase === 'retirement') assert.ok(error instanceof Error && error.name === 'AbortError');
+			else assert.strictEqual(error, storageFailure);
+			assert.equal(fixture.order.includes('activate'), change === 'unrelated edit');
+			assert.equal(fixture.publishCount, change === 'unrelated edit' ? 1 : 0);
+			assert.deepEqual(fixture.releases, [{ kind: 'audio', ...FIRST_LOCATOR }]);
+		});
+	}
+}
