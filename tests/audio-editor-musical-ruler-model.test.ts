@@ -63,6 +63,26 @@ test('extreme zoom-out keeps the ruler aligned at the session origin', () => {
 	}
 });
 
+test('a viewport at the last safe frame skips pulses beyond the frame domain', () => {
+	const endFrame = Number.MAX_SAFE_INTEGER;
+	const ticks = createMusicalRulerTicks({
+		tempoMap: { mode: 'musical', events: [{ beat: { num: 0, den: 1 }, bpm: { num: 60, den: 1 } }] },
+		signatureMap: { events: [{ id: 'compound', bar: 0, numerator: 3, denominator: 8 }] },
+		sampleRate: 48_000, startFrame: endFrame - 100_000, endFrame, pixelsPerFrame: 0.1,
+	});
+	const lastPulse = Math.floor(endFrame / 24_000) * 24_000;
+	assert.deepEqual(ticks.map(tick => tick.frame), [lastPulse - 72_000, lastPulse - 48_000, lastPulse - 24_000, lastPulse]);
+});
+
+test('a pulse that rounds to the visible endpoint remains visible', () => {
+	const ticks = createMusicalRulerTicks({
+		tempoMap: { mode: 'musical', events: [{ beat: { num: 0, den: 1 }, bpm: { num: 100, den: 1 } }] },
+		signatureMap: { events: [{ id: 'compound', bar: 0, numerator: 3, denominator: 8 }] },
+		sampleRate: 8, startFrame: 0, endFrame: 2,
+	});
+	assert.deepEqual(ticks.map(tick => tick.frame), [0, 2]);
+});
+
 test('the map-aware renderer is selected only for a changing beats-and-measures ruler', () => {
 	const changing = { tempoMap: TEMPO_MAP, signatureMap: SIGNATURE_MAP };
 	assert.equal(usesMusicalMapRuler({ ...changing, timeDisplay: { format: 'beats+measures' } }), true);

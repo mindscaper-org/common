@@ -17,8 +17,23 @@ interface BigFraction {
 export function createMonotonicBeatFrameProjector(
 	map: HoldTempoMap,
 	sampleRate: number,
-): (beat: RationalInput) => number {
+): (beat: RationalInput) => number;
+/** With a viewport limit, return null past its final point-rounded frame. */
+export function createMonotonicBeatFrameProjector(
+	map: HoldTempoMap,
+	sampleRate: number,
+	lastFrame: number,
+): (beat: RationalInput) => number | null;
+export function createMonotonicBeatFrameProjector(
+	map: HoldTempoMap,
+	sampleRate: number,
+	lastFrame?: number,
+): (beat: RationalInput) => number | null {
 	if (!Number.isSafeInteger(sampleRate) || sampleRate <= 0) throw new RangeError('sampleRate must be positive.');
+	if (lastFrame !== undefined && (!Number.isSafeInteger(lastFrame) || lastFrame < 0)) {
+		throw new RangeError('lastFrame must be a non-negative safe integer.');
+	}
+	const firstExcludedHalfFrame = lastFrame === undefined ? null : 2n * BigInt(lastFrame) + 1n;
 	const events: { beat: BigFraction; bpm: BigFraction; samplePosition: number | undefined }[] = [];
 	validatedHoldTempoEvents(map, (beat, bpm, samplePosition) => { events.push({ beat, bpm, samplePosition }); });
 	let committedIndex = 0;
@@ -42,7 +57,8 @@ export function createMonotonicBeatFrameProjector(
 			event = next;
 		}
 		const position = add(eventSamples, tempoSegmentSamples(target, event.beat, event.bpm, sampleRate));
-		const frame = roundRational(position.numerator, position.denominator, 'point');
+		const frame = firstExcludedHalfFrame !== null && 2n * position.numerator >= firstExcludedHalfFrame * position.denominator
+			? null : roundRational(position.numerator, position.denominator, 'point');
 		committedIndex = eventIndex;
 		committedSamples = eventSamples;
 		previousTarget = target;

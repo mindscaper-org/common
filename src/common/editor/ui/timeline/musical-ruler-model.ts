@@ -78,7 +78,7 @@ export function createMusicalRulerTicks(options: MusicalRulerTickOptions): reado
 	const labelStride = readableBarStride(barPixels, MINIMUM_MAJOR_LABEL_PIXELS);
 	const barStride = Math.max(readableBarStride(barPixels, MINIMUM_MINOR_TICK_PIXELS), Math.ceil(barCount / MAXIMUM_MAJOR_TICKS));
 	const alignedFirstBar = firstBar < barStride ? 0 : Math.floor(firstBar / barStride) * barStride;
-	const projectBeat = createMonotonicBeatFrameProjector(options.tempoMap, sampleRate);
+	const projectBeat = createMonotonicBeatFrameProjector(options.tempoMap, sampleRate, endFrame);
 	const ticks: MusicalRulerTick[] = [];
 	let previousFrame = -1;
 	let cursorBar = alignedFirstBar;
@@ -94,7 +94,7 @@ export function createMusicalRulerTicks(options: MusicalRulerTickOptions): reado
 	let signature = prepareSignature(options.signatureMap.events[signatureIndex]!);
 	for (let bar = alignedFirstBar; bar <= lastBar && ticks.length < MAXIMUM_TICKS; bar += barStride) {
 		const barFrame = projectBeat(barBeat);
-		if (barFrame >= startFrame && barFrame <= endFrame && barFrame > previousFrame) {
+		if (barFrame !== null && barFrame >= startFrame && barFrame > previousFrame) {
 			const major = bar === 0 || bar % labelStride === 0;
 			ticks.push(Object.freeze({ frame: barFrame, bar, beat: 0, major, label: major ? String(bar + 1) : '' }));
 			previousFrame = barFrame;
@@ -103,7 +103,7 @@ export function createMusicalRulerTicks(options: MusicalRulerTickOptions): reado
 			for (let beat = 1; beat < signature.numerator && ticks.length < MAXIMUM_TICKS; beat += 1) {
 				const position = addRationals(barBeat, multiplyRationals(beat, signature.pulse));
 				const frame = projectBeat(position);
-				if (frame < startFrame || frame > endFrame || frame <= previousFrame) continue;
+				if (frame === null || frame < startFrame || frame <= previousFrame) continue;
 				if ((frame - previousFrame) * pixelsPerFrame < MINIMUM_MINOR_TICK_PIXELS) continue;
 				ticks.push(Object.freeze({ frame, bar, beat, major: false, label: `${String(bar + 1)}.${String(beat + 1)}` }));
 				previousFrame = frame;
