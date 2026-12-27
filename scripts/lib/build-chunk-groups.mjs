@@ -515,12 +515,14 @@ export function chunkGroupsForBuild(composition) {
  *
  * `$initial`-tagged groups match by build role rather than by path, so they
  * claim nothing here: a module they would catch is one this answer deliberately
- * leaves unowned.
+ * leaves unowned. The default groups describe shared ownership.
+ * @param {string} path
+ * @param {readonly import('rolldown').CodeSplittingGroup[]} [groups]
  */
-export function chunkGroupForModulePath(path) {
-	const candidates = chunkGroups
+export function chunkGroupForModulePath(path, groups = chunkGroups) {
+	const candidates = groups
 		.filter((group) => group.test instanceof RegExp && group.test.test(path))
-		.sort((left, right) => right.priority - left.priority);
+		.sort((left, right) => (right.priority ?? 0) - (left.priority ?? 0));
 	const name = candidates[0]?.name;
 	return typeof name === 'function' ? name(path) : name ?? null;
 }
