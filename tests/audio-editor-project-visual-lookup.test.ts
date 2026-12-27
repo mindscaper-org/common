@@ -5,11 +5,11 @@ import test from 'node:test';
 
 import { createProjectVisualService, type ProjectVisualProject } from '../src/common/editor/controller/document/project-visual-service.ts';
 
-function fixture(getProject: () => ProjectVisualProject, immutableGenerations = false) {
+function fixture(getProject: () => ProjectVisualProject, immutableGenerations = false, projectDurationFrames = () => 2_000) {
 	return createProjectVisualService({
 		getProject, immutableGenerations, captureProject: () => null, assertProject() {},
 		missingSourceIds: new Set(), sourceBuffers: new Map(), sourcePeaks: new Map(), waveformPcmWindows: new Map(),
-		projectDurationFrames: () => 2_000,
+		projectDurationFrames,
 		store: { loadMediaAsset: async () => null, listVideoDerivatives: async () => [], loadVideoDerivative: async () => null },
 		url: { createObjectURL: () => null, revokeObjectURL() {} },
 	});
@@ -69,6 +69,20 @@ test('timeline visual lookup follows edited collections and mutable track member
 	project = { ...project, clips: Object.freeze([edited]) };
 	assert.equal(service.getClipVisualData(clip.id), null);
 	assert.equal(service.getClipVisualData(edited.id)?.clip, edited);
+});
+
+test('a viewport with an explicit end skips the whole-project duration calculation', (context) => {
+	const clip = { id: 'clip', sourceId: 'original', kind: 'audio', timelineStartFrame: 0, sourceStartFrame: 0, durationFrames: 10 };
+	const project = { id: 'project', schemaVersion: 1, sampleRate: 48_000,
+		clips: [clip], sources: [{ id: clip.sourceId, kind: 'audio' }], tracks: [],
+	};
+	let durationReads = 0;
+	const service = fixture(() => project, false, () => { durationReads += 1; return 10; });
+	context.after(() => service.dispose());
+	assert.deepEqual(service.getVisibleClips({ startFrame: 0, endFrame: 5 }).map(result => result?.clip), [clip]);
+	assert.equal(durationReads, 0);
+	assert.deepEqual(service.getVisibleClips({ startFrame: 5 }).map(result => result?.clip), [clip]);
+	assert.equal(durationReads, 1);
 });
 
 function instrument<Value>(items: Value[]) {

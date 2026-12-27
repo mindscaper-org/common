@@ -358,10 +358,9 @@ export function createProjectVisualService(
 		if (!project) return Object.freeze([]);
 		const runtimeProject = resolveRuntimeProjectProjection(project as RuntimeClipProject);
 		const startFrame = Math.max(0, Number.isSafeInteger(options.startFrame) ? options.startFrame || 0 : 0);
-		const defaultEndFrame = Math.max(startFrame, dependencies.projectDurationFrames(project));
 		const endFrame = Math.max(
 			startFrame,
-			Number.isSafeInteger(options.endFrame) ? options.endFrame || 0 : defaultEndFrame,
+			Number.isSafeInteger(options.endFrame) ? options.endFrame || 0 : dependencies.projectDurationFrames(project),
 		);
 		const overscanFrames = Math.max(
 			0,
