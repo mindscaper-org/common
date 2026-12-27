@@ -61,3 +61,19 @@ test('inverse and sample-locked editing keep exact sample quanta at safe integer
 		{ samplePosition: 0, bpm: { num: 60, den: 1 } }, { samplePosition: 1, bpm: { num: 80, den: 1 } },
 	], sampleRate)[1], expected);
 });
+
+test('inverse and sample-locked derivation accept a safe sum with an oversized intermediate offset', () => {
+	const sampleRate = 48_000;
+	const frame = 68_757_246_219_398 as SampleFrame;
+	const expected = { num: 900_719_925_474_113, den: 288_000 };
+	const events = [
+		{ beat: { num: 0, den: 1 }, bpm: { num: 123, den: 1 }, samplePosition: 0 as SampleFrame },
+		{ beat: { num: 41, den: 960_000 }, bpm: { num: 131, den: 1 }, samplePosition: 1 as SampleFrame },
+	];
+	const tempoMap: HoldTempoMap = { mode: 'sampleLocked', events };
+	assert.deepEqual(sampleFrameToBeat(frame, tempoMap, sampleRate), expected);
+	assert.deepEqual(sampleFrameRangeToBeats(1, frame, tempoMap, sampleRate), [events[1]!.beat, expected]);
+	assert.deepEqual(createSampleFrameBeatProjector(tempoMap, sampleRate)(frame), expected);
+	assert.deepEqual(deriveSampleLockedTempoEventBeats([...events, { samplePosition: frame, bpm: { num: 120, den: 1 } }], sampleRate)[2], expected);
+	assert.throws(() => sampleFrameToBeat(frame + 1, tempoMap, sampleRate), /safe integer domain/u);
+});

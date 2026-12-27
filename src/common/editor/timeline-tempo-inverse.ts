@@ -1,10 +1,9 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import {
-	addRationals,
+	addMultiplyDivideRationals,
 	validatedHoldTempoEvents,
 	compareRationals,
-	multiplyRationals,
 	normalizeRational,
 	roundRational,
 	type HoldTempoEvent,
@@ -72,10 +71,7 @@ export function deriveSampleLockedTempoEventBeats(
 		const bpm = normalizeRational(event.bpm, { maximumDenominator: Number.MAX_SAFE_INTEGER });
 		if (bpm.num <= 0) throw new RangeError('Sample-locked tempo values must be positive.');
 		if (previousBpm) {
-			beat = addRationals(beat, multiplyRationals(
-				sample - previousSample,
-				beatsAtOneSample(previousBpm, sampleRate),
-			));
+			beat = addMultiplyDivideRationals(beat, sample - previousSample, beatsAtOneSample(previousBpm, sampleRate), 1);
 		}
 		beats.push(beat);
 		previousSample = sample;
@@ -144,9 +140,7 @@ function invertTempoFrame(
 	}
 	const active = tempoEvent(events, activeIndex);
 	const activeFrame = frameAt(eventFrames, activeIndex);
-	const sampleOffset = normalizeRational(frame - activeFrame);
-	const beatsPerSample = beatsAtOneSample(active.bpm, sampleRate);
-	return addRationals(active.beat, multiplyRationals(sampleOffset, beatsPerSample));
+	return addMultiplyDivideRationals(active.beat, frame - activeFrame, beatsAtOneSample(active.bpm, sampleRate), 1);
 }
 
 /** Prepare private exact tempo facts for repeated automation queries in one render/schedule. */
@@ -178,7 +172,7 @@ export function createSampleFrameBeatProjector(
 			else upper = middle;
 		}
 		const active = facts[lower - 1]!;
-		return addRationals(active.beat, multiplyRationals(frame - active.frame, active.beatsPerSample));
+		return addMultiplyDivideRationals(active.beat, frame - active.frame, active.beatsPerSample, 1);
 	};
 }
 
