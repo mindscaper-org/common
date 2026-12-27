@@ -166,21 +166,16 @@ function addTempoEvent(project: DataRecord, value: TempoEventCommandValue, recon
 	if (tempoMap.mode === 'sampleLocked') {
 		if (Object.hasOwn(input, 'beat')) throw new RangeError('A sample-locked tempo event cannot set a beat coordinate.');
 		const samplePosition = nonNegativeSafeInteger(input.samplePosition, 'tempo event samplePosition');
-		assertUnusedSamplePosition(tempoMap.events, samplePosition);
 		const event = { id, bpm, beat: { num: 0, den: 1 }, samplePosition };
-		tempoMap.events.push(event);
-		tempoMap.events.sort(compareTempoSamples);
-		reconcile(project, tempoMap, tempoMap.events.indexOf(event));
+		reconcile(project, tempoMap, placeOrderedEvent(tempoMap.events, event, compareTempoSamples, 'tempo event sample position'));
 	} else {
 		if (Object.hasOwn(input, 'samplePosition')) {
 			throw new RangeError('A musical tempo event cannot set a samplePosition.');
 		}
 		const beat = tempoBeat(input.beat, 'tempo event beat');
-		assertUnusedBeat(tempoMap.events, beat);
-		const event = { id, beat, bpm };
-		tempoMap.events = [...tempoMap.events, event].sort(compareTempoBeats);
+		const inserted = placeOrderedEvent(tempoMap.events, { id, beat, bpm }, compareTempoBeats, 'tempo event beat');
 		assertRootBeat(tempoMap.events);
-		reconcile(project, tempoMap, tempoMap.events.indexOf(event));
+		reconcile(project, tempoMap, inserted);
 	}
 	syncLegacyTempo(project, tempoMap, requireSignatureMap(project));
 }
@@ -201,22 +196,17 @@ function updateTempoEvent(project: DataRecord, eventId: string, value: TempoEven
 		const samplePosition = Object.hasOwn(changes, 'samplePosition')
 			? nonNegativeSafeInteger(changes.samplePosition, 'tempo event samplePosition')
 			: nonNegativeSafeInteger(current.samplePosition, 'tempo event samplePosition');
-		assertUnusedSamplePosition(tempoMap.events, samplePosition, eventId);
-		const updated = { ...current, bpm, samplePosition };
-		tempoMap.events[index] = updated;
-		tempoMap.events.sort(compareTempoSamples);
-		reconcile(project, tempoMap, Math.min(index, tempoMap.events.indexOf(updated)));
+		const moved = placeOrderedEvent(tempoMap.events, { ...current, bpm, samplePosition },
+			compareTempoSamples, 'tempo event sample position', index);
+		reconcile(project, tempoMap, Math.min(index, moved));
 	} else {
 		if (Object.hasOwn(changes, 'samplePosition')) {
 			throw new RangeError('A musical tempo event cannot update a samplePosition.');
 		}
 		const beat = Object.hasOwn(changes, 'beat') ? tempoBeat(changes.beat, 'tempo event beat') : current.beat;
-		assertUnusedBeat(tempoMap.events, beat, eventId);
-		const updated = { ...current, beat, bpm };
-		tempoMap.events[index] = updated;
-		tempoMap.events.sort(compareTempoBeats);
+		const moved = placeOrderedEvent(tempoMap.events, { ...current, beat, bpm }, compareTempoBeats, 'tempo event beat', index);
 		assertRootBeat(tempoMap.events);
-		reconcile(project, tempoMap, tempoMap.events.indexOf(updated));
+		reconcile(project, tempoMap, moved);
 	}
 	syncLegacyTempo(project, tempoMap, requireSignatureMap(project));
 }
@@ -239,8 +229,7 @@ function addSignatureEvent(project: DataRecord, value: SignatureEventCommandValu
 	assertOnlyKeys(input, ['id', 'bar', 'numerator', 'denominator'], 'signature event');
 	const event = signatureEvent(input);
 	assertUnusedEventId(signatureMap.events, event.id, 'signature');
-	assertUnusedBar(signatureMap.events, event.bar);
-	signatureMap.events = [...signatureMap.events, event].sort((left, right) => left.bar - right.bar);
+	placeOrderedEvent(signatureMap.events, event, compareSignatureBars, 'signature event bar');
 	assertRootBar(signatureMap.events);
 	syncLegacyTempo(project, requireTempoMap(project), signatureMap);
 }
@@ -258,9 +247,7 @@ function updateSignatureEvent(project: DataRecord, eventId: string, value: Signa
 	const numerator = Object.hasOwn(changes, 'numerator') ? Number(changes.numerator) : current.numerator;
 	const denominator = Object.hasOwn(changes, 'denominator') ? Number(changes.denominator) : current.denominator;
 	validateSignatureValues(numerator, denominator, 'signature event');
-	assertUnusedBar(signatureMap.events, bar, eventId);
-	signatureMap.events[index] = { ...current, bar, numerator, denominator };
-	signatureMap.events.sort((left, right) => left.bar - right.bar);
+	placeOrderedEvent(signatureMap.events, { ...current, bar, numerator, denominator }, compareSignatureBars, 'signature event bar', index);
 	assertRootBar(signatureMap.events);
 	syncLegacyTempo(project, requireTempoMap(project), signatureMap);
 }
@@ -381,26 +368,33 @@ function assertUnusedEventId(events: readonly DataRecord[], id: string, name: st
 	if (events.some((event) => event.id === id)) throw new RangeError(`${name} event ID ${id} already exists.`);
 }
 
-function assertUnusedBeat(events: readonly TempoEventRecord[], beat: Rational, exceptId?: string): void {
-	if (events.some((event) => event.id !== exceptId && compareRationals(event.beat, beat) === 0)) {
-		throw new RangeError('The tempo event beat already exists.');
+// Edit the ordered draft only after the new coordinate has cleared collision checks.
+function placeOrderedEvent<Event>(
+	events: Event[],
+	value: Event,
+	compare: (left: Event, right: Event) => number,
+	coordinate: string,
+	previous = -1,
+): number {
+	if (previous >= 0 && compare(events[previous]!, value) === 0) {
+		events[previous] = value;
+		return previous;
 	}
-}
-
-function assertUnusedSamplePosition(
-	events: readonly TempoEventRecord[],
-	samplePosition: number,
-	exceptId?: string,
-): void {
-	if (events.some((event) => event.id !== exceptId && event.samplePosition === samplePosition)) {
-		throw new RangeError('The tempo event sample position already exists.');
+	let end = events.length;
+	let start = compare(events[end - 1]!, value) < 0 ? end : 0;
+	while (start < end) {
+		const middle = (start + end) >>> 1;
+		const order = compare(events[middle]!, value);
+		if (order === 0) throw new RangeError(`The ${coordinate} already exists.`);
+		if (order < 0) start = middle + 1;
+		else end = middle;
 	}
-}
-
-function assertUnusedBar(events: readonly SignatureEventRecord[], bar: number, exceptId?: string): void {
-	if (events.some((event) => event.id !== exceptId && event.bar === bar)) {
-		throw new RangeError('The signature event bar already exists.');
+	if (previous >= 0) {
+		events.splice(previous, 1);
+		if (previous < start) start--;
 	}
+	events.splice(start, 0, value);
+	return start;
 }
 
 function requireEventIndex(events: readonly DataRecord[], id: string, name: string): number {
@@ -425,6 +419,10 @@ function compareTempoBeats(left: TempoEventRecord, right: TempoEventRecord): num
 
 function compareTempoSamples(left: TempoEventRecord, right: TempoEventRecord): number {
 	return Number(left.samplePosition) - Number(right.samplePosition);
+}
+
+function compareSignatureBars(left: SignatureEventRecord, right: SignatureEventRecord): number {
+	return left.bar - right.bar;
 }
 
 function projectSampleRate(project: DataRecord): number {
