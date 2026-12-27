@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { raceAbortableRead } from '../../../../foundation/abort-race.ts';
-import { saveOptionalWaveformPeaks } from './optional-waveform-cache.ts';
+import { loadOptionalWaveformPeaks, saveOptionalWaveformPeaks } from './optional-waveform-cache.ts';
 import type { SourceLifecycleServiceRuntime, SourceLifecycleSource } from './source-lifecycle-types.d.ts';
 
 type ProjectSourceWaveformRuntime<Buffer, Peaks, Metadata> = Pick<
@@ -19,19 +19,25 @@ export async function finishProjectSourceWaveform<Buffer, Peaks, Metadata>(
 	signal?: AbortSignal,
 ): Promise<void> {
 	const { audioBufferChannels, copy, generateStoredWaveformPeaks, generateWaveformPeaks, store } = runtime;
-	if (!runtime.waveformPeaksHaveRms(peaks, source)) {
+	let peaksReady = runtime.waveformPeaksHaveRms(peaks, source);
+	if (!peaksReady) {
 		const generated = await raceAbortableRead(() => buffer === null
 			? generateStoredWaveformPeaks(store, source, copy, { signal })
-			: generateWaveformPeaks(audioBufferChannels(buffer), copy, signal), signal);
+			: loadOptionalWaveformPeaks(() => generateWaveformPeaks(audioBufferChannels(buffer), copy, signal)), signal);
 		signal?.throwIfAborted();
-		await raceAbortableRead(() => saveOptionalWaveformPeaks(
-			() => store.saveAnalysis(runtime.peakCacheKey(source.id), generated),
-		), signal);
-		peaks = generated;
+		if (generated !== null) {
+			await raceAbortableRead(() => saveOptionalWaveformPeaks(
+				() => store.saveAnalysis(runtime.peakCacheKey(source.id), generated),
+			), signal);
+			peaks = generated;
+			peaksReady = true;
+		}
 	}
-	await raceAbortableRead(() => saveOptionalWaveformPeaks(
-		() => store.deleteAnalysis?.(runtime.legacyPeakCacheKey(source.id)),
-	), signal);
+	if (peaksReady) {
+		await raceAbortableRead(() => saveOptionalWaveformPeaks(
+			() => store.deleteAnalysis?.(runtime.legacyPeakCacheKey(source.id)),
+		), signal);
+	}
 	signal?.throwIfAborted();
 	if (typeof peaks === 'object' && peaks !== null && 'levels' in peaks && peaks.levels) {
 		runtime.sourcePeaks.set(source.id, peaks);

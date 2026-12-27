@@ -25,7 +25,7 @@ function deferred<Value>() {
 	return { promise, resolve, reject };
 }
 
-function fixture(long: boolean, held?: WaveformPhase) {
+function fixture(long: boolean, held?: WaveformPhase, providerAvailable = true) {
 	const source = { id: 'source', kind: 'audio', frameCount: 4, sampleRate: 48_000, channelCount: 1 };
 	const project = { id: 'project', sources: [source], clips: [{ id: 'clip', sourceId: source.id }] };
 	const buffer = { byteLength: 16, channels: [new Float32Array(4)] };
@@ -58,7 +58,7 @@ function fixture(long: boolean, held?: WaveformPhase) {
 		audioBufferChannels: value => value.channels,
 		clipSourceWindowRange: (_clip, startFrame, endFrame) => ({ startFrame, endFrame }),
 		clipWaveformPcmRequests: new Map(), copy: {},
-		createStoredChunkProviderCandidate: () => ({}),
+		createStoredChunkProviderCandidate: () => providerAvailable ? {} : null,
 		engine: { getAudioContext: () => { effects.push('context'); return {}; } },
 		findClip: value => value.clips[0], findSource: value => value.sources[0],
 		generateStoredWaveformPeaks: (_store, _source, _copy, options) => generate(options?.signal),
@@ -177,6 +177,35 @@ for (const [long, phase] of finalizationCancellations) {
 		assert.equal(run.missingSourceIds.size, 0);
 	});
 }
+
+test('a waveform generation failure keeps decoded PCM playable and retains cached peaks', async () => {
+	const run = fixture(false, 'generation', false);
+	const olderPeaks: Peaks = { levels: [3], rms: false };
+	run.peaks.clear();
+	run.read.resolve(olderPeaks);
+	const pending = run.service.loadProjectSources(run.project);
+	await run.heldPhaseStarted.promise;
+	run.finishPhase.reject(new Error('Waveform analysis failed after PCM was decoded.'));
+
+	const playable = await pending;
+	assert.strictEqual(playable.get('source'), run.buffer);
+	assert.strictEqual(run.peaks.get('source'), olderPeaks);
+	assert.equal(run.missingSourceIds.size, 0);
+	assert.ok(!run.effects.includes('status'));
+	assert.ok(!run.effects.includes('save'));
+});
+
+test('a streamed PCM read failure still marks the source unavailable', async () => {
+	const run = fixture(true, 'generation');
+	run.read.resolve(null);
+	const pending = run.service.loadProjectSources(run.project);
+	await run.heldPhaseStarted.promise;
+	run.finishPhase.reject(new Error('Stored audio data is missing.'));
+
+	await pending;
+	assert.equal(run.missingSourceIds.has('source'), true);
+	assert.ok(run.effects.includes('status'));
+});
 
 test('active source loading preserves cached analyses and replaces missing RMS before retiring legacy entries', async () => {
 	for (const long of [false, true]) {
