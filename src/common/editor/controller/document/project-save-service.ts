@@ -207,7 +207,9 @@ export function createProjectSaveService<Project extends ProjectSaveSnapshot>(
 		loadProject: (projectId: string) => Promise<unknown>,
 	): Promise<boolean> {
 		const expected = persistedSnapshots.get(projectId);
-		return Boolean(expected && sameProjectSnapshot(await loadProject(projectId), expected));
+		if (!expected) return false;
+		const stored = await loadProject(projectId);
+		return persistedSnapshots.get(projectId) === expected && sameProjectSnapshot(stored, expected);
 	}
 
 	function scheduleAutosave(): boolean {
@@ -343,11 +345,13 @@ export function createProjectSaveService<Project extends ProjectSaveSnapshot>(
 				});
 			}
 		}
-		if (!project || scheduledAutosave?.projectId === project.id) cancelScheduled();
-		if (!project) return undefined;
+		if (!project) { cancelScheduled(); return undefined; }
 		const generation = state.saveGeneration;
+		const scheduled = scheduledAutosave;
+		const snapshot = dependencies.cloneProject(project);
+		if (scheduled === scheduledAutosave && scheduled?.projectId === project.id) cancelScheduled();
 		return enqueueSaveSnapshot(
-			dependencies.cloneProject(project),
+			snapshot,
 			generation,
 			currentProjectSaveEpoch(project.id),
 			dependencies.getWriteFence?.(project.id) ?? null,
@@ -400,28 +404,32 @@ export function createProjectSaveService<Project extends ProjectSaveSnapshot>(
 		allowFileSizeWarning: boolean,
 		skipUnchangedPreparedSnapshot: boolean,
 	): Promise<void> {
-		if (!ownsProjectSaveEpoch(snapshotValue.id, projectSaveEpoch) || !ownsWriteFence(snapshotValue.id, writeFence)) return;
+		const projectId = snapshotValue.id;
+		const ownsSnapshot = () => ownsProjectSaveEpoch(projectId, projectSaveEpoch) && ownsWriteFence(projectId, writeFence);
+		const canPublishStatus = () => generation === state.saveGeneration && dependencies.isCurrentProject(projectId);
+		if (!ownsSnapshot()) return;
 		// Coalesce only after a successor timer has fired. Cancelled timers and
 		// explicit flushes must never erase an already queued recovery snapshot.
-		if (materialize && queuedAutosaveGenerations.get(snapshotValue.id) !== generation) return;
+		if (materialize && queuedAutosaveGenerations.get(projectId) !== generation) return;
 		let snapshot = snapshotValue;
+		let persisted: Project | null | undefined;
+		let maintenanceFailure: ProjectCommittedMaintenanceError | undefined;
 		try {
 			if (materialize) snapshot = dependencies.cloneProject(snapshotValue);
 			snapshot = dependencies.prepareSnapshot
 				? await dependencies.prepareSnapshot(snapshot, preparationPurpose)
 				: snapshot;
-			if (!ownsProjectSaveEpoch(snapshotValue.id, projectSaveEpoch) || !ownsWriteFence(snapshotValue.id, writeFence)) return;
-			if (!snapshot || snapshot.id !== snapshotValue.id) {
+			if (!ownsSnapshot()) return;
+			if (!snapshot || snapshot.id !== projectId) {
 				throw new Error('Project save preparation changed the project identity.');
 			}
-			const recorded = persistedSnapshots.get(snapshot.id);
+			const recorded = persistedSnapshots.get(projectId);
 			if (skipUnchangedPreparedSnapshot && writeFence && recorded && dependencies.loadPersistedSnapshot
 				&& dependencies.hasUnsavedProjectChanges?.() === false && sameProjectSnapshot(snapshot, recorded)) {
-				const stored = await dependencies.loadPersistedSnapshot(snapshot.id).catch(() => null);
-				if (!ownsProjectSaveEpoch(snapshot.id, projectSaveEpoch) || !ownsWriteFence(snapshot.id, writeFence)) return;
-				if (dependencies.isCurrentProject(snapshot.id) && generation === state.saveGeneration
-					&& dependencies.hasUnsavedProjectChanges?.() === false && persistedSnapshots.get(snapshot.id) === recorded
-					&& sameProjectSnapshot(stored, recorded)) return;
+				const stored = await dependencies.loadPersistedSnapshot(projectId).catch(() => null);
+				if (!ownsSnapshot()) return;
+				if (canPublishStatus() && dependencies.hasUnsavedProjectChanges?.() === false
+					&& persistedSnapshots.get(projectId) === recorded && sameProjectSnapshot(stored, recorded)) return;
 			}
 			state.pendingSaveSnapshots.add(snapshot);
 			const protectedLinkedOriginalSourceReferences = dependencies.collectProtectedLinkedOriginalSourceReferences
@@ -431,83 +439,78 @@ export function createProjectSaveService<Project extends ProjectSaveSnapshot>(
 					],
 				}) ?? undefined
 				: undefined;
+			const assertWriteAccess = (requireCurrent = false) => {
+				if (!ownsSnapshot() || (requireCurrent && !dependencies.isCurrentProject(projectId))) {
+					throw new DOMException('The project save was retired.', 'AbortError');
+				}
+			};
 			const saveOptions = {
 				...(allowFileSizeWarning ? { confirmFileSizeWarning: dependencies.confirmFileSizeWarning } : {}),
-				assertCurrent: () => {
-					if (!ownsProjectSaveEpoch(snapshot.id, projectSaveEpoch) || !ownsWriteFence(snapshot.id, writeFence)
-						|| (allowFileSizeWarning && !dependencies.isCurrentProject(snapshot.id))) {
-						throw new DOMException('The project save was retired.', 'AbortError');
-					}
-				},
+				assertCurrent: () => { assertWriteAccess(allowFileSizeWarning); },
 				admitProjectPublication: async (bytes: number) => {
-					if (!ownsProjectSaveEpoch(snapshot.id, projectSaveEpoch) || !ownsWriteFence(snapshot.id, writeFence)) {
-						throw new DOMException('The project save was retired.', 'AbortError');
-					}
+					assertWriteAccess();
 					await dependencies.admitProjectPublication(bytes);
-					if (!ownsProjectSaveEpoch(snapshot.id, projectSaveEpoch) || !ownsWriteFence(snapshot.id, writeFence)) {
-						throw new DOMException('The project save was retired.', 'AbortError');
-					}
+					assertWriteAccess();
 				},
 				...(protectedLinkedOriginalSourceReferences
 					? { protectedLinkedOriginalSourceReferences }
 					: {}),
 			};
-			if (dependencies.saveProjectIfCurrentWithWriteFence) {
-				const expected = persistedSnapshots.get(snapshot.id);
-				const create = dependencies.createProjectIfAbsent;
-				if (!writeFence || (!expected && !create)) throw new Error('Project save requires a persisted snapshot and write fence.');
-				let maintenanceFailure: ProjectCommittedMaintenanceError | null = null;
-				const saved = await (expected
-					? dependencies.saveProjectIfCurrentWithWriteFence(expected, snapshot, writeFence, saveOptions)
-					: create!(snapshot, saveOptions))
-					.catch((error: unknown): Project | null => {
-						if (!(error instanceof ProjectCommittedMaintenanceError)
-							|| error.committedProject.id !== snapshot.id) throw error;
-						maintenanceFailure = error;
-						return error.committedProject as unknown as Project;
-					});
-				if (saved === null) {
-					dependencies.onPublicationConflict?.(snapshot.id);
-					throw new ProjectSaveConflictError();
-				}
-				recordPersistedSnapshot(saved);
-				if (maintenanceFailure) {
-					try { dependencies.handleError(maintenanceFailure); }
-					catch { /* Reporting cannot undo a committed project. */ }
-				}
-			} else await dependencies.saveProject(snapshot, saveOptions);
-			state.pendingSaveSnapshots.delete(snapshot);
-			if (!ownsProjectSaveEpoch(snapshot.id, projectSaveEpoch) || !ownsWriteFence(snapshot.id, writeFence)) return;
-			if (dependencies.isCurrentProject(snapshot.id)) {
-				await dependencies.persistActiveProjectId(snapshot.id);
-			}
-			if (!ownsProjectSaveEpoch(snapshot.id, projectSaveEpoch) || !ownsWriteFence(snapshot.id, writeFence)) return;
-			finishPublication();
-			if (dependencies.isCurrentProject(snapshot.id) && generation === state.saveGeneration) {
-				if (dependencies.hasSessionTab(snapshot.id)) dependencies.markProjectSaved(snapshot.id);
-				dependencies.publish('saved');
-			}
 			try {
-				await dependencies.garbageCollect();
-			} catch (maintenanceError) {
-				dependencies.handleError(maintenanceError);
+				if (dependencies.saveProjectIfCurrentWithWriteFence) {
+					const expected = persistedSnapshots.get(projectId);
+					const create = dependencies.createProjectIfAbsent;
+					if (!writeFence || (!expected && !create)) throw new Error('Project save requires a persisted snapshot and write fence.');
+					persisted = expected
+						? await dependencies.saveProjectIfCurrentWithWriteFence(expected, snapshot, writeFence, saveOptions)
+						: await create!(snapshot, saveOptions);
+				} else await dependencies.saveProject(snapshot, saveOptions);
+			} catch (error) {
+				if (!(error instanceof ProjectCommittedMaintenanceError) || error.committedProject.id !== projectId) throw error;
+				maintenanceFailure = error;
+				persisted = error.committedProject as unknown as Project;
 			}
-			try {
-				await dependencies.refreshStorageUsage();
-			} catch (maintenanceError) {
-				dependencies.handleError(maintenanceError);
+			if (persisted === null) {
+				notify(() => dependencies.onPublicationConflict?.(projectId));
+				throw new ProjectSaveConflictError();
 			}
 		} catch (error) {
-			if (!ownsProjectSaveEpoch(snapshotValue.id, projectSaveEpoch)) return;
-			if (!ownsWriteFence(snapshotValue.id, writeFence) && !(error instanceof ProjectSaveConflictError)) return;
-			if (dependencies.isCurrentProject(snapshotValue.id) && generation === state.saveGeneration) {
-				dependencies.publish('dirty');
-			}
-			dependencies.handleError(error);
+			if (!ownsProjectSaveEpoch(projectId, projectSaveEpoch)) return;
+			if (!ownsWriteFence(projectId, writeFence) && !(error instanceof ProjectSaveConflictError)) return;
+			if (canPublishStatus()) notify(() => dependencies.publish('dirty'));
+			reportFailure(error);
 			throw error;
 		} finally {
 			state.pendingSaveSnapshots.delete(snapshot);
 		}
+		const committed = persisted;
+		if (committed) notify(() => recordPersistedSnapshot(committed));
+		if (maintenanceFailure) reportFailure(maintenanceFailure);
+		if (!ownsSnapshot()) return;
+		finishPublication();
+		if (canPublishStatus()) {
+			notify(() => { if (dependencies.hasSessionTab(projectId)) dependencies.markProjectSaved(projectId); });
+			if (canPublishStatus() && ownsSnapshot()) notify(() => dependencies.publish('saved'));
+		}
+		if (ownsSnapshot() && dependencies.isCurrentProject(projectId)) {
+			await maintain(() => dependencies.persistActiveProjectId(projectId));
+		}
+		if (!ownsSnapshot()) return;
+		await maintain(() => dependencies.garbageCollect());
+		await maintain(() => dependencies.refreshStorageUsage());
+	}
+
+	function notify(action: () => void): void {
+		try { action(); } catch (error) { reportFailure(error); }
+	}
+
+	async function maintain(action: () => Promise<unknown>): Promise<void> {
+		try { await action(); } catch (error) { reportFailure(error); }
+	}
+
+	function reportFailure(error: unknown): void {
+		try { dependencies.handleError(error); }
+		catch { /* An observer cannot replace the save outcome. */ }
 	}
 
 	function currentProjectSaveEpoch(projectId: string): number {

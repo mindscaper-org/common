@@ -5,56 +5,15 @@ import test from 'node:test';
 import {
 	createProjectSaveService,
 	ProjectSaveConflictError,
-	type ProjectSaveServiceDependencies,
-	type ProjectSaveState,
 } from '../src/common/editor/controller/document/project-save-service.ts';
 
-interface Project { readonly id: string; readonly revision: number }
-
-function fixture(overrides: Partial<ProjectSaveServiceDependencies<Project>> = {}) {
-	let project: Project = { id: 'project', revision: 0 };
-	let nextTimer = 0;
-	let clones = 0;
-	const timers = new Map<number, () => void>();
-	const writes: Project[] = [];
-	const errors: unknown[] = [];
-	const publications: string[] = [];
-	const state: ProjectSaveState<Project> = {
-		autosaveTimer: 0, saveGeneration: 0, pendingSaveSnapshots: new Set(),
-		saveQueue: Promise.resolve(),
-	};
-	const service = createProjectSaveService({
-		state, getProject: () => project, hasHistory: () => true, isReadOnly: () => false,
-		cloneProject: (value) => { clones += 1; return { ...value }; },
-		admitProjectPublication: async () => undefined,
-		saveProject: async (value) => { writes.push(value); },
-		persistActiveProjectId: async () => undefined,
-		isCurrentProject: (id) => project.id === id, hasSessionTab: () => true,
-		markProjectSaved: () => undefined,
-		publish: (saveState) => { publications.push(saveState); },
-		garbageCollect: async () => undefined, refreshStorageUsage: async () => undefined,
-		handleError: (error) => { errors.push(error); },
-		scheduleTimer: (callback) => { timers.set(++nextTimer, callback); return nextTimer; },
-		clearTimer: (handle) => { timers.delete(handle); },
-		...overrides,
-	});
-	return {
-		service, state, writes, errors, publications,
-		get clones() { return clones; },
-		setProject(value: Project) { project = value; },
-		fire() {
-			const callbacks = [...timers.values()];
-			timers.clear();
-			for (const callback of callbacks) callback();
-		},
-	};
-}
+import { projectSaveFixture, type Project } from './helpers/project-save-fixture.ts';
 
 for (const failure of ['clone', 'prepare'] as const) {
 	test(`autosave reports ${failure} failure, remains dirty, and a subsequent save recovers`, async () => {
 		let fail = true;
 		const error = new Error(`${failure} failed`);
-		const runtime = fixture({
+		const runtime = projectSaveFixture({
 			cloneProject: (value) => {
 				if (fail && failure === 'clone') throw error;
 				return { ...value };
@@ -83,7 +42,7 @@ for (const failure of ['clone', 'prepare'] as const) {
 for (const maintenance of ['garbageCollect', 'refreshStorageUsage'] as const) {
 	test(`a successful save stays saved when ${maintenance} fails`, async () => {
 		const error = new Error(`${maintenance} failed`);
-		const runtime = fixture({
+		const runtime = projectSaveFixture({
 			garbageCollect: async () => {
 				if (maintenance === 'garbageCollect') throw error;
 			},
@@ -101,7 +60,7 @@ for (const maintenance of ['garbageCollect', 'refreshStorageUsage'] as const) {
 }
 
 test('autosave defers cloning until the debounce settles and writes only the latest edit', async () => {
-	const runtime = fixture();
+	const runtime = projectSaveFixture();
 	for (let revision = 1; revision <= 100; revision += 1) {
 		runtime.setProject({ id: 'project', revision });
 		runtime.service.scheduleAutosave();
@@ -118,7 +77,7 @@ test('a failed timer registration leaves no pending autosave and the next edit r
 	let fail = true;
 	let fire: (() => void) | undefined;
 	let warn: ((event: BeforeUnloadEvent) => void) | undefined;
-	const runtime = fixture({
+	const runtime = projectSaveFixture({
 		scheduleTimer(callback) {
 			if (fail) throw error;
 			fire = callback;
@@ -143,7 +102,7 @@ test('a failed timer registration leaves no pending autosave and the next edit r
 
 test('a failed saving notification leaves the autosave scheduled', async () => {
 	const error = new Error('Saving notification failed.');
-	const runtime = fixture({
+	const runtime = projectSaveFixture({
 		publish(status) { if (status === 'saving') throw error; },
 	});
 
@@ -155,7 +114,7 @@ test('a failed saving notification leaves the autosave scheduled', async () => {
 
 test('cancel after a reentrant saving notification clears the newest autosave', async () => {
 	let reenter = true;
-	const runtime = fixture({
+	const runtime = projectSaveFixture({
 		publish(status) {
 			if (status !== 'saving' || !reenter) return;
 			reenter = false;
@@ -171,7 +130,7 @@ test('cancel after a reentrant saving notification clears the newest autosave', 
 });
 
 test('a cancelled autosave never materializes a snapshot', async () => {
-	const runtime = fixture();
+	const runtime = projectSaveFixture();
 	runtime.service.scheduleAutosave();
 	runtime.service.cancelScheduled();
 	runtime.fire();
@@ -181,7 +140,7 @@ test('a cancelled autosave never materializes a snapshot', async () => {
 });
 
 test('explicit flush captures its document before subsequent edits and cancels the debounce', async () => {
-	const runtime = fixture();
+	const runtime = projectSaveFixture();
 	runtime.service.scheduleAutosave();
 	const saving = runtime.service.flushProject();
 	runtime.setProject({ id: 'project', revision: 1 });
@@ -198,7 +157,7 @@ test('beforeunload warns while the current document is waiting for or performing
 	const saveStarted = new Promise<void>((resolve) => { beginSave = resolve; });
 	const saveFinished = new Promise<void>((resolve) => { finishSave = resolve; });
 	const lifecycle = new AbortController();
-	const runtime = fixture({
+	const runtime = projectSaveFixture({
 		hasUnsavedProjectChanges: () => dirty,
 		beforeUnloadTarget: {
 			addEventListener: (_type, listener, options) => {
@@ -241,7 +200,7 @@ test('beforeunload covers the gap while an autosave snapshot is being prepared',
 	let finishPreparation!: () => void;
 	const preparing = new Promise<void>((resolve) => { beginPreparation = resolve; });
 	const prepared = new Promise<void>((resolve) => { finishPreparation = resolve; });
-	const runtime = fixture({
+	const runtime = projectSaveFixture({
 		hasUnsavedProjectChanges: () => false,
 		beforeUnloadTarget: { addEventListener: (_type, listener) => { beforeUnload = listener; } },
 		prepareSnapshot: async (snapshot) => { beginPreparation(); await prepared; return snapshot; },
@@ -264,7 +223,7 @@ for (const maintenance of ['garbageCollect', 'refreshStorageUsage'] as const) {
 		const started = new Promise<void>((resolve) => { beginMaintenance = resolve; });
 		const finished = new Promise<void>((resolve) => { finishMaintenance = resolve; });
 		let dirty = true;
-		const runtime = fixture({
+		const runtime = projectSaveFixture({
 			hasUnsavedProjectChanges: () => dirty,
 			beforeUnloadTarget: { addEventListener: (_type, listener) => { beforeUnload = listener; } },
 			markProjectSaved: () => { dirty = false; },
@@ -296,8 +255,8 @@ for (const maintenance of ['garbageCollect', 'refreshStorageUsage'] as const) {
 }
 
 test('production save services own independent queues and report status without shared state', async () => {
-	const first = fixture({ state: undefined });
-	const second = fixture({ state: undefined });
+	const first = projectSaveFixture({ state: undefined });
+	const second = projectSaveFixture({ state: undefined });
 	assert.notEqual(first.service.drain(), second.service.drain());
 	first.service.scheduleAutosave();
 	assert.deepEqual(first.publications, ['saving']);
@@ -387,7 +346,7 @@ test('a durable publication conflict leaves the project dirty and fails an expli
 });
 
 test('a delayed store read cannot replace a newer persisted save baseline', async () => {
-	const runtime = fixture();
+	const runtime = projectSaveFixture();
 	const base: Project = { id: 'project', revision: 0 };
 	const newer: Project = { id: 'project', revision: 1 };
 	let resolveRead!: (project: Project) => void;
@@ -400,7 +359,7 @@ test('a delayed store read cannot replace a newer persisted save baseline', asyn
 });
 
 test('a delayed store read cannot restore a forgotten save baseline', async () => {
-	const runtime = fixture();
+	const runtime = projectSaveFixture();
 	const base: Project = { id: 'project', revision: 0 };
 	runtime.service.recordPersistedSnapshot(base);
 	let resolveRead!: (project: Project) => void;
@@ -413,7 +372,7 @@ test('a delayed store read cannot restore a forgotten save baseline', async () =
 });
 
 test('an older overlapping store read cannot replace the later read result', async () => {
-	const runtime = fixture();
+	const runtime = projectSaveFixture();
 	let resolveOld!: (project: Project) => void;
 	let resolveNew!: (project: Project) => void;
 	const oldRead = new Promise<Project>((resolve) => { resolveOld = resolve; });
