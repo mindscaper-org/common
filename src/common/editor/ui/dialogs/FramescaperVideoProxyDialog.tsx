@@ -24,6 +24,7 @@ import type { FramescaperSidecarFileReader } from '../framescaper-sidecar-file.t
 import { withFramescaperVideoProxyFile } from '../framescaper-video-proxy-file.ts';
 import EditorControlLabel from '../EditorControlLabel.tsx';
 import { editorProjectEditSessionKey } from '../project-edit-session-key.ts';
+import { selectAudioEditorEditBlock, type AudioEditorEditBlockingSnapshot } from '../../edit-blocking.ts';
 
 interface ProxyFileService extends FramescaperSidecarFileReader {
 	readonly isDesktop?: boolean;
@@ -94,6 +95,13 @@ function ProjectVideoProxyDialog({
 	const assertProjectSession = () => {
 		if (editorProjectEditSessionKey(controller, projectId) !== projectSession) {
 			throw new DOMException('The active video proxy project changed.', 'AbortError');
+		}
+	};
+	const assertProjectEditable = () => {
+		assertProjectSession();
+		const current = (controller as Readonly<{ getSnapshot?: () => AudioEditorEditBlockingSnapshot }>).getSnapshot?.();
+		if (model.mutationsDisabled || selectAudioEditorEditBlock(current).blocked) {
+			throw new DOMException('The video proxy project is not editable.', 'AbortError');
 		}
 	};
 	const discardChangedRelink = useCallback(() => {
@@ -222,7 +230,7 @@ function ProjectVideoProxyDialog({
 		const clipId = selected?.projectBinClipId;
 		if (!runtime || !selectedSourceId || !clipId || typeof fileService.chooseLinkedVideoOriginal !== 'function') return;
 		const assertTarget = () => {
-			assertProjectSession();
+			assertProjectEditable();
 			const currentProject = 'project' in controller ? controller.project : snapshot.project;
 			if (framescaperVideoProxyActionRuntimeFor(controller) !== runtime
 				|| !framescaperVideoProxyRelinkTargetMatches(snapshot.project, currentProject, selectedSourceId, clipId)) {
@@ -269,7 +277,7 @@ function ProjectVideoProxyDialog({
 	};
 	const confirmChangedOriginal = (): void => {
 		const choice = changedRelinkRef.current;
-		if (!choice) return;
+		if (!choice || mutationsDisabled) return;
 		changedRelinkRef.current = null;
 		setHasChangedRelink(false);
 		const abort = new AbortController();
@@ -373,7 +381,7 @@ function ProjectVideoProxyDialog({
 			{hasChangedRelink && <div role="alert">
 				<p>{label(copy, 'videoProxyChangedOriginalWarning',
 					VIDEO_PROXY_ADDITIONAL_COPY.videoProxyChangedOriginalWarning)}</p>
-				<button type="button" disabled={pending !== null} onClick={confirmChangedOriginal}>{
+				<button type="button" disabled={mutationsDisabled} onClick={confirmChangedOriginal}>{
 					label(copy, 'videoProxyConfirmChangedOriginal', VIDEO_PROXY_ADDITIONAL_COPY.videoProxyConfirmChangedOriginal)
 				}</button>
 				<button type="button" disabled={pending !== null} onClick={discardChangedRelink}>{
