@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { fileForOpfsWrite, opfsNativeExceptionName, verifyOpfsRemoval } from './opfs-file-mutation.ts';
+import { clearOpfsWriteReceipt, commitOpfsFileWrite, fileForOpfsWrite, opfsNativeExceptionName, removeOpfsFile } from './opfs-file-mutation.ts';
 import { acquireOpfsMutation, opfsMutationConflict, type OpfsMutationLockPort } from './opfs-mutation-lock.ts';
 
 import {
@@ -58,8 +58,6 @@ interface WorkerRequest extends Record<string, unknown> {
 	readonly id?: unknown;
 	readonly type?: unknown;
 }
-
-let nextWriterId = 1;
 
 /** Worker-owned synchronous OPFS sessions with one closed operation vocabulary. */
 export class OpfsSyncWorkerRuntime {
@@ -213,9 +211,10 @@ export class OpfsSyncWorkerRuntime {
 			this.#throwIfCancelled(requestIdValue);
 			access = await createSyncAccess(fileHandle, false);
 			this.#throwIfCancelled(requestIdValue);
-			access.truncate(0);
+			const id = crypto.randomUUID();
+			await commitOpfsFileWrite(this.#directory!, path, id, creating,
+				() => this.#throwIfCancelled(requestIdValue), () => access!.truncate(0));
 			this.#closingOwners.delete(path);
-			const id = `opfs-writer-${nextWriterId++}`;
 			this.#writers.set(id, { id, path, operationId, access, offset: 0 });
 			return Object.freeze({ writerId: id });
 		} catch (error) {
@@ -224,8 +223,12 @@ export class OpfsSyncWorkerRuntime {
 				try { access?.close(); } catch (failure) { failures.push(failure); }
 				// A refused native lock leaves custody with the other context.
 				if (creating && (access || opfsNativeExceptionName(error) !== 'NoModificationAllowedError')) {
-					try { await this.#directory!.removeEntry(path); } catch (failure) {
-						if (opfsNativeExceptionName(failure) !== 'NotFoundError') failures.push(failure);
+					try {
+						try { await this.#directory!.removeEntry(path); }
+						catch (failure) { if (opfsNativeExceptionName(failure) !== 'NotFoundError') throw failure; }
+						await clearOpfsWriteReceipt(this.#directory!, path);
+					} catch (failure) {
+						failures.push(failure);
 					}
 				}
 				if (failures.length) throw new AggregateError([error, ...failures], 'OPFS writer acquisition and cleanup failed.', { cause: error });
@@ -300,14 +303,12 @@ export class OpfsSyncWorkerRuntime {
 		let closeError: unknown;
 		try { writer?.access.close(); } catch (error) { closeError = error; }
 		try {
-			await this.#directory?.removeEntry(path);
+			await removeOpfsFile(this.#directory!, path, { generation: writerId });
 		} catch (removeError) {
-			if (opfsNativeExceptionName(removeError) !== 'NotFoundError') {
-				if (closeError !== undefined) {
-					throw new AggregateError([closeError, removeError], 'OPFS writer abort failed.');
-				}
-				throw removeError;
+			if (closeError !== undefined) {
+				throw new AggregateError([closeError, removeError], 'OPFS writer abort failed.');
 			}
+			throw removeError;
 		} finally {
 			await this.#finishMutationPath(path);
 		}
@@ -321,13 +322,15 @@ export class OpfsSyncWorkerRuntime {
 		if (admission) await admission;
 		try {
 			this.#throwIfCancelled(requestIdValue);
-			const directory = this.#directory!;
 			const exact = request.exact === true;
-			if (exact) await verifyOpfsRemoval(directory, path, () => directory.removeEntry(path));
-			else {
-				try { await directory.removeEntry(path); }
-				catch (error) { if (opfsNativeExceptionName(error) !== 'NotFoundError') throw error; }
+			const generation = request.generation;
+			if (generation !== undefined && (typeof generation !== 'string' || !generation)) {
+				throw new TypeError('An OPFS write receipt is required for writer rollback.');
 			}
+			const removed = await removeOpfsFile(this.#directory!, path, {
+				exact, generation, acceptSuperseded: true, beforeRemove: () => this.#throwIfCancelled(requestIdValue),
+			});
+			if (!removed) return Object.freeze({ removed: false });
 			this.#closingOwners.delete(path);
 			return exact ? Object.freeze({ removed: true, verified: true }) : Object.freeze({ removed: true });
 		} finally {

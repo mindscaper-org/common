@@ -46,7 +46,7 @@ export function createOpfsPcmWriterLifecycle(options: OpfsPcmWriterLifecycleOpti
 	let closing: Promise<Record<string, unknown>> | undefined;
 	let releasing: Promise<boolean> | undefined;
 	let aborting: Promise<void> | undefined;
-	return { path: options.path, write, close, remove, abort };
+	return { path: options.path, write, close, remove: abort, abort };
 
 	function write(chunk: OpfsPcmChunk): Promise<void> {
 		if (closing || releasing) return Promise.reject(closedWriter());

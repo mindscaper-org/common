@@ -311,13 +311,19 @@ test('OPFS orphan cleanup reads timestamps in the worker and retains current or 
 
 test('OPFS orphan cleanup preserves the async timestamp fallback without worker support', async () => {
 	const removed: string[] = [];
+	const files = new Set(['stale', 'retained', 'fresh']);
+	const fileHandle = (name: string) => ({
+		kind: 'file', async getFile() { return new File([], name, { lastModified: name === 'fresh' ? 100 : 0 }); },
+	});
 	const directory = {
 		async *entries() {
-			for (const name of ['stale', 'retained', 'fresh']) yield [name, {
-				kind: 'file', async getFile() { return new File([], name, { lastModified: name === 'fresh' ? 100 : 0 }); },
-			}];
+			for (const path of files) yield [path, fileHandle(path)];
 		},
-		async removeEntry(name: string) { removed.push(name); },
+		async getFileHandle(name: string) {
+			if (!files.has(name)) throw new DOMException('Missing file.', 'NotFoundError');
+			return fileHandle(name);
+		},
+		async removeEntry(name: string) { files.delete(name); removed.push(name); },
 	} as unknown as FileSystemDirectoryHandle;
 	const repository = new OpfsRepository({
 		preferOpfs: true,
@@ -462,9 +468,11 @@ test('asynchronous PCM writer aborts its stream after container close fails', as
 	const failure = new Error('asynchronous durable close failed');
 	let aborts = 0;
 	let removals = 0;
+	let present = false;
 	const directory = {
 		async getFileHandle(_path: string, options: { create?: boolean } = {}) {
-			if (!options.create) throw new DOMException('missing', 'NotFoundError');
+			if (!present && !options.create) throw new DOMException('missing', 'NotFoundError');
+			present = true;
 			return {
 				async createWritable() {
 					return {
@@ -475,7 +483,7 @@ test('asynchronous PCM writer aborts its stream after container close fails', as
 				},
 			};
 		},
-		async removeEntry() { removals += 1; },
+		async removeEntry() { present = false; removals += 1; },
 	} as unknown as FileSystemDirectoryHandle;
 	const repository = new OpfsRepository({
 		preferOpfs: true,

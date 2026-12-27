@@ -31,7 +31,7 @@ test('clear atomically inventories scalar derivative metadata and clears both ca
 	const indexedDB = instrumentedIndexedDB();
 	const databaseName = uniqueDatabaseName('derivative-clear');
 	const removals: Array<{ readonly path: string; readonly committed: boolean }> = [];
-	const opfsRoot = opfsRootWithRemoval(async (path) => {
+	const opfsRoot = opfsRootWithRemoval('opfs-cache.blob', async (path) => {
 		removals.push({
 			path,
 			committed: indexedDB.recordCount(databaseName, VIDEO_DERIVATIVE_STORE_NAME) === 0
@@ -83,7 +83,7 @@ test('prune derives candidates from scalar metadata and preserves protected payl
 	const indexedDB = instrumentedIndexedDB();
 	const databaseName = uniqueDatabaseName('derivative-prune');
 	const removals: Array<{ readonly path: string; readonly synchronized: boolean }> = [];
-	const opfsRoot = opfsRootWithRemoval(async (path) => {
+	const opfsRoot = opfsRootWithRemoval('orphan-cache.blob', async (path) => {
 		removals.push({
 			path,
 			synchronized: indexedDB.recordCount(databaseName, VIDEO_DERIVATIVE_STORE_NAME) === 1
@@ -142,7 +142,7 @@ test('prune rolls back both derivative stores before OPFS disposal when a later 
 		indexedDB: indexedDB as unknown as IDBFactory,
 		memoryFallback: false,
 		preferOpfs: true,
-		opfsRoot: opfsRootWithRemoval(async (path) => { removedPaths.push(path); }),
+		opfsRoot: opfsRootWithRemoval('rollback-cache.blob', async (path) => { removedPaths.push(path); }),
 		databaseName,
 	});
 	await store.ready();
@@ -197,12 +197,18 @@ function assertNoDerivativePayloadGetAll(indexedDB: InstrumentedIndexedDB): void
 }
 
 function opfsRootWithRemoval(
+	retained: string,
 	onRemove: (path: string) => Promise<void>,
 ): FileSystemDirectoryHandle {
 	return {
 		async getDirectoryHandle() {
+			let present = true;
 			return {
-				async removeEntry(path: string) { await onRemove(path); },
+				async getFileHandle(path: string) {
+					if (!present || path !== retained) throw new DOMException('Missing file.', 'NotFoundError');
+					return { kind: 'file' };
+				},
+				async removeEntry(path: string) { await onRemove(path); present = false; },
 			};
 		},
 	} as unknown as FileSystemDirectoryHandle;

@@ -155,16 +155,18 @@ async function waitFor(predicate: () => boolean): Promise<void> {
 test('asynchronous PCM abort reports a stream failure after removing its file', async () => {
 	const failure = new Error('OPFS stream abort failed');
 	let removals = 0;
+	let present = false;
 	const directory = {
 		async getFileHandle(_path: string, options: { create?: boolean } = {}) {
-			if (!options.create) throw new DOMException('missing', 'NotFoundError');
+			if (!present && !options.create) throw new DOMException('missing', 'NotFoundError');
+			present = true;
 			return {
 				async createWritable() {
 					return { async abort() { throw failure; } };
 				},
 			};
 		},
-		async removeEntry() { removals++; },
+		async removeEntry() { present = false; removals++; },
 	};
 	const repository = new OpfsRepository({
 		preferOpfs: true, syncWorkerClient: null,

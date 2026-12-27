@@ -6,7 +6,7 @@ import type { OpfsSyncRepositoryBridge } from './opfs-sync-repository-bridge.ts'
 import { verifyOpfsRemoval } from './opfs-file-mutation.ts';
 import { MediaAssetCleanupError } from './media-asset-cleanup-error.ts';
 import { syncBinaryWriter } from './opfs-sync-writer-adapters.ts';
-import { isOpfsOwnershipConflict, normalizeOpfsWorkerPath, type OpfsSyncOperationId } from './opfs-sync-worker-protocol.ts';
+import { hasOpfsErrorName, isOpfsOwnershipConflict, normalizeOpfsWorkerPath, type OpfsSyncOperationId } from './opfs-sync-worker-protocol.ts';
 
 const throwIfAborted = createAbortGuard('Audio storage was cancelled.');
 
@@ -102,7 +102,7 @@ export async function deleteOpfsBlobPathExact(
 	if (result === 'unavailable') {
 		return (await import('./opfs-async-repository.ts')).removeAsyncOpfsPath(directory, path, true);
 	}
-	if (isOpfsOwnershipConflict(result.error)) throw result.error;
+	if (isOpfsOwnershipConflict(result.error) || hasOpfsErrorName(result.error, 'TypeMismatchError')) throw result.error;
 	await verifyOpfsRemoval(directory, path, () => Object.hasOwn(result, 'error')
 		? Promise.reject(result.error) : Promise.resolve());
 }

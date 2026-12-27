@@ -37,6 +37,8 @@ export interface OpfsSyncWriter {
 	write(bytes: Uint8Array, signal?: AbortSignal): Promise<void>;
 	close(signal?: AbortSignal): Promise<void>;
 	abort(): Promise<void>;
+	/** Explicit staged rollback also reclaims this generation after acknowledged close. */
+	discard?(): Promise<void>;
 }
 
 type OpfsFailedOpenReceipt = (released: boolean) => void;
@@ -226,6 +228,17 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 		let state: 'open' | 'closed' | 'aborted' = 'open';
 		let aborting: Promise<void> | null = null;
 		let handoff: Promise<void> | undefined;
+		let discarding: Promise<void> | undefined;
+		const abort = (): Promise<void> => {
+			if (aborting) return aborting;
+			if (state !== 'open') return handoff ?? Promise.resolve();
+			state = 'aborted';
+			// Cache before dispatch so reentry joins the same physical cleanup.
+			aborting = Promise.resolve().then(async () => {
+				await this.#finishWriter({ type: 'abort-writer', path, writerId });
+			});
+			return aborting;
+		};
 		return Object.freeze({
 			get abortRemovesPath(): true | undefined { return state === 'closed' ? undefined : true; },
 			write: async (bytes: Uint8Array, writeSignal?: AbortSignal): Promise<void> => {
@@ -243,16 +256,12 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 				}
 				await handoff;
 			},
-			abort: (): Promise<void> => {
-				if (aborting) return aborting;
-				if (state !== 'open') return handoff ?? Promise.resolve();
-				state = 'aborted';
-				// Cache before dispatch so reentry joins the same physical cleanup.
-				aborting = Promise.resolve().then(async () => {
-					await this.#finishWriter({ type: 'abort-writer', path, writerId });
-				});
-				return aborting;
-			},
+			abort,
+			discard: (): Promise<void> => discarding ??= Promise.resolve().then(async () => {
+				if (state !== 'closed') return abort();
+				await handoff;
+				await this.#finishWriter({ type: 'remove', path, exact: true, generation: writerId });
+			}).catch((error: unknown) => { discarding = undefined; throw error; }),
 		});
 	}
 
@@ -383,7 +392,7 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 		if (!outcome.ok) throw outcome.error;
 		if (message.type === 'release-writer') return;
 		const result = outcome.value as WorkerAbortResult | null;
-		if (result?.removed === true) return result;
+		if (result?.removed === true || (result?.removed === false && message.generation !== undefined)) return result;
 		if (result?.removed === false && message.type === 'abort-writer') {
 			throw new DOMException('The OPFS writer no longer owns the staged path.', 'NoModificationAllowedError');
 		}

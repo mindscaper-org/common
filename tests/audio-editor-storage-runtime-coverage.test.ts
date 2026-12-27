@@ -156,9 +156,11 @@ test('OPFS fallbacks cover unavailable, missing, and failed-write paths', async 
 
 	let abortedWrites = 0;
 	let removedPaths = 0;
+	let present = false;
 	const directory = {
 		async getFileHandle(_path: string, options: { create?: boolean } = {}) {
-			if (!options.create) throw new DOMException('missing', 'NotFoundError');
+			if (!present && !options.create) throw new DOMException('missing', 'NotFoundError');
+			present = true;
 			return {
 				async createWritable() {
 					return {
@@ -169,7 +171,7 @@ test('OPFS fallbacks cover unavailable, missing, and failed-write paths', async 
 				},
 			};
 		},
-		async removeEntry() { removedPaths += 1; },
+		async removeEntry() { present = false; removedPaths += 1; },
 	};
 	const failedWriter = new OpfsRepository({
 		preferOpfs: true,

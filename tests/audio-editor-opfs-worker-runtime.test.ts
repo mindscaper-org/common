@@ -440,7 +440,7 @@ for (const cleanup of ['abort-writer', 'remove'] as const) test(`same-path repla
 	await entered.promise;
 	try {
 		await assert.rejects(runtime.handle(writerOpen('early')), writerConflict);
-		assert.deepEqual(fixture.opens, ['shared.blob', 'shared.blob']);
+		assert.deepEqual(fixture.opens, ['shared.blob', 'shared.blob', 'shared.blob']);
 	} finally {
 		release.resolve();
 		await removing;

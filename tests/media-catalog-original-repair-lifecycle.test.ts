@@ -315,7 +315,7 @@ test('repair verifies a failed async acquisition once before switching to chunks
 			}
 			if (!staged) throw new DOMException('The stage has not been created.', 'NotFoundError');
 			assert.equal(path, staged);
-			assert.equal(f.opfs.files.has(path), false);
+			if (f.opfs.files.has(path)) return {};
 			f.opfs.files.set(path, next);
 			throw new DOMException('The old stage is absent.', 'NotFoundError');
 		},

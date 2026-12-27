@@ -14,6 +14,7 @@ export type OpfsSyncOperationId = typeof OPFS_SYNC_OPERATION_IDS[number];
 const OPERATION_IDS = new Set<string>(OPFS_SYNC_OPERATION_IDS);
 const MAXIMUM_OPFS_PATH_BYTES = 255;
 export const MAXIMUM_OPFS_SYNC_CHUNK_BYTES = 16 * 1024 * 1024;
+export const OPFS_WRITE_RECEIPT_DIRECTORY = '.scape-opfs-write-receipts';
 
 export function assertOpfsSyncOperationId(value: unknown): asserts value is OpfsSyncOperationId {
 	if (typeof value !== 'string' || !OPERATION_IDS.has(value)) {
@@ -28,6 +29,7 @@ export function normalizeOpfsWorkerPath(value: unknown): string {
 		|| value.length > MAXIMUM_OPFS_PATH_BYTES
 		|| value === '.'
 		|| value === '..'
+		|| value === OPFS_WRITE_RECEIPT_DIRECTORY
 		|| /[/\\]/u.test(value)
 		|| value.includes('\0')
 		|| (value.length > MAXIMUM_OPFS_PATH_BYTES / 3

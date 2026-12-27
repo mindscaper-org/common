@@ -4,7 +4,7 @@ import { createAbortGuard } from '../../foundation/abort-error.ts';
 import { copyUint8ArrayToArrayBuffer } from './binary-copy.ts';
 import { MediaAssetCleanupError } from './media-asset-cleanup-error.ts';
 import type { StorageRecord } from './media-records.ts';
-import { fileForOpfsWrite, opfsNativeExceptionName, verifyOpfsRemoval } from './opfs-file-mutation.ts';
+import { commitOpfsFileWrite, fileForOpfsWrite, opfsNativeExceptionName, removeOpfsFile } from './opfs-file-mutation.ts';
 import { acquireOpfsMutation, resolveOpfsMutationScope } from './opfs-mutation-lock.ts';
 import { createOpfsPcmWriterLifecycle, type OpfsPcmWriter } from './opfs-pcm-writer-lifecycle.ts';
 import type { OpfsBinaryWriter } from './opfs-repository.ts';
@@ -32,17 +32,12 @@ async function claim(directory: FileSystemDirectoryHandle, path: string): Promis
 	return scope ? acquireOpfsMutation(locks, scope, normalizeOpfsWorkerPath(path)) : undefined;
 }
 
-export async function removeAsyncOpfsPath(directory: FileSystemDirectoryHandle, path: string, exact = false): Promise<void> {
+export async function removeAsyncOpfsPath(
+	directory: FileSystemDirectoryHandle, path: string, exact = false, generation?: string,
+): Promise<void> {
 	const release = await claim(directory, path);
-	try { await removePath(directory, path, exact); }
+	try { await removeOpfsFile(directory, path, { exact, generation, acceptSuperseded: true }); }
 	finally { await release?.(); }
-}
-
-async function removePath(directory: FileSystemDirectoryHandle, path: string, exact: boolean): Promise<void> {
-	const remove = () => directory.removeEntry(path);
-	if (exact) return verifyOpfsRemoval(directory, path, remove);
-	try { await remove(); }
-	catch (error) { if (opfsNativeExceptionName(error) !== 'NotFoundError') throw error; }
 }
 
 export async function openAsyncOpfsWriter(
@@ -58,7 +53,7 @@ export async function openAsyncOpfsWriter(
 } | null> {
 	const release = await claim(directory, path);
 	let creating = false;
-	const remove = () => removePath(directory, path, exact);
+	const remove = () => removeOpfsFile(directory, path, { exact });
 	let stream: FileSystemWritableFileStream | undefined;
 	try {
 		throwIfAborted(signal);
@@ -85,6 +80,7 @@ export async function openAsyncOpfsWriter(
 		} finally { await release?.(); }
 	}
 	const writable = stream;
+	const generation = crypto.randomUUID();
 	let closing: Promise<void> | undefined;
 	let physicallyClosed = false, handedOff = false;
 	let aborting: Promise<void> | undefined;
@@ -97,7 +93,8 @@ export async function openAsyncOpfsWriter(
 			if (aborting) return Promise.reject(new Error('The OPFS media writer is closed.'));
 			return closing ??= Promise.resolve().then(async () => {
 				throwIfAborted(closeSignal);
-				await writable.close();
+				await commitOpfsFileWrite(directory, path, generation, creating,
+					() => throwIfAborted(closeSignal), () => writable.close());
 				physicallyClosed = true;
 				throwIfAborted(closeSignal);
 				handedOff = true;
@@ -107,7 +104,10 @@ export async function openAsyncOpfsWriter(
 		abort() {
 			return aborting ??= Promise.resolve().then(async () => {
 				await closing?.catch(() => undefined);
-				if (handedOff) return removeAsyncOpfsPath(directory, path, exact);
+				if (handedOff) {
+					return removeAsyncOpfsPath(directory, path, exact, generation)
+						.catch((error: unknown) => { aborting = undefined; throw error; });
+				}
 				try {
 					const discardPath = creating || physicallyClosed ? remove : undefined;
 					const abortError = await discardWritable(physicallyClosed ? undefined : writable, discardPath);
@@ -119,7 +119,7 @@ export async function openAsyncOpfsWriter(
 }
 
 async function discardWritable(
-	stream: FileSystemWritableFileStream | undefined, remove: (() => Promise<void>) | undefined,
+	stream: FileSystemWritableFileStream | undefined, remove: (() => Promise<unknown>) | undefined,
 ): Promise<{ error: unknown } | undefined> {
 	let abort: { error: unknown } | undefined;
 	try {
@@ -163,11 +163,9 @@ export async function openAsyncPcmWriter(
 	try {
 		const writer = await openAsyncOpfsWriter(directory, path, { reportAbortError: true });
 		if (!writer) return null;
-		let reclaimed: Promise<void> | undefined;
-		const abort = () => reclaimed ??= writer.abort();
 		return createOpfsPcmWriterLifecycle({
-			path, metadata, writable: { ...writer, abort }, closeEmpty: writer.close, abortOpen: abort, abortRemovesPath: true,
-			invalidate, remove: () => reclaimed ?? removeAsyncOpfsPath(directory, path).catch(() => undefined),
+			path, metadata, writable: writer, closeEmpty: writer.close, abortOpen: writer.abort, abortRemovesPath: true,
+			invalidate, remove: writer.abort,
 		});
 	} catch (error) {
 		if (MediaAssetCleanupError.is(error)) throw error;

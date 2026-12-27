@@ -92,7 +92,7 @@ export class MediaAssetPathLease {
 		await request(staging.delete(this.#record.key));
 	}
 
-	/** Call only after the original physical path has been proved absent. */
+	/** Call only after the staged file generation has been proved absent. */
 	async release(): Promise<void> {
 		await transact(this.#database, ['settings', MEDIA_ASSET_STAGING_STORE_NAME], 'readwrite', async stores => {
 			const staging = stores[MEDIA_ASSET_STAGING_STORE_NAME]!;
