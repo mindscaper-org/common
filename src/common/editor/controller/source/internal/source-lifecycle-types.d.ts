@@ -94,7 +94,7 @@ export interface SourceLifecycleStore<Peaks = unknown, Metadata = unknown> {
 	readonly getSourceMetadata: (sourceId: string) => Awaitable<Metadata | null | undefined>;
 	readonly getLinkedAudioOriginalMetadata?: (projectId: string, source: SourceLifecycleSource) => Awaitable<unknown>;
 	readonly loadAnalysis: (key: string) => Awaitable<Peaks | null | undefined>;
-	readonly saveAnalysis: (key: string, value: Peaks) => Awaitable<unknown>;
+	readonly saveAnalysis: (key: string, value: Peaks, signal?: AbortSignal) => Awaitable<unknown>;
 	readonly deleteAnalysis?: (key: string) => Awaitable<unknown>;
 	readonly readSourceChunk?: unknown;
 	readonly openSourceReadSession?: (key: string, options: Readonly<{ signal: AbortSignal }>) => Awaitable<Readonly<{

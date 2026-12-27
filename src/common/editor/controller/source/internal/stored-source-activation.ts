@@ -79,7 +79,7 @@ async function completeStoredSourceActivation<Buffer, Provider, Peaks, Metadata>
 	signal?.throwIfAborted();
 	if (!ownsSource()) return peaks;
 	const write = options.persistPeaks === false ? null : beginStoredWaveformCacheWrite(
-		runtime.store, runtime.peakCacheKey(source.id), peaks,
+		runtime.store, runtime.peakCacheKey(source.id), peaks, signal,
 	);
 	let previous: { present: boolean; value: Peaks | undefined } | undefined;
 	try {

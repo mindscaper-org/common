@@ -2,11 +2,11 @@
 import { decodeProjectIdKey } from '../project-validation-primitives.ts';
 import { readCursorPage, request, transact } from '../../media/indexeddb.ts';
 import { canonicalKeyValueComparison } from './key-value-canonical-comparison.ts';
+import { writeKeyValueRecord, type KeyValueStoreName } from './key-value-put.ts';
 import { publishPreferenceSnapshot } from './preference-snapshot-write.ts';
 import type { StorageRepositoryPort } from './repository-port.ts';
 import { cloneStorageValue as clone } from './storage-clone.ts';
 
-type KeyValueStoreName = 'settings' | 'analysis';
 export type KeyValueWriteAdmission = (durable: boolean) => void;
 export type KeyValueEntry = Readonly<{ present: false }> | Readonly<{ present: true; value: unknown }>;
 const KEY_VALUE_INVENTORY_PAGE_SIZE = 64;
@@ -30,13 +30,9 @@ export class KeyValueRepository {
 		this.#storeName = storeName;
 	}
 
-	async put(key: string, value: unknown): Promise<unknown> {
-		const record = entryRecord(key, value);
-		const database = await this.#port.database();
-		if (!database) this.#port.memory[this.#storeName].set(key, record);
-		else await transact(database, this.#storeName, 'readwrite', (stores) => {
-			stores[this.#storeName].put(record);
-		});
+	async put(key: string, value: unknown, signal?: AbortSignal): Promise<unknown> {
+		signal?.throwIfAborted();
+		await writeKeyValueRecord(this.#port, this.#storeName, entryRecord(key, value), signal);
 		return clone(value);
 	}
 

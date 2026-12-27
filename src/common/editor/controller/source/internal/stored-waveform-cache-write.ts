@@ -17,6 +17,7 @@ export function beginStoredWaveformCacheWrite<Peaks>(
 	store: Pick<SourceLifecycleStore<Peaks>, 'saveAnalysis' | 'deleteAnalysis'>,
 	key: string,
 	peaks: Peaks,
+	signal?: AbortSignal,
 ) {
 	let keys = storeWrites.get(store);
 	if (!keys) {
@@ -32,7 +33,7 @@ export function beginStoredWaveformCacheWrite<Peaks>(
 	const sequence = ++group.lastStarted;
 	group.active++;
 	const saved = Promise.resolve().then(async () => {
-		const success = await saveOptionalWaveformPeaks(() => store.saveAnalysis(key, peaks));
+		const success = await saveOptionalWaveformPeaks(() => store.saveAnalysis(key, peaks, signal));
 		if (success) group.lastSaved = Math.max(group.lastSaved, sequence);
 		group.pending.delete(sequence);
 		return success;

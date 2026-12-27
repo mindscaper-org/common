@@ -41,7 +41,7 @@ export type SourceRuntimeCompositionStore =
 	& Readonly<{
 		getSourceMetadata(sourceId: string): Promise<unknown>;
 		loadAnalysis(key: string): Promise<unknown>;
-		saveAnalysis(key: string, value: unknown): Promise<unknown>;
+		saveAnalysis(key: string, value: unknown, signal?: AbortSignal): Promise<unknown>;
 		deleteAnalysis?(key: string): Promise<unknown>;
 	}>;
 

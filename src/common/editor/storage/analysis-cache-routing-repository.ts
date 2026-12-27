@@ -20,12 +20,12 @@ export class AnalysisCacheRoutingRepository {
 		this.#transients = transients;
 	}
 
-	put(key: string, value: unknown): Promise<unknown> {
+	put(key: string, value: unknown, signal?: AbortSignal): Promise<unknown> {
 		if (isTransientAnalysisCacheNamespaceKey(key)) return this.#transients.save(key, value);
 		if (isTransientAnalysisCacheEntryNamespaceKey(key)) {
 			return Promise.reject(new TypeError('Transient analysis cache lifecycle metadata is repository-owned.'));
 		}
-		return this.#values.put(key, value);
+		return this.#values.put(key, value, signal);
 	}
 
 	get(key: string): Promise<unknown> {
