@@ -21,15 +21,17 @@ export function createMonotonicBeatFrameProjector(
 	if (!Number.isSafeInteger(sampleRate) || sampleRate <= 0) throw new RangeError('sampleRate must be positive.');
 	const events: { beat: BigFraction; bpm: BigFraction; samplePosition: number | undefined }[] = [];
 	validatedHoldTempoEvents(map, (beat, bpm, samplePosition) => { events.push({ beat, bpm, samplePosition }); });
-	let eventIndex = 0;
-	let event = events[0]!;
-	let eventSamples = integerFraction(event.samplePosition ?? 0);
+	let committedIndex = 0;
+	let committedSamples = integerFraction(events[0]!.samplePosition ?? 0);
 	let previousTarget: BigFraction | null = null;
 	return (beat) => {
 		const target = fraction(beat);
 		if (previousTarget && compare(previousTarget, target) > 0) {
 			throw new RangeError('Monotonic tempo projection targets cannot move backwards.');
 		}
+		let eventIndex = committedIndex;
+		let eventSamples = committedSamples;
+		let event = events[eventIndex]!;
 		while (eventIndex + 1 < events.length) {
 			const next = events[eventIndex + 1]!;
 			if (compare(next.beat, target) > 0) break;
@@ -39,9 +41,12 @@ export function createMonotonicBeatFrameProjector(
 			eventIndex += 1;
 			event = next;
 		}
-		previousTarget = target;
 		const position = add(eventSamples, tempoSegmentSamples(target, event.beat, event.bpm, sampleRate));
-		return roundRational(position.numerator, position.denominator, 'point');
+		const frame = roundRational(position.numerator, position.denominator, 'point');
+		committedIndex = eventIndex;
+		committedSamples = eventSamples;
+		previousTarget = target;
+		return frame;
 	};
 }
 

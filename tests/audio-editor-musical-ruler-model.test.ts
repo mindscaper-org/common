@@ -43,6 +43,15 @@ test('monotonic projection reads the original tempo facts once across all ticks'
 	}
 });
 
+test('a failed monotonic projection leaves the previous tempo cursor available', () => {
+	const projectBeat = createMonotonicBeatFrameProjector(TEMPO_MAP, 48_000);
+	assert.equal(projectBeat(1), 24_000);
+	assert.throws(() => projectBeat(Number.MAX_SAFE_INTEGER), /outside the safe integer range/u);
+	assert.equal(projectBeat(2), 48_000);
+	assert.equal(projectBeat(5), 144_000);
+	assert.throws(() => projectBeat(4), /cannot move backwards/u);
+});
+
 test('the map-aware renderer is selected only for a changing beats-and-measures ruler', () => {
 	const changing = { tempoMap: TEMPO_MAP, signatureMap: SIGNATURE_MAP };
 	assert.equal(usesMusicalMapRuler({ ...changing, timeDisplay: { format: 'beats+measures' } }), true);
