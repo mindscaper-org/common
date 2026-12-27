@@ -440,7 +440,7 @@ export function createProjectVisualService(
 			throw new AggregateError(
 				[error, cleanupError],
 				'Video visual activation and cleanup both failed.',
-				{ cause: cleanupError },
+				{ cause: error },
 			);
 		}
 		throw error;

@@ -132,3 +132,35 @@ test('a visual reload reads the current source after same-project media replacem
 	await pending;
 	assert.deepEqual(activations, ['replacement']);
 });
+
+test('visual activation keeps the initiating error when resource cleanup also fails', async () => {
+	const source = { id: 'camera', kind: 'video', storageKey: 'camera-media' };
+	const project: ProjectVisualProject = { id: 'project', schemaVersion: 1, sources: [source], clips: [], tracks: [] };
+	const activationError = new Error('Filmstrip storage unavailable');
+	const cleanupError = new Error('Playback URL retirement failed');
+	const revoked: string[] = [];
+	const service = createProjectVisualService({
+		getProject: () => project, captureProject: () => project, assertProject() {},
+		missingSourceIds: new Set(), sourceBuffers: new Map(), sourcePeaks: new Map(), waveformPcmWindows: new Map(),
+		projectDurationFrames: () => 48_000,
+		store: {
+			loadMediaAsset: async () => new Blob(['video']),
+			async listVideoDerivatives() { throw activationError; },
+			loadVideoDerivative: async () => null,
+		},
+		url: {
+			createObjectURL: () => 'blob:camera',
+			revokeObjectURL(url) { revoked.push(url); throw cleanupError; },
+		},
+	});
+	try {
+		await assert.rejects(service.activateVideoSource(source), (error) => {
+			assert.ok(error instanceof AggregateError);
+			assert.deepEqual(error.errors, [activationError, cleanupError]);
+			assert.equal(error.cause, activationError);
+			return true;
+		});
+		assert.deepEqual(revoked, ['blob:camera']);
+		assert.equal(service.getVideoSourceVisualData(source.id)?.mediaUrl, null);
+	} finally { await service.dispose(); }
+});
