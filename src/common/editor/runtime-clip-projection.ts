@@ -110,6 +110,7 @@ type BeatFrameResolver = (
 
 interface RuntimeProjectionContext {
 	readonly resolveBeatFrame: BeatFrameResolver;
+	preparedBeatFrame(tempoMap: HoldTempoMap, sampleRate: number): ((beat: RationalInput) => number) | undefined;
 	lookupSequence(id: string): Readonly<Record<string, unknown>> | undefined;
 }
 
@@ -209,7 +210,7 @@ export function resolveRuntimeProjectProjection<Project extends RuntimeClipProje
 		}),
 		...(hasTimelineAnnotationCapability(project) ? {
 			timelineAnnotations: resolveRuntimeTimelineAnnotationsInDocumentOrder(
-				project as unknown as RuntimeTimelineAnnotationProject,
+				project as unknown as RuntimeTimelineAnnotationProject, context.preparedBeatFrame,
 			),
 		} : {}),
 		runtimeProjectionVersion: RUNTIME_CLIP_PROJECTION_VERSION,
@@ -378,13 +379,19 @@ function directBeatFrameResolver(
 }
 
 function createRuntimeProjectionContext(project: RuntimeClipProject): RuntimeProjectionContext {
-	let indexed: ((beat: RationalInput) => number) | null = null;
+	let indexed: { tempoMap: HoldTempoMap; sampleRate: number; projectBeat: (beat: RationalInput) => number } | undefined;
 	let sequencesById: Map<unknown, Readonly<Record<string, unknown>>> | undefined;
 	let nextSequence = 0;
+	const preparedBeatFrame = (tempoMap: HoldTempoMap, sampleRate: number) =>
+		indexed?.tempoMap === tempoMap && indexed.sampleRate === sampleRate ? indexed.projectBeat : undefined;
 	const context = Object.freeze({
+		preparedBeatFrame,
 		resolveBeatFrame: (beat: RationalInput, tempoMap: HoldTempoMap, sampleRate: number): number => {
-			indexed ??= createIndexedBeatFrameProjector(tempoMap, sampleRate);
-			return indexed(beat);
+			const prepared = preparedBeatFrame(tempoMap, sampleRate);
+			if (prepared) return prepared(beat);
+			const projectBeat = createIndexedBeatFrameProjector(tempoMap, sampleRate);
+			indexed = { tempoMap, sampleRate, projectBeat };
+			return projectBeat(beat);
 		},
 		lookupSequence(id: string): Readonly<Record<string, unknown>> | undefined {
 			const byId = sequencesById ??= new Map();

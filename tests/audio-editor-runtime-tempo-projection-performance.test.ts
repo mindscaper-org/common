@@ -66,6 +66,28 @@ test('one runtime project projection preserves exact point timing across unorder
 	}
 });
 
+test('runtime clips and annotations share the same validated tempo projection', () => {
+	for (const mode of ['musical', 'sampleLocked'] as const) {
+		for (const anchor of ['musical', 'sample'] as const) {
+			let tempoReads = 0;
+			const tempoMap: HoldTempoMap = { mode, events: Array.from({ length: 128 }, (_, index) => ({
+				get beat() { tempoReads++; return { num: index, den: 1 }; }, bpm: { num: 120, den: 1 },
+				...(mode === 'sampleLocked' ? { samplePosition: (24_000 * index) as SampleFrame } : {}),
+			})) };
+			const positionBeat = { num: 3, den: 2 };
+			const marker = { id: 'marker', sequenceId: 'sequence', kind: 'marker', anchor,
+				...(anchor === 'musical' ? { positionBeat } : { positionFrame: 36_000 }) };
+			const projected = resolveRuntimeProjectProjection({
+				schemaVersion: 10, sampleRate: SAMPLE_RATE, tempoMap, clips: [musicalClip('clip', positionBeat)],
+				tracks: [], sequences: [{ id: 'sequence' }], timelineAnnotations: [marker],
+			});
+			assert.equal(projected.clips[0].timelineStartFrame, 36_000);
+			assert.equal(projected.timelineAnnotations?.[0]?.timelineStartFrame, 36_000);
+			assert.equal(tempoReads, 128, `${mode} tempo with ${anchor} annotations`);
+		}
+	}
+});
+
 test('runtime projection preindexes one maximum-size tempo map for all project clips', () => {
 	const eventCount = 4_096;
 	const clipCount = 4_096;

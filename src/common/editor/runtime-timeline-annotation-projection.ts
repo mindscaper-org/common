@@ -32,6 +32,7 @@ type AnnotationTiming<Annotation extends TimelineAnnotationV11 = TimelineAnnotat
 	Annotation extends TimelineAnnotationV11 ? Omit<Annotation, Exclude<keyof TimelineAnnotationCommonV11, 'sequenceId'>> : never;
 
 type BeatFrameResolver = (beat: RationalInput) => number;
+type PreparedBeatFrame = (tempoMap: HoldTempoMap, sampleRate: number) => BeatFrameResolver | undefined;
 
 /** Editing bounds include annotations in the active programme without extending rendered media. */
 export function runtimeTimelineAnnotationExtent(project: object | null | undefined): number {
@@ -89,8 +90,9 @@ export function resolveRuntimeTimelineAnnotationsProjection(
 /** Resolve the command-facing annotation view without changing persisted document order. */
 export function resolveRuntimeTimelineAnnotationsInDocumentOrder(
 	project: RuntimeTimelineAnnotationProject,
+	preparedBeatFrame?: PreparedBeatFrame,
 ): readonly RuntimeTimelineAnnotationProjection[] {
-	const { resolveBeatFrame } = collectionProjectionContext(project);
+	const { resolveBeatFrame } = collectionProjectionContext(project, project.timelineAnnotations, preparedBeatFrame);
 	return Object.freeze(projectAnnotationRows(project, resolveBeatFrame));
 }
 
@@ -101,6 +103,7 @@ function projectAnnotationRows(project: RuntimeTimelineAnnotationProject, resolv
 function collectionProjectionContext(
 	project: RuntimeTimelineAnnotationProject,
 	annotations: readonly AnnotationTiming[] = project.timelineAnnotations,
+	preparedBeatFrame?: PreparedBeatFrame,
 ) {
 	if (!project || typeof project !== 'object') throw new TypeError('An annotation project is required.');
 	if (!Array.isArray(annotations)) {
@@ -117,7 +120,7 @@ function collectionProjectionContext(
 		sequenceIndex(sequenceOrder, annotation.sequenceId);
 		needsBeatProjection ||= annotation.anchor !== 'sample';
 	}
-	return { sequenceOrder, resolveBeatFrame: annotationBeatFrameResolver(project, needsBeatProjection) };
+	return { sequenceOrder, resolveBeatFrame: annotationBeatFrameResolver(project, needsBeatProjection, preparedBeatFrame) };
 }
 
 /**
@@ -222,13 +225,19 @@ function authoritativeMusicalCompare(
 	return 0;
 }
 
-function annotationBeatFrameResolver(project: RuntimeTimelineAnnotationProject, needsBeatProjection: boolean): BeatFrameResolver {
+function annotationBeatFrameResolver(
+	project: RuntimeTimelineAnnotationProject,
+	needsBeatProjection: boolean,
+	preparedBeatFrame?: PreparedBeatFrame,
+): BeatFrameResolver {
 	if (!project || typeof project !== 'object') throw new TypeError('An annotation project is required.');
 	const sampleRate = positiveSafeInteger(project.sampleRate, 'project.sampleRate');
 	if (!project.tempoMap || typeof project.tempoMap !== 'object') {
 		throw new TypeError('project.tempoMap is required for annotation projection.');
 	}
 	const { tempoMap } = project;
+	const prepared = preparedBeatFrame?.(tempoMap, sampleRate);
+	if (prepared) return prepared;
 	if (needsBeatProjection) return createIndexedBeatFrameProjector(tempoMap, sampleRate);
 	// Keep the same tempo admission for sample-only queries without building the index.
 	beatToSampleFrame(0, tempoMap, sampleRate, 'point');
