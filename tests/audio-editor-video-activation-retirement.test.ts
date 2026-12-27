@@ -135,3 +135,22 @@ test('a late native lease closes while its retired proxy resolver is still block
 	}
 	assert.equal(releases, 1);
 });
+
+for (const mode of ['original', 'proxy'] as const) {
+	test(`an unallocated ${mode} playback URL cannot publish a ready video`, async (context) => {
+		let listed = 0;
+		const { service } = fixture({
+			store: {
+				loadMediaAsset: async () => new Blob(['video']),
+				async listVideoDerivatives() { listed += 1; return []; },
+				loadVideoDerivative: async () => null,
+			},
+			...(mode === 'proxy' ? { resolveProductVideoPreviewMedia: async () => ({ mediaKind: 'proxy', body: new Blob(['proxy']) }) } : {}),
+			url: { createObjectURL: () => null, revokeObjectURL() {} },
+		});
+		context.after(() => service.dispose());
+		await assert.rejects(service.activateVideoSource(source), /playback.*URL/iu);
+		assert.equal(listed, 0);
+		assert.equal(service.getVideoSourceVisualData(source.id)?.mediaUrl, null);
+	});
+}

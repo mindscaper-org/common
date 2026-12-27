@@ -79,6 +79,7 @@ export async function prepareVideoVisual(input: Readonly<{
 	}
 	const mediaUrl = lease?.mediaUrl ?? (mediaBlob ? url.createObjectURL(requireVisualBlob(mediaBlob)) : null);
 	if (mediaBlob && mediaUrl) ownedUrls.push(mediaUrl);
+	if (typeof mediaUrl !== 'string' || !mediaUrl.trim()) throw new TypeError('Video playback requires a media URL.');
 	const derivatives = retainDerivatives ? { posterUrl: null, thumbnails: [] }
 		: await loadStoredVideoVisualDerivatives({ store, url, source, projectId, linkedBinding: original?.linkedBinding ?? null, ownedUrls, isCurrent });
 	if (!derivatives) return null;
