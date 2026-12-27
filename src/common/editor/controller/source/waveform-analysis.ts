@@ -7,6 +7,7 @@ import { createWaveformPeakBuilder } from '../../waveform-peak-builder.ts';
 import { projectUnwarpedClipSourceRange } from '../../audio-clip-source-projection.ts';
 import { abortError, throwIfAborted } from '../shared/app-helpers.ts';
 import { requireWaveformPcmChunkLength } from './internal/waveform-pcm-chunk.ts';
+import { raceAbortableRead } from '../../../foundation/abort-race.ts';
 
 // Avoid worker startup for at most 64 KiB of PCM, counted across all channels.
 const MAXIMUM_LOCAL_WAVEFORM_SAMPLES = 16_384;
@@ -180,7 +181,9 @@ export async function readWaveformPcmWindow(
 	range: WaveformPcmRange,
 	options: WaveformPcmReadOptions = {},
 ): Promise<Float32Array[]> {
-	throwIfAborted(options.signal);
+	const { signal } = options;
+	signal?.throwIfAborted();
+	const readOptions = signal ? { signal } : undefined;
 	const output = Array.from(
 		{ length: provider.channelCount },
 		() => new Float32Array(range.endFrame - range.startFrame),
@@ -189,11 +192,10 @@ export async function readWaveformPcmWindow(
 	const lastChunk = Math.max(firstChunk, Math.ceil(range.endFrame / provider.chunkFrames) - 1);
 	let outputOffset = 0;
 	for (let chunkIndex = firstChunk; chunkIndex <= lastChunk; chunkIndex += 1) {
-		throwIfAborted(options.signal);
-		const value = await (options.signal
-			? provider.readStorageChunk(chunkIndex, { signal: options.signal })
+		const value = await (readOptions
+			? raceAbortableRead(() => provider.readStorageChunk(chunkIndex, readOptions), signal, 'immediate')
 			: provider.readStorageChunk(chunkIndex));
-		throwIfAborted(options.signal);
+		signal?.throwIfAborted();
 		const channels = 'channels' in value ? value.channels : value;
 		const chunkLength = requireWaveformPcmChunkLength(channels, provider.channelCount, 'PCM');
 		const chunkStart = chunkIndex * provider.chunkFrames;

@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as nextTurn } from 'node:timers/promises';
 
 import { renderSimpleDryTrackPcm } from '../src/common/editor/controller/effects/internal/direct-dry-track-pcm.ts';
 import type { EffectAudioProject } from '../src/common/editor/controller/effects/internal/effect-audio-service-types.ts';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { createAudioEditorProjectV17 } from '../src/common/editor/project-v17.ts';
 import { createHarness } from './audio-editor-effect-audio-service-fixture.ts';
+import { deferred } from './helpers/async-test-control.ts';
 
 function fixture() {
 	const channels = [Float32Array.from({ length: 2_003 }, (_, frame) => Math.sin(frame * 0.017) * 0.5),
@@ -148,4 +150,33 @@ test('neutral stored stereo clips use bounded chunk reads without materializing 
 	assert.ok(output); assert.deepEqual(output[0], channels[0].subarray(19, 1517)); assert.equal(reads, 3);
 	assert.equal(fullPlanes, 2);
 	assert.notEqual(output[0].buffer, channels[0].buffer);
+});
+
+test('cancelling a direct stored dry render stops waiting for stalled samples', async () => {
+	const { project, channels } = fixture();
+	const held = deferred<Float32Array[]>();
+	const started = deferred<void>();
+	const controller = new AbortController();
+	const reason = new Error('Cancel the dry effect render.');
+	const indices: number[] = [];
+	const providers = new Map([['source', {
+		sampleRate: 44_100, channelCount: 2, frameCount: 2_003, chunkFrames: 512,
+		readStorageChunk(index: number) {
+			indices.push(index);
+			started.resolve();
+			return held.promise;
+		},
+	}]]);
+	const terminal = renderSimpleDryTrackPcm(project, new Map(), 'track', 103, 1_601, 2, null, controller.signal, providers)
+		.then(result => result, (error: unknown) => error);
+
+	await started.promise;
+	controller.abort(reason);
+	const prompt = await Promise.race([terminal, nextTurn('still waiting for PCM')]);
+	held.resolve(channels.map(channel => channel.subarray(0, 512)));
+
+	assert.equal(prompt, reason);
+	assert.equal(await terminal, reason);
+	await nextTurn();
+	assert.deepEqual(indices, [0]);
 });
