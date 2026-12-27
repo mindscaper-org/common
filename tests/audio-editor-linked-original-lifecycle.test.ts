@@ -301,6 +301,110 @@ test('an invalid post-commit cleanup reference is reported without undoing publi
 	assert.equal((reported[0] as { committed?: unknown }).committed, true);
 });
 
+test('cleanup validates durable references from their own data fields', async () => {
+	const fixture = createFixture();
+	const durable = new Proxy({ kind: 'audio' as const, sourceId: 'owned-data' }, {
+		get(target, name, receiver) {
+			if (name === 'kind' || name === 'sourceId') throw new Error('ordinary property read');
+			return Reflect.get(target, name, receiver) as unknown;
+		},
+	});
+
+	assert.equal(await fixture.lifecycle.maintainOpenedProject('project-a', () => ({
+		durableSourceReferences: [durable],
+		removedLocatorReferences: [],
+		settledTransientBindings: [],
+	})), true);
+});
+
+test('cleanup validates durable references without allocating copies it never uses', async (context) => {
+	const fixture = createFixture();
+	const durable = Array.from({ length: 128 }, (_, index) => (
+		{ kind: 'audio' as const, sourceId: `validation-only-${String(index)}` }
+	));
+	const freeze = Object.freeze;
+	let copies = 0;
+	context.mock.method(Object, 'freeze', (value: unknown) => {
+		if (value && typeof value === 'object' && 'sourceId' in value
+			&& typeof value.sourceId === 'string' && value.sourceId.startsWith('validation-only-')) copies++;
+		return freeze(value);
+	});
+
+	assert.equal(await fixture.lifecycle.maintainOpenedProject('project-a', () => ({
+		durableSourceReferences: durable,
+		removedLocatorReferences: [],
+		settledTransientBindings: [],
+	})), true);
+	assert.equal(copies, 0);
+	assert.equal(await fixture.lifecycle.maintainOpenedProject('project-a', () => ({
+		durableSourceReferences: [durable[0]!, durable[0]!],
+		removedLocatorReferences: [],
+		settledTransientBindings: [],
+	})), false);
+});
+
+test('cleanup refuses a sparse durable inventory before releasing any locator', async () => {
+	const errors: unknown[] = [];
+	const fixture = createFixture({ onCleanupError: (error) => { errors.push(error); } });
+	const reference = { kind: 'audio' as const, locatorId: LOCATOR_ID, locatorRevision: AUDIO_REVISION };
+
+	assert.equal(await fixture.lifecycle.maintainOpenedProject('project-a', () => ({
+		durableSourceReferences: Array<{ kind: 'audio'; sourceId: string }>(1),
+		removedLocatorReferences: [reference],
+		settledTransientBindings: [],
+	})), false);
+	assert.deepEqual(fixture.releases, []);
+	assert.equal(errors.length, 1);
+});
+
+test('a sparse settlement cannot partially forget an earlier transient binding', async () => {
+	const fixture = createFixture();
+	const source = { kind: 'audio' as const, sourceId: 'settled-source', bindingToken: FIRST_BINDING_TOKEN };
+	await fixture.lifecycle.bind('project-a', { kind: source.kind, sourceId: source.sourceId },
+		() => bindResult('project-a', source.sourceId, FIRST_BINDING_TOKEN));
+	const sparse = [source];
+	sparse.length = 2;
+
+	assert.equal(await fixture.lifecycle.maintainOpenedProject('project-a', () => ({
+		durableSourceReferences: [],
+		removedLocatorReferences: [],
+		settledTransientBindings: sparse,
+	})), false);
+	await fixture.lifecycle.maintainOpenedProject('project-a', (transient) => {
+		assert.deepEqual(transient, [source]);
+		return null;
+	});
+});
+
+test('a synchronous release failure cannot starve the next locator cleanup', async () => {
+	const memory = getMemoryDatabase(`linked-release-isolation-${String(Date.now())}`);
+	const bindings = new LinkedOriginalRepository({ memory, database: async () => null });
+	const released: LinkedOriginalLocatorReference[] = [];
+	const errors: unknown[] = [];
+	const blockedId = 'blocked_locator_00000001';
+	const healthy = { kind: 'video' as const, locatorId: LOCATOR_ID, locatorRevision: VIDEO_REVISION };
+	const lifecycle = new LinkedOriginalLifecycleCoordinator(bindings, {
+		canReleaseLocators: () => true,
+		validateLocatorReference(reference) { return reference as LinkedOriginalLocatorReference; },
+		release(reference) {
+			if (reference.locatorId === blockedId) throw new Error('Platform release unavailable');
+			released.push(reference);
+			return Promise.resolve(true);
+		},
+	}, { onCleanupError: (error) => { errors.push(error); } });
+
+	assert.equal(await lifecycle.maintainOpenedProject('project-a', () => ({
+		durableSourceReferences: [],
+		removedLocatorReferences: [
+			{ kind: 'audio', locatorId: blockedId, locatorRevision: AUDIO_REVISION },
+			healthy,
+		],
+		settledTransientBindings: [],
+	})), true);
+	assert.deepEqual(released, [healthy]);
+	assert.equal(errors.length, 1);
+});
+
 interface Fixture {
 	readonly bindings: LinkedOriginalRepository;
 	readonly lifecycle: LinkedOriginalLifecycleCoordinator;

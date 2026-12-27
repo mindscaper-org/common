@@ -1,6 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { compareCodeUnits } from '../code-unit-order.ts';
+import { projectString } from '../project-validation-primitives.ts';
+import { normalizeProjectBindingPruneResult } from './linked-original-project-cleanup-result.ts';
+import {
+	linkedOriginalProjectSourceKey,
+	readLinkedOriginalProjectSource,
+} from './linked-original-project-source-reference.ts';
 import type {
 	LinkedOriginalLocatorReference,
 } from './linked-original-repository.ts';
@@ -122,7 +128,8 @@ export class LinkedOriginalLifecycleCoordinator {
 		sourceReference: LinkedOriginalProjectSourceReference,
 		operation: () => PromiseLike<Value> | Value,
 	): Promise<Value> {
-		const source = normalizeProjectSourceReference(projectId, sourceReference);
+		const source = readLinkedOriginalProjectSource(sourceReference, (kind, sourceId) => Object.freeze({ kind, sourceId }));
+		projectString(projectId, 'projectId');
 		return this.#enqueue(async () => {
 			try {
 				const result = await operation();
@@ -311,7 +318,7 @@ export class LinkedOriginalLifecycleCoordinator {
 		const transientBindings = Object.freeze([
 			...(this.#transientSources.get(projectId)?.values() ?? []),
 		].sort(compareTransientBindings));
-		let result: LinkedOriginalProjectBindingPruneResult | null;
+		let result: ReturnType<typeof normalizeProjectBindingPruneResult>;
 		try {
 			result = normalizeProjectBindingPruneResult(await prune(transientBindings));
 		} catch (cause) {
@@ -332,7 +339,7 @@ export class LinkedOriginalLifecycleCoordinator {
 
 	#rememberTransientSource(projectId: string, source: LinkedOriginalTransientBindingReference): void {
 		const sources = this.#transientSources.get(projectId) ?? new Map();
-		const key = sourceReferenceKey(source);
+		const key = linkedOriginalProjectSourceKey(source.kind, source.sourceId);
 		if (!sources.has(key) && this.#transientSourceCount >= MAXIMUM_TRANSIENT_SOURCE_IDS) {
 			this.#blockedTransientProjects.add(projectId);
 			return;
@@ -344,7 +351,7 @@ export class LinkedOriginalLifecycleCoordinator {
 
 	#forgetTransientSource(projectId: string, source: LinkedOriginalTransientBindingReference): void {
 		const sources = this.#transientSources.get(projectId);
-		const key = sourceReferenceKey(source);
+		const key = linkedOriginalProjectSourceKey(source.kind, source.sourceId);
 		if (sources?.get(key)?.bindingToken !== source.bindingToken || !sources.delete(key)) return;
 		this.#transientSourceCount -= 1;
 		if (!sources.size) this.#transientSources.delete(projectId);
@@ -410,7 +417,7 @@ export class LinkedOriginalLifecycleCoordinator {
 			locatorId: pending.locatorId,
 			locatorRevision: pending.locatorRevision,
 		}));
-		const results = await Promise.allSettled(candidates.map((reference) => (
+		const results = await Promise.allSettled(candidates.map(async (reference) => (
 			this.#resolver!.release(reference)
 		)));
 		const failures: unknown[] = [];
@@ -467,37 +474,6 @@ export class LinkedOriginalLifecycleCoordinator {
 	}
 }
 
-function normalizeProjectSourceReference(
-	projectId: string,
-	value: unknown,
-): LinkedOriginalProjectSourceReference {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		throw new TypeError('A linked original project source reference is required.');
-	}
-	const fields = ['kind', 'sourceId'];
-	const keys = Reflect.ownKeys(value);
-	if (keys.length !== fields.length
-		|| keys.some((key) => typeof key !== 'string' || !fields.includes(key))) {
-		throw new TypeError('A linked original project source reference contains an unsupported field.');
-	}
-	const record = value as Readonly<Record<string, unknown>>;
-	for (const field of fields) {
-		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
-			throw new TypeError(`Linked original project source ${field} must be an enumerable data field.`);
-		}
-	}
-	if (record.kind !== 'audio' && record.kind !== 'video') {
-		throw new TypeError('Linked original project source kind must be audio or video.');
-	}
-	linkedOriginalBindingKey(projectId, record.sourceId);
-	return Object.freeze({ kind: record.kind, sourceId: record.sourceId as string });
-}
-
-function sourceReferenceKey(reference: LinkedOriginalProjectSourceReference): string {
-	return JSON.stringify([reference.kind, reference.sourceId]);
-}
-
 function locatorReferenceKey(reference: LinkedOriginalLocatorReference): string {
 	return JSON.stringify([reference.kind, reference.locatorId]);
 }
@@ -514,37 +490,6 @@ function compareTransientBindings(
 	right: LinkedOriginalTransientBindingReference,
 ): number {
 	return compareCodeUnits(left.kind, right.kind) || compareCodeUnits(left.sourceId, right.sourceId);
-}
-
-function normalizeProjectBindingPruneResult(
-	value: LinkedOriginalProjectBindingPruneResult | null,
-): LinkedOriginalProjectBindingPruneResult | null {
-	if (value === null) return null;
-	if (!value || typeof value !== 'object' || Array.isArray(value)
-		|| !Array.isArray(value.durableSourceReferences)
-		|| !Array.isArray(value.removedLocatorReferences)
-		|| !Array.isArray(value.settledTransientBindings)) {
-		throw new TypeError('Linked-original project binding cleanup returned an invalid result.');
-	}
-	const durableSourceReferences = value.durableSourceReferences.map((source) => (
-		normalizeProjectSourceReference('save-project-validation-project', source)
-	));
-	if (new Set(durableSourceReferences.map(sourceReferenceKey)).size
-		!== durableSourceReferences.length) {
-		throw new Error('Linked-original project binding cleanup returned duplicate durable sources.');
-	}
-	const settledTransientBindings = value.settledTransientBindings.map((reference) => (
-		normalizeLinkedOriginalTransientBindingReference(reference)
-	));
-	if (new Set(settledTransientBindings.map(sourceReferenceKey)).size
-		!== settledTransientBindings.length) {
-		throw new Error('Linked-original project binding cleanup returned duplicate transient bindings.');
-	}
-	return Object.freeze({
-		durableSourceReferences: Object.freeze(durableSourceReferences),
-		removedLocatorReferences: Object.freeze([...value.removedLocatorReferences]),
-		settledTransientBindings: Object.freeze(settledTransientBindings),
-	});
 }
 
 function reportCleanupError(): void {
