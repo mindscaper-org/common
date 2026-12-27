@@ -4,7 +4,6 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { setImmediate as nextTurn, setTimeout as delay } from 'node:timers/promises';
 
-import { createSourceLifecycleService } from '../src/common/editor/controller/source/source-lifecycle-service.ts';
 import { createRequiredSourceFixture, createSourceLifecycleFixture } from './helpers/audio-editor-source-lifecycle-fixture.ts';
 import { deferred } from './helpers/async-test-control.ts';
 
