@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import type { KeyValueWriteOptions } from '../../../storage/key-value-put.ts';
 import type {
 	StoredWaveformAnalysisOptions,
 	WaveformPcmRange,
@@ -94,7 +95,7 @@ export interface SourceLifecycleStore<Peaks = unknown, Metadata = unknown> {
 	readonly getSourceMetadata: (sourceId: string) => Awaitable<Metadata | null | undefined>;
 	readonly getLinkedAudioOriginalMetadata?: (projectId: string, source: SourceLifecycleSource) => Awaitable<unknown>;
 	readonly loadAnalysis: (key: string) => Awaitable<Peaks | null | undefined>;
-	readonly saveAnalysis: (key: string, value: Peaks, signal?: AbortSignal) => Awaitable<unknown>;
+	readonly saveAnalysis: (key: string, value: Peaks, options?: KeyValueWriteOptions) => Awaitable<unknown>;
 	readonly deleteAnalysis?: (key: string) => Awaitable<unknown>;
 	readonly readSourceChunk?: unknown;
 	readonly openSourceReadSession?: (key: string, options: Readonly<{ signal: AbortSignal }>) => Awaitable<Readonly<{

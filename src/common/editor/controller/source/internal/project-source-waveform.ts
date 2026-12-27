@@ -27,7 +27,7 @@ export async function finishProjectSourceWaveform<Buffer, Peaks, Metadata>(
 		signal?.throwIfAborted();
 		if (generated !== null) {
 			await raceAbortableRead(() => saveOptionalWaveformPeaks(
-				() => store.saveAnalysis(runtime.peakCacheKey(source.id), generated, signal),
+				() => store.saveAnalysis(runtime.peakCacheKey(source.id), generated, { signal }),
 			), signal);
 			peaks = generated;
 			peaksReady = true;

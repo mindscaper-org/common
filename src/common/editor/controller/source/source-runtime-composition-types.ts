@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { EnginePublicApi } from '../../engine/public-api.ts';
+import type { KeyValueWriteOptions } from '../../storage/key-value-put.ts';
 import type {
 	ClipTimePitchCacheServiceDependencies,
 	ClipTimePitchPreparationWriteScope,
@@ -41,7 +42,7 @@ export type SourceRuntimeCompositionStore =
 	& Readonly<{
 		getSourceMetadata(sourceId: string): Promise<unknown>;
 		loadAnalysis(key: string): Promise<unknown>;
-		saveAnalysis(key: string, value: unknown, signal?: AbortSignal): Promise<unknown>;
+		saveAnalysis(key: string, value: unknown, options?: KeyValueWriteOptions): Promise<unknown>;
 		deleteAnalysis?(key: string): Promise<unknown>;
 	}>;
 

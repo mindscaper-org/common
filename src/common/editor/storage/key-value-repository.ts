@@ -2,7 +2,7 @@
 import { decodeProjectIdKey } from '../project-validation-primitives.ts';
 import { readCursorPage, request, transact } from '../../media/indexeddb.ts';
 import { canonicalKeyValueComparison } from './key-value-canonical-comparison.ts';
-import { writeKeyValueRecord, type KeyValueStoreName } from './key-value-put.ts';
+import { writeKeyValueRecord, type KeyValueStoreName, type KeyValueWriteOptions } from './key-value-put.ts';
 import { publishPreferenceSnapshot } from './preference-snapshot-write.ts';
 import type { StorageRepositoryPort } from './repository-port.ts';
 import { cloneStorageValue as clone } from './storage-clone.ts';
@@ -30,9 +30,9 @@ export class KeyValueRepository {
 		this.#storeName = storeName;
 	}
 
-	async put(key: string, value: unknown, signal?: AbortSignal): Promise<unknown> {
-		signal?.throwIfAborted();
-		await writeKeyValueRecord(this.#port, this.#storeName, entryRecord(key, value), signal);
+	async put(key: string, value: unknown, options?: KeyValueWriteOptions): Promise<unknown> {
+		options?.signal?.throwIfAborted();
+		await writeKeyValueRecord(this.#port, this.#storeName, entryRecord(key, value), options);
 		return clone(value);
 	}
 

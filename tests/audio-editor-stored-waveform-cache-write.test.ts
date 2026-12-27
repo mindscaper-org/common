@@ -35,15 +35,7 @@ test('cancelling activation while the analysis database opens prevents a late wa
 	});
 	const source = { id: 'existing-source' };
 	const key = peakCacheKey(source.id);
-	const sourcePeaks = new Map<string, unknown>();
-	const runtime = {
-		store, sourcePeaks, peakCacheKey, copy: {}, engine: {},
-		registerStoredChunkProvider: () => ({}), sourcePcmBytes: () => 16,
-		SHORT_SOURCE_AUDIO_BUFFER_MAX_BYTES: 32, audioBufferChannels: () => [],
-		sourceBuffers: Object.assign(new Map<string, unknown>(), { setIfFits: () => false }),
-		cacheSourceBuffer: () => undefined, generateWaveformPeaks: () => undefined,
-		generateStoredWaveformPeaks: () => undefined, readStoredAudioBuffer: () => undefined,
-	};
+	const runtime = activationRuntime(store);
 	const pending = activateStoredSourceWithProgress(runtime, source, null, { peaks: { levels: [1] }, signal: abort.signal });
 	const rejection = assert.rejects(pending, (error: unknown) => error === reason);
 	await entered.promise;
@@ -54,7 +46,7 @@ test('cancelling activation while the analysis database opens prevents a late wa
 		await settle();
 		assert.equal(writes, 0);
 		assert.equal(await store.loadAnalysis(key), null);
-		assert.equal(sourcePeaks.has(source.id), false);
+		assert.equal(runtime.sourcePeaks.has(source.id), false);
 	} finally { await store.close(); }
 });
 
@@ -85,8 +77,54 @@ test('cancelling an active analysis transaction preserves the previous cache row
 		return active;
 	}) as IDBDatabase['transaction'];
 	try {
-		await assert.rejects(values.put(key, { levels: [2] }, abort.signal), (error: unknown) => error === reason);
+		await assert.rejects(values.put(key, { levels: [2] }, { signal: abort.signal }), (error: unknown) => error === reason);
 		assert.deepEqual(await values.get(key), { levels: [1] });
 		assert.equal(raw.stats.activeTransactions, 0);
 	} finally { database.close(); }
 });
+
+for (const durable of [false, true]) {
+	for (const rewrite of [false, true]) {
+		test(`${durable ? 'IndexedDB' : 'memory'} rollback ${rewrite ? 'preserves an independent identical write' : 'removes its own write'}`, async () => {
+			const raw = createInstrumentedIndexedDB();
+			const store = createProjectStore({
+				indexedDB: durable ? raw as unknown as IDBFactory : null,
+				databaseName: `waveform-rollback-generation-${String(durable)}-${String(rewrite)}`,
+				preferOpfs: false,
+			});
+			const source = { id: 'existing-source' };
+			const key = peakCacheKey(source.id);
+			const peaks = { levels: [1] };
+			const entered = deferred<void>();
+			const acknowledge = deferred<void>();
+			const abort = new AbortController();
+			const persist = store.saveAnalysis.bind(store);
+			store.saveAnalysis = async (...args: Parameters<typeof store.saveAnalysis>) => {
+				const result = await persist(...args);
+				entered.resolve();
+				await acknowledge.promise;
+				return result;
+			};
+			const pending = activateStoredSourceWithProgress(activationRuntime(store), source, null, { peaks, signal: abort.signal });
+			const rejection = assert.rejects(pending, { name: 'AbortError' });
+			await entered.promise;
+			abort.abort();
+			try {
+				try { if (rewrite) await persist(key, peaks); }
+				finally { acknowledge.resolve(); await rejection; }
+				assert.deepEqual(await store.loadAnalysis(key), rewrite ? peaks : null);
+			} finally { await store.close(); }
+		});
+	}
+}
+
+function activationRuntime(store: ReturnType<typeof createProjectStore>) {
+	return {
+		store, sourcePeaks: new Map<string, unknown>(), peakCacheKey, copy: {}, engine: {},
+		registerStoredChunkProvider: () => ({}), sourcePcmBytes: () => 16,
+		SHORT_SOURCE_AUDIO_BUFFER_MAX_BYTES: 32, audioBufferChannels: () => [],
+		sourceBuffers: Object.assign(new Map<string, unknown>(), { setIfFits: () => false }),
+		cacheSourceBuffer: () => undefined, generateWaveformPeaks: () => undefined,
+		generateStoredWaveformPeaks: () => undefined, readStoredAudioBuffer: () => undefined,
+	};
+}

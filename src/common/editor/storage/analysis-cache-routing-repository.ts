@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { KeyValueRepository } from './key-value-repository.ts';
+import type { KeyValueWriteOptions } from './key-value-put.ts';
 import {
 	isTransientAnalysisCacheEntryNamespaceKey,
 	type TransientAnalysisCacheRepository,
@@ -20,12 +21,12 @@ export class AnalysisCacheRoutingRepository {
 		this.#transients = transients;
 	}
 
-	put(key: string, value: unknown, signal?: AbortSignal): Promise<unknown> {
+	put(key: string, value: unknown, options?: KeyValueWriteOptions): Promise<unknown> {
 		if (isTransientAnalysisCacheNamespaceKey(key)) return this.#transients.save(key, value);
 		if (isTransientAnalysisCacheEntryNamespaceKey(key)) {
 			return Promise.reject(new TypeError('Transient analysis cache lifecycle metadata is repository-owned.'));
 		}
-		return this.#values.put(key, value, signal);
+		return this.#values.put(key, value, options);
 	}
 
 	get(key: string): Promise<unknown> {

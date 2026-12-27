@@ -32,8 +32,11 @@ export function beginStoredWaveformCacheWrite<Peaks>(
 	const group = writes;
 	const sequence = ++group.lastStarted;
 	group.active++;
+	let rollbackCommittedWrite: (() => Promise<void>) | undefined;
 	const saved = Promise.resolve().then(async () => {
-		const success = await saveOptionalWaveformPeaks(() => store.saveAnalysis(key, peaks, signal));
+		const success = await saveOptionalWaveformPeaks(() => store.saveAnalysis(key, peaks, {
+			signal, onCommit: (rollback) => { rollbackCommittedWrite = rollback; },
+		}));
 		if (success) group.lastSaved = Math.max(group.lastSaved, sequence);
 		group.pending.delete(sequence);
 		return success;
@@ -42,6 +45,7 @@ export function beginStoredWaveformCacheWrite<Peaks>(
 	return {
 		saved,
 		async rollback() {
+			if (rollbackCommittedWrite) return rollbackCommittedWrite();
 			while (group.lastSaved === sequence) {
 				const newer: Promise<boolean>[] = [];
 				for (const [other, result] of group.pending) {

@@ -184,8 +184,8 @@ export class AudioEditorProjectStore {
 		return value === undefined ? fallback : value;
 	}
 
-	async saveAnalysis(key, value, /** @type {AbortSignal | undefined} */ signal = undefined) {
-		return this.analysisCacheRepository.put(key, value, signal);
+	async saveAnalysis(key, value, /** @type {import('./storage/key-value-put.ts').KeyValueWriteOptions} */ options = {}) {
+		return this.analysisCacheRepository.put(key, value, options);
 	}
 
 	async loadAnalysis(key) {
