@@ -1,8 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { VideoVisualRetirementOptions } from './project-visual-types.ts';
+import { isCurrentAssertion, type EditorProjectToken } from '../shared/lifecycle.ts';
 
 interface VideoVisualReloadRuntime<Source, Visual> {
+	readonly scope: Readonly<{
+		captureCurrent(): EditorProjectToken;
+		assertCurrent(token: EditorProjectToken): void;
+	}>;
 	findSource(sourceId: string): Source | null | undefined;
 	revoke(sourceId: string, expectedMediaUrl: undefined, options: VideoVisualRetirementOptions): PromiseLike<unknown>;
 	activate(source: Source): PromiseLike<Visual>;
@@ -16,10 +21,13 @@ export async function reloadPublishedVideoVisual<Source extends Readonly<{ id: s
 ): Promise<Visual> {
 	const source = runtime.findSource(sourceId);
 	if (!source || source.kind !== 'video') throw new ReferenceError(`Video source ${String(sourceId)} is missing.`);
+	const token = runtime.scope.captureCurrent();
+	const assertCurrent = () => runtime.scope.assertCurrent(token);
 	try {
 		await runtime.revoke(source.id, undefined, { retainDerivatives: true });
+		assertCurrent();
 		return await runtime.activate(source);
 	} finally {
-		runtime.publish();
+		if (isCurrentAssertion(assertCurrent)) runtime.publish();
 	}
 }

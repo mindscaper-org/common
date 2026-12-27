@@ -657,7 +657,7 @@ export function createAudioEditorController(_root = null, options = {}) {
 
 	function publishDocumentSnapshot({ force = false } = {}) { documentChannel.publish({ force }); }
 	function publishTelemetrySnapshot() { telemetryChannel.publish(); }
-	function reloadVideoSourceVisual(/** @type {string} */ sourceId) { return reloadPublishedVideoVisual(sourceId, { findSource: id => findSource(documentState.project, id), revoke: bindings.revokeVideoVisual, activate: bindings.activateVideoSource, publish: () => publishDocumentSnapshot({ force: true }) }); }
+	function reloadVideoSourceVisual(/** @type {string} */ sourceId) { return reloadPublishedVideoVisual(sourceId, { scope: documentScope, findSource: id => findSource(documentState.project, id), revoke: bindings.revokeVideoVisual, activate: bindings.activateVideoSource, publish: () => publishDocumentSnapshot({ force: true }) }); }
 
 	function pauseLoudnessMeasurement(kind = 'playback') { return microphoneMeterService.pauseLoudnessMeasurement(kind); }
 	function continueLoudnessMeasurement(kind = 'playback') { return microphoneMeterService.continueLoudnessMeasurement(kind); }

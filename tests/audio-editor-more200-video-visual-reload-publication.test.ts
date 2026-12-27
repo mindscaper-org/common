@@ -5,6 +5,13 @@ import test from 'node:test';
 import { createProjectVisualService, type ProjectVisualProject } from '../src/common/editor/controller/document/project-visual-service.ts';
 import { reloadPublishedVideoVisual } from '../src/common/editor/controller/document/reload-published-video-visual.ts';
 import { createSnapshotChannel } from '../src/common/editor/controller/composition/internal/snapshot-channel.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+
+function reloadScope() {
+	const generation = new EditorProjectGeneration();
+	generation.activate('project');
+	return { generation, scope: { captureCurrent: () => generation.capture(), assertCurrent: generation.assertCurrent.bind(generation) } };
+}
 
 for (const fail of [false, true]) {
 	test(`a completed visual reload publishes its actual resource replacement, storage failure=${String(fail)}`, async () => {
@@ -31,6 +38,7 @@ for (const fail of [false, true]) {
 			assert.equal(service.getVideoSourceVisualData(source.id)?.mediaUrl, 'blob:camera-1');
 			failReads = fail;
 			const reloading = reloadPublishedVideoVisual(source.id, {
+				scope: reloadScope().scope,
 				findSource: id => project.sources.find(value => value.id === id),
 				revoke: service.revokeVideoVisual, activate: service.activateVideoSource,
 				publish: () => channel.publish({ force: true }),
@@ -61,6 +69,7 @@ test('reloading playback preserves poster and filmstrip URLs until the source re
 		url: { createObjectURL: () => `blob:camera-${++count}`, revokeObjectURL: url => { revoked.push(url); } },
 	});
 	const reload = () => reloadPublishedVideoVisual(source.id, {
+		scope: reloadScope().scope,
 		findSource: id => project.sources.find(candidate => candidate.id === id),
 		revoke: service.revokeVideoVisual, activate: service.activateVideoSource, publish() {},
 	});
@@ -84,4 +93,26 @@ test('reloading playback preserves poster and filmstrip URLs until the source re
 		await service.dispose();
 	}
 	assert.deepEqual([...revoked].sort(), Array.from({ length: 7 }, (_, index) => `blob:camera-${index + 1}`));
+});
+
+test('a visual reload cannot activate media or publish after the project reopens during retirement', async () => {
+	const { generation, scope } = reloadScope();
+	const source = { id: 'camera', kind: 'video' };
+	let activated = 0;
+	let publications = 0;
+	let finishRetirement!: () => void;
+	const retirement = new Promise<void>((resolve) => { finishRetirement = resolve; });
+	const pending = reloadPublishedVideoVisual(source.id, {
+		scope,
+		findSource: () => source,
+		revoke: () => retirement,
+		async activate() { activated += 1; },
+		publish() { publications += 1; },
+	});
+
+	generation.activate('project');
+	finishRetirement();
+	await assert.rejects(pending, { name: 'AbortError' });
+	assert.equal(activated, 0);
+	assert.equal(publications, 0);
 });
