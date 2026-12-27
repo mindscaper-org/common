@@ -3,6 +3,7 @@ import { createProjectStore } from '../../src/common/editor/storage.js';
 import { request, transact } from '../../src/common/media/indexeddb.ts';
 import { MediaAssetStagingLeaseError } from '../../src/common/editor/storage/media-asset-path-staging.ts';
 import type { OpfsBlobWritePlan } from '../../src/common/editor/storage/opfs-blob-write-plan.ts';
+import { OPFS_WRITE_RECEIPT_DIRECTORY } from '../../src/common/editor/storage/opfs-sync-worker-protocol.ts';
 import { LyingBlob } from './video-storage-opfs-model-fixture.ts';
 
 type Mode = 'concurrent' | 'adversarial' | 'cascade' | 'trim' | 'cancel';
@@ -42,10 +43,25 @@ export async function qualifyVideoStorageNativePublication(mode: Mode): Promise<
 	}
 	async function files(): Promise<string[]> {
 		const directory = await store.opfsRepository?.directory(); ensure(directory, 'Actual directory was lost.');
-		const entries: unknown = Reflect.get(directory, 'entries'); ensure(typeof entries === 'function', 'Native directory entries are unavailable.');
-		const iterable = Reflect.apply(entries, directory, []) as AsyncIterable<[string, FileSystemHandle]>;
 		const result: string[] = [];
-		for await (const [path, handle] of iterable) { ensure(result.length < 16 && handle.kind === 'file', 'Unexpected native inventory.'); result.push(path); }
+		let receiptDirectory: FileSystemDirectoryHandle | undefined;
+		for await (const [path, handle] of nativeEntries(directory)) {
+			if (path === OPFS_WRITE_RECEIPT_DIRECTORY && handle.kind === 'directory') {
+				receiptDirectory = await directory.getDirectoryHandle(path);
+				continue;
+			}
+			ensure(result.length < 16 && handle.kind === 'file', 'Unexpected native inventory.');
+			result.push(path);
+		}
+		const unpaired = new Set(result);
+		if (receiptDirectory) {
+			for await (const [path, handle] of nativeEntries(receiptDirectory)) {
+				ensure(handle.kind === 'file' && unpaired.delete(path), 'An OPFS write receipt has no corresponding native file.');
+				const file = await (await receiptDirectory.getFileHandle(path)).getFile();
+				ensure(file.size === 36 && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/u.test(await file.text()), 'The native write receipt is invalid.');
+			}
+		}
+		ensure(unpaired.size === 0, 'A native file has no OPFS write receipt.');
 		return result.sort();
 	}
 	async function actualBody(sourceId: string, expected: string) {
@@ -122,6 +138,11 @@ export async function qualifyVideoStorageNativePublication(mode: Mode): Promise<
 			return { writes, stagedFile: true, exactReason: true, published: false, files: 0 };
 		} finally { opfs.planBlobWrite = originalPlan; }
 	}
+}
+function nativeEntries(directory: FileSystemDirectoryHandle): AsyncIterable<[string, FileSystemHandle]> {
+	const entries: unknown = Reflect.get(directory, 'entries');
+	ensure(typeof entries === 'function', 'Native directory entries are unavailable.');
+	return Reflect.apply(entries, directory, []) as AsyncIterable<[string, FileSystemHandle]>;
 }
 function ensure(value: unknown, message: string): asserts value { if (!value) throw new Error(message); }
 async function openExisting(name: string): Promise<IDBDatabase> {
