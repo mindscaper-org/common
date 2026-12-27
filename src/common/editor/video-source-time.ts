@@ -21,10 +21,10 @@ const VIDEO_TIMING_LEASES = new Map<string, VideoTimingLeaseRegistration>();
 let VIDEO_TIMING_REGISTRY_TOKEN: Readonly<object> = Object.freeze({});
 
 interface VideoTimingLeaseRegistration {
-	readonly index: RuntimeVideoTimingIndex;
-	readonly previousIndex: RuntimeVideoTimingIndex | undefined;
-	readonly previousLease: VideoTimingLeaseRegistration | undefined;
-	released: boolean;
+	index: RuntimeVideoTimingIndex | undefined;
+	fallbackIndex: RuntimeVideoTimingIndex | undefined;
+	previousLease: VideoTimingLeaseRegistration | undefined;
+	nextLease: VideoTimingLeaseRegistration | undefined;
 }
 
 export interface VideoTimingIndexLease {
@@ -52,35 +52,38 @@ export function acquireVideoTimingIndex(
 	const source = record(sourceValue, 'source');
 	const index = timingIndex(indexValue);
 	const key = videoTimingKey(source);
+	const visibleIndex = VIDEO_TIMING_INDEXES.get(key);
+	const previousLease = VIDEO_TIMING_LEASES.get(key);
 	const registration: VideoTimingLeaseRegistration = {
 		index,
-		previousIndex: VIDEO_TIMING_INDEXES.get(key),
-		previousLease: VIDEO_TIMING_LEASES.get(key),
-		released: false,
+		fallbackIndex: previousLease ? undefined : visibleIndex,
+		previousLease,
+		nextLease: undefined,
 	};
+	if (previousLease) previousLease.nextLease = registration;
 	VIDEO_TIMING_INDEXES.set(key, index);
 	VIDEO_TIMING_LEASES.set(key, registration);
-	if (registration.previousIndex !== index) advanceVideoTimingRegistryToken();
+	if (visibleIndex !== index) advanceVideoTimingRegistryToken();
 	return Object.freeze({
 		release(): boolean {
-			if (registration.released) return false;
-			registration.released = true;
+			const { index: released, fallbackIndex, previousLease, nextLease } = registration;
+			if (!released) return false;
+			registration.index = undefined;
+			registration.fallbackIndex = undefined;
+			registration.previousLease = undefined;
+			registration.nextLease = undefined;
+			if (previousLease) previousLease.nextLease = nextLease;
+			if (nextLease) {
+				nextLease.previousLease = previousLease;
+				nextLease.fallbackIndex = fallbackIndex;
+			}
 			if (VIDEO_TIMING_LEASES.get(key) !== registration) return false;
-			let previousIndex = registration.previousIndex;
-			let previousLease = registration.previousLease;
-			while (previousLease?.released) {
-				previousIndex = previousLease.previousIndex;
-				previousLease = previousLease.previousLease;
-			}
-			if (previousLease) {
-				VIDEO_TIMING_INDEXES.set(key, previousLease.index);
-				VIDEO_TIMING_LEASES.set(key, previousLease);
-			} else {
-				if (previousIndex) VIDEO_TIMING_INDEXES.set(key, previousIndex);
-				else VIDEO_TIMING_INDEXES.delete(key);
-				VIDEO_TIMING_LEASES.delete(key);
-			}
-			if ((previousLease?.index ?? previousIndex) !== index) advanceVideoTimingRegistryToken();
+			const restored = previousLease?.index ?? fallbackIndex;
+			if (restored) VIDEO_TIMING_INDEXES.set(key, restored);
+			else VIDEO_TIMING_INDEXES.delete(key);
+			if (previousLease) VIDEO_TIMING_LEASES.set(key, previousLease);
+			else VIDEO_TIMING_LEASES.delete(key);
+			if (restored !== released) advanceVideoTimingRegistryToken();
 			return true;
 		},
 	});

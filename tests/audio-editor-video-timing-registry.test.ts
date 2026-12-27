@@ -46,6 +46,31 @@ test('timing leases restore preview state and skip released overlapping registra
 	}
 });
 
+test('releasing obscured timing leases preserves both a live predecessor and the persistent fallback', () => {
+	const fallback = timing([0n, 100n, 300n], 500n);
+	const first = timing([0n, 250n, 400n], 600n);
+	registerVideoTimingIndex(source, fallback);
+	const bottom = acquireVideoTimingIndex(source, first);
+	const middle = acquireVideoTimingIndex(source, timing([0n, 50n, 200n], 400n));
+	const top = acquireVideoTimingIndex(source, timing([0n, 75n, 200n], 400n));
+	try {
+		assert.equal(middle.release(), false);
+		assert.equal(top.release(), true);
+		assert.equal(registeredVideoTimingIndex(source), first);
+		const next = acquireVideoTimingIndex(source, timing([0n, 25n, 100n], 500n));
+		try {
+			assert.equal(bottom.release(), false);
+			assert.equal(next.release(), true);
+			assert.equal(registeredVideoTimingIndex(source), fallback);
+		} finally { next.release(); }
+	} finally {
+		top.release();
+		middle.release();
+		bottom.release();
+		unregisterVideoTimingIndex(source);
+	}
+});
+
 test('a preview registration made during export survives the export lease release', () => {
 	const lease = acquireVideoTimingIndex(source, timing([0n, 250n, 400n], 600n));
 	try {
