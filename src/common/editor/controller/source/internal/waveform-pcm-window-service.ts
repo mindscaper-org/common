@@ -65,17 +65,20 @@ export function createWaveformPcmWindowRequester<
 	} = runtime;
 	const loadWaveformProvider = createWaveformSourceProviderLoader(runtime, registerStoredChunkProvider);
 
+	function releasePcmViewport(clipId: string): void {
+		const previous = clipWaveformPcmRequests.get(clipId);
+		if (!previous?.viewport) return;
+		clipWaveformPcmRequests.delete(clipId);
+		previous.abort();
+	}
+
 	async function requestWaveformPcmWindow(
 		clipId: string,
 		options: WaveformPcmWindowRequest = {},
 	): Promise<SourceLifecycleWaveformPcmWindow | SourceLifecycleWaveformPeakWindow | null> {
 		if (options.releaseViewport) {
 			clipWaveformPeakRequests.get(clipId)?.releaseViewport();
-			const previous = clipWaveformPcmRequests.get(clipId);
-			if (previous?.viewport) {
-				clipWaveformPcmRequests.delete(clipId);
-				previous.abort();
-			}
+			releasePcmViewport(clipId);
 			return null;
 		}
 		const projectAtStart = getProject();
@@ -159,13 +162,14 @@ export function createWaveformPcmWindowRequester<
 		// A viewport can be satisfied synchronously while a disjoint viewport is still loading.
 		const viewport = !options.signal && sourcePaddingFrames === 0;
 		const obsoleteViewport = pending?.viewport && viewport && !pendingCoversRange;
-		if (pending && (pending.signal?.aborted || obsoleteViewport)) {
+		if (pending?.signal?.aborted) {
 			clipWaveformPcmRequests.delete(cacheKey);
 			pending.abort();
 			pending = undefined;
 		}
 		const cached = clipWaveformPcmWindows.get(cacheKey);
 		if (cached && cached.sourceId === source.id && waveformPcmWindowContains(cached, range)) {
+			if (obsoleteViewport) releasePcmViewport(cacheKey);
 			clipWaveformPcmWindows.touch(cacheKey);
 			return windowForCaller(cached);
 		}
@@ -179,6 +183,7 @@ export function createWaveformPcmWindowRequester<
 		if (buffer) {
 			const bufferChannels = audioBufferChannels(buffer);
 			if (bufferChannels.length) {
+				if (obsoleteViewport) releasePcmViewport(cacheKey);
 				const channels = bufferChannels.map((channel) => (
 					channel.slice(range.startFrame, range.endFrame)
 				));
@@ -206,9 +211,7 @@ export function createWaveformPcmWindowRequester<
 			promise: raceAbortableRead(async () => {
 				let provider = sourceChunkProviders.get(source.id);
 				if (!provider) {
-					// Claim the window before a cold lookup calls into storage or a product adapter.
-					await Promise.resolve();
-					if (clipWaveformPcmRequests.get(cacheKey) !== request) return null;
+					// Join before retiring the old range. The loader defers the backend call.
 					provider = await loadWaveformProvider(projectAtStart, source, signal) ?? undefined;
 					if (!provider || clipWaveformPcmRequests.get(cacheKey) !== request) return null;
 				}

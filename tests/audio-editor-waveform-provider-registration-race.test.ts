@@ -217,6 +217,27 @@ test('cancelling the final waveform observer disposes a late private product pro
 	assert.deepEqual(f.readProviders, []);
 });
 
+test('a later viewport of the same clip keeps its cold source acquisition', async () => {
+	const f = fixture(false, true);
+	const first = f.request('first', { startFrame: 0, endFrame: 100 });
+	await f.productStarted.promise;
+	const replacement = f.request('first', { startFrame: 200, endFrame: 300 })
+		.then(result => result, (error: unknown) => error);
+	await nextTurn();
+	const calls = f.productSignals.length;
+	const cancelled = f.productSignals[0]?.aborted;
+	const live = f.createProvider();
+	f.productResult.resolve(live);
+	const [obsolete, latest] = await Promise.all([first, replacement]);
+
+	assert.equal(calls, 1);
+	assert.equal(cancelled, false);
+	assert.equal(obsolete, null);
+	assert.ok(latest && typeof latest === 'object' && 'startFrame' in latest);
+	assert.equal(latest.startFrame, 200);
+	assert.deepEqual(f.readProviders, [live]);
+});
+
 test('contained PCM windows share the metadata lookup and sample read for one clip', async () => {
 	const f = fixture(false);
 	const first = f.request('first', { startFrame: 0, endFrame: 100 });
