@@ -203,6 +203,32 @@ for (const persistPeaks of [false, true]) {
 	});
 }
 
+for (const successorSucceeds of [true, false]) {
+	test(`waveform rollback ${successorSucceeds ? 'preserves an identical reentrant publication' : 'restores peaks after both reentrant publications fail'}`, async () => {
+		const fixture = activationFixture();
+		const previous = { levels: [1] };
+		const replacement = { levels: [2] };
+		const initialFailure = new Error('Cancel the earlier progress observer');
+		const successorFailure = new Error('Cancel the later progress observer');
+		const successors: Promise<unknown>[] = [];
+		fixture.sourcePeaks.set('source', previous);
+		await assert.rejects(activateStoredSourceWithProgress(fixture.runtime, fixture.source, null, {
+			peaks: replacement, persistPeaks: false,
+			onProgress: () => {
+				const successor = activateStoredSourceWithProgress(fixture.runtime, fixture.source, null, {
+					peaks: replacement, persistPeaks: false,
+					onProgress: () => { if (!successorSucceeds) throw successorFailure; },
+				});
+				successors.push(successor.catch((error: unknown) => error));
+				throw initialFailure;
+			},
+		}), (error: unknown) => error === initialFailure);
+		const [successorOutcome] = await Promise.all(successors);
+		assert.strictEqual(successorOutcome, successorSucceeds ? replacement : successorFailure);
+		assert.strictEqual(fixture.sourcePeaks.get('source'), successorSucceeds ? replacement : previous);
+	});
+}
+
 test('precomputed import peaks retain cache rollback when activation is cancelled while saving', async () => {
 	const fixture = activationFixture();
 	const controller = new AbortController();

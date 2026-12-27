@@ -15,7 +15,13 @@ type ActivationRuntime<Buffer, Provider, Peaks, Metadata> = Pick<
 	readonly cacheSourceBuffer: (sourceId: string, buffer: Buffer) => unknown;
 };
 
-const activeSources = new WeakMap<object, Map<string, symbol>>();
+interface SourceActivationState {
+	latest: symbol;
+	publishedBy: symbol | undefined;
+	pending: number;
+}
+
+const activeSources = new WeakMap<object, Map<string, SourceActivationState>>();
 
 /** Keeps long source activation cancellable while PCM and waveform storage remain bounded. */
 export async function activateStoredSourceWithProgress<Buffer, Provider, Peaks, Metadata>(
@@ -25,15 +31,17 @@ export async function activateStoredSourceWithProgress<Buffer, Provider, Peaks, 
 	options: ActivateStoredSourceOptions<Buffer, Peaks>,
 ): Promise<Peaks> {
 	options.signal?.throwIfAborted();
-	const sources = activeSources.get(runtime.sourcePeaks) ?? new Map<string, symbol>();
+	const sources = activeSources.get(runtime.sourcePeaks) ?? new Map<string, SourceActivationState>();
 	activeSources.set(runtime.sourcePeaks, sources);
 	const owner = Symbol();
-	sources.set(source.id, owner);
-	const ownsSource = () => sources.get(source.id) === owner;
+	const state = sources.get(source.id) ?? { latest: owner, publishedBy: undefined, pending: 0 };
+	sources.set(source.id, state);
+	state.latest = owner;
+	state.pending++;
 	try {
-		return await completeStoredSourceActivation(runtime, source, metadata, options, ownsSource);
+		return await completeStoredSourceActivation(runtime, source, metadata, options, state, owner);
 	} finally {
-		if (ownsSource()) sources.delete(source.id);
+		if (--state.pending === 0) sources.delete(source.id);
 	}
 }
 
@@ -42,9 +50,11 @@ async function completeStoredSourceActivation<Buffer, Provider, Peaks, Metadata>
 	source: SourceLifecycleSource,
 	metadata: Metadata | null | undefined,
 	options: ActivateStoredSourceOptions<Buffer, Peaks>,
-	ownsSource: () => boolean,
+	state: SourceActivationState,
+	owner: symbol,
 ): Promise<Peaks> {
 	const { signal, onProgress, requireChunkStream = false } = options;
+	const ownsSource = () => state.latest === owner;
 	const provider = runtime.registerStoredChunkProvider(source, metadata);
 	if (requireChunkStream && !provider) throw new Error(`Source ${source.id} requires a playable chunk provider.`);
 	let peakBuffer: Buffer | null = options.buffer ?? null;
@@ -81,19 +91,24 @@ async function completeStoredSourceActivation<Buffer, Provider, Peaks, Metadata>
 	const write = options.persistPeaks === false ? null : beginStoredWaveformCacheWrite(
 		runtime.store, runtime.peakCacheKey(source.id), peaks, signal,
 	);
-	let previous: { present: boolean; value: Peaks | undefined } | undefined;
+	let previous: { present: boolean; value: Peaks | undefined; publisher: symbol | undefined } | undefined;
 	try {
 		if (write) await write.saved;
 		signal?.throwIfAborted();
 		if (!ownsSource()) return peaks;
-		previous = { present: runtime.sourcePeaks.has(source.id), value: runtime.sourcePeaks.get(source.id) };
+		previous = {
+			present: runtime.sourcePeaks.has(source.id), value: runtime.sourcePeaks.get(source.id), publisher: state.publishedBy,
+		};
 		runtime.sourcePeaks.set(source.id, peaks);
+		state.publishedBy = owner;
 		onProgress?.(1);
 		return peaks;
 	} catch (error) {
-		if (previous && runtime.sourcePeaks.has(source.id) && Object.is(runtime.sourcePeaks.get(source.id), peaks)) {
+		if (previous && state.publishedBy === owner
+			&& runtime.sourcePeaks.has(source.id) && Object.is(runtime.sourcePeaks.get(source.id), peaks)) {
 			if (previous.present) runtime.sourcePeaks.set(source.id, previous.value as Peaks);
 			else runtime.sourcePeaks.delete(source.id);
+			state.publishedBy = previous.publisher;
 		}
 		if (write) {
 			try { await write.rollback(); }
