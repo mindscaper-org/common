@@ -14,10 +14,7 @@ import {
 	validateTempoInverseRationalClosure,
 } from '../timeline-tempo-inverse.ts';
 import {
-	addRationals,
 	compareRationals,
-	divideRationals,
-	multiplyRationals,
 	normalizeRational,
 	type HoldTempoMap,
 	type Rational,
@@ -124,32 +121,7 @@ function desiredTempoMap(
 	}));
 	const result = Object.freeze({ mode: current.mode, events: Object.freeze(events) });
 	validateTempoInverseRationalClosure(result as HoldTempoMap, sampleRate);
-	if (result.mode === 'sampleLocked') {
-		validateSampleLockedTempoBeatAuthority(result as HoldTempoMap, sampleRate);
-	} else {
-		assertMusicalPositions(result, positions, sampleRate);
-	}
 	return result;
-}
-
-function assertMusicalPositions(
-	map: NormalizedTempoMap,
-	positions: readonly number[],
-	sampleRate: number,
-): void {
-	let beat = normalizeRational(0, { maximumDenominator: Number.MAX_SAFE_INTEGER });
-	for (let index = 0; index < map.events.length; index += 1) {
-		if (compareRationals(map.events[index]!.beat, beat) !== 0) {
-			throw new RangeError('A proposed tempo event has inexact musical authority.');
-		}
-		const next = map.events[index + 1];
-		if (!next) continue;
-		const frameCount = positions[index + 1]! - positions[index]!;
-		beat = addRationals(beat, multiplyRationals(
-			frameCount,
-			divideRationals(map.events[index]!.bpm, 60 * sampleRate),
-		));
-	}
 }
 
 function exactProjectSample(sample: number, projectRate: number): number {

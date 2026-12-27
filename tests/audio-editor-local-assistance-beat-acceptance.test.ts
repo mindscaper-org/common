@@ -2,6 +2,10 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { planAssistanceBeatTempoMap } from '../src/common/editor/assistance/beat-tempo-map.ts';
+import { applyEditorCommand } from '../src/common/editor/commands.js';
+import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
+import { createCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
 
 import {
 	createLocalAssistanceBeatReviewSession,
@@ -295,6 +299,20 @@ test('constant and sample-locked proposals preserve held-map mode and exact rati
 		type: 'tempo-event/update', eventId: 'tempo-root', changes: { bpm: { num: 257, den: 2 } },
 	});
 	assert.ok(constantCommands.every(({ type }) => type !== 'tempo-map/mode-set'));
+});
+
+test('a reviewed held tempo change applies when its derived beat fits after reduction', () => {
+	const project = createCurrentAudioEditorProject({ sampleRate: 48_000 });
+	const plan = planAssistanceBeatTempoMap({ kind: 'piecewise-held', changes: [
+		{ startSample: 0, bpm: 123 },
+		{ startSample: 147, bpm: 997 },
+		{ startSample: 1_328_042_417_702_868, bpm: 640 },
+	] }, { sampleRate: project.sampleRate, tempoMap: project.tempoMap, sequenceStartFrame: 0 });
+	assert.equal(plan.enabled, true);
+	const edited = applyEditorCommand(project, { type: 'batch', commands: plan.commands as unknown as readonly AudioEditorCommand[] });
+	assert.deepEqual(edited.tempoMap.events.map(({ beat }) => beat), [
+		{ num: 0, den: 1 }, { num: 41, den: 3_000 }, { num: 4_503_599_627_379_697, den: 4_500 },
+	]);
 });
 
 test('tempo application is disabled away from sequence zero or when a held change is not exact', async () => {
