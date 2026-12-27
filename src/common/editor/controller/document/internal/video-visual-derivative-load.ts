@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { raceAbortableRead } from '../../../../foundation/abort-race.ts';
 import type { ObjectUrlPort, ProjectVisualSource, ProjectVisualStore, VideoDerivative, VideoThumbnail, VideoVisual } from '../project-visual-types.ts';
 import { requireVisualBlob } from './video-visual-derivatives.ts';
 import { readVideoVisualResource } from './video-visual-resource-read.ts';
@@ -30,16 +31,17 @@ export async function loadStoredVideoVisualDerivatives(options: Readonly<{
 	projectId: string | null;
 	linkedBinding: unknown;
 	ownedUrls: string[];
+	signal?: AbortSignal;
 	isCurrent(): boolean;
 }>): Promise<Pick<VideoVisual, 'posterUrl' | 'thumbnails'> | null> {
-	const { store, url, source, projectId, linkedBinding, ownedUrls, isCurrent } = options;
+	const { store, url, source, projectId, linkedBinding, ownedUrls, signal, isCurrent } = options;
 	if (!isCurrent()) return null;
 	const sourceId = source.storageKey || source.id;
 	const linked = linkedBinding !== null && projectId && store.listLinkedVideoDerivatives && store.loadLinkedVideoDerivative
 		? { projectId, list: store.listLinkedVideoDerivatives, load: store.loadLinkedVideoDerivative } : null;
-	const derivatives = await readVideoVisualResource(() => linked
+	const derivatives = await readDerivative(() => linked
 		? linked.list.call(store, linked.projectId, source, linkedBinding)
-		: store.listVideoDerivatives(sourceId), isCurrent);
+		: store.listVideoDerivatives(sourceId));
 	if (!derivatives || !isCurrent()) return null;
 	const posterCandidates: VideoDerivative[] = [];
 	const thumbnails: VideoThumbnail[] = [];
@@ -73,9 +75,13 @@ export async function loadStoredVideoVisualDerivatives(options: Readonly<{
 	return { posterUrl, thumbnails };
 
 	function loadBody(derivative: VideoDerivative) {
-		return readVideoVisualResource(() => linked
+		return readDerivative(() => linked
 			? linked.load.call(store, linked.projectId, source, linkedBinding, derivative)
-			: store.loadVideoDerivative(sourceId, derivative), isCurrent);
+			: store.loadVideoDerivative(sourceId, derivative));
+	}
+
+	function readDerivative<Value>(read: () => PromiseLike<Value>): Promise<Value | null> {
+		return readVideoVisualResource(() => raceAbortableRead(read, signal, 'immediate'), isCurrent);
 	}
 
 	function allocateBody(blob: unknown): string | null {

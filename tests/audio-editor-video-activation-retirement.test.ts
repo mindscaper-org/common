@@ -262,3 +262,41 @@ test('aborting and closing the same preview reports one failed lease release', a
 		await activation;
 	}
 });
+
+for (const transport of ['managed', 'linked'] as const) {
+	for (const stage of ['listing', 'body'] as const) {
+		test(`cancelling activation settles during a stalled ${transport} filmstrip ${stage} read`, async () => {
+			const entered = deferred<void>(), blocked = deferred<never>();
+			const controller = new AbortController();
+			const reason = new Error('Filmstrip activation was cancelled');
+			let leaseReleases = 0, settled = false;
+			const list = async () => {
+				if (stage === 'body') return [{ type: 'thumbnail', timestamp: 0 }];
+				entered.resolve();
+				return blocked.promise;
+			};
+			const load = async () => { entered.resolve(); return blocked.promise; };
+			const { service, revoked } = fixture({ store: {
+				loadMediaAsset: async () => transport === 'managed' ? new Blob(['video']) : null,
+				...(transport === 'linked' ? {
+					leaseLinkedVideoOriginalPlayback: async () => ({ binding: {}, mediaUrl: 'linked:camera', release() { leaseReleases += 1; } }),
+					listLinkedVideoDerivatives: list, loadLinkedVideoDerivative: load,
+				} : {}),
+				listVideoDerivatives: list, loadVideoDerivative: load,
+			} });
+			const outcome = assert.rejects(service.activateVideoSource(source, { signal: controller.signal }), (error: unknown) => error === reason)
+				.then(() => { settled = true; });
+			try {
+				await entered.promise;
+				controller.abort(reason);
+				await waitFor(() => settled, 'activation settlement while filmstrip storage is pending', { turns: 10 });
+				assert.deepEqual(revoked, transport === 'managed' ? ['blob:1'] : []);
+				assert.equal(leaseReleases, transport === 'linked' ? 1 : 0);
+			} finally {
+				blocked.reject(new Error('Filmstrip storage rejected after cancellation'));
+				await outcome;
+				await service.dispose();
+			}
+		});
+	}
+}
