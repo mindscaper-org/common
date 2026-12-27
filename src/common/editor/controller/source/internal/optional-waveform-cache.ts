@@ -9,7 +9,7 @@ export async function loadOptionalWaveformPeaks<Value>(read: CacheOperation<Valu
 }
 
 /** Keep newly computed peaks usable even if their optional durable cache is full. */
-export async function saveOptionalWaveformPeaks(write: CacheOperation<unknown>): Promise<void> {
-	try { await write(); }
-	catch { /* Original PCM and the in-memory peaks remain authoritative. */ }
+export async function saveOptionalWaveformPeaks(write: CacheOperation<unknown>): Promise<boolean> {
+	try { await write(); return true; }
+	catch { return false; }
 }

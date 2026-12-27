@@ -183,6 +183,26 @@ test('import playback activates without awaiting optional waveform persistence',
 	assert.equal(fixture.pulls(), 0);
 });
 
+for (const persistPeaks of [false, true]) {
+	test(`failed progress preserves previous peaks when activation ${persistPeaks ? 'cannot save' : 'defers saving'}`, async () => {
+		const fixture = activationFixture();
+		const previous = { levels: [1] };
+		const replacement = { levels: [2] };
+		const progressError = new Error('The active project changed during progress publication');
+		fixture.sourcePeaks.set('source', previous);
+		const stored = new Map([['source', previous]]);
+		Object.assign(fixture.runtime.store, {
+			saveAnalysis: () => { throw new Error('The analysis store is full'); },
+			deleteAnalysis: (key: string) => { stored.delete(key); },
+		});
+		await assert.rejects(activateStoredSourceWithProgress(fixture.runtime, fixture.source, null, {
+			peaks: replacement, persistPeaks, onProgress: () => { throw progressError; },
+		}), (error: unknown) => error === progressError);
+		assert.strictEqual(fixture.sourcePeaks.get('source'), previous);
+		assert.strictEqual(stored.get('source'), previous);
+	});
+}
+
 test('precomputed import peaks retain cache rollback when activation is cancelled while saving', async () => {
 	const fixture = activationFixture();
 	const controller = new AbortController();

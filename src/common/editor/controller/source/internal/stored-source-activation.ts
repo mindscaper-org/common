@@ -54,17 +54,25 @@ export async function activateStoredSourceWithProgress<Buffer, Provider, Peaks, 
 		}), signal, 'immediate');
 	signal?.throwIfAborted();
 	const peakKey = runtime.peakCacheKey(source.id);
+	let saved = false;
+	let previous: { present: boolean; value: Peaks | undefined } | undefined;
 	try {
-		if (options.persistPeaks !== false) await saveOptionalWaveformPeaks(() => runtime.store.saveAnalysis(peakKey, peaks));
+		if (options.persistPeaks !== false) saved = await saveOptionalWaveformPeaks(() => runtime.store.saveAnalysis(peakKey, peaks));
 		signal?.throwIfAborted();
+		previous = { present: runtime.sourcePeaks.has(source.id), value: runtime.sourcePeaks.get(source.id) };
 		runtime.sourcePeaks.set(source.id, peaks);
 		onProgress?.(1);
 		return peaks;
 	} catch (error) {
-		runtime.sourcePeaks.delete(source.id);
-		try { await runtime.store.deleteAnalysis!(peakKey); }
-		catch (cleanupError) {
-			throw new AggregateError([error, cleanupError], 'Source activation and waveform cleanup both failed.', { cause: cleanupError });
+		if (previous && runtime.sourcePeaks.has(source.id) && Object.is(runtime.sourcePeaks.get(source.id), peaks)) {
+			if (previous.present) runtime.sourcePeaks.set(source.id, previous.value as Peaks);
+			else runtime.sourcePeaks.delete(source.id);
+		}
+		if (saved) {
+			try { await runtime.store.deleteAnalysis!(peakKey); }
+			catch (cleanupError) {
+				throw new AggregateError([error, cleanupError], 'Source activation and waveform cleanup both failed.', { cause: cleanupError });
+			}
 		}
 		throw error;
 	}
