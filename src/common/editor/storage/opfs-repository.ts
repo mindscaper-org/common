@@ -200,9 +200,13 @@ export class OpfsRepository {
 			return {
 				path,
 				open: async () => {
-					const writer = await this.#sync.openWriter(
-						directory, 'media-asset-chunk-write', path, signal,
-					);
+					const writer = await this.#sync.openWriter(directory, 'media-asset-chunk-write', path, signal)
+						.catch(async (error: unknown) => {
+							if (hasErrorName(error, 'NoModificationAllowedError')) throw error;
+							await this.deletePath(path);
+							throwIfAborted(signal);
+							return null;
+						});
 					return writer
 						? syncBinaryWriter(path, writer, () => this.deletePath(path), signal)
 						: null;
