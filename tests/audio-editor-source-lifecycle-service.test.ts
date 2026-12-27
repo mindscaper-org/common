@@ -380,6 +380,32 @@ test('a late product provider cannot replace audio prepared for a newer revision
 	assert.equal(candidateDisposals, 1);
 });
 
+for (const operation of ['loadProjectSources', 'ensureProjectSourcesAvailable', 'prepareRequiredProjectSources'] as const) {
+	test(`${operation} cancels promptly and releases a late product audio provider`, async () => {
+		const entered = deferred<void>();
+		const loaded = deferred<unknown>();
+		const fixture = createRequiredSourceFixture({ resolveProductAudioSource: () => { entered.resolve(); return loaded.promise; } });
+		fixture.sourceChunkProviders.clear();
+		const controller = new AbortController();
+		const reason = new DOMException('Cancel product audio preparation.', 'AbortError');
+		const terminal = fixture.service[operation](fixture.project, {
+			requiredAudioSourceIds: [fixture.source.id], signal: controller.signal,
+		}).then(() => 'fulfilled', (error: unknown) => error);
+		await entered.promise;
+		controller.abort(reason);
+		const prompt = await Promise.race([terminal, nextTurn('still waiting')]);
+		let disposals = 0;
+		loaded.resolve({ ...fixture.source, readStorageChunk() {}, dispose() { disposals += 1; } });
+		assert.strictEqual(await terminal, reason);
+		await nextTurn();
+		assert.strictEqual(prompt, reason, 'cancellation must settle before the resolver returns');
+		assert.equal(disposals, 1);
+		assert.equal(fixture.sourceChunkProviders.size, 0);
+		assert.deepEqual(fixture.publishedProviders, []);
+		assert.deepEqual(fixture.statuses, []);
+	});
+}
+
 test('abort promptly and atomically cancels signal-ignoring required source readiness', async () => {
 	const timeout = Symbol('timeout');
 	const outcomes = [];

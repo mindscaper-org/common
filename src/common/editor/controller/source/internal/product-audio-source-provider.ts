@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
+import { raceAbortablePromise } from '../../../../foundation/abort-race.ts';
 import type { SourceLifecycleProject, SourceLifecycleServiceRuntime, SourceLifecycleSource } from './source-lifecycle-types.d.ts';
 import type { SourceChunkProviderRegistryPort } from './source-chunk-provider-registration.ts';
 
@@ -20,7 +21,17 @@ export async function resolveProductAudioChunkProvider<Project extends SourceLif
 		if (runtime.getProject()?.id !== project.id) throw new Error('The product audio source project changed.');
 		options.assertCurrent?.();
 	};
-	assertCurrent(); const provider = await runtime.resolveProductAudioSource({ project, source, signal, assertCurrent });
+	assertCurrent();
+	const acquisition = Promise.resolve(runtime.resolveProductAudioSource({ project, source, signal, assertCurrent }));
+	let provider: Provider | null;
+	try {
+		provider = await raceAbortablePromise(acquisition, signal);
+	} catch (error) {
+		if (signal?.aborted) void acquisition.then(async (lateProvider) => {
+			if (lateProvider !== null) await disposeUnpublishedProvider(runtime.sourceChunkProviders, lateProvider);
+		}).catch(() => undefined);
+		throw error;
+	}
 	if (provider === null) { assertCurrent(); return null; }
 	try {
 		assertCurrent();
