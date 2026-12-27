@@ -335,3 +335,27 @@ test('a failed source refresh joins and publishes another successful refresh', a
 		assert.equal(service.getVideoSourceVisualData('camera-a')?.mediaUrl, null);
 	} finally { await service.dispose(); }
 });
+
+for (const storageKey of ['trimmed', 'replacement']) {
+	test(`a staged preview follows a newly published source with ${storageKey} media`, async () => {
+		const f = fixture();
+		f.remove();
+		const staged = { id: 'camera', kind: 'video', storageKey: 'trimmed' };
+		const held = f.hold();
+		const pending = f.service.activateVideoSource(staged);
+		try {
+			f.update({ ...staged, storageKey });
+			held.resolve(new Blob(['trimmed']));
+			const result = await pending;
+			if (storageKey === staged.storageKey) {
+				assert.ok(result);
+				assert.equal(await f.body(), 'trimmed');
+			} else {
+				assert.equal(result, null);
+				assert.equal(f.service.getVideoSourceVisualData('camera')?.mediaUrl, null);
+				assert.ok(await f.activate());
+				assert.equal(await f.body(), 'replacement');
+			}
+		} finally { await f.service.dispose(); }
+	});
+}

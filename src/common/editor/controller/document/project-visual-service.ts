@@ -167,7 +167,7 @@ export function createProjectVisualService(
 		const project = dependencies.getProject();
 		const projectId = project?.id ?? null;
 		const projectToken = projectId ? dependencies.captureProject(projectId) : null;
-		const isCurrent = () => isActivationCurrent(source.id, operation, project, projectToken);
+		const isCurrent = () => isActivationCurrent(source, operation, project, projectToken);
 		const originals = createVideoPreviewOriginalReader({ store: dependencies.store, projectId, source, options,
 			isCurrent: () => { throwIfAborted(options.signal); return isCurrent(); },
 		});
@@ -398,23 +398,25 @@ export function createProjectVisualService(
 	}
 
 	function isActivationCurrent(
-		sourceId: string,
+		source: ProjectVisualSource,
 		generation: number,
 		project: ProjectVisualProject | null,
 		projectToken: unknown,
 	): boolean {
-		if (!isCurrent(sourceId, generation)) return false;
+		if (!isCurrent(source.id, generation)) return false;
 		if (projectToken !== null) dependencies.assertProject(projectToken);
 		const liveProject = dependencies.getProject();
 		if (liveProject?.id !== project?.id) return false;
 		if (!project || !liveProject || liveProject.sources === project.sources) return true;
-		const previous = findSource(project, sourceId);
-		// Import may activate a staged source before any document owns its ID.
-		if (!previous) return true;
-		const live = findSource(liveProject, sourceId);
-		return live === previous || Boolean(live && live.kind === previous.kind
-			&& videoVisualMediaIdentity(live) === videoVisualMediaIdentity(previous)
-			&& sameVideoVisualPreviewMetadata(previous, live));
+		const previous = findSource(project, source.id);
+		const live = findSource(liveProject, source.id);
+		// An import may still be staged. Once the document has that ID, its
+		// source must agree with the snapshot or the media being staged.
+		if (!previous && !live) return true;
+		const expected = previous ?? source;
+		return live === expected || Boolean(live && live.kind === expected.kind
+			&& videoVisualMediaIdentity(live) === videoVisualMediaIdentity(expected)
+			&& sameVideoVisualPreviewMetadata(expected, live));
 	}
 
 	async function dropVisual(sourceId: string, preserveDerivatives = false): Promise<boolean> {
