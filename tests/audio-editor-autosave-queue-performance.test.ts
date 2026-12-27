@@ -46,6 +46,7 @@ function fixture({ failOnceAtRevision }: { readonly failOnceAtRevision?: number 
 		service, state, writes, firstWrite, errors, publications, storageFailure,
 		get clones() { return clones; }, get maintenance() { return maintenance; },
 		setProject(value: Project) { project = value; },
+		get scheduledCallback() { return callback; },
 		fireScheduled() { const pending = callback; callback = null; pending?.(); },
 		autosave(value: Project) { project = value; service.scheduleAutosave(); const pending = callback; callback = null; pending?.(); },
 		hasQueuedSaveWarning() {
@@ -122,6 +123,40 @@ test('autosave coalescing preserves explicit flushes and the newest save for eve
 	await Promise.all([explicit, runtime.service.drain()]);
 	assert.deepEqual(runtime.writes, [{ id: 'project', revision: 0 }, { id: 'project', revision: 2 },
 		{ id: 'project', revision: 3 }, { id: 'other-project', revision: 1 }]);
+});
+
+test('a cancelled callback cannot save its snapshot or clear a replacement timer with the same handle', async () => {
+	const runtime = fixture();
+	runtime.firstWrite.resolve();
+	runtime.service.scheduleAutosave();
+	const cancelled = runtime.scheduledCallback;
+	assert.ok(cancelled);
+
+	runtime.setProject({ id: 'project', revision: 1 });
+	runtime.service.scheduleAutosave();
+	cancelled();
+	assert.equal(runtime.state.autosaveTimer, 1);
+	assert.equal(runtime.hasQueuedSaveWarning(), true);
+
+	runtime.fireScheduled();
+	assert.equal(runtime.state.autosaveTimer, 0);
+	await runtime.service.drain();
+	assert.deepEqual(runtime.writes, [{ id: 'project', revision: 1 }]);
+});
+
+test('a callback cancelled without a replacement does not enqueue a snapshot', async () => {
+	const runtime = fixture();
+	runtime.firstWrite.resolve();
+	runtime.service.scheduleAutosave();
+	const cancelled = runtime.scheduledCallback;
+	assert.ok(cancelled);
+
+	runtime.service.cancelScheduled();
+	cancelled();
+
+	await runtime.service.drain();
+	assert.deepEqual(runtime.writes, []);
+	assert.equal(runtime.hasQueuedSaveWarning(), false);
 });
 
 test('a newer cancelled timer does not discard an already queued autosave', async () => {

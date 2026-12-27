@@ -124,7 +124,7 @@ export function createProjectSaveService<Project extends ProjectSaveSnapshot>(
 	const autosaveDelayMs = dependencies.autosaveDelayMs ?? 500;
 	let terminal = false;
 	let suspensionCount = 0;
-	let scheduledProjectId: string | null = null;
+	let scheduledAutosave: { projectId: string } | null = null;
 	const suspendedProjects = new Map<string, ProjectSaveAdmissionGate>();
 	const projectSaveEpochs = new Map<string, number>();
 	const persistedSnapshots = new Map<string, Project>();
@@ -162,7 +162,7 @@ export function createProjectSaveService<Project extends ProjectSaveSnapshot>(
 	function warnBeforeUnload(event: BeforeUnloadEvent): void {
 		const project = dependencies.getProject();
 		if (!project || !dependencies.hasHistory()) return;
-		const currentSavePending = scheduledProjectId === project.id
+		const currentSavePending = scheduledAutosave?.projectId === project.id
 			|| queuedSaveCounts.has(project.id)
 			|| [...state.pendingSaveSnapshots].some((snapshot) => snapshot.id === project.id);
 		if (!currentSavePending && (dependencies.hasUnsavedSessionChanges?.()
@@ -215,7 +215,7 @@ export function createProjectSaveService<Project extends ProjectSaveSnapshot>(
 		const project = dependencies.getProject();
 		if (!project) { cancelScheduled(); return false; }
 		if (suspendedProjects.has(project.id)) {
-			if (scheduledProjectId === project.id) cancelScheduled();
+			if (scheduledAutosave?.projectId === project.id) cancelScheduled();
 			return false;
 		}
 		cancelScheduled();
@@ -225,20 +225,29 @@ export function createProjectSaveService<Project extends ProjectSaveSnapshot>(
 		// cloning on every edit would defeat the debounce for large projects.
 		const projectSaveEpoch = currentProjectSaveEpoch(project.id);
 		const writeFence = dependencies.getWriteFence?.(project.id) ?? null;
-		scheduledProjectId = project.id;
-		state.autosaveTimer = scheduleTimer(() => {
-			state.autosaveTimer = 0;
-			scheduledProjectId = null;
-			void enqueueSaveSnapshot(project, generation, projectSaveEpoch, writeFence, 'project-save', true).catch(() => undefined);
-		}, autosaveDelayMs);
+		const scheduled = { projectId: project.id };
+		scheduledAutosave = scheduled;
+		try {
+			const timer = scheduleTimer(() => {
+				if (scheduledAutosave !== scheduled) return;
+				state.autosaveTimer = 0;
+				scheduledAutosave = null;
+				void enqueueSaveSnapshot(project, generation, projectSaveEpoch, writeFence, 'project-save', true).catch(() => undefined);
+			}, autosaveDelayMs);
+			if (scheduledAutosave === scheduled) state.autosaveTimer = timer;
+		} catch (error) {
+			if (scheduledAutosave === scheduled) scheduledAutosave = null;
+			throw error;
+		}
 		dependencies.publish('saving');
 		return true;
 	}
 
 	function cancelScheduled(): void {
-		if (state.autosaveTimer) clearTimer(state.autosaveTimer);
+		const timer = state.autosaveTimer;
 		state.autosaveTimer = 0;
-		scheduledProjectId = null;
+		scheduledAutosave = null;
+		if (timer) clearTimer(timer);
 	}
 
 	function suspend(): void {
@@ -257,7 +266,7 @@ export function createProjectSaveService<Project extends ProjectSaveSnapshot>(
 			const promise = new Promise<void>((resolve) => { open = resolve; });
 			suspendedProjects.set(projectId, { count: 1, promise, open });
 		}
-		if (scheduledProjectId === projectId) cancelScheduled();
+		if (scheduledAutosave?.projectId === projectId) cancelScheduled();
 	}
 
 	function resumeProject(projectId: string): boolean {
@@ -280,7 +289,7 @@ export function createProjectSaveService<Project extends ProjectSaveSnapshot>(
 			throw new Error('Project save admission must be suspended before retirement.');
 		}
 		projectSaveEpochs.set(projectId, currentProjectSaveEpoch(projectId) + 1);
-		if (scheduledProjectId === projectId) cancelScheduled();
+		if (scheduledAutosave?.projectId === projectId) cancelScheduled();
 	}
 
 	function flushProject(options: ProjectFlushOptions = {}): Promise<unknown> | undefined {
@@ -318,13 +327,13 @@ export function createProjectSaveService<Project extends ProjectSaveSnapshot>(
 		const project = dependencies.getProject();
 		if (!dependencies.hasHistory() || dependencies.isReadOnly()
 			|| (!forceCurrentSnapshot && dependencies.hasUnsavedProjectChanges?.() === false)) {
-			if (!project || scheduledProjectId === project.id) cancelScheduled();
+			if (!project || scheduledAutosave?.projectId === project.id) cancelScheduled();
 			return undefined;
 		}
 		if (project) {
 			const gate = suspendedProjects.get(project.id);
 			if (gate) {
-				if (scheduledProjectId === project.id) cancelScheduled();
+				if (scheduledAutosave?.projectId === project.id) cancelScheduled();
 				const epoch = currentProjectSaveEpoch(project.id);
 				const writeFence = dependencies.getWriteFence?.(project.id) ?? null;
 				return gate.promise.then(() => {
@@ -334,7 +343,7 @@ export function createProjectSaveService<Project extends ProjectSaveSnapshot>(
 				});
 			}
 		}
-		if (!project || scheduledProjectId === project.id) cancelScheduled();
+		if (!project || scheduledAutosave?.projectId === project.id) cancelScheduled();
 		if (!project) return undefined;
 		const generation = state.saveGeneration;
 		return enqueueSaveSnapshot(

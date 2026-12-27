@@ -113,6 +113,34 @@ test('autosave defers cloning until the debounce settles and writes only the lat
 	assert.deepEqual(runtime.writes, [{ id: 'project', revision: 100 }]);
 });
 
+test('a failed timer registration leaves no pending autosave and the next edit retries', async () => {
+	const error = new Error('Timer registration failed');
+	let fail = true;
+	let fire: (() => void) | undefined;
+	let warn: ((event: BeforeUnloadEvent) => void) | undefined;
+	const runtime = fixture({
+		scheduleTimer(callback) {
+			if (fail) throw error;
+			fire = callback;
+			return 1;
+		},
+		beforeUnloadTarget: { addEventListener: (_type, listener) => { warn = listener; } },
+	});
+	let prevented = false;
+
+	assert.throws(() => runtime.service.scheduleAutosave(), error);
+	warn?.({ preventDefault: () => { prevented = true; }, returnValue: '' } as unknown as BeforeUnloadEvent);
+	assert.equal(prevented, false);
+	assert.deepEqual(runtime.publications, []);
+
+	fail = false;
+	runtime.setProject({ id: 'project', revision: 1 });
+	assert.equal(runtime.service.scheduleAutosave(), true);
+	fire?.();
+	await runtime.service.drain();
+	assert.deepEqual(runtime.writes, [{ id: 'project', revision: 1 }]);
+});
+
 test('a failed saving notification leaves the autosave scheduled', async () => {
 	const error = new Error('Saving notification failed.');
 	const runtime = fixture({
