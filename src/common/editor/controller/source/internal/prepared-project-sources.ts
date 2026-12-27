@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import type { SourceChunkProviderRegistryPort } from './source-chunk-provider-registration.ts';
+
 export interface PreparedProjectSourceInputs<Buffer = unknown, Provider = unknown> {
 	readonly sourceBuffers: ReadonlyMap<string, Buffer>;
 	readonly chunkSources: ReadonlyMap<string, Provider>;
@@ -25,10 +27,9 @@ interface SourceBufferCachePort<Buffer> extends Iterable<readonly [string, Buffe
 	delete(sourceId: string): unknown;
 }
 
-interface SourceChunkProviderMap<Provider> extends Iterable<readonly [string, Provider]> {
+interface SourceChunkProviderMap<Provider> extends Iterable<readonly [string, Provider]>,
+	Pick<SourceChunkProviderRegistryPort<string, Provider>, 'drain' | 'hasDetachedOrRetiredProvider' | 'hasLiveProvider'> {
 	delete(sourceId: string): unknown;
-	drain?(): PromiseLike<void> | void;
-	hasDetachedOrRetiredProvider?(provider: Provider): boolean;
 	set(sourceId: string, provider: Provider): unknown;
 }
 
@@ -157,12 +158,14 @@ async function disposePreparedProviders<Provider>(
 	// A newer handoff can adopt a provider before this deferred cleanup begins.
 	await Promise.resolve();
 	for (const provider of providers.keys()) {
-		if (registry.hasDetachedOrRetiredProvider?.(provider)) providers.delete(provider);
+		if (registry.hasDetachedOrRetiredProvider?.(provider) || registry.hasLiveProvider?.(provider)) providers.delete(provider);
 	}
 	if (providers.size === 0) return;
-	for (const [, provider] of registry) {
-		providers.delete(provider);
-		if (providers.size === 0) return;
+	if (!registry.hasLiveProvider) {
+		for (const [, provider] of registry) {
+			providers.delete(provider);
+			if (providers.size === 0) return;
+		}
 	}
 	const results = await Promise.allSettled(Array.from(providers.values(), async (provider) => provider.dispose()));
 	const failures = results

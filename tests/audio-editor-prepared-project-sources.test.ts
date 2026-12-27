@@ -195,6 +195,34 @@ test('discard only reads live provider ownership when a staged provider needs cl
 	assert.equal(stagedDisposals, 1);
 });
 
+test('discard checks staged provider aliases without reading the live registry inventory', async () => {
+	let inventoryReads = 0;
+	const releases: string[] = [];
+	const live = { dispose() { releases.push('live'); } };
+	const staged = { dispose() { releases.push('staged'); } };
+	const providers = new class extends SourceChunkProviderRegistry<string, object> {
+		override [Symbol.iterator]() { inventoryReads += 1; return super[Symbol.iterator](); }
+	}([['different-owner', live]]);
+	const handoff = createPreparedProjectSources({
+		prepared: new Map([
+			['alias', { kind: 'provider' as const, value: live }],
+			['private', { kind: 'provider' as const, value: staged }],
+		]),
+		sourceBuffers: new Map(),
+		sourceChunkProviders: providers,
+		cacheSourceBuffer: () => undefined,
+		throwIfAborted: () => undefined,
+	});
+
+	await handoff.discard();
+	assert.deepEqual(releases, ['staged']);
+	assert.equal(inventoryReads, 0);
+	assert.strictEqual(providers.get('different-owner'), live);
+	providers.clear();
+	await providers.drain();
+	assert.deepEqual(releases, ['staged', 'live']);
+});
+
 for (const cancel of ['discard', 'failed application'] as const) {
 	test(`${cancel} preserves a candidate still owned by the detached project`, async () => {
 		let disposals = 0;
