@@ -433,7 +433,7 @@ async function applyOriginalRelink(
 		if (transferred) throw error;
 		try { await releaseRelinkChoice(fileService, choice); }
 		catch (cleanupError) {
-			throw new AggregateError([error, cleanupError], 'Video proxy relink and locator cleanup both failed.', { cause: error });
+			throw new AggregateError([error, cleanupError], 'Video proxy relink and locator cleanup both failed.', { cause: cleanupError });
 		}
 		throw error;
 	}
