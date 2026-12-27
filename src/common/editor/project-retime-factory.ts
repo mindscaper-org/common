@@ -132,16 +132,16 @@ function sanitizeClipCollection(
 }
 
 function restoreCurveMaps(
-	clips: readonly DataRecord[],
+	clips: DataRecord[],
 	snapshots: readonly unknown[],
 	name: string,
 ): readonly DataRecord[] {
 	if (snapshots.length !== 0 && snapshots.length !== clips.length) {
 		throw new RangeError(`${name} changed length while creating the project retime foundation.`);
 	}
-	return clips.map((clip, index) => {
-		const curve = snapshots[index];
-		if (curve == null) return clip;
+	for (const [index, curve] of snapshots.entries()) {
+		const clip = clips[index];
+		if (!clip || curve == null) continue;
 		if (dataValue(clip, 'kind', `${name}[${String(index)}]`) !== 'video') {
 			throw new TypeError(`${name}[${String(index)}] retime state requires a video clip.`);
 		}
@@ -158,8 +158,9 @@ function restoreCurveMaps(
 				`${name}[${String(index)}]`,
 			),
 		});
-		return { ...clip, retimeMap };
-	});
+		clips[index] = { ...clip, retimeMap };
+	}
+	return clips;
 }
 
 function reconcileFeatureRequirements(project: DataRecord): void {

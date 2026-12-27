@@ -56,12 +56,23 @@ test('the neutral retime step preserves exact current authority', () => {
 	assert.equal(validateProjectHierarchyDocument(actual, 17), true);
 });
 
-test('ordinary Bin clips pass through retime preparation without copies', () => {
+test('ordinary Bin clips pass through without copies or a second restoration array', context => {
 	const options = retimeOptions();
 	const template = options.clips[0]!;
 	const ordinaryClips = Array.from({ length: 64 }, (_, index) => ({
 		...template, id: `ordinary-bin-${index}`, binItemId: `item-${index}`, retimeMap: null,
 	}));
+	let canonicalBinClip: unknown;
+	let clipArrayMaps = 0;
+	const originalMap = Object.getOwnPropertyDescriptor(Array.prototype, 'map')!;
+	function measuredMap(
+		this: unknown[], callback: (value: unknown, index: number, values: unknown[]) => unknown, receiver?: unknown,
+	) {
+		if (canonicalBinClip && this[0] === canonicalBinClip) clipArrayMaps++;
+		return Reflect.apply(originalMap.value as typeof Array.prototype.map, this, [callback, receiver]) as unknown[];
+	}
+	Object.defineProperty(Array.prototype, 'map', { ...originalMap, value: measuredMap });
+	context.after(() => { Object.defineProperty(Array.prototype, 'map', originalMap); });
 	let reused = 0;
 	const project = createProjectRetimeFoundation({
 		...options, projectBin: { clips: ordinaryClips },
@@ -69,10 +80,13 @@ test('ordinary Bin clips pass through retime preparation without copies', () => 
 		const bin = foundationOptions.projectBin as Readonly<{ clips: readonly unknown[] }>;
 		reused = bin.clips.filter((clip, index) => clip === ordinaryClips[index]).length;
 		assert.equal((foundationOptions.clips as ReadonlyArray<Readonly<{ retimeMap: unknown }>>)[0]?.retimeMap, null);
-		return createProjectStructureFoundation(foundationOptions, createProjectFoundation);
+		const rendered = createProjectStructureFoundation(foundationOptions, createProjectFoundation);
+		canonicalBinClip = (rendered.projectBin as Readonly<{ clips: readonly unknown[] }>).clips[0];
+		return rendered;
 	});
 
 	assert.equal(reused, ordinaryClips.length);
+	assert.equal(clipArrayMaps, 1);
 	assert.ok(project.projectBin.clips.every(clip => clip.retimeMap === null));
 	assert.deepEqual(project.clips[0]?.retimeMap, options.clips[0]?.retimeMap);
 	assert.notStrictEqual(project.clips[0]?.retimeMap, options.clips[0]?.retimeMap);
