@@ -5,7 +5,7 @@ import test from 'node:test';
 
 import { applyEditorCommand } from '../src/common/editor/commands.js';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
-import { createTakeCompControllerComposition } from '../src/common/editor/controller/track-audio/internal/take-comp/take-comp-composition.ts';
+import { createTakeCompControllerComposition, type TakeCompCompositionDependencies } from '../src/common/editor/controller/track-audio/internal/take-comp/take-comp-composition.ts';
 import { EditorControllerLifetime } from '../src/common/editor/controller/shared/lifecycle.ts';
 import type { AudioBufferLike } from '../src/common/editor/controller/source/source-audio.ts';
 import type { DerivedSourceRecord } from '../src/common/editor/controller/track-audio/track-domain-types.ts';
@@ -49,7 +49,11 @@ test('take flatten statuses carry owned identities while published media names s
 });
 
 test('take and lane audition use an isolated exact-source preview and toggle without document edits', async () => {
-	const fixture = compositionFixture();
+	const prepared: string[][] = [];
+	const fixture = compositionFixture({ prepareSources: async sourceIds => {
+		prepared.push([...sourceIds]);
+		return { sourceBuffers: new Map(), chunkSources: new Map(sourceIds.map(id => [id, { sourceId: id }])) };
+	} });
 	const take = await fixture.composition.auditionTake('group-a', 'take-b');
 	assert.deepEqual(take, {
 		key: JSON.stringify(['take', 'group-a', 'take-b']), groupId: 'group-a', laneId: 'lane-b',
@@ -59,6 +63,7 @@ test('take and lane audition use an isolated exact-source preview and toggle wit
 	assert.equal(fixture.previewEngines.length, 1);
 	const loaded = fixture.previewEngines[0]!.loaded.at(-1) as AudioEditorProjectV17;
 	assert.deepEqual(loaded.sources.map(({ id }) => id), ['source-b']);
+	assert.deepEqual(fixture.previewEngines[0]!.chunkInputs.at(-1), new Map([['source-b', { sourceId: 'source-b' }]]));
 	assert.deepEqual(loaded.clips.map((clip) => ({
 		sourceId: clip.sourceId,
 		timelineStartFrame: clip.timelineStartFrame,
@@ -75,10 +80,35 @@ test('take and lane audition use an isolated exact-source preview and toggle wit
 	const lane = await fixture.composition.auditionLane('group-a', 'lane-a');
 	assert.deepEqual(lane.takeIds, ['take-a']);
 	assert.equal(lane.state, 'playing');
+	assert.deepEqual(prepared, [['source-b'], ['source-a']]);
+	assert.deepEqual(fixture.previewEngines[0]!.chunkInputs.at(-1), new Map([['source-a', { sourceId: 'source-a' }]]));
 	assert.equal(fixture.previewEngines[0]!.stopCount, 1);
 	await fixture.composition.dispose();
 	assert.equal(fixture.previewEngines[0]!.stopCount, 2);
 	assert.equal(fixture.previewEngines[0]!.disposeCount, 1);
+});
+
+test('stopping an audition aborts pending source preparation before the isolated player starts', async () => {
+	const started = Promise.withResolvers<AbortSignal>();
+	const release = Promise.withResolvers<void>();
+	const fixture = compositionFixture({ prepareSources: async (_sourceIds, { signal }) => {
+		started.resolve(signal);
+		await release.promise;
+		return { sourceBuffers: new Map(), chunkSources: new Map() };
+	} });
+	const pending = fixture.composition.auditionTake('group-a', 'take-b');
+	const outcome = pending.then(() => null, (error: unknown) => error);
+	try {
+		const signal = await Promise.race([started.promise, outcome.then(() => null)]);
+		assert.ok(signal, 'audition started without preparing the selected source');
+		await fixture.composition.stopAudition();
+		assert.equal(signal.aborted, true);
+	} finally { release.resolve(); }
+	const error = await outcome;
+	assert.ok(error instanceof Error);
+	assert.equal(error.name, 'AbortError');
+	assert.deepEqual(fixture.previewEngines, []);
+	assert.deepEqual(fixture.commands, []);
 });
 
 test('flattening the auditioned take group retires its isolated preview after publication', async () => {
@@ -202,6 +232,7 @@ test('locked and stale flatten attempts fail before publication and roll back pe
 
 interface PreviewEngineFixture {
 	readonly loaded: unknown[];
+	readonly chunkInputs: unknown[];
 	playCount: number;
 	pauseCount: number;
 	stopCount: number;
@@ -214,6 +245,7 @@ function compositionFixture(options: Readonly<{
 	onRender?(): void;
 	switchProjectAfterPersist?: boolean;
 	previewPlayFails?: boolean;
+	prepareSources?: TakeCompCompositionDependencies['prepareSources'];
 	copy?: Readonly<Record<string, string>>;
 	onStatus?(message: string, state?: string, localization?: LocalizedPresentationMessage): void;
 }> = {}) {
@@ -234,6 +266,7 @@ function compositionFixture(options: Readonly<{
 		lifetime,
 		sourceBuffers: new Map(),
 		sourceChunkProviders: new Map(),
+		prepareSources: options.prepareSources,
 		sourceResolver: null,
 		derivedSources: {
 			async persistRenderedMixSource(rendered: AudioBufferLike, _name: string, provenance?: SourceProvenanceV1) {
@@ -275,12 +308,12 @@ function compositionFixture(options: Readonly<{
 		},
 		createPreviewEngine({ onState }) {
 			const fixture: PreviewEngineFixture = {
-				loaded: [], playCount: 0, pauseCount: 0, stopCount: 0, disposeCount: 0,
+				loaded: [], chunkInputs: [], playCount: 0, pauseCount: 0, stopCount: 0, disposeCount: 0,
 				emit: onState,
 			};
 			previewEngines.push(fixture);
 			return {
-				loadProject(value) { fixture.loaded.push(value); },
+				loadProject(value, _buffers, options) { fixture.loaded.push(value); fixture.chunkInputs.push(options?.chunkSources); },
 				setSourceResolver: () => undefined,
 				async play() {
 					fixture.playCount += 1;

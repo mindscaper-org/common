@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { createAudioPreviewProject } from '../../../../engine/audio-preview-project.ts';
-import { readTakeCompProjectGroups, type TakeCompProject } from './take-comp-project.ts';
+import { readTakeCompProjectGroups, type PrepareTakeCompSources, type TakeCompProject } from './take-comp-project.ts';
 import type { TakeCompDocumentGroup, TakeCompDocumentTake } from '../../../../take-comp-document-v17.ts';
 import type { EngineChunkSourceInput, EngineSourceBufferInput } from '../../../../engine/public-api.ts';
 import type { EngineProject, EngineSourceResolver } from '../../../../engine/types.ts';
@@ -39,6 +39,7 @@ export interface TakeCompPreviewDependencies {
 	readonly service: Pick<TakeCompService, 'auditionTake' | 'auditionLane'>;
 	readonly sourceBuffers: EngineSourceBufferInput;
 	readonly sourceChunkProviders: EngineChunkSourceInput;
+	readonly prepareSources?: PrepareTakeCompSources;
 	readonly sourceResolver?: EngineSourceResolver | null;
 	createPreviewEngine(options: Readonly<{ onState(state: string): void }>): TakeCompPreviewEngine;
 	createId(prefix: string): string;
@@ -124,14 +125,17 @@ export function createTakeCompPreviewService(
 			if (activeTask === task) { activeTask = null; activeGroupId = null; releaseTask = null; }
 		};
 		let retained = false;
+		const assertCurrent = () => { task.assertCurrent(); dependencies.assertProject(token); };
 		try {
 			await dependencies.stopPlayback();
-			task.assertCurrent();
-			dependencies.assertProject(token);
+			assertCurrent();
+			const sourceIds = [...new Set(selectedTakes.map(({ sourceId }) => sourceId))];
+			const inputs = dependencies.prepareSources ? await dependencies.prepareSources(sourceIds, { signal: task.signal, assertCurrent }) : null;
+			assertCurrent();
 			engine ??= createOwnedPreviewEngine();
 			engine.setSourceResolver?.(dependencies.sourceResolver);
-			engine.loadProject(previewProject(project, group, selectedTakes, dependencies.createId), dependencies.sourceBuffers, {
-				chunkSources: dependencies.sourceChunkProviders,
+			engine.loadProject(previewProject(project, group, selectedTakes, dependencies.createId), inputs?.sourceBuffers ?? dependencies.sourceBuffers, {
+				chunkSources: inputs?.chunkSources ?? dependencies.sourceChunkProviders,
 			});
 			previewEndFrame = selectedTakes.reduce((end, take) => Math.max(end, take.endSample - group.startSample), 0);
 			engine.setPlayRange?.(previewEndFrame > 0 ? { startFrame: 0, endFrame: previewEndFrame } : null);
@@ -142,8 +146,7 @@ export function createTakeCompPreviewService(
 				state: 'playing' as const,
 			});
 			await engine.play();
-			task.assertCurrent();
-			dependencies.assertProject(token);
+			assertCurrent();
 			active = playing;
 			retained = true;
 			return active;
@@ -196,8 +199,9 @@ export function createTakeCompPreviewService(
 
 	function stopOwnedPreview(): boolean {
 		previewGeneration += 1;
+		const task = activeTask;
 		releaseTask?.();
-		dependencies.lifetime.cancelTask(TAKE_COMP_PREVIEW_TASK);
+		task?.abort();
 		const changed = active !== null;
 		active = active ? Object.freeze({ ...active, state: 'stopped' as const }) : null;
 		engine?.stop?.();

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { readTakeCompProjectGroups, type TakeCompProject } from './take-comp-project.ts';
+import { readTakeCompProjectGroups, type PrepareTakeCompSources, type TakeCompProject } from './take-comp-project.ts';
 import type { TakePromotionRequest } from '../../../../take-comp-domain.ts';
 import type { EngineChunkSourceInput, EngineSourceBufferInput } from '../../../../engine/public-api.ts';
 import type { EngineSourceResolver } from '../../../../engine/types.ts';
@@ -21,7 +21,7 @@ export interface TakeCompCompositionDependencies {
 	readonly lifetime: EditorControllerLifetime;
 	readonly sourceBuffers: EngineSourceBufferInput;
 	readonly sourceChunkProviders: EngineChunkSourceInput;
-	readonly prepareSources?: TakeCompFlattenServiceDependencies['prepareSources'];
+	readonly prepareSources?: PrepareTakeCompSources;
 	readonly sourceResolver?: EngineSourceResolver | null;
 	readonly derivedSources: DerivedSourceService;
 	getProject(): TakeCompProject;

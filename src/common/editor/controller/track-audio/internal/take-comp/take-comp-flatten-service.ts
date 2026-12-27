@@ -5,7 +5,7 @@ import { setLocalizedStatus } from '../../../../../i18n/presentation-message.ts'
 import { createAudioPreviewProject } from '../../../../engine/audio-preview-project.ts';
 import { createAudioClip, createAudioSource } from '../../../../project-media-factory.ts';
 import { loadSourceProvenanceDerivation } from '../../../../source-provenance-derivation-loader.ts';
-import { readTakeCompProjectGroups, type TakeCompProject } from './take-comp-project.ts';
+import { readTakeCompProjectGroups, type PrepareTakeCompSources, type TakeCompProject } from './take-comp-project.ts';
 import type { TakeCompDocumentGroup, TakeCompDocumentTake } from '../../../../take-comp-document-v17.ts';
 import type { TakeCompFlattenTakeSegment } from '../../../../take-comp-domain.ts';
 import type { EngineChunkSourceInput, EngineSourceBufferInput } from '../../../../engine/public-api.ts';
@@ -26,11 +26,6 @@ import type {
 } from './take-comp-service.ts';
 
 const TAKE_COMP_FLATTEN_TASK = 'take-comp-flatten';
-
-export type PrepareTakeCompSources = (sourceIds: readonly string[], options: Readonly<{
-	signal: AbortSignal;
-	assertCurrent: () => void;
-}>) => Promise<Readonly<{ sourceBuffers: EngineSourceBufferInput; chunkSources: EngineChunkSourceInput }>>;
 
 export interface TakeCompFlattenServiceDependencies {
 	readonly copy?: object;
