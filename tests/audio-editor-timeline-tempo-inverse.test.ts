@@ -35,7 +35,7 @@ for (const mode of ['musical', 'sampleLocked'] as const) test(`inverse ${mode} b
 	reads = 0;
 	const projectBeat = createSampleFrameBeatProjector(tempoMap, 48_000);
 	assert.deepEqual(projectBeat(3_060_000), { num: 255, den: 2 });
-	assert.equal(reads, 256);
+	assert.equal(reads, 128);
 });
 
 test('sample-locked beat derivation reads each held tempo once', () => {

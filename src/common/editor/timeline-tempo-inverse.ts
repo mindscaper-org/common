@@ -13,6 +13,8 @@ import {
 
 const MAXIMUM_SAFE_RATIONAL_COMPONENT = BigInt(Number.MAX_SAFE_INTEGER);
 
+type ExactRational = Readonly<{ numerator: bigint; denominator: bigint }>;
+
 interface SampleLockedTempoEvent {
 	readonly bpm: Rational;
 	readonly samplePosition?: number;
@@ -71,7 +73,7 @@ export function deriveSampleLockedTempoEventBeats(
 		const bpm = normalizeRational(event.bpm, { maximumDenominator: Number.MAX_SAFE_INTEGER });
 		if (bpm.num <= 0) throw new RangeError('Sample-locked tempo values must be positive.');
 		if (previousBpm) {
-			beat = addMultiplyDivideRationals(beat, sample - previousSample, beatsAtOneSample(previousBpm, sampleRate), 1);
+			beat = addMultiplyDivideRationals(beat, sample - previousSample, beatsAtOneSample(bigRational(previousBpm), sampleRate), 1);
 		}
 		beats.push(beat);
 		previousSample = sample;
@@ -140,7 +142,7 @@ function invertTempoFrame(
 	}
 	const active = tempoEvent(events, activeIndex);
 	const activeFrame = frameAt(eventFrames, activeIndex);
-	return addMultiplyDivideRationals(active.beat, frame - activeFrame, beatsAtOneSample(active.bpm, sampleRate), 1);
+	return addMultiplyDivideRationals(active.beat, frame - activeFrame, beatsAtOneSample(bigRational(active.bpm), sampleRate), 1);
 }
 
 /** Prepare private exact tempo facts for repeated automation queries in one render/schedule. */
@@ -148,19 +150,12 @@ export function createSampleFrameBeatProjector(
 	tempoMap: HoldTempoMap,
 	sampleRate: number,
 ): (frame: number) => Rational {
-	const events = inverseTempoEvents(tempoMap, sampleRate);
-	const frames = tempoEventFrames(tempoMap, sampleRate);
+	inverseTempoEvents(tempoMap, sampleRate);
+	const facts: { frame: number; searchFrame: number; beat: Rational; beatsPerSample: Rational }[] = [];
 	let searchFrame = 0;
-	const facts = events.map((event, index) => {
-		const frame = frameAt(frames, index);
-		// The one-shot inverse stops at the first greater frame, even for malformed
-		// sample positions. Event zero is never a stopping boundary.
-		if (index > 0) searchFrame = Math.max(searchFrame, frame);
-		return {
-			frame, searchFrame,
-			beat: normalizeRational(event.beat, { maximumDenominator: Number.MAX_SAFE_INTEGER }),
-			beatsPerSample: beatsAtOneSample(event.bpm, sampleRate),
-		};
+	visitTempoEventFrames(tempoMap, sampleRate, (frame, beat, bpm) => {
+		if (facts.length > 0) searchFrame = Math.max(searchFrame, frame);
+		facts.push({ frame, searchFrame, beat: publicRational(beat), beatsPerSample: beatsAtOneSample(bpm, sampleRate) });
 	});
 	return (frame): Rational => {
 		validateInverseFrame(frame);
@@ -178,13 +173,22 @@ export function createSampleFrameBeatProjector(
 
 function tempoEventFrames(map: HoldTempoMap, sampleRate: number): readonly number[] {
 	const frames: number[] = [];
+	visitTempoEventFrames(map, sampleRate, frame => { frames.push(frame); });
+	return frames;
+}
+
+function visitTempoEventFrames(
+	map: HoldTempoMap,
+	sampleRate: number,
+	visit: (frame: number, beat: ExactRational, bpm: ExactRational) => void,
+): void {
 	const samplesPerMinute = 60n * BigInt(sampleRate);
 	let position = reduceBigRational(0n, 1n);
 	let previousBeat = position;
 	let previousBpm: typeof position | undefined;
 	validatedHoldTempoEvents(map, (beat, bpm, samplePosition) => {
 		if (samplePosition !== undefined) {
-			frames.push(samplePosition);
+			visit(samplePosition, beat, bpm);
 			return;
 		}
 		if (previousBpm) {
@@ -194,11 +198,10 @@ function tempoEventFrames(map: HoldTempoMap, sampleRate: number): readonly numbe
 				span.denominator * previousBpm.numerator,
 			));
 		}
-		frames.push(roundRational(position.numerator, position.denominator, 'point'));
+		visit(roundRational(position.numerator, position.denominator, 'point'), beat, bpm);
 		previousBeat = beat;
 		previousBpm = bpm;
 	});
-	return frames;
 }
 
 function tempoEvent<T extends HoldTempoEvent | SampleLockedTempoEvent>(events: readonly T[], index: number): T {
@@ -224,17 +227,19 @@ export function orderedBeatRange(start: Rational, end: Rational): true {
 	return true;
 }
 
-function beatsAtOneSample(bpm: Rational, sampleRate: number): Rational {
-	const tempo = bigRational(bpm);
-	const quantum = reduceBigRational(tempo.numerator, tempo.denominator * 60n * BigInt(sampleRate));
-	const num = Number(quantum.numerator), den = Number(quantum.denominator);
+function beatsAtOneSample(bpm: ExactRational, sampleRate: number): Rational {
+	return publicRational(reduceBigRational(bpm.numerator, bpm.denominator * 60n * BigInt(sampleRate)));
+}
+
+function publicRational(value: ExactRational): Rational {
+	const num = Number(value.numerator), den = Number(value.denominator);
 	if (!Number.isSafeInteger(num) || !Number.isSafeInteger(den)) {
 		throw new RangeError('The rational result is outside the safe integer domain.');
 	}
 	return Object.freeze({ num, den });
 }
 
-function bigRational(value: Rational): Readonly<{ numerator: bigint; denominator: bigint }> {
+function bigRational(value: Rational): ExactRational {
 	const normalized = normalizeRational(value, { maximumDenominator: Number.MAX_SAFE_INTEGER });
 	return Object.freeze({ numerator: BigInt(normalized.num), denominator: BigInt(normalized.den) });
 }
@@ -242,16 +247,16 @@ function bigRational(value: Rational): Readonly<{ numerator: bigint; denominator
 function reduceBigRational(
 	numerator: bigint,
 	denominator: bigint,
-): Readonly<{ numerator: bigint; denominator: bigint }> {
+): ExactRational {
 	if (denominator <= 0n) throw new RangeError('A positive rational denominator is required.');
 	const divisor = greatestCommonDivisor(absoluteBigInt(numerator), denominator);
 	return Object.freeze({ numerator: numerator / divisor, denominator: denominator / divisor });
 }
 
 function addBigRational(
-	left: Readonly<{ numerator: bigint; denominator: bigint }>,
-	right: Readonly<{ numerator: bigint; denominator: bigint }>,
-): Readonly<{ numerator: bigint; denominator: bigint }> {
+	left: ExactRational,
+	right: ExactRational,
+): ExactRational {
 	return reduceBigRational(
 		left.numerator * right.denominator + right.numerator * left.denominator,
 		left.denominator * right.denominator,
@@ -259,9 +264,9 @@ function addBigRational(
 }
 
 function subtractBigRational(
-	left: Readonly<{ numerator: bigint; denominator: bigint }>,
-	right: Readonly<{ numerator: bigint; denominator: bigint }>,
-): Readonly<{ numerator: bigint; denominator: bigint }> {
+	left: ExactRational,
+	right: ExactRational,
+): ExactRational {
 	return reduceBigRational(
 		left.numerator * right.denominator - right.numerator * left.denominator,
 		left.denominator * right.denominator,
