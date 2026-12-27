@@ -458,16 +458,9 @@ export function createProjectVisualService(
 		urls: readonly string[],
 		lease: LinkedVideoPlaybackLease | null,
 	): Promise<never> {
-		try {
-			await cleanupOwnedResources(urls, lease);
-		} catch (cleanupError) {
-			throw new AggregateError(
-				[error, cleanupError],
-				'Video visual activation and cleanup both failed.',
-				{ cause: error },
-			);
-		}
-		throw error;
+		const cleanupFailure = await cleanupOwnedResources(urls, lease).catch((cleanupError: unknown) =>
+			new AggregateError([error, cleanupError], 'Video visual activation and cleanup both failed.', { cause: error }));
+		throw cleanupFailure ?? error;
 	}
 
 	async function cleanupRecords(records: readonly Readonly<VideoVisualRecord>[]): Promise<void> {
