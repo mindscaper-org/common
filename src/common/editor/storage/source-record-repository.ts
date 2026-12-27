@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { collectRecoverableProjectStorageKeys as collectProjectStorageKeys, assertSourceNotRecoveryRetained, assertStoredSourceNotRecoveryRetained } from './recovery-retention-roots.ts';
-import { deleteByIndex, readCursorPage, request, transact } from '../../media/indexeddb.ts';
+import { deleteByIndex, MAX_INDEXEDDB_CURSOR_PAGE_SIZE, readCursorPage, request, transact } from '../../media/indexeddb.ts';
 import {
 	cloneChunk,
 	sameStoredSourceIdentity,
@@ -16,6 +16,7 @@ import {
 import type { StorageRepositoryPort } from './repository-port.ts';
 import type { RetentionSessionGuard } from './retention-session-guard.ts';
 import { selectStorageRecords } from './storage-record-projection.ts';
+import { cleanupStaleSourceChunks } from './source-chunk-cleanup.ts';
 import { cloneStorageValue as clone } from './storage-clone.ts';
 import {
 	findMemoryDependentSourceId,
@@ -85,6 +86,32 @@ export class SourceRecordRepository {
 		return database
 			? transact(database, 'sources', 'readonly', ({ sources }) => request(sources.getAll()))
 			: Array.from(this.#port.memory.sources.values(), (value) => clone(value as StorageRecord));
+	}
+
+	/** Temporary storage cleanup needs only the physical path and generation token. */
+	async retentionRoots(): Promise<{ tokens: Set<string>; paths: Set<string> }> {
+		const tokens = new Set<string>(), paths = new Set<string>();
+		const retain = (value: unknown) => {
+			if (!value || typeof value !== 'object') return;
+			const { sourceToken, path } = value as StorageRecord;
+			if (typeof sourceToken === 'string' && sourceToken) tokens.add(sourceToken);
+			if (typeof path === 'string' && path) paths.add(path);
+		};
+		const database = await this.#port.database();
+		if (!database) {
+			for (const source of this.#port.memory.sources.values()) retain(source);
+		} else await transact(database, 'sources', 'readonly', async ({ sources }) => {
+			let afterPrimaryKey: IDBValidKey | undefined;
+			while (true) {
+				const page = await readCursorPage<IDBValidKey>(sources, {
+					afterPrimaryKey, limit: MAX_INDEXEDDB_CURSOR_PAGE_SIZE,
+					project(value, key) { retain(value); return key; },
+				});
+				if (page.length < MAX_INDEXEDDB_CURSOR_PAGE_SIZE) return;
+				afterPrimaryKey = page.at(-1);
+			}
+		});
+		return { tokens, paths };
 	}
 
 	async putMetadata(record: StorageRecord): Promise<void> {
@@ -394,34 +421,8 @@ export class SourceRecordRepository {
 		));
 	}
 
-	async cleanupStaleChunks(retainedTokens: ReadonlySet<string>, cutoff: number): Promise<void> {
-		const database = await this.#port.database();
-		if (!database) {
-			for (const [key, value] of this.#port.memory.sourceChunks) {
-				const record = asChunk(value);
-				if (record && !retainedTokens.has(record.sourceToken) && Number(record.createdAt) < cutoff) {
-					this.#port.memory.sourceChunks.delete(key);
-				}
-			}
-			return;
-		}
-		let afterPrimaryKey: IDBValidKey | undefined;
-		while (true) {
-			const records = await transact(database, 'sourceChunks', 'readonly', ({ sourceChunks }) => (
-				readCursorPage<SourceChunkRecord>(sourceChunks, {
-					afterPrimaryKey,
-					limit: SOURCE_CHUNK_CURSOR_PAGE_SIZE,
-				})
-			));
-			if (!records.length) return;
-			afterPrimaryKey = records.at(-1)?.key;
-			const staleKeys = records
-				.filter((record) => !retainedTokens.has(record.sourceToken) && Number(record.createdAt) < cutoff)
-				.map((record) => record.key);
-			if (staleKeys.length) await transact(database, 'sourceChunks', 'readwrite', ({ sourceChunks }) => {
-				for (const key of staleKeys) sourceChunks.delete(key);
-			});
-		}
+	cleanupStaleChunks(retainedTokens: ReadonlySet<string>, cutoff: number): Promise<void> {
+		return cleanupStaleSourceChunks(this.#port, retainedTokens, cutoff);
 	}
 
 	async replaceChunkIfCurrent(expectedSource: StorageRecord, record: SourceChunkRecord): Promise<boolean> {

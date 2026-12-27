@@ -112,14 +112,12 @@ export class RetentionRepository {
 	async cleanupTemporaryAssets({ maximumAgeMs = 24 * 60 * 60 * 1000 } = {}): Promise<void> {
 		const cutoff = Date.now() - maximumAgeMs;
 		const activeStaging = await this.#options.media.activeAssetStaging();
-		const sources = await this.#options.sources.list();
-		const tokens = new Set(sources.map((source) => source.sourceToken).filter(isString));
+		const { tokens, paths } = await this.#options.sourceRecords.retentionRoots();
 		for (const token of activeStaging.mediaChunkTokens) tokens.add(token);
 		for (const spool of await this.#options.rawPcmSpools.listAll()) tokens.add(spool.spoolToken);
 		const encodedCaptureTokens = this.#options.encodedCaptureSpools
 			? await this.#options.encodedCaptureSpools.retainedMediaChunkTokens() : new Set<string>();
 		for (const token of encodedCaptureTokens) tokens.add(token);
-		const paths = new Set(sources.map((source) => source.path).filter(isString));
 		for (const path of activeStaging.paths) paths.add(path);
 		for (const path of this.#options.encodedCaptureChunks
 			? await this.#options.encodedCaptureChunks.retainedPaths(encodedCaptureTokens) : []) {
@@ -449,7 +447,4 @@ function isOpfsSource(value: StorageRecord | null): value is StorageRecord {
 
 function isOpfsRecord(value: StorageRecord | null): value is StorageRecord {
 	return Boolean(value?.storage === 'opfs');
-}
-function isString(value: unknown): value is string {
-	return typeof value === 'string' && value.length > 0;
 }
