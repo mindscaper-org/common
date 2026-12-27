@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import {
-	beatToSampleFrame,
+	validatedHoldTempoEvents,
 	normalizeRational,
 	roundRational,
 	type HoldTempoMap,
@@ -19,15 +19,11 @@ export function createMonotonicBeatFrameProjector(
 	sampleRate: number,
 ): (beat: RationalInput) => number {
 	if (!Number.isSafeInteger(sampleRate) || sampleRate <= 0) throw new RangeError('sampleRate must be positive.');
-	const events = map?.events;
-	if (!Array.isArray(events) || !events.length) throw new TypeError('A hold tempo map is required.');
-	beatToSampleFrame(events[0].beat, map, sampleRate, 'point');
+	const events: { beat: BigFraction; bpm: BigFraction; samplePosition: number | undefined }[] = [];
+	validatedHoldTempoEvents(map, (beat, bpm, samplePosition) => { events.push({ beat, bpm, samplePosition }); });
 	let eventIndex = 0;
-	let eventBeat = fraction(events[0].beat);
-	let eventBpm = fraction(events[0].bpm);
-	let eventSamples = map.mode === 'sampleLocked'
-		? samplePositionFraction(events[0].samplePosition)
-		: integerFraction(0);
+	let event = events[0]!;
+	let eventSamples = integerFraction(event.samplePosition ?? 0);
 	let previousTarget: BigFraction | null = null;
 	return (beat) => {
 		const target = fraction(beat);
@@ -35,18 +31,16 @@ export function createMonotonicBeatFrameProjector(
 			throw new RangeError('Monotonic tempo projection targets cannot move backwards.');
 		}
 		while (eventIndex + 1 < events.length) {
-			const next = events[eventIndex + 1];
-			const nextBeat = fraction(next.beat);
-			if (compare(nextBeat, target) > 0) break;
-			eventSamples = map.mode === 'sampleLocked'
-				? samplePositionFraction(next.samplePosition)
-				: add(eventSamples, tempoSegmentSamples(nextBeat, eventBeat, eventBpm, sampleRate));
+			const next = events[eventIndex + 1]!;
+			if (compare(next.beat, target) > 0) break;
+			eventSamples = next.samplePosition === undefined
+				? add(eventSamples, tempoSegmentSamples(next.beat, event.beat, event.bpm, sampleRate))
+				: integerFraction(next.samplePosition);
 			eventIndex += 1;
-			eventBeat = nextBeat;
-			eventBpm = fraction(next.bpm);
+			event = next;
 		}
 		previousTarget = target;
-		const position = add(eventSamples, tempoSegmentSamples(target, eventBeat, eventBpm, sampleRate));
+		const position = add(eventSamples, tempoSegmentSamples(target, event.beat, event.bpm, sampleRate));
 		return roundRational(position.numerator, position.denominator, 'point');
 	};
 }
@@ -67,13 +61,6 @@ function tempoSegmentSamples(
 function fraction(value: RationalInput): BigFraction {
 	const rational = normalizeRational(value, { maximumDenominator: Number.MAX_SAFE_INTEGER });
 	return reduce(BigInt(rational.num), BigInt(rational.den));
-}
-
-function samplePositionFraction(value: unknown): BigFraction {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) {
-		throw new RangeError('Sample-locked tempo events require non-negative sample positions.');
-	}
-	return integerFraction(Number(value));
 }
 
 function integerFraction(value: number): BigFraction {

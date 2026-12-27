@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { createMonotonicBeatFrameProjector } from '../src/common/editor/monotonic-tempo-projector.ts';
 import { secondsToSampleFrame } from '../src/common/editor/timeline-time.ts';
 import {
 	createMusicalRulerTicks,
@@ -23,6 +24,24 @@ const SIGNATURE_MAP = {
 		{ id: 'signature-1', bar: 1, numerator: 3, denominator: 4 },
 	],
 };
+
+test('monotonic projection reads the original tempo facts once across all ticks', () => {
+	for (const mode of ['musical', 'sampleLocked'] as const) {
+		let beatReads = 0;
+		const secondBeat = { num: 4, den: 1 };
+		const events = [{
+			get beat() { beatReads++; return { num: 0, den: 1 }; }, bpm: { num: 120, den: 1 }, samplePosition: 0,
+		}, {
+			get beat() { beatReads++; return secondBeat; }, bpm: { num: 60, den: 1 }, samplePosition: 96_000,
+		}];
+		const projectBeat = createMonotonicBeatFrameProjector({ mode, events }, 48_000);
+		for (let tick = 0; tick < 96; tick++) assert.equal(projectBeat(tick / 32), tick * 750);
+		assert.equal(beatReads, 2);
+		secondBeat.num = 8;
+		assert.equal(projectBeat(4.5), 120_000);
+		assert.equal(beatReads, 2);
+	}
+});
 
 test('the map-aware renderer is selected only for a changing beats-and-measures ruler', () => {
 	const changing = { tempoMap: TEMPO_MAP, signatureMap: SIGNATURE_MAP };

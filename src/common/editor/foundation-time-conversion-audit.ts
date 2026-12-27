@@ -297,10 +297,7 @@ const FOUNDATION_TIME_CONVERSION_EDITOR_SITES: readonly FoundationTimeConversion
 		id: 'indexed-tempo-projection',
 		file: 'src/common/editor/indexed-tempo-projector.ts',
 		behavior: 'One validated held tempo map is preindexed at exact event positions. Frame callers point-round only their absolute result; continuous source view clocks project and invert the same exact positions without intermediate frame snapping, leaving native edit boundaries to choose their own rounding.',
-		conversions: [
-			{ helper: 'beatToSampleFrame', policies: ['point'] },
-			{ helper: 'roundRational', policies: ['point'] },
-		],
+		conversions: [{ helper: 'roundRational', policies: ['point'] }],
 	},
 	{
 		id: 'interpolation-inverse-cells',
@@ -312,10 +309,7 @@ const FOUNDATION_TIME_CONVERSION_EDITOR_SITES: readonly FoundationTimeConversion
 		id: 'monotonic-tempo-projection',
 		file: 'src/common/editor/monotonic-tempo-projector.ts',
 		behavior: 'A nondecreasing beat stream validates the held map once, accumulates exact segment positions, and point-rounds each absolute result without rescanning prior events.',
-		conversions: [
-			{ helper: 'beatToSampleFrame', policies: ['point'] },
-			{ helper: 'roundRational', policies: ['point'] },
-		],
+		conversions: [{ helper: 'roundRational', policies: ['point'] }],
 	},
 	{
 		id: 'musical-signature-grid',
@@ -440,6 +434,12 @@ const FOUNDATION_TIME_CONVERSION_EDITOR_SITES: readonly FoundationTimeConversion
 			{ helper: 'beatToSampleFrame', policies: ['point'] },
 			{ helper: 'videoFrameToSampleFrame', policies: ['point'] },
 		],
+	},
+	{
+		id: 'runtime-timeline-annotation-projection',
+		file: 'src/common/editor/runtime-timeline-annotation-projection.ts',
+		behavior: 'Sample-only annotation projections validate the tempo origin without building an index. Musical annotations use the point-rounded beat index.',
+		conversions: [{ helper: 'beatToSampleFrame', policies: ['point'] }],
 	},
 	{
 		id: 'm3-longform-position-oracle',
