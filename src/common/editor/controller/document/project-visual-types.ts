@@ -131,12 +131,14 @@ export interface ProjectVideoPreviewMedia {
 export interface ProjectVideoPreviewMediaRequest {
 	readonly project: ProjectVisualProject; readonly source: ProjectVisualSource;
 	readonly sourceTimingIndex: VideoTimingIndex | null; readonly signal?: AbortSignal;
+	/** Lazily resolves the original using the same read or ranged lease as playback. */
+	readonly hasOriginal: () => Promise<boolean>;
 	readonly assertCurrent: () => void;
 }
 export interface ProjectVideoSourceActivation {
 	readonly mediaKind: 'composition'; readonly timingIndex: VideoTimingIndex;
 }
-export type ProjectVideoSourceActivationRequest = Omit<ProjectVideoPreviewMediaRequest, 'sourceTimingIndex'>;
+export type ProjectVideoSourceActivationRequest = Omit<ProjectVideoPreviewMediaRequest, 'sourceTimingIndex' | 'hasOriginal'>;
 
 export interface VideoVisualRecord {
 	readonly derivativesOnly?: true;

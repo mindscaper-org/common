@@ -50,6 +50,7 @@ test('visual service assembles timeline and compound project-bin media from one 
 
 test('late video derivatives are revoked and cannot resurrect a superseded visual', async () => {
 	const derivatives = deferred<VideoDerivatives>();
+	const listing = deferred<void>();
 	const urls = fakeUrlPort();
 	const project = projectFixture();
 	const service = createProjectVisualService({
@@ -61,15 +62,14 @@ test('late video derivatives are revoked and cannot resurrect a superseded visua
 		waveformPcmWindows: new Map(),
 		store: {
 			loadMediaAsset: async () => new Blob(['video']),
-			listVideoDerivatives: async () => derivatives.promise,
+			async listVideoDerivatives() { listing.resolve(); return derivatives.promise; },
 			loadVideoDerivative: async () => new Blob(['poster']),
 		},
 		projectDurationFrames: () => 1_000,
 		url: urls,
 	});
-
 	const activation = service.activateVideoSource(project.sources[1]);
-	await Promise.resolve();
+	await listing.promise;
 	await service.revokeVideoVisual('video');
 	derivatives.resolve([{ type: 'poster', timestamp: 0, width: 320, height: 180 }]);
 

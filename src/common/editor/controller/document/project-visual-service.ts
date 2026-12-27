@@ -2,11 +2,11 @@
 
 import { isAudioMediaKind, isOfflineInterchangeAudioSource } from '../../audio-media-kind.ts';
 import { hasProjectBinMediaAuthority } from '../../project-schema-version.ts';
-import { isMissingMediaAssetError } from '../../storage/media-asset-load-repository.ts';
 import { createProjectVisualFrequencyReaders } from './internal/project-visual-frequency-readers.ts';
 import { createVideoVisualMediaSynchronizer, videoVisualMediaIdentity } from './internal/video-visual-media-sync.ts';
 import { createVideoVisualDerivativePublisher, loadStoredVideoVisualDerivatives, requireVisualBlob, retainVideoVisualDerivatives } from './internal/video-visual-derivatives.ts';
 import { createVideoPicturePlaybackUrls } from './internal/video-picture-playback-urls.ts';
+import { createVideoPreviewOriginalReader } from './internal/video-preview-original-reader.ts';
 import {
 	resolveRuntimeProjectProjection,
 	type RuntimeClipProject,
@@ -171,7 +171,9 @@ export function createProjectVisualService(
 		const projectId = project?.id ?? null;
 		const projectToken = projectId ? dependencies.captureProject(projectId) : null;
 		const isCurrent = () => isActivationCurrent(source.id, operation, project, projectToken);
-		const sourceId = source.storageKey || source.id;
+		const originals = createVideoPreviewOriginalReader({ store: dependencies.store, projectId, source, options,
+			isCurrent: () => { throwIfAborted(options.signal); return isCurrent(); },
+		});
 		const ownedUrls: string[] = [];
 		let linkedPlaybackLease: LinkedVideoPlaybackLease | null = null;
 		try {
@@ -205,6 +207,7 @@ export function createProjectVisualService(
 					project,
 					source,
 					sourceTimingIndex: timing?.index ?? null,
+					hasOriginal: originals.hasOriginal,
 					assertCurrent: () => {
 						if (!isCurrent()) {
 							throw new DOMException('The video preview project changed.', 'AbortError');
@@ -214,48 +217,20 @@ export function createProjectVisualService(
 				})
 				: null;
 			throwIfAborted(options.signal);
-			if (!isCurrent()) return null;
+			if (!isCurrent()) return cleanupLate(ownedUrls, originals.takeLease());
 			if (productMedia && (productMedia.mediaKind !== 'proxy'
 				|| !(productMedia.body instanceof Blob))) {
 				throw new TypeError('A product video-preview media resolver returned an invalid result.');
 			}
-			let mediaBlob: unknown = productMedia?.body ?? null;
-			if (mediaBlob === null) {
-				try {
-					mediaBlob = await dependencies.store.loadMediaAsset(sourceId, options);
-				} catch (error) {
-					if (!isMissingMediaAssetError(error)) throw error;
-				}
-			}
-			const ownedOriginal = !productMedia && mediaBlob instanceof Blob ? mediaBlob : null;
+			const original = productMedia ? null : await originals.read();
+			const lease = originals.takeLease();
+			if (productMedia && lease) await lease.release();
+			else linkedPlaybackLease = lease;
 			throwIfAborted(options.signal);
-			if (!isCurrent()) {
-				return cleanupLate(ownedUrls, linkedPlaybackLease);
-			}
-			let linkedBinding: unknown = null;
-			if (!productMedia && !mediaBlob && projectId
-				&& dependencies.store.leaseLinkedVideoOriginalPlayback) {
-				linkedPlaybackLease = await dependencies.store.leaseLinkedVideoOriginalPlayback.call(
-					dependencies.store, projectId, source, options,
-				);
-				throwIfAborted(options.signal);
-				if (!isCurrent()) {
-					return cleanupLate(ownedUrls, linkedPlaybackLease);
-				}
-				linkedBinding = linkedPlaybackLease?.binding ?? null;
-			}
-			if (!productMedia && !mediaBlob && !linkedPlaybackLease && projectId
-				&& dependencies.store.resolveLinkedVideoOriginal) {
-				const linkedOriginal = await dependencies.store.resolveLinkedVideoOriginal.call(
-					dependencies.store, projectId, source, options,
-				);
-				throwIfAborted(options.signal);
-				if (!isCurrent()) {
-					return cleanupLate(ownedUrls, linkedPlaybackLease);
-				}
-				linkedBinding = linkedOriginal?.binding ?? null;
-				mediaBlob = linkedOriginal?.blob ?? null;
-			}
+			if (!isCurrent()) return cleanupLate(ownedUrls, linkedPlaybackLease);
+			let mediaBlob = productMedia?.body ?? original?.body ?? null;
+			const ownedOriginal = original?.owned && mediaBlob instanceof Blob ? mediaBlob : null;
+			const linkedBinding = original?.linkedBinding ?? null;
 			if (!mediaBlob && !linkedPlaybackLease) {
 				throw new Error('The original video file is missing.');
 			}
@@ -312,7 +287,7 @@ export function createProjectVisualService(
 		} catch (error) {
 			let primary = error;
 			try { throwIfAborted(options.signal); } catch (abortError) { primary = abortError; }
-			return failActivation(primary, ownedUrls, linkedPlaybackLease);
+			return failActivation(primary, ownedUrls, linkedPlaybackLease ?? originals.takeLease());
 		}
 	}
 
