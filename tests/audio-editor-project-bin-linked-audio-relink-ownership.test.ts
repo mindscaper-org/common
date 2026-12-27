@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { audioFile, createHarness, deferred, FIRST_LOCATOR, OLD_BINDING, replacementBinding } from './helpers/project-bin-audio-relink-harness.ts';
+import { audioFile, createHarness, deferred, FIRST_LOCATOR, OLD_BINDING, projectFixture, replacementBinding } from './helpers/project-bin-audio-relink-harness.ts';
 
 for (const heldPhase of ['binding', 'retirement'] as const) {
 	test(`a relink rechecks the requested revision after ${heldPhase}`, async () => {
@@ -26,6 +26,29 @@ for (const heldPhase of ['binding', 'retirement'] as const) {
 		assert.equal(fixture.relinks.length, 0);
 		assert.equal(fixture.order.includes('activate'), heldPhase === 'retirement');
 		assert.deepEqual(fixture.releases, [{ kind: 'audio', ...FIRST_LOCATOR }]);
+	});
+}
+
+for (const change of ['remove item', 'reassign item', 'replace source', 'unrelated edit'] as const) {
+	test(`linked audio eligibility revalidates the selected item after ${change}`, async () => {
+		const entered = deferred<void>();
+		const release = deferred<void>();
+		const project = projectFixture();
+		const fixture = createHarness({ project, getBinding: async () => {
+			entered.resolve(); await release.promise; return OLD_BINDING;
+		} });
+		const eligibility = fixture.service.canRelinkLinkedAudio('bin-audio');
+		await entered.promise;
+		const original = project.sources[0]!;
+		const sources = change === 'replace source'
+			? [{ ...original, storageKey: 'replacement-storage' }, ...project.sources.slice(1)]
+			: [...project.sources, { ...original, id: 'alternate-audio-source', storageKey: 'alternate-storage' }];
+		const clips = project.projectBin.clips.filter(clip => change !== 'remove item' || clip.id !== 'bin-audio')
+			.map(clip => change === 'reassign item' && clip.id === 'bin-audio'
+				? { ...clip, sourceId: 'alternate-audio-source' } : clip);
+		fixture.setProject({ ...project, revision: project.revision + 1, sources, projectBin: { clips } });
+		release.resolve();
+		assert.equal(await eligibility, change === 'unrelated edit');
 	});
 }
 

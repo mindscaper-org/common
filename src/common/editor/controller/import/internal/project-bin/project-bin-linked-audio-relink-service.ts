@@ -10,7 +10,7 @@ import {
 } from '../../../shared/lifecycle.ts';
 import { changedContentRelinkClassification } from '../linked-media/changed-content-relink-attribution.ts';
 import { PROJECT_BIN_LINKED_ORIGINAL_RELINK_TASK } from './project-bin-linked-original-relink-task.ts';
-import { compoundAudioSource, projectOwnsAudioSource, type AudioSource, type ProjectBinLinkedAudioRelinkProject } from './project-bin-linked-audio-source.ts';
+import { compoundAudioSource, projectOwnsAudioSource, sameAudioSource, type AudioSource, type ProjectBinLinkedAudioRelinkProject } from './project-bin-linked-audio-source.ts';
 export const PROJECT_BIN_LINKED_AUDIO_RELINK_TASK = PROJECT_BIN_LINKED_ORIGINAL_RELINK_TASK;
 const CLASSIFY_AUDIO_RELINK_TASK = 'project-bin-classify-linked-audio';
 type MaybePromise<Value> = PromiseLike<Value> | Value;
@@ -168,7 +168,10 @@ export function createProjectBinLinkedAudioRelinkService(
 		assertNotDisposed(disposed);
 		dependencies.lifetime.assertActive();
 		dependencies.assertProject(projectToken);
-		return binding?.kind === 'audio';
+		if (binding?.kind !== 'audio') return false;
+		const current = dependencies.getProject();
+		return current === project
+			|| (current.id === project.id && sameAudioSource(compoundAudioSource(current, clipId, false), source));
 	}
 
 	function relinkLinkedAudio(

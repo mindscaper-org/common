@@ -36,14 +36,18 @@ export type AudioSource = ProjectBinLinkedAudioRelinkSource & Readonly<{
 	originalSampleRate: number;
 }>;
 
+export function sameAudioSource(current: ProjectBinLinkedAudioRelinkSource | null, source: AudioSource): boolean {
+	return current?.kind === 'audio' && current.id === source.id
+		&& (current.storageKey || current.id) === (source.storageKey || source.id)
+		&& current.frameCount === source.frameCount && current.channelCount === source.channelCount
+		&& current.sampleRate === source.sampleRate && current.originalSampleRate === source.originalSampleRate
+		&& current.mimeType === source.mimeType;
+}
+
 export function projectOwnsAudioSource(project: ProjectBinLinkedAudioRelinkProject, source: AudioSource): boolean {
 	for (let index = project.sources.length - 1; index >= 0; index--) {
 		const current = project.sources[index]!;
-		if (current.id !== source.id) continue;
-		return current.kind === 'audio' && (current.storageKey || current.id) === (source.storageKey || source.id)
-			&& current.frameCount === source.frameCount && current.channelCount === source.channelCount
-			&& current.sampleRate === source.sampleRate && current.originalSampleRate === source.originalSampleRate
-			&& current.mimeType === source.mimeType;
+		if (current.id === source.id) return sameAudioSource(current, source);
 	}
 	return false;
 }
