@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { createSampleFrameBeatProjector, deriveSampleLockedTempoEventBeats, sampleFrameRangeToBeats, sampleFrameToBeat } from '../src/common/editor/timeline-tempo-inverse.ts';
+import { createSampleFrameBeatProjector, deriveSampleLockedTempoEventBeats, sampleFrameRangeToBeats, sampleFrameToBeat, validateSampleLockedTempoBeatAuthority } from '../src/common/editor/timeline-tempo-inverse.ts';
 import { beatToSampleFrame, type HoldTempoMap, type SampleFrame } from '../src/common/editor/timeline-time.ts';
 
 test('maximum-size tempo maps invert one frame without quadratic event projections', () => {
@@ -108,4 +108,20 @@ test('prepared inverse searches the validated frame order without a prefix pass'
 	const projectAliased = createSampleFrameBeatProjector(aliasedFrames, 48_000);
 	assert.deepEqual(projectAliased(0), { num: 1, den: 500_000 });
 	assert.deepEqual(projectAliased(1), { num: 129, den: 2_000_000 });
+});
+
+test('sample-locked authority validates each event in one derivation pass', () => {
+	let reads = 0;
+	const raw = Array.from({ length: 128 }, (_, index) => ({
+		beat: { num: index, den: 1 }, bpm: { num: 120, den: 1 }, samplePosition: (24_000 * index) as SampleFrame,
+	}));
+	const events = new Proxy(raw, { get(target, key, receiver) {
+		if (typeof key === 'string' && /^\d+$/u.test(key)) reads++;
+		return Reflect.get(target, key, receiver) as unknown;
+	} });
+	const tempoMap: HoldTempoMap = { mode: 'sampleLocked', events };
+	assert.equal(validateSampleLockedTempoBeatAuthority(tempoMap, 48_000), true);
+	assert.equal(reads, 128);
+	raw[127]!.beat.num = 128;
+	assert.throws(() => validateSampleLockedTempoBeatAuthority(tempoMap, 48_000), /must equal its exact sample authority/u);
 });

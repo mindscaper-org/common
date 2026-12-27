@@ -58,9 +58,28 @@ export function deriveSampleLockedTempoEventBeats(
 	events: readonly SampleLockedTempoEvent[],
 	sampleRate: number,
 ): readonly Rational[] {
+	const beats: Rational[] = [];
+	visitSampleLockedTempoBeats(events, sampleRate, (_, beat) => { beats.push(beat); });
+	return Object.freeze(beats);
+}
+
+/** Require persisted derived beats to agree exactly with sample-locked authority. */
+export function validateSampleLockedTempoBeatAuthority(tempoMap: HoldTempoMap, sampleRate: number): true {
+	visitSampleLockedTempoBeats(tempoMap.events, sampleRate, (event, beat, index) => {
+		if (compareRationals(event.beat, beat) !== 0) {
+			throw new RangeError(`tempoMap.events[${String(index)}].beat must equal its exact sample authority.`);
+		}
+	});
+	return true;
+}
+
+function visitSampleLockedTempoBeats<Event extends SampleLockedTempoEvent>(
+	events: readonly Event[],
+	sampleRate: number,
+	visit: (event: Event, beat: Rational, index: number) => void,
+): void {
 	if (!Number.isSafeInteger(sampleRate) || sampleRate <= 0) throw new RangeError('sampleRate must be positive.');
 	if (!Array.isArray(events) || !events.length) throw new TypeError('Sample-locked tempo events are required.');
-	const beats: Rational[] = [];
 	let beat = normalizeRational(0);
 	let previousSample = -1;
 	let previousBpm: Rational | undefined;
@@ -74,22 +93,10 @@ export function deriveSampleLockedTempoEventBeats(
 		if (previousBpm) {
 			beat = addMultiplyDivideRationals(beat, sample - previousSample, beatsAtOneSample(bigRational(previousBpm), sampleRate), 1);
 		}
-		beats.push(beat);
+		visit(event, beat, index);
 		previousSample = sample;
 		previousBpm = bpm;
 	}
-	return Object.freeze(beats);
-}
-
-/** Require persisted derived beats to agree exactly with sample-locked authority. */
-export function validateSampleLockedTempoBeatAuthority(tempoMap: HoldTempoMap, sampleRate: number): true {
-	const beats = deriveSampleLockedTempoEventBeats(tempoMap.events, sampleRate);
-	for (const [index, event] of tempoMap.events.entries()) {
-		if (compareRationals(event.beat, rationalAt(beats, index)) !== 0) {
-			throw new RangeError(`tempoMap.events[${String(index)}].beat must equal its exact sample authority.`);
-		}
-	}
-	return true;
 }
 
 /** Invert a hold-only tempo map at one integer sample position without accumulating rounded segments. */
@@ -191,12 +198,6 @@ function visitTempoEventFrames(
 		previousBeat = beat;
 		previousBpm = bpm;
 	});
-}
-
-function rationalAt(values: readonly Rational[], index: number): Rational {
-	const value = values[index];
-	if (!value) throw new RangeError('The derived tempo beat list is incomplete.');
-	return value;
 }
 
 export function orderedBeatRange(start: Rational, end: Rational): true {
