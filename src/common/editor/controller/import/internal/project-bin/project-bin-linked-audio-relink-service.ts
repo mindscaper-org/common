@@ -201,6 +201,7 @@ export function createProjectBinLinkedAudioRelinkService(
 		let oldBinding: ProjectBinLinkedAudioRelinkBinding | null = null;
 		let retirementStarted = false;
 		let published = false;
+		let invalidationStarted = false;
 		let activationStarted = false;
 		let activated = false;
 		try {
@@ -279,6 +280,7 @@ export function createProjectBinLinkedAudioRelinkService(
 				throw new Error('The linked-audio relink published an unexpected locator snapshot.');
 			}
 
+			invalidationStarted = true;
 			await dependencies.invalidateSourceRuntime(source.id);
 			assertCurrent(dependencies, activeTask, projectToken);
 			const storageKey = source.storageKey || source.id;
@@ -327,10 +329,10 @@ export function createProjectBinLinkedAudioRelinkService(
 				if (activationStarted && operationOwnsProject(projectToken, operationId)) {
 					try { await dependencies.retireSourceChunkProvider(source.id); }
 					catch (cleanupError) { failures.push(cleanupError); }
-					if (operationOwnsProject(projectToken, operationId)) {
-						try { await dependencies.invalidateSourceRuntime(source.id); }
-						catch (cleanupError) { failures.push(cleanupError); }
-					}
+				}
+				if ((!invalidationStarted || activationStarted) && operationOwnsProject(projectToken, operationId)) {
+					try { await dependencies.invalidateSourceRuntime(source.id); }
+					catch (cleanupError) { failures.push(cleanupError); }
 				}
 				if (operationOwnsProject(projectToken, operationId)) {
 					try {

@@ -409,6 +409,25 @@ test('an unrelated relink cancellation after storage publication reports the sou
 	assert.equal(fixture.publishCount, 1);
 });
 
+test('cancellation at binding acknowledgement clears the old audio caches before reporting missing', async () => {
+	const reason = new Error('Cancel after the new binding is durable');
+	const cachedAudio = new Map([['audio-source', { buffer: true, peaks: true }]]);
+	const fixture = createHarness({
+		missing: false,
+		relink: (_projectId, _source, _locatorId, options) => {
+			options.assertCanPublish();
+			fixture.lifetime.cancelScope(EDITOR_PROJECT_TASK_SCOPE, reason);
+			return replacementBinding(FIRST_LOCATOR);
+		},
+		invalidate: (sourceId) => { cachedAudio.delete(sourceId); },
+	});
+	await assert.rejects(fixture.service.relinkLinkedAudio('bin-audio', audioFile(), FIRST_LOCATOR), error => error === reason);
+	assert.equal(cachedAudio.has('audio-source'), false);
+	assert.equal(fixture.missingSourceIds.has('audio-source'), true);
+	assert.deepEqual(fixture.order, ['binding', 'timeline', 'preview', 'retire', 'relink', 'invalidate', 'publish']);
+	assert.deepEqual(fixture.releases, []);
+});
+
 test('an owned activation that finishes after cancellation publishes availability', async () => {
 	const activationStarted = deferred<void>();
 	const finishActivation = deferred<unknown>();
