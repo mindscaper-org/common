@@ -173,6 +173,14 @@ export function createSampleFrameBeatProjector(
 	};
 }
 
+/** Project the rounded event boundaries in one admitted pass. */
+export function tempoEventSampleFrames(tempoMap: HoldTempoMap, sampleRate: number): readonly number[] {
+	validateInverseTempoMap(tempoMap, sampleRate);
+	const frames: number[] = [];
+	visitTempoEventFrames(tempoMap, sampleRate, (frame) => { frames.push(frame); });
+	return frames;
+}
+
 function visitTempoEventFrames(
 	map: HoldTempoMap,
 	sampleRate: number,

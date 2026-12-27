@@ -2,11 +2,11 @@
 
 import {
 	deriveSampleLockedTempoEventBeats,
+	tempoEventSampleFrames,
 	validateTempoInverseRationalClosure,
 } from '../timeline-tempo-inverse.ts';
 import { approximatePositiveRational } from '../rational-approximation.ts';
 import {
-	beatToSampleFrame,
 	compareRationals,
 	normalizeRational,
 	type HoldTempoMap,
@@ -123,15 +123,9 @@ function setTempoMapMode(project: DataRecord, mode: TempoMapMode): void {
 	const tempoMap = requireTempoMap(project);
 	if (tempoMap.mode === mode) return;
 	if (mode === 'sampleLocked') {
-		const musicalMap = tempoMap as HoldTempoMap;
-		const sampleRate = projectSampleRate(project);
-		const events = tempoMap.events.map((event) => ({
-			...event,
-			samplePosition: beatToSampleFrame(event.beat, musicalMap, sampleRate),
-		}));
-		assertStrictSamplePositions(events);
+		const frames = tempoEventSampleFrames(tempoMap as HoldTempoMap, projectSampleRate(project));
 		tempoMap.mode = mode;
-		tempoMap.events = events;
+		tempoMap.events = tempoMap.events.map((event, index) => ({ ...event, samplePosition: frames[index] }));
 		deriveSampleLockedBeats(project, tempoMap);
 	} else {
 		tempoMap.mode = mode;

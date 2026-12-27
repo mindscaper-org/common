@@ -14,6 +14,8 @@ import {
 	createUpdateTempoEventCommand,
 } from '../src/common/editor/commands/factories.ts';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
+import { createTempoSignatureRuntimeHandlers } from '../src/common/editor/commands/tempo-signature-runtime.ts';
+import { beatToSampleFrame, type HoldTempoMap } from '../src/common/editor/timeline-time.ts';
 import {
 	createEditorHistory,
 	executeEditorCommand,
@@ -113,6 +115,35 @@ test('musical tempo CRUD is stable-ID based, ordered, hold-only, and exact-ratio
 
 	project = apply(project, createRemoveTempoEventCommand('tempo-middle'));
 	assert.deepEqual(tempoEvents(project).map(({ id }) => id), ['tempo-1', 'tempo-outro']);
+});
+
+test('locking a dense musical map reads each held boundary once', () => {
+	const events = Array.from({ length: 128 }, (_, index) => ({
+		id: `tempo-${index}`, beat: { num: index, den: 13 }, bpm: { num: 279, den: 2 },
+	}));
+	const map: HoldTempoMap = { mode: 'musical', events };
+	const normalizedMap = createCurrentAudioEditorProject({ now: CREATED_AT, tempoMap: map }).tempoMap;
+	const expected = normalizedMap.events.map(({ beat }) => beatToSampleFrame(beat, normalizedMap, 48_000));
+	let reads = 0;
+	const tempoMap = { mode: 'musical', events: events.map(event => ({
+		...event,
+		get beat() { reads++; return event.beat; },
+	})) };
+	const signatureMap = { events: [{ id: 'signature-1', bar: 0, numerator: 4, denominator: 4 }] };
+	createTempoSignatureRuntimeHandlers()['tempo-map/mode-set'](
+		{ sampleRate: 48_000, tempoMap, signatureMap },
+		createSetTempoMapModeCommand('sampleLocked'),
+	);
+	assert.equal(reads, events.length * 2);
+	const project = createCurrentAudioEditorProject({ now: CREATED_AT, tempoMap: map });
+	const locked = apply(project, createSetTempoMapModeCommand('sampleLocked'));
+	assert.deepEqual(locked.tempoMap.events.map(({ samplePosition }) => samplePosition), expected);
+	const overlapping = createCurrentAudioEditorProject({
+		now: CREATED_AT, tempoMap: { mode: 'musical', events: [
+			events[0]!, { ...events[1]!, beat: { num: 1, den: 480_000 } },
+		] },
+	});
+	assert.throws(() => apply(overlapping, createSetTempoMapModeCommand('sampleLocked')), /positions must increase/u);
 });
 
 test('sample-locked tempo CRUD derives exact beats from authoritative sample positions', () => {
