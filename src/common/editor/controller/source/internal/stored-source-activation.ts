@@ -47,11 +47,11 @@ export async function activateStoredSourceWithProgress<Buffer, Provider, Peaks, 
 		signal?.throwIfAborted();
 		if (peakBuffer) runtime.cacheSourceBuffer(source.id, peakBuffer);
 	}
-	const peaks = options.peaks ?? (peakBuffer
-		? await runtime.generateWaveformPeaks(runtime.audioBufferChannels(peakBuffer), runtime.copy)
-		: await runtime.generateStoredWaveformPeaks(runtime.store, source, runtime.copy, {
+	const peaks = options.peaks ?? await raceAbortableRead(() => peakBuffer
+		? runtime.generateWaveformPeaks(runtime.audioBufferChannels(peakBuffer), runtime.copy, signal)
+		: runtime.generateStoredWaveformPeaks(runtime.store, source, runtime.copy, {
 			...(signal ? { signal } : {}), onProgress: (value) => { signal?.throwIfAborted(); onProgress?.(0.98 * value); },
-		}));
+		}), signal, 'immediate');
 	signal?.throwIfAborted();
 	const peakKey = runtime.peakCacheKey(source.id);
 	try {

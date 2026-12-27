@@ -91,6 +91,39 @@ for (const heldPhase of ['audio context', 'PCM decode'] as const) {
 	});
 }
 
+for (const streamed of [false, true]) {
+	test(`source activation can cancel while ${streamed ? 'streamed' : 'buffered'} waveform generation is pending`, async () => {
+		const fixture = activationFixture();
+		const abort = new AbortController();
+		const reason = new Error('Cancel this waveform');
+		const entered = deferred<void>();
+		const release = deferred<object>();
+		const signals: Array<AbortSignal | undefined> = [];
+		const generate = (signal?: AbortSignal) => {
+			signals.push(signal);
+			entered.resolve();
+			return release.promise;
+		};
+		Object.assign(fixture.runtime, {
+			cacheSourceBuffer: () => undefined,
+			generateWaveformPeaks: (_channels: readonly Float32Array[], _copy: SourceLifecycleCopy, signal?: AbortSignal) => generate(signal),
+			generateStoredWaveformPeaks: (_store: unknown, _source: SourceLifecycleSource, _copy: SourceLifecycleCopy,
+				options?: StoredWaveformAnalysisOptions) => generate(options?.signal),
+		});
+		const pending = activateStoredSourceWithProgress(fixture.runtime, fixture.source, null, {
+			buffer: streamed ? null : {}, requireChunkStream: streamed, signal: abort.signal,
+		});
+		const rejection = assert.rejects(pending, (error: unknown) => error === reason);
+		await entered.promise;
+		abort.abort(reason);
+		try { assert.equal(await remainsPending(pending), false); }
+		finally { release.resolve({}); await rejection; }
+		assert.deepEqual(signals, [abort.signal]);
+		assert.equal(fixture.saved(), 0);
+		assert.equal(fixture.sourcePeaks.size, 0);
+	});
+}
+
 test('waveform activation reports final completion only after the analysis cache is stored', async () => {
 	const fixture = activationFixture();
 	const progress: number[] = [];
