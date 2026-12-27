@@ -58,17 +58,15 @@ export function resolveRuntimeTimelineAnnotationProjection(
 	project: RuntimeTimelineAnnotationProject,
 	annotation: TimelineAnnotationV11,
 ): RuntimeTimelineAnnotationProjection {
-	const context = projectionContext(project);
-	return resolveAnnotation(annotation, context.resolveBeatFrame, projectedAnnotation);
+	return resolveAnnotation(annotation, annotationBeatFrameResolver(project), projectedAnnotation);
 }
 
 /** Resolve and deterministically sort a transient annotation view. Persisted order is never changed. */
 export function resolveRuntimeTimelineAnnotationsProjection(
 	project: RuntimeTimelineAnnotationProject,
 ): readonly RuntimeTimelineAnnotationProjection[] {
-	const projected = resolveRuntimeTimelineAnnotationsInDocumentOrder(project);
-	const sequenceOrder = projectSequenceOrder(project);
-	return Object.freeze([...projected].sort((left, right) => (
+	const { sequenceOrder, resolveBeatFrame } = collectionProjectionContext(project);
+	return Object.freeze(projectAnnotationRows(project, resolveBeatFrame).sort((left, right) => (
 		sequenceIndex(sequenceOrder, left.sequenceId) - sequenceIndex(sequenceOrder, right.sequenceId)
 			|| compareRuntimeTimelineAnnotations(left, right)
 	)));
@@ -79,7 +77,11 @@ export function resolveRuntimeTimelineAnnotationsInDocumentOrder(
 	project: RuntimeTimelineAnnotationProject,
 ): readonly RuntimeTimelineAnnotationProjection[] {
 	const { resolveBeatFrame } = collectionProjectionContext(project);
-	return Object.freeze(project.timelineAnnotations.map(annotation => resolveAnnotation(annotation, resolveBeatFrame, projectedAnnotation)));
+	return Object.freeze(projectAnnotationRows(project, resolveBeatFrame));
+}
+
+function projectAnnotationRows(project: RuntimeTimelineAnnotationProject, resolveBeatFrame: BeatFrameResolver) {
+	return project.timelineAnnotations.map(annotation => resolveAnnotation(annotation, resolveBeatFrame, projectedAnnotation));
 }
 
 function collectionProjectionContext(project: RuntimeTimelineAnnotationProject) {
@@ -94,7 +96,7 @@ function collectionProjectionContext(project: RuntimeTimelineAnnotationProject) 
 	}
 	const sequenceOrder = projectSequenceOrder(project);
 	for (const annotation of project.timelineAnnotations) sequenceIndex(sequenceOrder, annotation.sequenceId);
-	return projectionContext(project);
+	return { sequenceOrder, resolveBeatFrame: annotationBeatFrameResolver(project) };
 }
 
 /**
@@ -181,17 +183,13 @@ function authoritativeMusicalCompare(
 	return 0;
 }
 
-function projectionContext(project: RuntimeTimelineAnnotationProject): Readonly<{
-	resolveBeatFrame: BeatFrameResolver;
-}> {
+function annotationBeatFrameResolver(project: RuntimeTimelineAnnotationProject): BeatFrameResolver {
 	if (!project || typeof project !== 'object') throw new TypeError('An annotation project is required.');
 	const sampleRate = positiveSafeInteger(project.sampleRate, 'project.sampleRate');
 	if (!project.tempoMap || typeof project.tempoMap !== 'object') {
 		throw new TypeError('project.tempoMap is required for annotation projection.');
 	}
-	return Object.freeze({
-		resolveBeatFrame: createIndexedBeatFrameProjector(project.tempoMap, sampleRate),
-	});
+	return createIndexedBeatFrameProjector(project.tempoMap, sampleRate);
 }
 
 function collectionContext(project: RuntimeTimelineAnnotationProject) {

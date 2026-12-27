@@ -279,3 +279,21 @@ function musicalRegion(
 ): TimelineAnnotationV11 {
 	return { ...common(id, sequenceId), kind: 'region', anchor: 'musical', startBeat, endBeat };
 }
+
+test('sorted annotation projection shares its validated sequence order', () => {
+	let sequenceReads = 0;
+	const sequences = Array.from({ length: 128 }, (_, index) => ({
+		get id() { sequenceReads += 1; return `sequence-${index}`; },
+	}));
+	const authored = Array.from({ length: 2_000 }, (_, index) => (
+		sampleMarker(`marker-${index}`, `sequence-${index % 128}`, index)
+	)).reverse();
+	const project = { sampleRate: SAMPLE_RATE, tempoMap: TEMPO_MAP, sequences, timelineAnnotations: authored };
+	const sorted = resolveRuntimeTimelineAnnotationsProjection(project);
+	assert.equal(sequenceReads, 128);
+	assert.deepEqual(sorted.map(({ id }) => id), Array.from({ length: 128 }, (_, sequence) => (
+		Array.from({ length: Math.floor((1_999 - sequence) / 128) + 1 }, (_, row) => `marker-${sequence + row * 128}`)
+	)).flat());
+	assert.equal(authored[0]?.id, 'marker-1999');
+	assert.equal(authored[1_999]?.id, 'marker-0');
+});
