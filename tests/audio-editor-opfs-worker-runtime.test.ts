@@ -299,3 +299,29 @@ test('OPFS worker runtime rejects malformed purposes, paths, ranges, and chunks 
 	);
 	assert.deepEqual(fixture.files.get('source.scpcm')?.calls, [{ type: 'truncate', length: 0 }]);
 });
+
+test('a short native OPFS write can only be discarded and never acknowledged by close', async (context) => {
+	const fixture = fakeDirectory();
+	const runtime = new OpfsSyncWorkerRuntime({ supportsSyncAccessHandles: () => true });
+	await runtime.handle({ id: 'init', type: 'initialize', directory: fixture.directory });
+	const { writerId } = await runtime.handle({
+		id: 'open', type: 'open-writer', operationId: 'media-asset-chunk-write', path: 'short.blob',
+	});
+	const access = fixture.files.get('short.blob');
+	assert.ok(access);
+	const realWrite = access.write.bind(access);
+	const shortWrite = context.mock.method(access, 'write', (input: ArrayBufferView, range: { at: number }) => (
+		realWrite(new Uint8Array(input.buffer, input.byteOffset, input.byteLength - 1), range)
+	));
+	const bytes = Uint8Array.of(7, 8, 9).buffer;
+	const write = { type: 'write', writerId, bytes };
+	await assert.rejects(runtime.handle({ ...write, id: 'short' }), /short write/u);
+	shortWrite.mock.restore();
+	assert.deepEqual(access.bytes(), Uint8Array.of(7, 8));
+	await assert.rejects(runtime.handle({ ...write, id: 'retry' }), /short write/u);
+	await assert.rejects(runtime.handle({ id: 'close', type: 'close-writer', writerId }), /short write/u);
+	assert.deepEqual(access.calls.map(({ type }) => type), ['truncate', 'write']);
+	await runtime.handle({ id: 'abort', type: 'abort-writer', writerId });
+	assert.equal(fixture.files.has('short.blob'), false);
+	assert.deepEqual(access.calls.map(({ type }) => type), ['truncate', 'write', 'close']);
+});

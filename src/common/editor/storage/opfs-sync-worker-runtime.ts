@@ -30,6 +30,7 @@ interface WorkerWriter {
 	readonly operationId: OpfsSyncOperationId;
 	readonly access: SyncAccessHandleLike;
 	offset: number;
+	failure?: { readonly cause: unknown };
 }
 
 interface OpfsReadLockPort {
@@ -241,10 +242,15 @@ export class OpfsSyncWorkerRuntime {
 		if (!Number.isSafeInteger(writer.offset + bytes.byteLength)) {
 			throw new RangeError('The OPFS worker output size is too large.');
 		}
-		const written = writer.access.write(bytes, { at: writer.offset });
-		if (written !== bytes.byteLength) throw new Error('OPFS synchronous access returned a short write.');
-		writer.offset += written;
-		return Object.freeze({ written });
+		try {
+			const written = writer.access.write(bytes, { at: writer.offset });
+			if (written !== bytes.byteLength) throw new Error('OPFS synchronous access returned a short write.');
+			writer.offset += written;
+			return Object.freeze({ written });
+		} catch (cause) {
+			writer.failure = { cause };
+			throw cause;
+		}
 	}
 
 	#closeWriter(request: WorkerRequest, requestIdValue: string): Record<string, unknown> {
@@ -313,6 +319,7 @@ export class OpfsSyncWorkerRuntime {
 		const id = typeof value === 'string' ? value : '';
 		const writer = this.#writers.get(id);
 		if (!writer) throw new Error('An unknown OPFS writer was requested.');
+		if (writer.failure) throw writer.failure.cause;
 		return writer;
 	}
 
