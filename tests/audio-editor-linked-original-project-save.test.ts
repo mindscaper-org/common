@@ -6,7 +6,16 @@ import test from 'node:test';
 import { saveProjectWithLinkedOriginalReachability } from '../src/common/editor/storage/linked-original-project-save.ts';
 import { saveProjectWithLinkedVideoOriginalReachability } from '../src/common/editor/storage/linked-video-original-project-save.ts';
 
-test('project save keeps exact transient bindings separate from caller-protected wildcard roots', async () => {
+test('project save merges sorted caller and durable roots without encoding their identities', async (context) => {
+	const stringify = JSON.stringify;
+	let durableKeyEncodings = 0;
+	context.mock.method(JSON, 'stringify', (...args: Parameters<typeof JSON.stringify>) => {
+		const value: unknown = args[0];
+		if (Array.isArray(value) && value.length === 2 && value[0] === 'audio' && value[1] === 'source-audio') {
+			durableKeyEncodings++;
+		}
+		return stringify(...args);
+	});
 	const roots: unknown[] = [];
 	const transientBindings: unknown[] = [];
 	const durable: unknown[] = [];
@@ -54,12 +63,14 @@ test('project save keeps exact transient bindings separate from caller-protected
 		protectedLinkedOriginalSourceReferences: [
 			{ kind: 'audio', sourceId: 'source-caller-audio' },
 			{ kind: 'video', sourceId: 'source-video' },
+			{ kind: 'audio', sourceId: 'source-audio' },
 		],
 		protectedLinkedVideoSourceIds: ['source-video'],
 	});
 
 	assert.equal(saved, project);
 	assert.deepEqual(roots, [[
+		{ kind: 'audio', sourceId: 'source-audio' },
 		{ kind: 'audio', sourceId: 'source-caller-audio' },
 		{ kind: 'video', sourceId: 'source-video' },
 	]]);
@@ -81,6 +92,7 @@ test('project save keeps exact transient bindings separate from caller-protected
 			bindingToken: 'binding_token_00000001',
 		}],
 	}]);
+	assert.equal(durableKeyEncodings, 0);
 });
 
 test('project save protection never retains the wrong media kind for a matching source ID', async () => {

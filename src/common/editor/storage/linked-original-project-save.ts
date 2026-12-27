@@ -60,15 +60,28 @@ export async function saveProjectWithLinkedOriginalReachability(
 	);
 }
 
+/** Both owners expose unique roots in kind and source code-unit order. */
 function frozenReferenceUnion(
 	left: readonly LinkedOriginalProjectSourceReference[],
 	right: readonly LinkedOriginalProjectSourceReference[],
 ): readonly LinkedOriginalProjectSourceReference[] {
-	const references = new Map<string, LinkedOriginalProjectSourceReference>();
-	for (const reference of [...left, ...right]) {
-		references.set(JSON.stringify([reference.kind, reference.sourceId]), reference);
+	const merged: LinkedOriginalProjectSourceReference[] = [];
+	let leftIndex = 0;
+	let rightIndex = 0;
+	while (leftIndex < left.length && rightIndex < right.length) {
+		const first = left[leftIndex]!;
+		const second = right[rightIndex]!;
+		const order = compareCodeUnits(first.kind, second.kind) || compareCodeUnits(first.sourceId, second.sourceId);
+		if (order < 0) {
+			merged.push(first);
+			leftIndex++;
+		} else {
+			merged.push(second);
+			rightIndex++;
+			if (order === 0) leftIndex++;
+		}
 	}
-	return Object.freeze([...references.values()].sort((first, second) => (
-		compareCodeUnits(first.kind, second.kind) || compareCodeUnits(first.sourceId, second.sourceId)
-	)));
+	while (leftIndex < left.length) merged.push(left[leftIndex++]!);
+	while (rightIndex < right.length) merged.push(right[rightIndex++]!);
+	return Object.freeze(merged);
 }
