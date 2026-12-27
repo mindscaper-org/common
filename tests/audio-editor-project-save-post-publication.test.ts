@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { ProjectSaveConflictError } from '../src/common/editor/controller/document/project-save-service.ts';
 import { ProjectCommittedMaintenanceError } from '../src/common/editor/storage/project-committed-maintenance-error.ts';
+import { deferred } from './helpers/async-test-control.ts';
 import { projectSaveFixture } from './helpers/project-save-fixture.ts';
 
 const PROJECT = { id: 'project', revision: 0 };
@@ -27,8 +28,8 @@ test('a failed last-project preference write preserves the saved document and ru
 });
 
 test('a durable save clears the close warning while its last-project preference write is pending', async () => {
-	const preference = Promise.withResolvers<void>();
-	const preferenceStarted = Promise.withResolvers<void>();
+	const preference = deferred<void>();
+	const preferenceStarted = deferred<void>();
 	let warn: ((event: BeforeUnloadEvent) => void) | undefined;
 	let dirty = true;
 	const runtime = projectSaveFixture({
@@ -173,7 +174,7 @@ test('an eager repository maintenance failure still records the committed projec
 
 test('a stored snapshot check cannot confirm an earlier baseline after it was replaced', async () => {
 	const runtime = projectSaveFixture();
-	const stored = Promise.withResolvers<unknown>();
+	const stored = deferred<unknown>();
 	runtime.service.recordPersistedSnapshot(PROJECT);
 
 	const check = runtime.service.isPersistedSnapshotCurrent(PROJECT.id, () => stored.promise);
