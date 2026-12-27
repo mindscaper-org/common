@@ -9,8 +9,10 @@ import {
 	beatToSampleFrame,
 	composeRationalRates,
 	countInSampleFrames,
+	divideRationals,
 	evaluateBreakpointMap,
 	multiplyDivideRationals,
+	multiplyRationals,
 	normalizeRational,
 	roundRational,
 	sampleFrameToVideoFrame,
@@ -173,4 +175,29 @@ test('shared breakpoint maps enforce audio and video direction semantics', () =>
 	assert.equal(validateBreakpointMap(video), true);
 	assert.deepEqual(evaluateBreakpointMap(video, 1), { num: 3, den: 1 });
 	assert.deepEqual(evaluateBreakpointMap(video, { num: 5, den: 2 }), { num: 2, den: 1 });
+});
+
+test('public rational conversion allocates one exact record for normalized input', context => {
+	const freeze = Object.freeze;
+	let exactRecords = 0;
+	context.mock.method(Object, 'freeze', (value: unknown) => {
+		if (value && typeof value === 'object' && 'numerator' in value && typeof value.numerator === 'bigint') {
+			exactRecords++;
+		}
+		return freeze(value);
+	});
+
+	assert.deepEqual(normalizeRational({ num: -6, den: -14 }), { num: 3, den: 7 });
+	assert.equal(exactRecords, 1);
+	assert.throws(() => normalizeRational({ num: 3, den: 7 }, { maximumDenominator: 6 }), /denominator exceeds/u);
+});
+
+test('exact product reduction preserves sign and safe results across wide factors', () => {
+	const maximum = Number.MAX_SAFE_INTEGER;
+	const large = { num: maximum, den: maximum - 1 };
+	const reciprocal = { num: maximum - 1, den: maximum };
+	assert.deepEqual(multiplyRationals(large, reciprocal), { num: 1, den: 1 });
+	assert.deepEqual(divideRationals(large, { num: -maximum, den: maximum - 1 }), { num: -1, den: 1 });
+	assert.deepEqual(divideRationals(0, { num: -1, den: maximum }), { num: 0, den: 1 });
+	assert.throws(() => multiplyRationals(large, large), /safe integer domain/u);
 });

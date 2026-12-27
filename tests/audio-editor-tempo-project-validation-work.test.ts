@@ -105,3 +105,40 @@ test('musical labels reuse the tempo lookup throughout foundation validation', (
 	assert.throws(() => validateProjectFoundation({ ...withLabels, tempoMap: project.tempoMap },
 		{ ...MEDIA, tracks: [{ ...withLabels.tracks[0], labels: [collapsedLabel] }] }), /ordered positive runtime range/u);
 });
+
+test('foundation validation uses one read of each authoritative sample-locked event position', () => {
+	const { project, events } = fixture('sampleLocked');
+	let reads = 0;
+	for (const event of events) {
+		const sample = event.samplePosition;
+		Object.defineProperty(event, 'samplePosition', { enumerable: true, get() { reads++; return sample; } });
+	}
+
+	assert.equal(validateProjectFoundation(project, MEDIA), true);
+	assert.equal(reads, events.length);
+	for (const samplePosition of [0, -1, 24_000.5, '24000', Number.MAX_SAFE_INTEGER + 1]) {
+		assert.throws(() => validateProjectFoundation({
+			...project, tempoMap: { mode: 'sampleLocked', events: [events[0]!, { ...events[1]!, samplePosition }] },
+		}, MEDIA), /sample.*(position|integer)/iu);
+	}
+});
+
+test('foundation tempo ordering uses the exact geometry of canonically reduced beats', context => {
+	const { project, events } = fixture('musical');
+	const freeze = Object.freeze;
+	let exactBeats = 0;
+	context.mock.method(Object, 'freeze', (value: unknown) => {
+		if (value && typeof value === 'object' && 'numerator' in value && value.numerator === 64n
+			&& 'denominator' in value && value.denominator === 1n) exactBeats++;
+		return freeze(value);
+	});
+
+	assert.equal(validateProjectFoundation(project, MEDIA), true);
+	assert.ok(exactBeats <= 3, `created ${exactBeats} exact records for beat 64`);
+	assert.throws(() => validateProjectFoundation({
+		...project, tempoMap: { mode: 'musical', events: [events[0]!, events[2]!, events[1]!] },
+	}, MEDIA), /beats must.*increas/iu);
+	assert.throws(() => validateProjectFoundation({
+		...project, tempoMap: { mode: 'musical', events: [events[0]!, { ...events[1]!, beat: { num: 2, den: 2 } }] },
+	}, MEDIA), /canonically reduced/u);
+});

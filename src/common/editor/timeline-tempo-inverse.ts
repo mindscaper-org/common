@@ -116,7 +116,8 @@ function visitSampleLockedTempoBeats<Event extends SampleLockedTempoEvent>(
 	const preceding = first > 0 ? events[first - 1] : undefined;
 	let beat = preceding?.beat == null ? reduceBigRational(0n, 1n) : bigRational(preceding.beat);
 	let previousSample = preceding?.samplePosition ?? -1;
-	let previousIncrement = preceding && exactBeatsPerSample(bigRational(preceding.bpm), samplesPerMinute);
+	let previousBpm = preceding && bigRational(preceding.bpm);
+	let previousIncrement = previousBpm && exactBeatsPerSample(previousBpm, samplesPerMinute);
 	for (let index = first; index < events.length; index++) {
 		const event = events[index]!;
 		const sample = event.samplePosition;
@@ -125,7 +126,8 @@ function visitSampleLockedTempoBeats<Event extends SampleLockedTempoEvent>(
 		}
 		const bpm = bigRational(event.bpm);
 		if (bpm.numerator <= 0n) throw new RangeError('Sample-locked tempo values must be positive.');
-		const increment = exactBeatsPerSample(bpm, samplesPerMinute);
+		const increment = previousIncrement && previousBpm?.numerator === bpm.numerator && previousBpm.denominator === bpm.denominator
+			? previousIncrement : exactBeatsPerSample(bpm, samplesPerMinute);
 		if (previousIncrement) {
 			assertSafeRational(previousIncrement);
 			beat = addScaledRational(beat, previousIncrement, BigInt(sample - previousSample));
@@ -133,6 +135,7 @@ function visitSampleLockedTempoBeats<Event extends SampleLockedTempoEvent>(
 		}
 		visit(event, beat, index, increment);
 		previousSample = sample;
+		previousBpm = bpm;
 		previousIncrement = increment;
 	}
 }

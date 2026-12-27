@@ -162,3 +162,23 @@ test('sample-locked authority validates each event in one derivation pass', () =
 	raw[127]!.beat.num = 128;
 	assert.throws(() => validateSampleLockedTempoBeatAuthority(tempoMap, 48_000), /must equal its exact sample authority/u);
 });
+
+test('sample-lock derivation reuses exact sample increments across adjacent equal tempos', context => {
+	const freeze = Object.freeze;
+	let increments = 0;
+	context.mock.method(Object, 'freeze', (value: unknown) => {
+		if (value && typeof value === 'object' && 'numerator' in value && value.numerator === 1n
+			&& 'denominator' in value && (value.denominator === 24_000n || value.denominator === 32_000n)) increments++;
+		return freeze(value);
+	});
+	const events = Array.from({ length: 64 }, (_, index) => {
+		const bpm = index < 32 ? 120 : 90;
+		return { samplePosition: 48_000 * index, bpm: index % 2 ? { num: bpm * 2, den: 2 } : { num: bpm, den: 1 } };
+	});
+
+	const beats = deriveSampleLockedTempoEventBeats(events, 48_000);
+
+	assert.deepEqual(beats[32], { num: 64, den: 1 });
+	assert.deepEqual(beats.at(-1), { num: 221, den: 2 });
+	assert.equal(increments, 2);
+});

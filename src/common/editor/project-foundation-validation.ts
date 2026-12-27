@@ -207,23 +207,14 @@ function validateTempoMap(value: unknown, sampleRate: number): void {
 	if (map.mode !== 'musical' && map.mode !== 'sampleLocked') throw new RangeError('tempoMap.mode is unsupported.');
 	const events = boundedEvents(map.events, 'tempoMap.events');
 	projectUniqueIds(events, 'tempoMap.events');
-	let previousBeat: { num: number; den: number } | null = null;
-	let previousSample = -1;
 	for (const [index, event] of events.entries()) {
 		const beat = canonicalCoordinateRational(event.beat, `tempoMap.events[${String(index)}].beat`);
 		const bpm = canonicalRational(event.bpm, `tempoMap.events[${String(index)}].bpm`, true);
 		if (bpm.num / bpm.den > 1_000) throw new RangeError('Tempo values cannot exceed 1000 BPM.');
-		if (index === 0 && compareRationals(beat, 0) !== 0) throw new RangeError('The first tempo event must begin at beat zero.');
-		if (previousBeat && compareRationals(previousBeat, beat) >= 0) throw new RangeError('Tempo beats must increase.');
-		if (map.mode === 'sampleLocked') {
-			const sample = projectSafeInteger(event.samplePosition, 0, `tempoMap.events[${String(index)}].samplePosition`);
-			if (sample <= previousSample && index > 0) throw new RangeError('Sample-locked tempo positions must increase.');
-			if (index === 0 && sample !== 0) throw new RangeError('The first sample-locked tempo position must begin at sample zero.');
-			previousSample = sample;
-		} else if (Object.hasOwn(event, 'samplePosition')) {
+		if (index === 0 && beat.num !== 0) throw new RangeError('The first tempo event must begin at beat zero.');
+		if (map.mode === 'musical' && Object.hasOwn(event, 'samplePosition')) {
 			throw new RangeError('Musical tempo events cannot persist derived sample positions.');
 		}
-		previousBeat = beat;
 	}
 	validateTempoMapGeometry(map as unknown as HoldTempoMap, sampleRate);
 }

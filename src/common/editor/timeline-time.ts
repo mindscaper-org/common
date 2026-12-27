@@ -477,9 +477,9 @@ function normalizeBigFraction(numerator: bigint, denominator: bigint): BigFracti
 }
 
 function publicRational(value: BigFraction): Rational {
-	const normalized = normalizeBigFraction(value.numerator, value.denominator);
-	const num = Number(normalized.numerator);
-	const den = Number(normalized.denominator);
+	// Fraction arithmetic and input parsing already reduce to a positive denominator.
+	const num = Number(value.numerator);
+	const den = Number(value.denominator);
 	if (!Number.isSafeInteger(num) || !Number.isSafeInteger(den)) {
 		throw new RangeError('The rational result is outside the safe integer domain.');
 	}
@@ -501,12 +501,7 @@ function subtractFractions(left: BigFraction, right: BigFraction): BigFraction {
 }
 
 function multiplyFractions(left: BigFraction, right: BigFraction): BigFraction {
-	const leftNumeratorDivisor = gcdBigInt(absoluteBigInt(left.numerator), right.denominator);
-	const rightNumeratorDivisor = gcdBigInt(absoluteBigInt(right.numerator), left.denominator);
-	return normalizeBigFraction(
-		(left.numerator / leftNumeratorDivisor) * (right.numerator / rightNumeratorDivisor),
-		(left.denominator / rightNumeratorDivisor) * (right.denominator / leftNumeratorDivisor),
-	);
+	return normalizeBigFraction(left.numerator * right.numerator, left.denominator * right.denominator);
 }
 
 function divideFractions(left: BigFraction, right: BigFraction): BigFraction {
