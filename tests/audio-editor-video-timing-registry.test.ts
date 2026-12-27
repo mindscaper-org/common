@@ -85,6 +85,24 @@ test('the registry identity changes only when the active timing authority change
 	assert.equal(videoTimingRegistryToken(), removed, 'a missing unregister is a no-op');
 });
 
+test('sharing the visible timing object keeps memoized preview state current', () => {
+	const index = timing([0n, 100n, 300n], 500n);
+	registerVideoTimingIndex(source, index);
+	const current = videoTimingRegistryToken();
+	const lease = acquireVideoTimingIndex(source, index);
+	try {
+		assert.equal(videoTimingRegistryToken(), current);
+		assert.equal(lease.release(), true);
+		assert.equal(videoTimingRegistryToken(), current);
+		registerVideoTimingIndex(source, index);
+		assert.equal(videoTimingRegistryToken(), current);
+		assert.equal(registeredVideoTimingIndex(source), index);
+	} finally {
+		lease.release();
+		unregisterVideoTimingIndex(source);
+	}
+});
+
 test('retiring a source ID preserves timing for a longer ID that starts the same way', () => {
 	const earlier = { ...source, contentSha256: '22'.repeat(32) };
 	const sibling = { ...source, id: `${source.id}:alternate` };

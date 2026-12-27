@@ -38,9 +38,10 @@ export function registerVideoTimingIndex(sourceValue: unknown, indexValue: Runti
 	const source = record(sourceValue, 'source');
 	const index = timingIndex(indexValue);
 	const key = videoTimingKey(source);
+	const previous = VIDEO_TIMING_INDEXES.get(key);
 	VIDEO_TIMING_INDEXES.set(key, index);
 	VIDEO_TIMING_LEASES.delete(key);
-	advanceVideoTimingRegistryToken();
+	if (previous !== index) advanceVideoTimingRegistryToken();
 }
 
 /** Temporarily own a verified index without clobbering an independent preview registration. */
@@ -59,7 +60,7 @@ export function acquireVideoTimingIndex(
 	};
 	VIDEO_TIMING_INDEXES.set(key, index);
 	VIDEO_TIMING_LEASES.set(key, registration);
-	advanceVideoTimingRegistryToken();
+	if (registration.previousIndex !== index) advanceVideoTimingRegistryToken();
 	return Object.freeze({
 		release(): boolean {
 			if (registration.released) return false;
@@ -79,7 +80,7 @@ export function acquireVideoTimingIndex(
 				else VIDEO_TIMING_INDEXES.delete(key);
 				VIDEO_TIMING_LEASES.delete(key);
 			}
-			advanceVideoTimingRegistryToken();
+			if ((previousLease?.index ?? previousIndex) !== index) advanceVideoTimingRegistryToken();
 			return true;
 		},
 	});
