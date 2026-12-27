@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { createProjectVisualService, type ProjectVisualProject, type ProjectVisualServiceDependencies } from '../src/common/editor/controller/document/project-visual-service.ts';
-import { deferred } from './helpers/async-test-control.ts';
+import { deferred, remainsPending, waitFor } from './helpers/async-test-control.ts';
 
 const source = { kind: 'video', id: 'camera', storageKey: 'camera-original' };
 const project = { id: 'project', schemaVersion: 1, sources: [source], clips: [], tracks: [] };
@@ -154,3 +154,65 @@ for (const mode of ['original', 'proxy'] as const) {
 		assert.equal(service.getVideoSourceVisualData(source.id)?.mediaUrl, null);
 	});
 }
+
+test('waiting for required cameras follows a superseded activation to its replacement', async () => {
+	const replacement = { ...source, storageKey: 'replacement' };
+	const firstRead = deferred<Blob>(), replacementRead = deferred<Blob>(), entered = deferred<void>();
+	let current: ProjectVisualProject = project;
+	const { service } = fixture({ getProject: () => current, store: {
+		async loadMediaAsset(key) {
+			if (key === replacement.storageKey) return replacementRead.promise;
+			entered.resolve();
+			return firstRead.promise;
+		},
+		listVideoDerivatives: async () => [], loadVideoDerivative: async () => null,
+	} });
+	const first = service.activateVideoSource(source);
+	await entered.promise;
+	let ready = false;
+	const waiting = service.waitForVideoActivations([source.id]).then(() => { ready = true; });
+	current = { ...project, sources: [replacement] };
+	const next = service.activateVideoSource(replacement);
+	try {
+		assert.equal(await remainsPending(waiting), true);
+		replacementRead.resolve(new Blob(['replacement']));
+		assert.equal((await next)?.mediaUrl, 'blob:1');
+		await waitFor(() => ready, 'replacement camera readiness while its predecessor is blocked', { turns: 10 });
+	} finally {
+		replacementRead.resolve(new Blob(['replacement']));
+		firstRead.resolve(new Blob(['retired camera']));
+		assert.equal(await first, null);
+		await Promise.all([waiting, next]);
+		await service.dispose();
+	}
+});
+
+test('a replaced camera failure reaches readiness while another required camera is still loading', async () => {
+	const replacement = { ...source, storageKey: 'replacement' };
+	const other = { ...source, id: 'other', storageKey: 'other' };
+	const blocked = deferred<Blob>(), entered = deferred<void>();
+	const refusal = new Error('Replacement original failed');
+	let current: ProjectVisualProject = { ...project, sources: [source, other] };
+	let enteredReads = 0;
+	const { service } = fixture({ getProject: () => current, store: {
+		async loadMediaAsset(key) {
+			if (key === replacement.storageKey) throw refusal;
+			if (++enteredReads === 2) entered.resolve();
+			return blocked.promise;
+		},
+		listVideoDerivatives: async () => [], loadVideoDerivative: async () => null,
+	} });
+	const first = service.activateVideoSource(source), unrelated = service.activateVideoSource(other);
+	await entered.promise;
+	let failure: unknown;
+	const waiting = service.waitForVideoActivations([source.id, other.id]).catch((error: unknown) => { failure = error; });
+	try {
+		current = { ...project, sources: [replacement, other] };
+		await assert.rejects(service.activateVideoSource(replacement), (error: unknown) => error === refusal);
+		await waitFor(() => failure === refusal, 'replacement camera failure', { turns: 10 });
+	} finally {
+		blocked.resolve(new Blob(['video']));
+		await Promise.all([first, unrelated, waiting]);
+		await service.dispose();
+	}
+});

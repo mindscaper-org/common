@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { raceAbortableRead } from '../../../foundation/abort-race.ts';
+import { raceAbortablePromise } from '../../../foundation/abort-race.ts';
 import { isAudioMediaKind, isOfflineInterchangeAudioSource } from '../../audio-media-kind.ts';
 import { hasProjectBinMediaAuthority } from '../../project-schema-version.ts';
 import { createProjectVisualFrequencyReaders } from './internal/project-visual-frequency-readers.ts';
@@ -33,6 +33,7 @@ import type {
 
 interface VideoActivationRead {
 	readonly urls: string[];
+	readonly retirement: AbortController;
 	lease: LinkedVideoPlaybackLease | null;
 	lateLeaseRelease?: Promise<void>;
 	result?: Promise<Readonly<VideoVisual> | null>;
@@ -165,7 +166,7 @@ export function createProjectVisualService(
 	}
 
 	function activateVideoSource(source: ProjectVisualSource, options: VideoVisualActivationOptions = {}) {
-		const operation: VideoActivationRead = { urls: [], lease: null };
+		const operation: VideoActivationRead = { urls: [], lease: null, retirement: new AbortController() };
 		operation.result = prepareVideoSource(source, options, operation);
 		return operation.result;
 	}
@@ -195,7 +196,7 @@ export function createProjectVisualService(
 		previewDemand.set(source.id, demand);
 		activeVideoReads.set(source.id, operation);
 		try {
-			if (previous) await releaseCandidate(previous);
+			if (previous) await retireCandidate(previous);
 			const { prepareVideoVisual } = await import('./internal/video-visual-activation.ts');
 			if (!isCurrent()) return null;
 			const retainDerivatives = entry?.derivativesOnly === true && entry.mediaIdentity === mediaIdentity;
@@ -248,12 +249,21 @@ export function createProjectVisualService(
 	async function waitForVideoActivations(sourceIds: readonly string[], signal?: AbortSignal): Promise<void> {
 		while (true) {
 			throwIfAborted(signal);
-			const pending = sourceIds.flatMap(sourceId => {
-				const result = activeVideoReads.get(sourceId)?.result;
-				return result ? [result] : [];
-			});
+			const pending = sourceIds.filter(sourceId => activeVideoReads.has(sourceId));
 			if (!pending.length) return;
-			await raceAbortableRead(() => Promise.all(pending), signal);
+			await Promise.all(pending.map(sourceId => waitForActivation(sourceId, signal)));
+		}
+	}
+
+	async function waitForActivation(sourceId: string, signal?: AbortSignal): Promise<void> {
+		while (true) {
+			throwIfAborted(signal);
+			const operation = activeVideoReads.get(sourceId);
+			if (!operation?.result) return;
+			const retirement = operation.retirement.signal;
+			const waiting = signal ? AbortSignal.any([signal, retirement]) : retirement;
+			try { await raceAbortablePromise(operation.result, waiting); }
+			catch (error) { if (!retirement.aborted || error !== retirement.reason) throw error; }
 		}
 	}
 
@@ -281,7 +291,7 @@ export function createProjectVisualService(
 		const project = dependencies.getProject();
 		const source = options?.retainDerivatives && project ? findSource(project, sourceId) : null;
 		const cleanup = dropVisual(sourceId, Boolean(source && current?.mediaIdentity === videoVisualMediaIdentity(source)));
-		if (operation) await joinCleanups([cleanup, releaseCandidate(operation)]);
+		if (operation) await joinCleanups([cleanup, retireCandidate(operation)]);
 		return cleanup;
 	}
 
@@ -291,7 +301,7 @@ export function createProjectVisualService(
 		activeVideoReads.clear();
 		const records = [...videoVisuals.values()];
 		videoVisuals.clear();
-		await joinCleanups([...pendingRetirements, ...records.map(cleanupRecord), ...operations.map(releaseCandidate)]);
+		await joinCleanups([...pendingRetirements, ...records.map(cleanupRecord), ...operations.map(retireCandidate)]);
 	}
 	function projectBinClips(
 		project: ProjectVisualProject | null = dependencies.getProject(),
@@ -410,6 +420,11 @@ export function createProjectVisualService(
 		const late = operation.lateLeaseRelease;
 		delete operation.lateLeaseRelease;
 		return late ? joinCleanups([cleanup, late]) : cleanup;
+	}
+
+	function retireCandidate(operation: VideoActivationRead): Promise<void> {
+		operation.retirement.abort();
+		return releaseCandidate(operation);
 	}
 
 	async function failActivation(error: unknown, operation: VideoActivationRead): Promise<never> {
