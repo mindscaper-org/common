@@ -5,7 +5,7 @@ import {
 	MAXIMUM_WAVEFORM_PEAK_WINDOW_CHANNEL_BUCKETS,
 } from '../../../waveform-peak-contract.ts';
 import { throwIfAborted } from '../../shared/app-helpers.ts';
-import { requireWaveformPcmChunkLength, requireWaveformPcmGeometry } from './waveform-pcm-chunk.ts';
+import { requireWaveformPcmChunk, requireWaveformPcmGeometry } from './waveform-pcm-chunk.ts';
 import type {
 	WaveformPcmProvider,
 	WaveformPcmRange,
@@ -46,7 +46,7 @@ export async function readWaveformPeakWindow(
 	const { signal } = options;
 	const readOptions = signal ? { signal } : null;
 	const firstChunk = Math.floor(startFrame / chunkFrames);
-	const lastChunk = Math.ceil(endFrame / chunkFrames) - 1;
+	const lastChunk = Math.floor((endFrame - 1) / chunkFrames);
 	let framesRead = 0;
 	let bucket = 0, fill = 0;
 	for (let chunkIndex = firstChunk; chunkIndex <= lastChunk; chunkIndex += 1) {
@@ -54,10 +54,10 @@ export async function readWaveformPeakWindow(
 		const value = await (readOptions ? provider.readStorageChunk(chunkIndex, readOptions) : provider.readStorageChunk(chunkIndex));
 		throwIfAborted(signal);
 		const channels = 'channels' in value ? value.channels : value;
-		const chunkLength = requireWaveformPcmChunkLength(channels, channelCount, 'peak');
 		const chunkStart = chunkIndex * chunkFrames;
-		const from = Math.max(startFrame, chunkStart) - chunkStart;
-		const to = Math.min(endFrame, chunkStart + chunkLength) - chunkStart;
+		const from = Math.max(0, startFrame - chunkStart);
+		const to = Math.min(chunkFrames, endFrame - chunkStart);
+		requireWaveformPcmChunk(channels, channelCount, to, 'peak');
 		for (let offset = from; offset < to;) {
 			const count = Math.min(blockSize - fill, to - offset);
 			const end = offset + count;

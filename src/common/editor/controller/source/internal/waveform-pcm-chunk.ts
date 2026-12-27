@@ -19,15 +19,16 @@ export function requireWaveformPcmGeometry(
 	}
 }
 
-export function requireWaveformPcmChunkLength(
+export function requireWaveformPcmChunk(
 	channels: readonly Float32Array[],
 	channelCount: number,
+	requiredFrames: number,
 	window: 'PCM' | 'peak',
-): number {
+): void {
 	const length = channels[0]?.length ?? 0;
 	if (channels.length !== channelCount
 		|| channels.some(channel => !(channel instanceof Float32Array) || channel.length !== length)) {
 		throw new Error(`The waveform ${window} window received invalid PCM channels.`);
 	}
-	return length;
+	if (length < requiredFrames) throw new Error(`The waveform ${window} window is incomplete.`);
 }

@@ -6,7 +6,7 @@ import { createLocalizedError } from '../../../i18n/presentation-message.ts'; im
 import { createWaveformPeakBuilder } from '../../waveform-peak-builder.ts';
 import { projectUnwarpedClipSourceRange } from '../../audio-clip-source-projection.ts';
 import { abortError, throwIfAborted } from '../shared/app-helpers.ts';
-import { requireWaveformPcmChunkLength, requireWaveformPcmGeometry } from './internal/waveform-pcm-chunk.ts';
+import { requireWaveformPcmChunk, requireWaveformPcmGeometry } from './internal/waveform-pcm-chunk.ts';
 import { raceAbortableRead } from '../../../foundation/abort-race.ts';
 
 // Avoid worker startup for at most 64 KiB of PCM, counted across all channels.
@@ -190,27 +190,24 @@ export async function readWaveformPcmWindow(
 		() => new Float32Array(range.endFrame - range.startFrame),
 	);
 	if (range.endFrame === range.startFrame) return output;
-	const firstChunk = Math.floor(range.startFrame / provider.chunkFrames);
-	const lastChunk = Math.max(firstChunk, Math.ceil(range.endFrame / provider.chunkFrames) - 1);
-	let outputOffset = 0;
+	const { startFrame, endFrame } = range;
+	const { chunkFrames, channelCount } = provider;
+	const firstChunk = Math.floor(startFrame / chunkFrames);
+	const lastChunk = Math.floor((endFrame - 1) / chunkFrames);
 	for (let chunkIndex = firstChunk; chunkIndex <= lastChunk; chunkIndex += 1) {
 		const value = await (readOptions
 			? raceAbortableRead(() => provider.readStorageChunk(chunkIndex, readOptions), signal, 'immediate')
 			: provider.readStorageChunk(chunkIndex));
 		signal?.throwIfAborted();
 		const channels = 'channels' in value ? value.channels : value;
-		const chunkLength = requireWaveformPcmChunkLength(channels, provider.channelCount, 'PCM');
-		const chunkStart = chunkIndex * provider.chunkFrames;
-		const from = Math.max(range.startFrame, chunkStart) - chunkStart;
-		const to = Math.min(range.endFrame, chunkStart + chunkLength) - chunkStart;
-		if (to <= from) continue;
-		for (let channel = 0; channel < provider.channelCount; channel += 1) {
+		const chunkStart = chunkIndex * chunkFrames;
+		const from = Math.max(0, startFrame - chunkStart);
+		const to = Math.min(chunkFrames, endFrame - chunkStart);
+		requireWaveformPcmChunk(channels, channelCount, to, 'PCM');
+		const outputOffset = Math.max(0, chunkStart - startFrame);
+		for (let channel = 0; channel < channelCount; channel += 1) {
 			output[channel]!.set(channels[channel]!.subarray(from, to), outputOffset);
 		}
-		outputOffset += to - from;
-	}
-	if (outputOffset !== range.endFrame - range.startFrame) {
-		throw new Error('The waveform PCM window is incomplete.');
 	}
 	return output;
 }
