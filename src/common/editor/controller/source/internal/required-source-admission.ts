@@ -15,40 +15,36 @@ import type { SourceLifecycleLoadOptions } from '../source-lifecycle-service.ts'
  * failed and how, so the surface can tell the user what to relink.
  */
 
-export function requiredAudioSourceIdSet(project: any, options: SourceLifecycleLoadOptions) {
+type SourceInventory = Readonly<{ sources?: unknown }> | null | undefined;
+
+export function requiredAudioSourceIdSet(project: SourceInventory, options: SourceLifecycleLoadOptions) {
 	if (!options || typeof options !== 'object' || Array.isArray(options)) {
 		throw new TypeError('Source lifecycle load options must be an object.');
 	}
 	if (options.onlyRequiredAudioSources != null && typeof options.onlyRequiredAudioSources !== 'boolean') {
 		throw new TypeError('Only-required-audio-sources must be a boolean.');
 	}
-	const ids = sourceIdSet(options.requiredAudioSourceIds ?? [], 'required audio source');
-	if (!ids.size) return ids;
-	const sources = Array.isArray(project?.sources) ? project.sources : [];
-	for (const sourceId of ids) {
-		const matches = sources.filter((source: any) => source?.id === sourceId);
-		if (matches.length !== 1) {
-			throw new Error(`Required rendered fallback source ${sourceId} is unavailable.`);
-		}
-		if (matches[0]?.kind !== 'audio') {
-			throw new TypeError(`Required rendered fallback source ${sourceId} must be audio.`);
-		}
-	}
-	return ids;
+	return requiredSourceIdSet(project, options.requiredAudioSourceIds ?? [], 'audio');
 }
 
-export function requiredVideoSourceIdSet(project: any, options: SourceLifecycleLoadOptions) {
-	const ids = sourceIdSet(options.requiredVideoSourceIds ?? [], 'required video source');
+export function requiredVideoSourceIdSet(project: SourceInventory, options: SourceLifecycleLoadOptions) {
+	return requiredSourceIdSet(project, options.requiredVideoSourceIds ?? [], 'video');
+}
+
+function requiredSourceIdSet(project: SourceInventory, requested: readonly string[], kind: 'audio' | 'video'): Set<string> {
+	const ids = sourceIdSet(requested, `required ${kind} source`);
 	if (!ids.size) return ids;
-	const sources = Array.isArray(project?.sources) ? project.sources : [];
+	type SourceIdentity = Readonly<{ id?: unknown; kind?: unknown }>;
+	const sources: readonly (SourceIdentity | null | undefined)[] = Array.isArray(project?.sources) ? project.sources : [];
+	const matches = new Map<string, SourceIdentity | null>();
+	for (const source of sources) {
+		const id = source?.id;
+		if (source && typeof id === 'string' && ids.has(id)) matches.set(id, matches.has(id) ? null : source);
+	}
 	for (const sourceId of ids) {
-		const matches = sources.filter((source: any) => source?.id === sourceId);
-		if (matches.length !== 1) {
-			throw new Error(`Required rendered fallback source ${sourceId} is unavailable.`);
-		}
-		if (matches[0]?.kind !== 'video') {
-			throw new TypeError(`Required rendered fallback source ${sourceId} must be video.`);
-		}
+		const source = matches.get(sourceId);
+		if (!source) throw new Error(`Required rendered fallback source ${sourceId} is unavailable.`);
+		if (source.kind !== kind) throw new TypeError(`Required rendered fallback source ${sourceId} must be ${kind}.`);
 	}
 	return ids;
 }
