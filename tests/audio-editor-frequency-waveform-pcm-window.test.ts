@@ -47,6 +47,54 @@ test('ordinary waveform PCM windows retain their cached identity without frequen
 	assert.equal('visibleStartFrame' in (first ?? {}), false);
 });
 
+for (const residency of ['cached window', 'newly decoded buffer'] as const) {
+	test(`returning to a ${residency} retires the obsolete viewport PCM request`, async () => {
+		const fixture = createSourceLifecycleFixture({ reuseContainedWaveformRequests: true, ignoreWaveformAbort: true });
+		const visible = { startFrame: 0, endFrame: 10 };
+		const samples = { channels: [Float32Array.from({ length: 100 }, (_, frame) => frame)] };
+		fixture.cachedBuffers.set(fixture.source.id, samples);
+		const initial = await fixture.service.requestWaveformPcmWindow('clip', visible);
+		fixture.cachedBuffers.delete(fixture.source.id);
+		const obsolete = fixture.service.requestWaveformPcmWindow('clip', { startFrame: 80, endFrame: 90 });
+		if (residency === 'newly decoded buffer') {
+			fixture.clipWaveformPcmWindows.clear();
+			fixture.cachedBuffers.set(fixture.source.id, samples);
+		}
+
+		const current = await fixture.service.requestWaveformPcmWindow('clip', visible);
+		const prompt = await Promise.race([obsolete, nextTurn('still reading the old viewport')]);
+		fixture.resolveRead([new Float32Array(10)]);
+
+		if (residency === 'cached window') assert.equal(current, initial);
+		assert.ok(current);
+		assert.equal(await obsolete, null);
+		assert.equal(prompt, null);
+		assert.equal(fixture.waveformPcmReadSignals[0]?.aborted, true);
+		assert.equal(fixture.clipWaveformPcmWindows.get('clip'), current);
+		assert.equal(fixture.publishes(), residency === 'cached window' ? 1 : 2);
+	});
+}
+
+test('returning to cached waveform PCM keeps a caller-owned analysis read active', async () => {
+	const fixture = createSourceLifecycleFixture({ reuseContainedWaveformRequests: true });
+	const visible = { startFrame: 0, endFrame: 10 };
+	fixture.cachedBuffers.set(fixture.source.id, { channels: [new Float32Array(100)] });
+	const initial = await fixture.service.requestWaveformPcmWindow('clip', visible);
+	fixture.cachedBuffers.delete(fixture.source.id);
+	const controller = new AbortController();
+	const analysis = fixture.service.requestWaveformPcmWindow('clip', {
+		startFrame: 80, endFrame: 90, sourcePaddingFrames: 5, signal: controller.signal,
+	});
+
+	assert.equal(await fixture.service.requestWaveformPcmWindow('clip', visible), initial);
+	assert.equal(fixture.waveformPcmReadSignals[0]?.aborted, false);
+	fixture.resolveRead([new Float32Array(20)]);
+	const result = await analysis;
+	assert.ok(result && !('blockSize' in result));
+	assert.equal(result.visibleStartFrame, 80);
+	assert.equal(result.visibleEndFrame, 90);
+});
+
 test('clip windows outside the available source skip both cached and stored PCM', async () => {
 	for (const sourceStartFrame of [102, 120]) {
 		for (const warm of [false, true]) {

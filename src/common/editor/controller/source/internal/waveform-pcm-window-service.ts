@@ -167,16 +167,21 @@ export function createWaveformPcmWindowRequester<
 				publish: publishDocumentSnapshot,
 			}), options.signal, 'immediate');
 		}
+		let pending = clipWaveformPcmRequests.get(cacheKey);
+		const pendingCoversRange = pending?.sourceId === source.id && waveformPcmWindowContains(pending, range);
+		// A viewport can be satisfied synchronously while a disjoint viewport is still loading.
+		const obsoleteViewport = !pending?.signal && !options.signal && sourcePaddingFrames === 0 && !pendingCoversRange;
+		if (pending && (pending.signal?.aborted || obsoleteViewport)) {
+			clipWaveformPcmRequests.delete(cacheKey);
+			pending.abort();
+			pending = undefined;
+		}
 		const cached = clipWaveformPcmWindows.get(cacheKey);
 		if (cached && cached.sourceId === source.id && waveformPcmWindowContains(cached, range)) {
 			clipWaveformPcmWindows.touch(cacheKey);
 			return windowForCaller(cached);
 		}
-		const pending = clipWaveformPcmRequests.get(cacheKey);
-		if (pending?.signal?.aborted) clipWaveformPcmRequests.delete(cacheKey);
-		else if (pending && pending.sourceId === source.id
-			&& (!pending.signal || pending.signal === options.signal)
-			&& waveformPcmWindowContains(pending, range)) {
+		if (pending && pendingCoversRange && (!pending.signal || pending.signal === options.signal)) {
 			return raceAbortableRead(() => pending.promise, options.signal).then((window) => window
 				? windowForCaller(window)
 				: null);
