@@ -53,7 +53,7 @@ test('linked WAV import binds and activates canonical PCM without publishing an 
 	assert.deepEqual(result, { destination: 'project-bin', sourceId: 'source-1' });
 	assert.deepEqual(fixture.calls.map(([name]) => name), [
 		'capture-project', 'prepare-command', 'assert-project', 'bind-audio',
-		'get-source-metadata', 'activate-source', 'assert-project', 'commit-command',
+		'assert-project', 'get-source-metadata', 'assert-project', 'activate-source', 'assert-project', 'commit-command',
 		'warn-envelope',
 	]);
 	const source = fixture.calls.find(([name]) => name === 'bind-audio')?.[1] as Record<string, unknown>;
@@ -177,6 +177,38 @@ test('linked WAV rollback retains its binding and locator when provider cleanup 
 	assert.equal(fixture.calls.some(([name]) => name === 'delete-analysis'), false);
 	assert.equal(fixture.calls.some(([name]) => name === 'release-locator'), false);
 });
+
+for (const interruption of ['cancel metadata', 'switch during metadata', 'switch during binding'] as const) {
+	test(`linked PCM can ${interruption} without activating a provider`, async () => {
+		const abort = new AbortController();
+		const entered = deferred();
+		const release = deferred();
+		const reason = new Error('Cancel linked PCM metadata lookup');
+		const hold = () => { entered.resolve(); return release.promise; };
+		const fixture = importFixture(interruption === 'switch during binding' ? { binding: hold } : { metadata: hold });
+		const pending = fixture.importLinkedPcm(fixture.file, fixture.descriptor,
+			{ ...fixture.options, signal: abort.signal }, fixture.wavMetadata);
+		const outcome = pending.catch((error: unknown) => error);
+		await entered.promise;
+		if (interruption === 'cancel metadata') abort.abort(reason);
+		else fixture.invalidateProject();
+		try {
+			if (interruption === 'cancel metadata') assert.equal(await remainsPending(pending), false);
+		} finally { release.resolve(); await outcome; }
+		const error = await outcome;
+		if (interruption === 'cancel metadata') assert.strictEqual(error, reason);
+		else {
+			assert.ok(error instanceof Error);
+			assert.match(error.message, /project changed/iu);
+		}
+		const actions = fixture.calls.map(([name]) => name);
+		if (interruption === 'switch during binding') assert.equal(actions.includes('get-source-metadata'), false);
+		assert.equal(actions.includes('activate-source'), false);
+		assert.equal(actions.includes('commit-command'), false);
+		assert.deepEqual(actions.filter(action => ['delete-provider', 'unlink-audio', 'release-locator'].includes(action)),
+			['unlink-audio', 'release-locator']);
+	});
+}
 
 test('linked WAV rollback waits for provider cleanup before unlinking its original', async () => {
 	const primary = new Error('activation failed');
@@ -401,7 +433,9 @@ test('project import admits and activates first-party linked AIFF-C without brow
 interface FixtureOptions {
 	readonly activation?: (signal: AbortSignal | undefined) => Promise<void>;
 	readonly activationError?: Error;
+	readonly binding?: () => Promise<void>;
 	readonly bindingError?: Error;
+	readonly metadata?: () => Promise<void>;
 	readonly providerDrainOperation?: () => Promise<void>;
 }
 
@@ -414,6 +448,7 @@ function importFixture(options: FixtureOptions = {}) {
 	);
 	const sourcePeaks = new Map<string, unknown>();
 	let project = Object.freeze({ id: 'project-1', tracks: Object.freeze([]), sources: Object.freeze([]) });
+	let projectCurrent = true;
 	let nextId = 0;
 	const file = Object.freeze({ name: 'field-recording.wav', type: 'audio/wav', size: 60 });
 	const descriptor = Object.freeze({
@@ -451,7 +486,10 @@ function importFixture(options: FixtureOptions = {}) {
 			if (options.activationError) throw options.activationError;
 			await options.activation?.(activationOptions?.signal);
 		},
-		assertProject: () => { calls.push(['assert-project']); },
+		assertProject: () => {
+			calls.push(['assert-project']);
+			if (!projectCurrent) throw new Error('Test project is no longer active');
+		},
 		captureProject: () => { calls.push(['capture-project']); return 'project-generation-1'; },
 		commit: (command) => {
 			calls.push(['commit-command', command]);
@@ -483,11 +521,13 @@ function importFixture(options: FixtureOptions = {}) {
 				calls.push(['bind-audio', source, { locatorId, ...bindOptions }]);
 				assert.equal(projectId, 'project-1');
 				if (options.bindingError) throw options.bindingError;
+				await options.binding?.();
 				return Object.freeze({ bindingToken: 'binding_token_00000001' });
 			},
 			async deleteAnalysis(key) { calls.push(['delete-analysis', key]); },
 			async getSourceMetadata(storageKey) {
 				calls.push(['get-source-metadata', storageKey]);
+				await options.metadata?.();
 				return Object.freeze({ sourceId: storageKey, chunkCount: 1 });
 			},
 			async releaseLinkedOriginalLocator(reference) {
@@ -508,6 +548,7 @@ function importFixture(options: FixtureOptions = {}) {
 		file,
 		importLinkedPcm,
 		importLinkedWav: importLinkedPcm,
+		invalidateProject: () => { projectCurrent = false; },
 		options: importOptions,
 		sourceBuffers,
 		sourceChunkProviders,

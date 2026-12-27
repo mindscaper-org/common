@@ -2,6 +2,7 @@
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- This focused seam narrows the legacy import runtime without widening its public JavaScript contract. */
 
+import { raceAbortableRead } from '../../../../../foundation/abort-race.ts';
 import { linkedPcmMimeTypeForName } from '../../../../linked-pcm-file-identity.ts';
 import { publishedCopyFor } from '../../../shared/presentation-localization.ts'; import { linkedAudioLocatorReferenceFromImportOptions } from '../project-import-options.ts';
 import { scaleSampleFrame } from '../../../../timeline-time.ts';
@@ -144,7 +145,9 @@ export function createLinkedPcmImporter(runtime: LinkedPcmImportRuntime) {
 					expectedSnapshot: fileValue,
 				},
 			);
-			const metadata = await store.getSourceMetadata(source.storageKey as string);
+			assertImportProjectCurrent();
+			const metadata = await raceAbortableRead(() => store.getSourceMetadata(source.storageKey as string), signal);
+			assertImportProjectCurrent();
 			if (!metadata) throw new Error('The linked PCM canonical source is unavailable after binding.');
 			activationStarted = true;
 			await activateStoredSource(source, metadata, signal ? { signal } : undefined);
