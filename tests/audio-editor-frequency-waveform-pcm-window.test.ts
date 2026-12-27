@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { setImmediate as nextTurn } from 'node:timers/promises';
 
+import { clipSourceWindowRange } from '../src/common/editor/controller/source/waveform-analysis.ts';
 import { createSourceLifecycleFixture } from './helpers/audio-editor-source-lifecycle-fixture.ts';
 
 test('resident source buffers provide bounded padded waveform PCM windows', async () => {
@@ -44,6 +45,26 @@ test('ordinary waveform PCM windows retain their cached identity without frequen
 	assert.equal(first, fixture.clipWaveformPcmWindows.get('clip'));
 	assert.equal(cached, first);
 	assert.equal('visibleStartFrame' in (first ?? {}), false);
+});
+
+test('clip windows outside the available source skip both cached and stored PCM', async () => {
+	for (const sourceStartFrame of [102, 120]) {
+		for (const warm of [false, true]) {
+			const fixture = createSourceLifecycleFixture({
+				clipSourceWindowRange: (clip, startFrame, endFrame, frameCount, padding) => (
+					clipSourceWindowRange({ ...clip, sourceStartFrame }, startFrame, endFrame, frameCount, padding)
+				),
+			});
+			if (warm) fixture.cachedBuffers.set('source', { channels: [new Float32Array(100)] });
+
+			const pending = fixture.service.requestWaveformPcmWindow('clip', { startFrame: 0, endFrame: 10 });
+			fixture.resolveRead([new Float32Array()]);
+			assert.equal(await pending, null);
+			assert.equal(fixture.waveformPcmReads(), 0);
+			assert.equal(fixture.clipWaveformPcmWindows.size, 0);
+			assert.equal(fixture.publishes(), 0);
+		}
+	}
 });
 
 test('visible short stored waveform windows settle within the PCM byte budget', async () => {

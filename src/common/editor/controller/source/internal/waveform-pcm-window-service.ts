@@ -130,6 +130,7 @@ export function createWaveformPcmWindowRequester<
 			startFrame: Math.max(0, visibleRange.startFrame - sourcePaddingFrames),
 			endFrame: Math.min(sourceFrameCount, visibleRange.endFrame + sourcePaddingFrames),
 		};
+		if (range.endFrame <= range.startFrame) return null;
 		if (sourcePaddingFrames === 0 && range.endFrame - range.startFrame > MAXIMUM_WAVEFORM_PCM_WINDOW_FRAMES
 			&& peakRange.endFrame - peakRange.startFrame <= MAXIMUM_WAVEFORM_PCM_WINDOW_FRAMES) range = peakRange;
 		if (range.endFrame - range.startFrame > MAXIMUM_WAVEFORM_PCM_WINDOW_FRAMES) {
