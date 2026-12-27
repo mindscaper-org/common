@@ -151,3 +151,48 @@ async function waitFor(predicate: () => boolean): Promise<void> {
 	for (let attempt = 0; attempt < 20 && !predicate(); attempt += 1) await Promise.resolve();
 	assert.equal(predicate(), true, 'expected the PCM write to reach its backend');
 }
+
+test('an OPFS discard prevents a later close from reporting a finalized container', async () => {
+	const writer = syncPcmWriter('discarded.scpcm', {
+		async write() {}, async close() {}, async abort() {},
+	}, { sampleRate: 48_000, chunkFrames: 2 }, () => undefined, async () => undefined);
+	await writer.write(pcmChunk());
+	await writer.abort();
+	await assert.rejects(writer.close(), /discard|abort|closed/u);
+});
+
+test('overlapping OPFS discards settle one handle release and one file removal', async () => {
+	let aborts = 0;
+	let removals = 0;
+	const writer = syncPcmWriter('discarded-twice.scpcm', {
+		async write() {}, async close() {}, async abort() { aborts++; },
+	}, { sampleRate: 48_000, chunkFrames: 2 }, () => undefined, async () => { removals++; });
+	await Promise.all([writer.abort(), writer.abort()]);
+	assert.deepEqual({ aborts, removals }, { aborts: 1, removals: 1 });
+});
+
+test('a failed OPFS handle release still attempts removal of its exact staged path', async () => {
+	const failure = new Error('underlying abort failed');
+	let removals = 0;
+	const writer = syncPcmWriter('release-failed.scpcm', {
+		async write() {}, async close() {}, async abort() { throw failure; },
+	}, { sampleRate: 48_000, chunkFrames: 2 }, () => undefined, async () => { removals++; });
+	await assert.rejects(writer.abort(), (error: unknown) => error === failure);
+	assert.equal(removals, 1);
+});
+
+test('OPFS discard can retry a failed path removal without releasing the handle twice', async () => {
+	const failure = new Error('OPFS remove failed');
+	let aborts = 0;
+	let removals = 0;
+	const writer = syncPcmWriter('retry-remove.scpcm', {
+		async write() {}, async close() {}, async abort() { aborts++; },
+	}, { sampleRate: 48_000, chunkFrames: 2 }, () => undefined, async () => {
+		removals++;
+		if (removals === 1) throw failure;
+	});
+	await assert.rejects(writer.abort(), (error: unknown) => error === failure);
+	await assert.rejects(writer.close(), /closed/u);
+	await writer.abort();
+	assert.deepEqual({ aborts, removals }, { aborts: 1, removals: 2 });
+});

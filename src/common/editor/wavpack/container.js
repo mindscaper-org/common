@@ -26,6 +26,10 @@ const HEADER_MAGIC = 'SSPCMWV1';
 const FOOTER_MAGIC = 'SSPCMIDX';
 
 export class PcmContainerWriter {
+	#tail = Promise.resolve();
+	#headerWrite = null;
+	#appendFailure = null;
+
 	/**
 	 * @param {{ write(input: ArrayBuffer | ArrayBufferView<ArrayBuffer>): Promise<unknown>; close(): Promise<unknown>; abort?(reason?: unknown): Promise<unknown> }} writable
 	 * @param {{ channelCount?: number; sampleRate?: number; chunkFrames?: number; flags?: number }} [options]
@@ -48,30 +52,29 @@ export class PcmContainerWriter {
 		this.entries = [];
 		this.offset = PCM_CONTAINER_HEADER_BYTES;
 		this.closed = false;
-		this.finalized = false;
 		this.finalization = null;
 		this.writableReleased = false;
 		this.uncompressedBytes = 0;
 		this.storedBytes = 0;
 		this.wavpackChunkCount = 0;
 		this.rawChunkCount = 0;
-		this.ready = this.writable.write(createPcmContainerHeader({
-			channelCount: this.channelCount,
-			sampleRate: this.sampleRate,
-			chunkFrames: this.chunkFrames,
-			flags: this.flags,
-		}));
 	}
 
 	/** @param {{ encoding?: string; payload?: ArrayBuffer | ArrayBufferView<ArrayBuffer>; frames?: number; pcmCrc32?: number; flags?: number }} [chunk] */
-	async write({
-		encoding,
-		payload: input,
-		frames,
-		pcmCrc32,
-		flags = 0,
-	} = {}) {
-		if (this.closed) throw new Error('The PCM container writer is closed.');
+	write(chunk = {}) {
+		if (this.closed) return Promise.reject(new Error('The PCM container writer is closed.'));
+		const writing = this.#tail.then(() => this.#append(chunk));
+		this.#tail = writing.then(() => undefined, () => undefined);
+		return writing;
+	}
+
+	settleWrites() {
+		return this.#tail;
+	}
+
+	/** @param {NonNullable<Parameters<PcmContainerWriter['write']>[0]>} chunk */
+	async #append({ encoding, payload: input, frames, pcmCrc32, flags = 0 }) {
+		if (this.#appendFailure) throw this.#appendFailure.error;
 		if (this.entries.length > 0 && this.entries.at(-1).frames !== this.chunkFrames) {
 			throw new RangeError('A short PCM container chunk can only be the final chunk.');
 		}
@@ -87,16 +90,23 @@ export class PcmContainerWriter {
 				&& (!payload.byteLength || payload.byteLength > maximumWavPackPayloadBytes(geometry.frames, this.channelCount)))) {
 			throw new RangeError('A PCM container payload has invalid bounded geometry.');
 		}
-		await this.ready;
-		await this.writable.write(payload);
-		this.entries.push(Object.freeze({
+		const entry = Object.freeze({
 			offset: this.offset,
 			length: payload.byteLength,
 			frames: geometry.frames,
 			codec,
 			flags: unsigned8(flags, 'chunk flags'),
 			pcmCrc32: unsigned32(pcmCrc32, 'PCM CRC-32'),
-		}));
+		});
+		try {
+			await this.#writeHeader();
+			await this.writable.write(payload);
+		} catch (error) {
+			// A failed write may have moved the file position. Only disposal is safe.
+			this.#appendFailure = { error };
+			throw error;
+		}
+		this.entries.push(entry);
 		this.offset += payload.byteLength;
 		this.uncompressedBytes += rawBytes;
 		this.storedBytes += payload.byteLength;
@@ -104,16 +114,20 @@ export class PcmContainerWriter {
 		else this.rawChunkCount += 1;
 	}
 
-	async close() {
-		if (this.finalized) return this.statistics();
+	close() {
 		this.closed = true;
-		this.finalization ||= this.#finalize();
-		return this.finalization;
+		return this.finalization ??= this.#finalize();
+	}
+
+	#writeHeader() {
+		return this.#headerWrite ??= this.writable.write(createPcmContainerHeader(this));
 	}
 
 	async #finalize() {
 		try {
-			await this.ready;
+			await this.#tail;
+			if (this.#appendFailure) throw this.#appendFailure.error;
+			await this.#writeHeader();
 			const indexOffset = this.offset;
 			const index = createPcmContainerIndex(this.entries);
 			const footer = createPcmContainerFooter({
@@ -125,7 +139,6 @@ export class PcmContainerWriter {
 			await this.writable.write(footer);
 			await this.writable.close();
 			this.writableReleased = true;
-			this.finalized = true;
 			return this.statistics();
 		} catch (error) {
 			try {
