@@ -186,6 +186,37 @@ test('take document region checks reuse the enrolled source spans', context => {
 	assert.equal(enrolled, 1);
 });
 
+test('take document intake reuses the admitted PCM bounds shared by many takes', context => {
+	const base = project();
+	const source = base.sources.find(({ id }) => id === 'source-a')!;
+	let boundsReads = 0;
+	const ownSource = new Proxy(source, {
+		getOwnPropertyDescriptor(target, key) {
+			if (key === 'frameCount') boundsReads++;
+			return Reflect.getOwnPropertyDescriptor(target, key);
+		},
+	});
+	const normalize = String.prototype.normalize;
+	let sourceIdChecks = 0;
+	context.mock.method(String.prototype, 'normalize', function (this: string, form?: string) {
+		if (this === 'source-a') sourceIdChecks++;
+		return normalize.call(this, form);
+	});
+	const takes = Array.from({ length: 64 }, (_, index) => ({
+		id: `owned-take-${String(index)}`, laneId: 'lane-a', sourceId: 'source-a',
+		startSample: 100, endSample: 500, sourceStartSample: index,
+	}));
+	const candidate = group({ takes, compRegions: [] });
+	const doc = { ...base, sources: [ownSource] };
+	assert.equal(createTakeCompDocumentGroupsV17([candidate], doc)[0]?.takes.length, 64);
+	assert.equal(boundsReads, 1);
+	assert.equal(sourceIdChecks, 1);
+	assert.throws(() => createTakeCompDocumentGroupsV17([candidate], { ...doc, sources: [{ ...source, frameCount: 400 }] }),
+		/exceeds source bounds/u);
+	assert.throws(() => createTakeCompDocumentGroupsV17([{ ...candidate, takes: [{ ...takes[0], sourceId: ' invalid' }] }], doc),
+		/canonical non-empty string/u);
+});
+
 test('serializable V17 commands create, replace, and remove canonical take groups fail-closed', () => {
 	const empty = project([]);
 	const added = applyEditorCommand(empty, {
@@ -316,7 +347,7 @@ test('a controller comp edit retains the admitted media-enriched take inventory'
 	});
 
 	service.editCompBoundary('group-a', { regionId: 'original', edge: 'end', boundarySample: 425 });
-	assert.equal(takeEnrollments, 2);
+	assert.equal(takeEnrollments, 1, 'full V17 validation supplies the same admitted take inventory to the edit');
 	const [command] = commands;
 	assert.ok(command?.type === 'take-comp/group-update');
 	assert.deepEqual(command.group.takes, base.takeGroups[0]?.takes);

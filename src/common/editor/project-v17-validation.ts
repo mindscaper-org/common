@@ -11,7 +11,7 @@ import { AUDIO_EDITOR_PROJECT_V17_SCHEMA_VERSION } from './project-schema-versio
 import { validateProjectTrackLocks } from './project-track-lock-validation.ts';
 import { validateVideoSourceCharacteristicsV14 } from './source-characteristics-v14.ts';
 import {
-	validateTakeCompDocumentGroupsV17,
+	admitCanonicalTakeCompDocumentGroupsV17,
 	type TakeCompDocumentGroup,
 } from './take-comp-document-v17.ts';
 
@@ -30,14 +30,24 @@ export function validateAudioEditorProjectV17(
 	project: unknown,
 	options: AudioEditorProjectV17ValidationOptions = {},
 ): project is AudioEditorProjectV17 {
-	return validateFoundation(project, options, false);
+	validateFoundation(project, options, false);
+	return true;
 }
 /** A named transient Frame owner; public V17 admission stays strictly V1. */
 export function validateFrameResourceProjectFoundationV2(project: unknown,
 	options: AudioEditorProjectV17ValidationOptions = {}): project is AudioEditorProjectV17 {
-	return validateFoundation(project, options, true);
+	validateFoundation(project, options, true);
+	return true;
 }
-function validateFoundation(project: unknown, options: AudioEditorProjectV17ValidationOptions, resourceV2: boolean): project is AudioEditorProjectV17 {
+
+/** Reuse the canonical take groups from full V17 admission. */
+export function admitAudioEditorProjectV17TakeGroups(project: unknown): readonly TakeCompDocumentGroup[] {
+	return validateFoundation(project, {}, false);
+}
+
+function validateFoundation(
+	project: unknown, options: AudioEditorProjectV17ValidationOptions, resourceV2: boolean,
+): readonly TakeCompDocumentGroup[] {
 	(resourceV2 ? validateProjectHierarchyDocumentForFrameV2 : validateProjectHierarchyDocument)(
 		project,
 		AUDIO_EDITOR_PROJECT_V17_SCHEMA_VERSION,
@@ -48,11 +58,10 @@ function validateFoundation(project: unknown, options: AudioEditorProjectV17Vali
 	validateVideoSourceCharacteristicsV14(candidate);
 	validateProjectTrackLocks(candidate);
 	validateProjectAudioWarpRuntimeAuthority(candidate);
-	validateTakeCompDocumentGroupsV17(
+	return admitCanonicalTakeCompDocumentGroupsV17(
 		dataValue(candidate, 'takeGroups', 'project'),
 		candidate,
 	);
-	return true;
 }
 
 /** Current-schema native warp state must be consumable by the exact runtime. */

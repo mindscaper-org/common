@@ -94,6 +94,11 @@ export interface ProjectChangedOptions {
 	readonly restoreHistory?: boolean;
 }
 
+export interface ProjectCommitOptions extends ProjectChangedOptions {
+	/** Acknowledge installed history before notifying observers or scheduling follow-up work. */
+	readonly onCommitted?: () => void;
+}
+
 export interface ProjectMutationServiceDependencies<
 	Project extends MutationProject<Track>,
 	History extends MutationHistory<Project>,
@@ -183,7 +188,7 @@ export interface MacroTransaction<Project> {
 }
 
 export interface ProjectMutationService<Project extends MutationProject> {
-	commit(command: unknown, selection?: CommitSelection, options?: ProjectChangedOptions): Project;
+	commit(command: unknown, selection?: CommitSelection, options?: ProjectCommitOptions): Project;
 	beginMacroTransaction(): MacroTransaction<Project>;
 	updateSelection(command: AudioEditorCommand): Project;
 	projectChanged(options?: ProjectChangedOptions): void;
@@ -221,7 +226,7 @@ export function createProjectMutationService<
 	function commit(
 		command: unknown,
 		selection: CommitSelection = {},
-		options: ProjectChangedOptions = {},
+		{ onCommitted, ...options }: ProjectCommitOptions = {},
 	): Project {
 		dependencies.lifetime.assertActive();
 		assertWritable();
@@ -234,6 +239,7 @@ export function createProjectMutationService<
 		dependencies.setHistory(nextHistory);
 		dependencies.state.history = nextHistory;
 		dependencies.setProject(nextHistory.present);
+		onCommitted?.();
 		if (Object.hasOwn(selection, 'selectTrackId')) {
 			dependencies.state.selectedTrackId = selection.selectTrackId ?? null;
 		}

@@ -21,9 +21,7 @@ import {
 	type TakeCompRegion,
 	type TakePromotionRequest,
 } from '../../../../take-comp-domain.ts';
-import {
-	validateAudioEditorProjectV17,
-} from '../../../../project-v17-validation.ts';
+import { admitAudioEditorProjectV17TakeGroups } from '../../../../project-v17-validation.ts';
 import { readTakeCompProjectGroups, type TakeCompProject } from './take-comp-project.ts';
 import { isTakeCompProjectSchema } from '../../../../project-schema-version.ts';
 import type { EditorControllerLifetime } from '../../../shared/lifecycle.ts';
@@ -50,7 +48,7 @@ export interface TakeCompServiceDependencies {
 	getProject(): TakeCompProject;
 	editingBlocked(): boolean;
 	commit(command: AudioEditorCommand, selection?: Readonly<{ selectTrackId?: string | null; selectClipId?: string | null }>,
-		behavior?: Readonly<{ microfadeNewClips: boolean }>): unknown;
+		behavior?: Readonly<{ microfadeNewClips: boolean; onCommitted?: () => void }>): unknown;
 }
 
 export interface TakeCompService {
@@ -63,7 +61,9 @@ export interface TakeCompService {
 	editCompBoundary(groupId: string, request: CompRegionBoundaryEditRequest): unknown;
 	editSharedCompBoundary(groupId: string, request: SharedCompBoundaryEditRequest): unknown;
 	prepareFlatten(groupId: string, operationId: string, outputId: string): PreparedTakeCompFlatten;
-	publishFlatten(preparation: PreparedTakeCompFlatten, publication: TakeCompFlattenPublication): unknown;
+	prepareWritableFlatten(groupId: string, createId: (prefix: string) => string):
+		Readonly<{ project: TakeCompProject; preparation: PreparedTakeCompFlatten }>;
+	publishFlatten(preparation: PreparedTakeCompFlatten, publication: TakeCompFlattenPublication, onCommitted?: () => void): unknown;
 }
 
 /** Write-gated controller boundary over the serializable V17 take/comp command set. */
@@ -80,12 +80,12 @@ export function createTakeCompService(
 		editCompBoundary,
 		editSharedCompBoundary,
 		prepareFlatten,
+		prepareWritableFlatten,
 		publishFlatten,
 	});
 
 	function createGroup(groupValue: unknown): unknown {
-		const project = writableProject();
-		const current = canonicalGroups(project);
+		const { project, groups: current } = writableDocument();
 		const existingIds = new Set(current.map(({ id }) => id));
 		const next = createTakeCompDocumentGroupsV17([...current, groupValue], project);
 		const group = next.find(({ id }) => !existingIds.has(id));
@@ -95,9 +95,8 @@ export function createTakeCompService(
 	}
 
 	function updateGroup(groupIdValue: string, groupValue: unknown): unknown {
-		const project = writableProject();
+		const { project, groups: current } = writableDocument();
 		const groupId = normalizeTakeCompGroupId(groupIdValue);
-		const current = canonicalGroups(project);
 		const index = groupIndex(current, groupId);
 		const next = createTakeCompDocumentGroupsV17(current.map((group, candidateIndex) => (
 			candidateIndex === index ? groupValue : group
@@ -112,8 +111,8 @@ export function createTakeCompService(
 	}
 
 	function removeGroup(groupIdValue: string): unknown {
-		const project = writableProject();
-		const group = requireGroup(project, groupIdValue);
+		const { project, groups } = writableDocument();
+		const group = requireGroup(groups, groupIdValue);
 		assertTrackWritable(project, group.trackId);
 		return dependencies.commit({ type: 'take-comp/group-remove', groupId: group.id });
 	}
@@ -157,7 +156,20 @@ export function createTakeCompService(
 	}
 
 	function prepareFlatten(groupId: string, operationId: string, outputId: string): PreparedTakeCompFlatten {
-		const group = readableGroup(groupId);
+		return flattenPreparation(readableGroup(groupId), operationId, outputId);
+	}
+
+	function prepareWritableFlatten(groupId: string, createId: (prefix: string) => string) {
+		const { project, groups } = writableDocument();
+		const group = requireGroup(groups, groupId);
+		assertTrackWritable(project, group.trackId);
+		return {
+			project,
+			preparation: flattenPreparation(group, createId('take-flatten-operation'), createId('take-flatten-clip')),
+		};
+	}
+
+	function flattenPreparation(group: TakeCompDocumentGroup, operationId: string, outputId: string): PreparedTakeCompFlatten {
 		const renderPlan = planTakeCompFlatten(
 			projectTakeCompDocumentGroupToCore(group),
 			{ operationId, outputId },
@@ -168,9 +180,10 @@ export function createTakeCompService(
 	function publishFlatten(
 		preparation: PreparedTakeCompFlatten,
 		publication: TakeCompFlattenPublication,
+		onCommitted?: () => void,
 	): unknown {
-		const project = writableProject();
-		const group = requireGroup(project, preparation.renderPlan.groupId);
+		const { project, groups } = writableDocument();
+		const group = requireGroup(groups, preparation.renderPlan.groupId);
 		assertTrackWritable(project, group.trackId);
 		return dependencies.commit({
 			type: 'take-comp/flatten',
@@ -180,15 +193,15 @@ export function createTakeCompService(
 			preFlattenSnapshot: commandObject(preparation.documentSnapshot),
 			source: publication.source,
 			clip: publication.clip,
-		}, {}, { microfadeNewClips: false });
+		}, {}, { microfadeNewClips: false, onCommitted });
 	}
 
 	function updateCompRegions(
 		groupId: string,
 		plan: (group: TakeCompDocumentGroup) => readonly TakeCompRegion[],
 	): unknown {
-		const project = writableProject();
-		const group = requireGroup(project, groupId);
+		const { project, groups } = writableDocument();
+		const group = requireGroup(groups, groupId);
 		assertTrackWritable(project, group.trackId);
 		const next = { ...group, compRegions: plan(group) };
 		return dependencies.commit({
@@ -198,33 +211,29 @@ export function createTakeCompService(
 
 	function readableGroup(groupId: string): TakeCompDocumentGroup {
 		dependencies.lifetime.assertActive();
-		return requireGroup(validProject(), groupId);
+		return requireGroup(readDocument().groups, groupId);
 	}
 
-	function writableProject(): TakeCompProject {
+	function writableDocument() {
 		dependencies.lifetime.assertActive();
 		if (dependencies.editingBlocked()) throw new RangeError('Editing is blocked.');
-		return validProject();
+		return readDocument();
 	}
 
-	function validProject(): TakeCompProject {
+	function readDocument() {
 		const project = dependencies.getProject();
 		const schemaVersion = project.schemaVersion;
 		if (!isTakeCompProjectSchema(project)) {
 			throw new RangeError(`Take comps require the current project authority, received ${String(schemaVersion)}.`);
 		}
-		if (schemaVersion === 17) validateAudioEditorProjectV17(project);
-		return project;
+		const groups = schemaVersion === 17
+			? admitAudioEditorProjectV17TakeGroups(project) : readTakeCompProjectGroups(project);
+		return { project, groups };
 	}
 }
 
-function canonicalGroups(project: TakeCompProject): readonly TakeCompDocumentGroup[] {
-	return readTakeCompProjectGroups(project);
-}
-
-function requireGroup(project: TakeCompProject, groupIdValue: string): TakeCompDocumentGroup {
+function requireGroup(groups: readonly TakeCompDocumentGroup[], groupIdValue: string): TakeCompDocumentGroup {
 	const groupId = normalizeTakeCompGroupId(groupIdValue);
-	const groups = canonicalGroups(project);
 	const index = groupIndex(groups, groupId);
 	return groups[index]!;
 }

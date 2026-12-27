@@ -42,6 +42,7 @@ export function projectTakeCompDocumentGroupToCore(group: TakeCompDocumentGroup)
 
 interface DocumentContext {
 	readonly sources: ReadonlyMap<string, DataRecord>;
+	readonly sourceFrames: Map<string, number>;
 	readonly tracks: ReadonlyMap<string, DataRecord>;
 	readonly sequences: ReadonlyMap<string, Readonly<{ index: number; trackRanks: ReadonlyMap<string, number> }>>;
 }
@@ -69,11 +70,19 @@ export function validateTakeCompDocumentGroupsV17(
 	value: unknown,
 	project: Readonly<Record<string, unknown>>,
 ): value is readonly TakeCompDocumentGroup[] {
+	admitCanonicalTakeCompDocumentGroupsV17(value, project);
+	return true;
+}
+
+export function admitCanonicalTakeCompDocumentGroupsV17(
+	value: unknown,
+	project: Readonly<Record<string, unknown>>,
+): readonly TakeCompDocumentGroup[] {
 	const normalized = createTakeCompDocumentGroupsV17(value, project);
 	if (!equivalentData(value, normalized)) {
 		throw new RangeError('project.takeGroups must use canonical lane, take, region, and group ordering.');
 	}
-	return true;
+	return normalized;
 }
 
 function normalizeDocumentGroup(
@@ -107,21 +116,12 @@ function normalizeDocumentGroup(
 		]);
 		const id = stableId(take.id, `${takeName}.id`) as TakeId;
 		const laneId = stableId(take.laneId, `${takeName}.laneId`) as TakeLaneId;
-		const sourceId = stableId(take.sourceId, `${takeName}.sourceId`);
-		const source = context.sources.get(sourceId);
-		if (!source) throw new ReferenceError(`${takeName} references missing source ${sourceId}.`);
-		if (dataValue(source, 'kind', `source ${sourceId}`) !== 'audio') {
-			throw new RangeError(`${takeName} requires an audio source.`);
-		}
+		const sourceId = take.sourceId as string;
+		const sourceFrameCount = context.sourceFrames.get(sourceId) ?? readTakeSourceFrames(context, sourceId, takeName);
 		const startSample = safeInteger(take.startSample, 0, `${takeName}.startSample`);
 		const endSample = safeInteger(take.endSample, 0, `${takeName}.endSample`);
 		const sourceStartSample = safeInteger(take.sourceStartSample, 0, `${takeName}.sourceStartSample`);
 		if (endSample <= startSample) throw new RangeError(`${takeName} must have positive extent.`);
-		const sourceFrameCount = safeInteger(
-			dataValue(source, 'frameCount', `source ${sourceId}`),
-			1,
-			`source ${sourceId}.frameCount`,
-		);
 		if (endSample - startSample > sourceFrameCount - sourceStartSample) {
 			throw new RangeError(`${takeName} exceeds source bounds.`);
 		}
@@ -169,6 +169,16 @@ function normalizeDocumentGroup(
 	return group;
 }
 
+function readTakeSourceFrames(context: DocumentContext, sourceId: string, takeName: string): number {
+	const source = context.sources.get(sourceId);
+	if (!source) throw new ReferenceError(`${takeName} references missing source ${stableId(sourceId, `${takeName}.sourceId`)}.`);
+	const name = `source ${sourceId}`;
+	if (dataValue(source, 'kind', name) !== 'audio') throw new RangeError(`${takeName} requires an audio source.`);
+	const frames = safeInteger(dataValue(source, 'frameCount', name), 1, `${name}.frameCount`);
+	context.sourceFrames.set(sourceId, frames);
+	return frames;
+}
+
 function documentContext(project: Readonly<Record<string, unknown>>, indexTrackRanks: boolean): DocumentContext {
 	const sources = dataRecords(dataValue(project, 'sources', 'project'), 'project.sources');
 	const tracks = dataRecords(dataValue(project, 'tracks', 'project'), 'project.tracks');
@@ -190,7 +200,7 @@ function documentContext(project: Readonly<Record<string, unknown>>, indexTrackR
 			if (indexTrackRanks) trackRanks.set(value, rank);
 		}
 	}
-	return { sources: sourceMap, tracks: trackMap, sequences: sequenceIndex };
+	return { sources: sourceMap, sourceFrames: new Map(), tracks: trackMap, sequences: sequenceIndex };
 }
 
 function validateGlobalGraph(groups: readonly TakeCompDocumentGroup[]): void {

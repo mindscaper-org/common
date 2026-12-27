@@ -20,8 +20,7 @@ test('take-comp owners accept the actual Framescaper document without changing i
 	const project = createFramescaperProject();
 	const provider = { getProject: () => project } satisfies
 		Pick<TakeCompCompositionDependencies, 'getProject'> &
-		Pick<TakeCompPreviewDependencies, 'getProject'> &
-		Pick<TakeCompFlattenServiceDependencies, 'getProject'>;
+		Pick<TakeCompPreviewDependencies, 'getProject'>;
 	let commits = 0;
 	const service = createTakeCompService({
 		...provider,
@@ -93,6 +92,33 @@ test('a failed take flatten success notification keeps the committed audio', asy
 	assert.ok(fixture.project().sources.some(({ id }) => id === 'flat-source'));
 });
 
+test('take flatten retains adopted PCM when commit throws after installing the edit', async () => {
+	const error = new Error('Project notification failed.');
+	const fixture = flattenFixture(mixedProject(), { afterCommit: () => { throw error; } });
+
+	await assert.rejects(fixture.owner.flatten('take-group'), error);
+	assert.equal(fixture.commitCount(), 1);
+	assert.equal(fixture.rollbackCount(), 0);
+	assert.ok(fixture.project().sources.some(({ id }) => id === 'flat-source'));
+	assert.deepEqual(fixture.project().takeGroups, []);
+});
+
+test('flatten prepares the writable take graph once before rendering', async () => {
+	let projectReads = 0;
+	let readsAtRender = 0;
+	const fixture = flattenFixture(mixedProject(), {
+		observeProject(current) { projectReads++; return current; },
+		onRender() { readsAtRender = projectReads; },
+	});
+
+	await assert.rejects(fixture.owner.flatten('missing-group'), /Unknown take group/u);
+	assert.equal(fixture.createdIdCount(), 0);
+	projectReads = 0;
+	await fixture.owner.flatten('take-group');
+	assert.equal(readsAtRender, 1);
+	assert.equal(fixture.commitCount(), 1);
+});
+
 test('take flatten preserves the primary error when staged audio cleanup also fails', async () => {
 	const cleanupError = new Error('Could not delete the output.');
 	for (const expiry of [{ expireAfterRender: true }, { expireOnPersist: true }]) {
@@ -160,6 +186,8 @@ function flattenFixture(initial: TakeCompProject, options: {
 	expireOnPersist?: boolean;
 	rollbackError?: Error;
 	setStatus?: TakeCompFlattenServiceDependencies['setStatus'];
+	afterCommit?(): void;
+	onRender?(): void;
 	observeProject?(current: TakeCompProject): TakeCompProject;
 } = {}) {
 	let current = initial, commits = 0, persists = 0, rollbacks = 0;
@@ -170,9 +198,12 @@ function flattenFixture(initial: TakeCompProject, options: {
 	const renderedClipSpans: number[][] = [];
 	const lifetime = new EditorControllerLifetime();
 	const provider = { getProject: () => options.observeProject?.(current) ?? current, lifetime, editingBlocked: () => false,
-		commit(command: Parameters<typeof applyFramescaperProjectCommand>[2]) {
+		commit(command: Parameters<typeof applyFramescaperProjectCommand>[2], _selection?: unknown,
+			behavior?: { onCommitted?: () => void }) {
 			current = applyFramescaperProjectCommand(PROFILE, current, command);
 			commits += 1;
+			behavior?.onCommitted?.();
+			options.afterCommit?.();
 			return current;
 		} };
 	const service = createTakeCompService(provider);
@@ -190,6 +221,7 @@ function flattenFixture(initial: TakeCompProject, options: {
 		},
 		createId: (prefix) => `${prefix}-${String(++nextId)}`,
 		async renderSnapshot(project) {
+			options.onRender?.();
 			renderedSourceIds.push(...(project.sources ?? []).map(({ id }) => String(id)));
 			for (const clip of project.clips ?? []) {
 				renderedClipSpans.push([Number(clip.timelineStartFrame), Number(clip.durationFrames), Number(clip.sourceStartFrame)]);
@@ -211,6 +243,6 @@ function flattenFixture(initial: TakeCompProject, options: {
 		},
 	});
 	return { owner, renderedSourceIds, renderedClipSpans, project: () => current, provenance: () => provenance,
-		persistCount: () => persists, commitCount: () => commits, rollbackCount: () => rollbacks,
+		persistCount: () => persists, commitCount: () => commits, rollbackCount: () => rollbacks, createdIdCount: () => nextId,
 		expireProject() { projectCurrent = false; } };
 }

@@ -69,9 +69,12 @@ export function createTakeCompControllerComposition(dependencies: TakeCompCompos
 		editCompBoundary: service.editCompBoundary,
 		editSharedCompBoundary: service.editSharedCompBoundary,
 		async flatten(groupId: string) {
-			const result = await flatten.flatten(groupId);
-			preview.stopGroup(groupId);
-			return result;
+			let committed = false;
+			try {
+				return await flatten.flatten(groupId, () => { committed = true; });
+			} finally {
+				if (committed) preview.stopGroup(groupId);
+			}
 		},
 		stopAudition: preview.stop,
 		dispose: preview.dispose,

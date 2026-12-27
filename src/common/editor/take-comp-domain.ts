@@ -175,21 +175,23 @@ export function normalizeTakeCompGroup(value: unknown): TakeCompGroup {
 
 	const orderValues = denseArray(input.laneOrder, 'take comp group laneOrder');
 	const laneIndex = new Map<TakeLaneId, number>();
+	const orderedLanes: TakeCompLane[] = [];
 	const laneOrder = orderValues.map((laneIdValue, index) => {
-		const laneId = normalizeTakeLaneId(laneIdValue);
+		const lane = laneById.get(laneIdValue as TakeLaneId);
+		if (!lane) {
+			throw new ReferenceError(`Take comp group laneOrder references missing take lane ${normalizeTakeLaneId(laneIdValue)}.`);
+		}
+		const laneId = lane.id;
 		if (laneIndex.has(laneId)) {
 			throw new RangeError(`Take comp group laneOrder cannot contain duplicate lane ID ${laneId}.`);
 		}
 		laneIndex.set(laneId, index);
-		if (!laneById.has(laneId)) {
-			throw new ReferenceError(`Take comp group laneOrder references missing take lane ${laneId}.`);
-		}
+		orderedLanes.push(lane);
 		return laneId;
 	});
 	if (laneOrder.length !== laneById.size) {
 		throw new RangeError('Take comp group laneOrder must contain every take lane exactly once.');
 	}
-	const orderedLanes = laneOrder.map(laneId => laneById.get(laneId)!);
 
 	const takeValues = denseArray(input.takes, 'take comp group takes');
 	if (takeValues.length === 0) throw new RangeError('A take comp group requires at least one take.');
@@ -198,8 +200,8 @@ export function normalizeTakeCompGroup(value: unknown): TakeCompGroup {
 		const take = closedRecord(takeValue, `take comp group takes[${String(index)}]`, ['id', 'laneId']);
 		const takeId = normalizeTakeId(take.id);
 		if (takeById.has(takeId)) throw new RangeError(`Duplicate take ID ${takeId}.`);
-		const laneId = normalizeTakeLaneId(take.laneId);
-		if (!laneById.has(laneId)) throw new ReferenceError(`Take ${takeId} references missing lane ${laneId}.`);
+		const laneId = take.laneId as TakeLaneId;
+		if (!laneById.has(laneId)) throw new ReferenceError(`Take ${takeId} references missing lane ${normalizeTakeLaneId(laneId)}.`);
 		const normalized = Object.freeze({ id: takeId, laneId });
 		takeById.set(takeId, normalized);
 		return normalized;
@@ -218,9 +220,9 @@ export function normalizeTakeCompGroup(value: unknown): TakeCompGroup {
 		const regionId = normalizeCompRegionId(region.id);
 		if (regionIds.has(regionId)) throw new RangeError(`Duplicate comp region ID ${regionId}.`);
 		regionIds.add(regionId);
-		const takeId = normalizeTakeId(region.takeId);
+		const takeId = region.takeId as TakeId;
 		if (!takeById.has(takeId)) {
-			throw new ReferenceError(`Comp region ${regionId} references missing take ${takeId}.`);
+			throw new ReferenceError(`Comp region ${regionId} references missing take ${normalizeTakeId(takeId)}.`);
 		}
 		const regionStart = nonNegativeSafeInteger(region.startSample, `comp region ${regionId} startSample`);
 		const regionEnd = nonNegativeSafeInteger(region.endSample, `comp region ${regionId} endSample`);

@@ -53,13 +53,17 @@ test('commit executes one atomic history transition before project publication a
 	const result = fixture.service.commit({
 		type: 'batch',
 		commands: [{ type: 'project/rename', title: 'Changed' }],
-	}, { selectTrackId: 'track-b', selectClipId: 'clip-b' });
+	}, { selectTrackId: 'track-b', selectClipId: 'clip-b' }, { onCommitted() {
+		assert.equal(project?.revision, 2);
+		assert.equal(history.present.revision, 2);
+		events.push('committed');
+	} });
 
 	assert.equal(result.revision, 2);
 	assert.equal(fixture.state.selectedTrackId, 'track-a', 'missing track selection falls back to the first track');
 	assert.equal(fixture.state.selectedClipId, null);
 	assert.deepEqual(history.undo, ['batch']);
-	assert.deepEqual(events.slice(0, 5), ['history', 'project:2', 'compact', 'publish', 'autosave']);
+	assert.deepEqual(events.slice(0, 6), ['history', 'project:2', 'committed', 'compact', 'publish', 'autosave']);
 });
 
 test('a macro transaction defers the per-step work and settles into one entry', () => {

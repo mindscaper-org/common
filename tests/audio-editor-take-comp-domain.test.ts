@@ -132,6 +132,37 @@ test('lane lookup and sorting reuse their admission indexes', context => {
 	assert.equal(laneWrites, 2);
 });
 
+test('take lane ordering and membership reuse admitted canonical lane IDs', context => {
+	const normalize = String.prototype.normalize;
+	let laneChecks = 0;
+	context.mock.method(String.prototype, 'normalize', function (this: string, form?: string) {
+		if (this.startsWith('lane-')) laneChecks++;
+		return normalize.call(this, form);
+	});
+	const group = normalizeTakeCompGroup(fixture());
+	assert.equal(laneChecks, group.lanes.length);
+	assert.deepEqual(group.lanes.map(({ id }) => id), group.laneOrder);
+	assert.throws(() => normalizeTakeCompGroup(fixture({ laneOrder: [' lane-a', 'lane-b'] })), /canonical non-empty string/u);
+});
+
+test('comp regions reuse canonical take IDs admitted by the same graph', context => {
+	const normalize = String.prototype.normalize;
+	let takeChecks = 0;
+	context.mock.method(String.prototype, 'normalize', function (this: string, form?: string) {
+		if (this.startsWith('take-')) takeChecks++;
+		return normalize.call(this, form);
+	});
+	const compRegions = Array.from({ length: 64 }, (_, index) => ({
+		id: `sample-region-${String(index)}`, takeId: 'take-b', startSample: 100 + index * 2, endSample: 101 + index * 2,
+	}));
+	const group = normalizeTakeCompGroup(fixture({ compRegions }));
+	assert.equal(takeChecks, group.takes.length);
+	assert.deepEqual(group.compRegions, compRegions);
+	assert.throws(() => normalizeTakeCompGroup(fixture({
+		compRegions: [{ ...compRegions[0], takeId: ' invalid' }],
+	})), /canonical non-empty string/u);
+});
+
 test('new flatten IDs are checked without rebuilding the group identity inventory', context => {
 	const group = normalizeTakeCompGroup(fixture());
 	const add = Set.prototype.add;

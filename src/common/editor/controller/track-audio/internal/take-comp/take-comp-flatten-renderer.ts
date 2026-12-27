@@ -18,12 +18,12 @@ type RendererDependencies = Pick<TakeCompFlattenServiceDependencies,
 
 export async function renderTakeCompPublication(
 	project: TakeCompProject,
-	group: TakeCompDocumentGroup,
 	preparation: PreparedTakeCompFlatten,
 	dependencies: RendererDependencies,
 	signal: AbortSignal,
 	assertCurrent: () => void,
 ): Promise<TakeCompFlattenPublication> {
+	const group = preparation.documentSnapshot;
 	const { renderProject, sources } = flattenRenderProject(project, group, preparation, dependencies.createId);
 	const inputs = dependencies.prepareSources ? await dependencies.prepareSources(sources.map(({ id }) => id), {
 		signal,
