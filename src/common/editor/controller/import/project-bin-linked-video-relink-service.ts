@@ -10,7 +10,7 @@ import {
 } from '../shared/lifecycle.ts';
 import { changedContentRelinkClassification } from './internal/linked-media/changed-content-relink-attribution.ts';
 import { PROJECT_BIN_LINKED_ORIGINAL_RELINK_TASK } from './internal/project-bin/project-bin-linked-original-relink-task.ts';
-import { compoundVideoSource, itemHasAudioMember, type ProjectBinLinkedVideoRelinkProject, type VideoSource } from './internal/project-bin/project-bin-linked-video-source.ts';
+import { compoundVideoSource, itemHasAudioMember, projectOwnsVideoSource, type ProjectBinLinkedVideoRelinkProject, type VideoSource } from './internal/project-bin/project-bin-linked-video-source.ts';
 export const PROJECT_BIN_LINKED_VIDEO_RELINK_TASK = PROJECT_BIN_LINKED_ORIGINAL_RELINK_TASK;
 const CLASSIFY_VIDEO_RELINK_TASK = 'project-bin-classify-linked-video';
 const RECOVER_VIDEO_RELINK_TASK = 'project-bin-recover-linked-video';
@@ -284,11 +284,11 @@ export function createProjectBinLinkedVideoRelinkService(
 				}
 			}
 			const publishedCandidate = sameLocator(rebound, candidate);
-			if (changedContent && publishedCandidate && operationOwnsProject(projectToken, operationId)) {
+			if (changedContent && publishedCandidate && operationOwnsSource(projectToken, operationId, source)) {
 				try { await dependencies.deleteVideoDerivatives(source.id); }
 				catch (purgeError) { cleanupFailures.push(purgeError); }
 			}
-			assertCurrent(dependencies, activeTask, projectToken);
+			assertCurrent(dependencies, activeTask, projectToken, source);
 			if (!publishedCandidate) {
 				throw new Error('The linked-video relink published an unexpected locator snapshot.');
 			}
@@ -297,7 +297,7 @@ export function createProjectBinLinkedVideoRelinkService(
 			const visual = await dependencies.activateVideoSource(source, { signal: activeTask.signal });
 			if (visual === null) throw new Error('The relinked Project Bin video could not be activated.');
 			activated = true;
-			assertCurrent(dependencies, activeTask, projectToken);
+			assertCurrent(dependencies, activeTask, projectToken, source);
 			dependencies.missingSourceIds.delete(source.id);
 			dependencies.publish();
 			return source.id;
@@ -313,13 +313,13 @@ export function createProjectBinLinkedVideoRelinkService(
 					revocationStarted && !wasMissing,
 				);
 			}
-			if (!activated && source && projectToken && operationOwnsProject(projectToken, operationId)) {
+			if (!activated && source && projectToken && operationOwnsSource(projectToken, operationId, source)) {
 				const failures: unknown[] = [];
 				if (activationStarted) {
 					try { await dependencies.revokeVideoVisual(source.id); }
 					catch (cleanupError) { failures.push(cleanupError); }
 				}
-				if (operationOwnsProject(projectToken, operationId)
+				if (operationOwnsSource(projectToken, operationId, source)
 					&& !dependencies.missingSourceIds.has(source.id)) {
 					try {
 						dependencies.missingSourceIds.add(source.id);
@@ -413,6 +413,12 @@ export function createProjectBinLinkedVideoRelinkService(
 		});
 	}
 
+	function operationOwnsSource(projectToken: EditorProjectToken, operationId: number, source: VideoSource): boolean {
+		if (!operationOwnsProject(projectToken, operationId)) return false;
+		const project = dependencies.getProject();
+		return project.id === projectToken.projectId && projectOwnsVideoSource(project, source);
+	}
+
 	function dispose(): Promise<void> {
 		if (disposal) return disposal;
 		disposed = true;
@@ -452,12 +458,19 @@ function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
 }
 
 function assertCurrent(
-	dependencies: Pick<ProjectBinLinkedVideoRelinkDependencies, 'assertProject'>,
+	dependencies: Pick<ProjectBinLinkedVideoRelinkDependencies, 'assertProject' | 'getProject'>,
 	task: EditorTaskScope,
 	projectToken: EditorProjectToken,
+	source?: VideoSource,
 ): void {
 	task.assertCurrent();
 	dependencies.assertProject(projectToken);
+	if (source) {
+		const project = dependencies.getProject();
+		if (project.id !== projectToken.projectId || !projectOwnsVideoSource(project, source)) {
+			throw new DOMException('The linked-video relink source changed.', 'AbortError');
+		}
+	}
 }
 
 function assertWritable(

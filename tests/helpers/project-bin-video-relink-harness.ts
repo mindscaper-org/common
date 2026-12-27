@@ -48,6 +48,7 @@ export function createHarness(options: HarnessOptions = {}) {
 	const lifetime = new EditorControllerLifetime();
 	const projectGeneration = new EditorProjectGeneration();
 	const project = projectFixture(new Set(options.attributedSourceIds ?? []));
+	let currentProject: ReturnType<ProjectBinLinkedVideoRelinkDependencies['getProject']> = project;
 	projectGeneration.activate(project.id);
 	const missingSourceIds = new Set(options.missing === false ? [] : ['video-source']);
 	const order: string[] = [];
@@ -71,7 +72,7 @@ export function createHarness(options: HarnessOptions = {}) {
 		lifetime,
 		missingSourceIds,
 		editingBlocked: options.editingBlocked ?? (() => false),
-		getProject: () => project,
+		getProject: () => currentProject,
 		captureProject: () => projectGeneration.capture(),
 		assertProject: (token) => projectGeneration.assertCurrent(token),
 		async getLinkedVideoOriginalBinding(projectId, sourceId) {
@@ -130,6 +131,7 @@ export function createHarness(options: HarnessOptions = {}) {
 		releases,
 		relinks,
 		revokedIds,
+		setProject: (value: typeof currentProject) => { currentProject = value; },
 		supersedeRelink: () => lifetime.startTask(PROJECT_BIN_LINKED_VIDEO_RELINK_TASK).finish(),
 		get publishCount() { return publishCount; },
 	};

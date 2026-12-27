@@ -3,6 +3,8 @@
 interface ProjectBinLinkedVideoRelinkSource {
 	readonly id: string;
 	readonly kind?: string;
+	readonly storageKey?: string | null;
+	readonly mimeType?: string;
 	readonly hasAudio?: boolean;
 	readonly width?: number;
 	readonly height?: number;
@@ -23,6 +25,22 @@ export interface ProjectBinLinkedVideoRelinkProject {
 }
 
 export type VideoSource = ProjectBinLinkedVideoRelinkSource & Readonly<{ kind: 'video' }>;
+
+export function sameVideoSource(current: ProjectBinLinkedVideoRelinkSource | null, source: VideoSource): boolean {
+	return current?.kind === 'video' && current.id === source.id
+		&& (current.storageKey || current.id) === (source.storageKey || source.id)
+		&& current.width === source.width && current.height === source.height && current.hasAudio === source.hasAudio
+		&& current.sampleFrameCount === source.sampleFrameCount && current.sampleRate === source.sampleRate
+		&& current.mimeType === source.mimeType;
+}
+
+export function projectOwnsVideoSource(project: ProjectBinLinkedVideoRelinkProject, source: VideoSource): boolean {
+	for (let index = project.sources.length - 1; index >= 0; index--) {
+		const current = project.sources[index]!;
+		if (current.id === source.id) return sameVideoSource(current, source);
+	}
+	return false;
+}
 
 export function compoundVideoSource(
 	project: ProjectBinLinkedVideoRelinkProject,
