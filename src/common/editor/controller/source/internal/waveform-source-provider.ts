@@ -35,6 +35,10 @@ export function createWaveformSourceProviderLoader<Project extends SourceLifecyc
 			engine.setChunkSources?.(sourceChunkProviders);
 			return product;
 		}
+		signal.throwIfAborted();
+		if (getProject() !== project) return null;
+		const installed = sourceChunkProviders.get(source.id);
+		if (installed !== undefined) return installed;
 		const metadata = await raceAbortableRead(() => store.getSourceMetadata(source.storageKey || source.id), signal, 'immediate');
 		signal.throwIfAborted();
 		if (getProject() !== project) return null;

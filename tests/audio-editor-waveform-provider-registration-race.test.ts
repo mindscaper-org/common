@@ -150,6 +150,22 @@ test('cancelling one waveform leaves shared product acquisition alive for anothe
 	assert.deepEqual(f.readProviders, [live]);
 });
 
+test('a provider installed during a product miss bypasses stored waveform metadata', async () => {
+	const f = fixture(false, true);
+	const reading = f.request('first', { startFrame: 0, endFrame: 100 });
+	await f.productStarted.promise;
+	const installed = f.registration.registerStoredChunkProvider(f.source, f.metadata);
+	f.productResult.resolve(null);
+	const prompt = await Promise.race([reading, nextTurn('still waiting for stored metadata')]);
+	f.storedMetadata.resolve(f.metadata);
+	const result = await reading;
+
+	assert.ok(result);
+	assert.strictEqual(prompt, result);
+	assert.equal(f.metadataReads(), 0);
+	assert.deepEqual(f.readProviders, [installed]);
+});
+
 test('cancelling the final waveform observer disposes a late private product provider once', async () => {
 	const f = fixture(false, true);
 	const stopFirst = new AbortController();
