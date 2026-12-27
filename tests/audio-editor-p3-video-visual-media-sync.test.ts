@@ -294,8 +294,10 @@ test('replacement thumbnails wait for the visual that owns their original media'
 	const source = { id: 'camera', kind: 'video', storageKey: 'trimmed' };
 	const derivative = { type: 'thumbnail', timestamp: 0, blob: new Blob(['new picture']) };
 	try {
+		await held.entered.promise;
 		assert.equal(f.service.publishVideoSourceDerivative(source, derivative), false);
-		assert.equal(f.service.getVideoSourceVisualData('camera')?.mediaUrl, original.mediaUrl);
+		assert.equal(f.service.getVideoSourceVisualData('camera')?.mediaUrl, null);
+		assert.deepEqual(f.revoked, []);
 		assert.deepEqual(f.service.getVideoSourceVisualData('camera')?.thumbnails, []);
 		held.resolve(new Blob(['trimmed']));
 		assert.ok(await pending);

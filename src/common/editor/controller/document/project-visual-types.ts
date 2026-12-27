@@ -144,6 +144,7 @@ export interface ProjectVideoSourceActivation {
 export type ProjectVideoSourceActivationRequest = Omit<ProjectVideoPreviewMediaRequest, 'sourceTimingIndex' | 'hasOriginal'>;
 
 export interface VideoVisualRecord {
+	readonly source: ProjectVisualSource;
 	readonly mediaIdentity: string;
 	readonly derivativesOnly?: true;
 	readonly visual: Readonly<VideoVisual>;

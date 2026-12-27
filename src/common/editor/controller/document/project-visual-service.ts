@@ -88,7 +88,7 @@ export function createProjectVisualService(
 	}
 
 	function clipVisualData(project: ProjectVisualProject, clip: ProjectVisualClip, source: ProjectVisualSource | null, track: ProjectVisualTrack | null): Readonly<ClipVisualData> {
-		const record = clip.kind === 'video' ? videoVisuals.get(clip.sourceId) : null;
+		const record = clip.kind === 'video' ? readBoundVideoVisual(source) : undefined;
 		const video = record?.visual;
 		const pcmWindow = dependencies.waveformPcmWindows.get(String(clip.id));
 		const peakWindow = dependencies.waveformPeakWindows?.get(String(clip.id));
@@ -128,9 +128,9 @@ export function createProjectVisualService(
 		const item = compound ? lookup?.binItem(clip.binItemId) : undefined;
 		const itemClips = item?.itemClips ?? (compound && clips ? clips.filter((candidate) => candidate.binItemId === clip.binItemId) : [clip]);
 		const videoClip = item ? item.videoClip : itemClips.find((candidate) => candidate.kind === 'video') ?? null;
-		const record = videoClip ? videoVisuals.get(videoClip.sourceId) : null;
-		const video = record?.visual;
 		const videoSource = videoClip?.sourceId === clip.sourceId ? source : videoClip && sourceById(videoClip.sourceId);
+		const record = readBoundVideoVisual(videoSource);
+		const video = record?.visual;
 		const frequencyAnalysis = sourceFrequencyAnalysis(project, source);
 		const frequencyWindow = clipFrequencyWindow(project, clip, source);
 		const prepareSpectrogramPcm = source ? dependencies.prepareSpectrogramPcm?.(project, clip, source) : undefined;
@@ -166,7 +166,7 @@ export function createProjectVisualService(
 		const project = dependencies.getProject();
 		const source = project && (dependencies.immutableGenerations ? projectLookup(project).source(sourceId) : findSource(project, sourceId));
 		if (!source || source.kind !== 'video') return null;
-		const record = videoVisuals.get(source.id);
+		const record = readBoundVideoVisual(source);
 		const visual = record?.visual;
 		return Object.freeze({
 			source,
@@ -177,6 +177,13 @@ export function createProjectVisualService(
 			thumbnails: visual?.thumbnails ?? Object.freeze([]),
 			...(visual?.mediaKind ? { mediaKind: visual.mediaKind } : {}),
 		});
+	}
+
+	function readBoundVideoVisual(source: ProjectVisualSource | null | undefined) {
+		if (source?.kind !== 'video') return undefined;
+		const record = videoVisuals.get(source.id);
+		if (!record || (dependencies.immutableGenerations && record.source === source)) return record;
+		return record.mediaIdentity === videoVisualMediaIdentity(source) ? record : undefined;
 	}
 
 	function activateVideoSource(source: ProjectVisualSource, options: VideoVisualActivationOptions = {}) {
@@ -240,7 +247,7 @@ export function createProjectVisualService(
 			if (!visual.mediaKind && visual.mediaUrl) reportOriginalAvailable(source.id, mediaIdentity);
 			const timingLease = timingIndex ? acquireVideoTimingIndex(source, timingIndex) : undefined;
 			videoVisuals.set(source.id, Object.freeze({
-				...playback, mediaIdentity, visual,
+				...playback, source, mediaIdentity, visual,
 				objectUrls: Object.freeze([...(retained?.objectUrls ?? []), ...operation.urls]),
 				linkedPlaybackLease: operation.lease, timingLease,
 			}));
@@ -340,12 +347,13 @@ export function createProjectVisualService(
 		return (project.clips || []).some(({ sourceId, kind }) => {
 			if (!dependencies.missingSourceIds.has(sourceId) || options.excludedSourceIds?.has(sourceId)
 				|| (options.audioOnly && !isAudioMediaKind(kind))
-				|| (options.allowOfflineLinkedMedia && dependencies.offlineLinkedSourceIds?.has(sourceId))
-				|| videoVisuals.get(sourceId)?.visual.mediaKind === 'composition') return false;
-			const source = needsSource ? (sourceById ??= new Map((project.sources || []).map(item => [item.id, item]))).get(sourceId) : undefined;
+				|| (options.allowOfflineLinkedMedia && dependencies.offlineLinkedSourceIds?.has(sourceId))) return false;
+			const composition = videoVisuals.get(sourceId)?.visual.mediaKind === 'composition';
+			const source = needsSource || composition ? (sourceById ??= new Map((project.sources || []).map(item => [item.id, item]))).get(sourceId) : undefined;
 			return (!options.audioOnly || isAudioMediaKind(source?.kind))
 				&& (!options.allowOfflineAudio || !isOfflineInterchangeAudioSource(source))
-				&& (!options.allowVerifiedVideoProxy || !hasCurrentVerifiedProxy(source));
+				&& (!options.allowVerifiedVideoProxy || !hasCurrentVerifiedProxy(source))
+				&& (!composition || readBoundVideoVisual(source as ProjectVisualSource | undefined)?.visual.mediaKind !== 'composition');
 		});
 	}
 

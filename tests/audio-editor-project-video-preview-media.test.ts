@@ -4,9 +4,37 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { createProjectVisualService, type ProjectVisualProject } from '../src/common/editor/controller/document/project-visual-service.ts';
-import { createVideoTimingAssetPublication } from '../src/common/editor/video-timing-asset.ts';
+import { createVideoTimingAssetPublication, decodeVideoTimingAsset } from '../src/common/editor/video-timing-asset.ts';
 import { registeredVideoTimingIndex } from '../src/common/editor/video-source-time.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+
+test('a replaced composition cannot exempt missing media or appear in Source Monitor, timeline or Bin', async (context) => {
+	const source = { id: 'source', kind: 'video', storageKey: 'virtual' };
+	const replacement = { ...source, storageKey: 'missing-original' };
+	const clip = { id: 'clip', sourceId: source.id, kind: 'video' };
+	const bin = { ...clip, id: 'bin', binItemId: 'item' };
+	let project: ProjectVisualProject = { id: 'project', schemaVersion: 17, sources: [source], clips: [clip], tracks: [], projectBin: { clips: [bin] } };
+	const timing = createVideoTimingAssetPublication('f'.repeat(64), {
+		timescale: 1_000, presentationTicks: [0n, 40n], finalFrameDurationTicks: 40n,
+	});
+	const service = createProjectVisualService({ getProject: () => project, captureProject: () => null, assertProject() {},
+		resolveProductVideoSource: async () => ({ mediaKind: 'composition', timingIndex: decodeVideoTimingAsset(timing.bytes) }),
+		missingSourceIds: new Set([source.id]), sourceBuffers: new Map(), sourcePeaks: new Map(), waveformPcmWindows: new Map(),
+		projectDurationFrames: () => 10,
+		store: { loadMediaAsset: async () => null, listVideoDerivatives: async () => [], loadVideoDerivative: async () => null },
+		url: { createObjectURL: () => null, revokeObjectURL() {} },
+	});
+	context.after(() => service.dispose());
+	assert.equal((await service.activateVideoSource(source))?.mediaKind, 'composition');
+	assert.equal(service.hasMissingTimelineSources(), false);
+	assert.equal(service.getVideoSourceVisualData(source.id)?.available, true);
+	const staged = { ...project, sources: [replacement] };
+	assert.equal(service.hasMissingTimelineSources(staged), true);
+	project = staged;
+	assert.equal(service.getVideoSourceVisualData(source.id)?.available, false);
+	assert.equal(service.getClipVisualData(clip.id)?.available, false);
+	assert.equal(service.getProjectBinClipVisualData(bin.id)?.mediaKind, undefined);
+});
 
 test('an authenticated product proxy makes an offline video visual available without reading it as an original', async () => {
 	const source = Object.freeze({ id: 'video', kind: 'video', storageKey: 'original' });
