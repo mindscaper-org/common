@@ -271,12 +271,15 @@ test('required source preparation rejects missing bodies and geometry drift whil
 	}
 
 	const ordinary = createRequiredSourceFixture({ buffer: null });
+	ordinary.cachedBuffers.clear();
+	ordinary.sourceChunkProviders.clear();
 	const project = {
 		...ordinary.project,
 		clips: [{ id: 'ordinary-clip', sourceId: ordinary.source.id }],
 	};
 	const transients = await ordinary.service.loadProjectSources(project);
 	assert.equal(transients.size, 0);
+	assert.equal(ordinary.bufferReads(), 1);
 	assert.equal(ordinary.statuses.length, 0, 'a legacy null decode remains a silent best-effort miss');
 });
 
@@ -350,6 +353,25 @@ test('selected audio keeps both PCM inputs when decoding evicts an earlier buffe
 		assert.deepEqual([...fixture.cachedBuffers.keys()], [second.id]);
 	}
 });
+
+for (const operation of ['loadProjectSources', 'ensureProjectSourcesAvailable'] as const) {
+	test(`${operation} hands off providerless audio even when the shared PCM cache cannot retain it`, async () => {
+		for (const cacheCapacityBytes of [0, 32]) {
+			const buffer = { length: 4, numberOfChannels: 2, sampleRate: 48_000, getChannelData: () => new Float32Array(4).fill(0.25) };
+			const fixture = createRequiredSourceFixture({ cacheByteLimit: 32, cacheCapacityBytes, buffer });
+			fixture.sourceChunkProviders.clear();
+			const sources = [fixture.source, { ...fixture.source, id: 'other', storageKey: 'other-stored' }];
+			const project = { ...fixture.project, sources, clips: sources.map(({ id }) => ({ id: `${id}-clip`, sourceId: id })) };
+			const transient = await fixture.service[operation](project);
+
+			const engineBuffers = new Map([...fixture.cachedBuffers, ...transient]);
+			for (const source of sources) assert.strictEqual(engineBuffers.get(source.id), buffer);
+			assert.equal(fixture.cachedBuffers.size, cacheCapacityBytes ? 1 : 0);
+			assert.equal(fixture.sourceChunkProviders.size, 0);
+			assert.equal(fixture.bufferReads(), 2);
+		}
+	});
+}
 
 test('a late product provider cannot replace audio prepared for a newer revision of the same project', async () => {
 	const entered = deferred<void>();

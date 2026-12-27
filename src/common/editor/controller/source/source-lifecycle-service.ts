@@ -244,7 +244,8 @@ export function createSourceLifecycleService<
 					assertRequiredSourceBuffer(source, buffer);
 					forgetChunkProvider(source.id);
 					sourceBuffers.delete(source.id);
-					if (!cacheSourceBuffer(source.id, buffer, source.storageKey)) transientBuffers.set(source.id, buffer);
+					cacheSourceBuffer(source.id, buffer, source.storageKey);
+					transientBuffers.set(source.id, buffer);
 					continue;
 				}
 				const chunkProvider = registerStoredChunkProvider(source, metadata);
@@ -279,6 +280,7 @@ export function createSourceLifecycleService<
 				} else {
 					if (!buffer) continue;
 					cacheSourceBuffer(source.id, buffer, source.storageKey);
+					if (!chunkProvider) transientBuffers.set(source.id, buffer);
 					if (!waveformPeaksHaveRms(peaks, source)) {
 						peaks = await generateWaveformPeaks(audioBufferChannels(buffer), copy);
 						const generatedPeaks = peaks;
@@ -402,8 +404,9 @@ export function createSourceLifecycleService<
 		for (const sourceId of excludedAudioSourceIds) usedSourceIds.delete(sourceId);
 		for (const sourceId of requiredSourceIds) usedSourceIds.add(sourceId);
 		const transientBuffers = new Map<string, Buffer>();
-		const hasSourceAudio = (id: string): boolean => {
-			if (selectedAudioSourceIds) {
+		const retainReadyAudio = (id: string): boolean => {
+			const hasProvider = sourceChunkProviders.has(id);
+			if (selectedAudioSourceIds || !hasProvider) {
 				const buffer = sourceBuffers.get(id);
 				if (buffer !== undefined) {
 					// Later loads for the same operation can evict this buffer from the shared cache.
@@ -411,11 +414,11 @@ export function createSourceLifecycleService<
 					return true;
 				}
 			}
-			return sourceChunkProviders.has(id) || sourceBuffers.has(id);
+			return hasProvider;
 		};
 		const retainDecodedBuffer = (source: SourceLifecycleSource, buffer: Buffer): void => {
 			const cached = cacheSourceBuffer(source.id, buffer, source.storageKey);
-			if (!cached || selectedAudioSourceIds) transientBuffers.set(source.id, buffer);
+			if (!cached || selectedAudioSourceIds || !sourceChunkProviders.has(source.id)) transientBuffers.set(source.id, buffer);
 		};
 		const assertReady = () => { throwIfSourceLoadAborted(options.signal); options.assertCurrent?.(); };
 		assertReady();
@@ -441,7 +444,7 @@ export function createSourceLifecycleService<
 		))) {
 			const required = requiredSourceIds.has(source.id);
 			if (keepSourceOffline(source, required)) continue;
-			if (selectedAudioSourceIds && hasSourceAudio(source.id)) continue;
+			if (selectedAudioSourceIds && retainReadyAudio(source.id)) continue;
 			if (runtime.resolveProductAudioSource && await activateProductAudioSource(snapshot, source, options.signal, assertReady)) continue;
 			if (required) {
 				const metadata = await raceAbortableRead(
@@ -481,10 +484,10 @@ export function createSourceLifecycleService<
 					options.signal,
 				);
 				assertReady();
-				if (!metadata) continue;
+				if (!metadata) { retainReadyAudio(source.id); continue; }
 				if (!sourceChunkProviders.has(source.id)) registerStoredChunkProvider(source, metadata);
 			}
-			if (hasSourceAudio(source.id)) continue;
+			if (retainReadyAudio(source.id)) continue;
 			context ??= await raceAbortableRead(
 				() => engine.getAudioContext?.({ resume: false }),
 				options.signal,
