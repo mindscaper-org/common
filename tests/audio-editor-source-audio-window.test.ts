@@ -67,3 +67,63 @@ test('source zoom cancellation ends a pending metadata lookup before storage res
 	assert.equal(await terminal, reason);
 	assert.equal(chunkReads, 0);
 });
+
+test('cancelling source zoom releases a session that opens after its caller has left', async () => {
+	const controller = new AbortController();
+	const reason = new Error('Cancel before the source session opens.');
+	const opening = deferred<void>();
+	const open = deferred<void>();
+	const released = deferred<void>();
+	let reads = 0;
+	let releases = 0;
+	const terminal = loadSourceEditorAudioWindow(source, { startFrame: 0, endFrame: 4, signal: controller.signal }, {
+		store: {
+			getSourceMetadata: () => ({ chunkFrames: 4 }),
+			readSourceChunk: () => assert.fail('Expected a private read session.'),
+			async openSourceReadSession() {
+				opening.resolve();
+				await open.promise;
+				return {
+					chunk() { reads += 1; return [new Float32Array(4)]; },
+					release() { releases += 1; released.resolve(); },
+				};
+			},
+		},
+	}).then(result => result, (error: unknown) => error);
+
+	await opening.promise;
+	controller.abort(reason);
+	const prompt = await Promise.race([terminal, nextTurn('still waiting for the session')]);
+	open.resolve();
+	await released.promise;
+
+	assert.equal(prompt, reason);
+	assert.equal(await terminal, reason);
+	assert.equal(reads, 0);
+	assert.equal(releases, 1);
+});
+
+test('cancelling source zoom during session release preserves the cancellation reason', async () => {
+	const controller = new AbortController();
+	const reason = new Error('Cancel during source session release.');
+	const releasing = deferred<void>();
+	const release = deferred<void>();
+	const terminal = loadSourceEditorAudioWindow(source, { startFrame: 0, endFrame: 4, signal: controller.signal }, {
+		store: {
+			getSourceMetadata: () => ({ chunkFrames: 4 }),
+			readSourceChunk: () => assert.fail('Expected a private read session.'),
+			openSourceReadSession: () => ({
+				chunk: () => [new Float32Array(4)],
+				release() { releasing.resolve(); return release.promise; },
+			}),
+		},
+	}).then(result => result, (error: unknown) => error);
+
+	await releasing.promise;
+	controller.abort(reason);
+	const prompt = await Promise.race([terminal, nextTurn('still waiting for release')]);
+	release.resolve();
+
+	assert.equal(prompt, reason);
+	assert.equal(await terminal, reason);
+});

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { raceAbortableRead } from '../../../../foundation/abort-race.ts';
+import { raceAbortablePromise, raceAbortableRead } from '../../../../foundation/abort-race.ts';
 import { createStoredChunkProvider, isStoredSourceMetadata, type AudioBufferLike, type StoredSourceReader } from '../../source/source-audio.ts';
 import { readWaveformPcmWindow } from '../../source/waveform-analysis.ts';
 import type { SourceEditorAudioSource } from './source-editor-effects.ts';
@@ -48,5 +48,9 @@ export async function loadSourceEditorAudioWindow(source: SourceEditorAudioSourc
 	try {
 		const channels = await readWaveformPcmWindow(provider as Parameters<typeof readWaveformPcmWindow>[0], request, request);
 		return { sourceId: source.id, startFrame, endFrame, channels };
-	} finally { await provider.dispose(); }
+	} finally {
+		// Disposal still owns a session that opens after cancellation.
+		await raceAbortablePromise(provider.dispose(), signal);
+		signal?.throwIfAborted();
+	}
 }
