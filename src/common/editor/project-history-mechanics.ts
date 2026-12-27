@@ -110,6 +110,8 @@ export interface EditorProjectHistoryRevision<
 	readonly validatesHistory?: boolean;
 	validateProject(project: unknown): void;
 	cloneProject(project: unknown): EditorHistoryDocument;
+	/** Copy a document after admission has already run for this history operation. */
+	cloneAdmittedProject?(project: unknown): EditorHistoryDocument;
 	snapshotCommand(command: unknown): Command;
 	applyCommand(project: EditorHistoryDocument, command: Command, options: Options): EditorHistoryDocument;
 	/** Settles derived state on a restored document before it is validated. */
@@ -133,7 +135,7 @@ export function createEditorProjectHistory<Command, Options extends EditorHistor
 	const limit = historyLimit(options.limit ?? defaultLimit, revision);
 	return settle(revision, {
 		limit,
-		present: revision.cloneProject(project),
+		present: cloneAdmittedProject(project, revision),
 		undoStack: [],
 		redoStack: [],
 		dropped: 0,
@@ -165,7 +167,7 @@ export function cloneEditorProjectHistory<Command, Options extends EditorHistory
 	const valid = history as State<Command>;
 	return settle(revision, {
 		limit: valid.limit,
-		present: revision.cloneProject(valid.present),
+		present: cloneAdmittedProject(valid.present, revision),
 		undoStack: valid.undoStack.map((entry) => cloneEntry(entry, revision)),
 		redoStack: valid.redoStack.map((entry) => cloneEntry(entry, revision)),
 		dropped: droppedCount(valid.dropped, revision),
@@ -258,7 +260,7 @@ export function collapseEditorProjectHistory<Command, Options extends EditorHist
 		const pushed = [
 			...opened.undoStack,
 			entryOf(
-				revision.cloneProject(opened.present), revision.snapshotCommand(command),
+				cloneAdmittedProject(opened.present, revision), revision.snapshotCommand(command),
 				playheadPosition(opened.playheadFrame, revision), revision,
 			),
 		];
@@ -389,6 +391,13 @@ function restore<Command, Options extends EditorHistoryCommandOptions>(
 	});
 }
 
+function cloneAdmittedProject<Command, Options extends EditorHistoryCommandOptions>(
+	project: unknown, revision: Revision<Command, Options>,
+): EditorHistoryDocument {
+	const clone = revision.validatesHistory === false ? undefined : revision.cloneAdmittedProject;
+	return clone?.(project) ?? revision.cloneProject(project);
+}
+
 /** The document a stack entry keeps, cloned unless the product keeps the live one. */
 function pushedEntry<Command, Options extends EditorHistoryCommandOptions>(
 	project: EditorHistoryDocument,
@@ -397,7 +406,7 @@ function pushedEntry<Command, Options extends EditorHistoryCommandOptions>(
 	playheadFrame: number | undefined,
 ): Entry<Command> {
 	return entryOf(
-		revision.snapshotPushedProject === false ? project : revision.cloneProject(project),
+		revision.snapshotPushedProject === false ? project : cloneAdmittedProject(project, revision),
 		command,
 		playheadFrame,
 		revision,
@@ -420,7 +429,7 @@ function cloneEntry<Command, Options extends EditorHistoryCommandOptions>(
 	revision: Revision<Command, Options>,
 ): Entry<Command> {
 	return entryOf(
-		revision.cloneProject(entry.project),
+		cloneAdmittedProject(entry.project, revision),
 		revision.snapshotCommand(entry.command),
 		playheadPosition(entry.playheadFrame, revision),
 		revision,
