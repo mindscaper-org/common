@@ -336,6 +336,11 @@ function sourceWriterFixture(hooks: FixtureHooks) {
 			await hooks.onGetMetadata?.(record, sourceId);
 			return record ? structuredClone(record) : null;
 		},
+		async getMetadataMany(sourceIds: readonly string[]) {
+			const snapshot = sourceIds.map((sourceId) => metadata.get(sourceId) ?? null);
+			await Promise.all(sourceIds.map((sourceId, index) => hooks.onGetMetadata?.(snapshot[index] ?? null, sourceId)));
+			return structuredClone(snapshot);
+		},
 		async putMetadata(record: StorageRecord) {
 			metadata.set(String(record.id), structuredClone(record));
 			await hooks.onPutMetadata?.(record);

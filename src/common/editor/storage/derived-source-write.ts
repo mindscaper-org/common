@@ -3,23 +3,24 @@
 import {
 	PCM_ENCODING_WAVPACK_F32_V1,
 	compressionStatistics,
+	normalizePcmSampleRate,
 	packPlanarFloat32,
+	validatePcmGeometry,
 } from '../wavpack/index.js';
 import { normalizeChannels, type StorageRecord } from './media-records.ts';
 import { normalizePcmChunkFrames } from './pcm-chunk-geometry.ts';
 import type { PcmRepository } from './pcm-repository.ts';
-import type { SourceChunkRecord, SourceRecordRepository } from './source-record-repository.ts';
+import type { SourceRecordRepository } from './source-record-repository.ts';
 import {
 	PENDING_SOURCE_RETENTION_MS,
 	cleanupFailure,
 	createId,
-	positiveInteger,
 } from './source-write-common.ts';
 import { cloneStorageValue } from './storage-clone.ts';
 
 interface DerivedSourceWriteOptions {
 	readonly records: Pick<SourceRecordRepository,
-		'getMetadata' | 'chunks' | 'writeChunk' | 'deleteChunks' | 'putDerivedMetadataIfBaseCurrent' | 'deleteMetadataIfCurrent'>;
+		'getMetadata' | 'getMetadataMany' | 'chunks' | 'writeChunk' | 'deleteChunks' | 'putDerivedMetadataIfBaseCurrent' | 'deleteMetadataIfCurrent'>;
 	readonly pcm: Pick<PcmRepository, 'encode' | 'decodeRecord'>;
 	readonly database: () => Promise<IDBDatabase | null>;
 }
@@ -36,30 +37,48 @@ export async function writeDerivedSource(
 	signal?: AbortSignal,
 ): Promise<StorageRecord> {
 	if (!sourceId || !baseSourceId || sourceId === baseSourceId) throw new Error('Distinct source and base source ids are required.');
+	signal?.throwIfAborted();
+	const authored = cloneStorageValue(metadata);
 	// Array callers retain their synchronous snapshot. Streaming callers transfer one chunk at a time.
 	const incomingChunks = Array.isArray(replacementChunks) ? replacementChunks.map(snapshotReplacementChunk) : null;
 	if (incomingChunks?.length === 0 || !incomingChunks && !(Symbol.asyncIterator in Object(replacementChunks))) {
 		throw new Error('At least one replacement source chunk is required.');
 	}
+	const [base, target] = await options.records.getMetadataMany([baseSourceId, sourceId]);
 	signal?.throwIfAborted();
-	const base = await options.records.getMetadata(baseSourceId);
 	if (!base) throw new Error('The immutable base source could not be found.');
-	if (await options.records.getMetadata(sourceId)) throw new Error('Immutable source ids cannot be overwritten.');
-	const dependencies = await sourceDependencies(options.records, base);
-	const materialize = dependencies.length >= MATERIALIZE_AT_DEPENDENCY_COUNT;
-	const physicalBase = dependencies.at(-1) as StorageRecord;
-	const channelCount = positiveInteger(base.channelCount, 64);
-	const frameCount = positiveInteger(base.frameCount ?? base.frameLength, Number.MAX_SAFE_INTEGER);
-	const chunkFrames = normalizePcmChunkFrames(metadata.chunkFrames ?? base.chunkFrames ?? 65_536);
+	if (target) throw existingSourceError(sourceId);
+	const frameCount = Number(base.frameCount ?? base.frameLength);
+	if (!Number.isSafeInteger(frameCount) || frameCount < 1) throw new RangeError('The base source frame count is invalid.');
+	const storedChunkCount = Number(base.chunkCount);
+	const chunkFrames = normalizePcmChunkFrames(base.chunkFrames ?? (storedChunkCount === 1 ? frameCount : undefined));
+	const { channelCount } = validatePcmGeometry(chunkFrames, base.channelCount);
+	const sampleRate = normalizePcmSampleRate(base.sampleRate ?? 48_000);
 	const expectedChunkCount = Math.ceil(frameCount / chunkFrames);
+	if (base.chunkCount != null && storedChunkCount !== expectedChunkCount) {
+		throw new RangeError('The base source chunk count does not match its chunk size.');
+	}
+	if (authored.sampleRate != null && Number(authored.sampleRate) !== sampleRate) {
+		throw new RangeError('A derived source must keep its base sample rate.');
+	}
+	if (authored.chunkFrames != null && Number(authored.chunkFrames) !== chunkFrames) {
+		throw new RangeError('A derived source must keep its base chunk size.');
+	}
+	if (authored.channelCount != null && Number(authored.channelCount) !== channelCount) {
+		throw new RangeError('A derived source must keep its base channel count.');
+	}
+	const dependencies = await sourceDependencies(options.records, base, signal);
+	const materialize = dependencies.length >= MATERIALIZE_AT_DEPENDENCY_COUNT;
+	const physicalBase = dependencies.at(-1)!;
+	const framesAt = (index: number) => Math.min(chunkFrames, frameCount - index * chunkFrames);
 	const token = `${sourceId}:cow:${createId('write')}`;
 	const seenIndices = new Set<number>();
 	const admitChunk = (input: ReturnType<typeof snapshotReplacementChunk>, replacementIndex: number) => {
-		const index = nonNegativeInteger(input.index, -1);
-		if (index < 0 || index >= expectedChunkCount || seenIndices.has(index)) throw new Error('A derived source contains an invalid replacement chunk index.');
+		const index = Number(input.index);
+		if (!Number.isSafeInteger(index) || index < 0 || index >= expectedChunkCount || seenIndices.has(index)) throw new Error('A derived source contains an invalid replacement chunk index.');
 		seenIndices.add(index);
 		if (input.channels.length !== channelCount) throw new Error('A derived source replacement has the wrong channel count.');
-		const expectedFrames = index === expectedChunkCount - 1 ? frameCount - index * chunkFrames : chunkFrames;
+		const expectedFrames = framesAt(index);
 		if (input.channels.some(channel => channel.length !== expectedFrames)) throw new Error('A derived source replacement has the wrong frame count.');
 		return { ...input, index, frames: expectedFrames, createdAt: Date.now() + replacementIndex };
 	};
@@ -69,39 +88,29 @@ export async function writeDerivedSource(
 	let storedBytes = 0;
 	let wavpackChunkCount = 0;
 	let rawChunkCount = 0;
+	let possiblyPublished: StorageRecord | undefined;
 	try {
-		const writeChunk = async (
-			chunk: Readonly<{ index: number; frames: number; channels: readonly Float32Array[]; createdAt: number }>,
-		): Promise<void> => {
+		const writeChunk = async ({ index, frames, channels, createdAt }: Readonly<{
+			index: number; frames: number; channels: readonly Float32Array[]; createdAt: number;
+		}>): Promise<void> => {
 			signal?.throwIfAborted();
-			let record: SourceChunkRecord;
-			if (database) {
-				const stored = await options.pcm.encode(packPlanarFloat32(chunk.channels), {
-					frames: chunk.frames,
-					channelCount,
-					sampleRate: Number(metadata.sampleRate ?? base.sampleRate ?? 48_000),
-					priority: 'foreground',
-					allowRawOnFailure: true,
-				});
-				record = chunkRecord(token, chunk.index, chunk.frames, chunk.createdAt, stored);
-				uncompressedBytes += stored.uncompressedBytes;
-				storedBytes += stored.storedBytes;
-				if (stored.encoding === PCM_ENCODING_WAVPACK_F32_V1) wavpackChunkCount += 1;
-				else rawChunkCount += 1;
-			} else {
-				record = {
-					key: chunkKey(token, chunk.index), sourceToken: token, index: chunk.index,
-					frames: chunk.frames,
-					channels: chunk.channels.map((channel) => channel.buffer.slice(0)),
-					createdAt: chunk.createdAt,
-				};
-				const rawBytes = chunk.frames * channelCount * Float32Array.BYTES_PER_ELEMENT;
-				uncompressedBytes += rawBytes;
-				storedBytes += rawBytes;
-				rawChunkCount += 1;
-			}
+			const stored = database ? await options.pcm.encode(packPlanarFloat32(channels), {
+				frames, channelCount, sampleRate, priority: 'foreground', allowRawOnFailure: true, signal,
+			}) : null;
+			const rawBytes = frames * channelCount * Float32Array.BYTES_PER_ELEMENT;
 			signal?.throwIfAborted();
-			await options.records.writeChunk(record);
+			await options.records.writeChunk({
+				key: `${token}:${String(index).padStart(10, '0')}`, sourceToken: token, index, frames, createdAt,
+				...(stored
+					? { encoding: stored.encoding, payload: stored.payload, pcmCrc32: stored.pcmCrc32 }
+					: { channels: channels.map((channel) => channel.buffer instanceof ArrayBuffer
+						&& channel.byteLength === channel.buffer.byteLength ? channel.buffer : new Float32Array(channel).buffer) }),
+			});
+			signal?.throwIfAborted();
+			uncompressedBytes += stored?.uncompressedBytes ?? rawBytes;
+			storedBytes += stored?.storedBytes ?? rawBytes;
+			if (stored?.encoding === PCM_ENCODING_WAVPACK_F32_V1) wavpackChunkCount++;
+			else rawChunkCount++;
 		};
 		if (chunks) {
 			for (const chunk of chunks) await writeChunk(chunk);
@@ -120,15 +129,14 @@ export async function writeDerivedSource(
 				const ownerIndices = new Set<number>();
 				for await (const stored of options.records.chunks(owner.sourceToken)) {
 					signal?.throwIfAborted();
-					const index = nonNegativeInteger(stored.index, -1);
-					if (index < 0 || index >= expectedChunkCount || ownerIndices.has(index)) {
+					const index = Number(stored.index);
+					if (!Number.isSafeInteger(index) || index < 0 || index >= expectedChunkCount || ownerIndices.has(index)) {
 						throw new Error('A derived source contains an invalid stored replacement chunk index.');
 					}
 					ownerIndices.add(index);
 					if (seenIndices.has(index)) continue;
 					const decoded = await options.pcm.decodeRecord(stored, owner);
-					const expectedFrames = index === expectedChunkCount - 1
-						? frameCount - index * chunkFrames : chunkFrames;
+					const expectedFrames = framesAt(index);
 					if (decoded.frames !== expectedFrames || decoded.channels.length !== channelCount) {
 						throw new Error('A derived source replacement has incompatible PCM geometry.');
 					}
@@ -143,59 +151,44 @@ export async function writeDerivedSource(
 				}
 			}
 		}
-	} catch (error) {
-		try { await options.records.deleteChunks(token); }
-		catch (cleanupError) { throw cleanupFailure(error, cleanupError); }
-		throw error;
-	}
-	const record: StorageRecord = {
-		...cloneStorageValue(metadata),
-		id: sourceId,
-		storage: 'copy-on-write',
-		baseSourceId: materialize ? physicalBase.id : baseSourceId,
-		sourceToken: token,
-		channelCount,
-		frameLength: frameCount,
-		frameCount,
-		chunkFrames,
-		chunkCount: expectedChunkCount,
-		overrideChunkCount: seenIndices.size,
-		sampleRate: metadata.sampleRate ?? base.sampleRate,
-		pcmEncodingVersion: database ? 1 : undefined,
-		...compressionStatistics({ uncompressedBytes, storedBytes, wavpackChunkCount, rawChunkCount }),
-		committedAt: new Date().toISOString(),
-		pendingProjectUntil: new Date(Date.now() + PENDING_SOURCE_RETENTION_MS).toISOString(),
-	};
-	let definitelyRefused = false;
-	try {
+		const record: StorageRecord = {
+			...authored,
+			id: sourceId,
+			storage: 'copy-on-write',
+			baseSourceId: materialize ? physicalBase.id : baseSourceId,
+			sourceToken: token,
+			channelCount, frameLength: frameCount, frameCount, chunkFrames, chunkCount: expectedChunkCount,
+			overrideChunkCount: seenIndices.size,
+			sampleRate,
+			pcmEncodingVersion: database ? 1 : undefined,
+			...compressionStatistics({ uncompressedBytes, storedBytes, wavpackChunkCount, rawChunkCount }),
+			committedAt: new Date().toISOString(),
+			pendingProjectUntil: new Date(Date.now() + PENDING_SOURCE_RETENTION_MS).toISOString(),
+		};
 		signal?.throwIfAborted();
+		possiblyPublished = record;
 		const publication = await options.records.putDerivedMetadataIfBaseCurrent(
 			record, base, materialize ? dependencies : undefined,
 		);
-		if (publication === 'target-exists') {
-			definitelyRefused = true;
-			throw new Error(`Immutable source ${sourceId} already exists and cannot be overwritten.`);
-		}
-		if (publication === 'base-changed') {
-			definitelyRefused = true;
-			throw new Error('The immutable base source changed or could not be found before derived source publication.');
-		}
-		signal?.throwIfAborted();
+		if (publication === 'published') return record;
+		possiblyPublished = undefined;
+		if (publication === 'target-exists') throw existingSourceError(sourceId);
+		throw new Error('The immutable base source changed before publication.');
 	} catch (error) {
 		try {
-			if (!definitelyRefused) await options.records.deleteMetadataIfCurrent(record);
+			if (possiblyPublished) await options.records.deleteMetadataIfCurrent(possiblyPublished);
 			await options.records.deleteChunks(token);
 		} catch (cleanupError) {
 			throw cleanupFailure(error, cleanupError);
 		}
 		throw error;
 	}
-	return cloneStorageValue(record);
 }
 
 async function sourceDependencies(
 	records: Pick<SourceRecordRepository, 'getMetadata'>,
 	base: StorageRecord,
+	signal?: AbortSignal,
 ): Promise<StorageRecord[]> {
 	const dependencies = [base];
 	const seen = new Set<string>();
@@ -207,6 +200,7 @@ async function sourceDependencies(
 		seen.add(source.id);
 		if (!source.baseSourceId) throw new Error('A copy-on-write source has no immutable base source.');
 		const parent = await records.getMetadata(source.baseSourceId);
+		signal?.throwIfAborted();
 		if (!parent) throw new Error(`Copy-on-write source dependency ${source.baseSourceId} is missing.`);
 		if (parent.id !== source.baseSourceId) {
 			throw new Error('Owned source metadata does not match its requested identity.');
@@ -217,33 +211,11 @@ async function sourceDependencies(
 	return dependencies;
 }
 
-function chunkRecord(
-	token: string,
-	index: number,
-	frames: number,
-	createdAt: number,
-	stored: Awaited<ReturnType<PcmRepository['encode']>>,
-): SourceChunkRecord {
-	return {
-		key: chunkKey(token, index), sourceToken: token, index, frames,
-		encoding: stored.encoding, payload: stored.payload, pcmCrc32: stored.pcmCrc32, createdAt,
-	};
-}
-
-function chunkKey(token: string, index: number): string {
-	return `${token}:${String(index).padStart(10, '0')}`;
-}
-
 function snapshotReplacementChunk(value: unknown) {
-	const input = asRecord(value);
-	return { index: input?.index, channels: normalizeChannels(input?.channels).map(channel => channel.slice()) };
+	const input = value as Readonly<{ index?: unknown; channels?: unknown }> | null;
+	return { index: input?.index, channels: normalizeChannels(input?.channels).map((channel) => new Float32Array(channel)) };
 }
 
-function asRecord(value: unknown): Record<string, unknown> | null {
-	return value && typeof value === 'object' ? value as Record<string, unknown> : null;
-}
-
-function nonNegativeInteger(value: unknown, fallback: number): number {
-	const number = Number(value);
-	return Number.isFinite(number) && number >= 0 ? Math.floor(number) : fallback;
+function existingSourceError(sourceId: string): Error {
+	return new Error(`Immutable source ${sourceId} already exists.`);
 }
