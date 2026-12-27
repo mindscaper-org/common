@@ -128,6 +128,25 @@ export async function dispatchLinkedAudioChoice<Result>(
 	return await operation;
 }
 
+/** A confirmation can transfer or release its retained locator once. */
+export function retainLinkedAudioChoice<Result>(
+	dependencies: LinkedAudioChoiceDispatch<Result>,
+	prepared: Readonly<PreparedLinkedAudioChoice>,
+) {
+	let applied: Promise<Result> | undefined;
+	let discarded: Promise<void> | undefined;
+	return Object.freeze({
+		apply(): Promise<Result> {
+			if (discarded) return Promise.reject(new DOMException('The linked media choice was discarded.', 'AbortError'));
+			return applied ??= Promise.resolve().then(() => dispatchLinkedAudioChoice(dependencies, prepared));
+		},
+		discard(): Promise<void> {
+			if (applied) return Promise.resolve();
+			return discarded ??= Promise.resolve().then(() => releaseChoice(dependencies.release, prepared.reference));
+		},
+	});
+}
+
 async function failureWithRelease(
 	primary: unknown,
 	release: (reference: LinkedAudioReference) => MaybePromise<boolean>,

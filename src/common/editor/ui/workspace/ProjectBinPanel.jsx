@@ -66,11 +66,11 @@ export default function ProjectBinPanel({ controller, snapshot, copy: providedCo
 		setRelinkChangedChoice(null);
 		return choice;
 	}
-	function releaseRelinkChangedChoice(choice) {
+	const releaseRelinkChangedChoice = useCallback((choice) => {
 		return choice.kind === 'audio'
 			? fileService.releaseLinkedAudioOriginal(choice.locator)
-			: fileService.releaseLinkedVideoOriginal(choice.locator);
-	}
+			: choice.discard();
+	}, [fileService]);
 	useEffect(() => {
 		linkedAudioRelinkRequestRef.current += 1;
 		setItemMenu(null);
@@ -84,15 +84,13 @@ export default function ProjectBinPanel({ controller, snapshot, copy: providedCo
 			if (pending?.scope === relinkScope) {
 				relinkChangedChoiceRef.current = null;
 				setRelinkChangedChoice(null);
-				run(() => pending.kind === 'audio'
-					? fileService.releaseLinkedAudioOriginal(pending.locator)
-					: fileService.releaseLinkedVideoOriginal(pending.locator));
+				run(() => releaseRelinkChangedChoice(pending));
 			}
 			if (linkedAudioRelinkProjectRef.current === relinkScope) {
 				linkedAudioRelinkProjectRef.current = null;
 			}
 		};
-	}, [fileService, projectId, projectRevision, projectSession, run]);
+	}, [projectId, projectRevision, projectSession, releaseRelinkChangedChoice, run]);
 	const clips = project?.projectBin?.clips;
 	const items = useProjectBinItems(clips);
 	const hasVideoItems = useMemo(() => items.some(item => item.primaryClip.kind === 'video'), [items]);
@@ -208,8 +206,8 @@ export default function ProjectBinPanel({ controller, snapshot, copy: providedCo
 		await handoffLinkedVideoRelinkChoice(
 			controller, fileService, clipId, relinkScope,
 			(scope) => linkedAudioRelinkProjectRef.current === scope,
-			({ file, locator, apply }) => storeRelinkChangedChoice({
-				kind: 'video', clipId, file, locator, scope: relinkScope, apply,
+			({ file, locator, apply, discard }) => storeRelinkChangedChoice({
+				kind: 'video', clipId, file, locator, scope: relinkScope, apply, discard,
 			}),
 		);
 	});

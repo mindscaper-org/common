@@ -3,6 +3,7 @@
 import {
 	dispatchLinkedAudioChoice,
 	prepareLinkedAudioChoice,
+	retainLinkedAudioChoice,
 } from './linked-audio-choice-handoff.ts';
 
 type MaybePromise<Value> = PromiseLike<Value> | Value;
@@ -37,6 +38,7 @@ export interface RetainedLinkedVideoRelinkChoice {
 	readonly file: Blob;
 	readonly locator: LinkedVideoLocator;
 	apply(): Promise<string>;
+	discard(): Promise<void>;
 }
 
 /** Keeps a chosen locator UI-owned until classification or controller dispatch settles ownership. */
@@ -59,24 +61,24 @@ export async function handoffLinkedVideoRelinkChoice<Scope extends object>(
 	const assertCurrent = () => {
 		if (!isCurrent(scope)) throw new DOMException('The linked-video relink target changed.', 'AbortError');
 	};
-	const dispatch = (allowChangedContent: boolean) => dispatchLinkedAudioChoice({
+	const dispatch = (allowChangedContent: boolean) => ({
 		release,
-		accept: (file, locator) => {
+		accept: (file: Blob, locator: LinkedVideoLocator) => {
 			assertCurrent();
 			return allowChangedContent
 				? controller.actions.projectBin.relinkLinkedVideo(clipId, file, locator, { allowChangedContent: true })
 				: controller.actions.projectBin.relinkLinkedVideo(clipId, file, locator);
 		},
-	}, prepared);
+	});
 	if (prepared.classification === 'changed-content') {
 		await dispatchLinkedAudioChoice({
 			release,
 			accept: (file, locator) => {
 				assertCurrent();
-				retain(Object.freeze({ file, locator, apply: () => dispatch(true) }));
+				retain(Object.freeze({ file, locator, ...retainLinkedAudioChoice(dispatch(true), prepared) }));
 			},
 		}, prepared);
 		return;
 	}
-	await dispatch(false);
+	await dispatchLinkedAudioChoice(dispatch(false), prepared);
 }

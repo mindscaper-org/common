@@ -13,6 +13,40 @@ import {
 
 const PROJECT_SCOPE = Object.freeze({ projectId: 'project-bin-relink-project', revision: 1 });
 
+test('one retained video choice dispatches at most once across repeated confirmations', async () => {
+	const choices: RetainedLinkedVideoRelinkChoice[] = [];
+	const relinks: unknown[] = [];
+	const releases: unknown[] = [];
+	await handoffLinkedVideoRelinkChoice({ actions: { projectBin: {
+		classifyLinkedVideoRelink: () => 'changed-content',
+		relinkLinkedVideo: (...args) => { relinks.push(args); return 'relinked'; },
+	} } }, {
+		chooseLinkedVideoOriginal: () => ({ ...FIRST_LOCATOR, file: changedVideoFile() }),
+		releaseLinkedVideoOriginal: (reference) => { releases.push(reference); return true; },
+	}, 'bin-solo-video', PROJECT_SCOPE, () => true, choice => { choices.push(choice); });
+	const choice = choices[0]!;
+	assert.deepEqual(await Promise.all([choice.apply(), choice.apply()]), ['relinked', 'relinked']);
+	assert.equal(relinks.length, 1);
+	await choice.discard();
+	assert.deepEqual(releases, []);
+});
+
+test('discarding a retained video choice releases it once and prevents dispatch', async () => {
+	const choices: RetainedLinkedVideoRelinkChoice[] = [];
+	const releases: unknown[] = [];
+	await handoffLinkedVideoRelinkChoice({ actions: { projectBin: {
+		classifyLinkedVideoRelink: () => 'changed-content',
+		relinkLinkedVideo: () => assert.fail('A discarded choice cannot be dispatched.'),
+	} } }, {
+		chooseLinkedVideoOriginal: () => ({ ...FIRST_LOCATOR, file: changedVideoFile() }),
+		releaseLinkedVideoOriginal: (reference) => { releases.push(reference); return true; },
+	}, 'bin-solo-video', PROJECT_SCOPE, () => true, choice => { choices.push(choice); });
+	const choice = choices[0]!;
+	await Promise.all([choice.discard(), choice.discard()]);
+	await assert.rejects(choice.apply(), { name: 'AbortError' });
+	assert.deepEqual(releases, [FIRST_LOCATOR]);
+});
+
 test('a stale changed-video confirmation releases the choice before a reassigned clip can relink', async () => {
 	const fixture = createHarness();
 	const choices: RetainedLinkedVideoRelinkChoice[] = [];
