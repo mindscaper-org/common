@@ -8,8 +8,29 @@ export function videoVisualMediaIdentity(source: ProjectVisualSource): string {
 export interface VideoVisualPreviewDemand {
 	readonly source: ProjectVisualSource;
 	readonly mediaIdentity: string;
-	readonly previouslyPlayable: boolean;
-	state: 'pending' | 'ready' | 'retry' | 'inactive';
+	previouslyPlayable: boolean;
+	documentOwned: boolean;
+	state: 'pending' | 'ready' | 'retry' | 'inactive' | 'removed';
+}
+
+/** Reuse the ID inventory across activations within one immutable source snapshot. */
+export function createVideoVisualDocumentMembership() {
+	let snapshot: readonly ProjectVisualSource[] | undefined;
+	let ids = new Set<string>();
+	return (sources: readonly ProjectVisualSource[] | undefined, id: string): boolean => {
+		if (!sources) return false;
+		if (!Object.isFrozen(sources)) return sources.some(source => source.id === id && source.kind === 'video');
+		if (snapshot !== sources) {
+			snapshot = sources;
+			ids = new Set(sources.filter(source => source.kind === 'video').map(source => source.id));
+		}
+		return ids.has(id);
+	};
+}
+
+interface SynchronizedVideoVisual {
+	readonly sourceId: string;
+	readonly visual: Readonly<VideoVisual> | null;
 }
 
 /** Restore an activated visual when a new document changes its media. */
@@ -21,25 +42,34 @@ export function createVideoVisualMediaSynchronizer(
 	activate: (source: ProjectVisualSource) => Promise<Readonly<VideoVisual> | null>,
 ): (options?: VideoVisualSynchronizationOptions) => Promise<boolean> {
 	return async ({ restoreHistory = false, onVisualChange } = {}) => {
-		const operations = getSources().flatMap(source => {
+		const liveIds = new Set<string>();
+		const operations = getSources().flatMap<Promise<SynchronizedVideoVisual | null>>(source => {
 			const demand = demandBySource.get(source.id);
 			if (source.kind !== 'video' || !demand) return [];
+			liveIds.add(source.id);
+			demand.documentOwned = true;
 			const identity = videoVisualMediaIdentity(source), record = records.get(source.id);
 			const sameOriginal = demand.mediaIdentity === identity;
-			if (sameOriginal && demand.state !== 'retry'
+			if (sameOriginal && demand.state !== 'retry' && demand.state !== 'removed'
 				&& (!restoreHistory || sameVideoVisualPreviewMetadata(demand.source, source))) return [];
 			// Both calls begin synchronously against this activation. Retirement
 			// removes the old record before yielding; activation captures its own
 			// project/generation fence before any storage read can finish.
 			const retired = revoke(source.id, record?.visual.mediaUrl, { retainDerivatives: record?.mediaIdentity === identity });
-			const activated = activate(source).then(visual => ({ sourceId: source.id, visual }));
+			const activated = activate(source).then(visual => visual ? { sourceId: source.id, visual } : null);
 			return [retired.then(() => null), activated];
 		});
+		for (const [sourceId, demand] of demandBySource) {
+			if (!demand.documentOwned || demand.state === 'removed' || liveIds.has(sourceId)) continue;
+			const retired = revoke(sourceId);
+			demand.state = 'removed';
+			operations.push(retired.then(removed => removed ? { sourceId, visual: null } : null));
+		}
 		const outcomes = await Promise.allSettled(operations);
 		const changed = outcomes.some(outcome => {
-			if (outcome.status !== 'fulfilled' || !outcome.value?.visual) return false;
+			if (outcome.status !== 'fulfilled' || !outcome.value) return false;
 			const { sourceId, visual } = outcome.value;
-			return records.get(sourceId)?.visual === visual;
+			return (records.get(sourceId)?.visual ?? null) === visual;
 		});
 		if (changed) onVisualChange?.();
 		const errors: unknown[] = outcomes.flatMap(outcome => outcome.status === 'rejected' ? [outcome.reason] : []);

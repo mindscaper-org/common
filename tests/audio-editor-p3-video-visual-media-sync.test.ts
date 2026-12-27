@@ -359,3 +359,49 @@ for (const storageKey of ['trimmed', 'replacement']) {
 		} finally { await f.service.dispose(); }
 	});
 }
+
+test('removing a video source retires its decoder and exact timing until Undo', async () => {
+	const f = fixture();
+	const digest = '3'.repeat(64);
+	const timing = createVideoTimingAssetPublication(digest, {
+		timescale: 1_000, presentationTicks: [0n, 40n], finalFrameDurationTicks: 40n,
+	});
+	const source = { id: 'camera', kind: 'video', storageKey: 'original', contentSha256: digest, timingAsset: timing.reference };
+	f.update(source);
+	f.bodies.set(timing.reference.storageKey, new Blob([Uint8Array.from(timing.bytes)]));
+	try {
+		const initial = await f.activate();
+		assert.ok(initial?.mediaUrl);
+		assert.ok(registeredVideoTimingIndex(source));
+
+		f.remove();
+		assert.equal(await f.service.synchronizeVideoSources(), true);
+		assert.deepEqual(f.revoked, [initial.mediaUrl]);
+		assert.equal(registeredVideoTimingIndex(source), undefined);
+		assert.equal(await f.service.synchronizeVideoSources(), false);
+
+		f.update(source);
+		assert.equal(await f.service.synchronizeVideoSources({ restoreHistory: true }), true);
+		assert.notEqual(f.service.getVideoSourceVisualData(source.id)?.mediaUrl, initial.mediaUrl);
+		assert.equal(await f.body(), 'original');
+		assert.ok(registeredVideoTimingIndex(source));
+	} finally { await f.service.dispose(); }
+});
+
+test('synchronization leaves an unattached staged video preview available for publication', async () => {
+	const f = fixture();
+	f.remove();
+	const staged = { id: 'camera', kind: 'video', storageKey: 'original' };
+	try {
+		const visual = await f.service.activateVideoSource(staged);
+		assert.ok(visual?.mediaUrl);
+		assert.equal(await f.service.synchronizeVideoSources(), false);
+		assert.deepEqual(f.revoked, []);
+		f.update(staged);
+		assert.equal(await f.service.synchronizeVideoSources(), false);
+		assert.equal(f.service.getVideoSourceVisualData(staged.id)?.mediaUrl, visual.mediaUrl);
+		f.remove();
+		assert.equal(await f.service.synchronizeVideoSources(), true);
+		assert.deepEqual(f.revoked, [visual.mediaUrl]);
+	} finally { await f.service.dispose(); }
+});

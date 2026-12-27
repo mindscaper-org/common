@@ -3,7 +3,7 @@
 import { isAudioMediaKind, isOfflineInterchangeAudioSource } from '../../audio-media-kind.ts';
 import { hasProjectBinMediaAuthority } from '../../project-schema-version.ts';
 import { createProjectVisualFrequencyReaders } from './internal/project-visual-frequency-readers.ts';
-import { createVideoVisualMediaSynchronizer, sameVideoVisualPreviewMetadata, videoVisualMediaIdentity, type VideoVisualPreviewDemand } from './internal/video-visual-media-sync.ts';
+import { createVideoVisualDocumentMembership, createVideoVisualMediaSynchronizer, sameVideoVisualPreviewMetadata, videoVisualMediaIdentity, type VideoVisualPreviewDemand } from './internal/video-visual-media-sync.ts';
 import { createVideoVisualDerivativePublisher, loadStoredVideoVisualDerivatives, requireVisualBlob, retainVideoVisualDerivatives } from './internal/video-visual-derivatives.ts';
 import { createVideoPicturePlaybackUrls } from './internal/video-picture-playback-urls.ts';
 import { createVideoPreviewOriginalReader } from './internal/video-preview-original-reader.ts';
@@ -38,6 +38,7 @@ export function createProjectVisualService(
 	const videoVisuals = new Map<string, Readonly<VideoVisualRecord>>();
 	const generations = new Map<string, number>();
 	const previewDemand = new Map<string, VideoVisualPreviewDemand>();
+	const documentHasVideo = createVideoVisualDocumentMembership();
 	const { sourceFrequencyAnalysis, clipFrequencyWindow } = createProjectVisualFrequencyReaders(dependencies);
 	const picturePlayback = createVideoPicturePlaybackUrls(dependencies.url);
 	let disposed = false;
@@ -176,7 +177,8 @@ export function createProjectVisualService(
 		const previousDemand = previewDemand.get(source.id);
 		const demand: VideoVisualPreviewDemand = {
 			source, mediaIdentity, state: 'pending',
-			previouslyPlayable: previousDemand?.state === 'ready' || previousDemand?.previouslyPlayable === true,
+			previouslyPlayable: previousDemand?.previouslyPlayable === true,
+			documentOwned: documentHasVideo(project?.sources, source.id),
 		};
 		previewDemand.set(source.id, demand);
 		const ownedUrls: string[] = [];
@@ -193,7 +195,7 @@ export function createProjectVisualService(
 				const visual = Object.freeze({ mediaKind: composition.mediaKind, mediaUrl: null, posterUrl: null, thumbnails: Object.freeze([]) });
 				const timingLease = acquireVideoTimingIndex(source, composition.timingIndex);
 				videoVisuals.set(source.id, Object.freeze({ mediaIdentity, visual, objectUrls: Object.freeze([]), linkedPlaybackLease: null, timingLease }));
-				demand.state = 'ready';
+				demand.state = 'ready'; demand.previouslyPlayable = true;
 				return visual;
 			}
 			const timing = source.timingAsset == null
@@ -290,7 +292,7 @@ export function createProjectVisualService(
 				linkedPlaybackLease,
 				timingLease,
 			}));
-			demand.state = 'ready';
+			demand.state = 'ready'; demand.previouslyPlayable = true;
 			return visual;
 		} catch (error) {
 			let primary = error;
@@ -311,7 +313,7 @@ export function createProjectVisualService(
 			&& current?.picturePlaybackUrl !== expectedMediaUrl) return false;
 		nextGeneration(sourceId);
 		const demand = previewDemand.get(sourceId);
-		if (demand && demand.state !== 'ready') demand.state = 'inactive';
+		if (demand?.state === 'pending' || demand?.state === 'retry') demand.state = 'inactive';
 		const project = dependencies.getProject();
 		const source = options?.retainDerivatives && project ? findSource(project, sourceId) : null;
 		return dropVisual(sourceId, Boolean(source && current?.mediaIdentity === videoVisualMediaIdentity(source)));
