@@ -141,7 +141,9 @@ export function createSourceLifecycleService<
 		return true;
 	}
 
-	const requestWaveformPcmWindow = createWaveformPcmWindowRequester(runtime, registerStoredChunkProvider);
+	const requestWaveformPcmWindow = createWaveformPcmWindowRequester({
+		...runtime, clipWaveformPeakRequests, clipWaveformPeakWindows,
+	}, registerStoredChunkProvider);
 	function clearWaveformPcmWindows() {
 		for (const request of clipWaveformPeakRequests.values()) request.abort();
 		clipWaveformPeakWindows.clear();

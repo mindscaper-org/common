@@ -171,3 +171,26 @@ for (const kind of ['PCM', 'peak'] as const) {
 		assert.deepEqual(fixture.statuses, []);
 	});
 }
+
+for (const reset of ['clear', 'invalidate'] as const) {
+	test(`${reset} refreshes peak windows when the lifecycle creates its own caches`, async () => {
+		let reads = 0;
+		const fixture = createFixture(undefined, {
+			MAXIMUM_WAVEFORM_PCM_WINDOW_FRAMES: 16,
+			readWaveformPeakWindow: (_provider, range) => {
+				reads += 1;
+				return { ...range, blockSize: 8, pixelsPerSample: 1 / 8, channels: [] };
+			},
+		});
+		const viewport = { startFrame: 0, endFrame: 80, pixelWidth: 8 };
+		const first = await fixture.service.requestWaveformPcmWindow('clip', viewport);
+		assert.ok(first);
+		if (reset === 'clear') fixture.service.clearWaveformPcmWindows();
+		else await fixture.service.invalidateSourceRuntime('source');
+
+		const refreshed = await fixture.service.requestWaveformPcmWindow('clip', viewport);
+		assert.ok(refreshed);
+		assert.notStrictEqual(refreshed, first);
+		assert.equal(reads, 2);
+	});
+}
