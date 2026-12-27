@@ -11,6 +11,7 @@ import {
 	unregisterVideoTimingIndex,
 	videoTimingRegistryToken,
 } from '../src/common/editor/video-source-time.ts';
+import { createVideoTimingAssetPublication, validateVideoTimingAssetBytes } from '../src/common/editor/video-timing-asset.ts';
 
 const source = Object.freeze({
 	id: 'lease-video',
@@ -102,6 +103,31 @@ test('retiring a source ID preserves timing for a longer ID that starts the same
 		unregisterVideoTimingIndex(source);
 		unregisterVideoTimingIndex(earlier);
 		unregisterVideoTimingIndex(sibling);
+	}
+});
+
+test('a timing lease for a re-probed snapshot keeps the older snapshot on its own index', () => {
+	const earlier = createVideoTimingAssetPublication(source.contentSha256, {
+		timescale: 1_000, presentationTicks: [0n, 100n, 300n], finalFrameDurationTicks: 200n,
+	});
+	const revised = createVideoTimingAssetPublication(source.contentSha256, {
+		timescale: 1_000, presentationTicks: [0n, 50n, 200n], finalFrameDurationTicks: 100n,
+	});
+	const earlierSource = { ...source, timingAsset: earlier.reference };
+	const revisedSource = { ...source, timingAsset: revised.reference };
+	const earlierIndex = validateVideoTimingAssetBytes(earlier.reference, earlier.bytes);
+	const revisedIndex = validateVideoTimingAssetBytes(revised.reference, revised.bytes);
+	registerVideoTimingIndex(earlierSource, earlierIndex);
+	const lease = acquireVideoTimingIndex(revisedSource, revisedIndex);
+	try {
+		assert.equal(registeredVideoTimingIndex(earlierSource), earlierIndex);
+		assert.equal(registeredVideoTimingIndex(revisedSource), revisedIndex);
+		assert.equal(lease.release(), true);
+		assert.equal(registeredVideoTimingIndex(revisedSource), undefined);
+		assert.equal(registeredVideoTimingIndex(earlierSource), earlierIndex);
+	} finally {
+		lease.release();
+		unregisterVideoTimingIndex(source.id);
 	}
 });
 

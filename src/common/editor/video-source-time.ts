@@ -342,7 +342,11 @@ export function videoSourceCoordinateRate(clipValue: unknown, sourceValue: unkno
 
 function videoTimingKey(source: DataRecord): string {
 	if (typeof source.id !== 'string' || !source.id) throw new TypeError('A video timing source requires an ID.');
-	return `${JSON.stringify(source.id)}:${typeof source.contentSha256 === 'string' ? source.contentSha256 : ''}`;
+	const contentSha256 = typeof source.contentSha256 === 'string' ? source.contentSha256 : '';
+	const asset = source.timingAsset;
+	const timingSha256 = asset && typeof asset === 'object' && 'sha256' in asset && typeof asset.sha256 === 'string'
+		? asset.sha256 : '';
+	return `${JSON.stringify(source.id)}:${JSON.stringify(contentSha256)}:${timingSha256}`;
 }
 
 function timingIndexForClip(
