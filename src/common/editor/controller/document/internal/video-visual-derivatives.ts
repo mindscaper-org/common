@@ -94,9 +94,11 @@ export async function loadStoredVideoVisualDerivatives(options: Readonly<{
 	if (!isCurrent()) return null;
 	let posterUrl: string | null = null;
 	const thumbnails: VideoThumbnail[] = [];
-	for (const storedDerivative of derivatives) {
-		const derivative = readPreviewDerivative(storedDerivative);
-		if (!derivative) continue;
+	// The last available stored poster wins. Visit it first so superseded
+	// posters need neither a body read nor an object URL.
+	for (let index = derivatives.length - 1; index >= 0; index -= 1) {
+		const derivative = readPreviewDerivative(derivatives[index]);
+		if (!derivative || (derivative.type === 'poster' && posterUrl !== null)) continue;
 		const blob = linked
 			? await linked.load.call(store, linked.projectId, source, linkedBinding, derivative)
 			: await store.loadVideoDerivative(sourceId, derivative);
@@ -113,7 +115,7 @@ export async function loadStoredVideoVisualDerivatives(options: Readonly<{
 				url: objectUrl, width: derivative.width, height: derivative.height }));
 		}
 	}
-	return { posterUrl, thumbnails };
+	return { posterUrl, thumbnails: thumbnails.reverse() };
 }
 
 export function requireVisualBlob(value: unknown): Blob {

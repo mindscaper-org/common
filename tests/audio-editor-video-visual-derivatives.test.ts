@@ -86,3 +86,38 @@ test('playback loads only cached derivative types it can render', async () => {
 	assert.deepEqual(visual, { posterUrl: 'blob:poster', thumbnails: [] });
 	assert.deepEqual(ownedUrls, ['blob:poster']);
 });
+
+test('stored preview only reads as many posters as it needs to display one', async () => {
+	const source: ProjectVisualSource = { id: 'camera', kind: 'video' };
+	const ownedUrls: string[] = [], posterReads: number[] = [];
+	const bodiesByUrl = new Map<string, Blob>();
+	const visual = await loadStoredVideoVisualDerivatives({
+		source, projectId: 'project', linkedBinding: null, ownedUrls,
+		isCurrent: () => true,
+		store: {
+			loadMediaAsset: async () => null,
+			listVideoDerivatives: async () => [
+				{ type: 'poster', timestamp: 0 },
+				{ type: 'thumbnail', timestamp: 1 },
+				{ type: 'poster', timestamp: 2 },
+				{ type: 'thumbnail', timestamp: 3 },
+				{ type: 'poster', timestamp: 4 },
+			],
+			async loadVideoDerivative(_sourceId, derivative) {
+				const timestamp = derivative.timestamp ?? 0;
+				if (derivative.type === 'poster') posterReads.push(timestamp);
+				return timestamp === 4 ? null : new Blob([String(timestamp)]);
+			},
+		},
+		url: { createObjectURL(blob) {
+			const objectUrl = `blob:${ownedUrls.length}`;
+			bodiesByUrl.set(objectUrl, blob);
+			return objectUrl;
+		}, revokeObjectURL() {} },
+	});
+	assert.deepEqual(posterReads, [4, 2]);
+	assert.equal(ownedUrls.length, 3);
+	assert.ok(visual?.posterUrl);
+	assert.equal(await bodiesByUrl.get(visual.posterUrl)?.text(), '2');
+	assert.deepEqual(visual.thumbnails.map(({ timestampSeconds }) => timestampSeconds), [1, 3]);
+});
