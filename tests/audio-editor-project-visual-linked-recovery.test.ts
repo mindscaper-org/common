@@ -171,6 +171,33 @@ test('linked recovery keeps a proxy playable without declaring its missing origi
 	assert.equal(originalReleases, 1);
 });
 
+for (const carrier of ['managed body', 'linked body', 'ranged lease'] as const) {
+	test(`an invalid ${carrier} does not prove original availability for a proxy`, async (context) => {
+		let released = 0;
+		let seenOriginal: boolean | undefined;
+		const { service } = visualFixture({
+			async loadMediaAsset() { return carrier === 'managed body' ? { record: 'metadata only' } : null; },
+			async resolveLinkedVideoOriginal() { return carrier === 'linked body' ? { blob: 'not a video body', binding: {} } : null; },
+			async leaseLinkedVideoOriginalPlayback() {
+				return carrier === 'ranged lease' ? { binding: {}, mediaUrl: '', release() { released += 1; } } : null;
+			},
+			listVideoDerivatives: async () => [],
+			loadVideoDerivative: async () => null,
+		}, project, {
+			async resolveProductVideoPreviewMedia(request) {
+				seenOriginal = await request.hasOriginal();
+				return { mediaKind: 'proxy', body: new Blob(['verified proxy']) };
+			},
+		});
+		context.after(() => service.dispose());
+		const visual = await service.activateVideoSource(source, { verifyOriginal: true });
+		assert.equal(seenOriginal, false);
+		assert.equal(visual?.mediaKind, 'proxy');
+		assert.equal(visual.originalAvailable, false);
+		assert.equal(released, carrier === 'ranged lease' ? 1 : 0);
+	});
+}
+
 function visualFixture(
 	store: ProjectVisualStore,
 	currentProject: ProjectVisualProject = project,

@@ -43,15 +43,25 @@ export function createVideoPreviewOriginalReader(input: Readonly<{
 		try { body = await store.loadMediaAsset(source.storageKey || source.id, options); }
 		catch (error) { if (!isMissingMediaAssetError(error)) throw error; }
 		if (!isCurrent()) return null;
-		if (body) return { body, owned: true, linkedBinding: null };
+		if (body) {
+			if (!(body instanceof Blob)) throw new TypeError('Stored video media must be a Blob.');
+			return { body, owned: true, linkedBinding: null };
+		}
 		if (!projectId) return null;
 		if (store.leaseLinkedVideoOriginalPlayback) {
 			lease = await store.leaseLinkedVideoOriginalPlayback(projectId, source, options);
 			if (!isCurrent()) return null;
-			if (lease) return { body: null, owned: false, linkedBinding: lease.binding ?? null };
+			if (lease) {
+				if (typeof lease.mediaUrl !== 'string' || !lease.mediaUrl.trim()) {
+					throw new TypeError('Linked video playback requires a media URL.');
+				}
+				return { body: null, owned: false, linkedBinding: lease.binding ?? null };
+			}
 		}
 		if (!store.resolveLinkedVideoOriginal) return null;
 		const linked = await store.resolveLinkedVideoOriginal(projectId, source, options);
-		return isCurrent() && linked?.blob ? { body: linked.blob, owned: false, linkedBinding: linked.binding ?? null } : null;
+		if (!isCurrent() || !linked?.blob) return null;
+		if (!(linked.blob instanceof Blob)) throw new TypeError('Linked video media must be a Blob.');
+		return { body: linked.blob, owned: false, linkedBinding: linked.binding ?? null };
 	}
 }
