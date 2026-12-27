@@ -392,15 +392,23 @@ export function createSourceRuntimeComposition<RenderEngine extends ClipTimePitc
 			]);
 		},
 	});
-	const preparePlayback = dependencies.playbackProjects.prepareProjectForPlayback;
+	const { playbackProjects } = dependencies;
+	const preparePlayback = playbackProjects.prepareProjectForPlayback;
 	playbackApply = createPlaybackProjectApplyService<SourceRuntimeProject, AudioBuffer>({
 		lifetime,
-		prepareProjectForPlayback: preparePlayback && (async (project, options) => {
-			const changed = await preparePlayback(project, options);
+		prepareProjectForPlayback: async (project, options) => {
+			const changed = await preparePlayback?.(project, options);
+			if (options.signal?.aborted || dependencies.getProject() !== project) return;
+			if (Array.isArray(project.multicameraGroups) && project.multicameraGroups.length) {
+				const admission = playbackProjects.projectForActivationAdmission?.(project);
+				if (admission?.requiredVideoSourceIds.length) {
+					await projectVisual.waitForVideoActivations(admission.requiredVideoSourceIds, options.signal);
+				}
+			}
 			if (changed && !options.signal?.aborted && dependencies.getProject() === project) {
 				dependencies.publishDocumentSnapshot({ force: true });
 			}
-		}),
+		},
 		projectForPlayback: dependencies.playbackProjects.projectForPlayback,
 		getCurrentProject: dependencies.getProject,
 		ensureProjectSourcesAvailable: sourceLifecycle.ensureProjectSourcesAvailable,

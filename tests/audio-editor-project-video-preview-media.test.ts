@@ -5,7 +5,8 @@ import test from 'node:test';
 
 import { createProjectVisualService, type ProjectVisualProject } from '../src/common/editor/controller/document/project-visual-service.ts';
 import { createVideoTimingAssetPublication } from '../src/common/editor/video-timing-asset.ts';
-import { deferred } from './helpers/async-test-control.ts';
+import { registeredVideoTimingIndex } from '../src/common/editor/video-source-time.ts';
+import { deferred, remainsPending } from './helpers/async-test-control.ts';
 
 test('an authenticated product proxy makes an offline video visual available without reading it as an original', async () => {
 	const source = Object.freeze({ id: 'video', kind: 'video', storageKey: 'original' });
@@ -138,3 +139,49 @@ for (const stage of ['proxy', 'composition', 'timing'] as const) {
 		} finally { await service.dispose(); }
 	});
 }
+
+test('exact playback waits for a restored camera while an unrelated preview stays pending', async () => {
+	const contentSha256 = 'f'.repeat(64);
+	const timing = createVideoTimingAssetPublication(contentSha256, {
+		timescale: 1_000, presentationTicks: [0n, 40n], finalFrameDurationTicks: 40n,
+	});
+	const camera = { id: 'camera', kind: 'video', storageKey: 'camera', contentSha256, timingAsset: timing.reference };
+	const other = { id: 'other', kind: 'video', storageKey: 'other' };
+	let project: ProjectVisualProject = { id: 'project', schemaVersion: 1, sources: [camera], clips: [], tracks: [] };
+	const cameraRead = deferred<Blob>(), otherRead = deferred<Blob>();
+	const timingBlob = new Blob([Uint8Array.from(timing.bytes)]);
+	let restoring = false;
+	let urlIndex = 0;
+	const service = createProjectVisualService({
+		getProject: () => project, captureProject: () => project.id, assertProject: token => { assert.equal(token, project.id); },
+		missingSourceIds: new Set(), sourceBuffers: new Map(), sourcePeaks: new Map(), waveformPcmWindows: new Map(),
+		projectDurationFrames: () => 48_000,
+		store: { async loadMediaAsset(key) {
+			if (key === timing.reference.storageKey) return restoring ? cameraRead.promise : timingBlob;
+			return key === 'other' ? otherRead.promise : new Blob(['camera']);
+		}, listVideoDerivatives: async () => [], loadVideoDerivative: async () => null },
+		url: { createObjectURL: () => `blob:${++urlIndex}`, revokeObjectURL() {} },
+	});
+	await service.activateVideoSource(camera);
+	project = { ...project, sources: [] };
+	await service.synchronizeVideoSources();
+	assert.equal(registeredVideoTimingIndex(camera), undefined);
+
+	restoring = true;
+	project = { ...project, sources: [camera, other] };
+	const restoringCamera = service.synchronizeVideoSources({ restoreHistory: true });
+	const openingOther = service.activateVideoSource(other);
+	try {
+		const ready = service.waitForVideoActivations([camera.id]);
+		assert.equal(await remainsPending(ready), true);
+		cameraRead.resolve(timingBlob);
+		await ready;
+		assert.ok(registeredVideoTimingIndex(camera));
+		assert.equal(await remainsPending(openingOther), true);
+	} finally {
+		cameraRead.resolve(timingBlob);
+		otherRead.resolve(new Blob(['other']));
+		await Promise.allSettled([restoringCamera, openingOther]);
+		await service.dispose();
+	}
+});

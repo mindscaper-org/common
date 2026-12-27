@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { raceAbortableRead } from '../../../foundation/abort-race.ts';
 import { isAudioMediaKind, isOfflineInterchangeAudioSource } from '../../audio-media-kind.ts';
 import { hasProjectBinMediaAuthority } from '../../project-schema-version.ts';
 import { createProjectVisualFrequencyReaders } from './internal/project-visual-frequency-readers.ts';
@@ -33,11 +34,15 @@ import type {
 	VideoVisualRetirementOptions,
 } from './project-visual-types.ts';
 
+interface VideoActivationRead {
+	result?: Promise<Readonly<VideoVisual> | null>;
+}
+
 export function createProjectVisualService(
 	dependencies: ProjectVisualServiceDependencies,
 ): Readonly<ProjectVisualService> {
 	const videoVisuals = new Map<string, Readonly<VideoVisualRecord>>();
-	const activeVideoReads = new Map<string, symbol>();
+	const activeVideoReads = new Map<string, VideoActivationRead>();
 	const previewDemand = new Map<string, VideoVisualPreviewDemand>();
 	const pendingRetirements = new Set<Promise<void>>();
 	const documentHasVideo = createVideoVisualDocumentMembership();
@@ -59,6 +64,7 @@ export function createProjectVisualService(
 		activateVideoSource,
 		revokeVideoVisual,
 		revokeVideoVisuals,
+		waitForVideoActivations,
 		projectBinClips,
 		allProjectClips,
 		hasMissingTimelineSources,
@@ -158,9 +164,16 @@ export function createProjectVisualService(
 		});
 	}
 
-	async function activateVideoSource(
+	function activateVideoSource(source: ProjectVisualSource, options: VideoVisualActivationOptions = {}) {
+		const operation: VideoActivationRead = {};
+		operation.result = prepareVideoSource(source, options, operation);
+		return operation.result;
+	}
+
+	async function prepareVideoSource(
 		source: ProjectVisualSource,
-		{ signal, verifyOriginal = false }: VideoVisualActivationOptions = {},
+		{ signal, verifyOriginal = false }: VideoVisualActivationOptions,
+		operation: VideoActivationRead,
 	): Promise<Readonly<VideoVisual> | null> {
 		if (disposed) return null;
 		throwIfAborted(signal);
@@ -168,7 +181,6 @@ export function createProjectVisualService(
 		const mediaIdentity = videoVisualMediaIdentity(source);
 		const entry = videoVisuals.get(source.id);
 		const useRetainedDerivatives = entry?.derivativesOnly && entry.mediaIdentity === mediaIdentity;
-		const operation = Symbol();
 		const project = dependencies.getProject();
 		const projectId = project?.id ?? null;
 		const projectToken = projectId ? dependencies.captureProject(projectId) : null;
@@ -309,6 +321,18 @@ export function createProjectVisualService(
 		}
 	}
 
+	async function waitForVideoActivations(sourceIds: readonly string[], signal?: AbortSignal): Promise<void> {
+		while (true) {
+			throwIfAborted(signal);
+			const pending = sourceIds.flatMap(sourceId => {
+				const result = activeVideoReads.get(sourceId)?.result;
+				return result ? [result] : [];
+			});
+			if (!pending.length) return;
+			await raceAbortableRead(() => Promise.all(pending), signal);
+		}
+	}
+
 	function reportOriginalAvailable(sourceId: string, mediaIdentity: string): void {
 		if (!dependencies.missingSourceIds.has(sourceId) && !dependencies.offlineLinkedSourceIds?.has(sourceId)) return;
 		const project = dependencies.getProject();
@@ -419,7 +443,7 @@ export function createProjectVisualService(
 
 	function isActivationCurrent(
 		source: ProjectVisualSource,
-		operation: symbol,
+		operation: VideoActivationRead,
 		project: ProjectVisualProject | null,
 		projectToken: unknown,
 	): boolean {

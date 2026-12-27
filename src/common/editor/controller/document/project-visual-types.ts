@@ -234,6 +234,7 @@ export interface ProjectVisualService {
 	): Promise<Readonly<VideoVisual> | null>;
 	revokeVideoVisual(sourceId: string, expectedMediaUrl?: string | null, options?: VideoVisualRetirementOptions): Promise<boolean>;
 	revokeVideoVisuals(): Promise<void>;
+	waitForVideoActivations(sourceIds: readonly string[], signal?: AbortSignal): Promise<void>;
 	projectBinClips(project?: ProjectVisualProject | null): readonly ProjectVisualClip[];
 	allProjectClips(project?: ProjectVisualProject | null): readonly ProjectVisualClip[];
 	hasMissingTimelineSources(
