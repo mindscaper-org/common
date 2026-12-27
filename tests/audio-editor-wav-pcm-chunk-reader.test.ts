@@ -19,6 +19,34 @@ interface TrackingSource extends WavBlobPcmSource {
 
 type SampleValue = number;
 
+for (const chunkId of ['iXML', 'cart']) {
+	test(`WAV inspection rejects cancellation in trailing ${chunkId} metadata`, async () => {
+		const pcm = new Uint8Array(await createWaveBlob({ bitDepth: 16, channels: [[0, 16_384]] }).arrayBuffer());
+		const bytes = new Uint8Array(pcm.byteLength + 12);
+		bytes.set(pcm);
+		writeAscii(bytes, pcm.byteLength, chunkId);
+		writeAscii(bytes, pcm.byteLength + 8, 'data');
+		const view = new DataView(bytes.buffer);
+		view.setUint32(4, bytes.byteLength - 8, true);
+		view.setUint32(pcm.byteLength + 4, 4, true);
+		const controller = new AbortController();
+		const reason = new DOMException('Cancel trailing WAV metadata.', 'AbortError');
+		const source: WavBlobPcmSource = {
+			size: bytes.byteLength,
+			slice(start, end) {
+				return {
+					async arrayBuffer() {
+						if (start === pcm.byteLength + 8) controller.abort(reason);
+						return bytes.slice(start, end).buffer;
+					},
+				};
+			},
+		};
+
+		await assert.rejects(inspectWavBlobPcm(source, { signal: controller.signal }), (error: unknown) => error === reason);
+	});
+}
+
 test('random-access WAV PCM reads are exact, out of order, and bounded to one chunk', async () => {
 	const blob = createWaveBlob({
 		bitDepth: 16,

@@ -311,6 +311,7 @@ export async function inspectWavBlobPcm(blob, options = {}) {
 		}
 		offset = paddedEnd;
 	}
+	throwIfAborted(signal);
 	if (ds64Directory) assertDs64TableConsumed(ds64Directory);
 	streamingSize?.assertComplete();
 
@@ -345,7 +346,7 @@ export async function inspectWavBlobPcm(blob, options = {}) {
 
 	const { markers, info } = finalizeRiffMetadata(cuePayload, adtlPayloads, infoPayloads, metadataWarnings, codePage ?? 0);
 	return Object.freeze({
-		container: 'wav',
+		container: /** @type {const} */ ('wav'),
 		encoding: format.encoding,
 		sampleFormat: format.sampleFormat,
 		formatTag: format.formatTag,
