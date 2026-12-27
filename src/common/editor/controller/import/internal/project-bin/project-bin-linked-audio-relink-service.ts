@@ -277,26 +277,25 @@ export function createProjectBinLinkedAudioRelinkService(
 				}),
 			);
 			published = true;
-			assertCurrent(dependencies, activeTask, projectToken);
+			assertCurrent(dependencies, activeTask, projectToken, source);
 			if (rebound.kind !== 'audio' || !sameLocator(rebound, candidate)) {
 				throw new Error('The linked-audio relink published an unexpected locator snapshot.');
 			}
 
 			invalidationStarted = true;
 			await dependencies.invalidateSourceRuntime(source.id);
-			assertCurrent(dependencies, activeTask, projectToken);
+			assertCurrent(dependencies, activeTask, projectToken, source);
 			const storageKey = source.storageKey || source.id;
-			const metadata = requiredSourceMetadata(
-				await raceAbortableRead(() => dependencies.getSourceMetadata(storageKey), activeTask.signal),
-			);
-			assertCurrent(dependencies, activeTask, projectToken);
+			const rawMetadata = await raceAbortableRead(() => dependencies.getSourceMetadata(storageKey), activeTask.signal);
+			assertCurrent(dependencies, activeTask, projectToken, source);
+			const metadata = requiredSourceMetadata(rawMetadata);
 			activationStarted = true;
 			const activation = await dependencies.activateStoredSource(source, metadata, { signal: activeTask.signal });
 			if (activation == null) {
 				throw new Error('The relinked Project Bin audio source could not be activated.');
 			}
 			activated = true;
-			assertCurrent(dependencies, activeTask, projectToken);
+			assertCurrent(dependencies, activeTask, projectToken, source);
 			dependencies.missingSourceIds.delete(source.id);
 			dependencies.publish();
 			return source.id;
@@ -312,7 +311,7 @@ export function createProjectBinLinkedAudioRelinkService(
 					retirementStarted,
 				);
 			}
-			if (activated && source && projectToken && operationOwnsProject(projectToken, operationId)) {
+			if (activated && source && projectToken && operationOwnsSource(projectToken, operationId, source)) {
 				try {
 					dependencies.missingSourceIds.delete(source.id);
 					dependencies.publish();
@@ -328,15 +327,15 @@ export function createProjectBinLinkedAudioRelinkService(
 			}
 			if (!activated && source && projectToken) {
 				const failures: unknown[] = [];
-				if (activationStarted && operationOwnsProject(projectToken, operationId)) {
+				if (activationStarted && operationOwnsSource(projectToken, operationId, source)) {
 					try { await dependencies.retireSourceChunkProvider(source.id); }
 					catch (cleanupError) { failures.push(cleanupError); }
 				}
-				if ((!invalidationStarted || activationStarted) && operationOwnsProject(projectToken, operationId)) {
+				if ((!invalidationStarted || activationStarted) && operationOwnsSource(projectToken, operationId, source)) {
 					try { await dependencies.invalidateSourceRuntime(source.id); }
 					catch (cleanupError) { failures.push(cleanupError); }
 				}
-				if (operationOwnsProject(projectToken, operationId)) {
+				if (operationOwnsSource(projectToken, operationId, source)) {
 					try {
 						dependencies.missingSourceIds.add(source.id);
 						dependencies.publish();
@@ -427,16 +426,12 @@ export function createProjectBinLinkedAudioRelinkService(
 		return failure;
 	}
 
-	function operationOwnsProject(projectToken: EditorProjectToken, operationId: number): boolean {
+	function operationOwnsSource(projectToken: EditorProjectToken, operationId: number, source: AudioSource): boolean {
 		if (disposed || operationId !== operationSequence) return false;
-		return isCurrentAssertion(() => {
+		if (!isCurrentAssertion(() => {
 			dependencies.lifetime.assertActive();
 			dependencies.assertProject(projectToken);
-		});
-	}
-
-	function operationOwnsSource(projectToken: EditorProjectToken, operationId: number, source: AudioSource): boolean {
-		if (!operationOwnsProject(projectToken, operationId)) return false;
+		})) return false;
 		const project = dependencies.getProject();
 		return project.id === projectToken.projectId && projectOwnsAudioSource(project, source);
 	}
@@ -480,12 +475,16 @@ function requiredAudioRelinkBinding(
 }
 
 function assertCurrent(
-	dependencies: Pick<ProjectBinLinkedAudioRelinkDependencies, 'assertProject'>,
+	dependencies: Pick<ProjectBinLinkedAudioRelinkDependencies, 'assertProject' | 'getProject'>,
 	task: EditorTaskScope,
 	projectToken: EditorProjectToken,
+	source?: AudioSource,
 ): void {
 	task.assertCurrent();
 	dependencies.assertProject(projectToken);
+	if (source && !projectOwnsAudioSource(dependencies.getProject(), source)) {
+		throw new DOMException('The linked-audio relink source changed.', 'AbortError');
+	}
 }
 
 function assertWritable(

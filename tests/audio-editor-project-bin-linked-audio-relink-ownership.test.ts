@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { audioFile, createHarness, deferred, FIRST_LOCATOR, OLD_BINDING } from './helpers/project-bin-audio-relink-harness.ts';
+import { audioFile, createHarness, deferred, FIRST_LOCATOR, OLD_BINDING, replacementBinding } from './helpers/project-bin-audio-relink-harness.ts';
 
 for (const heldPhase of ['binding', 'retirement'] as const) {
 	test(`a relink rechecks the requested revision after ${heldPhase}`, async () => {
@@ -26,6 +26,42 @@ for (const heldPhase of ['binding', 'retirement'] as const) {
 		assert.equal(fixture.relinks.length, 0);
 		assert.equal(fixture.order.includes('activate'), heldPhase === 'retirement');
 		assert.deepEqual(fixture.releases, [{ kind: 'audio', ...FIRST_LOCATOR }]);
+	});
+}
+
+for (const heldPhase of ['binding acknowledgement', 'invalidation', 'metadata', 'activation'] as const) {
+	test(`a published relink cannot affect replacement audio during ${heldPhase}`, async () => {
+		const entered = deferred<void>();
+		const release = deferred<void>();
+		const hold = () => { entered.resolve(); return release.promise; };
+		const fixture = createHarness({
+			relink: async (_projectId, _source, _locatorId, options) => {
+				options.assertCanPublish();
+				if (heldPhase === 'binding acknowledgement') await hold();
+				return replacementBinding(FIRST_LOCATOR);
+			},
+			invalidate: heldPhase === 'invalidation' ? hold : undefined,
+			metadata: async () => {
+				if (heldPhase === 'metadata') await hold();
+				return { chunkCount: 1 };
+			},
+			activate: async () => {
+				if (heldPhase === 'activation') await hold();
+				return { levels: [] };
+			},
+		});
+		const pending = assert.rejects(fixture.service.relinkLinkedAudio('bin-audio', audioFile(), FIRST_LOCATOR), { name: 'AbortError' });
+		await entered.promise;
+		fixture.setProject({ ...fixture.project, revision: fixture.project.revision + 1, sources: fixture.project.sources.map(source => (
+			source.id === 'audio-source' ? { ...source, storageKey: 'replacement-pcm' } : source
+		)) });
+		release.resolve();
+		await pending;
+		assert.equal(fixture.order.includes('invalidate'), heldPhase !== 'binding acknowledgement');
+		assert.equal(fixture.order.includes('activate'), heldPhase === 'activation');
+		assert.equal(fixture.publishCount, 0);
+		assert.equal(fixture.missingSourceIds.has('audio-source'), true);
+		assert.deepEqual(fixture.releases, []);
 	});
 }
 
