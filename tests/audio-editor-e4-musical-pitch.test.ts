@@ -123,6 +123,27 @@ test('playback rate projection reuses resolved musical timing across a large cli
 	assert.ok(eventReads < 1_000, `${eventReads} tempo reads for one 128-event map`);
 });
 
+test('playback projects the source clocks only when a musical clip needs its rate', () => {
+	let sourceReads = 0;
+	const sources = Array.from({ length: 2_000 }, (_, i) => ({
+		get id() { sourceReads += 1; return `source-${i}`; }, sampleRate: 48_000,
+	}));
+	const fixed = { id: 'plain', kind: 'audio', sourceId: 'source-1999', timelineStartFrame: 0,
+		durationFrames: 100, sourceStartFrame: 0, sourceDurationFrames: 100, speedRatio: 1,
+	};
+	const project = { schemaVersion: 11, sampleRate: 48_000, clips: [fixed], tracks: [], sources };
+	for (let run = 0; run < 100; run += 1) assert.equal(resolveTimePitchPlaybackProject(project).clips[0]?.durationFrames, 100);
+	assert.equal(sourceReads, 0);
+	const musical = { ...fixed, id: 'musical', anchor: 'musical', musicalExtent: 'beat',
+		musicalStartBeat: 0, musicalDurationBeats: 1, sourceDurationFrames: 48_000,
+	};
+	const projected = resolveTimePitchPlaybackProject({ ...project, tempoMap: document(120).tempoMap,
+		clips: [fixed, musical, { ...musical, id: 'missing', sourceId: 'unavailable' }],
+	});
+	assert.deepEqual(projected.clips.map(clip => clip.speedRatio), [1, 2, 1]);
+	assert.equal(sourceReads, 2_000);
+});
+
 test('tempo-derived rate changes cache identity and output length without changing source custody', async () => {
 	const base = document(120), faster = document(240);
 	const describe = async (project: ReturnType<typeof document>) => {

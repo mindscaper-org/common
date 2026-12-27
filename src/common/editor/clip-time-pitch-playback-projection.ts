@@ -46,19 +46,24 @@ export function resolveTimePitchPlaybackProject<Project extends RuntimeClipProje
 	project: Project,
 ): RuntimeProjectProjection<Project> {
 	const resolved = resolveRuntimeProjectProjection(project);
-	if (!Array.isArray(project.sources)) return resolved;
-	const sources = new Map<unknown, Readonly<{ sampleRate?: unknown }>>();
-	for (const source of project.sources) {
-		if (source && typeof source === 'object' && 'id' in source) sources.set(source.id, source);
-	}
+	const inventory = project.sources;
+	if (!Array.isArray(inventory)) return resolved;
+	let sources: ReturnType<typeof indexPlaybackSources> | undefined;
 	let changed = false;
 	const clips = resolved.clips.map(clip => {
-		const source = sources.get(clip.sourceId);
-		const next = source && needsEffectivePlaybackSpeed(clip)
-			? Object.freeze({ ...clip, speedRatio: effectivePlaybackSpeed(clip, resolved.sampleRate!, source.sampleRate) })
-			: clip;
-		changed ||= next !== clip;
-		return next;
+		if (!needsEffectivePlaybackSpeed(clip)) return clip;
+		const source = (sources ??= indexPlaybackSources(inventory)).get(clip.sourceId);
+		if (!source) return clip;
+		changed = true;
+		return Object.freeze({ ...clip, speedRatio: effectivePlaybackSpeed(clip, resolved.sampleRate!, source.sampleRate) });
 	});
 	return changed ? brandRuntimeProjectProjection({ ...resolved, clips: Object.freeze(clips) }) : resolved;
+}
+
+function indexPlaybackSources(inventory: readonly unknown[]) {
+	const sources = new Map<unknown, Readonly<{ id: unknown; sampleRate?: unknown }>>();
+	for (const source of inventory) {
+		if (source && typeof source === 'object' && 'id' in source) sources.set(source.id, source);
+	}
+	return sources;
 }
