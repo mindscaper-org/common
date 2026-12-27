@@ -294,3 +294,25 @@ test('Source Monitor retains the source inventory index through edits to other f
 	project = { ...project, sources: Object.freeze([]) };
 	assert.equal(service.getVideoSourceVisualData(source.id), null);
 });
+
+test('missing-media checks reuse the current source index and inspect an explicit inventory independently', (context) => {
+	const missing = { id: 'missing', kind: 'video' };
+	const inventory = instrument([
+		...Array.from({ length: 1_999 }, (_, index) => ({ id: `available-${index}`, kind: 'audio' })), missing,
+	]);
+	const clip = { id: 'clip', sourceId: missing.id, kind: 'video' };
+	const project = { id: 'project', schemaVersion: 1, sources: inventory.values, clips: [clip], tracks: [] };
+	const service = fixture(() => project, true, undefined, new Set([missing.id]));
+	context.after(() => service.dispose());
+	for (let index = 0; index < 100; index += 1) {
+		assert.equal(service.hasMissingTimelineSources(index % 2 ? project : undefined, { allowVerifiedVideoProxy: true }), true);
+	}
+	assert.equal(inventory.visits, 2_000);
+	assert.equal(service.getVideoSourceVisualData(missing.id)?.source, missing);
+	assert.equal(inventory.visits, 2_000);
+	const clipWithLinkedAudio = { ...clip, kind: 'audio' };
+	const alternate = { sources: [{ ...missing, kind: 'audio' }], clips: [clipWithLinkedAudio] };
+	assert.equal(service.hasMissingTimelineSources(alternate, { audioOnly: true }), true);
+	assert.equal(service.hasMissingTimelineSources({ ...alternate, sources: [missing] }, { audioOnly: true }), false);
+	assert.equal(service.hasMissingTimelineSources(null, { allowVerifiedVideoProxy: true }), false);
+});

@@ -348,18 +348,25 @@ export function createProjectVisualService(
 	}
 
 	function hasMissingTimelineSources(
-		project: TimelineSourceInventory | null = dependencies.getProject(),
+		project?: TimelineSourceInventory | null,
 		options: MissingTimelineSourceOptions = {},
 	): boolean {
-		if (!project || !dependencies.missingSourceIds.size) return false;
+		if (!dependencies.missingSourceIds.size) return false;
+		const current = project === undefined || dependencies.immutableGenerations ? dependencies.getProject() : null;
+		const inventory = project === undefined ? current : project;
+		if (!inventory) return false;
 		const needsSource = options.audioOnly || options.allowOfflineAudio || options.allowVerifiedVideoProxy;
 		let sourceById: ReadonlyMap<string, TimelineSourceInventory['sources'][number]> | undefined;
-		return (project.clips || []).some(({ sourceId, kind }) => {
+		const lookupSource = (id: string) => {
+			if (dependencies.immutableGenerations && current === inventory) return projectLookup(current).source(id) ?? undefined;
+			return (sourceById ??= new Map((inventory.sources || []).map(item => [item.id, item]))).get(id);
+		};
+		return (inventory.clips || []).some(({ sourceId, kind }) => {
 			if (!dependencies.missingSourceIds.has(sourceId) || options.excludedSourceIds?.has(sourceId)
 				|| (options.audioOnly && !isAudioMediaKind(kind))
 				|| (options.allowOfflineLinkedMedia && dependencies.offlineLinkedSourceIds?.has(sourceId))) return false;
 			const composition = videoVisuals.get(sourceId)?.visual.mediaKind === 'composition';
-			const source = needsSource || composition ? (sourceById ??= new Map((project.sources || []).map(item => [item.id, item]))).get(sourceId) : undefined;
+			const source = needsSource || composition ? lookupSource(sourceId) : undefined;
 			return (!options.audioOnly || isAudioMediaKind(source?.kind))
 				&& (!options.allowOfflineAudio || !isOfflineInterchangeAudioSource(source))
 				&& (!options.allowVerifiedVideoProxy || !hasCurrentVerifiedProxy(source))
