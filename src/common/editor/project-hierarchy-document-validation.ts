@@ -15,7 +15,7 @@ import {
 	validateProjectDocument, validateProjectDocumentForFrameV2,
 	type ProjectAudioAuthorityValidation,
 } from './project-document-validation.ts';
-import { validateProjectFoundation } from './project-foundation-validation.ts';
+import { admitProjectFoundation } from './project-foundation-validation.ts';
 import {
 	normalizeProjectFeatureRequirements,
 	type ProjectFeatureRequirementsManifest,
@@ -150,7 +150,7 @@ function validateHierarchy(project: unknown, expectedSchemaVersion: number, opti
 		sequences,
 		primarySequenceId: candidate.primarySequenceId,
 	});
-	validateProjectFoundation(candidate, media);
+	const timing = admitProjectFoundation(candidate, media);
 	validateTrackFoldersV12(candidate.trackFolders);
 	validateTrackHierarchyV12(sequenceHierarchyProjection(sequences), {
 		trackFolders: candidate.trackFolders as readonly TrackFolderV12[],
@@ -160,11 +160,13 @@ function validateHierarchy(project: unknown, expectedSchemaVersion: number, opti
 			...(Object.hasOwn(track, 'laneGroupId') ? { laneGroupId: track.laneGroupId } : {}),
 		})),
 	});
+	const tempoMap = candidate.tempoMap as HoldTempoMap;
+	const sampleRate = Number(candidate.sampleRate);
 	validateTimelineAnnotationsV11(candidate.timelineAnnotations, {
-		tempoMap: candidate.tempoMap as HoldTempoMap,
-		sampleRate: Number(candidate.sampleRate),
+		tempoMap,
+		sampleRate,
 		sequenceIds: sequences.map((sequence) => String(sequence.id)),
-	});
+	}, (beat) => timing.resolveBeatFrame(beat, tempoMap, sampleRate));
 	validateAnnotationSelection(candidate.selection, candidate.timelineAnnotations as readonly TimelineAnnotationV11[]);
 	if (reconcileProjectOwnedFeatureRequirements(candidate, featureRequirements) !== featureRequirements) {
 		throw new RangeError('Project state and owned feature requirements must agree.');

@@ -3,7 +3,9 @@
 import { createProjectDocumentBase } from './project-document-base-factory.ts';
 import {
 	AUDIO_EDITOR_COORDINATE_MAXIMUM_DENOMINATOR,
+	AUDIO_EDITOR_FOUNDATION_MAXIMUM_EVENTS,
 	normalizeProjectSampleRate,
+	validateSignatureMap,
 } from './project-foundation-validation.ts';
 import {
 	createMediaClip, createMediaClipV2,
@@ -18,18 +20,14 @@ import { reconcileProjectOwnedFeatureRequirements } from './project-owned-featur
 import { AUDIO_EDITOR_PROJECT_CURRENT_SCHEMA_VERSION } from './project-schema-version.ts';
 import { createStableId } from './stable-id.js';
 import {
-	compareRationals,
 	normalizeRational,
 	type HoldTempoMap,
 	type Rational,
 	type RationalInput,
 	type RationalRate,
 } from './timeline-time.ts';
-import {
-	validateSampleLockedTempoBeatAuthority,
-	validateTempoInverseRationalClosure,
-} from './timeline-tempo-inverse.ts';
-import { assertHoldTempoMapWireKeys } from './musical-map-contract.ts';
+import { validateTempoMapGeometry } from './timeline-tempo-inverse.ts';
+import { assertHoldTempoMapWireKeys, HOLD_TEMPO_MAXIMUM_BPM, HOLD_TEMPO_MAXIMUM_EVENTS } from './musical-map-contract.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -79,6 +77,7 @@ function createFoundation(options: ProjectFoundationOptions, resourceV2: boolean
 	const sequences = normalizeSequences(input.sequences, primarySequenceId, tracks.map(({ id }) => String(id)));
 	const tempoMap = normalizeTempoMap(input.tempoMap, base, sampleRate);
 	const signatureMap = normalizeSignatureMap(input.signatureMap, base);
+	validateSignatureMap(signatureMap);
 	const firstTempo = tempoMap.events[0];
 	const signatureEvents = signatureMap.events as readonly DataRecord[];
 	const rootSignature = signatureEvents[0];
@@ -183,20 +182,31 @@ function normalizeTempoMap(
 ): HoldTempoMap & DataRecord {
 	const legacyTempo = dataRecord(base.tempo, 'project.tempo');
 	const map = value == null ? {} : dataRecord(value, 'project.tempoMap');
+	const mode = map.mode === undefined ? 'musical' : map.mode;
+	if (mode !== 'musical' && mode !== 'sampleLocked') throw new RangeError('tempoMap.mode is unsupported.');
+	const inputEvents = map.events;
+	if (inputEvents !== undefined && !Array.isArray(inputEvents)) throw new TypeError('tempoMap.events must be an array.');
+	if (inputEvents && inputEvents.length > HOLD_TEMPO_MAXIMUM_EVENTS) {
+		throw new RangeError(`tempoMap.events cannot exceed ${String(HOLD_TEMPO_MAXIMUM_EVENTS)} events.`);
+	}
 	assertHoldTempoMapWireKeys(map);
-	const mode = map.mode === 'sampleLocked' ? 'sampleLocked' : 'musical';
-	const rawEvents = Array.isArray(map.events) && map.events.length
-		? map.events
+	const rawEvents = inputEvents?.length
+		? inputEvents
 		: [{ id: 'tempo-1', beat: { num: 0, den: 1 }, bpm: legacyTempo.bpm }];
+	const ids = new Set<string>();
 	const events = rawEvents.map((item, index) => {
 		const event = dataRecord(item, `tempoMap.events[${String(index)}]`);
 		const bpm = positiveRational(event.bpm ?? legacyTempo.bpm, 'tempo event bpm');
-		if (index === 0 && compareRationals(bpm, 1) < 0) {
+		if (index === 0 && bpm.num < bpm.den) {
 			throw new RangeError('The root tempo event cannot be below 1 BPM.');
 		}
+		if (bpm.num > HOLD_TEMPO_MAXIMUM_BPM * bpm.den) throw new RangeError('Tempo values cannot exceed 1000 BPM.');
+		const id = nonEmptyString(event.id ?? `tempo-${String(index + 1)}`, 'tempo event ID');
+		if (ids.has(id)) throw new RangeError(`tempoMap.events cannot contain duplicate ID: ${id}.`);
+		ids.add(id);
 		const normalized: DataRecord = {
 			...clone(event),
-			id: nonEmptyString(event.id ?? `tempo-${String(index + 1)}`, 'tempo event ID'),
+			id,
 			beat: coordinateRational(event.beat ?? 0, 'tempo event beat'),
 			bpm,
 		};
@@ -209,8 +219,7 @@ function normalizeTempoMap(
 		return normalized;
 	});
 	const result = { ...cloneMusicalMapFields(map), mode, events } as unknown as HoldTempoMap & DataRecord;
-	if (mode === 'sampleLocked') validateSampleLockedTempoBeatAuthority(result, sampleRate, true);
-	else validateTempoInverseRationalClosure(result, sampleRate);
+	validateTempoMapGeometry(result, sampleRate);
 	return result;
 }
 
@@ -218,7 +227,12 @@ function normalizeSignatureMap(value: unknown, base: DataRecord): DataRecord {
 	const legacyTempo = dataRecord(base.tempo, 'project.tempo');
 	const legacySignature = dataRecord(legacyTempo.timeSignature, 'project.tempo.timeSignature');
 	const map = value == null ? {} : dataRecord(value, 'project.signatureMap');
-	const rawEvents = Array.isArray(map.events) && map.events.length ? map.events : [{
+	const inputEvents = map.events;
+	if (inputEvents !== undefined && !Array.isArray(inputEvents)) throw new TypeError('signatureMap.events must be an array.');
+	if (inputEvents && inputEvents.length > AUDIO_EDITOR_FOUNDATION_MAXIMUM_EVENTS) {
+		throw new RangeError(`signatureMap.events cannot exceed ${String(AUDIO_EDITOR_FOUNDATION_MAXIMUM_EVENTS)} events.`);
+	}
+	const rawEvents = inputEvents?.length ? inputEvents : [{
 		id: 'signature-1',
 		bar: 0,
 		numerator: legacySignature.numerator,

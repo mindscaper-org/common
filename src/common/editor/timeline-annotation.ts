@@ -155,9 +155,10 @@ export function validateTimelineAnnotationV11(
 export function validateTimelineAnnotationsV11(
 	value: unknown,
 	context: TimelineAnnotationCollectionContext,
+	admittedBeatFrame?: BeatFrameResolver,
 ): value is readonly TimelineAnnotationV11[] {
 	const annotations = annotationArray(value, 'project.timelineAnnotations');
-	const resolveBeatFrame = collectionBeatFrameResolver(context, annotations);
+	const resolveBeatFrame = admittedBeatFrame ?? collectionBeatFrameResolver(context, annotations);
 	checkAnnotationCollection(annotations, context, 'project.timelineAnnotations',
 		(annotation, name) => validateAnnotation(annotation, context, name, resolveBeatFrame));
 	return true;

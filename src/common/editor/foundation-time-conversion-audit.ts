@@ -340,6 +340,12 @@ const FOUNDATION_TIME_CONVERSION_EDITOR_SITES: readonly FoundationTimeConversion
 		],
 	},
 	{
+		id: 'foundation-tempo-map-construction',
+		file: 'src/common/editor/project-foundation-factory.ts',
+		behavior: 'A constructed tempo map proves that each authored tempo boundary resolves to a safe point-rounded sample frame.',
+		conversions: [{ helper: 'validateTempoMapGeometry', policies: ['point'] }],
+	},
+	{
 		id: 'foundation-coordinate-validation',
 		file: 'src/common/editor/project-foundation-validation.ts',
 		behavior: 'Tempo map validation proves safe exact boundaries. Foundation admission resolves musical clip and label extents through the shared runtime point projection.',

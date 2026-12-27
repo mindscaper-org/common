@@ -17,7 +17,7 @@ import {
 	validateBreakpointMap,
 } from './timeline-time.ts';
 import { validateTempoMapGeometry } from './timeline-tempo-inverse.ts';
-import { assertHoldTempoMapWireKeys } from './musical-map-contract.ts';
+import { assertHoldTempoMapWireKeys, HOLD_TEMPO_MAXIMUM_BPM } from './musical-map-contract.ts';
 import { validateTakeGraphTrackMaterial } from './project-foundation-take-graph.ts';
 import { normalizeVideoTimingAssetReference } from './video-timing-asset-reference.ts';
 import { validateVideoTrackComposition } from './video-timeline.js';
@@ -65,6 +65,15 @@ export function validateProjectFoundation(
 	project: ProjectDataRecord,
 	media: ProjectFoundationCollections,
 ): true {
+	admitProjectFoundation(project, media);
+	return true;
+}
+
+/** Reuse the validated project's timing projection through the remaining hierarchy checks. */
+export function admitProjectFoundation(
+	project: ProjectDataRecord,
+	media: ProjectFoundationCollections,
+): FoundationTiming {
 	const sampleRate = projectSafeInteger(
 		project.sampleRate,
 		AUDIO_EDITOR_PROJECT_MINIMUM_SAMPLE_RATE,
@@ -100,7 +109,7 @@ export function validateProjectFoundation(
 	}
 	validateDerivedAvLinks(resolvedClips, media.tracks);
 	validateTakeGraphTrackMaterial(project, media.tracks, resolvedIndex);
-	return true;
+	return timing;
 }
 
 function validateLegacyMusicalProjection(project: ProjectDataRecord): void {
@@ -210,7 +219,7 @@ function validateTempoMap(value: unknown, sampleRate: number): void {
 	for (const [index, event] of events.entries()) {
 		const beat = canonicalCoordinateRational(event.beat, `tempoMap.events[${String(index)}].beat`);
 		const bpm = canonicalRational(event.bpm, `tempoMap.events[${String(index)}].bpm`, true);
-		if (bpm.num / bpm.den > 1_000) throw new RangeError('Tempo values cannot exceed 1000 BPM.');
+		if (bpm.num > HOLD_TEMPO_MAXIMUM_BPM * bpm.den) throw new RangeError('Tempo values cannot exceed 1000 BPM.');
 		if (index === 0 && beat.num !== 0) throw new RangeError('The first tempo event must begin at beat zero.');
 		if (map.mode === 'musical' && Object.hasOwn(event, 'samplePosition')) {
 			throw new RangeError('Musical tempo events cannot persist derived sample positions.');
@@ -219,7 +228,7 @@ function validateTempoMap(value: unknown, sampleRate: number): void {
 	validateTempoMapGeometry(map as unknown as HoldTempoMap, sampleRate);
 }
 
-function validateSignatureMap(value: unknown): void {
+export function validateSignatureMap(value: unknown): void {
 	const map = projectRecord(value, 'project.signatureMap');
 	const events = boundedEvents(map.events, 'signatureMap.events');
 	projectUniqueIds(events, 'signatureMap.events');
@@ -473,11 +482,11 @@ function isPowerOfTwo(value: number): boolean {
 }
 
 function boundedEvents(value: unknown, name: string): readonly ProjectDataRecord[] {
-	const events = recordArray(value, name);
+	const events = projectArray(value, name);
 	if (!events.length || events.length > AUDIO_EDITOR_FOUNDATION_MAXIMUM_EVENTS) {
 		throw new RangeError(`${name} must contain 1 through ${String(AUDIO_EDITOR_FOUNDATION_MAXIMUM_EVENTS)} events.`);
 	}
-	return events;
+	return events.map((item, index) => projectRecord(item, `${name}[${String(index)}]`));
 }
 
 function recordArray(value: unknown, name: string): readonly ProjectDataRecord[] {

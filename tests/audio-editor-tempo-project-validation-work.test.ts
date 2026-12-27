@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import test, { type TestContext } from 'node:test';
 import { createCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
+import { validateAudioEditorProjectV17 } from '../src/common/editor/project-v17-validation.ts';
 import { validateProjectFoundation } from '../src/common/editor/project-foundation-validation.ts';
 import { createLabel, createLabelTrack } from '../src/common/editor/project-media-factory.ts';
 
@@ -141,4 +142,44 @@ test('foundation tempo ordering uses the exact geometry of canonically reduced b
 	assert.throws(() => validateProjectFoundation({
 		...project, tempoMap: { mode: 'musical', events: [events[0]!, { ...events[1]!, beat: { num: 2, den: 2 } }] },
 	}, MEDIA), /canonically reduced/u);
+});
+
+function countExactBeat(context: TestContext, beat: bigint): () => number {
+	const freeze = Object.freeze;
+	let count = 0;
+	context.mock.method(Object, 'freeze', (value: unknown) => {
+		if (value && typeof value === 'object' && 'numerator' in value && value.numerator === beat
+			&& 'denominator' in value && value.denominator === 1n) count++;
+		return freeze(value);
+	});
+	return () => count;
+}
+
+test('empty annotation admission reuses the already validated project tempo geometry', context => {
+	const { project } = fixture('musical');
+	const reads = countExactBeat(context, 73n);
+	assert.equal(validateAudioEditorProjectV17(project), true);
+	assert.equal(reads(), 1);
+});
+
+test('musical annotations and labels share a prepared project tempo projector', context => {
+	const { project } = fixture('musical');
+	const configured = createCurrentAudioEditorProject({
+		...project,
+		tracks: [createLabelTrack({
+			id: 'labels', labels: [createLabel({ id: 'label', anchor: 'musical', startBeat: { num: 3, den: 1 }, endBeat: { num: 5, den: 1 } })],
+		})],
+		sequences: [{ id: 'main-sequence', trackIds: ['labels'] }],
+		timelineAnnotations: [{
+			id: 'marker', sequenceId: 'main-sequence', name: 'Marker', kind: 'marker', anchor: 'musical',
+			positionBeat: { num: 73, den: 1 }, color: 'blue', batchId: null, opaqueExtensions: {},
+		}],
+	});
+	const reads = countExactBeat(context, 87n);
+	assert.equal(validateAudioEditorProjectV17(configured), true);
+	assert.equal(reads(), 2);
+	const invalid = { ...configured, timelineAnnotations: [
+		{ ...configured.timelineAnnotations[0], positionBeat: { num: 1_000_000_000_000, den: 1 } },
+	] };
+	assert.throws(() => validateAudioEditorProjectV17(invalid), /safe integer/u);
 });
