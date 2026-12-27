@@ -50,13 +50,14 @@ interface FramescaperVideoProxyDialogProps {
 }
 
 export default function FramescaperVideoProxyDialog(props: FramescaperVideoProxyDialogProps) {
-	const id = (props.snapshot.project as Readonly<{ id?: unknown }> | null)?.id;
-	return <ProjectVideoProxyDialog key={editorProjectEditSessionKey(props.controller, id)} {...props} />;
+	const projectId = (props.snapshot.project as Readonly<{ id?: unknown }> | null)?.id;
+	const projectSession = editorProjectEditSessionKey(props.controller, projectId);
+	return <ProjectVideoProxyDialog key={projectSession} {...props} projectId={projectId} projectSession={projectSession} />;
 }
 
 function ProjectVideoProxyDialog({
-	controller, snapshot, editingBlocked, copy, fileService, run, onClose,
-}: FramescaperVideoProxyDialogProps) {
+	controller, snapshot, editingBlocked, copy, fileService, run, onClose, projectId, projectSession,
+}: FramescaperVideoProxyDialogProps & Readonly<{ projectId: unknown; projectSession: string }>) {
 	const runtime = framescaperVideoProxyActionRuntimeFor(controller);
 	const model = useMemo(() => createFramescaperVideoProxyDialogModel({
 		project: snapshot.project,
@@ -84,6 +85,11 @@ function ProjectVideoProxyDialog({
 	const modeMutationRef = useRef<Promise<void>>(Promise.resolve());
 	const selected = model.sources.find(({ id }) => id === selectedSourceId) ?? null;
 	const previewTrust = selected && runtime ? runtime.previewTrust(selected.id) : 'unverified';
+	const assertProjectSession = () => {
+		if (editorProjectEditSessionKey(controller, projectId) !== projectSession) {
+			throw new DOMException('The active video proxy project changed.', 'AbortError');
+		}
+	};
 	const discardChangedRelink = useCallback(() => {
 		const choice = changedRelinkRef.current;
 		if (!choice) return;
@@ -214,21 +220,25 @@ function ProjectVideoProxyDialog({
 		setStatus('');
 		setError('');
 		void runAwaitedAudioEditorOperation(run, async () => {
+			assertProjectSession();
 			const choice = relinkChoice(await fileService.chooseLinkedVideoOriginal!({ signal: abort.signal }));
-			if (choice && abort.signal.aborted) await releaseRelinkChoice(fileService, choice);
-			throwIfAborted(abort.signal);
-			if (!choice) return;
-			const result = await applyOriginalRelink(runtime, fileService, selectedSourceId, choice, abort.signal);
-			if (result === 'confirmation-required') {
-				if (abort.signal.aborted) await releaseRelinkChoice(fileService, choice);
+			if (!choice) {
 				throwIfAborted(abort.signal);
-				discardChangedRelink();
-				changedRelinkRef.current = choice;
-				setChangedRelink(choice);
 				return;
 			}
-			discardChangedRelink();
-			setStatus({ key: 'videoProxyOriginalRelinked' });
+			const result = await applyOriginalRelink(runtime, fileService, selectedSourceId, choice, {
+				signal: abort.signal,
+				assertCurrent: assertProjectSession,
+				retain: () => {
+					discardChangedRelink();
+					changedRelinkRef.current = choice;
+					setChangedRelink(choice);
+				},
+			});
+			if (result === 'relinked') {
+				discardChangedRelink();
+				setStatus({ key: 'videoProxyOriginalRelinked' });
+			}
 		}).catch((operationError: unknown) => {
 			if (isProxyCancellation(operationError)) setStatus({ key: 'videoProxyCancelled' });
 			else setError(feedbackFailure(operationError));
@@ -247,7 +257,8 @@ function ProjectVideoProxyDialog({
 		setPending('relink');
 		setError('');
 		void runAwaitedAudioEditorOperation(run, () => applyOriginalRelink(
-			runtime, fileService, selectedSourceId, choice, abort.signal, true,
+			runtime, fileService, selectedSourceId, choice,
+			{ signal: abort.signal, assertCurrent: assertProjectSession, allowChangedContent: true },
 		)).then(() => {
 			setStatus({ key: 'videoProxyOriginalRelinkedChanged' });
 		}, (operationError: unknown) => {
@@ -416,18 +427,28 @@ async function applyOriginalRelink(
 	fileService: ProxyFileService,
 	sourceId: string,
 	choice: FramescaperVideoProxyOriginalRelinkCandidate,
-	signal: AbortSignal,
-	allowChangedContent?: true,
+	{ signal, assertCurrent, allowChangedContent, retain }: Readonly<{
+		readonly signal: AbortSignal;
+		readonly assertCurrent: () => void;
+		readonly allowChangedContent?: true;
+		readonly retain?: () => void;
+	}>,
 ): Promise<'relinked' | 'confirmation-required'> {
 	let transferred = false;
 	try {
 		throwIfAborted(signal);
+		assertCurrent();
 		const result = await runtime.relinkOriginal(sourceId, choice, {
 			...(allowChangedContent ? { allowChangedContent } : {}),
 			signal,
 			onLocatorTransferred: () => { transferred = true; },
 		});
-		if (result === 'confirmation-required') throwIfAborted(signal);
+		if (result === 'confirmation-required') {
+			throwIfAborted(signal);
+			assertCurrent();
+			if (!retain) throw new Error('The confirmed linked video still requires confirmation.');
+			retain();
+		}
 		return result;
 	} catch (error) {
 		if (transferred) throw error;
