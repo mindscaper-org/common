@@ -223,6 +223,32 @@ test('projecting and branding a document resolves its generated annotations once
 });
 
 
+test('branding annotations validates timing without reading marker metadata', () => {
+	const timelineAnnotations = Array.from({ length: 2_000 }, (_, positionFrame) => ({
+		id: `marker-${positionFrame}`, sequenceId: 'main-sequence', kind: 'marker', anchor: 'sample', positionFrame,
+	}));
+	const projected = resolveRuntimeProjectProjection({
+		tempoMap, sampleRate: 48_000, tracks: [], clips: [], sequences: [{ id: 'main-sequence' }], timelineAnnotations,
+	});
+	let metadataReads = 0;
+	const branded = { ...projected, timelineAnnotations: projected.timelineAnnotations?.map(annotation => ({
+		...annotation,
+		get name() { metadataReads++; return annotation.id; },
+	})) };
+	assert.equal(brandRuntimeProjectProjection(branded), branded);
+	assert.equal(isRuntimeProjectProjection(branded), true);
+	assert.equal(metadataReads, 0);
+
+	const [original] = branded.timelineAnnotations!;
+	const inherited = Object.create({ positionFrame: 0 }) as Record<string, unknown>;
+	Object.assign(inherited, original);
+	delete inherited.positionFrame;
+	const invalid = { ...branded, timelineAnnotations: [inherited] };
+	assert.throws(() => brandRuntimeProjectProjection(invalid), /annotation.positionFrame/iu);
+	assert.equal(isRuntimeProjectProjection(invalid), false);
+});
+
+
 test('a playback overlay retains resolved rows whose rate already matches', () => {
 	const clips = Array.from({ length: 500 }, (_, index) => ({
 		id: `clip-${index}`, kind: 'audio', timelineStartFrame: index * 100,

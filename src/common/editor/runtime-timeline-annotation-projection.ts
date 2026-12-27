@@ -4,6 +4,7 @@ import { createIndexedBeatFrameProjector } from './indexed-tempo-projector.ts';
 import {
 	AUDIO_EDITOR_TIMELINE_ANNOTATION_LIMITS,
 	createTimelineAnnotationsV11,
+	type TimelineAnnotationCommonV11,
 	type TimelineAnnotationV11,
 	validateTimelineAnnotationsV11,
 } from './timeline-annotation.ts';
@@ -27,6 +28,9 @@ export type RuntimeTimelineAnnotationProjection = TimelineAnnotationV11 & Readon
 	durationFrames: number;
 	coordinateDomain: 'resolved-samples';
 }>;
+
+type AnnotationTiming<Annotation extends TimelineAnnotationV11 = TimelineAnnotationV11> =
+	Annotation extends TimelineAnnotationV11 ? Omit<Annotation, Exclude<keyof TimelineAnnotationCommonV11, 'sequenceId'>> : never;
 
 type BeatFrameResolver = (beat: RationalInput) => number;
 
@@ -95,19 +99,22 @@ function projectAnnotationRows(project: RuntimeTimelineAnnotationProject, resolv
 	return project.timelineAnnotations.map(annotation => resolveAnnotation(annotation, resolveBeatFrame, projectedAnnotation));
 }
 
-function collectionProjectionContext(project: RuntimeTimelineAnnotationProject) {
+function collectionProjectionContext(
+	project: RuntimeTimelineAnnotationProject,
+	annotations: readonly AnnotationTiming[] = project.timelineAnnotations,
+) {
 	if (!project || typeof project !== 'object') throw new TypeError('An annotation project is required.');
-	if (!Array.isArray(project.timelineAnnotations)) {
+	if (!Array.isArray(annotations)) {
 		throw new TypeError('project.timelineAnnotations must be an array.');
 	}
-	if (project.timelineAnnotations.length > AUDIO_EDITOR_TIMELINE_ANNOTATION_LIMITS.maximumAnnotations) {
+	if (annotations.length > AUDIO_EDITOR_TIMELINE_ANNOTATION_LIMITS.maximumAnnotations) {
 		throw new RangeError(
 			`project.timelineAnnotations cannot exceed ${String(AUDIO_EDITOR_TIMELINE_ANNOTATION_LIMITS.maximumAnnotations)} annotations.`,
 		);
 	}
 	const sequenceOrder = projectSequenceOrder(project);
 	let needsBeatProjection = false;
-	for (const annotation of project.timelineAnnotations) {
+	for (const annotation of annotations) {
 		sequenceIndex(sequenceOrder, annotation.sequenceId);
 		needsBeatProjection ||= annotation.anchor !== 'sample';
 	}
@@ -137,19 +144,39 @@ export function assertRuntimeTimelineAnnotationsProjectionShape(
 	if (!Array.isArray(project.timelineAnnotations)) {
 		throw new TypeError('project.timelineAnnotations must be an array.');
 	}
-	const candidates = persistedCandidates(project.timelineAnnotations);
-	const resolved = resolveRuntimeTimelineAnnotationsInDocumentOrder({
-		...project,
-		timelineAnnotations: candidates as unknown as readonly TimelineAnnotationV11[],
-	});
-	for (const [index, expected] of resolved.entries()) {
-		const actual = project.timelineAnnotations[index] as Readonly<Record<string, unknown>>;
-		if (actual.coordinateDomain !== expected.coordinateDomain
-			|| actual.timelineStartFrame !== expected.timelineStartFrame
-			|| actual.timelineEndFrame !== expected.timelineEndFrame
-			|| actual.durationFrames !== expected.durationFrames) {
+	const annotations = project.timelineAnnotations;
+	const authoredTiming = annotations.map(ownAnnotationTiming);
+	const { resolveBeatFrame } = collectionProjectionContext(project, authoredTiming);
+	let index = 0;
+	for (const timing of authoredTiming) resolveAnnotation(timing, resolveBeatFrame, assertMatchingProjection);
+
+	function assertMatchingProjection(_annotation: AnnotationTiming, start: number, end: number, duration: number): void {
+		const actual = annotations[index++] as RuntimeTimelineAnnotationProjection;
+		if (actual.coordinateDomain !== 'resolved-samples' || actual.timelineStartFrame !== start
+			|| actual.timelineEndFrame !== end || actual.durationFrames !== duration) {
 			throw new TypeError('A resolved runtime projection requires resolved timeline annotations.');
 		}
+	}
+}
+
+function ownAnnotationTiming(annotation: TimelineAnnotationV11): AnnotationTiming {
+	const kind = own('kind'), anchor = own('anchor');
+	const timing: Record<string, unknown> = { sequenceId: own('sequenceId'), kind, anchor };
+	if (kind === 'marker') {
+		const position = anchor === 'sample' ? 'positionFrame' : 'positionBeat';
+		timing[position] = own(position);
+	} else if (anchor === 'sample') {
+		timing.startFrame = own('startFrame');
+		timing.endFrame = own('endFrame');
+	} else {
+		timing.startBeat = own('startBeat');
+		timing.endBeat = own('endBeat');
+	}
+	return timing as AnnotationTiming;
+
+	function own(key: string): unknown {
+		return annotation && Object.prototype.propertyIsEnumerable.call(annotation, key)
+			? Reflect.get(annotation, key) as unknown : undefined;
 	}
 }
 
@@ -207,8 +234,8 @@ function annotationBeatFrameResolver(project: RuntimeTimelineAnnotationProject, 
 	const { tempoMap } = project;
 	if (needsBeatProjection) return createIndexedBeatFrameProjector(tempoMap, sampleRate);
 	// Keep the same tempo admission for sample-only queries without building the index.
-	beatToSampleFrame(0, tempoMap, sampleRate);
-	return beat => beatToSampleFrame(beat, tempoMap, sampleRate);
+	beatToSampleFrame(0, tempoMap, sampleRate, 'point');
+	return beat => beatToSampleFrame(beat, tempoMap, sampleRate, 'point');
 }
 
 function collectionContext(project: RuntimeTimelineAnnotationProject) {
@@ -232,10 +259,10 @@ function persistedCandidates(
 	});
 }
 
-function resolveAnnotation<Result>(
-	annotation: TimelineAnnotationV11,
+function resolveAnnotation<Annotation extends AnnotationTiming, Result>(
+	annotation: Annotation,
 	resolveBeatFrame: BeatFrameResolver,
-	read: (annotation: TimelineAnnotationV11, startFrame: number, endFrame: number, durationFrames: number) => Result,
+	read: (annotation: Annotation, startFrame: number, endFrame: number, durationFrames: number) => Result,
 ): Result {
 	if (!annotation || typeof annotation !== 'object') throw new TypeError('A timeline annotation is required.');
 	let timelineStartFrame: number;
