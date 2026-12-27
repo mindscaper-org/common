@@ -113,6 +113,35 @@ test('autosave defers cloning until the debounce settles and writes only the lat
 	assert.deepEqual(runtime.writes, [{ id: 'project', revision: 100 }]);
 });
 
+test('a failed saving notification leaves the autosave scheduled', async () => {
+	const error = new Error('Saving notification failed.');
+	const runtime = fixture({
+		publish(status) { if (status === 'saving') throw error; },
+	});
+
+	assert.throws(() => runtime.service.scheduleAutosave(), error);
+	runtime.fire();
+	await runtime.service.drain();
+	assert.deepEqual(runtime.writes, [{ id: 'project', revision: 0 }]);
+});
+
+test('cancel after a reentrant saving notification clears the newest autosave', async () => {
+	let reenter = true;
+	const runtime = fixture({
+		publish(status) {
+			if (status !== 'saving' || !reenter) return;
+			reenter = false;
+			runtime.setProject({ id: 'project', revision: 1 });
+			runtime.service.scheduleAutosave();
+		},
+	});
+	runtime.service.scheduleAutosave();
+	runtime.service.cancelScheduled();
+	runtime.fire();
+	await runtime.service.drain();
+	assert.deepEqual(runtime.writes, []);
+});
+
 test('a cancelled autosave never materializes a snapshot', async () => {
 	const runtime = fixture();
 	runtime.service.scheduleAutosave();

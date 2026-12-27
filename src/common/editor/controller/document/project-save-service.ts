@@ -225,13 +225,13 @@ export function createProjectSaveService<Project extends ProjectSaveSnapshot>(
 		// cloning on every edit would defeat the debounce for large projects.
 		const projectSaveEpoch = currentProjectSaveEpoch(project.id);
 		const writeFence = dependencies.getWriteFence?.(project.id) ?? null;
-		dependencies.publish('saving');
 		scheduledProjectId = project.id;
 		state.autosaveTimer = scheduleTimer(() => {
 			state.autosaveTimer = 0;
 			scheduledProjectId = null;
 			void enqueueSaveSnapshot(project, generation, projectSaveEpoch, writeFence, 'project-save', true).catch(() => undefined);
 		}, autosaveDelayMs);
+		dependencies.publish('saving');
 		return true;
 	}
 
