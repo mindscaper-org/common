@@ -237,3 +237,12 @@ test('viewport projections re-read geometry for mutable documents', (context) =>
 	clip.timelineStartFrame = 20;
 	assert.deepEqual(service.getVisibleClips(bounds), []);
 });
+
+test('synchronizing video previews skips the source inventory when no visual was requested', async (context) => {
+	const sources = instrument(Array.from({ length: 2_000 }, (_, i) => ({ id: `audio-${i}`, kind: 'audio' })));
+	const project = { id: 'project', schemaVersion: 1, sources: sources.values, clips: [], tracks: [] };
+	const service = fixture(() => project, true);
+	context.after(() => service.dispose());
+	for (let index = 0; index < 100; index += 1) assert.equal(await service.synchronizeVideoSources(), false);
+	assert.equal(sources.visits, 0);
+});

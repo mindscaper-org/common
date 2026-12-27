@@ -48,6 +48,7 @@ export function createVideoVisualMediaSynchronizer(
 	activate: (source: ProjectVisualSource) => Promise<Readonly<VideoVisual> | null>,
 ): (options?: VideoVisualSynchronizationOptions) => Promise<boolean> {
 	return async ({ restoreHistory = false, onVisualChange } = {}) => {
+		if (!demandBySource.size) return false;
 		const liveIds = new Set<string>();
 		const operations = getSources().flatMap<Promise<SynchronizedVideoVisual | null>>(source => {
 			const demand = demandBySource.get(source.id);
