@@ -10,7 +10,7 @@ import {
 	PCM_CONTAINER_EXTENSION,
 	parsePcmContainerIndex,
 	readPcmContainerPayload,
-} from '../wavpack/index.js';
+} from '../wavpack/container.js';
 import { createAbortGuard } from '../../foundation/abort-error.ts';
 import {
 	blobWithMimeType,

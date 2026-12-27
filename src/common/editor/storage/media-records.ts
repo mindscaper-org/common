@@ -1,10 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import {
-	PCM_CONTAINER_STORAGE_TYPE,
-	PcmStorageCorruptionError,
-	pcmRawByteLength,
-} from '../wavpack/index.js';
+import { PCM_CONTAINER_STORAGE_TYPE } from '../wavpack/container.js';
+import { PcmStorageCorruptionError, pcmRawByteLength } from '../wavpack/pcm.js';
 import { copyUint8ArrayToArrayBuffer } from './binary-copy.ts';
 import { trustedMediaContentSha256 } from './media-content-provenance.ts';
 import { cloneStorageValue as cloneValue } from './storage-clone.ts';

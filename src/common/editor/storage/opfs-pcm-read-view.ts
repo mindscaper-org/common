@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { containerCodecToEncoding, pcmRawByteLength, readPcmContainerPayload } from '../wavpack/index.js';
+import { containerCodecToEncoding, readPcmContainerPayload } from '../wavpack/container.js';
+import { pcmRawByteLength } from '../wavpack/pcm.js';
 import type { BlobLike, StorageRecord } from './media-records.ts';
 import { positionalReadableWithSignal } from './opfs-sync-repository-bridge.ts';
 
