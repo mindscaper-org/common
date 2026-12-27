@@ -202,19 +202,28 @@ export function createWaveformPcmWindowRequester<
 			}
 		}
 
-		const provider = sourceChunkProviders.get(source.id) ?? await loadWaveformProvider(projectAtStart, source, options.signal);
-		if (!provider) return null;
 		const request: SourceLifecycleWaveformPcmRequest = {
 			sourceId: source.id,
 			signal: options.signal,
 			startFrame: range.startFrame,
 			endFrame: range.endFrame,
-			promise: raceAbortableRead(() => readWaveformPcmWindow(provider, range, { signal: options.signal }), options.signal, 'immediate').then((channels) => {
+			promise: raceAbortableRead(async () => {
+				let provider = sourceChunkProviders.get(source.id);
+				if (!provider) {
+					// Claim the window before a cold lookup calls into storage or a product adapter.
+					await Promise.resolve();
+					if (clipWaveformPcmRequests.get(cacheKey) !== request) return null;
+					provider = await loadWaveformProvider(projectAtStart, source, options.signal) ?? undefined;
+					if (!provider || clipWaveformPcmRequests.get(cacheKey) !== request) return null;
+				}
+				options.signal?.throwIfAborted();
+				return await readWaveformPcmWindow(provider, range, { signal: options.signal });
+			}, options.signal, 'immediate').then((channels) => {
 				if (clipWaveformPcmRequests.get(cacheKey) !== request) return null;
 				clipWaveformPcmRequests.delete(cacheKey);
 				options.signal?.throwIfAborted();
 				const currentProject = getProject();
-				if (!currentProject || currentProject !== projectAtStart || !findSource(currentProject, source.id)) return null;
+				if (!channels || !currentProject || currentProject !== projectAtStart || !findSource(currentProject, source.id)) return null;
 				const window: SourceLifecycleWaveformPcmWindow = Object.freeze({
 					clipId: cacheKey,
 					sourceId: source.id,

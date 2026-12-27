@@ -29,6 +29,7 @@ function fixture(peak: boolean) {
 	const registry = new SourceChunkProviderRegistry<string, Provider>();
 	const readProviders: Provider[] = [];
 	let createdProviders = 0;
+	let metadataReads = 0;
 	const registration = createSourceChunkProviderRegistration({
 		createStoredChunkProviderCandidate() { createdProviders += 1; return createStoredChunkProvider(store, source, metadata); },
 		sourceChunkProviders: registry,
@@ -61,12 +62,14 @@ function fixture(peak: boolean) {
 		sourceBuffers: { ...buffers, [Symbol.iterator]: () => buffers.entries(), has: id => buffers.has(id), get: id => buffers.get(id),
 			delete: id => buffers.delete(id), setIfFits: (id, value) => { buffers.set(id, value); return true; } },
 		sourceChunkProviders: registry, sourcePcmBytes: () => 4000, sourcePeaks: new Map(), state: { missingSourceIds: new Set() },
-		store: { getSourceMetadata: () => { lookupStarted.resolve(); return storedMetadata.promise; },
+		store: { getSourceMetadata: () => { metadataReads += 1; lookupStarted.resolve(); return storedMetadata.promise; },
 			loadAnalysis: () => null, saveAnalysis: () => undefined },
-		waveformPcmWindowContains: () => false, waveformPeaksHaveRms: () => false,
+		waveformPcmWindowContains: (window, range) => Boolean(window && window.startFrame <= range.startFrame && window.endFrame >= range.endFrame),
+		waveformPeaksHaveRms: () => false,
 	};
 	return { request: createWaveformPcmWindowRequester(runtime, registration.registerStoredChunkProvider),
-		registration, registry, readProviders, source, metadata, storedMetadata, lookupStarted, createdProviders: () => createdProviders };
+		registration, registry, readProviders, source, metadata, storedMetadata, lookupStarted,
+		createdProviders: () => createdProviders, metadataReads: () => metadataReads };
 }
 
 for (const peak of [false, true]) {
@@ -96,4 +99,18 @@ test('concurrent waveform lookups of two clips sharing one source publish one li
 	assert.equal(f.readProviders.length, 2);
 	assert.strictEqual(f.readProviders[0], f.readProviders[1]);
 	assert.doesNotThrow(() => f.readProviders[0]!.readStorageChunk(0));
+});
+
+test('contained PCM windows share the metadata lookup and sample read for one clip', async () => {
+	const f = fixture(false);
+	const first = f.request('first', { startFrame: 0, endFrame: 100 });
+	const contained = f.request('first', { startFrame: 20, endFrame: 80 });
+	await f.lookupStarted.promise;
+	f.storedMetadata.resolve(f.metadata);
+
+	const [initial, reused] = await Promise.all([first, contained]);
+	assert.equal(f.metadataReads(), 1);
+	assert.equal(f.readProviders.length, 1);
+	assert.ok(initial);
+	assert.strictEqual(reused, initial);
 });
