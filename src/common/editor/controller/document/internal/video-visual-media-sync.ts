@@ -10,7 +10,7 @@ export function createVideoVisualMediaSynchronizer(
 	getSources: () => readonly ProjectVisualSource[],
 	records: ReadonlyMap<string, Readonly<VideoVisualRecord>>,
 	knownMedia: ReadonlyMap<string, string>,
-	knownProxies: ReadonlyMap<string, unknown>,
+	previewSources: ReadonlyMap<string, ProjectVisualSource>,
 	revoke: (sourceId: string, expectedUrl?: string | null, options?: VideoVisualRetirementOptions) => Promise<boolean>,
 	activate: (source: ProjectVisualSource) => Promise<Readonly<VideoVisual> | null>,
 ): (options?: Readonly<{ restoreHistory?: boolean }>) => Promise<boolean> {
@@ -19,7 +19,7 @@ export function createVideoVisualMediaSynchronizer(
 			.flatMap(source => {
 				const identity = videoVisualMediaIdentity(source), record = records.get(source.id);
 				const sameOriginal = knownMedia.get(source.id) === identity;
-				if (sameOriginal && (!restoreHistory || sameProxy(knownProxies.get(source.id), source.proxyAttachment))) return [];
+				if (sameOriginal && (!restoreHistory || samePreviewMetadata(previewSources.get(source.id), source))) return [];
 				// Both calls begin synchronously against this activation. Retirement
 				// removes the old record before yielding; activation captures its own
 				// project/generation fence before any storage read can finish.
@@ -32,6 +32,11 @@ export function createVideoVisualMediaSynchronizer(
 	};
 }
 
-function sameProxy(left: unknown, right: unknown): boolean {
+function samePreviewMetadata(previous: ProjectVisualSource | undefined, source: ProjectVisualSource): boolean {
+	return samePersistedValue(previous?.timingAsset, source.timingAsset)
+		&& samePersistedValue(previous?.proxyAttachment, source.proxyAttachment);
+}
+
+function samePersistedValue(left: unknown, right: unknown): boolean {
 	return left === right || JSON.stringify(left ?? null) === JSON.stringify(right ?? null);
 }

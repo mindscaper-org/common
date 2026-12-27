@@ -2,11 +2,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createProjectVisualService, type ProjectVisualProject, type ProjectVisualSource } from '../src/common/editor/controller/document/project-visual-service.ts';
+import { createVideoTimingAssetPublication } from '../src/common/editor/video-timing-asset.ts';
+import { registeredVideoTimingIndex } from '../src/common/editor/video-source-time.ts';
 
 function fixture(options: Readonly<{ proxy?: boolean; beforeActivation?: () => Promise<void> }> = {}) {
 	let project: ProjectVisualProject = { id: 'project', schemaVersion: 1, sources: [{ id: 'camera', kind: 'video', storageKey: 'original' }], clips: [], tracks: [] };
 	let next = 0;
 	const urls = new Map<string, Blob>(), revoked: string[] = [], reads: string[] = [];
+	const bodies = new Map<string, Blob>();
 	let held: { resolve: (value: Blob) => void; promise: Promise<Blob> } | null = null;
 	const service = createProjectVisualService({
 		getProject: () => project, captureProject: () => project.id, assertProject: token => { assert.equal(token, project.id); },
@@ -16,12 +19,12 @@ function fixture(options: Readonly<{ proxy?: boolean; beforeActivation?: () => P
 			await options.beforeActivation?.();
 			return source.proxyAttachment ? { mediaKind: 'proxy', body: new Blob(['proxy']) } : null;
 		} : undefined,
-		store: { async loadMediaAsset(key) { reads.push(key); return key === 'trimmed' && held ? held.promise : new Blob([key]); },
+		store: { async loadMediaAsset(key) { reads.push(key); return key === 'trimmed' && held ? held.promise : bodies.get(key) ?? new Blob([key]); },
 			listVideoDerivatives: async () => [], loadVideoDerivative: async () => null },
 		url: { createObjectURL(blob) { const url = `blob:${++next}`; urls.set(url, blob); return url; },
 			revokeObjectURL(url) { revoked.push(url); } },
 	});
-	return { service, reads, revoked,
+	return { service, reads, revoked, bodies,
 		async activate(signal?: AbortSignal) {
 			assert.ok(project.sources[0]);
 			return service.activateVideoSource(project.sources[0], { signal });
@@ -44,6 +47,27 @@ test('rewritten video media follows Undo while the trimmed body is still loading
 		held.resolve(new Blob(['trimmed'])); assert.equal(await trimming, false);
 		assert.equal(await f.body(), 'original');
 		assert.deepEqual(f.reads, ['original', 'trimmed', 'original']);
+	} finally { await f.service.dispose(); }
+});
+
+test('Undo and Redo restore the exact timing asset from a video re-probe', async () => {
+	const f = fixture();
+	const contentSha256 = 'a'.repeat(64);
+	const timing = createVideoTimingAssetPublication(contentSha256, {
+		timescale: 1_000, presentationTicks: [0n, 40n, 130n], finalFrameDurationTicks: 30n,
+	});
+	const exact = { id: 'camera', contentSha256, timingAsset: timing.reference };
+	f.bodies.set(timing.reference.storageKey, new Blob([Uint8Array.from(timing.bytes)]));
+	try {
+		f.update(exact);
+		await f.activate();
+		assert.deepEqual(registeredVideoTimingIndex(exact)?.presentationTicks, [0n, 40n, 130n]);
+		f.update({ timingAsset: null });
+		assert.equal(await f.service.synchronizeVideoSources({ restoreHistory: true }), true);
+		assert.equal(registeredVideoTimingIndex(exact), undefined);
+		f.update(exact);
+		assert.equal(await f.service.synchronizeVideoSources({ restoreHistory: true }), true);
+		assert.deepEqual(registeredVideoTimingIndex(exact)?.presentationTicks, [0n, 40n, 130n]);
 	} finally { await f.service.dispose(); }
 });
 
