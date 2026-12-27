@@ -36,7 +36,7 @@ interface VideoActivationRead {
 	readonly urls: string[];
 	readonly retirement: AbortController;
 	lease: LinkedVideoPlaybackLease | null;
-	pendingCleanup?: Promise<void>;
+	cleanups?: Promise<void>[];
 	result?: Promise<Readonly<VideoVisual> | null>;
 }
 
@@ -201,10 +201,10 @@ export function createProjectVisualService(
 		};
 		previewDemand.set(source.id, demand);
 		activeVideoReads.set(source.id, operation);
-		const onAbort = () => { releaseDetachedCandidate(operation); };
+		const onAbort = () => { startCandidateCleanup(operation); };
 		options.signal?.addEventListener('abort', onAbort, { once: true });
 		try {
-			if (previous) await retireCandidate(previous);
+			if (previous) await joinCleanups(retireCandidate(previous));
 			const { prepareVideoVisual } = await import('./internal/video-visual-activation.ts');
 			if (!isCurrent()) return null;
 			const retainDerivatives = entry?.derivativesOnly === true && entry.mediaIdentity === mediaIdentity;
@@ -212,7 +212,7 @@ export function createProjectVisualService(
 				dependencies, project, source, options, retainDerivatives, ownedUrls: operation.urls, picturePlayback, isCurrent,
 				leaseOriginal(lease) {
 					operation.lease = lease;
-					if (options.signal?.aborted || activeVideoReads.get(source.id) !== operation) releaseDetachedCandidate(operation);
+					if (options.signal?.aborted || activeVideoReads.get(source.id) !== operation) startCandidateCleanup(operation);
 				},
 				originalLease: () => operation.lease,
 				releaseOriginal: () => releaseCandidate(operation),
@@ -296,7 +296,7 @@ export function createProjectVisualService(
 		const project = dependencies.getProject();
 		const source = options?.retainDerivatives && project ? findSource(project, sourceId) : null;
 		const cleanup = dropVisual(sourceId, Boolean(source && current?.mediaIdentity === videoVisualMediaIdentity(source)));
-		if (operation) await joinCleanups([cleanup, retireCandidate(operation)]);
+		if (operation) await joinCleanups([cleanup, ...retireCandidate(operation)]);
 		return cleanup;
 	}
 
@@ -307,7 +307,7 @@ export function createProjectVisualService(
 		activeVideoReads.clear();
 		const records = [...videoVisuals.values()];
 		videoVisuals.clear();
-		await joinCleanups([...pendingRetirements, ...records.map(cleanupRecord), ...operations.map(retireCandidate)]);
+		await joinCleanups([...pendingRetirements, ...records.map(cleanupRecord), ...operations.flatMap(retireCandidate)]);
 	}
 	function projectBinClips(
 		project: ProjectVisualProject | null = dependencies.getProject(),
@@ -431,23 +431,28 @@ export function createProjectVisualService(
 	}
 
 	function releaseCandidate(operation: VideoActivationRead): Promise<void> {
+		return joinCleanups(takeCandidateCleanups(operation));
+	}
+
+	function startCandidateCleanup(operation: VideoActivationRead): void {
+		if (!operation.lease && !operation.urls.length) return;
 		const lease = operation.lease;
 		operation.lease = null;
 		const cleanup = cleanupOwnedResources(operation.urls.splice(0), lease);
-		const pending = operation.pendingCleanup;
-		delete operation.pendingCleanup;
-		return pending ? joinCleanups([cleanup, pending]) : cleanup;
-	}
-
-	function releaseDetachedCandidate(operation: VideoActivationRead): void {
-		const cleanup = releaseCandidate(operation);
-		operation.pendingCleanup = cleanup;
+		(operation.cleanups ??= []).push(cleanup);
 		void cleanup.catch(() => undefined);
 	}
 
-	function retireCandidate(operation: VideoActivationRead): Promise<void> {
+	function takeCandidateCleanups(operation: VideoActivationRead): Promise<void>[] {
+		startCandidateCleanup(operation);
+		const cleanups = operation.cleanups ?? [];
+		delete operation.cleanups;
+		return cleanups;
+	}
+
+	function retireCandidate(operation: VideoActivationRead): Promise<void>[] {
 		operation.retirement.abort();
-		return releaseCandidate(operation);
+		return takeCandidateCleanups(operation);
 	}
 
 	async function failActivation(error: unknown, operation: VideoActivationRead): Promise<never> {
@@ -458,7 +463,7 @@ export function createProjectVisualService(
 
 	async function joinCleanups(cleanups: readonly Promise<unknown>[]): Promise<void> {
 		const errors: unknown[] = [];
-		for (const result of await Promise.allSettled(cleanups)) {
+		for (const result of await Promise.allSettled(new Set(cleanups))) {
 			if (result.status === 'rejected') errors.push(result.reason);
 		}
 		if (errors.length === 1) throw errors[0];

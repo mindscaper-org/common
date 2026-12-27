@@ -239,3 +239,26 @@ test('aborting unfinished preview work promptly releases its admitted playback U
 	}
 	assert.deepEqual(revoked, ['blob:1']);
 });
+
+test('aborting and closing the same preview reports one failed lease release', async () => {
+	const entered = deferred<void>(), unblock = deferred<void>();
+	const controller = new AbortController();
+	const refusal = new Error('The native playback lease failed to release');
+	let releases = 0;
+	const { service } = fixture({ store: {
+		loadMediaAsset: async () => null,
+		leaseLinkedVideoOriginalPlayback: async () => ({ binding: null, mediaUrl: 'linked:camera', release() { releases += 1; throw refusal; } }),
+		async listVideoDerivatives() { entered.resolve(); await unblock.promise; return []; },
+		loadVideoDerivative: async () => null,
+	} });
+	const activation = assert.rejects(service.activateVideoSource(source, { signal: controller.signal }), { name: 'AbortError' });
+	try {
+		await entered.promise;
+		controller.abort();
+		await assert.rejects(service.dispose(), (error: unknown) => error === refusal);
+		assert.equal(releases, 1);
+	} finally {
+		unblock.resolve();
+		await activation;
+	}
+});
