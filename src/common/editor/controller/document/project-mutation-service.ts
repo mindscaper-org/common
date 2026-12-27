@@ -210,6 +210,8 @@ export function createProjectMutationService<
 	>,
 ): Readonly<ProjectMutationService<Project>> {
 	let openMacroTransactions = 0;
+	let autosaveSettlements = 0;
+	let lastAutosaveProjectId: string | undefined;
 	let pendingPlaybackProjects = 0;
 	let pendingPlayheadRestore: Readonly<{ frame: number; landed: unknown }> | null = null;
 
@@ -328,9 +330,7 @@ export function createProjectMutationService<
 		dependencies.lifetime.assertActive();
 		if (dependencies.state.projectBinPreview) void dependencies.stopProjectBinPreview();
 		dependencies.clearWaveformPcmWindows();
-		if (dependencies.synchronizeVideoSources) void Promise.resolve(dependencies.synchronizeVideoSources(options)).catch((error: unknown) => {
-			if (!dependencies.isExpectedCancellation(error)) dependencies.handleError(error);
-		});
+		if (dependencies.synchronizeVideoSources) void synchronizeVideoSources(options);
 		// Inside a macro these run once at the end instead of once per step. Both
 		// walk every retained history project and every clip in it, so a long
 		// macro would otherwise spend most of its time compacting a history it is
@@ -360,8 +360,40 @@ export function createProjectMutationService<
 		dependencies.synchronizeAnnotationFocus();
 		restorePlayhead(options.restorePlayheadFrame);
 		if (settling && (!options.skipPlaybackEngine || playbackProjectPending())) queuePlaybackProject(project);
-		dependencies.publisher.publishProjectState();
-		if (settling) dependencies.saves.scheduleAutosave();
+		publishProjectChange(project.id, settling);
+	}
+
+	async function synchronizeVideoSources(options: ProjectChangedOptions): Promise<void> {
+		try {
+			await dependencies.synchronizeVideoSources?.(options);
+		} catch (error) {
+			if (!dependencies.isExpectedCancellation(error)) dependencies.handleError(error);
+		}
+	}
+
+	function publishProjectChange(projectId: string, settling: boolean): void {
+		const previousSettlement = autosaveSettlements;
+		let publicationFailure: { error: unknown } | undefined;
+		try {
+			dependencies.publisher.publishProjectState();
+		} catch (error) {
+			publicationFailure = { error };
+		}
+		// A synchronous observer can commit a newer edit or switch projects.
+		const alreadyScheduled = autosaveSettlements !== previousSettlement && lastAutosaveProjectId === projectId;
+		if (settling && !alreadyScheduled && dependencies.getProject()?.id === projectId) {
+			autosaveSettlements += 1;
+			lastAutosaveProjectId = projectId;
+			try {
+				dependencies.saves.scheduleAutosave();
+			} catch (error) {
+				if (!publicationFailure) throw error;
+				throw new AggregateError([publicationFailure.error, error], 'Project notification and autosave scheduling failed.', {
+					cause: error,
+				});
+			}
+		}
+		if (publicationFailure) throw publicationFailure.error;
 	}
 
 	function scheduleAutosave(): boolean {
