@@ -64,10 +64,7 @@ export async function requestCachedWaveformPeakWindow<Provider>({
 		&& peakRequestContains(pending, range, blockSize));
 	const cached = windows.get(cacheKey);
 	if (cached && cached.sourceId === sourceId && peakRequestContains(cached, range, blockSize)) {
-		if (pending && !pendingMatches) {
-			requests.delete(cacheKey);
-			pending.abort();
-		}
+		if (!observerSignal && !pendingMatches) pending?.releaseViewport();
 		windows.delete(cacheKey);
 		windows.set(cacheKey, cached);
 		return cached;

@@ -315,6 +315,45 @@ test('returning to a cached range aborts analysis for the superseded viewport', 
 	assert.equal(pendingSignals[0]?.aborted, true);
 });
 
+for (const activeDemand of ['analysis', 'viewport'] as const) {
+	test(`a peak cache hit preserves an independently requested ${activeDemand} window`, async () => {
+		const cached = Object.freeze({ clipId: 'clip', sourceId: 'source', ...peakWindow(10) });
+		const started = deferred<void>();
+		const finish = deferred<void>();
+		const signals: AbortSignal[] = [];
+		const observer = new AbortController();
+		const common = {
+			cacheKey: 'clip', sourceId: 'source', pixelWidth: 10, maximumBlockSize: 10, maximumEntries: 2,
+			requests: new Map(), windows: new Map([['clip', cached]]),
+			getProvider: async () => ({}), isCurrent: () => true, isRetiredError: () => false, publish: () => undefined,
+		};
+		const active = requestCachedWaveformPeakWindow({
+			...common,
+			observerSignal: activeDemand === 'analysis' ? observer.signal : undefined,
+			range: { startFrame: 200, endFrame: 300 },
+			async readWindow(_provider, range, options) {
+				if (options.signal) signals.push(options.signal);
+				started.resolve();
+				await finish.promise;
+				return { ...peakWindow(10), ...range };
+			},
+		});
+		await started.promise;
+		const hit = await requestCachedWaveformPeakWindow({
+			...common,
+			observerSignal: activeDemand === 'viewport' ? observer.signal : undefined,
+			range: { startFrame: 0, endFrame: 100 },
+			readWindow: () => assert.fail('The cached window needs no sample read.'),
+		});
+		const aborted = signals[0]?.aborted;
+		finish.resolve();
+
+		assert.strictEqual(hit, cached);
+		assert.equal(aborted, false);
+		assert.ok(await active);
+	});
+}
+
 test('a clip source replacement cannot reuse its old peak window', async () => {
 	const oldWindow = Object.freeze({ clipId: 'clip', sourceId: 'old-source', ...peakWindow(10) });
 	const windows = new Map([['clip', oldWindow]]);
