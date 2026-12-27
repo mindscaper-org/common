@@ -27,7 +27,14 @@ const MAGIC = Uint8Array.of(0x53, 0x43, 0x54, 0x49);
 const VERSION = 1;
 const DIGEST = /^[a-f0-9]{64}$/u;
 const STORAGE_PREFIX = 'video-timing-sha256:';
-const VERIFIED_VIDEO_TIMING_INDEX_REFERENCES = new WeakMap<object, Readonly<VideoTimingAssetReference>>();
+const VERIFIED_VIDEO_TIMING_INDEX_REFERENCES = new WeakMap<object, {
+	readonly reference: Readonly<VideoTimingAssetReference>;
+	immutableMatches?: WeakSet<object>;
+}>();
+const TIMING_REFERENCE_FIELDS = [
+	'encoding', 'storageKey', 'sha256', 'sourceSha256', 'byteLength',
+	'frameCount', 'timescale', 'finalFrameDurationTicks',
+] as const satisfies readonly (keyof VideoTimingAssetReference)[];
 
 export interface VideoTimingAssetInput {
 	readonly timescale: number;
@@ -176,7 +183,7 @@ export function validateVideoTimingAssetBytes(
 		|| index.finalFrameDurationTicks.toString() !== reference.finalFrameDurationTicks) {
 		throw new Error('The timing asset bytes failed their persisted summary binding.');
 	}
-	VERIFIED_VIDEO_TIMING_INDEX_REFERENCES.set(index, reference);
+	VERIFIED_VIDEO_TIMING_INDEX_REFERENCES.set(index, { reference });
 	return index;
 }
 
@@ -185,16 +192,21 @@ export function isVideoTimingIndexVerifiedForReference(
 	value: unknown,
 	referenceValue: unknown,
 ): value is VideoTimingIndex {
-	if (!value || typeof value !== 'object') return false;
-	const verifiedReference = VERIFIED_VIDEO_TIMING_INDEX_REFERENCES.get(value);
-	if (!verifiedReference) return false;
+	if (!value || typeof value !== 'object' || !referenceValue || typeof referenceValue !== 'object') return false;
+	const verification = VERIFIED_VIDEO_TIMING_INDEX_REFERENCES.get(value);
+	if (!verification) return false;
+	if (verification.immutableMatches?.has(referenceValue)) return true;
 	let suppliedReference: Readonly<VideoTimingAssetReference>;
 	try {
 		suppliedReference = normalizeVideoTimingAssetReference(referenceValue);
 	} catch {
 		return false;
 	}
-	return referenceFields().every((field) => verifiedReference[field] === suppliedReference[field]);
+	const matches = TIMING_REFERENCE_FIELDS.every((field) => verification.reference[field] === suppliedReference[field]);
+	if (matches && hasFrozenTimingReferenceFields(referenceValue)) {
+		(verification.immutableMatches ??= new WeakSet()).add(referenceValue);
+	}
+	return matches;
 }
 
 /** Process-local contract implementation; durable adapters use the same immutable key/reference rules. */
@@ -314,11 +326,15 @@ function timingReference(
 	});
 }
 
-function referenceFields(): readonly (keyof VideoTimingAssetReference)[] {
-	return [
-		'encoding', 'storageKey', 'sha256', 'sourceSha256', 'byteLength',
-		'frameCount', 'timescale', 'finalFrameDurationTicks',
-	];
+function hasFrozenTimingReferenceFields(value: object): boolean {
+	try {
+		return Object.isFrozen(value) && TIMING_REFERENCE_FIELDS.every((field) => {
+			const descriptor = Object.getOwnPropertyDescriptor(value, field);
+			return descriptor !== undefined && Object.hasOwn(descriptor, 'value');
+		});
+	} catch {
+		return false;
+	}
 }
 
 function timingStorageKey(value: unknown): string {

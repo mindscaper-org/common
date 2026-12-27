@@ -116,6 +116,36 @@ test('bound timing validation rejects a self-consistent digest over malformed co
 	assert.throws(() => validateVideoTimingAssetBytes(reference, bytes), /magic|timing asset/iu);
 });
 
+test('timing verification reuses a frozen binding and rechecks mutable references', () => {
+	const { reference, bytes } = createVideoTimingAssetPublication(SOURCE_SHA256, {
+		timescale: 1_000, presentationTicks: [0n, 40n], finalFrameDurationTicks: 40n,
+	});
+	const index = validateVideoTimingAssetBytes(reference, bytes);
+	let inspections = 0;
+	const frozen = new Proxy(reference, {
+		get(target, key, receiver) {
+			inspections += 1;
+			return Reflect.get(target, key, receiver);
+		},
+	});
+	assert.equal(isVideoTimingIndexVerifiedForReference(index, frozen), true);
+	const firstInspections = inspections;
+	assert.ok(firstInspections > 0);
+	assert.equal(isVideoTimingIndexVerifiedForReference(index, frozen), true);
+	assert.equal(inspections, firstInspections);
+
+	const mutable = { ...reference };
+	assert.equal(isVideoTimingIndexVerifiedForReference(index, mutable), true);
+	mutable.finalFrameDurationTicks = '41';
+	assert.equal(isVideoTimingIndexVerifiedForReference(index, mutable), false);
+
+	let duration = reference.finalFrameDurationTicks;
+	const derived = Object.freeze({ ...reference, get finalFrameDurationTicks() { return duration; } });
+	assert.equal(isVideoTimingIndexVerifiedForReference(index, derived), true);
+	duration = '41';
+	assert.equal(isVideoTimingIndexVerifiedForReference(index, derived), false);
+});
+
 test('publication is immutable, digest-bound to source content, and archive-addressable', async () => {
 	const store = new VideoTimingAssetStore();
 	const reference = await store.publish(SOURCE_SHA256, {
