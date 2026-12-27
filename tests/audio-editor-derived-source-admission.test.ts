@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
 import { createProjectStore } from '../src/common/editor/storage.js';
-import { SourceRecordRepository } from '../src/common/editor/storage/source-record-repository.ts';
+import { SourceRecordRepository, type SourceChunkRecord } from '../src/common/editor/storage/source-record-repository.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 
 const BASE = 'base-audio';
@@ -85,7 +85,7 @@ test('cancellation during a staged replacement write closes the stream before re
 	const abort = new AbortController();
 	const reason = new Error('Cancel during storage write');
 	const writeChunk = SourceRecordRepository.prototype.writeChunk;
-	context.mock.method(SourceRecordRepository.prototype, 'writeChunk', async function (this: SourceRecordRepository, chunk) {
+	context.mock.method(SourceRecordRepository.prototype, 'writeChunk', async function (this: SourceRecordRepository, chunk: SourceChunkRecord) {
 		await writeChunk.call(this, chunk);
 		if (chunk.sourceToken.startsWith('edited:cow:')) abort.abort(reason);
 	});
