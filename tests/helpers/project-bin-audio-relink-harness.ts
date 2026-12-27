@@ -39,6 +39,7 @@ export interface HarnessOptions {
 	readonly project?: ReturnType<ProjectBinLinkedAudioRelinkDependencies['getProject']>;
 	readonly editingBlocked?: () => boolean;
 	readonly getBinding?: ProjectBinLinkedAudioRelinkDependencies['getLinkedOriginalBinding'];
+	readonly digest?: ProjectBinLinkedAudioRelinkDependencies['digestContent'];
 	readonly relink?: ProjectBinLinkedAudioRelinkDependencies['relinkLinkedAudioOriginal'];
 	readonly release?: ProjectBinLinkedAudioRelinkDependencies['releaseLinkedOriginalLocator'];
 	readonly retire?: ProjectBinLinkedAudioRelinkDependencies['retireSourceChunkProvider'];
@@ -82,7 +83,9 @@ export function createHarness(options: HarnessOptions = {}) {
 				? options.getBinding(projectId, sourceId)
 				: OLD_BINDING;
 		},
-		async digestContent(blob) { return `digest:${await blob.text()}`; },
+		async digestContent(blob, digestOptions) {
+			return options.digest ? options.digest(blob, digestOptions) : `digest:${await blob.text()}`;
+		},
 		async admitChangedContentCandidate(file, source, admitOptions) {
 			order.push('probe');
 			return options.admitCandidate?.(file, source, admitOptions);

@@ -6,7 +6,37 @@ import test from 'node:test';
 import { EDITOR_PROJECT_TASK_SCOPE } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { activateStoredSourceWithProgress } from '../src/common/editor/controller/source/internal/stored-source-activation.ts';
 import { remainsPending } from './helpers/async-test-control.ts';
-import { audioFile, createHarness, deferred, FIRST_LOCATOR, replacementBinding } from './helpers/project-bin-audio-relink-harness.ts';
+import { audioFile, createHarness, deferred, FIRST_LOCATOR, OLD_BINDING, replacementBinding } from './helpers/project-bin-audio-relink-harness.ts';
+
+for (const heldPhase of ['binding lookup', 'digest'] as const) {
+	for (const interruption of ['project switch', 'disposal'] as const) {
+		test(`linked audio classification releases ${heldPhase} on ${interruption}`, async () => {
+			const entered = deferred<void>();
+			const release = deferred<void>();
+			const reason = new Error('Cancel linked audio classification');
+			let digestSignal: AbortSignal | undefined;
+			const fixture = createHarness(heldPhase === 'binding lookup'
+				? { getBinding: async () => { entered.resolve(); await release.promise; return OLD_BINDING; } }
+				: { digest: async (_file, options) => {
+					digestSignal = options.signal;
+					entered.resolve(); await release.promise; return OLD_BINDING.sha256;
+				} });
+			const request = fixture.service.classifyLinkedAudioRelink('bin-audio', audioFile());
+			const outcome = request.catch((error: unknown) => error);
+			await entered.promise;
+			if (interruption === 'project switch') fixture.lifetime.cancelScope(EDITOR_PROJECT_TASK_SCOPE, reason);
+			else await fixture.service.dispose();
+			try {
+				assert.equal(await remainsPending(request), false);
+				if (heldPhase === 'digest') assert.equal(digestSignal?.aborted, true);
+				const error = await outcome;
+				if (interruption === 'project switch') assert.strictEqual(error, reason);
+				else assert.ok(error instanceof Error && error.name === 'AbortError');
+			} finally { release.resolve(); await outcome; }
+			assert.deepEqual(fixture.order, ['binding']);
+		});
+	}
+}
 
 test('project cancellation reaches relink activation while its waveform reader is held', async () => {
 	const reading = deferred<void>();

@@ -12,6 +12,7 @@ import { changedContentRelinkClassification } from '../linked-media/changed-cont
 import { PROJECT_BIN_LINKED_ORIGINAL_RELINK_TASK } from './project-bin-linked-original-relink-task.ts';
 import { compoundAudioSource, projectOwnsAudioSource, type AudioSource, type ProjectBinLinkedAudioRelinkProject } from './project-bin-linked-audio-source.ts';
 export const PROJECT_BIN_LINKED_AUDIO_RELINK_TASK = PROJECT_BIN_LINKED_ORIGINAL_RELINK_TASK;
+const CLASSIFY_AUDIO_RELINK_TASK = 'project-bin-classify-linked-audio';
 type MaybePromise<Value> = PromiseLike<Value> | Value;
 
 export interface ProjectBinLinkedAudioRelinkLocator {
@@ -134,27 +135,26 @@ export function createProjectBinLinkedAudioRelinkService(
 	): Promise<ProjectBinLinkedAudioRelinkClassification> {
 		const expectedTarget = projectTargetSnapshot(target);
 		assertNotDisposed(disposed);
-		dependencies.lifetime.assertActive();
-		const project = dependencies.getProject();
-		assertProjectTarget(project, expectedTarget);
-		const projectToken = dependencies.captureProject();
-		const source = compoundAudioSource(project, clipId, true);
-		const binding = await dependencies.getLinkedOriginalBinding(project.id, source.id);
-		assertNotDisposed(disposed);
-		dependencies.lifetime.assertActive();
-		dependencies.assertProject(projectToken);
-		assertProjectTarget(dependencies.getProject(), expectedTarget);
-		if (binding?.kind !== 'audio') {
-			throw new Error('The Project Bin audio source is not currently bound to a linked audio original.');
-		}
-		const currentBinding = requiredAudioRelinkBinding(binding);
-		if (file.size !== currentBinding.byteLength) return changedContentRelinkClassification(source);
-		const digest = await dependencies.digestContent(file, {});
-		assertNotDisposed(disposed);
-		dependencies.lifetime.assertActive();
-		dependencies.assertProject(projectToken);
-		assertProjectTarget(dependencies.getProject(), expectedTarget);
-		return digest === currentBinding.sha256 ? 'exact-content' : changedContentRelinkClassification(source);
+		const task = dependencies.lifetime.startTask(CLASSIFY_AUDIO_RELINK_TASK, { scope: EDITOR_PROJECT_TASK_SCOPE });
+		const { signal } = task;
+		try {
+			const project = dependencies.getProject();
+			assertProjectTarget(project, expectedTarget);
+			const projectToken = dependencies.captureProject();
+			const source = compoundAudioSource(project, clipId, true);
+			const binding = await raceAbortableRead(() => dependencies.getLinkedOriginalBinding(project.id, source.id), signal);
+			assertCurrent(dependencies, task, projectToken);
+			assertProjectTarget(dependencies.getProject(), expectedTarget);
+			if (binding?.kind !== 'audio') {
+				throw new Error('The Project Bin audio source is not currently bound to a linked audio original.');
+			}
+			const currentBinding = requiredAudioRelinkBinding(binding);
+			if (file.size !== currentBinding.byteLength) return changedContentRelinkClassification(source);
+			const digest = await raceAbortableRead(() => dependencies.digestContent(file, { signal }), signal);
+			assertCurrent(dependencies, task, projectToken);
+			assertProjectTarget(dependencies.getProject(), expectedTarget);
+			return digest === currentBinding.sha256 ? 'exact-content' : changedContentRelinkClassification(source);
+		} finally { task.finish(); }
 	}
 
 	async function canRelinkLinkedAudio(clipId: string): Promise<boolean> {
@@ -439,6 +439,7 @@ export function createProjectBinLinkedAudioRelinkService(
 	function dispose(): Promise<void> {
 		if (disposal) return disposal;
 		disposed = true;
+		dependencies.lifetime.cancelTask(CLASSIFY_AUDIO_RELINK_TASK);
 		dependencies.lifetime.cancelTask(PROJECT_BIN_LINKED_AUDIO_RELINK_TASK);
 		disposal = Promise.all([...settlements]).then(() => {
 			if (cleanupFailures.length) {
