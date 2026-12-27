@@ -95,6 +95,40 @@ test('unverified originals refuse and replacing only their private token during 
 	} finally { f.database.close(); }
 });
 
+for (const stage of ['open', 'write'] as const) test(`cache cleanup preserves a successor after writer-owned ${stage} reclamation`, async () => {
+	const f = await fixture(PROFILE, true);
+	const path = 'reused-cache.blob', replacement = new Blob(['successor']);
+	try {
+		f.binary.planBinaryWriter = async () => ({
+			path, ownsFailedOpenCleanup: true,
+			async open() {
+				if (stage === 'open') { f.files.set(path, replacement); return null; }
+				return { path,
+					async write() { throw new Error('OPFS write refused.'); },
+					async close() { assert.fail('Unexpected close.'); },
+					async abort() { f.files.set(path, replacement); },
+				};
+			},
+		});
+		assert.deepEqual(await f.cache.store(identity(), new Blob(['body']), hash('body')), { outcome: 'stored' });
+		assert.equal((await f.cache.load(identity()))?.body.size, 4);
+		assert.equal(f.files.get(path), replacement);
+	} finally { f.database.close(); }
+});
+
+test('cache ownership refusal leaves the other writer body intact', async () => {
+	const f = await fixture(PROFILE, true);
+	const path = 'busy-cache.blob', replacement = new Blob(['successor']);
+	try {
+		f.binary.planBinaryWriter = async () => ({
+			path,
+			async open() { f.files.set(path, replacement); throw new DOMException('Ownership refused.', 'NoModificationAllowedError'); },
+		});
+		assert.deepEqual(await f.cache.store(identity(), new Blob(['body']), hash('body')), { outcome: 'stored' });
+		assert.equal(f.files.get(path), replacement);
+	} finally { f.database.close(); }
+});
+
 test('each paired request failure rolls back both records and disposes only its unpublished OPFS body', async () => {
 	for (const store of [PAYLOAD, INVENTORY]) {
 		const f = await fixture(PROFILE, true);
@@ -105,6 +139,33 @@ test('each paired request failure rolls back both records and disposes only its 
 			assert.equal(f.files.size, 0); assert.equal(f.indexedDB.recordCount(f.name, 'mediaAssets'), 1);
 		} finally { f.database.close(); }
 	}
+});
+
+test('a lost cache commit acknowledgement preserves its persisted payload', async () => {
+	const f = await fixture(PROFILE, true), failure = new Error('Cache commit acknowledgement lost.');
+	const transaction = f.database.transaction.bind(f.database);
+	let reported = false;
+	f.database.transaction = (names, mode, options) => {
+		const tx = transaction(names, mode, options);
+		if (!reported && mode === 'readwrite' && Array.isArray(names) && names.includes(INVENTORY) && names.includes(PAYLOAD)) {
+			Object.defineProperty(tx, 'oncomplete', { configurable: true, set() {}, get() {
+				return () => {
+					reported = true;
+					Object.defineProperty(tx, 'error', { configurable: true, value: failure });
+					tx.onabort?.(new Event('abort'));
+				};
+			} });
+		}
+		return tx;
+	};
+	try {
+		await assert.rejects(f.cache.store(identity(), new Blob(['body']), hash('body')), failure);
+		assert.equal(reported, true);
+		assert.equal(f.indexedDB.recordCount(f.name, PAYLOAD), 1);
+		assert.equal(f.indexedDB.recordCount(f.name, INVENTORY), 1);
+		assert.equal(f.files.size, 1);
+		assert.equal(await (await f.cache.load(identity()))?.body.text(), 'body');
+	} finally { f.database.close(); }
 });
 
 test('publication accounts replacements and evicts bounded scalar metadata without reading inventory bodies', async () => {

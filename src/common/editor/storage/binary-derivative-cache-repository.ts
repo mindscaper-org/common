@@ -8,6 +8,8 @@ import { cacheStore, sameDerivativeCacheRecord } from './binary-derivative-cache
 import { DERIVATIVE_CACHE_ENTRY_STORE_NAME as INVENTORY, VIDEO_DERIVATIVE_STORE_NAME as PAYLOAD } from './derivative-cache-entry.ts';
 import { planDerivativeCacheEviction } from './derivative-cache-policy.ts';
 import { readCursorPage, request, transact } from '../../media/indexeddb.ts';
+import { MediaAssetCleanupError } from './media-asset-cleanup-error.ts';
+import { isOpfsOwnershipConflict } from './opfs-sync-worker-protocol.ts';
 import { MediaAssetWriteAdmission } from './media-asset-write-admission.ts';
 import type { MediaAssetLifecycleCoordinator } from './media-asset-lifecycle-coordinator.ts';
 import { hasStoredBinaryPathReference } from './media-binary-reference-query.ts';
@@ -89,10 +91,10 @@ export class BinaryDerivativeCacheRepositoryV1 implements BinaryDerivativeCacheP
 				async stores => readOriginal(await request(cacheStore(stores, 'mediaAssets').get(identity.sourceId)), identity));
 			if (!original) throw new Error('The retained original is missing or untrusted.');
 			if (await digestMediaContent(blob, { signal: admission.signal }) !== expectedOutputSha256) throw new Error('Binary cache body digest disagrees with the prepared output.');
-			let path: string | null = null, writer: OpfsBinaryWriter | null = null;
+			let path: string | null = null;
 			let committed = false;
 			try {
-				({ path, writer } = await this.#stage(database, blob, admission));
+				path = await this.#stage(database, blob, admission);
 				admission.throwIfCancelled();
 				const scalar = readBinaryDerivativeCacheRecordV1({ type: BINARY_DERIVATIVE_CACHE_TYPE_V1, key: identity.key, sourceId: identity.sourceId,
 					binaryDerivativeManifest: binaryDerivativeManifestV1(identity), originalSha256: identity.originalSha256,
@@ -124,10 +126,8 @@ export class BinaryDerivativeCacheRepositoryV1 implements BinaryDerivativeCacheP
 				return Object.freeze({ outcome: committed ? 'stored' : 'pressure', ...(errors.length ? { cleanupErrors: Object.freeze(errors) } : {}) });
 			} catch (error) {
 				if (committed) throw error;
-				const errors: unknown[] = [];
-				try { await writer?.abort(); } catch (failure) { errors.push(failure); }
 				admission.setIdentity({});
-				errors.push(...await this.#dispose(database, path ? [{ storage: 'opfs', path }] : []));
+				const errors = await this.#dispose(database, path ? [{ storage: 'opfs', path }] : []);
 				if (errors.length) {
 					const failure = new AggregateError([error, ...errors], 'Binary cache publication and cleanup failed.', { cause: error });
 					admission.failCleanup(failure); throw failure;
@@ -168,13 +168,14 @@ export class BinaryDerivativeCacheRepositoryV1 implements BinaryDerivativeCacheP
 		if (!database) throw new Error('Binary derivative cache requires durable IndexedDB.'); return database;
 	}
 
-	async #stage(database: IDBDatabase, blob: Blob, admission: MediaAssetWriteAdmission): Promise<{ path: string | null; writer: OpfsBinaryWriter | null }> {
+	async #stage(database: IDBDatabase, blob: Blob, admission: MediaAssetWriteAdmission): Promise<string | null> {
 		const plan = await this.#binary.planBinaryWriter(`binary-cache-${this.#profile.kind}`, { signal: admission.signal });
-		if (!plan) return { path: null, writer: null };
+		if (!plan) return null;
 		admission.setIdentity({ path: plan.path });
-		let writer: OpfsBinaryWriter | null = null;
+		let writer: OpfsBinaryWriter | null = null, attemptedOpen = false;
 		try {
-			admission.throwIfCancelled(); writer = await plan.open();
+			admission.throwIfCancelled();
+			attemptedOpen = true; writer = await plan.open();
 			if (!writer) throw new Error('OPFS binary cache storage is unavailable.');
 			for (let start = 0; start < blob.size; start += MEDIA_CONTENT_DIGEST_CHUNK_BYTES) {
 				admission.throwIfCancelled();
@@ -182,18 +183,22 @@ export class BinaryDerivativeCacheRepositoryV1 implements BinaryDerivativeCacheP
 				try { await writer.write(bytes, { signal: admission.signal }); } finally { bytes.fill(0); }
 			}
 			await writer.close({ signal: admission.signal });
-			return { path: plan.path, writer };
+			return plan.path;
 		} catch (error) {
-			const errors: unknown[] = [];
-			try { await writer?.abort(); } catch (failure) { errors.push(failure); }
 			admission.setIdentity({});
-			errors.push(...await this.#dispose(database, [{ storage: 'opfs', path: plan.path }]));
+			if (!writer && MediaAssetCleanupError.is(error)) { admission.failCleanup(error); throw error; }
+			const errors: unknown[] = [];
+			if (writer) {
+				try { await writer.abort(); } catch (failure) { errors.push(failure); }
+			} else if (attemptedOpen && !plan.ownsFailedOpenCleanup && !isOpfsOwnershipConflict(error)) {
+				errors.push(...await this.#dispose(database, [{ storage: 'opfs', path: plan.path }]));
+			}
 			if (errors.length) {
 				const failure = new AggregateError([error, ...errors], 'OPFS binary cache staging and cleanup failed.', { cause: error });
 				admission.failCleanup(failure); throw failure;
 			}
 			admission.throwIfCancelled();
-			return { path: null, writer: null };
+			return null;
 		}
 	}
 
