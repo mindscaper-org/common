@@ -107,6 +107,7 @@ export interface TrackAudioCompositionDependencies {
 	readonly engine: TrackAudioCompositionEngine;
 	readonly sourceBuffers: DerivedAudioCompositionDependencies['sourceBuffers'] & TakeCompCompositionDependencies['sourceBuffers'];
 	readonly sourceChunkProviders: TakeCompCompositionDependencies['sourceChunkProviders'];
+	readonly prepareTakeSources: NonNullable<TakeCompCompositionDependencies['prepareSources']>;
 	readonly sourcePeaks: DerivedAudioCompositionDependencies['sourcePeaks'];
 	readonly sourceResolver: TakeCompCompositionDependencies['sourceResolver'];
 	readonly sourceChunkFrames: number;

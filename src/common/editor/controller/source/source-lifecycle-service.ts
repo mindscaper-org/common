@@ -10,6 +10,7 @@ import { localizedErrorMessage, publishLocalizedStatus } from '../../../i18n/pre
 import {
 	createPreparedProjectSources,
 	type PreparedProjectSourceEntry,
+	type PreparedProjectSourceInputs,
 	type PreparedRequiredProjectSources,
 } from './internal/prepared-project-sources.ts';
 import { createSourceChunkProviderRegistration } from './internal/source-chunk-provider-registration.ts';
@@ -384,11 +385,12 @@ export function createSourceLifecycleService<
 	async function ensureProjectSourcesAvailable(
 		snapshot: Project,
 		options: SourceLifecycleLoadOptions & Readonly<{ assertCurrent?: () => void }> = {},
+		selectedAudioSourceIds?: ReadonlySet<string>,
 	) {
 		const requiredSourceIds = requiredAudioSourceIdSet(snapshot, options);
 		const requiredVideoSourceIds = requiredVideoSourceIdSet(snapshot, options);
 		const excludedAudioSourceIds = sourceIdSet(options.excludedAudioSourceIds ?? [], 'excluded audio source');
-		const usedSourceIds = new Set([
+		const usedSourceIds = new Set(selectedAudioSourceIds ?? [
 			...(snapshot?.clips || [])
 			.filter((clip) => clip.kind !== 'video')
 			.map((clip) => clip.sourceId),
@@ -400,6 +402,7 @@ export function createSourceLifecycleService<
 		const assertReady = () => { throwIfSourceLoadAborted(options.signal); options.assertCurrent?.(); };
 		assertReady();
 		for (const source of snapshot.sources) {
+			if (selectedAudioSourceIds && !selectedAudioSourceIds.has(source.id)) continue;
 			const storageKey = source.storageKey || source.id;
 			const providerKey = storedChunkProviderStorageKey(sourceChunkProviders.get(source.id));
 			const providerChanged = providerKey !== undefined && providerKey !== storageKey;
@@ -420,6 +423,7 @@ export function createSourceLifecycleService<
 		))) {
 			const required = requiredSourceIds.has(source.id);
 			if (keepSourceOffline(source, required)) continue;
+			if (selectedAudioSourceIds && (sourceChunkProviders.has(source.id) || sourceBuffers.has(source.id))) continue;
 			if (runtime.resolveProductAudioSource && await activateProductAudioSource(snapshot, source, options.signal)) continue;
 			if (required) {
 				const metadata = await raceAbortableRead(
@@ -460,7 +464,7 @@ export function createSourceLifecycleService<
 				);
 				assertReady();
 				if (!metadata) continue;
-				registerStoredChunkProvider(source, metadata);
+				if (!sourceChunkProviders.has(source.id)) registerStoredChunkProvider(source, metadata);
 			}
 			if (sourceChunkProviders.has(source.id) || sourceBuffers.has(source.id)) continue;
 			context ??= await raceAbortableRead(
@@ -479,6 +483,27 @@ export function createSourceLifecycleService<
 		return transientBuffers;
 	}
 
+	async function prepareSelectedAudioSources(sourceIds: readonly string[], options: Readonly<{
+		signal: AbortSignal;
+		assertCurrent: () => void;
+	}>): Promise<Readonly<PreparedProjectSourceInputs<Buffer, Provider>>> {
+		const snapshot = runtime.getProject();
+		if (!snapshot) throw new Error('Preparing audio sources requires an open project.');
+		const selected = sourceIdSet(sourceIds, 'selected audio source');
+		const transient = await ensureProjectSourcesAvailable(snapshot, options, selected);
+		options.assertCurrent();
+		const buffers = new Map<string, Buffer>();
+		const providers = new Map<string, Provider>();
+		for (const id of selected) {
+			const buffer = transient.get(id) ?? sourceBuffers.get(id);
+			const provider = sourceChunkProviders.get(id);
+			if (buffer === undefined && provider === undefined) throw new RangeError(`Audio source ${id} is unavailable.`);
+			if (buffer !== undefined) buffers.set(id, buffer);
+			if (provider !== undefined) providers.set(id, provider);
+		}
+		return { sourceBuffers: buffers, chunkSources: providers };
+	}
+
 	return Object.freeze({
 		activateStoredSource,
 		cacheSourceBuffer,
@@ -487,6 +512,7 @@ export function createSourceLifecycleService<
 		invalidateSourceRuntime,
 		loadProjectSources,
 		prepareRequiredProjectSources,
+		prepareSelectedAudioSources,
 		registerStoredChunkProvider,
 		retireSourceChunkProvider,
 		requestWaveformPcmWindow,

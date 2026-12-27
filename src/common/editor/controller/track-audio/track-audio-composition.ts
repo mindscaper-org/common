@@ -232,6 +232,7 @@ export function createTrackAudioComposition(dependencies: TrackAudioCompositionD
 		lifetime,
 		sourceBuffers: dependencies.sourceBuffers,
 		sourceChunkProviders: dependencies.sourceChunkProviders,
+		prepareSources: dependencies.prepareTakeSources,
 		sourceResolver: dependencies.sourceResolver,
 		derivedSources: derivedAudio.derivedSources,
 		getProject: requireProject,

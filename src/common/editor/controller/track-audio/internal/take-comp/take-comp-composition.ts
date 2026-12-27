@@ -21,6 +21,7 @@ export interface TakeCompCompositionDependencies {
 	readonly lifetime: EditorControllerLifetime;
 	readonly sourceBuffers: EngineSourceBufferInput;
 	readonly sourceChunkProviders: EngineChunkSourceInput;
+	readonly prepareSources?: TakeCompFlattenServiceDependencies['prepareSources'];
 	readonly sourceResolver?: EngineSourceResolver | null;
 	readonly derivedSources: DerivedSourceService;
 	getProject(): TakeCompProject;

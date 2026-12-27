@@ -13,10 +13,11 @@ import type { EngineProject } from '../../../../engine/types.ts';
 import type { DerivedSourceService } from '../derived-audio/derived-source-service.ts';
 import type { AudioBufferLike } from '../../../source/source-audio.ts';
 import { findControllerSource, type DerivedSourceRecord } from '../../track-domain-types.ts';
-import type {
-	EditorControllerLifetime,
-	EditorProjectToken,
-	EditorTaskScope,
+import {
+	EDITOR_PROJECT_TASK_SCOPE,
+	type EditorControllerLifetime,
+	type EditorProjectToken,
+	type EditorTaskScope,
 } from '../../../shared/lifecycle.ts';
 import type {
 	PreparedTakeCompFlatten,
@@ -26,6 +27,11 @@ import type {
 
 const TAKE_COMP_FLATTEN_TASK = 'take-comp-flatten';
 
+export type PrepareTakeCompSources = (sourceIds: readonly string[], options: Readonly<{
+	signal: AbortSignal;
+	assertCurrent: () => void;
+}>) => Promise<Readonly<{ sourceBuffers: EngineSourceBufferInput; chunkSources: EngineChunkSourceInput }>>;
+
 export interface TakeCompFlattenServiceDependencies {
 	readonly copy?: object;
 	readonly lifetime: Pick<EditorControllerLifetime, 'assertActive' | 'startTask'>;
@@ -33,6 +39,7 @@ export interface TakeCompFlattenServiceDependencies {
 	readonly derivedSources: Pick<DerivedSourceService, 'persistRenderedMixSource' | 'rollbackDerivedSources'>;
 	readonly sourceBuffers: EngineSourceBufferInput;
 	readonly sourceChunkProviders: EngineChunkSourceInput;
+	readonly prepareSources?: PrepareTakeCompSources;
 	getProject(): TakeCompProject;
 	editingBlocked(): boolean;
 	captureProject(): EditorProjectToken;
@@ -73,7 +80,7 @@ export function createTakeCompFlattenService(dependencies: TakeCompFlattenServic
 		const preparation = dependencies.service.prepareFlatten(group.id, operationId, outputId);
 		const ownership = Object.freeze({
 			project: dependencies.captureProject(),
-			task: dependencies.lifetime.startTask(TAKE_COMP_FLATTEN_TASK),
+			task: dependencies.lifetime.startTask(TAKE_COMP_FLATTEN_TASK, { scope: EDITOR_PROJECT_TASK_SCOPE }),
 		});
 		let derived: DerivedSourceRecord | null = null;
 		try {
@@ -111,6 +118,11 @@ export function createTakeCompFlattenService(dependencies: TakeCompFlattenServic
 			if (!source) throw new RangeError(`Take comp flatten requires a PCM source: ${id}.`);
 			return source;
 		});
+		const inputs = dependencies.prepareSources ? await dependencies.prepareSources(sourceIds, {
+			signal: ownership.task.signal,
+			assertCurrent: () => assertOwned(ownership),
+		}) : null;
+		assertOwned(ownership);
 		const rendered = await dependencies.renderSnapshot(renderProject, {
 			startFrame: preparation.renderPlan.startSample,
 			endFrame: preparation.renderPlan.endSample,
@@ -118,7 +130,7 @@ export function createTakeCompFlattenService(dependencies: TakeCompFlattenServic
 			includeMaster: false,
 			includeTrackPan: false,
 			respectMuteSolo: false,
-		}, dependencies.sourceBuffers, ownership.task.signal, dependencies.sourceChunkProviders, false);
+		}, inputs?.sourceBuffers ?? dependencies.sourceBuffers, ownership.task.signal, inputs?.chunkSources ?? dependencies.sourceChunkProviders, false);
 		assertOwned(ownership);
 		const duration = preparation.renderPlan.endSample - preparation.renderPlan.startSample;
 		if (rendered.length !== duration || rendered.sampleRate !== project.sampleRate) {
