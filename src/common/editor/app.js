@@ -266,7 +266,7 @@ export function createAudioEditorController(_root = null, options = {}) {
 		state, playbackCacheState: transportAccess, copy, lifetime, projectGeneration, store, engine, sourceBuffers, sourceChunkProviders, sourcePeaks,
 		timePitchCache: clipTimePitchCache, sourceResolver: clipTimePitchSourceResolver, createRenderEngine: (renderOptions) => renderEngineFactory(renderOptions),
 		playbackProjects: playbackProjectService, createProjectVisualService, resolveProductVideoPreviewMedia: options.resolveProductVideoPreviewMedia, resolveProductVideoSource: options.resolveProductVideoSource, resolveProductAudioSource: options.resolveProductAudioSource, projectDurationFrames,
-		getProject: () => documentState.project, publishDocumentSnapshot, setStatus: bindings.setStatus, handleError: bindings.handleError,
+		getProject: () => documentState.project, immutableGenerations: true, publishDocumentSnapshot, setStatus: bindings.setStatus, handleError: bindings.handleError,
 	});
 	const preferences = createPreferencesComposition({
 		productId, defaultWorkspace: product.defaultWorkspace, defaultOptimizationMode, defaultWaveformRenderer, isDesktop: fileService.isDesktop, state, lifetime, copy, engine, settingsStore: store,

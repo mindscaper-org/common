@@ -74,6 +74,7 @@ export interface SourceRuntimeCompositionDependencies<
 	readonly resolveProductAudioSource?: SourceLifecycleServiceRuntime<AudioBuffer, SourceRuntimeProject, ReturnType<typeof createStoredChunkProvider>>['resolveProductAudioSource'];
 	readonly projectDurationFrames: ProjectVisualServiceDependencies['projectDurationFrames'];
 	readonly getProject: () => SourceRuntimeProject | null;
+	readonly immutableGenerations?: boolean;
 	readonly publishDocumentSnapshot: (options?: Readonly<{ force?: boolean }>) => void;
 	readonly setStatus: (message: string, state?: string, localization?: import('../../../i18n/presentation-message.ts').LocalizedPresentationMessage) => void;
 	readonly handleError: (error: unknown) => void;

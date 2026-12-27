@@ -186,6 +186,8 @@ export interface VideoSourceVisualData {
 }
 
 export interface ProjectVisualServiceDependencies {
+	/** The document controller replaces a committed snapshot on every edit. */
+	readonly immutableGenerations?: boolean;
 	prepareSpectrogramPcm?(project: ProjectVisualProject, clip: ProjectVisualClip, source: ProjectVisualSource): PrepareSpectrogramProcessedPcm | undefined;
 	getProject(): ProjectVisualProject | null;
 	captureProject(projectId: string): unknown;

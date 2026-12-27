@@ -203,6 +203,7 @@ export function createSourceRuntimeComposition<RenderEngine extends ClipTimePitc
 	let playbackApply: PlaybackApply | null = null;
 
 	const projectVisual = dependencies.createProjectVisualService({
+		immutableGenerations: dependencies.immutableGenerations,
 		prepareSpectrogramPcm: (project, clip, source) => processedSpectrogramPreparation({
 			getProject: dependencies.getProject, cache: dependencies.timePitchCache,
 			captureAuthority(projectId) { const token = captureProject(projectId); return () => { assertProject(token); }; },

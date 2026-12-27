@@ -4,6 +4,7 @@ import { raceAbortablePromise } from '../../../foundation/abort-race.ts';
 import { isAudioMediaKind, isOfflineInterchangeAudioSource } from '../../audio-media-kind.ts';
 import { hasProjectBinMediaAuthority } from '../../project-schema-version.ts';
 import { createProjectVisualFrequencyReaders } from './internal/project-visual-frequency-readers.ts';
+import { createProjectVisualLookup } from './internal/project-visual-lookup.ts';
 import { createVideoVisualDocumentMembership, createVideoVisualMediaSynchronizer, sameVideoVisualPreviewMetadata, videoVisualMediaIdentity, type VideoVisualPreviewDemand } from './internal/video-visual-media-sync.ts';
 import { createVideoVisualDerivativePublisher, retainVideoVisualDerivatives } from './internal/video-visual-derivatives.ts';
 import { createVideoPicturePlaybackUrls } from './internal/video-picture-playback-urls.ts';
@@ -51,6 +52,7 @@ export function createProjectVisualService(
 	const picturePlayback = createVideoPicturePlaybackUrls(dependencies.url);
 	let disposed = false;
 	let disposePromise: Promise<void> | null = null;
+	let retainedLookup: { project: ProjectVisualProject; lookup: ReturnType<typeof createProjectVisualLookup> } | null = null;
 	const synchronizeVideoSources = createVideoVisualMediaSynchronizer(
 		() => dependencies.getProject()?.sources ?? [], videoVisuals, previewDemand, revokeVideoVisual, activateVideoSource,
 	);
@@ -75,9 +77,13 @@ export function createProjectVisualService(
 
 	function getClipVisualData(clipId: string): Readonly<ClipVisualData> | null {
 		const project = dependencies.getProject();
-		const clip = project?.clips.find((candidate) => candidate.id === clipId) ?? null;
-		if (!project || !clip) return null;
-		const source = findSource(project, clip.sourceId);
+		if (!project) return null;
+		if (dependencies.immutableGenerations) return readIndexedClipVisual(project, projectLookup(project), clipId);
+		const clip = project.clips.find((candidate) => candidate.id === clipId);
+		return clip ? clipVisualData(project, clip, findSource(project, clip.sourceId), findClipTrack(project, clip.id)) : null;
+	}
+
+	function clipVisualData(project: ProjectVisualProject, clip: ProjectVisualClip, source: ProjectVisualSource | null, track: ProjectVisualTrack | null): Readonly<ClipVisualData> {
 		const record = clip.kind === 'video' ? videoVisuals.get(clip.sourceId) : null;
 		const video = record?.visual;
 		const pcmWindow = dependencies.waveformPcmWindows.get(String(clip.id));
@@ -88,7 +94,7 @@ export function createProjectVisualService(
 		return Object.freeze({
 			clip,
 			...(prepareSpectrogramPcm ? { prepareSpectrogramPcm } : {}),
-			track: findClipTrack(project, clip.id),
+			track,
 			source,
 			buffer: dependencies.sourceBuffers.get(clip.sourceId) ?? null,
 			peaks: dependencies.sourcePeaks.get(clip.sourceId) ?? null,
@@ -296,6 +302,7 @@ export function createProjectVisualService(
 	}
 
 	async function revokeVideoVisuals(): Promise<void> {
+		retainedLookup = null;
 		previewDemand.clear();
 		const operations = [...activeVideoReads.values()];
 		activeVideoReads.clear();
@@ -365,10 +372,22 @@ export function createProjectVisualService(
 		);
 		const visibleStart = Math.max(0, startFrame - overscanFrames);
 		const visibleEnd = endFrame + overscanFrames;
+		const lookup = projectLookup(project);
 		return Object.freeze(runtimeProject.clips
 			.filter((clip) => clip.timelineStartFrame < visibleEnd
 				&& clip.timelineStartFrame + clip.durationFrames > visibleStart)
-			.map((clip) => getClipVisualData(String(clip.id))));
+			.map((clip) => readIndexedClipVisual(project, lookup, String(clip.id))));
+	}
+
+	function projectLookup(project: ProjectVisualProject) {
+		if (!dependencies.immutableGenerations) return createProjectVisualLookup(project);
+		if (retainedLookup?.project !== project) retainedLookup = { project, lookup: createProjectVisualLookup(project) };
+		return retainedLookup.lookup;
+	}
+
+	function readIndexedClipVisual(project: ProjectVisualProject, lookup: ReturnType<typeof createProjectVisualLookup>, clipId: string) {
+		const clip = lookup.clip(clipId);
+		return clip ? clipVisualData(project, clip, lookup.source(clip.sourceId), lookup.track(clip.id)) : null;
 	}
 
 	function dispose(): Promise<void> {
