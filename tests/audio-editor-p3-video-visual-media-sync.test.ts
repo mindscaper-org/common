@@ -15,7 +15,7 @@ function fixture(options: Readonly<{
 	let next = 0;
 	const urls = new Map<string, Blob>(), revoked: string[] = [], reads: string[] = [];
 	const bodies = new Map<string, Blob>(), readFailures = new Map<string, Error>();
-	let held: ReturnType<typeof deferred<Blob>> | null = null;
+	let held: ReturnType<typeof holdRead> | null = null;
 	const missingSourceIds = new Set<string>(), offlineLinkedSourceIds = new Set<string>();
 	const service = createProjectVisualService({
 		getProject: () => project, captureProject: () => project.id, assertProject: token => { assert.equal(token, project.id); },
@@ -34,7 +34,8 @@ function fixture(options: Readonly<{
 			reads.push(key);
 			const failure = readFailures.get(key);
 			if (failure) throw failure;
-			return key === 'trimmed' && held ? held.promise : bodies.get(key) ?? new Blob([key]); },
+			if (key === 'trimmed' && held) { held.entered.resolve(); return held.promise; }
+			return bodies.get(key) ?? new Blob([key]); },
 			listVideoDerivatives: async () => [], loadVideoDerivative: async () => null, ...options.derivatives },
 		url: { createObjectURL(blob) { const url = `blob:${++next}`; urls.set(url, blob); return url; },
 			revokeObjectURL(url) { revoked.push(url); options.revokeObjectURL?.(url); } },
@@ -47,16 +48,19 @@ function fixture(options: Readonly<{
 		change(storageKey: string) { this.update({ storageKey }); },
 		update(fields: Partial<ProjectVisualSource>) { project = { ...project, sources: [{ ...project.sources[0]!, ...fields }] }; },
 		remove() { project = { ...project, sources: [] }; },
-		hold() { held = deferred<Blob>(); return held; },
+		hold() { held = holdRead(); return held; },
 		async body() { const url = service.getVideoSourceVisualData('camera')?.mediaUrl; assert.ok(url); const blob = urls.get(url); assert.ok(blob); return blob.text(); },
 	};
 }
+
+function holdRead() { return { ...deferred<Blob>(), entered: deferred<void>() }; }
 
 test('rewritten video media follows Undo while the trimmed body is still loading', async () => {
 	const f = fixture();
 	try {
 		await f.activate(); f.change('trimmed'); const held = f.hold();
 		const trimming = f.service.synchronizeVideoSources();
+		await held.entered.promise;
 		f.change('original'); assert.equal(await f.service.synchronizeVideoSources(), true);
 		assert.equal(await f.body(), 'original');
 		held.resolve(new Blob(['trimmed'])); assert.equal(await trimming, false);
@@ -78,6 +82,7 @@ test('a transient replacement read is retried once on the next synchronization',
 		const held = f.hold();
 		const retry = f.service.synchronizeVideoSources();
 		try {
+			await held.entered.promise;
 			assert.equal(await f.service.synchronizeVideoSources(), false);
 			assert.deepEqual(f.reads, ['original', 'trimmed', 'trimmed']);
 		} finally { held.resolve(new Blob(['trimmed'])); }
@@ -201,6 +206,7 @@ test('disposal during a media rewrite cannot republish the retired decoder', asy
 	const f = fixture();
 	await f.activate(); f.change('trimmed'); const held = f.hold();
 	const pending = f.service.synchronizeVideoSources();
+	await held.entered.promise;
 	await f.service.dispose(); held.resolve(new Blob(['trimmed']));
 	assert.equal(await pending, false);
 	assert.equal(f.service.getVideoSourceVisualData('camera')?.mediaUrl, null);
@@ -210,8 +216,10 @@ test('disposal during a media rewrite cannot republish the retired decoder', asy
 test('a retired product preview cannot start reading the original after yielding', async () => {
 	let resume!: () => void;
 	const gate = new Promise<void>((resolve) => { resume = resolve; });
-	const f = fixture({ beforeActivation: () => gate });
+	const entered = deferred<void>();
+	const f = fixture({ beforeActivation: () => { entered.resolve(); return gate; } });
 	const pending = f.activate();
+	await entered.promise;
 	await f.service.dispose();
 	resume();
 	await pending;
@@ -240,6 +248,7 @@ for (const change of ['replace', 'remove'] as const) {
 		const held = f.hold();
 		const pending = f.activate();
 		try {
+			await held.entered.promise;
 			if (change === 'remove') f.remove();
 			else f.change('replacement');
 			held.resolve(new Blob(['trimmed']));
@@ -426,6 +435,7 @@ test('a superseded replacement read cannot report a failure after Undo restores 
 		const replacement = f.service.synchronizeVideoSources();
 		const outcome = replacement.then(value => ({ value }), error => ({ error }));
 		try {
+			await held.entered.promise;
 			f.change('original');
 			assert.equal(await f.service.synchronizeVideoSources({ restoreHistory: true }), true);
 			assert.equal(await f.body(), 'original');
@@ -485,9 +495,11 @@ for (const stage of ['listing', 'body', 'cleanup'] as const) {
 			try {
 				await entered.promise;
 				f.change('original');
-				assert.equal(await f.service.synchronizeVideoSources({ restoreHistory: true }), true);
+				const restored = f.service.synchronizeVideoSources({ restoreHistory: true });
+				if (stage === 'cleanup') await assert.rejects(restored, (error: unknown) => error === cleanupError);
+				else assert.equal(await restored, true);
 			} finally { stored.reject(cacheError); }
-			assert.deepEqual(await outcome, stage === 'cleanup' ? { error: cleanupError } : { value: false });
+			assert.deepEqual(await outcome, { value: false });
 			assert.deepEqual(f.revoked, ['blob:1', 'blob:2']);
 			assert.equal(await f.body(), 'original');
 		} finally { await f.service.dispose(); }
@@ -500,6 +512,7 @@ test('resetting visuals permits a fresh activation of the same ID while the old 
 	const held = f.hold();
 	const older = f.activate();
 	try {
+		await held.entered.promise;
 		await f.service.revokeVideoVisuals();
 		f.change('original');
 		assert.ok(await f.activate());

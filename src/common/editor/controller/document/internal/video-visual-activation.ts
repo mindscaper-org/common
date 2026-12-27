@@ -16,7 +16,7 @@ interface PreparedVideoVisual {
 	readonly visual: Readonly<VideoVisual>;
 	readonly picturePlaybackUrl?: string;
 	readonly sourceMonitorBlob?: Blob;
-	readonly timingIndex?: VideoTimingIndex;
+	readonly timingIndex?: VideoTimingIndex | null;
 }
 
 export async function prepareVideoVisual(input: Readonly<{
