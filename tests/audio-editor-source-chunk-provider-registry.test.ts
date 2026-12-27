@@ -241,6 +241,29 @@ test('replacement rollback does not retire a detached provider staged under anot
 	assert.equal(disposeCalls, 0);
 });
 
+for (const finalize of ['commit', 'rollback'] as const) {
+	test(`a detached provider removed during staging stays owned until replacement ${finalize}`, async () => {
+		for (const remove of ['delete', 'clear', 'replace'] as const) {
+			let priorDisposals = 0;
+			const prior = { dispose() { priorDisposals += 1; } };
+			const registry = new SourceChunkProviderRegistry<string, object>([['original', prior]]);
+			const replacement = registry.beginReplacement();
+			registry.set('temporary', prior);
+			if (remove === 'delete') registry.delete('temporary');
+			else if (remove === 'clear') registry.clear();
+			else registry.set('temporary', {});
+
+			assert.equal(priorDisposals, 0, 'the detached entry still owns the provider');
+			await replacement[finalize]();
+			assert.equal(priorDisposals, finalize === 'commit' ? 1 : 0);
+			assert.equal(registry.get('original'), finalize === 'rollback' ? prior : undefined);
+			registry.clear();
+			await registry.drain();
+			assert.equal(priorDisposals, 1);
+		}
+	});
+}
+
 test('replacement transactions are non-nestable and single-use', async () => {
 	const registry = new SourceChunkProviderRegistry<string, unknown>();
 	const replacement = registry.beginReplacement();

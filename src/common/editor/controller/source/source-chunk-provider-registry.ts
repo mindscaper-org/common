@@ -16,6 +16,7 @@ interface CleanupFailure {
 
 interface ReplacementState<Key, Value> {
 	readonly detached: Map<Key, Value>;
+	readonly detachedProviders: Set<Value>;
 	finalized: boolean;
 	settling: boolean;
 }
@@ -80,8 +81,10 @@ export class SourceChunkProviderRegistry<Key, Value> extends Map<Key, Value> {
 		if (this.#activeReplacement) {
 			throw new Error('A source chunk provider replacement is already active.');
 		}
+		const detached = new Map(super.entries());
 		const replacement: ReplacementState<Key, Value> = {
-			detached: new Map(super.entries()),
+			detached,
+			detachedProviders: new Set(detached.values()),
 			finalized: false,
 			settling: false,
 		};
@@ -95,6 +98,8 @@ export class SourceChunkProviderRegistry<Key, Value> extends Map<Key, Value> {
 
 	#retireIfUnreferenced(value: Value): void {
 		if (!isDisposable(value) || this.#cleanedProviders.has(value)) return;
+		const replacement = this.#activeReplacement;
+		if (replacement && !replacement.settling && replacement.detachedProviders.has(value)) return;
 		for (const current of super.values()) {
 			if (current === value) return;
 		}
@@ -132,26 +137,26 @@ export class SourceChunkProviderRegistry<Key, Value> extends Map<Key, Value> {
 		}
 		replacement.finalized = true;
 		replacement.settling = true;
-		if (rollback) this.#retireStagedProviders(replacement.detached);
-		else this.#retireDetachedProviders(replacement.detached);
+		if (rollback) this.#retireStagedProviders(replacement.detachedProviders);
+		else this.#retireDetachedProviders(replacement.detachedProviders);
 		if (rollback) {
 			for (const [key, value] of replacement.detached) super.set(key, value);
 		}
 		replacement.detached.clear();
+		replacement.detachedProviders.clear();
 		this.#activeReplacement = null;
 		await this.drain();
 	}
 
-	#retireDetachedProviders(detached: ReadonlyMap<Key, Value>): void {
-		for (const value of new Set(detached.values())) this.#retireIfUnreferenced(value);
+	#retireDetachedProviders(detachedProviders: ReadonlySet<Value>): void {
+		for (const value of detachedProviders) this.#retireIfUnreferenced(value);
 	}
 
-	#retireStagedProviders(detached: ReadonlyMap<Key, Value>): void {
-		const retainedValues = new Set(detached.values());
+	#retireStagedProviders(detachedProviders: ReadonlySet<Value>): void {
 		const stagedValues = new Set(super.values());
 		super.clear();
 		for (const value of stagedValues) {
-			if (!retainedValues.has(value)) this.#retireIfUnreferenced(value);
+			if (!detachedProviders.has(value)) this.#retireIfUnreferenced(value);
 		}
 	}
 
