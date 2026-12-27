@@ -30,7 +30,7 @@ interface ResolvedClipSpan {
 export function validateTakeGraphTrackMaterial(
 	project: ProjectDataRecord,
 	tracks: readonly ProjectDataRecord[],
-	resolvedClipById: ReadonlyMap<string, ResolvedClipSpan>,
+	resolvedIndex: () => ReadonlyMap<string, ResolvedClipSpan>,
 ): void {
 	const groups = Array.isArray(project.takeGroups) ? project.takeGroups : null;
 	if (!groups?.length) return;
@@ -48,7 +48,7 @@ export function validateTakeGraphTrackMaterial(
 		if (!track || !Array.isArray(track.clipIds)) continue;
 		const sourceIds = takeSourceIds(group.takes);
 		if (!sourceIds.size) continue;
-		const spans = takeMaterialSpans(track.clipIds, resolvedClipById, sourceIds);
+		const spans = takeMaterialSpans(track.clipIds, resolvedIndex(), sourceIds);
 		if (!spans.length) continue;
 		if (!coversSpan(spans, Number(startSample), Number(endSample))) {
 			throw new RangeError(

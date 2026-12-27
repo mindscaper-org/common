@@ -92,6 +92,28 @@ test('take material coverage uses the resolved timeline index without copying th
 	)) }), /take group|take material/iu);
 });
 
+test('audio-only validation skips clip indexes when no video track or take uses them', context => {
+	const original = takeProject();
+	const project = { ...original, takeGroups: [] };
+	const clips = Array.from({ length: 256 }, (_, index) => ({ ...project.clips[0]!,
+		id: `ordinary-${index}`, timelineStartFrame: index * 64,
+	}));
+	const tracks = [{ ...project.tracks[0]!, clipIds: clips.map(({ id }) => id) }, project.tracks[1]!];
+	const media = { sources: project.sources, tracks, clips, binClips: [] };
+	const set = Map.prototype.set;
+	const writes = { resolved: 0, sequence: 0 };
+	context.mock.method(Map.prototype, 'set', function (this: Map<unknown, unknown>, key: unknown, value: unknown) {
+		if (typeof key === 'string' && key.startsWith('ordinary-')) {
+			if (typeof value === 'string') writes.sequence++;
+			else if (value && typeof value === 'object' && 'coordinateDomain' in value) writes.resolved++;
+		}
+		return set.call(this, key, value);
+	});
+
+	assert.equal(validateProjectFoundation(project, media), true);
+	assert.deepEqual(writes, { resolved: 0, sequence: 0 });
+});
+
 interface TakeProjectOverrides {
 	readonly clipIds?: readonly string[];
 	readonly takeClipDurationFrames?: number;

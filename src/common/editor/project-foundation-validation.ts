@@ -73,17 +73,13 @@ export function validateProjectFoundation(
 	if (sampleRate > AUDIO_EDITOR_PROJECT_MAXIMUM_SAMPLE_RATE) {
 		throw new RangeError(`project.sampleRate cannot exceed ${String(AUDIO_EDITOR_PROJECT_MAXIMUM_SAMPLE_RATE)}.`);
 	}
-	const sequences = validateSequences(project, media.tracks, sampleRate);
+	const sequenceIdByTrackId = validateSequences(project, media.tracks, sampleRate);
 	validateTempoMap(project.tempoMap, sampleRate);
 	validateSignatureMap(project.signatureMap);
 	validateLegacyMusicalProjection(project);
 	const sourceById = new Map(media.sources.map((source) => [String(source.id), source]));
-	const sequenceIdByTrackId = new Map<string, string>();
-	for (const sequence of sequences) for (const trackId of sequence.trackIds as readonly string[]) {
-		sequenceIdByTrackId.set(trackId, String(sequence.id));
-	}
 	const sequenceIdByClipId = new Map<string, string>();
-	for (const track of media.tracks) {
+	if (media.clips.some(clip => clip.kind === 'video')) for (const track of media.tracks) {
 		const sequenceId = sequenceIdByTrackId.get(String(track.id));
 		if (!sequenceId || !Array.isArray(track.clipIds)) continue;
 		for (const clipId of track.clipIds) sequenceIdByClipId.set(String(clipId), sequenceId);
@@ -97,12 +93,13 @@ export function validateProjectFoundation(
 		validateFoundationClip(project, clip, sourceById, undefined, timing)
 	)));
 	for (const track of media.tracks) validateFoundationTrack(track, project.tempoMap as HoldTempoMap, sampleRate, timing);
-	const resolvedClipById = new Map(resolvedClips.map(clip => [String(clip.id), clip]));
+	let resolvedClipById: ReadonlyMap<string, FoundationClip> | undefined;
+	const resolvedIndex = () => resolvedClipById ??= new Map(resolvedClips.map(clip => [String(clip.id), clip]));
 	for (const track of media.tracks) {
-		if (track.type === 'video') validateVideoTrackComposition(track, resolvedClipById);
+		if (track.type === 'video') validateVideoTrackComposition(track, resolvedIndex());
 	}
 	validateDerivedAvLinks(resolvedClips, media.tracks);
-	validateTakeGraphTrackMaterial(project, media.tracks, resolvedClipById);
+	validateTakeGraphTrackMaterial(project, media.tracks, resolvedIndex);
 	return true;
 }
 
@@ -152,15 +149,15 @@ function validateSequences(
 	project: ProjectDataRecord,
 	tracks: readonly ProjectDataRecord[],
 	sampleRate: number,
-): readonly ProjectDataRecord[] {
+): ReadonlyMap<string, string> {
 	const sequences = recordArray(project.sequences, 'project.sequences');
 	if (!sequences.length || sequences.length > 1_024) throw new RangeError('A project requires 1 through 1024 sequences.');
 	projectUniqueIds(sequences, 'project.sequences');
 	const trackIds = new Set(tracks.map((track) => String(track.id)));
-	const assigned = new Set<string>();
+	const assigned = new Map<string, string>();
 	for (const sequence of sequences) {
-		const prefix = `sequence ${String(sequence.id)}`;
-		projectString(sequence.id, `${prefix}.id`);
+		const id = String(sequence.id);
+		const prefix = `sequence ${id}`;
 		projectString(sequence.name, `${prefix}.name`);
 		const rate = boundedFrameRate(sequence.rate, `${prefix}.rate`, sampleRate);
 		const dropFrame = projectBoolean(sequence.dropFrame, `${prefix}.dropFrame`);
@@ -171,13 +168,13 @@ function validateSequences(
 		for (const trackId of projectUniqueStrings(sequence.trackIds, `${prefix}.trackIds`)) {
 			if (!trackIds.has(trackId)) throw new ReferenceError(`${prefix} references missing track ${trackId}.`);
 			if (assigned.has(trackId)) throw new RangeError(`Track ${trackId} belongs to more than one sequence.`);
-			assigned.add(trackId);
+			assigned.set(trackId, id);
 		}
 	}
 	if (assigned.size !== trackIds.size) throw new RangeError('Every track must belong to exactly one sequence.');
 	const primary = projectString(project.primarySequenceId, 'project.primarySequenceId');
 	if (!sequences.some(({ id }) => id === primary)) throw new ReferenceError('The primary sequence is missing.');
-	return sequences;
+	return assigned;
 }
 
 function validateStartTimecode(

@@ -272,7 +272,7 @@ test('foundation validation shares a sequence lookup across repeated video range
 	const sequence = { ...project.sequences[0]!, get id() { reads++; return 'main'; } };
 	assert.equal(validateProjectFoundation({ ...project, sequences: [sequence] },
 		{ sources: project.sources, tracks: project.tracks, clips: project.clips, binClips }), true);
-	assert.ok(reads <= 8, `read the shared sequence ID ${reads} times`);
+	assert.ok(reads <= 4, `read the shared sequence ID ${reads} times`);
 });
 
 test('unlinked projects skip the A/V track membership index', context => {
