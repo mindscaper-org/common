@@ -59,6 +59,7 @@ export interface OpfsSyncStoragePort {
 	): Promise<OpfsSyncWriter>;
 	remove(path: string): Promise<void>;
 	removeExact?(path: string): Promise<boolean>;
+	removeBefore?(path: string, modifiedBefore: number): Promise<boolean>;
 	close(): void;
 }
 
@@ -299,6 +300,12 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 		return (await this.#finishWriter({ type: 'remove', path, exact: true }))?.verified === true;
 	}
 
+	async removeBefore(pathValue: string, modifiedBefore: number): Promise<boolean> {
+		const path = normalizeOpfsWorkerPath(pathValue);
+		this.#assertSupported();
+		return (await this.#finishWriter({ type: 'remove-before', path, modifiedBefore }))?.removed === true;
+	}
+
 	close(): void {
 		if (this.#closed) return;
 		this.#closed = true;
@@ -392,7 +399,8 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 		if (!outcome.ok) throw outcome.error;
 		if (message.type === 'release-writer') return;
 		const result = outcome.value as WorkerAbortResult | null;
-		if (result?.removed === true || (result?.removed === false && message.generation !== undefined)) return result;
+		if (result?.removed === true
+			|| (result?.removed === false && (message.generation !== undefined || message.type === 'remove-before'))) return result;
 		if (result?.removed === false && message.type === 'abort-writer') {
 			throw new DOMException('The OPFS writer no longer owns the staged path.', 'NoModificationAllowedError');
 		}

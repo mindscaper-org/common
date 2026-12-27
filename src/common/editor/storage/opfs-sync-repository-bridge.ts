@@ -130,6 +130,11 @@ export class OpfsSyncRepositoryBridge {
 		return true;
 	}
 
+	async removeBefore(directory: FileSystemDirectoryHandle, path: string, cutoff: number): Promise<boolean | undefined> {
+		if (this.#client?.removeBefore && await this.available(directory)) return this.#client.removeBefore(path, cutoff);
+		return undefined;
+	}
+
 	async removeExact(directory: FileSystemDirectoryHandle, path: string): Promise<'unavailable' | 'verified' | { error?: unknown }> {
 		if (!await this.available(directory)) return 'unavailable';
 		const client = this.#client!;

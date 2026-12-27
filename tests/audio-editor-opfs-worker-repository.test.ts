@@ -275,23 +275,17 @@ test('OPFS repository routes all six frozen operation classes through the detect
 	assert.equal(worker.closed, 1);
 });
 
-test('OPFS orphan cleanup reads timestamps in the worker and retains current or referenced files', async () => {
-	const worker = new MemorySyncWorker();
-	for (const path of ['stale', 'retained', 'fresh']) worker.files.set(path, Uint8Array.of(1));
-	worker.snapshot = async (operationId, path) => {
-		worker.calls.push({ type: 'snapshot', operationId, path });
-		return new File([exactBuffer(worker.files.get(path)!)], path, { lastModified: path === 'fresh' ? 100 : 0 });
-	};
-	const mainThreadReads: string[] = [];
+test('OPFS orphan cleanup sends an age cutoff with the removal and retains current or referenced files', async () => {
+	const worker = Object.assign(new MemorySyncWorker(), { async removeBefore(path: string, cutoff: number): Promise<boolean> {
+		worker.calls.push({ type: 'remove-before', path });
+		if ((path === 'fresh' ? 100 : 0) >= cutoff) return false;
+		await worker.remove(path);
+		return true;
+	} });
+	for (const path of ['stale', 'retained', 'referenced', 'fresh']) worker.files.set(path, Uint8Array.of(1));
 	const directory = {
 		async *entries() {
-			for (const path of [...worker.files.keys()]) yield [path, {
-				kind: 'file',
-				async getFile() {
-					mainThreadReads.push(path);
-					throw new Error('Orphan timestamps must be read in the OPFS worker.');
-				},
-			}];
+			for (const path of worker.files.keys()) yield [path, { kind: 'file' }];
 		},
 	} as unknown as FileSystemDirectoryHandle;
 	const repository = new OpfsRepository({
@@ -300,10 +294,11 @@ test('OPFS orphan cleanup reads timestamps in the worker and retains current or 
 		syncWorkerClient: worker,
 	});
 	try {
-		await repository.cleanupOrphans(new Set(['retained']), 100);
-		assert.deepEqual(mainThreadReads, []);
-		assert.deepEqual([...worker.files.keys()], ['retained', 'fresh']);
-		assert.deepEqual(worker.calls.filter(call => call.type === 'snapshot').map(call => call.path), ['stale', 'fresh']);
+		await repository.cleanupOrphans(new Set(['retained']), 100, async path => path === 'referenced');
+		assert.deepEqual([...worker.files.keys()], ['retained', 'referenced', 'fresh']);
+		assert.deepEqual(worker.calls.filter(call => call.type !== 'initialize'), [
+			{ type: 'remove-before', path: 'stale' }, { type: 'remove', path: 'stale' }, { type: 'remove-before', path: 'fresh' },
+		]);
 	} finally {
 		repository.close();
 	}

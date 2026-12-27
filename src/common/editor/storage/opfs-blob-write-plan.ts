@@ -100,7 +100,8 @@ export async function deleteOpfsBlobPathExact(
 	const result = await bridge.removeExact(directory, path);
 	if (result === 'verified') return;
 	if (result === 'unavailable') {
-		return (await import('./opfs-async-repository.ts')).removeAsyncOpfsPath(directory, path, true);
+		await (await import('./opfs-async-repository.ts')).removeAsyncOpfsPath(directory, path, { exact: true });
+		return;
 	}
 	if (isOpfsOwnershipConflict(result.error) || hasOpfsErrorName(result.error, 'TypeMismatchError')) throw result.error;
 	await verifyOpfsRemoval(directory, path, () => Object.hasOwn(result, 'error')

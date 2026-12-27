@@ -107,9 +107,10 @@ export async function clearOpfsWriteReceipt(directory: FileSystemDirectoryHandle
 	catch (error) { if (opfsNativeExceptionName(error) !== 'NotFoundError') throw error; }
 }
 
-interface OpfsFileRemoval {
+export interface OpfsFileRemoval {
 	readonly exact?: boolean;
 	readonly generation?: string;
+	readonly modifiedBefore?: number;
 	readonly acceptSuperseded?: boolean;
 	readonly beforeRemove?: () => void;
 }
@@ -118,14 +119,19 @@ interface OpfsFileRemoval {
 export async function removeOpfsFile(
 	directory: FileSystemDirectoryHandle, path: string, options: OpfsFileRemoval = {},
 ): Promise<boolean> {
-	const { exact, generation, acceptSuperseded, beforeRemove } = options;
-	try { await directory.getFileHandle(path); }
+	const { exact, generation, modifiedBefore, acceptSuperseded, beforeRemove } = options;
+	let handle: FileSystemFileHandle;
+	try { handle = await directory.getFileHandle(path); }
 	catch (error) {
 		if (opfsNativeExceptionName(error) !== 'NotFoundError') throw error;
 		if (generation === undefined || await currentReceipt(directory, path) === generation) {
 			await clearOpfsWriteReceipt(directory, path);
 		}
 		return true;
+	}
+	if (modifiedBefore !== undefined) {
+		const { lastModified } = await handle.getFile();
+		if (!Number.isFinite(lastModified) || !(lastModified < modifiedBefore)) return false;
 	}
 	if (generation !== undefined) {
 		const receipt = await currentReceipt(directory, path);

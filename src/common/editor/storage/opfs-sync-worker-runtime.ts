@@ -105,6 +105,13 @@ export class OpfsSyncWorkerRuntime {
 			if (type === 'abort-writer') return await this.#abortWriter(request, id);
 			if (type === 'release-writer') return await this.#releaseWriter(request);
 			if (type === 'remove') return await this.#remove(request, id);
+			if (type === 'remove-before') {
+				const { modifiedBefore } = request;
+				if (typeof modifiedBefore !== 'number' || !Number.isFinite(modifiedBefore)) {
+					throw new TypeError('An OPFS removal cutoff must be finite.');
+				}
+				return await this.#remove(request, id, modifiedBefore);
+			}
 			throw new TypeError('A known OPFS worker request type is required.');
 		} finally {
 			this.#active.delete(id);
@@ -316,7 +323,7 @@ export class OpfsSyncWorkerRuntime {
 		return Object.freeze({ removed: true });
 	}
 
-	async #remove(request: WorkerRequest, requestIdValue: string): Promise<Record<string, unknown>> {
+	async #remove(request: WorkerRequest, requestIdValue: string, modifiedBefore?: number): Promise<Record<string, unknown>> {
 		const path = normalizeOpfsWorkerPath(request.path);
 		const admission = this.#reserveMutationPath(path);
 		if (admission) await admission;
@@ -328,7 +335,7 @@ export class OpfsSyncWorkerRuntime {
 				throw new TypeError('An OPFS write receipt is required for writer rollback.');
 			}
 			const removed = await removeOpfsFile(this.#directory!, path, {
-				exact, generation, acceptSuperseded: true, beforeRemove: () => this.#throwIfCancelled(requestIdValue),
+				exact, generation, modifiedBefore, acceptSuperseded: true, beforeRemove: () => this.#throwIfCancelled(requestIdValue),
 			});
 			if (!removed) return Object.freeze({ removed: false });
 			this.#closingOwners.delete(path);

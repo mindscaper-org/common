@@ -4,7 +4,7 @@ import { createAbortGuard } from '../../foundation/abort-error.ts';
 import { copyUint8ArrayToArrayBuffer } from './binary-copy.ts';
 import { MediaAssetCleanupError } from './media-asset-cleanup-error.ts';
 import type { StorageRecord } from './media-records.ts';
-import { commitOpfsFileWrite, fileForOpfsWrite, opfsNativeExceptionName, removeOpfsFile } from './opfs-file-mutation.ts';
+import { commitOpfsFileWrite, fileForOpfsWrite, opfsNativeExceptionName, removeOpfsFile, type OpfsFileRemoval } from './opfs-file-mutation.ts';
 import { acquireOpfsMutation, resolveOpfsMutationScope } from './opfs-mutation-lock.ts';
 import { createOpfsPcmWriterLifecycle, type OpfsPcmWriter } from './opfs-pcm-writer-lifecycle.ts';
 import type { OpfsBinaryWriter } from './opfs-repository.ts';
@@ -33,10 +33,10 @@ async function claim(directory: FileSystemDirectoryHandle, path: string): Promis
 }
 
 export async function removeAsyncOpfsPath(
-	directory: FileSystemDirectoryHandle, path: string, exact = false, generation?: string,
-): Promise<void> {
+	directory: FileSystemDirectoryHandle, path: string, options: OpfsFileRemoval = {},
+): Promise<boolean> {
 	const release = await claim(directory, path);
-	try { await removeOpfsFile(directory, path, { exact, generation, acceptSuperseded: true }); }
+	try { return await removeOpfsFile(directory, path, { ...options, acceptSuperseded: true }); }
 	finally { await release?.(); }
 }
 
@@ -105,8 +105,9 @@ export async function openAsyncOpfsWriter(
 			return aborting ??= Promise.resolve().then(async () => {
 				await closing?.catch(() => undefined);
 				if (handedOff) {
-					return removeAsyncOpfsPath(directory, path, exact, generation)
+					await removeAsyncOpfsPath(directory, path, { exact, generation })
 						.catch((error: unknown) => { aborting = undefined; throw error; });
+					return;
 				}
 				try {
 					const discardPath = creating || physicallyClosed ? remove : undefined;
