@@ -338,16 +338,18 @@ export class SourceRecordRepository {
 			throw new RangeError('COW owner lookup requires bounded source generations and a valid chunk index.');
 		}
 		const database = await this.#port.database();
+		const suffix = String(index).padStart(10, '0');
 		for (let offset = 0; offset < tokens.length; offset += 64) {
 			signal?.throwIfAborted();
-			const keys = tokens.slice(offset, offset + 64).map((token) => `${token}:${String(index).padStart(10, '0')}`);
+			const keys = tokens.slice(offset, offset + 64).map((token) => `${token}:${suffix}`);
 			const read = async (store: IDBObjectStore | null) => {
-				const present = store ? await Promise.all(keys.map((key) => request(store.getKey(key))))
-					: keys.map((key) => this.#port.memory.sourceChunks.has(key) ? key : undefined);
-				const position = present.findIndex((key) => key !== undefined);
+				const position = keys.length === 1 ? 0 : store
+					? (await Promise.all(keys.map((key) => request(store.getKey(key))))).findIndex((key) => key !== undefined)
+					: keys.findIndex((key) => this.#port.memory.sourceChunks.has(key));
 				if (position === -1) return null;
 				const key = keys[position]!;
 				const value = store ? await request(store.get(key)) : this.#port.memory.sourceChunks.get(key);
+				if (keys.length === 1 && value === undefined) return null;
 				const record = asChunk(value);
 				if (!record || record.sourceToken !== tokens[offset + position] || record.index !== index || record.key !== key) {
 					throw new Error('The COW owner record does not match its immutable source generation.');

@@ -10,15 +10,22 @@ for (const backend of ['memory', 'indexeddb'] as const) test(`${backend} finds t
 	const name = `owner-query-${backend}-${crypto.randomUUID()}`;
 	const database = backend === 'indexeddb' ? await openDatabase(createInstrumentedIndexedDB() as unknown as IDBFactory, name) : null;
 	t.after(() => database?.close());
-	const records = new SourceRecordRepository({ memory: getMemoryDatabase(name), database: async () => database });
+	const memory = getMemoryDatabase(name);
+	const records = new SourceRecordRepository({ memory, database: async () => database });
 	const tokens = Array.from({ length: 100 }, (_, index) => `generation-${String(index)}`);
 	await records.writeChunk({ key: `${tokens[88]}:0000000003`, sourceToken: tokens[88]!, index: 3, payload: Uint8Array.of(1, 2, 3).buffer });
 	await records.writeChunk({ key: `${tokens[99]}:0000000003`, sourceToken: tokens[99]!, index: 3, payload: Uint8Array.of(4).buffer });
 	const transactions = database ? t.mock.method(database, 'transaction') : null;
+	const presence = database ? null : t.mock.method(memory.sourceChunks, 'has');
+	const padding = t.mock.method(String.prototype, 'padStart');
 	const owner = await records.firstChunk(tokens, 3);
+	const paddedIndices = padding.mock.calls.filter(({ arguments: [width, fill] }) => width === 10 && fill === '0');
+	padding.mock.restore();
+	assert.equal(paddedIndices.length, 1, 'a chunk index is formatted once across its entire owner inventory');
 	assert.equal(owner?.ownerIndex, 88);
 	assert.deepEqual(new Uint8Array(owner?.record.payload as ArrayBuffer), Uint8Array.of(1, 2, 3));
 	if (transactions) assert.equal(transactions.mock.callCount(), 2, 'two <=64-key transactions instead of 89 serialized full-payload lookups');
+	if (presence) assert.equal(presence.mock.callCount(), 89, 'memory stops at the first present owner');
 	new Uint8Array(owner?.record.payload as ArrayBuffer).fill(9);
 	assert.deepEqual(new Uint8Array((await records.chunk(tokens[88]!, 3))?.payload as ArrayBuffer), Uint8Array.of(1, 2, 3));
 	assert.equal(await records.firstChunk(tokens, 4), null);
@@ -28,7 +35,24 @@ for (const backend of ['memory', 'indexeddb'] as const) test(`${backend} finds t
 	await assert.rejects(records.firstChunk(Array.from({ length: 4_095 }, () => 'token'), 0), /bounded|generation/iu);
 });
 
-test('owned COW sessions use fresh bounded owner lookup while preserving all generation fences', async () => {
+test('one candidate owner reads its exact record directly, while larger inventories use key probes', async (context) => {
+	const indexedDB = createInstrumentedIndexedDB();
+	const name = `single-owner-query-${crypto.randomUUID()}`;
+	const database = await openDatabase(indexedDB as unknown as IDBFactory, name);
+	context.after(() => database.close());
+	const records = new SourceRecordRepository({ memory: getMemoryDatabase(name), database: async () => database });
+	await records.writeChunk({ key: 'overlay:0000000003', sourceToken: 'overlay', index: 3, payload: Uint8Array.of(7).buffer });
+	const failure = new DOMException('Owner key probe failed.', 'UnknownError');
+	indexedDB.failNextGetKeyForStore('sourceChunks', failure);
+
+	const owner = await records.firstChunk(['overlay'], 3);
+	assert.equal(owner?.ownerIndex, 0);
+	assert.deepEqual(new Uint8Array(owner?.record.payload as ArrayBuffer), Uint8Array.of(7));
+	assert.equal(await records.firstChunk(['overlay'], 4), null);
+	await assert.rejects(records.firstChunk(['overlay', 'older-overlay'], 3), (error: unknown) => error === failure);
+});
+
+test('owned COW sessions use fresh bounded owner lookup while preserving all generation fences', async (context) => {
 	const { SourceReadRepository } = await import('../src/common/editor/storage/source-read-repository.ts');
 	const memory = getMemoryDatabase(`owned-owner-${crypto.randomUUID()}`);
 	const records = new SourceRecordRepository({ memory, database: async () => null });
@@ -45,10 +69,22 @@ test('owned COW sessions use fresh bounded owner lookup while preserving all gen
 			return { index: Number(record.index), frames: Number(record.frames), channels: (record.channels as Float32Array[]).map((channel) => channel.slice()) };
 		},
 	} as never });
+	const fence = context.mock.method(records, 'getGenerationFences');
+	const ownerLookup = context.mock.method(records, 'firstChunk');
 	const session = await reader.openSession('source-0'); assert.ok(session);
 	assert.equal((await session.chunk(0)).channels[0]?.[0], 0.25); assert.equal(decodedSource, 'source-99');
 	await records.writeChunk({ key: 'token-20:0000000000', sourceToken: 'token-20', index: 0, frames: 1, channels: [Float32Array.of(-0.5)] });
 	assert.equal((await session.chunk(0)).channels[0]?.[0], -0.5); assert.equal(decodedSource, 'source-20');
+	assert.equal(fence.mock.callCount(), 5);
+	const [firstFence] = fence.mock.calls;
+	assert.ok(firstFence);
+	assert.equal(firstFence.arguments[0].length, 100);
+	for (const { arguments: [ids] } of fence.mock.calls) assert.equal(ids, firstFence.arguments[0]);
+	assert.equal(ownerLookup.mock.callCount(), 2);
+	const [firstOwner, secondOwner] = ownerLookup.mock.calls;
+	assert.ok(firstOwner && secondOwner);
+	assert.equal(firstOwner.arguments[0].length, 99);
+	assert.equal(firstOwner.arguments[0], secondOwner.arguments[0]);
 	const metadata = await records.getMetadata('source-99'); assert.ok(metadata);
 	await records.putMetadata({ ...metadata, sourceToken: 'changed' });
 	await assert.rejects(session.chunk(0), /generation changed/iu); await session.release();

@@ -36,6 +36,13 @@ export interface OwnedSourcePcmReadSessionRepositoryOptions {
 	readonly maximumDependencyCount?: number;
 }
 
+interface OwnedSourceGeneration {
+	readonly sources: readonly StorageRecord[];
+	readonly sourceIds: readonly string[];
+	readonly overlays: readonly StorageRecord[];
+	readonly overlayTokens: readonly string[];
+}
+
 /** Exact-generation sessions over owned PCM and their linear copy-on-write ancestry. */
 export class OwnedSourcePcmReadSessionRepository {
 	readonly #midi = new MidiSourceRuntime();
@@ -67,7 +74,7 @@ export class OwnedSourcePcmReadSessionRepository {
 			);
 			if (!generation) return null;
 			throwIfAborted(signals.signal);
-			const physical = generation.at(-1)!;
+			const physical = generation.sources.at(-1)!;
 			const view = isGeneratedMidiSource(physical) ? this.#midi.open(physical) : physical.storage === PCM_CONTAINER_STORAGE_TYPE && typeof this.#options.opfs.openPcmContainerReadView === 'function'
 				? await this.#options.opfs.openPcmContainerReadView(physical, this.#options.pcm.decodeRecord.bind(this.#options.pcm), signals.signal) : null;
 			try {
@@ -79,7 +86,7 @@ export class OwnedSourcePcmReadSessionRepository {
 				throw error;
 			}
 			const session = createSourcePcmReadSession({
-				maximumConcurrentReads: generation.length === 1 ? view?.maximumConcurrentReads : 1,
+				maximumConcurrentReads: generation.sources.length === 1 ? view?.maximumConcurrentReads : 1,
 				readChunk: (chunkIndex, signal, context) => this.#readChunk(generation, chunkIndex, signal, view, context?.renderStartFrame),
 				release: () => view?.release() ?? noOpRelease(),
 				onRelease: () => { this.#sessions.delete(session); },
@@ -121,7 +128,7 @@ export class OwnedSourcePcmReadSessionRepository {
 		sourceId: string,
 		expectedSource: StorageRecord | undefined,
 		signal: AbortSignal,
-	): Promise<readonly StorageRecord[] | null> {
+	): Promise<OwnedSourceGeneration | null> {
 		const rootId = nonEmptySourceId(sourceId);
 		const sources: StorageRecord[] = [];
 		const seen = new Set<string>();
@@ -154,42 +161,47 @@ export class OwnedSourcePcmReadSessionRepository {
 			if (source.storage !== 'copy-on-write' && source.storage !== SAMPLE_BLOCK_SOURCE_STORAGE) break;
 			currentId = nonEmptyBaseSourceId(source.baseSourceId);
 		}
-		await this.#assertGenerationCurrent(sources, signal);
-		return Object.freeze(sources);
+		const snapshot = { sources: Object.freeze(sources), sourceIds: [...seen] };
+		await this.#assertGenerationCurrent(snapshot, signal);
+		const overlays = sources.filter((source) => source.storage === 'copy-on-write');
+		const overlayTokens = typeof this.#options.records.firstChunk === 'function'
+			? overlays.map((source) => nonEmptySourceToken(source.sourceToken))
+			: [];
+		return { ...snapshot, overlays, overlayTokens };
 	}
 
 	async #readChunk(
-		generation: readonly StorageRecord[],
+		generation: OwnedSourceGeneration,
 		chunkIndex: number,
 		signal?: AbortSignal,
 		view: OpfsPcmReadView | MidiPcmReadView | null = null,
 		renderStartFrame?: number,
 	): Promise<SourcePcmChunk> {
-		const root = generation[0];
+		const { sources, overlays, overlayTokens } = generation;
+		const root = sources[0];
 		// Derived audio edits require their canonical base PCM, even during live playback.
-		if (generation.length > 1) renderStartFrame = undefined;
+		if (sources.length > 1) renderStartFrame = undefined;
 		if (!root || chunkIndex >= nonNegativeInteger(root.chunkCount, 0)) {
 			throw new RangeError(`Source storage chunk ${chunkIndex} does not exist.`);
 		}
 		await this.#assertGenerationCurrent(generation, signal);
 		let chunk: SourcePcmChunk | null = null;
-		const cow = generation.filter((source) => source.storage === 'copy-on-write');
-		if (cow.length && typeof this.#options.records.firstChunk === 'function') {
-			const found = await this.#options.records.firstChunk(cow.map((source) => nonEmptySourceToken(source.sourceToken)), chunkIndex, signal);
+		const physical = sources.at(-1)!;
+		if (overlayTokens.length) {
+			const found = await this.#options.records.firstChunk(overlayTokens, chunkIndex, signal);
 			throwIfAborted(signal);
-			const base = generation[cow.length]!;
-			chunk = found ? await this.#options.pcm.decodeRecord(found.record, cow[found.ownerIndex]!, signal)
+			const base = sources[overlays.length]!;
+			chunk = found ? await this.#options.pcm.decodeRecord(found.record, overlays[found.ownerIndex]!, signal)
 				: base.storage === SAMPLE_BLOCK_SOURCE_STORAGE
-				? await readSampleBlockSourceChunk(base, generation.at(-1)!, chunkIndex,
-					(index) => this.#readPhysicalChunk(generation.at(-1)!, index, signal, view))
-				: await this.#readPhysicalChunk(generation.at(-1)!, chunkIndex, signal, view, renderStartFrame);
+				? await readSampleBlockSourceChunk(base, physical, chunkIndex,
+					(index) => this.#readPhysicalChunk(physical, index, signal, view))
+				: await this.#readPhysicalChunk(physical, chunkIndex, signal, view, renderStartFrame);
 		} else {
-			for (const source of generation) {
+			for (const source of sources) {
 				throwIfAborted(signal);
 				if (source.storage === SAMPLE_BLOCK_SOURCE_STORAGE) {
-					const base = generation.at(-1)!;
-					chunk = await readSampleBlockSourceChunk(source, base, chunkIndex,
-						(index) => this.#readPhysicalChunk(base, index, signal, view));
+					chunk = await readSampleBlockSourceChunk(source, physical, chunkIndex,
+						(index) => this.#readPhysicalChunk(physical, index, signal, view));
 					break;
 				}
 				if (source.storage === 'copy-on-write') {
@@ -239,14 +251,14 @@ export class OwnedSourcePcmReadSessionRepository {
 	}
 
 	async #assertGenerationCurrent(
-		generation: readonly StorageRecord[],
+		{ sources, sourceIds }: Pick<OwnedSourceGeneration, 'sources' | 'sourceIds'>,
 		signal?: AbortSignal,
 	): Promise<void> {
 		throwIfAborted(signal);
-		const current = await this.#options.records.getGenerationFences(generation.map((expected) => expected.id as string));
+		const current = await this.#options.records.getGenerationFences(sourceIds);
 		throwIfAborted(signal);
-		for (let index = 0; index < generation.length; index += 1) {
-			if (!sameStoredSourceIdentity(current[index], generation[index])) throw generationChangedError();
+		for (let index = 0; index < sources.length; index += 1) {
+			if (!sameStoredSourceIdentity(current[index], sources[index])) throw generationChangedError();
 		}
 	}
 }
