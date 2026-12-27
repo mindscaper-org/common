@@ -390,7 +390,10 @@ test('a pending video activation indexes each source inventory once across an un
 });
 
 test('publishing derivatives reuses the live source index and releases only the owned picture', async (context) => {
-	const camera = { id: 'camera', kind: 'video', storageKey: 'original' };
+	let identityReads = 0;
+	const camera = { id: 'camera', kind: 'video', storageKey: 'original',
+		get contentSha256() { identityReads += 1; return 'a'.repeat(64); },
+	};
 	const inventory = instrument([
 		...Array.from({ length: 1_999 }, (_, index) => ({ id: `available-${index}`, kind: 'audio' })), camera,
 	]);
@@ -408,9 +411,11 @@ test('publishing derivatives reuses the live source index and releases only the 
 	assert.equal((await service.activateVideoSource(camera))?.mediaUrl, 'blob:1');
 	assert.equal(service.getVideoSourceVisualData(camera.id)?.mediaUrl, 'blob:1');
 	const reads = inventory.visits;
+	identityReads = 0;
 	const derivative = { type: 'poster', blob: new Blob(['poster']) };
 	for (let update = 0; update < 100; update += 1) assert.equal(service.publishVideoSourceDerivative(camera, derivative), true);
 	assert.equal(inventory.visits - reads, 0);
+	assert.equal(identityReads, 0, 'committed derivatives reuse the accepted media identity');
 	assert.equal(service.getVideoSourceVisualData(camera.id)?.posterUrl, 'blob:101');
 	assert.equal(released.length, 99);
 	assert.ok(!released.includes('blob:1'));

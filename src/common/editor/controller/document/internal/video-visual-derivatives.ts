@@ -13,10 +13,10 @@ export function createVideoVisualDerivativePublisher(
 	return (source, derivative) => {
 		const record = records.get(source.id);
 		if (!record) return false;
-		const mediaIdentity = videoVisualMediaIdentity(source);
-		if (record.mediaIdentity !== mediaIdentity) return false;
+		const { committedSource, mediaIdentity } = record;
+		if (source !== committedSource && videoVisualMediaIdentity(source) !== mediaIdentity) return false;
 		const current = getSource(source.id);
-		if (!current || videoVisualMediaIdentity(current) !== mediaIdentity) return false;
+		if (!current || (current !== committedSource && videoVisualMediaIdentity(current) !== mediaIdentity)) return false;
 		if (!(derivative.blob instanceof Blob) || !['poster', 'thumbnail'].includes(derivative.type ?? '')) return false;
 		const timestamp = derivative.timestamp ?? 0;
 		if (!Number.isFinite(timestamp) || timestamp < 0) return false;
