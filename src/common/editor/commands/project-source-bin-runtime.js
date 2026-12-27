@@ -42,6 +42,7 @@ import {
 	normalizeClipForProject,
 	normalizeCommandIds,
 	normalizeFrequencyRange,
+	normalizeProjectCommandTitle,
 	normalizeSelectionIds,
 	requireProjectBin,
 	requireProjectBinClip,
@@ -523,8 +524,7 @@ export function createProjectSourceBinRuntimeHandlers(dispatchChild) {
 			dispatchTimelineAnnotationAppendRuns(project, command.commands, dispatchChild);
 		},
 		'project/rename'(project, command) {
-			project.title = String(command.title || '').trim();
-			if (!project.title) throw new RangeError('A project title is required.');
+			project.title = normalizeProjectCommandTitle(command.title);
 		},
 		'project/recording-notes-set': setProjectRecordingNotes,
 		'selection/set': setSelection,

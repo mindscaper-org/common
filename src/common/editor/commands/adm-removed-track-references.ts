@@ -19,8 +19,9 @@ export function applyCommandTreeWithAdmCleanup<Project extends AdmStripProject, 
 	options: Options,
 	transaction: Transaction,
 	apply: (project: Project, command: AudioEditorCommand, options: Options, transaction: Transaction, validateResult: boolean) => Project,
+	validateIntermediateResult = true,
 ): Project {
-	const applied = apply(project, command, options, transaction, true);
+	const applied = apply(project, command, options, transaction, validateIntermediateResult);
 	const adm = applied.metadata.adm;
 	const survivingAdm = removeDeletedAdmStripReferences(adm, project, applied);
 	return survivingAdm === adm ? applied : apply(applied, {

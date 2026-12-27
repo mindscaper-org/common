@@ -26,6 +26,13 @@ import { stretchAudioWarpClipRate } from '../audio-warp-rate-stretch.ts';
 import { detachVideoCompositionCarrier } from './video-composition-carrier.ts';
 import { finalizeVideoKeyframeSegmentCarrier } from './video-keyframe-segment-carrier.ts';
 
+/** @param {unknown} value */
+export function normalizeProjectCommandTitle(value) {
+	const title = String(value || '').trim();
+	if (!title) throw new RangeError('A project title is required.');
+	return title;
+}
+
 export function pruneMissingProjectSelections(project) {
 	const trackIds = Array.isArray(project.selection?.trackIds) || Array.isArray(project.view?.selectedTrackIds)
 		? new Set(project.tracks.map((track) => track.id)) : null;
