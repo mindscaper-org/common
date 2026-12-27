@@ -257,10 +257,12 @@ pause() {
 		this[ENGINE_EMIT_POSITION]();
 	},
 
-seek(frame) {
+seek(frame, { maximumFrame } = {}) {
 		this[ENGINE_ASSERT_ACTIVE]();
 		invalidateEnginePlayhead(this);
-		let nextFrame = clampFrame(frame, 0, this.playbackDurationFrames);
+		const cursorEnd = this.project && maximumFrame !== undefined && Number.isSafeInteger(maximumFrame) && maximumFrame >= 0
+			? maximumFrame : this.playbackDurationFrames;
+		let nextFrame = clampFrame(frame, 0, cursorEnd);
 		const wasPlaying = this.state === 'playing';
 		if (!wasPlaying) resetPlaybackSession(this);
 		// Rescheduling playback from outside an enabled loop would date the next

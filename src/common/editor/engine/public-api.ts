@@ -274,7 +274,8 @@ export interface EnginePublicApi {
 	getPlaybackAudibleStartTime(): number | null;
 	pause(): void;
 	stop(): void;
-	seek(frame: number): number;
+	/** The document controller may supply an editor cursor bound while playback catches up. */
+	seek(frame: number, options?: Readonly<{ maximumFrame?: number }>): number;
 	pauseLoudnessMeasurement(): EngineLoudnessMeasurementState;
 	continueLoudnessMeasurement(): EngineLoudnessMeasurementState;
 	resetLoudnessMeasurement(): EngineLoudnessMeasurementState;

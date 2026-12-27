@@ -6,6 +6,7 @@ import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/edi
 import { editorTimelineDurationFrames, projectDurationFrames } from '../src/common/editor/project.js';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
+import { waitFor } from './helpers/async-test-control.ts';
 
 for (const withAudio of [false, true]) test(`imported CUE markers fit in the editor without extending ${withAudio ? 'existing' : 'empty'} audio delivery`, async context => {
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
@@ -46,7 +47,13 @@ test('the real transport can seek to a CUE marker beyond the media ending', asyn
 	await controller.actions.labels.importCueFile(new File([
 		'FILE "album.wav" WAVE\n TRACK 01 AUDIO\n TITLE "Ten minute cue"\n INDEX 01 10:00:00\n',
 	], 'album.cue'), 'markers');
-	controller.actions.transport.seek(600 * 48_000);
-	assert.equal(engine.getPositionFrames(), 600 * 48_000, 'the visible marker must not seek back to the old thirty-second horizon');
+	const markerFrame = 600 * 48_000;
+	controller.actions.transport.seek(markerFrame);
+	assert.equal(engine.getPositionFrames(), markerFrame, 'a visible marker stays reachable while playback applies the edited document');
+	await waitFor(() => engine.getState().playbackEndFrame >= markerFrame, 'the transport to finish applying the marker');
+	assert.equal(engine.getPositionFrames(), markerFrame);
 	assert.equal(projectDurationFrames(controller.project), 0, 'annotation seeking does not lengthen rendered media');
+	await controller.actions.edit.undo();
+	controller.actions.transport.seek(markerFrame);
+	assert.equal(engine.getPositionFrames(), 30 * 48_000, 'removing the marker restores the document cursor bound');
 });

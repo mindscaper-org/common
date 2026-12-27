@@ -12,7 +12,8 @@ export function createTransportCursorActions(runtime: Runtime, wrap: WrapAction)
 	const seek = (frame: number) => {
 		if (recordingOwnsPlayhead()) return engine.getPositionFrames();
 		endScrub();
-		return engine.seek(normalizePlaybackFrame(frame));
+		const next = normalizePlaybackFrame(frame);
+		return engine.seek(next, { maximumFrame: next });
 	};
 	return {
 		seek: wrap(seek),
