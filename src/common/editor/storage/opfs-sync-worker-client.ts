@@ -209,6 +209,7 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 		}
 		let state: 'open' | 'closed' | 'aborted' = 'open';
 		let aborting: Promise<void> | null = null;
+		let handoff: Promise<unknown> | undefined;
 		return Object.freeze({
 			abortRemovesPath: true as const,
 			write: async (bytes: Uint8Array, writeSignal?: AbortSignal): Promise<void> => {
@@ -217,12 +218,14 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 				await this.#request({ type: 'write', writerId, bytes: payload }, writeSignal, [payload]);
 			},
 			close: async (closeSignal?: AbortSignal): Promise<void> => {
-				if (state !== 'open') return;
-				await this.#request({ type: 'close-writer', writerId }, closeSignal);
 				if (state === 'open') {
-					state = 'closed';
-					postBestEffort(worker, { id: createWorkerRequestId('opfs', nextRequestId++), type: 'release-writer', path, writerId });
+					await this.#request({ type: 'close-writer', writerId }, closeSignal);
+					if (state === 'open') {
+						state = 'closed';
+						handoff = this.#ownedResult({ type: 'release-writer', path, writerId });
+					}
 				}
+				await handoff;
 			},
 			abort: (): Promise<void> => {
 				if (aborting) return aborting;
@@ -347,10 +350,14 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 		for (const id of this.#ownedWriterRequests.keys()) this.#settleWriterRequest(id, { ok: false, error, nativeTerminal: false });
 	}
 
-	async #reclaim(message: Record<string, unknown>): Promise<void> {
+	async #ownedResult(message: Record<string, unknown>): Promise<unknown> {
 		const outcome = await this.#ownedWriterRequest(message).terminal;
 		if (!outcome.ok) throw outcome.error;
-		const result = outcome.value as WorkerAbortResult | null;
+		return outcome.value;
+	}
+
+	async #reclaim(message: Record<string, unknown>): Promise<void> {
+		const result = await this.#ownedResult(message) as WorkerAbortResult | null;
 		if (result?.removed === true) return;
 		if (result?.removed === false && message.type === 'abort-writer') {
 			throw new DOMException('The OPFS writer no longer owns the staged path.', 'NoModificationAllowedError');

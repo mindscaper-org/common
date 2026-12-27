@@ -41,9 +41,23 @@ interface OpfsReadLockPort {
 	): Promise<Result>;
 }
 
+interface OpfsMutationLockPort {
+	request(
+		name: string,
+		options: { readonly mode: 'exclusive'; readonly ifAvailable: true },
+		consume: (lock: unknown) => Promise<void>,
+	): Promise<void>;
+}
+
+interface OriginMutation {
+	readonly release: () => void;
+	readonly settled: Promise<void>;
+}
+
 interface OpfsSyncWorkerRuntimeOptions {
 	readonly supportsSyncAccessHandles?: () => boolean;
 	readonly locks?: OpfsReadLockPort | null;
+	readonly mutationLocks?: OpfsMutationLockPort | null;
 }
 
 interface WorkerRequest extends Record<string, unknown> {
@@ -57,9 +71,11 @@ let nextWriterId = 1;
 export class OpfsSyncWorkerRuntime {
 	readonly #supportsSyncAccessHandles: () => boolean;
 	readonly #locks: OpfsReadLockPort | null;
+	readonly #mutationLocks: OpfsMutationLockPort | null;
 	readonly #writers = new Map<string, WorkerWriter>();
 	readonly #closingOwners = new Map<string, string>();
 	readonly #mutationPaths = new Set<string>();
+	readonly #originMutations = new Map<string, OriginMutation>();
 	readonly #active = new Set<string>();
 	readonly #cancelled = new Set<string>();
 	readonly #reads = new Map<string, Promise<void>>();
@@ -69,7 +85,9 @@ export class OpfsSyncWorkerRuntime {
 	constructor(options: OpfsSyncWorkerRuntimeOptions = {}) {
 		this.#supportsSyncAccessHandles = options.supportsSyncAccessHandles
 			?? defaultSupportsSyncAccessHandles;
-		this.#locks = options.locks === undefined ? globalThis.navigator?.locks ?? null : options.locks;
+		const nativeLocks = globalThis.navigator?.locks ?? null;
+		this.#locks = options.locks === undefined ? nativeLocks : options.locks;
+		this.#mutationLocks = options.mutationLocks ?? null;
 	}
 
 	async handle(value: unknown): Promise<Record<string, unknown>> {
@@ -90,7 +108,7 @@ export class OpfsSyncWorkerRuntime {
 			if (type === 'write') return this.#write(request, id);
 			if (type === 'close-writer') return this.#closeWriter(request, id);
 			if (type === 'abort-writer') return await this.#abortWriter(request, id);
-			if (type === 'release-writer') return this.#releaseWriter(request);
+			if (type === 'release-writer') return await this.#releaseWriter(request);
 			if (type === 'remove') return await this.#remove(request, id);
 			throw new TypeError('A known OPFS worker request type is required.');
 		} finally {
@@ -181,9 +199,13 @@ export class OpfsSyncWorkerRuntime {
 	async #openWriter(request: WorkerRequest, requestIdValue: string): Promise<Record<string, unknown>> {
 		const operationId = writeOperation(request.operationId);
 		const path = normalizeOpfsWorkerPath(request.path);
-		this.#reserveMutationPath(path);
+		const admission = this.#reserveMutationPath(path);
+		if (admission) await admission;
+		let touchedPath = false;
 		let access: SyncAccessHandleLike | null = null;
 		try {
+			this.#throwIfCancelled(requestIdValue);
+			touchedPath = true;
 			const fileHandle = await this.#fileHandle(path, true);
 			this.#throwIfCancelled(requestIdValue);
 			access = await createSyncAccess(fileHandle, false);
@@ -196,7 +218,7 @@ export class OpfsSyncWorkerRuntime {
 		} catch (error) {
 			try {
 				// A refused native lock leaves custody with the other context.
-				if (!access && nativeExceptionName(error) === 'NoModificationAllowedError') throw error;
+				if (!touchedPath || (!access && nativeExceptionName(error) === 'NoModificationAllowedError')) throw error;
 				const failures: unknown[] = [];
 				try { access?.close(); } catch (failure) { failures.push(failure); }
 				try { await this.#directory?.removeEntry(path); } catch (failure) {
@@ -205,7 +227,7 @@ export class OpfsSyncWorkerRuntime {
 				if (failures.length) throw new AggregateError([error, ...failures], 'OPFS writer acquisition and cleanup failed.', { cause: error });
 				throw error;
 			} finally {
-				this.#mutationPaths.delete(path);
+				await this.#finishMutationPath(path);
 			}
 		}
 	}
@@ -249,10 +271,13 @@ export class OpfsSyncWorkerRuntime {
 		return Object.freeze({ size: writer.offset });
 	}
 
-	#releaseWriter(request: WorkerRequest): Record<string, unknown> {
+	async #releaseWriter(request: WorkerRequest): Promise<Record<string, unknown>> {
 		const path = normalizeOpfsWorkerPath(request.path);
 		const current = this.#closingOwners.get(path);
-		if (current && current === request.writerId) this.#closingOwners.delete(path);
+		if (current && current === request.writerId) {
+			this.#closingOwners.delete(path);
+			await this.#releaseIdleOriginMutation(path);
+		}
 		return Object.freeze({ released: true });
 	}
 
@@ -262,7 +287,10 @@ export class OpfsSyncWorkerRuntime {
 		const path = writer?.path ?? (request.path === undefined ? undefined : normalizeOpfsWorkerPath(request.path));
 		if (!path || (!writer && this.#closingOwners.get(path) !== writerId)) return Object.freeze({ removed: false });
 		this.#throwIfCancelled(requestIdValue);
-		if (!writer) this.#reserveMutationPath(path);
+		if (!writer) {
+			const admission = this.#reserveMutationPath(path);
+			if (admission) await admission;
+		}
 		this.#writers.delete(writerId);
 		this.#closingOwners.delete(path);
 		let closeError: unknown;
@@ -277,7 +305,7 @@ export class OpfsSyncWorkerRuntime {
 				throw removeError;
 			}
 		} finally {
-			this.#mutationPaths.delete(path);
+			await this.#finishMutationPath(path);
 		}
 		if (closeError !== undefined) throw closeError;
 		return Object.freeze({ removed: true });
@@ -285,24 +313,59 @@ export class OpfsSyncWorkerRuntime {
 
 	async #remove(request: WorkerRequest, requestIdValue: string): Promise<Record<string, unknown>> {
 		const path = normalizeOpfsWorkerPath(request.path);
-		this.#throwIfCancelled(requestIdValue);
-		this.#reserveMutationPath(path);
+		const admission = this.#reserveMutationPath(path);
+		if (admission) await admission;
 		try {
-			await this.#directory?.removeEntry(path);
-		} catch (error) {
-			if (!isNotFoundError(error)) throw error;
+			this.#throwIfCancelled(requestIdValue);
+			try { await this.#directory?.removeEntry(path); }
+			catch (error) { if (!isNotFoundError(error)) throw error; }
+			this.#closingOwners.delete(path);
+			return Object.freeze({ removed: true });
 		} finally {
-			this.#mutationPaths.delete(path);
+			await this.#finishMutationPath(path);
 		}
-		this.#closingOwners.delete(path);
-		return Object.freeze({ removed: true });
 	}
 
-	#reserveMutationPath(path: string): void {
-		if (this.#mutationPaths.has(path)) {
-			throw new DOMException('An OPFS mutation already owns the requested path.', 'NoModificationAllowedError');
-		}
+	#reserveMutationPath(path: string): Promise<void> | undefined {
+		if (this.#mutationPaths.has(path)) throw mutationConflict();
 		this.#mutationPaths.add(path);
+		if (this.#mutationLocks && !this.#originMutations.has(path)) {
+			return this.#acquireOriginMutation(this.#mutationLocks, path);
+		}
+		return undefined;
+	}
+
+	async #acquireOriginMutation(locks: OpfsMutationLockPort, path: string): Promise<void> {
+		let admit!: (granted: boolean) => void;
+		let release!: () => void;
+		const admission = new Promise<boolean>(resolve => { admit = resolve; });
+		const lifetime = new Promise<void>(resolve => { release = resolve; });
+		try {
+			const name = `scape:opfs-write:${JSON.stringify([this.#directory!.name, path])}`;
+			const settled = locks.request(name, { mode: 'exclusive', ifAvailable: true }, async lock => {
+				admit(Boolean(lock));
+				if (lock) await lifetime;
+			});
+			if (!await Promise.race([admission, settled.then(() => false)])) throw mutationConflict();
+			this.#originMutations.set(path, { release, settled });
+		} catch (error) {
+			this.#mutationPaths.delete(path);
+			throw error;
+		}
+	}
+
+	#finishMutationPath(path: string): Promise<void> | undefined {
+		this.#mutationPaths.delete(path);
+		return this.#releaseIdleOriginMutation(path);
+	}
+
+	#releaseIdleOriginMutation(path: string): Promise<void> | undefined {
+		if (this.#mutationPaths.has(path) || this.#closingOwners.has(path)) return;
+		const origin = this.#originMutations.get(path);
+		if (!origin) return;
+		this.#originMutations.delete(path);
+		origin.release();
+		return origin.settled;
 	}
 
 	async #fileHandle(path: string, create: boolean): Promise<SyncFileHandleLike> {
@@ -331,6 +394,10 @@ export class OpfsSyncWorkerRuntime {
 		error.name = 'AbortError';
 		throw error;
 	}
+}
+
+function mutationConflict(): DOMException {
+	return new DOMException('An OPFS mutation already owns the requested path.', 'NoModificationAllowedError');
 }
 
 async function createSyncAccess(

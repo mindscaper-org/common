@@ -9,11 +9,11 @@ interface WorkerScope {
 }
 
 const scope = globalThis as unknown as WorkerScope;
-const runtime = new OpfsSyncWorkerRuntime();
+const runtime = new OpfsSyncWorkerRuntime({ mutationLocks: globalThis.navigator?.locks });
 
 scope.onmessage = (event): void => {
 	const request = event.data as { readonly id?: unknown; readonly type?: unknown };
-	if (request?.type === 'cancel' || request?.type === 'release-writer') {
+	if (request?.type === 'cancel') {
 		void runtime.handle(request).catch(() => undefined);
 		return;
 	}
