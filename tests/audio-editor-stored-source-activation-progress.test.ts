@@ -311,6 +311,35 @@ test('a failed replacement write leaves rollback of the obsolete activation resp
 	assert.equal(stored.has('source'), false);
 });
 
+for (const heldPhase of ['waveform generation', 'save acknowledgement'] as const) {
+	test(`an older activation completing ${heldPhase} cannot replace newer peaks`, async () => {
+		const fixture = activationFixture();
+		const entered = deferred<void>();
+		const release = deferred<void>();
+		const original = { levels: [1] };
+		const replacement = { levels: [2] };
+		const stored = new Map<string, unknown>();
+		Object.assign(fixture.runtime, {
+			generateStoredWaveformPeaks: async () => {
+				if (heldPhase === 'waveform generation') { entered.resolve(); await release.promise; }
+				return original;
+			},
+		});
+		Object.assign(fixture.runtime.store, {
+			saveAnalysis: async (key: string, value: unknown) => {
+				stored.set(key, value);
+				if (heldPhase === 'save acknowledgement' && value === original) { entered.resolve(); await release.promise; }
+			},
+		});
+		const older = activateStoredSourceWithProgress(fixture.runtime, fixture.source, null, { requireChunkStream: true });
+		await entered.promise;
+		try { await activateStoredSourceWithProgress(fixture.runtime, fixture.source, null, { peaks: replacement }); }
+		finally { release.resolve(); assert.strictEqual(await older, original); }
+		assert.strictEqual(fixture.sourcePeaks.get('source'), replacement);
+		assert.strictEqual(stored.get('source'), replacement);
+	});
+}
+
 test('late cancellation preserves a failed waveform cache cleanup', async () => {
 	const fixture = activationFixture();
 	const controller = new AbortController();

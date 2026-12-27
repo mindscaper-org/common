@@ -15,6 +15,8 @@ type ActivationRuntime<Buffer, Provider, Peaks, Metadata> = Pick<
 	readonly cacheSourceBuffer: (sourceId: string, buffer: Buffer) => unknown;
 };
 
+const activeSources = new WeakMap<object, Map<string, symbol>>();
+
 /** Keeps long source activation cancellable while PCM and waveform storage remain bounded. */
 export async function activateStoredSourceWithProgress<Buffer, Provider, Peaks, Metadata>(
 	runtime: ActivationRuntime<Buffer, Provider, Peaks, Metadata>,
@@ -22,8 +24,27 @@ export async function activateStoredSourceWithProgress<Buffer, Provider, Peaks, 
 	metadata: Metadata | null | undefined,
 	options: ActivateStoredSourceOptions<Buffer, Peaks>,
 ): Promise<Peaks> {
+	options.signal?.throwIfAborted();
+	const sources = activeSources.get(runtime.sourcePeaks) ?? new Map<string, symbol>();
+	activeSources.set(runtime.sourcePeaks, sources);
+	const owner = Symbol();
+	sources.set(source.id, owner);
+	const ownsSource = () => sources.get(source.id) === owner;
+	try {
+		return await completeStoredSourceActivation(runtime, source, metadata, options, ownsSource);
+	} finally {
+		if (ownsSource()) sources.delete(source.id);
+	}
+}
+
+async function completeStoredSourceActivation<Buffer, Provider, Peaks, Metadata>(
+	runtime: ActivationRuntime<Buffer, Provider, Peaks, Metadata>,
+	source: SourceLifecycleSource,
+	metadata: Metadata | null | undefined,
+	options: ActivateStoredSourceOptions<Buffer, Peaks>,
+	ownsSource: () => boolean,
+): Promise<Peaks> {
 	const { signal, onProgress, requireChunkStream = false } = options;
-	signal?.throwIfAborted();
 	const provider = runtime.registerStoredChunkProvider(source, metadata);
 	if (requireChunkStream && !provider) throw new Error(`Source ${source.id} requires a playable chunk provider.`);
 	let peakBuffer: Buffer | null = options.buffer ?? null;
@@ -50,9 +71,13 @@ export async function activateStoredSourceWithProgress<Buffer, Provider, Peaks, 
 	const peaks = options.peaks ?? await raceAbortableRead(() => peakBuffer
 		? runtime.generateWaveformPeaks(runtime.audioBufferChannels(peakBuffer), runtime.copy, signal)
 		: runtime.generateStoredWaveformPeaks(runtime.store, source, runtime.copy, {
-			...(signal ? { signal } : {}), onProgress: (value) => { signal?.throwIfAborted(); onProgress?.(0.98 * value); },
+			...(signal ? { signal } : {}), onProgress: (value) => {
+				signal?.throwIfAborted();
+				if (ownsSource()) onProgress?.(0.98 * value);
+			},
 		}), signal, 'immediate');
 	signal?.throwIfAborted();
+	if (!ownsSource()) return peaks;
 	const write = options.persistPeaks === false ? null : beginStoredWaveformCacheWrite(
 		runtime.store, runtime.peakCacheKey(source.id), peaks,
 	);
@@ -60,6 +85,7 @@ export async function activateStoredSourceWithProgress<Buffer, Provider, Peaks, 
 	try {
 		if (write) await write.saved;
 		signal?.throwIfAborted();
+		if (!ownsSource()) return peaks;
 		previous = { present: runtime.sourcePeaks.has(source.id), value: runtime.sourcePeaks.get(source.id) };
 		runtime.sourcePeaks.set(source.id, peaks);
 		onProgress?.(1);
