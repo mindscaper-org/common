@@ -1,7 +1,9 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as nextTurn } from 'node:timers/promises';
 import { loadSourceEditorAudioWindow } from '../src/common/editor/controller/effects/internal/source-editor-audio-window.ts';
+import { deferred } from './helpers/async-test-control.ts';
 
 const source = { id: 'source', storageKey: 'stored', frameCount: 1_000_000, channelCount: 1, sampleRate: 48_000 };
 
@@ -41,4 +43,27 @@ test('cancelled source zoom never starts a read and failed reads release their s
 	};
 	await assert.rejects(loadSourceEditorAudioWindow(source, { startFrame: 0, endFrame: 5 }, { store }), /Read failed/);
 	assert.equal(released, true);
+});
+
+test('source zoom cancellation ends a pending metadata lookup before storage responds', async () => {
+	const metadata = deferred<{ chunkFrames: number }>();
+	const started = deferred<void>();
+	const controller = new AbortController();
+	const reason = new Error('Cancel the source zoom.');
+	let chunkReads = 0;
+	const terminal = loadSourceEditorAudioWindow(source, { startFrame: 0, endFrame: 4, signal: controller.signal }, {
+		store: {
+			getSourceMetadata() { started.resolve(); return metadata.promise; },
+			readSourceChunk() { chunkReads += 1; return [new Float32Array(4)]; },
+		},
+	}).then(result => result, (error: unknown) => error);
+
+	await started.promise;
+	controller.abort(reason);
+	const prompt = await Promise.race([terminal, nextTurn('still waiting for metadata')]);
+	metadata.resolve({ chunkFrames: 4 });
+
+	assert.equal(prompt, reason);
+	assert.equal(await terminal, reason);
+	assert.equal(chunkReads, 0);
 });

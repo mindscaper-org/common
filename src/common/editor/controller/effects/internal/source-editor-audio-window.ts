@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { raceAbortableRead } from '../../../../foundation/abort-race.ts';
 import { createStoredChunkProvider, isStoredSourceMetadata, type AudioBufferLike, type StoredSourceReader } from '../../source/source-audio.ts';
 import { readWaveformPcmWindow } from '../../source/waveform-analysis.ts';
-import { throwIfAborted } from '../../shared/app-helpers.ts';
 import type { SourceEditorAudioSource } from './source-editor-effects.ts';
 
 export interface SourceEditorAudioWindowRequest {
@@ -26,8 +26,8 @@ export async function loadSourceEditorAudioWindow(source: SourceEditorAudioSourc
 	readonly store?: SourceEditorAudioWindowStore;
 	readonly buffer?: AudioBufferLike;
 }): Promise<SourceEditorAudioWindow | null> {
-	throwIfAborted(request.signal);
-	const { startFrame, endFrame } = request;
+	const { startFrame, endFrame, signal } = request;
+	signal?.throwIfAborted();
 	if (!Number.isSafeInteger(startFrame) || !Number.isSafeInteger(endFrame) || startFrame < 0 || endFrame <= startFrame || endFrame > source.frameCount) {
 		throw new RangeError('A source audio window requires a valid native sample range.');
 	}
@@ -36,9 +36,10 @@ export async function loadSourceEditorAudioWindow(source: SourceEditorAudioSourc
 	if (buffer) return { sourceId: source.id, startFrame, endFrame,
 		channels: Array.from({ length: buffer.numberOfChannels }, (_, channel) => buffer.getChannelData(channel).slice(startFrame, endFrame)) };
 	const store = options.store;
-	if (!store?.readSourceChunk || !store.getSourceMetadata) return null;
-	const metadata = await store.getSourceMetadata(source.storageKey || source.id);
-	throwIfAborted(request.signal);
+	const getSourceMetadata = store?.getSourceMetadata;
+	if (!store?.readSourceChunk || !getSourceMetadata) return null;
+	const metadata = await raceAbortableRead(() => getSourceMetadata.call(store, source.storageKey || source.id), signal, 'immediate');
+	signal?.throwIfAborted();
 	if (!isStoredSourceMetadata(metadata) || !Number.isSafeInteger(metadata.chunkFrames) || Number(metadata.chunkFrames) < 1) return null;
 	const provider = createStoredChunkProvider({
 		readSourceChunk: (...args) => store.readSourceChunk!(...args),
