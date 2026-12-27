@@ -425,11 +425,7 @@ export function createSourceRuntimeComposition<RenderEngine extends ClipTimePitc
 		playbackApply,
 		/** Drop the resident waveform caches and requests still resolving them. */
 		clearWaveformPcmCaches: () => {
-			for (const request of waveformPeakRequests.values()) request.abort();
-			waveformPeakWindows.clear();
-			waveformPeakRequests.clear();
-			waveformPcmWindows.clear();
-			waveformPcmRequests.clear();
+			sourceLifecycle.clearWaveformPcmWindows();
 			frequencyWaveforms.clearRuntime();
 		},
 	});

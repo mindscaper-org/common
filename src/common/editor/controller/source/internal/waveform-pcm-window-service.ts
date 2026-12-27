@@ -200,9 +200,12 @@ export function createWaveformPcmWindowRequester<
 			}
 		}
 
+		const controller = new AbortController();
+		const signal = options.signal ? AbortSignal.any([options.signal, controller.signal]) : controller.signal;
 		const request: SourceLifecycleWaveformPcmRequest = {
 			sourceId: source.id,
 			signal: options.signal,
+			abort: () => controller.abort(),
 			startFrame: range.startFrame,
 			endFrame: range.endFrame,
 			promise: raceAbortableRead(async () => {
@@ -211,15 +214,15 @@ export function createWaveformPcmWindowRequester<
 					// Claim the window before a cold lookup calls into storage or a product adapter.
 					await Promise.resolve();
 					if (clipWaveformPcmRequests.get(cacheKey) !== request) return null;
-					provider = await loadWaveformProvider(projectAtStart, source, options.signal) ?? undefined;
+					provider = await loadWaveformProvider(projectAtStart, source, signal) ?? undefined;
 					if (!provider || clipWaveformPcmRequests.get(cacheKey) !== request) return null;
 				}
-				options.signal?.throwIfAborted();
-				return await readWaveformPcmWindow(provider, range, { signal: options.signal });
-			}, options.signal, 'immediate').then((channels) => {
+				signal.throwIfAborted();
+				return await readWaveformPcmWindow(provider, range, { signal });
+			}, signal, 'immediate').then((channels) => {
+				signal.throwIfAborted();
 				if (clipWaveformPcmRequests.get(cacheKey) !== request) return null;
 				clipWaveformPcmRequests.delete(cacheKey);
-				options.signal?.throwIfAborted();
 				const currentProject = getProject();
 				if (!channels || !currentProject || currentProject !== projectAtStart || !findSource(currentProject, source.id)) return null;
 				const window: SourceLifecycleWaveformPcmWindow = Object.freeze({
@@ -236,11 +239,13 @@ export function createWaveformPcmWindowRequester<
 				// A window is a speculative cache fill. Losing its provider to routine
 				// retirement is not a fault the user can act on, and reporting it put a
 				// generic error over an export that was still running fine.
-				if (isRetiredSourceReadError(error) || (!options.signal?.aborted && getProject() !== projectAtStart)) return null;
+				options.signal?.throwIfAborted();
+				if (controller.signal.aborted || isRetiredSourceReadError(error) || getProject() !== projectAtStart) return null;
 				throw error;
 			}),
 		};
 		clipWaveformPcmRequests.set(cacheKey, request);
+		pending?.abort();
 		return sourcePaddingFrames > 0
 			? request.promise.then(window => window && windowForCaller(window))
 			: request.promise;

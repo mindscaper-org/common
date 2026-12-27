@@ -148,29 +148,28 @@ export function createSourceLifecycleService<
 		...runtime, clipWaveformPeakRequests, clipWaveformPeakWindows, clipWaveformPcmWindows,
 	}, registerStoredChunkProvider);
 	function clearWaveformPcmWindows() {
-		for (const request of clipWaveformPeakRequests.values()) request.abort();
+		for (const requests of [clipWaveformPcmRequests, clipWaveformPeakRequests]) {
+			for (const request of requests.values()) request.abort();
+			requests.clear();
+		}
 		clipWaveformPeakWindows.clear();
-		clipWaveformPeakRequests.clear();
 		clipWaveformPcmWindows.clear();
-		clipWaveformPcmRequests.clear();
 	}
 
 	async function invalidateSourceRuntime(sourceId: string): Promise<void> {
 		sourceBuffers.delete(sourceId);
 		sourcePeaks.delete(sourceId);
-		for (const [cacheKey, window] of clipWaveformPcmWindows) {
-			if (window?.sourceId === sourceId) clipWaveformPcmWindows.delete(cacheKey);
+		for (const windows of [clipWaveformPcmWindows, clipWaveformPeakWindows]) {
+			for (const [cacheKey, window] of windows) {
+				if (window.sourceId === sourceId) windows.delete(cacheKey);
+			}
 		}
-		for (const [cacheKey, request] of clipWaveformPcmRequests) {
-			if (request?.sourceId === sourceId) clipWaveformPcmRequests.delete(cacheKey);
-		}
-		for (const [cacheKey, window] of clipWaveformPeakWindows) {
-			if (window.sourceId === sourceId) clipWaveformPeakWindows.delete(cacheKey);
-		}
-		for (const [cacheKey, request] of clipWaveformPeakRequests) {
-			if (request.sourceId !== sourceId) continue;
-			request.abort();
-			clipWaveformPeakRequests.delete(cacheKey);
+		for (const requests of [clipWaveformPcmRequests, clipWaveformPeakRequests]) {
+			for (const [cacheKey, request] of requests) {
+				if (request.sourceId !== sourceId) continue;
+				requests.delete(cacheKey);
+				request.abort();
+			}
 		}
 		await store.deleteAnalysis?.(peakCacheKey(sourceId));
 	}

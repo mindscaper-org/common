@@ -122,9 +122,10 @@ test('contained waveform PCM requests reuse an unsignaled read without sharing o
 	});
 
 	assert.equal(fixture.waveformPcmReads(), 1);
-	assert.equal(fixture.waveformPcmReadSignals[0], undefined);
+	assert.equal(fixture.waveformPcmReadSignals[0]?.aborted, false);
 	observer.abort(new DOMException('Observer stopped waiting.', 'AbortError'));
 	await assert.rejects(contained, { name: 'AbortError' });
+	assert.equal(fixture.waveformPcmReadSignals[0]?.aborted, false);
 
 	fixture.resolveRead([new Float32Array(30)]);
 	assert.equal((await first)?.startFrame, 10);
@@ -147,6 +148,23 @@ test('a shared PCM read keeps analysis metadata private to each caller', async (
 	assert.equal('visibleStartFrame' in ordinaryWindow, false);
 	assert.strictEqual(ordinaryWindow, fixture.clipWaveformPcmWindows.get('clip'));
 });
+
+for (const reset of ['clear', 'invalidate'] as const) {
+	test(`${reset} releases a pending waveform PCM read before the reader settles`, async () => {
+		const fixture = createSourceLifecycleFixture({ ignoreWaveformAbort: true });
+		const pending = fixture.service.requestWaveformPcmWindow('clip', { startFrame: 0, endFrame: 20 });
+		assert.equal(fixture.waveformPcmReads(), 1);
+		if (reset === 'clear') fixture.service.clearWaveformPcmWindows();
+		else await fixture.service.invalidateSourceRuntime(fixture.source.id);
+		const prompt = await Promise.race([pending, nextTurn('still reading')]);
+		fixture.resolveRead([new Float32Array(20)]);
+		assert.equal(await pending, null);
+		assert.equal(prompt, null);
+		assert.equal(fixture.waveformPcmReadSignals[0]?.aborted, true);
+		assert.equal(fixture.clipWaveformPcmWindows.size, 0);
+		assert.equal(fixture.publishes(), 0);
+	});
+}
 
 test('cancelling a waveform PCM read detaches it before an unresponsive provider completes', async () => {
 	const fixture = createSourceLifecycleFixture({ ignoreWaveformAbort: true });
@@ -181,9 +199,10 @@ test('an ordinary contained request does not inherit a frequency-owned read canc
 	});
 
 	assert.equal(fixture.waveformPcmReads(), 2);
-	assert.equal(fixture.waveformPcmReadSignals[1], undefined);
+	assert.equal(fixture.waveformPcmReadSignals[1]?.aborted, false);
 	owner.abort(new DOMException('Frequency window superseded.', 'AbortError'));
 	await assert.rejects(frequencyRead, { name: 'AbortError' });
+	assert.equal(fixture.waveformPcmReadSignals[1]?.aborted, false);
 	fixture.resolveRead([new Float32Array(10)]);
 	assert.equal((await ordinaryRead)?.startFrame, 20);
 });
@@ -204,7 +223,7 @@ test('a contained request restarts an aborted owner read before its rejection se
 	});
 
 	assert.equal(fixture.waveformPcmReads(), 2);
-	assert.equal(fixture.waveformPcmReadSignals[1], undefined);
+	assert.equal(fixture.waveformPcmReadSignals[1]?.aborted, false);
 	await assert.rejects(first, { name: 'AbortError' });
 	fixture.resolveRead([new Float32Array(10)]);
 	assert.equal((await replacement)?.startFrame, 20);
