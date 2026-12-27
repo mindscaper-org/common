@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { synchronizeVideoPreviewMedia } from '../src/common/editor/ui/workspace/video-preview-retime.ts';
 import { mapVideoTimelineFrameToSource, registerVideoTimingIndex, unregisterVideoTimingIndex } from '../src/common/editor/video-source-time.ts';
+import { createVideoTimingAssetPublication, validateVideoTimingAssetBytes } from '../src/common/editor/video-timing-asset.ts';
 
 for (const state of ['paused', 'stopped']) test(`ordinary ${state} preview follows small forward and backward seeks`, () => {
 	const video = media();
@@ -70,6 +71,27 @@ test('paused Programme keeps its integer sample at the authored picture boundary
 			assert.equal(video.currentTime, sourceTimeSeconds);
 			assert.equal(video.plays, 1);
 		}
+	} finally { unregisterVideoTimingIndex(source); }
+});
+
+test('paused Programme never seeks into a timing index from an earlier re-probe', () => {
+	const video = media();
+	const contentSha256 = 'f'.repeat(64);
+	const previous = createVideoTimingAssetPublication(contentSha256, {
+		timescale: 1_000, presentationTicks: [0n, 100n, 200n], finalFrameDurationTicks: 100n,
+	});
+	const current = createVideoTimingAssetPublication(contentSha256, {
+		timescale: 1_000, presentationTicks: [0n, 140n, 200n], finalFrameDurationTicks: 100n,
+	});
+	const source = { id: 'reprobed-preview', contentSha256, timingAsset: current.reference };
+	const entry = { source, sourceTimeSeconds: 0.16 };
+	registerVideoTimingIndex(source, validateVideoTimingAssetBytes(previous.reference, previous.bytes));
+	try {
+		synchronizeVideoPreviewMedia(video, entry, 1, 'paused');
+		assert.equal(video.currentTime, entry.sourceTimeSeconds);
+		registerVideoTimingIndex(source, validateVideoTimingAssetBytes(current.reference, current.bytes));
+		synchronizeVideoPreviewMedia(video, entry, 1, 'paused');
+		assert.equal(video.currentTime, 0.14 + (0.2 - 0.14) / 4);
 	} finally { unregisterVideoTimingIndex(source); }
 });
 

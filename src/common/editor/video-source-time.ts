@@ -114,8 +114,9 @@ export function indexedVideoSourceSeekSeconds(
 	sourceValue: unknown, timestamp: number, clipValue?: unknown, timelineSample?: number,
 ): number {
 	const source = optionalRecord(sourceValue, 'source');
-	const index = source && registeredVideoTimingIndex(source);
-	if (!index) return timestamp;
+	if (!source) return timestamp;
+	const index = registeredVideoTimingIndex(source);
+	if (!index || (source.timingAsset != null && !isVideoTimingIndexVerifiedForReference(index, source.timingAsset))) return timestamp;
 	const end = Number(index.endTicks) / index.timescale;
 	const tick = sourceTickAtTimelineSample(clipValue, timelineSample, index);
 	if (tick === null && !(timestamp >= Number(index.presentationTicks[0]) / index.timescale && timestamp < end)) return timestamp;
