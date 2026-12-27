@@ -96,7 +96,8 @@ export function useFramescaperVideoProxyPreviewPressure(options: Readonly<{
 	const entriesRef = useRef(options.entries);
 	entriesRef.current = options.entries;
 	const countersRef = useRef<FramescaperVideoProxyPressureCounters>(new Map());
-	const signature = options.reporter ? options.entries.map(({ clipId, sourceId }) => `${clipId}:${sourceId}`).join('|') : '';
+	const signature = options.reporter && options.entries.length
+		? JSON.stringify(options.entries.map(({ clipId, sourceId }) => [clipId, sourceId])) : null;
 	useEffect(() => {
 		if (!signature) {
 			countersRef.current.clear();

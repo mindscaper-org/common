@@ -43,6 +43,32 @@ test('automatic proxy demand follows physical Retina pixels and chosen preview r
 	}
 });
 
+test('a paused preview reports pressure for a changed clip and source whose IDs contain separators', async () => {
+	const dom = installReactTestDom();
+	const previousAct = Reflect.get(globalThis, 'IS_REACT_ACT_ENVIRONMENT');
+	Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true);
+	const { createRoot } = await import('react-dom/client');
+	const root = createRoot(dom.container as unknown as Element);
+	const reported: string[] = [];
+	const canvas = { current: { getBoundingClientRect: () => ({ width: 960, height: 540 }) } as HTMLCanvasElement };
+	const elements = { current: new Map<string, HTMLVideoElement>() };
+	const run = (operation: () => Promise<void>) => operation();
+	const reporter = (sourceId: string) => { reported.push(sourceId); };
+	function Probe({ clipId, sourceId }: Readonly<{ clipId: string; sourceId: string }>) {
+		useFramescaperVideoProxyPreviewPressure({ canvas, elements, reporter, run,
+			entries: [{ clipId, sourceId }], referenceWidth: 1920, referenceHeight: 1080, playing: false });
+		return null;
+	}
+	try {
+		await act(async () => { root.render(<Probe clipId="camera:main" sourceId="video" />); });
+		await act(async () => { root.render(<Probe clipId="camera" sourceId="main:video" />); });
+		assert.deepEqual(reported, ['video', 'main:video']);
+	} finally {
+		await act(async () => { root.unmount(); }); dom.restore();
+		Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', previousAct);
+	}
+});
+
 test('proxy pressure does not measure or observe a preview without a reporter or visible video', async () => {
 	const dom = installReactTestDom();
 	const previousAct = Reflect.get(globalThis, 'IS_REACT_ACT_ENVIRONMENT');
