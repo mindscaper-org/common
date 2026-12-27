@@ -215,12 +215,18 @@ export function resolveRuntimeProjectProjection<Project extends RuntimeClipProje
 		runtimeProjectionVersion: RUNTIME_CLIP_PROJECTION_VERSION,
 	};
 	if (playbackSpeedForClip) {
-		projection.clips = Object.freeze(projection.clips.map(clip => {
-			const speedRatio = playbackSpeedForClip(clip, projection.sampleRate!);
-			if (speedRatio === undefined) return clip;
+		const { clips, sampleRate } = projection;
+		let adjustedClips: Array<typeof clips[number]> | undefined;
+		for (let index = 0; index < clips.length; index += 1) {
+			const clip = clips[index]!;
+			const speedRatio = playbackSpeedForClip(clip, sampleRate!);
+			if (speedRatio === undefined) continue;
 			if (!Number.isFinite(speedRatio) || speedRatio <= 0) throw new RangeError('Invalid playback speed for a resolved clip.');
-			return Object.freeze({ ...clip, speedRatio });
-		}));
+			if (speedRatio === clip.speedRatio) continue;
+			adjustedClips ??= [...clips];
+			adjustedClips[index] = Object.freeze({ ...clip, speedRatio });
+		}
+		if (adjustedClips) projection.clips = Object.freeze(adjustedClips);
 	}
 	Object.freeze(projection);
 	// The annotation projector already validated the timing for these new rows.

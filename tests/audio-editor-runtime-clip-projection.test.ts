@@ -9,6 +9,7 @@ import {
 	resolveRuntimeClipProjection,
 	resolveRuntimeProjectProjection,
 	resolveRuntimeTimelineClips,
+	type RuntimeClipProjection,
 } from '../src/common/editor/runtime-clip-projection.ts';
 import {
 	createCurrentAudioEditorProject,
@@ -219,4 +220,23 @@ test('projecting and branding a document resolves its generated annotations once
 	})) };
 	assert.throws(() => brandRuntimeProjectProjection(supplied), /resolved timeline annotations/iu);
 	assert.equal(isRuntimeProjectProjection(supplied), false);
+});
+
+
+test('a playback overlay retains resolved rows whose rate already matches', () => {
+	const clips = Array.from({ length: 500 }, (_, index) => ({
+		id: `clip-${index}`, kind: 'audio', timelineStartFrame: index * 100,
+		durationFrames: 100, sourceStartFrame: 0, speedRatio: 1,
+	}));
+	const project = { sampleRate: 48_000, clips, tracks: [] };
+	const before: RuntimeClipProjection[] = [];
+	const projected = resolveRuntimeProjectProjection(project, clip => {
+		before.push(clip);
+		return clip.id === 'clip-499' ? 2 : 1;
+	});
+	assert.equal(projected.clips.filter((clip, index) => clip === before[index]).length, 499);
+	assert.equal(projected.clips[499]?.speedRatio, 2);
+	assert.equal(clips[499]?.speedRatio, 1);
+	assert.ok(Object.isFrozen(projected.clips));
+	assert.throws(() => resolveRuntimeProjectProjection(project, () => Number.NaN), /invalid playback speed/iu);
 });
