@@ -32,6 +32,12 @@ export interface FramescaperVideoProxyOriginalRelinkCandidate {
 	readonly locator: Readonly<{ readonly locatorId: string; readonly locatorRevision: string }>;
 }
 
+export interface FramescaperVideoProxyOriginalRelinkOptions {
+	readonly allowChangedContent?: boolean;
+	/** The Project Bin controller now owns cleanup of the selected locator. */
+	readonly onLocatorTransferred?: () => void;
+}
+
 export type FramescaperVideoProxyPreviewTrustRetime =
 	| 'unverified'
 	| 'verified'
@@ -59,7 +65,7 @@ export interface FramescaperVideoProxyActionRuntime {
 	relinkOriginal(
 		sourceId: string,
 		candidate: FramescaperVideoProxyOriginalRelinkCandidate,
-		options?: Readonly<{ readonly allowChangedContent?: boolean }>,
+		options?: Readonly<FramescaperVideoProxyOriginalRelinkOptions>,
 	): Promise<'relinked' | 'confirmation-required'>;
 }
 

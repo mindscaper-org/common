@@ -8,6 +8,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import AudioEditorDialogShell from '../AudioEditorDialogShell.tsx';
 import {
 	framescaperVideoProxyActionRuntimeFor,
+	type FramescaperVideoProxyActionRuntime,
 	type FramescaperVideoProxyOriginalRelinkCandidate,
 	type FramescaperVideoProxyPreviewTrust,
 	type FramescaperVideoProxyProgress,
@@ -217,7 +218,7 @@ function ProjectVideoProxyDialog({
 			if (choice && abort.signal.aborted) await releaseRelinkChoice(fileService, choice);
 			throwIfAborted(abort.signal);
 			if (!choice) return;
-			const result = await runtime.relinkOriginal(selectedSourceId, choice);
+			const result = await applyOriginalRelink(runtime, fileService, selectedSourceId, choice);
 			discardChangedRelink();
 			if (result === 'confirmation-required') {
 				changedRelinkRef.current = choice;
@@ -240,10 +241,8 @@ function ProjectVideoProxyDialog({
 		setChangedRelink(null);
 		setPending('relink');
 		setError('');
-		void runAwaitedAudioEditorOperation(run, () => runtime.relinkOriginal(
-			selectedSourceId,
-			choice,
-			{ allowChangedContent: true },
+		void runAwaitedAudioEditorOperation(run, () => applyOriginalRelink(
+			runtime, fileService, selectedSourceId, choice, true,
 		)).then(() => {
 			setStatus({ key: 'videoProxyOriginalRelinkedChanged' });
 		}, (operationError: unknown) => {
@@ -400,6 +399,29 @@ function relinkChoice(value: unknown): FramescaperVideoProxyOriginalRelinkCandid
 async function releaseRelinkChoice(fileService: ProxyFileService, choice: FramescaperVideoProxyOriginalRelinkCandidate): Promise<void> {
 	if (!await fileService.releaseLinkedVideoOriginal?.(choice.locator)) {
 		throw new Error('The unused linked-video locator was not released.');
+	}
+}
+
+async function applyOriginalRelink(
+	runtime: FramescaperVideoProxyActionRuntime,
+	fileService: ProxyFileService,
+	sourceId: string,
+	choice: FramescaperVideoProxyOriginalRelinkCandidate,
+	allowChangedContent?: true,
+): Promise<'relinked' | 'confirmation-required'> {
+	let transferred = false;
+	try {
+		return await runtime.relinkOriginal(sourceId, choice, {
+			...(allowChangedContent ? { allowChangedContent } : {}),
+			onLocatorTransferred: () => { transferred = true; },
+		});
+	} catch (error) {
+		if (transferred) throw error;
+		try { await releaseRelinkChoice(fileService, choice); }
+		catch (cleanupError) {
+			throw new AggregateError([error, cleanupError], 'Video proxy relink and locator cleanup both failed.', { cause: error });
+		}
+		throw error;
 	}
 }
 
