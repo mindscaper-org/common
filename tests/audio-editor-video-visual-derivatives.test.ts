@@ -121,3 +121,36 @@ test('stored preview only reads as many posters as it needs to display one', asy
 	assert.equal(await bodiesByUrl.get(visual.posterUrl)?.text(), '2');
 	assert.deepEqual(visual.thumbnails.map(({ timestampSeconds }) => timestampSeconds), [1, 3]);
 });
+
+test('stored filmstrip reads the first available thumbnail for each timestamp', async () => {
+	const source: ProjectVisualSource = { id: 'camera', kind: 'video' };
+	const ownedUrls: string[] = [], reads: string[] = [];
+	const bodiesByUrl = new Map<string, Blob>();
+	const visual = await loadStoredVideoVisualDerivatives({
+		source, projectId: 'project', linkedBinding: null, ownedUrls,
+		isCurrent: () => true,
+		store: {
+			loadMediaAsset: async () => null,
+			listVideoDerivatives: async () => [
+				{ type: 'thumbnail', timestamp: 1, width: 80, label: 'missing' },
+				{ type: 'thumbnail', timestamp: 1, width: 160, label: 'first available' },
+				{ type: 'thumbnail', timestamp: 1, width: 320, label: 'unused variant' },
+				{ type: 'thumbnail', timestamp: 3, width: 100, label: 'another frame' },
+			],
+			async loadVideoDerivative(_sourceId, derivative) {
+				const label = String(derivative.label);
+				reads.push(label);
+				return label === 'missing' ? null : new Blob([label]);
+			},
+		},
+		url: { createObjectURL(blob) {
+			const objectUrl = `blob:${ownedUrls.length}`;
+			bodiesByUrl.set(objectUrl, blob);
+			return objectUrl;
+		}, revokeObjectURL() {} },
+	});
+	assert.deepEqual(reads, ['missing', 'first available', 'another frame']);
+	assert.equal(ownedUrls.length, 2);
+	assert.deepEqual(visual?.thumbnails.map(({ timestampSeconds, width }) => [timestampSeconds, width]), [[1, 160], [3, 100]]);
+	assert.equal(await bodiesByUrl.get(visual!.thumbnails[0]!.url)?.text(), 'first available');
+});

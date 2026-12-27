@@ -92,30 +92,49 @@ export async function loadStoredVideoVisualDerivatives(options: Readonly<{
 		? await linked.list.call(store, linked.projectId, source, linkedBinding)
 		: await store.listVideoDerivatives(sourceId);
 	if (!isCurrent()) return null;
-	let posterUrl: string | null = null;
+	const posterCandidates: VideoDerivative[] = [];
 	const thumbnails: VideoThumbnail[] = [];
-	// The last available stored poster wins. Visit it first so superseded
-	// posters need neither a body read nor an object URL.
-	for (let index = derivatives.length - 1; index >= 0; index -= 1) {
-		const derivative = readPreviewDerivative(derivatives[index]);
-		if (!derivative || (derivative.type === 'poster' && posterUrl !== null)) continue;
-		const blob = linked
-			? await linked.load.call(store, linked.projectId, source, linkedBinding, derivative)
-			: await store.loadVideoDerivative(sourceId, derivative);
-		if (!isCurrent()) return null;
-		if (!blob) continue;
-		const objectUrl = url.createObjectURL(requireVisualBlob(blob));
-		if (!objectUrl) continue;
-		ownedUrls.push(objectUrl);
+	const displayedTimestamps = new Set<number>();
+	for (const storedDerivative of derivatives) {
+		const derivative = readPreviewDerivative(storedDerivative);
+		if (!derivative) continue;
 		if (derivative.type === 'poster') {
-			posterUrl = objectUrl;
-		} else {
-			const timestampSeconds = Number(derivative.timestamp) || 0;
-			thumbnails.push(Object.freeze({ sourceTimeSeconds: timestampSeconds, timestampSeconds,
-				url: objectUrl, width: derivative.width, height: derivative.height }));
+			posterCandidates.push(derivative);
+			continue;
 		}
+		const timestampSeconds = Number(derivative.timestamp) || 0;
+		// Timeline lookup and bin fallback already use the first picture at a timestamp.
+		if (displayedTimestamps.has(timestampSeconds)) continue;
+		const blob = await loadBody(derivative);
+		if (!isCurrent()) return null;
+		const objectUrl = allocateBody(blob);
+		if (!objectUrl) continue;
+		displayedTimestamps.add(timestampSeconds);
+		thumbnails.push(Object.freeze({ sourceTimeSeconds: timestampSeconds, timestampSeconds,
+			url: objectUrl, width: derivative.width, height: derivative.height }));
 	}
-	return { posterUrl, thumbnails: thumbnails.reverse() };
+	// The last available stored poster wins.
+	let posterUrl: string | null = null;
+	for (let index = posterCandidates.length - 1; index >= 0; index -= 1) {
+		const blob = await loadBody(posterCandidates[index]!);
+		if (!isCurrent()) return null;
+		posterUrl = allocateBody(blob);
+		if (posterUrl) break;
+	}
+	return { posterUrl, thumbnails };
+
+	function loadBody(derivative: VideoDerivative) {
+		return linked
+			? linked.load.call(store, linked.projectId, source, linkedBinding, derivative)
+			: store.loadVideoDerivative(sourceId, derivative);
+	}
+
+	function allocateBody(blob: unknown): string | null {
+		if (!blob) return null;
+		const objectUrl = url.createObjectURL(requireVisualBlob(blob));
+		if (objectUrl) ownedUrls.push(objectUrl);
+		return objectUrl || null;
+	}
 }
 
 export function requireVisualBlob(value: unknown): Blob {
