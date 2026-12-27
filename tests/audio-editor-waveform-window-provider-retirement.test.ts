@@ -172,6 +172,32 @@ for (const kind of ['PCM', 'peak'] as const) {
 }
 
 for (const reset of ['clear', 'invalidate'] as const) {
+	test(`${reset} releases peak analysis waiters even when the reader ignores cancellation`, async () => {
+		const entered = deferred<void>();
+		const finish = deferred<void>();
+		const signals: AbortSignal[] = [];
+		const fixture = createFixture(undefined, {
+			MAXIMUM_WAVEFORM_PCM_WINDOW_FRAMES: 16,
+			readWaveformPeakWindow: async (_provider, range, options) => {
+				if (options.signal) signals.push(options.signal);
+				entered.resolve();
+				await finish.promise;
+				return { ...range, blockSize: 8, pixelsPerSample: 1 / 8, channels: [] };
+			},
+		});
+		const viewport = { startFrame: 0, endFrame: 80, pixelWidth: 8 };
+		const pending = fixture.service.requestWaveformPcmWindow('clip', viewport);
+		await entered.promise;
+		if (reset === 'clear') fixture.service.clearWaveformPcmWindows();
+		else await fixture.service.invalidateSourceRuntime('source');
+		const prompt = await Promise.race([pending, nextTurn('still analyzing')]);
+		finish.resolve();
+
+		assert.equal(await pending, null);
+		assert.equal(prompt, null);
+		assert.equal(signals[0]?.aborted, true);
+	});
+
 	test(`${reset} refreshes peak windows when the lifecycle creates its own caches`, async () => {
 		let reads = 0;
 		const fixture = createFixture(undefined, {

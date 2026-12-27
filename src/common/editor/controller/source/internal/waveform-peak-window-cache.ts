@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { raceAbortableRead } from '../../../../foundation/abort-race.ts';
 import type {
 	SourceLifecycleWaveformPeakRequest,
 	SourceLifecycleWaveformPeakWindow,
@@ -90,9 +91,9 @@ export async function requestCachedWaveformPeakWindow<Provider>({
 		promise: Promise.resolve().then(async () => {
 			const provider = await getProvider(controller.signal);
 			if (!provider || controller.signal.aborted || requests.get(cacheKey) !== request || !isCurrent()) return null;
-			return readWindow(provider, { startFrame: plan.startFrame, endFrame: plan.endFrame }, {
+			return raceAbortableRead(() => readWindow(provider, { startFrame: plan.startFrame, endFrame: plan.endFrame }, {
 				pixelWidth: plan.pixelWidth, maximumBlockSize: plan.maximumBlockSize, signal: controller.signal,
-			});
+			}), controller.signal, 'immediate');
 		}).then((result) => {
 			if (!result || requests.get(cacheKey) !== request) {
 				if (requests.get(cacheKey) === request) requests.delete(cacheKey);
