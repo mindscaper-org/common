@@ -210,3 +210,28 @@ for (const changed of ['timing', 'proxy'] as const) {
 		} finally { await f.service.dispose(); }
 	});
 }
+
+test('replacement thumbnails wait for the visual that owns their original media', async () => {
+	const f = fixture();
+	const original = await f.activate();
+	assert.ok(original);
+	f.change('trimmed');
+	const held = f.hold();
+	const pending = f.activate();
+	const source = { id: 'camera', kind: 'video', storageKey: 'trimmed' };
+	const derivative = { type: 'thumbnail', timestamp: 0, blob: new Blob(['new picture']) };
+	try {
+		assert.equal(f.service.publishVideoSourceDerivative(source, derivative), false);
+		assert.equal(f.service.getVideoSourceVisualData('camera')?.mediaUrl, original.mediaUrl);
+		assert.deepEqual(f.service.getVideoSourceVisualData('camera')?.thumbnails, []);
+		held.resolve(new Blob(['trimmed']));
+		assert.ok(await pending);
+		assert.equal(await f.body(), 'trimmed');
+		assert.equal(f.service.publishVideoSourceDerivative(source, derivative), true);
+		assert.equal(f.service.getVideoSourceVisualData('camera')?.thumbnails.length, 1);
+	} finally {
+		held.resolve(new Blob(['trimmed']));
+		await pending.catch(() => undefined);
+		await f.service.dispose();
+	}
+});

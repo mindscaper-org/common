@@ -47,7 +47,7 @@ export function createProjectVisualService(
 	);
 	return Object.freeze({
 		publishVideoSourceDerivative: createVideoVisualDerivativePublisher(
-			() => dependencies.getProject()?.sources ?? [], videoVisuals, mediaIdentities, dependencies.url,
+			() => dependencies.getProject()?.sources ?? [], videoVisuals, dependencies.url,
 		),
 		synchronizeVideoSources,
 		getClipVisualData,
@@ -162,8 +162,8 @@ export function createProjectVisualService(
 		if (disposed) return null;
 		throwIfAborted(options.signal);
 		const mediaIdentity = videoVisualMediaIdentity(source);
-		const useRetainedDerivatives = videoVisuals.get(source.id)?.derivativesOnly
-			&& mediaIdentities.get(source.id) === mediaIdentity;
+		const entry = videoVisuals.get(source.id);
+		const useRetainedDerivatives = entry?.derivativesOnly && entry.mediaIdentity === mediaIdentity;
 		mediaIdentities.set(source.id, mediaIdentity);
 		previewSources.set(source.id, source);
 		const operation = nextGeneration(source.id);
@@ -187,7 +187,7 @@ export function createProjectVisualService(
 				if (!isCurrent()) return null;
 				const visual = Object.freeze({ mediaKind: composition.mediaKind, mediaUrl: null, posterUrl: null, thumbnails: Object.freeze([]) });
 				const timingLease = acquireVideoTimingIndex(source, composition.timingIndex);
-				videoVisuals.set(source.id, Object.freeze({ visual, objectUrls: Object.freeze([]), linkedPlaybackLease: null, timingLease }));
+				videoVisuals.set(source.id, Object.freeze({ mediaIdentity, visual, objectUrls: Object.freeze([]), linkedPlaybackLease: null, timingLease }));
 				return visual;
 			}
 			const timing = source.timingAsset == null
@@ -275,7 +275,7 @@ export function createProjectVisualService(
 			});
 			const timingLease = timing?.index ? acquireVideoTimingIndex(source, timing.index) : undefined;
 			videoVisuals.set(source.id, Object.freeze({
-				visual,
+				mediaIdentity, visual,
 				...(picturePlaybackUrl ? { picturePlaybackUrl } : !productMedia && mediaBlob instanceof Blob
 					? { sourceMonitorBlob: mediaBlob } : {}),
 				objectUrls: Object.freeze([...(retained?.objectUrls ?? []), ...ownedUrls]),
@@ -301,7 +301,7 @@ export function createProjectVisualService(
 		nextGeneration(sourceId);
 		const project = dependencies.getProject();
 		const source = options?.retainDerivatives && project ? findSource(project, sourceId) : null;
-		return dropVisual(sourceId, Boolean(source && mediaIdentities.get(sourceId) === videoVisualMediaIdentity(source)));
+		return dropVisual(sourceId, Boolean(source && current?.mediaIdentity === videoVisualMediaIdentity(source)));
 	}
 
 	async function revokeVideoVisuals(): Promise<void> {

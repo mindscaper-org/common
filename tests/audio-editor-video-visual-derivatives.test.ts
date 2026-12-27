@@ -10,16 +10,16 @@ function fixture() {
 	const source: ProjectVisualSource = { id: 'video', kind: 'video', storageKey: 'video', contentSha256: 'a'.repeat(64) };
 	const sources: ProjectVisualSource[] = [source];
 	const records = new Map<string, Readonly<VideoVisualRecord>>([[source.id, {
+		mediaIdentity: videoVisualMediaIdentity(source),
 		visual: Object.freeze({ mediaUrl: 'blob:original', posterUrl: null, thumbnails: [] }),
 		objectUrls: ['blob:original'], linkedPlaybackLease: null,
 	}]]);
 	const revoked: string[] = [];
 	let allocated = 0;
-	const publish = createVideoVisualDerivativePublisher(() => sources, records,
-		new Map([[source.id, videoVisualMediaIdentity(source)]]), {
-			createObjectURL: () => `blob:preview-${++allocated}`,
-			revokeObjectURL: url => { revoked.push(url); },
-		});
+	const publish = createVideoVisualDerivativePublisher(() => sources, records, {
+		createObjectURL: () => `blob:preview-${++allocated}`,
+		revokeObjectURL: url => { revoked.push(url); },
+	});
 	return { source, sources, records, revoked, publish, allocations: () => allocated };
 }
 

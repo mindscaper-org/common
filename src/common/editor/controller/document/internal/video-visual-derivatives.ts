@@ -8,14 +8,13 @@ import { videoVisualMediaIdentity } from './video-visual-media-sync.ts';
 export function createVideoVisualDerivativePublisher(
 	getSources: () => readonly ProjectVisualSource[],
 	records: Map<string, Readonly<VideoVisualRecord>>,
-	knownMedia: ReadonlyMap<string, string>,
 	url: ObjectUrlPort,
 ): (source: ProjectVisualSource, derivative: VideoDerivativeInput) => boolean {
 	return (source, derivative) => {
 		const current = getSources().find(candidate => candidate.id === source.id);
 		const record = records.get(source.id);
-		if (!current || !record || videoVisualMediaIdentity(current) !== videoVisualMediaIdentity(source)
-			|| knownMedia.get(source.id) !== videoVisualMediaIdentity(source)) return false;
+		const mediaIdentity = videoVisualMediaIdentity(source);
+		if (!current || record?.mediaIdentity !== mediaIdentity || videoVisualMediaIdentity(current) !== mediaIdentity) return false;
 		if (!(derivative.blob instanceof Blob) || !['poster', 'thumbnail'].includes(derivative.type ?? '')) return false;
 		const timestamp = derivative.timestamp ?? 0;
 		if (!Number.isFinite(timestamp) || timestamp < 0) return false;
@@ -50,7 +49,7 @@ export function retainVideoVisualDerivatives(record: Readonly<VideoVisualRecord>
 	if (!posterUrl && !thumbnails.length) return null;
 	const imageUrls = new Set([posterUrl, ...thumbnails.map(({ url }) => url)]);
 	return Object.freeze({
-		derivativesOnly: true,
+		mediaIdentity: record.mediaIdentity, derivativesOnly: true,
 		visual: Object.freeze({ mediaUrl: null, posterUrl, thumbnails }),
 		objectUrls: Object.freeze(record.objectUrls.filter(url => imageUrls.has(url))),
 		linkedPlaybackLease: null,
