@@ -10,6 +10,7 @@ import {
 } from '../shared/lifecycle.ts';
 import { changedContentRelinkClassification } from './internal/linked-media/changed-content-relink-attribution.ts';
 import { PROJECT_BIN_LINKED_ORIGINAL_RELINK_TASK } from './internal/project-bin/project-bin-linked-original-relink-task.ts';
+import { compoundVideoSource, itemHasAudioMember, type ProjectBinLinkedVideoRelinkProject, type VideoSource } from './internal/project-bin/project-bin-linked-video-source.ts';
 export const PROJECT_BIN_LINKED_VIDEO_RELINK_TASK = PROJECT_BIN_LINKED_ORIGINAL_RELINK_TASK;
 const CLASSIFY_VIDEO_RELINK_TASK = 'project-bin-classify-linked-video';
 type MaybePromise<Value> = PromiseLike<Value> | Value;
@@ -24,30 +25,6 @@ export interface ProjectBinLinkedVideoRelinkBinding extends ProjectBinLinkedVide
 	readonly byteLength: number;
 	readonly sha256: string;
 }
-
-interface ProjectBinLinkedVideoRelinkSource {
-	readonly id: string;
-	readonly kind?: string;
-	readonly hasAudio?: boolean;
-	readonly width?: number;
-	readonly height?: number;
-	readonly sampleFrameCount?: number;
-	readonly sampleRate?: number;
-}
-
-interface ProjectBinLinkedVideoRelinkClip {
-	readonly id: string;
-	readonly sourceId: string;
-	readonly binItemId?: string | null;
-}
-
-interface ProjectBinLinkedVideoRelinkProject {
-	readonly id: string;
-	readonly sources: readonly ProjectBinLinkedVideoRelinkSource[];
-	readonly projectBin?: Readonly<{ readonly clips?: readonly ProjectBinLinkedVideoRelinkClip[] }>;
-}
-
-type VideoSource = ProjectBinLinkedVideoRelinkSource & Readonly<{ kind: 'video' }>;
 
 interface RelinkOptions {
 	readonly admission?: 'exact-content' | 'changed-content';
@@ -216,8 +193,9 @@ export function createProjectBinLinkedVideoRelinkService(
 			const project = dependencies.getProject();
 			projectToken = dependencies.captureProject();
 			assertWritable(dependencies);
-			source = compoundVideoSource(project, clipId, true) as VideoSource;
-			oldBinding = await dependencies.getLinkedVideoOriginalBinding(project.id, source.id);
+			const selectedSource = compoundVideoSource(project, clipId, true) as VideoSource;
+			source = selectedSource;
+			oldBinding = await raceAbortableRead(() => dependencies.getLinkedVideoOriginalBinding(project.id, selectedSource.id), activeTask.signal);
 			assertCurrent(dependencies, activeTask, projectToken);
 			assertWritable(dependencies);
 			if (!oldBinding) {
@@ -448,49 +426,6 @@ export function createProjectBinLinkedVideoRelinkService(
 		});
 		return disposal;
 	}
-}
-
-function compoundVideoSource(
-	project: ProjectBinLinkedVideoRelinkProject,
-	clipId: string,
-	required: boolean,
-): VideoSource | null {
-	const clips = Array.isArray(project.projectBin?.clips) ? project.projectBin.clips : [];
-	const selected = clips.find((clip) => clip.id === clipId);
-	if (!selected) {
-		if (required) throw new Error('The Project Bin item is unavailable.');
-		return null;
-	}
-	const itemClips = selected.binItemId
-		? clips.filter((clip) => clip.binItemId === selected.binItemId)
-		: [selected];
-	const sourceById = new Map(project.sources.map((source) => [source.id, source]));
-	const videos = new Map<string, VideoSource>();
-	for (const clip of itemClips) {
-		const source = sourceById.get(clip.sourceId);
-		if (source?.kind === 'video') videos.set(source.id, source as VideoSource);
-	}
-	if (videos.size !== 1) {
-		if (required) {
-			throw new Error('The Project Bin item must contain exactly one video source to relink.');
-		}
-		return null;
-	}
-	return [...videos.values()][0] as VideoSource;
-}
-
-function itemHasAudioMember(
-	project: ProjectBinLinkedVideoRelinkProject,
-	clipId: string,
-): boolean {
-	const clips = Array.isArray(project.projectBin?.clips) ? project.projectBin.clips : [];
-	const selected = clips.find((clip) => clip.id === clipId);
-	if (!selected) return false;
-	const itemClips = selected.binItemId
-		? clips.filter((clip) => clip.binItemId === selected.binItemId)
-		: [selected];
-	const sourceById = new Map(project.sources.map((source) => [source.id, source]));
-	return itemClips.some((clip) => sourceById.get(clip.sourceId)?.kind === 'audio');
 }
 
 function assertNotDisposed(disposed: boolean): void {

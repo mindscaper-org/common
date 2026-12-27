@@ -45,7 +45,6 @@
 		"src/common/editor/controller/capture/internal/web-vcr/framescaper-web-vcr-controller.ts": 585,
 		"src/common/editor/controller/document/internal/annotations/timeline-annotation-service.ts": 566,
 		"src/common/editor/controller/export/internal/direct/direct-compressed-plan.ts": 590,
-		"src/common/editor/controller/import/project-bin-linked-video-relink-service.ts": 559,
 		"src/common/editor/engine/native-effect-latency-v21.ts": 595,
 		"src/common/editor/interpolation-curve.ts": 552,
 		"src/common/editor/mixer-graph-v21.ts": 596,
