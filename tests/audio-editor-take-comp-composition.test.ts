@@ -16,6 +16,7 @@ import {
 import { createAudioEditorProjectV17, type AudioEditorProjectV17 } from '../src/common/editor/project-v17.ts';
 import { createImportedSourceProvenance, type SourceProvenanceV1 } from '../src/common/editor/source-provenance.ts';
 import { formatPresentationMessage, type LocalizedPresentationMessage } from '../src/common/i18n/presentation-message.ts';
+import { deferred } from './helpers/async-test-control.ts';
 
 const NOW = '2026-08-12T12:00:00.000Z';
 
@@ -89,8 +90,8 @@ test('take and lane audition use an isolated exact-source preview and toggle wit
 });
 
 test('stopping an audition aborts pending source preparation before the isolated player starts', async () => {
-	const started = Promise.withResolvers<AbortSignal>();
-	const release = Promise.withResolvers<void>();
+	const started = deferred<AbortSignal>();
+	const release = deferred<void>();
 	const fixture = compositionFixture({ prepareSources: async (_sourceIds, { signal }) => {
 		started.resolve(signal);
 		await release.promise;
