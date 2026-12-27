@@ -36,7 +36,7 @@ interface VideoActivationRead {
 	readonly urls: string[];
 	readonly retirement: AbortController;
 	lease: LinkedVideoPlaybackLease | null;
-	lateLeaseRelease?: Promise<void>;
+	pendingCleanup?: Promise<void>;
 	result?: Promise<Readonly<VideoVisual> | null>;
 }
 
@@ -201,6 +201,8 @@ export function createProjectVisualService(
 		};
 		previewDemand.set(source.id, demand);
 		activeVideoReads.set(source.id, operation);
+		const onAbort = () => { releaseDetachedCandidate(operation); };
+		options.signal?.addEventListener('abort', onAbort, { once: true });
 		try {
 			if (previous) await retireCandidate(previous);
 			const { prepareVideoVisual } = await import('./internal/video-visual-activation.ts');
@@ -210,11 +212,7 @@ export function createProjectVisualService(
 				dependencies, project, source, options, retainDerivatives, ownedUrls: operation.urls, picturePlayback, isCurrent,
 				leaseOriginal(lease) {
 					operation.lease = lease;
-					if (activeVideoReads.get(source.id) !== operation) {
-						const late = releaseCandidate(operation);
-						operation.lateLeaseRelease = late;
-						void late.catch(() => undefined);
-					}
+					if (options.signal?.aborted || activeVideoReads.get(source.id) !== operation) releaseDetachedCandidate(operation);
 				},
 				originalLease: () => operation.lease,
 				releaseOriginal: () => releaseCandidate(operation),
@@ -246,6 +244,7 @@ export function createProjectVisualService(
 			try { throwIfAborted(options.signal); } catch (abortError) { primary = abortError; }
 			return await failActivation(primary, operation);
 		} finally {
+			options.signal?.removeEventListener('abort', onAbort);
 			if (activeVideoReads.get(source.id) === operation) activeVideoReads.delete(source.id);
 			if (demand.state === 'pending') demand.state = demand.previouslyPlayable ? 'retry' : 'inactive';
 			await releaseCandidate(operation);
@@ -436,9 +435,15 @@ export function createProjectVisualService(
 		const lease = operation.lease;
 		operation.lease = null;
 		const cleanup = cleanupOwnedResources(operation.urls.splice(0), lease);
-		const late = operation.lateLeaseRelease;
-		delete operation.lateLeaseRelease;
-		return late ? joinCleanups([cleanup, late]) : cleanup;
+		const pending = operation.pendingCleanup;
+		delete operation.pendingCleanup;
+		return pending ? joinCleanups([cleanup, pending]) : cleanup;
+	}
+
+	function releaseDetachedCandidate(operation: VideoActivationRead): void {
+		const cleanup = releaseCandidate(operation);
+		operation.pendingCleanup = cleanup;
+		void cleanup.catch(() => undefined);
 	}
 
 	function retireCandidate(operation: VideoActivationRead): Promise<void> {

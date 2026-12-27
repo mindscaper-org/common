@@ -216,3 +216,26 @@ test('a replaced camera failure reaches readiness while another required camera 
 		await service.dispose();
 	}
 });
+
+test('aborting unfinished preview work promptly releases its admitted playback URL', async () => {
+	const entered = deferred<void>(), unblock = deferred<void>();
+	const controller = new AbortController();
+	const { service, revoked } = fixture({ store: {
+		loadMediaAsset: async () => new Blob(['video']),
+		async listVideoDerivatives() { entered.resolve(); await unblock.promise; return []; },
+		loadVideoDerivative: async () => null,
+	} });
+	const activation = service.activateVideoSource(source, { signal: controller.signal });
+	const outcome = assert.rejects(activation, { name: 'AbortError' });
+	try {
+		await entered.promise;
+		controller.abort();
+		await waitFor(() => revoked.length > 0, 'aborted preview resource retirement', { turns: 10 });
+		assert.deepEqual(revoked, ['blob:1']);
+	} finally {
+		unblock.resolve();
+		await outcome;
+		await service.dispose();
+	}
+	assert.deepEqual(revoked, ['blob:1']);
+});
