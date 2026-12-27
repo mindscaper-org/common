@@ -133,6 +133,8 @@ export interface SourceLifecycleWaveformPeakRequest extends WaveformPcmRange {
 	readonly sourceId: string;
 	readonly blockSize: number;
 	readonly abort: () => void;
+	readonly releaseViewport: () => void;
+	readonly observe: (signal?: AbortSignal) => Promise<SourceLifecycleWaveformPeakWindow | null>;
 	readonly promise: Promise<SourceLifecycleWaveformPeakWindow | null>;
 }
 

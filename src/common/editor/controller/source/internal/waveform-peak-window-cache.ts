@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { raceAbortableRead } from '../../../../foundation/abort-race.ts';
+import { raceAbortablePromise, raceAbortableRead } from '../../../../foundation/abort-race.ts';
 import type {
 	SourceLifecycleWaveformPeakRequest,
 	SourceLifecycleWaveformPeakWindow,
@@ -23,6 +23,7 @@ interface WaveformPeakWindowCacheOptions<Provider> {
 	readonly pixelWidth: number;
 	readonly maximumBlockSize: number;
 	readonly maximumEntries: number;
+	readonly observerSignal?: AbortSignal;
 	readonly requests: Map<string, SourceLifecycleWaveformPeakRequest>;
 	readonly windows: Map<string, SourceLifecycleWaveformPeakWindow>;
 	readonly getProvider: (signal: AbortSignal) => Promise<Provider | null>;
@@ -45,6 +46,7 @@ export async function requestCachedWaveformPeakWindow<Provider>({
 	pixelWidth,
 	maximumBlockSize,
 	maximumEntries,
+	observerSignal,
 	requests,
 	windows,
 	getProvider,
@@ -53,6 +55,7 @@ export async function requestCachedWaveformPeakWindow<Provider>({
 	isRetiredError,
 	publish,
 }: WaveformPeakWindowCacheOptions<Provider>): Promise<SourceLifecycleWaveformPeakWindow | null> {
+	observerSignal?.throwIfAborted();
 	const plan = planWaveformPeakWindow(range, pixelWidth, maximumBlockSize, sourceFrameCount);
 	const blockSize = plan.blockSize;
 	if (blockSize < 1) throw new RangeError('This waveform scale requires individual PCM samples.');
@@ -69,7 +72,7 @@ export async function requestCachedWaveformPeakWindow<Provider>({
 		windows.set(cacheKey, cached);
 		return cached;
 	}
-	if (pending && pendingMatches) return pending.promise;
+	if (pending && pendingMatches) return pending.observe(observerSignal);
 	const superseded = pending;
 	requests.delete(cacheKey);
 	superseded?.abort();
@@ -83,12 +86,43 @@ export async function requestCachedWaveformPeakWindow<Provider>({
 		oldest?.abort();
 	}
 	const controller = new AbortController();
+	let neededByViewport = false;
+	let observers = 0;
+	function releaseIfIdle() {
+		if (!neededByViewport && observers === 0 && requests.get(cacheKey) === request) {
+			requests.delete(cacheKey);
+			controller.abort();
+		}
+	}
 	const request: SourceLifecycleWaveformPeakRequest = {
 		sourceId,
 		startFrame: plan.startFrame, endFrame: plan.endFrame,
 		blockSize,
 		abort: () => controller.abort(),
+		releaseViewport() {
+			neededByViewport = false;
+			releaseIfIdle();
+		},
+		observe(signal) {
+			if (!signal) {
+				neededByViewport = true;
+				return request.promise;
+			}
+			observers += 1;
+			let observing = true;
+			const detach = () => {
+				if (!observing) return;
+				observing = false;
+				observers -= 1;
+				releaseIfIdle();
+			};
+			return raceAbortablePromise(request.promise, signal, (aborted) => {
+				detach();
+				return aborted.reason;
+			}).finally(detach);
+		},
 		promise: Promise.resolve().then(async () => {
+			controller.signal.throwIfAborted();
 			const provider = await getProvider(controller.signal);
 			if (!provider || controller.signal.aborted || requests.get(cacheKey) !== request || !isCurrent()) return null;
 			return raceAbortableRead(() => readWindow(provider, { startFrame: plan.startFrame, endFrame: plan.endFrame }, {
@@ -126,7 +160,7 @@ export async function requestCachedWaveformPeakWindow<Provider>({
 		}),
 	};
 	requests.set(cacheKey, request);
-	return request.promise;
+	return request.observe(observerSignal);
 }
 
 function peakRequestContains(

@@ -254,6 +254,67 @@ test('a cancelled peak observer stops waiting while a concurrent observer shares
 	assert.equal(reads, 1);
 });
 
+function heldPeakFixture() {
+	const started = deferred<void>();
+	const finish = deferred<void>();
+	const signals: AbortSignal[] = [];
+	const fixture = createFixture(undefined, {
+		MAXIMUM_WAVEFORM_PCM_WINDOW_FRAMES: 16,
+		readWaveformPeakWindow: async (_provider, range, options) => {
+			if (options.signal) signals.push(options.signal);
+			started.resolve();
+			await finish.promise;
+			return { ...range, blockSize: 8, pixelsPerSample: 1 / 8, channels: [] };
+		},
+	});
+	return { ...fixture, started, finish, signals, viewport: { startFrame: 0, endFrame: 80, pixelWidth: 8 } };
+}
+
+test('releasing an offscreen waveform viewport stops unobserved peak analysis', async () => {
+	const fixture = heldPeakFixture();
+	const pending = fixture.service.requestWaveformPcmWindow('clip', fixture.viewport);
+	await fixture.started.promise;
+	await fixture.service.requestWaveformPcmWindow('clip', { releaseViewport: true });
+	const prompt = await Promise.race([pending, nextTurn('still analyzing an offscreen waveform')]);
+	fixture.finish.resolve();
+
+	assert.equal(prompt, null);
+	assert.equal(await pending, null);
+	assert.equal(fixture.signals[0]?.aborted, true);
+});
+
+test('releasing a waveform viewport leaves a joined peak observer active', async () => {
+	const fixture = heldPeakFixture();
+	const viewport = fixture.service.requestWaveformPcmWindow('clip', fixture.viewport);
+	await fixture.started.promise;
+	const controller = new AbortController();
+	const observer = fixture.service.requestWaveformPcmWindow('clip', { ...fixture.viewport, signal: controller.signal });
+	await fixture.service.requestWaveformPcmWindow('clip', { releaseViewport: true });
+	const stillReading = !fixture.signals[0]?.aborted;
+	fixture.finish.resolve();
+
+	const result = await observer;
+	assert.ok(result && 'blockSize' in result);
+	assert.strictEqual(await viewport, result);
+	assert.equal(stillReading, true);
+	assert.equal(fixture.signals.length, 1);
+});
+
+test('cancelled final peak observer releases its pending analysis', async () => {
+	const fixture = heldPeakFixture();
+	const controller = new AbortController();
+	const reason = new Error('Cancel the last peak observer.');
+	const pending = fixture.service.requestWaveformPcmWindow('clip', { ...fixture.viewport, signal: controller.signal });
+	const rejected = assert.rejects(pending, error => error === reason);
+	await fixture.started.promise;
+	controller.abort(reason);
+	await rejected;
+	const stopped = fixture.signals[0]?.aborted;
+	fixture.finish.resolve();
+
+	assert.equal(stopped, true);
+});
+
 for (const kind of ['PCM', 'peak'] as const) {
 	test(`a product source finishing after a project switch ends the obsolete ${kind} waveform request quietly`, async () => {
 		const entered = deferred<void>();

@@ -70,6 +70,7 @@ export function createWaveformPcmWindowRequester<
 		options: WaveformPcmWindowRequest = {},
 	): Promise<SourceLifecycleWaveformPcmWindow | SourceLifecycleWaveformPeakWindow | null> {
 		if (options.releaseViewport) {
+			clipWaveformPeakRequests.get(clipId)?.releaseViewport();
 			const previous = clipWaveformPcmRequests.get(clipId);
 			if (previous?.viewport) {
 				clipWaveformPcmRequests.delete(clipId);
@@ -139,9 +140,10 @@ export function createWaveformPcmWindowRequester<
 				);
 			}
 			if (maximumBlockSize < 1) return null;
-			return raceAbortableRead(() => requestCachedWaveformPeakWindow({
+			return requestCachedWaveformPeakWindow({
 				cacheKey, sourceId: source.id, sourceFrameCount, range: peakRange, pixelWidth, maximumBlockSize,
 				maximumEntries: MAXIMUM_WAVEFORM_PCM_WINDOW_ENTRIES,
+				observerSignal: options.signal,
 				requests: clipWaveformPeakRequests, windows: clipWaveformPeakWindows,
 				getProvider: signal => loadWaveformProvider(projectAtStart, source, signal),
 				readWindow: readWaveformPeakWindow,
@@ -150,7 +152,7 @@ export function createWaveformPcmWindowRequester<
 					&& Boolean(findSource(projectAtStart, source.id)),
 				isRetiredError: isRetiredSourceReadError,
 				publish: publishDocumentSnapshot,
-			}), options.signal, 'immediate');
+			});
 		}
 		let pending = clipWaveformPcmRequests.get(cacheKey);
 		const pendingCoversRange = pending?.sourceId === source.id && waveformPcmWindowContains(pending, range);
