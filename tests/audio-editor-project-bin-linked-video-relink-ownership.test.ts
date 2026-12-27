@@ -44,6 +44,50 @@ for (const heldPhase of ['binding acknowledgement', 'derivatives', 'activation']
 	}
 }
 
+for (const heldPhase of ['timeline', 'preview', 'revocation', 'binding fence'] as const) {
+	test(`video relink drops a removed item during ${heldPhase} before committing its binding`, async () => {
+		const entered = deferred<void>();
+		const release = deferred<void>();
+		const hold = () => { entered.resolve(); return release.promise; };
+		let bindingCommitted = false;
+		const fixture = createHarness({
+			stopTimeline: heldPhase === 'timeline' ? hold : undefined,
+			stopPreview: heldPhase === 'preview' ? hold : undefined,
+			revoke: heldPhase === 'revocation' ? hold : undefined,
+			relink: async (_projectId, _source, _locatorId, options) => {
+				if (heldPhase === 'binding fence') await hold();
+				options.assertCanPublish();
+				bindingCommitted = true;
+				return replacementBinding(FIRST_LOCATOR);
+			},
+		});
+		const pending = assert.rejects(fixture.service.relinkLinkedVideo('bin-video', videoFile(), FIRST_LOCATOR), { name: 'AbortError' });
+		await entered.promise;
+		fixture.setProject({ ...fixture.project, projectBin: { clips: fixture.project.projectBin.clips.filter(clip => clip.id !== 'bin-video') } });
+		release.resolve();
+		await pending;
+		assert.equal(bindingCommitted, false);
+		assert.equal(fixture.revokedIds.length, heldPhase === 'revocation' || heldPhase === 'binding fence' ? 1 : 0);
+		assert.deepEqual(fixture.releases, [FIRST_LOCATOR]);
+	});
+}
+
+test('adding audio while a silent changed-content candidate is inspected prevents relink publication', async () => {
+	const entered = deferred<void>();
+	const release = deferred<void>();
+	const fixture = createHarness({ admitCandidate: () => { entered.resolve(); return release.promise; } });
+	const pending = assert.rejects(fixture.service.relinkLinkedVideo('bin-solo-video', changedVideoFile(), FIRST_LOCATOR,
+		{ allowChangedContent: true }), /requires a silent video item/iu);
+	await entered.promise;
+	fixture.setProject({ ...fixture.project, projectBin: { clips: [...fixture.project.projectBin.clips, {
+		id: 'added-audio', sourceId: 'audio-source', binItemId: 'solo-video-item',
+	}] } });
+	release.resolve();
+	await pending;
+	assert.deepEqual(fixture.order, ['binding', 'probe', 'release']);
+	assert.deepEqual(fixture.releases, [FIRST_LOCATOR]);
+});
+
 for (const heldPhase of ['revocation', 'recovery activation'] as const) {
 	for (const change of ['remove', 'replace', 'unrelated'] as const) {
 		test(`video relink recovery respects ${change} edits during ${heldPhase}`, async () => {

@@ -42,6 +42,8 @@ export interface HarnessOptions {
 	readonly relink?: ProjectBinLinkedVideoRelinkDependencies['relinkLinkedVideoOriginal'];
 	readonly release?: ProjectBinLinkedVideoRelinkDependencies['releaseLinkedVideoOriginalLocator'];
 	readonly revoke?: (missingSourceIds: Set<string>) => void | PromiseLike<void>;
+	readonly stopTimeline?: ProjectBinLinkedVideoRelinkDependencies['stopTimelinePlayback'];
+	readonly stopPreview?: ProjectBinLinkedVideoRelinkDependencies['stopProjectBinPreview'];
 }
 
 export function createHarness(options: HarnessOptions = {}) {
@@ -92,8 +94,8 @@ export function createHarness(options: HarnessOptions = {}) {
 			if (options.deleteDerivatives) return options.deleteDerivatives(sourceId);
 			return undefined;
 		},
-		async stopTimelinePlayback() { order.push('timeline'); },
-		async stopProjectBinPreview() { order.push('preview'); },
+		async stopTimelinePlayback() { order.push('timeline'); await options.stopTimeline?.(); },
+		async stopProjectBinPreview() { order.push('preview'); await options.stopPreview?.(); },
 		async revokeVideoVisual(sourceId) {
 			revokedIds.push(sourceId);
 			order.push('revoke');
