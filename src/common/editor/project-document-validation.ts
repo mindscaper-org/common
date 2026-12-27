@@ -66,6 +66,16 @@ function validateDocument(value: unknown, audioAuthority: ProjectAudioAuthorityV
 	return { project, metadata, media };
 }
 
+/** Check the legacy audio authorities that a product replaces during construction. */
+export function validateLegacyProjectAudioAuthority(project: ProjectDataRecord): void {
+	const tracks = recordArray(project.tracks, 'project.tracks');
+	for (const track of tracks) {
+		if (track.type === 'audio') validateProjectEnvelope(track.envelope, `track ${String(track.id)}.envelope`);
+	}
+	validateProjectEnvelope(projectRecord(project.master, 'project.master').envelope, 'master.envelope');
+	validateMixer(project.mixer, tracks);
+}
+
 function validateTempo(value: unknown): void {
 	const tempo = projectRecord(value, 'project.tempo');
 	projectFiniteInRange(tempo.bpm, 1, 1_000, 'tempo.bpm');

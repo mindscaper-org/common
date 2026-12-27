@@ -19,6 +19,12 @@ import {
 	type AudioEditorProjectV17,
 } from './project-v17-validation.ts';
 import { createTakeCompDocumentGroupsV17 } from './take-comp-document-v17.ts';
+import { validateLegacyProjectAudioAuthority } from './project-document-validation.ts';
+import { validateFolderBusesV13 } from './folder-bus-v13.ts';
+import {
+	admitAudioEditorProjectValidationStructure,
+	AUDIO_EDITOR_PROJECT_VALIDATION_HARD_LIMITS,
+} from './project-validation-budget.ts';
 
 export { AUDIO_EDITOR_PROJECT_CURRENT_SCHEMA_VERSION } from './project-schema-version.ts';
 export const AUDIO_EDITOR_PROJECT_SCHEMA_VERSION = AUDIO_EDITOR_PROJECT_V17_SCHEMA_VERSION;
@@ -43,7 +49,25 @@ export function createAudioEditorProjectV17(
 export function createFrameResourceProjectFoundationV2(options: AudioEditorProjectV17Options = {}): AudioEditorProjectV17 {
 	return createFoundation(options, true);
 }
+/**
+ * Prepare the private editorial draft used by the Soundscaper constructor.
+ * The product admits the complete document after replacing the legacy audio authorities.
+ */
+export function createSoundscaperEditorialDraft(options: AudioEditorProjectV17Options): Record<string, unknown> {
+	const draft = createFoundationDraft(options, false);
+	admitAudioEditorProjectValidationStructure(draft, AUDIO_EDITOR_PROJECT_VALIDATION_HARD_LIMITS);
+	validateLegacyProjectAudioAuthority(draft);
+	validateFolderBusesV13(draft);
+	return draft;
+}
+
 function createFoundation(options: AudioEditorProjectV17Options, resourceV2: boolean): AudioEditorProjectV17 {
+	const draft = createFoundationDraft(options, resourceV2);
+	validateV17ProjectBody(draft, {}, resourceV2);
+	return draft as unknown as AudioEditorProjectV17;
+}
+
+function createFoundationDraft(options: AudioEditorProjectV17Options, resourceV2: boolean): Record<string, unknown> {
 	const { takeGroups: takeGroupInput = [], ...foundationOptions } = options;
 	const foundation = createProjectRetimeFoundation(
 		foundationOptions,
@@ -59,8 +83,7 @@ function createFoundation(options: AudioEditorProjectV17Options, resourceV2: boo
 	};
 	draft.takeGroups = createTakeCompDocumentGroupsV17(takeGroupInput, draft);
 	draft.featureRequirements = reconcileProjectOwnedFeatureRequirements(draft, foundation.featureRequirements);
-	validateV17ProjectBody(draft, {}, resourceV2);
-	return draft as unknown as AudioEditorProjectV17;
+	return draft;
 }
 
 export function cloneAudioEditorProjectV17(project: AudioEditorProjectV17): AudioEditorProjectV17 {
