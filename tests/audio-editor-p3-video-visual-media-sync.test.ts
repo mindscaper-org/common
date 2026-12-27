@@ -4,6 +4,7 @@ import test from 'node:test';
 import { createProjectVisualService, type ProjectVisualProject, type ProjectVisualSource } from '../src/common/editor/controller/document/project-visual-service.ts';
 import { createVideoTimingAssetPublication } from '../src/common/editor/video-timing-asset.ts';
 import { registeredVideoTimingIndex } from '../src/common/editor/video-source-time.ts';
+import { deferred, remainsPending } from './helpers/async-test-control.ts';
 
 function fixture(options: Readonly<{ id?: string; proxy?: boolean; beforeActivation?: () => Promise<void> }> = {}) {
 	let project: ProjectVisualProject = { id: options.id ?? 'project', schemaVersion: 1, sources: [{ id: 'camera', kind: 'video', storageKey: 'original' }], clips: [], tracks: [] };
@@ -287,4 +288,50 @@ test('replacement thumbnails wait for the visual that owns their original media'
 		await pending.catch(() => undefined);
 		await f.service.dispose();
 	}
+});
+
+test('a failed source refresh joins and publishes another successful refresh', async () => {
+	const sources: ProjectVisualSource[] = [
+		{ id: 'camera-a', kind: 'video', storageKey: 'original-a' },
+		{ id: 'camera-b', kind: 'video', storageKey: 'original-b' },
+	];
+	let project: ProjectVisualProject = { id: 'project', schemaVersion: 1, sources, clips: [], tracks: [] };
+	const failure = new Error('Camera A read failed');
+	const secondRead = deferred<Blob>();
+	const secondEntered = deferred<void>();
+	const published: (string | null | undefined)[] = [];
+	let next = 0;
+	const service = createProjectVisualService({
+		getProject: () => project, captureProject: () => project.id, assertProject: token => { assert.equal(token, project.id); },
+		missingSourceIds: new Set(), sourceBuffers: new Map(), sourcePeaks: new Map(), waveformPcmWindows: new Map(),
+		projectDurationFrames: () => 48_000,
+		store: { async loadMediaAsset(key) {
+			if (key === 'replacement-a') throw failure;
+			if (key === 'replacement-b') {
+				secondEntered.resolve();
+				return secondRead.promise;
+			}
+			return new Blob([key]);
+		}, listVideoDerivatives: async () => [], loadVideoDerivative: async () => null },
+		url: { createObjectURL: () => `blob:${++next}`, revokeObjectURL() {} },
+	});
+	try {
+		for (const source of sources) await service.activateVideoSource(source);
+		project = { ...project, sources: [
+			{ ...sources[0]!, storageKey: 'replacement-a' },
+			{ ...sources[1]!, storageKey: 'replacement-b' },
+		] };
+		const sync = assert.rejects(service.synchronizeVideoSources({
+			onVisualChange() { published.push(service.getVideoSourceVisualData('camera-b')?.mediaUrl); },
+		}), (error) => error === failure);
+		try {
+			await secondEntered.promise;
+			assert.equal(await remainsPending(sync), true);
+		} finally {
+			secondRead.resolve(new Blob(['replacement-b']));
+			await sync;
+		}
+		assert.deepEqual(published, ['blob:3']);
+		assert.equal(service.getVideoSourceVisualData('camera-a')?.mediaUrl, null);
+	} finally { await service.dispose(); }
 });

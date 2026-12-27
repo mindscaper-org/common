@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
-import type { ProjectVisualSource, VideoVisual, VideoVisualRecord, VideoVisualRetirementOptions } from '../project-visual-types.ts';
+import type { ProjectVisualSource, VideoVisual, VideoVisualRecord, VideoVisualRetirementOptions, VideoVisualSynchronizationOptions } from '../project-visual-types.ts';
 
 export function videoVisualMediaIdentity(source: ProjectVisualSource): string {
 	return JSON.stringify([source.storageKey || source.id, source.contentSha256 ?? null]);
@@ -19,8 +19,8 @@ export function createVideoVisualMediaSynchronizer(
 	demandBySource: ReadonlyMap<string, VideoVisualPreviewDemand>,
 	revoke: (sourceId: string, expectedUrl?: string | null, options?: VideoVisualRetirementOptions) => Promise<boolean>,
 	activate: (source: ProjectVisualSource) => Promise<Readonly<VideoVisual> | null>,
-): (options?: Readonly<{ restoreHistory?: boolean }>) => Promise<boolean> {
-	return async ({ restoreHistory = false } = {}) => {
+): (options?: VideoVisualSynchronizationOptions) => Promise<boolean> {
+	return async ({ restoreHistory = false, onVisualChange } = {}) => {
 		const operations = getSources().flatMap(source => {
 			const demand = demandBySource.get(source.id);
 			if (source.kind !== 'video' || !demand) return [];
@@ -32,11 +32,20 @@ export function createVideoVisualMediaSynchronizer(
 			// removes the old record before yielding; activation captures its own
 			// project/generation fence before any storage read can finish.
 			const retired = revoke(source.id, record?.visual.mediaUrl, { retainDerivatives: record?.mediaIdentity === identity });
-			const activated = activate(source);
-			return [Promise.all([retired, activated]).then(([, visual]) => Boolean(visual
-				&& records.get(source.id)?.visual === visual))];
+			const activated = activate(source).then(visual => ({ sourceId: source.id, visual }));
+			return [retired.then(() => null), activated];
 		});
-		return (await Promise.all(operations)).some(Boolean);
+		const outcomes = await Promise.allSettled(operations);
+		const changed = outcomes.some(outcome => {
+			if (outcome.status !== 'fulfilled' || !outcome.value?.visual) return false;
+			const { sourceId, visual } = outcome.value;
+			return records.get(sourceId)?.visual === visual;
+		});
+		if (changed) onVisualChange?.();
+		const errors: unknown[] = outcomes.flatMap(outcome => outcome.status === 'rejected' ? [outcome.reason] : []);
+		if (errors.length === 1) throw errors[0];
+		if (errors.length > 1) throw new AggregateError(errors, 'Multiple video visual updates failed.');
+		return changed;
 	};
 }
 

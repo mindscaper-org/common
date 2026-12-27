@@ -233,7 +233,9 @@ export function createDocumentComposition(dependencies: DocumentCompositionDepen
 		saves,
 		stopProjectBinPreview: dependencies.stopProjectBinPreview,
 		clearWaveformPcmWindows: () => sources.sourceLifecycle.clearWaveformPcmWindows(),
-		synchronizeVideoSources: async (options) => { if (await sources.projectVisual.synchronizeVideoSources(options)) view.publishProjectState(); },
+		synchronizeVideoSources: (options) => sources.projectVisual.synchronizeVideoSources({
+			...options, onVisualChange: () => { view.publishProjectState(); },
+		}),
 		reconcileRecordingRouting: tracks => dependencies.reconcileRecordingRouting(tracks, document.captureCurrent().generation),
 		persistRecordingRouting: dependencies.persistRecordingRouting,
 		findClip,
