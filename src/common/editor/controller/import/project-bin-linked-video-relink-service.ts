@@ -13,6 +13,7 @@ import { PROJECT_BIN_LINKED_ORIGINAL_RELINK_TASK } from './internal/project-bin/
 import { compoundVideoSource, itemHasAudioMember, type ProjectBinLinkedVideoRelinkProject, type VideoSource } from './internal/project-bin/project-bin-linked-video-source.ts';
 export const PROJECT_BIN_LINKED_VIDEO_RELINK_TASK = PROJECT_BIN_LINKED_ORIGINAL_RELINK_TASK;
 const CLASSIFY_VIDEO_RELINK_TASK = 'project-bin-classify-linked-video';
+const RECOVER_VIDEO_RELINK_TASK = 'project-bin-recover-linked-video';
 type MaybePromise<Value> = PromiseLike<Value> | Value;
 
 export interface ProjectBinLinkedVideoRelinkLocator {
@@ -236,6 +237,7 @@ export function createProjectBinLinkedVideoRelinkService(
 			await dependencies.stopProjectBinPreview();
 			assertCurrent(dependencies, activeTask, projectToken);
 			operationId = ++operationSequence;
+			dependencies.lifetime.cancelTask(RECOVER_VIDEO_RELINK_TASK);
 			revocationStarted = true;
 			await dependencies.revokeVideoVisual(source.id);
 			assertCurrent(dependencies, activeTask, projectToken);
@@ -309,7 +311,6 @@ export function createProjectBinLinkedVideoRelinkService(
 					projectToken,
 					operationId,
 					revocationStarted && !wasMissing,
-					task,
 				);
 			}
 			if (!activated && source && projectToken && operationOwnsProject(projectToken, operationId)) {
@@ -351,15 +352,16 @@ export function createProjectBinLinkedVideoRelinkService(
 		projectToken: EditorProjectToken | null,
 		operationId: number,
 		restoreVisual: boolean,
-		task: EditorTaskScope | null,
 	): Promise<unknown> {
 		const failures: unknown[] = [];
-		if (restoreVisual && source && projectToken && task
+		if (restoreVisual && source && projectToken
 			&& operationOwnsProject(projectToken, operationId)) {
+			let recovery: EditorTaskScope | null = null;
 			let recoveryStarted = false;
 			try {
+				recovery = dependencies.lifetime.startTask(RECOVER_VIDEO_RELINK_TASK, { scope: EDITOR_PROJECT_TASK_SCOPE });
 				recoveryStarted = true;
-				const visual = await dependencies.activateVideoSource(source, { signal: task.signal });
+				const visual = await dependencies.activateVideoSource(source, { signal: recovery.signal });
 				if (visual === null) {
 					throw new Error('The previous Project Bin video could not be restored.');
 				}
@@ -369,7 +371,7 @@ export function createProjectBinLinkedVideoRelinkService(
 					dependencies.publish();
 				}
 			} catch (recoveryError) {
-				failures.push(recoveryError);
+				if (!recovery?.signal.aborted || recoveryError !== recovery.signal.reason) failures.push(recoveryError);
 				if (recoveryStarted && operationOwnsProject(projectToken, operationId)) {
 					try { await dependencies.revokeVideoVisual(source.id); }
 					catch (cleanupError) { failures.push(cleanupError); }
@@ -382,7 +384,7 @@ export function createProjectBinLinkedVideoRelinkService(
 						failures.push(stateError);
 					}
 				}
-			}
+			} finally { recovery?.finish(); }
 		}
 		if (!sameLocator(oldBinding, candidate)) {
 			try {
@@ -415,6 +417,7 @@ export function createProjectBinLinkedVideoRelinkService(
 		if (disposal) return disposal;
 		disposed = true;
 		dependencies.lifetime.cancelTask(CLASSIFY_VIDEO_RELINK_TASK);
+		dependencies.lifetime.cancelTask(RECOVER_VIDEO_RELINK_TASK);
 		dependencies.lifetime.cancelTask(PROJECT_BIN_LINKED_VIDEO_RELINK_TASK);
 		disposal = Promise.all([...settlements]).then(() => {
 			if (cleanupFailures.length) {

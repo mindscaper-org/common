@@ -3,8 +3,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { raceAbortableRead } from '../src/common/foundation/abort-race.ts';
 import { remainsPending } from './helpers/async-test-control.ts';
-import { createHarness, deferred, FIRST_LOCATOR, OLD_BINDING, videoFile } from './helpers/project-bin-video-relink-harness.ts';
+import { createHarness, deferred, FIRST_LOCATOR, OLD_BINDING, replacementBinding, SECOND_LOCATOR, videoFile } from './helpers/project-bin-video-relink-harness.ts';
 
 test('disposing video relink releases the candidate while its binding lookup is held', async () => {
 	const entered = deferred<void>();
@@ -23,4 +24,60 @@ test('disposing video relink releases the candidate while its binding lookup is 
 		await Promise.all([disposal, rejected]);
 	}
 	assert.deepEqual(fixture.order, ['binding', 'release']);
+});
+
+test('cancellation before publication restores the still-owned previous visual', async () => {
+	const entered = deferred<AbortSignal>();
+	const fixture = createHarness({
+		missing: false,
+		relink: (_projectId, _source, _locatorId, options) => new Promise((_resolve, reject) => {
+			entered.resolve(options.signal);
+			options.signal.addEventListener('abort', () => reject(options.signal.reason), { once: true });
+		}),
+		activate: (_source, options) => {
+			options.signal.throwIfAborted();
+			return { mediaUrl: 'soundscaper-app://restored-video' };
+		},
+	});
+	const first = fixture.service.relinkLinkedVideo('bin-video', videoFile(), FIRST_LOCATOR).catch((error: unknown) => error);
+	const cancelledSignal = await entered.promise;
+	fixture.supersedeRelink();
+	assert.strictEqual(await first, cancelledSignal.reason);
+	assert.deepEqual(fixture.order, ['binding', 'timeline', 'preview', 'revoke', 'relink', 'activate', 'release']);
+	assert.equal(fixture.missingSourceIds.has('video-source'), false);
+	assert.deepEqual(fixture.releases, [FIRST_LOCATOR]);
+});
+
+test('a later video relink cancels recovery as it takes ownership of the visual', async () => {
+	const entered = deferred<AbortSignal>();
+	const release = deferred<object>();
+	const failure = new Error('First binding could not publish');
+	let writes = 0;
+	let activations = 0;
+	const fixture = createHarness({
+		missing: false,
+		relink: (_projectId, _source, _locatorId, options) => {
+			if (++writes === 1) throw failure;
+			options.assertCanPublish();
+			return replacementBinding(SECOND_LOCATOR);
+		},
+		activate: (_source, options) => {
+			if (++activations === 1) {
+				entered.resolve(options.signal);
+				return raceAbortableRead(() => release.promise, options.signal);
+			}
+			return { mediaUrl: 'soundscaper-app://new-video' };
+		},
+	});
+	const first = fixture.service.relinkLinkedVideo('bin-video', videoFile(), FIRST_LOCATOR).catch((error: unknown) => error);
+	const recovery = await entered.promise;
+	try {
+		assert.equal(await fixture.service.relinkLinkedVideo('bin-video', videoFile(), SECOND_LOCATOR), 'video-source');
+		assert.equal(recovery.aborted, true);
+		assert.equal(await remainsPending(first), false);
+		assert.strictEqual(await first, failure);
+	} finally { release.resolve({}); await first; }
+	assert.equal(fixture.missingSourceIds.has('video-source'), false);
+	assert.deepEqual(fixture.revokedIds, ['video-source', 'video-source']);
+	assert.deepEqual(fixture.releases, [FIRST_LOCATOR]);
 });

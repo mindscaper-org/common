@@ -6,6 +6,7 @@ import {
 } from '../../src/common/editor/controller/shared/lifecycle.ts';
 import {
 	createProjectBinLinkedVideoRelinkService,
+	PROJECT_BIN_LINKED_VIDEO_RELINK_TASK,
 	type ProjectBinLinkedVideoRelinkBinding,
 	type ProjectBinLinkedVideoRelinkDependencies,
 	type ProjectBinLinkedVideoRelinkLocator,
@@ -129,6 +130,7 @@ export function createHarness(options: HarnessOptions = {}) {
 		releases,
 		relinks,
 		revokedIds,
+		supersedeRelink: () => lifetime.startTask(PROJECT_BIN_LINKED_VIDEO_RELINK_TASK).finish(),
 		get publishCount() { return publishCount; },
 	};
 }
