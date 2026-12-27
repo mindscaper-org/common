@@ -115,3 +115,52 @@ test('a viewport resolves musical timeline clips without projecting Project Bin 
 	assert.deepEqual(service.getVisibleClips({ startFrame: 72_000, endFrame: 72_001, overscanFrames: 0 }), []);
 	assert.equal(bin.visits, 0, 'unrelated Project Bin rows stay outside the viewport projection');
 });
+
+test('Project Bin visuals reuse row and compound-item indexes within a committed snapshot', (context) => {
+	const groups = 1_000;
+	const authored = Array.from({ length: groups }, (_, index) => [
+		{ id: `audio-${index}`, kind: 'audio', sourceId: 'audio', binItemId: `item-${index}` },
+		{ id: `video-${index}`, kind: 'video', sourceId: 'video', binItemId: `item-${index}` },
+	]).flat();
+	const inventory = instrument(authored);
+	const sources = instrument([{ id: 'video', kind: 'video' }, { id: 'audio', kind: 'audio' }]);
+	let project: ProjectVisualProject = { id: 'project', schemaVersion: 17, clips: [], tracks: [],
+		sources: sources.values, projectBin: { clips: inventory.values },
+	};
+	const service = fixture(() => project, true);
+	context.after(() => service.dispose());
+	for (let index = 0; index < authored.length; index += 2) {
+		const audio = authored[index]!, video = authored[index + 1]!;
+		for (const row of [audio, video]) {
+			const visual = service.getProjectBinClipVisualData(row.id);
+			assert.equal(visual?.clip, row);
+			assert.equal(visual.videoClip, video);
+			assert.deepEqual(visual.itemClips, [audio, video]);
+			assert.ok(Object.isFrozen(visual.itemClips));
+		}
+	}
+	assert.ok(inventory.visits <= authored.length * 2, `${inventory.visits} visits for ${authored.length} rows`);
+	assert.ok(sources.visits <= 4, `${sources.visits} source visits for two sources`);
+	const alternate = { ...authored[1]!, id: 'alternate' };
+	project = { ...project, projectBin: { clips: [alternate, authored[0]!, authored[1]!] } };
+	assert.equal(service.getProjectBinClipVisualData(authored[0]!.id)?.videoClip, alternate);
+});
+
+test('mutable and legacy Bin lookups preserve their document-specific grouping rules', (context) => {
+	const audio = { id: 'audio', kind: 'audio', sourceId: 'audio', binItemId: 'item' };
+	const video = { id: 'video', kind: 'video', sourceId: 'video', binItemId: 'item' };
+	const clips = [audio, video];
+	let project: ProjectVisualProject = { id: 'project', schemaVersion: 17, sources: [], clips: [], tracks: [], projectBin: { clips } };
+	const service = fixture(() => project);
+	const immutable = fixture(() => project, true);
+	context.after(async () => { await service.dispose(); await immutable.dispose(); });
+	assert.equal(service.getProjectBinClipVisualData(audio.id)?.videoClip, video);
+	video.binItemId = 'separate';
+	assert.equal(service.getProjectBinClipVisualData(audio.id)?.videoClip, undefined);
+	video.binItemId = audio.binItemId;
+	project = { ...project, schemaVersion: 1 };
+	for (const reader of [service, immutable]) {
+		assert.equal(reader.getProjectBinClipVisualData(audio.id)?.videoClip, undefined);
+		assert.deepEqual(reader.getProjectBinClipVisualData(video.id)?.itemClips, [video]);
+	}
+});

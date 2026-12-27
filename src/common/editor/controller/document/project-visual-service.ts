@@ -4,7 +4,7 @@ import { raceAbortablePromise } from '../../../foundation/abort-race.ts';
 import { isAudioMediaKind, isOfflineInterchangeAudioSource } from '../../audio-media-kind.ts';
 import { hasProjectBinMediaAuthority } from '../../project-schema-version.ts';
 import { createProjectVisualFrequencyReaders } from './internal/project-visual-frequency-readers.ts';
-import { createProjectVisualLookup } from './internal/project-visual-lookup.ts';
+import { createProjectVisualLookup, readProjectBinClips } from './internal/project-visual-lookup.ts';
 import { createVideoVisualDocumentMembership, createVideoVisualMediaSynchronizer, sameVideoVisualPreviewMetadata, videoVisualMediaIdentity, type VideoVisualPreviewDemand } from './internal/video-visual-media-sync.ts';
 import { createVideoVisualDerivativePublisher, retainVideoVisualDerivatives } from './internal/video-visual-derivatives.ts';
 import { createVideoPicturePlaybackUrls } from './internal/video-picture-playback-urls.ts';
@@ -113,16 +113,20 @@ export function createProjectVisualService(
 
 	function getProjectBinClipVisualData(clipId: string): Readonly<ClipVisualData> | null {
 		const project = dependencies.getProject();
-		const clip = projectBinClips(project).find((candidate) => candidate.id === clipId) ?? null;
-		if (!project || !clip) return null;
-		const source = findSource(project, clip.sourceId);
-		const itemClips = hasProjectBinMediaAuthority(project)
-			? projectBinClips(project).filter((candidate) => candidate.binItemId === clip.binItemId)
-			: [clip];
-		const videoClip = itemClips.find((candidate) => candidate.kind === 'video') ?? null;
+		if (!project) return null;
+		const lookup = dependencies.immutableGenerations ? projectLookup(project) : null;
+		const clips = lookup ? null : readProjectBinClips(project);
+		const clip = lookup ? lookup.binClip(clipId) : clips?.find((candidate) => candidate.id === clipId);
+		if (!clip) return null;
+		const sourceById = (id: string) => lookup ? lookup.source(id) : findSource(project, id);
+		const source = sourceById(clip.sourceId);
+		const compound = hasProjectBinMediaAuthority(project);
+		const item = compound ? lookup?.binItem(clip.binItemId) : undefined;
+		const itemClips = item?.itemClips ?? (compound && clips ? clips.filter((candidate) => candidate.binItemId === clip.binItemId) : [clip]);
+		const videoClip = item ? item.videoClip : itemClips.find((candidate) => candidate.kind === 'video') ?? null;
 		const record = videoClip ? videoVisuals.get(videoClip.sourceId) : null;
 		const video = record?.visual;
-		const videoSource = videoClip?.sourceId === clip.sourceId ? source : videoClip && findSource(project, videoClip.sourceId);
+		const videoSource = videoClip?.sourceId === clip.sourceId ? source : videoClip && sourceById(videoClip.sourceId);
 		const frequencyAnalysis = sourceFrequencyAnalysis(project, source);
 		const frequencyWindow = clipFrequencyWindow(project, clip, source);
 		const prepareSpectrogramPcm = source ? dependencies.prepareSpectrogramPcm?.(project, clip, source) : undefined;
@@ -143,7 +147,7 @@ export function createProjectVisualService(
 					|| dependencies.offlineLinkedSourceIds?.has(sourceId))
 				? { canRecoverOfflineMedia: true } : {}),
 			...(videoClip ? {
-				itemClips: Object.freeze(itemClips),
+				itemClips: item ? itemClips : Object.freeze(itemClips),
 				videoClip,
 				mediaUrl: (videoSource?.characteristics?.audioStreams?.length === 0 ? record?.picturePlaybackUrl : null)
 					?? video?.mediaUrl ?? null,
@@ -312,7 +316,7 @@ export function createProjectVisualService(
 	function projectBinClips(
 		project: ProjectVisualProject | null = dependencies.getProject(),
 	): readonly ProjectVisualClip[] {
-		return Array.isArray(project?.projectBin?.clips) ? project.projectBin.clips : Object.freeze([]);
+		return readProjectBinClips(project);
 	}
 
 	function allProjectClips(
