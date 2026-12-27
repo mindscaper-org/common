@@ -223,6 +223,29 @@ test('discard checks staged provider aliases without reading the live registry i
 	assert.deepEqual(releases, ['staged', 'live']);
 });
 
+for (const indexed of [true, false]) {
+	test(`discard preserves a candidate adopted during another disposal in the ${indexed ? 'registry' : 'map'}`, async () => {
+		const providers = indexed ? new SourceChunkProviderRegistry<string, object>() : new Map<string, object>();
+		const releases: string[] = [];
+		const adopted = { dispose() { releases.push('adopted'); } };
+		const first = { dispose() { releases.push('first'); providers.set('playback', adopted); } };
+		const handoff = createPreparedProjectSources({
+			prepared: new Map([
+				['first', { kind: 'provider' as const, value: first }],
+				['pending', { kind: 'provider' as const, value: adopted }],
+			]),
+			sourceBuffers: new Map(),
+			sourceChunkProviders: providers,
+			cacheSourceBuffer: () => undefined,
+			throwIfAborted: () => undefined,
+		});
+
+		await handoff.discard();
+		assert.deepEqual(releases, ['first']);
+		assert.strictEqual(providers.get('playback'), adopted);
+	});
+}
+
 for (const cancel of ['discard', 'failed application'] as const) {
 	test(`${cancel} preserves a candidate still owned by the detached project`, async () => {
 		let disposals = 0;

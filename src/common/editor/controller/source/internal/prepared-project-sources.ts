@@ -158,7 +158,7 @@ async function disposePreparedProviders<Provider>(
 	// A newer handoff can adopt a provider before this deferred cleanup begins.
 	await Promise.resolve();
 	for (const provider of providers.keys()) {
-		if (registry.hasDetachedOrRetiredProvider?.(provider) || registry.hasLiveProvider?.(provider)) providers.delete(provider);
+		if (registry.hasDetachedOrRetiredProvider?.(provider)) providers.delete(provider);
 	}
 	if (providers.size === 0) return;
 	if (!registry.hasLiveProvider) {
@@ -167,7 +167,18 @@ async function disposePreparedProviders<Provider>(
 			if (providers.size === 0) return;
 		}
 	}
-	const results = await Promise.allSettled(Array.from(providers.values(), async (provider) => provider.dispose()));
+	let cleanupStarted = false;
+	const results = await Promise.allSettled(Array.from(providers, async ([provider, resource]) => {
+		if (registry.hasDetachedOrRetiredProvider?.(provider)) return;
+		if (registry.hasLiveProvider) {
+			if (registry.hasLiveProvider(provider)) return;
+		} else if (cleanupStarted) {
+			// A previous disposer can synchronously publish a later candidate.
+			for (const [, live] of registry) if (live === provider) return;
+		}
+		cleanupStarted = true;
+		await resource.dispose();
+	}));
 	const failures = results
 		.filter((result): result is PromiseRejectedResult => result.status === 'rejected')
 		.map((result) => result.reason as unknown);
