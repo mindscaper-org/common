@@ -8,6 +8,8 @@ import {
 	OpfsSyncWorkerRuntime,
 } from '../src/common/editor/storage/opfs-sync-worker-runtime.ts';
 
+import { deferred } from './helpers/async-test-control.ts';
+
 interface AccessCall {
 	readonly type: string;
 	readonly at?: number;
@@ -324,4 +326,127 @@ test('a short native OPFS write can only be discarded and never acknowledged by 
 	await runtime.handle({ id: 'abort', type: 'abort-writer', writerId });
 	assert.equal(fixture.files.has('short.blob'), false);
 	assert.deepEqual(access.calls.map(({ type }) => type), ['truncate', 'write', 'close']);
+});
+
+const writerOpen = (id: string, path = 'shared.blob') => ({
+	id, type: 'open-writer', operationId: 'media-asset-chunk-write', path,
+});
+const writerConflict = { name: 'NoModificationAllowedError' };
+
+async function initializedRuntime(directory: FileSystemDirectoryHandle): Promise<OpfsSyncWorkerRuntime> {
+	const runtime = new OpfsSyncWorkerRuntime({ supportsSyncAccessHandles: () => true });
+	await runtime.handle({ id: 'init', type: 'initialize', directory });
+	return runtime;
+}
+
+test('a rejected duplicate open cannot unlink the acknowledged body of its same-path predecessor', async () => {
+	const fixture = fakeDirectory();
+	const removal = deferred<void>();
+	const removing = deferred<void>();
+	const remove = fixture.directory.removeEntry.bind(fixture.directory);
+	fixture.directory.removeEntry = async (path) => {
+		removing.resolve();
+		await removal.promise;
+		await remove(path);
+	};
+	const get = fixture.directory.getFileHandle.bind(fixture.directory);
+	fixture.directory.getFileHandle = async (path, options) => {
+		if (fixture.files.has(path)) {
+			return { createSyncAccessHandle: async () => {
+				throw new DOMException('Native file is already locked.', 'NoModificationAllowedError');
+			} } as unknown as FileSystemFileHandle;
+		}
+		return get(path, options);
+	};
+	const runtime = await initializedRuntime(fixture.directory);
+	const { writerId } = await runtime.handle(writerOpen('first'));
+	const bytes = Uint8Array.of(1, 2, 3);
+	await runtime.handle({ id: 'write', type: 'write', writerId, bytes });
+	const rejected = assert.rejects(runtime.handle(writerOpen('duplicate')), writerConflict);
+	try {
+		await Promise.race([rejected, removing.promise]);
+		assert.deepEqual(await runtime.handle({ id: 'close', type: 'close-writer', writerId }), { size: 3 });
+	} finally {
+		removal.resolve();
+		await rejected;
+	}
+	assert.deepEqual(fixture.files.get('shared.blob')?.bytes(), bytes);
+	assert.deepEqual(fixture.removals, []);
+});
+
+for (const competing of ['open-writer', 'remove'] as const) test(`pending file acquisition excludes same-path ${competing}`, async () => {
+	const fixture = fakeDirectory();
+	const entered = deferred<void>();
+	const release = deferred<void>();
+	const get = fixture.directory.getFileHandle.bind(fixture.directory);
+	fixture.directory.getFileHandle = async (path, options) => {
+		const file = await get(path, options);
+		if (path === 'shared.blob' && fixture.opens.length === 1) {
+			entered.resolve();
+			await release.promise;
+		}
+		return file;
+	};
+	const runtime = await initializedRuntime(fixture.directory);
+	const opening = runtime.handle(writerOpen('first'));
+	await entered.promise;
+	try {
+		const request = competing === 'open-writer' ? writerOpen('duplicate') : { id: 'delete', type: 'remove', path: 'shared.blob' };
+		const competingResult = await Promise.allSettled([runtime.handle(request)]);
+		for (const result of competingResult) if (result.status === 'fulfilled' && result.value.writerId) {
+			await runtime.handle({ id: 'unexpected-close', type: 'close-writer', writerId: result.value.writerId });
+		}
+		assert.equal(competingResult[0]?.status, 'rejected');
+		assert.deepEqual(fixture.removals, []);
+		assert.deepEqual(fixture.opens, ['shared.blob']);
+		const sibling = await runtime.handle(writerOpen('sibling', 'sibling.blob'));
+		await runtime.handle({ id: 'close-sibling', type: 'close-writer', writerId: sibling.writerId });
+	} finally {
+		release.resolve();
+		const { writerId } = await opening;
+		await runtime.handle({ id: 'close-first', type: 'close-writer', writerId });
+	}
+	assert.equal(fixture.files.has('shared.blob'), true);
+});
+
+for (const cleanup of ['abort-writer', 'remove'] as const) test(`same-path replacement is refused until ${cleanup} releases ownership`, async () => {
+	const fixture = fakeDirectory();
+	const entered = deferred<void>();
+	const release = deferred<void>();
+	const remove = fixture.directory.removeEntry.bind(fixture.directory);
+	fixture.directory.removeEntry = async (path) => {
+		entered.resolve();
+		await release.promise;
+		await remove(path);
+	};
+	const runtime = await initializedRuntime(fixture.directory);
+	const { writerId } = await runtime.handle(writerOpen('first'));
+	if (cleanup === 'remove') await runtime.handle({ id: 'first-close', type: 'close-writer', writerId });
+	const removing = runtime.handle({ id: 'discard', type: cleanup, path: 'shared.blob', writerId });
+	await entered.promise;
+	try {
+		await assert.rejects(runtime.handle(writerOpen('early')), writerConflict);
+		assert.deepEqual(fixture.opens, ['shared.blob']);
+	} finally {
+		release.resolve();
+		await removing;
+	}
+	const replacement = await runtime.handle(writerOpen('replacement'));
+	const bytes = Uint8Array.of(7, 9);
+	await runtime.handle({ id: 'write', type: 'write', writerId: replacement.writerId, bytes });
+	await runtime.handle({ id: 'close', type: 'close-writer', writerId: replacement.writerId });
+	assert.deepEqual(fixture.files.get('shared.blob')?.bytes(), bytes);
+});
+
+test('a native OPFS writer lock refusal preserves the file owned by another context', async () => {
+	const content = Uint8Array.of(9, 3);
+	const fixture = fakeDirectory({ 'shared.blob': content });
+	const refusal = new DOMException('Another context has a native file lock.', 'NoModificationAllowedError');
+	fixture.directory.getFileHandle = async () => ({
+		createSyncAccessHandle: async () => { throw refusal; },
+	}) as unknown as FileSystemFileHandle;
+	const runtime = await initializedRuntime(fixture.directory);
+	await assert.rejects(runtime.handle(writerOpen('refused')), (error) => error === refusal);
+	assert.deepEqual(fixture.files.get('shared.blob')?.bytes(), content);
+	assert.deepEqual(fixture.removals, []);
 });

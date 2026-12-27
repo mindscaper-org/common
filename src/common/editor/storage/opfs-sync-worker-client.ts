@@ -181,7 +181,11 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 				if (!cancelled) throw outcome.error;
 				if (!outcome.nativeTerminal) throw new AggregateError([reason, outcome.error],
 					'OPFS worker acquisition terminated before reclamation.', { cause: reason });
-				await this.#reclaimCancelledWriter(path, null, reason);
+				// The worker has settled acquisition and any cleanup. Only a returned
+				// identity authorizes the caller to reclaim a writer.
+				if (outcome.error instanceof Error && outcome.error.name === 'AggregateError') {
+					throw writerReclamationFailure(reason, outcome.error);
+				}
 				throw reason;
 			}
 			const result = outcome.value as WorkerOpenResult | null;
@@ -351,11 +355,9 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 		if ((removed.value as WorkerAbortResult | null)?.removed !== true) throw new Error('OPFS worker did not acknowledge path removal.');
 	}
 
-	async #reclaimCancelledWriter(path: string, writerId: string | null, reason: unknown): Promise<void> {
-		let failure: { readonly error: unknown } | null = null;
-		try { await this.#reclaimWriter(path, writerId); } catch (error) { failure = { error }; }
-		// Native cancellation remains primary; cleanup is a distinct retained member.
-		if (failure) throw new AggregateError([reason, failure.error], 'Cancelled OPFS writer reclamation failed.', { cause: reason });
+	async #reclaimCancelledWriter(path: string, writerId: string, reason: unknown): Promise<void> {
+		try { await this.#reclaimWriter(path, writerId); }
+		catch (error) { throw writerReclamationFailure(reason, error); }
 	}
 
 	#handleMessage(worker: OpfsWorkerLike, value: unknown): void {
@@ -445,4 +447,8 @@ function abortError(signal?: AbortSignal): Error {
 	const error = new Error('OPFS worker request was cancelled.');
 	error.name = 'AbortError';
 	return error;
+}
+
+function writerReclamationFailure(reason: unknown, failure: unknown): AggregateError {
+	return new AggregateError([reason, failure], 'Cancelled OPFS writer reclamation failed.', { cause: reason });
 }

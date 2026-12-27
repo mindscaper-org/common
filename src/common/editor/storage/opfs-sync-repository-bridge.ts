@@ -67,14 +67,8 @@ export class OpfsSyncRepositoryBridge {
 		blob: BlobLike,
 		signal?: AbortSignal,
 	): Promise<boolean> {
-		if (!await this.available(directory)) return false;
-		let writer: OpfsSyncWriter;
-		try {
-			writer = await this.#client!.openWriter(operationId, path, signal);
-		} catch (error) {
-			if (!this.#workerIsAvailable()) return false;
-			throw error;
-		}
+		const writer = await this.openWriter(directory, operationId, path, signal);
+		if (!writer) return false;
 		try {
 			for (let offset = 0; offset < blob.size; offset += MAXIMUM_OPFS_SYNC_CHUNK_BYTES) {
 				throwIfAborted(signal);
@@ -106,9 +100,9 @@ export class OpfsSyncRepositoryBridge {
 		if (!await this.available(directory)) return null;
 		try {
 			return await this.#client!.openWriter(operationId, path, signal);
-		} catch {
-			try { await this.#client!.remove(path); } catch { /* Creation may not have reached disk. */ }
-			return null;
+		} catch (error) {
+			if (!this.#workerIsAvailable()) return null;
+			throw error;
 		}
 	}
 

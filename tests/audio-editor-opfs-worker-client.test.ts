@@ -219,3 +219,57 @@ test('OPFS sync worker client removes a staged path when close finished after ca
 	assert.deepEqual(worker.posted.slice(-2).map(({ type }) => type), ['abort-writer', 'remove']);
 	client.close();
 });
+
+test('a cancelled writer refusal cannot dispatch a path-only deletion', async () => {
+	const worker = new FakeWorker((message) => {
+		if (message.type === 'initialize') return { type: 'result', result: { supported: true } };
+		if (message.type === 'remove') return { type: 'result', result: { removed: true } };
+		return null;
+	});
+	const client = new OpfsSyncWorkerClient({ workerFactory: () => worker });
+	await client.initialize({} as FileSystemDirectoryHandle);
+	const caller = new AbortController();
+	const reason = Symbol('cancel losing writer');
+	try {
+		const opening = client.openWriter('media-asset-chunk-write', 'owned.blob', caller.signal);
+		const request = worker.posted.at(-1)!;
+		const refused = assert.rejects(opening, error => error === reason);
+		caller.abort(reason);
+		worker.emit('message', { data: { id: request.id, type: 'error', error: {
+			name: 'NoModificationAllowedError', message: 'A prior writer owned this path.',
+		} } });
+		await refused;
+		assert.deepEqual(worker.posted.map(({ type }) => type), ['initialize', 'open-writer', 'cancel']);
+	} finally { client.close(); }
+});
+
+test('an acquisition cleanup failure retains the cancellation cause without retrying path deletion', async () => {
+	const worker = new FakeWorker((message) => {
+		if (message.type === 'initialize') return { type: 'result', result: { supported: true } };
+		if (message.type === 'remove') return { type: 'result', result: { removed: true } };
+		return null;
+	});
+	const client = new OpfsSyncWorkerClient({ workerFactory: () => worker });
+	await client.initialize({} as FileSystemDirectoryHandle);
+	const caller = new AbortController();
+	const reason = Symbol('cancel failed acquisition');
+	try {
+		const opening = client.openWriter('media-asset-chunk-write', 'owned.blob', caller.signal);
+		const request = worker.posted.at(-1)!;
+		const refused = assert.rejects(opening, error => {
+			assert.ok(error instanceof AggregateError);
+			assert.equal(error.cause, reason);
+			const errors: readonly unknown[] = error.errors;
+			assert.equal(errors[0], reason);
+			assert.ok(errors[1] instanceof Error);
+			assert.match(errors[1].message, /acquisition and cleanup/u);
+			return true;
+		});
+		caller.abort(reason);
+		worker.emit('message', { data: { id: request.id, type: 'error', error: {
+			name: 'AggregateError', message: 'OPFS writer acquisition and cleanup failed.',
+		} } });
+		await refused;
+		assert.deepEqual(worker.posted.map(({ type }) => type), ['initialize', 'open-writer', 'cancel']);
+	} finally { client.close(); }
+});

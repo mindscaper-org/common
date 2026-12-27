@@ -58,6 +58,7 @@ export class OpfsSyncWorkerRuntime {
 	readonly #supportsSyncAccessHandles: () => boolean;
 	readonly #locks: OpfsReadLockPort | null;
 	readonly #writers = new Map<string, WorkerWriter>();
+	readonly #mutationPaths = new Set<string>();
 	readonly #active = new Set<string>();
 	readonly #cancelled = new Set<string>();
 	readonly #readOwners = new Map<string, Promise<void>>();
@@ -211,6 +212,7 @@ export class OpfsSyncWorkerRuntime {
 	async #openWriter(request: WorkerRequest, requestIdValue: string): Promise<Record<string, unknown>> {
 		const operationId = writeOperation(request.operationId);
 		const path = normalizeOpfsWorkerPath(request.path);
+		this.#reserveMutationPath(path);
 		let access: SyncAccessHandleLike | null = null;
 		try {
 			const fileHandle = await this.#fileHandle(path, true);
@@ -222,13 +224,19 @@ export class OpfsSyncWorkerRuntime {
 			this.#writers.set(id, { id, path, operationId, access, offset: 0 });
 			return Object.freeze({ writerId: id });
 		} catch (error) {
-			const failures: unknown[] = [];
-			try { access?.close(); } catch (failure) { failures.push(failure); }
-			try { await this.#directory?.removeEntry(path); } catch (failure) {
-				if (!isNativeNotFoundError(failure)) failures.push(failure);
+			try {
+				// A refused native lock leaves custody with the other context.
+				if (!access && nativeExceptionName(error) === 'NoModificationAllowedError') throw error;
+				const failures: unknown[] = [];
+				try { access?.close(); } catch (failure) { failures.push(failure); }
+				try { await this.#directory?.removeEntry(path); } catch (failure) {
+					if (nativeExceptionName(failure) !== 'NotFoundError') failures.push(failure);
+				}
+				if (failures.length) throw new AggregateError([error, ...failures], 'OPFS writer acquisition and cleanup failed.', { cause: error });
+				throw error;
+			} finally {
+				this.#mutationPaths.delete(path);
 			}
-			if (failures.length) throw new AggregateError([error, ...failures], 'OPFS writer acquisition and cleanup failed.', { cause: error });
-			throw error;
 		}
 	}
 
@@ -261,6 +269,7 @@ export class OpfsSyncWorkerRuntime {
 		try { writer.access.flush(); } catch (error) { flushError = error; }
 		try { writer.access.close(); } catch (error) { closeError = error; }
 		this.#writers.delete(writer.id);
+		this.#mutationPaths.delete(writer.path);
 		if (flushError !== undefined && closeError !== undefined) throw new AggregateError(
 			[flushError, closeError], 'OPFS writer flush and close both failed.', { cause: flushError },
 		);
@@ -288,6 +297,8 @@ export class OpfsSyncWorkerRuntime {
 				}
 				throw removeError;
 			}
+		} finally {
+			this.#mutationPaths.delete(writer.path);
 		}
 		if (closeError !== undefined) throw closeError;
 		return Object.freeze({ removed: true });
@@ -295,16 +306,23 @@ export class OpfsSyncWorkerRuntime {
 
 	async #remove(request: WorkerRequest, requestIdValue: string): Promise<Record<string, unknown>> {
 		const path = normalizeOpfsWorkerPath(request.path);
-		if ([...this.#writers.values()].some((writer) => writer.path === path)) {
-			throw new Error('An active OPFS writer owns the requested path.');
-		}
 		this.#throwIfCancelled(requestIdValue);
+		this.#reserveMutationPath(path);
 		try {
 			await this.#directory?.removeEntry(path);
 		} catch (error) {
 			if (!isNotFoundError(error)) throw error;
+		} finally {
+			this.#mutationPaths.delete(path);
 		}
 		return Object.freeze({ removed: true });
+	}
+
+	#reserveMutationPath(path: string): void {
+		if (this.#mutationPaths.has(path)) {
+			throw new DOMException('An OPFS mutation already owns the requested path.', 'NoModificationAllowedError');
+		}
+		this.#mutationPaths.add(path);
 	}
 
 	async #fileHandle(path: string, create: boolean): Promise<SyncFileHandleLike> {
@@ -393,6 +411,6 @@ function isNotFoundError(error: unknown): boolean {
 }
 
 const DOM_EXCEPTION_NAME = Object.getOwnPropertyDescriptor(DOMException.prototype, 'name')!.get!;
-function isNativeNotFoundError(error: unknown): boolean {
-	try { return Reflect.apply(DOM_EXCEPTION_NAME, error, []) === 'NotFoundError'; } catch { return false; }
+function nativeExceptionName(error: unknown): string | undefined {
+	try { return Reflect.apply(DOM_EXCEPTION_NAME, error, []) as string; } catch { return undefined; }
 }

@@ -123,7 +123,7 @@ export class OpfsRepository {
 			return file;
 		} catch (error) {
 			throwIfAborted(signal);
-			if (isNotFoundError(error)) return null;
+			if (hasErrorName(error, 'NotFoundError')) return null;
 			throw error;
 		}
 	}
@@ -179,8 +179,8 @@ export class OpfsRepository {
 		const plan = await this.planBlobWrite(prefix, options);
 		if (!plan) return null;
 		try { await plan.write(blob); return { path: plan.path }; }
-		catch {
-			await this.deletePath(plan.path);
+		catch (error) {
+			if (!hasErrorName(error, 'NoModificationAllowedError')) await this.deletePath(plan.path);
 			throwIfAborted(options.signal);
 			return null;
 		}
@@ -247,11 +247,9 @@ export class OpfsRepository {
 		if (!directory?.getFileHandle) return null;
 		const path = `${token.replace(/[^a-z0-9._-]+/giu, '-')}${PCM_CONTAINER_EXTENSION}`;
 		const invalidate = () => this.invalidate(path);
+		const syncWriter = await this.#sync.openWriter(directory, 'canonical-pcm-chunk-write', path);
+		if (syncWriter) return syncPcmWriter(path, syncWriter, metadata, invalidate, () => this.deletePath(path));
 		try {
-			const syncWriter = await this.#sync.openWriter(
-				directory, 'canonical-pcm-chunk-write', path,
-			);
-			if (syncWriter) return syncPcmWriter(path, syncWriter, metadata, invalidate, () => this.deletePath(path));
 			const handle = await directory.getFileHandle(path, { create: true });
 			const writable = await handle.createWritable();
 			return createOpfsPcmWriterLifecycle({
@@ -268,7 +266,6 @@ export class OpfsRepository {
 				},
 			});
 		} catch {
-			try { await directory.removeEntry(path); } catch { /* Creation may not have reached disk. */ }
 			return null;
 		}
 	}
@@ -532,13 +529,14 @@ async function removeStagedPath(directory: FileSystemDirectoryHandle, path: stri
 	try {
 		await directory.removeEntry(path);
 	} catch (error) {
-		if (isNotFoundError(error)) return;
+		if (hasErrorName(error, 'NotFoundError')) return;
 		throw error;
 	}
 }
 
-function isNotFoundError(error: unknown): boolean {
-	return Boolean(error && typeof error === 'object' && (error as { readonly name?: unknown }).name === 'NotFoundError');
+function hasErrorName(error: unknown, name: string): boolean {
+	try { return (error as { readonly name?: unknown } | null)?.name === name; }
+	catch { return false; }
 }
 
 function nonNegativeInteger(value: unknown, fallback: number): number {
