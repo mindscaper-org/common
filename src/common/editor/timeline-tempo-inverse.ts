@@ -6,7 +6,6 @@ import {
 	compareRationals,
 	normalizeRational,
 	roundRational,
-	type HoldTempoEvent,
 	type HoldTempoMap,
 	type Rational,
 } from './timeline-time.ts';
@@ -99,9 +98,7 @@ export function sampleFrameToBeat(
 	tempoMap: HoldTempoMap,
 	sampleRate: number,
 ): Rational {
-	validateInverseFrame(frame);
-	const events = inverseTempoEvents(tempoMap, sampleRate);
-	return invertTempoFrame(frame, events, tempoEventFrames(tempoMap, sampleRate), sampleRate);
+	return invertTempoFrames([frame], tempoMap, sampleRate)[0]!;
 }
 
 /** Invert both viewport edges using a single exact tempo-frame preparation. */
@@ -111,38 +108,38 @@ export function sampleFrameRangeToBeats(
 	tempoMap: HoldTempoMap,
 	sampleRate: number,
 ): readonly [Rational, Rational] {
-	validateInverseFrame(startFrame);
-	validateInverseFrame(endFrame);
-	const events = inverseTempoEvents(tempoMap, sampleRate);
-	const frames = tempoEventFrames(tempoMap, sampleRate);
-	return [invertTempoFrame(startFrame, events, frames, sampleRate), invertTempoFrame(endFrame, events, frames, sampleRate)];
+	const [start, end] = invertTempoFrames([startFrame, endFrame], tempoMap, sampleRate);
+	return [start!, end!];
 }
 
 function validateInverseFrame(frame: number): void {
 	if (!Number.isSafeInteger(frame) || frame < 0) throw new RangeError('frame must be a non-negative safe integer.');
 }
 
-function inverseTempoEvents(tempoMap: HoldTempoMap, sampleRate: number): readonly HoldTempoEvent[] {
+function validateInverseTempoMap(tempoMap: HoldTempoMap, sampleRate: number): void {
 	if (!Number.isSafeInteger(sampleRate) || sampleRate <= 0) throw new RangeError('sampleRate must be positive.');
 	if (!Array.isArray(tempoMap?.events) || !tempoMap.events.length) throw new TypeError('A hold tempo map is required.');
-	return tempoMap.events;
 }
 
-function invertTempoFrame(
-	frame: number,
-	events: readonly HoldTempoEvent[],
-	eventFrames: readonly number[],
-	sampleRate: number,
-): Rational {
-	let activeIndex = 0;
-	for (let index = 1; index < events.length; index += 1) {
-		const candidateFrame = frameAt(eventFrames, index);
-		if (frame < candidateFrame) break;
-		activeIndex = index;
-	}
-	const active = tempoEvent(events, activeIndex);
-	const activeFrame = frameAt(eventFrames, activeIndex);
-	return addMultiplyDivideRationals(active.beat, frame - activeFrame, beatsAtOneSample(bigRational(active.bpm), sampleRate), 1);
+function invertTempoFrames(frames: readonly number[], map: HoldTempoMap, sampleRate: number): Rational[] {
+	const queries = frames.map((targetFrame): {
+		targetFrame: number; eventFrame: number; beat?: ExactRational; bpm?: ExactRational;
+	} => {
+		validateInverseFrame(targetFrame);
+		return { targetFrame, eventFrame: 0 };
+	});
+	validateInverseTempoMap(map, sampleRate);
+	visitTempoEventFrames(map, sampleRate, (frame, beat, bpm) => {
+		for (const query of queries) if (frame <= query.targetFrame) {
+			query.eventFrame = frame;
+			query.beat = beat;
+			query.bpm = bpm;
+		}
+	});
+	return queries.map(({ targetFrame, eventFrame, beat, bpm }) => {
+		if (!beat || !bpm) throw new RangeError('The tempo event list is incomplete.');
+		return addMultiplyDivideRationals(publicRational(beat), targetFrame - eventFrame, beatsAtOneSample(bpm, sampleRate), 1);
+	});
 }
 
 /** Prepare private exact tempo facts for repeated automation queries in one render/schedule. */
@@ -150,7 +147,7 @@ export function createSampleFrameBeatProjector(
 	tempoMap: HoldTempoMap,
 	sampleRate: number,
 ): (frame: number) => Rational {
-	inverseTempoEvents(tempoMap, sampleRate);
+	validateInverseTempoMap(tempoMap, sampleRate);
 	const facts: { frame: number; searchFrame: number; beat: Rational; beatsPerSample: Rational }[] = [];
 	let searchFrame = 0;
 	visitTempoEventFrames(tempoMap, sampleRate, (frame, beat, bpm) => {
@@ -169,12 +166,6 @@ export function createSampleFrameBeatProjector(
 		const active = facts[lower - 1]!;
 		return addMultiplyDivideRationals(active.beat, frame - active.frame, active.beatsPerSample, 1);
 	};
-}
-
-function tempoEventFrames(map: HoldTempoMap, sampleRate: number): readonly number[] {
-	const frames: number[] = [];
-	visitTempoEventFrames(map, sampleRate, frame => { frames.push(frame); });
-	return frames;
 }
 
 function visitTempoEventFrames(
@@ -204,21 +195,9 @@ function visitTempoEventFrames(
 	});
 }
 
-function tempoEvent<T extends HoldTempoEvent | SampleLockedTempoEvent>(events: readonly T[], index: number): T {
-	const event = events[index];
-	if (!event) throw new RangeError('The tempo event list is incomplete.');
-	return event;
-}
-
 function rationalAt(values: readonly Rational[], index: number): Rational {
 	const value = values[index];
 	if (!value) throw new RangeError('The derived tempo beat list is incomplete.');
-	return value;
-}
-
-function frameAt(values: readonly number[], index: number): number {
-	const value = values[index];
-	if (value === undefined) throw new RangeError('The tempo event frame list is incomplete.');
 	return value;
 }
 

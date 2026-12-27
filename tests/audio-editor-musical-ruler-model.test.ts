@@ -133,7 +133,7 @@ test('ruler widths that already settle pulse visibility skip the extra tempo sca
 		const ticks = createMusicalRulerTicks({ tempoMap, signatureMap: SIGNATURE_MAP,
 			sampleRate: 48_000, startFrame: 0, endFrame: 127 * 24_000, pixelsPerFrame });
 		assert.equal(ticks[0]?.frame, 0);
-		assert.equal(beatReads, eventCount * 2 + 2);
+		assert.equal(beatReads, eventCount * 2);
 	}
 });
 

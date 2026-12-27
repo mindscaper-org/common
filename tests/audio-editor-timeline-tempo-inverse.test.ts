@@ -31,7 +31,7 @@ for (const mode of ['musical', 'sampleLocked'] as const) test(`inverse ${mode} b
 		...(mode === 'sampleLocked' ? { samplePosition: (24_000 * index) as SampleFrame } : {}),
 	})) };
 	assert.deepEqual(sampleFrameRangeToBeats(12_000, 3_060_000, tempoMap, 48_000), [{ num: 1, den: 2 }, { num: 255, den: 2 }]);
-	assert.equal(reads, 130);
+	assert.equal(reads, 128);
 	reads = 0;
 	const projectBeat = createSampleFrameBeatProjector(tempoMap, 48_000);
 	assert.deepEqual(projectBeat(3_060_000), { num: 255, den: 2 });
@@ -76,4 +76,13 @@ test('inverse and sample-locked derivation accept a safe sum with an oversized i
 	assert.deepEqual(createSampleFrameBeatProjector(tempoMap, sampleRate)(frame), expected);
 	assert.deepEqual(deriveSampleLockedTempoEventBeats([...events, { samplePosition: frame, bpm: { num: 120, den: 1 } }], sampleRate)[2], expected);
 	assert.throws(() => sampleFrameToBeat(frame + 1, tempoMap, sampleRate), /safe integer domain/u);
+});
+
+test('one-shot inversion retains the admitted tempo at the chosen boundary', () => {
+	let reads = 0;
+	const tempoMap: HoldTempoMap = { mode: 'musical', events: [{ beat: { num: 0, den: 1 },
+		get bpm() { return { num: ++reads === 1 ? 120 : 0, den: 1 }; },
+	}] };
+	assert.deepEqual(sampleFrameToBeat(12_000, tempoMap, 48_000), { num: 1, den: 2 });
+	assert.equal(reads, 1);
 });
