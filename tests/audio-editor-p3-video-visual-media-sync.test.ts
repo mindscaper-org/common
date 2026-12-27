@@ -185,3 +185,28 @@ for (const change of ['replace', 'remove'] as const) {
 		} finally { await f.service.dispose(); }
 	});
 }
+
+for (const changed of ['timing', 'proxy'] as const) {
+	test(`an in-flight preview cannot publish after its source ${changed} changes`, async () => {
+		let resume!: () => void;
+		const gate = new Promise<void>((resolve) => { resume = resolve; });
+		const f = fixture({ beforeActivation: () => gate });
+		const contentSha256 = 'd'.repeat(64);
+		const timing = createVideoTimingAssetPublication(contentSha256, {
+			timescale: 1_000, presentationTicks: [0n, 40n], finalFrameDurationTicks: 40n,
+		});
+		const source = { id: 'camera', contentSha256, timingAsset: timing.reference };
+		f.bodies.set(timing.reference.storageKey, new Blob([Uint8Array.from(timing.bytes)]));
+		f.update(changed === 'timing' ? source : { proxyAttachment: { storageKey: 'proxy', sha256: 'a'.repeat(64) } });
+		const pending = f.activate();
+		try {
+			f.update(changed === 'timing' ? { timingAsset: null } : { proxyAttachment: null });
+			resume();
+			assert.equal(await pending, null);
+			assert.equal(f.service.getVideoSourceVisualData('camera')?.mediaUrl ?? null, null);
+			assert.equal(registeredVideoTimingIndex(source), undefined);
+			assert.equal(await f.service.synchronizeVideoSources({ restoreHistory: true }), true);
+			assert.equal(await f.body(), 'original');
+		} finally { await f.service.dispose(); }
+	});
+}

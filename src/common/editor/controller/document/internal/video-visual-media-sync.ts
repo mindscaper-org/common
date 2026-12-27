@@ -19,7 +19,7 @@ export function createVideoVisualMediaSynchronizer(
 			.flatMap(source => {
 				const identity = videoVisualMediaIdentity(source), record = records.get(source.id);
 				const sameOriginal = knownMedia.get(source.id) === identity;
-				if (sameOriginal && (!restoreHistory || samePreviewMetadata(previewSources.get(source.id), source))) return [];
+				if (sameOriginal && (!restoreHistory || sameVideoVisualPreviewMetadata(previewSources.get(source.id), source))) return [];
 				// Both calls begin synchronously against this activation. Retirement
 				// removes the old record before yielding; activation captures its own
 				// project/generation fence before any storage read can finish.
@@ -32,7 +32,7 @@ export function createVideoVisualMediaSynchronizer(
 	};
 }
 
-function samePreviewMetadata(previous: ProjectVisualSource | undefined, source: ProjectVisualSource): boolean {
+export function sameVideoVisualPreviewMetadata(previous: ProjectVisualSource | undefined, source: ProjectVisualSource): boolean {
 	return samePersistedValue(previous?.timingAsset, source.timingAsset)
 		&& samePersistedValue(previous?.proxyAttachment, source.proxyAttachment);
 }

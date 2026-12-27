@@ -3,7 +3,7 @@
 import { isAudioMediaKind, isOfflineInterchangeAudioSource } from '../../audio-media-kind.ts';
 import { hasProjectBinMediaAuthority } from '../../project-schema-version.ts';
 import { createProjectVisualFrequencyReaders } from './internal/project-visual-frequency-readers.ts';
-import { createVideoVisualMediaSynchronizer, videoVisualMediaIdentity } from './internal/video-visual-media-sync.ts';
+import { createVideoVisualMediaSynchronizer, sameVideoVisualPreviewMetadata, videoVisualMediaIdentity } from './internal/video-visual-media-sync.ts';
 import { createVideoVisualDerivativePublisher, loadStoredVideoVisualDerivatives, requireVisualBlob, retainVideoVisualDerivatives } from './internal/video-visual-derivatives.ts';
 import { createVideoPicturePlaybackUrls } from './internal/video-picture-playback-urls.ts';
 import { createVideoPreviewOriginalReader } from './internal/video-preview-original-reader.ts';
@@ -405,7 +405,8 @@ export function createProjectVisualService(
 		if (!previous) return true;
 		const live = findSource(liveProject, sourceId);
 		return live === previous || Boolean(live && live.kind === previous.kind
-			&& videoVisualMediaIdentity(live) === videoVisualMediaIdentity(previous));
+			&& videoVisualMediaIdentity(live) === videoVisualMediaIdentity(previous)
+			&& sameVideoVisualPreviewMetadata(previous, live));
 	}
 
 	async function dropVisual(sourceId: string, preserveDerivatives = false): Promise<boolean> {
