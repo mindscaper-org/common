@@ -64,6 +64,7 @@ export function deriveSampleLockedTempoEventBeats(
 	const beats: Rational[] = [];
 	let beat = normalizeRational(0);
 	let previousSample = -1;
+	let previousBpm: Rational | undefined;
 	for (const [index, event] of events.entries()) {
 		const sample = Number(event.samplePosition);
 		if (!Number.isSafeInteger(sample) || sample < 0 || (index === 0 && sample !== 0) || sample <= previousSample) {
@@ -71,8 +72,7 @@ export function deriveSampleLockedTempoEventBeats(
 		}
 		const bpm = normalizeRational(event.bpm, { maximumDenominator: Number.MAX_SAFE_INTEGER });
 		if (bpm.num <= 0) throw new RangeError('Sample-locked tempo values must be positive.');
-		if (index > 0) {
-			const previousBpm = tempoEvent(events, index - 1).bpm;
+		if (previousBpm) {
 			beat = addRationals(beat, multiplyRationals(
 				sample - previousSample,
 				divideRationals(previousBpm, 60 * sampleRate),
@@ -80,6 +80,7 @@ export function deriveSampleLockedTempoEventBeats(
 		}
 		beats.push(beat);
 		previousSample = sample;
+		previousBpm = bpm;
 	}
 	return Object.freeze(beats);
 }
