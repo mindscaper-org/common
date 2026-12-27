@@ -398,6 +398,7 @@ function placeOrderedEvent<Event>(
 }
 
 function requireEventIndex(events: readonly DataRecord[], id: string, name: string): number {
+	if (events.at(-1)?.id === id) return events.length - 1;
 	const index = events.findIndex((event) => event.id === id);
 	if (index < 0) throw new ReferenceError(`Unknown ${name} event: ${id}.`);
 	return index;

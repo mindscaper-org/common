@@ -87,3 +87,19 @@ test('signature events reuse bar order for appends and middle moves', () => {
 	}), /bar already exists/u);
 	assert.deepEqual(draft.signatureMap.events.slice(35, 38).map(({ bar }) => bar), [70, 71, 72]);
 });
+
+test('the latest held tempo and signature events resolve directly for removal', () => {
+	const handlers = createTempoSignatureRuntimeHandlers();
+	const draft = projectDraft('musical');
+	draft.signatureMap.events = Array.from({ length: 128 }, (_, index) => ({
+		id: `signature-${index}`, bar: index, numerator: 4, denominator: 4,
+	}));
+	const tempoReads = countReads(draft.tempoMap.events, 'id');
+	const signatureReads = countReads(draft.signatureMap.events, 'id');
+	handlers['tempo-event/remove'](draft, { type: 'tempo-event/remove', eventId: 'tempo-127' });
+	handlers['signature-event/remove'](draft, { type: 'signature-event/remove', eventId: 'signature-127' });
+	assert.equal(tempoReads(), 1);
+	assert.equal(signatureReads(), 1);
+	assert.throws(() => handlers['tempo-event/remove'](draft, { type: 'tempo-event/remove', eventId: 'tempo-127' }), /Unknown tempo event/u);
+	assert.throws(() => handlers['signature-event/remove'](draft, { type: 'signature-event/remove', eventId: 'signature-0' }), /bar zero/u);
+});
