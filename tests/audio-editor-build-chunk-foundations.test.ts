@@ -14,7 +14,7 @@ test('OPFS writable-stream fallback and Blob rollback stay out of the eager stor
 	assert.ok(group);
 	assert.equal(group.minSize, 0);
 	assert.equal(group.includeDependenciesRecursively, false);
-	for (const module of ['async-repository', 'blob-write-plan', 'mutation-lock', 'sync-worker-runtime']) {
+	for (const module of ['async-repository', 'blob-write-plan', 'file-mutation', 'mutation-lock', 'sync-worker-runtime']) {
 		assert.equal(chunkGroupForModulePath(`src/common/editor/storage/opfs-${module}.ts`), group.name);
 	}
 });

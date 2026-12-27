@@ -456,7 +456,7 @@ function createOpfsDirectory(
 	const directory = {
 		async getDirectoryHandle() { return directory; },
 		async getFileHandle(path: string, options: Readonly<{ create?: boolean }> = {}) {
-			if (!files.has(path) && !options.create) throw new Error('missing');
+			if (!files.has(path) && !options.create) throw new DOMException('missing', 'NotFoundError');
 			if (!files.has(path)) files.set(path, new Blob());
 			return {
 				async createWritable() {
@@ -472,7 +472,7 @@ function createOpfsDirectory(
 		},
 		async removeEntry(path: string) {
 			if (removeError !== undefined) throw removeError;
-			if (!files.delete(path)) throw new Error('missing');
+			if (!files.delete(path)) throw new DOMException('missing', 'NotFoundError');
 		},
 	};
 	return directory as unknown as FileSystemDirectoryHandle;

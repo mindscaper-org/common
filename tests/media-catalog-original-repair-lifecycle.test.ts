@@ -313,6 +313,7 @@ test('repair verifies a failed async acquisition once before switching to chunks
 				f.opfs.files.set(path, new Blob(['partial file']));
 				return { async createWritable() { throw new DOMException('Staging stream refused.', 'QuotaExceededError'); } };
 			}
+			if (!staged) throw new DOMException('The stage has not been created.', 'NotFoundError');
 			assert.equal(path, staged);
 			assert.equal(f.opfs.files.has(path), false);
 			f.opfs.files.set(path, next);

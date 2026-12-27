@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { fileForOpfsWrite, opfsNativeExceptionName, verifyOpfsRemoval } from './opfs-file-mutation.ts';
 import { acquireOpfsMutation, opfsMutationConflict, type OpfsMutationLockPort } from './opfs-mutation-lock.ts';
 
 import {
@@ -149,7 +150,7 @@ export class OpfsSyncWorkerRuntime {
 		id: string,
 	): Promise<Record<string, unknown>> {
 		this.#throwIfCancelled(id);
-		const fileHandle = await this.#fileHandle(path, false);
+		const fileHandle = await this.#fileHandle(path);
 		this.#throwIfCancelled(id);
 		const access = await createSyncAccess(fileHandle, true);
 		let size: number;
@@ -201,28 +202,31 @@ export class OpfsSyncWorkerRuntime {
 		} catch (error) {
 			throw markOpfsOpenReleased(error);
 		}
-		let touchedPath = false;
+		let creating = false;
 		let access: SyncAccessHandleLike | null = null;
 		try {
 			this.#throwIfCancelled(requestIdValue);
-			touchedPath = true;
-			const fileHandle = await this.#fileHandle(path, true);
+			const fileHandle = syncFileHandle(await fileForOpfsWrite(this.#directory!, path, () => {
+				this.#throwIfCancelled(requestIdValue);
+				creating = true;
+			}));
 			this.#throwIfCancelled(requestIdValue);
 			access = await createSyncAccess(fileHandle, false);
 			this.#throwIfCancelled(requestIdValue);
-			this.#closingOwners.delete(path);
 			access.truncate(0);
+			this.#closingOwners.delete(path);
 			const id = `opfs-writer-${nextWriterId++}`;
 			this.#writers.set(id, { id, path, operationId, access, offset: 0 });
 			return Object.freeze({ writerId: id });
 		} catch (error) {
 			try {
-				// A refused native lock leaves custody with the other context.
-				if (!touchedPath || (!access && nativeExceptionName(error) === 'NoModificationAllowedError')) throw markOpfsOpenReleased(error);
 				const failures: unknown[] = [];
 				try { access?.close(); } catch (failure) { failures.push(failure); }
-				try { await this.#directory?.removeEntry(path); } catch (failure) {
-					if (nativeExceptionName(failure) !== 'NotFoundError') failures.push(failure);
+				// A refused native lock leaves custody with the other context.
+				if (creating && (access || opfsNativeExceptionName(error) !== 'NoModificationAllowedError')) {
+					try { await this.#directory!.removeEntry(path); } catch (failure) {
+						if (opfsNativeExceptionName(failure) !== 'NotFoundError') failures.push(failure);
+					}
 				}
 				if (failures.length) throw new AggregateError([error, ...failures], 'OPFS writer acquisition and cleanup failed.', { cause: error });
 				throw markOpfsOpenReleased(error);
@@ -298,7 +302,7 @@ export class OpfsSyncWorkerRuntime {
 		try {
 			await this.#directory?.removeEntry(path);
 		} catch (removeError) {
-			if (!isNotFoundError(removeError)) {
+			if (opfsNativeExceptionName(removeError) !== 'NotFoundError') {
 				if (closeError !== undefined) {
 					throw new AggregateError([closeError, removeError], 'OPFS writer abort failed.');
 				}
@@ -317,10 +321,15 @@ export class OpfsSyncWorkerRuntime {
 		if (admission) await admission;
 		try {
 			this.#throwIfCancelled(requestIdValue);
-			try { await this.#directory?.removeEntry(path); }
-			catch (error) { if (!isNotFoundError(error)) throw error; }
+			const directory = this.#directory!;
+			const exact = request.exact === true;
+			if (exact) await verifyOpfsRemoval(directory, path, () => directory.removeEntry(path));
+			else {
+				try { await directory.removeEntry(path); }
+				catch (error) { if (opfsNativeExceptionName(error) !== 'NotFoundError') throw error; }
+			}
 			this.#closingOwners.delete(path);
-			return Object.freeze({ removed: true });
+			return exact ? Object.freeze({ removed: true, verified: true }) : Object.freeze({ removed: true });
 		} finally {
 			await this.#finishMutationPath(path);
 		}
@@ -365,12 +374,8 @@ export class OpfsSyncWorkerRuntime {
 		return origin();
 	}
 
-	async #fileHandle(path: string, create: boolean): Promise<SyncFileHandleLike> {
-		const handle = await this.#directory?.getFileHandle(path, { create });
-		if (!handle || typeof (handle as unknown as SyncFileHandleLike).createSyncAccessHandle !== 'function') {
-			throw new Error('OPFS synchronous access is unavailable.');
-		}
-		return handle as unknown as SyncFileHandleLike;
+	async #fileHandle(path: string): Promise<SyncFileHandleLike> {
+		return syncFileHandle(await this.#directory!.getFileHandle(path));
 	}
 
 	#writer(value: unknown): WorkerWriter {
@@ -446,12 +451,9 @@ function defaultSupportsSyncAccessHandles(): boolean {
 	return typeof scope.FileSystemFileHandle?.prototype?.createSyncAccessHandle === 'function';
 }
 
-function isNotFoundError(error: unknown): boolean {
-	return Boolean(error && typeof error === 'object'
-		&& (error as { readonly name?: unknown }).name === 'NotFoundError');
-}
-
-const DOM_EXCEPTION_NAME = Object.getOwnPropertyDescriptor(DOMException.prototype, 'name')!.get!;
-function nativeExceptionName(error: unknown): string | undefined {
-	try { return Reflect.apply(DOM_EXCEPTION_NAME, error, []) as string; } catch { return undefined; }
+function syncFileHandle(handle: FileSystemFileHandle): SyncFileHandleLike {
+	if (!handle || typeof (handle as unknown as SyncFileHandleLike).createSyncAccessHandle !== 'function') {
+		throw new Error('OPFS synchronous access is unavailable.');
+	}
+	return handle as unknown as SyncFileHandleLike;
 }

@@ -56,6 +56,7 @@ export interface OpfsSyncStoragePort {
 		operationId: OpfsSyncOperationId, path: string, signal?: AbortSignal, failedOpen?: OpfsFailedOpenReceipt,
 	): Promise<OpfsSyncWriter>;
 	remove(path: string): Promise<void>;
+	removeExact?(path: string): Promise<boolean>;
 	close(): void;
 }
 
@@ -77,6 +78,7 @@ interface WorkerOpenResult {
 
 interface WorkerAbortResult {
 	readonly removed?: unknown;
+	readonly verified?: unknown;
 }
 
 interface WorkerSnapshotResult {
@@ -236,7 +238,7 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 					await this.#request({ type: 'close-writer', writerId }, closeSignal);
 					if (state === 'open') {
 						state = 'closed';
-						handoff = this.#finishWriter({ type: 'release-writer', path, writerId });
+						handoff = this.#finishWriter({ type: 'release-writer', path, writerId }).then(() => undefined);
 					}
 				}
 				await handoff;
@@ -246,7 +248,9 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 				if (state !== 'open') return handoff ?? Promise.resolve();
 				state = 'aborted';
 				// Cache before dispatch so reentry joins the same physical cleanup.
-				aborting = Promise.resolve().then(() => this.#finishWriter({ type: 'abort-writer', path, writerId }));
+				aborting = Promise.resolve().then(async () => {
+					await this.#finishWriter({ type: 'abort-writer', path, writerId });
+				});
 				return aborting;
 			},
 		});
@@ -278,6 +282,12 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 		const path = normalizeOpfsWorkerPath(pathValue);
 		this.#assertSupported();
 		await this.#finishWriter({ type: 'remove', path });
+	}
+
+	async removeExact(pathValue: string): Promise<boolean> {
+		const path = normalizeOpfsWorkerPath(pathValue);
+		this.#assertSupported();
+		return (await this.#finishWriter({ type: 'remove', path, exact: true }))?.verified === true;
 	}
 
 	close(): void {
@@ -368,12 +378,12 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 		for (const id of this.#ownedWriterRequests.keys()) this.#settleWriterRequest(id, { ok: false, error, nativeTerminal: false });
 	}
 
-	async #finishWriter(message: Record<string, unknown>): Promise<void> {
+	async #finishWriter(message: Record<string, unknown>): Promise<WorkerAbortResult | undefined> {
 		const outcome = await this.#ownedWriterRequest(message).terminal;
 		if (!outcome.ok) throw outcome.error;
 		if (message.type === 'release-writer') return;
 		const result = outcome.value as WorkerAbortResult | null;
-		if (result?.removed === true) return;
+		if (result?.removed === true) return result;
 		if (result?.removed === false && message.type === 'abort-writer') {
 			throw new DOMException('The OPFS writer no longer owns the staged path.', 'NoModificationAllowedError');
 		}

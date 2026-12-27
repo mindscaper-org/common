@@ -157,7 +157,8 @@ test('OPFS fallbacks cover unavailable, missing, and failed-write paths', async 
 	let abortedWrites = 0;
 	let removedPaths = 0;
 	const directory = {
-		async getFileHandle() {
+		async getFileHandle(_path: string, options: { create?: boolean } = {}) {
+			if (!options.create) throw new DOMException('missing', 'NotFoundError');
 			return {
 				async createWritable() {
 					return {

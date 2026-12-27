@@ -125,13 +125,19 @@ export class OpfsSyncRepositoryBridge {
 
 	async remove(directory: FileSystemDirectoryHandle, path: string): Promise<boolean> {
 		if (!await this.available(directory)) return false;
+		// Once invoked, a lost removal reply cannot authorize another pathname removal.
+		await this.#client!.remove(path);
+		return true;
+	}
+
+	async removeExact(directory: FileSystemDirectoryHandle, path: string): Promise<'unavailable' | 'verified' | { error?: unknown }> {
+		if (!await this.available(directory)) return 'unavailable';
+		const client = this.#client!;
 		try {
-			await this.#client!.remove(path);
-			return true;
-		} catch (error) {
-			if (!this.#workerIsAvailable()) return false;
-			throw error;
-		}
+			if (client.removeExact) return await client.removeExact(path) ? 'verified' : {};
+			await client.remove(path);
+			return {};
+		} catch (error) { return { error }; }
 	}
 
 	async available(directory: FileSystemDirectoryHandle): Promise<boolean> {

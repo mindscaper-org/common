@@ -17,7 +17,7 @@ export const mediaRetentionChunkGroups = [{
 	// Load the writable-stream fallback and full-Blob rollback only for an
 	// OPFS mutation, leaving read-only inspection on the repository chunk.
 	name: 'editor-opfs-mutations',
-	test: /src[\\\\/]common[\\\\/]editor[\\\\/]storage[\\\\/]opfs-(?:async-repository|blob-write-plan|mutation-lock|sync-worker-runtime)\.ts$/,
+	test: /src[\\\\/]common[\\\\/]editor[\\\\/]storage[\\\\/]opfs-(?:async-repository|blob-write-plan|file-mutation|mutation-lock|sync-worker-runtime)\.ts$/,
 	priority: 100,
 	minSize: 0,
 	maxSize: 400_000,

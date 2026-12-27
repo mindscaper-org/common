@@ -63,8 +63,8 @@ export function isOpfsOwnershipConflict(error: unknown): boolean {
 
 const releasedOpfsOpens = new WeakSet<object>();
 
-export function markOpfsOpenReleased(cause: unknown): Error {
-	const error = cause instanceof Error ? cause : new Error('OPFS writer did not open.', { cause });
+export function markOpfsOpenReleased(cause: unknown): object {
+	const error = cause !== null && typeof cause === 'object' ? cause : new Error('OPFS writer did not open.', { cause });
 	releasedOpfsOpens.add(error);
 	return error;
 }
@@ -79,16 +79,19 @@ export function serializeOpfsWorkerError(error: unknown): Readonly<{
 	code?: string;
 	openReleased?: true;
 }> {
-	const candidate = error && typeof error === 'object'
-		? error as { readonly name?: unknown; readonly message?: unknown; readonly code?: unknown }
-		: null;
+	let name = 'Error', message = 'OPFS worker failed.', code: string | undefined;
+	try {
+		if (error && typeof error === 'object') {
+			const candidate = error as { readonly name?: unknown; readonly message?: unknown; readonly code?: unknown };
+			if (typeof candidate.name === 'string' && candidate.name) name = candidate.name;
+			if (typeof candidate.message === 'string' && candidate.message) message = candidate.message;
+			if (typeof candidate.code === 'string' && candidate.code) code = candidate.code;
+		} else if (error) message = String(error);
+	} catch { /* An opaque exception must still settle the worker request. */ }
 	return Object.freeze({
-		name: typeof candidate?.name === 'string' && candidate.name ? candidate.name : 'Error',
-		message: typeof candidate?.message === 'string' && candidate.message
-			? candidate.message
-			: String(error || 'OPFS worker failed.'),
-		...(typeof candidate?.code === 'string' && candidate.code ? { code: candidate.code } : {}),
-		...(hasOpfsOpenRelease(error) ? { openReleased: true as const } : {}),
+		name, message,
+		...(code && { code }),
+		...(hasOpfsOpenRelease(error) && { openReleased: true as const }),
 	});
 }
 
@@ -105,5 +108,6 @@ export function deserializeOpfsWorkerError(value: unknown): Error {
 	if (typeof candidate?.code === 'string' && candidate.code) {
 		(error as Error & { code?: string }).code = candidate.code;
 	}
-	return candidate?.openReleased === true ? markOpfsOpenReleased(error) : error;
+	if (candidate?.openReleased === true) releasedOpfsOpens.add(error);
+	return error;
 }

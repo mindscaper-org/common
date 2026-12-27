@@ -110,3 +110,78 @@ test('Blob admission refusal preserves the worker-owned path without deleting it
 	assert.equal(await repository.writeBlob('refused', new Blob(['body'])), null);
 	assert.deepEqual(operations, ['refused']);
 });
+
+for (const change of ['refused open', 'cancelled open', 'abort before close', 'failed close'] as const) {
+	test(`async binary replacement preserves its existing file after ${change}`, async () => {
+		const files = new Map<string, Blob>(), previous = new Blob(['previous bytes']);
+		const caller = new AbortController(), failure = new DOMException('Native write refused.', 'QuotaExceededError');
+		let removals = 0, streamAborts = 0;
+		const directory = {
+			async getFileHandle(path: string) {
+				assert.equal(files.get(path), previous);
+				return { async createWritable() {
+					if (change === 'refused open') throw failure;
+					if (change === 'cancelled open') caller.abort(failure);
+					return { async close() { throw failure; }, async abort() { streamAborts++; } };
+				} };
+			},
+			async removeEntry(path: string) { removals++; files.delete(path); },
+		};
+		const repository = new OpfsRepository({
+			preferOpfs: true, syncWorkerClient: null,
+			opfsRoot: { getDirectoryHandle: async () => directory } as unknown as FileSystemDirectoryHandle,
+		});
+		const plan = await repository.planBinaryWriter('previous', { signal: caller.signal });
+		assert.ok(plan); files.set(plan.path, previous);
+		if (change === 'refused open') assert.equal(await plan.open(), null);
+		else if (change === 'cancelled open') await assert.rejects(plan.open(), error => error === failure);
+		else {
+			const writer = await plan.open();
+			assert.ok(writer);
+			if (change === 'failed close') await assert.rejects(writer.close(), error => error === failure);
+			await writer.abort();
+		}
+		assert.equal(files.get(plan.path), previous);
+		assert.equal(removals, 0);
+		assert.equal(streamAborts, change === 'refused open' ? 0 : 1);
+	});
+}
+
+test('async PCM admission reclaims a file made empty by its own failed open', async () => {
+	const files = new Set<string>();
+	let removals = 0;
+	const directory = {
+		async getFileHandle(path: string, options?: { create?: boolean }) {
+			if (options?.create) files.add(path);
+			if (!files.has(path)) throw new DOMException('Native file is absent.', 'NotFoundError');
+			return { async createWritable() { throw new DOMException('Writable stream refused.', 'QuotaExceededError'); } };
+		},
+		async removeEntry(path: string) { removals++; files.delete(path); },
+	};
+	const repository = new OpfsRepository({
+		preferOpfs: true, syncWorkerClient: null,
+		opfsRoot: { getDirectoryHandle: async () => directory } as unknown as FileSystemDirectoryHandle,
+	});
+	assert.equal(await repository.createPcmWriter('new-source'), null);
+	assert.equal(files.size, 0);
+	assert.equal(removals, 1);
+});
+
+test('an error named NotFoundError cannot grant async creation and cleanup rights', async () => {
+	const operations: string[] = [];
+	const directory = {
+		async getFileHandle(_path: string, options?: { create?: boolean }) {
+			operations.push(options?.create ? 'create' : 'lookup');
+			throw Object.assign(new Error('Unconfirmed file lookup.'), { name: 'NotFoundError' });
+		},
+		async removeEntry() { operations.push('remove'); },
+	};
+	const repository = new OpfsRepository({
+		preferOpfs: true, syncWorkerClient: null,
+		opfsRoot: { getDirectoryHandle: async () => directory } as unknown as FileSystemDirectoryHandle,
+	});
+	const plan = await repository.planBinaryWriter('uncertain');
+	assert.ok(plan);
+	assert.equal(await plan.open(), null);
+	assert.deepEqual(operations, ['lookup']);
+});

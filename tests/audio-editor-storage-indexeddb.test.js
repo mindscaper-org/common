@@ -369,7 +369,7 @@ function createFakeOpfs() {
 	const files = new Map();
 	const directory = {
 		async getFileHandle(path, options = {}) {
-			if (!files.has(path) && !options.create) throw new Error('missing');
+			if (!files.has(path) && !options.create) throw new DOMException('missing', 'NotFoundError');
 			if (!files.has(path)) files.set(path, { blob: new Blob() });
 			const entry = files.get(path);
 			return {
@@ -397,7 +397,7 @@ function createFakeOpfs() {
 			};
 		},
 		async removeEntry(path) {
-			if (!files.delete(path)) throw new Error('missing');
+			if (!files.delete(path)) throw new DOMException('missing', 'NotFoundError');
 		},
 	};
 	return {

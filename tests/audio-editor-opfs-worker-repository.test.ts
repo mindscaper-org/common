@@ -372,7 +372,7 @@ test('OPFS repository preserves the asynchronous correctness path when the worke
 	)), 'fallback');
 });
 
-test('OPFS bridge degrades every operation after its initialized worker fails', async () => {
+test('OPFS bridge degrades after worker failure and preserves dispatched removal errors', async () => {
 	const directory = {} as FileSystemDirectoryHandle;
 	for (const operation of ['snapshot', 'readable', 'write', 'remove'] as const) {
 		let available = true;
@@ -402,6 +402,7 @@ test('OPFS bridge degrades every operation after its initialized worker fails', 
 				directory, 'media-asset-chunk-write', 'body', new Blob(['body']),
 			), false);
 		} else {
+			await assert.rejects(bridge.remove(directory, 'body'), failure);
 			assert.equal(await bridge.remove(directory, 'body'), false);
 		}
 		assert.equal(await bridge.available(directory), false);
@@ -462,7 +463,8 @@ test('asynchronous PCM writer aborts its stream after container close fails', as
 	let aborts = 0;
 	let removals = 0;
 	const directory = {
-		async getFileHandle() {
+		async getFileHandle(_path: string, options: { create?: boolean } = {}) {
+			if (!options.create) throw new DOMException('missing', 'NotFoundError');
 			return {
 				async createWritable() {
 					return {

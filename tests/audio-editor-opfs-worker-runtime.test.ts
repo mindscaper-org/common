@@ -76,7 +76,7 @@ function fakeDirectory(initial: Record<string, Uint8Array> = {}) {
 				access = new FakeSyncAccessHandle(new Uint8Array());
 				files.set(path, access);
 			}
-			if (!access) throw Object.assign(new Error('missing'), { name: 'NotFoundError' });
+			if (!access) throw new DOMException('missing', 'NotFoundError');
 			return {
 				createSyncAccessHandle: async () => access,
 				getFile: async () => {
@@ -89,7 +89,7 @@ function fakeDirectory(initial: Record<string, Uint8Array> = {}) {
 		},
 		async removeEntry(path: string) {
 			removals.push(path);
-			if (!files.delete(path)) throw Object.assign(new Error('missing'), { name: 'NotFoundError' });
+			if (!files.delete(path)) throw new DOMException('missing', 'NotFoundError');
 		},
 	} as unknown as FileSystemDirectoryHandle;
 	return { directory, files, opens, removals };
@@ -395,7 +395,7 @@ for (const competing of ['open-writer', 'remove'] as const) test(`pending file a
 	const get = fixture.directory.getFileHandle.bind(fixture.directory);
 	fixture.directory.getFileHandle = async (path, options) => {
 		const file = await get(path, options);
-		if (path === 'shared.blob' && fixture.opens.length === 1) {
+		if (path === 'shared.blob' && options?.create) {
 			entered.resolve();
 			await release.promise;
 		}
@@ -412,7 +412,7 @@ for (const competing of ['open-writer', 'remove'] as const) test(`pending file a
 		}
 		assert.equal(competingResult[0]?.status, 'rejected');
 		assert.deepEqual(fixture.removals, []);
-		assert.deepEqual(fixture.opens, ['shared.blob']);
+		assert.deepEqual(fixture.opens, ['shared.blob', 'shared.blob']);
 		const sibling = await runtime.handle(writerOpen('sibling', 'sibling.blob'));
 		await runtime.handle({ id: 'close-sibling', type: 'close-writer', writerId: sibling.writerId });
 	} finally {
@@ -440,7 +440,7 @@ for (const cleanup of ['abort-writer', 'remove'] as const) test(`same-path repla
 	await entered.promise;
 	try {
 		await assert.rejects(runtime.handle(writerOpen('early')), writerConflict);
-		assert.deepEqual(fixture.opens, ['shared.blob']);
+		assert.deepEqual(fixture.opens, ['shared.blob', 'shared.blob']);
 	} finally {
 		release.resolve();
 		await removing;

@@ -3,6 +3,7 @@
 import { createAbortGuard } from '../../foundation/abort-error.ts';
 import type { BlobLike } from './media-records.ts';
 import type { OpfsSyncRepositoryBridge } from './opfs-sync-repository-bridge.ts';
+import { verifyOpfsRemoval } from './opfs-file-mutation.ts';
 import { MediaAssetCleanupError } from './media-asset-cleanup-error.ts';
 import { syncBinaryWriter } from './opfs-sync-writer-adapters.ts';
 import { isOpfsOwnershipConflict, normalizeOpfsWorkerPath, type OpfsSyncOperationId } from './opfs-sync-worker-protocol.ts';
@@ -96,13 +97,12 @@ export async function deleteOpfsBlobPathExact(
 	if (!directory?.getFileHandle || !directory.removeEntry) {
 		throw new Error('The exact OPFS deletion backend is unavailable.');
 	}
-	const { removeAsyncOpfsPath, verifyOpfsRemoval } = await import('./opfs-async-repository.ts');
-	let removal: { error: unknown } | undefined;
-	try {
-		if (!await bridge.remove(directory, path)) return removeAsyncOpfsPath(directory, path, true);
-	} catch (error) {
-		if (isOpfsOwnershipConflict(error)) throw error;
-		removal = { error };
+	const result = await bridge.removeExact(directory, path);
+	if (result === 'verified') return;
+	if (result === 'unavailable') {
+		return (await import('./opfs-async-repository.ts')).removeAsyncOpfsPath(directory, path, true);
 	}
-	await verifyOpfsRemoval(directory, path, () => removal ? Promise.reject(removal.error) : Promise.resolve());
+	if (isOpfsOwnershipConflict(result.error)) throw result.error;
+	await verifyOpfsRemoval(directory, path, () => Object.hasOwn(result, 'error')
+		? Promise.reject(result.error) : Promise.resolve());
 }

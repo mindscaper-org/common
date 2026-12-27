@@ -156,7 +156,8 @@ test('asynchronous PCM abort reports a stream failure after removing its file', 
 	const failure = new Error('OPFS stream abort failed');
 	let removals = 0;
 	const directory = {
-		async getFileHandle() {
+		async getFileHandle(_path: string, options: { create?: boolean } = {}) {
+			if (!options.create) throw new DOMException('missing', 'NotFoundError');
 			return {
 				async createWritable() {
 					return { async abort() { throw failure; } };
