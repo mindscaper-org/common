@@ -36,7 +36,7 @@ export const OLD_BINDING = Object.freeze({
 
 export interface HarnessOptions {
 	readonly missing?: boolean;
-	readonly project?: ReturnType<typeof projectFixture>;
+	readonly project?: ReturnType<ProjectBinLinkedAudioRelinkDependencies['getProject']>;
 	readonly editingBlocked?: () => boolean;
 	readonly getBinding?: ProjectBinLinkedAudioRelinkDependencies['getLinkedOriginalBinding'];
 	readonly relink?: ProjectBinLinkedAudioRelinkDependencies['relinkLinkedAudioOriginal'];
