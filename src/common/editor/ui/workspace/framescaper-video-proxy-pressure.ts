@@ -12,6 +12,7 @@ export interface FramescaperVideoProxyPressureEntry {
 /** Per-element decode counters carried between reports, so deltas can be taken. */
 export type FramescaperVideoProxyPressureCounters = Map<string, {
 	sourceId: string;
+	element: HTMLVideoElement | undefined;
 	url: string;
 	total: number;
 	dropped: number;
@@ -54,13 +55,12 @@ export function reportFramescaperVideoProxyPreviewPressure(
 		const total = Math.max(0, Number(quality?.totalVideoFrames) || 0);
 		const dropped = Math.max(0, Number(quality?.droppedVideoFrames) || 0);
 		const previous = counters?.get(entry.clipId);
-		// The same element can decode another URL before its totals overtake the
-		// old resource. Both counters must belong to this decode interval.
-		const prior = previous?.url === url && previous.sourceId === entry.sourceId
+		// URL changes and replacement elements both start independent decode counters.
+		const prior = previous?.url === url && previous.element === element && previous.sourceId === entry.sourceId
 			&& previous.total <= total && previous.dropped <= dropped ? previous : null;
 		const totalDelta = total - (prior?.total ?? 0);
 		const droppedDelta = dropped - (prior?.dropped ?? 0);
-		counters?.set(entry.clipId, { sourceId: entry.sourceId, url, total, dropped });
+		counters?.set(entry.clipId, { sourceId: entry.sourceId, element, url, total, dropped });
 		seen.add(entry.clipId);
 		current.total += totalDelta;
 		current.dropped += droppedDelta;
