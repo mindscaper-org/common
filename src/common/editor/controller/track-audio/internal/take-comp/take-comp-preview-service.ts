@@ -224,7 +224,7 @@ export function createTakeCompPreviewService(
 	}
 
 	function handleEngineState(source: TakeCompPreviewEngine | null, state: string): void {
-		if (!source || engine !== source || !active) return;
+		if (!source || engine !== source || !activeTask || !active || active.state === 'stopped') return;
 		if (state === 'playing' && (active.state !== 'paused'
 			|| (source.getState && source.getState().state !== 'playing'))) return;
 		active = Object.freeze({

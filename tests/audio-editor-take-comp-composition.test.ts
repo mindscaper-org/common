@@ -137,6 +137,20 @@ test('a retired take-comp preview engine cannot overwrite its replacement with a
 	await fixture.composition.dispose();
 });
 
+for (const stop of ['action', 'engine'] as const) {
+	test(`a late pause cannot resume an audition stopped by the ${stop}`, async () => {
+		const fixture = compositionFixture();
+		await fixture.composition.auditionTake('group-a', 'take-b');
+		const engine = fixture.previewEngines[0]!;
+		if (stop === 'action') await fixture.composition.stopAudition();
+		else engine.emit('stopped');
+		engine.emit('paused');
+		assert.equal((await fixture.composition.auditionTake('group-a', 'take-b')).state, 'playing');
+		assert.equal(engine.playCount, 2);
+		await fixture.composition.dispose();
+	});
+}
+
 test('a rejected take preview stops its engine and the next audition retries playback', async () => {
 	const fixture = compositionFixture({ previewPlayFails: true });
 	await assert.rejects(
