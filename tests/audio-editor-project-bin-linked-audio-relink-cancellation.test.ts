@@ -78,6 +78,37 @@ test('project cancellation reaches relink activation while its waveform reader i
 	assert.deepEqual(fixture.releases, []);
 });
 
+for (const heldPhase of ['binding lookup', 'digest', 'candidate inspection'] as const) {
+	test(`cancelling linked audio relink releases the candidate during ${heldPhase}`, async () => {
+		const entered = deferred<void>();
+		const release = deferred<void>();
+		const reason = new Error('Cancel before retiring the audio provider');
+		const hold = () => { entered.resolve(); return release.promise; };
+		const fixture = createHarness({
+			getBinding: async () => {
+				if (heldPhase === 'binding lookup') await hold();
+				return OLD_BINDING;
+			},
+			digest: async () => {
+				if (heldPhase === 'digest') await hold();
+				return heldPhase === 'candidate inspection' ? 'different content' : OLD_BINDING.sha256;
+			},
+			admitCandidate: hold,
+		});
+		const request = fixture.service.relinkLinkedAudio('bin-audio', audioFile(), FIRST_LOCATOR, { allowChangedContent: true });
+		const outcome = request.catch((error: unknown) => error);
+		await entered.promise;
+		fixture.lifetime.cancelScope(EDITOR_PROJECT_TASK_SCOPE, reason);
+		try {
+			assert.equal(await remainsPending(request), false);
+			assert.strictEqual(await outcome, reason);
+			assert.deepEqual(fixture.releases, [{ kind: 'audio', ...FIRST_LOCATOR }]);
+		} finally { release.resolve(); await outcome; }
+		assert.equal(fixture.order.includes('retire'), false);
+		assert.equal(fixture.relinks.length, 0);
+	});
+}
+
 test('cancellation at binding acknowledgement clears the old audio caches before reporting missing', async () => {
 	const reason = new Error('Cancel after the new binding is durable');
 	const cachedAudio = new Map([['audio-source', { buffer: true, peaks: true }]]);

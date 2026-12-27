@@ -215,8 +215,10 @@ export function createProjectBinLinkedAudioRelinkService(
 			const activeTask = task;
 			projectToken = dependencies.captureProject();
 			assertWritable(dependencies);
-			source = compoundAudioSource(project, clipId, true);
-			const binding = await dependencies.getLinkedOriginalBinding(project.id, source.id);
+			const selectedSource = compoundAudioSource(project, clipId, true);
+			source = selectedSource;
+			const { signal } = activeTask;
+			const binding = await raceAbortableRead(() => dependencies.getLinkedOriginalBinding(project.id, selectedSource.id), signal);
 			assertCurrent(dependencies, activeTask, projectToken);
 			assertProjectTarget(dependencies.getProject(), expectedTarget);
 			assertWritable(dependencies);
@@ -225,7 +227,7 @@ export function createProjectBinLinkedAudioRelinkService(
 			}
 			oldBinding = requiredAudioRelinkBinding(binding);
 			const changedContent = file.size !== oldBinding.byteLength
-				|| await dependencies.digestContent(file, { signal: activeTask.signal }) !== oldBinding.sha256;
+				|| await raceAbortableRead(() => dependencies.digestContent(file, { signal }), signal) !== oldBinding.sha256;
 			assertCurrent(dependencies, activeTask, projectToken);
 			assertProjectTarget(dependencies.getProject(), expectedTarget);
 			assertWritable(dependencies);
@@ -237,9 +239,7 @@ export function createProjectBinLinkedAudioRelinkService(
 						+ 'changed-content relink requires explicit confirmation.',
 					);
 				}
-				await dependencies.admitChangedContentCandidate(file, source, {
-					signal: activeTask.signal,
-				});
+				await raceAbortableRead(() => dependencies.admitChangedContentCandidate(file, selectedSource, { signal }), signal);
 				assertCurrent(dependencies, activeTask, projectToken);
 				assertProjectTarget(dependencies.getProject(), expectedTarget);
 				assertWritable(dependencies);
