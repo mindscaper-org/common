@@ -123,6 +123,42 @@ test('current preservation accepts byte-identical raw and reconciled projects an
 	assert.doesNotThrow(() => legacyAdmission.afterCommand(legacyRaw));
 });
 
+test('retime preservation classifies each clip once in a context', context => {
+	const base = persistedProject();
+	const raw = commandProjection(base);
+	const peer = (raw.clips as DataRecord[])[1];
+	const getDescriptor = Object.getOwnPropertyDescriptor;
+	let reads = 0;
+	context.mock.method(Object, 'getOwnPropertyDescriptor', (value: object, key: PropertyKey) => {
+		if (value === peer && key === 'retimeMap') reads++;
+		return getDescriptor(value, key);
+	});
+	const admission = createVideoRetimePreservationAdmission(base, raw);
+	admission.afterCommand(raw);
+	assert.equal(reads, 2);
+});
+
+test('retime preservation opens and validates an ordinary project without indexing unused sources', context => {
+	const base = persistedProject();
+	const timeline = base.clips as DataRecord[];
+	const bin = (base.projectBin as { clips: DataRecord[] }).clips;
+	timeline[0]!.retimeMap = null;
+	bin[0]!.retimeMap = null;
+	const raw = commandProjection(base);
+	const set = Map.prototype.set;
+	let indexed = 0;
+	context.mock.method(Map.prototype, 'set', function (this: Map<unknown, unknown>, key: unknown, value: unknown) {
+		if (key === 'video-source' || key === 'peer-source') indexed++;
+		return set.call(this, key, value);
+	});
+	const admission = createVideoRetimePreservationAdmission(base, raw);
+	admission.afterCommand(raw);
+	admission.assertPersistedResult(base);
+	assert.equal(indexed, 0);
+	(raw.clips as DataRecord[])[0]!.retimeMap = RETIME;
+	assert.throws(() => admission.afterCommand(raw), /retime.*protected/iu);
+});
+
 test('current preservation freezes curve clips, sources, ownership, rates, and relation membership', () => {
 	const cases: ReadonlyArray<{
 		name: string;

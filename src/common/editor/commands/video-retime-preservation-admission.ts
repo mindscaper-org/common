@@ -28,8 +28,9 @@ interface ClipEntry {
 interface SnapshotContext {
 	readonly project: DataRecord;
 	readonly entries: readonly ClipEntry[];
-	readonly runtimeByKey: ReadonlyMap<string, DataRecord>;
-	readonly sourceById: ReadonlyMap<string, DataRecord>;
+	readonly retimed: ReadonlyMap<string, ClipEntry>;
+	readonly runtimeById?: ReadonlyMap<string, DataRecord>;
+	readonly sourceById?: ReadonlyMap<string, DataRecord>;
 }
 
 interface RetimeBaseline {
@@ -60,23 +61,21 @@ export function createVideoRetimePreservationAdmission(
 	const commandProjection = record(commandProjectionValue, 'command project');
 	const persistedContext = createContext(persistedBase, false);
 	const rawContext = createContext(commandProjection, true);
-	const persistedEntries = retimedEntries(persistedContext.entries);
-	const rawEntries = retimedEntries(rawContext.entries);
+	const persistedEntries = persistedContext.retimed;
+	const rawEntries = rawContext.retimed;
 	assertSameProtectedIds(persistedEntries, rawEntries);
 	const baselines = new Map<string, RetimeBaseline>();
+	const protectedSourceIds = new Set<string>();
 	for (const entry of persistedEntries.values()) {
 		const rawEntry = rawEntries.get(entry.id);
 		if (!rawEntry) refuse(entry.id);
+		protectedSourceIds.add(stableId(dataValue(entry.clip, 'sourceId'), `clip ${entry.id}.sourceId`));
 		baselines.set(entry.id, Object.freeze({
 			id: entry.id,
 			raw: protectedClipSnapshot(rawContext, rawEntry),
 			persisted: protectedClipSnapshot(persistedContext, entry),
 		}));
 	}
-	const protectedSourceIds = new Set([...baselines.keys()].map((id) => {
-		const entry = persistedEntries.get(id);
-		return entry ? stableId(dataValue(entry.clip, 'sourceId'), `clip ${id}.sourceId`) : '';
-	}).filter(Boolean));
 
 	function beforeCommand(_projectValue: unknown, command: CurrentAudioEditorMutationCommandV2): void {
 		if (commandIntroducesRetimeState(command)) refuseSet();
@@ -95,7 +94,7 @@ export function createVideoRetimePreservationAdmission(
 	}
 
 	function assertContext(context: SnapshotContext, mode: 'raw' | 'persisted'): void {
-		const actualEntries = retimedEntries(context.entries);
+		const actualEntries = context.retimed;
 		if (actualEntries.size !== baselines.size) refuseSet();
 		for (const baseline of baselines.values()) {
 			const entry = actualEntries.get(baseline.id);
@@ -146,8 +145,8 @@ function hasV2RetimeMap(value: unknown): boolean {
 function protectedClipSnapshot(context: SnapshotContext, entry: ClipEntry): SnapshotValue {
 	const { clip, id, store } = entry;
 	const sourceId = stableId(dataValue(clip, 'sourceId'), `clip ${id}.sourceId`);
-	const source = context.sourceById.get(sourceId);
-	const runtime = context.runtimeByKey.get(entryKey(store, id));
+	const source = context.sourceById?.get(sourceId);
+	const runtime = context.runtimeById?.get(id);
 	const groupId = optionalId(clip.groupId);
 	const avLinkId = optionalId(clip.avLinkId);
 	const binItemId = optionalId(clip.binItemId);
@@ -216,22 +215,17 @@ function resolvedSnapshot(value: DataRecord): SnapshotValue {
 
 function createContext(project: DataRecord, raw: boolean): SnapshotContext {
 	const entries = clipEntries(project);
-	const protectedEntries = entries.filter((entry) => isV2VideoRetime(entry.clip));
-	const runtimeByKey = raw
-		? new Map(protectedEntries.map((entry) => [entryKey(entry.store, entry.id), entry.clip]))
-		: new Map(protectedEntries.map((entry) => [
-			entryKey(entry.store, entry.id),
-			resolveRuntimeClipProjection(
-				project as RuntimeClipProject,
-				entry.clip,
-			) as unknown as DataRecord,
-		]));
+	const retimed = new Map<string, ClipEntry>();
+	for (const entry of entries) if (isV2VideoRetime(entry.clip)) retimed.set(entry.id, entry);
 	return Object.freeze({
 		project,
 		entries,
-		runtimeByKey,
-		sourceById: new Map(records(project.sources, 'project.sources')
-			.map((source) => [stableId(source.id, 'source ID'), source])),
+		retimed,
+		runtimeById: raw ? undefined : new Map(Array.from(retimed.values(), ({ id, clip }) => [
+			id, resolveRuntimeClipProjection(project as RuntimeClipProject, clip) as unknown as DataRecord,
+		])),
+		sourceById: retimed.size ? new Map(records(project.sources, 'project.sources')
+			.map((source) => [stableId(source.id, 'source ID'), source])) : undefined,
 	});
 }
 
@@ -250,10 +244,6 @@ function clipEntries(project: DataRecord): readonly ClipEntry[] {
 		seen.add(entry.id);
 	}
 	return Object.freeze(entries);
-}
-
-function retimedEntries(entries: readonly ClipEntry[]): ReadonlyMap<string, ClipEntry> {
-	return new Map(entries.filter((entry) => isV2VideoRetime(entry.clip)).map((entry) => [entry.id, entry]));
 }
 
 function isV2VideoRetime(clip: DataRecord): boolean {
