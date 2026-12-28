@@ -131,14 +131,15 @@ test('inspection reacquires the existing directory on every call after a root re
 });
 
 test('inspection issues a fresh noncreating lookup even after the writer opens a handle', async () => {
-	let directoryFailure: Error | undefined;
+	const failure = new DOMException('Cannot reopen the directory', 'NotAllowedError');
+	let available = true;
 	const { repository, calls } = fixture({ before: { directory: async () => {
-		if (directoryFailure) throw directoryFailure;
+		if (!available) throw failure;
 	} } });
 	assert.ok(await repository.directory());
 	assert.equal((await repository.inspectBinaryRecord(stored)).status, 'present');
-	directoryFailure = new DOMException('Cannot reopen the directory', 'NotAllowedError');
-	await assert.rejects(repository.inspectBinaryRecord(stored), error => error === directoryFailure);
+	available = false;
+	await assert.rejects(repository.inspectBinaryRecord(stored), error => error === failure);
 	assert.equal(calls.filter(value => value === 'directory-create:false').length, 2);
 });
 
