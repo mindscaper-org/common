@@ -7,6 +7,7 @@ import {
 	stripUnsupportedNestedWaveClips,
 } from './aup4-opaque-merge.js';
 import {
+	AUP4_41_USER_VERSION,
 	AUP4_APPLICATION_ID,
 	AUP4_AUDACITY_VERSION,
 	AUP4_BINARY_XML_VERSION,
@@ -175,7 +176,7 @@ export function inspectAup4Header({ applicationId, userVersion, xmlVersion }) {
 	const issues = [];
 	let readOnly = false;
 	if (Number(applicationId) !== AUP4_APPLICATION_ID) issues.push({ level: 'error', code: 'NOT_AUDACITY_PROJECT', message: 'The SQLite application id is not Audacity.' });
-	if (Number(userVersion) > AUP4_USER_VERSION) {
+	if (Number(userVersion) > AUP4_USER_VERSION && Number(userVersion) !== AUP4_41_USER_VERSION) {
 		issues.push({ level: 'error', code: 'NEWER_DATABASE', message: 'This project uses a newer Audacity database profile.' });
 	} else if (Number(userVersion) <= 0) issues.push({ level: 'error', code: 'INVALID_DATABASE_VERSION', message: 'The Audacity database profile is invalid.' });
 	if (xmlVersion != null && !/^\d+\.\d+\.\d+$/.test(String(xmlVersion))) {

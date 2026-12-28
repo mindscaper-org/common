@@ -14,6 +14,7 @@ import {
 	bootEditor,
 	chooseFileAction,
 	chooseNestedCommandAction,
+	clipByName,
 	closeAup4CompatibilityReport,
 	closeClipProperties,
 	collectClientErrors,
@@ -38,9 +39,21 @@ import { scheduleClipGain } from '../../src/common/editor/engine/clip-gain.ts';
 import { embedSoundscaperNativePluginStatesInAup4 } from '../../src/soundscaper/editor-native-plugin-state-aup4.ts';
 import { createSoundscaperProject } from '../../src/soundscaper/editor-project.ts';
 import { createAup3Fixture } from '../aup3-fixture.js';
+import { audacity41NativeFixture } from '../fixtures/aup4-audacity-41-native.ts';
 import { setClipTimeFrames } from './audio-editor-clip-timing-test-helpers.js';
 
 test.describe('Audacity project worker client workflows', () => {
+	test('opens an AUP4 saved by Audacity 4.1 Beta 1 from File', async ({ page }) => {
+		const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
+		const choosing = page.waitForEvent('filechooser');
+		await chooseFileAction(page, editor, 'Open');
+		await (await choosing).setFiles({ name: 'Audacity 4.1.aup4',
+			mimeType: 'application/x-audacity-project', buffer: Buffer.from(audacity41NativeFixture()) });
+		await expect(editor.getByRole('status', { name: /Audacity project opened/ })).toBeVisible();
+		await expect(trackNameText(editor)).toContainText('Soundscaper stereo');
+		await expect(clipByName(editor, 'Pitched stereo clip')).toBeVisible();
+	});
+
 	test('exports a clip Invert effect at unity gain without fades in both Audacity project formats', async ({ page }) => {
 		test.setTimeout(60_000);
 		const source = createWavFixture({ name: 'Clip polarity.wav', frequency: 750, duration: .1, channelCount: 1 });
@@ -65,7 +78,9 @@ test.describe('Audacity project worker client workflows', () => {
 			await chooseNestedCommandAction(page, editor, 'File', ['Export other', `Export ${generation}`]);
 			const database = new SQL.Database(prepareAudacitySerializedDatabase(await downloadBytes(await download)));
 			try {
-				expect(validate(database).references.distinctSampleBlockCount).toBe(1);
+				const validation = validate(database);
+				expect(validation.references.distinctSampleBlockCount).toBe(1);
+				expect(validation.userVersion).toBe(generation === 'AUP4' ? AUP4_USER_VERSION : AUP3_USER_VERSION);
 				const [[format, pcm]] = database.exec('SELECT sampleformat, samples FROM sampleblocks')[0].values;
 				const actual = decodeAudacitySampleBlock(pcm, format);
 				expect(actual.slice(0, pulse.length)).toEqual(expected.slice(0, pulse.length));

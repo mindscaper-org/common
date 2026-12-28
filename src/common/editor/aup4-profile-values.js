@@ -9,6 +9,7 @@ import { annotateFormatFileFailure } from './format-file-parser-failure.ts';
 
 export const AUP4_APPLICATION_ID = 0x41554459;
 export const AUP4_USER_VERSION = 0x04000001;
+export const AUP4_41_USER_VERSION = 0x04010001;
 export const AUP4_BINARY_XML_VERSION = '2.0.0';
 export const AUP4_AUDACITY_VERSION = '4.0.0';
 export const AUP4_SAMPLE_FORMAT_FLOAT32 = 0x0004000f;

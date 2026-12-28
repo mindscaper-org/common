@@ -25,6 +25,7 @@ import {
 	writeAup4Document,
 } from '../../src/common/editor/aup4-database.js';
 import { decodeAup4ProjectTree } from '../../src/common/editor/aup4-conversion.js';
+import { AUP4_USER_VERSION } from '../../src/common/editor/aup4-profile-values.js';
 import {
 	AUP4_SAMPLE_FORMAT_FLOAT32,
 	createAup4ProjectTree,
@@ -202,6 +203,7 @@ export async function inspectPortableSnapshot(SQL, bytes) {
 	try {
 		const report = validateAup4Database(database, { allowHistoryRecovery: false });
 		assert.equal(report.compatible, true);
+		assert.equal(report.userVersion, AUP4_USER_VERSION, 'The native audit requires its pinned Audacity database version.');
 		assert.equal(report.readOnly, false);
 		assert.equal(report.source, 'project', 'A native gate output must have an empty autosave table.');
 		assert.equal(String(sqlScalar(database, 'PRAGMA integrity_check')).toLowerCase(), 'ok');

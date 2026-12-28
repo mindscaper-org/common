@@ -382,6 +382,14 @@ in-memory budget and the same SQLite validation as the staged import.
 Audacity export can also create a private in-memory database if its temporary
 database cannot be written. Snapshot preflight applies the selected backend's
 size limit before pulling audio samples.
+
+Audacity 4.1 Beta 1 uses the SQLite profile `0x04010001` with the same tables and
+binary XML revision as the supported 4.0 profile. Import applies the same
+schema, integrity, and sample-block checks to either profile. The editable
+fades export writes the 4.1 version in the snapshot transaction. The standard
+AUP4 export and the pinned interoperability audit use the 4.0 profile.
+See the [Audacity 4.1 Beta 1 schema](https://github.com/audacity/audacity/blob/9d5086aab2060809ea00650fdbd8a18a2710308a/au3/libraries/au3-project-file-io/ProjectFileIO.cpp#L119).
+
 Editing recovery chooses the newest readable snapshot with complete timeline
 audio. Damaged waveform summaries and cut lines are excluded from this choice.
 When the sequence establishes an exact span for an invalid silent-block ID,

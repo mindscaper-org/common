@@ -23,6 +23,7 @@ import {
 	createAup4ProjectDocument,
 	createAup4SampleBlock,
 } from './aup4-profile.js';
+import { AUP4_41_USER_VERSION, AUP4_USER_VERSION } from './aup4-profile-values.js';
 import {
 	estimatePlannedSnapshotBytes,
 	normalizeFloat32,
@@ -47,7 +48,8 @@ export function createAup4SnapshotWrites({ requireWritableProject }) {
 		}
 		context.checkCancelled();
 		const targetGeneration = entry.targetGeneration === 'aup3' ? 'aup3' : 'aup4';
-		const plan = createAup4ExportPlan(args.project, { targetGeneration, editableFades: targetGeneration === 'aup4' && args.editableFades === true,
+		const editableFades = targetGeneration === 'aup4' && args.editableFades === true;
+		const plan = createAup4ExportPlan(args.project, { targetGeneration, editableFades,
 			renderClipInvertFades: args.renderClipInvertFades === true });
 		plan.compatibilityReport.targetGeneration = targetGeneration;
 		if (targetGeneration === 'aup3') plan.compatibilityReport.format = 'audacity-project';
@@ -68,6 +70,7 @@ export function createAup4SnapshotWrites({ requireWritableProject }) {
 			normalizeSource: createAup4ExportSourceNormalizer(plan),
 			variantById: new Map(plan.sources.map((variant) => [variant.source.id, variant])),
 			targetGeneration,
+			userVersion: editableFades ? AUP4_41_USER_VERSION : (entry.aup4UserVersion ?? AUP4_USER_VERSION),
 			autosave: args.autosave !== false,
 			expectedSourceIds: new Set(requiredAup4SourceIds(plan).map(String)),
 			receivedSourceIds: new Set(),
@@ -238,7 +241,11 @@ export function createAup4SnapshotWrites({ requireWritableProject }) {
 			const result = session.targetGeneration === 'aup3'
 				? writeAup3Document(session.entry.database, encoded, { autosave: session.autosave })
 				: writeAup4Document(session.entry.database, encoded, { autosave: session.autosave });
+			if (session.targetGeneration === 'aup4' && session.userVersion !== (session.entry.aup4UserVersion ?? AUP4_USER_VERSION)) {
+				session.entry.database.exec(`PRAGMA user_version = ${session.userVersion}`);
+			}
 			session.entry.database.exec('COMMIT');
+			session.entry.aup4UserVersion = session.userVersion;
 			session.entry.lastExportCompatibilityReport = session.plan.compatibilityReport || null;
 			session.entry.sampleBlockReuseIndex = session.blockReuseIndex;
 			completeSnapshotWrite(session);

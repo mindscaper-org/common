@@ -78,10 +78,12 @@ test.describe('non-destructive clip fade handles', () => {
 		const downloading = page.waitForEvent('download');
 		await chooseNestedCommandAction(page, editor, 'File', ['Export other', 'Export AUP4 with editable fades (Audacity 4.1)']);
 		const file = await downloading;
+		const bytes = Buffer.from(await downloadBytes(file));
+		expect(bytes.readUInt32BE(60)).toBe(0x04010001);
 		const choosing = page.waitForEvent('filechooser');
 		await chooseFileAction(page, editor, 'Open');
 		await (await choosing).setFiles({ name: file.suggestedFilename(),
-			mimeType: 'application/x-audacity-project', buffer: Buffer.from(await downloadBytes(file)) });
+			mimeType: 'application/x-audacity-project', buffer: bytes });
 		await file.delete();
 		await expect(editor.locator('[data-status]')).toContainText('Audacity project opened');
 		const reopenedClip = clipByName(editor, monoTone.name.replace(/\.wav$/u, ''));

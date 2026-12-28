@@ -17,6 +17,7 @@ import {
 	Aup4Error,
 	validateAup4SchemaObjects,
 } from './aup4-profile.js';
+import { AUP4_41_USER_VERSION } from './aup4-profile-values.js';
 import {
 	createAup4DatabaseAdapter,
 	toBytes,
@@ -78,7 +79,10 @@ export function initializeAup4Database(database) {
  * than open-time validation: a newly-authored file must have no autosave row,
  * no missing audio, and no dependency on a WAL sidecar.
  */
-export function prepareAup4PortableExport(database) {
+export function prepareAup4PortableExport(database, { userVersion = AUP4_USER_VERSION } = {}) {
+	if (userVersion !== AUP4_USER_VERSION && userVersion !== AUP4_41_USER_VERSION) {
+		throw new Aup4Error('The AUP4 export database version is unsupported.', 'UNSUPPORTED_SCHEMA');
+	}
 	const adapter = createAup4DatabaseAdapter(database);
 	adapter.exec('PRAGMA trusted_schema = OFF');
 	const integrityRows = adapter.rows('PRAGMA integrity_check').map(([value]) => String(value || ''));
@@ -116,9 +120,9 @@ export function prepareAup4PortableExport(database) {
 		throw new Aup4Error('A portable AUP4 export was not certified from the committed project document.', 'UNCOMMITTED_HISTORY');
 	}
 	if (validation.readOnly || validation.applicationId !== AUP4_APPLICATION_ID
-		|| validation.userVersion !== AUP4_USER_VERSION
+		|| validation.userVersion !== userVersion
 		|| validation.summary?.xmlVersion !== AUP4_BINARY_XML_VERSION) {
-		throw new Aup4Error('A portable AUP4 export does not use the pinned writable profile.', 'UNSUPPORTED_SCHEMA');
+		throw new Aup4Error('A portable AUP4 export does not use the requested writable profile.', 'UNSUPPORTED_SCHEMA');
 	}
 	const checkpoint = adapter.rows('PRAGMA wal_checkpoint(TRUNCATE)')[0] || [];
 	if (checkpoint.length && Number(checkpoint[0]) !== 0) {

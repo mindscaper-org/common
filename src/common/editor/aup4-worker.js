@@ -20,6 +20,7 @@ import {
 } from './aup4-database.js';
 import { decodeAudacityProjectTree } from './aup4-conversion.js';
 import { createAup4DatabaseAdapter } from './aup4-database-sql.js';
+import { AUP4_41_USER_VERSION } from './aup4-profile-values.js';
 import { nativeCloudManifest, nativeCloudPcm } from './audiocom-native-project-database.ts';
 import { Aup4WorkerRequestState } from './aup4-worker-request-state.ts';
 import { createAup4DesktopRangeFile } from './aup4-worker-desktop-range-file.ts';
@@ -281,6 +282,7 @@ async function openFile(args, context) {
 			? validateAudacityProjectDatabase(entry.database, IMPORT_VALIDATION_OPTIONS)
 			: migration.validation;
 		entry.sourceGeneration = audacitySourceGeneration(migration.fromVersion, validation.xmlVersion) ?? namedGeneration;
+		if (validation.userVersion === AUP4_41_USER_VERSION) entry.aup4UserVersion = AUP4_41_USER_VERSION;
 		entry.recoveredImportValidation = recovered ? validation : null;
 		entry.recoveryRead = recovery?.readSamples ?? null;
 		entry.portableLimit = entry.pool ? limit : memoryLimit;
@@ -388,7 +390,7 @@ async function exportProject(args, context) {
 	}
 	const validation = entry.targetGeneration === 'aup3'
 		? prepareAup3PortableExport(entry.database)
-		: prepareAup4PortableExport(entry.database);
+		: prepareAup4PortableExport(entry.database, { userVersion: entry.aup4UserVersion });
 	context.checkCancelled();
 	let bytes;
 	if (entry.pool) {
