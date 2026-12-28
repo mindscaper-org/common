@@ -9,6 +9,8 @@ import {
 	minimumWavPackSavings,
 	maximumWavPackPayloadBytes,
 	pcmRawByteLength,
+	pcmPayloadByteLength,
+	validatePcmCrc32,
 	unpackOwnedPlanarFloat32,
 	unpackPlanarFloat32,
 } from '../wavpack/pcm.js';
@@ -81,11 +83,12 @@ export class PcmRepository {
 		readonly allowRawOnFailure: boolean;
 		readonly requireWavPack?: boolean;
 	}): Promise<EncodedPcm> {
-		const rawPayload = exactBuffer(rawInput);
+		throwIfAborted(signal);
 		const rawBytes = pcmRawByteLength(frames, channelCount);
-		if (rawPayload.byteLength !== rawBytes) {
+		if (pcmPayloadByteLength(rawInput) !== rawBytes) {
 			throw new RangeError('Raw PCM payload does not match its declared geometry.');
 		}
+		const rawPayload = exactBuffer(rawInput);
 		if (!requireWavPack && (rawBytes <= minimumWavPackSavings(rawBytes)
 			|| (this.#optimizationMode === 'speed' && priority !== 'migration'))) {
 			const checked = await this.#checksum(rawPayload, { frames, channelCount, sampleRate, priority, signal });
@@ -135,17 +138,17 @@ export class PcmRepository {
 		let frames: number;
 		let channelCount: number;
 		let rawBytes: number;
-		let payload: ArrayBuffer;
+		let input: unknown;
+		let payloadBytes: number;
 		let expectedCrc32: number;
 		try {
 			frames = Number(record?.frames);
 			channelCount = Number(source?.channelCount);
 			rawBytes = pcmRawByteLength(frames, channelCount);
-			payload = exactBuffer(record?.payload);
+			input = record?.payload;
+			payloadBytes = pcmPayloadByteLength(input);
 			expectedCrc32 = Number(record?.pcmCrc32);
-			if (!Number.isSafeInteger(expectedCrc32) || expectedCrc32 < 0 || expectedCrc32 > 0xffffffff) {
-				throw new RangeError('PCM CRC-32 is outside its unsigned 32-bit range.');
-			}
+			validatePcmCrc32(expectedCrc32);
 		} catch (error) {
 			throw new PcmStorageCorruptionError(
 				'Persisted PCM record has invalid geometry.',
@@ -156,22 +159,23 @@ export class PcmRepository {
 		let rawPayload: ArrayBuffer;
 		let ownsDecodedPayload: boolean;
 		if (record.encoding === PCM_ENCODING_RAW_F32LE) {
-			if (payload.byteLength !== rawBytes) {
+			if (payloadBytes !== rawBytes) {
 				throw new PcmStorageCorruptionError('Raw persisted PCM has invalid geometry.', 'PCM_RECORD_GEOMETRY');
 			}
-			const checked = await this.#checksum(payload, {
+			const checked = await this.#checksum(exactBuffer(input), {
 				frames, channelCount, sampleRate: Number(source.sampleRate) || 48_000,
 				priority, signal, pcmCrc32: expectedCrc32,
 			});
 			rawPayload = checked.payload;
 			ownsDecodedPayload = checked.owned;
 		} else if (record.encoding === PCM_ENCODING_WAVPACK_F32_V1) {
-			if (!payload.byteLength || payload.byteLength > maximumWavPackPayloadBytes(frames, channelCount)) {
+			if (!payloadBytes || payloadBytes > maximumWavPackPayloadBytes(frames, channelCount)) {
 				throw new PcmStorageCorruptionError(
 					'Persisted WavPack PCM has invalid bounded geometry.',
 					'PCM_RECORD_GEOMETRY',
 				);
 			}
+			const payload = exactBuffer(input);
 			try {
 				const decoded = await this.#codecInstance().decode(payload, {
 					encoding: record.encoding,
@@ -183,7 +187,13 @@ export class PcmRepository {
 					signal,
 					transferInput: true,
 				});
-				rawPayload = exactBuffer(decoded?.payload);
+				if (pcmPayloadByteLength(decoded?.payload) !== rawBytes) {
+					throw new PcmStorageCorruptionError(
+						'Decoded WavPack PCM failed its geometry or CRC-32.',
+						'PCM_CRC_MISMATCH',
+					);
+				}
+				rawPayload = exactBuffer(decoded.payload);
 			} catch (error) {
 				throwIfCodecCancelled(error, signal);
 				if (error instanceof PcmStorageCorruptionError) throw error;
@@ -195,12 +205,6 @@ export class PcmRepository {
 					'Persisted WavPack PCM could not be decoded losslessly.',
 					errorCode(error) || 'PCM_WAVPACK_DECODE',
 					{ cause: error },
-				);
-			}
-			if (rawPayload.byteLength !== rawBytes) {
-				throw new PcmStorageCorruptionError(
-					'Decoded WavPack PCM failed its geometry or CRC-32.',
-					'PCM_CRC_MISMATCH',
 				);
 			}
 			const checked = await this.#checksum(rawPayload, {
@@ -248,15 +252,14 @@ export class PcmRepository {
 				codec = this.#codecInstance();
 				if (codec instanceof WavPackCodecClient) {
 					const result = await codec.checksum(payload, options) as CodecResult;
-					const checked = exactBuffer(result.payload);
 					const checksum = Number(result.pcmCrc32);
-					if (checked.byteLength !== payload.byteLength || checked === payload
+					if (pcmPayloadByteLength(result.payload) !== payload.byteLength || result.payload === payload
 						|| !Number.isSafeInteger(checksum) || checksum < 0 || checksum > 0xffffffff
 						|| options.pcmCrc32 !== undefined && checksum !== options.pcmCrc32) {
 						throw new Error('The PCM checksum worker returned an invalid result.');
 					}
 					throwIfAborted(options.signal);
-					return { payload: checked, pcmCrc32: checksum, owned: true };
+					return { payload: exactBuffer(result.payload), pcmCrc32: checksum, owned: true };
 				}
 			} catch (error) {
 				throwIfCodecCancelled(error, options.signal);

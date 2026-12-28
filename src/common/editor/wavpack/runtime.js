@@ -6,7 +6,7 @@
 import {
 	WAVPACK_PCM_MAXIMUM_CHANNELS,
 	WAVPACK_PCM_MAXIMUM_FRAMES,
-	exactArrayBuffer,
+	arrayBufferView,
 	normalizePcmSampleRate,
 	pcmRawByteLength,
 	maximumWavPackPayloadBytes,
@@ -91,7 +91,7 @@ export class WavPackWasmRuntime {
 	} = {}) {
 		validatePcmGeometry(frames, channelCount);
 		const normalizedSampleRate = normalizePcmSampleRate(sampleRate);
-		const input = exactArrayBuffer(rawInput);
+		let input = arrayBufferView(rawInput);
 		const rawBytes = pcmRawByteLength(frames, channelCount);
 		const outputCapacity = Number(maximumOutputBytes);
 		if (input.byteLength !== rawBytes) {
@@ -101,11 +101,13 @@ export class WavPackWasmRuntime {
 			|| outputCapacity > maximumWavPackPayloadBytes(frames, channelCount)) {
 			throw new RangeError('WavPack output capacity must fit the bounded PCM expansion and framing budget.');
 		}
+		// Native allocation can grow memory and detach a view backed by that memory.
+		if (input.buffer === this.memory.buffer) input = input.slice();
 		const inputPointer = this.#allocate(rawBytes);
 		let outputPointer = 0;
 		try {
 			outputPointer = this.#allocate(outputCapacity);
-			new Uint8Array(this.memory.buffer, inputPointer, rawBytes).set(new Uint8Array(input));
+			new Uint8Array(this.memory.buffer, inputPointer, rawBytes).set(input);
 			const result = this.exports.scwp_encode_float32(
 				inputPointer,
 				frames,
@@ -130,7 +132,7 @@ export class WavPackWasmRuntime {
 	} = {}) {
 		validatePcmGeometry(frames, channelCount);
 		const normalizedSampleRate = normalizePcmSampleRate(sampleRate);
-		const input = exactArrayBuffer(encodedInput);
+		let input = arrayBufferView(encodedInput);
 		const rawBytes = pcmRawByteLength(frames, channelCount);
 		if (!input.byteLength || input.byteLength > maximumWavPackPayloadBytes(frames, channelCount)) {
 			throw new WavPackRuntimeError(
@@ -138,11 +140,12 @@ export class WavPackWasmRuntime {
 				'WAVPACK_INVALID_STREAM',
 			);
 		}
+		if (input.buffer === this.memory.buffer) input = input.slice();
 		const inputPointer = this.#allocate(input.byteLength);
 		let outputPointer = 0;
 		try {
 			outputPointer = this.#allocate(rawBytes);
-			new Uint8Array(this.memory.buffer, inputPointer, input.byteLength).set(new Uint8Array(input));
+			new Uint8Array(this.memory.buffer, inputPointer, input.byteLength).set(input);
 			const result = this.exports.scwp_decode_float32(
 				inputPointer,
 				input.byteLength,

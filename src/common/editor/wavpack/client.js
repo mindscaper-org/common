@@ -5,9 +5,11 @@ import {
 	PcmStorageCorruptionError,
 	exactArrayBuffer,
 	normalizePcmSampleRate,
+	pcmPayloadByteLength,
 	pcmRawByteLength,
 	maximumWavPackPayloadBytes,
 	validatePcmGeometry,
+	validatePcmCrc32,
 } from './pcm.js';
 import { WorkerRequestBroker } from '../worker-request-broker.ts';
 import { WorkerProtocolError, createWorkerRequestId } from '../worker-protocol.ts';
@@ -45,29 +47,15 @@ export class WavPackCodecClient {
 	}
 
 	encode(payload, options = {}) {
-		const geometry = normalizeRequestGeometry(payload, options, false);
-		return this.#enqueue('encode', { ...geometry, requireWavPack: options.requireWavPack === true }, options);
+		return this.#request('encode', payload, options);
 	}
 
 	checksum(payload, options = {}) {
-		const geometry = normalizeRequestGeometry(payload, options, false);
-		if (options.pcmCrc32 !== undefined && (!Number.isSafeInteger(options.pcmCrc32)
-			|| options.pcmCrc32 < 0 || options.pcmCrc32 > 0xffffffff)) {
-			throw new RangeError('PCM CRC-32 is outside its unsigned 32-bit range.');
-		}
-		return this.#enqueue('checksum', { ...geometry, pcmCrc32: options.pcmCrc32 }, options);
+		return this.#request('checksum', payload, options);
 	}
 
 	decode(payload, options = {}) {
-		if (options.encoding !== PCM_ENCODING_WAVPACK_F32_V1) {
-			return Promise.reject(new TypeError('WavPack decode requires wavpack-f32-v1 encoding.'));
-		}
-		const geometry = normalizeRequestGeometry(payload, options, true);
-		return this.#enqueue('decode', {
-			...geometry,
-			encoding: options.encoding,
-			pcmCrc32: Number(options.pcmCrc32) >>> 0,
-		}, options);
+		return this.#request('decode', payload, options);
 	}
 
 	close() {
@@ -80,25 +68,32 @@ export class WavPackCodecClient {
 		this.requests.dispose(backendFailure(new Error('WavPack codec client is closed.'), false));
 	}
 
-	#enqueue(type, message, options) {
+	#request(type, input, options) {
 		if (this.closed) return Promise.reject(backendFailure(new Error('WavPack codec client is closed.'), false));
 		const signal = options.signal;
+		if (signal?.aborted) return Promise.reject(signal.reason === undefined ? abortError() : signal.reason);
+		const compressed = type === 'decode';
+		const encoding = compressed ? options.encoding : undefined;
+		if (compressed && encoding !== PCM_ENCODING_WAVPACK_F32_V1) {
+			return Promise.reject(new TypeError('WavPack decode requires wavpack-f32-v1 encoding.'));
+		}
+		const message = normalizeRequestGeometry(input, options, compressed);
+		const pcmCrc32 = type === 'encode' ? undefined : options.pcmCrc32;
+		if (compressed || (type === 'checksum' && pcmCrc32 !== undefined)) validatePcmCrc32(pcmCrc32);
+		const source = exactArrayBuffer(input);
+		const payload = options.transferInput === true || source !== input ? source : source.slice(0);
 		let cancellation;
 		const createCancellationError = () => {
 			const error = abortError();
 			cancellation = { error, reason: signal?.reason };
 			return error;
 		};
-		if (signal?.aborted) {
-			const error = createCancellationError();
-			return Promise.reject(cancellation.reason === undefined ? error : cancellation.reason);
-		}
-		const source = exactArrayBuffer(message.payload);
-		const payload = options.transferInput === true ? source : source.slice(0);
 		const id = createWorkerRequestId('wavpack', nextRequestId++);
 		const pending = this.requests.request({
 			id,
-			context: { type, message: { ...message, payload } },
+			context: { type, message: {
+				...message, payload, pcmCrc32, encoding, requireWavPack: type === 'encode' && options.requireWavPack === true,
+			} },
 			signal,
 			timeoutMs: options.timeoutMs,
 			// The deadline measures worker inactivity, so it starts at dispatch
@@ -217,18 +212,12 @@ export class WavPackCodecClient {
 function normalizeRequestGeometry(payload, options, compressed) {
 	const { frames, channelCount } = validatePcmGeometry(options.frames, options.channelCount);
 	const sampleRate = normalizePcmSampleRate(options.sampleRate);
-	const buffer = exactArrayBuffer(payload);
-	const rawBytes = pcmRawByteLength(frames, channelCount);
-	if ((!compressed && buffer.byteLength !== rawBytes)
-		|| (compressed && (!buffer.byteLength || buffer.byteLength > maximumWavPackPayloadBytes(frames, channelCount)))) {
+	const byteLength = pcmPayloadByteLength(payload);
+	if (compressed ? !byteLength || byteLength > maximumWavPackPayloadBytes(frames, channelCount)
+		: byteLength !== pcmRawByteLength(frames, channelCount)) {
 		throw new RangeError('PCM codec payload does not match its bounded geometry.');
 	}
-	return {
-		payload: buffer,
-		frames,
-		channelCount,
-		sampleRate,
-	};
+	return { frames, channelCount, sampleRate };
 }
 
 function defaultWorkerFactory() {

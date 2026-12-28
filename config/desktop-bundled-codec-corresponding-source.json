@@ -227,7 +227,7 @@
 			"id": "wavpack",
 			"sourceManifest": {
 				"path": "src/common/editor/wavpack/source-manifest.json",
-				"sha256": "e028faa8fa6f0d2d829a43e44338b3ac595470d0cbb7bdf5451aaf333bdb3039"
+				"sha256": "e02821e68d2df5a18b770a95d2ec0e7eec18c58c0e1257e1696b31ea1d15e105"
 			},
 			"buildScript": {
 				"path": "scripts/build-wavpack-wasm.mjs",

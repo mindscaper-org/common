@@ -2,7 +2,7 @@
 
 import {
 	PCM_ENCODING_RAW_F32LE, PCM_ENCODING_WAVPACK_F32_V1, crc32, exactArrayBuffer,
-	maximumWavPackPayloadBytes, minimumWavPackSavings,
+	maximumWavPackPayloadBytes, minimumWavPackSavings, pcmPayloadByteLength,
 } from '../wavpack/pcm.js';
 
 export interface CodecResult {
@@ -37,23 +37,26 @@ export async function admitWavPackEncoding(
 ): Promise<EncodedPcm | null> {
 	const rawBytes = rawPayload.byteLength;
 	const encoding = encoded?.encoding;
-	const payload = exactArrayBuffer(encoded?.payload) as ArrayBuffer;
+	const output = encoded?.payload;
+	const byteLength = pcmPayloadByteLength(output);
 	const resultCrc32 = Number(encoded?.pcmCrc32 ?? pcmCrc32) >>> 0;
 	if (resultCrc32 !== pcmCrc32) throw new Error('PCM codec returned an unexpected source CRC-32.');
 	if (encoding === PCM_ENCODING_WAVPACK_F32_V1) {
 		const minimumSavings = minimumWavPackSavings(rawBytes);
 		const maximumPayloadBytes = requireWavPack ? maximumWavPackPayloadBytes(frames, channelCount) : rawBytes - minimumSavings;
-		if (!payload.byteLength || payload.byteLength > maximumPayloadBytes) {
+		if (!byteLength || byteLength > maximumPayloadBytes) {
 			if (requireWavPack) throw new RangeError('Required WavPack payload exceeds its PCM packet capacity.');
 			return null;
 		}
+		const payload = exactArrayBuffer(output) as ArrayBuffer;
 		if (requireWavPack) {
 			const decoded = await codec.decode(payload.slice(0), {
 				encoding, frames, channelCount, sampleRate, pcmCrc32, priority, signal, transferInput: true,
 			});
-			const verified = exactArrayBuffer(decoded?.payload) as ArrayBuffer;
+			const verified = decoded?.payload;
+			const actualBits = pcmPayloadByteLength(verified) === rawBytes
+				? new Uint32Array(exactArrayBuffer(verified) as ArrayBuffer) : null;
 			const expectedBits = new Uint32Array(rawPayload);
-			const actualBits = verified.byteLength === rawBytes ? new Uint32Array(verified) : null;
 			if (!actualBits || expectedBits.some((word, index) => word !== actualBits[index])) {
 				throw new Error('Required WavPack PCM did not preserve its exact source sample bits.');
 			}
@@ -69,12 +72,12 @@ export async function admitWavPackEncoding(
 	}
 	if (encoding === PCM_ENCODING_RAW_F32LE) {
 		if (requireWavPack) throw new Error('Required WavPack encoding returned a raw fallback.');
-		if (payload.byteLength !== rawBytes || crc32(payload) !== pcmCrc32) {
+		if (byteLength !== rawBytes || crc32(output) !== pcmCrc32) {
 			throw new Error('PCM codec returned invalid raw fallback data.');
 		}
 		return {
 			encoding,
-			payload,
+			payload: exactArrayBuffer(output) as ArrayBuffer,
 			pcmCrc32,
 			uncompressedBytes: rawBytes,
 			storedBytes: rawBytes,

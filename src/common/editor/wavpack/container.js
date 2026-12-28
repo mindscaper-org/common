@@ -7,6 +7,7 @@ import {
 	crc32,
 	exactArrayBuffer,
 	normalizePcmSampleRate,
+	pcmPayloadByteLength,
 	pcmRawByteLength,
 	maximumWavPackPayloadBytes,
 	validatePcmGeometry,
@@ -82,22 +83,23 @@ export class PcmContainerWriter {
 		if (geometry.frames > this.chunkFrames) {
 			throw new RangeError('A PCM container chunk exceeds its nominal frame size.');
 		}
-		const payload = exactArrayBuffer(input);
+		const length = pcmPayloadByteLength(input);
 		const rawBytes = pcmRawByteLength(geometry.frames, this.channelCount);
 		const codec = encodingToContainerCodec(encoding);
-		if ((codec === PCM_CONTAINER_CODEC_RAW && payload.byteLength !== rawBytes)
+		if ((codec === PCM_CONTAINER_CODEC_RAW && length !== rawBytes)
 			|| (codec === PCM_CONTAINER_CODEC_WAVPACK
-				&& (!payload.byteLength || payload.byteLength > maximumWavPackPayloadBytes(geometry.frames, this.channelCount)))) {
+				&& (!length || length > maximumWavPackPayloadBytes(geometry.frames, this.channelCount)))) {
 			throw new RangeError('A PCM container payload has invalid bounded geometry.');
 		}
 		const entry = Object.freeze({
 			offset: this.offset,
-			length: payload.byteLength,
+			length,
 			frames: geometry.frames,
 			codec,
 			flags: unsigned8(flags, 'chunk flags'),
 			pcmCrc32: unsigned32(pcmCrc32, 'PCM CRC-32'),
 		});
+		const payload = exactArrayBuffer(input);
 		try {
 			await this.#writeHeader();
 			await this.writable.write(payload);

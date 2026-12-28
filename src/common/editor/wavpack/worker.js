@@ -2,7 +2,7 @@
 
 import {
 	PCM_ENCODING_WAVPACK_F32_V1, PcmStorageCorruptionError, crc32, exactArrayBuffer,
-	normalizePcmSampleRate, pcmRawByteLength,
+	normalizePcmSampleRate, pcmPayloadByteLength, pcmRawByteLength, validatePcmCrc32,
 } from './pcm.js';
 import { decodePcmWithWavPack, encodePcmAdaptively } from './operations.js';
 import { createWavPackRuntimeCache, WavPackRuntimeError } from './runtime.js';
@@ -47,22 +47,21 @@ function errorDisposition(error) {
 }
 
 function checksum(message) {
-	const raw = exactArrayBuffer(message.payload);
-	if (raw.byteLength !== pcmRawByteLength(message.frames, message.channelCount)) {
+	if (pcmPayloadByteLength(message.payload) !== pcmRawByteLength(message.frames, message.channelCount)) {
 		throw new RangeError('Raw PCM payload does not match its declared geometry.');
 	}
 	normalizePcmSampleRate(message.sampleRate);
-	const pcmCrc32 = crc32(raw);
+	if (message.pcmCrc32 !== undefined) validatePcmCrc32(message.pcmCrc32);
+	const pcmCrc32 = crc32(message.payload);
 	if (message.pcmCrc32 !== undefined && pcmCrc32 !== message.pcmCrc32) {
 		throw new PcmStorageCorruptionError('Raw persisted PCM failed its CRC-32.', 'PCM_CRC_MISMATCH');
 	}
-	postCodecResult(message.id, { payload: raw, pcmCrc32 });
+	postCodecResult(message.id, { payload: exactArrayBuffer(message.payload), pcmCrc32 });
 }
 
 async function encode(message) {
-	const raw = exactArrayBuffer(message.payload);
 	const result = await runtimeCache.use(message.wasmUrl || undefined, (runtime) => (
-		encodePcmAdaptively(raw, {
+		encodePcmAdaptively(message.payload, {
 			frames: message.frames,
 			channelCount: message.channelCount,
 			sampleRate: message.sampleRate,
@@ -77,9 +76,8 @@ async function decode(message) {
 	if (message.encoding !== PCM_ENCODING_WAVPACK_F32_V1) {
 		throw new TypeError('WavPack worker can only decode wavpack-f32-v1 payloads.');
 	}
-	const encoded = exactArrayBuffer(message.payload);
 	const raw = await runtimeCache.use(message.wasmUrl || undefined, (runtime) => (
-		decodePcmWithWavPack(encoded, {
+		decodePcmWithWavPack(message.payload, {
 			frames: message.frames,
 			channelCount: message.channelCount,
 			sampleRate: message.sampleRate,

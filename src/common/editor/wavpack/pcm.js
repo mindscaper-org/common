@@ -111,14 +111,15 @@ export function unpackOwnedPlanarFloat32(payload, frames, channelCount) {
 }
 
 function unpackFloat32(payload, frames, channelCount, owned) {
-	const buffer = exactArrayBuffer(payload);
+	const byteLength = pcmPayloadByteLength(payload);
 	const expectedBytes = pcmRawByteLength(frames, channelCount);
-	if (buffer.byteLength !== expectedBytes) {
+	if (byteLength !== expectedBytes) {
 		throw new PcmStorageCorruptionError(
-			`PCM payload has ${buffer.byteLength} bytes; expected ${expectedBytes}.`,
+			`PCM payload has ${byteLength} bytes; expected ${expectedBytes}.`,
 			'PCM_GEOMETRY_MISMATCH',
 		);
 	}
+	const buffer = exactArrayBuffer(payload);
 	const channelBytes = frames * Float32Array.BYTES_PER_ELEMENT;
 	const channels = [];
 	if (littleEndian) {
@@ -163,6 +164,17 @@ export function crc32(input) {
 	return (crc ^ 0xffffffff) >>> 0;
 }
 
+export function validatePcmCrc32(value) {
+	if (!Number.isSafeInteger(value) || value < 0 || value > 0xffffffff) {
+		throw new RangeError('PCM CRC-32 is outside its unsigned 32-bit range.');
+	}
+}
+
+export function pcmPayloadByteLength(input) {
+	if (input instanceof ArrayBuffer || ArrayBuffer.isView(input)) return input.byteLength;
+	throw new TypeError('An ArrayBuffer or typed-array view is required.');
+}
+
 export function exactArrayBuffer(input) {
 	if (input instanceof ArrayBuffer) return input;
 	if (ArrayBuffer.isView(input)) {
@@ -179,7 +191,7 @@ export class PcmStorageCorruptionError extends Error {
 	}
 }
 
-function arrayBufferView(input) {
+export function arrayBufferView(input) {
 	if (input instanceof ArrayBuffer) return new Uint8Array(input);
 	if (ArrayBuffer.isView(input)) {
 		return new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
