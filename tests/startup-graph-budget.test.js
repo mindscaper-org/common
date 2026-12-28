@@ -10,6 +10,7 @@ import { parseFragment } from 'parse5';
 import { chunkGroupForModulePath } from '../scripts/lib/build-chunk-groups.mjs';
 
 import {
+	BUDGETED_PRODUCT_IDS,
 	PRODUCT_BOOTSTRAPS,
 	STARTUP_GRAPH_BUDGETS,
 	STARTUP_GRAPH_BUDGET_REASONS,
@@ -199,6 +200,21 @@ test('optional feature chunks stay outside both product-ready graphs', () => {
 		assert.equal(chunkGroupForModulePath(source.replaceAll('/', '\\')), name, source);
 		for (const product of ['soundscaper', 'framescaper']) {
 			assert.throws(() => assertProductGraphOwnership(product, { moduleIds: new Set([`/workspace/${source}`]) }),
+				new RegExp(`${product} product-ready graph loads deferred ${name} module`, 'u'));
+		}
+	}
+});
+
+test('ordered and legacy PCM readers load only when a consumer opens their stream', () => {
+	for (const [reader, name] of [
+		['ordered-source-pcm-reader', 'editor-ordered-pcm-read'],
+		['opfs-legacy-pcm-reader', 'editor-opfs-legacy-pcm-read'],
+	]) {
+		const path = `src/common/editor/storage/${reader}.ts`;
+		assert.equal(chunkGroupForModulePath(path), name);
+		assert.equal(chunkGroupForModulePath(path.replaceAll('/', '\\')), name);
+		for (const product of BUDGETED_PRODUCT_IDS) {
+			assert.throws(() => assertProductGraphOwnership(product, { moduleIds: new Set([`/workspace/${path}`]) }),
 				new RegExp(`${product} product-ready graph loads deferred ${name} module`, 'u'));
 		}
 	}

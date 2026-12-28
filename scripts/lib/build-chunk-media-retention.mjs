@@ -63,14 +63,6 @@ export const mediaRetentionChunkGroups = [{
 	maxSize: 400_000,
 	includeDependenciesRecursively: false,
 }, {
-	// Open ordered source traversal only when a consumer starts streaming PCM.
-	name: 'editor-ordered-pcm-read',
-	test: /src[\\/]common[\\/]editor[\\/]storage[\\/]ordered-source-pcm-reader\.ts$/,
-	priority: 100,
-	minSize: 0,
-	maxSize: 400_000,
-	includeDependenciesRecursively: false,
-}, {
 	// Imported sample-block maps open their reader on first playback.
 	name: 'editor-sample-block-read',
 	test: /src[\\/]common[\\/]editor[\\/]storage[\\/]sample-block-source-reader\.ts$/,

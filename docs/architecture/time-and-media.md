@@ -353,6 +353,7 @@ declared frame extent. Ordered playback admits consistent chunk and frame
 inventories, tracks the sequence through its declared end, and checks each
 copy-on-write generation before decoding the winning body. A pinned external
 source must return the same sequence and extent as its captured metadata.
+Ordered source traversal and legacy OPFS packet reading load on demand.
 Legacy planar decoding checks the source channel count, including legacy OPFS
 headers for chunks covered by an edit. A cached OPFS container index represents
 the physical source generation and byte length. Each request still checks its

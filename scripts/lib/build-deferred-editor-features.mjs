@@ -18,6 +18,8 @@ const featureModules = {
 	'clip-fades': String.raw`ui[\\/]timeline[\\/]ClipFadesDialog\.tsx`,
 	'take-comp-flatten': String.raw`controller[\\/]track-audio[\\/]internal[\\/]take-comp[\\/]take-comp-flatten-renderer\.ts`,
 	'take-comp-preview': String.raw`controller[\\/]track-audio[\\/]internal[\\/]take-comp[\\/]take-comp-preview-project\.ts`,
+	'ordered-pcm-read': String.raw`storage[\\/]ordered-source-pcm-reader\.ts`,
+	'opfs-legacy-pcm-read': String.raw`storage[\\/]opfs-legacy-pcm-reader\.ts`,
 };
 
 /** @type {Array<{ name: string, test: RegExp, priority: number, minSize: number, maxSize: number, includeDependenciesRecursively: false }>} */
