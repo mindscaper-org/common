@@ -7,7 +7,7 @@ import {
 	OpfsSyncWorkerClient,
 	type OpfsWorkerLike,
 } from '../src/common/editor/storage/opfs-sync-worker-client.ts';
-import { remainsPending, settle } from './helpers/async-test-control.ts';
+import { remainsPending, settle, waitFor } from './helpers/async-test-control.ts';
 
 interface PostedMessage extends Record<string, unknown> {
 	readonly id: string;
@@ -161,6 +161,84 @@ test('OPFS sync worker client propagates cancellation and terminal worker failur
 	await assert.rejects(failed, /worker crashed/u);
 	assert.equal(worker.terminated, 1);
 });
+
+test('concurrent writer close calls share one flush and one ownership handoff', async () => {
+	const { worker, client, writer } = await heldWriterClose();
+	try {
+		const first = writer.close(), second = writer.close();
+		void first.catch(() => undefined);
+		void second.catch(() => undefined);
+		await waitFor(() => worker.posted.some(({ type }) => type === 'close-writer'), 'native writer close');
+		await settle();
+		const closing = worker.posted.filter(({ type }) => type === 'close-writer');
+		for (const { id } of closing) worker.emit('message', { data: { id, type: 'result', result: { size: 0 } } });
+		await Promise.all([first, second]);
+		assert.equal(closing.length, 1);
+		assert.equal(worker.posted.filter(({ type }) => type === 'release-writer').length, 1);
+	} finally { client.close(); }
+});
+
+test('a writer cannot acquire another packet while its close is in flight', async () => {
+	const { worker, client, writer } = await heldWriterClose();
+	try {
+		const closing = writer.close();
+		void closing.catch(() => undefined);
+		await waitFor(() => worker.posted.some(({ type }) => type === 'close-writer'), 'native writer close');
+		try {
+			await assert.rejects(writer.write(Uint8Array.of(29)), /writer is closed/u);
+			assert.ok(!worker.posted.some(({ type }) => type === 'write'));
+		} finally {
+			const close = worker.posted.find(({ type }) => type === 'close-writer')!;
+			worker.emit('message', { data: { id: close.id, type: 'result', result: { size: 0 } } });
+			await closing;
+		}
+	} finally { client.close(); }
+});
+
+test('a refused writer close can be retried before ownership handoff', async () => {
+	const { worker, client, writer } = await heldWriterClose();
+	try {
+		const first = writer.close();
+		const refused = assert.rejects(first, /temporary close refusal/u);
+		const firstPost = worker.posted.at(-1)!;
+		worker.emit('message', { data: { id: firstPost.id, type: 'error', error: { name: 'Error', message: 'temporary close refusal' } } });
+		await refused;
+		const second = writer.close();
+		const secondPost = worker.posted.at(-1)!;
+		assert.notEqual(secondPost.id, firstPost.id);
+		worker.emit('message', { data: { id: secondPost.id, type: 'result', result: { size: 0 } } });
+		await second;
+		assert.equal(worker.posted.filter(({ type }) => type === 'release-writer').length, 1);
+	} finally { client.close(); }
+});
+
+test('an already cancelled OPFS write skips the outbound packet copy', async () => {
+	const { worker, client, writer } = await heldWriterClose();
+	const abort = new AbortController();
+	const reason = new Error('Withdraw before making a transferable packet');
+	const bytes = Uint8Array.of(11, 53);
+	let inspections = 0;
+	Object.defineProperty(bytes, 'byteLength', { get() { inspections++; return 2; } });
+	try {
+		abort.abort(reason);
+		await assert.rejects(writer.write(bytes, abort.signal), error => error === reason);
+		assert.equal(inspections, 0);
+		assert.ok(!worker.posted.some(({ type }) => type === 'write'));
+	} finally { await writer.abort(); client.close(); }
+});
+
+async function heldWriterClose() {
+	const worker = new FakeWorker(message => {
+		if (message.type === 'initialize') return { type: 'result', result: { supported: true } };
+		if (message.type === 'open-writer') return { type: 'result', result: { writerId: 'staged' } };
+		if (message.type === 'close-writer') return null;
+		return { type: 'result', result: { removed: true } };
+	});
+	const client = new OpfsSyncWorkerClient({ workerFactory: () => worker });
+	await client.initialize({} as FileSystemDirectoryHandle);
+	const writer = await client.openWriter('media-asset-chunk-write', 'owned.blob');
+	return { worker, client, writer };
+}
 
 test('OPFS sync worker client reclaims a writer returned after its open was cancelled', async () => {
 	const worker = new FakeWorker((message) => (

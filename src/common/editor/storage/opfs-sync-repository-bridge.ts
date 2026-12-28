@@ -7,6 +7,7 @@ import { copyUint8ArrayToArrayBuffer } from './binary-copy.ts';
 import { WAVPACK_PCM_MAXIMUM_ENCODED_BYTES } from '../wavpack/pcm.js';
 import {
 	OpfsSyncWorkerClient,
+	takeOpfsTransferredReadBuffer,
 	type OpfsSyncStoragePort,
 	type OpfsSyncWriter,
 } from './opfs-sync-worker-client.ts';
@@ -41,12 +42,16 @@ export class OpfsSyncRepositoryBridge {
 		path: string,
 		signal?: AbortSignal,
 	): Promise<Blob | null> {
-		if (!await this.available(directory)) return null;
+		if (!await this.available(directory, signal)) return null;
+		throwIfAborted(signal);
 		try {
-			return await this.#client!.snapshot(operationId, path, signal);
+			const file = await this.#client!.snapshot(operationId, path, signal);
+			throwIfAborted(signal);
+			return file;
 		} catch (error) {
-			if (!this.#workerIsAvailable()) return null;
-			throw error;
+			if (this.#workerIsAvailable()) throw error;
+			throwIfAborted(signal);
+			return null;
 		}
 	}
 
@@ -56,8 +61,7 @@ export class OpfsSyncRepositoryBridge {
 		path: string,
 		signal?: AbortSignal,
 	): Promise<BlobLike | null> {
-		throwIfAborted(signal);
-		const available = await this.available(directory);
+		const available = await this.available(directory, signal);
 		throwIfAborted(signal);
 		if (!available) return null;
 		try {
@@ -102,8 +106,9 @@ export class OpfsSyncRepositoryBridge {
 	): Promise<boolean> {
 		const writer = await this.openWriter(directory, operationId, path, signal);
 		if (!writer) return false;
-		const abort = stagedAbort?.(writer) ?? (() => writer.abort());
+		let abort = () => writer.abort();
 		try {
+			abort = stagedAbort?.(writer) ?? abort;
 			const size = body instanceof ArrayBuffer ? body.byteLength : body.size;
 			for (let offset = 0; offset < size; offset += MAXIMUM_OPFS_SYNC_CHUNK_BYTES) {
 				throwIfAborted(signal);
@@ -115,16 +120,17 @@ export class OpfsSyncRepositoryBridge {
 				if (bytes.byteLength !== end - offset) throw new Error('An OPFS Blob slice returned the wrong length.');
 				await writer.write(bytes, signal);
 			}
+			throwIfAborted(signal);
 			await writer.close(signal);
 			return true;
 		} catch (error) {
-			let cleanupError: unknown = null;
-			try { await abort(); } catch (failure) { cleanupError = failure; }
-			if (!this.#workerIsAvailable()) return false;
-			if (cleanupError !== null) throw new AggregateError(
-				[error, cleanupError], 'OPFS worker Blob write and cleanup both failed.',
-			);
-			throw error;
+			try { await abort(); }
+			catch (failure) {
+				throw new MediaAssetCleanupError([error, failure], 'OPFS worker Blob write and cleanup both failed.');
+			}
+			if (this.#workerIsAvailable()) throw error;
+			throwIfAborted(signal);
+			return false;
 		}
 	}
 
@@ -136,7 +142,8 @@ export class OpfsSyncRepositoryBridge {
 		path: string,
 		signal?: AbortSignal,
 	): Promise<OpfsSyncWriter | null> {
-		if (!await this.available(directory)) return null;
+		if (!await this.available(directory, signal)) return null;
+		throwIfAborted(signal);
 		if (this.ownsFailedOpenCleanup) {
 			let released = false;
 			try {
@@ -176,10 +183,13 @@ export class OpfsSyncRepositoryBridge {
 		} catch (error) { return { error }; }
 	}
 
-	async available(directory: FileSystemDirectoryHandle): Promise<boolean> {
+	async available(directory: FileSystemDirectoryHandle, signal?: AbortSignal): Promise<boolean> {
+		throwIfAborted(signal);
 		if (!this.#client) return false;
 		this.#availability ??= this.#client.initialize(directory).catch(() => false);
-		return await this.#availability && this.#workerIsAvailable();
+		const available = await this.#availability;
+		throwIfAborted(signal);
+		return available && this.#workerIsAvailable();
 	}
 
 	close(): void { this.#client?.close(); }
@@ -253,18 +263,20 @@ class OpfsSyncReadableBlob implements BlobLike {
 			}
 			return bytes.buffer;
 		}
-		const segment = await this.#readSegment(this.start, this.size);
+		const segment = await this.#readSegment(this.start, this.size, true);
 		return segment instanceof ArrayBuffer ? segment : copyUint8ArrayToArrayBuffer(segment);
 	}
 
-	async #readSegment(offset: number, length: number): Promise<ArrayBuffer | Uint8Array> {
+	async #readSegment(offset: number, length: number, takeBuffer = false): Promise<ArrayBuffer | Uint8Array> {
 		throwIfAborted(this.signal);
 		let result;
 		try {
 			result = await this.client.read(this.operationId, this.path, { offset, length }, this.signal);
 		} catch {
 			throwIfAborted(this.signal);
-			const file = await (await this.directory.getFileHandle(this.path)).getFile();
+			const handle = await this.directory.getFileHandle(this.path);
+			throwIfAborted(this.signal);
+			const file = await handle.getFile();
 			throwIfAborted(this.signal);
 			if (file.size !== this.fileSize) throw fileChanged();
 			const bytes = await file.slice(offset, offset + length).arrayBuffer();
@@ -275,14 +287,14 @@ class OpfsSyncReadableBlob implements BlobLike {
 		throwIfAborted(this.signal);
 		if (result.size !== this.fileSize) throw fileChanged();
 		if (result.bytes.byteLength !== length) throw shortRead();
-		return result.bytes;
+		return (takeBuffer && takeOpfsTransferredReadBuffer(this.client, result)) || result.bytes;
 	}
 
 	withType(type: string): BlobLike {
-		if (!type) return this;
+		if (!type || /[^\u0020-\u007e]/u.test(type)) return this;
 		return Object.freeze({
 			size: this.size,
-			type,
+			type: type.toLowerCase(),
 			slice: this.slice.bind(this),
 			arrayBuffer: this.arrayBuffer.bind(this),
 		});

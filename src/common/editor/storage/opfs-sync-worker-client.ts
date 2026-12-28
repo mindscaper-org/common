@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { copyUint8ArrayToArrayBuffer } from './binary-copy.ts';
+import { createAbortGuard } from '../../foundation/abort-error.ts';
 import { WorkerRequestBroker } from '../worker-request-broker.ts';
 import { createWorkerRequestId } from '../worker-protocol.ts';
 import {
@@ -100,8 +101,19 @@ const SIGNAL_ABORTED = Object.getOwnPropertyDescriptor(AbortSignal.prototype, 'a
 const SIGNAL_REASON = Object.getOwnPropertyDescriptor(AbortSignal.prototype, 'reason')!.get!;
 const ADD_LISTENER = EventTarget.prototype.addEventListener;
 const REMOVE_LISTENER = EventTarget.prototype.removeEventListener;
+const throwIfAborted = createAbortGuard('OPFS worker request was cancelled.');
+const transferredReads = new WeakMap<OpfsSyncReadResult, OpfsSyncStoragePort>();
 
 let nextRequestId = 1;
+
+/** Consume a native worker's handoff once, through the same port that returned it. */
+export function takeOpfsTransferredReadBuffer(port: OpfsSyncStoragePort, result: OpfsSyncReadResult): ArrayBuffer | undefined {
+	if (transferredReads.get(result) !== port) return undefined;
+	transferredReads.delete(result);
+	const { buffer, byteOffset, byteLength } = result.bytes;
+	if (buffer instanceof ArrayBuffer && byteOffset === 0 && byteLength === buffer.byteLength) return buffer;
+	return undefined;
+}
 
 /** Capability-detected request client for the dedicated synchronous OPFS worker. */
 export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
@@ -142,6 +154,7 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 		const path = normalizeOpfsWorkerPath(pathValue);
 		const range = normalizeOpfsReadRange(rangeValue?.offset, rangeValue?.length);
 		this.#assertSupported();
+		const nativeWorker = typeof Worker === 'function' && this.#worker instanceof Worker;
 		const result = await this.#request<WorkerReadResult>({
 			type: 'read', operationId, path, ...range,
 		}, signal);
@@ -151,7 +164,9 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 			|| range.offset + range.length > size) {
 			throw new Error('OPFS worker returned an invalid bounded read.');
 		}
-		return Object.freeze({ size, bytes });
+		const read = Object.freeze({ size, bytes });
+		if (nativeWorker && result.bytes instanceof ArrayBuffer) transferredReads.set(read, this);
+		return read;
 	}
 
 	async openWriter(
@@ -228,6 +243,7 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 		}
 		let state: 'open' | 'closed' | 'aborted' = 'open';
 		let aborting: Promise<void> | null = null;
+		let closing: Promise<void> | undefined;
 		let handoff: Promise<void> | undefined;
 		let discarding: Promise<void> | undefined;
 		const abort = (): Promise<void> => {
@@ -240,23 +256,33 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 			});
 			return aborting;
 		};
+		const close = (closeSignal?: AbortSignal): Promise<void> => {
+			if (closing) return closing;
+			if (state !== 'open') return handoff ?? Promise.resolve();
+			let closed!: () => void;
+			let failed!: (error: unknown) => void;
+			closing = new Promise((resolve, reject) => { closed = resolve; failed = reject; });
+			void this.#request({ type: 'close-writer', writerId }, closeSignal).then(async () => {
+				if (state === 'open') {
+					state = 'closed';
+					handoff = this.#finishWriter({ type: 'release-writer', path, writerId }).then(() => undefined);
+				}
+				await handoff;
+			}).then(closed, (error: unknown) => {
+				if (state === 'open') closing = undefined;
+				failed(error);
+			});
+			return closing;
+		};
 		return Object.freeze({
 			get abortRemovesPath(): true | undefined { return state === 'closed' ? undefined : true; },
 			write: async (bytes: Uint8Array, writeSignal?: AbortSignal): Promise<void> => {
-				if (state !== 'open') throw new Error('The OPFS synchronous writer is closed.');
+				if (state !== 'open' || closing) throw new Error('The OPFS synchronous writer is closed.');
+				throwIfAborted(writeSignal);
 				const payload = copiedBuffer(bytes);
 				await this.#request({ type: 'write', writerId, bytes: payload }, writeSignal, [payload]);
 			},
-			close: async (closeSignal?: AbortSignal): Promise<void> => {
-				if (state === 'open') {
-					await this.#request({ type: 'close-writer', writerId }, closeSignal);
-					if (state === 'open') {
-						state = 'closed';
-						handoff = this.#finishWriter({ type: 'release-writer', path, writerId }).then(() => undefined);
-					}
-				}
-				await handoff;
-			},
+			close,
 			abort,
 			discard: (): Promise<void> => discarding ??= Promise.resolve().then(async () => {
 				if (state !== 'closed') return abort();

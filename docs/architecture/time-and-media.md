@@ -369,6 +369,13 @@ readers. The immutable index also supplies a shared positional concurrency
 limit across reopened views. Cancellation joins an active size probe, shared
 index read, or decode before discarding its result.
 
+Single-range OPFS reads can hand a native worker's exact transferred buffer
+directly to the Blob consumer. The receiving worker client marks that
+ownership once, after validating the returned range. Injected storage ports
+still yield independent copies. An OPFS writer joins concurrent close calls
+through one flush and ownership handoff. Cancellation before close reclaims
+the staged body, and unverified reclamation blocks fallback.
+
 Sample-block publication captures the map before waiting for its backing
 source. A read session validates that map once against its physical mono
 pool, then binary-searches the admitted ranges for each requested chunk.
