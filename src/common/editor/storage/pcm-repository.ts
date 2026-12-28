@@ -73,6 +73,8 @@ export class PcmRepository {
 		this.#ownsCodec = !codec;
 	}
 
+	get optimizationMode(): AudioEditorOptimizationMode { return this.#optimizationMode; }
+
 	setOptimizationMode(mode: AudioEditorOptimizationMode): void {
 		if (mode !== 'memory' && mode !== 'speed') throw new RangeError('PCM optimization mode must be memory or speed.');
 		this.#optimizationMode = mode;

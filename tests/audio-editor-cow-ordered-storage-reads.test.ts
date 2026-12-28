@@ -6,6 +6,7 @@ import test, { type TestContext } from 'node:test';
 import { writeDerivedSource } from '../src/common/editor/storage/derived-source-write.ts';
 import { openDatabase } from '../src/common/editor/storage/indexeddb-backend.ts';
 import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.ts';
+import { PcmRepository } from '../src/common/editor/storage/pcm-repository.ts';
 import { SourceReadRepository } from '../src/common/editor/storage/source-read-repository.ts';
 import { SourceRecordRepository } from '../src/common/editor/storage/source-record-repository.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
@@ -82,6 +83,17 @@ test('cancellation during an IndexedDB winner read releases its transaction befo
 	const stream = fixture.reader.chunks('top', { signal: controller.signal });
 	await assert.rejects(stream.next(), error => error === reason);
 	assert.equal(fixture.indexedDB.stats.activeTransactions, 0);
+});
+
+test('Speed mode keeps paged value reads for ordered IndexedDB COW', async (context) => {
+	const fixture = await storageFixture(context, 'indexeddb');
+	fixture.pcm.setOptimizationMode('speed');
+	await consume(fixture.reader);
+
+	const { cursorRequests, getRequests, keyCursorRequests } = fixture.indexedDB.stats;
+	assert.ok(cursorRequests.filter(({ store }) => store === 'sourceChunks').length > 1);
+	assert.equal(keyCursorRequests.filter(({ store }) => store === 'sourceChunks').length, 0);
+	assert.equal(getRequests.filter(({ store }) => store === 'sourceChunks').length, 0);
 });
 
 test('ordinary IndexedDB PCM keeps the paged value cursor when every chunk is needed', async (context) => {
@@ -176,18 +188,17 @@ async function storageFixture(context: TestContext, backend: 'indexeddb' | 'memo
 	]) {
 		for (const index of indices) await putChunk(token, index, sample);
 	}
-	const pcm = {
-		async encode(payload: unknown) {
-			assert.ok(payload instanceof ArrayBuffer);
-			return { payload, encoding: 'raw-f32', pcmCrc32: 0, storedBytes: payload.byteLength, uncompressedBytes: payload.byteLength };
-		},
-		async decodeRecord(record: Readonly<Record<string, unknown>>) {
-			const payload = Array.isArray(record.channels) ? record.channels[0] : record.payload;
-			assert.ok(payload instanceof ArrayBuffer);
-			return { index: Number(record.index), frames: Number(record.frames), channels: [new Float32Array(payload)] };
-		},
-	};
-	const reader = new SourceReadRepository({ records, opfs: {} as never, pcm: pcm as never });
+	const pcm = new PcmRepository();
+	context.mock.method(pcm, 'encode', async (payload: unknown) => {
+		assert.ok(payload instanceof ArrayBuffer);
+		return { payload, encoding: 'raw-f32', pcmCrc32: 0, storedBytes: payload.byteLength, uncompressedBytes: payload.byteLength };
+	});
+	context.mock.method(pcm, 'decodeRecord', async (record: Readonly<Record<string, unknown>>) => {
+		const payload: unknown = Array.isArray(record.channels) ? record.channels[0] : record.payload;
+		assert.ok(payload instanceof ArrayBuffer);
+		return { index: Number(record.index), frames: Number(record.frames), channels: [new Float32Array(payload)] };
+	});
+	const reader = new SourceReadRepository({ records, opfs: {} as never, pcm });
 	return { name, reader, records, copied, indexedDB, putChunk, pcm, database: async () => database };
 }
 

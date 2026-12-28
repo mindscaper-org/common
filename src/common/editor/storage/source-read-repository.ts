@@ -352,7 +352,9 @@ export class SourceReadRepository {
 			return;
 		}
 		if (source.storage === 'copy-on-write') {
-			const replacementIterator = this.#options.records.chunkEntries(source.sourceToken as string);
+			const replacementIterator = this.#options.records.chunkEntries(
+				source.sourceToken as string, this.#options.pcm.optimizationMode !== 'speed',
+			);
 			try {
 				let replacement = await replacementIterator.next();
 				throwIfAborted(signal);
@@ -403,7 +405,8 @@ export class SourceReadRepository {
 		}
 		const chunkCount = source.chunkCount === undefined ? undefined : Number(source.chunkCount);
 		let index = 0;
-		for await (const record of this.#options.records.chunkEntries(source.sourceToken as string, !!select)) {
+		const selective = Boolean(select) && this.#options.pcm.optimizationMode !== 'speed';
+		for await (const record of this.#options.records.chunkEntries(source.sourceToken as string, selective)) {
 			throwIfAborted(signal);
 			if (index >= (chunkCount ?? Infinity)) throw invalidStoredChunkCount();
 			if (Number(record.index) !== index) throw new Error('A stored audio source chunk index is out of sequence.');

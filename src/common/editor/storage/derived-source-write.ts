@@ -21,7 +21,7 @@ import { cloneStorageValue } from './storage-clone.ts';
 interface DerivedSourceWriteOptions {
 	readonly records: Pick<SourceRecordRepository,
 		'getMetadata' | 'getMetadataMany' | 'chunkEntries' | 'writeChunk' | 'deleteChunks' | 'putDerivedMetadataIfBaseCurrent' | 'deleteMetadataIfCurrent'>;
-	readonly pcm: Pick<PcmRepository, 'encode' | 'decodeRecord'>;
+	readonly pcm: Pick<PcmRepository, 'encode' | 'decodeRecord' | 'optimizationMode'>;
 	readonly database: () => Promise<IDBDatabase | null>;
 }
 
@@ -122,12 +122,13 @@ export async function writeDerivedSource(
 			if (!seenIndices.size) throw new Error('At least one replacement source chunk is required.');
 		}
 		if (materialize) {
+			const selective = options.pcm.optimizationMode !== 'speed';
 			for (const owner of dependencies) {
 				signal?.throwIfAborted();
 				if (owner.storage !== 'copy-on-write') break;
 				if (!owner.sourceToken) throw new Error('A derived source has no storage token.');
 				const ownerIndices = new Set<number>();
-				for await (const stored of options.records.chunkEntries(owner.sourceToken)) {
+				for await (const stored of options.records.chunkEntries(owner.sourceToken, selective)) {
 					signal?.throwIfAborted();
 					const index = Number(stored.index);
 					if (!Number.isSafeInteger(index) || index < 0 || index >= expectedChunkCount || ownerIndices.has(index)) {
