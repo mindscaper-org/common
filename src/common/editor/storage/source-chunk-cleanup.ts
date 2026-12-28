@@ -1,11 +1,40 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { readCursorPage, request, transact } from '../../media/indexeddb.ts';
+import { request, transact } from '../../media/indexeddb.ts';
 import { addChunkTokenReferences, chunkTokenReferenceCheck } from './chunk-token-references.ts';
+import { BINARY_PATH_REFERENCE_INDEX_NAME } from './media-asset-chunk-schema.ts';
 import { SOURCE_TOKEN_REFERENCE_INDEX_NAME } from './indexeddb-schema.ts';
 import { MEDIA_ASSET_STAGING_STORE_NAME, MEDIA_ASSET_STAGING_TOKEN_INDEX_NAME } from './media-asset-staging-schema.ts';
 import { normalizeRawPcmSpoolGlobalInventory, RAW_PCM_SPOOL_GLOBAL_INVENTORY_KEY } from './raw-pcm-spool-global-inventory.ts';
+import { deleteStaleIndexedChunks } from './stale-chunk-query.ts';
 import type { StorageRepositoryPort } from './repository-port.ts';
+
+/** Collect only the index keys used to retain PCM generations and OPFS paths. */
+export async function indexedSourceRetentionRoots(database: IDBDatabase): Promise<{ tokens: Set<string>; paths: Set<string> }> {
+	const tokens = new Set<string>(), paths = new Set<string>();
+	await transact(database, 'sources', 'readonly', async ({ sources }) => {
+		await Promise.all([
+			collectStringKeys(sources.index(SOURCE_TOKEN_REFERENCE_INDEX_NAME), tokens),
+			collectStringKeys(sources.index(BINARY_PATH_REFERENCE_INDEX_NAME), paths),
+		]);
+	});
+	return { tokens, paths };
+}
+
+function collectStringKeys(index: IDBIndex, target: Set<string>): Promise<void> {
+	return new Promise((resolve, reject) => {
+		const scan = index.openKeyCursor(undefined, 'nextunique');
+		scan.onerror = () => { reject(scan.error ?? new Error('Could not read source retention keys.')); };
+		scan.onsuccess = () => {
+			try {
+				const cursor = scan.result;
+				if (!cursor) { resolve(); return; }
+				if (typeof cursor.key === 'string' && cursor.key) target.add(cursor.key);
+				cursor.continue();
+			} catch (error) { reject(error); }
+		};
+	});
+}
 
 /** Reclaim unpublished chunks in bounded pages, rechecking candidates in the deleting transaction. */
 export async function cleanupStaleSourceChunks(
@@ -24,27 +53,19 @@ export async function cleanupStaleSourceChunks(
 		return;
 	}
 
-	let afterPrimaryKey: IDBValidKey | undefined;
-	while (true) {
-		const page = await transact(database, 'sourceChunks', 'readonly', ({ sourceChunks }) => readCursorPage(sourceChunks, {
-			afterPrimaryKey,
-			project: (value, key) => ({ key, stale: stale(value) }),
-		}));
-		if (!page.length) return;
-		afterPrimaryKey = page.at(-1)?.key;
-		const candidates = page.filter(record => record.stale);
-		if (candidates.length) await transact(database, ['sourceChunks', 'sources', MEDIA_ASSET_STAGING_STORE_NAME, 'analysis'], 'readwrite',
-			async ({ sourceChunks, sources, [MEDIA_ASSET_STAGING_STORE_NAME]: staging, analysis }) => {
-				const referenced = chunkTokenReferenceCheck(
-					sources.index(SOURCE_TOKEN_REFERENCE_INDEX_NAME), staging.index(MEDIA_ASSET_STAGING_TOKEN_INDEX_NAME),
-				);
-				const reserved = new Set<unknown>(rawSpoolTokens(await request(analysis.get(RAW_PCM_SPOOL_GLOBAL_INVENTORY_KEY))));
-				for (const { key } of candidates) {
-					const current = await request(sourceChunks.get(key)) as { sourceToken?: unknown } | undefined;
-					if (stale(current) && !reserved.has(current?.sourceToken) && !await referenced(current?.sourceToken)) sourceChunks.delete(key);
-				}
+	await deleteStaleIndexedChunks(database, {
+		chunkStore: 'sourceChunks', tokenIndex: 'sourceToken', retainedTokens, stale,
+		referenceStores: ['sources', MEDIA_ASSET_STAGING_STORE_NAME, 'analysis'],
+		referenceCheck({ sources, [MEDIA_ASSET_STAGING_STORE_NAME]: staging, analysis }) {
+			let reserved: ReadonlySet<string> | undefined;
+			return chunkTokenReferenceCheck([
+				sources.index(SOURCE_TOKEN_REFERENCE_INDEX_NAME), staging.index(MEDIA_ASSET_STAGING_TOKEN_INDEX_NAME),
+			], async token => {
+				reserved ??= new Set(rawSpoolTokens(await request(analysis.get(RAW_PCM_SPOOL_GLOBAL_INVENTORY_KEY))));
+				return reserved.has(token);
 			});
-	}
+		},
+	});
 }
 
 function rawSpoolTokens(entry: unknown): string[] {

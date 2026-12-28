@@ -47,6 +47,7 @@ export function request<Result>(idbRequest: IDBRequest<Result>): Promise<Result>
 interface IndexedDBCursorPageOptions {
 	readonly query?: IDBValidKey | IDBKeyRange;
 	readonly afterPrimaryKey?: IDBValidKey;
+	readonly afterIndexKey?: IDBValidKey;
 	readonly maximumPrimaryKey?: IDBValidKey;
 	readonly exclusiveMaximum?: boolean;
 	readonly limit?: number;
@@ -77,7 +78,7 @@ export async function readKeyCursorPage(
 function readProjectedCursorPage<Cursor extends IDBCursor, RecordValue>(
 	source: IDBObjectStore | IDBIndex,
 	cursorRequest: IDBRequest<Cursor | null>,
-	{ afterPrimaryKey, maximumPrimaryKey, exclusiveMaximum = false, limit = DEFAULT_INDEXEDDB_CURSOR_PAGE_SIZE }: IndexedDBCursorPageOptions,
+	{ afterPrimaryKey, afterIndexKey, maximumPrimaryKey, exclusiveMaximum = false, limit = DEFAULT_INDEXEDDB_CURSOR_PAGE_SIZE }: IndexedDBCursorPageOptions,
 	project: (cursor: Cursor) => RecordValue,
 ): Promise<RecordValue[]> {
 	const maximumRecords = Math.min(
@@ -97,10 +98,12 @@ function readProjectedCursorPage<Cursor extends IDBCursor, RecordValue>(
 					return;
 				}
 				if (afterPrimaryKey !== undefined) {
-					const comparison = comparePrimaryKeys(cursor.primaryKey, afterPrimaryKey);
+					const indexOrder = afterIndexKey === undefined ? 0 : comparePrimaryKeys(cursor.key, afterIndexKey);
+					const comparison = indexOrder || comparePrimaryKeys(cursor.primaryKey, afterPrimaryKey);
 					if (comparison < 0) {
 						if (fromIndex) {
-							if (typeof cursor.continuePrimaryKey === 'function') cursor.continuePrimaryKey(cursor.key, afterPrimaryKey);
+							if (indexOrder < 0 && afterIndexKey !== undefined) cursor.continue(afterIndexKey);
+							else if (typeof cursor.continuePrimaryKey === 'function') cursor.continuePrimaryKey(cursor.key, afterPrimaryKey);
 							else cursor.continue();
 						} else {
 							cursor.continue(afterPrimaryKey);

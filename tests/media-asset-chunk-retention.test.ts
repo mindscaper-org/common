@@ -60,7 +60,8 @@ void test('IndexedDB media cleanup checks late reference keys without fetching r
 		await chunks.cleanupStale(captured.mediaChunkTokens, 100);
 		assert.equal(indexedDB.recordCount(name, MEDIA_ASSET_CHUNK_STORE_NAME), 6);
 		const valueCursors = indexedDB.stats.cursorRequests.filter(({ index }: { index: string }) => index === 'mediaChunkToken');
-		const keyCursors = indexedDB.stats.keyCursorRequests.filter(({ index }: { index: string }) => index === 'mediaChunkToken');
+		const keyCursors = indexedDB.stats.keyCursorRequests.filter(({ store: scannedStore, index }) =>
+			index === 'mediaChunkToken' && scannedStore !== MEDIA_ASSET_CHUNK_STORE_NAME);
 		const payloadBytes = valueCursors.reduce((sum: number, row: { blobBytesDelivered: number }) => sum + row.blobBytesDelivered, 0);
 		t.diagnostic(`reference value cursors ${valueCursors.length}, key cursors ${keyCursors.length}, Blob bytes ${payloadBytes}`);
 		assert.equal(valueCursors.length, 0);

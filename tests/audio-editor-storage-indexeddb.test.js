@@ -114,8 +114,10 @@ test('temporary IndexedDB chunk cleanup enumerates and deletes orphaned records 
 
 	assert.equal(indexedDB.recordCount(databaseName, 'sourceChunks'), 0);
 	assert.equal(indexedDB.stats.sourceChunkGetAllCalls, 0);
-	const cleanupCursors = indexedDB.stats.cursorRequests.filter(({ store, index }) => store === 'sourceChunks' && index === null);
-	assert.ok(cleanupCursors.length >= 3);
+	assert.equal(indexedDB.stats.cursorRequests.filter(({ store }) => store === 'sourceChunks').length, 0);
+	const cleanupCursors = indexedDB.stats.keyCursorRequests.filter(({ store, index }) =>
+		store === 'sourceChunks' && index === 'sourceToken');
+	assert.ok(cleanupCursors.length >= 3, 'Cleanup must page through every orphaned chunk key.');
 	assert.ok(cleanupCursors.every(({ delivered }) => delivered <= 8));
 	await interruptedWriter.abort();
 });

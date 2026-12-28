@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { collectRecoverableProjectStorageKeys as collectProjectStorageKeys, assertSourceNotRecoveryRetained, assertStoredSourceNotRecoveryRetained } from './recovery-retention-roots.ts';
-import { deleteByIndex, MAX_INDEXEDDB_CURSOR_PAGE_SIZE, readCursorPage, request, transact } from '../../media/indexeddb.ts';
+import { deleteByIndex, request, transact } from '../../media/indexeddb.ts';
 import {
 	cloneChunk,
 	sameStoredSourceIdentity,
@@ -87,27 +87,18 @@ export class SourceRecordRepository {
 
 	/** Temporary storage cleanup needs only the physical path and generation token. */
 	async retentionRoots(): Promise<{ tokens: Set<string>; paths: Set<string> }> {
+		const database = await this.#port.database();
+		if (database) {
+			const { indexedSourceRetentionRoots } = await import('./source-chunk-cleanup.ts');
+			return indexedSourceRetentionRoots(database);
+		}
 		const tokens = new Set<string>(), paths = new Set<string>();
-		const retain = (value: unknown) => {
-			if (!value || typeof value !== 'object') return;
-			const { sourceToken, path } = value as StorageRecord;
+		for (const source of this.#port.memory.sources.values()) {
+			if (!source || typeof source !== 'object') continue;
+			const { sourceToken, path } = source as StorageRecord;
 			if (typeof sourceToken === 'string' && sourceToken) tokens.add(sourceToken);
 			if (typeof path === 'string' && path) paths.add(path);
-		};
-		const database = await this.#port.database();
-		if (!database) {
-			for (const source of this.#port.memory.sources.values()) retain(source);
-		} else await transact(database, 'sources', 'readonly', async ({ sources }) => {
-			let afterPrimaryKey: IDBValidKey | undefined;
-			while (true) {
-				const page = await readCursorPage<IDBValidKey>(sources, {
-					afterPrimaryKey, limit: MAX_INDEXEDDB_CURSOR_PAGE_SIZE,
-					project(value, key) { retain(value); return key; },
-				});
-				if (page.length < MAX_INDEXEDDB_CURSOR_PAGE_SIZE) return;
-				afterPrimaryKey = page.at(-1);
-			}
-		});
+		}
 		return { tokens, paths };
 	}
 

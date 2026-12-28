@@ -41,7 +41,7 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 	}
 }
 
-void test('temporary cleanup pages source roots without fetching a bulk metadata result', async t => {
+void test('temporary cleanup reads source paths and tokens without materializing source metadata', async t => {
 	const indexedDB = createInstrumentedIndexedDB();
 	const databaseName = `source-retention-${crypto.randomUUID()}`;
 	const store = createProjectStore({ indexedDB, databaseName, memoryFallback: false, preferOpfs: false });
@@ -53,6 +53,9 @@ void test('temporary cleanup pages source roots without fetching a bulk metadata
 			id: key, sourceToken: key, path: `${key}.scpcm`, payload: new Blob([new Uint8Array(2048)]),
 		});
 	}
+	indexedDB.seedRecord(databaseName, 'sources', {
+		id: 'duplicate-source-root', sourceToken: '000', path: '129.scpcm',
+	});
 	for (const sourceToken of ['000', '129', 'orphan']) {
 		indexedDB.seedRecord(databaseName, 'sourceChunks', { key: `${sourceToken}:0`, sourceToken, createdAt: 0 });
 	}
@@ -60,15 +63,22 @@ void test('temporary cleanup pages source roots without fetching a bulk metadata
 	t.mock.method(store.opfsRepository!, 'cleanupOrphans', async (paths: ReadonlySet<string>) => { captured.push(paths); });
 	indexedDB.stats.getAllRequests.length = 0;
 	indexedDB.stats.cursorRequests.length = 0;
+	indexedDB.stats.keyCursorRequests.length = 0;
 	await store.cleanupTemporaryAssets({ maximumAgeMs: 0 });
 	assert.equal(captured[0]?.size, 130);
 	assert.ok(captured[0]?.has('000.scpcm') && captured[0].has('129.scpcm'));
 	assert.deepEqual(indexedDB.records(databaseName, 'sourceChunks').map(({ key }: { key: string }) => key), ['000:0', '129:0']);
 	const bulk = indexedDB.stats.getAllRequests.filter(({ store: name }: { store: string }) => name === 'sources');
-	const pages = indexedDB.stats.cursorRequests.filter(({ store: name }: { store: string }) => name === 'sources');
-	t.diagnostic(`whole-source requests ${bulk.length}, source cursor pages ${pages.length}`);
+	const values = indexedDB.stats.cursorRequests.filter(({ store: name }) => name === 'sources');
+	const roots = indexedDB.stats.keyCursorRequests
+		.filter(({ store: name, query }) => name === 'sources' && query === undefined)
+		.map(({ index, delivered }) => ({ index, delivered }));
 	assert.equal(bulk.length, 0);
-	assert.equal(pages.length, 3);
+	assert.equal(values.length, 0);
+	assert.deepEqual(roots.sort((left, right) => String(left.index).localeCompare(String(right.index))), [
+		{ index: 'path', delivered: 130 },
+		{ index: 'sourceToken', delivered: 130 },
+	]);
 });
 
 void test('temporary cleanup does not clone any unrelated source metadata in the memory backend', async t => {

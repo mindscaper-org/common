@@ -377,11 +377,13 @@ class FakeIndex {
 		if (direction === 'prev') entries.reverse();
 		return fakeCursorRequest(this.transaction, this.data, entries, { index: this.name, query, direction });
 	}
-	openKeyCursor(query) {
-		const entries = this.entries(query).map(({ key, primaryKey }) => ({ key, primaryKey }));
-		return fakeKeyCursorRequest(this.transaction, this.data, entries, {
-			index: this.name, query, direction: 'next',
-		});
+	openKeyCursor(query, direction = 'next') {
+		let entries = this.entries(query).map(({ key, primaryKey }) => ({ key, primaryKey }));
+		if (direction.endsWith('unique')) {
+			entries = entries.filter((entry, index) => !index || compareKeys(entries[index - 1].key, entry.key) !== 0);
+		}
+		if (direction.startsWith('prev')) entries.reverse();
+		return fakeKeyCursorRequest(this.transaction, this.data, entries, { index: this.name, query, direction });
 	}
 	values(query) {
 		return this.entries(query).map(({ value }) => value);

@@ -3,7 +3,9 @@
 import { request } from '../../media/indexeddb.ts';
 
 /** Reuse reachability results only within the transaction that owns these indexes. */
-export function chunkTokenReferenceCheck(...indexes: IDBIndex[]): (token: unknown) => Promise<boolean> {
+export function chunkTokenReferenceCheck(
+	indexes: readonly IDBIndex[], separatelyReferenced: (token: string) => Promise<boolean>,
+): (token: unknown) => Promise<boolean> {
 	const known = new Map<string, boolean>();
 	return async token => {
 		if (typeof token !== 'string' || !token) return false;
@@ -15,8 +17,9 @@ export function chunkTokenReferenceCheck(...indexes: IDBIndex[]): (token: unknow
 				return true;
 			}
 		}
-		known.set(token, false);
-		return false;
+		const referenced = await separatelyReferenced(token);
+		known.set(token, referenced);
+		return referenced;
 	};
 }
 

@@ -21,7 +21,7 @@ test('OPFS writable-stream fallback and Blob rollback stay out of the eager stor
 
 test('source and media chunk cleanup stay with their deferred maintenance owner', () => {
 	const root = 'src/common/editor/storage/';
-	for (const module of ['source-chunk-cleanup', 'media-asset-chunk-cleanup', 'chunk-token-references', 'encoded-capture-retention-references']) {
+	for (const module of ['source-chunk-cleanup', 'media-asset-chunk-cleanup', 'chunk-token-references', 'encoded-capture-retention-references', 'stale-chunk-query']) {
 		assert.equal(chunkGroupForModulePath(`${root}${module}.ts`), 'editor-chunk-cleanup');
 	}
 	for (const [repository, cleanup] of [
