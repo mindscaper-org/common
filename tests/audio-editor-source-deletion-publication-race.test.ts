@@ -126,8 +126,8 @@ function opfsDirectory(
 				async createWritable() {
 					const parts: BlobPart[] = [];
 					return {
-						async write(part: BlobPart | FileSystemWriteParams) {
-							if (typeof part === 'object' && 'type' in part && part.type === 'write') {
+						async write(part: FileSystemWriteChunkType) {
+							if (typeof part === 'object' && 'position' in part && part.type === 'write') {
 								assert.equal(part.position, 0);
 								parts[0] = part.data as BlobPart;
 							} else parts.push(part as BlobPart);

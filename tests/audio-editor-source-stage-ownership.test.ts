@@ -6,6 +6,7 @@ import test from 'node:test';
 import { createProjectStore } from '../src/common/editor/storage.js';
 import { MEDIA_ASSET_STAGING_STATE_KEY, MEDIA_ASSET_STAGING_STORE_NAME } from '../src/common/editor/storage/media-asset-staging-schema.ts';
 import type { AudioSourceStageReceipt } from '../src/common/editor/storage/source-write-repository.ts';
+import { deferred, remainsPending } from './helpers/async-test-control.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 
 for (const backend of ['memory', 'indexeddb', 'opfs'] as const) {
@@ -276,8 +277,8 @@ test('failed OPFS admission retains the pathname if its own rollback fails', asy
 });
 
 test('revoking a source stage while encoding prevents a later IndexedDB chunk write', async (context) => {
-	const encoding = Promise.withResolvers<void>();
-	const resume = Promise.withResolvers<void>();
+	const encoding = deferred<void>();
+	const resume = deferred<void>();
 	const indexedDB = createInstrumentedIndexedDB();
 	const databaseName = uniqueName('source-stage-encode-revocation');
 	const store = createProjectStore({
@@ -310,8 +311,8 @@ test('a concurrent discard waits for OPFS admission before verifying the body is
 	const files = new Map<string, Blob>();
 	const indexedDB = createInstrumentedIndexedDB();
 	const databaseName = uniqueName('source-stage-admission-race');
-	const entering = Promise.withResolvers<string>();
-	const resume = Promise.withResolvers<void>();
+	const entering = deferred<string>();
+	const resume = deferred<void>();
 	const options = {
 		indexedDB, databaseName, memoryFallback: false, preferOpfs: true,
 		opfsRoot: createOpfsDirectory(files, { async beforeCreate(path) {
@@ -325,14 +326,9 @@ test('a concurrent discard waits for OPFS admission before verifying the body is
 	const receipt = original.sourceRepository.createStageReceipt('opening');
 	const beginning = original.sourceRepository.beginOwnedStage(receipt);
 	const path = await entering.promise;
-	let settled = false;
-	const cleanup = recovery.sourceRepository.discardStageIfCurrent(receipt).then(result => {
-		settled = true;
-		return result;
-	});
+	const cleanup = recovery.sourceRepository.discardStageIfCurrent(receipt);
 	try {
-		await new Promise<void>(resolve => { setImmediate(resolve); });
-		assert.equal(settled, false);
+		assert.equal(await remainsPending(cleanup), true);
 		assert.equal(files.size, 0);
 		const leases = indexedDB.records(databaseName, MEDIA_ASSET_STAGING_STORE_NAME) as { path?: string }[];
 		assert.ok(leases.some(lease => lease.path === path));
@@ -391,8 +387,8 @@ function createOpfsDirectory(files: Map<string, Blob>, { beforeCreate, beforeOpe
 					const parts: BlobPart[] = [];
 					let position = 0;
 					return {
-						async write(part: BlobPart | FileSystemWriteParams) {
-							if (typeof part === 'object' && 'type' in part && part.type === 'write') {
+						async write(part: FileSystemWriteChunkType) {
+							if (typeof part === 'object' && 'position' in part && part.type === 'write') {
 								assert.equal(part.position, 0);
 								const payload = part.data as BlobPart;
 								parts[0] = payload;
