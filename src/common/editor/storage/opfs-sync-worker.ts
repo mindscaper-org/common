@@ -1,6 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { resolveOpfsMutationScope } from './opfs-mutation-lock.ts';
 import { serializeOpfsWorkerError } from './opfs-sync-worker-protocol.ts';
 import { OpfsSyncWorkerRuntime } from './opfs-sync-worker-runtime.ts';
 
@@ -12,7 +11,6 @@ interface WorkerScope {
 const scope = globalThis as unknown as WorkerScope;
 const runtime = new OpfsSyncWorkerRuntime({
 	mutationLocks: globalThis.navigator?.locks,
-	resolveMutationScope: async directory => resolveOpfsMutationScope(directory, await navigator.storage.getDirectory()),
 });
 
 scope.onmessage = (event): void => {

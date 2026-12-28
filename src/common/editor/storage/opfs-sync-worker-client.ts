@@ -350,6 +350,11 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 
 	async #initialize(directory: FileSystemDirectoryHandle): Promise<boolean> {
 		try {
+			const storage = globalThis.navigator?.storage;
+			// Resolve before transfer because some workers cannot resolve a received directory handle.
+			const mutationScope = globalThis.navigator?.locks && typeof storage?.getDirectory === 'function'
+				? await (await storage.getDirectory()).resolve(directory) : undefined;
+			if (this.#closed || mutationScope === null) return false;
 			const worker = this.#workerFactory(this.#workerName);
 			if (!worker || typeof worker.postMessage !== 'function') return false;
 			this.#worker = worker;
@@ -364,7 +369,7 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 				new Error('OPFS worker sent an unreadable message.'),
 			));
 			const result = await this.#request<{ readonly supported?: unknown }>({
-				type: 'initialize', directory,
+				type: 'initialize', directory, mutationScope,
 			});
 			this.#supported = result?.supported === true;
 			if (!this.#supported) this.#terminateWorker();

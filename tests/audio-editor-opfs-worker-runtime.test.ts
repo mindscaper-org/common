@@ -112,6 +112,33 @@ test('OPFS worker runtime refuses every operation until sync access capability i
 	assert.deepEqual(fixture.opens, []);
 });
 
+test('OPFS worker acquires the exact origin lock from the document-resolved directory scope', async () => {
+	const fixture = fakeDirectory();
+	const locks: string[] = [];
+	const runtime = new OpfsSyncWorkerRuntime({
+		supportsSyncAccessHandles: () => true,
+		mutationLocks: { async request(name, _options, consume) { locks.push(name); await consume({}); } },
+	});
+	assert.deepEqual(await runtime.handle({ id: 'init', type: 'initialize', directory: fixture.directory, mutationScope: ['outer', 'media'] }),
+		{ supported: true });
+	const { writerId } = await runtime.handle({ id: 'writer', type: 'open-writer', operationId: 'canonical-pcm-chunk-write', path: 'body.scpcm' });
+	await runtime.handle({ id: 'abort', type: 'abort-writer', writerId });
+	assert.deepEqual(locks, ['scape:opfs-write:["outer","media","body.scpcm"]']);
+});
+
+test('OPFS worker with origin locks refuses to initialize without a verified directory scope', async () => {
+	const fixture = fakeDirectory();
+	for (const mutationScope of [undefined, ['../other'], [''], 'media']) {
+		const runtime = new OpfsSyncWorkerRuntime({
+			supportsSyncAccessHandles: () => true,
+			mutationLocks: { async request() { throw new Error('An unverified scope must not acquire a lock.'); } },
+		});
+		assert.deepEqual(await runtime.handle({ id: 'init', type: 'initialize', directory: fixture.directory, mutationScope }),
+			{ supported: false });
+	}
+	assert.deepEqual(fixture.opens, []);
+});
+
 test('OPFS worker runtime performs exact bounded reads with a short-lived sync handle', async () => {
 	const fixture = fakeDirectory({ 'source.scpcm': Uint8Array.of(1, 2, 3, 4, 5) });
 	const runtime = new OpfsSyncWorkerRuntime({ supportsSyncAccessHandles: () => true });

@@ -46,13 +46,10 @@ interface OpfsReadLockPort {
 	): Promise<Result>;
 }
 
-type OpfsMutationScopeResolver = (directory: FileSystemDirectoryHandle) => Promise<readonly string[]>;
-
 interface OpfsSyncWorkerRuntimeOptions {
 	readonly supportsSyncAccessHandles?: () => boolean;
 	readonly locks?: OpfsReadLockPort | null;
 	readonly mutationLocks?: OpfsMutationLockPort | null;
-	readonly resolveMutationScope?: OpfsMutationScopeResolver;
 }
 
 interface WorkerRequest extends Record<string, unknown> {
@@ -65,7 +62,6 @@ export class OpfsSyncWorkerRuntime {
 	readonly #supportsSyncAccessHandles: () => boolean;
 	readonly #locks: OpfsReadLockPort | null;
 	readonly #mutationLocks: OpfsMutationLockPort | null;
-	readonly #resolveMutationScope: OpfsMutationScopeResolver;
 	readonly #writers = new Map<string, WorkerWriter>();
 	readonly #closingOwners = new Map<string, string>();
 	readonly #mutationPaths = new Set<string>();
@@ -74,7 +70,7 @@ export class OpfsSyncWorkerRuntime {
 	readonly #cancelled = new Set<string>();
 	readonly #reads = new Map<string, Promise<void>>();
 	#directory: FileSystemDirectoryHandle | null = null;
-	#mutationScope: Promise<readonly string[]> | undefined;
+	#mutationScope: readonly string[] | null = null;
 	#initialized = false;
 
 	constructor(options: OpfsSyncWorkerRuntimeOptions = {}) {
@@ -83,7 +79,6 @@ export class OpfsSyncWorkerRuntime {
 		const nativeLocks = globalThis.navigator?.locks ?? null;
 		this.#locks = options.locks === undefined ? nativeLocks : options.locks;
 		this.#mutationLocks = options.mutationLocks ?? null;
-		this.#resolveMutationScope = options.resolveMutationScope ?? (directory => Promise.resolve([directory.name]));
 	}
 
 	async handle(value: unknown): Promise<Record<string, unknown>> {
@@ -145,7 +140,8 @@ export class OpfsSyncWorkerRuntime {
 		this.#initialized = true;
 		const supported = this.#supportsSyncAccessHandles();
 		const directory = request.directory;
-		if (supported && isDirectoryHandle(directory)) this.#directory = directory;
+		this.#mutationScope = readMutationScope(request.mutationScope);
+		if (supported && isDirectoryHandle(directory) && (!this.#mutationLocks || this.#mutationScope)) this.#directory = directory;
 		return Object.freeze({ supported: Boolean(this.#directory) });
 	}
 
@@ -349,27 +345,19 @@ export class OpfsSyncWorkerRuntime {
 	#reserveMutationPath(path: string): Promise<void> | undefined {
 		if (this.#mutationPaths.has(path)) throw opfsMutationConflict();
 		this.#mutationPaths.add(path);
-		if (this.#mutationLocks && !this.#originMutations.has(path)) {
-			return this.#acquireOriginMutation(this.#mutationLocks, path);
+		if (this.#mutationLocks && this.#mutationScope && !this.#originMutations.has(path)) {
+			return this.#acquireOriginMutation(this.#mutationLocks, this.#mutationScope, path);
 		}
 		return undefined;
 	}
 
-	async #acquireOriginMutation(locks: OpfsMutationLockPort, path: string): Promise<void> {
+	async #acquireOriginMutation(locks: OpfsMutationLockPort, scope: readonly string[], path: string): Promise<void> {
 		try {
-			const scope = await this.#originMutationScope();
 			this.#originMutations.set(path, await acquireOpfsMutation(locks, scope, path));
 		} catch (error) {
 			this.#mutationPaths.delete(path);
 			throw error;
 		}
-	}
-
-	#originMutationScope(): Promise<readonly string[]> {
-		return this.#mutationScope ??= this.#resolveMutationScope(this.#directory!).catch((error: unknown) => {
-			this.#mutationScope = undefined;
-			throw error;
-		});
 	}
 
 	#finishMutationPath(path: string): Promise<void> | undefined {
@@ -453,6 +441,17 @@ function isDirectoryHandle(value: unknown): value is FileSystemDirectoryHandle {
 	return Boolean(value && typeof value === 'object'
 		&& typeof (value as { readonly getFileHandle?: unknown }).getFileHandle === 'function'
 		&& typeof (value as { readonly removeEntry?: unknown }).removeEntry === 'function');
+}
+
+function readMutationScope(value: unknown): readonly string[] | null {
+	if (!Array.isArray(value)) return null;
+	const scope: string[] = [];
+	for (const segment of value) {
+		if (typeof segment !== 'string' || !segment || segment === '.' || segment === '..'
+			|| segment.includes('/') || segment.includes('\\')) return null;
+		scope.push(segment);
+	}
+	return scope;
 }
 
 function defaultSupportsSyncAccessHandles(): boolean {
