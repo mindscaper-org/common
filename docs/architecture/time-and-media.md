@@ -276,7 +276,11 @@ bound to the exact original generation, content identity, and timing facts from
 which it was made. Preview may use a conforming proxy, while export and delivery
 remain original-authoritative.
 
-IndexedDB media staging copies each admitted byte view into an owned buffer.
+The streamed media writer copies caller bytes before it waits on staging. It
+allocates a reusable pending buffer on the first nonempty emission and waits
+for the sink to acknowledge each view before reusing its bytes. The buffer is
+released at publication or rollback. The IndexedDB fallback reads the chunk
+count and first exact body together, with one body per read transaction.
 Retained media load, proxy verification, and encoded capture recovery verify
 byte-backed chunks from the stored buffers. Legacy Blob chunks still use
 bounded reads. A retained-original inspection validates the stored owner and

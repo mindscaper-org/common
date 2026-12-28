@@ -87,12 +87,19 @@ export class MediaAssetChunkRecords {
 			}
 			return;
 		}
-		const count = await transact(database, MEDIA_ASSET_CHUNK_STORE_NAME, 'readonly', (stores) => (
-			request(stores[MEDIA_ASSET_CHUNK_STORE_NAME]
-				.index(MEDIA_ASSET_CHUNK_TOKEN_INDEX_NAME)
-				.count(token))
-		));
-		for (let index = 0; index < count; index += 1) {
+		let count: number;
+		{
+			const primaryKey = mediaAssetChunkKey(token, 0);
+			const first = await transact(database, MEDIA_ASSET_CHUNK_STORE_NAME, 'readonly', async stores => {
+				const chunks = stores[MEDIA_ASSET_CHUNK_STORE_NAME];
+				const count = await request(chunks.index(MEDIA_ASSET_CHUNK_TOKEN_INDEX_NAME).count(token));
+				return { count, value: count ? await request(chunks.get(primaryKey)) : undefined };
+			});
+			count = first.count;
+			if (!count) return;
+			yield { primaryKey, value: first.value };
+		}
+		for (let index = 1; index < count; index += 1) {
 			const primaryKey = mediaAssetChunkKey(token, index);
 			const value = await transact(database, MEDIA_ASSET_CHUNK_STORE_NAME, 'readonly', (stores) => (
 				request(stores[MEDIA_ASSET_CHUNK_STORE_NAME].get(primaryKey))
