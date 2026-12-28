@@ -91,6 +91,40 @@ test('malformed persisted chunk encoding is refused rather than called missing',
 	await assert.rejects(inspector(fixture).inspect(fixture.binding), TypeError);
 });
 
+test('catalog original inspection refuses an overfull chunk inventory before reading any bodies', async t => {
+	const fixture = await createRepairFixture(t, 'chunks');
+	const store = 'mediaAssetChunks';
+	const [first] = fixture.indexedDB.records(fixture.databaseName, store) as Record<string, unknown>[];
+	assert.ok(first);
+	fixture.indexedDB.seedRecord(fixture.databaseName, store, {
+		...first, key: mediaAssetChunkKey(String(first.mediaChunkToken), 1), index: 1,
+	});
+	fixture.indexedDB.stats.getRequests.length = 0;
+	await assert.rejects(inspector(fixture).inspect(fixture.binding), { name: 'TypeError', message: /geometry or ownership/u });
+	assert.deepEqual(fixture.indexedDB.stats.getRequests.filter(read => read.store === store), []);
+});
+
+test('byte-backed original inspection hashes stored bytes without constructing or reading a Blob', async t => {
+	const fixture = await createRepairFixture(t, 'chunks');
+	let constructed = 0;
+	t.mock.method(globalThis, 'Blob', new Proxy(Blob, {
+		construct(target, args, newTarget) {
+			constructed += 1;
+			return Reflect.construct(target, args, newTarget);
+		},
+	}));
+	const read = t.mock.method(Blob.prototype, 'arrayBuffer');
+	assert.deepEqual(await inspector(fixture).inspect(fixture.binding), { status: 'present' });
+	const [stored] = fixture.indexedDB.records(fixture.databaseName, 'mediaAssetChunks') as Record<string, unknown>[];
+	assert.ok(stored?.payloadBytes instanceof ArrayBuffer);
+	fixture.indexedDB.seedRecord(fixture.databaseName, 'mediaAssetChunks', {
+		...stored, payloadBytes: new ArrayBuffer(stored.payloadBytes.byteLength),
+	});
+	assert.deepEqual(await inspector(fixture).inspect(fixture.binding), { status: 'corrupt', reason: 'digest' });
+	assert.equal(constructed, 0);
+	assert.equal(read.mock.callCount(), 0);
+});
+
 test('a missing canonical IndexedDB chunk is detected when another real part remains', async t => {
 	const fixture = await createRepairFixture(t, 'chunks');
 	const body = new Blob([new Uint8Array(MEDIA_ASSET_STREAM_CHUNK_BYTES), 'tail']);
@@ -105,11 +139,32 @@ test('a missing canonical IndexedDB chunk is detected when another real part rem
 	await fixture.media.catalogOriginals.retain(binding.catalogId, [{ photoId: binding.photoId, assetId: binding.assetId,
 		sourceId: binding.sourceId, sha256: binding.sha256, size: binding.size }]);
 	assert.deepEqual(await inspector(fixture).inspect(binding), { status: 'present' });
-	await transact(fixture.database, ['mediaAssets', 'mediaAssetChunks'], 'readwrite', async ({ mediaAssets, mediaAssetChunks }) => {
-		const record = await request(mediaAssets.get(binding.assetId)) as Record<string, unknown>;
-		await request(mediaAssetChunks.delete(mediaAssetChunkKey(String(record.mediaChunkToken), 0)));
+	const token = String((fixture.indexedDB.records(fixture.databaseName, 'mediaAssets') as Record<string, unknown>[])
+		.find(row => row.sourceId === binding.assetId)?.mediaChunkToken);
+	const store = 'mediaAssetChunks';
+	const [first, tail] = (fixture.indexedDB.records(fixture.databaseName, store) as Record<string, unknown>[])
+		.filter(row => row.mediaChunkToken === token);
+	assert.ok(first?.payloadBytes instanceof ArrayBuffer && tail);
+	const { payloadBytes, payloadEncoding: _encoding, ...metadata } = first;
+	fixture.indexedDB.seedRecord(fixture.databaseName, store, { ...metadata, payload: new Blob([payloadBytes]) });
+
+	const read = t.mock.method(Blob.prototype, 'arrayBuffer');
+	assert.deepEqual(await inspector(fixture).inspect(binding), { status: 'present' });
+	assert.equal(read.mock.callCount(), 2);
+
+	read.mock.resetCalls();
+	await transact(fixture.database, store, 'readwrite', async ({ mediaAssetChunks }) => {
+		await request(mediaAssetChunks.delete(mediaAssetChunkKey(token, 1)));
 	});
+	fixture.indexedDB.seedRecord(fixture.databaseName, store, { ...tail, key: mediaAssetChunkKey(token, 2), index: 2 });
 	assert.deepEqual(await inspector(fixture).inspect(binding), { status: 'missing', reason: 'chunk' });
+	assert.equal(read.mock.callCount(), 0);
+
+	await transact(fixture.database, store, 'readwrite', async ({ mediaAssetChunks }) => {
+		await request(mediaAssetChunks.delete(mediaAssetChunkKey(token, 2)));
+	});
+	fixture.indexedDB.seedRecord(fixture.databaseName, store, { ...first, sourceId: 'foreign-original' });
+	await assert.rejects(inspector(fixture).inspect(binding), TypeError);
 });
 
 test('invalid options and accessor signals reject before lifecycle or storage admission', async t => {
@@ -154,8 +209,11 @@ test('inspection hashes through bounded slices and joins cancellation during a h
 	const pending = inspector(fixture).inspect(fixture.binding, { signal: controller.signal });
 	void pending.then(() => { settled = true; }, () => { settled = true; });
 	await entered.promise; controller.abort(new Error('Cancel held digest.'));
-	await Promise.resolve(); assert.equal(settled, false);
-	held.resolve(); await assert.rejects(pending, error => error === controller.signal.reason);
+	try {
+		await new Promise<void>(resolve => { setImmediate(resolve); });
+		assert.equal(settled, false);
+	} finally { held.resolve(); }
+	await assert.rejects(pending, error => error === controller.signal.reason);
 	assert.equal(settled, true); assert.ok(reads.every(bytes => bytes <= MEDIA_CONTENT_DIGEST_CHUNK_BYTES));
 });
 

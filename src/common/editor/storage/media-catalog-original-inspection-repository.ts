@@ -1,22 +1,17 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { createAbortGuard } from '../../foundation/abort-error.ts';
-import { inspectMediaAssetBinaryRecord, type MediaAssetBinaryInspection } from './media-asset-binary-inspection.ts';
+import type { MediaAssetBinaryVerification } from './media-asset-binary-inspection.ts';
 import { MediaAssetChunkRecords } from './media-asset-chunk-records.ts';
 import type { MediaAssetLifecycleCoordinator } from './media-asset-lifecycle-coordinator.ts';
 import { MediaAssetWriteAdmission } from './media-asset-write-admission.ts';
 import { normalizeCatalogOriginalRepairBindingV1, readCatalogOriginalRepairSignalV1,
 	type CatalogOriginalRepairOptionsV1 } from './media-catalog-original-repair-contract.ts';
 import { readCatalogOriginalRepairCapture } from './media-catalog-original-repair-publication.ts';
-import { digestMediaContent } from '../../media/content-digest.ts';
 import type { OpfsRepository } from './opfs-repository.ts';
 import type { StorageRepositoryPort } from './repository-port.ts';
 
-export type CatalogOriginalInspectionOutcomeV1 = Readonly<
-	{ status: 'present' }
-	| { status: 'missing'; reason: 'media-row' | Extract<MediaAssetBinaryInspection, { status: 'missing' }>['reason'] }
-	| { status: 'corrupt'; reason: 'size' | 'digest' }
->;
+export type CatalogOriginalInspectionOutcomeV1 = MediaAssetBinaryVerification | Readonly<{ status: 'missing'; reason: 'media-row' }>;
 
 const throwIfAborted = createAbortGuard('Catalog original inspection was cancelled.');
 
@@ -46,13 +41,10 @@ export class MediaCatalogOriginalInspectionRepositoryV1 {
 			if (!record) return Object.freeze({ status: 'missing', reason: 'media-row' });
 			admission.setIdentity({ path: typeof record.path === 'string' ? record.path : undefined,
 				mediaChunkToken: typeof record.mediaChunkToken === 'string' ? record.mediaChunkToken : undefined });
-			const opened = await inspectMediaAssetBinaryRecord(record, { opfs: this.#opfs, chunks: this.#chunks }, { signal: admission.signal });
+			const { verifyMediaAssetBinaryRecord } = await import('./media-asset-binary-inspection.ts');
+			const result = await verifyMediaAssetBinaryRecord(record, { opfs: this.#opfs, chunks: this.#chunks }, binding, admission.signal);
 			admission.throwIfCancelled();
-			if (opened.status === 'missing') return opened;
-			if (opened.body.size !== binding.size) return Object.freeze({ status: 'corrupt', reason: 'size' });
-			const digest = await digestMediaContent(opened.body, { signal: admission.signal });
-			admission.throwIfCancelled();
-			return Object.freeze(digest === binding.sha256 ? { status: 'present' } : { status: 'corrupt', reason: 'digest' });
+			return result;
 		} catch (error) {
 			admission.throwIfCancelled();
 			throw error;

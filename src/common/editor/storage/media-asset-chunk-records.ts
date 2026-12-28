@@ -1,12 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { throwIfAborted } from '../../foundation/abort-error.ts';
+import { createAbortGuard } from '../../foundation/abort-error.ts';
 import { deleteByIndex, request, transact } from '../../media/indexeddb.ts';
 import { canonicalMediaContentBlob } from '../../media/content-digest.ts';
 import { copyUint8ArrayToArrayBuffer } from './binary-copy.ts';
 import {
 	MEDIA_ASSET_CHUNK_STORE_NAME,
 	MEDIA_ASSET_CHUNK_TOKEN_INDEX_NAME,
+	MEDIA_ASSET_STREAM_CHUNK_BYTES,
 } from './media-asset-chunk-schema.ts';
 import type { MediaAssetStagingLease } from './media-asset-staging-repository.ts';
 import { MEDIA_ASSET_STAGING_STORE_NAME } from './media-asset-staging-schema.ts';
@@ -15,6 +16,7 @@ import type { StorageRepositoryPort } from './repository-port.ts';
 export { MEDIA_ASSET_CHUNK_STORE_NAME, MEDIA_ASSET_CHUNK_TOKEN_INDEX_NAME };
 
 const MEDIA_ASSET_CHUNK_PAYLOAD_ENCODING = 'array-buffer-v1';
+const throwIfAborted = createAbortGuard('Media chunk verification was cancelled.');
 
 interface MediaAssetChunkData<Payload extends Blob | ArrayBuffer | Uint8Array = Blob | ArrayBuffer> extends Record<string, unknown> {
 	readonly key: string;
@@ -41,7 +43,15 @@ interface ExpectedChunkInventory {
 	readonly count: number;
 	readonly errorMessage: string;
 	readonly signal?: AbortSignal;
+	readonly readAhead?: Readonly<{ sourceId: string; size: number }>;
 }
+
+interface ObservedChunkInventory {
+	readonly onCount: (storedCount: number) => void;
+	readonly signal?: AbortSignal;
+}
+
+type ChunkInventory = ExpectedChunkInventory | ObservedChunkInventory;
 
 /** Dedicated fallback records for staged immutable media containers. */
 export class MediaAssetChunkRecords {
@@ -92,15 +102,19 @@ export class MediaAssetChunkRecords {
 	}
 
 	/** Open exact chunk keys and leave body materialization to the owning reader. */
-	async *chunks(token: string, expected?: ExpectedChunkInventory): AsyncGenerator<MediaAssetChunkRead> {
+	async *chunks(token: string, inventory?: ChunkInventory): AsyncGenerator<MediaAssetChunkRead> {
+		const signal = inventory?.signal;
+		throwIfAborted(signal);
 		const database = await this.#port.database();
+		throwIfAborted(signal);
 		if (!database) {
 			let count = 0;
 			for (const record of this.#port.memory.mediaAssetChunks.values()) {
 				if (mediaChunkToken(record) === token) count += 1;
 			}
-			assertChunkCount(count, expected);
+			admitChunkCount(count, inventory);
 			for (let index = 0; index < count; index += 1) {
+				throwIfAborted(signal);
 				const primaryKey = mediaAssetChunkKey(token, index);
 				yield {
 					primaryKey,
@@ -109,26 +123,28 @@ export class MediaAssetChunkRecords {
 			}
 			return;
 		}
-		let count: number;
-		{
-			const primaryKey = mediaAssetChunkKey(token, 0);
-			const first = await transact(database, MEDIA_ASSET_CHUNK_STORE_NAME, 'readonly', async stores => {
+
+		const readAhead = inventory && 'readAhead' in inventory ? inventory.readAhead : undefined;
+		let count = 0;
+		let index = 0;
+		do {
+			throwIfAborted(signal);
+			const page = await transact(database, MEDIA_ASSET_CHUNK_STORE_NAME, 'readonly', async stores => {
 				const chunks = stores[MEDIA_ASSET_CHUNK_STORE_NAME];
-				const count = await request(chunks.index(MEDIA_ASSET_CHUNK_TOKEN_INDEX_NAME).count(token));
-				assertChunkCount(count, expected);
-				return { count, value: count ? await request(chunks.get(primaryKey)) : undefined };
+				if (index === 0) {
+					count = await request(chunks.index(MEDIA_ASSET_CHUNK_TOKEN_INDEX_NAME).count(token));
+					throwIfAborted(signal);
+					admitChunkCount(count, inventory);
+				}
+				return readStoredChunkPage(chunks, token, index, count, signal, readAhead);
 			});
-			count = first.count;
-			if (!count) return;
-			yield { primaryKey, value: first.value };
-		}
-		for (let index = 1; index < count; index += 1) {
-			const primaryKey = mediaAssetChunkKey(token, index);
-			const value = await transact(database, MEDIA_ASSET_CHUNK_STORE_NAME, 'readonly', (stores) => (
-				request(stores[MEDIA_ASSET_CHUNK_STORE_NAME].get(primaryKey))
-			));
-			yield { primaryKey, value };
-		}
+			for (const row of page) {
+				throwIfAborted(signal);
+				yield row;
+			}
+			throwIfAborted(signal);
+			index += page.length;
+		} while (index < count);
 	}
 
 	async delete(
@@ -154,35 +170,51 @@ export class MediaAssetChunkRecords {
 	}
 
 	async deleteOwned(token: string, sourceId: string): Promise<boolean> {
-		const database = await this.#port.database();
-		if (!database) {
-			const matches = [...this.#port.memory.mediaAssetChunks.entries()]
-				.filter(([, value]) => mediaChunkToken(value) === token);
-			if (matches.some(([, value]) => mediaAssetChunkRecord(value)?.sourceId !== sourceId)) return false;
-			for (const [key] of matches) this.#port.memory.mediaAssetChunks.delete(key);
-			return true;
-		}
-		return deleteStoredOwnedMediaChunks(database, token, sourceId);
+		return this.deleteTailOwned(token, sourceId, 0);
 	}
 
 	async deleteTailOwned(token: string, sourceId: string, firstIndex: number): Promise<boolean> {
 		const database = await this.#port.database();
-		if (!database) {
-			const matches = [...this.#port.memory.mediaAssetChunks.entries()].filter(([, value]) => {
-				const record = mediaAssetChunkRecord(value);
-				return record?.mediaChunkToken === token && record.index >= firstIndex;
-			});
-			if (matches.some(([, value]) => mediaAssetChunkRecord(value)?.sourceId !== sourceId)) return false;
-			for (const [key] of matches) this.#port.memory.mediaAssetChunks.delete(key);
-			return true;
+		if (database) return deleteStoredOwnedMediaChunks(database, token, sourceId, firstIndex);
+
+		const records = this.#port.memory.mediaAssetChunks;
+		const ownedKeys: string[] = [];
+		for (const [key, value] of records) {
+			if (mediaChunkToken(value) !== token) continue;
+			const record = mediaAssetChunkMetadata(value);
+			if (record && record.index < firstIndex) continue;
+			if (!record || record.sourceId !== sourceId) return false;
+			ownedKeys.push(key);
 		}
-		return deleteStoredOwnedMediaChunks(database, token, sourceId, firstIndex);
+		for (const key of ownedKeys) records.delete(key);
+		return true;
 	}
 
 	async cleanupStale(retainedTokens: ReadonlySet<string>, cutoff: number): Promise<void> {
 		const { cleanupStaleMediaChunks } = await import('./media-asset-chunk-cleanup.ts');
 		return cleanupStaleMediaChunks(this.#port, retainedTokens, cutoff);
 	}
+}
+
+async function readStoredChunkPage(
+	store: IDBObjectStore, token: string, firstIndex: number, count: number,
+	signal?: AbortSignal, readAhead?: ExpectedChunkInventory['readAhead'],
+): Promise<MediaAssetChunkRead[]> {
+	const page: MediaAssetChunkRead[] = [];
+	const end = Math.min(count, firstIndex + (readAhead ? 2 : 1));
+	for (let index = firstIndex; index < end; index += 1) {
+		throwIfAborted(signal);
+		const primaryKey = mediaAssetChunkKey(token, index);
+		const value: unknown = await request(store.get(primaryKey));
+		page.push({ primaryKey, value });
+		if (readAhead && index + 1 < end) {
+			// Only a validated byte-backed row can authorize opening another body in this page.
+			const record = value && typeof value === 'object' && encodedMediaAssetChunk(value);
+			const byteLength = Math.min(MEDIA_ASSET_STREAM_CHUNK_BYTES, readAhead.size - index * MEDIA_ASSET_STREAM_CHUNK_BYTES);
+			if (!record || !matchesMediaAssetChunk(record, primaryKey, readAhead.sourceId, token, index, byteLength)) break;
+		}
+	}
+	return page;
 }
 
 /** Remove one owned generation or its unacknowledged tail atomically. */
@@ -335,10 +367,10 @@ function cloneValue(value: unknown): unknown {
 	return value;
 }
 
-function assertChunkCount(count: number, expected?: ExpectedChunkInventory): void {
-	if (!expected) return;
-	throwIfAborted(expected.signal, 'Media chunk verification was cancelled.');
-	if (count !== expected.count) throw new Error(expected.errorMessage);
+function admitChunkCount(count: number, inventory?: ChunkInventory): void {
+	if (!inventory) return;
+	if ('onCount' in inventory) inventory.onCount(count);
+	else if (count !== inventory.count) throw new Error(inventory.errorMessage);
 }
 
 function mediaChunkToken(value: unknown): unknown {

@@ -55,6 +55,14 @@ export const mediaRetentionChunkGroups = [{
 	maxSize: 400_000,
 	includeDependenciesRecursively: false,
 }, {
+	// Open and authenticate retained chunk payloads only when a consumer requests media.
+	name: 'editor-media-chunk-read',
+	test: /src[\\/]common[\\/]editor[\\/]storage[\\/]media-asset-(?:binary-inspection|chunk-load)\.ts$/,
+	priority: 100,
+	minSize: 0,
+	maxSize: 400_000,
+	includeDependenciesRecursively: false,
+}, {
 	// Load the reusable staging buffer only when opening a streamed writer.
 	name: 'editor-media-write-buffer',
 	test: /src[\\/]common[\\/]editor[\\/]storage[\\/]media-asset-write-buffer\.ts$/,
@@ -67,7 +75,7 @@ export const mediaRetentionChunkGroups = [{
 	// same generic repositories. Keep their exact storage closure separate from
 	// linked audio/video readers and project/revision persistence.
 	name: 'editor-media-custody-storage',
-	test: new RegExp([/src[\\/]common[\\/]editor[\\/]storage[\\/](?:binary-(?:copy|derivative-cache-(?:pairs|records|repository))|derivative-cache-(?:entry|inventory|policy)|indexeddb-(?:backend|schema)|key-value-(?:canonical-comparison|repository)|linked-original-(?:binding|provisional-root-schema|schema)|linked-video-original-binding|media-asset-(?:binary-inspection|blob-stream|chunk-(?:records|schema)|cleanup-error|disposal-repository|lifecycle-coordinator|load-repository|opfs-(?:directory-binding|startup-reconciliation)|owned-publication|path-staging|staged-sink|staging-(?:repository|schema)|write-(?:admission|publication|repository))|media-binary-reference-query|media-catalog-original-(?:inspection-repository|records|repair-(?:contract|publication|repository)|repository|schema)|media-content-(?:digest|provenance)|media-(?:records|repository)|memory-backend|opfs-(?:binary-inspection|pcm-(?:read-view|writer-lifecycle)|repository|sync-(?:repository-bridge|worker-client|worker-protocol|writer-adapters))|preference-snapshot-write|project-(?:storage-profile|store-defaults)|retention-session-guard|status|storage-(?:clone|record-projection)|video-derivative-(?:payload|relationship|repository)|video-proxy-(?:claim-(?:repository|staging-record)|cleanup-tombstone(?:-schema)?))\.ts$/.source, /src[\\/]common[\\/]media[\\/](?:content-digest|indexeddb)\.ts$/.source].join('|')),
+	test: new RegExp([/src[\\/]common[\\/]editor[\\/]storage[\\/](?:binary-(?:copy|derivative-cache-(?:pairs|records|repository))|derivative-cache-(?:entry|inventory|policy)|indexeddb-(?:backend|schema)|key-value-(?:canonical-comparison|repository)|linked-original-(?:binding|provisional-root-schema|schema)|linked-video-original-binding|media-asset-(?:blob-stream|chunk-(?:records|schema)|cleanup-error|disposal-repository|lifecycle-coordinator|load-repository|opfs-(?:directory-binding|startup-reconciliation)|owned-publication|path-staging|staged-sink|staging-(?:repository|schema)|write-(?:admission|publication|repository))|media-binary-reference-query|media-catalog-original-(?:inspection-repository|records|repair-(?:contract|publication|repository)|repository|schema)|media-content-(?:digest|provenance)|media-(?:records|repository)|memory-backend|opfs-(?:binary-inspection|pcm-(?:read-view|writer-lifecycle)|repository|sync-(?:repository-bridge|worker-client|worker-protocol|writer-adapters))|preference-snapshot-write|project-(?:storage-profile|store-defaults)|retention-session-guard|status|storage-(?:clone|record-projection)|video-derivative-(?:payload|relationship|repository)|video-proxy-(?:claim-(?:repository|staging-record)|cleanup-tombstone(?:-schema)?))\.ts$/.source, /src[\\/]common[\\/]media[\\/](?:content-digest|indexeddb)\.ts$/.source].join('|')),
 	priority: 99,
 	minSize: 0,
 	maxSize: 400_000,

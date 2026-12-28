@@ -58,6 +58,26 @@ test('a single byte-backed media chunk creates one result Blob after digest veri
 	assert.deepEqual(constructed, [bytes.byteLength]);
 });
 
+test('bounded retained loads stop before reading a second body after geometry refusal or cancellation', async context => {
+	const fixture = await createFixture(context);
+	const bytes = new Uint8Array(CHUNK_BYTES + 1);
+	for (const sourceId of ['foreign', 'cancelled']) {
+		fixture.asset(sourceId, bytes);
+		fixture.chunk(sourceId, 0, bytes.subarray(0, CHUNK_BYTES), sourceId === 'foreign' ? { sourceId: 'other' } : {});
+		fixture.chunk(sourceId, 1, bytes.subarray(CHUNK_BYTES));
+	}
+	const reads = () => fixture.indexedDB.stats.getRequests.filter(({ store }) => store === 'mediaAssetChunks').map(({ key }) => key);
+	await assert.rejects(fixture.store.loadMediaAsset('foreign'), /media asset is missing/iu);
+	assert.deepEqual(reads(), [mediaAssetChunkKey(token('foreign'), 0)]);
+
+	const controller = new AbortController(), reason = new Error('Cancel during the first chunk read');
+	fixture.indexedDB.stats.getRequests.length = 0;
+	fixture.indexedDB.onNextGetForStore('mediaAssetChunks', () => controller.abort(reason));
+	await assert.rejects(fixture.store.loadMediaAsset('cancelled', { signal: controller.signal }), error => error === reason);
+	assert.deepEqual(reads(), [mediaAssetChunkKey(token('cancelled'), 0)]);
+	assert.equal(fixture.indexedDB.stats.activeTransactions, 0);
+});
+
 async function createFixture(context: TestContext) {
 	const indexedDB = createInstrumentedIndexedDB();
 	const name = `bounded-retained-media-${crypto.randomUUID()}`;
@@ -75,11 +95,11 @@ async function createFixture(context: TestContext) {
 				size: bytes.byteLength, mimeType: 'application/octet-stream',
 			});
 		},
-		chunk(sourceId: string, index: number, bytes: Uint8Array) {
+		chunk(sourceId: string, index: number, bytes: Uint8Array, patch: Record<string, unknown> = {}) {
 			indexedDB.seedRecord(name, 'mediaAssetChunks', {
 				key: mediaAssetChunkKey(token(sourceId), index), sourceId, mediaChunkToken: token(sourceId), index,
 				payloadEncoding: 'array-buffer-v1', payloadBytes: new Uint8Array(bytes).buffer,
-				byteLength: bytes.byteLength, createdAt: 1,
+				byteLength: bytes.byteLength, createdAt: 1, ...patch,
 			});
 		},
 	};

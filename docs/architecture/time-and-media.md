@@ -281,13 +281,24 @@ allocates a reusable pending buffer on the first nonempty emission and waits
 for the sink to acknowledge each view before reusing its bytes. The buffer is
 released at publication or rollback. A write that crosses a chunk boundary
 fills the remaining space and saves just the suffix for the next chunk.
-The IndexedDB fallback reads the chunk count and first exact body together,
-with one body per read transaction. Retained media loads and proxy claims
-check the declared count before fetching bodies. Retained media load, proxy
-verification, and encoded capture recovery verify byte-backed chunks from
-the stored buffers. Legacy Blob chunks use bounded reads. A retained-original
-inspection validates the stored owner and extent before creating a Blob part.
-Byte-backed chunks keep their existing storage format.
+The IndexedDB fallback counts the inventory before fetching a body in the
+same transaction. A retained media load can read two exact keys per
+transaction when the first row is a byte-backed chunk with matching ownership
+and extent. A missing, foreign, or legacy Blob row ends that page. Cancellation
+joins the active read and stops further requests. Encoded capture iterates one
+body at a time so replay can stop at the acknowledged prefix.
+
+Retained media loads, proxy claims, catalog-original verification, and
+encoded capture recovery can hash byte-backed chunks from the stored buffers.
+Catalog inspection refuses excess chunks before opening any payload. A short
+inventory can report a missing chunk after validating the existing rows.
+Catalog verification validates the remaining inventory before opening a legacy
+Blob and joins pending Blob reads during cancellation. Byte-backed chunks
+keep their existing storage format.
+
+Owned memory cleanup validates chunk metadata before deleting any row.
+Malformed tail rows refuse the operation, and prefix rows and unrelated
+generations remain in custody.
 
 Encoded capture takes an immutable view of each packet before measuring it.
 The default digest and durable writer share one byte snapshot per chunk.

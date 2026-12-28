@@ -65,6 +65,40 @@ test('owned chunk deletion still accepts previously persisted Blob rows', async 
 	assert.equal(fixture.count(), 0);
 });
 
+test('memory tail deletion refuses an invalid row without erasing any of the owned tail', async () => {
+	const memory = getMemoryDatabase(`invalid-chunk-tail-${crypto.randomUUID()}`);
+	const records = new MediaAssetChunkRecords({ memory, database: async () => null });
+	const token = 'capture-token', sourceId = 'capture-source';
+	const key = (index: number) => mediaAssetChunkKey(token, index);
+	for (const index of [0, 1, 2]) {
+		memory.mediaAssetChunks.set(key(index), { key: key(index), sourceId, mediaChunkToken: token,
+			index, byteLength: index === 2 ? 3 : 2, payload: new Blob(['ok']), createdAt: 1 });
+	}
+	assert.equal(await records.deleteTailOwned(token, sourceId, 1), false);
+	assert.deepEqual([...memory.mediaAssetChunks.keys()], [key(0), key(1), key(2)]);
+	memory.mediaAssetChunks.delete(key(2));
+	assert.equal(await records.deleteTailOwned(token, sourceId, 1), true);
+	assert.deepEqual([...memory.mediaAssetChunks.keys()], [key(0)]);
+});
+
+test('owned memory deletion validates byte-backed metadata without constructing a Blob', async context => {
+	const memory = getMemoryDatabase(`byte-chunk-delete-${crypto.randomUUID()}`);
+	const records = new MediaAssetChunkRecords({ memory, database: async () => null });
+	const token = 'capture-token', key = mediaAssetChunkKey(token, 0);
+	memory.mediaAssetChunks.set(key, { key, sourceId: 'capture-source', mediaChunkToken: token, index: 0,
+		byteLength: 2, payloadEncoding: 'array-buffer-v1', payloadBytes: new ArrayBuffer(2), createdAt: 1 });
+	let constructed = 0;
+	context.mock.method(globalThis, 'Blob', new Proxy(Blob, {
+		construct(target, args, newTarget) {
+			constructed += 1;
+			return Reflect.construct(target, args, newTarget);
+		},
+	}));
+	assert.equal(await records.deleteOwned(token, 'capture-source'), true);
+	assert.equal(memory.mediaAssetChunks.size, 0);
+	assert.equal(constructed, 0);
+});
+
 async function storageFixture(context: TestContext) {
 	const indexedDB = createInstrumentedIndexedDB();
 	const name = `owned-chunk-deletion-${crypto.randomUUID()}`;
