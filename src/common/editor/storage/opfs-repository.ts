@@ -246,8 +246,8 @@ export class OpfsRepository {
 	async deletePath(path: string | null | undefined): Promise<void> {
 		if (!path) return;
 		this.#indexCache.invalidate(path);
-		const directory = await this.directory();
 		try {
+			const directory = await this.#openDirectory(false);
 			if (!directory || await this.#sync.remove(directory, path)) return;
 			await (await import('./opfs-async-repository.ts')).removeAsyncOpfsPath(directory, path);
 		} catch { /* Missing and orphaned files are harmless. */ }
@@ -258,7 +258,7 @@ export class OpfsRepository {
 		const path = normalizeOpfsWorkerPath(pathValue);
 		this.#indexCache.invalidate(path);
 		const { deleteOpfsBlobPathExact } = await import('./opfs-blob-write-plan.ts');
-		await deleteOpfsBlobPathExact(await this.directory(), this.#sync, path);
+		await deleteOpfsBlobPathExact(await this.#openDirectory(false), this.#sync, path);
 	}
 
 	invalidate(path: string | null | undefined): void {
@@ -318,10 +318,14 @@ export class OpfsRepository {
 
 	async openPcmContainerReadView(source: StorageRecord, decode: DecodeChunk, signal?: AbortSignal): Promise<OpfsPcmReadView | null> {
 		throwIfAborted(signal);
-		const directory = await this.directory();
+		const path = source.path;
+		if (!path) return null;
+		// The requested COW chunk may have its own body. Require the physical backend
+		// only when a read actually needs it.
+		const directory = await this.#openDirectory(false, signal).catch(() => null);
 		throwIfAborted(signal);
-		if (!directory || !source.path) return null;
-		const file = await this.#sync.readable(directory, 'canonical-pcm-chunk-read', source.path, signal);
+		if (!directory) return null;
+		const file = await this.#sync.readable(directory, 'canonical-pcm-chunk-read', path, signal);
 		throwIfAborted(signal);
 		if (!file) return null;
 		const index = await this.#containerIndex(source, file, signal);
@@ -346,7 +350,7 @@ export class OpfsRepository {
 		isCurrentlyRetained?: (path: string) => Promise<boolean>,
 	): Promise<void> {
 		if (!Number.isFinite(cutoff)) return;
-		const directory = await this.directory();
+		const directory = await this.#openDirectory(false).catch(() => null);
 		if (!directory?.entries) return;
 		for await (const [name, handle] of directory.entries()) {
 			if (retainedPaths.has(name) || handle.kind !== 'file') continue;
@@ -371,7 +375,7 @@ export class OpfsRepository {
 	async #containerIndex(source: StorageRecord, file: BlobLike, signal?: AbortSignal): Promise<OpfsPcmContainerIndex> {
 		throwIfAborted(signal);
 		const path = source.path;
-		if (!path) throw new Error('The requested local audio source is missing.');
+		if (!path) throw missingPcmSource();
 		const index = await this.#indexCache.get(path, source.sourceToken, file);
 		throwIfAborted(signal);
 		assertContainerGeometry(index, source);
@@ -380,26 +384,16 @@ export class OpfsRepository {
 
 	async #sourceFile(source: StorageRecord, signal?: AbortSignal): Promise<BlobLike> {
 		throwIfAborted(signal);
-		const directory = await this.directory();
+		const path = source.path;
+		if (!path) throw missingPcmSource();
+		const directory = await this.#openDirectory(false, signal);
 		throwIfAborted(signal);
-		if (!directory) throw new Error('Origin-private audio storage is unavailable.');
-		if (!source.path) throw new Error('The requested local audio source is missing.');
-		try {
-			const readable = await this.#sync.readable(
-				directory, 'canonical-pcm-chunk-read', source.path, signal,
-			);
-			throwIfAborted(signal);
-			if (readable) return readable;
-			const handle = await directory.getFileHandle(source.path);
-			throwIfAborted(signal);
-			const file = await handle.getFile();
-			throwIfAborted(signal);
-			return file;
-		} catch (error) {
-			throwIfAborted(signal);
-			if (error instanceof Error && error.name === 'NotFoundError') throw new Error('The requested local audio source is missing.', { cause: error });
-			throw error;
-		}
+		if (!directory) throw missingPcmSource();
+		const file = await this.#sync.readable(directory, 'canonical-pcm-chunk-read', path, signal)
+			?? await readExistingOpfsFile(directory, path, signal);
+		throwIfAborted(signal);
+		if (!file) throw missingPcmSource();
+		return file;
 	}
 }
 
@@ -429,4 +423,8 @@ function createId(prefix: string): string {
 
 function unavailable(cause?: unknown): Error {
 	return new Error('Origin-private media storage is unavailable.', { cause });
+}
+
+function missingPcmSource(): Error {
+	return new Error('The requested local audio source is missing.');
 }

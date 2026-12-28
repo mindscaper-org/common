@@ -1,5 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { PcmStorageCorruptionError } from '../wavpack/pcm.js';
+import { opfsNativeExceptionName } from './opfs-sync-worker-protocol.ts';
+
 /** A transport failure, distinct from a changed identity or invalid media bytes. */
 export class SourceReadConnectionError extends Error {
 	constructor(cause?: unknown, message = 'The media source connection was interrupted.') {
@@ -10,8 +13,8 @@ export class SourceReadConnectionError extends Error {
 
 /** Identify missing or corrupt owned PCM while leaving access and transport faults to the caller. */
 export function isStoredPcmReadDamage(error: unknown): boolean {
+	if (error instanceof PcmStorageCorruptionError || opfsNativeExceptionName(error) === 'NotFoundError') return true;
 	if (!(error instanceof Error) || error instanceof AggregateError) return false;
-	if (error.name === 'PcmStorageCorruptionError' || error.name === 'NotFoundError') return true;
 	return /^(?:The requested (?:local )?audio source could not be found\.|The requested local audio source is missing\.|The local audio source is truncated\.|The local audio source contains an invalid chunk\.|Source storage chunk \d+ (?:is missing|does not exist)\.)$/u.test(error.message);
 }
 

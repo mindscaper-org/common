@@ -104,7 +104,8 @@ export async function deleteOpfsBlobPathExact(
 	if (path !== path.trim() || path.split('').some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)) {
 		throw new TypeError('An exact OPFS deletion requires a valid path.');
 	}
-	if (!directory?.getFileHandle || !directory.removeEntry) {
+	if (!directory) return; // The noncreating lookup confirmed that the namespace is absent.
+	if (!directory.getFileHandle || !directory.removeEntry) {
 		throw new Error('The exact OPFS deletion backend is unavailable.');
 	}
 	const result = await bridge.removeExact(directory, path);

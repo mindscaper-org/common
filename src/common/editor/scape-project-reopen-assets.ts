@@ -12,6 +12,7 @@ import { EXTERNAL_MEDIA_ENCODING } from './desktop-external-media.ts';
 import { ScapeProjectReopenConflictError } from './scape-project-reopen.ts';
 import type { MediaAssetVerificationSnapshot } from './storage/media-repository.ts';
 import type { BlobLike } from './storage/media-records.ts';
+import { opfsNativeExceptionName } from './storage/opfs-sync-worker-protocol.ts';
 import { isStoredPcmReadDamage } from './storage/source-read-recovery.ts';
 
 type ReopenAssetStore = Parameters<typeof scapeAudioSourceStream>[0] & Readonly<{
@@ -115,5 +116,5 @@ async function compareLocalVideoChunk(file: BlobLike,
 
 function localVideoFailure(error: unknown, signal?: AbortSignal): LocalVideoVerification {
 	throwIfScapeAborted(signal);
-	return error instanceof Error && error.name === 'NotFoundError' ? { matches: false } : { error };
+	return opfsNativeExceptionName(error) === 'NotFoundError' ? { matches: false } : { error };
 }
