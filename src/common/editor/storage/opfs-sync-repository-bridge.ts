@@ -22,6 +22,8 @@ export interface OpfsSyncRepositoryBridgeOptions {
 	readonly workerName?: string;
 }
 
+type StageWriterAbort = (writer: OpfsSyncWriter) => () => Promise<void>;
+
 /** Optional worker route shared by the OPFS repository's six binary operation classes. */
 export class OpfsSyncRepositoryBridge {
 	readonly #client: OpfsSyncStoragePort | null;
@@ -64,25 +66,47 @@ export class OpfsSyncRepositoryBridge {
 		}
 	}
 
-	async writeBlob(
+	writeBlob(
 		directory: FileSystemDirectoryHandle,
 		operationId: OpfsSyncOperationId,
 		path: string,
-		blob: BlobLike | ArrayBuffer,
+		blob: BlobLike,
 		signal?: AbortSignal,
-		stagedAbort?: (writer: OpfsSyncWriter) => () => Promise<void>,
+		stagedAbort?: StageWriterAbort,
+	): Promise<boolean> {
+		return this.#writeBody(directory, operationId, path, blob, signal, stagedAbort);
+	}
+
+	writeBytes(
+		directory: FileSystemDirectoryHandle,
+		operationId: OpfsSyncOperationId,
+		path: string,
+		bytes: ArrayBuffer,
+		signal?: AbortSignal,
+		stagedAbort?: StageWriterAbort,
+	): Promise<boolean> {
+		return this.#writeBody(directory, operationId, path, bytes, signal, stagedAbort);
+	}
+
+	async #writeBody(
+		directory: FileSystemDirectoryHandle,
+		operationId: OpfsSyncOperationId,
+		path: string,
+		body: BlobLike | ArrayBuffer,
+		signal?: AbortSignal,
+		stagedAbort?: StageWriterAbort,
 	): Promise<boolean> {
 		const writer = await this.openWriter(directory, operationId, path, signal);
 		if (!writer) return false;
 		const abort = stagedAbort?.(writer) ?? (() => writer.abort());
 		try {
-			const size = blob instanceof ArrayBuffer ? blob.byteLength : blob.size;
+			const size = body instanceof ArrayBuffer ? body.byteLength : body.size;
 			for (let offset = 0; offset < size; offset += MAXIMUM_OPFS_SYNC_CHUNK_BYTES) {
 				throwIfAborted(signal);
 				const end = Math.min(size, offset + MAXIMUM_OPFS_SYNC_CHUNK_BYTES);
-				const bytes = blob instanceof ArrayBuffer
-					? new Uint8Array(blob, offset, end - offset)
-					: new Uint8Array(await blob.slice(offset, end).arrayBuffer());
+				const bytes = body instanceof ArrayBuffer
+					? new Uint8Array(body, offset, end - offset)
+					: new Uint8Array(await body.slice(offset, end).arrayBuffer());
 				throwIfAborted(signal);
 				if (bytes.byteLength !== end - offset) throw new Error('An OPFS Blob slice returned the wrong length.');
 				await writer.write(bytes, signal);

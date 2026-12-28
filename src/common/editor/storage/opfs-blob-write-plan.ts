@@ -5,6 +5,7 @@ import type { BlobLike } from './media-records.ts';
 import type { OpfsSyncRepositoryBridge } from './opfs-sync-repository-bridge.ts';
 import { verifyOpfsRemoval } from './opfs-file-mutation.ts';
 import { MediaAssetCleanupError } from './media-asset-cleanup-error.ts';
+import type { OpfsSyncWriter } from './opfs-sync-worker-client.ts';
 import { syncBinaryWriter } from './opfs-sync-writer-adapters.ts';
 import { hasOpfsErrorName, isOpfsOwnershipConflict, normalizeOpfsWorkerPath, type OpfsSyncOperationId } from './opfs-sync-worker-protocol.ts';
 
@@ -14,7 +15,9 @@ const throwIfAborted = createAbortGuard('Audio storage was cancelled.');
 export interface OpfsBlobWritePlan {
 	readonly path: string;
 	readonly directory: FileSystemDirectoryHandle;
-	write(blob: BlobLike | ArrayBuffer): Promise<void>;
+	write(blob: BlobLike): Promise<void>;
+	/** The caller owns these bytes until the write settles. */
+	writeBytes(bytes: ArrayBuffer): Promise<void>;
 	discard(): Promise<void>;
 }
 
@@ -46,21 +49,28 @@ export function createOpfsBlobWritePlan(
 			await writing?.catch(() => undefined);
 			await discard?.();
 		}),
-		write(blob: BlobLike | ArrayBuffer): Promise<void> {
-			if (writing || discarding) return Promise.reject(new Error('An OPFS Blob write plan can only be used once.'));
-			return writing = Promise.resolve().then(() => write(blob));
-		},
+		write: startWrite,
+		writeBytes: startWrite,
 	});
 
-	async function write(blob: BlobLike | ArrayBuffer): Promise<void> {
+	function startWrite(body: BlobLike | ArrayBuffer): Promise<void> {
+		if (writing || discarding) return Promise.reject(new Error('An OPFS Blob write plan can only be used once.'));
+		return writing = Promise.resolve().then(() => write(body));
+	}
+
+	async function write(body: BlobLike | ArrayBuffer): Promise<void> {
 		throwIfAborted(signal);
 		if (await bridge.available(directory)) {
 			throwIfAborted(signal);
 			try {
-				if (!await bridge.writeBlob(directory, operationId, path, blob, signal, writer => {
+				const stageAbort = (writer: OpfsSyncWriter) => {
 					discard = syncBinaryWriter(path, writer, remove, signal).abort;
 					return discard;
-				})) throw new Error('The admitted OPFS worker Blob write did not complete.');
+				};
+				const written = body instanceof ArrayBuffer
+					? await bridge.writeBytes(directory, operationId, path, body, signal, stageAbort)
+					: await bridge.writeBlob(directory, operationId, path, body, signal, stageAbort);
+				if (!written) throw new Error('The admitted OPFS worker Blob write did not complete.');
 			} catch (error) {
 				if (MediaAssetCleanupError.is(error)) discard ??= () => Promise.reject(error);
 				else if (!bridge.ownsFailedOpenCleanup && !isOpfsOwnershipConflict(error)) discard ??= remove;
@@ -73,7 +83,7 @@ export function createOpfsBlobWritePlan(
 				if (!writer) throw new Error('The asynchronous OPFS Blob writer was unavailable.');
 				discard = writer.abort;
 				throwIfAborted(signal);
-				await writer.write(blob as Blob | ArrayBuffer);
+				await writer.write(body as Blob | ArrayBuffer);
 				await writer.close(signal);
 			} catch (error) {
 				if (MediaAssetCleanupError.is(error)) discard ??= () => Promise.reject(error);

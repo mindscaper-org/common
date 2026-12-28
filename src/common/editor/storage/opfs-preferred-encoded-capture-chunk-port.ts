@@ -109,7 +109,10 @@ export class OpfsPreferredEncodedCaptureChunkPort {
 			reserved = true;
 		}
 		if (!reserved) throw new Error('Encoded capture OPFS chunk ownership already exists.');
-		try { await plan.write(bytes ?? record.payload); }
+		try {
+			if (bytes) await plan.writeBytes(bytes);
+			else await plan.write(record.payload);
+		}
 		catch (error) {
 			try {
 				await plan.discard();
