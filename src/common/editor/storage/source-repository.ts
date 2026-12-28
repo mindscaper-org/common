@@ -187,6 +187,10 @@ export class SourceRepository {
 		if (deletion.status === 'retained') {
 			throw new Error(`Source ${sourceId} is retained by derived source ${deletion.dependentSourceId}.`);
 		}
+		if (deletion.status === 'retry-cleanup') {
+			for (const lease of deletion.leases) await lease.discardPath(this.#options.opfs);
+			return;
+		}
 		// This cache namespace is content-addressed and disposable. Purge it before
 		// payload cleanup yields so a same-store replacement queues after maintenance.
 		await this.#options.transientAnalysisCache?.purge().catch(() => undefined);

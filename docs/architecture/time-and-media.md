@@ -396,20 +396,28 @@ through one flush and ownership handoff. Cancellation before close reclaims
 the staged body, and unverified reclamation blocks fallback. Cleanup retries
 resume the unfinished release or removal under the staged generation's
 receipt. Source staging retains its lease until body cleanup completes.
+The document resolves the origin-relative OPFS directory before transferring
+its handle to the worker. Both implementations use that same directory scope
+for mutation locks.
 
 A recording's stage receipt names its publishing owner. Reopening a receipt
-checks that no published source still owns its generation. Source staging
-leases record the physical OPFS pathname before opening the file. Admission and
-discard serialize per receipt. Opaque origins serialize memory stages within
-their own context. Discard fences publication and IndexedDB chunk
-writes in the same transaction that deletes existing staged chunks. If OPFS
-removal fails, recovery keeps the lease and retries the recorded path after a
-restart. Successful physical cleanup releases that lease. A discarded receipt
-without an admitted OPFS path has no pathname authority. Active take recovery
-keeps its writer until abort succeeds and keeps its journal if cleanup fails.
+checks that no published source still owns its generation. A successor starts
+with an empty chunk stream, and cleanup can remove only chunks that the exact
+lease still owns. Published and explicitly aborted receipts stay retired across
+storage clear. Source staging records the physical OPFS pathname before opening
+the file. Staging and deletion admission keep the path inventory within the
+64 entries that recovery can inspect. Admission and discard serialize per receipt.
+Opaque origins serialize memory stages within their own context. Discard fences
+publication and IndexedDB chunk writes in the same transaction that deletes
+existing staged chunks. If OPFS removal fails, recovery keeps the lease and
+retries the recorded path after a restart. Successful physical cleanup releases
+that lease. A discarded receipt without an admitted OPFS path has no pathname
+authority. Active take recovery keeps its writer until abort succeeds and keeps
+its journal if cleanup fails.
 Deleting or discarding published media records the exact OPFS path when the
-last source alias detaches. Recovery retries that path even after the source ID
-has been reused. Explicit deletion, replacement, and pruning preserve shared
+last source alias detaches. Deletion by source ID finishes any pending cleanup
+first, even after the ID is reused. A later delete can explicitly remove the
+replacement. Explicit deletion, replacement, and pruning preserve shared
 PCM bodies while another source owns them. IndexedDB removes unowned chunks
 in the metadata transaction. Take-cycle envelopes, including damaged envelopes
 with identifiable media, also protect those sources from retirement. Recovery

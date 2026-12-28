@@ -149,7 +149,7 @@ export class SourceRecordRepository {
 				if (findMemoryDependentSourceId(this.#port.memory.sources, sourceId) !== null) return false;
 			}
 			const stored = clone(record);
-			stage.completeInMemory();
+			stage.completeInMemory({ retireReceipt: true });
 			this.#port.memory.sources.set(sourceId, stored);
 			return true;
 		}
@@ -173,7 +173,7 @@ export class SourceRecordRepository {
 				if (await findStoredDependentSourceId(sources, sourceId) !== null) return false;
 			}
 			await request(sources.put(record));
-			await stage.completeInStore(staging);
+			await stage.completeInStore(staging, { retireReceipt: true });
 			return true;
 		});
 	}
@@ -311,18 +311,21 @@ export class SourceRecordRepository {
 		return findFirstSourceChunk(this.#port, tokens, index, signal, detachChunk, overlays);
 	}
 
-	async deleteChunks(token: string | null | undefined): Promise<void> {
+	async deleteChunks(token: string | null | undefined, stage?: MediaAssetStagingLease): Promise<void> {
 		if (!token) return;
 		const database = await this.#port.database();
 		if (!database) {
+			if (stage && !stage.ownsInMemory()) return;
 			for (const [key, value] of this.#port.memory.sourceChunks) {
 				if (asChunk(value)?.sourceToken === token) this.#port.memory.sourceChunks.delete(key);
 			}
 			return;
 		}
-		await transact(database, 'sourceChunks', 'readwrite', ({ sourceChunks }) => (
-			deleteByIndex(sourceChunks.index('sourceToken'), token)
-		));
+		const names = stage ? ['sourceChunks', MEDIA_ASSET_STAGING_STORE_NAME] : 'sourceChunks';
+		await transact(database, names, 'readwrite', async stores => {
+			if (stage && !await stage.ownsInStore(stores[MEDIA_ASSET_STAGING_STORE_NAME])) return;
+			await deleteByIndex(stores.sourceChunks.index('sourceToken'), token);
+		});
 	}
 
 	async deleteChunksFrom(token: string, firstIndex: number): Promise<void> {

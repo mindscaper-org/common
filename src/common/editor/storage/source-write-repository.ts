@@ -154,10 +154,10 @@ export class SourceWriteRepository {
 				if (pendingWrite) await pendingWrite.catch(() => undefined);
 				if (!bodyDiscarded) {
 					if (opfsWriter) await opfsWriter.abort();
-					else await options.records.deleteChunks(token);
+					else await options.records.deleteChunks(token, stage);
 					bodyDiscarded = true;
 				}
-				await stage.release();
+				await stage.release({ retireReceipt: true });
 				state = 'aborted';
 			}).catch((error: unknown) => {
 				abortPromise = null;

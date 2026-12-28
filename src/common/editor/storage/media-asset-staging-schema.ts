@@ -8,6 +8,7 @@ export const MEDIA_ASSET_STAGING_KIND_INDEX_NAME = 'kind';
 export const MEDIA_ASSET_STAGING_TOKEN_INDEX_NAME = 'mediaChunkToken';
 export const MEDIA_ASSET_STAGING_PATH_INDEX_NAME = 'path';
 export const MEDIA_ASSET_STAGING_EXPIRY_INDEX_NAME = 'expiresAt';
+export const PUBLISHED_SOURCE_DISCARD_PREFIX = 'published-discard:';
 
 export interface MediaAssetStagingStateRecord extends Record<string, unknown> {
 	readonly key: typeof MEDIA_ASSET_STAGING_STATE_KEY;
@@ -23,6 +24,7 @@ export interface MediaAssetStagingLeaseRecord extends Record<string, unknown> {
 	readonly sourceId: string;
 	readonly mediaChunkToken?: string;
 	readonly path?: string;
+	readonly retiredSourceId?: string;
 	readonly createdAt: number;
 	readonly updatedAt: number;
 	readonly expiresAt: number;

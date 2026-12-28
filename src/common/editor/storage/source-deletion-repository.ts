@@ -9,11 +9,14 @@ import { deleteByIndex, request, transact } from '../../media/indexeddb.ts';
 import { isOpfsPcmStorage, sameStoredSourceIdentity, type StorageRecord } from './media-records.ts';
 import { SOURCE_TOKEN_REFERENCE_INDEX_NAME } from './indexeddb-schema.ts';
 import { BINARY_PATH_REFERENCE_INDEX_NAME } from './media-asset-chunk-schema.ts';
-import { MEDIA_ASSET_STAGING_STORE_NAME } from './media-asset-staging-schema.ts';
 import {
-	matchPublishedDiscard, MediaAssetStagingLease, publishedDiscardKey,
-	retirePublishedSourceInMemory, retirePublishedSourceInStore,
-	revokeSourceStageInMemory, revokeSourceStageInStore,
+	MEDIA_ASSET_STAGING_PATH_INDEX_NAME, MEDIA_ASSET_STAGING_STORE_NAME, PUBLISHED_SOURCE_DISCARD_PREFIX,
+	type MediaAssetStagingLeaseRecord,
+} from './media-asset-staging-schema.ts';
+import { closedMediaAssetPathLease } from './media-asset-path-staging.ts';
+import {
+	assertPathCapacityInMemory, assertPathCapacityInStore, createLease, MediaAssetStagingLease, MediaAssetStagingLeaseError,
+	memoryState, sourceStageRevocation, stagingLease, storedLeases, storeState,
 } from './media-asset-staging-repository.ts';
 import type { StorageRepositoryPort } from './repository-port.ts';
 import type { RetentionSessionGuard } from './retention-session-guard.ts';
@@ -36,6 +39,7 @@ import { deleteIndexedDbRetentionCandidates, type IndexedDbRetentionState } from
 
 export type SourceStorageDeletionResult =
 	| { readonly status: 'retained'; readonly dependentSourceId: string }
+	| { readonly status: 'retry-cleanup'; readonly leases: readonly MediaAssetStagingLease[] }
 	| {
 		readonly status: 'detached';
 		readonly source: StorageRecord | null;
@@ -160,6 +164,9 @@ export class SourceDeletionRepository {
 			VIDEO_DERIVATIVE_STORE_NAME,
 			DERIVATIVE_CACHE_ENTRY_STORE_NAME,
 		], 'readwrite', async (stores) => {
+			const staging = stores[MEDIA_ASSET_STAGING_STORE_NAME];
+			const pending = this.#pendingCleanup(await request(staging.index(MEDIA_ASSET_STAGING_PATH_INDEX_NAME).getAll()), sourceId, database);
+			if (pending) return pending;
 			await assertNoCatalogOriginalRoot(stores[CATALOG_ORIGINAL_ROOT_STORE_NAME], sourceId);
 			const [projects, revisions, otherSession] = await Promise.all([
 				request(stores.projects.getAll()),
@@ -188,7 +195,7 @@ export class SourceDeletionRepository {
 				await request(sources.delete(sourceId));
 				if (isOpfsPcmStorage(source.storage) && source.path) {
 					if (await request(sources.index(BINARY_PATH_REFERENCE_INDEX_NAME).getKey(source.path)) === undefined) {
-						const lease = await retirePublishedSourceInStore(stores[MEDIA_ASSET_STAGING_STORE_NAME], sourceDisposalOwner(source), source.path);
+						const lease = await retirePublishedSourceInStore(staging, sourceDisposalOwner(source), source.path, sourceId);
 						if (lease) sourceCleanup = new MediaAssetStagingLease(this.#port, database, lease);
 					}
 				} else if (source.sourceToken && await request(sources.index(SOURCE_TOKEN_REFERENCE_INDEX_NAME).getKey(source.sourceToken)) === undefined) {
@@ -238,7 +245,7 @@ export class SourceDeletionRepository {
 				throw new Error(`Source ${sourceId} is retained by derived source ${dependentSourceId}.`);
 			}
 			const sharedPath = path && hasOtherMemoryPathOwner(memory.sources, sourceId, path);
-			const pending = revocable && !sharedPath ? retirePublishedSourceInMemory(staging, owner, path) : null;
+			const pending = revocable && !sharedPath ? retirePublishedSourceInMemory(staging, owner, path, sourceId) : null;
 			memory.sources.delete(sourceId);
 			if (!path) deleteUnownedMemoryChunks(memory.sources, memory.sourceChunks, sourceToken);
 			return pending ? new MediaAssetStagingLease(this.#port, null, pending) : true;
@@ -269,7 +276,7 @@ export class SourceDeletionRepository {
 			}
 			await request(sources.delete(sourceId));
 			const sharedPath = path && await request(sources.index(BINARY_PATH_REFERENCE_INDEX_NAME).getKey(path)) !== undefined;
-			const pending = revocable && !sharedPath ? await retirePublishedSourceInStore(staging, owner, path) : null;
+			const pending = revocable && !sharedPath ? await retirePublishedSourceInStore(staging, owner, path, sourceId) : null;
 			if (!path && sourceToken && await request(sources.index(SOURCE_TOKEN_REFERENCE_INDEX_NAME).getKey(sourceToken)) === undefined) {
 				await deleteByIndex(stores.sourceChunks.index('sourceToken'), sourceToken);
 			}
@@ -280,6 +287,8 @@ export class SourceDeletionRepository {
 
 	#detachMemory(sourceId: string): SourceStorageDeletionResult {
 		const memory = this.#port.memory;
+		const pending = this.#pendingCleanup(memory.mediaAssetStaging.values(), sourceId, null);
+		if (pending) return pending;
 		if (this.#sessionGuard?.hasOtherMemorySession()) {
 			throw new Error(`Source ${sourceId} is retained by another open editor session.`);
 		}
@@ -298,7 +307,7 @@ export class SourceDeletionRepository {
 		if (source) {
 			if (isOpfsPcmStorage(source.storage) && source.path) {
 				if (!hasOtherMemoryPathOwner(memory.sources, sourceId, source.path)) {
-					const lease = retirePublishedSourceInMemory(memory.mediaAssetStaging, sourceDisposalOwner(source), source.path);
+					const lease = retirePublishedSourceInMemory(memory.mediaAssetStaging, sourceDisposalOwner(source), source.path, sourceId);
 					if (lease) sourceCleanup = new MediaAssetStagingLease(this.#port, null, lease);
 				}
 			}
@@ -322,6 +331,89 @@ export class SourceDeletionRepository {
 			derivatives: Object.freeze(derivatives.map(clone)),
 		};
 	}
+
+	#pendingCleanup(rows: Iterable<unknown>, sourceId: string, database: IDBDatabase | null): SourceStorageDeletionResult | null {
+		const leases: MediaAssetStagingLease[] = [];
+		for (const row of rows) {
+			const lease = publishedDiscardForSource(row, sourceId);
+			if (lease) leases.push(new MediaAssetStagingLease(this.#port, database, lease));
+		}
+		return leases.length ? { status: 'retry-cleanup', leases } : null;
+	}
+}
+
+/** Fence publication and retain the OPFS ownership evidence for a failed or restarted discard. */
+function revokeSourceStageInMemory(records: Map<string, unknown>, sourceToken: string): MediaAssetStagingLeaseRecord | null {
+	const lease = findSourceStage(records.values(), sourceToken);
+	if (lease && !lease.path) records.delete(lease.key);
+	const revocation = sourceStageRevocation(sourceToken);
+	records.set(revocation.key, revocation);
+	return lease?.path ? lease : null;
+}
+
+/** Called in the same transaction that checks source metadata and deletes its stage chunks. */
+async function revokeSourceStageInStore(store: IDBObjectStore, sourceToken: string): Promise<MediaAssetStagingLeaseRecord | null> {
+	const lease = findSourceStage(await storedLeases(store), sourceToken);
+	if (lease && !lease.path) await request(store.delete(lease.key));
+	await request(store.put(sourceStageRevocation(sourceToken)));
+	return lease?.path ? lease : null;
+}
+
+function findSourceStage(values: Iterable<unknown>, sourceToken: string): MediaAssetStagingLeaseRecord | null {
+	let stage: MediaAssetStagingLeaseRecord | null = null;
+	for (const value of values) {
+		const lease = stagingLease(value);
+		if (lease?.sourceId !== sourceToken) continue;
+		if (stage) throw new MediaAssetStagingLeaseError();
+		stage = lease;
+	}
+	return stage;
+}
+
+/** Record the exact detached path in the transaction that removes published metadata. */
+function retirePublishedSourceInMemory(records: Map<string, unknown>, owner: string, path: string | undefined, sourceId: string) {
+	if (path) assertPathCapacityInMemory(records);
+	const lease = path && publishedDiscardLease(records.values(), owner, path, memoryState(records).generation, sourceId);
+	if (lease) records.set(lease.key, lease);
+	const revoked = sourceStageRevocation(owner);
+	records.set(revoked.key, revoked);
+	return lease || null;
+}
+
+async function retirePublishedSourceInStore(store: IDBObjectStore, owner: string, path: string | undefined, sourceId: string) {
+	if (path) await assertPathCapacityInStore(store);
+	const lease = path && publishedDiscardLease(
+		await storedLeases(store), owner, path, (await storeState(store)).generation, sourceId,
+	);
+	if (lease) await request(store.add(lease));
+	await request(store.put(sourceStageRevocation(owner)));
+	return lease || null;
+}
+
+function publishedDiscardKey(owner: string): string {
+	return `lease:${PUBLISHED_SOURCE_DISCARD_PREFIX}${owner}`;
+}
+
+function matchPublishedDiscard(value: unknown, owner: string, path: string | undefined) {
+	const lease = stagingLease(value);
+	return lease?.key === publishedDiscardKey(owner) && lease.sourceId === owner && lease.path === path && path ? lease : null;
+}
+
+function publishedDiscardLease(values: Iterable<unknown>, owner: string, path: string, generation: string, sourceId: string) {
+	if (findSourceStage(values, owner)) throw new MediaAssetStagingLeaseError();
+	return closedMediaAssetPathLease({
+		...createLease(owner, { path }, `${PUBLISHED_SOURCE_DISCARD_PREFIX}${owner}`, generation, Date.now()), retiredSourceId: sourceId,
+	});
+}
+
+/** Recover old detached paths without treating active stages or prefix-related source ids as authority. */
+function publishedDiscardForSource(value: unknown, sourceId: string): MediaAssetStagingLeaseRecord | null {
+	const lease = stagingLease(value);
+	if (!lease?.path || lease.key !== publishedDiscardKey(lease.sourceId)) return null;
+	if (lease.retiredSourceId !== undefined) return lease.retiredSourceId === sourceId ? lease : null;
+	if (lease.sourceId === `legacy:${JSON.stringify([sourceId, lease.path])}`) return lease;
+	const prefix = `${sourceId}:pending:write-`;
+	return lease.sourceId.startsWith(prefix) && /^[a-z\d-]+$/iu.test(lease.sourceId.slice(prefix.length)) ? lease : null;
 }
 
 function assertNotDurablyReferenced(sourceId: string, projects: unknown[], revisions: unknown[], validate?: (project: unknown) => boolean): void {

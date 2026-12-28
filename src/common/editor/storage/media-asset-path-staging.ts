@@ -4,6 +4,7 @@ import { request, transact } from '../../media/indexeddb.ts';
 import {
 	MEDIA_ASSET_STAGING_LEASE_MS, MEDIA_ASSET_STAGING_KIND_INDEX_NAME,
 	MEDIA_ASSET_STAGING_PATH_INDEX_NAME, MEDIA_ASSET_STAGING_STATE_KEY, MEDIA_ASSET_STAGING_STORE_NAME,
+	PUBLISHED_SOURCE_DISCARD_PREFIX,
 	type MediaAssetStagingLeaseRecord, type MediaAssetStagingStateRecord,
 } from './media-asset-staging-schema.ts';
 import { normalizeOpfsWorkerPath } from './opfs-sync-worker-protocol.ts';
@@ -150,13 +151,15 @@ export async function acquireMediaAssetPathLeaseRecord(
 }
 
 export function closedMediaAssetPathLease(value: unknown): MediaAssetStagingLeaseRecord {
-	const fields = ['key', 'kind', 'leaseId', 'generation', 'sourceId', 'mediaChunkToken', 'path', 'createdAt', 'updatedAt', 'expiresAt'];
+	const fields = ['key', 'kind', 'leaseId', 'generation', 'sourceId', 'mediaChunkToken', 'path', 'createdAt', 'updatedAt', 'expiresAt', 'retiredSourceId'];
 	if (!value || typeof value !== 'object') throw pathAdmissionError(new MediaAssetStagingLeaseError());
 	const lease = value as Partial<MediaAssetStagingLeaseRecord>;
 	if (lease.kind !== 'lease' || typeof lease.leaseId !== 'string' || !lease.leaseId
 		|| lease.key !== `lease:${lease.leaseId}` || typeof lease.generation !== 'string' || !lease.generation
 		|| typeof lease.sourceId !== 'string' || !lease.sourceId || typeof lease.path !== 'string' || !lease.path
 		|| lease.mediaChunkToken !== undefined || lease.path !== lease.path.trim()
+		|| (lease.retiredSourceId !== undefined && (typeof lease.retiredSourceId !== 'string' || !lease.retiredSourceId
+			|| lease.leaseId !== `${PUBLISHED_SOURCE_DISCARD_PREFIX}${lease.sourceId}`))
 		|| lease.path.split('').some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)
 		|| Object.keys(lease).some(key => !fields.includes(key))
 		|| ![lease.createdAt, lease.updatedAt, lease.expiresAt].every(time => typeof time === 'number' && Number.isSafeInteger(time) && time >= 0)

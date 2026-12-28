@@ -10,15 +10,23 @@ import { cleanupFailure, createId } from './source-write-common.ts';
 const localOperations = new Map<string, Promise<void>>();
 
 /** A discard cannot prove absence while a writer is still opening the same stage. */
-export async function withSourceStageOperation<Result>(sourceToken: string, operation: () => Promise<Result>): Promise<Result> {
+export function withSourceStageOperation<Result>(sourceToken: string, operation: () => Promise<Result>): Promise<Result> {
+	return withStorageOperation(`scape:source-stage:${sourceToken}`, operation);
+}
+
+export function withRetiredPathOperation<Result>(path: string, operation: () => Promise<Result>): Promise<Result> {
+	return withStorageOperation(`scape:source-path-cleanup:${path}`, operation);
+}
+
+async function withStorageOperation<Result>(key: string, operation: () => Promise<Result>): Promise<Result> {
 	const locks = globalThis.origin === 'null' ? undefined : globalThis.navigator?.locks;
-	if (locks) return locks.request(`scape:source-stage:${sourceToken}`, operation);
-	const previous = localOperations.get(sourceToken) ?? Promise.resolve();
+	if (locks) return locks.request(key, operation);
+	const previous = localOperations.get(key) ?? Promise.resolve();
 	const current = previous.then(operation);
 	const settled = current.then(() => undefined, () => undefined);
-	localOperations.set(sourceToken, settled);
+	localOperations.set(key, settled);
 	try { return await current; }
-	finally { if (localOperations.get(sourceToken) === settled) localOperations.delete(sourceToken); }
+	finally { if (localOperations.get(key) === settled) localOperations.delete(key); }
 }
 
 export function admitSourceStage(

@@ -3,8 +3,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createProjectStore } from '../src/common/editor/storage.js';
+import { MediaAssetStagingLease } from '../src/common/editor/storage/media-asset-staging-repository.ts';
 import { MEDIA_ASSET_STAGING_STORE_NAME } from '../src/common/editor/storage/media-asset-staging-schema.ts';
 import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.ts';
+import { deferred } from './helpers/async-test-control.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { createSourcePcmOpfsDirectory } from './helpers/source-pcm-opfs-directory.ts';
@@ -171,6 +173,50 @@ test('ordinary deletion can replay a refused OPFS removal under the publication 
 	} finally { await reopened.close(); }
 });
 
+for (const scenario of ['after reopening storage', 'with a published replacement', 'with a legacy retirement row'] as const) {
+	test(`ordinary deletion resumes a failed unlink by source ID ${scenario}`, async () => {
+		const fixture = opfsFixture();
+		const original = createProjectStore(fixture.options);
+		let path: string;
+		try {
+			const writer = await original.beginSourceWrite('recorded');
+			await writer.write([Float32Array.of(0.25)]);
+			const source = await writer.commit();
+			assert.ok(source.path);
+			path = source.path;
+			fixture.refuseNext(path);
+			await assert.rejects(original.deleteSource('recorded'), AggregateError);
+			if (scenario === 'with a legacy retirement row') {
+				const { indexedDB, databaseName } = fixture.options;
+				const row = indexedDB.records(databaseName, MEDIA_ASSET_STAGING_STORE_NAME).find(row => row.path === path);
+				assert.ok(row);
+				const legacy = { ...row };
+				delete legacy.retiredSourceId;
+				indexedDB.seedRecord(databaseName, MEDIA_ASSET_STAGING_STORE_NAME, legacy);
+			}
+		} finally { await original.close(); }
+		const reopened = createProjectStore(fixture.options);
+		try {
+			let replacementPath: string | null = null;
+			if (scenario === 'with a published replacement') {
+				const writer = await reopened.beginSourceWrite('recorded');
+				await writer.write([Float32Array.of(0.875)]);
+				const replacement = await writer.commit();
+				assert.ok(replacement.path);
+				replacementPath = replacement.path;
+			}
+			await reopened.deleteSource('recorded');
+			assert.equal(fixture.files.has(path), false);
+			if (replacementPath) {
+				assert.equal((await reopened.getSourceMetadata('recorded'))?.path, replacementPath);
+				assert.equal((await reopened.readSourceChunk('recorded', 0)).channels[0]?.[0], 0.875);
+				await reopened.deleteSource('recorded');
+			}
+			assert.equal(fixture.files.size, 0);
+		} finally { await reopened.close(); }
+	});
+}
+
 test('concurrent exact discards unlink the last aliased OPFS body', async () => {
 	const fixture = opfsFixture();
 	const store = createProjectStore(fixture.options);
@@ -184,6 +230,48 @@ test('concurrent exact discards unlink the last aliased OPFS body', async () => 
 			store.sourceRepository.discardIfCurrent(source), store.sourceRepository.discardIfCurrent(alias),
 		]), [true, true]);
 		assert.equal(fixture.files.size, 0);
+	} finally { await store.close(); }
+});
+
+test('a concurrent deletion retry cannot unlink a body after its inspected lease was consumed', async (context) => {
+	const fixture = opfsFixture();
+	const store = createProjectStore(fixture.options);
+	try {
+		const writer = await store.beginSourceWrite('source');
+		await writer.write([Float32Array.of(0.25)]);
+		const source = await writer.commit();
+		assert.ok(source.path);
+		fixture.refuseNext(source.path);
+		await assert.rejects(store.deleteSource('source'), AggregateError);
+		const firstCaptured = deferred<void>();
+		const secondCaptured = deferred<void>();
+		const finishFirst = deferred<void>();
+		const finishSecond = deferred<void>();
+		const discard = MediaAssetStagingLease.prototype.discardPath;
+		let entered = 0;
+		context.mock.method(MediaAssetStagingLease.prototype, 'discardPath', async function (
+			this: MediaAssetStagingLease, opfs: Parameters<typeof discard>[0],
+		) {
+			if (++entered === 1) {
+				firstCaptured.resolve();
+				await finishFirst.promise;
+			} else {
+				secondCaptured.resolve();
+				await finishSecond.promise;
+			}
+			await discard.call(this, opfs);
+		});
+		const first = store.deleteSource('source');
+		await firstCaptured.promise;
+		const second = store.deleteSource('source');
+		await secondCaptured.promise;
+		finishFirst.resolve();
+		await first;
+		assert.equal(fixture.files.has(source.path), false);
+		fixture.files.set(source.path, new Blob(['another file']));
+		finishSecond.resolve();
+		await second;
+		assert.equal(await fixture.files.get(source.path)?.text(), 'another file');
 	} finally { await store.close(); }
 });
 
