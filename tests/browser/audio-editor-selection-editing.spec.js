@@ -52,10 +52,17 @@ async function audacitySelectionCursor(display, expectedSha256) {
 	expect(cursor).toContain('image-set(');
 	expect(cursor).toContain('2dppx) 16 16,');
 	const url = cursor.match(/url\("([^"]+)"\)/u)?.[1];
-	expect(url).toBeTruthy();
-	const response = await display.page().request.get(url);
-	expect(response.ok()).toBe(true);
-	expect(createHash('sha256').update(await response.body()).digest('hex')).toBe(expectedSha256);
+	if (!url) throw new Error('The computed selection cursor has no image URL.');
+	const dataPrefix = 'data:image/png;base64,';
+	let bytes;
+	if (url.startsWith(dataPrefix)) {
+		bytes = Buffer.from(url.slice(dataPrefix.length), 'base64');
+	} else {
+		const response = await display.page().request.get(url);
+		expect(response.ok()).toBe(true);
+		bytes = await response.body();
+	}
+	expect(createHash('sha256').update(bytes).digest('hex')).toBe(expectedSha256);
 	return cursor;
 }
 
