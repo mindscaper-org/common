@@ -56,9 +56,13 @@ export class OpfsSyncRepositoryBridge {
 		path: string,
 		signal?: AbortSignal,
 	): Promise<BlobLike | null> {
-		if (!await this.available(directory)) return null;
+		throwIfAborted(signal);
+		const available = await this.available(directory);
+		throwIfAborted(signal);
+		if (!available) return null;
 		try {
 			const initial = await this.#client!.read(operationId, path, { offset: 0, length: 0 }, signal);
+			throwIfAborted(signal);
 			return new OpfsSyncReadableBlob(this.#client!, directory, operationId, path, initial.size, 0, initial.size, signal);
 		} catch {
 			throwIfAborted(signal);

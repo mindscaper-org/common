@@ -356,8 +356,18 @@ source must return the same sequence and extent as its captured metadata.
 Ordered source traversal and legacy OPFS packet reading load on demand.
 Legacy planar decoding checks the source channel count, including legacy OPFS
 headers for chunks covered by an edit. A cached OPFS container index represents
-the physical source generation and byte length. Each request still checks its
-declared geometry against the cached header and index.
+the physical source generation and byte length. Async File snapshots also carry
+their modification timestamp. Each request checks its declared geometry against
+the cached header and index. When older metadata omits the channel count or
+sample rate, the reader takes it from the validated container header.
+
+The OPFS PCM cache retains up to 64 completed indexes and 32,768 packet
+entries across them. Eviction removes the least recently used completed
+indexes first. In-flight parses and active positional views keep their own
+lifetimes. An index larger than the retention budget still serves its current
+readers. The immutable index also supplies a shared positional concurrency
+limit across reopened views. Cancellation joins an active size probe, shared
+index read, or decode before discarding its result.
 
 Sample-block publication captures the map before waiting for its backing
 source. A read session validates that map once against its physical mono

@@ -10,7 +10,9 @@ function fixture() {
 	let openings = 0;
 	let releases = 0;
 	const reads: number[] = [];
-	const source = sourceRecord('source', 'token', { storage: PCM_CONTAINER_STORAGE_TYPE, path: 'source.scpcm', chunkCount: 2 });
+	const source = sourceRecord('source', 'token', {
+		storage: PCM_CONTAINER_STORAGE_TYPE, path: 'source.scpcm', chunkCount: 2, frameCount: 2, frameLength: 2,
+	});
 	let afterOpen = () => {};
 	let afterRead = () => {};
 	const state = sourceFixture([source], [], {

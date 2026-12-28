@@ -30,6 +30,12 @@ export interface OpfsPcmReadView {
 	release(): Promise<void>;
 }
 
+const concurrencyByEntries = new WeakMap<readonly PcmContainerReadEntry[], Readonly<{ channelCount: number; maximum: 1 | 2 }>>();
+
+export function assertOpfsPcmChunkIndex(chunkIndex: number): void {
+	if (!Number.isSafeInteger(chunkIndex) || chunkIndex < 0) throw new RangeError(`Source storage chunk ${chunkIndex} does not exist.`);
+}
+
 /** Retain only a fresh positional reader; browser File snapshots cannot enter this view. */
 export function createOpfsPcmReadView(
 	file: BlobLike, index: Readonly<{ entries: readonly PcmContainerReadEntry[] }>,
@@ -37,10 +43,17 @@ export function createOpfsPcmReadView(
 ): OpfsPcmReadView {
 	let retainedFile: BlobLike | null = file;
 	let retainedIndex: typeof index | null = index;
+	const channelCount = Number(source.channelCount);
+	const known = concurrencyByEntries.get(index.entries);
+	const maximum = known?.channelCount === channelCount ? known.maximum : boundedPositionalReadConcurrency(index.entries, channelCount);
+	if (Object.isFrozen(index.entries) && known?.channelCount !== channelCount) {
+		concurrencyByEntries.set(index.entries, { channelCount, maximum });
+	}
 	return Object.freeze({
-		maximumConcurrentReads: boundedPositionalReadConcurrency(index.entries, Number(source.channelCount)),
+		maximumConcurrentReads: maximum,
 		async chunk(chunkIndex: number, signal?: AbortSignal, priority = 'foreground'): Promise<PcmChunk> {
 			signal?.throwIfAborted();
+			assertOpfsPcmChunkIndex(chunkIndex);
 			const currentFile = retainedFile && positionalReadableWithSignal(retainedFile, signal);
 			if (!currentFile || !retainedIndex) throw new Error('The OPFS PCM read view was released.');
 			const entry = retainedIndex.entries[chunkIndex];
@@ -57,10 +70,11 @@ export function createOpfsPcmReadView(
 
 /** Count encoded input plus two decoded representations before admitting two packets. */
 export function boundedPositionalReadConcurrency(entries: readonly PcmContainerReadEntry[], channelCount: number): 1 | 2 {
-	const maximumPacketBytes = entries.reduce((maximum, entry) => Math.max(maximum,
-		entry.length + 2 * pcmRawByteLength(entry.frames, channelCount)), 0);
-	return Number.isSafeInteger(maximumPacketBytes) && maximumPacketBytes > 0
-		&& maximumPacketBytes * 2 <= 64 * 1024 ** 2 ? 2 : 1;
+	const packetLimit = 32 * 1024 ** 2;
+	return entries.length > 0 && entries.every(entry => {
+		const bytes = entry.length + 2 * pcmRawByteLength(entry.frames, channelCount);
+		return Number.isSafeInteger(bytes) && bytes > 0 && bytes <= packetLimit;
+	}) ? 2 : 1;
 }
 
 export function containerRecord(entry: PcmContainerReadEntry, payload: unknown): Record<string, unknown> {

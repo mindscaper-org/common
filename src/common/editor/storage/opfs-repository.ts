@@ -8,7 +8,6 @@ import { hasOpfsErrorName, isOpfsOwnershipConflict, normalizeOpfsWorkerPath } fr
 import { readVideoDerivativeBytePayload } from './video-derivative-payload.ts';
 import {
 	PCM_CONTAINER_EXTENSION,
-	parsePcmContainerIndex,
 	readPcmContainerPayload,
 } from '../wavpack/container.js';
 import { PcmStorageCorruptionError } from '../wavpack/pcm.js';
@@ -19,38 +18,16 @@ import {
 	type StorageRecord,
 } from './media-records.ts';
 import type { OpfsPcmWriter } from './opfs-pcm-writer-lifecycle.ts';
-import { OpfsSyncRepositoryBridge, sharedReadable } from './opfs-sync-repository-bridge.ts';
+import { OpfsSyncRepositoryBridge } from './opfs-sync-repository-bridge.ts';
 import type { OpfsSyncStoragePort } from './opfs-sync-worker-client.ts';
 import type { OpfsSyncOperationId } from './opfs-sync-worker-protocol.ts';
 import { syncBinaryWriter, syncPcmWriter } from './opfs-sync-writer-adapters.ts';
-import { containerRecord, createOpfsPcmReadView, type OpfsPcmReadView } from './opfs-pcm-read-view.ts';
+import { assertOpfsPcmChunkIndex, containerRecord, createOpfsPcmReadView, type OpfsPcmReadView } from './opfs-pcm-read-view.ts';
+import { OpfsPcmIndexCache, type OpfsPcmContainerIndex } from './opfs-pcm-index-cache.ts';
 import type { LegacyOpfsPcmReadOptions } from './opfs-legacy-pcm-reader.ts';
 
 export const DEFAULT_OPFS_DIRECTORY_NAME = 'audio-editor-sources';
 const throwIfAborted = createAbortGuard('Audio storage was cancelled.');
-
-interface PcmIndexEntry {
-	readonly index: number;
-	readonly frames: number;
-	readonly codec: number;
-	readonly pcmCrc32: number;
-	readonly length: number;
-}
-
-interface PcmContainerIndex {
-	readonly entries: readonly PcmIndexEntry[];
-	readonly channelCount: number;
-	readonly sampleRate: number;
-	readonly chunkFrames: number;
-	readonly chunkCount: number;
-	readonly frameCount: number;
-}
-
-interface CachedPcmContainerIndex {
-	readonly sourceToken: unknown;
-	readonly fileSize: number;
-	readonly index: Promise<PcmContainerIndex>;
-}
 
 export interface PcmChunk {
 	readonly index: number;
@@ -93,7 +70,7 @@ export interface OpfsRepositoryOptions {
 export class OpfsRepository {
 	readonly #options: OpfsRepositoryOptions;
 	#directoryPromise: Promise<FileSystemDirectoryHandle | null> | null = null;
-	readonly #indexCache = new Map<string, CachedPcmContainerIndex>();
+	readonly #indexCache = new OpfsPcmIndexCache();
 	readonly #sync: OpfsSyncRepositoryBridge;
 
 	constructor(options: OpfsRepositoryOptions) {
@@ -245,7 +222,7 @@ export class OpfsRepository {
 
 	async deletePath(path: string | null | undefined): Promise<void> {
 		if (!path) return;
-		this.#indexCache.delete(path);
+		this.#indexCache.invalidate(path);
 		const directory = await this.directory();
 		try {
 			if (!directory || await this.#sync.remove(directory, path)) return;
@@ -256,13 +233,13 @@ export class OpfsRepository {
 	/** Delete a durably referenced path, reconciling acknowledgement loss and surfacing retained bodies. */
 	async deletePathExact(pathValue: string): Promise<void> {
 		const path = normalizeOpfsWorkerPath(pathValue);
-		this.#indexCache.delete(path);
+		this.#indexCache.invalidate(path);
 		const { deleteOpfsBlobPathExact } = await import('./opfs-blob-write-plan.ts');
 		await deleteOpfsBlobPathExact(await this.directory(), this.#sync, path);
 	}
 
 	invalidate(path: string | null | undefined): void {
-		if (path) this.#indexCache.delete(path);
+		if (path) this.#indexCache.invalidate(path);
 	}
 
 	async createPcmWriter(token: string, metadata: StorageRecord = {}): Promise<OpfsPcmWriter | null> {
@@ -284,14 +261,14 @@ export class OpfsRepository {
 	): AsyncGenerator<PcmChunk> {
 		throwIfAborted(signal);
 		const file = await this.#sourceFile(source, signal);
+		const index = await this.#containerIndex(source, file, signal);
 		throwIfAborted(signal);
-		const index = await this.#containerIndex(source, file);
-		throwIfAborted(signal);
+		const geometry = sourceWithContainerGeometry(source, index);
 		for (const entry of index.entries) {
 			throwIfAborted(signal);
 			const selected = select && await select(entry.index, entry.frames);
 			const chunk = selected ?? await decode(
-				containerRecord(entry, await readPcmContainerPayload(file, entry, { signal })), source, signal, priority,
+				containerRecord(entry, await readPcmContainerPayload(file, entry, { signal })), geometry, signal, priority,
 			);
 			throwIfAborted(signal);
 			yield chunk;
@@ -305,20 +282,28 @@ export class OpfsRepository {
 		signal?: AbortSignal,
 		priority = 'foreground',
 	): Promise<PcmChunk> {
+		assertOpfsPcmChunkIndex(chunkIndex);
 		const file = await this.#sourceFile(source, signal);
-		const index = await this.#containerIndex(source, file);
+		const index = await this.#containerIndex(source, file, signal);
 		const entry = index.entries[chunkIndex];
 		if (!entry) throw new RangeError(`Source storage chunk ${chunkIndex} does not exist.`);
 		const payload = await readPcmContainerPayload(file, entry, { signal });
-		return decode(containerRecord(entry, payload), source, signal, priority);
+		const chunk = await decode(containerRecord(entry, payload), sourceWithContainerGeometry(source, index), signal, priority);
+		throwIfAborted(signal);
+		return chunk;
 	}
 
 	async openPcmContainerReadView(source: StorageRecord, decode: DecodeChunk, signal?: AbortSignal): Promise<OpfsPcmReadView | null> {
+		throwIfAborted(signal);
 		const directory = await this.directory();
+		throwIfAborted(signal);
 		if (!directory || !source.path) return null;
 		const file = await this.#sync.readable(directory, 'canonical-pcm-chunk-read', source.path, signal);
+		throwIfAborted(signal);
 		if (!file) return null;
-		return createOpfsPcmReadView(file, await this.#containerIndex(source, file), source, decode);
+		const index = await this.#containerIndex(source, file, signal);
+		throwIfAborted(signal);
+		return createOpfsPcmReadView(file, index, sourceWithContainerGeometry(source, index), decode);
 	}
 
 	async *readLegacyChunks(source: StorageRecord, options: LegacyOpfsPcmReadOptions = {}): AsyncGenerator<PcmChunk> {
@@ -346,7 +331,7 @@ export class OpfsRepository {
 			try {
 				const removed = await this.#sync.removeBefore(directory, name, cutoff)
 					?? await (await import('./opfs-async-repository.ts')).removeAsyncOpfsPath(directory, name, { modifiedBefore: cutoff });
-				if (removed) this.#indexCache.delete(name);
+				if (removed) this.#indexCache.invalidate(name);
 			} catch { /* Busy or inaccessible files can be revisited by a later sweep. */ }
 		}
 	}
@@ -360,19 +345,12 @@ export class OpfsRepository {
 		this.#sync.close();
 	}
 
-	async #containerIndex(source: StorageRecord, file: BlobLike): Promise<PcmContainerIndex> {
+	async #containerIndex(source: StorageRecord, file: BlobLike, signal?: AbortSignal): Promise<OpfsPcmContainerIndex> {
+		throwIfAborted(signal);
 		const path = source.path;
 		if (!path) throw new Error('The requested local audio source is missing.');
-		let cached = this.#indexCache.get(path);
-		if (!cached || cached.sourceToken !== source.sourceToken || cached.fileSize !== file.size) {
-			const index = parsePcmContainerIndex(sharedReadable(file));
-			cached = { sourceToken: source.sourceToken, fileSize: file.size, index };
-			this.#indexCache.set(path, cached);
-			void index.catch(() => {
-				if (this.#indexCache.get(path)?.index === index) this.#indexCache.delete(path);
-			});
-		}
-		const index = await cached.index;
+		const index = await this.#indexCache.get(path, source.sourceToken, file);
+		throwIfAborted(signal);
 		assertContainerGeometry(index, source);
 		return index;
 	}
@@ -402,7 +380,12 @@ export class OpfsRepository {
 	}
 }
 
-function assertContainerGeometry(index: PcmContainerIndex, source: StorageRecord): void {
+function sourceWithContainerGeometry(source: StorageRecord, index: OpfsPcmContainerIndex): StorageRecord {
+	if (source.channelCount != null && source.sampleRate != null) return source;
+	return { ...source, channelCount: source.channelCount ?? index.channelCount, sampleRate: source.sampleRate ?? index.sampleRate };
+}
+
+function assertContainerGeometry(index: OpfsPcmContainerIndex, source: StorageRecord): void {
 	assertContainerField(index.channelCount, source.channelCount, 'channel count');
 	assertContainerField(index.sampleRate, source.sampleRate, 'sample rate');
 	assertContainerField(index.chunkFrames, source.chunkFrames, 'chunk size');
