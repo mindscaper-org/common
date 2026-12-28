@@ -3,7 +3,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
-import initSqlJs from 'sql.js';
 import { decodeAup4ProjectTree } from '../src/common/editor/aup4-conversion.js';
 import {
 	prepareAudacitySerializedDatabase, prepareAup4PortableExport, readAup4SampleBlock, upgradeAudacityProjectDatabase,
@@ -12,8 +11,8 @@ import { validateAudacityProjectDatabase } from '../src/common/editor/aup4-datab
 import { createAup4SnapshotWrites } from '../src/common/editor/aup4-worker-snapshot.js';
 import { createCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
 import { AUP4_AUDACITY_41_NATIVE_SHA256, audacity41NativeFixture } from './fixtures/aup4-audacity-41-native.ts';
+import { SQL } from './helpers/aup4-database-harness.js';
 
-const SQL = await initSqlJs();
 const database41 = 0x04010001;
 
 test('opens a native Audacity 4.1 project with exact stereo audio and the original profile', async () => {
@@ -33,7 +32,7 @@ test('opens a native Audacity 4.1 project with exact stereo audio and the origin
 		assert.equal(validation.references?.distinctSampleBlockCount, 2);
 		assert.ok(validation.document);
 		const { project, sources } = await decodeAup4ProjectTree(validation.document.root,
-			blockId => Promise.resolve(readAup4SampleBlock(database, blockId)), { projectId: 'native-beta-test', title: 'Native beta' });
+			(blockId: number) => Promise.resolve(readAup4SampleBlock(database, blockId)), { projectId: 'native-beta-test', title: 'Native beta' });
 		assert.deepEqual(project.tracks.map(({ name }) => name), ['Soundscaper stereo']);
 		assert.deepEqual(project.clips.map(({ title, pitchCents }) => [title, pitchCents]), [['Pitched stereo clip', 300]]);
 		assert.equal(sources[0].sampleRate, 48_000);
