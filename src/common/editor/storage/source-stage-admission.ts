@@ -11,7 +11,7 @@ const localOperations = new Map<string, Promise<void>>();
 
 /** A discard cannot prove absence while a writer is still opening the same stage. */
 export async function withSourceStageOperation<Result>(sourceToken: string, operation: () => Promise<Result>): Promise<Result> {
-	const locks = globalThis.navigator?.locks;
+	const locks = globalThis.origin === 'null' ? undefined : globalThis.navigator?.locks;
 	if (locks) return locks.request(`scape:source-stage:${sourceToken}`, operation);
 	const previous = localOperations.get(sourceToken) ?? Promise.resolve();
 	const current = previous.then(operation);

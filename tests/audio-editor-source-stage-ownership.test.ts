@@ -140,6 +140,27 @@ test('a stage receipt can never delete committed or replacement source ownership
 	assert.deepEqual(await store.getSourceMetadata('cycle-source'), committed);
 });
 
+test('opaque origins can stage memory PCM when shared Web Locks are unavailable', async (context) => {
+	const origin = Object.getOwnPropertyDescriptor(globalThis, 'origin');
+	Object.defineProperty(globalThis, 'origin', { configurable: true, value: 'null' });
+	context.after(() => {
+		if (origin) Object.defineProperty(globalThis, 'origin', origin);
+		else Reflect.deleteProperty(globalThis, 'origin');
+	});
+	const request = context.mock.method(navigator.locks, 'request', () => {
+		throw new DOMException('The opaque origin cannot access shared Web Locks.', 'SecurityError');
+	});
+	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: uniqueName('opaque-source-stage') });
+	context.after(async () => { await store.close(); });
+	const receipt = store.sourceRepository.createStageReceipt('opaque');
+	const writer = await store.sourceRepository.beginOwnedStage(receipt);
+	await writer.write([Float32Array.of(0.25, -0.5)]);
+	assert.equal(await store.sourceRepository.discardStageIfCurrent(receipt), true);
+	assert.equal(store.memory.sourceChunks.size, 0);
+	assert.equal(request.mock.callCount(), 0);
+	await writer.abort();
+});
+
 test('OPFS restart discard retains a refused removal and retries only the abandoned stage', async (context) => {
 	const files = new Map<string, Blob>();
 	const refusal = new DOMException('The staged file is temporarily busy.', 'NotAllowedError');
