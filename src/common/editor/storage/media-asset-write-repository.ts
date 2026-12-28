@@ -127,6 +127,7 @@ export class MediaAssetWriteRepository {
 			if (await this.#assetExists(id, database)) {
 				throw new Error(`Immutable media asset ${id} cannot be overwritten.`);
 			}
+			admission.throwIfCancelled();
 			const { MediaAssetWriteBuffer } = await import('./media-asset-write-buffer.ts');
 			admission.throwIfCancelled();
 			prepared = await prepareMediaAssetStaging({
