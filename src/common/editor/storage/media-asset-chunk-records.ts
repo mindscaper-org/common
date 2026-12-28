@@ -1,19 +1,17 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { deleteByIndex, readCursorPage, request, transact } from '../../media/indexeddb.ts';
+import { deleteByIndex, request, transact } from '../../media/indexeddb.ts';
 import { canonicalMediaContentBlob } from '../../media/content-digest.ts';
 import {
 	MEDIA_ASSET_CHUNK_STORE_NAME,
 	MEDIA_ASSET_CHUNK_TOKEN_INDEX_NAME,
-	MEDIA_ASSET_TOKEN_REFERENCE_INDEX_NAME,
 } from './media-asset-chunk-schema.ts';
 import type { MediaAssetStagingLease } from './media-asset-staging-repository.ts';
-import { MEDIA_ASSET_STAGING_STORE_NAME, MEDIA_ASSET_STAGING_TOKEN_INDEX_NAME } from './media-asset-staging-schema.ts';
+import { MEDIA_ASSET_STAGING_STORE_NAME } from './media-asset-staging-schema.ts';
 import type { StorageRepositoryPort } from './repository-port.ts';
 
 export { MEDIA_ASSET_CHUNK_STORE_NAME, MEDIA_ASSET_CHUNK_TOKEN_INDEX_NAME };
 
-const MEDIA_ASSET_CHUNK_CURSOR_PAGE_SIZE = 8;
 const MEDIA_ASSET_CHUNK_PAYLOAD_ENCODING = 'array-buffer-v1';
 
 export interface MediaAssetChunkRecord extends Record<string, unknown> {
@@ -165,54 +163,8 @@ export class MediaAssetChunkRecords {
 	}
 
 	async cleanupStale(retainedTokens: ReadonlySet<string>, cutoff: number): Promise<void> {
-		const database = await this.#port.database();
-		if (!database) {
-			const currentTokens = new Set(retainedTokens);
-			for (const value of this.#port.memory.mediaAssets.values()) {
-				const token = mediaChunkToken(value);
-				if (typeof token === 'string' && token) currentTokens.add(token);
-			}
-			for (const value of this.#port.memory.mediaAssetStaging.values()) {
-				if (value && typeof value === 'object' && 'token' in value && typeof value.token === 'string') currentTokens.add(value.token);
-			}
-			for (const [key, value] of this.#port.memory.mediaAssetChunks) {
-				if (isStaleUnretainedChunk(value, currentTokens, cutoff)) {
-					this.#port.memory.mediaAssetChunks.delete(key);
-				}
-			}
-			return;
-		}
-		let afterPrimaryKey: IDBValidKey | undefined;
-		while (true) {
-			const records = await transact(database, MEDIA_ASSET_CHUNK_STORE_NAME, 'readonly', (stores) => (
-				readCursorPage<MediaAssetChunkRead>(stores[MEDIA_ASSET_CHUNK_STORE_NAME], {
-					afterPrimaryKey,
-					limit: MEDIA_ASSET_CHUNK_CURSOR_PAGE_SIZE,
-					project: (value, primaryKey) => ({ value, primaryKey }),
-				})
-			));
-			if (!records.length) return;
-			afterPrimaryKey = records.at(-1)?.primaryKey;
-			const stale = records.filter(({ value }) => isStaleUnretainedChunk(value, retainedTokens, cutoff));
-			if (stale.length) await transact(database,
-				[MEDIA_ASSET_CHUNK_STORE_NAME, 'mediaAssets', MEDIA_ASSET_STAGING_STORE_NAME], 'readwrite', async (stores) => {
-					for (const { primaryKey } of stale) {
-						const current: unknown = await request(stores[MEDIA_ASSET_CHUNK_STORE_NAME].get(primaryKey));
-						if (!isStaleUnretainedChunk(current, retainedTokens, cutoff)) continue;
-						const token = mediaChunkToken(current);
-						if (typeof token === 'string' && token) {
-							const indexes = [stores.mediaAssets.index(MEDIA_ASSET_TOKEN_REFERENCE_INDEX_NAME),
-								stores[MEDIA_ASSET_STAGING_STORE_NAME].index(MEDIA_ASSET_STAGING_TOKEN_INDEX_NAME)];
-							let retained = false;
-							for (const index of indexes) {
-								if ((await readCursorPage(index, { query: token, limit: 1 })).length) { retained = true; break; }
-							}
-							if (retained) continue;
-						}
-						stores[MEDIA_ASSET_CHUNK_STORE_NAME].delete(primaryKey);
-					}
-			});
-		}
+		const { cleanupStaleMediaChunks } = await import('./media-asset-chunk-cleanup.ts');
+		return cleanupStaleMediaChunks(this.#port, retainedTokens, cutoff);
 	}
 }
 
@@ -350,21 +302,4 @@ function cloneValue(value: unknown): unknown {
 
 function mediaChunkToken(value: unknown): unknown {
 	return value && typeof value === 'object' ? (value as Record<string, unknown>).mediaChunkToken : undefined;
-}
-
-function mediaChunkCreatedAt(value: unknown): number {
-	const createdAt = value && typeof value === 'object' ? (value as Record<string, unknown>).createdAt : NaN;
-	return Number(createdAt);
-}
-
-function isStaleUnretainedChunk(
-	value: unknown,
-	retainedTokens: ReadonlySet<string>,
-	cutoff: number,
-): boolean {
-	const token = mediaChunkToken(value);
-	if (typeof token !== 'string' || !token) return true;
-	if (retainedTokens.has(token)) return false;
-	const createdAt = mediaChunkCreatedAt(value);
-	return !Number.isFinite(createdAt) || createdAt < cutoff;
 }
