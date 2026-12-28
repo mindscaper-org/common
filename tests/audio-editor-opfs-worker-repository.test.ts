@@ -72,7 +72,7 @@ test('a warm OPFS container index still authenticates each requesting source geo
 		await assert.rejects(opfs.readPcmContainerChunk({ ...source, sampleRate: 44_100 }, 0, decode), /container.*sample rate/u);
 		await assert.rejects(opfs.openPcmContainerReadView({ ...source, frameCount: 3 }, decode), /container.*frame count/u);
 		await assert.rejects(opfs.readPcmContainerChunks({ ...source, channelCount: 2 }, decode).next(), /container.*channel count/u);
-		assert.ok(!worker.calls.some(call => call.length > 0));
+		assert.ok(!worker.calls.some(call => (call.length ?? 0) > 0));
 		assert.deepEqual((await opfs.readPcmContainerChunk(source, 0, decode)).channels[0], samples);
 	} finally { opfs.close(); }
 });

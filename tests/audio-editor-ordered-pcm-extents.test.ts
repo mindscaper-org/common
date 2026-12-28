@@ -21,7 +21,8 @@ test('ordered PCM detects a short legacy inventory that has a total but no decla
 	assert.equal((await stream.next()).value?.frames, 2);
 	await assert.rejects(stream.next(), /frame count/u);
 	const complete = sourceFixture([source], [physicalChunk(0, -0.25, 0.75), physicalChunk(1, 0.125)]);
-	const values = await Array.fromAsync(complete.reader.chunks('audio'), chunk => [...chunk.channels[0]!]);
+	const values: number[][] = [];
+	for await (const chunk of complete.reader.chunks('audio')) values.push([...chunk.channels[0]!]);
 	assert.deepEqual(values, [[-0.25, 0.75], [0.125]]);
 });
 
