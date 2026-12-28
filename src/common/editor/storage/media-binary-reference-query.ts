@@ -7,7 +7,7 @@ import { DERIVATIVE_CACHE_ENTRY_STORE_NAME, VIDEO_DERIVATIVE_STORE_NAME } from '
 import type { StorageRepositoryPort } from './repository-port.ts';
 
 /** Current binary reachability, without materializing a catalog-sized media inventory. */
-export async function hasStoredBinaryPathReference(port: StorageRepositoryPort, path: string): Promise<boolean> {
+export async function hasStoredBinaryPathReference(port: StorageRepositoryPort, path: string, exceptLease?: string): Promise<boolean> {
 	if (path.startsWith(ENCODED_CAPTURE_OPFS_PATH_PREFIX)) {
 		const { hasEncodedCapturePathReference } = await import('./encoded-capture-retention-references.ts');
 		if (await hasEncodedCapturePathReference(port, path)) return true;
@@ -16,7 +16,8 @@ export async function hasStoredBinaryPathReference(port: StorageRepositoryPort, 
 	const stores = ['sources', 'mediaAssets', VIDEO_DERIVATIVE_STORE_NAME, DERIVATIVE_CACHE_ENTRY_STORE_NAME];
 	if (!database) {
 		for (const records of [port.memory.sources, port.memory.mediaAssets, port.memory.videoDerivatives, port.memory.mediaAssetStaging]) {
-			for (const value of records.values()) {
+			for (const [key, value] of records) {
+				if (records === port.memory.mediaAssetStaging && key === exceptLease) continue;
 				if (value && typeof value === 'object' && 'path' in value && value.path === path) return true;
 			}
 		}
@@ -26,6 +27,9 @@ export async function hasStoredBinaryPathReference(port: StorageRepositoryPort, 
 		for (const store of stores) {
 			if (await request(records[store]!.index(BINARY_PATH_REFERENCE_INDEX_NAME).openKeyCursor(path))) return true;
 		}
-		return Boolean(await request(records[MEDIA_ASSET_STAGING_STORE_NAME]!.index(MEDIA_ASSET_STAGING_PATH_INDEX_NAME).openKeyCursor(path)));
+		const staging = records[MEDIA_ASSET_STAGING_STORE_NAME]!;
+		const index = staging.index(MEDIA_ASSET_STAGING_PATH_INDEX_NAME);
+		const cursor = await request(index.openKeyCursor(path));
+		return Boolean(cursor && (cursor.primaryKey !== exceptLease || await request(index.count(path)) > 1));
 	});
 }

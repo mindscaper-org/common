@@ -23,6 +23,7 @@ import { SOURCE_ANALYSIS_CACHE_PREFIXES } from '../source-analysis-cache.ts';
 import type { AudioEditorOptimizationMode } from '../performance-preferences.ts';
 import { publishSampleBlockSource, type SampleBlockReference } from './sample-block-source.ts';
 import { publishMidiRecipe, type MidiSourceRecipe } from './midi-source.ts';
+import { withSourceStageOperation } from './source-stage-admission.ts';
 
 const IMMUTABLE_SOURCE_METADATA_FIELDS = Object.freeze([
 	'channelCount', 'sampleRate', 'frameCount', 'frameLength', 'chunkFrames', 'chunkCount',
@@ -209,12 +210,20 @@ export class SourceRepository {
 	}
 
 	async discardIfCurrent(source: StorageRecord): Promise<boolean> {
-		const discarded = this.#options.deletion
-			? await this.#options.deletion.discardCurrentIfUnreferenced(source)
-			: await this.#options.records.deleteMetadataIfCurrent(source);
-		if (!discarded) return false;
-		await this.deleteStored(source);
-		return true;
+		const deletion = this.#options.deletion;
+		if (!deletion) {
+			if (!await this.#options.records.deleteMetadataIfCurrent(source)) return false;
+			await this.deleteStored(source);
+			return true;
+		}
+		const expected = { ...source };
+		const owner = expected.sourceToken || `legacy:${JSON.stringify([expected.id, expected.path])}`;
+		return withSourceStageOperation(owner, async () => {
+			const result = await deletion.discardCurrentIfUnreferenced(expected, owner);
+			if (typeof result === 'boolean') return result;
+			await result.discardPath(this.#options.opfs);
+			return true;
+		});
 	}
 
 	async deleteStored(source: StorageRecord): Promise<void> {

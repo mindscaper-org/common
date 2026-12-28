@@ -7,7 +7,9 @@ import {
 	packPlanarFloat32,
 	validatePcmGeometry,
 } from '../wavpack/index.js';
-import { normalizeChannels, type StorageRecord } from './media-records.ts';
+import type { StorageRecord } from './media-records.ts';
+import { snapshotDerivedSourceChunk, type DerivedSourceChunkSnapshot } from './derived-source-chunk.ts';
+import type { MediaAssetStagingRepository } from './media-asset-staging-repository.ts';
 import { normalizePcmChunkFrames } from './pcm-chunk-geometry.ts';
 import type { PcmRepository } from './pcm-repository.ts';
 import type { SourceRecordRepository } from './source-record-repository.ts';
@@ -16,32 +18,33 @@ import {
 	cleanupFailure,
 	createId,
 } from './source-write-common.ts';
-import { cloneStorageValue } from './storage-clone.ts';
 
 interface DerivedSourceWriteOptions {
 	readonly records: Pick<SourceRecordRepository,
 		'getMetadata' | 'getMetadataMany' | 'chunkEntries' | 'writeChunk' | 'deleteChunks' | 'putDerivedMetadataIfBaseCurrent' | 'deleteMetadataIfCurrent'>;
 	readonly pcm: Pick<PcmRepository, 'encode' | 'decodeRecord' | 'optimizationMode'>;
+	readonly staging: Pick<MediaAssetStagingRepository, 'acquire'>;
 	readonly database: () => Promise<IDBDatabase | null>;
 }
 
 // Rebase a sparse overlay onto its physical root before reads need a long ancestry walk.
 const MATERIALIZE_AT_DEPENDENCY_COUNT = 16;
 
+export type DerivedSourceChunks =
+	| { readonly kind: 'snapshot'; readonly chunks: readonly DerivedSourceChunkSnapshot[] }
+	| { readonly kind: 'stream'; readonly chunks: AsyncIterable<unknown> };
+
 export async function writeDerivedSource(
 	options: DerivedSourceWriteOptions,
 	sourceId: string,
 	baseSourceId: string,
-	replacementChunks: readonly unknown[] | AsyncIterable<unknown>,
-	metadata: Record<string, unknown> = {},
+	replacements: DerivedSourceChunks,
+	authored: Record<string, unknown>,
 	signal?: AbortSignal,
 ): Promise<StorageRecord> {
-	if (!sourceId || !baseSourceId || sourceId === baseSourceId) throw new Error('Distinct source and base source ids are required.');
 	signal?.throwIfAborted();
-	const authored = cloneStorageValue(metadata);
-	// Array callers retain their synchronous snapshot. Streaming callers transfer one chunk at a time.
-	const incomingChunks = Array.isArray(replacementChunks) ? replacementChunks.map(snapshotReplacementChunk) : null;
-	if (incomingChunks?.length === 0 || !incomingChunks && !(Symbol.asyncIterator in Object(replacementChunks))) {
+	if (replacements.kind === 'snapshot' ? replacements.chunks.length === 0
+		: !(Symbol.asyncIterator in Object(replacements.chunks))) {
 		throw new Error('At least one replacement source chunk is required.');
 	}
 	const [base, target] = await options.records.getMetadataMany([baseSourceId, sourceId]);
@@ -73,7 +76,7 @@ export async function writeDerivedSource(
 	const framesAt = (index: number) => Math.min(chunkFrames, frameCount - index * chunkFrames);
 	const token = `${sourceId}:cow:${createId('write')}`;
 	const seenIndices = new Set<number>();
-	const admitChunk = (input: ReturnType<typeof snapshotReplacementChunk>, replacementIndex: number) => {
+	const admitChunk = (input: DerivedSourceChunkSnapshot, replacementIndex: number) => {
 		const index = Number(input.index);
 		if (!Number.isSafeInteger(index) || index < 0 || index >= expectedChunkCount || seenIndices.has(index)) throw new Error('A derived source contains an invalid replacement chunk index.');
 		seenIndices.add(index);
@@ -82,8 +85,10 @@ export async function writeDerivedSource(
 		if (input.channels.some(channel => channel.length !== expectedFrames)) throw new Error('A derived source replacement has the wrong frame count.');
 		return { ...input, index, frames: expectedFrames, createdAt: Date.now() + replacementIndex };
 	};
-	const chunks = incomingChunks?.map(admitChunk);
+	const chunks = replacements.kind === 'snapshot' ? replacements.chunks.map(admitChunk) : [];
 	const database = await options.database();
+	signal?.throwIfAborted();
+	const stage = await options.staging.acquire(token, { mediaChunkToken: token }, database);
 	let uncompressedBytes = 0;
 	let storedBytes = 0;
 	let wavpackChunkCount = 0;
@@ -105,19 +110,19 @@ export async function writeDerivedSource(
 					? { encoding: stored.encoding, payload: stored.payload, pcmCrc32: stored.pcmCrc32 }
 					: { channels: channels.map((channel) => channel.buffer instanceof ArrayBuffer
 						&& channel.byteLength === channel.buffer.byteLength ? channel.buffer : new Float32Array(channel).buffer) }),
-			});
+			}, stage, { renew: true });
 			signal?.throwIfAborted();
 			uncompressedBytes += stored?.uncompressedBytes ?? rawBytes;
 			storedBytes += stored?.storedBytes ?? rawBytes;
 			if (stored?.encoding === PCM_ENCODING_WAVPACK_F32_V1) wavpackChunkCount++;
 			else rawChunkCount++;
 		};
-		if (chunks) {
+		if (replacements.kind === 'snapshot') {
 			for (const chunk of chunks) await writeChunk(chunk);
 		} else {
-			for await (const input of replacementChunks) {
+			for await (const input of replacements.chunks) {
 				signal?.throwIfAborted();
-				await writeChunk(admitChunk(snapshotReplacementChunk(input), seenIndices.size));
+				await writeChunk(admitChunk(snapshotDerivedSourceChunk(input), seenIndices.size));
 			}
 			if (!seenIndices.size) throw new Error('At least one replacement source chunk is required.');
 		}
@@ -172,7 +177,7 @@ export async function writeDerivedSource(
 		signal?.throwIfAborted();
 		possiblyPublished = record;
 		const publication = await options.records.putDerivedMetadataIfBaseCurrent(
-			record, base, materialize ? dependencies : undefined,
+			record, base, materialize ? dependencies : undefined, stage,
 		);
 		if (publication === 'published') return record;
 		possiblyPublished = undefined;
@@ -182,6 +187,7 @@ export async function writeDerivedSource(
 		try {
 			if (possiblyPublished) await options.records.deleteMetadataIfCurrent(possiblyPublished);
 			await options.records.deleteChunks(token);
+			await stage.release();
 		} catch (cleanupError) {
 			throw cleanupFailure(error, cleanupError);
 		}
@@ -213,11 +219,6 @@ async function sourceDependencies(
 		dependencies.push(source);
 	}
 	return dependencies;
-}
-
-function snapshotReplacementChunk(value: unknown) {
-	const input = value as Readonly<{ index?: unknown; channels?: unknown }> | null;
-	return { index: input?.index, channels: normalizeChannels(input?.channels).map((channel) => new Float32Array(channel)) };
 }
 
 function existingSourceError(sourceId: string): Error {

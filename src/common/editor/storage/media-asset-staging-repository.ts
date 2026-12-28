@@ -3,12 +3,15 @@
 import { request, transact } from '../../media/indexeddb.ts';
 import {
 	MEDIA_ASSET_STAGING_LEASE_MS,
+	MEDIA_ASSET_STAGING_KIND_INDEX_NAME,
 	MEDIA_ASSET_STAGING_STATE_KEY,
 	MEDIA_ASSET_STAGING_STORE_NAME,
 	type MediaAssetStagingLeaseRecord,
 	type MediaAssetStagingStateRecord,
 } from './media-asset-staging-schema.ts';
 import type { StorageRepositoryPort } from './repository-port.ts';
+import { hasStoredBinaryPathReference } from './media-binary-reference-query.ts';
+import type { OpfsRepository } from './opfs-repository.ts';
 import { normalizeOpfsWorkerPath } from './opfs-sync-worker-protocol.ts';
 import { acquireMediaAssetPathLeaseRecord, closedMediaAssetPathLease, MediaAssetStagingLeaseError,
 	readMediaAssetPathLeaseSnapshot, sourceStageRevocationKey } from './media-asset-path-staging.ts';
@@ -41,8 +44,6 @@ export class MediaAssetStagingLease {
 		this.#record = record;
 	}
 
-	get path(): string | undefined { return this.#record.path; }
-
 	async checkpoint(): Promise<void> {
 		if (!this.#database) {
 			this.assertInMemory({ renew: true });
@@ -64,6 +65,13 @@ export class MediaAssetStagingLease {
 			const current = await request(store.get(this.#record.key));
 			if (sameLease(current, this.#record)) await request(store.delete(this.#record.key));
 		});
+	}
+
+	/** Retire only this lease once the body is absent or another reference owns it. */
+	async discardPath(opfs: Pick<OpfsRepository, 'deletePathExact'>): Promise<void> {
+		const { path, key } = this.#record;
+		if (path && !await hasStoredBinaryPathReference(this.#port, path, key)) await opfs.deletePathExact(path);
+		await this.release();
 	}
 
 	async assertInStore(
@@ -204,7 +212,7 @@ export class MediaAssetStagingRepository {
 
 	async invalidateStore(store: IDBObjectStore): Promise<ActiveMediaAssetStaging> {
 		const paths = await readMediaAssetPathLeaseSnapshot(store);
-		const invalidated = identitiesFrom(await request(store.getAll()));
+		const invalidated = identitiesFrom(await storedLeases(store));
 		await request(store.clear());
 		for (const lease of paths.leases) await request(store.put(lease));
 		await request(store.put(createState()));
@@ -223,7 +231,7 @@ export function revokeSourceStageInMemory(records: Map<string, unknown>, sourceT
 
 /** Called in the same transaction that checks source metadata and deletes its stage chunks. */
 export async function revokeSourceStageInStore(store: IDBObjectStore, sourceToken: string): Promise<MediaAssetStagingLeaseRecord | null> {
-	const lease = findSourceStage(await request(store.getAll()), sourceToken);
+	const lease = findSourceStage(await storedLeases(store), sourceToken);
 	if (lease && !lease.path) await request(store.delete(lease.key));
 	await request(store.put(sourceStageRevocation(sourceToken)));
 	return lease?.path ? lease : null;
@@ -244,6 +252,38 @@ function sourceStageRevocation(sourceId: string) {
 	return { key: sourceStageRevocationKey(sourceId), kind: 'source-stage-revocation', sourceId };
 }
 
+/** Record the exact detached path in the transaction that removes published metadata. */
+export function retirePublishedSourceInMemory(records: Map<string, unknown>, owner: string, path: string | undefined) {
+	const lease = path && publishedDiscardLease(records.values(), owner, path, memoryState(records).generation);
+	if (lease) records.set(lease.key, lease);
+	const revoked = sourceStageRevocation(owner);
+	records.set(revoked.key, revoked);
+	return lease || null;
+}
+
+export async function retirePublishedSourceInStore(store: IDBObjectStore, owner: string, path: string | undefined) {
+	const lease = path && publishedDiscardLease(
+		await storedLeases(store), owner, path, (await storeState(store)).generation,
+	);
+	if (lease) await request(store.add(lease));
+	await request(store.put(sourceStageRevocation(owner)));
+	return lease || null;
+}
+
+export function publishedDiscardKey(owner: string): string {
+	return `lease:published-discard:${owner}`;
+}
+
+export function matchPublishedDiscard(value: unknown, owner: string, path: string | undefined) {
+	const lease = stagingLease(value);
+	return lease?.key === publishedDiscardKey(owner) && lease.sourceId === owner && lease.path === path && path ? lease : null;
+}
+
+function publishedDiscardLease(values: Iterable<unknown>, owner: string, path: string, generation: string) {
+	if (findSourceStage(values, owner)) throw new MediaAssetStagingLeaseError();
+	return closedMediaAssetPathLease(createLease(owner, { path }, `published-discard:${owner}`, generation, Date.now()));
+}
+
 async function acquireStoreLease(
 	store: IDBObjectStore,
 	sourceId: string,
@@ -255,7 +295,7 @@ async function acquireStoreLease(
 		throw new MediaAssetStagingLeaseError();
 	}
 	const state = await storeState(store);
-	for (const value of await request(store.getAll())) {
+	for (const value of await storedLeases(store)) {
 		const lease = stagingLease(value);
 		if (!lease) continue;
 		if (!lease.path && (lease.generation !== state.generation || lease.expiresAt <= now)) {
@@ -299,7 +339,7 @@ async function activeStoreIdentities(
 ): Promise<ActiveMediaAssetStaging> {
 	const state = await storeState(store);
 	const active: MediaAssetStagingLeaseRecord[] = [];
-	for (const value of await request(store.getAll())) {
+	for (const value of await storedLeases(store)) {
 		const lease = stagingLease(value);
 		if (!lease) continue;
 		if (!lease.path && (lease.generation !== state.generation || lease.expiresAt <= now)) {
@@ -332,6 +372,10 @@ async function storeState(store: IDBObjectStore): Promise<MediaAssetStagingState
 	const state = createState();
 	await request(store.put(state));
 	return state;
+}
+
+function storedLeases(store: IDBObjectStore): Promise<unknown[]> {
+	return request(store.index(MEDIA_ASSET_STAGING_KIND_INDEX_NAME).getAll('lease'));
 }
 
 function memoryState(records: Map<string, unknown>): MediaAssetStagingStateRecord {

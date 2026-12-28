@@ -40,10 +40,11 @@ interface Fixture {
 	readonly composition: ReturnType<typeof createTakeCycleRecordingRepositoryComposition>;
 }
 
-export async function compositionFixture(): Promise<Fixture> {
-	const store = createProjectStore({
+export async function compositionFixture(
+	store = createProjectStore({
 		indexedDB: null, preferOpfs: false, databaseName: uniqueName('cycle-composition'),
-	});
+	}),
+): Promise<Fixture> {
 	const projects = store.projectRepository as ProjectRepositoryPort;
 	const sources = store.sourceRepository as SourceRepository;
 	const rawPcmSpools = store.rawPcmSpoolRepository as RawPcmSpoolRepository;

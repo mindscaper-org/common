@@ -348,6 +348,12 @@ checks the same extents before publishing a new source. Memory mode reads
 the PCM payloads selected by those geometry checks. Cancellation stops
 subsequent geometry pages before they open.
 
+Copy-on-write edits capture authored metadata and replacement arrays at
+admission and load the streaming and materialization code on demand. A
+temporary lease protects each staged PCM generation from concurrent cleanup.
+IndexedDB verifies the lease with every staged chunk and consumes it in the
+same transaction that publishes the source and checks its immutable bases.
+
 Random PCM reads and ordered playback check each chunk against its source's
 declared frame extent. Ordered playback admits consistent chunk and frame
 inventories, tracks the sequence through its declared end, and checks each
@@ -392,6 +398,11 @@ removal fails, recovery keeps the lease and retries the recorded path after a
 restart. Successful physical cleanup releases that lease. A discarded receipt
 without an admitted OPFS path has no pathname authority. Active take recovery
 keeps its writer until abort succeeds and keeps its journal if cleanup fails.
+Discarding published media records the exact OPFS path before detaching its
+metadata. Recovery retries that path even after the source ID has been reused
+and preserves any other reference to the same body. IndexedDB PCM chunks are
+removed in the same transaction as their metadata. Background pruning retains
+identifiable media named by take-cycle envelopes, including damaged envelopes.
 
 Sample-block publication captures the map before waiting for its backing
 source. A read session validates that map once against its physical mono

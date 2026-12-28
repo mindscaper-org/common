@@ -6,7 +6,13 @@ import {
 	VIDEO_DERIVATIVE_STORE_NAME,
 } from './derivative-cache-entry.ts';
 import { deleteByIndex, request, transact } from '../../media/indexeddb.ts';
-import { sameStoredSourceIdentity, type StorageRecord } from './media-records.ts';
+import { isOpfsPcmStorage, sameStoredSourceIdentity, type StorageRecord } from './media-records.ts';
+import { SOURCE_TOKEN_REFERENCE_INDEX_NAME } from './indexeddb-schema.ts';
+import { MEDIA_ASSET_STAGING_STORE_NAME } from './media-asset-staging-schema.ts';
+import {
+	matchPublishedDiscard, MediaAssetStagingLease, publishedDiscardKey,
+	retirePublishedSourceInMemory, retirePublishedSourceInStore,
+} from './media-asset-staging-repository.ts';
 import type { StorageRepositoryPort } from './repository-port.ts';
 import type { RetentionSessionGuard } from './retention-session-guard.ts';
 import { selectStorageRecords } from './storage-record-projection.ts';
@@ -99,14 +105,21 @@ export class SourceDeletionRepository {
 		});
 	}
 
-	/** Detach only the named generation, with the same retention checks as public deletion. */
-	async discardCurrentIfUnreferenced(expected: StorageRecord): Promise<boolean> {
+	/** Detach the exact generation and preserve any outstanding physical cleanup. */
+	async discardCurrentIfUnreferenced(expected: StorageRecord, owner: string): Promise<boolean | MediaAssetStagingLease> {
 		if (!expected.id) return false;
 		const sourceId = expected.id;
+		const { sourceToken } = expected;
+		const path = isOpfsPcmStorage(expected.storage) ? expected.path ?? undefined : undefined;
+		const revocable = path || sourceToken?.startsWith(`${sourceId}:pending:write-`);
 		const database = await this.#port.database();
 		if (!database) {
 			const memory = this.#port.memory;
-			if (!sameStoredSourceIdentity(asStorageRecord(memory.sources.get(sourceId)), expected)) return false;
+			const staging = memory.mediaAssetStaging;
+			if (!sameStoredSourceIdentity(asStorageRecord(memory.sources.get(sourceId)), expected)) {
+				const pending = matchPublishedDiscard(staging.get(publishedDiscardKey(owner)), owner, path);
+				return pending ? new MediaAssetStagingLease(this.#port, null, pending) : false;
+			}
 			if (this.#sessionGuard?.hasOtherMemorySession()) {
 				throw new Error(`Source ${sourceId} is retained by another open editor session.`);
 			}
@@ -116,14 +129,26 @@ export class SourceDeletionRepository {
 			if (dependentSourceId !== null) {
 				throw new Error(`Source ${sourceId} is retained by derived source ${dependentSourceId}.`);
 			}
+			const pending = revocable ? retirePublishedSourceInMemory(staging, owner, path) : null;
 			memory.sources.delete(sourceId);
-			return true;
+			if (!path && sourceToken && ![...memory.sources.values()].some(value => asStorageRecord(value)?.sourceToken === sourceToken)) {
+				for (const [key, chunk] of memory.sourceChunks) {
+					if (asStorageRecord(chunk)?.sourceToken === sourceToken) memory.sourceChunks.delete(key);
+				}
+			}
+			return pending ? new MediaAssetStagingLease(this.#port, null, pending) : true;
 		}
 		await this.#sessionGuard?.reclaimStoppedSessions(database);
-		return transact(database, ['projects', 'revisions', 'settings', 'analysis', 'sources'], 'readwrite', async (stores) => {
+		const outstanding = await transact(database, ['projects', 'revisions', 'settings', 'analysis', 'sources',
+			'sourceChunks', MEDIA_ASSET_STAGING_STORE_NAME,
+		], 'readwrite', async (stores) => {
 			const sources = stores.sources;
+			const staging = stores[MEDIA_ASSET_STAGING_STORE_NAME];
 			const current = asStorageRecord(await request(sources.get(sourceId)));
-			if (!sameStoredSourceIdentity(current, expected)) return false;
+			if (!sameStoredSourceIdentity(current, expected)) {
+				if (!path) return false;
+				return matchPublishedDiscard(await request(staging.get(publishedDiscardKey(owner))), owner, path) ?? false;
+			}
 			const [projects, revisions, otherSession] = await Promise.all([
 				request(stores.projects.getAll()),
 				request(stores.revisions.getAll()),
@@ -136,9 +161,14 @@ export class SourceDeletionRepository {
 			if (dependentSourceId !== null) {
 				throw new Error(`Source ${sourceId} is retained by derived source ${dependentSourceId}.`);
 			}
-			sources.delete(sourceId);
-			return true;
+			const pending = revocable ? await retirePublishedSourceInStore(staging, owner, path) : null;
+			await request(sources.delete(sourceId));
+			if (!path && sourceToken && await request(sources.index(SOURCE_TOKEN_REFERENCE_INDEX_NAME).getKey(sourceToken)) === undefined) {
+				await deleteByIndex(stores.sourceChunks.index('sourceToken'), sourceToken);
+			}
+			return pending ?? true;
 		});
+		return typeof outstanding === 'boolean' ? outstanding : new MediaAssetStagingLease(this.#port, database, outstanding);
 	}
 
 	#detachMemory(sourceId: string): SourceStorageDeletionResult {

@@ -273,9 +273,8 @@ export function createTakeCycleRecordingRepositoryComposition(
 		const receipt = envelope.entries[action.entryIndex]?.stageReceipt;
 		if (!receipt) return false;
 		const metadata = await dependencies.sources.getMetadata(action.binding.mediaId);
-		if (!metadata) return true;
-		if (metadata.sourceToken !== receipt.sourceToken
-			|| !await storedSourceMatches(metadata, action.binding, ownership.signal)) return false;
+		if (metadata?.sourceToken !== receipt.sourceToken) return dependencies.sources.discardStageIfCurrent(receipt);
+		if (!await storedSourceMatches(metadata, action.binding, ownership.signal)) return false;
 		return dependencies.sources.discardIfCurrent(metadata);
 	}
 

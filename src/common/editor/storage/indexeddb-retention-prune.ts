@@ -46,7 +46,7 @@ export async function deleteIndexedDbRetentionCandidates(
 			if (compacted !== record.project) revisionUpdates.push({ ...record, project: compacted });
 			collectRecoverableProjectStorageKeys(compacted, state.protectedIds, validateProjectForRetention);
 		}
-		collectRecordingRecoveryRoots(await request(analysis.getAll()), state.protectedIds);
+		collectRecordingRecoveryRoots(await request(analysis.getAll()), state.protectedIds, { includeTakeCycles: true });
 		const storedSources = (await request(sources.getAll())) as StorageRecord[];
 		const storedMediaAssets = await unretainedMediaAssets(mediaAssets, stores[CATALOG_ORIGINAL_ROOT_STORE_NAME]);
 		const storedVideoDerivatives = (await request(derivativeCacheEntries.getAll())) as StorageRecord[];

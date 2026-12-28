@@ -9,6 +9,7 @@ import {
 	type StorageRecord,
 } from './media-records.ts';
 import { MEDIA_ASSET_STAGING_STORE_NAME } from './media-asset-staging-schema.ts';
+import { SOURCE_TOKEN_REFERENCE_INDEX_NAME } from './indexeddb-schema.ts';
 import {
 	MediaAssetStagingLease,
 	revokeSourceStageInMemory,
@@ -183,12 +184,13 @@ export class SourceRecordRepository {
 	}
 
 	/** Atomically revoke an unpublished stage and return any owned OPFS body still to remove. */
-	async discardUnpublishedStage(sourceId: string, sourceToken: string): Promise<false | MediaAssetStagingLease | null> {
+	async discardUnpublishedStage(sourceToken: string): Promise<false | MediaAssetStagingLease | null> {
 		const database = await this.#port.database();
 		if (!database) {
 			const memory = this.#port.memory;
-			const current = memory.sources.get(sourceId) as StorageRecord | undefined;
-			if (current?.sourceToken === sourceToken) return false;
+			for (const value of memory.sources.values()) {
+				if ((value as StorageRecord | null)?.sourceToken === sourceToken) return false;
+			}
 			const pathStage = revokeSourceStageInMemory(memory.mediaAssetStaging, sourceToken);
 			for (const [key, value] of memory.sourceChunks) {
 				if (asChunk(value)?.sourceToken === sourceToken) memory.sourceChunks.delete(key);
@@ -196,8 +198,7 @@ export class SourceRecordRepository {
 			return pathStage && new MediaAssetStagingLease(this.#port, null, pathStage);
 		}
 		const pathStage = await transact(database, ['sources', 'sourceChunks', MEDIA_ASSET_STAGING_STORE_NAME], 'readwrite', async (stores) => {
-			const current = await request(stores.sources.get(sourceId)) as StorageRecord | undefined;
-			if (current?.sourceToken === sourceToken) return false;
+			if (await request(stores.sources.index(SOURCE_TOKEN_REFERENCE_INDEX_NAME).getKey(sourceToken)) !== undefined) return false;
 			const pathStage = await revokeSourceStageInStore(stores[MEDIA_ASSET_STAGING_STORE_NAME], sourceToken);
 			await deleteByIndex(stores.sourceChunks.index('sourceToken'), sourceToken);
 			return pathStage;
@@ -209,6 +210,7 @@ export class SourceRecordRepository {
 		record: StorageRecord,
 		expectedBase: StorageRecord,
 		expectedDependencies: readonly StorageRecord[] = [expectedBase],
+		stage?: MediaAssetStagingLease,
 	): Promise<DerivedSourcePublicationResult> {
 		if (!record.id || !expectedBase.id || expectedDependencies[0]?.id !== expectedBase.id
 			|| record.baseSourceId !== expectedDependencies.at(-1)?.id) {
@@ -222,10 +224,14 @@ export class SourceRecordRepository {
 				const current = this.#port.memory.sources.get(expected.id as string) as StorageRecord | undefined;
 				if (!sameStoredSourceIdentity(current, expected)) return 'base-changed';
 			}
-			this.#port.memory.sources.set(record.id, clone(record));
+			const stored = clone(record);
+			stage?.completeInMemory();
+			this.#port.memory.sources.set(record.id, stored);
 			return 'published';
 		}
-		return transact(database, 'sources', 'readwrite', async ({ sources }) => {
+		const storeNames = stage ? ['sources', MEDIA_ASSET_STAGING_STORE_NAME] : 'sources';
+		return transact(database, storeNames, 'readwrite', async (stores) => {
+			const { sources } = stores;
 			const [target, ...dependencies] = await Promise.all([
 				request(sources.get(record.id as string)),
 				...expectedDependencies.map((expected) => request(sources.get(expected.id as string))),
@@ -234,7 +240,8 @@ export class SourceRecordRepository {
 			if (dependencies.some((current, index) => !sameStoredSourceIdentity(
 				current as StorageRecord | undefined, expectedDependencies[index],
 			))) return 'base-changed';
-			sources.put(record);
+			await request(sources.put(record));
+			if (stage) await stage.completeInStore(stores[MEDIA_ASSET_STAGING_STORE_NAME]);
 			return 'published';
 		});
 	}
@@ -311,16 +318,18 @@ export class SourceRecordRepository {
 		});
 	}
 
-	async writeChunk(record: SourceChunkRecord, stage?: MediaAssetStagingLease): Promise<void> {
+	async writeChunk(
+		record: SourceChunkRecord, stage?: MediaAssetStagingLease, { renew = false } = {},
+	): Promise<void> {
 		const database = await this.#port.database();
 		if (!database) {
-			stage?.assertInMemory();
+			stage?.assertInMemory({ renew });
 			this.#port.memory.sourceChunks.set(record.key, cloneChunk(record));
 			return;
 		}
 		const stores = stage ? ['sourceChunks', MEDIA_ASSET_STAGING_STORE_NAME] : 'sourceChunks';
 		await transact(database, stores, 'readwrite', async (transaction) => {
-			if (stage) await stage.assertInStore(transaction[MEDIA_ASSET_STAGING_STORE_NAME]);
+			if (stage) await stage.assertInStore(transaction[MEDIA_ASSET_STAGING_STORE_NAME], { renew });
 			await request(transaction.sourceChunks.put(record));
 		});
 	}

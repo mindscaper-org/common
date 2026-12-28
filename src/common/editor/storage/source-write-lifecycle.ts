@@ -66,7 +66,7 @@ export class SourceWriteLifecycleCoordinator {
 		};
 		this.#active.set(key, { settleForMaintenance: abortForMaintenance });
 
-		return Promise.resolve().then(operation).then(async (opened) => {
+		return new Promise<OwnedAudioSourceWriter>((resolve) => { resolve(operation()); }).then(async (opened) => {
 			writer = opened;
 			settleBegin(opened);
 			if (maintenanceReason) {
@@ -113,11 +113,13 @@ export class SourceWriteLifecycleCoordinator {
 	runPublication<Value>(operation: () => PromiseLike<Value> | Value): Promise<Value> {
 		this.#assertAccepting();
 		const key = Symbol('active-source-publication');
-		const publication = Promise.resolve().then(operation);
-		const tracked = publication.finally(() => { this.#active.delete(key); });
-		const settlement = tracked.then(() => undefined, () => undefined);
+		let finish!: () => void;
+		const settlement = new Promise<void>((resolve) => { finish = resolve; });
 		this.#active.set(key, { settleForMaintenance: () => settlement });
-		return tracked;
+		return new Promise<Value>((resolve) => { resolve(operation()); }).finally(() => {
+			this.#active.delete(key);
+			finish();
+		});
 	}
 
 	beginMaintenance(): SourceWriteMaintenance {

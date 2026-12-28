@@ -10,7 +10,8 @@ import {
 } from '../wavpack/index.js';
 import { normalizeChannels, type StorageRecord } from './media-records.ts';
 import type { MediaAssetStagingRepository } from './media-asset-staging-repository.ts';
-import { writeDerivedSource } from './derived-source-write.ts';
+import type { DerivedSourceChunks } from './derived-source-write.ts';
+import { snapshotDerivedSourceChunk } from './derived-source-chunk.ts';
 import { admitSourceStage, withSourceStageOperation } from './source-stage-admission.ts';
 import type { OpfsRepository } from './opfs-repository.ts';
 import type { PcmRepository } from './pcm-repository.ts';
@@ -355,24 +356,28 @@ export class SourceWriteRepository {
 	async discardStageIfCurrent(receiptValue: unknown): Promise<boolean> {
 		const receipt = normalizeAudioSourceStageReceipt(receiptValue);
 		return withSourceStageOperation(receipt.sourceToken, async () => {
-			const stage = await this.#options.records.discardUnpublishedStage(receipt.sourceId, receipt.sourceToken);
+			const stage = await this.#options.records.discardUnpublishedStage(receipt.sourceToken);
 			if (stage === false) return false;
-			if (stage?.path) {
-				await this.#options.opfs.deletePathExact(stage.path);
-				await stage.release();
-			}
+			await stage?.discardPath(this.#options.opfs);
 			return true;
 		});
 	}
 
-	writeDerived(
+	async writeDerived(
 		sourceId: string,
 		baseSourceId: string,
 		replacementChunks: readonly unknown[] | AsyncIterable<unknown>,
 		metadata: Record<string, unknown> = {},
 		signal?: AbortSignal,
 	): Promise<StorageRecord> {
-		return writeDerivedSource(this.#options, sourceId, baseSourceId, replacementChunks, metadata, signal);
+		if (!sourceId || !baseSourceId || sourceId === baseSourceId) throw new Error('Distinct source and base source ids are required.');
+		signal?.throwIfAborted();
+		const snapshot = cloneStorageValue(metadata);
+		const replacements: DerivedSourceChunks = Array.isArray(replacementChunks)
+			? { kind: 'snapshot', chunks: replacementChunks.map(snapshotDerivedSourceChunk) }
+			: { kind: 'stream', chunks: replacementChunks as AsyncIterable<unknown> };
+		const { writeDerivedSource } = await import('./derived-source-write.ts');
+		return writeDerivedSource(this.#options, sourceId, baseSourceId, replacements, snapshot, signal);
 	}
 
 	async writeAudioBuffer(

@@ -4,8 +4,7 @@ import {
 	normalizeTakeCycleRecoveryEnvelope,
 	type TakeCycleRecoveryEnvelope,
 } from '../take-cycle-recovery-envelope.ts';
-
-const KEY_PREFIX = 'take-cycle-recovery-envelope-v1:';
+import { TAKE_CYCLE_RECOVERY_KEY_PREFIX } from './take-cycle-recovery-key.ts';
 
 export interface TakeCycleRecoveryEnvelopeKeyValuePort {
 	get(key: string): PromiseLike<unknown> | unknown;
@@ -107,5 +106,5 @@ function assertForwardTransition(
 }
 
 function envelopeKey(projectId: string): string {
-	return `${KEY_PREFIX}${encodeProjectIdKey(projectString(projectId, 'take cycle recovery projectId'))}`;
+	return `${TAKE_CYCLE_RECOVERY_KEY_PREFIX}${encodeProjectIdKey(projectString(projectId, 'take cycle recovery projectId'))}`;
 }

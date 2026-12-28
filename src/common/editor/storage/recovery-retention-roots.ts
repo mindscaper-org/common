@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { collectProjectStorageKeys, compactProjectSourceMetadata } from '../retention.js';
 import { RECORDING_RECOVERY_KEY_PREFIX } from './recording-recovery-journal-repository.ts';
+import { TAKE_CYCLE_RECOVERY_KEY_PREFIX } from './take-cycle-recovery-key.ts';
 import { request } from '../../media/indexeddb.ts';
 
 /** Malformed snapshots remain byte-for-byte candidates and retain every identifiable source. */
@@ -13,14 +14,18 @@ export function compactRecoverableProjectMetadata(project: unknown, validate?: (
 	if (damagedShape(project, validate)) return project;
 	try { return compactProjectSourceMetadata(project); } catch { return project; }
 }
-export function collectRecordingRecoveryRoots(rows: Iterable<unknown>, target: Set<string>): void {
+export function collectRecordingRecoveryRoots(
+	rows: Iterable<unknown>, target: Set<string>, { includeTakeCycles = false } = {},
+): void {
 	for (const value of rows) {
 		const row = record(value);
-		if (typeof row?.key !== 'string' || !row.key.startsWith(RECORDING_RECOVERY_KEY_PREFIX)) continue;
+		if (typeof row?.key !== 'string') continue;
+		const cycle = includeTakeCycles && row.key.startsWith(TAKE_CYCLE_RECOVERY_KEY_PREFIX);
+		if (!cycle && !row.key.startsWith(RECORDING_RECOVERY_KEY_PREFIX)) continue;
 		const journal = record(row.value);
-		if (!journal || journal.decision === 'discard') continue;
+		if (!journal || (!cycle && journal.decision === 'discard')) continue;
 		// Read conservatively instead of rejecting a damaged journal and releasing its audio.
-		collectRawStorageReferences(journal, target);
+		collectRawStorageReferences(journal, target, cycle);
 	}
 }
 export function assertSourceNotRecoveryRetained(sourceId: string, rows: Iterable<unknown>): void {
@@ -40,7 +45,7 @@ function damagedShape(value: unknown, validate?: (project: unknown) => boolean):
 	}
 	return project.revision !== undefined && (!Number.isSafeInteger(project.revision) || Number(project.revision) < 0);
 }
-function collectRawStorageReferences(value: unknown, target: Set<string>): void {
+function collectRawStorageReferences(value: unknown, target: Set<string>, includeMediaId = false): void {
 	const pending: unknown[] = [value]; const seen = new Set<object>();
 	let inspected = 0;
 	while (pending.length && inspected < 262_144) {
@@ -55,6 +60,7 @@ function collectRawStorageReferences(value: unknown, target: Set<string>): void 
 		for (const field of ['sourceId', 'storageKey', 'baseSourceId', 'derivedSourceId']) {
 			if (typeof row[field] === 'string' && row[field]) target.add(row[field]);
 		}
+		if (includeMediaId && typeof row.mediaId === 'string' && row.mediaId) target.add(row.mediaId);
 		if (Array.isArray(row.sources)) for (const source of row.sources as unknown[]) {
 			const item = record(source); if (typeof item?.id === 'string' && item.id) target.add(item.id);
 		}

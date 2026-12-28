@@ -378,7 +378,7 @@ export class RetentionRepository {
 	}
 
 	#collectMemoryRoots(protectedIds: Set<string>): void {
-		collectRecordingRecoveryRoots(this.#options.port.memory.analysis.values(), protectedIds);
+		collectRecordingRecoveryRoots(this.#options.port.memory.analysis.values(), protectedIds, { includeTakeCycles: true });
 		for (const [id, project] of this.#options.port.memory.projects) {
 			const compacted = compactRecoverableProjectMetadata(project, this.#options.port.validateProjectForRetention);
 			if (compacted !== project) this.#options.port.memory.projects.set(id, compacted);
