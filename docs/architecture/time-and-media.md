@@ -383,6 +383,15 @@ the staged body, and unverified reclamation blocks fallback. Cleanup retries
 resume the unfinished release or removal under the staged generation's
 receipt. Source staging retains its lease until body cleanup completes.
 
+A recording's stage receipt names its publishing owner. Source staging leases
+record the physical OPFS pathname before opening the file. Admission and
+discard serialize per receipt. Discard fences publication and IndexedDB chunk
+writes in the same transaction that deletes existing staged chunks. If OPFS
+removal fails, recovery keeps the lease and retries the recorded path after a
+restart. Successful physical cleanup releases that lease. A discarded receipt
+without an admitted OPFS path has no pathname authority. Active take recovery
+keeps its writer until abort settles and keeps its journal if cleanup fails.
+
 Sample-block publication captures the map before waiting for its backing
 source. A read session validates that map once against its physical mono
 pool, then binary-searches the admitted ranges for each requested chunk.

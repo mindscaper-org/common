@@ -10,9 +10,9 @@ import {
 } from './media-records.ts';
 import { MEDIA_ASSET_STAGING_STORE_NAME } from './media-asset-staging-schema.ts';
 import {
+	MediaAssetStagingLease,
 	revokeSourceStageInMemory,
 	revokeSourceStageInStore,
-	type MediaAssetStagingLease,
 } from './media-asset-staging-repository.ts';
 import type { StorageRepositoryPort } from './repository-port.ts';
 import type { RetentionSessionGuard } from './retention-session-guard.ts';
@@ -182,26 +182,27 @@ export class SourceRecordRepository {
 		});
 	}
 
-	/** Atomically revoke an unpublished source stage before deleting its PCM. */
-	async discardUnpublishedStage(sourceId: string, sourceToken: string): Promise<boolean> {
+	/** Atomically revoke an unpublished stage and return any owned OPFS body still to remove. */
+	async discardUnpublishedStage(sourceId: string, sourceToken: string): Promise<false | MediaAssetStagingLease | null> {
 		const database = await this.#port.database();
 		if (!database) {
 			const memory = this.#port.memory;
 			const current = memory.sources.get(sourceId) as StorageRecord | undefined;
 			if (current?.sourceToken === sourceToken) return false;
-			revokeSourceStageInMemory(memory.mediaAssetStaging, sourceToken);
+			const pathStage = revokeSourceStageInMemory(memory.mediaAssetStaging, sourceToken);
 			for (const [key, value] of memory.sourceChunks) {
 				if (asChunk(value)?.sourceToken === sourceToken) memory.sourceChunks.delete(key);
 			}
-			return true;
+			return pathStage && new MediaAssetStagingLease(this.#port, null, pathStage);
 		}
-		return transact(database, ['sources', 'sourceChunks', MEDIA_ASSET_STAGING_STORE_NAME], 'readwrite', async (stores) => {
+		const pathStage = await transact(database, ['sources', 'sourceChunks', MEDIA_ASSET_STAGING_STORE_NAME], 'readwrite', async (stores) => {
 			const current = await request(stores.sources.get(sourceId)) as StorageRecord | undefined;
 			if (current?.sourceToken === sourceToken) return false;
-			await revokeSourceStageInStore(stores[MEDIA_ASSET_STAGING_STORE_NAME], sourceToken);
+			const pathStage = await revokeSourceStageInStore(stores[MEDIA_ASSET_STAGING_STORE_NAME], sourceToken);
 			await deleteByIndex(stores.sourceChunks.index('sourceToken'), sourceToken);
-			return true;
+			return pathStage;
 		});
+		return pathStage && new MediaAssetStagingLease(this.#port, database, pathStage);
 	}
 
 	async putDerivedMetadataIfBaseCurrent(
@@ -310,10 +311,18 @@ export class SourceRecordRepository {
 		});
 	}
 
-	async writeChunk(record: SourceChunkRecord): Promise<void> {
+	async writeChunk(record: SourceChunkRecord, stage?: MediaAssetStagingLease): Promise<void> {
 		const database = await this.#port.database();
-		if (!database) this.#port.memory.sourceChunks.set(record.key, cloneChunk(record));
-		else await transact(database, 'sourceChunks', 'readwrite', ({ sourceChunks }) => { sourceChunks.put(record); });
+		if (!database) {
+			stage?.assertInMemory();
+			this.#port.memory.sourceChunks.set(record.key, cloneChunk(record));
+			return;
+		}
+		const stores = stage ? ['sourceChunks', MEDIA_ASSET_STAGING_STORE_NAME] : 'sourceChunks';
+		await transact(database, stores, 'readwrite', async (transaction) => {
+			if (stage) await stage.assertInStore(transaction[MEDIA_ASSET_STAGING_STORE_NAME]);
+			await request(transaction.sourceChunks.put(record));
+		});
 	}
 
 	async *chunks(token: string): AsyncGenerator<SourceChunkRecord> {

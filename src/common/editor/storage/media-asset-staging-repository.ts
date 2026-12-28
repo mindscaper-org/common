@@ -41,6 +41,8 @@ export class MediaAssetStagingLease {
 		this.#record = record;
 	}
 
+	get path(): string | undefined { return this.#record.path; }
+
 	async checkpoint(): Promise<void> {
 		if (!this.#database) {
 			this.assertInMemory({ renew: true });
@@ -210,24 +212,36 @@ export class MediaAssetStagingRepository {
 	}
 }
 
-/** Consume a source-write receipt so an abandoned writer cannot publish afterward. */
-export function revokeSourceStageInMemory(records: Map<string, unknown>, sourceToken: string): void {
-	for (const [key, value] of records) {
-		const lease = stagingLease(value);
-		if (lease?.sourceId === sourceToken && !lease.path) records.delete(key);
-	}
-	const key = sourceStageRevocationKey(sourceToken);
-	records.set(key, { key, kind: 'source-stage-revocation', sourceId: sourceToken });
+/** Fence publication and retain the OPFS ownership evidence for a failed or restarted discard. */
+export function revokeSourceStageInMemory(records: Map<string, unknown>, sourceToken: string): MediaAssetStagingLeaseRecord | null {
+	const lease = findSourceStage(records.values(), sourceToken);
+	if (lease && !lease.path) records.delete(lease.key);
+	const revocation = sourceStageRevocation(sourceToken);
+	records.set(revocation.key, revocation);
+	return lease?.path ? lease : null;
 }
 
 /** Called in the same transaction that checks source metadata and deletes its stage chunks. */
-export async function revokeSourceStageInStore(store: IDBObjectStore, sourceToken: string): Promise<void> {
-	for (const value of await request(store.getAll())) {
+export async function revokeSourceStageInStore(store: IDBObjectStore, sourceToken: string): Promise<MediaAssetStagingLeaseRecord | null> {
+	const lease = findSourceStage(await request(store.getAll()), sourceToken);
+	if (lease && !lease.path) await request(store.delete(lease.key));
+	await request(store.put(sourceStageRevocation(sourceToken)));
+	return lease?.path ? lease : null;
+}
+
+function findSourceStage(values: Iterable<unknown>, sourceToken: string): MediaAssetStagingLeaseRecord | null {
+	let stage: MediaAssetStagingLeaseRecord | null = null;
+	for (const value of values) {
 		const lease = stagingLease(value);
-		if (lease?.sourceId === sourceToken && !lease.path) await request(store.delete(lease.key));
+		if (lease?.sourceId !== sourceToken) continue;
+		if (stage) throw new MediaAssetStagingLeaseError();
+		stage = lease;
 	}
-	const key = sourceStageRevocationKey(sourceToken);
-	await request(store.put({ key, kind: 'source-stage-revocation', sourceId: sourceToken }));
+	return stage;
+}
+
+function sourceStageRevocation(sourceId: string) {
+	return { key: sourceStageRevocationKey(sourceId), kind: 'source-stage-revocation', sourceId };
 }
 
 async function acquireStoreLease(

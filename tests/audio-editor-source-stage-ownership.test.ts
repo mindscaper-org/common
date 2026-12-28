@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { createProjectStore } from '../src/common/editor/storage.js';
+import { MEDIA_ASSET_STAGING_STATE_KEY, MEDIA_ASSET_STAGING_STORE_NAME } from '../src/common/editor/storage/media-asset-staging-schema.ts';
 import type { AudioSourceStageReceipt } from '../src/common/editor/storage/source-write-repository.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 
@@ -29,6 +30,7 @@ for (const backend of ['memory', 'indexeddb', 'opfs'] as const) {
 		assert.deepEqual(writer.stageReceipt, receipt);
 
 		await writer.write([Float32Array.of(0.1, 0.2, 0.3, 0.4)]);
+		assert.equal(files.size, backend === 'opfs' ? 1 : 0, 'the selected backend actually owns the staged body');
 		assert.equal(await store.sourceRepository.discardStageIfCurrent(receipt), true);
 		assert.equal(await store.sourceRepository.discardStageIfCurrent(receipt), true, 'restart cleanup is idempotent');
 		assert.equal(await store.getSourceMetadata('cycle-source'), null);
@@ -138,21 +140,243 @@ test('a stage receipt can never delete committed or replacement source ownership
 	assert.deepEqual(await store.getSourceMetadata('cycle-source'), committed);
 });
 
+test('OPFS restart discard retains a refused removal and retries only the abandoned stage', async (context) => {
+	const files = new Map<string, Blob>();
+	const refusal = new DOMException('The staged file is temporarily busy.', 'NotAllowedError');
+	let attempts = 0;
+	const options = {
+		indexedDB: createInstrumentedIndexedDB(), memoryFallback: false, preferOpfs: true,
+		databaseName: uniqueName('source-stage-restart-retry'),
+		opfsRoot: createOpfsDirectory(files, { beforeRemove(path) {
+			if (path === blockedPath && ++attempts === 1) throw refusal;
+		} }),
+	};
+	const original = createProjectStore(options);
+	context.after(async () => { await original.close(); });
+	const receipt = original.sourceRepository.createStageReceipt('recorded-source');
+	const interrupted = await original.sourceRepository.beginOwnedStage(receipt, { sampleRate: 48_000 });
+	await interrupted.write([Float32Array.of(0.25, -0.5)]);
+	assert.equal(files.size, 1);
+	const blockedPath = [...files.keys()][0];
+	assert.ok(blockedPath);
+	await original.close();
+
+	const recovered = createProjectStore(options);
+	context.after(async () => { await recovered.close(); });
+	await assert.rejects(recovered.sourceRepository.discardStageIfCurrent(receipt), error => error === refusal);
+	assert.equal(files.has(blockedPath), true);
+	await assert.rejects(recovered.sourceRepository.beginOwnedStage(receipt), /staging lease|invalidated/iu);
+	const replacement = await recovered.beginSourceWrite(receipt.sourceId, { sampleRate: 48_000 });
+	await replacement.write([Float32Array.of(-0.25, 0.5)]);
+	const published = await replacement.commit();
+
+	assert.equal(await recovered.sourceRepository.discardStageIfCurrent(receipt), true);
+	assert.equal(await recovered.sourceRepository.discardStageIfCurrent(receipt), true);
+	assert.deepEqual([...files.keys()], [published.path]);
+	assert.ok(options.indexedDB.records(options.databaseName, MEDIA_ASSET_STAGING_STORE_NAME)
+		.every(({ path }) => path !== blockedPath));
+	assert.equal(attempts, 2);
+	assert.equal((await recovered.readSourceChunk(receipt.sourceId, 0))?.channels[0]?.[0], -0.25);
+});
+
+test('a same-name legacy path is outside an unadmitted receipt’s ownership', async (context) => {
+	const files = new Map<string, Blob>();
+	const body = new Blob(['another stage’s data']);
+	files.set('sound-a-pending-write-owned.scpcm', body);
+	const store = createProjectStore({
+		indexedDB: createInstrumentedIndexedDB(), memoryFallback: false, preferOpfs: true,
+		databaseName: uniqueName('source-stage-path-collision'), opfsRoot: createOpfsDirectory(files),
+	});
+	context.after(async () => { await store.close(); });
+	const receipt = { version: 1, sourceId: 'sound:a', sourceToken: 'sound:a:pending:write-owned' } as const;
+	assert.equal(await store.sourceRepository.discardStageIfCurrent(receipt), true);
+	assert.equal(files.get('sound-a-pending-write-owned.scpcm'), body);
+});
+
+test('a duplicate source receipt is refused before a second OPFS file is opened', async (context) => {
+	const files = new Map<string, Blob>();
+	let opened = 0;
+	const store = createProjectStore({
+		indexedDB: createInstrumentedIndexedDB(), memoryFallback: false, preferOpfs: true,
+		databaseName: uniqueName('source-stage-duplicate'),
+		opfsRoot: createOpfsDirectory(files, { beforeOpen() { opened++; } }),
+	});
+	context.after(async () => { await store.close(); });
+	const receipt = store.sourceRepository.createStageReceipt('once');
+	const writer = await store.sourceRepository.beginOwnedStage(receipt);
+	context.after(async () => { await writer.abort(); });
+	assert.equal(opened, 1);
+	await assert.rejects(store.sourceRepository.beginOwnedStage(receipt), /already has an active staging lease/u);
+	assert.equal(opened, 1);
+});
+
+test('the public source writer joins repeated abort calls and retries a refused OPFS unlink', async (context) => {
+	const files = new Map<string, Blob>();
+	const refusal = new DOMException('The staged file is temporarily busy.', 'NotAllowedError');
+	let attempts = 0;
+	const store = createProjectStore({
+		indexedDB: createInstrumentedIndexedDB(), memoryFallback: false, preferOpfs: true,
+		databaseName: uniqueName('source-stage-public-abort'),
+		opfsRoot: createOpfsDirectory(files, { beforeRemove() { if (++attempts === 1) throw refusal; } }),
+	});
+	context.after(async () => { await store.close(); });
+	const writer = await store.beginSourceWrite('retry');
+	await assert.rejects(writer.abort(), error => error === refusal);
+	assert.equal(files.size, 1);
+	const aborted = writer.abort();
+	assert.equal(writer.abort(), aborted);
+	await aborted;
+	assert.equal(files.size, 0);
+	assert.equal(attempts, 2);
+});
+
+test('failed OPFS admission retains the pathname if its own rollback fails', async (context) => {
+	const files = new Map<string, Blob>();
+	const options = {
+		indexedDB: createInstrumentedIndexedDB(), memoryFallback: false, preferOpfs: true,
+		databaseName: uniqueName('source-stage-open-failure'),
+		opfsRoot: createOpfsDirectory(files, {
+			beforeOpen() { throw new DOMException('Writer open failed.', 'NotAllowedError'); },
+			beforeRemove() {
+				if (refuseRemoval) throw new DOMException('Removal failed.', 'NotAllowedError');
+			},
+		}),
+	};
+	let refuseRemoval = true;
+	const store = createProjectStore(options);
+	context.after(async () => { await store.close(); });
+	const receipt = store.sourceRepository.createStageReceipt('interrupted-open');
+	await assert.rejects(store.sourceRepository.beginOwnedStage(receipt), { name: 'BrowserFileStorageError' });
+	assert.equal(files.size, 1);
+	await assert.rejects(store.sourceRepository.discardStageIfCurrent(receipt), { name: 'NotAllowedError' });
+	refuseRemoval = false;
+	assert.equal(await store.sourceRepository.discardStageIfCurrent(receipt), true);
+	assert.equal(files.size, 0);
+});
+
+test('revoking a source stage while encoding prevents a later IndexedDB chunk write', async (context) => {
+	const encoding = Promise.withResolvers<void>();
+	const resume = Promise.withResolvers<void>();
+	const indexedDB = createInstrumentedIndexedDB();
+	const databaseName = uniqueName('source-stage-encode-revocation');
+	const store = createProjectStore({
+		indexedDB, databaseName, memoryFallback: false, preferOpfs: false,
+		pcmCodec: {
+			async encode() {
+				encoding.resolve();
+				await resume.promise;
+				throw new Error('Use the raw PCM fallback.');
+			},
+			async decode() { throw new Error('Unexpected decoding.'); },
+		},
+	});
+	context.after(async () => { await store.close(); });
+	const receipt = store.sourceRepository.createStageReceipt('encoding');
+	const writer = await store.sourceRepository.beginOwnedStage(receipt);
+	const writing = writer.write([new Float32Array(65_536).fill(0.25)]);
+	const refused = assert.rejects(writing, /staging lease|invalidated/iu);
+	await encoding.promise;
+	try {
+		assert.equal(await store.sourceRepository.discardStageIfCurrent(receipt), true);
+	} finally {
+		resume.resolve();
+		await refused;
+	}
+	assert.deepEqual(indexedDB.records(databaseName, 'sourceChunks'), []);
+});
+
+test('a concurrent discard waits for OPFS admission before verifying the body is absent', async (context) => {
+	const files = new Map<string, Blob>();
+	const indexedDB = createInstrumentedIndexedDB();
+	const databaseName = uniqueName('source-stage-admission-race');
+	const entering = Promise.withResolvers<string>();
+	const resume = Promise.withResolvers<void>();
+	const options = {
+		indexedDB, databaseName, memoryFallback: false, preferOpfs: true,
+		opfsRoot: createOpfsDirectory(files, { async beforeCreate(path) {
+			entering.resolve(path);
+			await resume.promise;
+		} }),
+	};
+	const original = createProjectStore(options);
+	const recovery = createProjectStore(options);
+	context.after(async () => { await original.close(); await recovery.close(); });
+	const receipt = original.sourceRepository.createStageReceipt('opening');
+	const beginning = original.sourceRepository.beginOwnedStage(receipt);
+	const path = await entering.promise;
+	let settled = false;
+	const cleanup = recovery.sourceRepository.discardStageIfCurrent(receipt).then(result => {
+		settled = true;
+		return result;
+	});
+	try {
+		await new Promise<void>(resolve => { setImmediate(resolve); });
+		assert.equal(settled, false);
+		assert.equal(files.size, 0);
+		const leases = indexedDB.records(databaseName, MEDIA_ASSET_STAGING_STORE_NAME) as { path?: string }[];
+		assert.ok(leases.some(lease => lease.path === path));
+	} finally {
+		resume.resolve();
+	}
+	const writer = await beginning;
+	assert.equal(await cleanup, true);
+	assert.equal(files.size, 0);
+	await writer.abort();
+});
+
+test('restart discards a legacy OPFS lease using the persisted pathname', async (context) => {
+	const files = new Map<string, Blob>();
+	const databaseName = uniqueName('source-stage-legacy');
+	const indexedDB = createInstrumentedIndexedDB();
+	const store = createProjectStore({
+		indexedDB, databaseName, memoryFallback: false, preferOpfs: true, opfsRoot: createOpfsDirectory(files),
+	});
+	context.after(async () => { await store.close(); });
+	const receipt = { version: 1, sourceId: 'old', sourceToken: 'old:pending:write-legacy' } as const;
+	assert.equal(await store.getSourceMetadata(receipt.sourceId), null);
+	const path = 'old-pending-write-legacy.scpcm';
+	const generation = 'legacy-maintenance';
+	const now = Date.now();
+	files.set(path, new Blob(['legacy OPFS stage']));
+	indexedDB.seedRecord(databaseName, MEDIA_ASSET_STAGING_STORE_NAME, {
+		key: MEDIA_ASSET_STAGING_STATE_KEY, kind: 'state', generation,
+	});
+	indexedDB.seedRecord(databaseName, MEDIA_ASSET_STAGING_STORE_NAME, {
+		key: 'lease:legacy', kind: 'lease', leaseId: 'legacy', generation, sourceId: receipt.sourceToken,
+		path, createdAt: now - 100, updatedAt: now - 100, expiresAt: now - 1,
+	});
+	assert.equal(await store.sourceRepository.discardStageIfCurrent(receipt), true);
+	assert.equal(files.size, 0);
+	assert.equal(indexedDB.recordCount(databaseName, MEDIA_ASSET_STAGING_STORE_NAME), 2);
+});
+
 function uniqueName(prefix: string): string {
 	return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 }
 
-function createOpfsDirectory(files: Map<string, Blob>): FileSystemDirectoryHandle {
+function createOpfsDirectory(files: Map<string, Blob>, { beforeCreate, beforeOpen, beforeRemove }: {
+	readonly beforeCreate?: (path: string) => Promise<void>;
+	readonly beforeOpen?: () => void;
+	readonly beforeRemove?: (path: string) => void;
+} = {}): FileSystemDirectoryHandle {
 	const directory = {
 		async getDirectoryHandle() { return directory; },
 		async getFileHandle(path: string, options: Readonly<{ create?: boolean }> = {}) {
-			if (!files.has(path) && !options.create) throw new Error('missing');
-			if (!files.has(path)) files.set(path, new Blob());
+			if (!files.has(path) && !options.create) throw new DOMException('missing', 'NotFoundError');
+			if (!files.has(path)) { await beforeCreate?.(path); files.set(path, new Blob()); }
 			return {
 				async createWritable() {
+					beforeOpen?.();
 					const parts: BlobPart[] = [];
+					let position = 0;
 					return {
-						async write(part: BlobPart) { parts.push(part); },
+						async write(part: BlobPart | FileSystemWriteParams) {
+							if (typeof part === 'object' && 'type' in part && part.type === 'write') {
+								assert.equal(part.position, 0);
+								const payload = part.data as BlobPart;
+								parts[0] = payload;
+							} else { parts[position++] = part as BlobPart; }
+						},
 						async close() { files.set(path, new Blob(parts)); },
 						async abort() { parts.length = 0; },
 					};
@@ -161,7 +385,8 @@ function createOpfsDirectory(files: Map<string, Blob>): FileSystemDirectoryHandl
 			};
 		},
 		async removeEntry(path: string) {
-			if (!files.delete(path)) throw new Error('missing');
+			beforeRemove?.(path);
+			if (!files.delete(path)) throw new DOMException('missing', 'NotFoundError');
 		},
 	};
 	return directory as unknown as FileSystemDirectoryHandle;

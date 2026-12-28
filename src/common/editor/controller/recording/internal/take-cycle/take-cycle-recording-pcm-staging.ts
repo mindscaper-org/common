@@ -55,18 +55,14 @@ export function canonicalTakeCycleChunkBytes(
 }
 
 export async function abortTakeCycleWriter(
-	writer: OwnedAudioSourceWriter,
+	abort: () => Promise<void>,
 	primary: unknown,
 ): Promise<never> {
-	let cleanupError: unknown;
 	try {
-		await writer.abort();
-	} catch (error) {
-		cleanupError = error;
-	}
-	if (cleanupError !== undefined) {
+		await abort();
+	} catch (cleanupError) {
 		throw new AggregateError(
-			[primary, cleanupError], 'Take cycle PCM staging and cleanup both failed.', { cause: primary },
+			[primary, cleanupError], 'Take cycle PCM staging and cleanup both failed.', { cause: cleanupError },
 		);
 	}
 	throw primary;

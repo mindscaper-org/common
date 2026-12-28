@@ -264,10 +264,11 @@ export class OpfsRepository {
 		if (path) this.#indexCache.invalidate(path);
 	}
 
-	async createPcmWriter(token: string, metadata: StorageRecord = {}): Promise<OpfsPcmWriter | null> {
+	async createPcmWriter(token: string, metadata: StorageRecord = {}, admitPath?: (path: string) => Promise<void>): Promise<OpfsPcmWriter | null> {
 		const directory = await this.directory();
 		if (!directory?.getFileHandle) return null;
 		const path = `${token.replace(/[^a-z0-9._-]+/giu, '-')}${PCM_CONTAINER_EXTENSION}`;
+		if (admitPath) await admitPath(path);
 		const invalidate = () => this.invalidate(path);
 		const syncWriter = await this.#sync.openWriter(directory, 'canonical-pcm-chunk-write', path);
 		if (syncWriter) return syncPcmWriter(path, syncWriter, metadata, invalidate, () => this.deletePath(path));

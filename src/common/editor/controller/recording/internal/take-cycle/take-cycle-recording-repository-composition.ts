@@ -200,8 +200,7 @@ export function createTakeCycleRecordingRepositoryComposition(
 			const iterable = await dependencies.readPassChunks(operation);
 			await writeExactTakeCyclePcm(writer, iterable, source, operation.ownership.signal);
 		} catch (error) {
-			stagedWriters.delete(entry.stageReceipt.sourceToken);
-			await abortTakeCycleWriter(writer, error);
+			await abortTakeCycleWriter(() => abortStagedWriter(entry.stageReceipt.sourceToken), error);
 		}
 	}
 
@@ -209,19 +208,16 @@ export function createTakeCycleRecordingRepositoryComposition(
 		const entry = operation.envelope.entries[operation.entryIndex]!;
 		const staged = stagedWriters.get(entry.stageReceipt.sourceToken);
 		if (!staged) throw new Error('Take cycle source stage ownership is unavailable.');
-		try {
-			const metadata = await staged.writer.commit(sourceMetadata(staged.source.description), {
-				signal: operation.ownership.signal,
-				ifAbsent: true,
-			});
-			if (metadata.sourceToken !== entry.stageReceipt.sourceToken
-				|| !await storedSourceMatches(metadata, entry.journal.binding, operation.ownership.signal)) {
-				throw new Error('Published take cycle PCM does not match its exact media evidence.');
-			}
-			return entry.journal.binding;
-		} finally {
-			stagedWriters.delete(entry.stageReceipt.sourceToken);
+		const metadata = await staged.writer.commit(sourceMetadata(staged.source.description), {
+			signal: operation.ownership.signal,
+			ifAbsent: true,
+		});
+		stagedWriters.delete(entry.stageReceipt.sourceToken);
+		if (metadata.sourceToken !== entry.stageReceipt.sourceToken
+			|| !await storedSourceMatches(metadata, entry.journal.binding, operation.ownership.signal)) {
+			throw new Error('Published take cycle PCM does not match its exact media evidence.');
 		}
+		return entry.journal.binding;
 	}
 
 	async function inspectMedia({ envelope, entryIndex, binding, ownership }: {
@@ -234,7 +230,9 @@ export function createTakeCycleRecordingRepositoryComposition(
 		if (!receipt) throw new RangeError('Take cycle media inspection entry is missing.');
 		const metadata = await dependencies.sources.getMetadata(binding.mediaId);
 		if (!metadata || metadata.sourceToken !== receipt.sourceToken) return null;
-		return await storedSourceMatches(metadata, binding, ownership.signal) ? binding : null;
+		if (!await storedSourceMatches(metadata, binding, ownership.signal)) return null;
+		stagedWriters.delete(receipt.sourceToken);
+		return binding;
 	}
 
 	async function inspectProject({ envelope, ownership }: {
@@ -255,15 +253,16 @@ export function createTakeCycleRecordingRepositoryComposition(
 	async function cleanupStagedMedia({ action }: {
 		readonly action: Readonly<{ stageReceipt: AudioSourceStageReceipt }>;
 	}): Promise<boolean> {
-		const staged = stagedWriters.get(action.stageReceipt.sourceToken);
-		stagedWriters.delete(action.stageReceipt.sourceToken);
-		await staged?.writer.abort();
-		const metadata = await dependencies.sources.getMetadata(action.stageReceipt.sourceId);
-		if (metadata) {
-			return metadata.sourceToken === action.stageReceipt.sourceToken
-				&& dependencies.sources.discardIfCurrent(metadata);
-		}
+		const { sourceId, sourceToken } = action.stageReceipt;
+		await abortStagedWriter(sourceToken);
+		const metadata = await dependencies.sources.getMetadata(sourceId);
+		if (metadata?.sourceToken === sourceToken) return dependencies.sources.discardIfCurrent(metadata);
 		return dependencies.sources.discardStageIfCurrent(action.stageReceipt);
+	}
+
+	async function abortStagedWriter(sourceToken: string): Promise<void> {
+		await stagedWriters.get(sourceToken)?.writer.abort();
+		stagedWriters.delete(sourceToken);
 	}
 
 	async function cleanupPublishedMedia({ envelope, action, ownership }: {

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import {
-	PCM_CONTAINER_STORAGE_TYPE, PCM_CONTAINER_EXTENSION,
+	PCM_CONTAINER_STORAGE_TYPE,
 	PCM_ENCODING_WAVPACK_F32_V1,
 	compressionStatistics,
 	normalizePcmSampleRate,
@@ -9,11 +9,9 @@ import {
 	validatePcmGeometry,
 } from '../wavpack/index.js';
 import { normalizeChannels, type StorageRecord } from './media-records.ts';
-import {
-	MediaAssetStagingRepository,
-	type MediaAssetStagingLease,
-} from './media-asset-staging-repository.ts';
+import type { MediaAssetStagingRepository } from './media-asset-staging-repository.ts';
 import { writeDerivedSource } from './derived-source-write.ts';
+import { admitSourceStage, withSourceStageOperation } from './source-stage-admission.ts';
 import type { OpfsRepository } from './opfs-repository.ts';
 import type { PcmRepository } from './pcm-repository.ts';
 import type { SourceRecordRepository } from './source-record-repository.ts';
@@ -116,18 +114,7 @@ export class SourceWriteRepository {
 			? null
 			: normalizePcmChunkFrames(persistedMetadata.chunkFrames);
 		const database = await this.#options.database();
-		const opfsWriter = await this.#options.opfs.createPcmWriter(token, persistedMetadata)
-			.catch((error: unknown) => { throw browserFileStorageFailure('OPFS audio source admission', error); });
-		let stage: MediaAssetStagingLease;
-		try {
-			// The random token is the lease owner, distinct from any media asset using sourceId.
-			stage = await this.#options.staging.acquire(token,
-				opfsWriter ? { path: opfsWriter.path } : { mediaChunkToken: token }, database);
-		} catch (error) {
-			try { await opfsWriter?.abort(); }
-			catch (cleanup) { throw cleanupFailure(error, cleanup); }
-			throw error;
-		}
+		const { writer: opfsWriter, stage } = await admitSourceStage(this.#options, database, token, persistedMetadata);
 		const persistEncodedChunks = Boolean(opfsWriter || database);
 		if ((requirePersistentPcm || requireWavPack) && !persistEncodedChunks) {
 			await stage.release();
@@ -232,7 +219,7 @@ export class SourceWriteRepository {
 							...(stored
 								? { encoding: stored.encoding, payload: stored.payload, pcmCrc32: stored.pcmCrc32 }
 								: { channels: memoryPlanes }),
-						});
+						}, stage);
 					}
 					// The storage acknowledgement settles this packet. A writer abort still owns its cleanup.
 					assertWriteOpen();
@@ -367,9 +354,15 @@ export class SourceWriteRepository {
 	/** Remove only an unpublished stage carrying this exact random write capability. */
 	async discardStageIfCurrent(receiptValue: unknown): Promise<boolean> {
 		const receipt = normalizeAudioSourceStageReceipt(receiptValue);
-		if (!await this.#options.records.discardUnpublishedStage(receipt.sourceId, receipt.sourceToken)) return false;
-		await this.#options.opfs.deletePath(stagePath(receipt.sourceToken));
-		return true;
+		return withSourceStageOperation(receipt.sourceToken, async () => {
+			const stage = await this.#options.records.discardUnpublishedStage(receipt.sourceId, receipt.sourceToken);
+			if (stage === false) return false;
+			if (stage?.path) {
+				await this.#options.opfs.deletePathExact(stage.path);
+				await stage.release();
+			}
+			return true;
+		});
 	}
 
 	writeDerived(
@@ -443,10 +436,6 @@ export function normalizeAudioSourceStageReceipt(value: unknown): AudioSourceSta
 		sourceId,
 		sourceToken,
 	});
-}
-
-function stagePath(sourceToken: string): string {
-	return `${sourceToken.replace(/[^a-z0-9._-]+/giu, '-')}${PCM_CONTAINER_EXTENSION}`;
 }
 
 function canonicalReceiptText(value: unknown, name: string): string {

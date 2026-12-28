@@ -32,26 +32,37 @@ export class SourceWriteLifecycleCoordinator {
 		let maintenanceReason: Error | null = null;
 		let commitOperation: Promise<unknown> | null = null;
 		let abortOperation: Promise<void> | null = null;
+		let abortStarted = false;
 		const release = (): void => {
 			if (released) return;
 			released = true;
 			this.#active.delete(key);
 		};
 		const abortWriter = (): Promise<void> => {
-			if (!writer) return Promise.resolve();
-			abortOperation ??= Promise.resolve(writer.abort()).finally(release);
-			return abortOperation;
+			if (abortOperation) return abortOperation;
+			const owned = writer;
+			if (!owned || released) return Promise.resolve();
+			abortStarted = true;
+			const committing = commitOperation;
+			return abortOperation = Promise.resolve().then(async () => {
+				if (committing) {
+					const [result] = await Promise.allSettled([committing]);
+					if (result.status === 'fulfilled') return;
+				}
+				await owned.abort();
+			}).then(release, (error: unknown) => {
+				abortOperation = null;
+				throw error;
+			});
 		};
 		const abortForMaintenance = async (): Promise<void> => {
 			maintenanceReason ??= sourceMaintenanceReason();
 			writer ??= await beginSettled;
-			if (!writer) return;
-			const committing = commitOperation;
-			if (committing) {
-				const [result] = await Promise.allSettled([committing]);
-				if (result?.status === 'fulfilled') return;
-			}
 			await abortWriter();
+		};
+		const assertWritable = (): void => {
+			if (maintenanceReason) throw maintenanceReason;
+			if (abortStarted) throw new Error('The source writer is closed.');
 		};
 		this.#active.set(key, { settleForMaintenance: abortForMaintenance });
 
@@ -73,11 +84,12 @@ export class SourceWriteLifecycleCoordinator {
 				stageReceipt: opened.stageReceipt,
 				get framesWritten() { return opened.framesWritten; },
 				async write(input, options) {
-					if (maintenanceReason) throw maintenanceReason;
+					assertWritable();
 					await opened.write(input, options);
 				},
 				async commit(metadata, options) {
-					if (maintenanceReason) throw maintenanceReason;
+					assertWritable();
+					if (commitOperation) throw new Error('The source writer is already committing.');
 					const committing = opened.commit(metadata, options);
 					commitOperation = committing;
 					try {
@@ -114,10 +126,10 @@ export class SourceWriteLifecycleCoordinator {
 		let released = false;
 		let settlementPromise: Promise<void> | null = null;
 		return Object.freeze({
-			abortActive: () => {
-				settlementPromise ??= settleSourceOperations(active);
-				return settlementPromise;
-			},
+			abortActive: () => settlementPromise ??= settleSourceOperations(active).catch((error: unknown) => {
+				settlementPromise = null;
+				throw error;
+			}),
 			release: () => {
 				if (released) return;
 				released = true;
