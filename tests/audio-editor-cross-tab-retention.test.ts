@@ -8,6 +8,7 @@ import { openDatabase } from '../src/common/editor/storage/indexeddb-backend.ts'
 import { RetentionSessionGuard } from '../src/common/editor/storage/retention-session-guard.ts';
 import type { StorageRepositoryPort } from '../src/common/editor/storage/repository-port.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { createSourcePcmOpfsDirectory } from './helpers/source-pcm-opfs-directory.ts';
 
 test('another open editor cannot prune PCM held only by this editor undo history', async () => {
 	const indexedDB = createInstrumentedIndexedDB() as unknown as IDBFactory;
@@ -44,11 +45,8 @@ test('the cross-tab guard also delays OPFS disposal until the other editor close
 	const database = createInstrumentedIndexedDB();
 	const databaseName = `cross-tab-opfs-${crypto.randomUUID()}`;
 	const removedPaths: string[] = [];
-	const opfsRoot = {
-		async getDirectoryHandle() {
-			return { async removeEntry(path: string) { removedPaths.push(path); } };
-		},
-	} as unknown as FileSystemDirectoryHandle;
+	const files = new Map([['undo-only.pcm', new Blob(['retained legacy PCM'])]]);
+	const opfsRoot = createSourcePcmOpfsDirectory(files, { beforeRemove(path) { removedPaths.push(path); } });
 	const options = {
 		indexedDB: database as unknown as IDBFactory,
 		databaseName, memoryFallback: false, preferOpfs: true, opfsRoot,
@@ -65,9 +63,11 @@ test('the cross-tab guard also delays OPFS disposal until the other editor close
 		const pruneOptions = { minimumAgeMs: 0, now: Date.parse('2026-09-24T00:00:00.000Z') };
 		assert.deepEqual((await second.pruneUnreferencedSources(pruneOptions)).deletedSourceIds, []);
 		assert.deepEqual(removedPaths, []);
+		assert.ok(files.has('undo-only.pcm'));
 		await first.close();
 		assert.deepEqual((await second.pruneUnreferencedSources(pruneOptions)).deletedSourceIds, ['opfs-undo-only']);
 		assert.deepEqual(removedPaths, ['undo-only.pcm']);
+		assert.equal(files.size, 0);
 	} finally {
 		await first.close();
 		await second.close();
@@ -114,11 +114,8 @@ test('rejected cross-tab clear does not detach OPFS PCM', async () => {
 	const database = createInstrumentedIndexedDB();
 	const databaseName = `cross-tab-clear-opfs-${crypto.randomUUID()}`;
 	const removedPaths: string[] = [];
-	const opfsRoot = {
-		async getDirectoryHandle() {
-			return { async removeEntry(path: string) { removedPaths.push(path); } };
-		},
-	} as unknown as FileSystemDirectoryHandle;
+	const files = new Map([['first.pcm', new Blob(['retained legacy PCM'])]]);
+	const opfsRoot = createSourcePcmOpfsDirectory(files, { beforeRemove(path) { removedPaths.push(path); } });
 	const options = {
 		indexedDB: database as unknown as IDBFactory,
 		databaseName, memoryFallback: false, preferOpfs: true, opfsRoot,
@@ -135,10 +132,12 @@ test('rejected cross-tab clear does not detach OPFS PCM', async () => {
 		await assert.rejects(second.clear(), /another editor session still owns local source history/iu);
 		assert.equal(database.recordCount(databaseName, 'sources'), 1);
 		assert.deepEqual(removedPaths, []);
+		assert.ok(files.has('first.pcm'));
 		await first.close();
 		await second.clear();
 		assert.equal(database.recordCount(databaseName, 'sources'), 0);
 		assert.deepEqual(removedPaths, ['first.pcm']);
+		assert.equal(files.size, 0);
 	} finally {
 		await first.close();
 		await second.close();
