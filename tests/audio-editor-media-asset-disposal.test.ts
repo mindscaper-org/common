@@ -60,10 +60,11 @@ test('disposal preserves an OPFS path leased by a foreign media writer', async (
 	assert.deepEqual(observed, [{ path: 'foreign-staging.opus' }]);
 });
 
-test('stale media chunk cleanup pages multiple records through each read transaction', async () => {
+test('stale media chunk cleanup deletes old rows in bounded key pages', async (context) => {
 	const indexedDB = createInstrumentedIndexedDB();
 	const databaseName = `stale-media-chunk-pages-${crypto.randomUUID()}`;
 	const database = await openDatabase(indexedDB as unknown as IDBFactory, databaseName);
+	context.after(() => database.close());
 	const port: StorageRepositoryPort = {
 		memory: getMemoryDatabase(databaseName),
 		async database() { return database; },
@@ -79,10 +80,10 @@ test('stale media chunk cleanup pages multiple records through each read transac
 	await new MediaAssetChunkRecords(port).cleanupStale(new Set(), 1);
 
 	assert.equal(indexedDB.recordCount(databaseName, 'mediaAssetChunks'), 0);
-	assert.equal(indexedDB.stats.cursorRequests.filter(({ store, index }: {
-		store: string;
-		index: string | null;
-	}) => store === 'mediaAssetChunks' && index === null).length, 3);
+	assert.equal(indexedDB.stats.cursorRequests.filter(({ store }) => store === 'mediaAssetChunks').length, 0);
+	const pages = indexedDB.stats.keyCursorRequests.filter(({ store, index }) =>
+		store === 'mediaAssetChunks' && index === 'mediaChunkToken');
+	assert.deepEqual(pages.map(({ delivered }) => delivered), [8, 1]);
 });
 
 function memoryPort(name: string): StorageRepositoryPort {
