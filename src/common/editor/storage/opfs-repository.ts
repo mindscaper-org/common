@@ -11,7 +11,6 @@ import {
 	PCM_CONTAINER_EXTENSION,
 	readPcmContainerPayload,
 } from '../wavpack/container.js';
-import { PcmStorageCorruptionError } from '../wavpack/pcm.js';
 import { createAbortGuard } from '../../foundation/abort-error.ts';
 import {
 	blobWithMimeType,
@@ -376,9 +375,8 @@ export class OpfsRepository {
 		throwIfAborted(signal);
 		const path = source.path;
 		if (!path) throw missingPcmSource();
-		const index = await this.#indexCache.get(path, source.sourceToken, file);
+		const index = await this.#indexCache.get(path, source, file, signal);
 		throwIfAborted(signal);
-		assertContainerGeometry(index, source);
 		return index;
 	}
 
@@ -400,20 +398,6 @@ export class OpfsRepository {
 function sourceWithContainerGeometry(source: StorageRecord, index: OpfsPcmContainerIndex): StorageRecord {
 	if (source.channelCount != null && source.sampleRate != null) return source;
 	return { ...source, channelCount: source.channelCount ?? index.channelCount, sampleRate: source.sampleRate ?? index.sampleRate };
-}
-
-function assertContainerGeometry(index: OpfsPcmContainerIndex, source: StorageRecord): void {
-	assertContainerField(index.channelCount, source.channelCount, 'channel count');
-	assertContainerField(index.sampleRate, source.sampleRate, 'sample rate');
-	assertContainerField(index.chunkFrames, source.chunkFrames, 'chunk size');
-	assertContainerField(index.chunkCount, source.chunkCount, 'chunk count');
-	assertContainerField(index.frameCount, source.frameCount ?? source.frameLength, 'frame count');
-}
-
-function assertContainerField(actual: number, expected: unknown, field: string): void {
-	if (expected != null && actual !== Number(expected)) {
-		throw new PcmStorageCorruptionError(`PCM container ${field} does not match source metadata.`, 'PCM_CONTAINER_GEOMETRY');
-	}
 }
 
 function createId(prefix: string): string {

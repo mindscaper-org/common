@@ -133,7 +133,7 @@ test('same-sized async OPFS replacements with a new file timestamp reopen the cu
 
 test('reopened views reuse the positional concurrency limit of their immutable packet index', async () => {
 	let inspected = 0;
-	const entry = Object.freeze({ index: 0, frames: 2, codec: 0, pcmCrc32: 0,
+	const entry = Object.freeze({ index: 0, offset: PCM_CONTAINER_HEADER_BYTES, frames: 2, codec: 0, pcmCrc32: 0,
 		get length() { inspected++; return 8; },
 	});
 	const index = Object.freeze({ entries: Object.freeze(Array.from({ length: 64 }, () => entry)) });
@@ -339,3 +339,78 @@ function container(chunkCount = 1, pcm = samples, sampleRate = 48_000) {
 function headerPaths(worker: MemorySyncWorker): (string | undefined)[] {
 	return worker.calls.filter(call => call.offset === 0 && call.length === PCM_CONTAINER_HEADER_BYTES).map(call => call.path);
 }
+
+test('incompatible source metadata stops native OPFS reads at the relevant admission phase', async () => {
+	const { opfs, worker, source, codec, install } = setup(new MemorySyncWorker(), 512);
+	install('source');
+	const stored = source('source');
+	try {
+		for (const [metadata, readLengths] of [
+			[{ channelCount: 2 }, [32]],
+			[{ sampleRate: 44_100 }, [32]],
+			[{ chunkFrames: 1 }, [32]],
+			[{ chunkCount: 513 }, [32, 32]],
+			[{ frameCount: 2 }, [32, 32]],
+		] as const) {
+			worker.calls.length = 0;
+			await assert.rejects(opfs.readPcmContainerChunk({ ...stored, ...metadata }, 0, codec),
+				{ code: 'PCM_CONTAINER_GEOMETRY' });
+			assert.deepEqual(worker.calls.flatMap(call => call.length ? [call.length] : []), readLengths);
+		}
+		assert.deepEqual((await opfs.readPcmContainerChunk(stored, 0, codec)).channels[0], samples);
+	} finally { opfs.close(); }
+});
+
+test('an OPFS reader with mismatched metadata cannot poison a compatible pending reader', async () => {
+	const worker = new HeldRangeWorker(PCM_CONTAINER_HEADER_BYTES);
+	const { opfs, source, codec, install } = setup(worker);
+	install('source');
+	try {
+		const rejected = assert.rejects(opfs.readPcmContainerChunk({ ...source('source'), sampleRate: 1 }, 0, codec),
+			{ code: 'PCM_CONTAINER_GEOMETRY' });
+		await worker.entered.promise;
+		const healthy = opfs.readPcmContainerChunk(source('source'), 0, codec);
+		void healthy.catch(() => undefined);
+		await settle();
+		worker.resume.resolve();
+		await rejected;
+		assert.deepEqual((await healthy).channels[0], samples);
+		assert.deepEqual(headerPaths(worker), ['source']);
+	} finally { worker.resume.resolve(); opfs.close(); }
+});
+
+test('a withdrawn OPFS reader joins an active header read and skips the next metadata range', async () => {
+	const worker = new HeldRangeWorker(PCM_CONTAINER_HEADER_BYTES);
+	const { opfs, source, codec, install } = setup(worker);
+	const stop = new AbortController();
+	const reason = new Error('Stop before reading more container metadata');
+	install('source');
+	try {
+		const rejected = assert.rejects(opfs.readPcmContainerChunk(source('source'), 0, codec, stop.signal),
+			(error: unknown) => error === reason);
+		await worker.entered.promise;
+		stop.abort(reason);
+		worker.resume.resolve();
+		await rejected;
+		assert.deepEqual(worker.calls.flatMap(call => call.length ? [call.length] : []), [32]);
+		assert.deepEqual((await opfs.readPcmContainerChunk(source('source'), 0, codec)).channels[0], samples);
+	} finally { worker.resume.resolve(); opfs.close(); }
+});
+
+test('all OPFS PCM paths pass the complete owned range through as an ArrayBuffer', async () => {
+	const { opfs, source, codec, install } = setup();
+	install('source');
+	const inspect: typeof codec = (record, stored, signal, priority) => {
+		assert.ok(record.payload instanceof ArrayBuffer);
+		return codec(record, stored, signal, priority);
+	};
+	try {
+		const stored = source('source');
+		assert.deepEqual((await opfs.readPcmContainerChunk(stored, 0, inspect)).channels[0], samples);
+		for await (const chunk of opfs.readPcmContainerChunks(stored, inspect)) assert.deepEqual(chunk.channels[0], samples);
+		const view = await opfs.openPcmContainerReadView(stored, inspect);
+		assert.ok(view);
+		try { assert.deepEqual((await view.chunk(0)).channels[0], samples); }
+		finally { await view.release(); }
+	} finally { opfs.close(); }
+});

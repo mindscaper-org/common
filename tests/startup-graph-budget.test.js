@@ -205,12 +205,13 @@ test('optional feature chunks stay outside both product-ready graphs', () => {
 	}
 });
 
-test('ordered and legacy PCM readers load only when a consumer opens their stream', () => {
+test('ordered and OPFS PCM readers load only on demand', () => {
 	for (const [reader, name] of [
-		['ordered-source-pcm-reader', 'editor-ordered-pcm-read'],
-		['opfs-legacy-pcm-reader', 'editor-opfs-legacy-pcm-read'],
+		['storage/ordered-source-pcm-reader', 'editor-ordered-pcm-read'],
+		['storage/opfs-legacy-pcm-reader', 'editor-opfs-legacy-pcm-read'],
+		['wavpack/container-index', 'editor-opfs-pcm-index'],
 	]) {
-		const path = `src/common/editor/storage/${reader}.ts`;
+		const path = `src/common/editor/${reader}.ts`;
 		assert.equal(chunkGroupForModulePath(path), name);
 		assert.equal(chunkGroupForModulePath(path.replaceAll('/', '\\')), name);
 		for (const product of BUDGETED_PRODUCT_IDS) {

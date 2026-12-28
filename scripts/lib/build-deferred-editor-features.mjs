@@ -19,6 +19,7 @@ const featureModules = {
 	'take-comp-flatten': String.raw`controller[\\/]track-audio[\\/]internal[\\/]take-comp[\\/]take-comp-flatten-renderer\.ts`,
 	'take-comp-preview': String.raw`controller[\\/]track-audio[\\/]internal[\\/]take-comp[\\/]take-comp-preview-project\.ts`,
 	'ordered-pcm-read': String.raw`storage[\\/]ordered-source-pcm-reader\.ts`,
+	'opfs-pcm-index': String.raw`wavpack[\\/]container-index\.ts`,
 	'wavpack-pcm-encode': String.raw`storage[\\/]pcm-wavpack-encode\.ts`,
 	'opfs-legacy-pcm-read': String.raw`storage[\\/]opfs-legacy-pcm-reader\.ts`,
 };

@@ -119,16 +119,17 @@ function unpackFloat32(payload, frames, channelCount, owned) {
 			'PCM_GEOMETRY_MISMATCH',
 		);
 	}
-	const buffer = exactArrayBuffer(payload);
+	const bytes = arrayBufferView(owned && littleEndian ? exactArrayBuffer(payload) : payload);
 	const channelBytes = frames * Float32Array.BYTES_PER_ELEMENT;
 	const channels = [];
 	if (littleEndian) {
 		for (let channel = 0; channel < channelCount; channel += 1) {
-			channels.push(owned ? new Float32Array(buffer, channel * channelBytes, frames)
-				: new Float32Array(buffer.slice(channel * channelBytes, (channel + 1) * channelBytes)));
+			const start = bytes.byteOffset + channel * channelBytes;
+			channels.push(owned ? new Float32Array(bytes.buffer, start, frames)
+				: new Float32Array(bytes.buffer.slice(start, start + channelBytes)));
 		}
 	} else {
-		const source = new DataView(buffer);
+		const source = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 		for (let channel = 0; channel < channelCount; channel += 1) {
 			const output = new Float32Array(frames);
 			const outputBits = new Uint32Array(output.buffer);
@@ -154,10 +155,10 @@ export function minimumWavPackSavings(rawBytes) {
 	);
 }
 
-export function crc32(input) {
+export function crc32(input, previous = 0) {
 	const bytes = arrayBufferView(input);
 	const table = crcTable || (crcTable = createCrcTable());
-	let crc = 0xffffffff;
+	let crc = previous ^ 0xffffffff;
 	for (let index = 0; index < bytes.byteLength; index += 1) {
 		crc = table[(crc ^ bytes[index]) & 0xff] ^ (crc >>> 8);
 	}

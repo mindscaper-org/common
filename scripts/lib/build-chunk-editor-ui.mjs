@@ -198,7 +198,7 @@ export function chunkGroupsForProduct(chunkGroups, productId) {
 		if (!(group.test instanceof RegExp)) return group;
 		if (group.name === 'editor-media-storage-contracts') {
 			// OPFS uses PCM geometry and container framing during custody work.
-			const pcmStorage = /wavpack[\\/](?:container|pcm)\.js$/.source;
+			const pcmStorage = /wavpack[\\/](?:(?:container|pcm)\.js|container-format\.ts)$/.source;
 			return { ...group, test: new RegExp(`${group.test.source}|${editorPath}${pcmStorage}`) };
 		}
 		if (group.name === 'editor-media-custody-storage') {

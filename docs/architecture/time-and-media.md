@@ -357,9 +357,12 @@ Ordered source traversal and legacy OPFS packet reading load on demand.
 Legacy planar decoding checks the source channel count, including legacy OPFS
 headers for chunks covered by an edit. A cached OPFS container index represents
 the physical source generation and byte length. Async File snapshots also carry
-their modification timestamp. Each request checks its declared geometry against
-the cached header and index. When older metadata omits the channel count or
-sample rate, the reader takes it from the validated container header.
+their modification timestamp. On a cold read, requests validate their declared
+geometry against the admitted header and footer before loading packet entries.
+Compatible readers share each physical read. Older metadata can take its
+channel count and sample rate from the validated header. The index is read in
+entry-aligned pages with a rolling CRC-32. The reader retains the parsed entries
+and releases each page of index bytes.
 
 The OPFS PCM cache retains up to 64 completed indexes and 32,768 packet
 entries across them. Eviction removes the least recently used completed
@@ -367,7 +370,9 @@ indexes first. In-flight parses and active positional views keep their own
 lifetimes. An index larger than the retention budget still serves its current
 readers. The immutable index also supplies a shared positional concurrency
 limit across reopened views. Cancellation joins an active size probe, shared
-index read, or decode before discarding its result.
+metadata read, index read, or decode before discarding its result. A cancelled
+request cannot start the next metadata phase. Peers that still need the index
+can continue.
 
 Single-range OPFS reads can hand a native worker's exact transferred buffer
 directly to the Blob consumer. The receiving worker client marks that

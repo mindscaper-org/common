@@ -108,7 +108,7 @@ test('expanded WavPack packets roundtrip through the unchanged version-one conta
 	footerView.setUint32(24, crc32(indexBytes), true);
 	footerView.setUint32(28, crc32(footer.subarray(0, 28)), true);
 	const forged = new Blob([await file.slice(0, 32).arrayBuffer(), new ArrayBuffer(forgedLength), indexBytes, footer]);
-	await assert.rejects(parsePcmContainerIndex(forged), /index entry/iu);
+	await assert.rejects(parsePcmContainerIndex(forged), { code: 'PCM_CONTAINER_INDEX_BOUNDS' });
 });
 
 test('Consolidate media converts Speed raw PCM into a fresh verified WavPack source and undo keeps raw PCM', async (context) => {

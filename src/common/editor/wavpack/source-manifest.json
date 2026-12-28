@@ -77,10 +77,12 @@
 	"localExtensions": [
 		{ "path": "client.js", "sha256": "3f12d5df1c54e4ca4f39b25351d57d91b33b0058513b4346e319eecf2117c070" },
 		{ "path": "codec-backend-error.ts", "sha256": "9c7bc4a882bd12fa3601194baa96e0eed88812ddc0ee60d470d6de801e509a40" },
-		{ "path": "container.js", "sha256": "42b5a9121e86df698ded065f097e9ced1183fc82749dc087f5e152f6143e4dd7" },
+		{ "path": "container-format.ts", "sha256": "79b3513fc88f39d523a8e74f64f9d225041e479d41f19c3f3da70e061d33c934" },
+		{ "path": "container-index.ts", "sha256": "f354399a515374d33ae0fcf49434ea8a2c4ed5212cc88a7d141b6395e0b86d26" },
+		{ "path": "container.js", "sha256": "3eedfdfc15e526f16288d9751c23c2a19b06396f97c21487e2e8a3dc06e3cd60" },
 		{ "path": "index.js", "sha256": "18faaa40904cb5f581f2463aa4ffd6b057a474815afca31b37818fcf08e5bfce" },
 		{ "path": "operations.js", "sha256": "4609bc42c3b472ada9f2b2dcd24b61912f95a3c598e0720adeb5a8ab71b2eb09" },
-		{ "path": "pcm.js", "sha256": "f692140245fd618f63fbdba77332a14c6fe1a1c9a0d80ab6d078dbc76f667b1b" },
+		{ "path": "pcm.js", "sha256": "3993d5e2b6c83881dbd274471e065c21b5037161a814deb7a612aca96fd280ec" },
 		{ "path": "runtime.js", "sha256": "c9bc3e9ed7dd6c23d182c735a5631d28be41d60599177651a9a5118c06f823b4" },
 		{ "path": "worker.js", "sha256": "46149276e19f6b8f5ef40daaa3dc3bda99ce21bf7d0114b780c17f52906f0a7c" }
 	],

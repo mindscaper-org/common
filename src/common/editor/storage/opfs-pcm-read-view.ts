@@ -7,6 +7,7 @@ import { positionalReadableWithSignal } from './opfs-sync-repository-bridge.ts';
 
 export interface PcmContainerReadEntry {
 	readonly index: number;
+	readonly offset: number;
 	readonly frames: number;
 	readonly codec: number;
 	readonly pcmCrc32: number;
@@ -69,7 +70,9 @@ export function createOpfsPcmReadView(
 }
 
 /** Count encoded input plus two decoded representations before admitting two packets. */
-export function boundedPositionalReadConcurrency(entries: readonly PcmContainerReadEntry[], channelCount: number): 1 | 2 {
+export function boundedPositionalReadConcurrency(
+	entries: readonly Pick<PcmContainerReadEntry, 'frames' | 'length'>[], channelCount: number,
+): 1 | 2 {
 	const packetLimit = 32 * 1024 ** 2;
 	return entries.length > 0 && entries.every(entry => {
 		const bytes = entry.length + 2 * pcmRawByteLength(entry.frames, channelCount);
@@ -77,6 +80,6 @@ export function boundedPositionalReadConcurrency(entries: readonly PcmContainerR
 	}) ? 2 : 1;
 }
 
-export function containerRecord(entry: PcmContainerReadEntry, payload: unknown): Record<string, unknown> {
-	return { index: entry.index, frames: entry.frames, encoding: containerCodecToEncoding(entry.codec), payload, pcmCrc32: entry.pcmCrc32 };
+export function containerRecord(entry: PcmContainerReadEntry, payload: Uint8Array<ArrayBuffer>): Record<string, unknown> {
+	return { index: entry.index, frames: entry.frames, encoding: containerCodecToEncoding(entry.codec), payload: payload.buffer, pcmCrc32: entry.pcmCrc32 };
 }

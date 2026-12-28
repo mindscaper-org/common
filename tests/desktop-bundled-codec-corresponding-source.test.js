@@ -45,7 +45,9 @@ test('the desktop corresponding-source checkout binds all shipped codec modules'
 	assert.equal(result.files.some(({ path }) => path === 'scripts/lib/bundled-codec-source-input.mjs'), true);
 	assert.equal(result.files.some(({ path }) => path === 'scripts/lib/wavpack-wasm-toolchain.mjs'), true);
 	const sourcePaths = new Set(result.files.map(({ path }) => path));
-	assert.equal(sourcePaths.has('src/common/editor/wavpack/codec-backend-error.ts'), true);
+	for (const extension of ['codec-backend-error.ts', 'container-format.ts', 'container-index.ts']) {
+		assert.equal(sourcePaths.has(`src/common/editor/wavpack/${extension}`), true, extension);
+	}
 	for (const codec of result.codecs) {
 		assert.match(codec.wasm.sha256, /^[a-f\d]{64}$/u);
 		assert.ok(codec.wasm.byteLength > 0);

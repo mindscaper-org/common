@@ -372,6 +372,8 @@ export const DESKTOP_EXPECTED_RUNTIME_FILES = Object.freeze([
 	'src/common/editor/video-retime-output-cadence.js',
 	'src/common/editor/video-retime-runtime-mapping.js',
 	'src/common/editor/waveform-peak-contract.js',
+	'src/common/editor/wavpack/container-format.js',
+	'src/common/editor/wavpack/container-index.js',
 	'src/common/editor/wavpack/container.js',
 	'src/common/editor/audacity-macro-parameter-parser.js',
 	'src/common/editor/audacity-macro-parser-failure.js',

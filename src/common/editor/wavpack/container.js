@@ -3,7 +3,6 @@
 import {
 	PCM_ENCODING_RAW_F32LE,
 	PCM_ENCODING_WAVPACK_F32_V1,
-	PcmStorageCorruptionError,
 	crc32,
 	exactArrayBuffer,
 	normalizePcmSampleRate,
@@ -11,20 +10,21 @@ import {
 	pcmRawByteLength,
 	maximumWavPackPayloadBytes,
 	validatePcmGeometry,
+	WAVPACK_PCM_MAXIMUM_ENCODED_BYTES,
 } from './pcm.js';
 
-export const PCM_CONTAINER_STORAGE_TYPE = 'opfs-pcm-v1';
-export const PCM_CONTAINER_EXTENSION = '.scpcm';
-export const PCM_CONTAINER_HEADER_BYTES = 32;
-export const PCM_CONTAINER_INDEX_ENTRY_BYTES = 24;
-export const PCM_CONTAINER_FOOTER_BYTES = 32;
-export const PCM_CONTAINER_VERSION = 1;
-export const PCM_CONTAINER_SAMPLE_FORMAT_FLOAT32_LE = 1;
-export const PCM_CONTAINER_CODEC_RAW = 0;
-export const PCM_CONTAINER_CODEC_WAVPACK = 1;
+import {
+	FOOTER_MAGIC, HEADER_MAGIC, PCM_CONTAINER_CODEC_RAW, PCM_CONTAINER_CODEC_WAVPACK,
+	PCM_CONTAINER_FOOTER_BYTES, PCM_CONTAINER_HEADER_BYTES, PCM_CONTAINER_INDEX_ENTRY_BYTES,
+	PCM_CONTAINER_SAMPLE_FORMAT_FLOAT32_LE, PCM_CONTAINER_VERSION, pcmContainerCorruption as corruption,
+	readPcmContainerRange, throwIfPcmContainerAborted,
+} from './container-format.ts';
 
-const HEADER_MAGIC = 'SSPCMWV1';
-const FOOTER_MAGIC = 'SSPCMIDX';
+export {
+	PCM_CONTAINER_CODEC_RAW, PCM_CONTAINER_CODEC_WAVPACK, PCM_CONTAINER_EXTENSION, PCM_CONTAINER_FOOTER_BYTES,
+	PCM_CONTAINER_HEADER_BYTES, PCM_CONTAINER_INDEX_ENTRY_BYTES, PCM_CONTAINER_SAMPLE_FORMAT_FLOAT32_LE,
+	PCM_CONTAINER_STORAGE_TYPE, PCM_CONTAINER_VERSION,
+} from './container-format.ts';
 
 export class PcmContainerWriter {
 	#tail = Promise.resolve();
@@ -221,81 +221,28 @@ export function createPcmContainerFooter({
 	return bytes;
 }
 
-export async function parsePcmContainerIndex(file, {
-	expectedChannelCount,
-	expectedSampleRate,
-	expectedChunkFrames,
-	expectedChunkCount,
-	expectedFrameCount,
-	signal,
-} = {}) {
-	if (!file?.slice || !Number.isSafeInteger(file.size)) {
-		throw new TypeError('A File or Blob snapshot is required.');
-	}
-	throwIfAborted(signal);
-	if (file.size < PCM_CONTAINER_HEADER_BYTES + PCM_CONTAINER_FOOTER_BYTES) {
-		throw corruption('The PCM container is truncated.', 'PCM_CONTAINER_TRUNCATED');
-	}
-	const headerBytes = await readExactSlice(file, 0, PCM_CONTAINER_HEADER_BYTES, signal);
-	const footerBytes = await readExactSlice(
-		file,
-		file.size - PCM_CONTAINER_FOOTER_BYTES,
-		file.size,
-		signal,
-	);
-	const header = parseHeader(headerBytes);
-	const footer = parseFooter(footerBytes);
-	if (expectedChannelCount != null && header.channelCount !== Number(expectedChannelCount)) {
-		throw corruption('PCM container channel count does not match source metadata.', 'PCM_CONTAINER_GEOMETRY');
-	}
-	if (expectedSampleRate != null && header.sampleRate !== Number(expectedSampleRate)) {
-		throw corruption('PCM container sample rate does not match source metadata.', 'PCM_CONTAINER_GEOMETRY');
-	}
-	if (expectedChunkFrames != null && header.chunkFrames !== Number(expectedChunkFrames)) {
-		throw corruption('PCM container chunk size does not match source metadata.', 'PCM_CONTAINER_GEOMETRY');
-	}
-	if (expectedChunkCount != null && footer.chunkCount !== Number(expectedChunkCount)) {
-		throw corruption('PCM container chunk count does not match source metadata.', 'PCM_CONTAINER_GEOMETRY');
-	}
-	const indexBytesLength = footer.chunkCount * PCM_CONTAINER_INDEX_ENTRY_BYTES;
-	if (!Number.isSafeInteger(indexBytesLength)
-		|| footer.indexOffset < PCM_CONTAINER_HEADER_BYTES
-		|| footer.indexOffset + indexBytesLength + PCM_CONTAINER_FOOTER_BYTES !== file.size) {
-		throw corruption('PCM container index bounds are invalid.', 'PCM_CONTAINER_INDEX_BOUNDS');
-	}
-	const indexBytes = await readExactSlice(
-		file,
-		footer.indexOffset,
-		footer.indexOffset + indexBytesLength,
-		signal,
-	);
-	if (crc32(indexBytes) !== footer.indexCrc32) {
-		throw corruption('PCM container index failed its CRC-32.', 'PCM_CONTAINER_INDEX_CRC');
-	}
-	const entries = parseEntries(indexBytes, {
-		channelCount: header.channelCount,
-		chunkFrames: header.chunkFrames,
-		indexOffset: footer.indexOffset,
-	});
-	const frameCount = entries.reduce((sum, entry) => sum + entry.frames, 0);
-	if (!Number.isSafeInteger(frameCount)
-		|| (expectedFrameCount != null && frameCount !== Number(expectedFrameCount))) {
-		throw corruption('PCM container frame count does not match source metadata.', 'PCM_CONTAINER_GEOMETRY');
-	}
-	return Object.freeze({
-		...header,
-		...footer,
-		fileSize: file.size,
-		frameCount,
-		entries: Object.freeze(entries),
-	});
+/** @param {import('./container-format.js').PcmContainerFile} file
+ * @param {Parameters<typeof import('./container-index.js').parsePcmContainerIndex>[1]} [options] */
+export async function parsePcmContainerIndex(file, options) {
+	return (await import('./container-index.ts')).parsePcmContainerIndex(file, options);
 }
 
+/**
+ * @param {import('./container-format.js').PcmContainerFile} file
+ * @param {{ offset: number; length: number }} entry
+ * @param {{ signal?: AbortSignal }} [options]
+ */
 export async function readPcmContainerPayload(file, entry, { signal } = {}) {
-	if (!entry || !Number.isSafeInteger(entry.offset) || !Number.isSafeInteger(entry.length)) {
+	throwIfPcmContainerAborted(signal);
+	if (!Number.isSafeInteger(entry?.offset) || entry.offset < PCM_CONTAINER_HEADER_BYTES
+		|| !Number.isSafeInteger(entry.length) || entry.length < 1 || entry.length > WAVPACK_PCM_MAXIMUM_ENCODED_BYTES) {
 		throw corruption('PCM container index entry is invalid.', 'PCM_CONTAINER_INDEX_BOUNDS');
 	}
-	return readExactSlice(file, entry.offset, entry.offset + entry.length, signal);
+	const end = entry.offset + entry.length;
+	if (end > file.size - PCM_CONTAINER_FOOTER_BYTES) {
+		throw corruption('PCM container read is outside file bounds.', 'PCM_CONTAINER_READ_BOUNDS');
+	}
+	return readPcmContainerRange(file, entry.offset, end, signal);
 }
 
 export function containerCodecToEncoding(codec) {
@@ -327,138 +274,15 @@ export function compressionStatistics({
 	});
 }
 
-function parseHeader(bytes) {
-	if (readAscii(bytes, 0, 8) !== HEADER_MAGIC) {
-		throw corruption('PCM container header magic is invalid.', 'PCM_CONTAINER_HEADER');
-	}
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-	if (view.getUint16(8, true) !== PCM_CONTAINER_VERSION
-		|| view.getUint16(10, true) !== PCM_CONTAINER_HEADER_BYTES
-		|| view.getUint16(14, true) !== PCM_CONTAINER_SAMPLE_FORMAT_FLOAT32_LE
-		|| view.getUint32(28, true) !== crc32(bytes.subarray(0, 28))) {
-		throw corruption('PCM container header is invalid.', 'PCM_CONTAINER_HEADER');
-	}
-	const channelCount = view.getUint16(12, true);
-	const sampleRate = view.getUint32(16, true);
-	const chunkFrames = view.getUint32(20, true);
-	try {
-		validatePcmGeometry(chunkFrames, channelCount);
-		normalizePcmSampleRate(sampleRate);
-	} catch (error) {
-		throw corruption('PCM container header geometry is invalid.', 'PCM_CONTAINER_GEOMETRY', error);
-	}
-	return Object.freeze({
-		version: PCM_CONTAINER_VERSION,
-		channelCount,
-		sampleRate,
-		sampleFormat: PCM_CONTAINER_SAMPLE_FORMAT_FLOAT32_LE,
-		chunkFrames,
-		flags: view.getUint32(24, true),
-	});
-}
-
-function parseFooter(bytes) {
-	if (readAscii(bytes, 0, 8) !== FOOTER_MAGIC) {
-		throw corruption('PCM container footer magic is invalid.', 'PCM_CONTAINER_FOOTER');
-	}
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-	if (view.getUint16(8, true) !== PCM_CONTAINER_VERSION
-		|| view.getUint16(10, true) !== PCM_CONTAINER_INDEX_ENTRY_BYTES
-		|| view.getUint32(28, true) !== crc32(bytes.subarray(0, 28))) {
-		throw corruption('PCM container footer is invalid.', 'PCM_CONTAINER_FOOTER');
-	}
-	return Object.freeze({
-		chunkCount: view.getUint32(12, true),
-		indexOffset: getSafeUint64(view, 16, 'index offset'),
-		indexCrc32: view.getUint32(24, true),
-	});
-}
-
-function parseEntries(bytes, { channelCount, chunkFrames, indexOffset }) {
-	const entries = [];
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-	let expectedOffset = PCM_CONTAINER_HEADER_BYTES;
-	for (let byteOffset = 0; byteOffset < bytes.byteLength; byteOffset += PCM_CONTAINER_INDEX_ENTRY_BYTES) {
-		const offset = getSafeUint64(view, byteOffset, 'payload offset');
-		const length = view.getUint32(byteOffset + 8, true);
-		const frames = view.getUint32(byteOffset + 12, true);
-		const codec = view.getUint8(byteOffset + 16);
-		const flags = view.getUint8(byteOffset + 17);
-		const reserved = view.getUint16(byteOffset + 18, true);
-		const pcmCrc32 = view.getUint32(byteOffset + 20, true);
-		let rawBytes;
-		try {
-			rawBytes = pcmRawByteLength(frames, channelCount);
-		} catch (error) {
-			throw corruption('PCM container chunk geometry is invalid.', 'PCM_CONTAINER_GEOMETRY', error);
-		}
-		const finalEntry = byteOffset + PCM_CONTAINER_INDEX_ENTRY_BYTES === bytes.byteLength;
-		if (frames > chunkFrames || (!finalEntry && frames !== chunkFrames)) {
-			throw corruption('PCM container chunk geometry is noncanonical.', 'PCM_CONTAINER_GEOMETRY');
-		}
-		if (reserved !== 0 || offset !== expectedOffset || !length
-			|| offset + length > indexOffset
-			|| (codec === PCM_CONTAINER_CODEC_RAW && length !== rawBytes)
-			|| (codec === PCM_CONTAINER_CODEC_WAVPACK && length > maximumWavPackPayloadBytes(frames, channelCount))
-			|| (codec !== PCM_CONTAINER_CODEC_RAW && codec !== PCM_CONTAINER_CODEC_WAVPACK)) {
-			throw corruption('PCM container index entry is invalid.', 'PCM_CONTAINER_INDEX_ENTRY');
-		}
-		entries.push(Object.freeze({
-			index: entries.length,
-			offset,
-			length,
-			frames,
-			codec,
-			flags,
-			pcmCrc32,
-		}));
-		expectedOffset = offset + length;
-	}
-	if (expectedOffset !== indexOffset) {
-		throw corruption('PCM container payload region is not contiguous.', 'PCM_CONTAINER_INDEX_BOUNDS');
-	}
-	return entries;
-}
-
-async function readExactSlice(file, start, end, signal) {
-	throwIfAborted(signal);
-	if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end)
-		|| start < 0 || end < start || end > file.size) {
-		throw corruption('PCM container read is outside file bounds.', 'PCM_CONTAINER_READ_BOUNDS');
-	}
-	const buffer = await file.slice(start, end).arrayBuffer();
-	throwIfAborted(signal);
-	if (buffer.byteLength !== end - start) {
-		throw corruption('PCM container is truncated.', 'PCM_CONTAINER_TRUNCATED');
-	}
-	return new Uint8Array(buffer);
-}
-
 function writeAscii(target, offset, value) {
 	for (let index = 0; index < value.length; index += 1) {
 		target[offset + index] = value.charCodeAt(index);
 	}
 }
 
-function readAscii(bytes, offset, length) {
-	let result = '';
-	for (let index = 0; index < length; index += 1) {
-		result += String.fromCharCode(bytes[offset + index]);
-	}
-	return result;
-}
-
 function setSafeUint64(view, offset, value, name) {
 	const normalized = nonNegativeSafeInteger(value, name);
 	view.setBigUint64(offset, BigInt(normalized), true);
-}
-
-function getSafeUint64(view, offset, name) {
-	const value = view.getBigUint64(offset, true);
-	if (value > BigInt(Number.MAX_SAFE_INTEGER)) {
-		throw corruption(`PCM container ${name} exceeds safe browser bounds.`, 'PCM_CONTAINER_INDEX_BOUNDS');
-	}
-	return Number(value);
 }
 
 function unsigned32(value, name) {
@@ -483,17 +307,4 @@ function nonNegativeSafeInteger(value, name) {
 		throw new RangeError(`${name} must be a non-negative safe integer.`);
 	}
 	return number;
-}
-
-function corruption(message, code, cause) {
-	return new PcmStorageCorruptionError(message, code, cause ? { cause } : undefined);
-}
-
-function throwIfAborted(signal) {
-	if (!signal?.aborted) return;
-	const reason = signal.reason;
-	if (reason !== undefined) throw reason;
-	const error = new Error('PCM container work was cancelled.');
-	error.name = 'AbortError';
-	throw error;
 }
