@@ -207,7 +207,10 @@ function productInstallUrls({ assets, buildManifest, productId, worker, environm
 	]);
 	if (worker.root) urls.add('/');
 	for (const logo of PRODUCT_INSTALL_ARTIFACTS[productId].logos) urls.add(logo);
-	for (const key of [entryKey, offlineProductBootstrapEntry(productId, environment)]) {
+	// Stored projects can need the PCM index on their first offline open.
+	const pcmIndexEntries = Object.keys(buildManifest).filter((key) => key === 'src/common/editor/wavpack/container-index.ts'
+		|| /^assets\/editor-opfs-pcm-index-[\w-]+\.js$/u.test(buildManifest[key]?.file ?? ''));
+	for (const key of [entryKey, offlineProductBootstrapEntry(productId, environment), ...pcmIndexEntries]) {
 		for (const url of staticManifestClosure(buildManifest, key)) urls.add(url);
 	}
 	const assetUrls = new Set(assets.map(({ url }) => url));

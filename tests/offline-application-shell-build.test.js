@@ -63,6 +63,29 @@ test('offline icon geometry rewrites only exact root SVG attributes', () => {
 	assert.match(square, /viewBox="0 -2\.5 10 10"/u);
 });
 
+test('the offline install retains the deferred PCM index reader and its static dependencies', async (context) => {
+	const outputRoot = await shellFixture(context);
+	const manifestPath = join(outputRoot, '.offline-build-manifest.json');
+	const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+	const parser = 'assets/editor-opfs-pcm-index-abc123.js';
+	const dependency = 'assets/pcm-index-format-xyz456.js';
+	await Promise.all([
+		fixtureFile(outputRoot, parser, 'export const pcmIndex = 1;'),
+		fixtureFile(outputRoot, dependency, 'export const pcmFormat = 1;'),
+	]);
+	manifest['_editor-opfs-pcm-index-abc123.js'] = {
+		file: parser, imports: ['_pcm-index-format.js'], isDynamicEntry: true,
+	};
+	manifest['_pcm-index-format.js'] = { file: dependency };
+	await writeFile(manifestPath, JSON.stringify(manifest));
+
+	await generateOfflineApplicationShell({ outputRoot, repositoryRoot: resolve('.') });
+	const { workers } = JSON.parse(await readFile(join(outputRoot, 'offline-shell.json'), 'utf8'));
+	assert.equal(workers.soundscaper.installUrls.includes(`/${parser}`), true, parser);
+	assert.equal(workers.soundscaper.installUrls.includes(`/${dependency}`), true, dependency);
+	assert.equal(workers.soundscaper.installUrls.includes('/assets/optional-dialog.js'), false);
+});
+
 test('offline shell generation inventories exact route URLs and emits installable product manifests', async (context) => {
 	const outputRoot = await shellFixture(context);
 	const first = await generateOfflineApplicationShell({
