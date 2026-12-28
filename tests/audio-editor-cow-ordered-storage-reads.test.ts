@@ -3,12 +3,13 @@
 import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
 
-import { writeDerivedSource } from '../src/common/editor/storage/derived-source-write.ts';
 import { openDatabase } from '../src/common/editor/storage/indexeddb-backend.ts';
+import { MediaAssetStagingRepository } from '../src/common/editor/storage/media-asset-staging-repository.ts';
 import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.ts';
 import { PcmRepository } from '../src/common/editor/storage/pcm-repository.ts';
 import { SourceReadRepository } from '../src/common/editor/storage/source-read-repository.ts';
 import { SourceRecordRepository } from '../src/common/editor/storage/source-record-repository.ts';
+import { SourceWriteRepository } from '../src/common/editor/storage/source-write-repository.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { sourceRecord } from './helpers/owned-source-read-session-fixture.ts';
@@ -120,7 +121,7 @@ test('flattening refuses a covered stored extent and reclaims the staged replace
 		key, sourceToken: 'middle', index: 0, frames: 2, payload: Float32Array.of(MIDDLE_SAMPLE, MIDDLE_SAMPLE).buffer,
 	});
 	const before = fixture.indexedDB.recordCount(fixture.name, 'sourceChunks');
-	await assert.rejects(writeDerivedSource(fixture, 'invalid-flattened', parent, [
+	await assert.rejects(fixture.writer.writeDerived('invalid-flattened', parent, [
 		{ index: 1, channels: [Float32Array.of(0.75)] },
 	]), /incompatible PCM geometry/u);
 	assert.equal(await fixture.records.getMetadata('invalid-flattened'), null);
@@ -156,7 +157,7 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 		const inheritedSample = 0.5;
 		const parent = await extendAncestry(fixture, inheritedSample);
 		const authoredSample = 0.75;
-		const flattened = await writeDerivedSource(fixture, 'flattened', parent, [
+		const flattened = await fixture.writer.writeDerived('flattened', parent, [
 			{ index: 1, channels: [Float32Array.of(authoredSample)] },
 		]);
 		assert.equal(flattened.baseSourceId, 'base');
@@ -207,7 +208,8 @@ async function storageFixture(context: TestContext, backend: 'indexeddb' | 'memo
 	const database = backend === 'indexeddb' ? await openDatabase(indexedDB as unknown as IDBFactory, name) : null;
 	context.after(() => { database?.close(); });
 	const memory = getMemoryDatabase(name);
-	const records = new SourceRecordRepository({ memory, database: async () => database });
+	const port = { memory, database: async () => database };
+	const records = new SourceRecordRepository(port);
 	const extents = { chunkCount: CHUNK_COUNT, frameCount: CHUNK_COUNT, frameLength: CHUNK_COUNT };
 	for (const source of [
 		sourceRecord('top', 'top', { ...extents, storage: 'copy-on-write', baseSourceId: 'middle', overrideChunkCount: TOP_INDICES.length }),
@@ -247,7 +249,11 @@ async function storageFixture(context: TestContext, backend: 'indexeddb' | 'memo
 		return { index: Number(record.index), frames: Number(record.frames), channels: [new Float32Array(payload)] };
 	});
 	const reader = new SourceReadRepository({ records, opfs: {} as never, pcm });
-	return { name, reader, records, copied, indexedDB, putChunk, pcm, database: async () => database };
+	const writer = new SourceWriteRepository({
+		records, staging: new MediaAssetStagingRepository(port), pcm, database: port.database, opfs: {} as never,
+		deleteStoredSource: (source) => records.deleteChunks(source.sourceToken),
+	});
+	return { name, reader, writer, records, copied, indexedDB, putChunk, pcm };
 }
 
 async function consume(reader: SourceReadRepository, onChunk?: () => void): Promise<void> {
