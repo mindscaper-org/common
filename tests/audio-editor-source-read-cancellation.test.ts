@@ -32,7 +32,7 @@ test('a cancelled overlay lookup cannot start reading the base generation', asyn
 	const controller = new AbortController();
 	const reason = new Error('Cancel before reading the base.');
 	const fixture = copyOnWriteFixture();
-	context.mock.method(fixture.records, 'chunk', async () => {
+	context.mock.method(fixture.records, 'firstChunk', async () => {
 		controller.abort(reason);
 		return null;
 	});
