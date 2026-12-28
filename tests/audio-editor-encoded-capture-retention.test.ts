@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
 import { createFramescaperProjectStore } from '../src/framescaper/editor-project-store.ts';
+import { deferred } from './helpers/async-test-control.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 
 for (const durable of [false, true]) {
@@ -39,8 +40,8 @@ for (const durable of [false, true]) {
 }
 
 test('temporary cleanup preserves an OPFS body while its append is still committing', async () => {
-	const written = Promise.withResolvers<void>();
-	const resume = Promise.withResolvers<void>();
+	const written = deferred<void>();
+	const resume = deferred<void>();
 	const directory = captureDirectory({
 		async afterWrite() {
 			written.resolve();
@@ -76,9 +77,9 @@ test('temporary cleanup preserves an OPFS body while its append is still committ
 });
 
 test('reading an acknowledged OPFS prefix never opens the next still-reserved chunk', async () => {
-	const creating = Promise.withResolvers<void>();
-	const resume = Promise.withResolvers<void>();
-	const confirmation = Promise.withResolvers<void>();
+	const creating = deferred<void>();
+	const resume = deferred<void>();
+	const confirmation = deferred<void>();
 	const stopped = new Error('Second chunk stopped before file creation.');
 	const directory = captureDirectory({
 		async beforeCreate(path) {
