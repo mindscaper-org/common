@@ -276,6 +276,13 @@ bound to the exact original generation, content identity, and timing facts from
 which it was made. Preview may use a conforming proxy, while export and delivery
 remain original-authoritative.
 
+IndexedDB media staging copies each admitted byte view into an owned buffer.
+Retained media load, proxy verification, and encoded capture recovery verify
+byte-backed chunks from the stored buffers. Legacy Blob chunks still use
+bounded reads. A retained-original inspection validates the stored owner and
+extent before creating a Blob part. Byte-backed chunks keep their existing
+storage format.
+
 Proxy timing must reproduce the original frame-boundary view. The proxy
 container's audio is ignored; project audio remains the audio authority. The
 relationship and conformance rules live in

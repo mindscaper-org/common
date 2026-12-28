@@ -33,6 +33,22 @@ export function captureSpoolExactSum(left: number, right: number, name: string):
 	return result;
 }
 
+export function captureSpoolPositiveInteger(value: unknown, name: string): number {
+	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be positive.`);
+	return Number(value);
+}
+
+export function captureSpoolNonNegativeInteger(value: unknown, name: string): number {
+	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
+	return Number(value);
+}
+
+export function captureSpoolBoundedNonNegativeInteger(value: unknown, maximum: number, name: string): number {
+	const result = captureSpoolNonNegativeInteger(value, name);
+	if (result > maximum) throw new RangeError(`${name} exceeds its strict bound.`);
+	return result;
+}
+
 function hasControlCharacter(value: string): boolean {
 	for (let index = 0; index < value.length; index += 1) {
 		const code = value.charCodeAt(index);

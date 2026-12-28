@@ -8,7 +8,12 @@ import {
 	type CaptureSpoolAppendIntent,
 	type CaptureSpoolAppendIntentValues,
 } from './capture-spool-append-intent-repository.ts';
-import { captureSpoolExactSum as exactSum } from './capture-spool-validation.ts';
+import {
+	captureSpoolBoundedNonNegativeInteger as boundedNonNegativeInteger,
+	captureSpoolExactSum as exactSum,
+	captureSpoolNonNegativeInteger as nonNegativeInteger,
+	captureSpoolPositiveInteger as positiveInteger,
+} from './capture-spool-validation.ts';
 import {
 	mediaAssetChunkKey,
 	type MediaAssetChunkRecord,
@@ -85,7 +90,7 @@ async function appendEncodedCaptureSpoolLocked(
 		lastPtsEndMicroseconds: exactSum(
 			packet.ptsMicroseconds, packet.durationMicroseconds, 'encoded capture packet end',
 		),
-		updatedAt: timestamp(now(), 'encoded capture update time'),
+		updatedAt: nonNegativeInteger(now(), 'encoded capture update time'),
 	});
 	await assertNoPendingEncodedCaptureAppend(values, expected, normalizeRecord);
 	if (typeof values.replaceIfCurrentWhenCurrent !== 'function') {
@@ -105,7 +110,7 @@ async function appendEncodedCaptureSpoolLocked(
 			index,
 			payload,
 			byteLength: payload.size,
-			createdAt: timestamp(now(), 'encoded capture chunk creation time'),
+			createdAt: nonNegativeInteger(now(), 'encoded capture chunk creation time'),
 			captureSpoolVersion: 1,
 			captureSpoolId: expected.spoolId,
 			packetSequence: packet.sequence,
@@ -323,18 +328,4 @@ function sameObservedRecord(
 }
 function sameRecord(left: EncodedCaptureSpoolRecord, right: EncodedCaptureSpoolRecord): boolean {
 	return JSON.stringify(left) === JSON.stringify(right);
-}
-function timestamp(value: unknown, name: string): number { return nonNegativeInteger(value, name); }
-function positiveInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be positive.`);
-	return Number(value);
-}
-function nonNegativeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
-	return Number(value);
-}
-function boundedNonNegativeInteger(value: unknown, maximum: number, name: string): number {
-	const result = nonNegativeInteger(value, name);
-	if (result > maximum) throw new RangeError(`${name} exceeds its strict bound.`);
-	return result;
 }

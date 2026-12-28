@@ -3,7 +3,8 @@
 import { compareCodeUnits } from '../code-unit-order.ts';
 import {
 	mediaAssetChunkKey,
-	mediaAssetChunkRecord,
+	mediaAssetChunkBlob,
+	mediaAssetChunkData,
 	type MediaAssetChunkRead,
 	type MediaAssetChunkRecord,
 } from './media-asset-chunk-records.ts';
@@ -26,8 +27,11 @@ import {
 } from './encoded-capture-spool-append.ts';
 import { withCaptureSpoolOperationLock } from './capture-spool-operation-lock.ts';
 import {
+	captureSpoolBoundedNonNegativeInteger as boundedNonNegativeInteger,
 	captureSpoolDataRecord as dataRecord,
 	captureSpoolExactSum as exactSum,
+	captureSpoolNonNegativeInteger as nonNegativeInteger,
+	captureSpoolPositiveInteger as positiveInteger,
 	captureSpoolStableId as stableId,
 	captureSpoolStableText as stableText,
 } from './capture-spool-validation.ts';
@@ -158,7 +162,7 @@ export class EncodedCaptureSpoolRepository {
 
 	async create(requestValue: CreateEncodedCaptureSpoolRequest): Promise<EncodedCaptureSpoolRecord> {
 		const request = normalizeEncodedCaptureSpoolCreateRequest(requestValue);
-		const now = timestamp(this.#now(), 'encoded capture creation time');
+		const now = nonNegativeInteger(this.#now(), 'encoded capture creation time');
 		const record = freezeRecord({
 			version: 1,
 			projectId: request.projectId,
@@ -294,7 +298,7 @@ export class EncodedCaptureSpoolRepository {
 		const sealed = freezeRecord({
 			...expected,
 			state: 'sealed',
-			updatedAt: timestamp(this.#now(), 'encoded capture seal time'),
+			updatedAt: nonNegativeInteger(this.#now(), 'encoded capture seal time'),
 		});
 		if (!await this.#replace(expected, sealed)) throw new Error('Encoded capture spool ownership changed before sealing.');
 		return sealed;
@@ -312,7 +316,7 @@ export class EncodedCaptureSpoolRepository {
 			...expected,
 			state: 'adopted',
 			adoptedMediaId: mediaId,
-			updatedAt: timestamp(this.#now(), 'encoded capture adoption time'),
+			updatedAt: nonNegativeInteger(this.#now(), 'encoded capture adoption time'),
 		});
 		if (!await this.#replace(expected, adopted)) throw new Error('Encoded capture spool ownership changed before adoption.');
 		return Object.freeze({
@@ -372,7 +376,7 @@ export class EncodedCaptureSpoolRepository {
 			const deleting = freezeRecord({
 				...expected,
 				state: 'deleting',
-				updatedAt: timestamp(this.#now(), 'encoded capture deletion time'),
+				updatedAt: nonNegativeInteger(this.#now(), 'encoded capture deletion time'),
 			});
 			if (!await this.#replace(expected, deleting)) throw new Error('Encoded capture spool ownership changed before deletion.');
 			expected = deleting;
@@ -449,8 +453,8 @@ function normalizeRecord(value: unknown): EncodedCaptureSpoolRecord {
 		|| (adoptedMediaId !== null && adoptedMediaId !== sourceId)) {
 		throw new Error('Encoded capture adoption ownership is invalid.');
 	}
-	const createdAt = timestamp(record.createdAt, 'encoded capture creation time');
-	const updatedAt = timestamp(record.updatedAt, 'encoded capture update time');
+	const createdAt = nonNegativeInteger(record.createdAt, 'encoded capture creation time');
+	const updatedAt = nonNegativeInteger(record.updatedAt, 'encoded capture update time');
 	if (updatedAt < createdAt) throw new Error('Encoded capture timestamps move backward.');
 	return freezeRecord({
 		version: literalOne(record.version, 'encoded capture spool version'),
@@ -479,7 +483,7 @@ async function normalizeStoredChunk(
 	index: number,
 	digest: (payload: Blob) => Promise<string>,
 ): Promise<EncodedCaptureSpoolChunk> {
-	const base = mediaAssetChunkRecord(value);
+	const base = mediaAssetChunkData(value);
 	const stored = dataRecord(value, `encoded capture chunk ${String(index)}`);
 	if (!base || base.key !== mediaAssetChunkKey(record.spoolToken, index)
 		|| base.mediaChunkToken !== record.spoolToken || base.sourceId !== record.sourceId
@@ -492,7 +496,9 @@ async function normalizeStoredChunk(
 	const packetChunkCount = boundedPositiveInteger(stored.packetChunkCount, MAXIMUM_PACKET_CHUNKS, 'encoded capture packet chunkCount');
 	const packetChunkIndex = boundedNonNegativeInteger(stored.packetChunkIndex, packetChunkCount - 1, 'encoded capture packet chunk index');
 	const sha256 = digestText(stored.payloadSha256);
-	if (await digest(base.payload) !== sha256) throw new Error(`Encoded capture chunk ${String(index)} digest changed.`);
+	const payload = mediaAssetChunkBlob(base.payload);
+	const actual = await (digest === digestBlob ? digestBlob(base.payload) : digest(payload));
+	if (actual !== sha256) throw new Error(`Encoded capture chunk ${String(index)} digest changed.`);
 	return Object.freeze({
 		index,
 		packetSequence,
@@ -500,7 +506,7 @@ async function normalizeStoredChunk(
 		packetChunkCount,
 		ptsMicroseconds: nonNegativeInteger(stored.packetPtsMicroseconds, 'encoded capture packet PTS'),
 		durationMicroseconds: positiveInteger(stored.packetDurationMicroseconds, 'encoded capture packet duration'),
-		payload: base.payload.slice(),
+		payload: payload.slice(),
 		sha256,
 	});
 }
@@ -534,18 +540,6 @@ function digestText(value: unknown): string {
 	return value;
 }
 
-function timestamp(value: unknown, name: string): number { return nonNegativeInteger(value, name); }
-
-function positiveInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be positive.`);
-	return Number(value);
-}
-
-function nonNegativeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
-	return Number(value);
-}
-
 function nullableNonNegativeInteger(value: unknown, name: string): number | null {
 	return value === null ? null : nonNegativeInteger(value, name);
 }
@@ -556,14 +550,8 @@ function boundedPositiveInteger(value: unknown, maximum: number, name: string): 
 	return result;
 }
 
-function boundedNonNegativeInteger(value: unknown, maximum: number, name: string): number {
-	const result = nonNegativeInteger(value, name);
-	if (result > maximum) throw new RangeError(`${name} exceeds its strict bound.`);
-	return result;
-}
-
-async function digestBlob(payload: Blob): Promise<string> {
-	const bytes = await payload.arrayBuffer();
+async function digestBlob(payload: Blob | ArrayBuffer): Promise<string> {
+	const bytes = payload instanceof ArrayBuffer ? payload : await payload.arrayBuffer();
 	const digest = await globalThis.crypto.subtle.digest('SHA-256', bytes);
 	return [...new Uint8Array(digest)].map((value) => value.toString(16).padStart(2, '0')).join('');
 }
