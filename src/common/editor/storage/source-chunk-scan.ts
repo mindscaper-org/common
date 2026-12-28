@@ -4,11 +4,13 @@ import { createAbortGuard } from '../../foundation/abort-error.ts';
 import { readCursorPage, readKeyCursorPage, request, transact } from '../../media/indexeddb.ts';
 import { SOURCE_CHUNK_GEOMETRY_INDEX_NAME } from './indexeddb-schema.ts';
 import { cloneChunk } from './media-records.ts';
+import { matchesSourceChunkOwner } from './source-chunk-ownership.ts';
 import type { StorageRepositoryPort } from './repository-port.ts';
 import type { SourceChunkRecord } from './source-record-repository.ts';
 import { selectStorageRecords } from './storage-record-projection.ts';
 
 const PAGE_SIZE = 8;
+const OWNER_PAGE_SIZE = 64;
 const throwIfAborted = createAbortGuard('Audio source loading was cancelled.');
 
 export interface SourceChunkEntry {
@@ -24,22 +26,30 @@ interface SourceChunkPageEntry {
 
 /** Inspect ordered geometry before choosing which PCM bodies to read. */
 export async function* scanSourceChunks(
-	port: StorageRepositoryPort, token: string, selective: boolean,
+	port: StorageRepositoryPort, token: string, selective: boolean, signal?: AbortSignal,
 ): AsyncGenerator<SourceChunkEntry> {
+	throwIfAborted(signal);
 	const database = await port.database();
+	throwIfAborted(signal);
 	if (!database) {
 		const rows = selectStorageRecords<SourceChunkRecord>(port.memory.sourceChunks.values(), record => record.sourceToken === token);
 		rows.sort((left, right) => left.index - right.index);
 		for (const record of rows) {
+			throwIfAborted(signal);
 			yield { index: record.index, frames: record.frames, load: () => cloneChunk(record) as SourceChunkRecord };
 		}
 		return;
 	}
 	let afterPrimaryKey: IDBValidKey | undefined;
 	while (true) {
+		throwIfAborted(signal);
 		const page = await transact(database, 'sourceChunks', 'readonly', ({ sourceChunks }) =>
 			readChunkPage(sourceChunks, database, token, afterPrimaryKey, selective));
-		for (const { chunk } of page) yield chunk;
+		throwIfAborted(signal);
+		for (const { chunk } of page) {
+			throwIfAborted(signal);
+			yield chunk;
+		}
 		if (page.length < PAGE_SIZE) return;
 		afterPrimaryKey = page.at(-1)?.primaryKey;
 	}
@@ -113,43 +123,87 @@ async function loadIndexedChunk(
 	const record = await transact(database, 'sourceChunks', 'readonly', ({ sourceChunks }) =>
 		request(sourceChunks.get(key))) as SourceChunkRecord | undefined;
 	throwIfAborted(signal);
-	if (!record || record.key !== key || record.sourceToken !== token || record.index !== index || record.frames !== frames) {
+	if (!matchesSourceChunkOwner(record, key, token, index) || record.frames !== frames) {
 		throw new Error('The stored audio source chunk changed after geometry selection.');
 	}
 	return record;
 }
 
-/** Read owner keys together before loading the newest retained PCM body. */
+interface LocatedSourceChunk {
+	readonly ownerIndex: number;
+	readonly record: SourceChunkRecord;
+}
+
+type DetachSourceChunk = (record: SourceChunkRecord, ownsRecord: boolean) => SourceChunkRecord;
+
+/** Read the newest candidate directly and use bounded key queries for older owners. */
 export async function findFirstSourceChunk(
 	port: StorageRepositoryPort, tokens: readonly string[], index: number, signal: AbortSignal | undefined,
-	detachChunk: (record: SourceChunkRecord, ownsRecord: boolean) => SourceChunkRecord,
-): Promise<{ readonly ownerIndex: number; readonly record: SourceChunkRecord } | null> {
+	detachChunk: DetachSourceChunk,
+): Promise<LocatedSourceChunk | null> {
 	if (tokens.length > 4_094 || !Number.isSafeInteger(index) || index < 0
 		|| tokens.some((token) => typeof token !== 'string' || !token)) {
 		throw new RangeError('COW owner lookup requires bounded source generations and a valid chunk index.');
 	}
+	throwIfAborted(signal);
+	if (!tokens.length) return null;
 	const database = await port.database();
+	throwIfAborted(signal);
 	const suffix = String(index).padStart(10, '0');
-	for (let offset = 0; offset < tokens.length; offset += 64) {
-		signal?.throwIfAborted();
-		const keys = tokens.slice(offset, offset + 64).map((token) => `${token}:${suffix}`);
-		const read = async (store: IDBObjectStore | null) => {
-			const position = keys.length === 1 ? 0 : store
-				? (await Promise.all(keys.map((key) => request(store.getKey(key))))).findIndex((key) => key !== undefined)
-				: keys.findIndex((key) => port.memory.sourceChunks.has(key));
-			if (position === -1) return null;
-			const key = keys[position]!;
-			const value = store ? await request(store.get(key)) : port.memory.sourceChunks.get(key);
-			if (keys.length === 1 && value === undefined) return null;
-			const record = value as SourceChunkRecord | undefined;
-			if (!record || record.sourceToken !== tokens[offset + position] || record.index !== index || record.key !== key) {
-				throw new Error('The COW owner record does not match its immutable source generation.');
-			}
-			return { ownerIndex: offset + position, record: detachChunk(record, Boolean(store)) };
-		};
-		const found = database ? await transact(database, 'sourceChunks', 'readonly', ({ sourceChunks }) => read(sourceChunks)) : await read(null);
-		signal?.throwIfAborted();
+	if (!database) {
+		const chunks = port.memory.sourceChunks;
+		for (const [ownerIndex, token] of tokens.entries()) {
+			const key = `${token}:${suffix}`;
+			if (chunks.has(key)) return locateSourceChunk(chunks.get(key), key, token, index, ownerIndex, false, detachChunk);
+		}
+		return null;
+	}
+	for (let offset = 0; offset < tokens.length; offset += OWNER_PAGE_SIZE) {
+		throwIfAborted(signal);
+		const found = await transact(database, 'sourceChunks', 'readonly', ({ sourceChunks }) =>
+			readOwnerPage(sourceChunks, tokens, offset, index, suffix, signal, detachChunk));
+		throwIfAborted(signal);
 		if (found) return found;
 	}
 	return null;
+}
+
+async function readOwnerPage(
+	store: IDBObjectStore, tokens: readonly string[], offset: number, index: number, suffix: string,
+	signal: AbortSignal | undefined, detachChunk: DetachSourceChunk,
+): Promise<LocatedSourceChunk | null> {
+	const end = Math.min(tokens.length, offset + OWNER_PAGE_SIZE);
+	const readExact = async (ownerIndex: number): Promise<LocatedSourceChunk | null> => {
+		const token = tokens[ownerIndex]!;
+		const key = `${token}:${suffix}`;
+		const value: unknown = await request(store.get(key));
+		throwIfAborted(signal);
+		return value === undefined ? null : locateSourceChunk(value, key, token, index, ownerIndex, true, detachChunk);
+	};
+	if (offset === 0) {
+		const newest = await readExact(offset);
+		if (newest) return newest;
+		offset += 1;
+	}
+	if (offset === end) return null;
+	if (offset + 1 === end) return readExact(offset);
+	const keys = tokens.slice(offset, end).map(token => `${token}:${suffix}`);
+	const matches = await Promise.all(keys.map(key => request(store.getKey(key))));
+	throwIfAborted(signal);
+	const position = matches.findIndex(key => key !== undefined);
+	if (position < 0) return null;
+	const key = keys[position]!;
+	const record: unknown = await request(store.get(key));
+	throwIfAborted(signal);
+	const ownerIndex = offset + position;
+	return locateSourceChunk(record, key, tokens[ownerIndex]!, index, ownerIndex, true, detachChunk);
+}
+
+function locateSourceChunk(
+	record: unknown, key: string, token: string, index: number, ownerIndex: number, ownsRecord: boolean, detachChunk: DetachSourceChunk,
+): LocatedSourceChunk {
+	if (!matchesSourceChunkOwner(record, key, token, index)) {
+		throw new Error('The COW owner record does not match its immutable source generation.');
+	}
+	return { ownerIndex, record: detachChunk(record, ownsRecord) };
 }

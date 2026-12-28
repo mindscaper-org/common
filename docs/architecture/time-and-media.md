@@ -335,6 +335,19 @@ Current-format validators reject ambiguous or contradictory timing data. They do
 not guess a source rate, normalize an invalid authored boundary, or silently
 pick one of two competing authorities.
 
+A copy-on-write point read tries the newest generation's exact chunk key
+first. Older candidates use bounded IndexedDB key queries, followed by one
+read of the winning payload. Each point read checks the returned key,
+generation token and index before decoding. When cancellation arrives
+between those steps, the current transaction settles before the reader
+returns, and a pending key lookup cannot start a payload read.
+
+Ordered copy-on-write playback checks the extent of every stored
+replacement, including rows covered by a newer replacement. Flattening
+checks the same extents before publishing a new source. Memory mode reads
+the PCM payloads selected by those geometry checks. Cancellation stops
+subsequent geometry pages before they open.
+
 ## Verification
 
 The focused executable specifications include:

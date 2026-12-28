@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { collectRecoverableProjectStorageKeys as collectProjectStorageKeys, assertSourceNotRecoveryRetained, assertStoredSourceNotRecoveryRetained } from './recovery-retention-roots.ts';
+import { createAbortGuard } from '../../foundation/abort-error.ts';
 import { deleteByIndex, request, transact } from '../../media/indexeddb.ts';
 import {
 	cloneChunk,
@@ -15,12 +16,15 @@ import {
 } from './media-asset-staging-repository.ts';
 import type { StorageRepositoryPort } from './repository-port.ts';
 import type { RetentionSessionGuard } from './retention-session-guard.ts';
+import { matchesSourceChunkOwner } from './source-chunk-ownership.ts';
 import type { SourceChunkEntry } from './source-chunk-scan.ts';
 import { cloneStorageValue as clone } from './storage-clone.ts';
 import {
 	findMemoryDependentSourceId,
 	findStoredDependentSourceId,
 } from './source-dependency-query.ts';
+
+const throwIfAborted = createAbortGuard('Audio source loading was cancelled.');
 
 export interface SourceChunkRecord extends Record<string, unknown> {
 	readonly key: string;
@@ -316,22 +320,29 @@ export class SourceRecordRepository {
 		for await (const entry of this.chunkEntries(token, false)) yield await entry.load();
 	}
 
-	async *chunkEntries(token: string, selective = true): AsyncGenerator<SourceChunkEntry> {
+	async *chunkEntries(token: string, selective = true, signal?: AbortSignal): AsyncGenerator<SourceChunkEntry> {
+		throwIfAborted(signal);
 		const { scanSourceChunks } = await import('./source-chunk-scan.ts');
-		yield* scanSourceChunks(this.#port, token, selective);
+		yield* scanSourceChunks(this.#port, token, selective, signal);
 	}
 
-	async chunk(token: string, index: number): Promise<SourceChunkRecord | null> {
+	async chunk(token: string, index: number, signal?: AbortSignal): Promise<SourceChunkRecord | null> {
+		throwIfAborted(signal);
 		const key = `${token}:${String(index).padStart(10, '0')}`;
 		const database = await this.#port.database();
+		throwIfAborted(signal);
 		const value = !database
 			? this.#port.memory.sourceChunks.get(key)
 			: await transact(database, 'sourceChunks', 'readonly', ({ sourceChunks }) => request(sourceChunks.get(key)));
-		const record = asChunk(value);
-		return record ? detachChunk(record, Boolean(database)) : null;
+		throwIfAborted(signal);
+		if (value === undefined) return null;
+		if (!matchesSourceChunkOwner(value, key, token, index)) {
+			throw new Error('The stored audio source chunk does not match its immutable source generation.');
+		}
+		return detachChunk(value, Boolean(database));
 	}
 
-	/** Fresh bounded owner discovery reads keys together and only one newest PCM payload. */
+	/** Fresh bounded owner discovery reads only the winning PCM payload. */
 	async firstChunk(tokens: readonly string[], index: number, signal?: AbortSignal): Promise<{
 		readonly ownerIndex: number; readonly record: SourceChunkRecord;
 	} | null> {

@@ -128,16 +128,19 @@ export async function writeDerivedSource(
 				if (owner.storage !== 'copy-on-write') break;
 				if (!owner.sourceToken) throw new Error('A derived source has no storage token.');
 				const ownerIndices = new Set<number>();
-				for await (const stored of options.records.chunkEntries(owner.sourceToken, selective)) {
+				for await (const stored of options.records.chunkEntries(owner.sourceToken, selective, signal)) {
 					signal?.throwIfAborted();
 					const index = Number(stored.index);
 					if (!Number.isSafeInteger(index) || index < 0 || index >= expectedChunkCount || ownerIndices.has(index)) {
 						throw new Error('A derived source contains an invalid stored replacement chunk index.');
 					}
 					ownerIndices.add(index);
+					const expectedFrames = framesAt(index);
+					if (Number(stored.frames) !== expectedFrames) {
+						throw new Error('A derived source replacement has incompatible PCM geometry.');
+					}
 					if (seenIndices.has(index)) continue;
 					const decoded = await options.pcm.decodeRecord(await stored.load(signal), owner, signal);
-					const expectedFrames = framesAt(index);
 					if (decoded.frames !== expectedFrames || decoded.channels.length !== channelCount) {
 						throw new Error('A derived source replacement has incompatible PCM geometry.');
 					}

@@ -20,6 +20,7 @@ export function createInstrumentedIndexedDB({ supportsContinuePrimaryKey = true 
 	const databases = new Map();
 	const requestFailures = createRequestFailurePlan();
 	const pendingGetObservers = new Map();
+	const pendingGetKeyObservers = new Map();
 	const stats = {
 		activeTransactions: 0,
 		maximumActiveTransactions: 0,
@@ -27,8 +28,10 @@ export function createInstrumentedIndexedDB({ supportsContinuePrimaryKey = true 
 		keyCursorRequests: [],
 		getAllRequests: [],
 		getRequests: [],
+		getKeyRequests: [],
 		countRequests: [],
 		takeGetObserver: (storeName) => pendingGetObservers.get(storeName),
+		takeGetKeyObserver: (storeName) => pendingGetKeyObservers.get(storeName),
 		sourceChunkGetAllCalls: 0,
 		supportsContinuePrimaryKey,
 	};
@@ -99,6 +102,9 @@ export function createInstrumentedIndexedDB({ supportsContinuePrimaryKey = true 
 		},
 		...requestFailures.controls,
 		onNextGetForStore(storeName, observer) { pendingGetObservers.set(storeName, () => { pendingGetObservers.delete(storeName); observer(); }); },
+		onNextGetKeyForStore(storeName, observer) {
+			pendingGetKeyObservers.set(storeName, () => { pendingGetKeyObservers.delete(storeName); observer(); });
+		},
 		recordCount(databaseName, storeName) {
 			return databases.get(databaseName)?.stores.get(storeName)?.records.size || 0;
 		},
@@ -293,6 +299,8 @@ class FakeObjectStore {
 	}
 	getKey(key) {
 		return fakeRequest(this.transaction, () => {
+			this.transaction.database.stats.takeGetKeyObserver(this.data.name)?.();
+			this.transaction.database.stats.getKeyRequests.push({ store: this.data.name, key });
 			const failure = this.transaction.database.takeRequestFailure('getKey', this.data.name);
 			if (failure) throw failure;
 			return this.data.records.has(key) ? key : undefined;

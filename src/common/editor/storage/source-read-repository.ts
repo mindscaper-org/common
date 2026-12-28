@@ -283,7 +283,7 @@ export class SourceReadRepository {
 			finally { await session.release(); }
 		}
 		if (source.storage === 'copy-on-write') {
-			const replacement = await this.#options.records.chunk(source.sourceToken as string, chunkIndex);
+			const replacement = await this.#options.records.chunk(source.sourceToken as string, chunkIndex, signal);
 			throwIfAborted(signal);
 			return replacement
 				? await this.#options.pcm.decodeRecord(replacement, source, signal)
@@ -300,7 +300,7 @@ export class SourceReadRepository {
 		if (source.storage === 'opfs') {
 			return this.#options.opfs.readLegacyChunk(source, chunkIndex, signal);
 		}
-		const record = await this.#options.records.chunk(source.sourceToken as string, chunkIndex);
+		const record = await this.#options.records.chunk(source.sourceToken as string, chunkIndex, signal);
 		if (!record) throw new Error(`Source storage chunk ${chunkIndex} is missing.`);
 		return this.#options.pcm.decodeRecord(record, source, signal);
 	}
@@ -353,7 +353,7 @@ export class SourceReadRepository {
 		}
 		if (source.storage === 'copy-on-write') {
 			const replacementIterator = this.#options.records.chunkEntries(
-				source.sourceToken as string, this.#options.pcm.optimizationMode !== 'speed',
+				source.sourceToken as string, this.#options.pcm.optimizationMode !== 'speed', signal,
 			);
 			try {
 				let replacement = await replacementIterator.next();
@@ -369,7 +369,10 @@ export class SourceReadRepository {
 					if (record && record.index < index) throw replacementExtentError();
 					if (!record) requireCompleteReplacements(overrideCount, replacements);
 					matched = record?.index === index;
-					if (matched) {
+					if (matched && record) {
+						if (Number(record.frames) !== frames) {
+							throw new Error('A derived source replacement has the wrong frame count.');
+						}
 						replacements++;
 						if (overrideCount !== undefined && replacements > overrideCount) {
 							throw new Error('A derived source has extra stored replacement chunks.');
@@ -377,9 +380,6 @@ export class SourceReadRepository {
 					}
 					const inherited = select && await select(index, frames);
 					if (inherited || !matched || !record) return inherited;
-					if (Number(record.frames) !== frames) {
-						throw new Error('A derived source replacement has the wrong frame count.');
-					}
 					return this.#options.pcm.decodeRecord(await record.load(signal), source, signal);
 				});
 				if (matched) replacement = await replacementIterator.next();
@@ -406,7 +406,7 @@ export class SourceReadRepository {
 		const chunkCount = source.chunkCount === undefined ? undefined : Number(source.chunkCount);
 		let index = 0;
 		const selective = Boolean(select) && this.#options.pcm.optimizationMode !== 'speed';
-		for await (const record of this.#options.records.chunkEntries(source.sourceToken as string, selective)) {
+		for await (const record of this.#options.records.chunkEntries(source.sourceToken as string, selective, signal)) {
 			throwIfAborted(signal);
 			if (index >= (chunkCount ?? Infinity)) throw invalidStoredChunkCount();
 			if (Number(record.index) !== index) throw new Error('A stored audio source chunk index is out of sequence.');

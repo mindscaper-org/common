@@ -203,7 +203,7 @@ export class OwnedSourcePcmReadSessionRepository {
 		}
 		const record = await this.#options.records.chunk(
 			nonEmptySourceToken(source.sourceToken),
-			chunkIndex,
+			chunkIndex, signal,
 		);
 		throwIfAborted(signal);
 		if (!record) throw new Error(`Source storage chunk ${chunkIndex} is missing.`);

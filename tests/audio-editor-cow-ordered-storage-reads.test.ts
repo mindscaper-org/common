@@ -85,6 +85,49 @@ test('cancellation during an IndexedDB winner read releases its transaction befo
 	assert.equal(fixture.indexedDB.stats.activeTransactions, 0);
 });
 
+test('an aborted ordered PCM stream does not open a new geometry or value page', async context => {
+	const fixture = await storageFixture(context, 'indexeddb');
+	const controller = new AbortController(), reason = new Error('Stop before reading the next PCM page');
+	const stream = fixture.reader.chunks('base', { signal: controller.signal });
+	// Consume one complete existing eight-chunk page.
+	for (let index = 0; index < 8; index += 1) assert.equal((await stream.next()).done, false);
+	const prior = fixture.indexedDB.stats.cursorRequests.length;
+	assert.ok(prior > 0);
+	controller.abort(reason);
+	await assert.rejects(stream.next(), error => error === reason);
+	assert.equal(fixture.indexedDB.stats.cursorRequests.length, prior);
+	assert.equal(fixture.indexedDB.stats.activeTransactions, 0);
+});
+
+test('ordered COW validates a covered replacement extent before loading the newest payload', async context => {
+	const fixture = await storageFixture(context, 'indexeddb');
+	const key = chunkKey('middle', 0);
+	fixture.indexedDB.seedRecord(fixture.name, 'sourceChunks', {
+		key, sourceToken: 'middle', index: 0, frames: 2, payload: Float32Array.of(MIDDLE_SAMPLE, MIDDLE_SAMPLE).buffer,
+	});
+	const stream = fixture.reader.chunks('top');
+	try {
+		await assert.rejects(stream.next(), /wrong frame count/u);
+		assert.equal(fixture.indexedDB.stats.getRequests.filter(({ store }) => store === 'sourceChunks').length, 0);
+	} finally { await stream.return(undefined); }
+});
+
+test('flattening refuses a covered stored extent and reclaims the staged replacements', async context => {
+	const fixture = await storageFixture(context, 'indexeddb');
+	const parent = await extendAncestry(fixture, 0.5);
+	const key = chunkKey('middle', 0);
+	fixture.indexedDB.seedRecord(fixture.name, 'sourceChunks', {
+		key, sourceToken: 'middle', index: 0, frames: 2, payload: Float32Array.of(MIDDLE_SAMPLE, MIDDLE_SAMPLE).buffer,
+	});
+	const before = fixture.indexedDB.recordCount(fixture.name, 'sourceChunks');
+	await assert.rejects(writeDerivedSource(fixture, 'invalid-flattened', parent, [
+		{ index: 1, channels: [Float32Array.of(0.75)] },
+	]), /incompatible PCM geometry/u);
+	assert.equal(await fixture.records.getMetadata('invalid-flattened'), null);
+	assert.equal(fixture.indexedDB.recordCount(fixture.name, 'sourceChunks'), before);
+	assert.ok(fixture.indexedDB.stats.getRequests.every(({ store, key: requested }) => store !== 'sourceChunks' || requested !== key));
+});
+
 test('Speed mode keeps paged value reads for ordered IndexedDB COW', async (context) => {
 	const fixture = await storageFixture(context, 'indexeddb');
 	fixture.pcm.setOptimizationMode('speed');
@@ -110,17 +153,8 @@ test('ordinary IndexedDB PCM keeps the paged value cursor when every chunk is ne
 for (const backend of ['memory', 'indexeddb'] as const) {
 	test(`flattening a long ${backend} overlay ancestry loads only the inherited winners`, async (context) => {
 		const fixture = await storageFixture(context, backend);
-		let parent = 'top';
 		const inheritedSample = 0.5;
-		for (let layer = 0; layer < 13; layer++) {
-			const source = `extra-${String(layer)}`;
-			await fixture.records.putMetadata(sourceRecord(source, source, {
-				storage: 'copy-on-write', baseSourceId: parent,
-				chunkCount: CHUNK_COUNT, frameCount: CHUNK_COUNT, frameLength: CHUNK_COUNT, overrideChunkCount: 1,
-			}));
-			await fixture.putChunk(source, 0, inheritedSample);
-			parent = source;
-		}
+		const parent = await extendAncestry(fixture, inheritedSample);
 		const authoredSample = 0.75;
 		const flattened = await writeDerivedSource(fixture, 'flattened', parent, [
 			{ index: 1, channels: [Float32Array.of(authoredSample)] },
@@ -143,6 +177,20 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 			index === 0 ? inheritedSample : index === 1 ? authoredSample
 				: TOP_INDICES.includes(index) ? TOP_SAMPLE : MIDDLE_INDICES.includes(index) ? MIDDLE_SAMPLE : BASE_SAMPLE));
 	});
+}
+
+async function extendAncestry(fixture: Awaited<ReturnType<typeof storageFixture>>, sample: number): Promise<string> {
+	let parent = 'top';
+	for (let layer = 0; layer < 13; layer += 1) {
+		const source = `extra-${String(layer)}`;
+		await fixture.records.putMetadata(sourceRecord(source, source, {
+			storage: 'copy-on-write', baseSourceId: parent,
+			chunkCount: CHUNK_COUNT, frameCount: CHUNK_COUNT, frameLength: CHUNK_COUNT, overrideChunkCount: 1,
+		}));
+		await fixture.putChunk(source, 0, sample);
+		parent = source;
+	}
+	return parent;
 }
 
 async function storageFixture(context: TestContext, backend: 'indexeddb' | 'memory') {

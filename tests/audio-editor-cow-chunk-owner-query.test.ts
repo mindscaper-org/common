@@ -35,7 +35,7 @@ for (const backend of ['memory', 'indexeddb'] as const) test(`${backend} finds t
 	await assert.rejects(records.firstChunk(Array.from({ length: 4_095 }, () => 'token'), 0), /bounded|generation/iu);
 });
 
-test('one candidate owner reads its exact record directly, while larger inventories use key probes', async (context) => {
+test('a newest IndexedDB owner reads directly and older candidates remain key-probed', async (context) => {
 	const indexedDB = createInstrumentedIndexedDB();
 	const name = `single-owner-query-${crypto.randomUUID()}`;
 	const database = await openDatabase(indexedDB as unknown as IDBFactory, name);
@@ -49,7 +49,84 @@ test('one candidate owner reads its exact record directly, while larger inventor
 	assert.equal(owner?.ownerIndex, 0);
 	assert.deepEqual(new Uint8Array(owner?.record.payload as ArrayBuffer), Uint8Array.of(7));
 	assert.equal(await records.firstChunk(['overlay'], 4), null);
-	await assert.rejects(records.firstChunk(['overlay', 'older-overlay'], 3), (error: unknown) => error === failure);
+	const newest = await records.firstChunk(['overlay', ...Array.from({ length: 63 }, (_, index) => `older-${String(index)}`)], 3);
+	assert.equal(newest?.ownerIndex, 0);
+	assert.deepEqual(new Uint8Array(newest?.record.payload as ArrayBuffer), Uint8Array.of(7));
+	assert.equal(indexedDB.stats.getKeyRequests.length, 0);
+	const last = await records.firstChunk(['newer-without-chunk', 'overlay'], 3);
+	assert.equal(last?.ownerIndex, 1);
+	assert.deepEqual(new Uint8Array(last?.record.payload as ArrayBuffer), Uint8Array.of(7));
+	assert.equal(indexedDB.stats.getKeyRequests.length, 0);
+	await assert.rejects(records.firstChunk(['newer-without-chunk', 'overlay', 'older-overlay'], 3), (error: unknown) => error === failure);
+});
+
+test('an aborted older-owner key search joins IndexedDB before reading any PCM payload', async context => {
+	const indexedDB = createInstrumentedIndexedDB();
+	const name = `cancel-owner-query-${crypto.randomUUID()}`;
+	const database = await openDatabase(indexedDB as unknown as IDBFactory, name);
+	context.after(() => database.close());
+	const records = new SourceRecordRepository({ memory: getMemoryDatabase(name), database: async () => database });
+	await records.writeChunk({ key: 'middle:0000000000', sourceToken: 'middle', index: 0, payload: Uint8Array.of(25).buffer });
+
+	const controller = new AbortController(), reason = new Error('Cancel before opening the winning PCM');
+	indexedDB.onNextGetKeyForStore('sourceChunks', () => controller.abort(reason));
+	await assert.rejects(records.firstChunk(['top', 'middle', 'base'], 0, controller.signal), error => error === reason);
+	const reads: readonly { store: string; returned: number }[] = indexedDB.stats.getRequests;
+	assert.equal(reads.filter(read => read.store === 'sourceChunks' && read.returned > 0).length, 0);
+	assert.equal(indexedDB.stats.activeTransactions, 0);
+});
+
+test('memory owner lookup stops building candidate keys when the newest row is present', async () => {
+	const memory = getMemoryDatabase(`memory-owner-candidates-${crypto.randomUUID()}`);
+	const records = new SourceRecordRepository({ memory, database: async () => null });
+	await records.writeChunk({ key: 'generation-0:0000000000', sourceToken: 'generation-0', index: 0, payload: Uint8Array.of(11).buffer });
+	const tokens = Array.from({ length: 64 }, (_, index) => `generation-${String(index)}`);
+	let lastTokenReads = 0;
+	const observed = new Proxy(tokens, {
+		get(target, property, receiver) {
+			if (property === '63') lastTokenReads += 1;
+			return Reflect.get(target, property, receiver);
+		},
+	});
+	const owner = await records.firstChunk(observed, 0);
+	assert.equal(owner?.ownerIndex, 0);
+	assert.deepEqual(new Uint8Array(owner?.record.payload as ArrayBuffer), Uint8Array.of(11));
+	assert.equal(lastTokenReads, 1, 'bounds validation may inspect the older token, but a winning head needs no key for it');
+});
+
+for (const backend of ['memory', 'indexeddb'] as const) {
+	test(`a ${backend} point read refuses a chunk with the wrong owner or index at its exact key`, async t => {
+		const name = `point-owner-${backend}-${crypto.randomUUID()}`;
+		const database = backend === 'indexeddb'
+			? await openDatabase(createInstrumentedIndexedDB() as unknown as IDBFactory, name) : null;
+		t.after(() => database?.close());
+		const records = new SourceRecordRepository({ memory: getMemoryDatabase(name), database: async () => database });
+		const key = 'requested:0000000000';
+		await records.writeChunk({ key, sourceToken: 'foreign', index: 0, payload: Uint8Array.of(17).buffer });
+		await assert.rejects(records.chunk('requested', 0), /immutable source generation/u);
+		await records.writeChunk({ key, sourceToken: 'requested', index: 1, payload: Uint8Array.of(17).buffer });
+		await assert.rejects(records.chunk('requested', 0), /immutable source generation/u);
+		assert.equal(await records.chunk('requested', 2), null);
+	});
+}
+
+test('cancellation while waiting for the point-read backend prevents a PCM request', async context => {
+	const indexedDB = createInstrumentedIndexedDB();
+	const name = `cancel-point-backend-${crypto.randomUUID()}`;
+	const database = await openDatabase(indexedDB as unknown as IDBFactory, name);
+	context.after(() => database.close());
+	let release!: () => void;
+	const held = new Promise<void>(resolve => { release = resolve; });
+	const records = new SourceRecordRepository({
+		memory: getMemoryDatabase(name), database: async () => { await held; return database; },
+	});
+	const controller = new AbortController(), reason = new Error('Cancel before the backend is available');
+	const read = records.chunk('base', 0, controller.signal);
+	controller.abort(reason);
+	release();
+	await assert.rejects(read, error => error === reason);
+	assert.equal(indexedDB.stats.getRequests.length, 0);
+	assert.equal(indexedDB.stats.activeTransactions, 0);
 });
 
 test('owned COW sessions use fresh bounded owner lookup while preserving all generation fences', async (context) => {
