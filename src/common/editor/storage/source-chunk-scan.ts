@@ -37,21 +37,40 @@ export async function* scanSourceChunks(
 	}
 	let afterPrimaryKey: IDBValidKey | undefined;
 	while (true) {
-		const page = await transact(database, 'sourceChunks', 'readonly', async ({ sourceChunks }) => {
-			const geometry = selective && await readIndexedGeometryPage(sourceChunks, database, token, afterPrimaryKey);
-			if (geometry) return geometry;
-			return readCursorPage(sourceChunks.index('sourceToken'), {
-				query: token, afterPrimaryKey, limit: PAGE_SIZE,
-				project: (value, primaryKey): SourceChunkPageEntry => {
-					const record = value as SourceChunkRecord;
-					return { primaryKey, chunk: { index: record.index, frames: record.frames, load: () => record } };
-				},
-			});
-		});
+		const page = await transact(database, 'sourceChunks', 'readonly', ({ sourceChunks }) =>
+			readChunkPage(sourceChunks, database, token, afterPrimaryKey, selective));
 		for (const { chunk } of page) yield chunk;
 		if (page.length < PAGE_SIZE) return;
 		afterPrimaryKey = page.at(-1)?.primaryKey;
 	}
+}
+
+/** Keep the retained prefix and every deletion in one native transaction. */
+export async function deleteSourceChunkTail(database: IDBDatabase, token: string, firstIndex: number): Promise<void> {
+	await transact(database, 'sourceChunks', 'readwrite', async ({ sourceChunks }) => {
+		let afterPrimaryKey: IDBValidKey | undefined;
+		while (true) {
+			const page = await readChunkPage(sourceChunks, database, token, afterPrimaryKey, true);
+			await Promise.all(page.filter(({ chunk }) => chunk.index >= firstIndex)
+				.map(({ primaryKey }) => request(sourceChunks.delete(primaryKey))));
+			if (page.length < PAGE_SIZE) return;
+			afterPrimaryKey = page.at(-1)?.primaryKey;
+		}
+	});
+}
+
+async function readChunkPage(
+	store: IDBObjectStore, database: IDBDatabase, token: string, afterPrimaryKey: IDBValidKey | undefined, selective: boolean,
+): Promise<SourceChunkPageEntry[]> {
+	const geometry = selective && await readIndexedGeometryPage(store, database, token, afterPrimaryKey);
+	if (geometry) return geometry;
+	return readCursorPage(store.index('sourceToken'), {
+		query: token, afterPrimaryKey, limit: PAGE_SIZE,
+		project: (value, primaryKey) => {
+			const record = value as SourceChunkRecord;
+			return { primaryKey, chunk: { index: record.index, frames: record.frames, load: () => record } };
+		},
+	});
 }
 
 async function readIndexedGeometryPage(

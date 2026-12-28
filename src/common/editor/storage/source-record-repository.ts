@@ -373,9 +373,8 @@ export class SourceRecordRepository {
 			}
 			return;
 		}
-		await transact(database, 'sourceChunks', 'readwrite', ({ sourceChunks }) => (
-			deleteChunkTail(sourceChunks.index('sourceToken'), token, firstIndex)
-		));
+		const { deleteSourceChunkTail } = await import('./source-chunk-scan.ts');
+		await deleteSourceChunkTail(database, token, firstIndex);
 	}
 
 	async cleanupStaleChunks(retainedTokens: ReadonlySet<string>, cutoff: number): Promise<void> {
@@ -453,20 +452,6 @@ function sourceIsDurablyReferenced(sourceId: string, projects: unknown[], revisi
 		collectProjectStorageKeys(record?.project, retained, validate);
 	}
 	return retained.has(sourceId);
-}
-
-function deleteChunkTail(index: IDBIndex, token: string, firstIndex: number): Promise<void> {
-	return new Promise((resolve, reject) => {
-		const cursorRequest = index.openCursor(token);
-		cursorRequest.onerror = () => reject(cursorRequest.error || new Error('Could not enumerate source chunks.'));
-		cursorRequest.onsuccess = () => {
-			const cursor = cursorRequest.result;
-			if (!cursor) { resolve(); return; }
-			const record = asChunk(cursor.value);
-			if (record && record.index >= firstIndex) cursor.delete();
-			cursor.continue();
-		};
-	});
 }
 
 function detachChunk(record: SourceChunkRecord, ownsRecord: boolean): SourceChunkRecord {
