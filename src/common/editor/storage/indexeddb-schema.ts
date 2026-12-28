@@ -7,6 +7,8 @@ import {
 } from './derivative-cache-entry.ts';
 import {
 	BINARY_PATH_REFERENCE_INDEX_NAME,
+	ENCODED_CAPTURE_OPFS_PATH_INDEX,
+	ENCODED_CAPTURE_TOKEN_INDEX,
 	MEDIA_ASSET_CHUNK_STORE_NAME,
 	MEDIA_ASSET_CHUNK_TOKEN_INDEX_NAME,
 	MEDIA_ASSET_TOKEN_REFERENCE_INDEX_NAME,
@@ -34,7 +36,7 @@ import {
 	MEDIA_ASSET_SHA256_INDEX_NAME,
 } from './media-catalog-original-schema.ts';
 
-export const EDITOR_STORAGE_DATABASE_VERSION = 4;
+export const EDITOR_STORAGE_DATABASE_VERSION = 5;
 export const SOURCE_TOKEN_REFERENCE_INDEX_NAME = 'sourceToken';
 
 interface EditorStorageMigration {
@@ -49,6 +51,7 @@ const EDITOR_STORAGE_MIGRATIONS: readonly EditorStorageMigration[] = Object.free
 	// databases from that line while preserving the original Lightscaper v2 stores.
 	Object.freeze({ version: 3, apply: createCatalogOriginalCustodySchema }),
 	Object.freeze({ version: 4, apply: createSourceTokenReferenceIndex }),
+	Object.freeze({ version: 5, apply: createEncodedCaptureReferenceIndexes }),
 ]);
 
 /** Apply only the owning append-only migrations inside a native upgrade transaction. */
@@ -155,3 +158,8 @@ function createSourceTokenReferenceIndex(database: IDBDatabase, _abortUpgrade: (
 	}
 }
 
+function createEncodedCaptureReferenceIndexes(database: IDBDatabase, _abortUpgrade: (error: unknown) => void, transaction: IDBTransaction): void {
+	if (!database.objectStoreNames.contains('analysis')) return;
+	const analysis = transaction.objectStore('analysis');
+	for (const keyPath of [ENCODED_CAPTURE_TOKEN_INDEX, ENCODED_CAPTURE_OPFS_PATH_INDEX]) analysis.createIndex(keyPath, keyPath);
+}

@@ -25,7 +25,7 @@ export const mediaRetentionChunkGroups = [{
 }, {
 	// Storage opens the deletion cursors only when temporary cleanup runs.
 	name: 'editor-chunk-cleanup',
-	test: /src[\\/]common[\\/]editor[\\/]storage[\\/](?:chunk-token-references|media-asset-chunk-cleanup|source-chunk-cleanup)\.ts$/,
+	test: /src[\\/]common[\\/]editor[\\/]storage[\\/](?:chunk-token-references|encoded-capture-retention-references|media-asset-chunk-cleanup|source-chunk-cleanup)\.ts$/,
 	priority: 100,
 	minSize: 0,
 	maxSize: 400_000,

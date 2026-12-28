@@ -22,6 +22,8 @@ import {
 } from '../src/common/editor/storage/linked-original-provisional-root.ts';
 import {
 	BINARY_PATH_REFERENCE_INDEX_NAME,
+	ENCODED_CAPTURE_OPFS_PATH_INDEX,
+	ENCODED_CAPTURE_TOKEN_INDEX,
 	MEDIA_ASSET_CHUNK_STORE_NAME,
 	MEDIA_ASSET_CHUNK_TOKEN_INDEX_NAME,
 	MEDIA_ASSET_TOKEN_REFERENCE_INDEX_NAME,
@@ -57,7 +59,7 @@ test('a fresh open creates the complete current schema', async () => {
 
 	const database = await openDatabase(indexedDB as unknown as IDBFactory, databaseName);
 
-	assert.equal(EDITOR_STORAGE_DATABASE_VERSION, 4);
+	assert.equal(EDITOR_STORAGE_DATABASE_VERSION, 5);
 	assertCurrentSchema(database, indexedDB, databaseName);
 	database.close();
 });
@@ -134,6 +136,7 @@ for (const [label, previousVersion, layoutVersion] of [
 	['v2 with MIDI recipes', 2, 1],
 	['v2 with catalog Original custody', 2, 2],
 	['v3', 3, 3],
+	['v4', 4, 4],
 ] as const) {
 	test(`storage from ${label} upgrades without losing project, history or PCM rows`, async () => {
 		const indexedDB = instrumentedIndexedDB(), name = uniqueDatabaseName('media-custody-upgrade');
@@ -148,6 +151,7 @@ for (const [label, previousVersion, layoutVersion] of [
 		const rows = [
 			['projects', { id: 'project', clips: [{ id: 'clip', sourceId: 'pcm' }] }],
 			['revisions', { key: 'history', projectId: 'project', project: { id: 'project', revision: 1 } }],
+			['analysis', { key: 'framescaper-encoded-capture-spool-v1:project:display', value: { spoolToken: 'capture-token' } }],
 			['sources', { id: 'pcm', storage: 'indexeddb', sourceToken: 'original', frameCount: 2 }],
 			['sourceChunks', { key: 'samples', sourceToken: 'original', payload: new Float32Array([0.125, -0.5]).buffer }],
 			['mediaAssets', { sourceId: 'original', sha256: 'a'.repeat(64), size: 2 }],
@@ -158,6 +162,9 @@ for (const [label, previousVersion, layoutVersion] of [
 		const upgraded = await openDatabase(indexedDB as unknown as IDBFactory, name);
 		assertCurrentSchema(upgraded, indexedDB, name, false);
 		for (const [store, row] of rows) assert.deepEqual(indexedDB.records(name, store), [row]);
+		const captureKey = await transact(upgraded, 'analysis', 'readonly', ({ analysis }) =>
+			request(analysis.index(ENCODED_CAPTURE_TOKEN_INDEX).getKey('capture-token')));
+		assert.equal(captureKey, 'framescaper-encoded-capture-spool-v1:project:display');
 		await transact(upgraded, 'sources', 'readwrite', ({ sources }) => {
 			sources.put({ id: 'alternate-root', sourceToken: 'original' });
 		});
@@ -181,7 +188,7 @@ function assertCurrentSchema(
 		projects: { keyPath: 'id', indexes: [] },
 		revisions: { keyPath: 'key', indexes: ['projectId'] },
 		settings: { keyPath: 'key', indexes: [] },
-		analysis: { keyPath: 'key', indexes: [] },
+		analysis: { keyPath: 'key', indexes: [ENCODED_CAPTURE_TOKEN_INDEX, ENCODED_CAPTURE_OPFS_PATH_INDEX] },
 		sources: { keyPath: 'id', indexes: [BINARY_PATH_REFERENCE_INDEX_NAME, SOURCE_TOKEN_REFERENCE_INDEX_NAME] },
 		sourceChunks: { keyPath: 'key', indexes: ['sourceToken'] },
 		mediaAssets: {

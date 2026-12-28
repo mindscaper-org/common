@@ -31,9 +31,9 @@ import {
 	captureSpoolStableId as stableId,
 	captureSpoolStableText as stableText,
 } from './capture-spool-validation.ts';
+import { encodedCaptureSpoolKey as spoolKey, ENCODED_CAPTURE_SPOOL_KEY_PREFIX as KEY_PREFIX } from './media-asset-chunk-schema.ts';
 
 export type { CreateEncodedCaptureSpoolRequest } from './encoded-capture-spool-create.ts';
-const KEY_PREFIX = 'framescaper-encoded-capture-spool-v1:';
 const MAXIMUM_PACKET_CHUNKS = 16;
 const MAXIMUM_PACKETS = 1_000_000;
 
@@ -561,10 +561,6 @@ function boundedNonNegativeInteger(value: unknown, maximum: number, name: string
 	const result = nonNegativeInteger(value, name);
 	if (result > maximum) throw new RangeError(`${name} exceeds its strict bound.`);
 	return result;
-}
-
-function spoolKey(projectId: string, spoolId: string): string {
-	return `${KEY_PREFIX}${encodeURIComponent(projectId)}:${encodeURIComponent(spoolId)}`;
 }
 
 async function digestBlob(payload: Blob): Promise<string> {

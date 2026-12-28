@@ -2,6 +2,8 @@
 
 import { EDITOR_STORAGE_DATABASE_VERSION, SOURCE_TOKEN_REFERENCE_INDEX_NAME } from './indexeddb-schema.ts';
 
+import { ENCODED_CAPTURE_OPFS_PATH_INDEX, ENCODED_CAPTURE_TOKEN_INDEX } from './media-asset-chunk-schema.ts';
+
 type IndexProfile = Readonly<Record<string, readonly [boolean, string]>>;
 const PROFILE: Readonly<Record<string, readonly [string, IndexProfile]>> = {
 	projects: ['id', {}], revisions: ['key', { projectId: [false, 'projectId'] }], settings: ['key', {}], analysis: ['key', {}],
@@ -19,6 +21,11 @@ const SOURCE_INDEXES_V4: IndexProfile = {
 	[SOURCE_TOKEN_REFERENCE_INDEX_NAME]: [false, SOURCE_TOKEN_REFERENCE_INDEX_NAME],
 };
 
+const ANALYSIS_INDEXES_V5: IndexProfile = {
+	[ENCODED_CAPTURE_TOKEN_INDEX]: [false, ENCODED_CAPTURE_TOKEN_INDEX],
+	[ENCODED_CAPTURE_OPFS_PATH_INDEX]: [false, ENCODED_CAPTURE_OPFS_PATH_INDEX],
+};
+
 export const EDITOR_MEDIA_STORE_NAMES = Object.freeze(Object.keys(PROFILE));
 
 export function hasEditorMediaStoreInventory(database: IDBDatabase): boolean {
@@ -32,7 +39,8 @@ export function hasEditorMediaStoreInventory(database: IDBDatabase): boolean {
 export function matchesEditorMediaStoreLayout(version: number, stores: Readonly<Record<string, IDBObjectStore>>): boolean {
 	for (const [name, [keyPath, originalIndexes]] of Object.entries(PROFILE)) {
 		const store = stores[name];
-		const indexes = name === 'sources' && version >= 4 ? SOURCE_INDEXES_V4 : originalIndexes;
+		const indexes = name === 'analysis' && version >= 5 ? ANALYSIS_INDEXES_V5
+			: name === 'sources' && version >= 4 ? SOURCE_INDEXES_V4 : originalIndexes;
 		if (!store || store.keyPath !== keyPath || store.autoIncrement !== false || store.indexNames.length !== Object.keys(indexes).length) return false;
 		for (const [name, [unique, expectedPath]] of Object.entries(indexes)) {
 			if (!store.indexNames.contains(name)) return false;

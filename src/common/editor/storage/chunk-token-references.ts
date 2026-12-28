@@ -21,7 +21,7 @@ export function chunkTokenReferenceCheck(...indexes: IDBIndex[]): (token: unknow
 }
 
 export function addChunkTokenReferences(
-	tokens: Set<string>, values: Iterable<unknown>, key: 'sourceToken' | 'mediaChunkToken',
+	tokens: Set<string>, values: Iterable<unknown>, key: 'sourceToken' | 'mediaChunkToken' | 'spoolToken',
 ): void {
 	for (const value of values) {
 		const token = value && typeof value === 'object' ? (value as Record<string, unknown>)[key] : undefined;

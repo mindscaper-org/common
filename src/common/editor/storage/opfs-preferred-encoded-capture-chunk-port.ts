@@ -11,8 +11,12 @@ import {
 	captureSpoolStableText as stableText,
 } from './capture-spool-validation.ts';
 
+import {
+	ENCODED_CAPTURE_OPFS_CHUNK_KEY_PREFIX as REFERENCE_KEY_PREFIX,
+	ENCODED_CAPTURE_OPFS_PATH_PREFIX,
+} from './media-asset-chunk-schema.ts';
+
 const SELECTION_KEY_PREFIX = 'framescaper-capture-chunk-storage-v1:';
-const REFERENCE_KEY_PREFIX = 'framescaper-capture-opfs-chunk-v1:';
 
 export type EncodedCaptureChunkBackend = 'opfs' | 'chunk-fallback';
 
@@ -48,7 +52,7 @@ interface OpfsCaptureChunkReference {
 export interface OpfsPreferredEncodedCaptureChunkPortOptions {
 	readonly values: CaptureChunkKeyValuePort;
 	readonly opfs: Pick<OpfsRepository,
-		'directory' | 'writeBlob' | 'loadBinaryRecord' | 'deletePathExact'
+		'directory' | 'planBlobWrite' | 'loadBinaryRecord' | 'deletePathExact'
 	>;
 	readonly fallback: CaptureChunkFallbackPort;
 }
@@ -77,11 +81,10 @@ export class OpfsPreferredEncodedCaptureChunkPort {
 			await this.#fallback.write(value);
 			return;
 		}
-		const written = await this.#opfs.writeBlob(
-			`framescaper-capture-${record.sourceId}-${String(record.index)}`,
-			record.payload,
+		const plan = await this.#opfs.planBlobWrite(
+			`${ENCODED_CAPTURE_OPFS_PATH_PREFIX}${record.sourceId}-${String(record.index)}`,
 		);
-		if (!written) throw new Error('The selected OPFS capture backend became unavailable.');
+		if (!plan) throw new Error('The selected OPFS capture backend became unavailable.');
 		const metadata: Record<string, unknown> = { ...value };
 		delete metadata.payload;
 		const reference: OpfsCaptureChunkReference = Object.freeze({
@@ -89,25 +92,30 @@ export class OpfsPreferredEncodedCaptureChunkPort {
 			token: record.mediaChunkToken,
 			sourceId: record.sourceId,
 			index: record.index,
-			path: written.path,
+			path: plan.path,
 			metadata: Object.freeze(structuredClone(metadata)),
 		});
-		let failure: unknown;
-		try {
-			if (await this.#values.putIfAbsent(referenceKey(reference.token, reference.index), reference)) return;
-			failure = new Error('Encoded capture OPFS chunk ownership already exists.');
-		} catch (error) {
+		// The append intent can recover the reference even if the process stops before creating the body.
+		let reserved: boolean;
+		try { reserved = await this.#values.putIfAbsent(referenceKey(reference.token, reference.index), reference); }
+		catch (error) {
 			const current = await this.#reference(reference.token, reference.index).catch((readError: unknown) => {
 				throw new AggregateError([error, readError], 'Encoded capture OPFS chunk ownership could not be reconciled.', { cause: error });
 			});
-			if (current?.path === reference.path && current.sourceId === reference.sourceId) return;
-			failure = error;
+			if (current?.path !== reference.path || current.sourceId !== reference.sourceId) throw error;
+			reserved = true;
 		}
-		try { await this.#opfs.deletePathExact(reference.path); }
+		if (!reserved) throw new Error('Encoded capture OPFS chunk ownership already exists.');
+		try { await plan.write(record.payload); }
 		catch (error) {
-			throw new AggregateError([failure, error], 'Encoded capture OPFS chunk publication and cleanup both failed.', { cause: error });
+			try {
+				await plan.discard();
+				if (!await this.#deleteReference(reference)) throw new Error('Encoded capture OPFS chunk ownership changed during write rollback.', { cause: error });
+			} catch (cleanup) {
+				throw new AggregateError([error, cleanup], 'Encoded capture OPFS chunk write and cleanup both failed.', { cause: cleanup });
+			}
+			throw error;
 		}
-		throw failure;
 	}
 
 	async *chunks(tokenValue: string): AsyncGenerator<MediaAssetChunkRead> {

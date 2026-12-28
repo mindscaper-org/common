@@ -44,5 +44,11 @@ export function matchesInstrumentedQuery(key: unknown, query: unknown): boolean 
 }
 
 export function instrumentedKeyPath(value: Record<string, unknown>, path: string | readonly string[]): unknown {
-	return Array.isArray(path) ? path.map((field: string) => value[field]) : value[path as string];
+	if (typeof path !== 'string') return path.map(field => instrumentedKeyPath(value, field));
+	let current: unknown = value;
+	for (const segment of path.split('.')) {
+		if (!current || typeof current !== 'object' || !Object.hasOwn(current, segment)) return undefined;
+		current = (current as Record<string, unknown>)[segment];
+	}
+	return current;
 }
