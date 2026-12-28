@@ -105,16 +105,7 @@ for (const variant of variants) test(`Consolidate retries only the same managed 
 			throw failure;
 		});
 	};
-	if (variant === 'body verification') {
-		const arrayBuffer = Blob.prototype.arrayBuffer;
-		context.mock.method(Blob.prototype, 'arrayBuffer', async function (this: Blob) {
-			if (published.includes('second') && this.size === originals[1]!.size && !faultCount) {
-				faultCount += 1;
-				throw failure;
-			}
-			return arrayBuffer.call(this);
-		});
-	}
+
 	context.mock.method(store, 'getLinkedOriginalBinding', async (...args: Parameters<typeof getBinding>) => {
 		await relink;
 		if (variant === 'changed project' && faultCount === 1 && args[1] === 'second' && !projectChanged) {
@@ -145,11 +136,11 @@ for (const variant of variants) test(`Consolidate retries only the same managed 
 		if (id !== 'second' || !published.includes('second')) return loadMediaAsset(id, options);
 		secondOpens += 1;
 		const media = await loadMediaAsset(id, options);
-		if (variant !== 'started stream' || !media || secondOpens !== 1) return media;
-		const prefix = await media.slice(0, 8).arrayBuffer();
+		if (!media || secondOpens !== 1 || (variant !== 'body verification' && variant !== 'started stream')) return media;
+		const prefix = variant === 'started stream' ? await media.slice(0, 8).arrayBuffer() : null;
 		return { size: media.size, slice: media.slice.bind(media), async arrayBuffer() { return media.arrayBuffer(); },
 			stream() { return new ReadableStream<Uint8Array>({
-				start(stream) { stream.enqueue(new Uint8Array(prefix)); },
+				start(stream) { if (prefix) stream.enqueue(new Uint8Array(prefix)); },
 				pull(stream) { faultCount += 1; stream.error(failure); },
 			}); },
 		};
