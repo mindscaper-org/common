@@ -32,7 +32,7 @@ const IMMUTABLE_SOURCE_METADATA_FIELDS = Object.freeze([
 
 export interface SourceRepositoryOptions {
 	readonly records: SourceRecordRepository;
-	readonly deletion?: SourceDeletionRepository;
+	readonly openDeletion?: () => Promise<SourceDeletionRepository>;
 	readonly writer: SourceWriteRepository;
 	readonly reader: SourceReadRepository;
 	readonly media: MediaRepository;
@@ -164,7 +164,7 @@ export class SourceRepository {
 	}
 
 	async delete(sourceId: string): Promise<void> {
-		if (this.#options.deletion) return this.#deleteAtomically(sourceId);
+		if (this.#options.openDeletion) return this.#deleteAtomically(sourceId, await this.#options.openDeletion());
 		const deletion = await this.#options.records.deleteMetadataIfUnreferenced(sourceId);
 		if (deletion.status === 'retained') {
 			throw new Error(`Source ${sourceId} is retained by derived source ${deletion.dependentSourceId}.`);
@@ -179,8 +179,8 @@ export class SourceRepository {
 		}
 	}
 
-	async #deleteAtomically(sourceId: string): Promise<void> {
-		const deletion = await this.#options.deletion!.detachIfUnreferenced(sourceId);
+	async #deleteAtomically(sourceId: string, repository: SourceDeletionRepository): Promise<void> {
+		const deletion = await repository.detachIfUnreferenced(sourceId);
 		if (deletion.status === 'retained') {
 			throw new Error(`Source ${sourceId} is retained by derived source ${deletion.dependentSourceId}.`);
 		}
@@ -210,8 +210,8 @@ export class SourceRepository {
 	}
 
 	async discardIfCurrent(source: StorageRecord): Promise<boolean> {
-		const deletion = this.#options.deletion;
-		if (!deletion) {
+		const openDeletion = this.#options.openDeletion;
+		if (!openDeletion) {
 			if (!await this.#options.records.deleteMetadataIfCurrent(source)) return false;
 			await this.deleteStored(source);
 			return true;
@@ -219,6 +219,7 @@ export class SourceRepository {
 		const expected = { ...source };
 		const owner = expected.sourceToken || `legacy:${JSON.stringify([expected.id, expected.path])}`;
 		return withSourceStageOperation(owner, async () => {
+			const deletion = await openDeletion();
 			const result = await deletion.discardCurrentIfUnreferenced(expected, owner);
 			if (typeof result === 'boolean') return result;
 			await result.discardPath(this.#options.opfs);

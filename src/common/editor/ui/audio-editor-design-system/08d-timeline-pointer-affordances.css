@@ -65,11 +65,21 @@
 
 .audio-editor-track-window .clip-display::before {
 	left: 0;
+}
+
+.audio-editor-track-window .clip-display::before,
+.audio-editor-source-trim--start,
+.audio-editor-source-wave-area[data-source-gesture='start'] {
 	cursor: url('../../../../../vendor/audacity-design-system/components/src/assets/cursors/ClipTrimLeft.png') 8 10, ew-resize;
 }
 
 .audio-editor-track-window .clip-display::after {
 	right: 0;
+}
+
+.audio-editor-track-window .clip-display::after,
+.audio-editor-source-trim--end,
+.audio-editor-source-wave-area[data-source-gesture='end'] {
 	cursor: url('../../../../../vendor/audacity-design-system/components/src/assets/cursors/ClipTrimRight.png') 8 10, ew-resize;
 }
 

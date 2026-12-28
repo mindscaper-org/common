@@ -83,7 +83,7 @@ test('source deletion cannot compare-delete an identical cache published after d
 	await analysis.put('audio-editor-peaks-v2:reused-source', { levels: ['same'] });
 	const sources = new SourceRepository({
 		records: {} as never,
-		deletion: new SourceDeletionRepository(port),
+		openDeletion: async () => new SourceDeletionRepository(port),
 		writer: {} as never,
 		reader: {} as never,
 		media: {} as never,

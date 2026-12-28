@@ -39,7 +39,6 @@ import { RetentionRepository } from './retention-repository.ts';
 import { RetentionSessionGuard } from './retention-session-guard.ts';
 import type { StorageRepositoryPort } from './repository-port.ts';
 import { SourceReadRepository } from './source-read-repository.ts';
-import { SourceDeletionRepository } from './source-deletion-repository.ts';
 import { SourceRecordRepository } from './source-record-repository.ts';
 import { SourceRepository } from './source-repository.ts';
 import { SourceWriteRepository } from './source-write-repository.ts';
@@ -136,7 +135,6 @@ export function createStorageRepositories(
 	});
 	const sourceRecords = new SourceRecordRepository(port, sessionGuard);
 	const sourceStaging = new MediaAssetStagingRepository(port);
-	const sourceDeletion = new SourceDeletionRepository(port, sessionGuard);
 	const analysis = new KeyValueRepository(port, 'analysis');
 	const transientAnalysisCache = new TransientAnalysisCacheRepository(analysis, {
 		limits: options.transientAnalysisCacheLimits,
@@ -186,7 +184,10 @@ export function createStorageRepositories(
 	});
 	const sources = new SourceRepository({
 		records: sourceRecords,
-		deletion: sourceDeletion,
+		openDeletion: async () => {
+			const { SourceDeletionRepository } = await import('./source-deletion-repository.ts');
+			return new SourceDeletionRepository(port, sessionGuard);
+		},
 		writer,
 		reader,
 		media,

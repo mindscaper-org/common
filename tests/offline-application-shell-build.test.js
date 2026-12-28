@@ -2,9 +2,8 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { readFile, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
 import test from 'node:test';
 
 import { Resvg } from '@resvg/resvg-js';
@@ -27,6 +26,7 @@ import { STARTUP_GRAPH_REPORT_FILE } from '../scripts/lib/startup-graph-budget.m
 import { SCAPE_MIME_TYPE } from '../src/common/editor/scape-project-format.ts';
 import { WORKSPACE_IMPORT_FILE_ACCEPT } from '../src/common/editor/ui/workspace/workspace-file-routing.js';
 import { ACCEPTED_PROJECT_FILE_EXTENSIONS } from '../src/common/project-file-extensions.ts';
+import { fixtureFile, shellFixture } from './helpers/offline-application-shell-fixture.ts';
 
 const INSTALLED_PRODUCTS = Object.freeze(['soundscaper', 'framescaper', 'motionscaper']);
 const MEDIA_HANDLER_PRODUCTS = Object.freeze(['soundscaper', 'framescaper']);
@@ -72,11 +72,25 @@ test('the offline install retains deferred PCM reading and editing with their st
 	const overlayEntry = 'src/common/editor/storage/derived-source-write.ts';
 	const overlay = 'assets/derived-source-write-abc123.js';
 	const overlayImplementation = 'assets/editor-copy-on-write-pcm-xyz456.js';
+	const provenanceEntry = 'src/common/editor/source-provenance-derivation.ts';
+	const provenance = 'assets/source-provenance-derivation-xyz456.js';
+	const orderedReaderEntry = 'src/common/editor/storage/ordered-source-pcm-reader.ts';
+	const orderedReader = 'assets/ordered-source-pcm-reader-xyz456.js';
+	const scanEntry = 'src/common/editor/storage/source-chunk-scan.ts';
+	const scan = 'assets/source-chunk-scan-xyz456.js';
+	const scanImplementation = 'assets/editor-pcm-chunk-scan-abc123.js';
+	const deletionEntry = 'src/common/editor/storage/source-deletion-repository.ts';
+	const deletion = 'assets/source-deletion-repository-xyz456.js';
 	await Promise.all([
 		fixtureFile(outputRoot, parser, 'export const pcmIndex = 1;'),
 		fixtureFile(outputRoot, dependency, 'export const pcmFormat = 1;'),
 		fixtureFile(outputRoot, overlay, 'export const writer = 1;'),
 		fixtureFile(outputRoot, overlayImplementation, 'export const edit = 1;'),
+		fixtureFile(outputRoot, provenance, 'export const provenance = 1;'),
+		fixtureFile(outputRoot, orderedReader, 'export const orderedReader = 1;'),
+		fixtureFile(outputRoot, scan, 'export const scan = 1;'),
+		fixtureFile(outputRoot, scanImplementation, 'export const indexedScan = 1;'),
+		fixtureFile(outputRoot, deletion, 'export const deletion = 1;'),
 	]);
 	manifest['_editor-opfs-pcm-index-abc123.js'] = {
 		file: parser, imports: ['_pcm-index-format.js'], isDynamicEntry: true,
@@ -84,11 +98,16 @@ test('the offline install retains deferred PCM reading and editing with their st
 	manifest['_pcm-index-format.js'] = { file: dependency };
 	manifest[overlayEntry] = { file: overlay, imports: ['_copy-on-write-pcm'], isDynamicEntry: true };
 	manifest['_copy-on-write-pcm'] = { file: overlayImplementation, imports: ['_pcm-index-format.js'] };
+	manifest[provenanceEntry] = { file: provenance, imports: ['_copy-on-write-pcm'], isDynamicEntry: true };
+	manifest[orderedReaderEntry] = { file: orderedReader, imports: ['_copy-on-write-pcm'], isDynamicEntry: true };
+	manifest[scanEntry] = { file: scan, imports: ['_pcm-chunk-scan'], isDynamicEntry: true };
+	manifest['_pcm-chunk-scan'] = { file: scanImplementation };
+	manifest[deletionEntry] = { file: deletion, imports: ['_copy-on-write-pcm'], isDynamicEntry: true };
 	await writeFile(manifestPath, JSON.stringify(manifest));
 
 	await generateOfflineApplicationShell({ outputRoot, repositoryRoot: resolve('.') });
 	const { workers } = JSON.parse(await readFile(join(outputRoot, 'offline-shell.json'), 'utf8'));
-	for (const asset of [parser, dependency, overlay, overlayImplementation]) {
+	for (const asset of [parser, dependency, overlay, overlayImplementation, provenance, orderedReader, scan, scanImplementation, deletion]) {
 		assert.equal(workers.soundscaper.installUrls.includes(`/${asset}`), true, asset);
 	}
 	assert.equal(workers.soundscaper.installUrls.includes('/assets/optional-dialog.js'), false);
@@ -477,75 +496,4 @@ async function productShell(context, productId) {
 		audit: JSON.parse(await readFile(join(outputRoot, 'offline-shell.json'), 'utf8')),
 		manifest: JSON.parse(await readFile(join(outputRoot, `manifest-${productId}.webmanifest`), 'utf8')),
 	};
-}
-
-async function shellFixture(context, routes = ['en', 'embed/en']) {
-	const outputRoot = await mkdtemp(join(tmpdir(), 'soundscaper-offline-shell-test-'));
-	context.after(() => rm(outputRoot, { recursive: true, force: true }));
-	await Promise.all([
-		fixtureFile(outputRoot, 'index.html', '<!doctype html><title>Root</title>'),
-		...routes.map((route) => fixtureFile(outputRoot, `${route}/index.html`, `<!doctype html><title>${route}</title>`)),
-		fixtureFile(outputRoot, 'assets/application-abc.js', 'export const application = 1;'),
-		fixtureFile(outputRoot, 'assets/core-font.woff2', 'font'),
-		fixtureFile(outputRoot, 'assets/core-icon.png', 'image'),
-		fixtureFile(outputRoot, 'assets/shared.js', 'export const shared = 1;'),
-		fixtureFile(outputRoot, 'assets/output-worklet.js', 'self.onmessage = () => undefined;'),
-		fixtureFile(outputRoot, 'assets/plugin.ny', 'return s;'),
-		fixtureFile(outputRoot, 'assets/runtime-codec.wasm', 'wasm'),
-		fixtureFile(outputRoot, 'assets/soundscaper-core.js', 'export const soundscaper = 1;'),
-		fixtureFile(outputRoot, 'assets/framescaper-core.js', 'export const framescaper = 1;'),
-		fixtureFile(outputRoot, 'assets/motionscaper-core.js', 'export const motionscaper = 1;'),
-		fixtureFile(outputRoot, 'assets/optional-dialog.js', 'export const optional = 1;'),
-		fixtureFile(outputRoot, 'assets/application-abc.js.map', '{}'),
-		...['soundscaper', 'framescaper'].flatMap((productId) => ['wide', 'narrow'].map((formFactor) => (
-			fixtureFile(outputRoot, `install-screenshots/${productId}-${formFactor}.png`, `${productId} ${formFactor}`)
-		))),
-		fixtureFile(outputRoot, 'logo/framescaper.svg', '<svg viewBox="0 0 1 1" />'),
-		fixtureFile(outputRoot, 'logo/soundscaper.svg', '<svg viewBox="0 0 1 1" />'),
-		fixtureFile(outputRoot, 'logo/lightscaper.svg', '<svg viewBox="0 0 1 1" />'),
-		fixtureFile(outputRoot, 'logo/mindscaper.svg', '<svg viewBox="0 0 1 1" />'),
-		fixtureFile(outputRoot, 'logo/motionscaper.svg', '<svg viewBox="0 0 1 1" />'),
-		fixtureFile(outputRoot, '_headers', 'test headers'),
-		fixtureFile(outputRoot, STARTUP_GRAPH_REPORT_FILE, '{"product":"soundscaper","graphs":{}}'),
-		fixtureFile(outputRoot, '.offline-build-manifest.json', JSON.stringify({
-			'index.html': {
-				file: 'assets/application-abc.js',
-				isEntry: true,
-				imports: ['_shared.js'],
-				dynamicImports: [
-					'src/soundscaper/ui/SoundscaperAudioEditorBootstrap.tsx',
-					'src/framescaper/ui/FramescaperAudioEditorBootstrap.tsx',
-					'src/motionscaper/MotionscaperBootstrap.tsx',
-				],
-			},
-			'_shared.js': {
-				file: 'assets/shared.js',
-				assets: [
-					'assets/core-font.woff2',
-					'assets/core-icon.png',
-					'assets/output-worklet.js',
-					'assets/plugin.ny',
-					'assets/runtime-codec.wasm',
-				],
-			},
-			'src/soundscaper/ui/SoundscaperAudioEditorBootstrap.tsx': {
-				file: 'assets/soundscaper-core.js', imports: ['_shared.js'], isDynamicEntry: true,
-				dynamicImports: ['_optional.js'],
-			},
-			'src/framescaper/ui/FramescaperAudioEditorBootstrap.tsx': {
-				file: 'assets/framescaper-core.js', imports: ['_shared.js'], isDynamicEntry: true,
-			},
-			'src/motionscaper/MotionscaperBootstrap.tsx': {
-				file: 'assets/motionscaper-core.js', imports: ['_shared.js'], isDynamicEntry: true,
-			},
-			'_optional.js': { file: 'assets/optional-dialog.js', isDynamicEntry: true },
-		})),
-	]);
-	return outputRoot;
-}
-
-async function fixtureFile(root, relativePath, contents) {
-	const path = join(root, relativePath);
-	await mkdir(dirname(path), { recursive: true });
-	await writeFile(path, contents);
 }

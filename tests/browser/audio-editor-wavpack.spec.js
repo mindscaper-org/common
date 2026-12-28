@@ -93,7 +93,7 @@ test.describe('offline PCM editing', () => {
 		await expect(editor.locator('[data-save-state]')).toHaveAttribute('data-state', 'saved');
 
 		await context.setOffline(true);
-		await applySampleEdit(page, editor, fixture.name);
+		await applySampleEdit(page, editor, fixture.name, { splitTool: false });
 		await expect.poll(() => copyOnWriteState(page), { timeout: 20_000 }).toMatchObject({ overrideChunkCount: 1 });
 	});
 });
@@ -167,10 +167,10 @@ async function seekAndPlay(editor) {
 	await expect(editor.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
 }
 
-async function applySampleEdit(page, editor, name) {
+async function applySampleEdit(page, editor, name, { splitTool = true } = {}) {
 	const clip = clipByName(editor, name);
 	await clip.click({ position: { x: 24, y: 10 } });
-	await editor.getByRole('button', { name: 'Split tool', exact: true }).click();
+	if (splitTool) await editor.getByRole('button', { name: 'Split tool', exact: true }).click();
 	const zoomIn = editor.getByRole('button', { name: 'Zoom in', exact: true });
 	// Two notches deeper than one pixel per sample, where the renderer stops
 	// joining samples with a line and draws each one as its own stem. Sample

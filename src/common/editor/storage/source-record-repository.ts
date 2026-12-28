@@ -9,12 +9,7 @@ import {
 	type StorageRecord,
 } from './media-records.ts';
 import { MEDIA_ASSET_STAGING_STORE_NAME } from './media-asset-staging-schema.ts';
-import { SOURCE_TOKEN_REFERENCE_INDEX_NAME } from './indexeddb-schema.ts';
-import {
-	MediaAssetStagingLease,
-	revokeSourceStageInMemory,
-	revokeSourceStageInStore,
-} from './media-asset-staging-repository.ts';
+import type { MediaAssetStagingLease } from './media-asset-staging-repository.ts';
 import type { StorageRepositoryPort } from './repository-port.ts';
 import type { RetentionSessionGuard } from './retention-session-guard.ts';
 import { matchesSourceChunkOwner } from './source-chunk-ownership.ts';
@@ -183,27 +178,9 @@ export class SourceRecordRepository {
 		});
 	}
 
-	/** Atomically revoke an unpublished stage and return any owned OPFS body still to remove. */
 	async discardUnpublishedStage(sourceToken: string): Promise<false | MediaAssetStagingLease | null> {
-		const database = await this.#port.database();
-		if (!database) {
-			const memory = this.#port.memory;
-			for (const value of memory.sources.values()) {
-				if ((value as StorageRecord | null)?.sourceToken === sourceToken) return false;
-			}
-			const pathStage = revokeSourceStageInMemory(memory.mediaAssetStaging, sourceToken);
-			for (const [key, value] of memory.sourceChunks) {
-				if (asChunk(value)?.sourceToken === sourceToken) memory.sourceChunks.delete(key);
-			}
-			return pathStage && new MediaAssetStagingLease(this.#port, null, pathStage);
-		}
-		const pathStage = await transact(database, ['sources', 'sourceChunks', MEDIA_ASSET_STAGING_STORE_NAME], 'readwrite', async (stores) => {
-			if (await request(stores.sources.index(SOURCE_TOKEN_REFERENCE_INDEX_NAME).getKey(sourceToken)) !== undefined) return false;
-			const pathStage = await revokeSourceStageInStore(stores[MEDIA_ASSET_STAGING_STORE_NAME], sourceToken);
-			await deleteByIndex(stores.sourceChunks.index('sourceToken'), sourceToken);
-			return pathStage;
-		});
-		return pathStage && new MediaAssetStagingLease(this.#port, database, pathStage);
+		const { discardUnpublishedSourceStage } = await import('./source-deletion-repository.ts');
+		return discardUnpublishedSourceStage(this.#port, sourceToken);
 	}
 
 	async putDerivedMetadataIfBaseCurrent(
@@ -277,45 +254,9 @@ export class SourceRecordRepository {
 	}
 
 	async deleteMetadataIfCurrent(expected: StorageRecord): Promise<boolean> {
-		if (!expected.id) return false;
-		const sourceId = expected.id;
-		const database = await this.#port.database();
-		if (!database) {
-			const memory = this.#port.memory;
-			const current = memory.sources.get(sourceId) as StorageRecord | undefined;
-			if (!sameStoredSourceIdentity(current, expected)) return false;
-			if (this.#sessionGuard?.hasOtherMemorySession()) {
-				throw new Error(`Source ${sourceId} is retained by another open editor session.`);
-			}
-			assertSourceNotRecoveryRetained(sourceId, memory.analysis.values());
-			if (sourceIsDurablyReferenced(sourceId, [...memory.projects.values()], [...memory.revisions.values()], this.#port.validateProjectForRetention)) {
-				throw new Error(`Source ${sourceId} is retained by a saved project or revision.`);
-			}
-			const dependent = findMemoryDependentSourceId(memory.sources, sourceId);
-			if (dependent !== null) throw new Error(`Source ${sourceId} is retained by derived source ${dependent}.`);
-			memory.sources.delete(sourceId);
-			return true;
-		}
-		await this.#sessionGuard?.reclaimStoppedSessions(database);
-		return transact(database, ['projects', 'revisions', 'settings', 'analysis', 'sources'], 'readwrite', async (stores) => {
-			const { sources } = stores;
-			const current = await request(sources.get(sourceId)) as StorageRecord | undefined;
-			if (!sameStoredSourceIdentity(current, expected)) return false;
-			if (await this.#sessionGuard?.hasOtherOrLostSession(stores.settings)) {
-				throw new Error(`Source ${sourceId} is retained by another open editor session.`);
-			}
-			const [projects, revisions, dependent] = await Promise.all([
-				request(stores.projects.getAll()), request(stores.revisions.getAll()),
-				findStoredDependentSourceId(sources, sourceId),
-			]);
-			await assertStoredSourceNotRecoveryRetained(sourceId, stores.analysis);
-			if (sourceIsDurablyReferenced(sourceId, projects, revisions, this.#port.validateProjectForRetention)) {
-				throw new Error(`Source ${sourceId} is retained by a saved project or revision.`);
-			}
-			if (dependent !== null) throw new Error(`Source ${sourceId} is retained by derived source ${dependent}.`);
-			sources.delete(sourceId);
-			return true;
-		});
+		const identity = { ...expected };
+		const { deleteSourceMetadataIfCurrent } = await import('./source-deletion-repository.ts');
+		return deleteSourceMetadataIfCurrent(this.#port, this.#sessionGuard, identity);
 	}
 
 	async writeChunk(

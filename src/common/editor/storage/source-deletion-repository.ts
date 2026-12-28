@@ -12,6 +12,7 @@ import { MEDIA_ASSET_STAGING_STORE_NAME } from './media-asset-staging-schema.ts'
 import {
 	matchPublishedDiscard, MediaAssetStagingLease, publishedDiscardKey,
 	retirePublishedSourceInMemory, retirePublishedSourceInStore,
+	revokeSourceStageInMemory, revokeSourceStageInStore,
 } from './media-asset-staging-repository.ts';
 import type { StorageRepositoryPort } from './repository-port.ts';
 import type { RetentionSessionGuard } from './retention-session-guard.ts';
@@ -34,6 +35,72 @@ export type SourceStorageDeletionResult =
 		readonly mediaAsset: StorageRecord | null;
 		readonly derivatives: readonly StorageRecord[];
 	};
+
+/** Atomically revoke an unpublished stage and return any owned OPFS body still to remove. */
+export async function discardUnpublishedSourceStage(
+	port: StorageRepositoryPort, sourceToken: string,
+): Promise<false | MediaAssetStagingLease | null> {
+	const database = await port.database();
+	if (!database) {
+		const memory = port.memory;
+		for (const value of memory.sources.values()) {
+			if (asStorageRecord(value)?.sourceToken === sourceToken) return false;
+		}
+		const pathStage = revokeSourceStageInMemory(memory.mediaAssetStaging, sourceToken);
+		for (const [key, value] of memory.sourceChunks) {
+			if (asStorageRecord(value)?.sourceToken === sourceToken) memory.sourceChunks.delete(key);
+		}
+		return pathStage && new MediaAssetStagingLease(port, null, pathStage);
+	}
+	const pathStage = await transact(database, ['sources', 'sourceChunks', MEDIA_ASSET_STAGING_STORE_NAME], 'readwrite', async (stores) => {
+		if (await request(stores.sources.index(SOURCE_TOKEN_REFERENCE_INDEX_NAME).getKey(sourceToken)) !== undefined) return false;
+		const pathStage = await revokeSourceStageInStore(stores[MEDIA_ASSET_STAGING_STORE_NAME], sourceToken);
+		await deleteByIndex(stores.sourceChunks.index('sourceToken'), sourceToken);
+		return pathStage;
+	});
+	return pathStage && new MediaAssetStagingLease(port, database, pathStage);
+}
+
+/** Compare-delete source metadata without taking ownership of its physical payload. */
+export async function deleteSourceMetadataIfCurrent(
+	port: StorageRepositoryPort, sessionGuard: RetentionSessionGuard | null, expected: StorageRecord,
+): Promise<boolean> {
+	if (!expected.id) return false;
+	const sourceId = expected.id;
+	const database = await port.database();
+	if (!database) {
+		const memory = port.memory;
+		const current = memory.sources.get(sourceId) as StorageRecord | undefined;
+		if (!sameStoredSourceIdentity(current, expected)) return false;
+		if (sessionGuard?.hasOtherMemorySession()) {
+			throw new Error(`Source ${sourceId} is retained by another open editor session.`);
+		}
+		assertSourceNotRecoveryRetained(sourceId, memory.analysis.values());
+		assertNotDurablyReferenced(sourceId, [...memory.projects.values()], [...memory.revisions.values()], port.validateProjectForRetention);
+		const dependent = findMemoryDependentSourceId(memory.sources, sourceId);
+		if (dependent !== null) throw new Error(`Source ${sourceId} is retained by derived source ${dependent}.`);
+		memory.sources.delete(sourceId);
+		return true;
+	}
+	await sessionGuard?.reclaimStoppedSessions(database);
+	return transact(database, ['projects', 'revisions', 'settings', 'analysis', 'sources'], 'readwrite', async (stores) => {
+		const { sources } = stores;
+		const current = await request(sources.get(sourceId)) as StorageRecord | undefined;
+		if (!sameStoredSourceIdentity(current, expected)) return false;
+		if (await sessionGuard?.hasOtherOrLostSession(stores.settings)) {
+			throw new Error(`Source ${sourceId} is retained by another open editor session.`);
+		}
+		const [projects, revisions, dependent] = await Promise.all([
+			request(stores.projects.getAll()), request(stores.revisions.getAll()),
+			findStoredDependentSourceId(sources, sourceId),
+		]);
+		await assertStoredSourceNotRecoveryRetained(sourceId, stores.analysis);
+		assertNotDurablyReferenced(sourceId, projects, revisions, port.validateProjectForRetention);
+		if (dependent !== null) throw new Error(`Source ${sourceId} is retained by derived source ${dependent}.`);
+		sources.delete(sourceId);
+		return true;
+	});
+}
 
 /** Atomically detach one source generation and every by-id payload it currently owns. */
 export class SourceDeletionRepository {

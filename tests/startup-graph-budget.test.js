@@ -205,9 +205,12 @@ test('optional feature chunks stay outside both product-ready graphs', () => {
 	}
 });
 
-test('ordered and OPFS PCM readers load only on demand', () => {
+test('ordered and OPFS PCM readers and source mutations load only on demand', () => {
 	for (const [reader, name] of [
-		['storage/ordered-source-pcm-reader', 'editor-ordered-pcm-read'],
+		['storage/ordered-source-pcm-reader', 'editor-copy-on-write-pcm'],
+		['storage/derived-source-write', 'editor-copy-on-write-pcm'],
+		['storage/source-deletion-repository', 'editor-copy-on-write-pcm'],
+		['source-provenance-derivation', 'editor-copy-on-write-pcm'],
 		['storage/opfs-legacy-pcm-reader', 'editor-opfs-legacy-pcm-read'],
 		['wavpack/container-index', 'editor-opfs-pcm-index'],
 	]) {
