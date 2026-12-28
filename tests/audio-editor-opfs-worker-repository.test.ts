@@ -65,6 +65,63 @@ test('canonical positional view admission retains no asynchronous File snapshot'
 	assert.equal(await repository.openPcmContainerReadView({ path: 'not-a-container' }, async () => ({ index: 0, frames: 0, channels: [] })), null);
 });
 
+test('a warm OPFS container index still authenticates each requesting source geometry', async () => {
+	const { opfs, source, decode, worker, samples } = await cachedContainerFixture();
+	try {
+		worker.calls.length = 0;
+		await assert.rejects(opfs.readPcmContainerChunk({ ...source, sampleRate: 44_100 }, 0, decode), /container.*sample rate/u);
+		await assert.rejects(opfs.openPcmContainerReadView({ ...source, frameCount: 3 }, decode), /container.*frame count/u);
+		await assert.rejects(opfs.readPcmContainerChunks({ ...source, channelCount: 2 }, decode).next(), /container.*channel count/u);
+		assert.ok(!worker.calls.some(call => call.length > 0));
+		assert.deepEqual((await opfs.readPcmContainerChunk(source, 0, decode)).channels[0], samples);
+	} finally { opfs.close(); }
+});
+
+test('a malformed source cannot poison another request awaiting the same physical OPFS index', async () => {
+	const { opfs, source, decode, worker, samples } = await cachedContainerFixture();
+	try {
+		opfs.invalidate(source.path);
+		worker.calls.length = 0;
+		const bad = opfs.readPcmContainerChunk({ ...source, sampleRate: 44_100 }, 0, decode);
+		const good = opfs.readPcmContainerChunk(source, 0, decode);
+		await Promise.all([
+			assert.rejects(bad, /container.*sample rate/u),
+			good.then(chunk => assert.deepEqual(chunk.channels[0], samples)),
+		]);
+		assert.equal(worker.calls.filter(call => call.offset === 0 && call.length === 32).length, 1);
+	} finally { opfs.close(); }
+});
+
+test('OPFS index caching refuses a changed physical extent before reusing a payload offset', async () => {
+	const { opfs, source, decode, worker } = await cachedContainerFixture();
+	try {
+		const bytes = worker.files.get(source.path)!;
+		const appended = new Uint8Array(bytes.length + 1);
+		appended.set(bytes);
+		worker.files.set(source.path, appended);
+		worker.calls.length = 0;
+		await assert.rejects(opfs.readPcmContainerChunk(source, 0, decode), /container.*footer/u);
+		assert.ok(!worker.calls.some(call => call.offset === 32 && call.length === 8));
+	} finally { opfs.close(); }
+});
+
+async function cachedContainerFixture() {
+	const worker = new MemorySyncWorker();
+	const opfs = new OpfsRepository({ preferOpfs: true, opfsRoot: workerOnlyRoot(), syncWorkerClient: worker });
+	const writer = await opfs.createPcmWriter('cached-container', { sampleRate: 48_000, chunkFrames: 2 });
+	assert.ok(writer);
+	const samples = Float32Array.of(-0.25, 0.75);
+	await writer.write({ encoding: PCM_ENCODING_RAW_F32LE, payload: samples.buffer,
+		pcmCrc32: crc32(new Uint8Array(samples.buffer)), frames: 2, channelCount: 1, sampleRate: 48_000, chunkFrames: 2 });
+	await writer.close();
+	const source = { storage: 'opfs-pcm-v1', path: writer.path, sourceToken: 'audio',
+		channelCount: 1, sampleRate: 48_000, chunkFrames: 2, chunkCount: 1, frameCount: 2 };
+	const pcm = new PcmRepository();
+	const decode = pcm.decodeRecord.bind(pcm);
+	assert.deepEqual((await opfs.readPcmContainerChunk(source, 0, decode)).channels[0], samples);
+	return { opfs, source, decode, worker, samples };
+}
+
 test('ordered COW over local PCM reads only the winning container payload', async () => {
 	const worker = new MemorySyncWorker();
 	const opfs = new OpfsRepository({ preferOpfs: true, opfsRoot: workerOnlyRoot(), syncWorkerClient: worker });

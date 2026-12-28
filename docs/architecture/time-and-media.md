@@ -348,10 +348,15 @@ checks the same extents before publishing a new source. Memory mode reads
 the PCM payloads selected by those geometry checks. Cancellation stops
 subsequent geometry pages before they open.
 
-Random PCM reads and ordered IndexedDB playback check each chunk against
-its source's declared frame extent. A copy-on-write point read also checks
-the returned PCM against the requesting generation when it inherits the
-chunk. Legacy planar decoding checks the channel count declared by its source.
+Random PCM reads and ordered playback check each chunk against its source's
+declared frame extent. Ordered playback admits consistent chunk and frame
+inventories, tracks the sequence through its declared end, and checks each
+copy-on-write generation before decoding the winning body. A pinned external
+source must return the same sequence and extent as its captured metadata.
+Legacy planar decoding checks the source channel count, including legacy OPFS
+headers for chunks covered by an edit. A cached OPFS container index represents
+the physical source generation and byte length. Each request still checks its
+declared geometry against the cached header and index.
 
 Sample-block publication captures the map before waiting for its backing
 source. A read session validates that map once against its physical mono

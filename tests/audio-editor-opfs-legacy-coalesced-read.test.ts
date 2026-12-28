@@ -38,8 +38,8 @@ test('a legacy seek without chunk geometry reads prior headers without copying p
 test('an ordered COW stream reads legacy headers but skips replaced OPFS payloads', async () => {
 	const fixture = legacyFixture();
 	const overlay = sourceFixture([
-		sourceRecord('overlay', 'edits', { storage: 'copy-on-write', baseSourceId: 'base', chunkCount: 2 }),
-		sourceRecord('base', 'audio', { ...fixture.source, chunkCount: 2 }),
+		sourceRecord('overlay', 'edits', { ...fixture.geometry, storage: 'copy-on-write', baseSourceId: 'base' }),
+		sourceRecord('base', 'audio', { ...fixture.source, ...fixture.geometry }),
 	], [{
 		...chunkRecord('edits', 0, -0.5), frames: 2,
 		channels: [Float32Array.of(-0.5, -0.25), Float32Array.of(0.5, 0.25), new Float32Array(2)],
@@ -58,8 +58,8 @@ test('an ordered COW stream reads legacy headers but skips replaced OPFS payload
 test('legacy OPFS rejects a replacement with a different extent from its physical header', async () => {
 	const fixture = legacyFixture();
 	const overlay = sourceFixture([
-		sourceRecord('overlay', 'edits', { storage: 'copy-on-write', baseSourceId: 'base', chunkCount: 2 }),
-		sourceRecord('base', 'audio', { ...fixture.source, chunkCount: 2 }),
+		sourceRecord('overlay', 'edits', { ...fixture.geometry, storage: 'copy-on-write', baseSourceId: 'base' }),
+		sourceRecord('base', 'audio', { ...fixture.source, ...fixture.geometry }),
 	], [chunkRecord('edits', 0, -0.5)], { opfs: fixture.repository });
 	await assert.rejects(overlay.reader.chunks('overlay').next(), /replacement.*frame count/u);
 	assert.deepEqual(overlay.decoded, []);
@@ -73,6 +73,22 @@ test('legacy OPFS coalesced payloads reject truncation and cancellation before p
 	await assert.rejects(cancelled.repository.readLegacyChunk(cancelled.source, 1, abort.signal), (error) => error === reason);
 	const truncated = legacyFixture(undefined, true);
 	await assert.rejects(truncated.repository.readLegacyChunk(truncated.source, 1), /truncated/iu);
+});
+
+test('legacy OPFS ordered reads refuse wrong channel geometry before opening the payload', async () => {
+	const fixture = legacyFixture();
+	const stream = fixture.repository.readLegacyChunks({ ...fixture.source, channelCount: 2 });
+	await assert.rejects(stream.next(), /channel count/u);
+	assert.deepEqual(fixture.reads, [[0, 8]]);
+});
+
+test('legacy OPFS random preserves the caller reason when cancellation lands during a malformed header read', async () => {
+	const abort = new AbortController();
+	const reason = new Error('Cancel before interpreting the legacy PCM header');
+	const fixture = legacyFixture((start) => { if (start === 0) abort.abort(reason); });
+	await assert.rejects(fixture.repository.readLegacyChunk({ ...fixture.source, channelCount: 2 }, 0, abort.signal),
+		error => error === reason);
+	assert.deepEqual(fixture.reads, [[0, 8]]);
 });
 
 test('OPFS audio reads preserve permission, cancellation and backend errors while identifying missing files', async () => {
@@ -131,5 +147,6 @@ function legacyFixture(afterRead?: (start: number) => void, truncatePayload = fa
 			},
 		} as unknown as FileSystemDirectoryHandle,
 	});
-	return { repository, reads, source: { path: 'legacy.pcm', storage: 'opfs', chunkFrames: 2, channelCount: 3 } };
+	const geometry = { chunkFrames: 2, channelCount: 3, chunkCount: 2, frameCount: 3, frameLength: 3 };
+	return { repository, reads, geometry, source: { path: 'legacy.pcm', storage: 'opfs', chunkFrames: 2, channelCount: 3 } };
 }

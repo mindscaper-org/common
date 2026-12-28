@@ -11,6 +11,7 @@ import {
 	parsePcmContainerIndex,
 	readPcmContainerPayload,
 } from '../wavpack/container.js';
+import { PcmStorageCorruptionError } from '../wavpack/pcm.js';
 import { createAbortGuard } from '../../foundation/abort-error.ts';
 import {
 	blobWithMimeType,
@@ -23,6 +24,7 @@ import type { OpfsSyncStoragePort } from './opfs-sync-worker-client.ts';
 import type { OpfsSyncOperationId } from './opfs-sync-worker-protocol.ts';
 import { syncBinaryWriter, syncPcmWriter } from './opfs-sync-writer-adapters.ts';
 import { containerRecord, createOpfsPcmReadView, type OpfsPcmReadView } from './opfs-pcm-read-view.ts';
+import { assertSourcePcmChunkFrames } from './pcm-chunk-geometry.ts';
 
 export const DEFAULT_OPFS_DIRECTORY_NAME = 'audio-editor-sources';
 const throwIfAborted = createAbortGuard('Audio storage was cancelled.');
@@ -37,6 +39,17 @@ interface PcmIndexEntry {
 
 interface PcmContainerIndex {
 	readonly entries: readonly PcmIndexEntry[];
+	readonly channelCount: number;
+	readonly sampleRate: number;
+	readonly chunkFrames: number;
+	readonly chunkCount: number;
+	readonly frameCount: number;
+}
+
+interface CachedPcmContainerIndex {
+	readonly sourceToken: unknown;
+	readonly fileSize: number;
+	readonly index: Promise<PcmContainerIndex>;
 }
 
 interface PcmChunk {
@@ -80,7 +93,7 @@ export interface OpfsRepositoryOptions {
 export class OpfsRepository {
 	readonly #options: OpfsRepositoryOptions;
 	#directoryPromise: Promise<FileSystemDirectoryHandle | null> | null = null;
-	readonly #indexCache = new Map<string, Promise<PcmContainerIndex>>();
+	readonly #indexCache = new Map<string, CachedPcmContainerIndex>();
 	readonly #sync: OpfsSyncRepositoryBridge;
 
 	constructor(options: OpfsRepositoryOptions) {
@@ -317,12 +330,13 @@ export class OpfsRepository {
 		throwIfAborted(signal);
 		const file = await this.#sourceFile(source, signal);
 		throwIfAborted(signal);
+		const expectedChannels = Number(source.channelCount);
 		let offset = 0;
 		let index = 0;
 		while (offset < file.size) {
 			throwIfAborted(signal);
 			if (file.size - offset < 8) throw new Error('The local audio source is truncated.');
-			const header = new DataView(await file.slice(offset, offset + 8).arrayBuffer());
+			const header = await readLegacyPcmHeader(file, offset, signal);
 			throwIfAborted(signal);
 			const frames = header.getUint32(0, true);
 			const channelCount = header.getUint16(4, true);
@@ -331,6 +345,10 @@ export class OpfsRepository {
 			if (!frames || !channelCount || offset + channelBytes * channelCount > file.size) {
 				throw new Error('The local audio source contains an invalid chunk.');
 			}
+			if (Number.isSafeInteger(expectedChannels) && expectedChannels > 0 && channelCount !== expectedChannels) {
+				throw new PcmStorageCorruptionError('The legacy audio source chunk has an invalid channel count.', 'PCM_RECORD_GEOMETRY');
+			}
+			assertSourcePcmChunkFrames(source, index, frames);
 			if (index >= firstIndex) {
 				const chunk = (select && await select(index, frames)) ?? {
 					index, frames, channels: await readLegacyPlanarPayload(file, offset, frames, channelCount, signal),
@@ -345,6 +363,7 @@ export class OpfsRepository {
 
 	async readLegacyChunk(source: StorageRecord, chunkIndex: number, signal?: AbortSignal): Promise<PcmChunk> {
 		if (!Number.isSafeInteger(chunkIndex) || chunkIndex < 0) throw new RangeError(`Source storage chunk ${chunkIndex} does not exist.`);
+		throwIfAborted(signal);
 		const chunkFrames = nonNegativeInteger(source.chunkFrames, 0);
 		const channelCount = nonNegativeInteger(source.channelCount, 0);
 		if (!chunkFrames || !channelCount) {
@@ -356,12 +375,14 @@ export class OpfsRepository {
 		const fullChunkBytes = 8 + chunkFrames * channelCount * Float32Array.BYTES_PER_ELEMENT;
 		let offset = chunkIndex * fullChunkBytes;
 		if (file.size - offset < 8) throw new Error('The local audio source is truncated.');
-		const header = new DataView(await file.slice(offset, offset + 8).arrayBuffer());
+		const header = await readLegacyPcmHeader(file, offset, signal);
+		throwIfAborted(signal);
 		const frames = header.getUint32(0, true);
 		const storedChannelCount = header.getUint16(4, true);
 		if (!frames || frames > chunkFrames || storedChannelCount !== channelCount) {
 			throw new Error('The local audio source contains an invalid chunk.');
 		}
+		assertSourcePcmChunkFrames(source, chunkIndex, frames);
 		offset += 8;
 		const channelBytes = frames * Float32Array.BYTES_PER_ELEMENT;
 		if (offset + channelBytes * channelCount > file.size) throw new Error('The local audio source is truncated.');
@@ -397,41 +418,66 @@ export class OpfsRepository {
 	}
 
 	async #containerIndex(source: StorageRecord, file: BlobLike): Promise<PcmContainerIndex> {
-		if (!source.path) throw new Error('The requested local audio source is missing.');
-		let cached = this.#indexCache.get(source.path);
-		if (!cached) {
-			cached = parsePcmContainerIndex(sharedReadable(file), {
-				expectedChannelCount: source.channelCount,
-				expectedSampleRate: source.sampleRate,
-				expectedChunkFrames: source.chunkFrames,
-				expectedChunkCount: source.chunkCount,
-				expectedFrameCount: source.frameCount ?? source.frameLength,
-			}) as Promise<PcmContainerIndex>;
-			this.#indexCache.set(source.path, cached);
-			cached.catch(() => {
-				if (this.#indexCache.get(source.path as string) === cached) this.#indexCache.delete(source.path as string);
+		const path = source.path;
+		if (!path) throw new Error('The requested local audio source is missing.');
+		let cached = this.#indexCache.get(path);
+		if (!cached || cached.sourceToken !== source.sourceToken || cached.fileSize !== file.size) {
+			const index = parsePcmContainerIndex(sharedReadable(file));
+			cached = { sourceToken: source.sourceToken, fileSize: file.size, index };
+			this.#indexCache.set(path, cached);
+			void index.catch(() => {
+				if (this.#indexCache.get(path)?.index === index) this.#indexCache.delete(path);
 			});
 		}
-		return cached;
+		const index = await cached.index;
+		assertContainerGeometry(index, source);
+		return index;
 	}
 
 	async #sourceFile(source: StorageRecord, signal?: AbortSignal): Promise<BlobLike> {
+		throwIfAborted(signal);
 		const directory = await this.directory();
+		throwIfAborted(signal);
 		if (!directory) throw new Error('Origin-private audio storage is unavailable.');
 		if (!source.path) throw new Error('The requested local audio source is missing.');
 		try {
 			const readable = await this.#sync.readable(
 				directory, 'canonical-pcm-chunk-read', source.path, signal,
 			);
+			throwIfAborted(signal);
 			if (readable) return readable;
 			const handle = await directory.getFileHandle(source.path);
-			return await handle.getFile();
+			throwIfAborted(signal);
+			const file = await handle.getFile();
+			throwIfAborted(signal);
+			return file;
 		} catch (error) {
 			throwIfAborted(signal);
 			if (error instanceof Error && error.name === 'NotFoundError') throw new Error('The requested local audio source is missing.', { cause: error });
 			throw error;
 		}
 	}
+}
+
+function assertContainerGeometry(index: PcmContainerIndex, source: StorageRecord): void {
+	assertContainerField(index.channelCount, source.channelCount, 'channel count');
+	assertContainerField(index.sampleRate, source.sampleRate, 'sample rate');
+	assertContainerField(index.chunkFrames, source.chunkFrames, 'chunk size');
+	assertContainerField(index.chunkCount, source.chunkCount, 'chunk count');
+	assertContainerField(index.frameCount, source.frameCount ?? source.frameLength, 'frame count');
+}
+
+function assertContainerField(actual: number, expected: unknown, field: string): void {
+	if (expected != null && actual !== Number(expected)) {
+		throw new PcmStorageCorruptionError(`PCM container ${field} does not match source metadata.`, 'PCM_CONTAINER_GEOMETRY');
+	}
+}
+
+async function readLegacyPcmHeader(file: BlobLike, offset: number, signal?: AbortSignal): Promise<DataView> {
+	const bytes = await file.slice(offset, offset + 8).arrayBuffer();
+	throwIfAborted(signal);
+	if (bytes.byteLength !== 8) throw new Error('The local audio source is truncated.');
+	return new DataView(bytes);
 }
 
 async function readLegacyPlanarPayload(

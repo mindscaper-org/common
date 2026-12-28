@@ -121,7 +121,7 @@ test('an ordered COW stream decodes only the winning record across stacked overr
 
 test('a missing base extent still rejects an overlay record, even when it could provide samples', async () => {
 	const fixture = sourceFixture([
-		sourceRecord('derived', 'overlay', { storage: 'copy-on-write', baseSourceId: 'base', chunkCount: 2 }),
+		sourceRecord('derived', 'overlay', { storage: 'copy-on-write', baseSourceId: 'base', chunkCount: 2, frameCount: 2, frameLength: 2 }),
 		sourceRecord('base', 'base-token'),
 	], [chunkRecord('overlay', 1, -0.5), chunkRecord('base-token', 0, 0.25)]);
 	const stream = fixture.reader.chunks('derived');
@@ -140,7 +140,7 @@ test('ordered PCM rejects a duplicate base index even when total frames would ma
 });
 
 test('ordered PCM rejects premature exhaustion of its declared base extent', async () => {
-	const fixture = sourceFixture([sourceRecord('base', 'token', { chunkCount: 2 })], [
+	const fixture = sourceFixture([sourceRecord('base', 'token', { chunkCount: 2, frameCount: 2, frameLength: 2 })], [
 		chunkRecord('token', 0, 0.125),
 	]);
 	const stream = fixture.reader.chunks('base');
