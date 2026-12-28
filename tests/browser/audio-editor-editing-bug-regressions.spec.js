@@ -2,7 +2,8 @@
 
 import { expectClipTimeFrames, setClipTimeFrames } from './audio-editor-clip-timing-test-helpers.js';
 import { expect, test, toneA, toneB, monoTone, createWavFixture } from './audio-editor-test-fixtures.js';
-import { chooseClipMediaSetting, expectClipGain } from './audio-editor-clip-settings-test-helpers.js';
+import { chooseClipMediaSetting } from './audio-editor-clip-settings-test-helpers.js';
+import { persistedProject } from './helpers/complex-editing-workflows.js';
 import { showClipTimingFields,
 	bootEditor, chooseCommandAction, chooseNestedCommandAction, clipByName, importFiles, registerAudioEditorHooks, showToolbarButton,
 	openClipProperties, closeClipProperties,
@@ -155,8 +156,16 @@ test.describe('ordinary editing regression workflows', () => {
 	test('clip peak normalization reads an ordinary imported recording', async ({ page }) => {
 		const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
 		await importFiles(editor, [monoTone]);
-		const properties = await openClipProperties(page, editor, clipByName(editor, monoTone.name));
+		const clip = clipByName(editor, monoTone.name);
+		const properties = await openClipProperties(page, editor, clip);
+		const [projectId, clipId] = await Promise.all([editor.getAttribute('data-project-id'), clip.getAttribute('data-clip-id')]);
+		expect(projectId).toBeTruthy();
+		expect(clipId).toBeTruthy();
 		await chooseClipMediaSetting(properties, 'Normalize to −1 dBFS');
-		await expectClipGain(properties, 8.12);
+		await expect.poll(async () => {
+			const project = await persistedProject(page, projectId);
+			const gain = project?.clips.find(row => row.id === clipId)?.gain;
+			return typeof gain === 'number' && gain > 0 ? Number((20 * Math.log10(gain)).toFixed(2)) : null;
+		}).toBe(8.12);
 	});
 });

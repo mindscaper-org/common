@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import test, { type TestContext } from 'node:test';
 import React, { act } from 'react';
 
 import {
@@ -60,6 +60,78 @@ test('startup inventory refuses a peer product, duplicate path, and invented siz
 		assets: [{ path: '/assets/entry.js', rawBytes: 0 }],
 	}, 'framescaper'), /size/iu);
 });
+
+test('startup leaves progress indeterminate when the embedded inventory is unreadable', (context) => {
+	installStartupInventory(context, '{');
+	const observe = context.mock.method(PerformanceObserver.prototype, 'observe');
+	const store = createEditorStartupProgressStore();
+	store.start('framescaper');
+	assert.deepEqual(store.getSnapshot(), { phase: 'indeterminate', percent: null });
+	assert.equal(observe.mock.callCount(), 0);
+});
+
+test('startup stays indeterminate without a resource timing observer', (context) => {
+	installStartupInventory(context);
+	context.mock.property(globalThis, 'PerformanceObserver', undefined);
+	const store = createEditorStartupProgressStore();
+	store.start('framescaper');
+	assert.deepEqual(store.getSnapshot(), { phase: 'indeterminate', percent: null });
+	store.finish();
+	assert.deepEqual(store.getSnapshot(), { phase: 'ready', percent: null });
+});
+
+test('startup releases the observer when resource timing setup fails', (context) => {
+	installStartupInventory(context);
+	context.mock.method(performance, 'setResourceTimingBufferSize', () => {});
+	context.mock.method(PerformanceObserver.prototype, 'observe', () => {
+		throw new Error('Resource timing cannot be observed.');
+	});
+	const disconnect = context.mock.method(PerformanceObserver.prototype, 'disconnect');
+	const store = createEditorStartupProgressStore();
+	store.start('framescaper');
+	assert.equal(disconnect.mock.callCount(), 1);
+	assert.deepEqual(store.getSnapshot(), { phase: 'indeterminate', percent: null });
+	store.finish();
+	assert.equal(disconnect.mock.callCount(), 1);
+	assert.deepEqual(store.getSnapshot(), { phase: 'ready', percent: null });
+});
+
+test('startup counts buffered asset timings only from the current origin', (context) => {
+	installStartupInventory(context);
+	installStartupGlobal(context, 'location', new URL('https://frames.test/en/'));
+	context.mock.method(performance, 'setResourceTimingBufferSize', () => {});
+	context.mock.method(performance, 'getEntriesByType', () => [
+		{ entryType: 'mark', name: 'https://frames.test/assets/entry.js', decodedBodySize: 20 },
+		{ entryType: 'resource', name: 'https://other.test/assets/editor.js', decodedBodySize: 70 },
+		{ entryType: 'resource', name: 'http://frames.test/assets/editor.js', decodedBodySize: 70 },
+		{ entryType: 'resource', name: 'https://frames.test/assets/editor.css', decodedBodySize: 10 },
+	]);
+	const store = createEditorStartupProgressStore();
+	try {
+		store.start('framescaper');
+		assert.deepEqual(store.getSnapshot(), { phase: 'loading', percent: 10 });
+	} finally {
+		store.finish();
+	}
+});
+
+function installStartupInventory(context: TestContext, textContent = JSON.stringify(INVENTORY)): void {
+	installStartupGlobal(context, 'document', {
+		querySelector(selector: string) {
+			assert.equal(selector, '[data-editor-startup-assets]');
+			return { textContent };
+		},
+	});
+}
+
+function installStartupGlobal(context: TestContext, key: 'document' | 'location', value: object): void {
+	const previous = Object.getOwnPropertyDescriptor(globalThis, key);
+	Object.defineProperty(globalThis, key, { configurable: true, value });
+	context.after(() => {
+		if (previous) Object.defineProperty(globalThis, key, previous);
+		else Reflect.deleteProperty(globalThis, key);
+	});
+}
 
 test('the editor-area indicator changes from a real percentage to unnumbered preparation', async () => {
 	const dom = installReactTestDom();

@@ -216,6 +216,17 @@ test('unsupported registration targets skip every deferred startup gate', async 
 	}
 });
 
+test('a blocked worker registration reports that offline setup is unavailable', async () => {
+	const result = await registerOfflineApplicationShell({
+		desktop: false,
+		productId: 'soundscaper',
+		location: new URL('https://soundscaper.org/en/'),
+		serviceWorker: { register: async () => undefined },
+	});
+
+	assert.deepEqual(result, { status: 'unsupported' });
+});
+
 test('registration failure is reported without rejecting application startup', async () => {
 	const failure = new Error('service workers disabled by policy');
 	const result = await registerOfflineApplicationShell({

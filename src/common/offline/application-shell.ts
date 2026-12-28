@@ -81,6 +81,8 @@ export async function registerOfflineApplicationShell(
 			type: 'classic',
 			updateViaCache: 'none',
 		});
+		// A blocked registration has no worker to receive resource messages.
+		if (registration == null) return Object.freeze({ status: 'unsupported' });
 		const { replayDocumentApplicationFonts } = await import('./application-shell-used-fonts.js');
 		await replayDocumentApplicationFonts(serviceWorker, registration, scriptUrl);
 		return Object.freeze({ status: 'registered', registration });

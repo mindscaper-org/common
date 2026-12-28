@@ -15,6 +15,7 @@ import {
 	waitForProjectActivation,
 } from './audio-editor-test-helpers.js';
 import { chooseExportFormat } from './helpers/export-format-selection.js';
+import { waitForPlayheadAdvance } from './helpers/performance-paint-readiness.js';
 import { exportSamples } from './helpers/round2-audio-export.js';
 import { chooseTrackMenuAction } from './helpers/track-menu.js';
 import { createSoundscaperProject } from '../../src/soundscaper/editor-project.ts';
@@ -107,7 +108,8 @@ test.describe('Soundscaper track automation delivery', () => {
 		const timecode = editor.getByRole('group', { name: 'Playhead', exact: true }).locator('.timecode__display');
 		await expect(timecode).toHaveText('00h00m00.00s');
 		await editor.getByRole('button', { name: 'Play', exact: true }).click();
-		await expect(timecode).toHaveText(/^00h00m(?:00\.[1-9]\d|(?:0[1-9]|10)\.\d{2})s$/u);
+		await expect(editor.getByRole('button', { name: 'Pause', exact: true })).toBeVisible({ timeout: 15_000 });
+		await waitForPlayheadAdvance(editor);
 		await editor.getByRole('button', { name: 'Stop', exact: true }).click();
 		const samples = await exportSamples(page, editor);
 		const centre = TONE_AMPLITUDE * Math.SQRT1_2;
