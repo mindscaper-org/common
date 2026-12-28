@@ -78,18 +78,10 @@ export async function digestMediaContent(
 		throw new TypeError('Media content must provide Blob.slice().');
 	}
 
-	const subtle = blobSize >= NATIVE_DIGEST_MIN_BYTES && blobSize <= Math.min(chunkBytes, NATIVE_DIGEST_MAX_BYTES)
-		? globalThis.crypto?.subtle : undefined;
-	if (typeof subtle?.digest === 'function') {
+	const subtle = nativeMediaDigest(blobSize, chunkBytes);
+	if (subtle) {
 		const bytes = await readDigestChunk(blob, 0, blobSize, signal, raceSignal);
-		try {
-			const digest = await raceAbortableRead(() => subtle.digest('SHA-256', bytes), raceSignal, 'immediate');
-			throwIfAborted(signal);
-			return bytesToHex(new Uint8Array(digest));
-		} catch {
-			throwIfAborted(signal);
-			return bytesToHex(sha256(new Uint8Array(bytes)));
-		}
+		return digestMediaBuffer(bytes, subtle, signal, raceSignal);
 	}
 
 	const digest = sha256.create();
@@ -101,6 +93,34 @@ export async function digestMediaContent(
 		start = end;
 	}
 	return bytesToHex(digest.digest());
+}
+
+/** Hash a caller-owned media snapshot without copying it through a Blob. */
+export async function digestMediaContentBytes(
+	bytes: ArrayBuffer, { signal, joinOnAbort }: Pick<MediaContentDigestOptions, 'signal' | 'joinOnAbort'> = {},
+): Promise<string> {
+	throwIfAborted(signal);
+	const subtle = nativeMediaDigest(bytes.byteLength, MEDIA_CONTENT_DIGEST_CHUNK_BYTES);
+	return digestMediaBuffer(bytes, subtle, signal, joinOnAbort ? undefined : signal);
+}
+
+function nativeMediaDigest(size: number, limit: number): SubtleCrypto | undefined {
+	const subtle = size >= NATIVE_DIGEST_MIN_BYTES && size <= Math.min(limit, NATIVE_DIGEST_MAX_BYTES)
+		? globalThis.crypto?.subtle : undefined;
+	return typeof subtle?.digest === 'function' ? subtle : undefined;
+}
+
+async function digestMediaBuffer(
+	bytes: ArrayBuffer, subtle: SubtleCrypto | undefined, signal: AbortSignal | undefined, raceSignal: AbortSignal | undefined,
+): Promise<string> {
+	if (subtle) {
+		try {
+			const digest = await raceAbortableRead(() => subtle.digest('SHA-256', bytes), raceSignal, 'immediate');
+			throwIfAborted(signal);
+			return bytesToHex(new Uint8Array(digest));
+		} catch { throwIfAborted(signal); }
+	}
+	return bytesToHex(sha256(new Uint8Array(bytes)));
 }
 
 async function readDigestChunk(blob: MediaContentDigestBlob, start: number, end: number, signal?: AbortSignal, raceSignal?: AbortSignal): Promise<ArrayBuffer> {

@@ -99,7 +99,7 @@ test('retained media loads five byte-backed chunks in three bounded readonly tra
 	assert.equal(body.size, page * 4 + 3);
 	assert.equal(body.type, 'application/octet-stream');
 	for (let index = 0; index < 4; index += 1) {
-		const part = new Uint8Array(await body.slice(index * page, (index + 1) * page).arrayBuffer());
+		const part: Uint8Array = new Uint8Array(await body.slice(index * page, (index + 1) * page).arrayBuffer());
 		assert.ok(part.every(value => value === 10 + index));
 	}
 	assert.deepEqual(new Uint8Array(await body.slice(page * 4).arrayBuffer()), Uint8Array.of(17, 91, 123));

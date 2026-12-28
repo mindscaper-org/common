@@ -209,7 +209,7 @@ async function readStoredChunkPage(
 		page.push({ primaryKey, value });
 		if (readAhead && index + 1 < end) {
 			// Only a validated byte-backed row can authorize opening another body in this page.
-			const record = value && typeof value === 'object' && encodedMediaAssetChunk(value);
+			const record = value !== null && typeof value === 'object' ? encodedMediaAssetChunk(value) : null;
 			const byteLength = Math.min(MEDIA_ASSET_STREAM_CHUNK_BYTES, readAhead.size - index * MEDIA_ASSET_STREAM_CHUNK_BYTES);
 			if (!record || !matchesMediaAssetChunk(record, primaryKey, readAhead.sourceId, token, index, byteLength)) break;
 		}

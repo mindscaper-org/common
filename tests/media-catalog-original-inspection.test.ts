@@ -125,6 +125,30 @@ test('byte-backed original inspection hashes stored bytes without constructing o
 	assert.equal(read.mock.callCount(), 0);
 });
 
+test('a one-megabyte byte-backed original keeps the native digest path', async t => {
+	const fixture = await createRepairFixture(t, 'chunks');
+	const bytes = new Uint8Array(1024 * 1024).fill(0x61);
+	const body = new Blob([bytes]);
+	const binding = { ...fixture.binding, photoId: 'native-digest-photo', assetId: 'native-digest-original',
+		sourceId: 'native-digest-logical', sha256: await digestMediaContent(body), size: bytes.byteLength };
+	const writer = await fixture.media.beginAssetWrite(binding.assetId, { mimeType: binding.mimeType },
+		{ expectedBytes: binding.size, expectedSha256: binding.sha256 });
+	await writer.write(bytes); await writer.commit();
+	await fixture.media.catalogOriginals.retain(binding.catalogId, [{ photoId: binding.photoId, assetId: binding.assetId,
+		sourceId: binding.sourceId, sha256: binding.sha256, size: binding.size }]);
+
+	const digest = t.mock.method(crypto.subtle, 'digest');
+	const read = t.mock.method(Blob.prototype, 'arrayBuffer');
+	assert.deepEqual(await inspector(fixture).inspect(binding), { status: 'present' });
+	assert.equal(digest.mock.callCount(), 1);
+	const call = digest.mock.calls[0];
+	assert.equal(call?.arguments[0], 'SHA-256');
+	const input = call?.arguments[1];
+	assert.ok(input instanceof ArrayBuffer);
+	assert.equal(input.byteLength, bytes.byteLength);
+	assert.equal(read.mock.callCount(), 0);
+});
+
 test('a missing canonical IndexedDB chunk is detected when another real part remains', async t => {
 	const fixture = await createRepairFixture(t, 'chunks');
 	const body = new Blob([new Uint8Array(MEDIA_ASSET_STREAM_CHUNK_BYTES), 'tail']);

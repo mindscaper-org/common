@@ -2,7 +2,7 @@
 
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
-import { digestMediaContent } from '../../media/content-digest.ts';
+import { digestMediaContent, digestMediaContentBytes } from '../../media/content-digest.ts';
 import { createAbortGuard } from '../../foundation/abort-error.ts';
 import { matchesMediaAssetChunk, mediaAssetChunkBlob, mediaAssetChunkData, type MediaAssetChunkRecords } from './media-asset-chunk-records.ts';
 import { MEDIA_ASSET_CHUNK_STORAGE_TYPE, MEDIA_ASSET_STREAM_CHUNK_BYTES } from './media-asset-chunk-schema.ts';
@@ -59,11 +59,14 @@ export async function verifyMediaAssetBinaryRecord(
 	if (record.storage === MEDIA_ASSET_CHUNK_STORAGE_TYPE) {
 		const digest = record.size === expected.size ? sha256.create() : null;
 		const pending: Blob[] = [];
-		const missing = await inspectChunks(record, ports, payload => {
+		let singleton: ArrayBuffer | undefined;
+		const missing = await inspectChunks(record, ports, (payload, count) => {
 			if (!digest) return;
 			// A legacy body can fail when read. Validate the rest of the inventory before opening it.
-			if (pending.length === 0 && payload instanceof ArrayBuffer) digest.update(new Uint8Array(payload));
-			else pending.push(mediaAssetChunkBlob(payload));
+			if (pending.length === 0 && payload instanceof ArrayBuffer) {
+				if (count === 1) singleton = payload;
+				else digest.update(new Uint8Array(payload));
+			} else pending.push(mediaAssetChunkBlob(payload));
 		}, signal);
 		throwIfAborted(signal);
 		if (missing) return missing;
@@ -77,7 +80,10 @@ export async function verifyMediaAssetBinaryRecord(
 			}
 			digest.update(new Uint8Array(buffer));
 		}
-		return verifiedDigest(bytesToHex(digest.digest()), expected.sha256);
+		const actual = singleton
+			? await digestMediaContentBytes(singleton, { signal, joinOnAbort: true })
+			: bytesToHex(digest.digest());
+		return verifiedDigest(actual, expected.sha256);
 	}
 	const inspected = await inspectMediaAssetBinaryRecord(record, ports, { signal });
 	if (inspected.status === 'missing') return inspected;
