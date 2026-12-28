@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { throwIfAborted } from '../../foundation/abort-error.ts';
 import { deleteByIndex, request, transact } from '../../media/indexeddb.ts';
 import { canonicalMediaContentBlob } from '../../media/content-digest.ts';
 import { copyUint8ArrayToArrayBuffer } from './binary-copy.ts';
@@ -34,6 +35,12 @@ const bufferByteLength = Object.getOwnPropertyDescriptor(ArrayBuffer.prototype, 
 export interface MediaAssetChunkRead {
 	readonly primaryKey: IDBValidKey;
 	readonly value: unknown;
+}
+
+interface ExpectedChunkInventory {
+	readonly count: number;
+	readonly errorMessage: string;
+	readonly signal?: AbortSignal;
 }
 
 /** Dedicated fallback records for staged immutable media containers. */
@@ -72,12 +79,14 @@ export class MediaAssetChunkRecords {
 	}
 
 	/** Open exact chunk keys and leave body materialization to the owning reader. */
-	async *chunks(token: string): AsyncGenerator<MediaAssetChunkRead> {
+	async *chunks(token: string, expected?: ExpectedChunkInventory): AsyncGenerator<MediaAssetChunkRead> {
 		const database = await this.#port.database();
 		if (!database) {
-			const count = [...this.#port.memory.mediaAssetChunks.values()]
-				.filter((record) => mediaChunkToken(record) === token)
-				.length;
+			let count = 0;
+			for (const record of this.#port.memory.mediaAssetChunks.values()) {
+				if (mediaChunkToken(record) === token) count += 1;
+			}
+			assertChunkCount(count, expected);
 			for (let index = 0; index < count; index += 1) {
 				const primaryKey = mediaAssetChunkKey(token, index);
 				yield {
@@ -93,6 +102,7 @@ export class MediaAssetChunkRecords {
 			const first = await transact(database, MEDIA_ASSET_CHUNK_STORE_NAME, 'readonly', async stores => {
 				const chunks = stores[MEDIA_ASSET_CHUNK_STORE_NAME];
 				const count = await request(chunks.index(MEDIA_ASSET_CHUNK_TOKEN_INDEX_NAME).count(token));
+				assertChunkCount(count, expected);
 				return { count, value: count ? await request(chunks.get(primaryKey)) : undefined };
 			});
 			count = first.count;
@@ -310,6 +320,12 @@ function hasPersistedChunkEncoding(value: object): boolean {
 function cloneValue(value: unknown): unknown {
 	if (typeof globalThis.structuredClone === 'function') return globalThis.structuredClone(value);
 	return value;
+}
+
+function assertChunkCount(count: number, expected?: ExpectedChunkInventory): void {
+	if (!expected) return;
+	throwIfAborted(expected.signal, 'Media chunk verification was cancelled.');
+	if (count !== expected.count) throw new Error(expected.errorMessage);
 }
 
 function mediaChunkToken(value: unknown): unknown {

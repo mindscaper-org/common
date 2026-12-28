@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { sha256 } from '@noble/hashes/sha2.js';
+import { bytesToHex } from '@noble/hashes/utils.js';
 import { createAbortGuard } from '../../foundation/abort-error.ts';
 
 import {
@@ -210,11 +211,11 @@ export class MediaAssetWriteRepository {
 			|| !Number.isSafeInteger(record.mediaChunkCount)
 			|| record.mediaChunkCount < 0
 			|| record.mediaChunkCount !== expectedChunks) throw new Error(missingMessage);
-		const parts: Blob[] = [];
+		const parts: BlobPart[] = [];
 		const digest = expectedSha256 ? sha256.create() : null;
 		let index = 0;
 		let size = 0;
-		for await (const { primaryKey, value } of this.#chunks.chunks(token)) {
+		for await (const { primaryKey, value } of this.#chunks.chunks(token, { count: expectedChunks, errorMessage: missingMessage, signal })) {
 			throwIfAborted(signal);
 			const chunk = mediaAssetChunkData(value);
 			const expectedChunkBytes = Math.min(MEDIA_ASSET_STREAM_CHUNK_BYTES, expectedBytes - size);
@@ -228,14 +229,14 @@ export class MediaAssetWriteRepository {
 				if (buffer.byteLength !== expectedChunkBytes) throw new Error(missingMessage);
 				digest.update(new Uint8Array(buffer));
 			}
-			parts.push(mediaAssetChunkBlob(body));
+			parts.push(expectedChunks === 1 ? body : mediaAssetChunkBlob(body));
 			size += chunk.byteLength;
 			index += 1;
 		}
 		throwIfAborted(signal);
 		if (size !== expectedBytes
 			|| index !== expectedChunks
-			|| (digest && hex(digest.digest()) !== expectedSha256)) throw new Error(missingMessage);
+			|| (digest && bytesToHex(digest.digest()) !== expectedSha256)) throw new Error(missingMessage);
 		return new Blob(parts, { type: String(record.mimeType || '') });
 	}
 
@@ -328,7 +329,7 @@ export class MediaAssetWriteRepository {
 				}
 				await pending.flush(signal);
 				pending.release();
-				const actualSha256 = hex(digest.digest());
+				const actualSha256 = bytesToHex(digest.digest());
 				if (actualSha256 !== expectedSha256) {
 					throw new Error('Streamed media SHA-256 verification failed.');
 				}
@@ -406,19 +407,13 @@ export class MediaAssetWriteRepository {
 					try {
 						throwIfMaintenanceAborted();
 						throwIfAborted(signal);
-						if (!(input instanceof Uint8Array)) throw new TypeError('Media chunks must be Uint8Array values.');
-						if (input.byteLength > MEDIA_ASSET_STREAM_CHUNK_BYTES) {
-							throw new RangeError('A streamed emission exceeds the fixed 4 MiB media chunk limit.');
-						}
-						if (input.byteLength > expectedBytes - bytesWritten) {
-							throw new RangeError('Streamed media bytes exceed the declared asset size.');
-						}
-						const snapshot = pending.snapshot(input);
+						const snapshot = pending.snapshot(input, expectedBytes - bytesWritten);
 						await lease.checkpoint();
 						throwIfMaintenanceAborted();
 						throwIfAborted(signal);
-						digest.update(snapshot);
-						bytesWritten += snapshot.byteLength;
+						digest.update(snapshot.prefix);
+						if (snapshot.remainder) digest.update(snapshot.remainder);
+						bytesWritten += snapshot.prefix.byteLength + (snapshot.remainder?.byteLength ?? 0);
 						const receipt = pending.append(snapshot, signal);
 						if (receipt) await receipt;
 						await lease.checkpoint();
@@ -554,10 +549,6 @@ function nonEmptyString(value: unknown, message: string): string {
 function nonNegativeInteger(value: unknown, fallback: number): number {
 	const number = Number(value);
 	return Number.isFinite(number) && number >= 0 ? Math.floor(number) : fallback;
-}
-
-function hex(bytes: Uint8Array): string {
-	return [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
 function isString(value: unknown): value is string {

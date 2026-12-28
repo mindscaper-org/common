@@ -105,6 +105,26 @@ test('digest corruption releases only the operation claim and leaves the occupie
 	assert.equal(await chunkCount(fixture.database), 1);
 });
 
+test('a proxy with extra indexed chunks fails before fetching retained bodies', async (context) => {
+	const fixture = await createFixture(context);
+	const bytes = Uint8Array.of(0x22, 0x41, 0x58);
+	const row = await seedChunkBody(fixture, 'proxy', bytes, digest(bytes), 'byte-backed');
+	const token = String(row.mediaChunkToken);
+	fixture.indexedDB.seedRecord(fixture.databaseName, MEDIA_ASSET_CHUNK_STORE_NAME, {
+		key: mediaAssetChunkKey(token, 1), sourceId: row.sourceId, mediaChunkToken: token, index: 1,
+		payloadEncoding: 'array-buffer-v1', payloadBytes: exactBuffer(bytes), byteLength: bytes.byteLength, createdAt: NOW,
+	});
+	let bodyReads = 0;
+	fixture.indexedDB.onNextGetForStore(MEDIA_ASSET_CHUNK_STORE_NAME, () => { bodyReads++; });
+
+	await assert.rejects(fixture.staging.createVerifiedClaim(inputFor(row, 'proxy')), /chunk|geometry/iu);
+
+	assert.equal(bodyReads, 0);
+	assert.deepEqual(await claims(fixture.database), []);
+	assert.deepEqual(await mediaRow(fixture.database, String(row.sourceId)), row);
+	assert.equal(await chunkCount(fixture.database), 2);
+});
+
 test('a media-row race invalidates the generation claim after body hashing', async (context) => {
 	const fixture = await createFixture(context);
 	const bytes = Uint8Array.of(8, 9, 10);

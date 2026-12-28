@@ -279,10 +279,13 @@ remain original-authoritative.
 The streamed media writer copies caller bytes before it waits on staging. It
 allocates a reusable pending buffer on the first nonempty emission and waits
 for the sink to acknowledge each view before reusing its bytes. The buffer is
-released at publication or rollback. The IndexedDB fallback reads the chunk
-count and first exact body together, with one body per read transaction.
-Retained media load, proxy verification, and encoded capture recovery verify
-byte-backed chunks from the stored buffers. Legacy Blob chunks still use
+released at publication or rollback. A write that crosses a chunk boundary
+fills the remaining space and saves just the suffix for the next chunk.
+The IndexedDB fallback reads the chunk count and first exact body together,
+with one body per read transaction. Retained media loads and proxy claims
+check the declared count before fetching bodies. Retained media load, proxy
+verification, and encoded capture recovery verify byte-backed chunks from
+the stored buffers. Legacy Blob chunks still use
 bounded reads. A retained-original inspection validates the stored owner and
 extent before creating a Blob part. Byte-backed chunks keep their existing
 storage format.

@@ -100,6 +100,60 @@ test('an emission crossing a chunk boundary keeps its owned remainder and exact 
 	assert.deepEqual(new Uint8Array(await loaded.arrayBuffer()), original);
 });
 
+test('a crossing emission copies only its short remainder into a separate buffer', async (context) => {
+	const fixture = await storageFixture(context);
+	const initial = Uint8Array.of(0x31);
+	const backing = new Uint8Array(CHUNK_BYTES + 2).fill(0x26);
+	const crossing = backing.subarray(1, -1);
+	crossing[CHUNK_BYTES - 1] = 0xa2;
+	const expected = new Uint8Array(CHUNK_BYTES + 1);
+	expected.set(initial);
+	expected.set(crossing, 1);
+	const writer = await fixture.begin(expected.byteLength, hash(expected));
+	await writer.write(initial);
+	const allocations = countByteAllocations(context);
+	const nativeSlice = Uint8Array.prototype.slice;
+	const copied: number[] = [];
+	context.mock.method(Uint8Array.prototype, 'slice', function countRemainder(this: Uint8Array, start?: number, end?: number) {
+		const part = nativeSlice.call(this, start, end);
+		if (this.byteLength === CHUNK_BYTES) copied.push(part.byteLength);
+		return part;
+	});
+	Object.defineProperty(crossing, 'subarray', { value: () => { throw new Error('Caller override must remain unused.'); } });
+
+	const receipt = writer.write(crossing);
+	backing.fill(0);
+	await receipt;
+	await writer.commit();
+
+	const loaded = await fixture.store.loadMediaAsset('writer-source');
+	assert.ok(loaded instanceof Blob);
+	assert.deepEqual(new Uint8Array(await loaded.arrayBuffer()), expected);
+	assert.deepEqual({ fullAllocations: allocations.filter(size => size === CHUNK_BYTES), copied },
+		{ fullAllocations: [], copied: [1] });
+});
+
+test('streamed media uses the genuine caller view extent and byte offset', async (context) => {
+	const fixture = await storageFixture(context);
+	const backing = Uint8Array.of(0xff, 0x11, 0x22, 0x33, 0xee);
+	const input = backing.subarray(1, 4);
+	const expected = input.slice();
+	Object.defineProperties(input, {
+		byteLength: { value: 5 },
+		byteOffset: { value: 0 },
+		buffer: { value: new ArrayBuffer(0) },
+	});
+	const writer = await fixture.begin(expected.byteLength, hash(expected));
+	const receipt = writer.write(input);
+	backing.fill(0);
+	await receipt;
+	await writer.commit();
+
+	const loaded = await fixture.store.loadMediaAsset('writer-source');
+	assert.ok(loaded instanceof Blob);
+	assert.deepEqual(new Uint8Array(await loaded.arrayBuffer()), expected);
+});
+
 async function storageFixture(context: TestContext) {
 	const indexedDB = createInstrumentedIndexedDB();
 	const name = `media-write-buffer-${crypto.randomUUID()}`;

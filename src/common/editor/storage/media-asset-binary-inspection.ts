@@ -52,7 +52,7 @@ async function inspectChunks(
 		|| typeof expectedChunks !== 'number' || !Number.isSafeInteger(expectedChunks) || expectedChunks < 0
 		|| record.mediaChunkBytes !== MEDIA_ASSET_STREAM_CHUNK_BYTES
 		|| expectedChunks !== Math.ceil(expectedBytes / MEDIA_ASSET_STREAM_CHUNK_BYTES)) throw malformed();
-	const parts: Blob[] = [];
+	const parts: BlobPart[] = [];
 	let size = 0, index = 0;
 	for await (const { primaryKey, value } of ports.chunks.chunks(token)) {
 		throwIfAborted(signal);
@@ -61,7 +61,7 @@ async function inspectChunks(
 		const chunk = mediaAssetChunkData(value);
 		const expectedChunkBytes = Math.min(MEDIA_ASSET_STREAM_CHUNK_BYTES, expectedBytes - size);
 		if (!chunk || !matchesMediaAssetChunk(chunk, primaryKey, sourceId, token, index, expectedChunkBytes)) throw malformed();
-		parts.push(mediaAssetChunkBlob(chunk.payload));
+		parts.push(expectedChunks === 1 ? chunk.payload : mediaAssetChunkBlob(chunk.payload));
 		size += chunk.byteLength;
 		index += 1;
 	}

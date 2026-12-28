@@ -106,6 +106,39 @@ test('a foreign byte-backed original is refused before constructing a Blob', asy
 	assert.deepEqual(await result.body.arrayBuffer(), payloadBytes);
 });
 
+test('single-part inspection constructs a body only after checking the inventory', async (context) => {
+	const bytes = Uint8Array.of(0x2a, 0x45);
+	const primaryKey = mediaAssetChunkKey(TOKEN, 0);
+	const value = {
+		key: primaryKey, sourceId: SOURCE, mediaChunkToken: TOKEN, index: 0, byteLength: bytes.byteLength,
+		payloadEncoding: 'array-buffer-v1', payloadBytes: bytes.buffer, createdAt: 1,
+	};
+	const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'Blob')!;
+	const constructed: number[] = [];
+	Object.defineProperty(globalThis, 'Blob', {
+		...descriptor,
+		value: new Proxy(Blob, {
+			construct(target, args, newTarget) {
+				const blob = Reflect.construct(target, args, newTarget) as Blob;
+				constructed.push(blob.size);
+				return blob;
+			},
+		}),
+	});
+	context.after(() => { Object.defineProperty(globalThis, 'Blob', descriptor); });
+
+	const expected = row(bytes.byteLength);
+	const first = { primaryKey, value };
+	await assert.rejects(inspectMediaAssetBinaryRecord(expected, fixture([first, first]).ports), /malformed/iu);
+	assert.deepEqual(constructed, []);
+
+	const result = await inspectMediaAssetBinaryRecord(expected, fixture([first]).ports);
+	if (result.status !== 'present') assert.fail('Expected the original body.');
+	assert.equal(result.body.type, 'image/png');
+	assert.deepEqual(new Uint8Array(await result.body.arrayBuffer()), bytes);
+	assert.deepEqual(constructed, [2]);
+});
+
 test('invalid chunk locator metadata rejects before backend acquisition', async () => {
 	for (const change of [{ size: -1 }, { size: NaN }, { size: Number.MAX_SAFE_INTEGER + 1 }, { sourceId: '' },
 		{ mediaChunkToken: '' }, { mediaChunkBytes: 1 }, { mediaChunkCount: 2 }, { mediaChunkCount: NaN }]) {

@@ -223,10 +223,11 @@ export class VideoProxyClaimStagingRepository {
 		const identity = state.claim.rowIdentity;
 		const token = identity.mediaChunkToken!;
 		const expectedChunks = identity.mediaChunkCount!;
+		const geometryError = 'The claimed IndexedDB body geometry changed.';
 		const digest = sha256.create();
 		let size = 0;
 		let index = 0;
-		for await (const { primaryKey, value } of this.#chunks.chunks(token)) {
+		for await (const { primaryKey, value } of this.#chunks.chunks(token, { count: expectedChunks, errorMessage: geometryError, signal })) {
 			throwIfAborted(signal);
 			await this.#renew(state);
 			const chunk = mediaAssetChunkData(value);
@@ -246,7 +247,7 @@ export class VideoProxyClaimStagingRepository {
 			index += 1;
 		}
 		if (size !== identity.byteLength || index !== expectedChunks) {
-			throw new Error('The claimed IndexedDB body geometry changed.');
+			throw new Error(geometryError);
 		}
 		assertDigest(digest.digest(), identity.sha256);
 		await this.#renew(state);
