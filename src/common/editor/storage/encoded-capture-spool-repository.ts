@@ -337,8 +337,7 @@ export class EncodedCaptureSpoolRepository {
 		let byteLength = 0;
 		let firstPtsMicroseconds: number | null = null;
 		let lastPtsEndMicroseconds: number | null = null;
-		for await (const stored of this.#chunks.chunks(record.spoolToken)) {
-			if (index >= record.chunkCount) break;
+		for await (const stored of record.chunkCount ? this.#chunks.chunks(record.spoolToken) : []) {
 			const chunk = await normalizeStoredChunk(stored.value, record, index, this.#digest);
 			if (chunk.packetSequence !== packetSequence || chunk.packetChunkIndex !== packetChunkIndex) {
 				throw new Error('Encoded capture packet chunk order is invalid.');
@@ -354,7 +353,7 @@ export class EncodedCaptureSpoolRepository {
 				packetChunkIndex = 0;
 			}
 			yield chunk;
-			index += 1;
+			if (++index === record.chunkCount) break;
 		}
 		if (index !== record.chunkCount || packetSequence !== record.packetCount || packetChunkIndex !== 0
 			|| byteLength !== record.byteLength || firstPtsMicroseconds !== record.firstPtsMicroseconds

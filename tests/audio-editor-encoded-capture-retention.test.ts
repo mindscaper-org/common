@@ -41,9 +41,11 @@ for (const durable of [false, true]) {
 test('temporary cleanup preserves an OPFS body while its append is still committing', async () => {
 	const written = Promise.withResolvers<void>();
 	const resume = Promise.withResolvers<void>();
-	const directory = captureDirectory(async () => {
-		written.resolve();
-		await resume.promise;
+	const directory = captureDirectory({
+		async afterWrite() {
+			written.resolve();
+			await resume.promise;
+		},
 	});
 	const store = createFramescaperProjectStore(FRAMESCAPER_PROJECT_RUNTIME_PROFILE, {
 		indexedDB: createInstrumentedIndexedDB() as unknown as IDBFactory, preferOpfs: true, opfsRoot: directory.root,
@@ -69,6 +71,54 @@ test('temporary cleanup preserves an OPFS body while its append is still committ
 	} finally {
 		resume.resolve();
 		await append?.catch(() => undefined);
+		await store.close();
+	}
+});
+
+test('reading an acknowledged OPFS prefix never opens the next still-reserved chunk', async () => {
+	const creating = Promise.withResolvers<void>();
+	const resume = Promise.withResolvers<void>();
+	const confirmation = Promise.withResolvers<void>();
+	const stopped = new Error('Second chunk stopped before file creation.');
+	const directory = captureDirectory({
+		async beforeCreate(path) {
+			if (!path.startsWith('framescaper-capture-display-source-1-')) return;
+			creating.resolve();
+			await resume.promise;
+			throw stopped;
+		},
+	});
+	const store = createFramescaperProjectStore(FRAMESCAPER_PROJECT_RUNTIME_PROFILE, {
+		indexedDB: createInstrumentedIndexedDB() as unknown as IDBFactory, preferOpfs: true, opfsRoot: directory.root,
+	});
+	const spools = store.encodedCaptureSpoolRepository;
+	assert.ok(spools);
+	const spool = await appendCapture(spools, 'bounded-prefix');
+	const reader = spools.read(spool);
+	let append: ReturnType<CaptureSpools['append']> | undefined;
+	try {
+		const first = await reader.next();
+		assert.equal(first.done, false);
+		const load = spools.load.bind(spools);
+		spools.load = (projectId, spoolId) => {
+			confirmation.resolve();
+			return load(projectId, spoolId);
+		};
+		append = spools.append(spool, {
+			sequence: 1, ptsMicroseconds: 1_000, durationMicroseconds: 1_000,
+			payload: new Blob([Uint8Array.of(42)]),
+		});
+		void append.catch(() => undefined);
+		await Promise.race([creating.promise, append]);
+		const finished = reader.next();
+		await Promise.race([confirmation.promise, finished]);
+		resume.resolve();
+		await assert.rejects(append, error => error === stopped);
+		assert.equal((await finished).done, true);
+	} finally {
+		resume.resolve();
+		await append?.catch(() => undefined);
+		await reader.return(undefined);
 		await store.close();
 	}
 });
@@ -99,13 +149,19 @@ async function assertCaptureBytes(spools: CaptureSpools, spool: Awaited<ReturnTy
 	assert.deepEqual(bytes, [17, 19]);
 }
 
-function captureDirectory(afterWrite?: () => Promise<void>) {
+function captureDirectory({ beforeCreate, afterWrite }: Readonly<{
+	beforeCreate?: (path: string) => Promise<void>;
+	afterWrite?: () => Promise<void>;
+}> = {}) {
 	const files = new Map<string, File>([['framescaper-capture-orphan.blob', new File(['stale'], 'orphan', { lastModified: 1 })]]);
 	const directory = {
 		async getDirectoryHandle() { return directory; },
 		async getFileHandle(path: string, options?: { create?: boolean }) {
 			if (!files.has(path) && !options?.create) throw new DOMException('Missing file', 'NotFoundError');
-			if (!files.has(path)) files.set(path, new File([], path));
+			if (!files.has(path)) {
+				await beforeCreate?.(path);
+				files.set(path, new File([], path));
+			}
 			return {
 				async createWritable() {
 					const chunks: BlobPart[] = [];
