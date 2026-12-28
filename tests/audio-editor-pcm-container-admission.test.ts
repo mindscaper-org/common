@@ -14,7 +14,7 @@ import {
 } from '../src/common/editor/wavpack/pcm.js';
 
 const shape = { channelCount: 1, sampleRate: 48_000, chunkFrames: 2 };
-const header = createPcmContainerHeader(shape);
+const header = createPcmContainerHeader({ ...shape, flags: 0 });
 const emptyFooter = createPcmContainerFooter({ chunkCount: 0, indexOffset: header.byteLength, indexCrc32: 0 });
 
 function watch(file: Blob, maximumSliceBytes = Infinity) {
