@@ -31,6 +31,14 @@ export const mediaRetentionChunkGroups = [{
 	maxSize: 400_000,
 	includeDependenciesRecursively: false,
 }, {
+	// Ordered COW streams admit the key scans only when opening a PCM iterator.
+	name: 'editor-pcm-chunk-scan',
+	test: /src[\\/]common[\\/]editor[\\/]storage[\\/]source-chunk-scan\.ts$/,
+	priority: 100,
+	minSize: 0,
+	maxSize: 400_000,
+	includeDependenciesRecursively: false,
+}, {
 	// Only the registered startup owner inspects foreign database schemas.
 	name: 'editor-media-namespace-recovery',
 	test: /src[\\/]common[\\/]editor[\\/]storage[\\/](?:editor-media-storage-profile|media-asset-opfs-startup-namespace)\.ts$/,

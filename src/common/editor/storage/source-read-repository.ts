@@ -352,7 +352,7 @@ export class SourceReadRepository {
 			return;
 		}
 		if (source.storage === 'copy-on-write') {
-			const replacementIterator = this.#options.records.chunks(source.sourceToken as string)[Symbol.asyncIterator]();
+			const replacementIterator = this.#options.records.chunkEntries(source.sourceToken as string);
 			try {
 				let replacement = await replacementIterator.next();
 				throwIfAborted(signal);
@@ -378,7 +378,7 @@ export class SourceReadRepository {
 					if (Number(record.frames) !== frames) {
 						throw new Error('A derived source replacement has the wrong frame count.');
 					}
-					return this.#options.pcm.decodeRecord(record, source, signal);
+					return this.#options.pcm.decodeRecord(await record.load(signal), source, signal);
 				});
 				if (matched) replacement = await replacementIterator.next();
 				throwIfAborted(signal);
@@ -403,11 +403,11 @@ export class SourceReadRepository {
 		}
 		const chunkCount = source.chunkCount === undefined ? undefined : Number(source.chunkCount);
 		let index = 0;
-		for await (const record of this.#options.records.chunks(source.sourceToken as string)) {
+		for await (const record of this.#options.records.chunkEntries(source.sourceToken as string, !!select)) {
 			throwIfAborted(signal);
 			if (index >= (chunkCount ?? Infinity)) throw invalidStoredChunkCount();
 			if (Number(record.index) !== index) throw new Error('A stored audio source chunk index is out of sequence.');
-			const chunk = (select && await select(index, Number(record.frames))) ?? await this.#options.pcm.decodeRecord(record, source, signal);
+			const chunk = (select && await select(index, Number(record.frames))) ?? await this.#options.pcm.decodeRecord(await record.load(signal), source, signal);
 			throwIfAborted(signal);
 			index++;
 			yield chunk;

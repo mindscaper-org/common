@@ -44,28 +44,41 @@ export function request<Result>(idbRequest: IDBRequest<Result>): Promise<Result>
 	});
 }
 
+interface IndexedDBCursorPageOptions {
+	readonly query?: IDBValidKey | IDBKeyRange;
+	readonly afterPrimaryKey?: IDBValidKey;
+	readonly maximumPrimaryKey?: IDBValidKey;
+	readonly exclusiveMaximum?: boolean;
+	readonly limit?: number;
+}
+
 /**
- * Read a hard-capped cursor page, synchronously projecting each delivered value
- * before it enters the retained page. Callers open a new transaction for every
- * page, so pausing an async iterator never retains a browser transaction.
+ * Read a hard-capped cursor page without holding a transaction while a
+ * consumer processes its results.
  */
-export function readCursorPage<RecordValue = unknown>(
+export async function readCursorPage<RecordValue = unknown>(
 	source: IDBObjectStore | IDBIndex,
-	{
-		query,
-		afterPrimaryKey,
-		maximumPrimaryKey,
-		exclusiveMaximum = false,
-		limit = DEFAULT_INDEXEDDB_CURSOR_PAGE_SIZE,
-		project = identityCursorValue<RecordValue>,
-	}: {
-		readonly query?: IDBValidKey | IDBKeyRange;
-		readonly afterPrimaryKey?: IDBValidKey;
-		readonly maximumPrimaryKey?: IDBValidKey;
-		readonly exclusiveMaximum?: boolean;
-		readonly limit?: number;
+	{ project = identityCursorValue<RecordValue>, ...options }: IndexedDBCursorPageOptions & {
 		readonly project?: IndexedDBCursorProjector<RecordValue>;
 	} = {},
+): Promise<RecordValue[]> {
+	return readProjectedCursorPage(source, source.openCursor(options.query), options,
+		cursor => project(cursor.value, cursor.primaryKey));
+}
+
+/** Read the same bounded interval without materializing any row values. */
+export async function readKeyCursorPage(
+	source: IDBObjectStore | IDBIndex, options: IndexedDBCursorPageOptions = {},
+): Promise<Readonly<{ key: IDBValidKey; primaryKey: IDBValidKey }>[]> {
+	return readProjectedCursorPage(source, source.openKeyCursor(options.query), options,
+		({ key, primaryKey }) => ({ key, primaryKey }));
+}
+
+function readProjectedCursorPage<Cursor extends IDBCursor, RecordValue>(
+	source: IDBObjectStore | IDBIndex,
+	cursorRequest: IDBRequest<Cursor | null>,
+	{ afterPrimaryKey, maximumPrimaryKey, exclusiveMaximum = false, limit = DEFAULT_INDEXEDDB_CURSOR_PAGE_SIZE }: IndexedDBCursorPageOptions,
+	project: (cursor: Cursor) => RecordValue,
 ): Promise<RecordValue[]> {
 	const maximumRecords = Math.min(
 		positiveInteger(limit, DEFAULT_INDEXEDDB_CURSOR_PAGE_SIZE),
@@ -74,13 +87,6 @@ export function readCursorPage<RecordValue = unknown>(
 	const fromIndex = 'objectStore' in source;
 	return new Promise((resolve, reject) => {
 		const records: RecordValue[] = [];
-		let cursorRequest: IDBRequest<IDBCursorWithValue | null>;
-		try {
-			cursorRequest = query === undefined ? source.openCursor() : source.openCursor(query);
-		} catch (error) {
-			reject(error);
-			return;
-		}
 		cursorRequest.onerror = () => reject(cursorRequest.error || new Error('Could not enumerate IndexedDB records.'));
 		cursorRequest.onsuccess = () => {
 			try {
@@ -106,7 +112,7 @@ export function readCursorPage<RecordValue = unknown>(
 						return;
 					}
 				}
-				records.push(project(cursor.value, cursor.primaryKey));
+				records.push(project(cursor));
 				if (records.length >= maximumRecords) resolve(records);
 				else cursor.continue();
 			} catch (error) {

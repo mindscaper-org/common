@@ -37,6 +37,14 @@ test('source and media chunk cleanup stay with their deferred maintenance owner'
 	assert.equal(chunkGroupForModulePath(`${root}media-asset-opfs-directory-binding.ts`), 'editor-media-custody-storage');
 });
 
+test('ordered PCM key scanning is reached through the chunk repository on demand', () => {
+	const root = 'src/common/editor/storage/';
+	assert.equal(chunkGroupForModulePath(`${root}source-chunk-scan.ts`), 'editor-pcm-chunk-scan');
+	const repository = readFileSync(`${root}source-record-repository.ts`, 'utf8');
+	assert.ok(dynamicRelativeImports(repository).includes('./source-chunk-scan.ts'));
+	assert.ok(!staticRelativeDependencies(repository).includes('./source-chunk-scan.ts'));
+});
+
 test('session snapshot model and archive inventory keep their semantic owners', () => {
 	for (const [path, owner] of [
 		['src/common/editor/session-snapshots.ts', 'editor-media-storage-contracts'],

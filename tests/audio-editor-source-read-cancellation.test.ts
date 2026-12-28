@@ -71,7 +71,7 @@ test('copy-on-write reads return their replacement iterator when the first read 
 				baseSourceId: 'base',
 				chunkCount: 1,
 			}),
-			chunks: () => ({ [Symbol.asyncIterator]: () => replacementIterator }),
+			chunkEntries: () => replacementIterator,
 		} as never,
 		pcm: {} as never,
 		opfs: {} as never,

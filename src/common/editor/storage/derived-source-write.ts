@@ -20,7 +20,7 @@ import { cloneStorageValue } from './storage-clone.ts';
 
 interface DerivedSourceWriteOptions {
 	readonly records: Pick<SourceRecordRepository,
-		'getMetadata' | 'getMetadataMany' | 'chunks' | 'writeChunk' | 'deleteChunks' | 'putDerivedMetadataIfBaseCurrent' | 'deleteMetadataIfCurrent'>;
+		'getMetadata' | 'getMetadataMany' | 'chunkEntries' | 'writeChunk' | 'deleteChunks' | 'putDerivedMetadataIfBaseCurrent' | 'deleteMetadataIfCurrent'>;
 	readonly pcm: Pick<PcmRepository, 'encode' | 'decodeRecord'>;
 	readonly database: () => Promise<IDBDatabase | null>;
 }
@@ -127,7 +127,7 @@ export async function writeDerivedSource(
 				if (owner.storage !== 'copy-on-write') break;
 				if (!owner.sourceToken) throw new Error('A derived source has no storage token.');
 				const ownerIndices = new Set<number>();
-				for await (const stored of options.records.chunks(owner.sourceToken)) {
+				for await (const stored of options.records.chunkEntries(owner.sourceToken)) {
 					signal?.throwIfAborted();
 					const index = Number(stored.index);
 					if (!Number.isSafeInteger(index) || index < 0 || index >= expectedChunkCount || ownerIndices.has(index)) {
@@ -135,7 +135,7 @@ export async function writeDerivedSource(
 					}
 					ownerIndices.add(index);
 					if (seenIndices.has(index)) continue;
-					const decoded = await options.pcm.decodeRecord(stored, owner);
+					const decoded = await options.pcm.decodeRecord(await stored.load(signal), owner, signal);
 					const expectedFrames = framesAt(index);
 					if (decoded.frames !== expectedFrames || decoded.channels.length !== channelCount) {
 						throw new Error('A derived source replacement has incompatible PCM geometry.');

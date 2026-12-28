@@ -15,14 +15,12 @@ import {
 } from './media-asset-staging-repository.ts';
 import type { StorageRepositoryPort } from './repository-port.ts';
 import type { RetentionSessionGuard } from './retention-session-guard.ts';
-import { selectStorageRecords } from './storage-record-projection.ts';
+import type { SourceChunkEntry } from './source-chunk-scan.ts';
 import { cloneStorageValue as clone } from './storage-clone.ts';
 import {
 	findMemoryDependentSourceId,
 	findStoredDependentSourceId,
 } from './source-dependency-query.ts';
-
-const SOURCE_CHUNK_CURSOR_PAGE_SIZE = 8;
 
 export interface SourceChunkRecord extends Record<string, unknown> {
 	readonly key: string;
@@ -324,26 +322,12 @@ export class SourceRecordRepository {
 	}
 
 	async *chunks(token: string): AsyncGenerator<SourceChunkRecord> {
-		const database = await this.#port.database();
-		if (!database) {
-			const records = selectStorageRecords<SourceChunkRecord>(this.#port.memory.sourceChunks.values(), record => record.sourceToken === token);
-			records.sort((left, right) => left.index - right.index);
-			for (const record of records) yield cloneChunk(record) as SourceChunkRecord;
-			return;
-		}
-		let afterPrimaryKey: IDBValidKey | undefined;
-		while (true) {
-			const records = await transact(database, 'sourceChunks', 'readonly', ({ sourceChunks }) => (
-				readCursorPage<SourceChunkRecord>(sourceChunks.index('sourceToken'), {
-					query: token,
-					afterPrimaryKey,
-					limit: SOURCE_CHUNK_CURSOR_PAGE_SIZE,
-				})
-			));
-			afterPrimaryKey = records.at(-1)?.key;
-			for (const record of records) yield record;
-			if (records.length < SOURCE_CHUNK_CURSOR_PAGE_SIZE) return;
-		}
+		for await (const entry of this.chunkEntries(token, false)) yield await entry.load();
+	}
+
+	async *chunkEntries(token: string, selective = true): AsyncGenerator<SourceChunkEntry> {
+		const { scanSourceChunks } = await import('./source-chunk-scan.ts');
+		yield* scanSourceChunks(this.#port, token, selective);
 	}
 
 	async chunk(token: string, index: number): Promise<SourceChunkRecord | null> {
@@ -360,34 +344,8 @@ export class SourceRecordRepository {
 	async firstChunk(tokens: readonly string[], index: number, signal?: AbortSignal): Promise<{
 		readonly ownerIndex: number; readonly record: SourceChunkRecord;
 	} | null> {
-		if (tokens.length > 4_094 || !Number.isSafeInteger(index) || index < 0
-			|| tokens.some((token) => typeof token !== 'string' || !token)) {
-			throw new RangeError('COW owner lookup requires bounded source generations and a valid chunk index.');
-		}
-		const database = await this.#port.database();
-		const suffix = String(index).padStart(10, '0');
-		for (let offset = 0; offset < tokens.length; offset += 64) {
-			signal?.throwIfAborted();
-			const keys = tokens.slice(offset, offset + 64).map((token) => `${token}:${suffix}`);
-			const read = async (store: IDBObjectStore | null) => {
-				const position = keys.length === 1 ? 0 : store
-					? (await Promise.all(keys.map((key) => request(store.getKey(key))))).findIndex((key) => key !== undefined)
-					: keys.findIndex((key) => this.#port.memory.sourceChunks.has(key));
-				if (position === -1) return null;
-				const key = keys[position]!;
-				const value = store ? await request(store.get(key)) : this.#port.memory.sourceChunks.get(key);
-				if (keys.length === 1 && value === undefined) return null;
-				const record = asChunk(value);
-				if (!record || record.sourceToken !== tokens[offset + position] || record.index !== index || record.key !== key) {
-					throw new Error('The COW owner record does not match its immutable source generation.');
-				}
-				return { ownerIndex: offset + position, record: detachChunk(record, Boolean(store)) };
-			};
-			const found = database ? await transact(database, 'sourceChunks', 'readonly', ({ sourceChunks }) => read(sourceChunks)) : await read(null);
-			signal?.throwIfAborted();
-			if (found) return found;
-		}
-		return null;
+		const { findFirstSourceChunk } = await import('./source-chunk-scan.ts');
+		return findFirstSourceChunk(this.#port, tokens, index, signal, detachChunk);
 	}
 
 	async deleteChunks(token: string | null | undefined): Promise<void> {

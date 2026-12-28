@@ -54,11 +54,11 @@ export function sourceFixture(
 			}
 			return null;
 		},
-		async *chunks(sourceToken: string) {
+		async *chunkEntries(sourceToken: string) {
 			for (const value of [...storedChunks.values()]
 				.filter((chunk) => chunk.sourceToken === sourceToken)
 				.sort((left, right) => Number(left.index) - Number(right.index))) {
-				yield clone(value);
+				yield { index: value.index, frames: value.frames, load: () => clone(value) };
 			}
 		},
 	};

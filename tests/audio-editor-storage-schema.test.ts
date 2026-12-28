@@ -36,7 +36,9 @@ import {
 	MEDIA_ASSET_STAGING_STORE_NAME,
 	MEDIA_ASSET_STAGING_TOKEN_INDEX_NAME,
 } from '../src/common/editor/storage/media-asset-staging-schema.ts';
-import { applyEditorStorageMigrations, SOURCE_TOKEN_REFERENCE_INDEX_NAME } from '../src/common/editor/storage/indexeddb-schema.ts';
+import {
+	applyEditorStorageMigrations, SOURCE_CHUNK_GEOMETRY_INDEX_NAME, SOURCE_CHUNK_GEOMETRY_KEY_PATH, SOURCE_TOKEN_REFERENCE_INDEX_NAME,
+} from '../src/common/editor/storage/indexeddb-schema.ts';
 import { request, transact } from '../src/common/media/indexeddb.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import {
@@ -59,7 +61,7 @@ test('a fresh open creates the complete current schema', async () => {
 
 	const database = await openDatabase(indexedDB as unknown as IDBFactory, databaseName);
 
-	assert.equal(EDITOR_STORAGE_DATABASE_VERSION, 5);
+	assert.equal(EDITOR_STORAGE_DATABASE_VERSION, 6);
 	assertCurrentSchema(database, indexedDB, databaseName);
 	database.close();
 });
@@ -137,6 +139,7 @@ for (const [label, previousVersion, layoutVersion] of [
 	['v2 with catalog Original custody', 2, 2],
 	['v3', 3, 3],
 	['v4', 4, 4],
+	['v5', 5, 5],
 ] as const) {
 	test(`storage from ${label} upgrades without losing project, history or PCM rows`, async () => {
 		const indexedDB = instrumentedIndexedDB(), name = uniqueDatabaseName('media-custody-upgrade');
@@ -153,7 +156,7 @@ for (const [label, previousVersion, layoutVersion] of [
 			['revisions', { key: 'history', projectId: 'project', project: { id: 'project', revision: 1 } }],
 			['analysis', { key: 'framescaper-encoded-capture-spool-v1:project:display', value: { spoolToken: 'capture-token' } }],
 			['sources', { id: 'pcm', storage: 'indexeddb', sourceToken: 'original', frameCount: 2 }],
-			['sourceChunks', { key: 'samples', sourceToken: 'original', payload: new Float32Array([0.125, -0.5]).buffer }],
+			['sourceChunks', { key: 'samples', sourceToken: 'original', index: 0, frames: 2, payload: new Float32Array([0.125, -0.5]).buffer }],
 			['mediaAssets', { sourceId: 'original', sha256: 'a'.repeat(64), size: 2 }],
 			...(layoutVersion >= 2 ? [[CATALOG_ORIGINAL_ROOT_STORE_NAME, { key: 'root', assetId: 'original' }]] as const : []),
 		] as const;
@@ -165,6 +168,12 @@ for (const [label, previousVersion, layoutVersion] of [
 		const captureKey = await transact(upgraded, 'analysis', 'readonly', ({ analysis }) =>
 			request(analysis.index(ENCODED_CAPTURE_TOKEN_INDEX).getKey('capture-token')));
 		assert.equal(captureKey, 'framescaper-encoded-capture-spool-v1:project:display');
+		const indexedPcm = await transact(upgraded, 'sourceChunks', 'readonly', ({ sourceChunks }) => {
+			const geometry = sourceChunks.index(SOURCE_CHUNK_GEOMETRY_INDEX_NAME);
+			assert.deepEqual(geometry.keyPath, SOURCE_CHUNK_GEOMETRY_KEY_PATH);
+			return request(geometry.getKey(['original', 'samples', 0, 2]));
+		});
+		assert.equal(indexedPcm, 'samples');
 		await transact(upgraded, 'sources', 'readwrite', ({ sources }) => {
 			sources.put({ id: 'alternate-root', sourceToken: 'original' });
 		});
@@ -190,7 +199,7 @@ function assertCurrentSchema(
 		settings: { keyPath: 'key', indexes: [] },
 		analysis: { keyPath: 'key', indexes: [ENCODED_CAPTURE_TOKEN_INDEX, ENCODED_CAPTURE_OPFS_PATH_INDEX] },
 		sources: { keyPath: 'id', indexes: [BINARY_PATH_REFERENCE_INDEX_NAME, SOURCE_TOKEN_REFERENCE_INDEX_NAME] },
-		sourceChunks: { keyPath: 'key', indexes: ['sourceToken'] },
+		sourceChunks: { keyPath: 'key', indexes: ['sourceToken', SOURCE_CHUNK_GEOMETRY_INDEX_NAME] },
 		mediaAssets: {
 			keyPath: 'sourceId',
 			indexes: [MEDIA_ASSET_TOKEN_REFERENCE_INDEX_NAME, BINARY_PATH_REFERENCE_INDEX_NAME, MEDIA_ASSET_SHA256_INDEX_NAME],

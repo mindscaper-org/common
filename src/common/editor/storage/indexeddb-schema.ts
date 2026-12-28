@@ -36,8 +36,10 @@ import {
 	MEDIA_ASSET_SHA256_INDEX_NAME,
 } from './media-catalog-original-schema.ts';
 
-export const EDITOR_STORAGE_DATABASE_VERSION = 5;
+export const EDITOR_STORAGE_DATABASE_VERSION = 6;
 export const SOURCE_TOKEN_REFERENCE_INDEX_NAME = 'sourceToken';
+export const SOURCE_CHUNK_GEOMETRY_INDEX_NAME = 'sourceChunkGeometry';
+export const SOURCE_CHUNK_GEOMETRY_KEY_PATH = ['sourceToken', 'key', 'index', 'frames'] as const;
 
 interface EditorStorageMigration {
 	readonly version: number;
@@ -52,6 +54,7 @@ const EDITOR_STORAGE_MIGRATIONS: readonly EditorStorageMigration[] = Object.free
 	Object.freeze({ version: 3, apply: createCatalogOriginalCustodySchema }),
 	Object.freeze({ version: 4, apply: createSourceTokenReferenceIndex }),
 	Object.freeze({ version: 5, apply: createEncodedCaptureReferenceIndexes }),
+	Object.freeze({ version: 6, apply: createSourceChunkGeometryIndex }),
 ]);
 
 /** Apply only the owning append-only migrations inside a native upgrade transaction. */
@@ -162,4 +165,9 @@ function createEncodedCaptureReferenceIndexes(database: IDBDatabase, _abortUpgra
 	if (!database.objectStoreNames.contains('analysis')) return;
 	const analysis = transaction.objectStore('analysis');
 	for (const keyPath of [ENCODED_CAPTURE_TOKEN_INDEX, ENCODED_CAPTURE_OPFS_PATH_INDEX]) analysis.createIndex(keyPath, keyPath);
+}
+
+function createSourceChunkGeometryIndex(database: IDBDatabase, _abortUpgrade: (error: unknown) => void, transaction: IDBTransaction): void {
+	if (!database.objectStoreNames.contains('sourceChunks')) return;
+	transaction.objectStore('sourceChunks').createIndex(SOURCE_CHUNK_GEOMETRY_INDEX_NAME, [...SOURCE_CHUNK_GEOMETRY_KEY_PATH]);
 }
