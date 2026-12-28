@@ -54,6 +54,17 @@ export async function commitOpfsFileWrite(
 	await commit();
 }
 
+/** Bind a failed rollback of a newly created path before releasing the mutation owner. */
+export async function retainOpfsRollbackReceipt(
+	directory: FileSystemDirectoryHandle, path: string, generation: string,
+): Promise<void> {
+	const current = await currentReceipt(directory, path);
+	if (current !== undefined && current !== generation) {
+		throw new DOMException('The OPFS writer no longer owns the staged path.', 'NoModificationAllowedError');
+	}
+	if (current === undefined) await storeOpfsWriteReceipt(directory, path, generation);
+}
+
 async function storeOpfsWriteReceipt(
 	directory: FileSystemDirectoryHandle, path: string, generation: string,
 ): Promise<void> {

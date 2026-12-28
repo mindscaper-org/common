@@ -51,7 +51,7 @@ test('an unavailable worker still permits asynchronous PCM acquisition without a
 	const directory = {
 		async getFileHandle() {
 			operations.push('async-open');
-			return { async createWritable() { return { async close() {} }; } };
+			return { async createWritable() { return { async write() {}, async close() {} }; } };
 		},
 	};
 	const repository = new OpfsRepository({

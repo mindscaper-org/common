@@ -36,6 +36,7 @@ export function createOpfsBlobWritePlan(
 	let writing: Promise<void> | undefined;
 	let discard: (() => Promise<void>) | undefined;
 	let discarding: Promise<void> | undefined;
+	let discardStarted = false;
 	const remove = async () => {
 		if (exactCleanup) return deleteOpfsBlobPathExact(directory, bridge, path);
 		if (!await bridge.remove(directory, path)) {
@@ -45,16 +46,19 @@ export function createOpfsBlobWritePlan(
 	return Object.freeze({
 		path,
 		directory,
-		discard: () => discarding ??= Promise.resolve().then(async () => {
-			await writing?.catch(() => undefined);
-			await discard?.();
-		}),
+		discard: () => {
+			discardStarted = true;
+			return discarding ??= Promise.resolve().then(async () => {
+				await writing?.catch(() => undefined);
+				await discard?.();
+			}).catch((error: unknown) => { discarding = undefined; throw error; });
+		},
 		write: startWrite,
 		writeBytes: startWrite,
 	});
 
 	function startWrite(body: BlobLike | ArrayBuffer): Promise<void> {
-		if (writing || discarding) return Promise.reject(new Error('An OPFS Blob write plan can only be used once.'));
+		if (writing || discardStarted) return Promise.reject(new Error('An OPFS Blob write plan can only be used once.'));
 		return writing = Promise.resolve().then(() => write(body));
 	}
 

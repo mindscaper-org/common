@@ -4,7 +4,9 @@ import { createAbortGuard } from '../../foundation/abort-error.ts';
 import { copyUint8ArrayToArrayBuffer } from './binary-copy.ts';
 import { MediaAssetCleanupError } from './media-asset-cleanup-error.ts';
 import type { StorageRecord } from './media-records.ts';
-import { commitOpfsFileWrite, fileForOpfsWrite, removeOpfsFile, type OpfsFileRemoval } from './opfs-file-mutation.ts';
+import {
+	commitOpfsFileWrite, fileForOpfsWrite, removeOpfsFile, retainOpfsRollbackReceipt, type OpfsFileRemoval,
+} from './opfs-file-mutation.ts';
 import { acquireOpfsMutation, resolveOpfsMutationScope } from './opfs-mutation-lock.ts';
 import { createOpfsPcmWriterLifecycle, type OpfsPcmWriter } from './opfs-pcm-writer-lifecycle.ts';
 import type { OpfsBinaryWriter } from './opfs-repository.ts';
@@ -83,14 +85,15 @@ export async function openAsyncOpfsWriter(
 	const generation = crypto.randomUUID();
 	let closing: Promise<void> | undefined;
 	let physicallyClosed = false, handedOff = false;
+	let abortStarted = false, streamReleased = false, pathReclaimed = false;
 	let aborting: Promise<void> | undefined;
 	return {
 		async write(input) {
-			if (closing || aborting) throw new Error('The OPFS media writer is closed.');
+			if (closing || abortStarted) throw new Error('The OPFS media writer is closed.');
 			await writable.write(input);
 		},
 		close(closeSignal) {
-			if (aborting) return Promise.reject(new Error('The OPFS media writer is closed.'));
+			if (abortStarted) return Promise.reject(new Error('The OPFS media writer is closed.'));
 			return closing ??= Promise.resolve().then(async () => {
 				throwIfAborted(closeSignal);
 				await commitOpfsFileWrite(directory, path, generation, creating,
@@ -102,21 +105,69 @@ export async function openAsyncOpfsWriter(
 			});
 		},
 		abort() {
-			return aborting ??= Promise.resolve().then(async () => {
-				await closing?.catch(() => undefined);
-				if (handedOff) {
-					await removeAsyncOpfsPath(directory, path, { exact, generation })
-						.catch((error: unknown) => { aborting = undefined; throw error; });
-					return;
-				}
-				try {
-					const discardPath = creating || physicallyClosed ? remove : undefined;
-					const abortError = await discardWritable(physicallyClosed ? undefined : writable, discardPath);
-					if (abortError && (reportAbortError || !discardPath)) throw abortError.error;
-				} finally { await release?.(); }
+			if (aborting) return aborting;
+			const retry = abortStarted;
+			abortStarted = true;
+			return aborting = Promise.resolve().then(() => rollback(retry)).catch((error: unknown) => {
+				aborting = undefined;
+				throw error;
 			});
 		},
 	};
+
+	async function rollback(retry: boolean): Promise<void> {
+		await closing?.catch(() => undefined);
+		if (handedOff) {
+			await removeAsyncOpfsPath(directory, path, { exact, generation });
+			return;
+		}
+		if (pathReclaimed) return;
+		const releaseAttempt = retry ? await claim(directory, path) : release;
+		try {
+			const ownsPath = creating || physicallyClosed;
+			let streamFailure: { readonly error: unknown } | undefined;
+			if (!physicallyClosed && !streamReleased) {
+				try {
+					await abandonWritable(writable, ownsPath);
+					streamReleased = true;
+				} catch (error) { streamFailure = { error }; }
+			}
+			if (ownsPath) {
+				try {
+					await reclaimPath(retry);
+					pathReclaimed = true;
+				} catch (error) {
+					if (streamFailure) throw new MediaAssetCleanupError(
+						[streamFailure.error, error], 'OPFS writer abort and staged-file removal both failed.',
+					);
+					throw error;
+				}
+			}
+			if (streamFailure && (reportAbortError || !ownsPath)) throw streamFailure.error;
+		} finally { await releaseAttempt?.(); }
+	}
+
+	async function reclaimPath(retry: boolean): Promise<void> {
+		try {
+			await removeOpfsFile(directory, path, {
+				exact, generation: retry || physicallyClosed ? generation : undefined, acceptSuperseded: retry,
+			});
+		} catch (error) {
+			if (!retry && creating && !physicallyClosed) {
+				try { await retainOpfsRollbackReceipt(directory, path, generation); }
+				catch (receiptError) {
+					throw new MediaAssetCleanupError([error, receiptError], 'The failed OPFS rollback could not retain its write receipt.');
+				}
+			}
+			throw error;
+		}
+	}
+}
+
+async function abandonWritable(stream: FileSystemWritableFileStream, mayClose: boolean): Promise<void> {
+	if (typeof stream.abort === 'function') await stream.abort();
+	else if (mayClose) await stream.close();
+	else throw new Error('OPFS cannot abandon a replacement without its writable abort.');
 }
 
 async function discardWritable(
@@ -124,11 +175,7 @@ async function discardWritable(
 ): Promise<{ error: unknown } | undefined> {
 	let abort: { error: unknown } | undefined;
 	try {
-		if (stream) {
-			if (typeof stream.abort === 'function') await stream.abort();
-			else if (remove) await stream.close();
-			else throw new Error('OPFS cannot abandon a replacement without its writable abort.');
-		}
+		if (stream) await abandonWritable(stream, Boolean(remove));
 	} catch (error) { abort = { error }; }
 	try { await remove?.(); }
 	catch (error) {
@@ -165,7 +212,7 @@ export async function openAsyncPcmWriter(
 		const writer = await openAsyncOpfsWriter(directory, path, { reportAbortError: true });
 		if (!writer) return null;
 		return createOpfsPcmWriterLifecycle({
-			path, metadata, writable: writer, closeEmpty: writer.close, abortOpen: writer.abort, abortRemovesPath: true,
+			path, metadata, writable: writer, abortOpen: writer.abort, abortRemovesPath: true,
 			invalidate, remove: writer.abort,
 		});
 	} catch (error) {

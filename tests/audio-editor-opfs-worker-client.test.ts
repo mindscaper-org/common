@@ -373,3 +373,80 @@ test('an acquisition cleanup failure retains the cancellation cause without retr
 		assert.deepEqual(worker.posted.map(({ type }) => type), ['initialize', 'open-writer', 'cancel']);
 	} finally { client.close(); }
 });
+
+test('retried worker aborts finish only the old generation after the runtime forgets its writer', async () => {
+	let aborts = 0;
+	const worker = new FakeWorker(message => {
+		if (message.type === 'initialize') return { type: 'result', result: { supported: true } };
+		if (message.type === 'open-writer') return { type: 'result', result: { writerId: 'generation-1' } };
+		if (message.type === 'abort-writer') return ++aborts === 1
+			? { type: 'error', error: { name: 'Error', message: 'Temporary deletion failure.' } }
+			: { type: 'result', result: { removed: false } };
+		if (message.type === 'remove') return { type: 'result', result: { removed: false } };
+		return null;
+	});
+	const client = new OpfsSyncWorkerClient({ workerFactory: () => worker });
+	try {
+		await client.initialize({} as FileSystemDirectoryHandle);
+		const writer = await client.openWriter('media-asset-chunk-write', 'guarded.blob');
+		await assert.rejects(writer.abort(), /Temporary deletion failure/u);
+		await assert.rejects(writer.write(Uint8Array.of(0)), /closed/u);
+		await assert.rejects(writer.close(), /closed/u);
+		await Promise.all([writer.abort(), writer.abort()]);
+		assert.equal(aborts, 2);
+		const [remove] = worker.posted.filter(message => message.type === 'remove');
+		assert.deepEqual(remove, {
+			id: remove?.id, type: 'remove', path: 'guarded.blob', exact: true, generation: 'generation-1',
+		});
+	} finally { client.close(); }
+});
+
+test('a failed ownership handoff can be retried without flushing the native writer again', async () => {
+	let handoffs = 0;
+	const worker = new FakeWorker(message => {
+		switch (message.type) {
+			case 'initialize': return { type: 'result', result: { supported: true } };
+			case 'open-writer': return { type: 'result', result: { writerId: 'staged' } };
+			case 'close-writer': return { type: 'result', result: { size: 2 } };
+			case 'release-writer': return ++handoffs === 1
+				? { type: 'error', error: { name: 'Error', message: 'Temporary handoff failure.' } }
+				: { type: 'result', result: { released: true } };
+			default: return null;
+		}
+	});
+	const client = new OpfsSyncWorkerClient({ workerFactory: () => worker });
+	try {
+		await client.initialize({} as FileSystemDirectoryHandle);
+		const writer = await client.openWriter('media-asset-chunk-write', 'handoff.blob');
+		await assert.rejects(writer.close(), /Temporary handoff failure/u);
+		await assert.rejects(writer.write(Uint8Array.of(0)), /closed/u);
+		await Promise.all([writer.close(), writer.close()]);
+		assert.equal(worker.posted.filter(message => message.type === 'close-writer').length, 1);
+		assert.equal(handoffs, 2);
+	} finally { client.close(); }
+});
+
+test('discard completes a previously failed handoff before removing the exact closed generation', async () => {
+	let handoffs = 0;
+	const worker = new FakeWorker(message => {
+		switch (message.type) {
+			case 'initialize': return { type: 'result', result: { supported: true } };
+			case 'open-writer': return { type: 'result', result: { writerId: 'closed-id' } };
+			case 'close-writer': return { type: 'result', result: { size: 4 } };
+			case 'release-writer': return ++handoffs === 1
+				? { type: 'error', error: { name: 'Error', message: 'Temporary handoff failure.' } }
+				: { type: 'result', result: { released: true } };
+			case 'remove': return { type: 'result', result: { removed: true } };
+			default: return null;
+		}
+	});
+	const client = new OpfsSyncWorkerClient({ workerFactory: () => worker });
+	try {
+		await client.initialize({} as FileSystemDirectoryHandle);
+		const writer = await client.openWriter('media-asset-chunk-write', 'handoff.blob');
+		await assert.rejects(writer.close(), /Temporary handoff failure/u);
+		await writer.discard?.();
+		assert.deepEqual(worker.posted.slice(-2).map(message => message.type), ['release-writer', 'remove']);
+		assert.equal(worker.posted.at(-1)?.generation, 'closed-id');
+	} finally { client.close(); }
+});

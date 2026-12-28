@@ -147,29 +147,29 @@ export class SourceWriteRepository {
 		let activeWrite: Promise<void> | null = null;
 		let abortPromise: Promise<void> | null = null;
 		const options = this.#options;
-		const discardPending = async (): Promise<void> => {
-			try {
-				if (opfsWriter) await opfsWriter.abort();
-				else await options.records.deleteChunks(token);
-			} finally { await stage.release(); }
-		};
 		const assertWriteOpen = (signal?: AbortSignal): void => {
 			throwIfAborted(signal);
 			if (state !== 'open') throw new Error('The source writer was closed during an active write.');
 		};
+		let bodyDiscarded = false;
 		const abortOpenWriter = (): Promise<void> => {
 			if (abortPromise) return abortPromise;
 			if (state === 'committing' || state === 'committed' || state === 'aborted') return Promise.resolve();
 			state = 'aborting';
 			const pendingWrite = activeWrite;
-			abortPromise = (async () => {
-				try {
-					if (pendingWrite) await pendingWrite.catch(() => undefined);
-					await discardPending();
-				} finally {
-					state = 'aborted';
+			abortPromise = Promise.resolve().then(async () => {
+				if (pendingWrite) await pendingWrite.catch(() => undefined);
+				if (!bodyDiscarded) {
+					if (opfsWriter) await opfsWriter.abort();
+					else await options.records.deleteChunks(token);
+					bodyDiscarded = true;
 				}
-			})();
+				await stage.release();
+				state = 'aborted';
+			}).catch((error: unknown) => {
+				abortPromise = null;
+				throw error;
+			});
 			return abortPromise;
 		};
 		const failClosed = async (error: Error): Promise<never> => {
@@ -293,9 +293,9 @@ export class SourceWriteRepository {
 					catch (error) { throw opfsWriter ? browserFileStorageFailure('OPFS audio source close', error) : error; }
 					throwIfAborted(signal);
 				} catch (error) {
-					state = 'aborted';
+					state = 'aborting';
 					try {
-						await discardPending();
+						await abortOpenWriter();
 					} catch (cleanupError) {
 						throw cleanupFailure(error, cleanupError);
 					}
@@ -346,9 +346,9 @@ export class SourceWriteRepository {
 							throw cleanupFailure(error, reconciliationError);
 						}
 					}
-					state = 'aborted';
+					state = 'aborting';
 					try {
-						await discardPending();
+						await abortOpenWriter();
 					} catch (cleanupError) {
 						throw cleanupFailure(error, cleanupError);
 					}

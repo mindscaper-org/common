@@ -379,7 +379,9 @@ directly to the Blob consumer. The receiving worker client marks that
 ownership once, after validating the returned range. Injected storage ports
 still yield independent copies. An OPFS writer joins concurrent close calls
 through one flush and ownership handoff. Cancellation before close reclaims
-the staged body, and unverified reclamation blocks fallback.
+the staged body, and unverified reclamation blocks fallback. Cleanup retries
+resume the unfinished release or removal under the staged generation's
+receipt. Source staging retains its lease until body cleanup completes.
 
 Sample-block publication captures the map before waiting for its backing
 source. A read session validates that map once against its physical mono

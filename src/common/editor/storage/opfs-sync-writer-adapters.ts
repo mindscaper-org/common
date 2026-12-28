@@ -19,21 +19,32 @@ export function syncBinaryWriter(
 	close(options?: Readonly<{ signal?: AbortSignal }>): Promise<void>;
 	abort(): Promise<void>;
 }> {
-	let removal: Promise<void> | null = null;
+	let removal: Promise<void> | undefined;
+	let discarding = false, released = false;
 	return {
 		path,
-		write: (bytes, options = {}) => writer.write(bytes, options.signal ?? defaultSignal),
-		close: (options = {}) => writer.close(options.signal ?? defaultSignal),
+		write: (bytes, options = {}) => discarding ? Promise.reject(closedBinaryWriter())
+			: writer.write(bytes, options.signal ?? defaultSignal),
+		close: (options = {}) => discarding ? Promise.reject(closedBinaryWriter())
+			: writer.close(options.signal ?? defaultSignal),
 		abort: () => {
-			// An admitted abort removes its writer's generation in the worker.
-			// Explicit rollback after acknowledged close still owns the staged path.
-			return removal ??= Promise.resolve().then(() => {
+			discarding = true;
+			return removal ??= Promise.resolve().then(async () => {
 				if (writer.discard) return writer.discard();
-				const releasePath = writer.abortRemovesPath ? undefined : remove;
-				return writer.abort().then(releasePath);
-			});
+				if (!released) {
+					const removesPath = writer.abortRemovesPath;
+					await writer.abort();
+					released = true;
+					if (removesPath) return;
+				}
+				await remove();
+			}).catch((error: unknown) => { removal = undefined; throw error; });
 		},
 	};
+}
+
+function closedBinaryWriter(): Error {
+	return new Error('The OPFS media writer is closed.');
 }
 
 export function syncPcmWriter(
@@ -56,11 +67,10 @@ export function syncPcmWriter(
 		path,
 		metadata,
 		writable,
-		closeEmpty: () => writer.close(),
 		abortOpen: () => writer.abort(),
 		abortRemovesPath: writer.abortRemovesPath,
 		invalidate,
-		remove: writer.discard ?? remove,
+		remove: writer.discard?.bind(writer) ?? remove,
 	});
 }
 

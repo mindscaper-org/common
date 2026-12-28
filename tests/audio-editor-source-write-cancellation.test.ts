@@ -14,8 +14,52 @@ interface FixtureHooks {
 	onGetMetadata?: (record: StorageRecord | null, sourceId: string) => PromiseLike<void> | void;
 	onPutMetadata?: (record: StorageRecord) => PromiseLike<void> | void;
 	onWriteChunk?: (record: Record<string, unknown>) => PromiseLike<void> | void;
+	onDeleteChunks?: (token: string) => PromiseLike<void> | void;
+	onRelease?: () => PromiseLike<void> | void;
 	onDeleteStored?: (record: StorageRecord) => PromiseLike<void> | void;
 }
+
+test('a source abort retains staging until its body is removed and can retry a failed lease release', async () => {
+	const deleteFailure = new Error('Temporary source body deletion failure.');
+	const releaseFailure = new Error('Temporary source lease release failure.');
+	let deletions = 0, releases = 0;
+	const fixture = sourceWriterFixture({
+		onDeleteChunks() { if (++deletions === 1) throw deleteFailure; },
+		onRelease() { if (++releases === 1) throw releaseFailure; },
+	});
+	const writer = await fixture.repository.begin('retry-source', sourceMetadata());
+	await writer.write([Float32Array.of(0.25, -0.5)]);
+	await assert.rejects(writer.abort(), error => error === deleteFailure);
+	assert.equal(releases, 0);
+	assert.equal(fixture.chunkTokens().length, 1);
+	await assert.rejects(writer.abort(), error => error === releaseFailure);
+	assert.deepEqual(fixture.chunkTokens(), []);
+	await Promise.all([writer.abort(), writer.abort()]);
+	assert.deepEqual({ deletions, releases }, { deletions: 2, releases: 2 });
+	await assert.rejects(writer.commit(), /closed/u);
+});
+
+test('a refused publication can retry staged-body cleanup without attempting publication again', async () => {
+	const failure = new Error('Temporary staging deletion failure.');
+	let deletions = 0, releases = 0;
+	const fixture = sourceWriterFixture({
+		onDeleteChunks(token) {
+			assert.notEqual(token, 'old-token');
+			if (++deletions === 1) throw failure;
+		},
+		onRelease() { releases++; },
+	});
+	fixture.seedPrevious();
+	const writer = await fixture.repository.begin('source-a', sourceMetadata());
+	await writer.write([Float32Array.of(0.25, -0.5)]);
+	await assert.rejects(writer.commit(), { name: 'AggregateError' });
+	assert.equal(releases, 0);
+	assert.equal(fixture.chunkTokens().length, 2);
+	await writer.abort();
+	assert.deepEqual(fixture.metadata.get('source-a'), fixture.previous);
+	assert.deepEqual(fixture.chunkTokens(), ['old-token']);
+	assert.deepEqual({ deletions, releases }, { deletions: 2, releases: 1 });
+});
 
 test('source commit cancellation before metadata publication discards staging and preserves an overwrite target', async () => {
 	const controller = new AbortController();
@@ -392,6 +436,7 @@ function sourceWriterFixture(hooks: FixtureHooks) {
 			chunks.set(String(record.key), structuredClone(record));
 		},
 		async deleteChunks(token: string) {
+			await hooks.onDeleteChunks?.(token);
 			for (const [key, record] of chunks) {
 				if (record.sourceToken === token) chunks.delete(key);
 			}
@@ -402,7 +447,7 @@ function sourceWriterFixture(hooks: FixtureHooks) {
 		records: records as never,
 		staging: { acquire: async () => ({
 			checkpoint: async () => undefined,
-			release: async () => undefined,
+			release: async () => { await hooks.onRelease?.(); },
 		}) } as never,
 		pcm: {} as never,
 		opfs: { createPcmWriter: async () => null } as never,
