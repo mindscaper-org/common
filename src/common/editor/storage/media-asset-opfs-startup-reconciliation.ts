@@ -3,9 +3,9 @@
 import { readCursorPage, request, transact } from '../../media/indexeddb.ts';
 import type { MediaAssetLifecycleCoordinator } from './media-asset-lifecycle-coordinator.ts';
 import { captureMediaAssetOpfsDirectoryBinding, consumeMediaAssetOpfsDirectoryBinding,
-	matchesMediaAssetOpfsDirectoryBinding, readMediaAssetOpfsDirectoryBinding, withMediaAssetOpfsStartupNamespace,
-	type MediaAssetNonBinaryDatabaseProfile, type MediaAssetOpfsDirectoryBindingAdmission,
-	type MediaAssetOpfsStartupNamespace } from './media-asset-opfs-startup-namespace.ts';
+	matchesMediaAssetOpfsDirectoryBinding, readMediaAssetOpfsDirectoryBinding,
+	type MediaAssetOpfsDirectoryBindingAdmission } from './media-asset-opfs-directory-binding.ts';
+import type { MediaAssetNonBinaryDatabaseProfile, MediaAssetOpfsStartupNamespace } from './media-asset-opfs-startup-namespace.ts';
 import { consumeMediaAssetPathLeaseIfCurrent, isMediaAssetPathLeaseAdmissionError,
 	readMediaAssetPathLeaseSnapshot, type MediaAssetPathLeaseSnapshot } from './media-asset-path-staging.ts';
 import { MEDIA_ASSET_STAGING_STATE_KEY, MEDIA_ASSET_STAGING_STORE_NAME,
@@ -35,6 +35,7 @@ export async function reconcileMediaAssetOpfsStartup(input: StartupRequest): Pro
 	if (!maintenance) return false;
 	try {
 		const sole = await sessionGuard.withStartupSoleSession(database, async inspect => {
+			const { withMediaAssetOpfsStartupNamespace } = await import('./media-asset-opfs-startup-namespace.ts');
 			const namespace = await withMediaAssetOpfsStartupNamespace(factory, database, nonBinaryProfiles, async scope => {
 				if (!await ownersCurrent(scope, inspect)) return false;
 				let snapshot: MediaAssetPathLeaseSnapshot;

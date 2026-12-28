@@ -11,7 +11,7 @@ import {
 	addMediaAssetOpfsDirectoryBinding, captureMediaAssetOpfsDirectoryBinding,
 	consumeMediaAssetOpfsDirectoryBinding, isMediaAssetOpfsDirectoryBindingCloneRefusal,
 	readMediaAssetOpfsDirectoryBinding,
-} from './media-asset-opfs-startup-namespace.ts';
+} from './media-asset-opfs-directory-binding.ts';
 
 const pathAdmissionErrors = new WeakSet<object>();
 

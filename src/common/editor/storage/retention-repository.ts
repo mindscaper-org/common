@@ -13,7 +13,7 @@ import {
 } from './media-asset-chunk-schema.ts';
 import { MEDIA_ASSET_STAGING_STORE_NAME } from './media-asset-staging-schema.ts';
 import { readMediaAssetPathLeaseSnapshot } from './media-asset-path-staging.ts';
-import { readMediaAssetOpfsDirectoryBinding } from './media-asset-opfs-startup-namespace.ts';
+import { readMediaAssetOpfsDirectoryBinding } from './media-asset-opfs-directory-binding.ts';
 import { LINKED_ORIGINAL_PROVISIONAL_ROOT_STORE_NAME } from './linked-original-provisional-root-schema.ts';
 import { LINKED_VIDEO_ORIGINAL_STORE_NAME } from './linked-video-original-schema.ts';
 import type {

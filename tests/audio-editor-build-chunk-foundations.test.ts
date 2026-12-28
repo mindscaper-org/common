@@ -19,6 +19,24 @@ test('OPFS writable-stream fallback and Blob rollback stay out of the eager stor
 	}
 });
 
+test('source and media chunk cleanup stay with their deferred maintenance owner', () => {
+	const root = 'src/common/editor/storage/';
+	for (const module of ['source-chunk-cleanup', 'media-asset-chunk-cleanup', 'chunk-token-references']) {
+		assert.equal(chunkGroupForModulePath(`${root}${module}.ts`), 'editor-chunk-cleanup');
+	}
+	for (const [repository, cleanup] of [
+		['source-record-repository', 'source-chunk-cleanup'], ['media-asset-chunk-records', 'media-asset-chunk-cleanup'],
+	]) {
+		assert.ok(dynamicRelativeImports(readFileSync(`${root}${repository}.ts`, 'utf8')).includes(`./${cleanup}.ts`));
+	}
+	for (const module of ['editor-media-storage-profile', 'media-asset-opfs-startup-namespace']) {
+		assert.equal(chunkGroupForModulePath(`${root}${module}.ts`), 'editor-media-namespace-recovery');
+	}
+	assert.ok(dynamicRelativeImports(readFileSync(`${root}media-asset-opfs-startup-reconciliation.ts`, 'utf8'))
+		.includes('./media-asset-opfs-startup-namespace.ts'));
+	assert.equal(chunkGroupForModulePath(`${root}media-asset-opfs-directory-binding.ts`), 'editor-media-custody-storage');
+});
+
 test('session snapshot model and archive inventory keep their semantic owners', () => {
 	for (const [path, owner] of [
 		['src/common/editor/session-snapshots.ts', 'editor-media-storage-contracts'],

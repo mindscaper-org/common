@@ -1,9 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { readClosedDomainArray, readClosedDomainField, readClosedDomainRecord } from '../../foundation/closed-domain-value.ts';
-import { EDITOR_STORAGE_DATABASE_VERSION } from './indexeddb-backend.ts';
-import { request, transact } from '../../media/indexeddb.ts';
-import type { MediaAssetStagingLeaseRecord } from './media-asset-staging-schema.ts';
+import { EDITOR_MEDIA_STORE_NAMES, hasEditorMediaStoreInventory, matchesEditorMediaStoreLayout } from './editor-media-storage-profile.ts';
+import { transact } from '../../media/indexeddb.ts';
 
 export interface MediaAssetNonBinaryDatabaseProfile {
 	readonly version: number;
@@ -16,28 +15,6 @@ export interface MediaAssetOpfsStartupNamespace {
 }
 
 type Inventory = readonly Readonly<{ name: string; version: number }>[];
-type IndexProfile = Readonly<Record<string, readonly [boolean, string]>>;
-type BindingLease = Readonly<Pick<MediaAssetStagingLeaseRecord, 'leaseId' | 'sourceId' | 'path'>>;
-export interface MediaAssetOpfsDirectoryBindingAdmission { readonly directory: FileSystemDirectoryHandle; }
-export interface MediaAssetOpfsDirectoryBinding {
-	readonly key: string;
-	readonly value: Readonly<{ schemaVersion: 1; kind: 'media-asset-opfs-directory-binding';
-		leaseId: string; sourceId: string; path: string; directoryHandle: unknown }>;
-}
-const directoryAdmissions = new WeakMap<object, Readonly<{ directory: FileSystemDirectoryHandle; compare: (candidate: unknown) => Promise<boolean> }>>();
-const cloneRefusals = new WeakSet<object>();
-const exceptionName = Object.getOwnPropertyDescriptor(DOMException.prototype, 'name')!.get!;
-const MEDIA_PROFILE: Readonly<Record<string, readonly [string, IndexProfile]>> = {
-	projects: ['id', {}], revisions: ['key', { projectId: [false, 'projectId'] }], settings: ['key', {}], analysis: ['key', {}],
-	sources: ['id', { path: [false, 'path'] }], sourceChunks: ['key', { sourceToken: [false, 'sourceToken'] }],
-	mediaAssets: ['sourceId', { mediaChunkToken: [false, 'mediaChunkToken'], path: [false, 'path'], sha256: [false, 'sha256'] }],
-	mediaAssetChunks: ['key', { mediaChunkToken: [false, 'mediaChunkToken'] }],
-	mediaAssetStaging: ['key', { kind: [false, 'kind'], mediaChunkToken: [true, 'mediaChunkToken'], path: [true, 'path'], expiresAt: [false, 'expiresAt'] }],
-	linkedVideoOriginalBindings: ['key', { projectId: [false, 'projectId'] }], linkedOriginalProvisionalRoots: ['key', { projectId: [false, 'projectId'] }],
-	videoDerivatives: ['key', { sourceId: [false, 'sourceId'], path: [false, 'path'] }],
-	videoDerivativeCacheEntries: ['key', { sourceId: [false, 'sourceId'], path: [false, 'path'] }],
-	catalogOriginalRoots: ['key', { assetId: [false, 'assetId'], scope: [false, 'scope'] }],
-};
 
 /** Borrow only a complete known native inventory; unknown databases stay protective. */
 export async function withMediaAssetOpfsStartupNamespace<Result>(
@@ -153,20 +130,8 @@ async function openExisting(open: (name: string) => IDBOpenDBRequest, name: stri
 }
 
 async function isMediaDatabase(database: IDBDatabase): Promise<boolean> {
-	const names = Object.keys(MEDIA_PROFILE);
-	if ((database.version !== 2 && database.version !== EDITOR_STORAGE_DATABASE_VERSION) || !sameStores(database, names)) return false;
-	return transact(database, names, 'readonly', stores => {
-		for (const [name, [keyPath, indexes]] of Object.entries(MEDIA_PROFILE)) {
-			const store = stores[name]!;
-			if (store.keyPath !== keyPath || store.autoIncrement || store.indexNames.length !== Object.keys(indexes).length) return false;
-			for (const [indexName, [unique, expectedPath]] of Object.entries(indexes)) {
-				if (!store.indexNames.contains(indexName)) return false;
-				const index = store.index(indexName);
-				if (index.keyPath !== expectedPath || index.unique !== unique || index.multiEntry) return false;
-			}
-		}
-		return true;
-	});
+	return hasEditorMediaStoreInventory(database) && transact(database, EDITOR_MEDIA_STORE_NAMES, 'readonly',
+		stores => matchesEditorMediaStoreLayout(database.version, stores));
 }
 
 async function isNonBinaryDatabase(database: IDBDatabase, profiles: readonly MediaAssetNonBinaryDatabaseProfile[]): Promise<boolean> {
@@ -190,7 +155,7 @@ function captureProfiles(value: readonly MediaAssetNonBinaryDatabaseProfile[]): 
 		const stores = readClosedDomainField(record, 'stores', 'known nonbinary profile');
 		if (typeof version !== 'number' || !Number.isSafeInteger(version) || version < 1 || !stores || typeof stores !== 'object') throw new TypeError('Known database profile required.');
 		const keys = Object.keys(stores);
-		if (!keys.length || keys.length > 64 || keys.some(key => Object.hasOwn(MEDIA_PROFILE, key))) throw new TypeError('Nonbinary inventory cannot contain binary storage owners.');
+		if (!keys.length || keys.length > 64 || keys.some(key => EDITOR_MEDIA_STORE_NAMES.includes(key))) throw new TypeError('Nonbinary inventory cannot contain binary storage owners.');
 		const table = readClosedDomainRecord(stores, 'known nonbinary stores', keys);
 		const snapshot: Record<string, string> = {};
 		for (const key of keys) {
@@ -200,83 +165,4 @@ function captureProfiles(value: readonly MediaAssetNonBinaryDatabaseProfile[]): 
 		}
 		return Object.freeze({ version, stores: Object.freeze(snapshot) });
 	}));
-}
-
-/** Pin the genuine intrinsic for this operation, without invoking a caller's method. */
-export async function captureMediaAssetOpfsDirectoryBinding(directory: FileSystemDirectoryHandle): Promise<Readonly<MediaAssetOpfsDirectoryBindingAdmission> | null> {
-	let sameEntry: unknown;
-	try { sameEntry = Object.getOwnPropertyDescriptor(globalThis.FileSystemHandle?.prototype ?? {}, 'isSameEntry')?.value; }
-	catch { return null; }
-	if (typeof sameEntry !== 'function') return null;
-	const compareEntry = sameEntry;
-	const compare = async (candidate: unknown): Promise<boolean> => {
-		try { return await Reflect.apply(compareEntry, directory, [candidate]) === true; }
-		catch { return false; }
-	};
-	if (!await compare(directory)) return null;
-	const admission = Object.freeze({ directory });
-	directoryAdmissions.set(admission, Object.freeze({ directory, compare }));
-	return admission;
-}
-
-/** One immutable witness, atomically published with its new path lease before create. */
-export async function addMediaAssetOpfsDirectoryBinding(
-	settings: IDBObjectStore, lease: BindingLease, admission: Readonly<MediaAssetOpfsDirectoryBindingAdmission>,
-): Promise<void> {
-	const owner = directoryAdmissions.get(admission);
-	if (!owner || !lease.path) throw new TypeError('An admitted native directory and exact path lease are required.');
-	const value = Object.freeze({ schemaVersion: 1, kind: 'media-asset-opfs-directory-binding',
-		leaseId: lease.leaseId, sourceId: lease.sourceId, path: lease.path, directoryHandle: owner.directory });
-	try { await request(settings.add({ key: directoryBindingKey(lease), value })); }
-	catch (error) {
-		if (nativeDataCloneRefusal(error) && error !== null && typeof error === 'object') cloneRefusals.add(error);
-		throw error;
-	}
-}
-
-export function isMediaAssetOpfsDirectoryBindingCloneRefusal(value: unknown): boolean {
-	return value !== null && typeof value === 'object' && cloneRefusals.has(value);
-}
-
-/** A missing/unknown witness never adopts the old lease into the current directory. */
-export async function readMediaAssetOpfsDirectoryBinding(settings: IDBObjectStore, lease: BindingLease): Promise<Readonly<MediaAssetOpfsDirectoryBinding> | null> {
-	const raw: unknown = await request(settings.get(directoryBindingKey(lease)));
-	try {
-		const row = readClosedDomainRecord(raw, 'OPFS directory binding', ['key', 'value']);
-		const key = readClosedDomainField(row, 'key', 'OPFS directory binding');
-		const value = readClosedDomainRecord(readClosedDomainField(row, 'value', 'OPFS directory binding'), 'OPFS directory witness',
-			['schemaVersion', 'kind', 'leaseId', 'sourceId', 'path', 'directoryHandle']);
-		const directoryHandle = readClosedDomainField(value, 'directoryHandle', 'OPFS directory witness');
-		if (key !== directoryBindingKey(lease) || readClosedDomainField(value, 'schemaVersion', 'OPFS directory witness') !== 1
-			|| readClosedDomainField(value, 'kind', 'OPFS directory witness') !== 'media-asset-opfs-directory-binding'
-			|| readClosedDomainField(value, 'leaseId', 'OPFS directory witness') !== lease.leaseId
-			|| readClosedDomainField(value, 'sourceId', 'OPFS directory witness') !== lease.sourceId
-			|| readClosedDomainField(value, 'path', 'OPFS directory witness') !== lease.path || !lease.path
-			|| !directoryHandle || typeof directoryHandle !== 'object') return null;
-		return Object.freeze({ key, value: Object.freeze({ schemaVersion: 1, kind: 'media-asset-opfs-directory-binding',
-			leaseId: lease.leaseId, sourceId: lease.sourceId, path: lease.path, directoryHandle }) });
-	} catch { return null; }
-}
-
-export async function matchesMediaAssetOpfsDirectoryBinding(
-	admission: Readonly<MediaAssetOpfsDirectoryBindingAdmission>, binding: Readonly<MediaAssetOpfsDirectoryBinding>,
-): Promise<boolean> {
-	return await directoryAdmissions.get(admission)?.compare(binding.value.directoryHandle) ?? false;
-}
-
-/** Native identity is checked outside the TX under sole ownership; this immutable row's scalar identity is checked again inside it. */
-export async function consumeMediaAssetOpfsDirectoryBinding(settings: IDBObjectStore, lease: BindingLease): Promise<boolean> {
-	const binding = await readMediaAssetOpfsDirectoryBinding(settings, lease);
-	if (!binding) return false;
-	await request(settings.delete(binding.key));
-	return true;
-}
-
-function directoryBindingKey(lease: BindingLease): string {
-	return `audio-editor-opfs-directory-binding-v1:${lease.leaseId}`;
-}
-
-function nativeDataCloneRefusal(value: unknown): boolean {
-	try { return Reflect.apply(exceptionName, value, []) === 'DataCloneError'; }
-	catch { return false; }
 }
