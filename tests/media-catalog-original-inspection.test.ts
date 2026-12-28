@@ -101,7 +101,8 @@ test('catalog original inspection refuses an overfull chunk inventory before rea
 	});
 	fixture.indexedDB.stats.getRequests.length = 0;
 	await assert.rejects(inspector(fixture).inspect(fixture.binding), { name: 'TypeError', message: /geometry or ownership/u });
-	assert.deepEqual(fixture.indexedDB.stats.getRequests.filter(read => read.store === store), []);
+	const reads: readonly { store: string }[] = fixture.indexedDB.stats.getRequests;
+	assert.deepEqual(reads.filter(read => read.store === store), []);
 });
 
 test('byte-backed original inspection hashes stored bytes without constructing or reading a Blob', async t => {
