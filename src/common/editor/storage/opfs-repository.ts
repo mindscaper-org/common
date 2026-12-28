@@ -1,9 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { MediaAssetCleanupError } from './media-asset-cleanup-error.ts';
-import { inspectOpfsBinaryRecord, type OpfsBinaryInspection } from './opfs-binary-inspection.ts';
+import type { OpfsBinaryInspection } from './opfs-binary-inspection.ts';
+import { readExistingOpfsEntry, readExistingOpfsFile } from './opfs-existing-entry.ts';
 import type { OpfsBlobWritePlan } from './opfs-blob-write-plan.ts';
-import { hasOpfsErrorName, isOpfsOwnershipConflict, normalizeOpfsWorkerPath } from './opfs-sync-worker-protocol.ts';
+import { hasOpfsErrorName, isOpfsOwnershipConflict, normalizeOpfsWorkerPath, opfsNativeExceptionName } from './opfs-sync-worker-protocol.ts';
 
 import { readVideoDerivativeBytePayload } from './video-derivative-payload.ts';
 import {
@@ -69,7 +70,9 @@ export interface OpfsRepositoryOptions {
 /** Origin-private binary and PCM-container storage. */
 export class OpfsRepository {
 	readonly #options: OpfsRepositoryOptions;
-	#directoryPromise: Promise<FileSystemDirectoryHandle | null> | null = null;
+	#directoryHandle?: FileSystemDirectoryHandle;
+	#rootLookup?: Promise<FileSystemDirectoryHandle | null | undefined>;
+	readonly #directoryLookups = new Map<boolean, Promise<FileSystemDirectoryHandle | null>>();
 	readonly #indexCache = new OpfsPcmIndexCache();
 	readonly #sync: OpfsSyncRepositoryBridge;
 
@@ -82,65 +85,85 @@ export class OpfsRepository {
 	}
 
 	async directory(): Promise<FileSystemDirectoryHandle | null> {
-		if (!this.#options.preferOpfs) return null;
-		if (!this.#directoryPromise) {
-			this.#directoryPromise = (async () => {
-				try {
-					const root = this.#options.opfsRoot || await this.#options.storageManager?.getDirectory?.();
-					if (!root?.getDirectoryHandle) return null;
-					return root.getDirectoryHandle(
-						this.#options.opfsDirectoryName ?? DEFAULT_OPFS_DIRECTORY_NAME,
-						{ create: true },
-					);
-				} catch {
-					return null;
-				}
-			})();
+		try { return await this.#openDirectory(true); }
+		catch { return null; }
+	}
+
+	async #openDirectory(create: boolean, signal?: AbortSignal): Promise<FileSystemDirectoryHandle | null> {
+		throwIfAborted(signal);
+		if (!this.#options.preferOpfs) throw unavailable();
+		if (this.#directoryHandle) return this.#directoryHandle;
+		try {
+			const root = this.#options.opfsRoot ?? await (this.#rootLookup ??= Promise.resolve()
+				.then(() => this.#options.storageManager?.getDirectory?.())
+				.catch((error: unknown) => {
+					if (opfsNativeExceptionName(error) === 'NotFoundError') throw unavailable(error);
+					throw error;
+				})
+				.finally(() => { this.#rootLookup = undefined; }));
+			throwIfAborted(signal);
+			if (typeof root?.getDirectoryHandle !== 'function') throw unavailable();
+			if (this.#directoryHandle) return this.#directoryHandle;
+			let pending = this.#directoryLookups.get(create);
+			if (!pending) {
+				const open = () => root.getDirectoryHandle(
+					this.#options.opfsDirectoryName ?? DEFAULT_OPFS_DIRECTORY_NAME, { create },
+				);
+				pending = (create ? Promise.resolve().then(open) : readExistingOpfsEntry(open))
+					.then(directory => {
+						if (directory) this.#directoryHandle = directory;
+						return directory;
+					})
+					.finally(() => { this.#directoryLookups.delete(create); });
+				this.#directoryLookups.set(create, pending);
+			}
+			const directory = await pending;
+			throwIfAborted(signal);
+			return directory;
+		} catch (error) {
+			throwIfAborted(signal);
+			throw error;
 		}
-		return this.#directoryPromise;
 	}
 
 	async binaryFileSnapshot(path: string, signal?: AbortSignal): Promise<File | null> {
-		const directory = await this.directory();
+		const directory = await this.#openDirectory(false, signal);
 		throwIfAborted(signal);
-		if (!directory) throw new Error('Origin-private media storage is unavailable.');
-		try {
-			const file = await (await directory.getFileHandle(path)).getFile();
-			throwIfAborted(signal);
-			return file;
-		} catch (error) {
-			throwIfAborted(signal);
-			if (hasOpfsErrorName(error, 'NotFoundError')) return null;
-			throw error;
-		}
+		return directory ? readExistingOpfsFile(directory, path, signal) : null;
 	}
 
 	async loadBinaryRecord(
 		record: StorageRecord,
 		missingMessage: string,
 		operationId: OpfsSyncOperationId = 'media-asset-chunk-read',
+		signal?: AbortSignal,
 	): Promise<BlobLike> {
+		throwIfAborted(signal);
 		const bytes = readVideoDerivativeBytePayload(record);
 		if (bytes) return bytes;
 		if (record.storage !== 'opfs') {
 			if (!record.blob) throw new Error(missingMessage);
 			return blobWithMimeType(record.blob as BlobLike, record.mimeType);
 		}
-		const directory = await this.directory();
-		try {
-			const snapshot = record.path && directory
-				? await this.#sync.snapshot(directory, operationId, record.path)
-				: null;
-			if (snapshot) return blobWithMimeType(snapshot, record.mimeType);
-			const handle = record.path ? await directory?.getFileHandle(record.path) : null;
-			if (!handle) throw new Error(missingMessage);
-			return blobWithMimeType(await handle.getFile(), record.mimeType);
-		} catch {
-			throw new Error(missingMessage);
-		}
+		const path = record.path;
+		if (!path) throw new Error(missingMessage);
+		const directory = await this.#openDirectory(false, signal);
+		throwIfAborted(signal);
+		if (!directory) throw new Error(missingMessage);
+		const snapshot = await this.#sync.snapshot(directory, operationId, path, signal).catch((error: unknown) => {
+			throwIfAborted(signal);
+			// A transported worker name is only a reason to check the native directory.
+			if (hasOpfsErrorName(error, 'NotFoundError')) return null;
+			throw error;
+		}) ?? await readExistingOpfsFile(directory, path, signal);
+		throwIfAborted(signal);
+		if (!snapshot) throw new Error(missingMessage);
+		return blobWithMimeType(snapshot, record.mimeType);
 	}
 
-	inspectBinaryRecord(record: StorageRecord, options: Readonly<{ signal?: AbortSignal }> = {}): Promise<OpfsBinaryInspection> {
+	async inspectBinaryRecord(record: StorageRecord, options: Readonly<{ signal?: AbortSignal }> = {}): Promise<OpfsBinaryInspection> {
+		throwIfAborted(options.signal);
+		const { inspectOpfsBinaryRecord } = await import('./opfs-binary-inspection.ts');
 		return inspectOpfsBinaryRecord(record, {
 			preferOpfs: this.#options.preferOpfs,
 			opfsRoot: this.#options.opfsRoot,
@@ -402,4 +425,8 @@ function assertContainerField(actual: number, expected: unknown, field: string):
 function createId(prefix: string): string {
 	if (globalThis.crypto?.randomUUID) return `${prefix}-${globalThis.crypto.randomUUID()}`;
 	return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+}
+
+function unavailable(cause?: unknown): Error {
+	return new Error('Origin-private media storage is unavailable.', { cause });
 }

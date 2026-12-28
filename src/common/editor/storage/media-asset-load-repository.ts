@@ -7,6 +7,7 @@ import { matchesOwnedMediaAssetPublication } from './media-asset-owned-publicati
 import type { MediaAssetLifecycleCoordinator } from './media-asset-lifecycle-coordinator.ts';
 import type { OwnedMediaAssetPublication } from './media-asset-write-contract.ts';
 import type { BlobLike, StorageRecord } from './media-records.ts';
+import { opfsNativeExceptionName } from './opfs-sync-worker-protocol.ts';
 import type { StorageRepositoryPort } from './repository-port.ts';
 import { cloneStorageValue as clone } from './storage-clone.ts';
 
@@ -14,7 +15,7 @@ const MISSING_MEDIA_MESSAGE = 'The requested local media asset is missing.';
 const throwIfAborted = createAbortGuard('Media storage was cancelled.');
 
 export function isMissingMediaAssetError(error: unknown): boolean {
-	return error instanceof Error && (error.message === MISSING_MEDIA_MESSAGE || error.name === 'NotFoundError');
+	return (error instanceof Error && error.message === MISSING_MEDIA_MESSAGE) || opfsNativeExceptionName(error) === 'NotFoundError';
 }
 
 export interface MediaAssetLoadOptions {

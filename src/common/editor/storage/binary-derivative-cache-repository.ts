@@ -67,7 +67,9 @@ export class BinaryDerivativeCacheRepositoryV1 implements BinaryDerivativeCacheP
 			if (!pair) return null;
 			if (pair.scalar.path) admission.setIdentity({ path: pair.scalar.path });
 			admission.throwIfCancelled();
-			const body = canonicalMediaContentBlob(await this.#binary.loadBinaryRecord(pair.payload, 'The cached binary body is missing.', 'derivative-payload-read'));
+			const loaded = await this.#binary.loadBinaryRecord(pair.payload, 'The cached binary body is missing.', 'derivative-payload-read', admission.signal);
+			admission.throwIfCancelled();
+			const body = canonicalMediaContentBlob(loaded);
 			if (body.size !== pair.scalar.size || await digestMediaContent(body, { signal: admission.signal }) !== pair.scalar.outputSha256) {
 				throw new Error('Cached binary body failed its size or digest integrity check.');
 			}

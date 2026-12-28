@@ -183,7 +183,7 @@ export class MediaAssetWriteRepository {
 	): Promise<BlobLike> {
 		throwIfAborted(signal);
 		if (record.storage !== MEDIA_ASSET_CHUNK_STORAGE_TYPE) {
-			const loaded = await this.#opfs.loadBinaryRecord(record, missingMessage);
+			const loaded = await this.#opfs.loadBinaryRecord(record, missingMessage, undefined, signal);
 			throwIfAborted(signal);
 			return loaded;
 		}

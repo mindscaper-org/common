@@ -311,6 +311,41 @@ test('disposal preserves current original, staging and replacement references to
 	}
 });
 
+test('cache maintenance aborts the binary read and retains its path until the native operation settles', async () => {
+	const f = await fixture(PROFILE, true);
+	const entered = deferred<AbortSignal | undefined>(), held = deferred<void>();
+	try {
+		await f.cache.store(identity(), new Blob(['body']), hash('body'));
+		const bodyPort = { ...f.binary, loadBinaryRecord: async (
+			record: StorageRecord, _message: string, _operationId: string | undefined, signal?: AbortSignal,
+		) => {
+			entered.resolve(signal);
+			await held.promise;
+			signal?.throwIfAborted();
+			return f.binary.loadBinaryRecord(record);
+		} };
+		const cache = new BinaryDerivativeCacheRepositoryV1({
+			memory: getMemoryDatabase(f.name), database: async () => f.database,
+		}, bodyPort, f.lifecycle, PROFILE);
+		const loading = cache.load(identity());
+		const rejected = assert.rejects(loading, { name: 'AbortError' });
+		const signal = await entered.promise;
+		const maintenance = f.lifecycle.beginMaintenance({ permanent: true });
+		const draining = maintenance.abortActive();
+		try {
+			assert.ok(signal);
+			assert.equal(signal.aborted, true);
+			assert.equal(f.lifecycle.activePaths().size, 1);
+		} finally {
+			held.resolve();
+			await rejected;
+			await draining;
+		}
+		assert.equal(f.lifecycle.activePaths().size, 0);
+		assert.equal(f.files.size, 1);
+	} finally { f.database.close(); }
+});
+
 test('replacing an original during cached body hashing cannot return the prior generation', async () => {
 	const f = await fixture();
 	try {

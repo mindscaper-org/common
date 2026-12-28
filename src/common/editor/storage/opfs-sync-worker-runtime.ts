@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { clearOpfsWriteReceipt, commitOpfsFileWrite, fileForOpfsWrite, opfsNativeExceptionName, removeOpfsFile } from './opfs-file-mutation.ts';
+import { clearOpfsWriteReceipt, commitOpfsFileWrite, fileForOpfsWrite, removeOpfsFile } from './opfs-file-mutation.ts';
 import { acquireOpfsMutation, opfsMutationConflict, type OpfsMutationLockPort } from './opfs-mutation-lock.ts';
 
 import {
@@ -8,6 +8,7 @@ import {
 	MAXIMUM_OPFS_SYNC_CHUNK_BYTES,
 	normalizeOpfsReadRange,
 	normalizeOpfsWorkerPath,
+	opfsNativeExceptionName,
 	markOpfsOpenReleased,
 	type OpfsSyncOperationId,
 } from './opfs-sync-worker-protocol.ts';

@@ -2,6 +2,7 @@
 
 import { createAbortGuard } from '../../foundation/abort-error.ts';
 import { blobWithMimeType, normalizeBlob, type BlobLike, type StorageRecord } from './media-records.ts';
+import { awaitOpfsRead, opfsInspectionUnavailable, readExistingOpfsEntry, readExistingOpfsFile } from './opfs-existing-entry.ts';
 
 export type OpfsBinaryInspection = Readonly<
 	{ status: 'present'; body: BlobLike }
@@ -16,10 +17,6 @@ export interface OpfsBinaryInspectionBackend {
 }
 
 const throwIfAborted = createAbortGuard('Binary storage inspection was cancelled.');
-const ABSENT = Symbol('absent existing OPFS entry');
-const domExceptionName = typeof DOMException === 'function'
-	? Object.getOwnPropertyDescriptor(DOMException.prototype, 'name')?.get : undefined;
-
 /** Read existing binary custody without directory creation, worker fallback or body materialization. */
 export async function inspectOpfsBinaryRecord(
 	record: StorageRecord,
@@ -43,23 +40,18 @@ export async function inspectOpfsBinaryRecord(
 	if (typeof path !== 'string' || !path || path.length > 512) {
 		throw new TypeError('Binary inspection requires a bounded existing OPFS path.');
 	}
-	if (!backend.preferOpfs) throw unavailable();
-	const root = backend.opfsRoot ?? await nativeAwait(() => {
-		if (typeof backend.storageManager?.getDirectory !== 'function') throw unavailable();
+	if (!backend.preferOpfs) throw opfsInspectionUnavailable();
+	const root = backend.opfsRoot ?? await awaitOpfsRead(() => {
+		if (typeof backend.storageManager?.getDirectory !== 'function') throw opfsInspectionUnavailable();
 		return backend.storageManager.getDirectory();
 	}, signal);
-	if (typeof root?.getDirectoryHandle !== 'function') throw unavailable();
-	const directory = await existingNative(
+	if (typeof root?.getDirectoryHandle !== 'function') throw opfsInspectionUnavailable();
+	const directory = await readExistingOpfsEntry(
 		() => root.getDirectoryHandle(backend.opfsDirectoryName, { create: false }), signal,
 	);
-	if (directory === ABSENT) return missing('directory');
-	if (typeof directory?.getFileHandle !== 'function') throw unavailable();
-	const handle = await existingNative(() => directory.getFileHandle(path, { create: false }), signal);
-	if (handle === ABSENT) return missing('file');
-	if (typeof handle?.getFile !== 'function') throw unavailable();
-	const body = await existingNative(() => handle.getFile(), signal);
-	if (body === ABSENT) return missing('file');
-	return present(normalizeBlob(body), mimeType, signal);
+	if (!directory) return missing('directory');
+	const body = await readExistingOpfsFile(directory, path, signal);
+	return body ? present(normalizeBlob(body), mimeType, signal) : missing('file');
 }
 
 function present(body: BlobLike, mimeType: unknown, signal?: AbortSignal): OpfsBinaryInspection {
@@ -70,30 +62,4 @@ function present(body: BlobLike, mimeType: unknown, signal?: AbortSignal): OpfsB
 
 function missing(reason: 'directory' | 'file' | 'inline-blob'): OpfsBinaryInspection {
 	return Object.freeze({ status: 'missing', reason });
-}
-
-function unavailable(): Error { return new Error('The binary OPFS inspection backend is unavailable.'); }
-
-/** Keep the native operation owned until it settles, even when cancellation arrives meanwhile. */
-async function nativeAwait<T>(operation: () => Promise<T>, signal?: AbortSignal): Promise<T> {
-	throwIfAborted(signal);
-	try {
-		const value = await operation();
-		throwIfAborted(signal);
-		return value;
-	} catch (error) {
-		throwIfAborted(signal);
-		throw error;
-	}
-}
-
-async function existingNative<T>(operation: () => Promise<T>, signal?: AbortSignal): Promise<T | typeof ABSENT> {
-	try { return await nativeAwait(operation, signal); }
-	catch (error) {
-		throwIfAborted(signal);
-		// Native branding excludes Error/object name spoofing and hostile own name getters.
-		try { if (domExceptionName?.call(error) === 'NotFoundError') return ABSENT; }
-		catch { /* A non-DOMException is an error, never evidence of absence. */ }
-		throw error;
-	}
 }

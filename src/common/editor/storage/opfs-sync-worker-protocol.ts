@@ -54,6 +54,15 @@ export function normalizeOpfsReadRange(
 	return Object.freeze({ offset, length });
 }
 
+const nativeExceptionName = typeof DOMException === 'function'
+	? Object.getOwnPropertyDescriptor(DOMException.prototype, 'name')?.get : undefined;
+
+/** Native branding excludes ordinary errors with an imitation name. */
+export function opfsNativeExceptionName(error: unknown): string | undefined {
+	try { return nativeExceptionName?.call(error); }
+	catch { return undefined; }
+}
+
 export function hasOpfsErrorName(error: unknown, name: string): boolean {
 	try { return (error as { readonly name?: unknown } | null)?.name === name; }
 	catch { return false; }

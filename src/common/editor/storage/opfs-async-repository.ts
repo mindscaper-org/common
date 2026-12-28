@@ -4,11 +4,11 @@ import { createAbortGuard } from '../../foundation/abort-error.ts';
 import { copyUint8ArrayToArrayBuffer } from './binary-copy.ts';
 import { MediaAssetCleanupError } from './media-asset-cleanup-error.ts';
 import type { StorageRecord } from './media-records.ts';
-import { commitOpfsFileWrite, fileForOpfsWrite, opfsNativeExceptionName, removeOpfsFile, type OpfsFileRemoval } from './opfs-file-mutation.ts';
+import { commitOpfsFileWrite, fileForOpfsWrite, removeOpfsFile, type OpfsFileRemoval } from './opfs-file-mutation.ts';
 import { acquireOpfsMutation, resolveOpfsMutationScope } from './opfs-mutation-lock.ts';
 import { createOpfsPcmWriterLifecycle, type OpfsPcmWriter } from './opfs-pcm-writer-lifecycle.ts';
 import type { OpfsBinaryWriter } from './opfs-repository.ts';
-import { normalizeOpfsWorkerPath } from './opfs-sync-worker-protocol.ts';
+import { normalizeOpfsWorkerPath, opfsNativeExceptionName } from './opfs-sync-worker-protocol.ts';
 
 const throwIfAborted = createAbortGuard('Audio storage was cancelled.');
 const scopeByDirectory = new WeakMap<FileSystemDirectoryHandle, Promise<readonly string[] | null>>();

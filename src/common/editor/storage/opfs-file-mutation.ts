@@ -1,13 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { OPFS_WRITE_RECEIPT_DIRECTORY } from './opfs-sync-worker-protocol.ts';
-
-const nativeExceptionName = Object.getOwnPropertyDescriptor(DOMException.prototype, 'name')!.get!;
-
-export function opfsNativeExceptionName(error: unknown): string | undefined {
-	try { return Reflect.apply(nativeExceptionName, error, []) as string; }
-	catch { return undefined; }
-}
+import { OPFS_WRITE_RECEIPT_DIRECTORY, opfsNativeExceptionName } from './opfs-sync-worker-protocol.ts';
 
 /** Call inside the mutation owner so failed creation only reclaims a new file. */
 export async function fileForOpfsWrite(

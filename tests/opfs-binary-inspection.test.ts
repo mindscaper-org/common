@@ -117,13 +117,12 @@ test('an unavailable or disabled OPFS backend refuses inspection without reporti
 	}
 });
 
-test('inspection bypasses a swallowed cached-null directory and reacquires the existing directory on every call', async () => {
+test('inspection reacquires the existing directory on every call after a root refusal', async () => {
 	let first = true;
 	const failure = new DOMException('Temporary access refusal', 'NotAllowedError');
 	const { repository, calls } = fixture({ useStorageManager: true, before: { root: async () => {
 		if (first) { first = false; throw failure; }
 	} } });
-	assert.equal(await repository.directory(), null, 'Legacy directory caching keeps its existing behavior.');
 	assert.equal(await repository.directory(), null);
 	assert.equal((await repository.inspectBinaryRecord(stored)).status, 'present');
 	assert.equal((await repository.inspectBinaryRecord(stored)).status, 'present');
@@ -131,14 +130,16 @@ test('inspection bypasses a swallowed cached-null directory and reacquires the e
 	assert.equal(calls.filter(value => value === 'directory-create:false').length, 2);
 });
 
-test('inspection also bypasses a rejected legacy directory promise without altering that cached failure', async () => {
-	let first = true; const failure = new Error('Transient directory acquisition failure');
-	const { repository } = fixture({ before: { directory: async () => {
-		if (first) { first = false; throw failure; }
+test('inspection issues a fresh noncreating lookup even after the writer opens a handle', async () => {
+	let directoryFailure: Error | undefined;
+	const { repository, calls } = fixture({ before: { directory: async () => {
+		if (directoryFailure) throw directoryFailure;
 	} } });
-	await assert.rejects(repository.directory(), error => error === failure);
+	assert.ok(await repository.directory());
 	assert.equal((await repository.inspectBinaryRecord(stored)).status, 'present');
-	await assert.rejects(repository.directory(), error => error === failure);
+	directoryFailure = new DOMException('Cannot reopen the directory', 'NotAllowedError');
+	await assert.rejects(repository.inspectBinaryRecord(stored), error => error === directoryFailure);
+	assert.equal(calls.filter(value => value === 'directory-create:false').length, 2);
 });
 
 test('inspection never asks the sync worker to flatten a native read failure', async () => {
