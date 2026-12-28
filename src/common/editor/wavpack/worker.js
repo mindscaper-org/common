@@ -5,10 +5,12 @@ import {
 	normalizePcmSampleRate, pcmRawByteLength,
 } from './pcm.js';
 import { decodePcmWithWavPack, encodePcmAdaptively } from './operations.js';
-import { createWavPackRuntimeCache } from './runtime.js';
+import { createWavPackRuntimeCache, WavPackRuntimeError } from './runtime.js';
 import { serializeWorkerError } from '../worker-error-transport.ts';
 
 const WAVPACK_ERROR_FIELDS = ['code'];
+const DAMAGED_STREAM = new Set(['WAVPACK_INVALID_STREAM', 'WAVPACK_GEOMETRY_MISMATCH', 'WAVPACK_CHECKSUM_FAILED']);
+const INTERRUPTED_RUNTIME = new Set(['WAVPACK_FETCH_FAILED', 'WAVPACK_ABORT', 'WAVPACK_EXIT']);
 
 const runtimeCache = createWavPackRuntimeCache();
 let work = Promise.resolve();
@@ -29,8 +31,19 @@ async function processMessage(message) {
 			type: 'error',
 			id: message.id,
 			error: serializeWorkerError(error, WAVPACK_ERROR_FIELDS),
+			disposition: errorDisposition(error),
 		});
 	}
+}
+
+function errorDisposition(error) {
+	if (error instanceof PcmStorageCorruptionError) return 'damage';
+	if (!(error instanceof WavPackRuntimeError)) return 'backend';
+	if (DAMAGED_STREAM.has(error.code)) return 'damage';
+	if (INTERRUPTED_RUNTIME.has(error.code)) return 'retryable';
+	const status = Number(error.status);
+	return error.code === 'WAVPACK_LOAD_FAILED' && (status === 408 || status === 429 || (status >= 500 && status < 600))
+		? 'retryable' : 'backend';
 }
 
 function checksum(message) {

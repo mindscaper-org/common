@@ -60,7 +60,7 @@ export async function auditWavPackWasm(options = {}) {
 
 	const expectedExtensions = new Set(manifest.localExtensions.map((extension) => extension.path));
 	const actualExtensions = readdirSync(wavpackDirectory, { withFileTypes: true })
-		.filter((entry) => entry.isFile() && extname(entry.name) === '.js')
+		.filter((entry) => entry.isFile() && ['.js', '.ts'].includes(extname(entry.name)))
 		.map((entry) => entry.name)
 		.sort();
 	for (const path of actualExtensions) {

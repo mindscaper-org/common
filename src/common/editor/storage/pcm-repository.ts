@@ -4,7 +4,6 @@ import {
 	PCM_ENCODING_RAW_F32LE,
 	PCM_ENCODING_WAVPACK_F32_V1,
 	PcmStorageCorruptionError,
-	WavPackCodecClient,
 	crc32,
 	exactArrayBuffer,
 	minimumWavPackSavings,
@@ -12,32 +11,17 @@ import {
 	pcmRawByteLength,
 	unpackOwnedPlanarFloat32,
 	unpackPlanarFloat32,
-} from '../wavpack/index.js';
+} from '../wavpack/pcm.js';
+import { WavPackCodecClient } from '../wavpack/client.js';
+import { wavPackBackendRetryability } from '../wavpack/codec-backend-error.ts';
+import { WorkerRequestTimeoutError } from '../worker-protocol.ts';
+import type { CodecResult, EncodedPcm, PcmCodec } from './pcm-wavpack-encode.ts';
+import { SourceReadConnectionError } from './source-read-recovery.ts';
 import {
 	sourceChunkFromLegacyRecord,
 	type StorageRecord,
 } from './media-records.ts';
 import type { AudioEditorOptimizationMode } from '../performance-preferences.ts';
-
-interface CodecResult {
-	readonly encoding?: unknown;
-	readonly payload?: unknown;
-	readonly pcmCrc32?: unknown;
-}
-
-interface PcmCodec {
-	encode(input: ArrayBuffer, options: Record<string, unknown>): Promise<CodecResult>;
-	decode(input: ArrayBuffer, options: Record<string, unknown>): Promise<CodecResult>;
-	close?(): void;
-}
-
-interface EncodedPcm {
-	readonly encoding: string;
-	readonly payload: ArrayBuffer;
-	readonly pcmCrc32: number;
-	readonly uncompressedBytes: number;
-	readonly storedBytes: number;
-}
 
 interface DecodedPcmChunk {
 	readonly index: number;
@@ -114,67 +98,20 @@ export class PcmRepository {
 			const error = new Error('WavPack encoding is disabled for this session after a codec failure.');
 			throw requireWavPack ? new RequiredWavPackEncodingError(error) : error;
 		}
+		let codec: PcmCodec | undefined;
 		try {
-			const codecInput = rawPayload.slice(0);
-			const encoded = await this.#codecInstance().encode(codecInput, {
-				frames,
-				channelCount,
-				sampleRate,
-				priority,
-				signal,
-				transferInput: true,
-				requireWavPack,
+			codec = this.#codecInstance();
+			const encoded = await codec.encode(rawPayload.slice(0), {
+				frames, channelCount, sampleRate, priority, signal, pcmCrc32, transferInput: true, requireWavPack,
 			});
-			const encoding = encoded?.encoding;
-			const payload = exactBuffer(encoded?.payload);
-			const resultCrc32 = Number(encoded?.pcmCrc32 ?? pcmCrc32) >>> 0;
-			if (resultCrc32 !== pcmCrc32) throw new Error('PCM codec returned an unexpected source CRC-32.');
-			if (encoding === PCM_ENCODING_WAVPACK_F32_V1) {
-				const minimumSavings = minimumWavPackSavings(rawBytes);
-				const maximumPayloadBytes = requireWavPack ? maximumWavPackPayloadBytes(frames, channelCount) : rawBytes - minimumSavings;
-				if (!payload.byteLength || payload.byteLength > maximumPayloadBytes) {
-					if (requireWavPack) throw new RangeError('Required WavPack payload exceeds its PCM packet capacity.');
-					return rawResult();
-				}
-				if (requireWavPack) {
-					const decoded = await this.#codecInstance().decode(payload.slice(0), {
-						encoding, frames, channelCount, sampleRate, pcmCrc32, priority, signal, transferInput: true,
-					});
-					const verified = exactBuffer(decoded?.payload);
-					const expectedBits = new Uint32Array(rawPayload);
-					const actualBits = verified.byteLength === rawBytes ? new Uint32Array(verified) : null;
-					if (!actualBits || expectedBits.some((word, index) => word !== actualBits[index])) {
-						throw new Error('Required WavPack PCM did not preserve its exact source sample bits.');
-					}
-					throwIfAborted(signal);
-				}
-				return {
-					encoding,
-					payload,
-					pcmCrc32,
-					uncompressedBytes: rawBytes,
-					storedBytes: payload.byteLength,
-				};
-			}
-			if (encoding === PCM_ENCODING_RAW_F32LE) {
-				if (requireWavPack) throw new Error('Required WavPack encoding returned a raw fallback.');
-				if (payload.byteLength !== rawBytes || crc32(payload) !== pcmCrc32) {
-					throw new Error('PCM codec returned invalid raw fallback data.');
-				}
-				return {
-					encoding,
-					payload,
-					pcmCrc32,
-					uncompressedBytes: rawBytes,
-					storedBytes: rawBytes,
-				};
-			}
-			throw new Error(`PCM codec returned unsupported encoding ${String(encoding)}.`);
+			const { admitWavPackEncoding } = await import('./pcm-wavpack-encode.ts');
+			throwIfAborted(signal);
+			return await admitWavPackEncoding(codec, rawPayload, encoded, {
+				frames, channelCount, sampleRate, priority, signal, pcmCrc32, requireWavPack,
+			}) ?? rawResult();
 		} catch (error) {
-			const cancellationReason = signal?.aborted ? signal.reason : undefined;
-			if (cancellationReason !== undefined && Object.is(error, cancellationReason)) throw error;
-			if (isAbortError(error)) throw error;
-			this.#circuitOpen = true;
+			throwIfCodecCancelled(error, signal);
+			if ((!codec || codec === this.#codec) && !isRetryableCodecFailure(error)) this.#circuitOpen = true;
 			if (requireWavPack) throw new RequiredWavPackEncodingError(error);
 			if (allowRawOnFailure) return rawResult();
 			throw error;
@@ -248,9 +185,12 @@ export class PcmRepository {
 				});
 				rawPayload = exactBuffer(decoded?.payload);
 			} catch (error) {
-				const cancellationReason = signal?.aborted ? signal.reason : undefined;
-				if (cancellationReason !== undefined && Object.is(error, cancellationReason)) throw error;
-				if (isAbortError(error)) throw error;
+				throwIfCodecCancelled(error, signal);
+				if (error instanceof PcmStorageCorruptionError) throw error;
+				const retryable = wavPackBackendRetryability(error);
+				if (retryable) throw new SourceReadConnectionError(error);
+				if (retryable === false) throw error;
+				if (isRetryableCodecFailure(error)) throw error;
 				throw new PcmStorageCorruptionError(
 					'Persisted WavPack PCM could not be decoded losslessly.',
 					errorCode(error) || 'PCM_WAVPACK_DECODE',
@@ -303,8 +243,9 @@ export class PcmRepository {
 		throwIfAborted(options.signal);
 		if (payload.byteLength > 4_096 && !this.#checksumUnavailable
 			&& (this.#codec instanceof WavPackCodecClient || (this.#ownsCodec && typeof Worker === 'function'))) {
+			let codec: PcmCodec | undefined;
 			try {
-				const codec = this.#codecInstance();
+				codec = this.#codecInstance();
 				if (codec instanceof WavPackCodecClient) {
 					const result = await codec.checksum(payload, options) as CodecResult;
 					const checked = exactBuffer(result.payload);
@@ -318,10 +259,11 @@ export class PcmRepository {
 					return { payload: checked, pcmCrc32: checksum, owned: true };
 				}
 			} catch (error) {
-				const cancellationReason = options.signal?.aborted ? options.signal.reason : undefined;
-				if (cancellationReason !== undefined && Object.is(error, cancellationReason)) throw error;
-				if (isAbortError(error)) throw error;
-				this.#checksumUnavailable = true;
+				throwIfCodecCancelled(error, options.signal);
+				if ((!codec || codec === this.#codec)
+					&& !(error instanceof PcmStorageCorruptionError) && !isRetryableCodecFailure(error)) {
+					this.#checksumUnavailable = true;
+				}
 			}
 		}
 		throwIfAborted(options.signal);
@@ -357,8 +299,15 @@ function throwIfAborted(signal?: AbortSignal): void {
 	throw error;
 }
 
-function isAbortError(error: unknown): boolean {
-	return Boolean(error && typeof error === 'object' && 'name' in error && error.name === 'AbortError');
+function throwIfCodecCancelled(error: unknown, signal?: AbortSignal): void {
+	const reason = signal?.aborted ? signal.reason : undefined;
+	if (reason !== undefined && Object.is(error, reason)) throw error;
+	if (error && typeof error === 'object' && 'name' in error && error.name === 'AbortError') throw error;
+}
+
+function isRetryableCodecFailure(error: unknown): boolean {
+	return error instanceof WorkerRequestTimeoutError || error instanceof SourceReadConnectionError
+		|| wavPackBackendRetryability(error) === true;
 }
 
 function errorCode(error: unknown): string | null {

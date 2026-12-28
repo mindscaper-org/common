@@ -59,6 +59,7 @@ export class WavPackRuntimeError extends Error {
 		super(message, options.cause ? { cause: options.cause } : undefined);
 		this.name = 'WavPackRuntimeError';
 		this.code = code;
+		if (options.status !== undefined) this.status = options.status;
 	}
 }
 
@@ -244,14 +245,27 @@ async function compileModule(source) {
 	if (source instanceof ArrayBuffer || ArrayBuffer.isView(source)) {
 		return WebAssembly.compile(source);
 	}
-	const response = await fetch(source);
+	const signal = source instanceof Request ? source.signal : undefined;
+	signal?.throwIfAborted();
+	const rejectTransfer = (cause) => {
+		signal?.throwIfAborted();
+		throw new WavPackRuntimeError('The WavPack WebAssembly transfer was interrupted.', 'WAVPACK_FETCH_FAILED', { cause });
+	};
+	const response = await fetch(source).catch(rejectTransfer);
 	if (!response.ok) {
 		throw new WavPackRuntimeError(
 			`Could not load WavPack WebAssembly (${response.status}).`,
 			'WAVPACK_LOAD_FAILED',
+			{ status: String(response.status) },
 		);
 	}
-	return WebAssembly.compile(await response.arrayBuffer());
+	const bytes = await response.arrayBuffer().catch(rejectTransfer);
+	const declaredLength = Number(response.headers.get('content-length'));
+	if (response.type === 'basic' && !response.headers.has('content-encoding')
+		&& Number.isSafeInteger(declaredLength) && bytes.byteLength < declaredLength) {
+		rejectTransfer(new Error('WavPack WebAssembly ended before its declared byte length.'));
+	}
+	return WebAssembly.compile(bytes);
 }
 
 function createImports(module) {

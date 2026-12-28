@@ -2,6 +2,7 @@
 
 import {
 	PCM_ENCODING_WAVPACK_F32_V1,
+	PcmStorageCorruptionError,
 	exactArrayBuffer,
 	normalizePcmSampleRate,
 	pcmRawByteLength,
@@ -9,7 +10,8 @@ import {
 	validatePcmGeometry,
 } from './pcm.js';
 import { WorkerRequestBroker } from '../worker-request-broker.ts';
-import { WORKER_TIMEOUT_CODE, createWorkerRequestId } from '../worker-protocol.ts';
+import { WorkerProtocolError, createWorkerRequestId } from '../worker-protocol.ts';
+import { markWavPackBackendFailure } from './codec-backend-error.ts';
 import { createWorkerAbortError, deserializeWorkerError } from '../worker-error-transport.ts';
 
 const WAVPACK_ERROR_FIELDS = ['code'];
@@ -75,11 +77,11 @@ export class WavPackCodecClient {
 		this.foregroundQueue.length = 0;
 		this.migrationQueue.length = 0;
 		this.#dropWorker();
-		this.requests.dispose(new Error('WavPack codec client is closed.'));
+		this.requests.dispose(backendFailure(new Error('WavPack codec client is closed.'), false));
 	}
 
 	#enqueue(type, message, options) {
-		if (this.closed) return Promise.reject(new Error('WavPack codec client is closed.'));
+		if (this.closed) return Promise.reject(backendFailure(new Error('WavPack codec client is closed.'), false));
 		const signal = options.signal;
 		let cancellation;
 		const createCancellationError = () => {
@@ -103,7 +105,6 @@ export class WavPackCodecClient {
 			// rather than here; a request must not expire for waiting its turn.
 			armOnRequest: false,
 			abortError: createCancellationError,
-			timeoutError: inactivityError,
 			onAbort: () => this.#retire(id),
 			onTimeout: () => this.#retire(id),
 		});
@@ -128,7 +129,7 @@ export class WavPackCodecClient {
 		try {
 			worker = this.#worker();
 		} catch (error) {
-			this.requests.reject(id, error);
+			this.requests.reject(id, backendFailure(error, mayRetryWorkerAccess(error)));
 			queueMicrotask(() => this.#dispatch());
 			return;
 		}
@@ -143,7 +144,7 @@ export class WavPackCodecClient {
 			}, [request.message.payload]);
 		} catch (error) {
 			this.activeId = null;
-			this.requests.reject(id, error);
+			this.requests.reject(id, backendFailure(error, mayRetryWorkerAccess(error)));
 			queueMicrotask(() => this.#dispatch());
 		}
 	}
@@ -169,10 +170,15 @@ export class WavPackCodecClient {
 		if (worker !== this.worker || !this.activeId) return;
 		if (!message || typeof message !== 'object' || message.id !== this.activeId) return;
 		const id = this.activeId;
+		const request = this.requests.get(id)?.context;
+		if (message.type !== 'result' && message.type !== 'error'
+			|| message.type === 'result' && request?.type === 'decode' && !validDecodedPayload(message.result?.payload, request.message)) {
+			this.#handleWorkerFailure(worker, new WorkerProtocolError('WavPack worker returned an invalid response.'));
+			return;
+		}
 		this.activeId = null;
 		if (message.type === 'result') this.requests.resolve(id, message.result);
-		else if (message.type === 'error') this.requests.reject(id, deserializeError(message.error));
-		else this.requests.reject(id, new Error('WavPack worker returned an invalid response.'));
+		else this.requests.reject(id, deserializeError(message.error, message.disposition));
 		this.#dispatch();
 	}
 
@@ -180,9 +186,8 @@ export class WavPackCodecClient {
 		if (worker !== this.worker) return;
 		const id = this.activeId;
 		this.activeId = null;
-		this.worker = null;
-		try { worker.terminate(); } catch { /* Termination is best effort. */ }
-		if (id) this.requests.reject(id, error);
+		this.#dropWorker();
+		if (id) this.requests.reject(id, backendFailure(error, mayRetryWorkerAccess(error)));
 		this.#dispatch();
 	}
 
@@ -228,7 +233,7 @@ function normalizeRequestGeometry(payload, options, compressed) {
 
 function defaultWorkerFactory() {
 	if (typeof Worker !== 'function') {
-		throw new Error('WavPack Web Worker is unavailable in this environment.');
+		throw backendFailure(new Error('WavPack Web Worker is unavailable in this environment.'), false);
 	}
 	return new Worker(new URL('./worker.js', import.meta.url), {
 		type: 'module',
@@ -241,15 +246,27 @@ function removeQueued(queue, id) {
 	if (index >= 0) queue.splice(index, 1);
 }
 
-function inactivityError(timeoutMs) {
-	const error = new Error(`WavPack worker received no activity for ${timeoutMs} milliseconds.`);
-	error.name = 'TimeoutError';
-	error.code = WORKER_TIMEOUT_CODE;
-	return error;
+function validDecodedPayload(value, { frames, channelCount }) {
+	return (value instanceof ArrayBuffer || ArrayBuffer.isView(value))
+		&& value.byteLength === pcmRawByteLength(frames, channelCount);
 }
 
-function deserializeError(value) {
-	return deserializeWorkerError(value, 'WavPack worker failed.', WAVPACK_ERROR_FIELDS);
+function mayRetryWorkerAccess(error) {
+	return !(error instanceof TypeError || ['DataCloneError', 'NotAllowedError', 'NotSupportedError', 'SecurityError'].includes(error?.name));
+}
+
+function backendFailure(error, retryable) {
+	return markWavPackBackendFailure(
+		error instanceof Error ? error : new Error('WavPack worker failed.', { cause: error }), retryable,
+	);
+}
+
+function deserializeError(value, disposition) {
+	const failure = deserializeWorkerError(value, 'WavPack worker failed.', WAVPACK_ERROR_FIELDS);
+	if (disposition === 'damage') {
+		return new PcmStorageCorruptionError(failure.message, value?.code, { cause: failure });
+	}
+	return backendFailure(failure, disposition === 'retryable');
 }
 
 function abortError() {

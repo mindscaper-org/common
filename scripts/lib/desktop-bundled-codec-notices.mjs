@@ -100,8 +100,8 @@ export const DESKTOP_BUNDLED_CODEC_NOTICE_FILES = Object.freeze([
 		'1bf8aa393a23b217c55d2afd7d20dcdd1fdf1f20c168eb176619dfb0afdefb3d'),
 	codecFile('wavpack', 'licenses/WAVPACK.txt', 1_561,
 		'1703dd391c9b422910287add8483a27d9bead0b0b5ccd6d5017e995a7192b3e2'),
-	codecFile('wavpack', 'source-manifest.json', 6053,
-		'710adc77d76739b72cb77823313ab19a848b7711f8f3ad74b9da3f8a13d428dd'),
+	codecFile('wavpack', 'source-manifest.json', 6171,
+		'e028faa8fa6f0d2d829a43e44338b3ac595470d0cbb7bdf5451aaf333bdb3039'),
 ]);
 
 /** Stage immutable codec notices into the generated desktop license tree. */
