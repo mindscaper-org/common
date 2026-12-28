@@ -9,10 +9,10 @@ import {
 	validatePcmGeometry,
 } from '../wavpack/index.js';
 import { normalizeChannels, type StorageRecord } from './media-records.ts';
-import type { MediaAssetStagingRepository } from './media-asset-staging-repository.ts';
+import { withSourceStageOperation, type MediaAssetStagingRepository } from './media-asset-staging-repository.ts';
 import type { DerivedSourceChunks } from './derived-source-write.ts';
 import { snapshotDerivedSourceChunk } from './derived-source-chunk.ts';
-import { admitSourceStage, withSourceStageOperation } from './source-stage-admission.ts';
+import { admitSourceStage } from './source-stage-admission.ts';
 import type { OpfsRepository } from './opfs-repository.ts';
 import type { PcmRepository } from './pcm-repository.ts';
 import type { SourceRecordRepository } from './source-record-repository.ts';

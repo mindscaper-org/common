@@ -1,33 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { MediaAssetCleanupError } from './media-asset-cleanup-error.ts';
-import type { MediaAssetStagingLease, MediaAssetStagingRepository } from './media-asset-staging-repository.ts';
+import { withSourceStageOperation, type MediaAssetStagingLease, type MediaAssetStagingRepository } from './media-asset-staging-repository.ts';
 import type { StorageRecord } from './media-records.ts';
 import type { OpfsRepository } from './opfs-repository.ts';
 import { browserFileStorageFailure } from '../web-file-limit-failure.ts';
 import { cleanupFailure, createId } from './source-write-common.ts';
-
-const localOperations = new Map<string, Promise<void>>();
-
-/** A discard cannot prove absence while a writer is still opening the same stage. */
-export function withSourceStageOperation<Result>(sourceToken: string, operation: () => Promise<Result>): Promise<Result> {
-	return withStorageOperation(`scape:source-stage:${sourceToken}`, operation);
-}
-
-export function withRetiredPathOperation<Result>(path: string, operation: () => Promise<Result>): Promise<Result> {
-	return withStorageOperation(`scape:source-path-cleanup:${path}`, operation);
-}
-
-async function withStorageOperation<Result>(key: string, operation: () => Promise<Result>): Promise<Result> {
-	const locks = globalThis.origin === 'null' ? undefined : globalThis.navigator?.locks;
-	if (locks) return locks.request(key, operation);
-	const previous = localOperations.get(key) ?? Promise.resolve();
-	const current = previous.then(operation);
-	const settled = current.then(() => undefined, () => undefined);
-	localOperations.set(key, settled);
-	try { return await current; }
-	finally { if (localOperations.get(key) === settled) localOperations.delete(key); }
-}
 
 export function admitSourceStage(
 	{ opfs, staging }: { readonly opfs: OpfsRepository; readonly staging: MediaAssetStagingRepository },

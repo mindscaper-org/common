@@ -13,7 +13,6 @@ import {
 import type { StorageRepositoryPort } from './repository-port.ts';
 import { hasStoredBinaryPathReference } from './media-binary-reference-query.ts';
 import type { OpfsRepository } from './opfs-repository.ts';
-import { withRetiredPathOperation } from './source-stage-admission.ts';
 import { SOURCE_TOKEN_REFERENCE_INDEX_NAME } from './indexeddb-schema.ts';
 import { closedMediaAssetPathLease, MediaAssetStagingLeaseError,
 	readMediaAssetPathLeaseSnapshot, sourceStageRevocationKey } from './media-asset-path-staging.ts';
@@ -28,6 +27,24 @@ export interface MediaAssetStagingIdentity {
 export interface ActiveMediaAssetStaging {
 	readonly mediaChunkTokens: ReadonlySet<string>;
 	readonly paths: ReadonlySet<string>;
+}
+
+const localOperations = new Map<string, Promise<void>>();
+
+/** A discard cannot prove absence while a writer is still opening the same stage. */
+export function withSourceStageOperation<Result>(sourceToken: string, operation: () => Promise<Result>): Promise<Result> {
+	return withStorageOperation(`scape:source-stage:${sourceToken}`, operation);
+}
+
+async function withStorageOperation<Result>(key: string, operation: () => Promise<Result>): Promise<Result> {
+	const locks = globalThis.origin === 'null' ? undefined : globalThis.navigator?.locks;
+	if (locks) return locks.request(key, operation);
+	const previous = localOperations.get(key) ?? Promise.resolve();
+	const current = previous.then(operation);
+	const settled = current.then(() => undefined, () => undefined);
+	localOperations.set(key, settled);
+	try { return await current; }
+	finally { if (localOperations.get(key) === settled) localOperations.delete(key); }
 }
 
 /** One writer-owned lease, fenced by a database-wide maintenance generation. */
@@ -71,7 +88,7 @@ export class MediaAssetStagingLease {
 	async discardPath(opfs: Pick<OpfsRepository, 'deletePathExact'>): Promise<void> {
 		const { path, key } = this.#record;
 		if (!path) return this.release();
-		return withRetiredPathOperation(path, async () => {
+		return withStorageOperation(`scape:source-path-cleanup:${path}`, async () => {
 			const current = this.#database
 				? await transact(this.#database, MEDIA_ASSET_STAGING_STORE_NAME, 'readonly', stores => this.ownsInStore(stores[MEDIA_ASSET_STAGING_STORE_NAME]))
 				: this.ownsInMemory();

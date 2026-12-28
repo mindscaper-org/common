@@ -24,7 +24,7 @@ import { SOURCE_ANALYSIS_CACHE_PREFIXES } from '../source-analysis-cache.ts';
 import type { AudioEditorOptimizationMode } from '../performance-preferences.ts';
 import { publishSampleBlockSource, type SampleBlockReference } from './sample-block-source.ts';
 import { publishMidiRecipe, type MidiSourceRecipe } from './midi-source.ts';
-import { withSourceStageOperation } from './source-stage-admission.ts';
+import { withSourceStageOperation } from './media-asset-staging-repository.ts';
 
 const IMMUTABLE_SOURCE_METADATA_FIELDS = Object.freeze([
 	'channelCount', 'sampleRate', 'frameCount', 'frameLength', 'chunkFrames', 'chunkCount',
