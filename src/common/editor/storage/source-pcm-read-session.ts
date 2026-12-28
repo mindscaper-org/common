@@ -104,10 +104,12 @@ export function createSourcePcmReadSession(
 		for (let index = 1; index < queues.length; index += 1) if (queuedCounts[index]! < queuedCounts[lane]!) lane = index;
 		queuedCounts[lane]! += 1;
 		const predecessor = queues[lane]!;
-		const operation = raceAbortablePromise(predecessor, signal).then(async () => {
+		const readSignals = combineSourceReadAbortSignals(lifetime.signal, signal);
+		let admitted = false;
+		const operation = raceAbortablePromise(predecessor, readSignals.signal).then(async () => {
 			if (closed) throw closedError;
 			throwIfAborted(signal);
-			const readSignals = combineSourceReadAbortSignals(lifetime.signal, signal);
+			admitted = true;
 			try {
 				const value = await options.readChunk(chunkIndex, readSignals.signal, context);
 				throwIfAborted(readSignals.signal);
@@ -126,16 +128,15 @@ export function createSourcePcmReadSession(
 					lifetime.abort(error);
 				}
 				throw error;
-			} finally {
-				readSignals.dispose();
 			}
-		});
+		}).finally(readSignals.dispose);
 		const accounted = operation.then(() => { queuedCounts[lane]! -= 1; }, () => { queuedCounts[lane]! -= 1; });
 		queues[lane] = predecessor.then(() => accounted);
 		return operation.catch(async (error: unknown) => {
 			if (isRequestCancellation(error, signal)) {
 				throw requestCancellationReason(error, signal);
 			}
+			if (!admitted && error === closedError) throw closedError;
 			try {
 				await release();
 			} catch (cleanupError) {

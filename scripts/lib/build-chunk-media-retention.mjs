@@ -63,6 +63,14 @@ export const mediaRetentionChunkGroups = [{
 	maxSize: 400_000,
 	includeDependenciesRecursively: false,
 }, {
+	// Imported sample-block maps open their reader on first playback.
+	name: 'editor-sample-block-read',
+	test: /src[\\/]common[\\/]editor[\\/]storage[\\/]sample-block-source-reader\.ts$/,
+	priority: 100,
+	minSize: 0,
+	maxSize: 400_000,
+	includeDependenciesRecursively: false,
+}, {
 	// Load the reusable staging buffer only when opening a streamed writer.
 	name: 'editor-media-write-buffer',
 	test: /src[\\/]common[\\/]editor[\\/]storage[\\/]media-asset-write-buffer\.ts$/,

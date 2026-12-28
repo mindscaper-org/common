@@ -5,6 +5,7 @@ import { createAbortGuard } from '../../foundation/abort-error.ts';
 import { sameStoredSourceIdentity, type StorageRecord } from './media-records.ts';
 import { OwnedSourcePcmReadSessionRepository } from './owned-source-pcm-read-session.ts';
 import type { OpfsRepository, PcmChunkSelection } from './opfs-repository.ts';
+import { assertSourcePcmChunkFrames, verifySourcePcmChunk } from './pcm-chunk-geometry.ts';
 import type { PcmRepository } from './pcm-repository.ts';
 import {
 	combineSourceReadAbortSignals,
@@ -151,7 +152,7 @@ export class SourceReadRepository {
 				await this.#assertExpectedSourceCurrent(sourceId, expected, signal);
 				const chunk = await session.chunk(chunkIndex, { ...options, signal });
 				await this.#assertExpectedSourceCurrent(sourceId, expected, signal);
-				return chunk;
+				return verifySourcePcmChunk(expected, chunkIndex, chunk);
 			},
 			release: () => session.release(),
 			onRelease: () => {},
@@ -269,7 +270,7 @@ export class SourceReadRepository {
 			if (outerFence) await this.#assertExpectedSourceCurrent(sourceId, outerFence, signal);
 			const chunk = await fallback.chunk(sourceId, chunkIndex, options);
 			if (outerFence) await this.#assertExpectedSourceCurrent(sourceId, outerFence, signal);
-			return chunk;
+			return expectedSource ? verifySourcePcmChunk(expectedSource, chunkIndex, chunk) : chunk;
 		}
 		if (ancestors.has(sourceId)) throw new Error('The immutable source dependency graph contains a cycle.');
 		if (expectedSource && !sameStoredSourceIdentity(source, expectedSource)) throw sourceGenerationChangedError();
@@ -282,12 +283,19 @@ export class SourceReadRepository {
 			try { return await session.chunk(chunkIndex, { signal, renderStartFrame }); }
 			finally { await session.release(); }
 		}
+		const chunk = await this.#readOwnedPointChunk(sourceId, source, chunkIndex, ancestors, signal);
+		return verifySourcePcmChunk(source, chunkIndex, chunk);
+	}
+
+	async #readOwnedPointChunk(
+		sourceId: string, source: StorageRecord, chunkIndex: number, ancestors: Set<string>, signal?: AbortSignal,
+	): Promise<SourcePcmChunk> {
 		if (source.storage === 'copy-on-write') {
 			const replacement = await this.#options.records.chunk(source.sourceToken as string, chunkIndex, signal);
 			throwIfAborted(signal);
-			return replacement
-				? await this.#options.pcm.decodeRecord(replacement, source, signal)
-				: await this.#chunk(source.baseSourceId as string, chunkIndex, ancestors.add(sourceId), { signal });
+			if (!replacement) return this.#chunk(source.baseSourceId as string, chunkIndex, ancestors.add(sourceId), { signal });
+			assertSourcePcmChunkFrames(source, chunkIndex, Number(replacement.frames));
+			return this.#options.pcm.decodeRecord(replacement, source, signal);
 		}
 		if (source.storage === PCM_CONTAINER_STORAGE_TYPE) {
 			return this.#options.opfs.readPcmContainerChunk(
@@ -302,6 +310,7 @@ export class SourceReadRepository {
 		}
 		const record = await this.#options.records.chunk(source.sourceToken as string, chunkIndex, signal);
 		if (!record) throw new Error(`Source storage chunk ${chunkIndex} is missing.`);
+		assertSourcePcmChunkFrames(source, chunkIndex, Number(record.frames));
 		return this.#options.pcm.decodeRecord(record, source, signal);
 	}
 
@@ -410,9 +419,12 @@ export class SourceReadRepository {
 			throwIfAborted(signal);
 			if (index >= (chunkCount ?? Infinity)) throw invalidStoredChunkCount();
 			if (Number(record.index) !== index) throw new Error('A stored audio source chunk index is out of sequence.');
-			const chunk = (select && await select(index, Number(record.frames))) ?? await this.#options.pcm.decodeRecord(await record.load(signal), source, signal);
+			const frames = Number(record.frames);
+			assertSourcePcmChunkFrames(source, index, frames);
+			const chunk = (select && await select(index, frames)) ?? await this.#options.pcm.decodeRecord(await record.load(signal), source, signal);
 			throwIfAborted(signal);
-			index++;
+			verifySourcePcmChunk(source, index, chunk);
+			index += 1;
 			yield chunk;
 		}
 		if (chunkCount !== undefined && index !== chunkCount) throw invalidStoredChunkCount();

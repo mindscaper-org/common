@@ -8,6 +8,7 @@ import {
 } from './media-records.ts';
 import type { OpfsRepository } from './opfs-repository.ts';
 import type { OpfsPcmReadView } from './opfs-pcm-read-view.ts';
+import { assertSourcePcmChunkFrames, verifySourcePcmChunk } from './pcm-chunk-geometry.ts';
 import type { PcmRepository } from './pcm-repository.ts';
 import {
 	combineSourceReadAbortSignals,
@@ -23,7 +24,8 @@ import type {
 	SourceReadOptions,
 } from './source-read-repository.ts';
 import type { SourceRecordRepository } from './source-record-repository.ts';
-import { readSampleBlockSourceChunk, SAMPLE_BLOCK_SOURCE_STORAGE } from './sample-block-source.ts';
+import { assertSampleBlockBacking, SAMPLE_BLOCK_SOURCE_STORAGE } from './sample-block-source.ts';
+import type { SampleBlockSourceReader } from './sample-block-source-reader.ts';
 import { isGeneratedMidiSource } from './midi-source.ts';
 import { MidiSourceRuntime, type MidiPcmReadView } from './midi-source-runtime.ts';
 
@@ -75,6 +77,11 @@ export class OwnedSourcePcmReadSessionRepository {
 			if (!generation) return null;
 			throwIfAborted(signals.signal);
 			const physical = generation.sources.at(-1)!;
+			const base = generation.sources[generation.overlays.length]!;
+			const sampleBlockModule = base.storage === SAMPLE_BLOCK_SOURCE_STORAGE
+				? await import('./sample-block-source-reader.ts') : null;
+			throwIfAborted(signals.signal);
+			const sampleBlocks = sampleBlockModule?.prepareSampleBlockSourceReader(base, physical) ?? null;
 			const view = isGeneratedMidiSource(physical) ? this.#midi.open(physical) : physical.storage === PCM_CONTAINER_STORAGE_TYPE && typeof this.#options.opfs.openPcmContainerReadView === 'function'
 				? await this.#options.opfs.openPcmContainerReadView(physical, this.#options.pcm.decodeRecord.bind(this.#options.pcm), signals.signal) : null;
 			try {
@@ -87,7 +94,7 @@ export class OwnedSourcePcmReadSessionRepository {
 			}
 			const session = createSourcePcmReadSession({
 				maximumConcurrentReads: generation.sources.length === 1 ? view?.maximumConcurrentReads : 1,
-				readChunk: (chunkIndex, signal, context) => this.#readChunk(generation, chunkIndex, signal, view, context?.renderStartFrame),
+				readChunk: (chunkIndex, signal, context) => this.#readChunk(generation, chunkIndex, view, sampleBlocks, signal, context?.renderStartFrame),
 				release: () => view?.release() ?? noOpRelease(),
 				onRelease: () => { this.#sessions.delete(session); },
 			});
@@ -137,6 +144,7 @@ export class OwnedSourcePcmReadSessionRepository {
 			if (source.id !== currentId) {
 				throw new Error('Owned source metadata does not match its requested identity.');
 			}
+			if (sources.at(-1)?.storage === SAMPLE_BLOCK_SOURCE_STORAGE) assertSampleBlockBacking(source);
 			sources.push(source);
 			if (sources.length === 1 && expectedSource
 				&& !sameStoredSourceIdentity(source, expectedSource)) {
@@ -155,8 +163,9 @@ export class OwnedSourcePcmReadSessionRepository {
 	async #readChunk(
 		generation: OwnedSourceGeneration,
 		chunkIndex: number,
+		view: OpfsPcmReadView | MidiPcmReadView | null,
+		sampleBlocks: SampleBlockSourceReader | null,
 		signal?: AbortSignal,
-		view: OpfsPcmReadView | MidiPcmReadView | null = null,
 		renderStartFrame?: number,
 	): Promise<SourcePcmChunk> {
 		const { sources, overlays, overlayTokens } = generation;
@@ -170,15 +179,14 @@ export class OwnedSourcePcmReadSessionRepository {
 		const physical = sources.at(-1)!;
 		const found = overlayTokens.length ? await this.#options.records.firstChunk(overlayTokens, chunkIndex, signal) : null;
 		throwIfAborted(signal);
-		const base = sources[overlays.length]!;
+		if (found) assertSourcePcmChunkFrames(root, chunkIndex, Number(found.record.frames));
 		const chunk = found ? await this.#options.pcm.decodeRecord(found.record, overlays[found.ownerIndex]!, signal)
-			: base.storage === SAMPLE_BLOCK_SOURCE_STORAGE
-			? await readSampleBlockSourceChunk(base, physical, chunkIndex,
-				(index) => this.#readPhysicalChunk(physical, index, signal, view))
+			: sampleBlocks
+			? await sampleBlocks(chunkIndex, (index) => this.#readPhysicalChunk(physical, index, signal, view), signal)
 			: await this.#readPhysicalChunk(physical, chunkIndex, signal, view, renderStartFrame);
 		throwIfAborted(signal);
 		await this.#assertGenerationCurrent(generation, signal);
-		return chunk;
+		return verifySourcePcmChunk(root, chunkIndex, chunk);
 	}
 
 	async #readPhysicalChunk(
@@ -207,6 +215,7 @@ export class OwnedSourcePcmReadSessionRepository {
 		);
 		throwIfAborted(signal);
 		if (!record) throw new Error(`Source storage chunk ${chunkIndex} is missing.`);
+		assertSourcePcmChunkFrames(source, chunkIndex, Number(record.frames));
 		return this.#options.pcm.decodeRecord(record, source, signal);
 	}
 

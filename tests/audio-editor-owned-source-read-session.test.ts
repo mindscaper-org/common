@@ -42,7 +42,7 @@ test('project stores open and close owned PCM sessions on memory and IndexedDB b
 
 test('owned PCM sessions keep one exact root generation across random reads', async () => {
 	const fixture = sourceFixture([
-		sourceRecord('owned', 'owned-token', { chunkCount: 2, pcmEncodingVersion: 0 }),
+		sourceRecord('owned', 'owned-token', { chunkCount: 2, frameCount: 2, frameLength: 2, pcmEncodingVersion: 0 }),
 	], [
 		chunkRecord('owned-token', 0, 0.25),
 		chunkRecord('owned-token', 1, 0.75),

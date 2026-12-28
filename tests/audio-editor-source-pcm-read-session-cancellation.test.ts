@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { remainsPending } from './helpers/async-test-control.ts';
-import { createSourcePcmReadSession } from '../src/common/editor/storage/source-pcm-read-session.ts';
+import { createSourcePcmReadSession, SOURCE_PCM_READ_SESSION_RELEASED_ERROR_NAME } from '../src/common/editor/storage/source-pcm-read-session.ts';
 
 test('backend AbortError cancellation stays local and preserves the request reason', async () => {
 	const readStarted = deferred();
@@ -74,6 +74,33 @@ test('cancelling queued PCM settles immediately without disturbing an active pre
 	await session.release();
 	assert.deepEqual({ waitedForOtherRead, successorWaited, reads, releases },
 		{ waitedForOtherRead: false, successorWaited: true, reads: [0, 2], releases: 1 });
+});
+
+test('session release rejects a queued read while keeping its active backend joined', async () => {
+	const opened = deferred();
+	const backend = deferred();
+	const reads: number[] = [];
+	let releases = 0;
+	const session = createSourcePcmReadSession({
+		async readChunk(index) {
+			reads.push(index);
+			opened.resolve();
+			await backend.promise;
+			return { index, frames: 1, channels: [Float32Array.of(index)] };
+		},
+		async release() { releases += 1; }, onRelease() {},
+	});
+	const retired = { name: SOURCE_PCM_READ_SESSION_RELEASED_ERROR_NAME };
+	const active = assert.rejects(session.chunk(0), retired);
+	await opened.promise;
+	const queued = assert.rejects(session.chunk(1), retired);
+	const closing = session.release();
+	const queuedWaits = await remainsPending(queued);
+	const releaseWaits = await remainsPending(closing);
+	backend.resolve();
+	await Promise.all([active, queued, closing]);
+	assert.deepEqual({ queuedWaits, releaseWaits, reads, releases },
+		{ queuedWaits: false, releaseWaits: true, reads: [0], releases: 1 });
 });
 
 function deferred(): Readonly<{ promise: Promise<void>; resolve: () => void }> {

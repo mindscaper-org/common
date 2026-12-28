@@ -188,7 +188,13 @@ export class PcmRepository {
 		priority = 'foreground',
 	): Promise<DecodedPcmChunk> {
 		throwIfAborted(signal);
-		if (Array.isArray(record?.channels)) return sourceChunkFromLegacyRecord(record);
+		if (Array.isArray(record?.channels)) {
+			const channelCount = Number(source?.channelCount);
+			if (Number.isSafeInteger(channelCount) && channelCount > 0 && record.channels.length !== channelCount) {
+				throw new PcmStorageCorruptionError('Legacy PCM channel count does not match the source.', 'PCM_RECORD_GEOMETRY');
+			}
+			return sourceChunkFromLegacyRecord(record);
+		}
 		let frames: number;
 		let channelCount: number;
 		let rawBytes: number;

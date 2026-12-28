@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { PcmRepository } from '../src/common/editor/storage/pcm-repository.ts';
 import { createProjectStore } from '../src/common/editor/storage.js';
 import { chunkRecord, copyOnWriteFixture, sourceFixture, sourceRecord } from './helpers/owned-source-read-session-fixture.ts';
 
@@ -104,9 +105,9 @@ test('an ordinary ordered read reports cancellation observed after its last chun
 
 test('an ordered COW stream decodes only the winning record across stacked overrides', async () => {
 	const fixture = sourceFixture([
-		sourceRecord('top', 'top-token', { storage: 'copy-on-write', baseSourceId: 'middle', chunkCount: 3 }),
-		sourceRecord('middle', 'middle-token', { storage: 'copy-on-write', baseSourceId: 'base', chunkCount: 3 }),
-		sourceRecord('base', 'base-token', { chunkCount: 3 }),
+		sourceRecord('top', 'top-token', { storage: 'copy-on-write', baseSourceId: 'middle', chunkCount: 3, frameCount: 3, frameLength: 3 }),
+		sourceRecord('middle', 'middle-token', { storage: 'copy-on-write', baseSourceId: 'base', chunkCount: 3, frameCount: 3, frameLength: 3 }),
+		sourceRecord('base', 'base-token', { chunkCount: 3, frameCount: 3, frameLength: 3 }),
 	], [
 		chunkRecord('top-token', 0, -0.5), chunkRecord('middle-token', 0, -0.25),
 		chunkRecord('middle-token', 1, -0.75),
@@ -149,8 +150,8 @@ test('ordered PCM rejects premature exhaustion of its declared base extent', asy
 
 test('ordered COW reports a missing committed override instead of completing with original audio', async () => {
 	const fixture = sourceFixture([
-		sourceRecord('derived', 'overlay', { storage: 'copy-on-write', baseSourceId: 'base', chunkCount: 2, overrideChunkCount: 2 }),
-		sourceRecord('base', 'token', { chunkCount: 2 }),
+		sourceRecord('derived', 'overlay', { storage: 'copy-on-write', baseSourceId: 'base', chunkCount: 2, frameCount: 2, frameLength: 2, overrideChunkCount: 2 }),
+		sourceRecord('base', 'token', { chunkCount: 2, frameCount: 2, frameLength: 2 }),
 	], [chunkRecord('overlay', 0, -0.5), chunkRecord('token', 0, 0.125), chunkRecord('token', 1, 0.75)]);
 	const stream = fixture.reader.chunks('derived');
 	assert.equal((await stream.next()).done, false);
@@ -202,4 +203,50 @@ test('ordered COW rejects replacement frames that disagree with the physical Ind
 		chunkRecord('token', 0, 0.125)]);
 	await assert.rejects(fixture.reader.chunks('derived').next(), /replacement.*frame count/u);
 	assert.deepEqual(fixture.decoded, []);
+});
+
+test('direct and owned COW point reads reject an oversized final replacement before decoding it', async () => {
+	const geometry = { chunkCount: 2, chunkFrames: 4, frameCount: 5, frameLength: 5 };
+	const fixture = sourceFixture([
+		sourceRecord('derived', 'overlay', { ...geometry, storage: 'copy-on-write', baseSourceId: 'base' }),
+		sourceRecord('base', 'token', geometry),
+	], [{ ...chunkRecord('overlay', 1, -0.5), frames: 2, channels: [Float32Array.of(-0.5, 0.5)] }]);
+	await assert.rejects(fixture.reader.chunk('derived', 1), /frame.*geometry/u);
+	const session = await fixture.reader.openSession('derived');
+	assert.ok(session);
+	try { await assert.rejects(session.chunk(1), /frame.*geometry/u); }
+	finally { await session.release(); }
+	assert.deepEqual(fixture.decoded, []);
+});
+
+test('direct and owned COW inheritance validate the requested source extent', async () => {
+	const fixture = sourceFixture([
+		sourceRecord('derived', 'overlay', { storage: 'copy-on-write', baseSourceId: 'base' }),
+		sourceRecord('base', 'token', { chunkFrames: 2, frameCount: 2, frameLength: 2 }),
+	], [{ ...chunkRecord('token', 0, 0.25), frames: 2, channels: [Float32Array.of(0.25, 0.5)] }]);
+	await assert.rejects(fixture.reader.chunk('derived', 0), /frame.*geometry/u);
+	const session = await fixture.reader.openSession('derived');
+	assert.ok(session);
+	try { await assert.rejects(session.chunk(0), /frame.*geometry/u); }
+	finally { await session.release(); }
+});
+
+test('ordered PCM rejects redistributed frames even when the complete buffer would match', async () => {
+	const fixture = sourceFixture([
+		sourceRecord('base', 'token', { chunkFrames: 2, chunkCount: 2, frameCount: 4, frameLength: 4 }),
+	], [
+		chunkRecord('token', 0, 0.25),
+		{ ...chunkRecord('token', 1, 0.5), frames: 3, channels: [Float32Array.of(0.5, 0.75, 1)] },
+	]);
+	await assert.rejects(fixture.reader.chunks('base').next(), /frame.*geometry/u);
+	assert.deepEqual(fixture.decoded, []);
+});
+
+test('legacy planar decoding refuses a channel count different from its source metadata', async () => {
+	const pcm = new PcmRepository();
+	await assert.rejects(pcm.decodeRecord(chunkRecord('legacy', 0, 0.25),
+		sourceRecord('legacy', 'legacy', { channelCount: 2 })),
+	/channel.*(count|layout)/u);
+	assert.deepEqual((await pcm.decodeRecord(chunkRecord('legacy', 0, 0.25),
+		sourceRecord('legacy', 'legacy'))).channels[0], Float32Array.of(0.25));
 });

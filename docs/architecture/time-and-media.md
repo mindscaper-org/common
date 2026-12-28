@@ -348,6 +348,19 @@ checks the same extents before publishing a new source. Memory mode reads
 the PCM payloads selected by those geometry checks. Cancellation stops
 subsequent geometry pages before they open.
 
+Random PCM reads and ordered IndexedDB playback check each chunk against
+its source's declared frame extent. A copy-on-write point read also checks
+the returned PCM against the requesting generation when it inherits the
+chunk. Legacy planar decoding checks the channel count declared by its source.
+
+Sample-block publication captures the map before waiting for its backing
+source. A read session validates that map once against its physical mono
+pool, then binary-searches the admitted ranges for each requested chunk.
+Playback checks each backing chunk's frame and channel geometry before
+copying samples. Cancellation lets the active pool read settle and stops
+before opening another one. Releasing a PCM session rejects queued reads
+promptly while joining active backend work.
+
 ## Verification
 
 The focused executable specifications include:
