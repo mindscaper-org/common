@@ -37,6 +37,15 @@ test('source and media chunk cleanup stay with their deferred maintenance owner'
 	assert.equal(chunkGroupForModulePath(`${root}media-asset-opfs-directory-binding.ts`), 'editor-media-custody-storage');
 });
 
+test('a streamed writer opens its staging buffer on demand', () => {
+	const root = 'src/common/editor/storage/';
+	const path = `${root}media-asset-write-buffer.ts`;
+	assert.equal(chunkGroupForModulePath(path), 'editor-media-write-buffer');
+	const repository = readFileSync(`${root}media-asset-write-repository.ts`, 'utf8');
+	assert.ok(dynamicRelativeImports(repository).includes('./media-asset-write-buffer.ts'));
+	assert.ok(!staticRelativeDependencies(repository).includes('./media-asset-write-buffer.ts'));
+});
+
 test('ordered PCM key scanning is reached through the chunk repository on demand', () => {
 	const root = 'src/common/editor/storage/';
 	assert.equal(chunkGroupForModulePath(`${root}source-chunk-scan.ts`), 'editor-pcm-chunk-scan');

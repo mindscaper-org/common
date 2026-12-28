@@ -56,7 +56,7 @@
 		"src/common/editor/storage.js": 567,
 		"src/common/editor/storage/encoded-capture-spool-repository.ts": 562,
 		"src/common/editor/storage/linked-original-store-service.ts": 600,
-		"src/common/editor/storage/media-asset-write-repository.ts": 573,
+		"src/common/editor/storage/media-asset-write-repository.ts": 564,
 		"src/common/editor/storage/raw-pcm-spool-repository.ts": 554,
 		"src/common/editor/take-cycle-recovery-envelope.ts": 586,
 		"src/common/editor/timeline-annotation-riff-interchange.ts": 570,

@@ -47,6 +47,14 @@ export const mediaRetentionChunkGroups = [{
 	maxSize: 400_000,
 	includeDependenciesRecursively: false,
 }, {
+	// Load the reusable staging buffer only when opening a streamed writer.
+	name: 'editor-media-write-buffer',
+	test: /src[\\/]common[\\/]editor[\\/]storage[\\/]media-asset-write-buffer\.ts$/,
+	priority: 100,
+	minSize: 0,
+	maxSize: 400_000,
+	includeDependenciesRecursively: false,
+}, {
 	// Original custody, byte publication and disposable derivatives borrow the
 	// same generic repositories. Keep their exact storage closure separate from
 	// linked audio/video readers and project/revision persistence.

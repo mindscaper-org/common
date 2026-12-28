@@ -13,6 +13,7 @@ import { MediaAssetCleanupError } from './media-asset-cleanup-error.ts';
 import { MEDIA_ASSET_CHUNK_STORAGE_TYPE, MEDIA_ASSET_STREAM_CHUNK_BYTES } from './media-asset-chunk-schema.ts';
 import { MediaAssetLifecycleCoordinator } from './media-asset-lifecycle-coordinator.ts';
 import { MediaAssetWriteAdmission } from './media-asset-write-admission.ts';
+import type { MediaAssetWriteBuffer } from './media-asset-write-buffer.ts';
 import { MediaAssetDisposalRepository } from './media-asset-disposal-repository.ts';
 import {
 	MediaPublicationReconciliationError,
@@ -126,6 +127,7 @@ export class MediaAssetWriteRepository {
 			if (await this.#assetExists(id, database)) {
 				throw new Error(`Immutable media asset ${id} cannot be overwritten.`);
 			}
+			const { MediaAssetWriteBuffer } = await import('./media-asset-write-buffer.ts');
 			admission.throwIfCancelled();
 			prepared = await prepareMediaAssetStaging({
 				sourceId: id,
@@ -144,7 +146,7 @@ export class MediaAssetWriteRepository {
 			admission.throwIfCancelled();
 			managed = this.#writer(
 				id, metadata, expectedBytes, expectedSha256, prepared,
-				() => { admission.release(); }, database, options.signal,
+				() => { admission.release(); }, database, MediaAssetWriteBuffer, options.signal,
 			);
 			admission.bindWriterAbort(managed.abortForMaintenance);
 			admission.complete();
@@ -258,13 +260,11 @@ export class MediaAssetWriteRepository {
 		prepared: PreparedMediaAssetStaging,
 		onSettled: () => void,
 		database: IDBDatabase | null,
+		WriteBuffer: typeof MediaAssetWriteBuffer,
 		defaultSignal?: AbortSignal,
 	): ManagedMediaAssetWriter {
 		const { lease, sink } = prepared;
 		const digest = sha256.create();
-		const pendingCapacity = Math.min(expectedBytes, MEDIA_ASSET_STREAM_CHUNK_BYTES);
-		let pending = pendingCapacity ? new Uint8Array(pendingCapacity) : new Uint8Array();
-		let pendingBytes = 0;
 		let bytesWritten = 0;
 		let chunkIndex = 0;
 		let state: 'open' | 'committing' | 'committed' | 'aborted' | 'indeterminate' = 'open';
@@ -287,7 +287,14 @@ export class MediaAssetWriteRepository {
 		const throwIfMaintenanceAborted = (): void => {
 			if (maintenanceAborted) throw maintenanceAbortReason;
 		};
+		const pending = new WriteBuffer(Math.min(expectedBytes, MEDIA_ASSET_STREAM_CHUNK_BYTES), async (bytes, signal) => {
+			throwIfMaintenanceAborted();
+			await sink.write(bytes, chunkIndex, signal);
+			throwIfMaintenanceAborted();
+			chunkIndex += 1;
+		});
 		const cleanup = (): Promise<void> => {
+			pending.release();
 			cleanupPromise ??= abortPreparedMediaAssetStaging(prepared);
 			return cleanupPromise;
 		};
@@ -301,16 +308,6 @@ export class MediaAssetWriteRepository {
 				onSettled();
 			}
 			throw primary;
-		};
-		const flush = async (signal?: AbortSignal): Promise<void> => {
-			if (!pendingBytes) return;
-			throwIfMaintenanceAborted();
-			const chunk = pendingBytes === pending.byteLength ? pending : pending.slice(0, pendingBytes);
-			await sink.write(chunk, chunkIndex, signal);
-			throwIfMaintenanceAborted();
-			chunkIndex += 1;
-			pending = pendingCapacity ? new Uint8Array(pendingCapacity) : new Uint8Array();
-			pendingBytes = 0;
 		};
 		const performCommit = async (
 			options: Readonly<{ signal?: AbortSignal }>,
@@ -328,7 +325,8 @@ export class MediaAssetWriteRepository {
 				if (bytesWritten !== expectedBytes) {
 					throw new Error('Streamed media bytes do not match the declared asset size.');
 				}
-				await flush(signal);
+				await pending.flush(signal);
+				pending.release();
 				const actualSha256 = hex(digest.digest());
 				if (actualSha256 !== expectedSha256) {
 					throw new Error('Streamed media SHA-256 verification failed.');
@@ -414,21 +412,14 @@ export class MediaAssetWriteRepository {
 						if (input.byteLength > expectedBytes - bytesWritten) {
 							throw new RangeError('Streamed media bytes exceed the declared asset size.');
 						}
-						const snapshot = new Uint8Array(input.byteLength);
-						snapshot.set(input);
+						const snapshot = pending.snapshot(input);
 						await lease.checkpoint();
 						throwIfMaintenanceAborted();
 						throwIfAborted(signal);
 						digest.update(snapshot);
 						bytesWritten += snapshot.byteLength;
-						let offset = 0;
-						while (offset < snapshot.byteLength) {
-							const count = Math.min(snapshot.byteLength - offset, pending.byteLength - pendingBytes);
-							pending.set(snapshot.subarray(offset, offset + count), pendingBytes);
-							pendingBytes += count;
-							offset += count;
-							if (pendingBytes === pending.byteLength) await flush(signal);
-						}
+						const receipt = pending.append(snapshot, signal);
+						if (receipt) await receipt;
 						await lease.checkpoint();
 						throwIfMaintenanceAborted();
 						throwIfAborted(signal);
