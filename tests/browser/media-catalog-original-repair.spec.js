@@ -188,7 +188,7 @@ test('native repair refuses a divergent root beyond page one acquired after the 
 		} finally { Blob.prototype.arrayBuffer = originalArrayBuffer; IDBObjectStore.prototype.put = originalPut; database.close(); other.close(); }
 	}, ROOT);
 	expect(result.error).toContain('root identity is inconsistent');
-	expect(result.bodyReads).toBe(3);
+	expect(result.bodyReads, 'The selected original is read once for verification and once for staging.').toBe(2);
 	expect(result.stagedChunks).toBe(1);
 	expect(result.unchanged).toBe(true);
 	expect(result.count).toBe(129);
