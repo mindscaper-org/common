@@ -75,6 +75,29 @@ test.describe('adaptive WavPack PCM persistence', () => {
 	});
 });
 
+test.describe('offline PCM editing', () => {
+	test.use({ serviceWorkers: 'allow' });
+
+	test('applies the first copy-on-write sample edit with the network offline', async ({ browserName, context, page }) => {
+		test.skip(browserName !== 'chromium', 'Chromium reliably intercepts network requests during offline emulation.');
+		test.setTimeout(90_000);
+		await page.goto('/en/');
+		const editor = await waitForEditor(page);
+		await page.evaluate(async () => {
+			await navigator.serviceWorker.ready;
+			if (navigator.serviceWorker.controller) return;
+			await new Promise((resolve) => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }));
+		});
+		await importAudio(editor, fixture);
+		await expect(clipByName(editor, fixture.name)).toBeVisible();
+		await expect(editor.locator('[data-save-state]')).toHaveAttribute('data-state', 'saved');
+
+		await context.setOffline(true);
+		await applySampleEdit(page, editor, fixture.name);
+		await expect.poll(() => copyOnWriteState(page), { timeout: 20_000 }).toMatchObject({ overrideChunkCount: 1 });
+	});
+});
+
 function createWavFixture({
 	name,
 	frequency,

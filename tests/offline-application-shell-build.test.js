@@ -63,26 +63,34 @@ test('offline icon geometry rewrites only exact root SVG attributes', () => {
 	assert.match(square, /viewBox="0 -2\.5 10 10"/u);
 });
 
-test('the offline install retains the deferred PCM index reader and its static dependencies', async (context) => {
+test('the offline install retains deferred PCM reading and editing with their static dependencies', async (context) => {
 	const outputRoot = await shellFixture(context);
 	const manifestPath = join(outputRoot, '.offline-build-manifest.json');
 	const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
 	const parser = 'assets/editor-opfs-pcm-index-abc123.js';
 	const dependency = 'assets/pcm-index-format-xyz456.js';
+	const overlayEntry = 'src/common/editor/storage/derived-source-write.ts';
+	const overlay = 'assets/derived-source-write-abc123.js';
+	const overlayImplementation = 'assets/editor-copy-on-write-pcm-xyz456.js';
 	await Promise.all([
 		fixtureFile(outputRoot, parser, 'export const pcmIndex = 1;'),
 		fixtureFile(outputRoot, dependency, 'export const pcmFormat = 1;'),
+		fixtureFile(outputRoot, overlay, 'export const writer = 1;'),
+		fixtureFile(outputRoot, overlayImplementation, 'export const edit = 1;'),
 	]);
 	manifest['_editor-opfs-pcm-index-abc123.js'] = {
 		file: parser, imports: ['_pcm-index-format.js'], isDynamicEntry: true,
 	};
 	manifest['_pcm-index-format.js'] = { file: dependency };
+	manifest[overlayEntry] = { file: overlay, imports: ['_copy-on-write-pcm'], isDynamicEntry: true };
+	manifest['_copy-on-write-pcm'] = { file: overlayImplementation, imports: ['_pcm-index-format.js'] };
 	await writeFile(manifestPath, JSON.stringify(manifest));
 
 	await generateOfflineApplicationShell({ outputRoot, repositoryRoot: resolve('.') });
 	const { workers } = JSON.parse(await readFile(join(outputRoot, 'offline-shell.json'), 'utf8'));
-	assert.equal(workers.soundscaper.installUrls.includes(`/${parser}`), true, parser);
-	assert.equal(workers.soundscaper.installUrls.includes(`/${dependency}`), true, dependency);
+	for (const asset of [parser, dependency, overlay, overlayImplementation]) {
+		assert.equal(workers.soundscaper.installUrls.includes(`/${asset}`), true, asset);
+	}
 	assert.equal(workers.soundscaper.installUrls.includes('/assets/optional-dialog.js'), false);
 });
 

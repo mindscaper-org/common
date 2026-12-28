@@ -353,6 +353,8 @@ admission and load the streaming and materialization code on demand. A
 temporary lease protects each staged PCM generation from concurrent cleanup.
 IndexedDB verifies the lease with every staged chunk and consumes it in the
 same transaction that publishes the source and checks its immutable bases.
+The installed offline shell includes the deferred edit code for the first
+sample edit. The packaged stylesheet carries the two stretch cursors.
 
 Random PCM reads and ordered playback check each chunk against its source's
 declared frame extent. Ordered playback admits consistent chunk and frame

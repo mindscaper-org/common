@@ -176,7 +176,9 @@ export default defineConfig({
 	build: {
 		modulePreload: { resolveDependencies: translationCatalogPreloadDependencies },
 		manifest: '.offline-build-manifest.json',
-		assetsInlineLimit: 0,
+		// Keep the two small stretch cursors in their stylesheet for working offline.
+		assetsInlineLimit: (path, content) => content.length <= 1_024
+			&& /[\\/]audacity-design-system[\\/]components[\\/]src[\\/]assets[\\/]cursors[\\/]ClipStretch(?:Left|Right)\.png$/u.test(path),
 		sourcemap: buildSourceMaps ? 'hidden' : false,
 		rolldownOptions: {
 			...(compositionLinkEntry
