@@ -3,8 +3,9 @@
 import { createAbortGuard } from '../../foundation/abort-error.ts';
 import { readCursorPage, readKeyCursorPage, request, transact } from '../../media/indexeddb.ts';
 import { SOURCE_CHUNK_GEOMETRY_INDEX_NAME } from './indexeddb-schema.ts';
-import { cloneChunk } from './media-records.ts';
+import { cloneChunk, type StorageRecord } from './media-records.ts';
 import { matchesSourceChunkOwner } from './source-chunk-ownership.ts';
+import { checkSourceOverridePosition } from './source-overlay-inventory.ts';
 import type { StorageRepositoryPort } from './repository-port.ts';
 import type { SourceChunkRecord } from './source-record-repository.ts';
 import { selectStorageRecords } from './storage-record-projection.ts';
@@ -139,7 +140,7 @@ type DetachSourceChunk = (record: SourceChunkRecord, ownsRecord: boolean) => Sou
 /** Read the newest candidate directly and use bounded key queries for older owners. */
 export async function findFirstSourceChunk(
 	port: StorageRepositoryPort, tokens: readonly string[], index: number, signal: AbortSignal | undefined,
-	detachChunk: DetachSourceChunk,
+	detachChunk: DetachSourceChunk, overlays?: readonly StorageRecord[],
 ): Promise<LocatedSourceChunk | null> {
 	if (tokens.length > 4_094 || !Number.isSafeInteger(index) || index < 0
 		|| tokens.some((token) => typeof token !== 'string' || !token)) {
@@ -152,16 +153,23 @@ export async function findFirstSourceChunk(
 	const suffix = String(index).padStart(10, '0');
 	if (!database) {
 		const chunks = port.memory.sourceChunks;
+		let counts: ReadonlyMap<string, number> | undefined;
 		for (const [ownerIndex, token] of tokens.entries()) {
 			const key = `${token}:${suffix}`;
-			if (chunks.has(key)) return locateSourceChunk(chunks.get(key), key, token, index, ownerIndex, false, detachChunk);
+			const present = chunks.has(key);
+			const expected = checkSourceOverridePosition(overlays?.[ownerIndex], index, present);
+			if (present) return locateSourceChunk(chunks.get(key), key, token, index, ownerIndex, false, detachChunk);
+			if (expected !== undefined) {
+				counts ??= countMemorySourceChunks(chunks.values());
+				assertOverrideCount(expected, counts.get(token) ?? 0);
+			}
 		}
 		return null;
 	}
 	for (let offset = 0; offset < tokens.length; offset += OWNER_PAGE_SIZE) {
 		throwIfAborted(signal);
 		const found = await transact(database, 'sourceChunks', 'readonly', ({ sourceChunks }) =>
-			readOwnerPage(sourceChunks, tokens, offset, index, suffix, signal, detachChunk));
+			readOwnerPage(sourceChunks, tokens, offset, index, suffix, signal, detachChunk, overlays));
 		throwIfAborted(signal);
 		if (found) return found;
 	}
@@ -170,15 +178,24 @@ export async function findFirstSourceChunk(
 
 async function readOwnerPage(
 	store: IDBObjectStore, tokens: readonly string[], offset: number, index: number, suffix: string,
-	signal: AbortSignal | undefined, detachChunk: DetachSourceChunk,
+	signal: AbortSignal | undefined, detachChunk: DetachSourceChunk, overlays?: readonly StorageRecord[],
 ): Promise<LocatedSourceChunk | null> {
 	const end = Math.min(tokens.length, offset + OWNER_PAGE_SIZE);
+	const checkMiss = async (ownerIndex: number): Promise<void> => {
+		const expected = checkSourceOverridePosition(overlays?.[ownerIndex], index, false);
+		if (expected !== undefined) assertOverrideCount(expected, await request(store.index('sourceToken').count(tokens[ownerIndex]!)));
+	};
 	const readExact = async (ownerIndex: number): Promise<LocatedSourceChunk | null> => {
 		const token = tokens[ownerIndex]!;
 		const key = `${token}:${suffix}`;
 		const value: unknown = await request(store.get(key));
 		throwIfAborted(signal);
-		return value === undefined ? null : locateSourceChunk(value, key, token, index, ownerIndex, true, detachChunk);
+		if (value !== undefined) {
+			checkSourceOverridePosition(overlays?.[ownerIndex], index, true);
+			return locateSourceChunk(value, key, token, index, ownerIndex, true, detachChunk);
+		}
+		if (overlays) await checkMiss(ownerIndex);
+		return null;
 	};
 	if (offset === 0) {
 		const newest = await readExact(offset);
@@ -191,12 +208,32 @@ async function readOwnerPage(
 	const matches = await Promise.all(keys.map(key => request(store.getKey(key))));
 	throwIfAborted(signal);
 	const position = matches.findIndex(key => key !== undefined);
+	if (overlays) {
+		const misses = position < 0 ? matches.length : position;
+		await Promise.all(Array.from({ length: misses }, (_, position) => checkMiss(offset + position)));
+		throwIfAborted(signal);
+	}
 	if (position < 0) return null;
 	const key = keys[position]!;
+	const ownerIndex = offset + position;
+	checkSourceOverridePosition(overlays?.[ownerIndex], index, true);
 	const record: unknown = await request(store.get(key));
 	throwIfAborted(signal);
-	const ownerIndex = offset + position;
 	return locateSourceChunk(record, key, tokens[ownerIndex]!, index, ownerIndex, true, detachChunk);
+}
+
+function countMemorySourceChunks(rows: Iterable<unknown>): Map<string, number> {
+	const counts = new Map<string, number>();
+	for (const row of rows) {
+		const token = (row as Partial<SourceChunkRecord> | null)?.sourceToken;
+		if (typeof token === 'string') counts.set(token, (counts.get(token) ?? 0) + 1);
+	}
+	return counts;
+}
+
+function assertOverrideCount(expected: number, actual: number): void {
+	if (actual < expected) throw new Error('A derived source is missing stored replacement chunks.');
+	if (actual > expected) throw new Error('A derived source has extra stored replacement chunks.');
 }
 
 function locateSourceChunk(

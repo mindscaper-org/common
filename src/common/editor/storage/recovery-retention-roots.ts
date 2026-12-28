@@ -14,13 +14,11 @@ export function compactRecoverableProjectMetadata(project: unknown, validate?: (
 	if (damagedShape(project, validate)) return project;
 	try { return compactProjectSourceMetadata(project); } catch { return project; }
 }
-export function collectRecordingRecoveryRoots(
-	rows: Iterable<unknown>, target: Set<string>, { includeTakeCycles = false } = {},
-): void {
+export function collectRecordingRecoveryRoots(rows: Iterable<unknown>, target: Set<string>): void {
 	for (const value of rows) {
 		const row = record(value);
 		if (typeof row?.key !== 'string') continue;
-		const cycle = includeTakeCycles && row.key.startsWith(TAKE_CYCLE_RECOVERY_KEY_PREFIX);
+		const cycle = row.key.startsWith(TAKE_CYCLE_RECOVERY_KEY_PREFIX);
 		if (!cycle && !row.key.startsWith(RECORDING_RECOVERY_KEY_PREFIX)) continue;
 		const journal = record(row.value);
 		if (!journal || (!cycle && journal.decision === 'discard')) continue;
@@ -33,7 +31,16 @@ export function assertSourceNotRecoveryRetained(sourceId: string, rows: Iterable
 	if (retained.has(sourceId)) throw new Error(`Source ${sourceId} is retained by recording recovery.`);
 }
 export async function assertStoredSourceNotRecoveryRetained(sourceId: string, analysis: IDBObjectStore): Promise<void> {
-	assertSourceNotRecoveryRetained(sourceId, await request(analysis.getAll()));
+	assertSourceNotRecoveryRetained(sourceId, await readStoredRecordingRecoveryRows(analysis));
+}
+
+/** Use the existing primary key to leave analysis and waveform payloads unread. */
+export async function readStoredRecordingRecoveryRows(analysis: IDBObjectStore): Promise<unknown[]> {
+	const range = globalThis.IDBKeyRange;
+	if (!range) return request(analysis.getAll());
+	const read = (prefix: string) => request(analysis.getAll(range.bound(prefix, `${prefix.slice(0, -1)};`, false, true)));
+	const [recordings, takes] = await Promise.all([read(RECORDING_RECOVERY_KEY_PREFIX), read(TAKE_CYCLE_RECOVERY_KEY_PREFIX)]);
+	return recordings.concat(takes);
 }
 function damagedShape(value: unknown, validate?: (project: unknown) => boolean): boolean {
 	const project = record(value);

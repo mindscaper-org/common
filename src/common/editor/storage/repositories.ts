@@ -26,7 +26,7 @@ import {
 } from './linked-video-original-resolver.ts';
 import { MediaRepository } from './media-repository.ts';
 import { MediaAssetStagingRepository } from './media-asset-staging-repository.ts';
-import { isOpfsPcmStorage, type StorageRecord } from './media-records.ts';
+import type { StorageRecord } from './media-records.ts';
 import type { EncodedCaptureSpoolRepository } from './encoded-capture-spool-repository.ts';
 import type { FramescaperCaptureSessionManifestRepository } from './framescaper-capture-session-manifest-repository.ts';
 import type { OpfsPreferredEncodedCaptureChunkPort } from './opfs-preferred-encoded-capture-chunk-port.ts';
@@ -162,8 +162,8 @@ export function createStorageRepositories(
 		? new LinkedVideoOriginalResolver(linkedVideoOriginalBindings, options.linkedVideoOriginalPort)
 		: null;
 	const deleteStoredSource = async (source: StorageRecord): Promise<void> => {
-		if (isOpfsPcmStorage(source.storage) && source.path) await opfs.deletePath(source.path);
-		else if (source.sourceToken) await sourceRecords.deleteChunks(source.sourceToken);
+		const { deleteDetachedSourceBody } = await import('./source-deletion-repository.ts');
+		await deleteDetachedSourceBody(port, opfs, source);
 	};
 	const writer = new SourceWriteRepository({
 		records: sourceRecords,
@@ -184,6 +184,7 @@ export function createStorageRepositories(
 	});
 	const sources = new SourceRepository({
 		records: sourceRecords,
+		deleteStoredSource,
 		openDeletion: async () => {
 			const { SourceDeletionRepository } = await import('./source-deletion-repository.ts');
 			return new SourceDeletionRepository(port, sessionGuard);

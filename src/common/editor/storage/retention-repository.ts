@@ -44,7 +44,6 @@ import { SOURCE_ANALYSIS_CACHE_PREFIXES } from '../source-analysis-cache.ts';
 import { EditorStoreClearInUseError } from './status.ts';
 import { clearRetainedProjectLocalState } from './retained-project-local-state.ts';
 
-import { deleteIndexedDbRetentionCandidates } from './indexeddb-retention-prune.ts';
 import { CATALOG_ORIGINAL_ROOT_STORE_NAME } from './media-catalog-original-schema.ts';
 import { assertNoCatalogOriginalRoot } from './media-catalog-original-records.ts';
 
@@ -327,7 +326,6 @@ export class RetentionRepository {
 			if (this.#options.sessionGuard?.hasOtherMemorySession()) {
 				for (const sourceId of candidates.keys()) protectedIds.add(sourceId);
 			}
-			const chunkKeys = createMemorySourceChunkKeyReader(this.#options.port.memory.sourceChunks);
 			for (const [sourceId, candidate] of candidates) {
 				if (protectedIds.has(sourceId)) continue;
 				const eligibleAt = candidateEligibleAt(candidate, maximumAge);
@@ -340,17 +338,26 @@ export class RetentionRepository {
 				if (candidate.source) deletedSources.push(candidate.source);
 				if (candidate.mediaAsset) deletedBinaryRecords.push(candidate.mediaAsset);
 				deletedBinaryRecords.push(...candidate.derivatives);
-				this.#deleteMemoryCandidate(sourceId, candidate.source, candidate.derivatives, chunkKeys);
+				this.#deleteMemoryCandidate(sourceId, candidate.derivatives);
+			}
+			const retiredTokens = new Set(deletedSources.map(source => source.sourceToken).filter(Boolean));
+			if (retiredTokens.size) {
+				const { sources, sourceChunks } = this.#options.port.memory;
+				for (const value of sources.values()) retiredTokens.delete(asStorageRecord(value)?.sourceToken);
+				const chunkKeys = createMemorySourceChunkKeyReader(sourceChunks);
+				for (const token of retiredTokens) for (const key of chunkKeys(token)) sourceChunks.delete(key);
 			}
 		} else {
-			const result = await deleteIndexedDbRetentionCandidates(database, this.#options.sessionGuard, {
+			const { SourceDeletionRepository } = await import('./source-deletion-repository.ts');
+			const deletion = new SourceDeletionRepository(this.#options.port, this.#options.sessionGuard);
+			const result = await deletion.detachExpiredSources(database, {
 				protectedIds,
 				maximumAge,
 				currentTime,
 				deferredSourceIds,
 				getNextEligibleAt: () => nextEligibleAt,
 				setNextEligibleAt: (value) => { nextEligibleAt = value; },
-			}, this.#options.port.validateProjectForRetention);
+			});
 			deletedSources.push(...result.removedSources);
 			deletedBinaryRecords.push(...result.removedBinaryRecords);
 			deletedSourceIds.push(...result.removedSourceIds);
@@ -365,8 +372,11 @@ export class RetentionRepository {
 			await this.#options.assistanceDerivatives?.purge().catch(() => undefined);
 		}
 
+		const retiredPaths = new Set<string>();
 		for (const source of deletedSources) {
-			if (isOpfsPcmStorage(source.storage)) await this.#options.sources.deleteStored(source);
+			if (!isOpfsPcmStorage(source.storage) || !source.path || retiredPaths.has(source.path)) continue;
+			retiredPaths.add(source.path);
+			await this.#options.sources.deleteStored(source);
 		}
 		const disposableBinaryRecords: StorageRecord[] = [];
 		for (const record of deletedBinaryRecords) {
@@ -378,7 +388,7 @@ export class RetentionRepository {
 	}
 
 	#collectMemoryRoots(protectedIds: Set<string>): void {
-		collectRecordingRecoveryRoots(this.#options.port.memory.analysis.values(), protectedIds, { includeTakeCycles: true });
+		collectRecordingRecoveryRoots(this.#options.port.memory.analysis.values(), protectedIds);
 		for (const [id, project] of this.#options.port.memory.projects) {
 			const compacted = compactRecoverableProjectMetadata(project, this.#options.port.validateProjectForRetention);
 			if (compacted !== project) this.#options.port.memory.projects.set(id, compacted);
@@ -395,9 +405,7 @@ export class RetentionRepository {
 
 	#deleteMemoryCandidate(
 		sourceId: string,
-		source: StorageRecord | null,
 		derivatives: readonly StorageRecord[],
-		chunkKeys: (token: unknown) => readonly string[],
 	): void {
 		const memory = this.#options.port.memory;
 		memory.sources.delete(sourceId);
@@ -406,7 +414,6 @@ export class RetentionRepository {
 			if (typeof derivative.key === 'string') memory.videoDerivatives.delete(derivative.key);
 		}
 		for (const prefix of SOURCE_ANALYSIS_CACHE_PREFIXES) memory.analysis.delete(`${prefix}${sourceId}`);
-		for (const key of chunkKeys(source?.sourceToken)) memory.sourceChunks.delete(key);
 	}
 
 

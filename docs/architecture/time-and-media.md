@@ -341,6 +341,11 @@ read of the winning payload. Each point read checks the returned key,
 generation token and index before decoding. When cancellation arrives
 between those steps, the current transaction settles before the reader
 returns, and a pending key lookup cannot start a payload read.
+New overlays record a bounded inventory of replacement positions. Playback
+checks those positions before inheriting older samples, and materialization
+checks each stored replacement against the same inventory. For older overlays
+that record only a replacement count, a missed owner lookup checks its indexed
+count before playback falls through to an earlier generation.
 
 Ordered copy-on-write playback checks the extent of every stored
 replacement, including rows covered by a newer replacement. Flattening
@@ -392,8 +397,9 @@ the staged body, and unverified reclamation blocks fallback. Cleanup retries
 resume the unfinished release or removal under the staged generation's
 receipt. Source staging retains its lease until body cleanup completes.
 
-A recording's stage receipt names its publishing owner. Source staging leases
-record the physical OPFS pathname before opening the file. Admission and
+A recording's stage receipt names its publishing owner. Reopening a receipt
+checks that no published source still owns its generation. Source staging
+leases record the physical OPFS pathname before opening the file. Admission and
 discard serialize per receipt. Opaque origins serialize memory stages within
 their own context. Discard fences publication and IndexedDB chunk
 writes in the same transaction that deletes existing staged chunks. If OPFS
@@ -401,11 +407,14 @@ removal fails, recovery keeps the lease and retries the recorded path after a
 restart. Successful physical cleanup releases that lease. A discarded receipt
 without an admitted OPFS path has no pathname authority. Active take recovery
 keeps its writer until abort succeeds and keeps its journal if cleanup fails.
-Discarding published media records the exact OPFS path before detaching its
-metadata. Recovery retries that path even after the source ID has been reused
-and preserves any other reference to the same body. IndexedDB PCM chunks are
-removed in the same transaction as their metadata. Background pruning retains
-identifiable media named by take-cycle envelopes, including damaged envelopes.
+Deleting or discarding published media records the exact OPFS path when the
+last source alias detaches. Recovery retries that path even after the source ID
+has been reused. Explicit deletion, replacement, and pruning preserve shared
+PCM bodies while another source owns them. IndexedDB removes unowned chunks
+in the metadata transaction. Take-cycle envelopes, including damaged envelopes
+with identifiable media, also protect those sources from retirement. Recovery
+may release its own generation when the exact envelope still matches in the
+deletion transaction. IndexedDB loads the two recovery journals by key prefix.
 
 Sample-block publication captures the map before waiting for its backing
 source. A read session validates that map once against its physical mono

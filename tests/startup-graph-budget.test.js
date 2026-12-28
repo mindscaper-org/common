@@ -209,6 +209,8 @@ test('ordered and OPFS PCM readers and source mutations load only on demand', ()
 	for (const [reader, name] of [
 		['storage/ordered-source-pcm-reader', 'editor-copy-on-write-pcm'],
 		['storage/derived-source-write', 'editor-copy-on-write-pcm'],
+		['storage/indexeddb-retention-prune', 'editor-copy-on-write-pcm'],
+		['storage/source-overlay-inventory', 'editor-copy-on-write-pcm'],
 		['storage/source-deletion-repository', 'editor-copy-on-write-pcm'],
 		['source-provenance-derivation', 'editor-copy-on-write-pcm'],
 		['storage/opfs-legacy-pcm-reader', 'editor-opfs-legacy-pcm-read'],

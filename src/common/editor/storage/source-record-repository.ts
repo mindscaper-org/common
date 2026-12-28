@@ -302,11 +302,13 @@ export class SourceRecordRepository {
 	}
 
 	/** Fresh bounded owner discovery reads only the winning PCM payload. */
-	async firstChunk(tokens: readonly string[], index: number, signal?: AbortSignal): Promise<{
+	async firstChunk(
+		tokens: readonly string[], index: number, signal?: AbortSignal, overlays?: readonly StorageRecord[],
+	): Promise<{
 		readonly ownerIndex: number; readonly record: SourceChunkRecord;
 	} | null> {
 		const { findFirstSourceChunk } = await import('./source-chunk-scan.ts');
-		return findFirstSourceChunk(this.#port, tokens, index, signal, detachChunk);
+		return findFirstSourceChunk(this.#port, tokens, index, signal, detachChunk, overlays);
 	}
 
 	async deleteChunks(token: string | null | undefined): Promise<void> {

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { collectRecoverableProjectStorageKeys, compactRecoverableProjectMetadata, collectRecordingRecoveryRoots } from './recovery-retention-roots.ts';
+import { collectRecoverableProjectStorageKeys, compactRecoverableProjectMetadata, collectRecordingRecoveryRoots, readStoredRecordingRecoveryRows } from './recovery-retention-roots.ts';
 import { DERIVATIVE_CACHE_ENTRY_STORE_NAME, VIDEO_DERIVATIVE_STORE_NAME } from './derivative-cache-entry.ts';
 import { deleteByIndex, readCursorPage, request, transact } from '../../media/indexeddb.ts';
 import { candidateEligibleAt, protectSourceDependencies, sourceStorageCandidates, type StorageRecord } from './media-records.ts';
@@ -8,19 +8,22 @@ import { CATALOG_ORIGINAL_PAGE_SIZE, CATALOG_ORIGINAL_ROOT_STORE_NAME } from './
 import { catalogOriginalCount, hasCatalogOriginalRoot } from './media-catalog-original-records.ts';
 import type { RetentionSessionGuard } from './retention-session-guard.ts';
 import { SOURCE_ANALYSIS_CACHE_PREFIXES } from '../source-analysis-cache.ts';
+import { SOURCE_TOKEN_REFERENCE_INDEX_NAME } from './indexeddb-schema.ts';
+
+export interface IndexedDbRetentionState {
+	readonly protectedIds: Set<string>;
+	readonly maximumAge: number;
+	readonly currentTime: number;
+	readonly deferredSourceIds: string[];
+	readonly getNextEligibleAt: () => number | null;
+	readonly setNextEligibleAt: (value: number) => void;
+}
 
 /** Legacy timeline roots remain unchanged; catalog originals never enter its candidate inventory. */
 export async function deleteIndexedDbRetentionCandidates(
 	database: IDBDatabase,
 	sessionGuard: RetentionSessionGuard | undefined,
-	state: {
-		readonly protectedIds: Set<string>;
-		readonly maximumAge: number;
-		readonly currentTime: number;
-		readonly deferredSourceIds: string[];
-		readonly getNextEligibleAt: () => number | null;
-		readonly setNextEligibleAt: (value: number) => void;
-	},
+	state: IndexedDbRetentionState,
 	validateProjectForRetention?: (project: unknown) => boolean,
 ): Promise<{ removedSources: StorageRecord[]; removedBinaryRecords: StorageRecord[]; removedSourceIds: string[] }> {
 	return transact(database, [
@@ -46,7 +49,7 @@ export async function deleteIndexedDbRetentionCandidates(
 			if (compacted !== record.project) revisionUpdates.push({ ...record, project: compacted });
 			collectRecoverableProjectStorageKeys(compacted, state.protectedIds, validateProjectForRetention);
 		}
-		collectRecordingRecoveryRoots(await request(analysis.getAll()), state.protectedIds, { includeTakeCycles: true });
+		collectRecordingRecoveryRoots(await readStoredRecordingRecoveryRows(analysis), state.protectedIds);
 		const storedSources = (await request(sources.getAll())) as StorageRecord[];
 		const storedMediaAssets = await unretainedMediaAssets(mediaAssets, stores[CATALOG_ORIGINAL_ROOT_STORE_NAME]);
 		const storedVideoDerivatives = (await request(derivativeCacheEntries.getAll())) as StorageRecord[];
@@ -58,6 +61,7 @@ export async function deleteIndexedDbRetentionCandidates(
 		const removedSources: StorageRecord[] = [];
 		const removedBinaryRecords: StorageRecord[] = [];
 		const removedSourceIds: string[] = [];
+		const removedTokens = new Set<string>();
 		for (const [sourceId, candidate] of candidates) {
 			if (state.protectedIds.has(sourceId) || await hasCatalogOriginalRoot(stores[CATALOG_ORIGINAL_ROOT_STORE_NAME], sourceId)) continue;
 			const eligibleAt = candidateEligibleAt(candidate, state.maximumAge);
@@ -71,9 +75,7 @@ export async function deleteIndexedDbRetentionCandidates(
 			if (candidate.source) {
 				removedSources.push(candidate.source);
 				sources.delete(sourceId);
-				if (candidate.source.sourceToken) {
-					await deleteByIndex(sourceChunks.index('sourceToken'), candidate.source.sourceToken);
-				}
+				if (candidate.source.sourceToken) removedTokens.add(candidate.source.sourceToken);
 			}
 			if (candidate.mediaAsset) {
 				removedBinaryRecords.push(candidate.mediaAsset);
@@ -86,6 +88,10 @@ export async function deleteIndexedDbRetentionCandidates(
 				derivativeCacheEntries.delete(key);
 			}
 			for (const prefix of SOURCE_ANALYSIS_CACHE_PREFIXES) analysis.delete(`${prefix}${sourceId}`);
+		}
+		const sourceTokens = sources.index(SOURCE_TOKEN_REFERENCE_INDEX_NAME);
+		for (const token of removedTokens) {
+			if (await request(sourceTokens.getKey(token)) === undefined) await deleteByIndex(sourceChunks.index('sourceToken'), token);
 		}
 		for (const project of projectUpdates) projects.put(project);
 		for (const revision of revisionUpdates) revisions.put(revision);

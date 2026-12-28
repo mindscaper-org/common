@@ -21,6 +21,32 @@ const TOP_SAMPLE = -0.75;
 const MIDDLE_SAMPLE = -0.25;
 const BASE_SAMPLE = 0.125;
 
+for (const backend of ['memory', 'indexeddb'] as const) {
+	for (const access of ['direct', 'session'] as const) {
+		test(`${backend} ${access} PCM rejects a missing edited chunk before returning older audio`, async (context) => {
+			const fixture = await storageFixture(context, backend);
+			const live = access === 'session' ? await fixture.reader.openSession('top') : null;
+			if (access === 'session') assert.ok(live);
+			context.after(async () => { await live?.release(); });
+			const read = (index: number) => live ? live.chunk(index) : fixture.reader.chunk('top', index);
+			assert.equal((await read(7)).channels[0]?.[0], TOP_SAMPLE);
+			await fixture.records.deleteChunksFrom('top', 7);
+			await assert.rejects(read(7), /missing stored replacement chunks/iu);
+		});
+	}
+	test(`${backend} newly published COW detects shifted chunk indices even at the declared row count`, async (context) => {
+		const fixture = await storageFixture(context, backend);
+		const source = await fixture.writer.writeDerived('edited', 'base', [{ index: 7, channels: [Float32Array.of(TOP_SAMPLE)] }]);
+		assert.ok(source.sourceToken);
+		await fixture.records.deleteChunksFrom(source.sourceToken, 7);
+		await fixture.putChunk(source.sourceToken, 8, TOP_SAMPLE);
+		await assert.rejects(fixture.reader.chunk('edited', 7), /missing stored replacement chunks/iu);
+		await assert.rejects(fixture.reader.chunk('edited', 8), /extra stored replacement chunks/iu);
+		await assert.rejects(async () => { for await (const _chunk of fixture.reader.chunks('edited')) { /* Verify the full sequence. */ } },
+			/missing stored replacement chunks|extra stored replacement chunks/iu);
+	});
+}
+
 test('ordered memory COW reads copy only the winning payloads and keep them detached', async (context) => {
 	const fixture = await storageFixture(context, 'memory');
 	await consume(fixture.reader);

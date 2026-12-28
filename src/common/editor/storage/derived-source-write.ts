@@ -13,6 +13,7 @@ import type { MediaAssetStagingRepository } from './media-asset-staging-reposito
 import { normalizePcmChunkFrames } from './pcm-chunk-geometry.ts';
 import type { PcmRepository } from './pcm-repository.ts';
 import type { SourceRecordRepository } from './source-record-repository.ts';
+import { checkSourceOverridePosition, sourceOverrideIndices } from './source-overlay-inventory.ts';
 import {
 	PENDING_SOURCE_RETENTION_MS,
 	cleanupFailure,
@@ -144,6 +145,7 @@ export async function writeDerivedSource(
 					if (Number(stored.frames) !== expectedFrames) {
 						throw new Error('A derived source replacement has incompatible PCM geometry.');
 					}
+					checkSourceOverridePosition(owner, index, true);
 					if (seenIndices.has(index)) continue;
 					const decoded = await options.pcm.decodeRecord(await stored.load(signal), owner, signal);
 					if (decoded.frames !== expectedFrames || decoded.channels.length !== channelCount) {
@@ -168,6 +170,7 @@ export async function writeDerivedSource(
 			sourceToken: token,
 			channelCount, frameLength: frameCount, frameCount, chunkFrames, chunkCount: expectedChunkCount,
 			overrideChunkCount: seenIndices.size,
+			overrideChunkIndices: sourceOverrideIndices(seenIndices),
 			sampleRate,
 			pcmEncodingVersion: database ? 1 : undefined,
 			...compressionStatistics({ uncompressedBytes, storedBytes, wavpackChunkCount, rawChunkCount }),

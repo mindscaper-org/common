@@ -23,13 +23,16 @@ export async function withSourceStageOperation<Result>(sourceToken: string, oper
 
 export function admitSourceStage(
 	{ opfs, staging }: { readonly opfs: OpfsRepository; readonly staging: MediaAssetStagingRepository },
-	database: IDBDatabase | null, sourceToken: string, metadata: StorageRecord,
+	database: IDBDatabase | null, sourceToken: string, metadata: StorageRecord, checkPublished: boolean,
 ) {
 	return withSourceStageOperation(sourceToken, async () => {
 		const admission: { pathStage?: MediaAssetStagingLease } = {};
+		const acquire = (identity: Parameters<MediaAssetStagingRepository['acquire']>[1]) => (
+			staging.acquire(sourceToken, identity, database, { checkPublished })
+		);
 		// A physical filename belongs to one admission, even if a receipt is reused.
 		const writer = await opfs.createPcmWriter(createId('source-pcm'), metadata, async (path) => {
-			admission.pathStage = await staging.acquire(sourceToken, { path }, database);
+			admission.pathStage = await acquire({ path });
 		}).catch(async (error: unknown) => {
 			if (!admission.pathStage) throw error;
 			const failure = browserFileStorageFailure('OPFS audio source admission', error);
@@ -41,7 +44,7 @@ export function admitSourceStage(
 		});
 		if (writer && admission.pathStage) return { writer, stage: admission.pathStage };
 		await admission.pathStage?.release();
-		const stage = await staging.acquire(sourceToken, { mediaChunkToken: sourceToken }, database);
+		const stage = await acquire({ mediaChunkToken: sourceToken });
 		return { writer: null, stage };
 	});
 }

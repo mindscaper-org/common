@@ -177,7 +177,7 @@ export class OwnedSourcePcmReadSessionRepository {
 		}
 		await this.#assertGenerationCurrent(generation, signal);
 		const physical = sources.at(-1)!;
-		const found = overlayTokens.length ? await this.#options.records.firstChunk(overlayTokens, chunkIndex, signal) : null;
+		const found = overlayTokens.length ? await this.#options.records.firstChunk(overlayTokens, chunkIndex, signal, overlays) : null;
 		throwIfAborted(signal);
 		if (found) assertSourcePcmChunkFrames(root, chunkIndex, Number(found.record.frames));
 		const chunk = found ? await this.#options.pcm.decodeRecord(found.record, overlays[found.ownerIndex]!, signal)

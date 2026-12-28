@@ -13,6 +13,7 @@ import type { StorageRepositoryPort } from './repository-port.ts';
 import { hasStoredBinaryPathReference } from './media-binary-reference-query.ts';
 import type { OpfsRepository } from './opfs-repository.ts';
 import { normalizeOpfsWorkerPath } from './opfs-sync-worker-protocol.ts';
+import { SOURCE_TOKEN_REFERENCE_INDEX_NAME } from './indexeddb-schema.ts';
 import { acquireMediaAssetPathLeaseRecord, closedMediaAssetPathLease, MediaAssetStagingLeaseError,
 	readMediaAssetPathLeaseSnapshot, sourceStageRevocationKey } from './media-asset-path-staging.ts';
 
@@ -142,22 +143,26 @@ export class MediaAssetStagingRepository {
 		sourceId: string,
 		identity: MediaAssetStagingIdentity,
 		database: IDBDatabase | null,
+		{ checkPublished = false } = {},
 	): Promise<MediaAssetStagingLease> {
 		const now = Date.now();
 		const leaseId = createId('media-lease');
 		let record: MediaAssetStagingLeaseRecord;
 		if (!database) {
+			if (checkPublished) {
+				for (const value of this.#port.memory.sources.values()) {
+					if ((value as { sourceToken?: unknown } | null)?.sourceToken === sourceId) throw new MediaAssetStagingLeaseError();
+				}
+			}
 			record = acquireMemoryLease(this.#port, sourceId, identity, leaseId, now);
 		} else {
-			record = await transact(database, MEDIA_ASSET_STAGING_STORE_NAME, 'readwrite', async (stores) => (
-				acquireStoreLease(
-					stores[MEDIA_ASSET_STAGING_STORE_NAME],
-					sourceId,
-					identity,
-					leaseId,
-					now,
-				)
-			));
+			const names = checkPublished ? ['sources', MEDIA_ASSET_STAGING_STORE_NAME] : MEDIA_ASSET_STAGING_STORE_NAME;
+			record = await transact(database, names, 'readwrite', async (stores) => {
+				if (checkPublished && await request(stores.sources.index(SOURCE_TOKEN_REFERENCE_INDEX_NAME).getKey(sourceId)) !== undefined) {
+					throw new MediaAssetStagingLeaseError();
+				}
+				return acquireStoreLease(stores[MEDIA_ASSET_STAGING_STORE_NAME], sourceId, identity, leaseId, now);
+			});
 		}
 		return new MediaAssetStagingLease(this.#port, database, record);
 	}

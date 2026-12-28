@@ -8,6 +8,7 @@ import type { PcmRepository } from './pcm-repository.ts';
 import type { AudioContextLike, DestinationAudioBuffer, SourceReadOptions, SourceReadRepository } from './source-read-repository.ts';
 import type { SourceRecordRepository } from './source-record-repository.ts';
 import type { SourceDeletionRepository } from './source-deletion-repository.ts';
+import type { TakeCycleRecoveryEnvelope } from '../take-cycle-recovery-envelope.ts';
 import type {
 	AudioSourceStageReceipt,
 	OwnedAudioSourceWriter,
@@ -33,6 +34,7 @@ const IMMUTABLE_SOURCE_METADATA_FIELDS = Object.freeze([
 export interface SourceRepositoryOptions {
 	readonly records: SourceRecordRepository;
 	readonly openDeletion?: () => Promise<SourceDeletionRepository>;
+	readonly deleteStoredSource?: (source: StorageRecord) => Promise<void>;
 	readonly writer: SourceWriteRepository;
 	readonly reader: SourceReadRepository;
 	readonly media: MediaRepository;
@@ -135,7 +137,8 @@ export class SourceRepository {
 			|| JSON.stringify(expected.sampleBlockChannels) !== JSON.stringify(replacement.sampleBlockChannels)) {
 			return Promise.resolve(false);
 		}
-		if (JSON.stringify(expected.midiRecipe) !== JSON.stringify(replacement.midiRecipe)) return Promise.resolve(false);
+		if (JSON.stringify(expected.midiRecipe) !== JSON.stringify(replacement.midiRecipe)
+			|| JSON.stringify(expected.overrideChunkIndices) !== JSON.stringify(replacement.overrideChunkIndices)) return Promise.resolve(false);
 		return this.#options.records.compareAndSwapMetadata(expected, replacement);
 	}
 
@@ -188,9 +191,7 @@ export class SourceRepository {
 		// payload cleanup yields so a same-store replacement queues after maintenance.
 		await this.#options.transientAnalysisCache?.purge().catch(() => undefined);
 		const cleanup = [
-			deletion.source && isOpfsPcmStorage(deletion.source.storage) && deletion.source.path
-				? this.#options.opfs.deletePath(deletion.source.path)
-				: Promise.resolve(),
+			deletion.sourceCleanup?.discardPath(this.#options.opfs),
 			this.#deleteDetachedMedia(deletion.mediaAsset, deletion.derivatives),
 		];
 		const failures = (await Promise.allSettled(cleanup))
@@ -209,7 +210,7 @@ export class SourceRepository {
 		await this.#options.opfs.deleteBinaryRecords([disposable, ...derivatives]);
 	}
 
-	async discardIfCurrent(source: StorageRecord): Promise<boolean> {
+	async discardIfCurrent(source: StorageRecord, takeRecovery?: TakeCycleRecoveryEnvelope): Promise<boolean> {
 		const openDeletion = this.#options.openDeletion;
 		if (!openDeletion) {
 			if (!await this.#options.records.deleteMetadataIfCurrent(source)) return false;
@@ -220,7 +221,7 @@ export class SourceRepository {
 		const owner = expected.sourceToken || `legacy:${JSON.stringify([expected.id, expected.path])}`;
 		return withSourceStageOperation(owner, async () => {
 			const deletion = await openDeletion();
-			const result = await deletion.discardCurrentIfUnreferenced(expected, owner);
+			const result = await deletion.discardCurrentIfUnreferenced(expected, owner, takeRecovery);
 			if (typeof result === 'boolean') return result;
 			await result.discardPath(this.#options.opfs);
 			return true;
@@ -228,6 +229,7 @@ export class SourceRepository {
 	}
 
 	async deleteStored(source: StorageRecord): Promise<void> {
+		if (this.#options.deleteStoredSource) return this.#options.deleteStoredSource(source);
 		if (isOpfsPcmStorage(source.storage) && source.path) {
 			await this.#options.opfs.deletePath(source.path);
 			return;

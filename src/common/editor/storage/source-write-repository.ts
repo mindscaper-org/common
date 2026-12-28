@@ -95,12 +95,17 @@ export class SourceWriteRepository {
 	}
 
 	begin(sourceId: string, metadata: Record<string, unknown> = {}): Promise<OwnedAudioSourceWriter> {
-		return this.beginOwned(this.createStageReceipt(sourceId), metadata);
+		return this.#beginOwned(this.createStageReceipt(sourceId), metadata, false);
 	}
 
-	async beginOwned(
+	beginOwned(receiptValue: unknown, metadata: Record<string, unknown> = {}): Promise<OwnedAudioSourceWriter> {
+		return this.#beginOwned(receiptValue, metadata, true);
+	}
+
+	async #beginOwned(
 		receiptValue: unknown,
-		metadata: Record<string, unknown> = {},
+		metadata: Record<string, unknown>,
+		checkPublished: boolean,
 	): Promise<OwnedAudioSourceWriter> {
 		const { requirePersistentPcm, pcmEncodingPolicy, ...sourceMetadata } = metadata;
 		const persistedMetadata = cloneStorageValue(sourceMetadata);
@@ -115,7 +120,7 @@ export class SourceWriteRepository {
 			? null
 			: normalizePcmChunkFrames(persistedMetadata.chunkFrames);
 		const database = await this.#options.database();
-		const { writer: opfsWriter, stage } = await admitSourceStage(this.#options, database, token, persistedMetadata);
+		const { writer: opfsWriter, stage } = await admitSourceStage(this.#options, database, token, persistedMetadata, checkPublished);
 		const persistEncodedChunks = Boolean(opfsWriter || database);
 		if ((requirePersistentPcm || requireWavPack) && !persistEncodedChunks) {
 			await stage.release();

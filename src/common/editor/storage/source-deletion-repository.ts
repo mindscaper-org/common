@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { collectRecoverableProjectStorageKeys as collectProjectStorageKeys, assertSourceNotRecoveryRetained, assertStoredSourceNotRecoveryRetained } from './recovery-retention-roots.ts';
+import { collectRecoverableProjectStorageKeys as collectProjectStorageKeys, assertSourceNotRecoveryRetained, assertStoredSourceNotRecoveryRetained, readStoredRecordingRecoveryRows } from './recovery-retention-roots.ts';
 import {
 	DERIVATIVE_CACHE_ENTRY_STORE_NAME,
 	VIDEO_DERIVATIVE_STORE_NAME,
@@ -8,6 +8,7 @@ import {
 import { deleteByIndex, request, transact } from '../../media/indexeddb.ts';
 import { isOpfsPcmStorage, sameStoredSourceIdentity, type StorageRecord } from './media-records.ts';
 import { SOURCE_TOKEN_REFERENCE_INDEX_NAME } from './indexeddb-schema.ts';
+import { BINARY_PATH_REFERENCE_INDEX_NAME } from './media-asset-chunk-schema.ts';
 import { MEDIA_ASSET_STAGING_STORE_NAME } from './media-asset-staging-schema.ts';
 import {
 	matchPublishedDiscard, MediaAssetStagingLease, publishedDiscardKey,
@@ -26,15 +27,41 @@ import { deletePairedVideoDerivativeRecords } from './video-derivative-repositor
 import { SOURCE_ANALYSIS_CACHE_PREFIXES } from '../source-analysis-cache.ts';
 import { CATALOG_ORIGINAL_ROOT_STORE_NAME } from './media-catalog-original-schema.ts';
 import { assertNoCatalogOriginalRoot } from './media-catalog-original-records.ts';
+import type { TakeCycleRecoveryEnvelope } from '../take-cycle-recovery-envelope.ts';
+import { takeCycleRecoveryKey } from './take-cycle-recovery-key.ts';
+import { canonicalKeyValueComparison } from './key-value-canonical-comparison.ts';
+import { hasStoredBinaryPathReference } from './media-binary-reference-query.ts';
+import type { OpfsRepository } from './opfs-repository.ts';
+import { deleteIndexedDbRetentionCandidates, type IndexedDbRetentionState } from './indexeddb-retention-prune.ts';
 
 export type SourceStorageDeletionResult =
 	| { readonly status: 'retained'; readonly dependentSourceId: string }
 	| {
 		readonly status: 'detached';
 		readonly source: StorageRecord | null;
+		readonly sourceCleanup?: MediaAssetStagingLease;
 		readonly mediaAsset: StorageRecord | null;
 		readonly derivatives: readonly StorageRecord[];
 	};
+
+/** Reclaim an already-detached body only after its last physical reference has gone. */
+export async function deleteDetachedSourceBody(
+	port: StorageRepositoryPort, opfs: Pick<OpfsRepository, 'deletePath'>, source: StorageRecord,
+): Promise<void> {
+	if (isOpfsPcmStorage(source.storage) && source.path) {
+		if (!await hasStoredBinaryPathReference(port, source.path)) await opfs.deletePath(source.path);
+		return;
+	}
+	const token = source.sourceToken;
+	if (!token) return;
+	const database = await port.database();
+	if (!database) return deleteUnownedMemoryChunks(port.memory.sources, port.memory.sourceChunks, token);
+	await transact(database, ['sources', 'sourceChunks'], 'readwrite', async ({ sources, sourceChunks }) => {
+		if (await request(sources.index(SOURCE_TOKEN_REFERENCE_INDEX_NAME).getKey(token)) === undefined) {
+			await deleteByIndex(sourceChunks.index('sourceToken'), token);
+		}
+	});
+}
 
 /** Atomically revoke an unpublished stage and return any owned OPFS body still to remove. */
 export async function discardUnpublishedSourceStage(
@@ -112,6 +139,10 @@ export class SourceDeletionRepository {
 		this.#sessionGuard = sessionGuard;
 	}
 
+	detachExpiredSources(database: IDBDatabase, state: IndexedDbRetentionState) {
+		return deleteIndexedDbRetentionCandidates(database, this.#sessionGuard ?? undefined, state, this.#port.validateProjectForRetention);
+	}
+
 	async detachIfUnreferenced(sourceId: string): Promise<SourceStorageDeletionResult> {
 		const database = await this.#port.database();
 		if (!database) return this.#detachMemory(sourceId);
@@ -123,6 +154,7 @@ export class SourceDeletionRepository {
 			'analysis',
 			'sources',
 			'sourceChunks',
+			MEDIA_ASSET_STAGING_STORE_NAME,
 			'mediaAssets',
 			CATALOG_ORIGINAL_ROOT_STORE_NAME,
 			VIDEO_DERIVATIVE_STORE_NAME,
@@ -151,9 +183,15 @@ export class SourceDeletionRepository {
 			]);
 			const mediaAsset = asStorageRecord(mediaAssetValue);
 			const derivatives = await deletePairedVideoDerivativeRecords(stores, sourceId);
+			let sourceCleanup: MediaAssetStagingLease | undefined;
 			if (source) {
-				sources.delete(sourceId);
-				if (source.sourceToken) {
+				await request(sources.delete(sourceId));
+				if (isOpfsPcmStorage(source.storage) && source.path) {
+					if (await request(sources.index(BINARY_PATH_REFERENCE_INDEX_NAME).getKey(source.path)) === undefined) {
+						const lease = await retirePublishedSourceInStore(stores[MEDIA_ASSET_STAGING_STORE_NAME], sourceDisposalOwner(source), source.path);
+						if (lease) sourceCleanup = new MediaAssetStagingLease(this.#port, database, lease);
+					}
+				} else if (source.sourceToken && await request(sources.index(SOURCE_TOKEN_REFERENCE_INDEX_NAME).getKey(source.sourceToken)) === undefined) {
 					await deleteByIndex(stores.sourceChunks.index('sourceToken'), source.sourceToken);
 				}
 			}
@@ -166,6 +204,7 @@ export class SourceDeletionRepository {
 			return {
 				status: 'detached',
 				source: clone(source),
+				...(sourceCleanup && { sourceCleanup }),
 				mediaAsset: clone(mediaAsset),
 				derivatives: Object.freeze(derivatives.map(clone)),
 			};
@@ -173,7 +212,9 @@ export class SourceDeletionRepository {
 	}
 
 	/** Detach the exact generation and preserve any outstanding physical cleanup. */
-	async discardCurrentIfUnreferenced(expected: StorageRecord, owner: string): Promise<boolean | MediaAssetStagingLease> {
+	async discardCurrentIfUnreferenced(
+		expected: StorageRecord, owner: string, takeRecovery?: TakeCycleRecoveryEnvelope,
+	): Promise<boolean | MediaAssetStagingLease> {
 		if (!expected.id) return false;
 		const sourceId = expected.id;
 		const { sourceToken } = expected;
@@ -190,19 +231,16 @@ export class SourceDeletionRepository {
 			if (this.#sessionGuard?.hasOtherMemorySession()) {
 				throw new Error(`Source ${sourceId} is retained by another open editor session.`);
 			}
-			assertSourceNotRecoveryRetained(sourceId, memory.analysis.values());
+			assertSourceNotRecoveryRetained(sourceId, otherRecoveryRows(memory.analysis.values(), expected, takeRecovery));
 			assertNotDurablyReferenced(sourceId, [...memory.projects.values()], [...memory.revisions.values()], this.#port.validateProjectForRetention);
 			const dependentSourceId = findMemoryDependentSourceId(memory.sources, sourceId);
 			if (dependentSourceId !== null) {
 				throw new Error(`Source ${sourceId} is retained by derived source ${dependentSourceId}.`);
 			}
-			const pending = revocable ? retirePublishedSourceInMemory(staging, owner, path) : null;
+			const sharedPath = path && hasOtherMemoryPathOwner(memory.sources, sourceId, path);
+			const pending = revocable && !sharedPath ? retirePublishedSourceInMemory(staging, owner, path) : null;
 			memory.sources.delete(sourceId);
-			if (!path && sourceToken && ![...memory.sources.values()].some(value => asStorageRecord(value)?.sourceToken === sourceToken)) {
-				for (const [key, chunk] of memory.sourceChunks) {
-					if (asStorageRecord(chunk)?.sourceToken === sourceToken) memory.sourceChunks.delete(key);
-				}
-			}
+			if (!path) deleteUnownedMemoryChunks(memory.sources, memory.sourceChunks, sourceToken);
 			return pending ? new MediaAssetStagingLease(this.#port, null, pending) : true;
 		}
 		await this.#sessionGuard?.reclaimStoppedSessions(database);
@@ -222,14 +260,16 @@ export class SourceDeletionRepository {
 				this.#sessionGuard?.hasOtherOrLostSession(stores.settings) ?? false,
 			]);
 			if (otherSession) throw new Error(`Source ${sourceId} is retained by another open editor session.`);
-			await assertStoredSourceNotRecoveryRetained(sourceId, stores.analysis);
+			const recoveryRows = await readStoredRecordingRecoveryRows(stores.analysis);
+			assertSourceNotRecoveryRetained(sourceId, otherRecoveryRows(recoveryRows, expected, takeRecovery));
 			assertNotDurablyReferenced(sourceId, projects, revisions, this.#port.validateProjectForRetention);
 			const dependentSourceId = await findStoredDependentSourceId(sources, sourceId);
 			if (dependentSourceId !== null) {
 				throw new Error(`Source ${sourceId} is retained by derived source ${dependentSourceId}.`);
 			}
-			const pending = revocable ? await retirePublishedSourceInStore(staging, owner, path) : null;
 			await request(sources.delete(sourceId));
+			const sharedPath = path && await request(sources.index(BINARY_PATH_REFERENCE_INDEX_NAME).getKey(path)) !== undefined;
+			const pending = revocable && !sharedPath ? await retirePublishedSourceInStore(staging, owner, path) : null;
 			if (!path && sourceToken && await request(sources.index(SOURCE_TOKEN_REFERENCE_INDEX_NAME).getKey(sourceToken)) === undefined) {
 				await deleteByIndex(stores.sourceChunks.index('sourceToken'), sourceToken);
 			}
@@ -254,12 +294,17 @@ export class SourceDeletionRepository {
 		}
 		const mediaAsset = asStorageRecord(memory.mediaAssets.get(sourceId));
 		const derivatives = selectStorageRecords(memory.videoDerivatives.values(), candidate => candidate.sourceId === sourceId);
+		let sourceCleanup: MediaAssetStagingLease | undefined;
 		if (source) {
-			memory.sources.delete(sourceId);
-			for (const [key, value] of memory.sourceChunks) {
-				if (source.sourceToken && asStorageRecord(value)?.sourceToken === source.sourceToken) {
-					memory.sourceChunks.delete(key);
+			if (isOpfsPcmStorage(source.storage) && source.path) {
+				if (!hasOtherMemoryPathOwner(memory.sources, sourceId, source.path)) {
+					const lease = retirePublishedSourceInMemory(memory.mediaAssetStaging, sourceDisposalOwner(source), source.path);
+					if (lease) sourceCleanup = new MediaAssetStagingLease(this.#port, null, lease);
 				}
+			}
+			memory.sources.delete(sourceId);
+			if (!isOpfsPcmStorage(source.storage) || !source.path) {
+				deleteUnownedMemoryChunks(memory.sources, memory.sourceChunks, source.sourceToken);
 			}
 		}
 		if (mediaAsset) memory.mediaAssets.delete(sourceId);
@@ -272,6 +317,7 @@ export class SourceDeletionRepository {
 		return {
 			status: 'detached',
 			source: clone(source),
+			...(sourceCleanup && { sourceCleanup }),
 			mediaAsset: clone(mediaAsset),
 			derivatives: Object.freeze(derivatives.map(clone)),
 		};
@@ -287,4 +333,40 @@ function assertNotDurablyReferenced(sourceId: string, projects: unknown[], revis
 
 function asStorageRecord(value: unknown): StorageRecord | null {
 	return value && typeof value === 'object' ? value as StorageRecord : null;
+}
+
+function deleteUnownedMemoryChunks(sources: Map<string, unknown>, chunks: Map<string, unknown>, token: StorageRecord['sourceToken']): void {
+	if (!token) return;
+	for (const source of sources.values()) if (asStorageRecord(source)?.sourceToken === token) return;
+	for (const [key, value] of chunks) if (asStorageRecord(value)?.sourceToken === token) chunks.delete(key);
+}
+
+function hasOtherMemoryPathOwner(sources: Map<string, unknown>, sourceId: string, path: string): boolean {
+	for (const [key, source] of sources) if (key !== sourceId && asStorageRecord(source)?.path === path) return true;
+	return false;
+}
+
+function sourceDisposalOwner(source: StorageRecord): string {
+	return source.sourceToken || `legacy:${JSON.stringify([source.id, source.path])}`;
+}
+
+/** Recovery can release one of its own generations after comparing the persisted envelope in the same transaction. */
+function* otherRecoveryRows(
+	rows: Iterable<unknown>, source: StorageRecord, envelope?: TakeCycleRecoveryEnvelope,
+): Generator<unknown> {
+	if (!envelope) { yield* rows; return; }
+	if (envelope.state === 'committed' || !envelope.entries.some(({ stageReceipt }) => (
+		stageReceipt.sourceId === source.id && stageReceipt.sourceToken === source.sourceToken
+	))) throw new Error('The take cycle recovery envelope does not own this source generation.');
+	const key = takeCycleRecoveryKey(envelope.projectFence.projectId);
+	let current = false;
+	for (const value of rows) {
+		const row = asStorageRecord(value);
+		if (row?.key === key && canonicalKeyValueComparison(row.value) === canonicalKeyValueComparison(envelope)) {
+			current = true;
+			continue;
+		}
+		yield value;
+	}
+	if (!current) throw new Error('The take cycle recovery envelope changed before source removal.');
 }

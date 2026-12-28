@@ -1,10 +1,9 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
-import { encodeProjectIdKey, projectString } from '../project-validation-primitives.ts';
 import {
 	normalizeTakeCycleRecoveryEnvelope,
 	type TakeCycleRecoveryEnvelope,
 } from '../take-cycle-recovery-envelope.ts';
-import { TAKE_CYCLE_RECOVERY_KEY_PREFIX } from './take-cycle-recovery-key.ts';
+import { takeCycleRecoveryKey as envelopeKey } from './take-cycle-recovery-key.ts';
 
 export interface TakeCycleRecoveryEnvelopeKeyValuePort {
 	get(key: string): PromiseLike<unknown> | unknown;
@@ -16,7 +15,6 @@ export interface TakeCycleRecoveryEnvelopeKeyValuePort {
 	): PromiseLike<boolean> | boolean;
 	deleteIfCurrent(key: string, expected: unknown): PromiseLike<boolean> | boolean;
 }
-
 /** One durable, CAS-fenced lane recovery envelope per project. */
 export class TakeCycleRecoveryEnvelopeRepository {
 	readonly #values: TakeCycleRecoveryEnvelopeKeyValuePort;
@@ -103,8 +101,4 @@ function assertForwardTransition(
 		))) {
 		throw new Error('A take cycle recovery envelope transition cannot move backward.');
 	}
-}
-
-function envelopeKey(projectId: string): string {
-	return `${TAKE_CYCLE_RECOVERY_KEY_PREFIX}${encodeProjectIdKey(projectString(projectId, 'take cycle recovery projectId'))}`;
 }

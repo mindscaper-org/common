@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createProjectStore } from '../src/common/editor/storage.js';
 import { MEDIA_ASSET_STAGING_STORE_NAME } from '../src/common/editor/storage/media-asset-staging-schema.ts';
+import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { createSourcePcmOpfsDirectory } from './helpers/source-pcm-opfs-directory.ts';
 import { compositionFixture, createComposition, request } from './helpers/take-cycle-repository-fixture.ts';
 
@@ -105,6 +107,86 @@ test('stage replay cannot remove a published PCM token still referenced by a dif
 	} finally { await store.close(); }
 });
 
+for (const backend of ['memory', 'indexeddb'] as const) {
+	for (const storage of ['chunks', 'opfs'] as const) {
+		for (const action of ['delete', 'prune', 'replace'] as const) test(`${backend} ${action} retires old ${storage} PCM without erasing its alias`, async () => {
+			const fixture = opfsFixture();
+			const { databaseName, indexedDB } = fixture.options;
+			const store = createProjectStore({
+				...fixture.options, indexedDB: backend === 'indexeddb' ? indexedDB : null,
+				memoryFallback: backend === 'memory', preferOpfs: storage === 'opfs',
+			});
+			try {
+				const writer = await store.beginSourceWrite('source');
+				await writer.write([Float32Array.of(0.5)]);
+				const source = await writer.commit();
+				assert.equal(Boolean(source.path), storage === 'opfs');
+				const alias = { ...source, id: 'alias' };
+				if (backend === 'indexeddb') indexedDB.seedRecord(databaseName, 'sources', alias);
+				else getMemoryDatabase(databaseName).sources.set(alias.id, alias);
+				if (action === 'prune') {
+					const result = await store.pruneUnreferencedSources({ protectedSourceIds: ['alias'], minimumAgeMs: 0, now: Date.now() + 2 * 86_400_000 });
+					assert.deepEqual(result.deletedSourceIds, ['source']);
+				} else {
+					if (action === 'replace') {
+						assert.ok(source.sourceToken);
+						const replacement = await store.beginSourceWrite('source');
+						await replacement.write([Float32Array.of(0.75)]);
+						await replacement.commit({}, { ifAbsent: false, expectedSourceToken: source.sourceToken });
+						assert.equal((await store.readSourceChunk('source', 0)).channels[0]?.[0], 0.75);
+					}
+					await store.deleteSource('source');
+				}
+				assert.equal(await store.getSourceMetadata('source'), null);
+				assert.equal((await store.readSourceChunk(alias.id, 0)).channels[0]?.[0], 0.5);
+				await store.deleteSource(alias.id);
+				assert.equal(fixture.files.size, 0);
+				const chunks = backend === 'indexeddb' ? indexedDB.records(databaseName, 'sourceChunks') : [...getMemoryDatabase(databaseName).sourceChunks.values()];
+				assert.deepEqual(chunks, []);
+			} finally { await store.close(); }
+		});
+	}
+}
+
+test('ordinary deletion can replay a refused OPFS removal under the publication receipt', async () => {
+	const fixture = opfsFixture();
+	const original = createProjectStore(fixture.options);
+	const receipt = original.sourceRepository.createStageReceipt('recorded');
+	const writer = await original.sourceRepository.beginOwnedStage(receipt);
+	await writer.write([Float32Array.of(0.25)]);
+	const source = await writer.commit();
+	assert.ok(source.path);
+	try {
+		fixture.refuseNext(source.path);
+		await assert.rejects(original.deleteSource('recorded'), (error: unknown) => (
+			error instanceof AggregateError && error.errors.includes(fixture.refusal)
+		));
+		assert.equal(await original.getSourceMetadata('recorded'), null);
+		assert.ok(fixture.files.has(source.path));
+	} finally { await original.close(); }
+	const reopened = createProjectStore(fixture.options);
+	try {
+		assert.equal(await reopened.sourceRepository.discardStageIfCurrent(receipt), true);
+		assert.equal(fixture.files.has(source.path), false);
+	} finally { await reopened.close(); }
+});
+
+test('concurrent exact discards unlink the last aliased OPFS body', async () => {
+	const fixture = opfsFixture();
+	const store = createProjectStore(fixture.options);
+	try {
+		const writer = await store.beginSourceWrite('source');
+		await writer.write([Float32Array.of(0.5)]);
+		const source = await writer.commit();
+		const alias = { ...source, id: 'alias', sourceToken: 'legacy-alias' };
+		fixture.options.indexedDB.seedRecord(fixture.options.databaseName, 'sources', alias);
+		assert.deepEqual(await Promise.all([
+			store.sourceRepository.discardIfCurrent(source), store.sourceRepository.discardIfCurrent(alias),
+		]), [true, true]);
+		assert.equal(fixture.files.size, 0);
+	} finally { await store.close(); }
+});
+
 test('take recovery keeps a published envelope until its refused OPFS unlink can be retried', async () => {
 	const fixture = opfsFixture();
 	const firstStore = createProjectStore(fixture.options);
@@ -168,6 +250,79 @@ test('ordinary pruning keeps published take PCM past the pending-project retenti
 		assert.equal((await recording.composition.recover({ currentGeneration: 7, decision: 'recover' })).disposition, 'replay-published');
 		assert.equal(await recording.recovery.load(recording.base.id), null);
 		assert.ok(await store.getSourceMetadata('media-a'));
+	} finally { await store.close(); }
+});
+
+for (const backend of ['memory', 'indexeddb'] as const) {
+	for (const operation of ['delete', 'discard', 'replace'] as const) {
+		test(`${backend} ${operation} preserves PCM owned by take recovery`, async () => {
+			const store = createProjectStore({
+				indexedDB: backend === 'indexeddb' ? createInstrumentedIndexedDB() : null,
+				databaseName: `retained-take-${crypto.randomUUID()}`, preferOpfs: false,
+			});
+			try {
+				const recording = await compositionFixture(store);
+				const cancellation = new AbortController();
+				const interrupted = createComposition(recording, {
+					projects: {
+						load: recording.projects.load.bind(recording.projects),
+						async saveIfCurrent() {
+							cancellation.abort(new DOMException('Simulated browser loss.', 'AbortError'));
+							throw cancellation.signal.reason;
+						},
+					},
+				});
+				await assert.rejects(interrupted.finalize(request(), { signal: cancellation.signal }), /simulated browser loss/iu);
+				const envelope = await recording.recovery.load(recording.base.id);
+				assert.equal(envelope?.state, 'published');
+				assert.ok(envelope);
+				const original = await recording.sources.getMetadata('media-a');
+				assert.ok(original);
+				if (operation === 'delete') {
+					await assert.rejects(store.deleteSource('media-a'), /retained by recording recovery/iu);
+				} else if (operation === 'discard') {
+					await assert.rejects(recording.sources.discardIfCurrent(original), /retained by recording recovery/iu);
+					await assert.rejects(recording.sources.discardIfCurrent(original, { ...envelope, generation: envelope.generation + 1 }),
+						/envelope changed before source removal/iu);
+					const competing = 'take-cycle-recovery-envelope-v1:competing';
+					await store.saveAnalysis(competing, { entries: [{ journal: { binding: { mediaId: 'media-a' } } }] });
+					await assert.rejects(recording.sources.discardIfCurrent(original, envelope), /retained by recording recovery/iu);
+					await store.deleteAnalysis(competing);
+				} else {
+					assert.ok(original.sourceToken);
+					const writer = await store.beginSourceWrite('media-a');
+					await writer.write([Float32Array.of(0.75)]);
+					await assert.rejects(writer.commit({}, { ifAbsent: false, expectedSourceToken: original.sourceToken }), /retained by recording recovery/iu);
+				}
+				assert.deepEqual(await recording.sources.getMetadata('media-a'), original);
+				assert.equal((await recording.composition.recover({ currentGeneration: 7, decision: 'discard' })).disposition, 'discard-uncommitted');
+				assert.equal(await recording.recovery.load(recording.base.id), null);
+				assert.equal(await recording.sources.getMetadata('media-a'), null);
+			} finally { await store.close(); }
+		});
+	}
+}
+
+test('IndexedDB source retirement loads journal rows without materializing unrelated analysis bodies', async (context) => {
+	const range = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
+	Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
+	context.after(() => {
+		if (range) Object.defineProperty(globalThis, 'IDBKeyRange', range);
+		else Reflect.deleteProperty(globalThis, 'IDBKeyRange');
+	});
+	const indexedDB = createInstrumentedIndexedDB();
+	const store = createProjectStore({ indexedDB, databaseName: `retention-roots-${crypto.randomUUID()}`, preferOpfs: false });
+	try {
+		await store.saveAnalysis('recording-recovery-v1:old', { sourceId: 'ordinary' });
+		await store.saveAnalysis('take-cycle-recovery-envelope-v1:old', { mediaId: 'take' });
+		for (let index = 0; index < 48; index++) {
+			await store.saveAnalysis(`audio-editor-peaks-v2:${index}`, { levels: [new Float32Array(2_048)] });
+		}
+		await assert.rejects(store.deleteSource('ordinary'), /retained by recording recovery/iu);
+		await assert.rejects(store.deleteSource('take'), /retained by recording recovery/iu);
+		await store.deleteSource('free');
+		assert.deepEqual(indexedDB.stats.getAllRequests.filter(({ store: name }) => name === 'analysis').map(({ returned }) => returned),
+			[1, 1, 1, 1, 1, 1]);
 	} finally { await store.close(); }
 });
 

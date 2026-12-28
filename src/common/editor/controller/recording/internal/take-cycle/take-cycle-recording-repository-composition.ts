@@ -250,13 +250,14 @@ export function createTakeCycleRecordingRepositoryComposition(
 		return evidence;
 	}
 
-	async function cleanupStagedMedia({ action }: {
+	async function cleanupStagedMedia({ action, envelope }: {
 		readonly action: Readonly<{ stageReceipt: AudioSourceStageReceipt }>;
+		readonly envelope: TakeCycleRecoveryEnvelope;
 	}): Promise<boolean> {
 		const { sourceId, sourceToken } = action.stageReceipt;
 		await abortStagedWriter(sourceToken);
 		const metadata = await dependencies.sources.getMetadata(sourceId);
-		if (metadata?.sourceToken === sourceToken) return dependencies.sources.discardIfCurrent(metadata);
+		if (metadata?.sourceToken === sourceToken) return dependencies.sources.discardIfCurrent(metadata, envelope);
 		return dependencies.sources.discardStageIfCurrent(action.stageReceipt);
 	}
 
@@ -275,7 +276,7 @@ export function createTakeCycleRecordingRepositoryComposition(
 		const metadata = await dependencies.sources.getMetadata(action.binding.mediaId);
 		if (metadata?.sourceToken !== receipt.sourceToken) return dependencies.sources.discardStageIfCurrent(receipt);
 		if (!await storedSourceMatches(metadata, action.binding, ownership.signal)) return false;
-		return dependencies.sources.discardIfCurrent(metadata);
+		return dependencies.sources.discardIfCurrent(metadata, envelope);
 	}
 
 	async function publishTarget(

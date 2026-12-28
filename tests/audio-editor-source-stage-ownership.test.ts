@@ -11,6 +11,33 @@ import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js
 import { createSourcePcmOpfsDirectory } from './helpers/source-pcm-opfs-directory.ts';
 
 for (const backend of ['memory', 'indexeddb', 'opfs'] as const) {
+	test(`${backend} cannot reopen a receipt while a source still owns its published generation`, async () => {
+		const files = new Map<string, Blob>();
+		const indexedDB = backend === 'memory' ? null : createInstrumentedIndexedDB();
+		const databaseName = uniqueName(`source-stage-published-${backend}`);
+		const store = createProjectStore({
+			indexedDB,
+			memoryFallback: backend === 'memory', preferOpfs: backend === 'opfs',
+			databaseName,
+			opfsRoot: backend === 'opfs' ? createSourcePcmOpfsDirectory(files) : null,
+		});
+		try {
+			const receipt = store.sourceRepository.createStageReceipt('published');
+			const writer = await store.sourceRepository.beginOwnedStage(receipt);
+			await writer.write([Float32Array.of(0.25)]);
+			const published = await writer.commit();
+			await assert.rejects(store.sourceRepository.beginOwnedStage(receipt), /staging lease|invalidated/iu);
+			assert.equal((await store.readSourceChunk(receipt.sourceId, 0)).channels[0]?.[0], 0.25);
+			const alias = { ...published, id: 'alias' };
+			if (indexedDB) indexedDB.seedRecord(databaseName, 'sources', alias);
+			else store.memory.sources.set(alias.id, alias);
+			await store.deleteSource(receipt.sourceId);
+			await assert.rejects(store.sourceRepository.beginOwnedStage(receipt), /staging lease|invalidated/iu);
+			assert.equal((await store.readSourceChunk(alias.id, 0)).channels[0]?.[0], 0.25);
+			assert.equal(files.size, backend === 'opfs' ? 1 : 0);
+		} finally { await store.close(); }
+	});
+
 	test(`${backend} source stages expose exact restart-safe ownership receipts`, async () => {
 		const files = new Map<string, Blob>();
 		const store = createProjectStore({

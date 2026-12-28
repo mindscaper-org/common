@@ -291,7 +291,7 @@ export class SourceReadRepository {
 		sourceId: string, source: StorageRecord, chunkIndex: number, ancestors: Set<string>, signal?: AbortSignal,
 	): Promise<SourcePcmChunk> {
 		if (source.storage === 'copy-on-write') {
-			const replacement = await this.#options.records.chunk(source.sourceToken as string, chunkIndex, signal);
+			const replacement = (await this.#options.records.firstChunk([source.sourceToken as string], chunkIndex, signal, [source]))?.record;
 			throwIfAborted(signal);
 			if (!replacement) return this.#chunk(source.baseSourceId as string, chunkIndex, ancestors.add(sourceId), { signal });
 			assertSourcePcmChunkFrames(source, chunkIndex, Number(replacement.frames));

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { createAbortGuard } from '../../foundation/abort-error.ts';
+import { checkSourceOverridePosition } from './source-overlay-inventory.ts';
 import { PCM_CONTAINER_STORAGE_TYPE } from '../wavpack/container.js';
 import { PcmStorageCorruptionError } from '../wavpack/pcm.js';
 import { sameStoredSourceIdentity, type StorageRecord } from './media-records.ts';
@@ -147,6 +148,7 @@ export class OrderedSourcePcmReader {
 				if (record && record.index < index) throw replacementExtentError();
 				if (!record) requireCompleteReplacements(expectedCount, seen);
 				matched = record?.index === index;
+				checkSourceOverridePosition(source, index, matched);
 				if (matched && record) {
 					if (Number(record.frames) !== frames) throw new Error('A derived source replacement has the wrong frame count.');
 					seen++;
