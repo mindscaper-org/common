@@ -24,6 +24,10 @@ export interface MediaAssetChunkRecord extends Record<string, unknown> {
 	readonly createdAt: number;
 }
 
+type MediaAssetChunkMetadata = Pick<MediaAssetChunkRecord, 'key' | 'sourceId' | 'mediaChunkToken' | 'index' | 'byteLength' | 'createdAt'>;
+type EncodedMediaAssetChunk = MediaAssetChunkMetadata & Record<string, unknown> & { readonly payloadBytes: ArrayBuffer };
+const bufferByteLength = Object.getOwnPropertyDescriptor(ArrayBuffer.prototype, 'byteLength')!.get!;
+
 export interface MediaAssetChunkRead {
 	readonly primaryKey: IDBValidKey;
 	readonly value: unknown;
@@ -122,19 +126,7 @@ export class MediaAssetChunkRecords {
 			for (const [key] of matches) this.#port.memory.mediaAssetChunks.delete(key);
 			return true;
 		}
-		try {
-			await transact(database, MEDIA_ASSET_CHUNK_STORE_NAME, 'readwrite', (stores) => (
-				deleteOwnedChunks(
-					stores[MEDIA_ASSET_CHUNK_STORE_NAME].index(MEDIA_ASSET_CHUNK_TOKEN_INDEX_NAME),
-					token,
-					sourceId,
-				)
-			));
-			return true;
-		} catch (error) {
-			if (error instanceof MediaAssetChunkOwnershipError) return false;
-			throw error;
-		}
+		return deleteStoredOwnedMediaChunks(database, token, sourceId);
 	}
 
 	async deleteTailOwned(token: string, sourceId: string, firstIndex: number): Promise<boolean> {
@@ -148,18 +140,7 @@ export class MediaAssetChunkRecords {
 			for (const [key] of matches) this.#port.memory.mediaAssetChunks.delete(key);
 			return true;
 		}
-		try {
-			await transact(database, MEDIA_ASSET_CHUNK_STORE_NAME, 'readwrite', (stores) => (
-				deleteOwnedChunkTail(
-					stores[MEDIA_ASSET_CHUNK_STORE_NAME].index(MEDIA_ASSET_CHUNK_TOKEN_INDEX_NAME),
-					token, sourceId, firstIndex,
-				)
-			));
-			return true;
-		} catch (error) {
-			if (error instanceof MediaAssetChunkOwnershipError) return false;
-			throw error;
-		}
+		return deleteStoredOwnedMediaChunks(database, token, sourceId, firstIndex);
 	}
 
 	async cleanupStale(retainedTokens: ReadonlySet<string>, cutoff: number): Promise<void> {
@@ -168,44 +149,39 @@ export class MediaAssetChunkRecords {
 	}
 }
 
-class MediaAssetChunkOwnershipError extends Error {}
-
-function deleteOwnedChunks(index: IDBIndex, token: string, sourceId: string): Promise<void> {
-	return new Promise((resolve, reject) => {
-		const cursorRequest = index.openCursor(token);
-		cursorRequest.onerror = () => reject(cursorRequest.error || new Error('Could not enumerate media chunks.'));
-		cursorRequest.onsuccess = () => {
-			const cursor = cursorRequest.result;
-			if (!cursor) {
-				resolve();
-				return;
-			}
-			const record = persistedMediaAssetChunkRecord(cursor.value);
-			if (!record || record.sourceId !== sourceId) {
-				reject(new MediaAssetChunkOwnershipError('Media chunk ownership does not match its metadata.'));
-				return;
-			}
-			cursor.delete();
-			cursor.continue();
-		};
-	});
+/** Remove one owned generation or its unacknowledged tail atomically. */
+async function deleteStoredOwnedMediaChunks(
+	database: IDBDatabase, token: string, sourceId: string, firstIndex = 0,
+): Promise<boolean> {
+	try {
+		await transact(database, MEDIA_ASSET_CHUNK_STORE_NAME, 'readwrite', stores =>
+			deleteOwnedChunks(stores[MEDIA_ASSET_CHUNK_STORE_NAME].index(MEDIA_ASSET_CHUNK_TOKEN_INDEX_NAME), token, sourceId, firstIndex));
+		return true;
+	} catch (error) {
+		if (error instanceof MediaAssetChunkOwnershipError) return false;
+		throw error;
+	}
 }
 
-function deleteOwnedChunkTail(index: IDBIndex, token: string, sourceId: string, firstIndex: number): Promise<void> {
+class MediaAssetChunkOwnershipError extends Error {}
+
+function deleteOwnedChunks(index: IDBIndex, token: string, sourceId: string, firstIndex: number): Promise<void> {
 	return new Promise((resolve, reject) => {
 		const cursorRequest = index.openCursor(token);
 		cursorRequest.onerror = () => reject(cursorRequest.error || new Error('Could not enumerate media chunks.'));
 		cursorRequest.onsuccess = () => {
-			const cursor = cursorRequest.result;
-			if (!cursor) { resolve(); return; }
-			const record = persistedMediaAssetChunkRecord(cursor.value);
-			if (record && record.index < firstIndex) { cursor.continue(); return; }
-			if (!record || record.sourceId !== sourceId) {
-				reject(new MediaAssetChunkOwnershipError('Media chunk ownership does not match its metadata.'));
-				return;
-			}
-			cursor.delete();
-			cursor.continue();
+			try {
+				const cursor = cursorRequest.result;
+				if (!cursor) { resolve(); return; }
+				const record = mediaAssetChunkMetadata(cursor.value);
+				if (record && record.index < firstIndex) { cursor.continue(); return; }
+				if (!record || record.sourceId !== sourceId) {
+					reject(new MediaAssetChunkOwnershipError('Media chunk ownership does not match its metadata.'));
+					return;
+				}
+				cursor.delete();
+				cursor.continue();
+			} catch (error) { reject(error); }
 		};
 	});
 }
@@ -215,9 +191,7 @@ export function mediaAssetChunkKey(token: string, index: number): string {
 }
 
 export function mediaAssetChunkRecord(value: unknown): MediaAssetChunkRecord | null {
-	if (!value || typeof value !== 'object') return null;
-	if (hasPersistedChunkEncoding(value)) return persistedMediaAssetChunkRecord(value);
-	return blobMediaAssetChunkRecord(value);
+	return persistedMediaAssetChunkRecord(value);
 }
 
 function blobMediaAssetChunkRecord(value: object): MediaAssetChunkRecord | null {
@@ -235,16 +209,19 @@ function validateMediaAssetChunkRecord(
 	record: Partial<MediaAssetChunkRecord>,
 	payload: Blob,
 ): MediaAssetChunkRecord | null {
-	if (typeof record.key !== 'string'
-		|| typeof record.sourceId !== 'string'
-		|| record.sourceId.length < 1
-		|| typeof record.mediaChunkToken !== 'string'
-		|| !Number.isSafeInteger(record.index)
-		|| Number(record.index) < 0
-		|| !Number.isSafeInteger(record.byteLength)
-		|| record.byteLength !== payload.size
-		|| !Number.isFinite(record.createdAt)) return null;
-	return { ...record, payload } as MediaAssetChunkRecord;
+	return hasValidChunkMetadata(record, payload.size) ? { ...record, payload } : null;
+}
+
+function hasValidChunkMetadata(record: Partial<MediaAssetChunkRecord>, actualByteLength: number): record is MediaAssetChunkMetadata {
+	return typeof record.key === 'string'
+		&& typeof record.sourceId === 'string'
+		&& record.sourceId.length > 0
+		&& typeof record.mediaChunkToken === 'string'
+		&& Number.isSafeInteger(record.index)
+		&& Number(record.index) >= 0
+		&& Number.isSafeInteger(record.byteLength)
+		&& record.byteLength === actualByteLength
+		&& Number.isFinite(record.createdAt);
 }
 
 async function encodePersistedChunk(record: MediaAssetChunkRecord): Promise<Record<string, unknown>> {
@@ -261,24 +238,30 @@ async function encodePersistedChunk(record: MediaAssetChunkRecord): Promise<Reco
 	return persisted;
 }
 
+function mediaAssetChunkMetadata(value: unknown): MediaAssetChunkMetadata | null {
+	if (!value || typeof value !== 'object') return null;
+	return hasPersistedChunkEncoding(value) ? encodedMediaAssetChunk(value) : blobMediaAssetChunkRecord(value);
+}
+
+function encodedMediaAssetChunk(value: object): EncodedMediaAssetChunk | null {
+	if (Object.hasOwn(value, 'payload')) return null;
+	const record = value as Partial<MediaAssetChunkRecord> & { readonly payloadEncoding?: unknown; readonly payloadBytes?: unknown };
+	if (record.payloadEncoding !== MEDIA_ASSET_CHUNK_PAYLOAD_ENCODING || !(record.payloadBytes instanceof ArrayBuffer)) return null;
+	try {
+		const byteLength = Reflect.apply(bufferByteLength, record.payloadBytes, []) as number;
+		return hasValidChunkMetadata(record, byteLength) ? record as EncodedMediaAssetChunk : null;
+	} catch { return null; }
+}
+
 function persistedMediaAssetChunkRecord(value: unknown): MediaAssetChunkRecord | null {
 	if (!value || typeof value !== 'object') return null;
-	const hasByteEncoding = hasPersistedChunkEncoding(value);
-	if (!hasByteEncoding) return blobMediaAssetChunkRecord(value);
-	if (Object.hasOwn(value, 'payload')) return null;
-	const persisted = value as Partial<MediaAssetChunkRecord> & {
-		readonly payloadEncoding?: unknown;
-		readonly payloadBytes?: unknown;
-	};
-	if (persisted.payloadEncoding !== MEDIA_ASSET_CHUNK_PAYLOAD_ENCODING
-		|| !(persisted.payloadBytes instanceof ArrayBuffer)) return null;
-	const payload = new Blob([persisted.payloadBytes]);
-	const record = validateMediaAssetChunkRecord(persisted, payload);
-	if (!record) return null;
-	const materialized: Record<string, unknown> = { ...record };
-	delete materialized.payloadEncoding;
-	delete materialized.payloadBytes;
-	return materialized as MediaAssetChunkRecord;
+	if (!hasPersistedChunkEncoding(value)) return blobMediaAssetChunkRecord(value);
+	const encoded = encodedMediaAssetChunk(value);
+	if (!encoded) return null;
+	const record: MediaAssetChunkRecord = { ...encoded, payload: new Blob([encoded.payloadBytes]) };
+	delete record.payloadEncoding;
+	delete record.payloadBytes;
+	return record;
 }
 
 function materializePersistedChunk(value: unknown): unknown {
