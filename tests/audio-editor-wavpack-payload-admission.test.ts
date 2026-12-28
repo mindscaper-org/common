@@ -252,3 +252,19 @@ test('the checksum worker copies a direct view only after admitting its geometry
 	assert.deepEqual(validSizeCopies, [offset.byteLength]);
 	assert.equal(offset.byteLength, raw.byteLength);
 });
+
+test('raw fallback verification rejects a checksum mismatch in the stored snapshot', async () => {
+	const output = new Uint8Array(12).subarray(3, 7);
+	output.set(new Uint8Array(raw));
+	Object.defineProperty(output.buffer, 'slice', { value: () => new ArrayBuffer(raw.byteLength) });
+	const pcmCrc32 = crc32(raw);
+	const codec = {
+		async encode(): Promise<CodecResult> {
+			return { encoding: PCM_ENCODING_RAW_F32LE, payload: output, pcmCrc32 };
+		},
+		async decode(): Promise<never> { return impossibleCodecUse(); },
+	};
+	await assert.rejects(admitWavPackEncoding(codec, raw, await codec.encode(), {
+		...rawOptions, pcmCrc32, requireWavPack: false,
+	}), /invalid raw fallback data/u);
+});

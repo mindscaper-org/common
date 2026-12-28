@@ -72,12 +72,13 @@ export async function admitWavPackEncoding(
 	}
 	if (encoding === PCM_ENCODING_RAW_F32LE) {
 		if (requireWavPack) throw new Error('Required WavPack encoding returned a raw fallback.');
-		if (byteLength !== rawBytes || crc32(output) !== pcmCrc32) {
+		const payload = byteLength === rawBytes ? exactArrayBuffer(output) as ArrayBuffer : null;
+		if (payload?.byteLength !== rawBytes || crc32(payload) !== pcmCrc32) {
 			throw new Error('PCM codec returned invalid raw fallback data.');
 		}
 		return {
 			encoding,
-			payload: exactArrayBuffer(output) as ArrayBuffer,
+			payload,
 			pcmCrc32,
 			uncompressedBytes: rawBytes,
 			storedBytes: rawBytes,
