@@ -31,6 +31,14 @@ export const mediaRetentionChunkGroups = [{
 	maxSize: 400_000,
 	includeDependenciesRecursively: false,
 }, {
+	// Replay checks physical packet bodies only when an acknowledged spool is read.
+	name: 'editor-encoded-capture-read',
+	test: /src[\\/]common[\\/]editor[\\/]storage[\\/]encoded-capture-spool-read\.ts$/,
+	priority: 100,
+	minSize: 0,
+	maxSize: 400_000,
+	includeDependenciesRecursively: false,
+}, {
 	// Ordered COW streams admit the key scans only when opening a PCM iterator.
 	name: 'editor-pcm-chunk-scan',
 	test: /src[\\/]common[\\/]editor[\\/]storage[\\/]source-chunk-scan\.ts$/,

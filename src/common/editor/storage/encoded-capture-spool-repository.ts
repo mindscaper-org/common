@@ -2,9 +2,6 @@
 
 import { compareCodeUnits } from '../code-unit-order.ts';
 import {
-	mediaAssetChunkKey,
-	mediaAssetChunkBlob,
-	mediaAssetChunkData,
 	type MediaAssetChunkRead,
 	type MediaAssetChunkRecord,
 } from './media-asset-chunk-records.ts';
@@ -20,25 +17,24 @@ import {
 	assertNoPendingEncodedCaptureAppend,
 	ENCODED_CAPTURE_APPEND_MAXIMUM_CHUNK_BYTES,
 	ENCODED_CAPTURE_APPEND_MAXIMUM_PACKET_BYTES,
+	MAXIMUM_ENCODED_CAPTURE_PACKET_CHUNKS,
 	reconcileEncodedCaptureAppend,
 	recoverEncodedCaptureAppendBeforeLoad,
 	recoverEncodedCaptureAppendWhileLocked,
 	type EncodedCaptureAcknowledgedPrefix,
 } from './encoded-capture-spool-append.ts';
+import { digestEncodedCaptureChunk } from './encoded-capture-chunk-digest.ts';
 import { withCaptureSpoolOperationLock } from './capture-spool-operation-lock.ts';
 import {
 	captureSpoolBoundedNonNegativeInteger as boundedNonNegativeInteger,
 	captureSpoolDataRecord as dataRecord,
-	captureSpoolExactSum as exactSum,
 	captureSpoolNonNegativeInteger as nonNegativeInteger,
-	captureSpoolPositiveInteger as positiveInteger,
 	captureSpoolStableId as stableId,
 	captureSpoolStableText as stableText,
 } from './capture-spool-validation.ts';
 import { encodedCaptureSpoolKey as spoolKey, ENCODED_CAPTURE_SPOOL_KEY_PREFIX as KEY_PREFIX } from './media-asset-chunk-schema.ts';
 
 export type { CreateEncodedCaptureSpoolRequest } from './encoded-capture-spool-create.ts';
-const MAXIMUM_PACKET_CHUNKS = 16;
 const MAXIMUM_PACKETS = 1_000_000;
 
 export const ENCODED_CAPTURE_MAXIMUM_CHUNK_BYTES = ENCODED_CAPTURE_APPEND_MAXIMUM_CHUNK_BYTES;
@@ -130,6 +126,8 @@ export interface EncodedCaptureSpoolKeyValuePort {
 
 export interface EncodedCaptureSpoolChunkPort {
 	write(record: MediaAssetChunkRecord): PromiseLike<void> | void;
+	/** Optional sink for the exclusively owned bytes from the same immutable payload. */
+	writeWithSnapshot?(record: MediaAssetChunkRecord, bytes: ArrayBuffer): PromiseLike<void> | void;
 	chunks(token: string): AsyncIterable<MediaAssetChunkRead>;
 	deleteOwned(token: string, sourceId: string): PromiseLike<boolean> | boolean;
 	deleteTailOwned(token: string, sourceId: string, firstIndex: number): PromiseLike<boolean> | boolean;
@@ -157,7 +155,7 @@ export class EncodedCaptureSpoolRepository {
 		this.#chunks = chunks;
 		this.#now = options.now ?? Date.now;
 		this.#createId = options.createId ?? createId;
-		this.#digest = options.digest ?? digestBlob;
+		this.#digest = options.digest ?? digestEncodedCaptureChunk;
 	}
 
 	async create(requestValue: CreateEncodedCaptureSpoolRequest): Promise<EncodedCaptureSpoolRecord> {
@@ -335,35 +333,8 @@ export class EncodedCaptureSpoolRepository {
 		const record = normalizeRecord(recordValue);
 		if (record.state === 'deleting') throw new Error('A deleting encoded capture prefix is not readable.');
 		await this.#assertCurrent(record);
-		let index = 0;
-		let packetSequence = 0;
-		let packetChunkIndex = 0;
-		let byteLength = 0;
-		let firstPtsMicroseconds: number | null = null;
-		let lastPtsEndMicroseconds: number | null = null;
-		for await (const stored of record.chunkCount ? this.#chunks.chunks(record.spoolToken) : []) {
-			const chunk = await normalizeStoredChunk(stored.value, record, index, this.#digest);
-			if (chunk.packetSequence !== packetSequence || chunk.packetChunkIndex !== packetChunkIndex) {
-				throw new Error('Encoded capture packet chunk order is invalid.');
-			}
-			firstPtsMicroseconds ??= chunk.ptsMicroseconds;
-			lastPtsEndMicroseconds = exactSum(
-				chunk.ptsMicroseconds, chunk.durationMicroseconds, 'encoded capture packet end',
-			);
-			byteLength = exactSum(byteLength, chunk.payload.size, 'encoded capture read byteLength');
-			packetChunkIndex += 1;
-			if (packetChunkIndex === chunk.packetChunkCount) {
-				packetSequence += 1;
-				packetChunkIndex = 0;
-			}
-			yield chunk;
-			if (++index === record.chunkCount) break;
-		}
-		if (index !== record.chunkCount || packetSequence !== record.packetCount || packetChunkIndex !== 0
-			|| byteLength !== record.byteLength || firstPtsMicroseconds !== record.firstPtsMicroseconds
-			|| lastPtsEndMicroseconds !== record.lastPtsEndMicroseconds) {
-			throw new Error('The acknowledged encoded capture prefix is incomplete or inconsistent.');
-		}
+		const { readEncodedCapturePrefix } = await import('./encoded-capture-spool-read.ts');
+		yield* readEncodedCapturePrefix(record, this.#chunks, this.#digest);
 		await this.#assertCurrent(record);
 	}
 
@@ -433,7 +404,7 @@ function normalizeRecord(value: unknown): EncodedCaptureSpoolRecord {
 	const packetCount = boundedNonNegativeInteger(record.packetCount, MAXIMUM_PACKETS, 'encoded capture packetCount');
 	const chunkCount = boundedNonNegativeInteger(
 		record.chunkCount,
-		MAXIMUM_PACKETS * MAXIMUM_PACKET_CHUNKS,
+		MAXIMUM_PACKETS * MAXIMUM_ENCODED_CAPTURE_PACKET_CHUNKS,
 		'encoded capture chunkCount',
 	);
 	const byteLength = nonNegativeInteger(record.byteLength, 'encoded capture byteLength');
@@ -477,40 +448,6 @@ function normalizeRecord(value: unknown): EncodedCaptureSpoolRecord {
 	});
 }
 
-async function normalizeStoredChunk(
-	value: unknown,
-	record: EncodedCaptureSpoolRecord,
-	index: number,
-	digest: (payload: Blob) => Promise<string>,
-): Promise<EncodedCaptureSpoolChunk> {
-	const base = mediaAssetChunkData(value);
-	const stored = dataRecord(value, `encoded capture chunk ${String(index)}`);
-	if (!base || base.key !== mediaAssetChunkKey(record.spoolToken, index)
-		|| base.mediaChunkToken !== record.spoolToken || base.sourceId !== record.sourceId
-		|| base.index !== index || base.byteLength < 1
-		|| base.byteLength > ENCODED_CAPTURE_MAXIMUM_CHUNK_BYTES
-		|| stored.captureSpoolVersion !== 1 || stored.captureSpoolId !== record.spoolId) {
-		throw new Error(`Encoded capture chunk ${String(index)} ownership is invalid.`);
-	}
-	const packetSequence = boundedNonNegativeInteger(stored.packetSequence, record.packetCount - 1, 'encoded capture packet sequence');
-	const packetChunkCount = boundedPositiveInteger(stored.packetChunkCount, MAXIMUM_PACKET_CHUNKS, 'encoded capture packet chunkCount');
-	const packetChunkIndex = boundedNonNegativeInteger(stored.packetChunkIndex, packetChunkCount - 1, 'encoded capture packet chunk index');
-	const sha256 = digestText(stored.payloadSha256);
-	const payload = mediaAssetChunkBlob(base.payload);
-	const actual = await (digest === digestBlob ? digestBlob(base.payload) : digest(payload));
-	if (actual !== sha256) throw new Error(`Encoded capture chunk ${String(index)} digest changed.`);
-	return Object.freeze({
-		index,
-		packetSequence,
-		packetChunkIndex,
-		packetChunkCount,
-		ptsMicroseconds: nonNegativeInteger(stored.packetPtsMicroseconds, 'encoded capture packet PTS'),
-		durationMicroseconds: positiveInteger(stored.packetDurationMicroseconds, 'encoded capture packet duration'),
-		payload: payload.slice(),
-		sha256,
-	});
-}
-
 function assertSameOwnership(left: EncodedCaptureSpoolRecord, right: EncodedCaptureSpoolRecord): void {
 	for (const key of [
 		'version', 'projectId', 'sessionId', 'streamId', 'spoolId', 'spoolToken', 'sourceId', 'mimeType', 'createdAt',
@@ -533,27 +470,8 @@ function spoolState(value: unknown): EncodedCaptureSpoolState {
 function literalOne(value: unknown, name: string): 1 { if (value !== 1) throw new Error(`${name} is invalid.`); return 1; }
 function mimeType(value: unknown): string { return stableText(value, 'encoded capture MIME type', 255); }
 
-function digestText(value: unknown): string {
-	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) {
-		throw new TypeError('Encoded capture chunk SHA-256 is invalid.');
-	}
-	return value;
-}
-
 function nullableNonNegativeInteger(value: unknown, name: string): number | null {
 	return value === null ? null : nonNegativeInteger(value, name);
-}
-
-function boundedPositiveInteger(value: unknown, maximum: number, name: string): number {
-	const result = positiveInteger(value, name);
-	if (result > maximum) throw new RangeError(`${name} exceeds its strict bound.`);
-	return result;
-}
-
-async function digestBlob(payload: Blob | ArrayBuffer): Promise<string> {
-	const bytes = payload instanceof ArrayBuffer ? payload : await payload.arrayBuffer();
-	const digest = await globalThis.crypto.subtle.digest('SHA-256', bytes);
-	return [...new Uint8Array(digest)].map((value) => value.toString(16).padStart(2, '0')).join('');
 }
 
 function createId(): string {

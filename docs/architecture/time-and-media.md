@@ -285,10 +285,16 @@ The IndexedDB fallback reads the chunk count and first exact body together,
 with one body per read transaction. Retained media loads and proxy claims
 check the declared count before fetching bodies. Retained media load, proxy
 verification, and encoded capture recovery verify byte-backed chunks from
-the stored buffers. Legacy Blob chunks still use
-bounded reads. A retained-original inspection validates the stored owner and
-extent before creating a Blob part. Byte-backed chunks keep their existing
-storage format.
+the stored buffers. Legacy Blob chunks use bounded reads. A retained-original
+inspection validates the stored owner and extent before creating a Blob part.
+Byte-backed chunks keep their existing storage format.
+
+Encoded capture takes an immutable view of each packet before measuring it.
+The default digest and durable writer share one byte snapshot per chunk.
+IndexedDB recovery creates a Blob only after the stored bytes pass digest
+verification. Replay also checks that split fragments agree on packet size in
+chunks, presentation time and duration, and that packet timestamps remain
+contiguous throughout the acknowledged prefix.
 
 Proxy timing must reproduce the original frame-boundary view. The proxy
 container's audio is ignored; project audio remains the audio authority. The

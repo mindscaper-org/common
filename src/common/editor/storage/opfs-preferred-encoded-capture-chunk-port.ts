@@ -5,6 +5,7 @@ import {
 	type MediaAssetChunkRead,
 	type MediaAssetChunkRecord,
 } from './media-asset-chunk-records.ts';
+import type { EncodedCaptureSpoolChunkPort } from './encoded-capture-spool-repository.ts';
 import type { OpfsRepository } from './opfs-repository.ts';
 import {
 	captureSpoolDataRecord as dataRecord,
@@ -24,13 +25,6 @@ interface CaptureChunkKeyValuePort {
 	get(key: string): PromiseLike<unknown> | unknown;
 	putIfAbsent(key: string, value: unknown): PromiseLike<boolean> | boolean;
 	deleteIfCurrent(key: string, expected: unknown): PromiseLike<boolean> | boolean;
-}
-
-interface CaptureChunkFallbackPort {
-	write(record: MediaAssetChunkRecord): PromiseLike<void> | void;
-	chunks(token: string): AsyncIterable<MediaAssetChunkRead>;
-	deleteOwned(token: string, sourceId: string): PromiseLike<boolean> | boolean;
-	deleteTailOwned(token: string, sourceId: string, firstIndex: number): PromiseLike<boolean> | boolean;
 }
 
 interface CaptureChunkStorageSelection {
@@ -54,7 +48,7 @@ export interface OpfsPreferredEncodedCaptureChunkPortOptions {
 	readonly opfs: Pick<OpfsRepository,
 		'directory' | 'planBlobWrite' | 'loadBinaryRecord' | 'deletePathExact'
 	>;
-	readonly fallback: CaptureChunkFallbackPort;
+	readonly fallback: EncodedCaptureSpoolChunkPort;
 }
 
 /**
@@ -65,7 +59,7 @@ export interface OpfsPreferredEncodedCaptureChunkPortOptions {
 export class OpfsPreferredEncodedCaptureChunkPort {
 	readonly #values: CaptureChunkKeyValuePort;
 	readonly #opfs: OpfsPreferredEncodedCaptureChunkPortOptions['opfs'];
-	readonly #fallback: CaptureChunkFallbackPort;
+	readonly #fallback: EncodedCaptureSpoolChunkPort;
 
 	constructor(options: OpfsPreferredEncodedCaptureChunkPortOptions) {
 		this.#values = options.values;
@@ -73,12 +67,21 @@ export class OpfsPreferredEncodedCaptureChunkPort {
 		this.#fallback = options.fallback;
 	}
 
-	async write(value: MediaAssetChunkRecord): Promise<void> {
+	write(value: MediaAssetChunkRecord): Promise<void> {
+		return this.#write(value);
+	}
+
+	writeWithSnapshot(value: MediaAssetChunkRecord, bytes: ArrayBuffer): Promise<void> {
+		return this.#write(value, bytes);
+	}
+
+	async #write(value: MediaAssetChunkRecord, bytes?: ArrayBuffer): Promise<void> {
 		const record = mediaAssetChunkRecord(value);
-		if (!record) throw new TypeError('Encoded capture requires a valid physical media chunk.');
+		if (!record || (bytes && bytes.byteLength !== record.byteLength)) throw new TypeError('Encoded capture requires a valid physical media chunk.');
 		const selection = await this.#select(record.mediaChunkToken, record.sourceId);
 		if (selection.backend === 'chunk-fallback') {
-			await this.#fallback.write(value);
+			if (bytes && this.#fallback.writeWithSnapshot) await this.#fallback.writeWithSnapshot(value, bytes);
+			else await this.#fallback.write(value);
 			return;
 		}
 		const plan = await this.#opfs.planBlobWrite(
@@ -106,7 +109,7 @@ export class OpfsPreferredEncodedCaptureChunkPort {
 			reserved = true;
 		}
 		if (!reserved) throw new Error('Encoded capture OPFS chunk ownership already exists.');
-		try { await plan.write(record.payload); }
+		try { await plan.write(bytes ?? record.payload); }
 		catch (error) {
 			try {
 				await plan.discard();

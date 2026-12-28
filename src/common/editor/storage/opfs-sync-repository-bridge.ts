@@ -68,7 +68,7 @@ export class OpfsSyncRepositoryBridge {
 		directory: FileSystemDirectoryHandle,
 		operationId: OpfsSyncOperationId,
 		path: string,
-		blob: BlobLike,
+		blob: BlobLike | ArrayBuffer,
 		signal?: AbortSignal,
 		stagedAbort?: (writer: OpfsSyncWriter) => () => Promise<void>,
 	): Promise<boolean> {
@@ -76,13 +76,16 @@ export class OpfsSyncRepositoryBridge {
 		if (!writer) return false;
 		const abort = stagedAbort?.(writer) ?? (() => writer.abort());
 		try {
-			for (let offset = 0; offset < blob.size; offset += MAXIMUM_OPFS_SYNC_CHUNK_BYTES) {
+			const size = blob instanceof ArrayBuffer ? blob.byteLength : blob.size;
+			for (let offset = 0; offset < size; offset += MAXIMUM_OPFS_SYNC_CHUNK_BYTES) {
 				throwIfAborted(signal);
-				const end = Math.min(blob.size, offset + MAXIMUM_OPFS_SYNC_CHUNK_BYTES);
-				const buffer = await blob.slice(offset, end).arrayBuffer();
+				const end = Math.min(size, offset + MAXIMUM_OPFS_SYNC_CHUNK_BYTES);
+				const bytes = blob instanceof ArrayBuffer
+					? new Uint8Array(blob, offset, end - offset)
+					: new Uint8Array(await blob.slice(offset, end).arrayBuffer());
 				throwIfAborted(signal);
-				if (buffer.byteLength !== end - offset) throw new Error('An OPFS Blob slice returned the wrong length.');
-				await writer.write(new Uint8Array(buffer), signal);
+				if (bytes.byteLength !== end - offset) throw new Error('An OPFS Blob slice returned the wrong length.');
+				await writer.write(bytes, signal);
 			}
 			await writer.close(signal);
 			return true;

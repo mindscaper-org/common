@@ -68,6 +68,19 @@ export class MediaAssetChunkRecords {
 			this.#port.memory.mediaAssetChunks.set(normalized.key, materializeChunk(normalized));
 			return;
 		}
+		await this.#persist(database, normalized, lease);
+	}
+
+	/** The caller owns the verified snapshot of record.payload until the write settles. */
+	async writeWithSnapshot(record: MediaAssetChunkRecord, bytes: ArrayBuffer): Promise<void> {
+		const database = await this.#port.database();
+		if (!database) return this.write(record, null);
+		const normalized = bytes instanceof ArrayBuffer && validateMediaAssetChunkRecord(record, bytes);
+		if (!normalized) throw new TypeError('A valid media asset chunk snapshot is required.');
+		await this.#persist(database, normalized);
+	}
+
+	async #persist(database: IDBDatabase, normalized: MediaAssetChunkData, lease?: MediaAssetStagingLease): Promise<void> {
 		const persisted = await encodePersistedChunk(normalized);
 		const storeNames = lease
 			? [MEDIA_ASSET_CHUNK_STORE_NAME, MEDIA_ASSET_STAGING_STORE_NAME]

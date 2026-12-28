@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { canonicalMediaContentBlob } from '../../media/content-digest.ts';
+import { digestEncodedCaptureChunk } from './encoded-capture-chunk-digest.ts';
 import {
 	captureSpoolAppendIntentKey,
 	loadCaptureSpoolAppendIntent,
@@ -26,11 +28,11 @@ import type {
 } from './encoded-capture-spool-repository.ts';
 import { withCaptureSpoolOperationLock } from './capture-spool-operation-lock.ts';
 
-const MAXIMUM_PACKET_CHUNKS = 16;
+export const MAXIMUM_ENCODED_CAPTURE_PACKET_CHUNKS = 16;
 const MAXIMUM_PACKETS = 1_000_000;
 export const ENCODED_CAPTURE_APPEND_MAXIMUM_CHUNK_BYTES = 4 * 1024 * 1024;
 export const ENCODED_CAPTURE_APPEND_MAXIMUM_PACKET_BYTES =
-	ENCODED_CAPTURE_APPEND_MAXIMUM_CHUNK_BYTES * MAXIMUM_PACKET_CHUNKS;
+	ENCODED_CAPTURE_APPEND_MAXIMUM_CHUNK_BYTES * MAXIMUM_ENCODED_CAPTURE_PACKET_CHUNKS;
 
 interface StoredCaptureChunk extends MediaAssetChunkRecord {
 	readonly captureSpoolVersion: 1;
@@ -55,7 +57,7 @@ export interface EncodedCaptureAcknowledgedPrefix {
 
 export async function appendEncodedCaptureSpool(
 	values: EncodedAppendValues,
-	chunks: Pick<EncodedCaptureSpoolChunkPort, 'write' | 'deleteTailOwned'>,
+	chunks: Pick<EncodedCaptureSpoolChunkPort, 'write' | 'writeWithSnapshot' | 'deleteTailOwned'>,
 	expected: EncodedCaptureSpoolRecord,
 	packetValue: EncodedCapturePacket,
 	metadataKey: string,
@@ -70,7 +72,7 @@ export async function appendEncodedCaptureSpool(
 
 async function appendEncodedCaptureSpoolLocked(
 	values: EncodedAppendValues,
-	chunks: Pick<EncodedCaptureSpoolChunkPort, 'write' | 'deleteTailOwned'>,
+	chunks: Pick<EncodedCaptureSpoolChunkPort, 'write' | 'writeWithSnapshot' | 'deleteTailOwned'>,
 	expected: EncodedCaptureSpoolRecord,
 	packetValue: EncodedCapturePacket,
 	metadataKey: string,
@@ -99,9 +101,14 @@ async function appendEncodedCaptureSpoolLocked(
 	const intent = await prepareCaptureSpoolAppendIntent(
 		values, identity(expected), firstChunkIndex, metadataKey, expected, expected, next, normalizeRecord,
 	);
+	const snapshotWrite = digest === digestEncodedCaptureChunk ? chunks.writeWithSnapshot : undefined;
 	for (let packetChunkIndex = 0; packetChunkIndex < packetChunkCount; packetChunkIndex += 1) {
 		const start = packetChunkIndex * ENCODED_CAPTURE_APPEND_MAXIMUM_CHUNK_BYTES;
 		const payload = packet.payload.slice(start, start + ENCODED_CAPTURE_APPEND_MAXIMUM_CHUNK_BYTES);
+		const snapshot = snapshotWrite ? await payload.arrayBuffer() : undefined;
+		if (snapshot && snapshot.byteLength !== payload.size) {
+			throw new Error('Encoded capture chunk bytes changed before durable storage.');
+		}
 		const index = exactSum(firstChunkIndex, packetChunkIndex, 'encoded capture chunk index');
 		const chunk: StoredCaptureChunk = {
 			key: mediaAssetChunkKey(expected.spoolToken, index),
@@ -118,9 +125,10 @@ async function appendEncodedCaptureSpoolLocked(
 			packetChunkCount,
 			packetPtsMicroseconds: packet.ptsMicroseconds,
 			packetDurationMicroseconds: packet.durationMicroseconds,
-			payloadSha256: await digest(payload),
+			payloadSha256: await (snapshot ? digestEncodedCaptureChunk(snapshot) : digest(payload)),
 		};
-		await chunks.write(chunk);
+		if (snapshot && snapshotWrite) await snapshotWrite.call(chunks, chunk, snapshot);
+		else await chunks.write(chunk);
 	}
 	await replaceAppendMetadata(values, intent, metadataKey, expected, next, normalizeRecord);
 	return Object.freeze({
@@ -270,7 +278,7 @@ async function validatedIntent(
 		|| intent.previous.state !== 'capturing' || intent.next.state !== 'capturing'
 		|| intent.next.packetCount !== intent.previous.packetCount + 1
 		|| intent.next.chunkCount <= intent.previous.chunkCount
-		|| intent.next.chunkCount > intent.previous.chunkCount + MAXIMUM_PACKET_CHUNKS
+		|| intent.next.chunkCount > intent.previous.chunkCount + MAXIMUM_ENCODED_CAPTURE_PACKET_CHUNKS
 		|| intent.next.byteLength <= intent.previous.byteLength
 		|| intent.next.byteLength > intent.previous.byteLength + ENCODED_CAPTURE_APPEND_MAXIMUM_PACKET_BYTES
 		|| intent.next.firstPtsMicroseconds === null || intent.next.lastPtsEndMicroseconds === null
@@ -288,14 +296,14 @@ function normalizePacket(value: EncodedCapturePacket, expected: EncodedCaptureSp
 	if (sequence !== expected.packetCount) throw new Error('Encoded capture append requires the next contiguous packet sequence.');
 	const ptsMicroseconds = nonNegativeInteger(value?.ptsMicroseconds, 'encoded capture packet PTS');
 	const durationMicroseconds = positiveInteger(value?.durationMicroseconds, 'encoded capture packet duration');
-	if (!(value?.payload instanceof Blob) || value.payload.size < 1
-		|| value.payload.size > ENCODED_CAPTURE_APPEND_MAXIMUM_PACKET_BYTES) {
+	const payload = value.payload instanceof Blob ? canonicalMediaContentBlob(value.payload) : null;
+	if (!payload || payload.size < 1 || payload.size > ENCODED_CAPTURE_APPEND_MAXIMUM_PACKET_BYTES) {
 		throw new RangeError('Encoded capture packet payload exceeds its strict byte bound.');
 	}
 	if (expected.lastPtsEndMicroseconds !== null && ptsMicroseconds !== expected.lastPtsEndMicroseconds) {
 		throw new Error('Encoded capture packet timestamps must be contiguous and monotonic.');
 	}
-	return Object.freeze({ sequence, ptsMicroseconds, durationMicroseconds, payload: value.payload.slice() });
+	return Object.freeze({ sequence, ptsMicroseconds, durationMicroseconds, payload });
 }
 
 function prefixMatches(record: EncodedCaptureSpoolRecord, prefix: EncodedCaptureAcknowledgedPrefix): boolean {
