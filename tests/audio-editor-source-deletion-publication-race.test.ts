@@ -11,7 +11,7 @@ import { SourceRepository } from '../src/common/editor/storage/source-repository
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 
 for (const backend of ['memory', 'indexeddb'] as const) {
-	test(`source deletion does not clean up a concurrent same-id publication in ${backend}`, async () => {
+	test(`source deletion does not clean up a concurrent same-id publication in ${backend}`, async (context) => {
 		const enteredOldPayloadDeletion = deferred<void>();
 		const releaseOldPayloadDeletion = deferred<void>();
 		const files = new Map<string, { blob: Blob }>();
@@ -31,32 +31,42 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 				},
 			},
 		});
+		context.after(async () => { await store.close(); });
 		const oldWriter = await store.beginSourceWrite('reused-source', { sampleRate: 48_000 });
 		await oldWriter.write([Float32Array.of(0.1)]);
 		const oldSource = await oldWriter.commit();
 		await store.saveAnalysis('audio-editor-peaks-v2:reused-source', { levels: ['same'] });
-		blockedPath = String(oldSource.path);
+		assert.ok(typeof oldSource.path === 'string' && files.has(oldSource.path));
+		blockedPath = oldSource.path;
 
 		const deleting = store.deleteSource('reused-source');
-		await enteredOldPayloadDeletion.promise;
+		try {
+			await Promise.race([
+				enteredOldPayloadDeletion.promise,
+				deleting.then(() => assert.fail('Deletion completed without reaching the old OPFS body.')),
+			]);
+			const newWriter = await store.beginSourceWrite('reused-source', { sampleRate: 48_000 });
+			await newWriter.write([Float32Array.of(0.875)]);
+			const newSource = await newWriter.commit();
+			await store.writeMediaAsset('reused-source', new Blob(['new-container']));
+			await store.saveAnalysis('audio-editor-peaks-v2:reused-source', { levels: ['same'] });
+			releaseOldPayloadDeletion.resolve();
+			await deleting;
 
-		const newWriter = await store.beginSourceWrite('reused-source', { sampleRate: 48_000 });
-		await newWriter.write([Float32Array.of(0.9)]);
-		const newSource = await newWriter.commit();
-		await store.writeMediaAsset('reused-source', new Blob(['new-container']));
-		await store.saveAnalysis('audio-editor-peaks-v2:reused-source', { levels: ['same'] });
-
-		releaseOldPayloadDeletion.resolve();
-		await deleting;
-
-		assert.deepEqual(await store.getSourceMetadata('reused-source'), newSource);
-		const media = await store.loadMediaAsset('reused-source');
-		assert.ok(media);
-		assert.equal(new TextDecoder().decode(await media.arrayBuffer()), 'new-container');
-		assert.deepEqual(
-			await store.loadAnalysis('audio-editor-peaks-v2:reused-source'),
-			{ levels: ['same'] },
-		);
+			assert.deepEqual(await store.getSourceMetadata('reused-source'), newSource);
+			assert.equal((await store.readSourceChunk('reused-source', 0))?.channels[0]?.[0], 0.875);
+			assert.equal(files.has(blockedPath), false);
+			const media = await store.loadMediaAsset('reused-source');
+			assert.ok(media);
+			assert.equal(new TextDecoder().decode(await media.arrayBuffer()), 'new-container');
+			assert.deepEqual(
+				await store.loadAnalysis('audio-editor-peaks-v2:reused-source'),
+				{ levels: ['same'] },
+			);
+		} finally {
+			releaseOldPayloadDeletion.resolve();
+			await deleting;
+		}
 	});
 }
 
@@ -109,14 +119,19 @@ function opfsDirectory(
 ) {
 	return {
 		async getFileHandle(path: string, options: { readonly create?: boolean } = {}) {
-			if (!files.has(path) && !options.create) throw new Error('missing');
+			if (!files.has(path) && !options.create) throw new DOMException('missing', 'NotFoundError');
 			if (!files.has(path)) files.set(path, { blob: new Blob() });
 			const entry = files.get(path)!;
 			return {
 				async createWritable() {
 					const parts: BlobPart[] = [];
 					return {
-						async write(part: BlobPart) { parts.push(part); },
+						async write(part: BlobPart | FileSystemWriteParams) {
+							if (typeof part === 'object' && 'type' in part && part.type === 'write') {
+								assert.equal(part.position, 0);
+								parts[0] = part.data as BlobPart;
+							} else parts.push(part as BlobPart);
+						},
 						async close() { entry.blob = new Blob(parts); },
 						async abort() { parts.length = 0; },
 					};
@@ -126,7 +141,7 @@ function opfsDirectory(
 		},
 		async removeEntry(path: string) {
 			await onDelete(path);
-			if (!files.delete(path)) throw new Error('missing');
+			if (!files.delete(path)) throw new DOMException('missing', 'NotFoundError');
 		},
 	};
 }
