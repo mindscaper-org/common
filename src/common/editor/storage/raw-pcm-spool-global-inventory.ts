@@ -8,6 +8,7 @@ import {
 import type { RawPcmSpoolRecord } from './raw-pcm-spool-record.ts';
 
 export const RAW_PCM_MAXIMUM_GLOBAL_ACTIVE_SPOOLS = 4_096;
+export const RAW_PCM_SPOOL_GLOBAL_INVENTORY_KEY = 'raw-pcm-spool-global-inventory-v1';
 
 export interface RawPcmSpoolGlobalInventory {
 	readonly version: 1;

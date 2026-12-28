@@ -52,6 +52,7 @@ import {
 	normalizeRawPcmSpoolGlobalInventory as normalizeGlobalInventory,
 	rawPcmSpoolGlobalEntry as globalEntry,
 	RAW_PCM_MAXIMUM_GLOBAL_ACTIVE_SPOOLS as MAXIMUM_GLOBAL_ACTIVE_SPOOLS,
+	RAW_PCM_SPOOL_GLOBAL_INVENTORY_KEY as GLOBAL_INVENTORY_KEY,
 	type RawPcmSpoolGlobalInventory,
 } from './raw-pcm-spool-global-inventory.ts';
 
@@ -59,7 +60,6 @@ export type { CreateRawPcmSpoolRequest, RawPcmSpoolReservationIdentity } from '.
 export type { RawPcmSpoolRecord, RawPcmSpoolState } from './raw-pcm-spool-record.ts';
 const KEY_PREFIX = 'raw-pcm-spool-registry-v1:';
 const GENERATION_KEY_PREFIX = 'take-cycle-publication-generation-v1:';
-const GLOBAL_INVENTORY_KEY = 'raw-pcm-spool-global-inventory-v1';
 const MAXIMUM_ACTIVE_SPOOLS = 64;
 const MAXIMUM_CAS_ATTEMPTS = 32;
 

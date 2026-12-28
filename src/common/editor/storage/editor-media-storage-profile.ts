@@ -1,0 +1,44 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+
+import { EDITOR_STORAGE_DATABASE_VERSION, SOURCE_TOKEN_REFERENCE_INDEX_NAME } from './indexeddb-schema.ts';
+
+type IndexProfile = Readonly<Record<string, readonly [boolean, string]>>;
+const PROFILE: Readonly<Record<string, readonly [string, IndexProfile]>> = {
+	projects: ['id', {}], revisions: ['key', { projectId: [false, 'projectId'] }], settings: ['key', {}], analysis: ['key', {}],
+	sources: ['id', { path: [false, 'path'] }], sourceChunks: ['key', { sourceToken: [false, 'sourceToken'] }],
+	mediaAssets: ['sourceId', { mediaChunkToken: [false, 'mediaChunkToken'], path: [false, 'path'], sha256: [false, 'sha256'] }],
+	mediaAssetChunks: ['key', { mediaChunkToken: [false, 'mediaChunkToken'] }],
+	mediaAssetStaging: ['key', { kind: [false, 'kind'], mediaChunkToken: [true, 'mediaChunkToken'], path: [true, 'path'], expiresAt: [false, 'expiresAt'] }],
+	linkedVideoOriginalBindings: ['key', { projectId: [false, 'projectId'] }], linkedOriginalProvisionalRoots: ['key', { projectId: [false, 'projectId'] }],
+	videoDerivatives: ['key', { sourceId: [false, 'sourceId'], path: [false, 'path'] }],
+	videoDerivativeCacheEntries: ['key', { sourceId: [false, 'sourceId'], path: [false, 'path'] }],
+	catalogOriginalRoots: ['key', { assetId: [false, 'assetId'], scope: [false, 'scope'] }],
+};
+const SOURCE_INDEXES_V4: IndexProfile = {
+	...PROFILE.sources![1],
+	[SOURCE_TOKEN_REFERENCE_INDEX_NAME]: [false, SOURCE_TOKEN_REFERENCE_INDEX_NAME],
+};
+
+export const EDITOR_MEDIA_STORE_NAMES = Object.freeze(Object.keys(PROFILE));
+
+export function hasEditorMediaStoreInventory(database: IDBDatabase): boolean {
+	const { version, objectStoreNames } = database;
+	return Number.isSafeInteger(version) && version >= 2 && version <= EDITOR_STORAGE_DATABASE_VERSION
+		&& objectStoreNames.length === EDITOR_MEDIA_STORE_NAMES.length
+		&& EDITOR_MEDIA_STORE_NAMES.every(name => objectStoreNames.contains(name));
+}
+
+/** Match the exact stores and indexes appropriate to the database's native version. */
+export function matchesEditorMediaStoreLayout(version: number, stores: Readonly<Record<string, IDBObjectStore>>): boolean {
+	for (const [name, [keyPath, originalIndexes]] of Object.entries(PROFILE)) {
+		const store = stores[name];
+		const indexes = name === 'sources' && version >= 4 ? SOURCE_INDEXES_V4 : originalIndexes;
+		if (!store || store.keyPath !== keyPath || store.autoIncrement !== false || store.indexNames.length !== Object.keys(indexes).length) return false;
+		for (const [name, [unique, expectedPath]] of Object.entries(indexes)) {
+			if (!store.indexNames.contains(name)) return false;
+			const index = store.index(name);
+			if (index.keyPath !== expectedPath || index.unique !== unique || index.multiEntry) return false;
+		}
+	}
+	return true;
+}

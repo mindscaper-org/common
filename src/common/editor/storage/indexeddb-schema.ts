@@ -34,7 +34,8 @@ import {
 	MEDIA_ASSET_SHA256_INDEX_NAME,
 } from './media-catalog-original-schema.ts';
 
-export const EDITOR_STORAGE_DATABASE_VERSION = 3;
+export const EDITOR_STORAGE_DATABASE_VERSION = 4;
+export const SOURCE_TOKEN_REFERENCE_INDEX_NAME = 'sourceToken';
 
 interface EditorStorageMigration {
 	readonly version: number;
@@ -47,6 +48,7 @@ const EDITOR_STORAGE_MIGRATIONS: readonly EditorStorageMigration[] = Object.free
 	// Timeline v2 fenced MIDI recipes without adding the catalog layout. Reconcile
 	// databases from that line while preserving the original Lightscaper v2 stores.
 	Object.freeze({ version: 3, apply: createCatalogOriginalCustodySchema }),
+	Object.freeze({ version: 4, apply: createSourceTokenReferenceIndex }),
 ]);
 
 /** Apply only the owning append-only migrations inside a native upgrade transaction. */
@@ -145,5 +147,11 @@ function createCatalogOriginalCustodySchema(
 	const roots = database.createObjectStore(CATALOG_ORIGINAL_ROOT_STORE_NAME, { keyPath: 'key' });
 	roots.createIndex(CATALOG_ORIGINAL_ASSET_INDEX_NAME, 'assetId', { unique: false });
 	roots.createIndex(CATALOG_ORIGINAL_SCOPE_INDEX_NAME, 'scope', { unique: false });
+}
+
+function createSourceTokenReferenceIndex(database: IDBDatabase, _abortUpgrade: (error: unknown) => void, transaction: IDBTransaction): void {
+	if (database.objectStoreNames.contains('sources')) {
+		transaction.objectStore('sources').createIndex(SOURCE_TOKEN_REFERENCE_INDEX_NAME, SOURCE_TOKEN_REFERENCE_INDEX_NAME);
+	}
 }
 

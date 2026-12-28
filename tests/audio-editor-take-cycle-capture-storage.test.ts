@@ -88,6 +88,29 @@ test('retention keeps old capturing and sealed spool roots but reclaims an unreg
 	assert.equal(storage.memory.sourceChunks.has('unregistered-orphan:0000000000'), false);
 });
 
+for (const backend of ['memory', 'indexeddb'] as const) {
+	test(`${backend} cleanup retains a raw capture admitted after taking its spool inventory`, async t => {
+		const storage = storageFixture(backend);
+		t.after(async () => { await storage.close(); });
+		const listAll = storage.rawPcmSpools.listAll.bind(storage.rawPcmSpools);
+		let capture: Awaited<ReturnType<RawPcmSpoolRepository['create']>> | undefined;
+		t.mock.method(storage.rawPcmSpools, 'listAll', async () => {
+			const captured = await listAll();
+			assert.deepEqual(captured, []);
+			const spool = await storage.rawPcmSpools.create(rawSpoolRequest('late-spool'));
+			capture = await storage.rawPcmSpools.append(spool, [CHUNK_A], { phase: 'capturing' });
+			return captured;
+		});
+
+		await storage.cleanupTemporaryAssets({ maximumAgeMs: -60_000 });
+		assert.ok(capture);
+		assert.equal((await storage.rawPcmSpools.load(capture.projectId, capture.spoolId))?.frameCount, CHUNK_A.length);
+		const samples: number[] = [];
+		for await (const chunk of storage.rawPcmSpools.chunks(capture)) samples.push(...chunk.channels[0]!);
+		assert.deepEqual(samples, [...CHUNK_A]);
+	});
+}
+
 test('IndexedDB retention pages a complete spool inventory before deleting stale chunks', async () => {
 	const indexedDB = createInstrumentedIndexedDB();
 	const databaseName = uniqueName('cycle-capture-retention');

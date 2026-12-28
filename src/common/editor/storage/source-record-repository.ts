@@ -16,7 +16,6 @@ import {
 import type { StorageRepositoryPort } from './repository-port.ts';
 import type { RetentionSessionGuard } from './retention-session-guard.ts';
 import { selectStorageRecords } from './storage-record-projection.ts';
-import { cleanupStaleSourceChunks } from './source-chunk-cleanup.ts';
 import { cloneStorageValue as clone } from './storage-clone.ts';
 import {
 	findMemoryDependentSourceId,
@@ -421,7 +420,8 @@ export class SourceRecordRepository {
 		));
 	}
 
-	cleanupStaleChunks(retainedTokens: ReadonlySet<string>, cutoff: number): Promise<void> {
+	async cleanupStaleChunks(retainedTokens: ReadonlySet<string>, cutoff: number): Promise<void> {
+		const { cleanupStaleSourceChunks } = await import('./source-chunk-cleanup.ts');
 		return cleanupStaleSourceChunks(this.#port, retainedTokens, cutoff);
 	}
 

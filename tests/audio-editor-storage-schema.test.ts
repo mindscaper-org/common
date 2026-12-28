@@ -34,7 +34,8 @@ import {
 	MEDIA_ASSET_STAGING_STORE_NAME,
 	MEDIA_ASSET_STAGING_TOKEN_INDEX_NAME,
 } from '../src/common/editor/storage/media-asset-staging-schema.ts';
-import { applyEditorStorageMigrations } from '../src/common/editor/storage/indexeddb-schema.ts';
+import { applyEditorStorageMigrations, SOURCE_TOKEN_REFERENCE_INDEX_NAME } from '../src/common/editor/storage/indexeddb-schema.ts';
+import { request, transact } from '../src/common/media/indexeddb.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import {
 	CATALOG_ORIGINAL_ASSET_INDEX_NAME, CATALOG_ORIGINAL_ROOT_STORE_NAME,
@@ -56,7 +57,7 @@ test('a fresh open creates the complete current schema', async () => {
 
 	const database = await openDatabase(indexedDB as unknown as IDBFactory, databaseName);
 
-	assert.equal(EDITOR_STORAGE_DATABASE_VERSION, 3);
+	assert.equal(EDITOR_STORAGE_DATABASE_VERSION, 4);
 	assertCurrentSchema(database, indexedDB, databaseName);
 	database.close();
 });
@@ -132,6 +133,7 @@ for (const [label, previousVersion, layoutVersion] of [
 	['v1', 1, 1],
 	['v2 with MIDI recipes', 2, 1],
 	['v2 with catalog Original custody', 2, 2],
+	['v3', 3, 3],
 ] as const) {
 	test(`storage from ${label} upgrades without losing project, history or PCM rows`, async () => {
 		const indexedDB = instrumentedIndexedDB(), name = uniqueDatabaseName('media-custody-upgrade');
@@ -149,13 +151,19 @@ for (const [label, previousVersion, layoutVersion] of [
 			['sources', { id: 'pcm', storage: 'indexeddb', sourceToken: 'original', frameCount: 2 }],
 			['sourceChunks', { key: 'samples', sourceToken: 'original', payload: new Float32Array([0.125, -0.5]).buffer }],
 			['mediaAssets', { sourceId: 'original', sha256: 'a'.repeat(64), size: 2 }],
-			...(layoutVersion === 2 ? [[CATALOG_ORIGINAL_ROOT_STORE_NAME, { key: 'root', assetId: 'original' }]] as const : []),
+			...(layoutVersion >= 2 ? [[CATALOG_ORIGINAL_ROOT_STORE_NAME, { key: 'root', assetId: 'original' }]] as const : []),
 		] as const;
 		for (const [store, row] of rows) indexedDB.seedRecord(name, store, row);
 		baseline.close();
 		const upgraded = await openDatabase(indexedDB as unknown as IDBFactory, name);
 		assertCurrentSchema(upgraded, indexedDB, name, false);
 		for (const [store, row] of rows) assert.deepEqual(indexedDB.records(name, store), [row]);
+		await transact(upgraded, 'sources', 'readwrite', ({ sources }) => {
+			sources.put({ id: 'alternate-root', sourceToken: 'original' });
+		});
+		const sourceIndex = await transact(upgraded, 'sources', 'readonly', ({ sources }) =>
+			request(sources.index(SOURCE_TOKEN_REFERENCE_INDEX_NAME).count('original')));
+		assert.equal(sourceIndex, 2, 'The new index covers existing rows and permits more than one retained owner.');
 		upgraded.close();
 	});
 }
@@ -174,7 +182,7 @@ function assertCurrentSchema(
 		revisions: { keyPath: 'key', indexes: ['projectId'] },
 		settings: { keyPath: 'key', indexes: [] },
 		analysis: { keyPath: 'key', indexes: [] },
-		sources: { keyPath: 'id', indexes: [BINARY_PATH_REFERENCE_INDEX_NAME] },
+		sources: { keyPath: 'id', indexes: [BINARY_PATH_REFERENCE_INDEX_NAME, SOURCE_TOKEN_REFERENCE_INDEX_NAME] },
 		sourceChunks: { keyPath: 'key', indexes: ['sourceToken'] },
 		mediaAssets: {
 			keyPath: 'sourceId',

@@ -5,8 +5,41 @@ import test from 'node:test';
 import { createProjectStore } from '../src/common/editor/storage.js';
 import { openDatabase } from '../src/common/editor/storage/indexeddb-backend.ts';
 import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.ts';
+import { RawPcmSpoolRepository } from '../src/common/editor/storage/raw-pcm-spool-repository.ts';
 import { SourceRecordRepository } from '../src/common/editor/storage/source-record-repository.ts';
+import type { OwnedAudioSourceWriter } from '../src/common/editor/storage/source-write-repository.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+
+for (const backend of ['memory', 'indexeddb'] as const) {
+	for (const publish of [false, true]) {
+		void test(`${backend} cleanup retains ${publish ? 'a source published' : 'a writer admitted'} after taking its inventory`, async t => {
+			const indexedDB = backend === 'indexeddb' ? createInstrumentedIndexedDB() : null;
+			const databaseName = `late-audio-source-${crypto.randomUUID()}`;
+			const store = createProjectStore({ indexedDB, databaseName, memoryFallback: !indexedDB, preferOpfs: false });
+			let writer: OwnedAudioSourceWriter | undefined;
+			t.after(async () => { try { await writer?.abort(); } finally { await store.close(); } });
+			await store.ready();
+			const listAll = RawPcmSpoolRepository.prototype.listAll;
+			t.mock.method(RawPcmSpoolRepository.prototype, 'listAll', async function (this: RawPcmSpoolRepository) {
+				writer = await store.beginSourceWrite('late:source', { sampleRate: 48_000, chunkFrames: 1 });
+				await writer.write([Float32Array.of(0.25)]);
+				if (publish) {
+					await writer.commit();
+					assert.equal((await store.mediaRepository.activeAssetStaging()).mediaChunkTokens.size, 0);
+				}
+				return listAll.call(this);
+			});
+
+			await store.cleanupTemporaryAssets({ maximumAgeMs: -60_000 });
+			assert.ok(writer, 'The competing writer ran after the initial retention inventory.');
+			if (!publish) await writer.commit();
+			assert.equal((await store.getSourceMetadata('late:source'))?.frameCount, 1);
+			const samples: number[] = [];
+			for await (const chunk of store.readSourceChunks('late:source')) samples.push(...chunk.channels[0]);
+			assert.deepEqual(samples, [0.25]);
+		});
+	}
+}
 
 void test('temporary cleanup pages source roots without fetching a bulk metadata result', async t => {
 	const indexedDB = createInstrumentedIndexedDB();
@@ -78,7 +111,7 @@ void test('chunk cleanup rechecks the modification cutoff if a record changed be
 	const transaction = database.transaction.bind(database);
 	let replaced = false;
 	t.mock.method(database, 'transaction', (stores: string | string[], mode?: IDBTransactionMode) => {
-		if (!replaced && mode === 'readwrite' && (stores === 'sourceChunks' || (stores.length === 1 && stores[0] === 'sourceChunks'))) {
+		if (!replaced && mode === 'readwrite' && (stores === 'sourceChunks' || Array.isArray(stores) && stores.includes('sourceChunks'))) {
 			replaced = true;
 			indexedDB.seedRecord(name, 'sourceChunks', replacement);
 		}
