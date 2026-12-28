@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { createAbortGuard } from '../../foundation/abort-error.ts';
-import { mediaAssetChunkKey, mediaAssetChunkRecord, type MediaAssetChunkRecords } from './media-asset-chunk-records.ts';
+import { matchesMediaAssetChunk, mediaAssetChunkBlob, mediaAssetChunkData, type MediaAssetChunkRecords } from './media-asset-chunk-records.ts';
 import { MEDIA_ASSET_CHUNK_STORAGE_TYPE, MEDIA_ASSET_STREAM_CHUNK_BYTES } from './media-asset-chunk-schema.ts';
 import type { OpfsBinaryInspection } from './opfs-binary-inspection.ts';
 import type { OpfsRepository } from './opfs-repository.ts';
@@ -58,13 +58,11 @@ async function inspectChunks(
 		throwIfAborted(signal);
 		if (index >= expectedChunks) throw malformed();
 		if (value === undefined) return Object.freeze({ status: 'missing', reason: 'chunk' });
-		const chunk = mediaAssetChunkRecord(value);
+		const chunk = mediaAssetChunkData(value);
 		const expectedChunkBytes = Math.min(MEDIA_ASSET_STREAM_CHUNK_BYTES, expectedBytes - size);
-		if (!chunk || primaryKey !== chunk.key || chunk.key !== mediaAssetChunkKey(token, index)
-			|| chunk.sourceId !== sourceId || chunk.mediaChunkToken !== token || chunk.index !== index
-			|| chunk.byteLength !== expectedChunkBytes || chunk.payload.size !== expectedChunkBytes) throw malformed();
-		parts.push(chunk.payload);
-		size += chunk.payload.size;
+		if (!chunk || !matchesMediaAssetChunk(chunk, primaryKey, sourceId, token, index, expectedChunkBytes)) throw malformed();
+		parts.push(mediaAssetChunkBlob(chunk.payload));
+		size += chunk.byteLength;
 		index += 1;
 	}
 	throwIfAborted(signal);

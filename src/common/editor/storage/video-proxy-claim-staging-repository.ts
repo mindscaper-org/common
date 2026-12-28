@@ -6,8 +6,8 @@ import { bytesToHex } from '@noble/hashes/utils.js';
 import { request, transact } from '../../media/indexeddb.ts';
 import {
 	MediaAssetChunkRecords,
-	mediaAssetChunkKey,
-	mediaAssetChunkRecord,
+	matchesMediaAssetChunk,
+	mediaAssetChunkData,
 } from './media-asset-chunk-records.ts';
 import { MEDIA_CONTENT_DIGEST_CHUNK_BYTES } from '../../media/content-digest.ts';
 import { MEDIA_ASSET_STAGING_STORE_NAME } from './media-asset-staging-schema.ts';
@@ -229,21 +229,14 @@ export class VideoProxyClaimStagingRepository {
 		for await (const { primaryKey, value } of this.#chunks.chunks(token)) {
 			throwIfAborted(signal);
 			await this.#renew(state);
-			const chunk = mediaAssetChunkRecord(value);
+			const chunk = mediaAssetChunkData(value);
 			const expectedBytes = Math.min(identity.mediaChunkBytes!, identity.byteLength - size);
-			if (!chunk
-				|| primaryKey !== chunk.key
-				|| chunk.key !== mediaAssetChunkKey(token, index)
-				|| chunk.sourceId !== identity.sourceId
-				|| chunk.mediaChunkToken !== token
-				|| chunk.index !== index
-				|| expectedBytes < 1
-				|| expectedBytes > MEDIA_CONTENT_DIGEST_CHUNK_BYTES
-				|| chunk.byteLength !== expectedBytes
-				|| chunk.payload.size !== expectedBytes) {
+			if (!chunk || expectedBytes > MEDIA_CONTENT_DIGEST_CHUNK_BYTES
+				|| !matchesMediaAssetChunk(chunk, primaryKey, identity.sourceId, token, index, expectedBytes)) {
 				throw new Error('The claimed IndexedDB body chunk identity is invalid.');
 			}
-			const buffer = await chunk.payload.arrayBuffer();
+			const body = chunk.payload;
+			const buffer = body instanceof ArrayBuffer ? body : await body.arrayBuffer();
 			throwIfAborted(signal);
 			if (!(buffer instanceof ArrayBuffer) || buffer.byteLength !== expectedBytes) {
 				throw new Error('The claimed IndexedDB body returned an inexact bounded chunk.');

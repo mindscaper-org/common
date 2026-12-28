@@ -244,6 +244,72 @@ test('IndexedDB fallback persists byte-backed chunks and reads legacy Blob rows'
 	}
 });
 
+test('IndexedDB media verification reads byte-backed chunks without copying from a Blob', async (context) => {
+	const indexedDB = createInstrumentedIndexedDB();
+	const databaseName = uniqueDatabaseName('media-digest-buffer');
+	const store = createProjectStore({ indexedDB, memoryFallback: false, preferOpfs: false, databaseName });
+	context.after(() => store.close());
+	await store.ready();
+	const sourceId = 'mixed-digest-storage';
+	const bytes = new Uint8Array(MEDIA_ASSET_STREAM_CHUNK_BYTES + 3).fill(0x33);
+	bytes.set([0x19, 0x7f, 0xca], MEDIA_ASSET_STREAM_CHUNK_BYTES);
+	indexedDB.seedRecord(databaseName, 'mediaAssets', chunkedMediaRecord(sourceId, bytes));
+	indexedDB.seedRecord(databaseName, 'mediaAssetChunks', {
+		...byteBackedChunk(sourceId),
+		payloadBytes: exactArrayBuffer(bytes.subarray(0, MEDIA_ASSET_STREAM_CHUNK_BYTES)),
+		byteLength: MEDIA_ASSET_STREAM_CHUNK_BYTES,
+	});
+	indexedDB.seedRecord(databaseName, 'mediaAssetChunks', validChunk(
+		sourceId, bytes.subarray(MEDIA_ASSET_STREAM_CHUNK_BYTES), 1,
+	));
+
+	const original = Blob.prototype.arrayBuffer;
+	const blobReads: number[] = [];
+	context.mock.method(Blob.prototype, 'arrayBuffer', function countedBuffer(this: Blob) {
+		blobReads.push(this.size);
+		return original.call(this);
+	});
+	const loaded = await store.loadMediaAsset(sourceId);
+	assert.ok(loaded instanceof Blob);
+	assert.deepEqual(new Uint8Array(await original.call(loaded)), bytes);
+	assert.deepEqual(blobReads, [3], 'Only the legacy chunk still needs a Blob read.');
+
+	indexedDB.seedRecord(databaseName, 'mediaAssetChunks', {
+		...byteBackedChunk(sourceId), payloadBytes: new ArrayBuffer(MEDIA_ASSET_STREAM_CHUNK_BYTES),
+		byteLength: MEDIA_ASSET_STREAM_CHUNK_BYTES,
+	});
+	await assert.rejects(store.loadMediaAsset(sourceId), /media asset is missing/iu);
+});
+
+test('IndexedDB media staging copies an exact input view without a Blob round trip', async (context) => {
+	const indexedDB = createInstrumentedIndexedDB();
+	const databaseName = uniqueDatabaseName('media-stage-buffer');
+	const store = createProjectStore({ indexedDB, memoryFallback: false, preferOpfs: false, databaseName });
+	context.after(() => store.close());
+	await store.ready();
+	const input = Uint8Array.of(0xff, 0x10, 0x20, 0x30, 0xee);
+	const bytes = input.subarray(1, 4);
+	const expected = bytes.slice();
+	const writer = await store.beginMediaAssetWrite('staged-subview', { mimeType: 'video/webm' }, {
+		expectedBytes: bytes.byteLength, expectedSha256: digest(bytes),
+	});
+
+	const original = Blob.prototype.arrayBuffer;
+	const blobReads: number[] = [];
+	context.mock.method(Blob.prototype, 'arrayBuffer', function countedBuffer(this: Blob) {
+		blobReads.push(this.size);
+		return original.call(this);
+	});
+	await writer.write(bytes);
+	input.fill(0);
+	await writer.commit();
+
+	const [persisted] = indexedDB.records(databaseName, 'mediaAssetChunks') as Array<Record<string, unknown>>;
+	assert.ok(persisted?.payloadBytes instanceof ArrayBuffer);
+	assert.deepEqual(new Uint8Array(persisted.payloadBytes), expected);
+	assert.deepEqual(blobReads, []);
+});
+
 test('chunked media loading fails closed for malformed fallback inventories', async () => {
 	const cases = [
 		['missing', []],

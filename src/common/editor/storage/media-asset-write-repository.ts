@@ -5,8 +5,9 @@ import { createAbortGuard } from '../../foundation/abort-error.ts';
 
 import {
 	MediaAssetChunkRecords,
-	mediaAssetChunkKey,
-	mediaAssetChunkRecord,
+	matchesMediaAssetChunk,
+	mediaAssetChunkBlob,
+	mediaAssetChunkData,
 } from './media-asset-chunk-records.ts';
 import { MediaAssetCleanupError } from './media-asset-cleanup-error.ts';
 import { MEDIA_ASSET_CHUNK_STORAGE_TYPE, MEDIA_ASSET_STREAM_CHUNK_BYTES } from './media-asset-chunk-schema.ts';
@@ -212,25 +213,20 @@ export class MediaAssetWriteRepository {
 		let size = 0;
 		for await (const { primaryKey, value } of this.#chunks.chunks(token)) {
 			throwIfAborted(signal);
-			const chunk = mediaAssetChunkRecord(value);
-			if (!chunk) throw new Error(missingMessage);
+			const chunk = mediaAssetChunkData(value);
 			const expectedChunkBytes = Math.min(MEDIA_ASSET_STREAM_CHUNK_BYTES, expectedBytes - size);
-			if (primaryKey !== chunk.key
-				|| chunk.key !== mediaAssetChunkKey(token, index)
-				|| chunk.sourceId !== sourceId
-				|| chunk.mediaChunkToken !== token
-				|| chunk.index !== index
-				|| expectedChunkBytes < 1
-				|| chunk.byteLength !== chunk.payload.size
-				|| chunk.payload.size !== expectedChunkBytes) throw new Error(missingMessage);
+			if (!chunk || !matchesMediaAssetChunk(chunk, primaryKey, sourceId, token, index, expectedChunkBytes)) {
+				throw new Error(missingMessage);
+			}
+			const body = chunk.payload;
 			if (digest) {
-				const buffer = await chunk.payload.arrayBuffer();
+				const buffer = body instanceof ArrayBuffer ? body : await body.arrayBuffer();
 				throwIfAborted(signal);
 				if (buffer.byteLength !== expectedChunkBytes) throw new Error(missingMessage);
 				digest.update(new Uint8Array(buffer));
 			}
-			parts.push(chunk.payload);
-			size += chunk.payload.size;
+			parts.push(mediaAssetChunkBlob(body));
+			size += chunk.byteLength;
 			index += 1;
 		}
 		throwIfAborted(signal);

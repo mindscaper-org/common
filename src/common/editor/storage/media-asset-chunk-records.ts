@@ -2,6 +2,7 @@
 
 import { deleteByIndex, request, transact } from '../../media/indexeddb.ts';
 import { canonicalMediaContentBlob } from '../../media/content-digest.ts';
+import { copyUint8ArrayToArrayBuffer } from './binary-copy.ts';
 import {
 	MEDIA_ASSET_CHUNK_STORE_NAME,
 	MEDIA_ASSET_CHUNK_TOKEN_INDEX_NAME,
@@ -14,15 +15,17 @@ export { MEDIA_ASSET_CHUNK_STORE_NAME, MEDIA_ASSET_CHUNK_TOKEN_INDEX_NAME };
 
 const MEDIA_ASSET_CHUNK_PAYLOAD_ENCODING = 'array-buffer-v1';
 
-export interface MediaAssetChunkRecord extends Record<string, unknown> {
+interface MediaAssetChunkData<Payload extends Blob | ArrayBuffer | Uint8Array = Blob | ArrayBuffer> extends Record<string, unknown> {
 	readonly key: string;
 	readonly sourceId: string;
 	readonly mediaChunkToken: string;
 	readonly index: number;
-	readonly payload: Blob;
+	readonly payload: Payload;
 	readonly byteLength: number;
 	readonly createdAt: number;
 }
+
+export type MediaAssetChunkRecord = MediaAssetChunkData<Blob>;
 
 type MediaAssetChunkMetadata = Pick<MediaAssetChunkRecord, 'key' | 'sourceId' | 'mediaChunkToken' | 'index' | 'byteLength' | 'createdAt'>;
 type EncodedMediaAssetChunk = MediaAssetChunkMetadata & Record<string, unknown> & { readonly payloadBytes: ArrayBuffer };
@@ -42,18 +45,20 @@ export class MediaAssetChunkRecords {
 	}
 
 	async write(
-		record: MediaAssetChunkRecord,
+		record: MediaAssetChunkRecord | MediaAssetChunkData<Uint8Array>,
 		capturedDatabase?: IDBDatabase | null,
 		lease?: MediaAssetStagingLease,
 	): Promise<void> {
-		const normalized = mediaAssetChunkRecord(record);
+		const normalized = record.payload instanceof Uint8Array && !hasPersistedChunkEncoding(record)
+			? validateMediaAssetChunkRecord(record, copyUint8ArrayToArrayBuffer(record.payload))
+			: mediaAssetChunkData(record);
 		if (!normalized) throw new TypeError('A valid media asset chunk is required.');
 		const database = capturedDatabase === undefined
 			? await this.#port.database()
 			: capturedDatabase;
 		if (!database) {
 			lease?.assertInMemory({ renew: true });
-			this.#port.memory.mediaAssetChunks.set(normalized.key, cloneChunk(normalized));
+			this.#port.memory.mediaAssetChunks.set(normalized.key, materializeChunk(normalized));
 			return;
 		}
 		const persisted = await encodePersistedChunk(normalized);
@@ -66,6 +71,7 @@ export class MediaAssetChunkRecords {
 		});
 	}
 
+	/** Open exact chunk keys and leave body materialization to the owning reader. */
 	async *chunks(token: string): AsyncGenerator<MediaAssetChunkRead> {
 		const database = await this.#port.database();
 		if (!database) {
@@ -91,7 +97,7 @@ export class MediaAssetChunkRecords {
 			const value = await transact(database, MEDIA_ASSET_CHUNK_STORE_NAME, 'readonly', (stores) => (
 				request(stores[MEDIA_ASSET_CHUNK_STORE_NAME].get(primaryKey))
 			));
-			yield { primaryKey, value: materializePersistedChunk(value) };
+			yield { primaryKey, value };
 		}
 	}
 
@@ -191,7 +197,31 @@ export function mediaAssetChunkKey(token: string, index: number): string {
 }
 
 export function mediaAssetChunkRecord(value: unknown): MediaAssetChunkRecord | null {
-	return persistedMediaAssetChunkRecord(value);
+	const record = mediaAssetChunkData(value);
+	return record && materializeChunk(record);
+}
+
+/** Convert a validated byte-backed chunk to an immutable Blob part when needed. */
+export function mediaAssetChunkBlob(payload: Blob | ArrayBuffer): Blob {
+	return payload instanceof ArrayBuffer ? new Blob([payload]) : payload;
+}
+
+function materializeChunk(record: MediaAssetChunkData): MediaAssetChunkRecord {
+	if (!(record.payload instanceof ArrayBuffer)) return record as MediaAssetChunkRecord;
+	return { ...record, payload: mediaAssetChunkBlob(record.payload) };
+}
+
+export function matchesMediaAssetChunk(
+	record: MediaAssetChunkMetadata, primaryKey: IDBValidKey,
+	sourceId: string, token: string, index: number, byteLength: number,
+): boolean {
+	return primaryKey === record.key
+		&& record.key === mediaAssetChunkKey(token, index)
+		&& record.sourceId === sourceId
+		&& record.mediaChunkToken === token
+		&& record.index === index
+		&& byteLength > 0
+		&& record.byteLength === byteLength;
 }
 
 function blobMediaAssetChunkRecord(value: object): MediaAssetChunkRecord | null {
@@ -205,14 +235,15 @@ function blobMediaAssetChunkRecord(value: object): MediaAssetChunkRecord | null 
 	return validateMediaAssetChunkRecord(record, payload);
 }
 
-function validateMediaAssetChunkRecord(
-	record: Partial<MediaAssetChunkRecord>,
-	payload: Blob,
-): MediaAssetChunkRecord | null {
-	return hasValidChunkMetadata(record, payload.size) ? { ...record, payload } : null;
+function validateMediaAssetChunkRecord<Payload extends Blob | ArrayBuffer>(
+	record: Partial<MediaAssetChunkMetadata>,
+	payload: Payload,
+): MediaAssetChunkData<Payload> | null {
+	const byteLength = payload instanceof ArrayBuffer ? payload.byteLength : payload.size;
+	return hasValidChunkMetadata(record, byteLength) ? { ...record, payload } : null;
 }
 
-function hasValidChunkMetadata(record: Partial<MediaAssetChunkRecord>, actualByteLength: number): record is MediaAssetChunkMetadata {
+function hasValidChunkMetadata(record: Partial<MediaAssetChunkMetadata>, actualByteLength: number): record is MediaAssetChunkMetadata {
 	return typeof record.key === 'string'
 		&& typeof record.sourceId === 'string'
 		&& record.sourceId.length > 0
@@ -224,8 +255,8 @@ function hasValidChunkMetadata(record: Partial<MediaAssetChunkRecord>, actualByt
 		&& Number.isFinite(record.createdAt);
 }
 
-async function encodePersistedChunk(record: MediaAssetChunkRecord): Promise<Record<string, unknown>> {
-	const payloadBytes = await record.payload.arrayBuffer();
+async function encodePersistedChunk(record: MediaAssetChunkData): Promise<Record<string, unknown>> {
+	const payloadBytes = record.payload instanceof ArrayBuffer ? record.payload : await record.payload.arrayBuffer();
 	if (!(payloadBytes instanceof ArrayBuffer) || payloadBytes.byteLength !== record.byteLength) {
 		throw new Error('Media asset chunk bytes changed before durable storage.');
 	}
@@ -253,29 +284,20 @@ function encodedMediaAssetChunk(value: object): EncodedMediaAssetChunk | null {
 	} catch { return null; }
 }
 
-function persistedMediaAssetChunkRecord(value: unknown): MediaAssetChunkRecord | null {
+/** Validate stored geometry and expose the existing bytes to the owning reader. */
+export function mediaAssetChunkData(value: unknown): MediaAssetChunkData | null {
 	if (!value || typeof value !== 'object') return null;
 	if (!hasPersistedChunkEncoding(value)) return blobMediaAssetChunkRecord(value);
 	const encoded = encodedMediaAssetChunk(value);
 	if (!encoded) return null;
-	const record: MediaAssetChunkRecord = { ...encoded, payload: new Blob([encoded.payloadBytes]) };
+	const record: MediaAssetChunkData = { ...encoded, payload: encoded.payloadBytes };
 	delete record.payloadEncoding;
 	delete record.payloadBytes;
 	return record;
 }
 
-function materializePersistedChunk(value: unknown): unknown {
-	const record = persistedMediaAssetChunkRecord(value);
-	if (record) return record;
-	return value && typeof value === 'object' && hasPersistedChunkEncoding(value) ? null : value;
-}
-
 function hasPersistedChunkEncoding(value: object): boolean {
 	return Object.hasOwn(value, 'payloadEncoding') || Object.hasOwn(value, 'payloadBytes');
-}
-
-function cloneChunk(record: MediaAssetChunkRecord): MediaAssetChunkRecord {
-	return { ...record };
 }
 
 function cloneValue(value: unknown): unknown {

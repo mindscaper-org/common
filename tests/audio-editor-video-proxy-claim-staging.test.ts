@@ -48,6 +48,37 @@ test('an exact IndexedDB chunk body becomes one verified generation-fenced claim
 	assert.equal(fixture.port.memory.mediaAssetChunks.size, 0);
 });
 
+test('verifying a byte-backed proxy claim needs neither a Blob nor a Blob read', async (context) => {
+	const fixture = await createFixture(context);
+	const bytes = new Uint8Array(4 * 1024 * 1024).fill(0x42);
+	const row = await seedChunkBody(fixture, 'proxy', bytes, digest(bytes), 'byte-backed');
+	const original = Blob.prototype.arrayBuffer;
+	const blobReads: number[] = [];
+	const constructed: number[] = [];
+	context.mock.method(Blob.prototype, 'arrayBuffer', function countedBuffer(this: Blob) {
+		blobReads.push(this.size);
+		return original.call(this);
+	});
+	const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'Blob')!;
+	Object.defineProperty(globalThis, 'Blob', {
+		...descriptor,
+		value: new Proxy(Blob, {
+			construct(target, args, newTarget) {
+				const blob = Reflect.construct(target, args, newTarget) as Blob;
+				constructed.push(blob.size);
+				return blob;
+			},
+		}),
+	});
+	context.after(() => { Object.defineProperty(globalThis, 'Blob', descriptor); });
+
+	const claim = await fixture.staging.createVerifiedClaim(inputFor(row, 'proxy'));
+
+	assert.equal(claim.status, 'verified');
+	assert.equal(claim.rowIdentity.sha256, row.sha256);
+	assert.deepEqual({ constructed, blobReads }, { constructed: [], blobReads: [] });
+});
+
 test('OPFS verification hashes bounded slices and retains the exact private path identity', async (context) => {
 	const files = new Map<string, Blob>();
 	const fixture = await createFixture(context, { files });
@@ -214,6 +245,7 @@ async function seedChunkBody(
 	bodyKind: 'proxy' | 'timing',
 	bytes: Uint8Array,
 	expectedDigest = digest(bytes),
+	encoding: 'blob' | 'byte-backed' = 'blob',
 ): Promise<Record<string, unknown>> {
 	const bodyKey = `${bodyKind === 'proxy' ? 'video-proxy' : 'video-timing'}-sha256:${expectedDigest}`;
 	const token = `media-chunk-${bodyKind}-0000000000000001`;
@@ -230,7 +262,8 @@ async function seedChunkBody(
 			sourceId: bodyKey,
 			mediaChunkToken: token,
 			index: 0,
-			payload: new Blob([exactBuffer(bytes)]),
+			...(encoding === 'blob' ? { payload: new Blob([exactBuffer(bytes)]) }
+				: { payloadEncoding: 'array-buffer-v1', payloadBytes: exactBuffer(bytes) }),
 			byteLength: bytes.byteLength,
 			createdAt: NOW,
 		});

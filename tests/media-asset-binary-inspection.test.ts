@@ -73,6 +73,39 @@ test('chunk geometry, token, source and real primary keys must agree exactly', a
 	await assert.rejects(inspectMediaAssetBinaryRecord(row(1), fixture([valid, chunk(1, new Blob(['x']))]).ports), TypeError);
 });
 
+test('a foreign byte-backed original is refused before constructing a Blob', async (context) => {
+	const primaryKey = mediaAssetChunkKey(TOKEN, 0);
+	const payloadBytes = new ArrayBuffer(MEDIA_ASSET_STREAM_CHUNK_BYTES);
+	const value = {
+		key: primaryKey, sourceId: 'foreign-asset', mediaChunkToken: TOKEN, index: 0,
+		byteLength: payloadBytes.byteLength, payloadEncoding: 'array-buffer-v1', payloadBytes, createdAt: 1,
+	};
+	const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'Blob')!;
+	const constructed: number[] = [];
+	Object.defineProperty(globalThis, 'Blob', {
+		...descriptor,
+		value: new Proxy(Blob, {
+			construct(target, args, newTarget) {
+				const blob = Reflect.construct(target, args, newTarget) as Blob;
+				constructed.push(blob.size);
+				return blob;
+			},
+		}),
+	});
+	context.after(() => { Object.defineProperty(globalThis, 'Blob', descriptor); });
+
+	await assert.rejects(inspectMediaAssetBinaryRecord(
+		row(payloadBytes.byteLength), fixture([{ primaryKey, value }]).ports,
+	), /ownership is malformed/iu);
+	assert.deepEqual(constructed, []);
+
+	const result = await inspectMediaAssetBinaryRecord(row(payloadBytes.byteLength), fixture([{
+		primaryKey, value: { ...value, sourceId: SOURCE },
+	}]).ports);
+	if (result.status !== 'present') assert.fail('Expected the original body.');
+	assert.deepEqual(await result.body.arrayBuffer(), payloadBytes);
+});
+
 test('invalid chunk locator metadata rejects before backend acquisition', async () => {
 	for (const change of [{ size: -1 }, { size: NaN }, { size: Number.MAX_SAFE_INTEGER + 1 }, { sourceId: '' },
 		{ mediaChunkToken: '' }, { mediaChunkBytes: 1 }, { mediaChunkCount: 2 }, { mediaChunkCount: NaN }]) {

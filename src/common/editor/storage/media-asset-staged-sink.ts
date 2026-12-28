@@ -14,7 +14,6 @@ import {
 	MediaAssetStagingRepository,
 } from './media-asset-staging-repository.ts';
 import type { OpfsBinaryWriter, OpfsRepository } from './opfs-repository.ts';
-import { copyUint8ArrayToArrayBuffer } from './binary-copy.ts';
 import { isOpfsOwnershipConflict } from './opfs-sync-worker-protocol.ts';
 
 const throwIfAborted = createAbortGuard('Media storage was cancelled.');
@@ -133,7 +132,7 @@ function chunkSink(
 				sourceId,
 				mediaChunkToken: token,
 				index,
-				payload: new Blob([copyUint8ArrayToArrayBuffer(bytes)]),
+				payload: bytes,
 				byteLength: bytes.byteLength,
 				createdAt: Date.now(),
 			}, database, lease);
