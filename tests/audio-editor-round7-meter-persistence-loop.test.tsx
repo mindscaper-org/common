@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 import React, { act, useCallback, useState, useSyncExternalStore } from 'react';
 
 import { createAudioEditorPreferencesV1 } from '../src/common/editor/preferences.js';
@@ -40,7 +41,7 @@ test('a meter Position choice does not continually retry a refused workspace sav
 		if (refused && key === 'audio-editor-preferences-v1') {
 			attempts += 1;
 			if (attempts > 3) await gate;
-			else await new Promise<void>((resolve) => setTimeout(resolve, 5));
+			else await delay(5);
 			throw new DOMException('The device storage is full.', 'QuotaExceededError');
 		}
 		await saveSetting(key, value);
@@ -91,7 +92,7 @@ test('a meter Position choice does not continually retry a refused workspace sav
 		refused = true;
 		await choose('panel');
 		for (let tick = 0; tick < 10 && attempts < 4; tick += 1) {
-			await act(async () => { await new Promise<void>((resolve) => setTimeout(resolve, 10)); });
+			await act(async () => { await delay(10); });
 		}
 		assert.ok(errors.length > 0, 'the actual preference service refuses the choice');
 		assert.ok(attempts <= 2, `a refused choice must settle instead of persisting repeatedly (${attempts} attempts)`);
@@ -105,7 +106,7 @@ test('a meter Position choice does not continually retry a refused workspace sav
 		refused = true;
 		await choose('top');
 		for (let tick = 0; tick < 10 && attempts < 4; tick += 1) {
-			await act(async () => { await new Promise<void>((resolve) => setTimeout(resolve, 10)); });
+			await act(async () => { await delay(10); });
 		}
 		assert.ok(attempts <= 2, `a refused Toolbar choice must also settle (${attempts} attempts)`);
 		assert.equal(radio('panel').checked, true, 'refused panel closure restores the visible panel setting');

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { createCaptureRuntimeAvailability } from '../src/common/editor/framescaper-capture-domain.ts';
 import { createFramescaperCapturePauseActions } from '../src/common/editor/controller/capture/internal/framescaper-capture-pause-actions.ts';
 import { createFramescaperCaptureActiveTimeClock } from '../src/common/editor/controller/capture/internal/framescaper-capture-active-time-clock.ts';
@@ -31,7 +32,7 @@ test('Resume starts encoders alongside journal publication instead of counting s
 			pause() { return true; }, resume(value = 0) { resumedAtMs = now; excludedUs = value; return true; }, stop() {}, dispose() {} }],
 	});
 	await actions.pause(); now = 2000; const resuming = actions.resume(); await writing;
-	await new Promise<void>(resolve => { setImmediate(resolve); });
+	await waitForImmediate();
 	const startedBeforePublication = resumedAtMs; now = 5000; release(); await resuming;
 	assert.deepEqual({ startedBeforePublication, activeMs: clock.snapshot(now).activeTimeMs, excludedUs },
 		{ startedBeforePublication: 2000, activeMs: 4000, excludedUs: 1_000_000 });

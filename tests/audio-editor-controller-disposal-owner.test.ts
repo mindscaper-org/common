@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { createControllerDisposal, type ControllerDisposalDependencies } from '../src/common/editor/controller/composition/controller-disposal.ts';
 import { EditorControllerLifetime } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
@@ -119,7 +120,7 @@ test('both capture producers are awaited after either fails before source retire
 		disposeCapture() { throw failure; }, disposeCaptureProxy: () => proxy,
 	});
 	const pending = dispose();
-	await new Promise<void>(resolve => { setImmediate(resolve); });
+	await waitForImmediate();
 	assert.ok(!f.calls.includes('engine'));
 	resolveProxy();
 	await assert.rejects(pending, (error: unknown) => error === failure);

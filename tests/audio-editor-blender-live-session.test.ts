@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { createBlenderLiveSession } from '../src/common/editor/controller/export/blender-live-session.ts';
 import type { BlenderBridge } from '../src/common/editor/blender-contract.ts';
 import type { BlenderPublishRequest } from '../src/common/editor/controller/export/blender-publication.ts';
@@ -23,7 +24,7 @@ function fixture() {
 		schedule: (callback: () => void) => { scheduled = callback; return () => { scheduled = null; }; } };
 	return { options, calls, requests,
 		change(next: typeof project) { project = next; listener?.(); },
-		async tick() { const callback = scheduled; scheduled = null; callback?.(); await new Promise<void>((resolve) => setImmediate(resolve)); } };
+		async tick() { const callback = scheduled; scheduled = null; callback?.(); await waitForImmediate(); } };
 }
 
 test('live Blender sync subscribes only after opt-in and debounces document edits', async () => {
@@ -63,7 +64,7 @@ test('live Blender sync aborts superseded rendering and serializes replacement s
 	await f.tick();
 	assert.equal(f.requests.length, 2);
 	release?.();
-	await new Promise<void>((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	assert.deepEqual(f.requests.map(({ revision }) => revision), [1, 2, 3]);
 	await session.stop();
 });
@@ -73,7 +74,7 @@ test('changing projects stops Blender sync and removes the subscription', async 
 	const session = createBlenderLiveSession(f.options);
 	await session.start();
 	f.change({ id: 'b', revision: 1 });
-	await new Promise<void>((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	assert.equal(session.active(), false);
 	assert.deepEqual(f.calls.slice(-2), ['unsubscribe', 'stop']);
 	assert.equal(f.requests.length, 1);
@@ -120,7 +121,7 @@ test('disposing during one-shot export aborts the render and waits for its clean
 		return { revision: 1 };
 	} });
 	const exportPromise = session.export();
-	await new Promise<void>((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	const disposal = session.dispose();
 	assert.equal(f.requests[0]?.signal?.aborted, true);
 	assert.deepEqual(f.calls, ['select:false']);

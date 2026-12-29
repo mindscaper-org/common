@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
 import { createStoredChunkProvider } from '../src/common/editor/controller/source/source-audio.ts';
 import { createProjectStore } from '../src/common/editor/storage.js';
@@ -397,7 +398,7 @@ test('bulk cleanup aborts and awaits fallback metadata admission without a late 
 	let cleanupFinished = false;
 	const cleanup = fixture.reader.releaseSessions().then(() => { cleanupFinished = true; });
 
-	await new Promise<void>((resolve) => { setImmediate(resolve); });
+	await waitForImmediate();
 	assert.equal(cleanupFinished, false, 'cleanup must await the in-flight outer admission');
 	metadataAdmission.resolve(clone(expected));
 	await rejectedOpening;

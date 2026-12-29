@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { acquireFramescaperCaptureAudioContext } from '../src/common/editor/controller/capture/internal/browser/framescaper-capture-audio-context.ts';
 import { createFramescaperBrowserAudioRecorder, type FramescaperWorkletRecordingControllerOptions } from '../src/common/editor/controller/capture/internal/browser/framescaper-browser-audio-recorder.ts';
 import { adaptFramescaperRecordingControllerFactory } from '../src/common/editor/controller/capture/framescaper-recording-factory-adapter.ts';
@@ -336,4 +337,4 @@ function deferred() {
 	return { promise, resolve, reject };
 }
 
-async function settle() { await new Promise<void>(resolve => setImmediate(resolve)); }
+async function settle() { await waitForImmediate(); }

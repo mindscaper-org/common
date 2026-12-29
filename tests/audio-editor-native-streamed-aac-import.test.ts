@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { getEventListeners } from 'node:events';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { createNativeStreamedAacImport } from '../src/common/editor/browser-native-streamed-aac-import.ts';
 import { prepareStreamedAudioImport } from '../src/common/editor/browser-streamed-audio-import.ts';
 import { deferred, waitFor } from './helpers/async-test-control.ts';
@@ -77,7 +78,7 @@ test('native AAC storage backpressure keeps only one bounded packet batch decode
 	const iterator = current.session.samples()[Symbol.asyncIterator]();
 	const first = await iterator.next(); assert.equal(first.done, false);
 	const read = current.read; assert.ok(read >= 1 && read <= 8); assert.equal(current.closed.size, 0);
-	await new Promise<void>(resolve => { setImmediate(resolve); });
+	await waitForImmediate();
 	assert.equal(current.read, read);
 	await iterator.return?.(undefined); assert.equal(current.closed.size, read);
 	assert.equal(current.events.filter(event => event === 'close').length, 1);
@@ -90,7 +91,7 @@ test('native AAC cancellation settles a pending flush and releases late PCM', as
 	const pending = iterator.next(); await waitFor(() => current.events.includes('flush:1'), 'the native EOF flush to start');
 	controller.abort(); await assert.rejects(pending, { name: 'AbortError' });
 	assert.equal(current.read, 1); assert.equal(current.events.filter(event => event === 'close').length, 1);
-	gate.resolve(); await new Promise<void>(resolve => { setImmediate(resolve); });
+	gate.resolve(); await waitForImmediate();
 	assert.equal(current.closed.size, 1); current.lateOutput(99); assert.ok(current.closed.has(99));
 });
 
@@ -108,7 +109,7 @@ test('disposing native AAC without an opening signal wakes a pending flush and c
 	const iterator = current.session.samples()[Symbol.asyncIterator](); const pending = iterator.next();
 	await waitFor(() => current.events.includes('flush:1'), 'the native EOF flush to start'); current.session.dispose();
 	await assert.rejects(pending, { name: 'AbortError' }); assert.ok(current.events.includes('close'));
-	gate.resolve(); await new Promise<void>(resolve => { setImmediate(resolve); }); assert.equal(current.closed.size, 1);
+	gate.resolve(); await waitForImmediate(); assert.equal(current.closed.size, 1);
 });
 
 test('disposing native AAC before iteration detaches its opening signal listener', () => {
@@ -147,7 +148,7 @@ for (const cause of ['opening abort', 'stream abort', 'native error'] as const) 
 	await waitFor(() => settled, 'blocked native AAC storage to reject interruption', { turns: 5 });
 	assert.equal(await pending, failure); assert.ok(current.closed.has(0));
 	const read = current.read; storage.reject(new Error('A late storage rejection must remain observed.'));
-	await new Promise<void>(resolve => { setImmediate(resolve); }); assert.equal(current.read, read);
+	await waitForImmediate(); assert.equal(current.read, read);
 	assert.equal(current.events.filter(event => event === 'close').length, 1);
 });
 
@@ -188,5 +189,5 @@ test('native AAC disposal wakes a pending encoded packet pull and ignores its la
 	const pending = session.samples().next(); await started.promise; session.dispose();
 	await assert.rejects(pending, { name: 'AbortError' }); assert.equal(returned, 1); assert.equal(closed, 1);
 	gate.resolve({ done: false, value: { data: new Uint8Array(1), type: 'key', timestamp: 0, duration: 1024 / 48000, byteLength: 1 } });
-	await new Promise<void>(resolve => { setImmediate(resolve); }); assert.equal(returned, 1); assert.equal(closed, 1);
+	await waitForImmediate(); assert.equal(returned, 1); assert.equal(closed, 1);
 });

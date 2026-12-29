@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 import React, { act } from 'react';
 
 import {
@@ -261,7 +262,7 @@ test('connected original imports retain an explicit HQ preview choice after a pr
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const flush = async () => {
-		await act(async () => { await new Promise<void>((resolve) => setTimeout(resolve, 0)); });
+		await act(async () => { await delay(0); });
 	};
 	const button = (prefix: string) => dom.container.querySelectorAll('button')
 		.find((candidate) => candidate.querySelector('.button__text')?.textContent.startsWith(prefix));

@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { createLegacyRecordingCaptureService } from '../src/common/editor/controller/recording/internal/legacy-recording-capture-service.ts';
 import { createRoutedRecordingCaptureService } from '../src/common/editor/controller/recording/internal/routed-recording-capture-service.ts';
 import { MediaInputLostError } from '../src/common/editor/controller/shared/media-input-interruption.ts';
@@ -41,7 +42,7 @@ test('ordinary recording preserves an explicit loss reason and stops once after 
 	const fixture = createRecordingCaptureFixture({ acquireHardware: async () => current.stream });
 	await createLegacyRecordingCaptureService(fixture.runtime).capture({ trackId: 'track-1' }, createScope(() => true));
 	current.track.readyState = 'ended'; current.emit('ended'); current.emit('ended');
-	await new Promise<void>(resolve => setImmediate(resolve));
+	await waitForImmediate();
 	assert.equal(fixture.stopCalls(), 1);
 	assert.ok(fixture.state.recordingFatalError instanceof MediaInputLostError);
 	assert.equal(fixture.writerRecords[0]?.aborts(), 0);
@@ -71,14 +72,14 @@ test('routed recording stops only its lost source and retains the surviving reco
 	}, offsets: {} };
 	await createRoutedRecordingCaptureService(fixture.runtime).capture({}, createScope(() => true));
 	fixture.recorderOptionsList[0]!.onError(new RecordingInputLossError());
-	await new Promise<void>(resolve => setImmediate(resolve));
+	await waitForImmediate();
 	assert.equal(fixture.state.recordingRouteHealth['track-1'], 'disconnected');
 	assert.equal(fixture.state.recordingRouteHealth['track-2'], 'recording');
 	assert.equal(fixture.finalizeCalls(), 0);
 	assert.equal(fixture.writerRecords.every(record => record.aborts() === 0), true);
 	assert.ok(fixture.state.recordingFatalError instanceof RecordingInputLossError);
 	second.track.readyState = 'ended'; second.emit('ended');
-	await new Promise<void>(resolve => setImmediate(resolve));
+	await waitForImmediate();
 	assert.equal(fixture.finalizeCalls(), 1);
 	fixture.state.recordingCleanup?.();
 });
@@ -94,7 +95,7 @@ test('a retired routed recorder cannot publish its input-loss failure into a rep
 	const replacementFailure = new Error('replacement generation');
 	fixture.state.recordingFatalError = replacementFailure;
 	retainedErrorCallback(new RecordingInputLossError());
-	await new Promise<void>(resolve => setImmediate(resolve));
+	await waitForImmediate();
 	assert.equal(fixture.state.recordingFatalError, replacementFailure);
 	assert.equal(fixture.stopCalls(), 0);
 	assert.equal(fixture.state.recordingRouteHealth['track-1'], 'recording');

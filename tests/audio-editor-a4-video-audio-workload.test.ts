@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { chunkGroupForModulePath } from '../scripts/lib/build-chunk-groups.mjs';
 import { BlobSource, Input, MP4 } from 'mediabunny';
 import {
@@ -80,10 +81,10 @@ test('cancellation releases a held metadata read before any decoder or late cont
 		}
 	}
 	const pending = readVideoAudioWorkload(new Held([new Uint8Array(64)]), abort.signal);
-	await new Promise<void>(resolve => setImmediate(resolve));
+	await waitForImmediate();
 	const reason = new DOMException('Retired import', 'AbortError'); abort.abort(reason);
 	await assert.rejects(pending, error => error === reason);
-	release(new ArrayBuffer(8)); await new Promise<void>(resolve => setImmediate(resolve)); assert.equal(reads, 1);
+	release(new ArrayBuffer(8)); await waitForImmediate(); assert.equal(reads, 1);
 });
 
 // The owning-path cases below use encoded media and throwing sentinels only.

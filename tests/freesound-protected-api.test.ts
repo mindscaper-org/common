@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 
 import {
 	encryptOAuthSecret,
@@ -446,7 +447,7 @@ test('refresh leases serialize rotating refresh-token use across concurrent auth
 	const fetchImpl: typeof fetch = async (_input, init) => {
 		refreshes += 1;
 		assert.equal(new URLSearchParams(String(init?.body)).get('refresh_token'), 'refresh-token');
-		await new Promise((resolve) => setTimeout(resolve, 3));
+		await delay(3);
 		return jsonResponse({ access_token: 'rotated-access', refresh_token: 'rotated-refresh', expires_in: 86_400 });
 	};
 	const makeRequest = () => context(new Request('https://soundscaper.org/api/freesound/usage', {
@@ -456,7 +457,7 @@ test('refresh leases serialize rotating refresh-token use across concurrent auth
 		repository,
 		now: () => NOW,
 		fetchImpl,
-		pause: () => new Promise<void>((resolve) => setTimeout(resolve, 1)),
+		pause: () => delay(1),
 	};
 	const [first, second] = await Promise.all([
 		handleFreesoundUsageRequest(makeRequest(), dependencies),

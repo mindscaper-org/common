@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 import { assertPcmChannelsEqual } from './helpers/assert-pcm-samples.ts';
 import { nativeContainerAudioAdmission, assertNativeContainerAudioGeometry } from '../src/common/editor/controller/import/internal/native-container-audio-admission.ts';
 import { nativeMpegLayerOneFixture } from './helpers/native-mpeg-layer-one-fixture.ts';
@@ -96,6 +97,6 @@ test('Cancel retires a pending LayerI header without traversing or replacing the
 	const pending = nativeContainerAudioAdmission(new Held([original], original.name), { signal: abort.signal, nativeSampleRate: () => 44_100 });
 	await entered; const reason = new DOMException('Retired LayerI import', 'AbortError'); abort.abort(reason);
 	await assert.rejects(pending, (error: unknown) => error === reason); const retiredReads = reads;
-	complete(new ArrayBuffer(4)); await new Promise<void>(resolve => setTimeout(resolve, 0)); assert.equal(reads, retiredReads);
+	complete(new ArrayBuffer(4)); await delay(0); assert.equal(reads, retiredReads);
 	assert.ok(await nativeContainerAudioAdmission(original, { nativeSampleRate: () => 44_100 }));
 });

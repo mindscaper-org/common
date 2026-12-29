@@ -4,6 +4,7 @@ import { FREESOUND_GERMAN_COPY } from './helpers/translation-catalogs.ts';
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 import React, { act } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
@@ -281,7 +282,7 @@ test('closing after a publish failure restores focus to the remounted queue acti
 			const publishForm = publishDialog.querySelector('form');
 			assert.ok(publishForm);
 			reactProps(publishForm).onSubmit({ preventDefault() {} });
-			await new Promise<void>((resolve) => setTimeout(resolve, 0));
+			await delay(0);
 		});
 		assert.equal(ready(), undefined, 'publishing removes the original queue action');
 		await act(async () => {
@@ -296,7 +297,7 @@ test('closing after a publish failure restores focus to the remounted queue acti
 			.find((element) => element.textContent === 'Cancel') as ReactTestElement;
 		await act(async () => {
 			reactProps(cancel).onClick();
-			await new Promise<void>((resolve) => setTimeout(resolve, 0));
+			await delay(0);
 		});
 		assert.equal(document.activeElement, ready());
 	} finally {

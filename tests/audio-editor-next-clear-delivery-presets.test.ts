@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/editor-project-runtime-selection.ts';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
@@ -25,7 +26,7 @@ for (const fail of [false, true]) test(`MP57 ancillary: Clear Data ${fail ? 'fai
 	await started;
 	const clearing = controller.actions.project.clear();
 	const completion = fail ? assert.rejects(clearing, /Reset refused/u) : clearing;
-	await new Promise<void>(resolve => setImmediate(resolve));
+	await waitForImmediate();
 	const queued = controller.actions.export.presets.save({ label: 'Late delivery', kind: 'audio', format: 'wav' });
 	const denied = assert.rejects(queued, { name: 'InvalidStateError' });
 	release(); await initial; await completion; await denied;

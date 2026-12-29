@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createEffect } from '../src/common/editor/effects.js';
@@ -38,7 +39,7 @@ test('an actual full macro library retains its import refusal instead of announc
 		const file = new File(['Invert:\n'], 'One more.txt');
 		await act(async () => {
 			reactProps(input).onChange({ currentTarget: { files: [file], value: file.name } });
-			await new Promise<void>(resolve => setImmediate(resolve));
+			await waitForImmediate();
 		});
 		assert.equal(state.effectMacros, initial);
 		assert.equal(library.list().length, 256);

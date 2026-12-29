@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { setTimeout as delay } from 'node:timers/promises';
 import { parseDesktopSmokeConfiguration as parseConfiguration } from './desktop-smoke-configuration.js';
 import {
 	DESKTOP_DIRECT_WAV_SMOKE_MODE,
@@ -70,7 +71,7 @@ export function createDesktopSmokeProbe(options) {
 	const reportError = options?.reportError ?? console.error;
 	const schedule = options?.setTimeout ?? setTimeout;
 	const cancel = options?.clearTimeout ?? clearTimeout;
-	const wait = options?.wait ?? ((milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds)));
+	const wait = options?.wait ?? ((milliseconds) => delay(milliseconds));
 	const now = options?.now ?? Date.now;
 	requiredFunction(wait, 'wait');
 	requiredFunction(now, 'clock');

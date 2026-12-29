@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { registerHooks } from 'node:module';
+import { setTimeout as delay } from 'node:timers/promises';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { COMMUNITY_TRANSLATIONS_COPY_BY_LOCALE } from '../src/common/i18n/community-translations-copy.ts';
@@ -30,7 +31,7 @@ for (const failure of ['malformed', 'read-error']) test(`retired translation-fil
 	function current() { assert.ok(state); return state; }
 	async function loaded(locale: string) {
 		for (let attempt = 0; attempt < 100 && current().loaded?.snapshot.locale !== locale; attempt += 1) {
-			await act(async () => { await new Promise(resolve => setTimeout(resolve, 5)); });
+			await act(async () => { await delay(5); });
 		}
 		assert.equal(current().loaded?.snapshot.locale, locale);
 	}

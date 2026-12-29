@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
 import {
 	FFMPEG_OUTPUT_STREAM_MAXIMUM_CHUNK_BYTES,
@@ -357,7 +358,7 @@ async function waitFor(predicate: () => boolean): Promise<void> {
 	const deadline = performance.now() + 5_000;
 	while (performance.now() < deadline) {
 		if (predicate()) return;
-		await new Promise<void>((resolve) => { setImmediate(resolve); });
+		await waitForImmediate();
 	}
 	throw new Error('Timed out waiting for FFmpeg output stream fixture.');
 }

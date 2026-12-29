@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 
 import {
 	DesktopVampAnalyzerRegistry,
@@ -118,7 +119,7 @@ test('Vamp scanner faults quarantine only their root and owner revocation cancel
 		registry: new DesktopVampAnalyzerRegistry({ isQuarantined: () => false }),
 	});
 	const scan = service.scanRoot({ owner: OWNER, rootId: 'root-1', format: 'vamp' });
-	await new Promise((resolve) => setTimeout(resolve, 0));
+	await delay(0);
 	service.revokeOwner(OWNER);
 	assert.equal((await scan).status, 'failed');
 	assert.deepEqual(quarantined, []);
@@ -170,7 +171,7 @@ test('withdrawal and disable cancel active scans without terminally disposing th
 		registry: new DesktopVampAnalyzerRegistry({ isQuarantined: () => false }),
 	});
 	const pending = service.scanRoot({ owner: OWNER, rootId: 'root-1', format: 'vamp' });
-	await new Promise((resolve) => setTimeout(resolve, 0));
+	await delay(0);
 	assert.equal(service.cancelFormat('ladspa'), 0);
 	assert.equal(service.cancelFormat('vamp'), 1);
 	assert.equal((await pending).status, 'failed');

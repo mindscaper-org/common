@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import LocalProcessingOverlays from '../src/common/editor/ui/workspace/LocalProcessingOverlays.tsx';
@@ -32,7 +33,7 @@ test('menu-owned speech preview follows current, live and paused listening gain'
 	const generate = async (): Promise<HTMLAudioElement> => {
 		await act(async () => { reactProps(button('Generate preview')).onClick({}); });
 		for (let attempt = 0; attempt < 100 && !dom.find('audio') && !dom.find('[role="alert"]'); attempt += 1) {
-			await act(async () => new Promise<void>(resolve => setTimeout(resolve, 10)));
+			await act(async () => delay(10));
 		}
 		assert.ok(dom.find('audio'), dom.container.textContent);
 		return dom.one('audio') as unknown as HTMLAudioElement;
@@ -40,7 +41,7 @@ test('menu-owned speech preview follows current, live and paused listening gain'
 	try {
 		await act(async () => render());
 		for (let attempt = 0; attempt < 100 && !dom.find('textarea'); attempt += 1) {
-			await act(async () => new Promise<void>(resolve => setTimeout(resolve, 10)));
+			await act(async () => delay(10));
 		}
 		await act(async () => reactProps(dom.one('textarea')).onChange({ currentTarget: { value: 'A normal narration preview.' } }));
 		const audio = await generate();

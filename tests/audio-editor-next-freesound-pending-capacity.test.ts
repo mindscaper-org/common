@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
 import { createFreesoundApiClient } from '../src/common/editor/ui/workspace/freesound-auth-upload-client.ts';
 import { createFreesoundPanelSession } from '../src/common/editor/ui/workspace/freesound-panel-session.ts';
@@ -47,7 +48,7 @@ for (const existingLocal of [false, true]) {
 		session.remove(removable.id);
 		assert.doesNotThrow(() => session.enqueueFiles([audioFile('later.wav')]));
 		assert.equal(session.getSnapshot().uploadQueue.items.length, 100);
-		await new Promise<void>(resolve => setImmediate(resolve));
+		await waitForImmediate();
 		assert.equal(session.getSnapshot().uploadQueue.items.find(item => item.fileName === 'later.wav')?.status, 'ready-to-publish');
 	});
 }

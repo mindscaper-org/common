@@ -12,6 +12,7 @@
  * third-party-loading peer through the enforced child launcher.
  */
 
+import { setTimeout as delay } from 'node:timers/promises';
 import { createSingleKindHelperWorker } from './helper-single-kind-worker.js';
 import { createNativePersistentAudioJobRunner } from './native-helper-persistent-audio-job.js';
 import { createNativePersistentPluginJobRunner } from './native-helper-persistent-plugin-job.js';
@@ -310,7 +311,7 @@ function clampWireText(value, maximumBytes) {
 }
 
 function defaultBlockYield() {
-	return new Promise((resolve) => { setTimeout(resolve, 0); });
+	return delay(0);
 }
 
 /** Reads, digest-checks and loads the addon; a mismatch never reaches dlopen. */

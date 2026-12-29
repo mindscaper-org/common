@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
 import {
 	createStreamingZipArchive,
@@ -115,7 +116,7 @@ test('recovery revisits a recent unlocked export after its grace period without 
 	assert.equal(timers[0]?.delay, 1_000);
 	now = 2_000;
 	timers.shift()?.callback();
-	await new Promise<void>((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	assert.equal(scans, 2);
 	assert.deepEqual(timers, []);
 });
@@ -136,7 +137,7 @@ test('a transient temporary export scan failure retries during the same session'
 	assert.equal(timers[0]?.delay, 60_000);
 	now += 60_000;
 	timers.shift()?.callback();
-	await new Promise<void>((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	assert.equal(scans, 2);
 	assert.deepEqual(timers, []);
 });

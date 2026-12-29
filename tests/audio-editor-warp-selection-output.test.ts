@@ -5,6 +5,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 import { encodeWav } from '../src/common/editor/wav.js';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
@@ -54,14 +55,14 @@ for (const reuseWideWindow of [false, true]) test(
 				engine.setPlayRange({ startFrame: 4800, endFrame: 9600, overrideLoop: true });
 				controller.actions.transport.seek(4800);
 				for (let check = 0; check < 100 && engine.getState().playbackEndFrame !== 9600; check++)
-					await new Promise(resolve => setTimeout(resolve, 10));
+					await delay(10);
 			} else await controller.actions.transport.playSelection();
 			const started = engine.getState();
 			assert.equal(started.playbackStartFrame, 4800);
 			assert.equal(started.playbackEndFrame, 9600);
 			for (let check = 0; check < 100 && engine.getState().state === 'playing'; check++)
-				await new Promise(resolve => setTimeout(resolve, 10));
-			await new Promise(resolve => setTimeout(resolve, 35));
+				await delay(10);
+			await delay(35);
 			assert.equal(engine.getState().state, 'stopped');
 			assert.equal(engine.getState().positionFrame, 9600);
 			assert.ok(quietFrames >= 3500);

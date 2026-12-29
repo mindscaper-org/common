@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import React, { act } from 'react';
 
 import {
@@ -89,7 +90,7 @@ test('Background jobs moves queued jobs around each other after an ordinary canc
 		await act(async () => {
 			reactProps(button(jobId, label)).onClick?.();
 			await Promise.resolve();
-			await new Promise<void>((resolve) => { setImmediate(resolve); });
+			await waitForImmediate();
 		});
 	};
 	try {
@@ -97,7 +98,7 @@ test('Background jobs moves queued jobs around each other after an ordinary canc
 			reactRoot.render(<FramescaperNativeServicesDialog bridge={fixture.bridge}
 				initialSurface="background-jobs" initialSnapshot={{ ...initial, services: services() }}
 				onClose={() => undefined} />);
-			await new Promise<void>((resolve) => { setImmediate(resolve); });
+			await waitForImmediate();
 		});
 		await click(IDS[1]!, 'Move earlier');
 		assert.deepEqual(rows().map(({ jobId }) => jobId), [IDS[1], IDS[0], IDS[2]]);

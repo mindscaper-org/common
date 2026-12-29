@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 
 import { crc32, PCM_ENCODING_RAW_F32LE } from '../src/common/editor/wavpack/index.js';
 import { OpfsRepository } from '../src/common/editor/storage/opfs-repository.ts';
@@ -196,7 +197,7 @@ function workerOnlyRoot(): FileSystemDirectoryHandle {
 }
 
 function macrotask(): Promise<void> {
-	return new Promise<void>((resolve) => { setTimeout(resolve, 0); });
+	return delay(0);
 }
 
 function throwIfAborted(signal?: AbortSignal): void {

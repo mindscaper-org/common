@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
 import {
 	createDesktopHostMenuItems,
@@ -266,10 +267,10 @@ test('stale polling reports errors and remains retryable without an unhandled re
 	});
 
 	store.refreshIfStale(undefined, (error) => { errors.push(error); });
-	await new Promise((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	assert.equal((errors[0] as Error)?.message, 'native tier unavailable');
 	store.refreshIfStale(undefined, (error) => { errors.push(error); });
-	await new Promise((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 
 	assert.equal(attempts, 2);
 	assert.equal(errors.length, 1);

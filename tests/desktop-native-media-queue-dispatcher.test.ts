@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
 import { FramescaperNativeMediaQueueDispatcherV3 } from '../desktop/native-media-queue-dispatcher-v3.ts';
 import { startFramescaperNativeServicesRuntimeV3 } from '../desktop/native-services-runtime-v3.ts';
@@ -48,7 +49,7 @@ test('the durable V3 dispatcher authenticates V14, limits concurrency, publishes
 						active += 1;
 						maximumActive = Math.max(maximumActive, active);
 						onProgress(0.5);
-						await new Promise<void>((resolve) => setImmediate(resolve));
+						await waitForImmediate();
 						active -= 1;
 						return { output: true };
 					},
@@ -182,7 +183,7 @@ test('reorder changes the next durable dispatch rather than only its displayed p
 			}),
 		});
 		const draining = dispatcher.dispatch(records);
-		await new Promise<void>((resolve) => setImmediate(resolve));
+		await waitForImmediate();
 		runtime.queue.reorder(records[2]!.jobId, 0, runtime.lease.lease(), ++now);
 		releaseFirst();
 		await draining;
@@ -222,7 +223,7 @@ test('async dispatcher disposal aborts a running job and waits for authenticated
 		await helperStart;
 		let closed = false;
 		const closing = dispatcher.dispose().then((result) => { closed = true; return result; });
-		await new Promise<void>((resolve) => setImmediate(resolve));
+		await waitForImmediate();
 		assert.equal(closed, false);
 		releaseCleanup();
 		assert.equal(await closing, true);

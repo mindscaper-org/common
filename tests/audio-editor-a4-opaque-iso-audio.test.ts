@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { inspectStreamedAudioImportFile } from '../src/common/editor/streamed-audio-content-admission.ts';
 import { aacLcM4a44_100Fixture, alacM4a48_000Fixture } from './helpers/os-audio-codec-fixtures.ts';
 
@@ -79,7 +80,7 @@ for (const phase of ['headers', 'movie']) test(`Cancel retires opaque AAC ${phas
 	const pending = inspectStreamedAudioImportFile(new Held([original()], 'Download.bin'), abort.signal);
 	await entered; const reason = new DOMException(`Cancel ${phase}.`, 'AbortError'); abort.abort(reason);
 	await assert.rejects(pending, error => error === reason); const retiredReads = reads; finish(new ArrayBuffer(0));
-	await new Promise<void>(resolve => setImmediate(resolve)); assert.equal(reads, retiredReads);
+	await waitForImmediate(); assert.equal(reads, retiredReads);
 });
 
 test('opaque HE-AAC acquires the existing AAC profile without turning its core clock into a native hint', async () => {

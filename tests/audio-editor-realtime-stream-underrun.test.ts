@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
 import {
 	AUDIO_EDITOR_RENDER_STREAM_PREBUFFER_PACKETS,
@@ -59,7 +60,7 @@ test('realtime rendering waits for streamed clips and fails closed on a late und
 		void rendering.then(() => { settled = true; }, () => { settled = true; });
 		await streams.opened.promise;
 		await context.captureDone.promise;
-		await new Promise((resolve) => setImmediate(resolve));
+		await waitForImmediate();
 		const settledBeforeStream = settled;
 		const onUnderrun = streams.options?.onUnderrun;
 		onUnderrun?.({ frame: 24_576, frames: 128, sourceEnded: false });
@@ -118,8 +119,8 @@ test('stream completion resumes a context suspended by final sink backpressure',
 		await context.captureDone.promise;
 		await sinkStarted.promise;
 		releaseSink.resolve();
-		await new Promise((resolve) => setImmediate(resolve));
-		await new Promise((resolve) => setImmediate(resolve));
+		await waitForImmediate();
+		await waitForImmediate();
 		const resumeCallsBeforeFallback = context.resumeCalls;
 		streams.complete();
 		assert.equal((await rendering).chunkCount, 1);
@@ -166,8 +167,8 @@ test('realtime cancellation is observed while AudioContext resume remains pendin
 		void rendering.catch(() => undefined);
 		await context.resumeStarted.promise;
 		abort.abort();
-		await new Promise((resolve) => setImmediate(resolve));
-		await new Promise((resolve) => setImmediate(resolve));
+		await waitForImmediate();
+		await waitForImmediate();
 		const observedBeforeResume = [...unhandled];
 		let timeout: ReturnType<typeof setTimeout> | null = null;
 		try {
@@ -317,7 +318,7 @@ test('realtime setup freezes the clock, arms capture from the scheduled start, a
 		});
 		void rendering.catch(() => undefined);
 		await streams.opened.promise;
-		await new Promise((resolve) => setImmediate(resolve));
+		await waitForImmediate();
 		assert.equal(context.resumeCalls, 0, 'priming and capture arming keep the scheduled clock frozen');
 		context.capture?.arm();
 		await context.captureDone.promise;

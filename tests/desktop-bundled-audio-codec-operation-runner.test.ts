@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readdir, writeFile } from 'node:fs/promises';
 import test, { type TestContext } from 'node:test';
+import { setTimeout as delay, setImmediate as waitForImmediate } from 'node:timers/promises';
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
 
@@ -161,7 +162,7 @@ test('startup canary uses its short deadline and drains a killed child', async (
 	});
 	const canary = runner.canary('flac');
 	await canarySpawned;
-	await new Promise((resolve) => setTimeout(resolve, 10));
+	await delay(10);
 	assert.equal(child!.killed, true);
 	child!.emitExit(null);
 	assert.equal(await canary, false);
@@ -265,7 +266,7 @@ test('abort kills the helper and waits for child exit before resolving', async (
 		.finally(() => { settled = true; });
 	await spawned;
 	controller.abort();
-	await new Promise((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	assert.equal(child!.killed, true);
 	assert.equal(settled, false);
 	child!.emitExit(null);
@@ -294,7 +295,7 @@ test('timeout and malformed or duplicate messages kill and drain the child', asy
 	});
 	const timeout = timeoutRunner.execute('flac', request, operation);
 	await timeoutSpawned;
-	await new Promise((resolve) => setTimeout(resolve, 10));
+	await delay(10);
 	assert.equal(timeoutChild!.killed, true);
 	timeoutChild!.emitExit(null);
 	assert.deepEqual(await timeout, {
@@ -318,7 +319,7 @@ test('timeout and malformed or duplicate messages kill and drain the child', asy
 	});
 	const malformed = protocolRunner.preflight('flac', request, operation);
 	await protocolSpawned;
-	await new Promise((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	assert.equal(protocolChild!.killed, true);
 	protocolChild!.emitExit(null);
 	assert.deepEqual(await malformed, {
@@ -349,7 +350,7 @@ test('timeout and malformed or duplicate messages kill and drain the child', asy
 	});
 	const duplicate = duplicateRunner.preflight('flac', request, operation);
 	const duplicateChild = await duplicateSpawned;
-	await new Promise((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	assert.equal(duplicateChild!.killed, true);
 	duplicateChild!.emitExit(null);
 	assert.deepEqual(await duplicate, {

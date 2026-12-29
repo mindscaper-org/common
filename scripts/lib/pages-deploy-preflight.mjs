@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { createHash, randomUUID } from 'node:crypto';
+import { setTimeout as delay } from 'node:timers/promises';
 
 import { productWebOrigin } from '../../src/common/product-web-links.js';
 import { snapshotVerifiedFfmpegRuntime } from './ffmpeg-runtime-manifest.mjs';
@@ -228,7 +229,7 @@ export async function verifyPublishedPagesCachePolicy(options, schedule = {}) {
 	const timeoutMs = schedule.timeoutMs ?? PAGES_PROPAGATION_TIMEOUT_MS;
 	const intervalMs = schedule.intervalMs ?? PAGES_PROPAGATION_INTERVAL_MS;
 	const now = schedule.now ?? (() => Date.now());
-	const sleep = schedule.sleep ?? ((delayMs) => new Promise((resolve) => { setTimeout(resolve, delayMs); }));
+	const sleep = schedule.sleep ?? ((delayMs) => delay(delayMs));
 	const deadline = now() + timeoutMs;
 	for (let attempt = 1; ; attempt += 1) {
 		try {

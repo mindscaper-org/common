@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate, setTimeout as delay } from 'node:timers/promises';
 import { deferred } from './helpers/async-test-control.ts';
 import { createVideoKeyframeOfflineDeliverySourceResolver } from '../src/common/editor/ui/video-keyframe-offline-delivery-source-resolver.ts';
 
@@ -64,7 +65,7 @@ for (const packetDecoder of [false, true]) test(`browser delivery joins held dec
 	const closing = Promise.resolve(firstClose).then(() => { retired = true; });
 	try {
 		assert.strictEqual(resolver.dispose(), firstClose);
-		await new Promise<void>(resolve => { setImmediate(resolve); });
+		await waitForImmediate();
 		assert.equal(stopped, true);
 		assert.equal(retired, false, 'export cleanup still owns the admitted decoder preparation');
 	} finally { allowRead.resolve(); await resolving; await closing; restoreDecoder(); }
@@ -212,7 +213,7 @@ test('resolver waits for current frame data after metadata before exposing a pre
 		resolved = true;
 		return presentation;
 	});
-	await new Promise((resolve) => { setTimeout(resolve, 0); });
+	await delay(0);
 	assert.equal(resolved, false);
 	harness.videos[0]?.publishLoadedData();
 	const presentation = await pending;

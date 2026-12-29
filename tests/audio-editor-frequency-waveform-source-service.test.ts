@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
 import {
 	FREQUENCY_WAVEFORM_ANALYSIS_VERSION,
@@ -49,7 +50,7 @@ test('frequency waveform source analysis deduplicates generation and replaces st
 
 	const first = fixture.service.requestFrequencyWaveform(CLIP.id, CROSSOVERS);
 	const second = fixture.service.requestFrequencyWaveform(CLIP.id, CROSSOVERS);
-	await new Promise<void>((resolve) => { setImmediate(resolve); });
+	await waitForImmediate();
 	assert.equal(fixture.generated(), 1);
 	resolveGeneration(analysis());
 	assert.equal(await first, await second);
@@ -124,7 +125,7 @@ test('a delayed obsolete save cannot remove or overwrite the newer analysis', as
 	const first = fixture.service.requestFrequencyWaveform(CLIP.id, CROSSOVERS);
 	await saveStarted;
 	const second = fixture.service.requestFrequencyWaveform(CLIP.id, secondCrossovers);
-	await new Promise<void>((resolve) => { setImmediate(resolve); });
+	await waitForImmediate();
 	assert.equal(fixture.analyses.size, 0, 'a mismatched resident analysis falls back while cache writes settle');
 	releaseFirstSave();
 
@@ -147,7 +148,7 @@ test('returning to a resident configuration obsoletes an in-flight crossover req
 
 	await fixture.service.requestFrequencyWaveform(CLIP.id, CROSSOVERS);
 	const second = fixture.service.requestFrequencyWaveform(CLIP.id, secondCrossovers);
-	await new Promise<void>((resolve) => { setImmediate(resolve); });
+	await waitForImmediate();
 	assert.equal(fixture.analyses.size, 0);
 	assert.equal(await fixture.service.requestFrequencyWaveform(CLIP.id, CROSSOVERS), fixture.cached);
 	resolveGeneration(analysis({ lowMidHz: 300, midHighHz: 5_000 }));
@@ -167,7 +168,7 @@ test('source invalidation aborts active frequency analysis', async () => {
 	});
 
 	const request = fixture.service.requestFrequencyWaveform(CLIP.id, CROSSOVERS);
-	await new Promise<void>((resolve) => { setImmediate(resolve); });
+	await waitForImmediate();
 	assert.equal(activeSignal?.aborted, false);
 	await fixture.service.invalidateSource(SOURCE.id);
 
@@ -194,7 +195,7 @@ test('relink waits for old cache writes and invalidation before loading the repl
 	fixture.replaceSource({ ...SOURCE, storageKey: 'replacement-source' });
 	const invalidation = fixture.service.invalidateSource(SOURCE.id);
 	const replacementRequest = fixture.service.requestFrequencyWaveform(CLIP.id, CROSSOVERS);
-	await new Promise<void>((resolve) => { setImmediate(resolve); });
+	await waitForImmediate();
 	assert.equal(fixture.generated(), 1, 'replacement analysis waits behind save and delete');
 	releaseSave();
 
@@ -245,11 +246,11 @@ test('frequency analysis limits concurrent source generation', async () => {
 	});
 
 	const requests = clips.map((clip) => service.requestFrequencyWaveform(clip.id, CROSSOVERS));
-	await new Promise<void>((resolve) => { setImmediate(resolve); });
+	await waitForImmediate();
 	assert.equal(releases.length, 2);
 	assert.equal(maximumActive, 2);
 	releases.shift()?.();
-	await new Promise<void>((resolve) => { setImmediate(resolve); });
+	await waitForImmediate();
 	assert.equal(releases.length, 2);
 	assert.equal(maximumActive, 2);
 	for (const release of releases.splice(0)) release();

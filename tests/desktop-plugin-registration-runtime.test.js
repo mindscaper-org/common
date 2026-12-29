@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
@@ -127,7 +128,7 @@ test('a session the supervisor rejects reports the host crash instead of leaving
 	const crash = new Error('The helper process exited unexpectedly.');
 	crash.cause_ = 'helper-exit';
 	rejectClosed(crash);
-	await new Promise((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	assert.equal(runtime.isolation.describeInstance(instance.instanceId).state, 'faulted');
 	assert.equal(runtime.isolation.describeDigest('ab'.repeat(32)).recentFaults, 1);
 	runtime.service.dispose();
@@ -238,7 +239,7 @@ async function verifyQuarantineStorage(t, separateStateDirectory) {
 		const crash = new Error('The helper process exited unexpectedly.');
 		crash.cause_ = 'helper-exit';
 		sessions.at(-1).reject(crash);
-		await new Promise((resolve) => setImmediate(resolve));
+		await waitForImmediate();
 		await registration.settlePluginQuarantineWrites();
 	};
 	await crashOnce();

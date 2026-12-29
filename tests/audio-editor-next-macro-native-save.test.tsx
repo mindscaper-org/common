@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { registerFileCapabilityIpc } from '../desktop/main-file-capability-ipc.mjs';
@@ -58,7 +59,7 @@ test('Export program offers the macro program file type in the actual native sav
 		await act(async () => { reactProps(dom.one('[data-macro-script-id]')).onClick({}); });
 		const button = dom.container.querySelectorAll('button').find(candidate => candidate.getAttribute('aria-label') === 'Export program');
 		assert.ok(button);
-		await act(async () => { reactProps(button).onClick({}); await new Promise<void>(resolve => setImmediate(resolve)); });
+		await act(async () => { reactProps(button).onClick({}); await waitForImmediate(); });
 		assert.equal(panels.length, 1);
 		assert.equal(panels[0]?.defaultPath.split('/').at(-1), `Review-program${MACRO_SCRIPT_FILE_EXTENSION}`);
 		assert.deepEqual(panels[0]?.filters[0]?.extensions, [MACRO_SCRIPT_FILE_EXTENSION.slice(1)],

@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
 import {
 	DESKTOP_SCAPE_RANGE_MAXIMUM_READ_BYTES,
@@ -257,7 +258,7 @@ test('desktop .scape sources serialize concurrent reads through response-body co
 	const first = source.read({ offset: 0, length: 2 });
 	await firstExactBytesRead.promise;
 	const second = source.read({ offset: 2, length: 2 });
-	await new Promise((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	assert.equal(fetchCalls, 1, 'exact bytes do not release the queue before stream done');
 	firstDoneGate.resolve();
 	assert.deepEqual(await first, Uint8Array.of(0, 1));

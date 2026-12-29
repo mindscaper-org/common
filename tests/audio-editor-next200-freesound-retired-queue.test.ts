@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { deferred } from './helpers/async-test-control.ts';
 
 import { createFreesoundUploadQueue } from '../src/common/editor/ui/workspace/freesound-upload-queue.ts';
@@ -39,5 +40,5 @@ test('a signed-out account cannot hold the replacement account upload queue whil
 });
 
 async function tick(): Promise<void> {
-	await new Promise<void>(resolve => setImmediate(resolve));
+	await waitForImmediate();
 }

@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { EventEmitter } from 'node:events';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
 import { MAXIMUM_HELPER_WIRE_MESSAGE_BYTES } from '../desktop/helper-contract.ts';
 import {
@@ -83,7 +84,7 @@ test('helper worker runs one job, posts its result, and refuses a concurrent sec
 	assert.equal(refusal.jobId, 'cd'.repeat(20));
 	assert.match(refusal.error.message, /one job at a time/u);
 	engineJobs[0].record.settle.resolve({ probed: true });
-	await new Promise((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	const result = posted.at(-1);
 	assert.equal(result.type, 'result');
 	assert.equal(result.jobId, JOB_ID);
@@ -96,7 +97,7 @@ test('helper worker posts a structured error when the engine fails', async () =>
 	const failure = new Error('The granted media file no longer matches its captured identity.');
 	failure.code = 'HELPER_GRANT_IDENTITY_MISMATCH';
 	engineJobs[0].record.settle.reject(failure);
-	await new Promise((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	const error = posted.at(-1);
 	assert.equal(error.type, 'error');
 	assert.equal(error.jobId, JOB_ID);
@@ -107,7 +108,7 @@ test('helper worker validates a result before it reaches the process post seam',
 	const { worker, posted, exits, engineJobs } = createControlHarness();
 	worker.handleMessage(structuredClone(JOB_MESSAGE));
 	engineJobs[0].record.settle.resolve({ payload: 'x'.repeat(MAXIMUM_HELPER_WIRE_MESSAGE_BYTES) });
-	await new Promise((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	assert.deepEqual(exits, [1]);
 	assert.equal(posted.some((message) => message.type === 'result'), false,
 		'an oversized engine result must be refused before Electron clones it into main');
@@ -143,7 +144,7 @@ test('helper worker acknowledges cancellation only after engine quiescence and a
 	// A late engine settlement after cancellation must not resurrect the job.
 	finishEngine({ probed: true });
 	finishCancellation();
-	await new Promise((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	assert.deepEqual(posted.at(-1), { contractVersion: 1, type: 'cancelled', jobId: JOB_ID });
 	assert.notEqual(posted.at(-1).type, 'result');
 
@@ -205,7 +206,7 @@ test('helper worker contains synchronous engine startup and protocol failures', 
 		}),
 	});
 	protocol.worker.handleMessage(structuredClone(JOB_MESSAGE));
-	await new Promise((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	assert.deepEqual(protocol.exits, [1]);
 	assert.equal(protocol.posted.some((message) => message.type === 'error'), false,
 		'a worker protocol violation must exit so main records a qualifying helper fault');

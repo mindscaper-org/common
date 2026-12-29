@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -56,7 +57,7 @@ for (const motions of [0, 300]) for (const heldModifiers of [false, true]) test(
 			props.onPointerUp(pointer(170));
 			if (heldModifiers) for (const code of ['ShiftLeft', 'ControlLeft', 'AltLeft']) props.onKeyUp(keyboard(code));
 			props.onBlur();
-			await new Promise<void>((resolve) => setImmediate(resolve));
+			await waitForImmediate();
 		});
 		assert.equal(commits.length, 1, 'leaving the surface saves the completed interaction');
 		const completed = commits[0]!;
@@ -68,7 +69,7 @@ for (const motions of [0, 300]) for (const heldModifiers of [false, true]) test(
 		assert.ok(requests.every((request) => request.events.length <= 256));
 		await act(async () => {
 			props.onFocus(); props.onKeyDown(keyboard('Enter')); props.onKeyUp(keyboard('Enter')); props.onBlur();
-			await new Promise<void>((resolve) => setImmediate(resolve));
+			await waitForImmediate();
 		});
 		assert.equal(commits.length, 2, 'the next normal keyboard interaction remains usable');
 		assert.deepEqual(commits[1]!.events.map((event) => event.kind === 'focus'
@@ -100,7 +101,7 @@ test('one busy OpenFX Interact draw collapses queued draft replays without chang
 			props.onPointerUp(pointer(180));
 			props.onBlur();
 			release.resolve();
-			await new Promise<void>(resolve => { setImmediate(resolve); });
+			await waitForImmediate();
 		});
 		assert.equal(mounted.commits.length, 1);
 		const completed = mounted.commits[0]!;

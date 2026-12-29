@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
 import type { ScapeInspectionQuiescenceOptions } from '../src/common/editor/controller/document/internal/scape/scape-inspection-quiescence.ts';
 
@@ -348,14 +349,14 @@ async function settlesByNextTurn(value: PromiseLike<unknown>): Promise<boolean> 
 		() => { settled = true; },
 		() => { settled = true; },
 	);
-	await new Promise<void>((resolve) => { setImmediate(resolve); });
+	await waitForImmediate();
 	return settled;
 }
 
 async function closeEnded(events: readonly string[], index: number): Promise<void> {
 	const expected = `reader-${String(index)}-close-end`;
 	for (let turn = 0; turn < 20 && !events.includes(expected); turn += 1) {
-		await new Promise<void>((resolve) => { setImmediate(resolve); });
+		await waitForImmediate();
 	}
 	assert.ok(events.includes(expected), `reader ${String(index)} did not finish closing`);
 }

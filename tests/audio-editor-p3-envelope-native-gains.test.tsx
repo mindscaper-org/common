@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 import React, { act } from 'react';
 import { useAudioTrackEnvelope } from '../src/common/editor/ui/timeline/useAudioTrackEnvelope.js';
 import { envelopeValueToDb } from '../src/common/editor/automation.js';
@@ -69,7 +70,7 @@ async function fixture(gain: number) {
 				for (const listener of [...listeners.get('mouseup') ?? []]) {
 					if (typeof listener === 'function') listener(event); else listener.handleEvent(event);
 				}
-				await new Promise<void>(resolve => setTimeout(resolve, 5));
+				await delay(5);
 			});
 		},
 		cleanup: async () => { await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = priorAct; dom.restore(); },

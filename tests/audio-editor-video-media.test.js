@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
 import {
 	audioEditorVideoThumbnailTimes,
@@ -77,7 +78,7 @@ test('video preview capture serializes canvas and encoder work within one extrac
 	const first = fixture.extractor.capture(0);
 	await fixture.waitForEncodeCount(1);
 	const second = fixture.extractor.capture(5);
-	await new Promise((resolve) => { setImmediate(resolve); });
+	await waitForImmediate();
 	assert.equal(fixture.canvasCount(), 1);
 	assert.equal(fixture.encodeCount(), 1);
 	fixture.releaseNextEncoding();
@@ -94,7 +95,7 @@ test('decoded pixel capture shares the seek queue and bypasses still encoding', 
 	const encoded = fixture.extractor.capture(1);
 	await fixture.waitForEncodeCount(1);
 	const decoded = fixture.extractor.capturePixels(2, { maximumWidth: 64, maximumHeight: 36, alpha: true });
-	await new Promise((resolve) => { setImmediate(resolve); });
+	await waitForImmediate();
 	assert.equal(fixture.drawCount(), 1);
 	fixture.releaseNextEncoding();
 	await encoded;
@@ -200,7 +201,7 @@ test('video preview capture fences cancellation before seek and after encoding',
 test('disposing the extractor promptly fences a stalled seek', async () => {
 	const fixture = await videoExtractorFixture({ deferSeek: true });
 	const capture = fixture.extractor.capture(0);
-	await new Promise((resolve) => { setImmediate(resolve); });
+	await waitForImmediate();
 	assert.equal(fixture.seeks.length, 1);
 	fixture.extractor.dispose();
 	await assert.rejects(capture, (error) => error?.name === 'AbortError');

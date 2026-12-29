@@ -7,6 +7,7 @@ import { lstat, mkdir, readFile, readdir, rename, writeFile } from 'node:fs/prom
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { crc32, deflateSync } from 'node:zlib';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import type { HelperDataPlaneBinding } from '../desktop/helper-data-plane.ts';
@@ -111,7 +112,7 @@ test('owner revocation waits for in-flight admission settlement and prevents hel
 	await readStarted.promise;
 	let revoked = false;
 	const revocation = fixture.authority.revokeOwner(OWNER).then(() => { revoked = true; });
-	await new Promise<void>((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	assert.equal(revoked, false, 'revocation must await the active request, not only signal it');
 	releaseRead.resolve();
 	await assert.rejects(decode, { name: 'AbortError' });
@@ -161,7 +162,7 @@ test('a failed output transfer waits for native decode shutdown before releasing
 				dataPlaneVersion: 1, type: 'cancel', streamId: grant.output.streamId, reason: 'helper-abort',
 			});
 			await Promise.race([abortObserved(request.signal), releaseHelper.promise]);
-			await new Promise<void>((resolve) => setImmediate(resolve));
+			await waitForImmediate();
 			helperExited = true;
 		},
 	});

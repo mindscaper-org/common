@@ -2,6 +2,7 @@
 
 import { mkdir, readdir, stat } from 'node:fs/promises';
 import { isAbsolute, join, normalize } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 
 export const DESKTOP_DIRECT_WAV_SMOKE_MODE = 'direct-wav-export-v1';
 export const DESKTOP_DIRECT_WAV_SMOKE_PREFIX = 'SOUNDSCAPER_DESKTOP_DIRECT_WAV_SMOKE';
@@ -124,7 +125,7 @@ export function createDirectWavSmokeTargetHarness(options = {}) {
 	const mkdirImpl = requiredFunction(options.mkdirImpl ?? mkdir, 'mkdir');
 	const statImpl = requiredFunction(options.statImpl ?? stat, 'stat');
 	const readdirImpl = requiredFunction(options.readdirImpl ?? readdir, 'readdir');
-	const waitImpl = options.waitImpl ?? ((milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds)));
+	const waitImpl = options.waitImpl ?? ((milliseconds) => delay(milliseconds));
 	const now = options.now ?? Date.now;
 	requiredFunction(waitImpl, 'wait');
 	requiredFunction(now, 'clock');

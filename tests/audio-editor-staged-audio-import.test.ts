@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setTimeout as delay, setImmediate as waitForImmediate } from 'node:timers/promises';
 import { createProjectImportService } from './helpers/project-import-runtime-fixture.ts';
 import { createFixture, deferred, file } from './audio-editor-project-import-service-fixture.ts';
 import { createAudioImportDerivativeScheduler, type AudioImportDerivativeRequest } from '../src/common/editor/controller/import/internal/audio-import-derivatives.ts';
@@ -36,7 +37,7 @@ test('batch imports run one background audio analysis at a time', async () => {
 	fixture.scheduler.schedule(fixture.request);
 	fixture.scheduler.schedule({ ...fixture.request, source: second });
 	await started.promise;
-	await new Promise<void>(resolve => { setTimeout(resolve, 0); });
+	await delay(0);
 	try { assert.equal(fixture.generated(), 1); }
 	finally { held.resolve(); }
 	await fixture.scheduler.whenIdle();
@@ -121,7 +122,7 @@ test('waveform publication cannot cross projects after audio import commits', as
 		file('persisted.mp3', 'audio/mpeg'),
 	);
 	await persistedOperation;
-	while (!persisted.calls.includes('peaks-started')) await new Promise<void>(resolve => { setImmediate(resolve); });
+	while (!persisted.calls.includes('peaks-started')) await waitForImmediate();
 	persisted.setProject({ id: 'replacement', tracks: [], sources: [] });
 	peakGate.resolve();
 	await persisted.finishDerivatives();

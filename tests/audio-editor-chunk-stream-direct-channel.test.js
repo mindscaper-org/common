@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { AUDIO_EDITOR_TRANSFER_CHUNK_FRAMES } from '../src/common/editor/chunk-stream.js';
 import { ChunkStreamClient } from '../src/common/editor/chunk-stream-client.js';
 import { ChunkStreamPlaybackProcessor } from '../src/common/editor/chunk-stream-worklet.js';
@@ -167,7 +168,7 @@ test('real MessagePorts deliver late acknowledgments and settle the worker', asy
 		while (!processor.ended && blocks < 100) {
 			processor.process([], [[new Float32Array(128)]]);
 			blocks += 1;
-			await new Promise((resolve) => setImmediate(resolve));
+			await waitForImmediate();
 		}
 		assert.equal(processor.ended, true);
 		assert.equal((await handle.done).frames, 2_500);

@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
 import test from 'node:test';
+import { setImmediate as waitForImmediate, setTimeout as delay } from 'node:timers/promises';
 import React, { act, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import ProjectRecoveryDialog from '../src/common/editor/ui/dialogs/ProjectRecoveryDialog.tsx';
@@ -60,9 +61,9 @@ test('MP59: dismissed pending File Recovery cannot replace a newer workspace', a
 			run={operation => operation()} onClose={() => setOpen(false)} /> : null;
 	}
 	try {
-		await act(async () => { root.render(<Surface />); await new Promise<void>(resolve => setImmediate(resolve)); });
+		await act(async () => { root.render(<Surface />); await waitForImmediate(); });
 		for (let index = 0; index < 30 && !dom.container.textContent.includes(PROJECT_RECOVERY_COPY_BY_LOCALE.en.projectRecoveryUsable); index++) {
-			await act(async () => { await new Promise<void>(resolve => setTimeout(resolve, 10)); });
+			await act(async () => { await delay(10); });
 		}
 		const button = dom.container.querySelectorAll('button').find(value => value.textContent === PROJECT_RECOVERY_COPY_BY_LOCALE.en.projectRecoveryCreate);
 		assert.ok(button); assert.equal(reactProps(button).disabled, false);

@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { downloadLocalModelArtifact } from '../desktop/local-model-download.ts';
 import { FileLocalModelStore, type LocalModelArtifact } from '../desktop/local-model-store.ts';
@@ -83,7 +84,7 @@ test('a stalled model fetch is bounded even when it ignores abort and its late b
 	});
 	assert.equal(firstSignal?.aborted, true);
 	late(new Response(new ReadableStream({ cancel() { cancelled = true; } })));
-	await new Promise<void>(resolve => setImmediate(resolve));
+	await waitForImmediate();
 	assert.equal(cancelled, true);
 	assert.equal(attempts, 2);
 });
@@ -110,7 +111,7 @@ test('a stalled model body resumes without waiting for an uncooperative iterator
 	});
 	assert.deepEqual(ranges, [null, 'bytes=10-']);
 	rejectLate(new Error('late read rejection'));
-	await new Promise<void>(resolve => setImmediate(resolve));
+	await waitForImmediate();
 	assert.equal(String(await readFile(store.blobPath(ARTIFACT.sha256))), PAYLOAD);
 });
 

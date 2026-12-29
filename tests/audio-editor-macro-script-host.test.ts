@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
 import { createMacroScriptHost } from '../src/common/editor/controller/effects/internal/macro/macro-script-host.ts';
 import { createPersistedVideoProject } from './helpers/persisted-video-project-fixture.ts';
@@ -239,7 +240,7 @@ test('concurrent authored effect calls execute in order instead of colliding wit
 			]);
 		},
 	});
-	await new Promise<void>((resolve) => { setImmediate(resolve); });
+	await waitForImmediate();
 	assert.equal(harness.events.length, 1, 'only the first effect enters the editor while it is busy');
 	release();
 	await run;

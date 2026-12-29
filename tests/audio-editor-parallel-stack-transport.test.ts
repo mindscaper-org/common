@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 import { createAudioEditorEngine } from '../src/common/editor/engine/runtime-class.ts';
 import { buildProjectGraph, type ProjectGraph } from '../src/common/editor/engine/project-graph.ts';
 import { registerParallelStackPlayback } from '../src/common/editor/engine/parallel-stack-playback.ts';
@@ -253,7 +254,7 @@ test('stop during asynchronous meter setup cannot restart a retired transport', 
 	await meterEntered;
 	engine.stop();
 	continueMeter();
-	await new Promise<void>((resolve) => { setTimeout(resolve, 0); });
+	await delay(0);
 	assert.equal(engine.getState().state, 'stopped');
 	assert.equal(runtime.graph, null);
 	assert.deepEqual(meteringRequests, [false]);
@@ -282,12 +283,12 @@ test('older meter setup cannot replace the graph scheduled by a newer loop chang
 	engine.setLoop({ enabled: true, startFrame: 0, endFrame: 24_000 });
 	await meterEntered;
 	engine.setLoop({ enabled: true, startFrame: 0, endFrame: 12_000 });
-	await new Promise<void>((resolve) => { setTimeout(resolve, 0); });
+	await delay(0);
 	const latestGraph = runtime.graph;
 	assert.ok(latestGraph);
 	assert.equal(runtime.playEndFrame, 12_000);
 	continueMeter();
-	await new Promise<void>((resolve) => { setTimeout(resolve, 0); });
+	await delay(0);
 	const finalGraph = runtime.graph;
 	const requests = [...meteringRequests];
 	runtime.meterListeners.delete(meterListener);

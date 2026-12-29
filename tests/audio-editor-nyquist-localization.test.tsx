@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import React,{act}from'react';
 import{renderToStaticMarkup}from'react-dom/server';
 import NyquistDialog from'../src/common/editor/ui/dialogs/NyquistDialog.jsx';
@@ -16,7 +17,7 @@ test('bundled Nyquist controls localize by stable identity and retain plugin nam
 test('the real catalog dialog presents a localized HTTP download failure',async()=>{
 	const original=globalThis.fetch;globalThis.fetch=async()=>new Response('',{status:404});
 	const dom=installReactTestDom();const{createRoot}=await import('react-dom/client');const root=createRoot(dom.container as unknown as Element);
-	try{await act(async()=>root.render(<NyquistGetEffectsDialog copy={{...ENGLISH_COPY,'ui.nyquistArchive.downloadHttp':'Download fehlgeschlagen (HTTP {status}).'}} onClose={()=>undefined}/>));await act(async()=>{await new Promise<void>(resolve=>setImmediate(resolve));});assert.equal(dom.one('[role="alert"]').textContent,'Download fehlgeschlagen (HTTP 404).');}finally{await act(async()=>root.unmount());dom.restore();globalThis.fetch=original;}
+	try{await act(async()=>root.render(<NyquistGetEffectsDialog copy={{...ENGLISH_COPY,'ui.nyquistArchive.downloadHttp':'Download fehlgeschlagen (HTTP {status}).'}} onClose={()=>undefined}/>));await act(async()=>{await waitForImmediate();});assert.equal(dom.one('[role="alert"]').textContent,'Download fehlgeschlagen (HTTP 404).');}finally{await act(async()=>root.unmount());dom.restore();globalThis.fetch=original;}
 });
 
 test('archive storage errors preserve their diagnostic and localize the actual failure family',async()=>{

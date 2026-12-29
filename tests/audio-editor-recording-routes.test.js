@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import {
 	createAudioEditorController,
 	createCapturePool,
@@ -362,14 +363,14 @@ test('audio device preferences persist, preserve explicit routes, and recover fr
 
 		devices = devices.filter((device) => device.deviceId !== 'speaker-2');
 		mediaDevices.emitDeviceChange();
-		await new Promise((resolve) => setImmediate(resolve));
+		await waitForImmediate();
 		assert.equal(controller.getSnapshot().audioDevices.preferredOutputDeviceId, 'speaker-2');
 		assert.equal(controller.getSnapshot().audioDevices.activeOutputDeviceId, '');
 		assert.equal(controller.getSnapshot().audioDevices.outputStatus, 'unavailable');
 
 		devices = [...devices, { kind: 'audiooutput', deviceId: 'speaker-2', label: 'USB speakers' }];
 		mediaDevices.emitDeviceChange();
-		await new Promise((resolve) => setImmediate(resolve));
+		await waitForImmediate();
 		assert.equal(controller.getSnapshot().audioDevices.activeOutputDeviceId, 'speaker-2');
 		assert.equal(controller.getSnapshot().audioDevices.outputStatus, 'active');
 		assert.ok(sinkIds.includes(''));

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 import { createFramescaperCaptureSessionService } from '../src/common/editor/controller/capture/internal/framescaper-capture-session-service.ts';
 import { createFramescaperCaptureOriginGuard } from '../src/common/editor/controller/capture/framescaper-capture-origin-guard.ts';
 import { createCaptureRuntimeAvailability } from '../src/common/editor/framescaper-capture-domain.ts';
@@ -47,7 +48,7 @@ test('Record waits for an already requested camera format change before freezing
 	await changing;
 	service.actions.arm({ destination: 'both', countdownMs: 0 });
 	const starting = service.actions.start();
-	await new Promise<void>(resolve => { setTimeout(resolve, 0); });
+	await delay(0);
 	const preparedBeforeChange = encoderWidths.length;
 	release(); await Promise.all([configuring, starting]);
 	assert.equal(preparedBeforeChange, 0, 'an encoder must not freeze stale dimensions while browser constraints are pending');

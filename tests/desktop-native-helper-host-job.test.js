@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 
 import {
 	HOST_PROBE_BLOCKS,
@@ -152,7 +153,7 @@ test('a hosted instance is released when the plug-in fails mid-probe', async () 
 test('a cancelled host job releases its instance and never saves state through it', async () => {
 	const recorder = recordingAddon();
 	const handle = recordedRunner(recorder)({ grant: RECORDED_GRANT, onProgress: () => {} });
-	await new Promise((resolve_) => { setTimeout(resolve_, 1); });
+	await delay(1);
 	await handle.cancel();
 	await handle.completion.catch(() => undefined);
 	assert.equal(recorder.live(), 0);
@@ -234,7 +235,7 @@ test('the worker routes a host job to the host runner and never to the device ru
 		grant: await grantFor('clean-effect'),
 		resourcePolicy: { maximumInputBytes: 1_048_576, maximumJobDurationMs: 60_000, maximumRssBytes: 1_024 ** 3 },
 	});
-	await new Promise((resolve_) => { setTimeout(resolve_, 120); });
+	await delay(120);
 	const result = posted.find(({ type }) => type === 'result');
 	assert.ok(result, 'the host job must settle with a result');
 	assert.equal(result.result.blocksRendered, HOST_PROBE_BLOCKS);

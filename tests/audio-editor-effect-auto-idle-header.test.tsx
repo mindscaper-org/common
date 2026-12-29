@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import React, { act } from 'react';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { createAudioEditorPreferencesV1, updateAudioEditorPreferencesV1 } from '../src/common/editor/preferences.js';
@@ -89,7 +90,7 @@ test('the shared plug-in header saves and restores presets and exposes realtime 
 		assert.ok(input);
 		await act(async () => { reactProps(input).onChange({ target: { value: 'Quiet' }, currentTarget: { value: 'Quiet' } }); });
 		const form = dom.container.ownerDocument.body.querySelectorAll('form')[0];
-		await act(async () => { reactProps(form).onSubmit({ preventDefault() {} }); await new Promise(resolve => setImmediate(resolve)); });
+		await act(async () => { reactProps(form).onSubmit({ preventDefault() {} }); await waitForImmediate(); });
 		assert.equal(collection.presets.length, 1);
 		assert.deepEqual(collection.presets[0].params, { gain: 0.25 });
 		gain = 1;

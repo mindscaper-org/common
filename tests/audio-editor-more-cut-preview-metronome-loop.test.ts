@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/editor-project-runtime-selection.ts';
@@ -61,7 +62,7 @@ test('Cut Preview metronome follows the audition instead of an unrelated saved l
 	for (let turn = 0; turn < 30; turn++) await Promise.resolve();
 	assert.deepEqual(clicks, [880], 'the audition begins at timeline second1, a beat accent rather than the saved loop bar accent');
 	contexts[0]!.currentTime = 0.2;
-	await new Promise<void>(resolve => { setTimeout(resolve, 80); });
+	await delay(80);
 	for (let turn = 0; turn < 30; turn++) await Promise.resolve();
 	assert.deepEqual(clicks, [880], 'the saved quarter-second loop cannot insert another click before the next half-second beat');
 	assert.deepEqual(controller.project!.loop, { enabled: true, startFrame: 0, endFrame: 12_000 });

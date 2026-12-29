@@ -16,6 +16,7 @@
  * containment authority; distribution metadata does not grant execution.
  */
 
+import { setTimeout as delay } from 'node:timers/promises';
 import { HELPER_CONTRACT_VERSION, HELPER_JOB_ID_LENGTH, MAXIMUM_HELPER_WIRE_MESSAGE_BYTES, MAXIMUM_PLUGIN_SCAN_ENTRIES } from '#desktop-runtime/helper-contract';
 
 /** Closed format-to-candidate mapping; the verified payload declares its subset. */
@@ -117,7 +118,7 @@ export function createNativePluginScanJobRunner({
 					entries.push(entry);
 				}
 				if (next) break;
-				await new Promise((resolve) => { setTimeout(resolve, 0); });
+				await delay(0);
 			}
 			return Object.freeze({
 				format,
@@ -179,7 +180,7 @@ async function scanVampLibraries({
 			break;
 		}
 		libraries.push(observation);
-		await new Promise((resolve) => { setTimeout(resolve, 0); });
+		await delay(0);
 	}
 	const detail = oversized
 		? `Only the first ${String(libraries.length)} admitted Vamp libraries fit one scan result.`

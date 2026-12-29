@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { open, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { ReadCapabilityStore } from '../desktop/file-capabilities.js';
@@ -337,7 +338,7 @@ test('save-session disposal drains a begin still opening staging before rejectin
 	);
 	await assert.rejects(manager.finish('late', { owner: TEST_OWNER }), /shutting down|disposed/u);
 	await assert.rejects(manager.abort('late', { owner: TEST_OWNER }), /shutting down|disposed/u);
-	await new Promise((resolve) => { setImmediate(resolve); });
+	await waitForImmediate();
 	assert.equal(disposalSettled, false, 'shutdown waits for an admitted begin');
 	releaseOpen();
 	await Promise.all([beginning, disposing]);
@@ -407,7 +408,7 @@ test('save-session disposal waits for an admitted finish to cross its commit bou
 	let disposalSettled = false;
 	const disposing = manager.dispose();
 	void disposing.then(() => { disposalSettled = true; });
-	await new Promise((resolve) => { setImmediate(resolve); });
+	await waitForImmediate();
 	assert.equal(disposalSettled, false, 'shutdown waits for an admitted finish');
 	releaseSync();
 	assert.deepEqual(await finishing, { byteLength: 0 });
@@ -445,7 +446,7 @@ test('save-session disposal cannot overtake an admitted atomic rename', async ()
 	let disposalSettled = false;
 	const disposing = manager.dispose();
 	void disposing.then(() => { disposalSettled = true; });
-	await new Promise((resolve) => { setImmediate(resolve); });
+	await waitForImmediate();
 	assert.equal(disposalSettled, false, 'shutdown waits for the atomic rename');
 	releaseRename();
 	await Promise.all([finishing, disposing]);

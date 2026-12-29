@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/editor-project-runtime-selection.ts';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
@@ -40,7 +41,7 @@ for (const operation of ['new', 'close-active', 'close-inactive'] as const) for 
 		await assert.rejects(controller.actions.project.flush(), error => error === quota);
 	}
 	hasLost = true; lose();
-	for (let attempt = 0; attempt < 100 && !controller.getSnapshot().readOnly; attempt++) await new Promise<void>(resolve => setImmediate(resolve));
+	for (let attempt = 0; attempt < 100 && !controller.getSnapshot().readOnly; attempt++) await waitForImmediate();
 	assert.equal(controller.getSnapshot().readOnly, true);
 	assert.equal(session.getSnapshot().tabs.find((tab: Tab) => tab.projectId === firstId)?.dirty, changed);
 	rejectProjectSave = false;

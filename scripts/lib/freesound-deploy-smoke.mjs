@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
+import { setTimeout as delay } from 'node:timers/promises';
 
 const DEFAULT_INTERVAL_MS = 3_000;
 const DEFAULT_MAX_ATTEMPTS = 3;
@@ -99,7 +100,7 @@ export async function verifyPublishedFreesoundSearch(options, schedule = {}) {
 		MAXIMUM_DELAY_MS,
 	);
 	const sleep = schedule.sleep
-		?? ((milliseconds) => new Promise((resolve) => { setTimeout(resolve, milliseconds); }));
+		?? ((milliseconds) => delay(milliseconds));
 	let lastError;
 	for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
 		try {

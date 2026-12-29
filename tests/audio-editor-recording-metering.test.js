@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import {
 	createAudioEditorController,
 	createCapturePool,
@@ -162,7 +163,7 @@ test('idle microphone metering follows selected and cleared channel routes on on
 		assert.equal(splitOutputs.at(-1), 0);
 
 		controller.actions.timeline.selectTrack(secondTrackId);
-		await new Promise((resolve) => setImmediate(resolve));
+		await waitForImmediate();
 
 		assert.equal(controller.getSnapshot().monitor.metering, true);
 		assert.deepEqual(splitOutputs.slice(-2), [2, 3]);
@@ -224,7 +225,7 @@ test('idle microphone metering follows the active project recording route', asyn
 		assert.equal(meteredStreams.at(-1), firstInput);
 
 		await controller.actions.project.openById(secondProjectId);
-		await new Promise((resolve) => setImmediate(resolve));
+		await waitForImmediate();
 
 		assert.equal(controller.getSnapshot().monitor.metering, true);
 		assert.equal(meteredStreams.at(-1), secondInput);
@@ -267,7 +268,7 @@ test('a pending input route change cannot re-enable disabled microphone metering
 			channelStart: 0,
 			channelCount: 1,
 		});
-		await new Promise((resolve) => setImmediate(resolve));
+		await waitForImmediate();
 		assert.equal(routedInputRequested, true);
 
 		await controller.actions.recording.setMetering(false);
@@ -312,7 +313,7 @@ test('idle microphone metering reconnects when its pooled input is upgraded', as
 		assert.equal(controller.getSnapshot().monitor.metering, true);
 
 		await controller.actions.recording.requestInputAccess();
-		await new Promise((resolve) => setImmediate(resolve));
+		await waitForImmediate();
 
 		assert.equal(controller.getSnapshot().monitor.metering, true);
 		assert.equal(initialInput.getAudioTracks()[0].stopCount, 1);
@@ -355,7 +356,7 @@ test('disabling microphone metering while the audio context resumes leaves no an
 		await controller.ready;
 		await controller.actions.recording.setRetainInputs(false);
 		const enabling = controller.actions.recording.setMetering(true);
-		await new Promise((resolve) => setImmediate(resolve));
+		await waitForImmediate();
 		assert.equal(contextRequested, true);
 
 		assert.equal(await controller.actions.recording.setMetering(false), false);

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/editor-project-runtime-selection.ts';
@@ -44,26 +45,26 @@ for (const mode of ['success', 'locked', 'read-only'] as const) for (const short
 	const stagedId = staged[0]; assert.ok(stagedId);
 	if (mode === 'read-only') {
 		readOnly = true; lose();
-		for (let attempt = 0; attempt < 100 && !controller.getSnapshot().readOnly; attempt++) await new Promise<void>(resolve => setImmediate(resolve));
+		for (let attempt = 0; attempt < 100 && !controller.getSnapshot().readOnly; attempt++) await waitForImmediate();
 		assert.equal(controller.getSnapshot().readOnly, true);
 		assert.equal(controller.actions.projectBin.applyReplacement(prepared.token, 'keep-spacing'), null);
-		for (let attempt = 0; attempt < 100 && await store.getSourceMetadata(stagedId); attempt++) await new Promise<void>(resolve => setImmediate(resolve));
+		for (let attempt = 0; attempt < 100 && await store.getSourceMetadata(stagedId); attempt++) await waitForImmediate();
 		assert.equal(await store.getSourceMetadata(stagedId), null, 'read-only refusal must retire staging too'); return;
 	}
 	if (locked) {
 		assert.throws(() => controller.actions.projectBin.applyReplacement(prepared.token, 'keep-spacing'), /locked/iu);
 		assert.equal(controller.project, before);
 		if (shorter) {
-			for (let attempt = 0; attempt < 100 && !deletionStarted; attempt++) await new Promise<void>(resolve => setImmediate(resolve));
+			for (let attempt = 0; attempt < 100 && !deletionStarted; attempt++) await waitForImmediate();
 			assert.ok(deletionStarted);
 			let disposed = false; const disposing = controller.dispose().then(() => { disposed = true; });
-			await new Promise<void>(resolve => setImmediate(resolve));
+			await waitForImmediate();
 			assert.equal(disposed, false, 'disposal drains a retired staging token before storage closes');
 			releaseDeletion(); await disposing;
 			assert.equal(store.memory.sources.has(stagedId), false);
 			assert.equal(store.memory.sources.has(source.storageKey), true); return;
 		}
-		for (let attempt = 0; attempt < 100 && await store.getSourceMetadata(stagedId); attempt++) await new Promise<void>(resolve => setImmediate(resolve));
+		for (let attempt = 0; attempt < 100 && await store.getSourceMetadata(stagedId); attempt++) await waitForImmediate();
 		assert.equal(await store.getSourceMetadata(stagedId), null, 'refused replacement must not retain unreachable protected PCM');
 	} else {
 		assert.equal(controller.actions.projectBin.applyReplacement(prepared.token, 'keep-spacing'), 'bin');

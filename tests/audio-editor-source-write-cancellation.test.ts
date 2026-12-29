@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
 import type { StorageRecord } from '../src/common/editor/storage/media-records.ts';
 import { SourceRepository } from '../src/common/editor/storage/source-repository.ts';
@@ -40,11 +41,11 @@ test('abort of a managed source joins publication before releasing its maintenan
 	await entered.promise;
 	let aborted = false, maintained = false;
 	const abort = writer.abort().then(() => { aborted = true; });
-	await new Promise<void>(resolve => { setImmediate(resolve); });
+	await waitForImmediate();
 	const maintenance = coordinator.beginMaintenance();
 	const cleared = maintenance.abortActive().then(() => { maintained = true; });
 	try {
-		await new Promise<void>(resolve => { setImmediate(resolve); });
+		await waitForImmediate();
 		assert.deepEqual({ aborted, maintained }, { aborted: false, maintained: false });
 	} finally {
 		resume.resolve();
@@ -70,7 +71,7 @@ test('a refused second commit cannot hide the first publication from source main
 	const maintenance = coordinator.beginMaintenance();
 	const clearing = maintenance.abortActive().then(() => { maintained = true; });
 	try {
-		await new Promise<void>(resolve => { setImmediate(resolve); });
+		await waitForImmediate();
 		assert.equal(maintained, false);
 	} finally {
 		resume.resolve();

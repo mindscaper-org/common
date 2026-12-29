@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import type { LocalAssistanceWorkflowBridge } from '../src/common/editor/assistance/local-assistance-workflow-bridge.ts';
 import type { LocalAssistanceSelectedMediaPreparationPort } from '../src/common/editor/assistance/local-assistance-preparation.ts';
 import { createLocalAssistanceGuidedSessionStore } from '../src/common/editor/ui/local-assistance-guided-session-store.ts';
@@ -42,7 +43,7 @@ test('closing a Guided session retains native output custody until acceptance fi
 	assert.equal(store.accept(), accepting, 'repeated Apply retains the same pending acceptance');
 	const disposing = store.dispose().then(() => { events.push('disposed'); });
 	try {
-		await new Promise(resolve => setImmediate(resolve));
+		await waitForImmediate();
 		assert.deepEqual(events, []);
 	} finally {
 		pending.resolve(undefined);

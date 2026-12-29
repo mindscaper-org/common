@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { AUDIO_EDITOR_COMMAND_TYPES } from '../src/common/editor/commands/protocol.ts';
 import { createSoundscaperDesktopMcpPort } from '../src/common/editor/desktop-mcp-port.ts';
 import { deferred } from './helpers/async-test-control.ts';
@@ -35,7 +36,7 @@ function fixture(metadataNote = 'safe') {
 	async function request(operation: string, args: unknown = {}) {
 		const requestId = `request-${responses.length}`;
 		listener?.({ requestId, operation, args });
-		await new Promise((resolve) => setImmediate(resolve));
+		await waitForImmediate();
 		return responses.at(-1);
 	}
 	return { request, responses, commits, port, setReadOnly: (value: boolean) => { readOnly = value; } };
@@ -67,7 +68,7 @@ test('desktop MCP rejects invalid project metadata before publishing it', async 
 	});
 	const send = (operation: string, args: unknown) => listener?.({ requestId: 'invalid-1', operation, args });
 	send('get_active_project', {});
-	await new Promise((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	assert.equal(responses[0]?.success, false);
 	assert.match(responses[0]?.error ?? '', /invalid MCP metadata/u);
 	port.dispose();
@@ -127,7 +128,7 @@ test('desktop MCP command uses the live controller commit and undo path', async 
 			projectId: before.id, expectedRevision: beforeRevision,
 			command: { type: 'project/rename', title: 'MCP rename' },
 		});
-		await new Promise((resolve) => setImmediate(resolve));
+		await waitForImmediate();
 		assert.equal(responses[0]?.success, true);
 		assert.equal(controller.getSnapshot().project?.title, 'MCP rename');
 		assert.equal(controller.getSnapshot().project?.revision, beforeRevision + 1);
@@ -140,7 +141,7 @@ test('desktop MCP command uses the live controller commit and undo path', async 
 				{ type: 'track/remove', trackId: 'missing-track' },
 			] },
 		});
-		await new Promise((resolve) => setImmediate(resolve));
+		await waitForImmediate();
 		assert.equal(responses[1]?.success, false);
 		assert.equal(controller.getSnapshot().project?.title, 'MCP rename');
 		assert.equal(controller.getSnapshot().project?.revision, afterRename.revision);
@@ -189,11 +190,11 @@ test('desktop MCP awaits asynchronous command publication and reports its failur
 		try {
 			send({ projectId: 'project', expectedRevision: 2,
 				command: { type: 'clip/move', clipId: 'midi', trackId: 'different-instrument', timelineStartFrame: 0 } });
-			await new Promise(resolve => setImmediate(resolve));
+			await waitForImmediate();
 			assert.deepEqual(responses, []);
 			if (reject) pending.reject(new Error('MIDI rendering failed'));
 			else pending.resolve(undefined);
-			await new Promise(resolve => setImmediate(resolve));
+			await waitForImmediate();
 			if (reject) assert.deepEqual(responses, [{ requestId: 'move', success: false, error: 'MIDI rendering failed' }]);
 			else assert.deepEqual(responses, [{ requestId: 'move', success: true, result: { projectId: 'project', revision: 3 } }]);
 		} finally {

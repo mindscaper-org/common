@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 import { lstat, readFile } from 'node:fs/promises';
+import { setTimeout as delay } from 'node:timers/promises';
 
 const DEFAULT_INTERVAL_MS = 5_000;
 const DEFAULT_MAX_ATTEMPTS = 24;
@@ -43,7 +44,7 @@ export async function verifyPublishedPagesArtifactIdentity({
 		MAXIMUM_DELAY_MS,
 	);
 	const sleep = schedule.sleep
-		?? ((milliseconds) => new Promise((resolve) => { setTimeout(resolve, milliseconds); }));
+		?? ((milliseconds) => delay(milliseconds));
 	let lastError;
 	for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
 		try {

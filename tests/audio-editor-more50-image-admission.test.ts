@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { assertBrowserNativeImageMetadata } from '../src/common/editor/browser-image-metadata-admission.ts';
 import { deflateSync } from 'node:zlib';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { decodeFramescaperBrowserNativeImageV1 } from '../src/common/editor/timeline-image-native-decode-v1.ts';
 import { openFramescaperBrowserNativeImageV1 } from '../src/common/editor/timeline-image-browser-native-port.ts';
 import { createPngFixture } from './helpers/png-fixture.mjs';
@@ -59,7 +60,7 @@ test('native decoder cancellation closes and rejects pending readiness promptly'
 	Object.defineProperty(globalThis, 'ImageDecoder', { configurable: true, value: Decoder });
 	const abort = new AbortController();
 	const pending = openFramescaperBrowserNativeImageV1({ bytes: createPngFixture(1), format: 'png', mimeType: 'image/png', signal: abort.signal });
-	await new Promise<void>(resolve => setImmediate(resolve)); abort.abort();
+	await waitForImmediate(); abort.abort();
 	const result = await Promise.race([pending.then(() => 'opened', (error: unknown) => error),
 		new Promise<string>(resolve => setTimeout(() => resolve('still-pending'), 50))]);
 	assert.ok(result instanceof Error && result.name === 'AbortError');
@@ -90,7 +91,7 @@ test('cancelling a pending frame closes the probe, decoder and any late decoded 
 	assert.equal(probeClosed, 1); assert.equal(decoderClosed, 1);
 	assert.ok(finish); (finish as (value: Result) => void)({ complete: true,
 		image: { displayWidth: 1, displayHeight: 1, close() { lateClosed += 1; } } });
-	await new Promise<void>(resolve => setImmediate(resolve));
+	await waitForImmediate();
 	assert.equal(lateClosed, 1);
 	session.close(); assert.equal(decoderClosed, 1);
 });

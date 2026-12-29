@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
 import { createProjectStore } from '../src/common/editor/storage.js';
 import { MEDIA_ASSET_STAGING_STORE_NAME } from '../src/common/editor/storage/media-asset-staging-schema.ts';
@@ -193,7 +194,7 @@ async function settlesWithinEventLoopTurns(promise: Promise<unknown>): Promise<b
 		() => { settled = true; },
 	);
 	for (let turn = 0; turn < 20 && !settled; turn += 1) {
-		await new Promise<void>((resolve) => { setImmediate(resolve); });
+		await waitForImmediate();
 	}
 	return settled;
 }

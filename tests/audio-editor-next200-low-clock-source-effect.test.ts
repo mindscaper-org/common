@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { assertPcmSamplesEqual } from './helpers/assert-pcm-samples.ts';
 import { lowClockPcmFixture } from './helpers/low-clock-pcm-fixture.ts';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
@@ -55,7 +56,7 @@ for (const lateFailure of [false, true]) test(`source merge cancellation fences 
 	abort.abort(); await assert.rejects(pending, { name: 'AbortError' });
 	if (lateFailure) reject(new Error('Late storage failure.'));
 	else resolve({ sourceId: 'source', startFrame: 0, endFrame: SOURCE_CHUNK_FRAMES, channels: [new Float32Array(SOURCE_CHUNK_FRAMES)] });
-	await new Promise<void>(resolve => { setImmediate(resolve); });
+	await waitForImmediate();
 	assert.equal(reads, 1); assert.equal(bufferReads, 0);
 });
 

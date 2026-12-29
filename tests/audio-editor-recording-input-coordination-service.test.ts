@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
 import {
 	createRecordingInputCoordinationService,
@@ -282,7 +283,7 @@ test('late input acquisition after disposal cannot publish or restart metering',
 	});
 	fixture.state.microphoneMetering = true;
 	const assignment = fixture.service.setRecordingTrackInput('track-a', deviceRoute('late'));
-	await new Promise<void>((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	current = false;
 	fixture.state.disposed = true;
 	opened.resolve({ channelCount: 1 });
@@ -301,7 +302,7 @@ test('a replaced route owns the final health state when the older acquisition fi
 		),
 	});
 	const stale = fixture.service.setRecordingTrackInput('track-a', deviceRoute('first', 0, 2));
-	await new Promise<void>((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	const replacement = deviceRoute('second');
 	assert.equal(await fixture.service.setRecordingTrackInput('track-a', replacement), replacement);
 	first.resolve({ channelCount: 1 });
@@ -328,7 +329,7 @@ test('eager route persistence stays observed when an assignment is superseded', 
 			? firstPersistence.promise : Promise.resolve(),
 	});
 	const stale = fixture.service.setRecordingTrackInput('track-a', deviceRoute('first'));
-	await new Promise<void>((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	await fixture.service.setRecordingTrackInput('track-a', deviceRoute('second'));
 	firstAcquisition.resolve({ channelCount: 1 });
 	firstPersistence.resolve(undefined);

@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 import { createAudioEditorEngine } from '../src/common/editor/engine.js';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
@@ -32,7 +33,7 @@ test('Loop to selection preserves a one-sample region after pitch-preserving spe
 	await controller.ready; await store.saveProject(project); await controller.actions.project.open(project);
 	controller.actions.timeline.setSelection(24_001, 24_002, { trackIds: ['track'] });
 	controller.actions.transport.loopToSelection();
-	await new Promise<void>(resolve => { setTimeout(resolve, 0); });
+	await delay(0);
 	await controller.actions.preferences.update({ playback: { playAtSpeedMode: 'staffpad' } });
 	controller.actions.transport.setPlayAtSpeedRate(2);
 	await controller.actions.transport.playAtSpeed();

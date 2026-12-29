@@ -5,6 +5,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { registerHooks } from 'node:module';
 import { join } from 'node:path';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { nativeTierScanEntry } from './helpers/desktop-native-tier-fixtures.js';
@@ -230,7 +231,7 @@ test('global disable cancels deferred LADSPA and Vamp scans before either invent
 	const vamp = fixture.handlers.get(fixture.channels.nativePluginScan)(fixture.event, {
 		format: 'vamp', rootId: vampRoot.root.rootId,
 	});
-	await new Promise((resolve) => setTimeout(resolve, 0));
+	await delay(0);
 	assert.deepEqual(fixture.requests.map((request) => request.grant.format).sort(), ['ladspa', 'vamp']);
 	assert.equal(await fixture.registration.setEnabled(false), false);
 	for (const outcome of await Promise.all([ladspa, vamp])) {
@@ -253,7 +254,7 @@ test('format consent revocation cancels only that deferred scan and publishes no
 	const vamp = fixture.handlers.get(fixture.channels.nativePluginScan)(fixture.event, {
 		format: 'vamp', rootId: vampRoot.root.rootId,
 	});
-	await new Promise((resolve) => setTimeout(resolve, 0));
+	await delay(0);
 	await fixture.handlers.get(fixture.channels.nativePluginConsent)(fixture.event, {
 		format: 'ladspa', action: 'revoke',
 	});

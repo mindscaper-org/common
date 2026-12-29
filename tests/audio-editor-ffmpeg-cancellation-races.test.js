@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
 const ffmpegModuleUrl = `data:text/javascript,${encodeURIComponent(`
 	export const FFFSType = { WORKERFS: 'WORKERFS' };
@@ -80,7 +81,7 @@ test('cancelling while a Blob is being read settles the decode without posting b
 	await waitFor(() => readEntered);
 	const runtime = CancellationRuntime.instances[0];
 	controller.abort(reason);
-	await new Promise(resolve => setImmediate(resolve));
+	await waitForImmediate();
 	const settledBeforeRead = observed === reason;
 	releaseRead(Uint8Array.of(1).buffer);
 	try {
@@ -171,7 +172,7 @@ async function waitFor(predicate) {
 	const deadline = performance.now() + 5_000;
 	while (performance.now() < deadline) {
 		if (predicate()) return;
-		await new Promise((resolve) => setImmediate(resolve));
+		await waitForImmediate();
 	}
 	throw new Error('Timed out waiting for the FFmpeg runtime fixture.');
 }

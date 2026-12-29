@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate, setTimeout as delay } from 'node:timers/promises';
 import { createAudioEditorEngine } from '../src/common/editor/engine.js';
 import { startLiveChunkWindow } from '../src/common/editor/engine/clip-scheduler-live-chunks.ts';
 import type { EngineRuntimeHost } from '../src/common/editor/engine/runtime-types.ts';
@@ -288,13 +289,13 @@ function deferred<Value>() {
 }
 
 function nextTurn(): Promise<void> {
-	return new Promise((resolve) => setImmediate(resolve));
+	return waitForImmediate();
 }
 
 async function waitUntil(ready: () => boolean): Promise<void> {
 	for (let attempt = 0; attempt < 100; attempt += 1) {
 		if (ready()) return;
-		await new Promise((resolve) => setTimeout(resolve, 2));
+		await delay(2);
 	}
 	assert.fail('The later clips did not enter their preparation window.');
 }

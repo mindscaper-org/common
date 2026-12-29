@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
 import {
 	createProjectAdminService,
@@ -304,7 +305,7 @@ test('project deletion and local reset await Project Bin preview retirement befo
 		const pending = operation === 'delete'
 			? createProjectAdminService(runtime).deleteProject()
 			: createProjectAdminService(runtime).clearLocalData();
-		await new Promise<void>((resolve) => { setImmediate(resolve); });
+		await waitForImmediate();
 		assert.equal(fixture.calls.includes('stop-bin-preview:start'), true);
 		assert.equal(fixture.sourceChunkProviders.size, 1);
 		assert.equal(fixture.calls.includes(operation === 'delete' ? 'delete:project-a' : 'clear-store'), false);
@@ -343,7 +344,7 @@ test('project destruction awaits render-engine cleanup and fences providers and 
 		} satisfies ProjectAdminServiceRuntime;
 		const service = createProjectAdminService(runtime);
 		const pending = operation === 'delete' ? service.deleteProject() : service.clearLocalData();
-		await new Promise<void>((resolve) => { setImmediate(resolve); });
+		await waitForImmediate();
 		assert.equal(fixture.calls.includes('dispose-render-engines:start'), true);
 		assert.equal(fixture.sourceChunkProviders.size, 1);
 		assert.equal(fixture.calls.includes(operation === 'delete' ? 'delete:project-a' : 'clear-store'), false);

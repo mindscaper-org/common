@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate, setTimeout as delay } from 'node:timers/promises';
 import { ChunkStreamClient } from '../src/common/editor/chunk-stream-client.js';
 import { normalizeChunkSource } from '../src/common/editor/engine/clip-schedule-plan.ts';
 import { createReversedChunkSource } from '../src/common/editor/engine/clip-scheduler-chunk-sources.ts';
@@ -24,7 +25,7 @@ test('a caller observing only stream readiness does not leak failures from the o
 		const handle = client.open({ source: { channelCount: 1, frameCount: 128, chunkFrames: 128,
 			readStorageChunk: () => [new Float32Array(128)] }, outputPort: new Endpoint() });
 		await assert.rejects(handle.ready, { name: 'TimeoutError' });
-		await new Promise(resolve => setImmediate(resolve));
+		await waitForImmediate();
 	} finally { client.dispose(); }
 });
 
@@ -44,13 +45,13 @@ test('a stalled storage read fails playback without waiting for an ignored abort
 		assert.equal((failure?.error as Error).name, 'TimeoutError');
 		assert.equal(sourceSignal?.aborted, true);
 		rejectLate(new Error('late source failure'));
-		await new Promise(resolve => setImmediate(resolve));
+		await waitForImmediate();
 	} finally { fixture.client.dispose(); await fixture.rejections; }
 });
 
 test('linked verification uses its per-range deadlines instead of a whole-file playback limit', { timeout: 500 }, async () => {
 	const fixture = setup({ readTimeoutMs: 2, openingTimeoutMs: 2 }, async () => {
-		await new Promise(resolve => setTimeout(resolve, 15));
+		await delay(15);
 		return [new Float32Array(128)];
 	}, { boundedReads: true });
 	try {
@@ -103,7 +104,7 @@ class Endpoint {
 async function waitUntil(ready: () => boolean): Promise<void> {
 	for (let attempt = 0; attempt < 100; attempt += 1) {
 		if (ready()) return;
-		await new Promise(resolve => setTimeout(resolve, 1));
+		await delay(1);
 	}
 	assert.fail('The source read watchdog did not settle.');
 }

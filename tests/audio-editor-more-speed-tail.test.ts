@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 import { createAudioEditorEngine, estimatePlayAtSpeedStaffPadPeakBytes, PLAY_AT_SPEED_STAFFPAD_MEMORY_LIMIT_BYTES } from '../src/common/editor/engine.js';
 import { createEffect } from '../src/common/editor/effects.js';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
@@ -61,7 +62,7 @@ test('pausing and resuming inside the prepared release retains the actual source
 	await engine.playAtSpeed(2, { preservePitch: true, pitchPreserver });
 	assert.equal(device.bufferSources[0]!.buffer.duration, 16);
 	device.currentTime = 15.75;
-	await new Promise<void>(resolve => { setTimeout(resolve, 80); });
+	await delay(80);
 	assert.equal(engine.getState().state, 'playing');
 	assert.equal(engine.getPositionFrames(), 252_000);
 	engine.pause(); await engine.playAtSpeed(2, { preservePitch: true, pitchPreserver });

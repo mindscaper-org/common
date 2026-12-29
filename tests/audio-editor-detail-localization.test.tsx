@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
@@ -63,7 +64,7 @@ test('the menu-owned Vamp catalog surface passes localized dialog copy and statu
 	const controller = {project:{id:'vamp',revision:0,sampleRate:48000,selection:{startFrame:0,endFrame:48000,trackIds:['voice'],clipIds:[]},clips:[],tracks:[{id:'voice',type:'audio',clipIds:[]}]},actions:{edit:{commit:noop}}};
 	try {
 		await act(async () => root.render(<Surface input={{controller,durationFrames:48000,selectedTrackId:null,selectedClipId:null,bridge,engine:{} as import('../src/common/editor/engine/public-api.ts').EnginePublicApi,projectToken:controller.project}} copy={{'ui.vamp.title':'Analyse','ui.vamp.analyzer':'Analysator','ui.vamp.scope':'Bereich','ui.vamp.noAnalyzers':'Keine Analysatoren','ui.vamp.loadingCatalog':'Lädt Analysatoren'}} onClose={noop} />));
-		for(let attempt=0;attempt<20&&!dom.find('[role="dialog"]');attempt++) await act(async () => { await new Promise<void>(resolve=>setImmediate(resolve)); });
+		for(let attempt=0;attempt<20&&!dom.find('[role="dialog"]');attempt++) await act(async () => { await waitForImmediate(); });
 		assert.equal(dom.one('[role="dialog"]').getAttribute('aria-label'),'Analyse');
 		assert.ok(dom.container.textContent.includes('Lädt Analysatoren'));
 		await act(async () => { resolveCatalog([{analyzerId:'onsets',stableId:'fixture',binarySha256:'ab'.repeat(32),name:'Authored $& Analyzer',maker:'Fixture',programs:[],parameters:[],outputs:[{id:'onsets',name:'Onsets',description:'',unit:'',sampleType:'one-sample-per-step',sampleRate:null,hasDuration:false}],configuration:{inputDomain:'time',minimumChannels:1,maximumChannels:2,preferredStepSize:2,preferredBlockSize:4}}]); await catalog; });

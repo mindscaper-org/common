@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 import { createAudioEditorEngine } from '../src/common/editor/engine/runtime-class.ts';
 import type { EngineAudioContext, EngineRenderMixOptions } from '../src/common/editor/engine/public-api.ts';
 import type { EngineProject } from '../src/common/editor/engine/types.ts';
@@ -52,7 +53,7 @@ test('cut preview joins two seconds before and one second after the gap, with th
 	context.currentTime = 2.25;
 	assert.equal(engine.getPositionFrames(), 252_000);
 	context.currentTime = 4;
-	await new Promise<void>((resolve) => { setTimeout(resolve, 80); });
+	await delay(80);
 	assert.equal(engine.getState().state, 'stopped');
 	assert.equal(engine.getPositionFrames(), 288_000);
 	assert.deepEqual(project, before);
@@ -170,7 +171,7 @@ for (const pauseTime of [1, 2.25]) {
 			context.currentTime = 10 + (pauseTime < 2 ? 1.25 : 0.25);
 			assert.equal(engine.getPositionFrames(), pauseTime < 2 ? 252_000 : 264_000);
 			context.currentTime = 10 + 3 - pauseTime + 0.1;
-			await new Promise<void>((resolve) => { setTimeout(resolve, 80); });
+			await delay(80);
 			assert.equal(engine.getState().state, 'stopped');
 			assert.equal(engine.getState().cutPreview, false);
 			assert.equal(engine.getPositionFrames(), 288_000);

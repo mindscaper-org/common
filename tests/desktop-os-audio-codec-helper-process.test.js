@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
@@ -257,7 +258,7 @@ test('one-shot worker closes its wire and binds configuration to the process tar
 	worker.handleMessage({ contractVersion: 1, type: 'job', request: { second: true } });
 	assert.deepEqual(exits, [1]);
 	resolveJob();
-	await new Promise((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	assert.equal(messages.length, 1);
 
 	assert.throws(() => createOperatingSystemAudioCodecHelperWorker({
@@ -280,8 +281,8 @@ test('one-shot worker closes its wire and binds configuration to the process tar
 		runJob: () => Promise.resolve({ decoded: true }),
 	});
 	successWorker.handleMessage({ contractVersion: 1, type: 'job', request: { exact: true } });
-	await new Promise((resolve) => setImmediate(resolve));
-	await new Promise((resolve) => setImmediate(resolve));
+	await waitForImmediate();
+	await waitForImmediate();
 	assert.deepEqual(successMessages, [
 		{ contractVersion: 1, type: 'ready', target: 'mac-arm64' },
 		{ contractVersion: 1, type: 'result', result: { decoded: true } },

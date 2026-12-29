@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setTimeout as delay, setImmediate as waitForImmediate } from 'node:timers/promises';
 import { createAudioEditorEngine } from '../src/common/editor/engine/runtime-class.ts';
 import { scheduleProjectClips } from '../src/common/editor/engine/clip-scheduler.ts';
 import { MockAudioBuffer, MockAudioContext } from './helpers/mock-audio-context.js';
@@ -65,11 +66,11 @@ test('live playback opens distant streamed clips only as they enter the preparat
 	let allDone = false;
 	const waiting = scheduled.waitForStreamedClips().then(() => { allDone = true; });
 	context.currentTime = 0.1;
-	await new Promise((resolve) => setTimeout(resolve, 20));
+	await delay(20);
 	assert.deepEqual(opened, [first, later]);
 	assert.equal(allDone, false, 'the completion barrier includes unopened future clips');
 	laterPrimed.resolve();
-	await new Promise((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	assert.equal(laterPlayed, true);
 	assert.equal(allDone, false);
 	laterDone.resolve();
@@ -85,7 +86,7 @@ test('live clip preparation stays bounded when many clips start together', async
 	const prepare = async () => {
 		preparing += 1;
 		maximum = Math.max(maximum, preparing);
-		await new Promise((resolve) => setTimeout(resolve, 1));
+		await delay(1);
 		preparing -= 1;
 		return { done: Promise.resolve(), start() {}, cancel() {} };
 	};
@@ -126,7 +127,7 @@ test('a failed concurrent preparation cancels already primed and late priming st
 	await assert.rejects(operation, failure);
 	assert.deepEqual(cancelled, [0], 'a primed source must be released on failure');
 	late.resolve();
-	await new Promise((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	assert.deepEqual(cancelled, [0, 2], 'a preparation that finishes later must also be released');
 });
 
@@ -150,7 +151,7 @@ test('cancelling playback clears the future preparation timer', async () => {
 	abort.abort();
 	await assert.rejects(done, { name: 'AbortError' });
 	context.currentTime = 10;
-	await new Promise((resolve) => setTimeout(resolve, 25));
+	await delay(25);
 	assert.equal(opened, 0);
 });
 

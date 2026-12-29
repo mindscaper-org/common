@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 
 import {
 	EFFECT_MACRO_LIBRARY_SETTING_KEY,
@@ -82,7 +83,7 @@ test('a rejected write is retried and the flush waits for the retry to settle', 
 	harness.service.save({ id: 'macro-a', name: 'One', effects: [] });
 	let flushed = false;
 	const flushing = harness.service.flush().then(() => { flushed = true; });
-	await new Promise((resolve) => { setTimeout(resolve, 0); });
+	await delay(0);
 
 	assert.equal(harness.attempts(), 2, 'the failed write must be retried');
 	// Read the length rather than comparing against a literal `[]`: assert.deepEqual

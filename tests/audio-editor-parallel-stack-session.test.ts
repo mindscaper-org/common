@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import {
 	createParallelStackSession,
 	type ParallelStackSessionResources,
@@ -161,7 +162,7 @@ test('collector processor failure during startup rejects without waiting for the
 	});
 	let outcome: unknown = null;
 	const observed = starting.then(() => { outcome = 'resolved'; }, (error: unknown) => { outcome = error; });
-	await new Promise<void>((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	try {
 		assert.ok(outcome instanceof Error, 'processorerror must settle pending preparation immediately');
 		assert.match((outcome as Error).message, /parallel effect worker stopped unexpectedly/iu);
@@ -188,7 +189,7 @@ test('a failed worker prepare post does not leave an unhandled readiness rejecti
 				return worker as unknown as Worker;
 			},
 		}), fault);
-		await new Promise<void>((resolve) => setImmediate(resolve));
+		await waitForImmediate();
 		assert.deepEqual(unhandled, []);
 		assert.ok(workers.every((worker) => worker.terminated));
 	} finally {

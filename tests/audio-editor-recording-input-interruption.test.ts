@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import {
 	observeMediaInputInterruption,
 	MediaInputLostError,
@@ -69,7 +70,7 @@ test('a suspended recording context resumes automatically without stopping captu
 	const current = fixture();
 	const cleanup = observeMediaInputInterruption(current.options);
 	current.context.state = 'interrupted'; current.emit('statechange'); current.emit('statechange');
-	await new Promise<void>(resolve => setImmediate(resolve));
+	await waitForImmediate();
 	assert.equal(current.context.state, 'running');
 	assert.deepEqual(current.failures, []);
 	assert.equal(current.timers.size, 0);
@@ -97,10 +98,10 @@ test('a hung resume is bounded and its late result cannot interrupt a disposed r
 	await Promise.resolve();
 	assert.equal(current.timers.size, 1);
 	[...current.timers.values()][0]!();
-	await new Promise<void>(resolve => setImmediate(resolve));
+	await waitForImmediate();
 	assert.equal(current.failures.length, 1);
 	cleanup(); resolveResume();
-	await new Promise<void>(resolve => setImmediate(resolve));
+	await waitForImmediate();
 	assert.equal(current.failures.length, 1);
 	assert.equal(current.listenerCount(), 0);
 });
@@ -118,7 +119,7 @@ test('disposal fences pending context recovery before it can resume a replacemen
 	current.context.resume = async () => { resumes += 1; };
 	const cleanup = observeMediaInputInterruption(current.options);
 	current.context.state = 'suspended'; current.emit('statechange'); cleanup();
-	await new Promise<void>(resolve => setImmediate(resolve));
+	await waitForImmediate();
 	assert.equal(resumes, 0);
 	assert.deepEqual(current.failures, []);
 	assert.equal(current.timers.size, 0);
@@ -130,7 +131,7 @@ test('a rejecting asynchronous interruption observer is contained and logged', a
 		onInterrupted: async () => { throw new Error('save failed'); },
 	});
 	current.track.readyState = 'ended'; current.emit('ended');
-	await new Promise<void>(resolve => setImmediate(resolve));
+	await waitForImmediate();
 	assert.match(current.events.join(' '), /cleanup failed/u);
 	cleanup();
 });
@@ -145,7 +146,7 @@ test('an external running state recovers before a pending resume promise settles
 	current.context.state = 'running'; current.emit('statechange');
 	assert.equal(current.timers.size, 0);
 	rejectResume(new Error('stale resume rejection'));
-	await new Promise<void>(resolve => setImmediate(resolve));
+	await waitForImmediate();
 	assert.deepEqual(current.failures, []);
 	assert.equal(current.events.filter(message => message.includes('recovered')).length, 1);
 	cleanup();

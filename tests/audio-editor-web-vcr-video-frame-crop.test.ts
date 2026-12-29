@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
 import { createWebVcrCroppedVideoTrack } from '../src/common/editor/controller/capture/internal/web-vcr/web-vcr-video-frame-crop.ts';
 import { deferred } from './helpers/async-test-control.ts';
@@ -36,7 +37,7 @@ test('Web VCR crops before encoding, freezes first-frame geometry, and closes ev
 		inputSize: { width: 1_921, height: 1_081 },
 		outputSize: { width: 962, height: 542 },
 	});
-	await new Promise<void>((resolve) => { setImmediate(resolve); });
+	await waitForImmediate();
 	assert.equal(inputs.every(({ closeCount }) => closeCount === 1), true);
 	assert.equal(outputs.every(({ closeCount }) => closeCount === 1), true);
 	assert.deepEqual(outputOptions, [
@@ -55,7 +56,7 @@ test('Web VCR crop pipeline reports capture-surface drift and rejects first-fram
 		onError: (error) => { failures.push(error); },
 	});
 	await cropped.firstFrame;
-	await new Promise<void>((resolve) => { setImmediate(resolve); });
+	await waitForImmediate();
 	assert.match(String(failures[0]), /dimensions changed/iu);
 	await cropped.dispose();
 
@@ -90,7 +91,7 @@ test('Web VCR crops the visible picture when native frame storage includes paddi
 
 	try {
 		assert.deepEqual(await cropped.firstFrame, { inputSize: { width: 1_280, height: 720 }, outputSize: { width: 640, height: 360 } });
-		await new Promise<void>((resolve) => setImmediate(resolve));
+		await waitForImmediate();
 		assert.deepEqual(rectangles, [
 			{ x: 324, y: 182, width: 640, height: 360 },
 			{ x: 328, y: 182, width: 640, height: 360 },
@@ -122,7 +123,7 @@ test('Web VCR freezes pixel geometry before writing subsequent frames', async ()
 	});
 
 	await cropped.firstFrame;
-	await new Promise<void>((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	assert.deepEqual(rectangles, [
 		{ x: 0, y: 0, width: 640, height: 720 },
 		{ x: 0, y: 0, width: 640, height: 720 },
@@ -138,7 +139,7 @@ test('Web VCR reports native video ending after the first frame', async () => {
 		onError: (error) => { failures.push(error); },
 	});
 	await cropped.firstFrame;
-	await new Promise<void>((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	await cropped.dispose();
 	assert.equal(failures.length, 1);
 	assert.match(String(failures[0]), /ended unexpectedly/u);
@@ -196,7 +197,7 @@ test('Web VCR releases the reader and generator if writer acquisition fails', as
 		},
 		onError() {},
 	}), failure);
-	await new Promise<void>((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	assert.deepEqual({ cancels, releases, stops }, { cancels: 1, releases: 1, stops: 1 });
 });
 

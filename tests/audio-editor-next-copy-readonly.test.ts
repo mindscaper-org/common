@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { encodeWav } from '../src/common/editor/wav.js';
 import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/editor-project-runtime-selection.ts';
 import { createEditorEditService } from '../src/common/editor/controller/edit/internal/edit-service.ts';
@@ -37,7 +38,7 @@ test('a supported project that loses its write lock can copy audio into a new pr
 	await controller.actions.project.flush();
 	hasLost = true; lose();
 	for (let attempt = 0; attempt < 100 && !controller.getSnapshot().readOnly; attempt++) {
-		await new Promise<void>(resolve => setImmediate(resolve));
+		await waitForImmediate();
 	}
 	assert.equal(controller.getSnapshot().readOnly, true);
 	const original = controller.project;

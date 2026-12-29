@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import React, { act, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import AudioEditorMacroManagerDialog from '../src/common/editor/ui/inspector/AudioEditorMacroManagerDialog.jsx';
@@ -64,7 +65,7 @@ test('actual macro file import owns empty-stem names and fresh-controller global
 			await act(async () => {
 				reactProps(dom.one('[data-macro-import-file]')).onChange({ currentTarget: input });
 				for (let turn = 0; turn < 20 && !library.list().some(macro => !priorIds.has(macro.id)); turn += 1)
-					await new Promise<void>(resolve => setImmediate(resolve));
+					await waitForImmediate();
 				await library.flush();
 			});
 			const entry = library.list().find(macro => !priorIds.has(macro.id)); assert.ok(entry);

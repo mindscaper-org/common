@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import SoundscaperVampAnalyzerSurface from '../src/common/editor/ui/workspace/SoundscaperVampAnalyzerSurface.tsx';
@@ -47,7 +48,7 @@ for (const retire of [false, true]) test(`Vamp publication ${retire ? 'retires o
 		root.render(<SoundscaperVampAnalyzerSurface input={{ controller, bridge, engine, durationFrames: 4,
 			selectedTrackId: 'voice', selectedClipId: null, projectToken: controller.project }} onClose={() => { closes += 1; }} />);
 	}
-	async function flush(): Promise<void> { await act(async () => { await new Promise<void>(resolve => setImmediate(resolve)); }); }
+	async function flush(): Promise<void> { await act(async () => { await waitForImmediate(); }); }
 	async function click(name: string): Promise<void> {
 		const button = dom.container.querySelectorAll('button').find(candidate => candidate.textContent === name);
 		assert.ok(button); await act(async () => { reactProps(button).onClick(); });

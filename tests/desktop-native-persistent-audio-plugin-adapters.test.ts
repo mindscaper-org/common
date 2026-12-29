@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict'
 import { createHmac } from 'node:crypto'
 import test from 'node:test'
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
 import { createNativeAudioHelperRuntime } from '../desktop/native-audio-helper-adapter.ts'
 import { createNativePersistentAudioJobRunner } from '../desktop/native-helper-persistent-audio-job.js'
@@ -220,7 +221,7 @@ test('a helper job that settles mid-session notifies the broker of helper exit',
 	if (outcome.status !== 'opened') return
 	assert.equal(helperExits, 0)
 	rejectJob(new Error('The helper process exited unexpectedly.'))
-	await new Promise((resolve) => setImmediate(resolve))
+	await waitForImmediate()
 	assert.equal(helperExits, 1, 'a dying helper must close the live realtime generation')
 	await outcome.session.close()
 	assert.equal(helperExits, 1, 'a deliberate close is not a helper exit')
@@ -434,7 +435,7 @@ test('persistent plug-in cancellation fences an async block and releases its ins
 	blockControls.release()
 	await cancelled
 	assert.equal((await handle.completion).reason, 'user-cancelled')
-	await new Promise((resolve) => { setImmediate(resolve) })
+	await waitForImmediate()
 	assert.deepEqual(answers, [])
 	assert.equal(closes, 1)
 })

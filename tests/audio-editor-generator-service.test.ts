@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
 import {
 	createAudioGeneratorService,
@@ -131,7 +132,7 @@ test('late writer completion after a project switch rolls back and cannot commit
 	});
 	const service = createAudioGeneratorService(fixture.dependencies);
 	const generating = service.generateSignal('silence');
-	await new Promise<void>((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	fixture.replaceProject('project-b');
 	committing.resolve();
 
@@ -148,7 +149,7 @@ test('canceling the dialog generation signal rolls back an unfinished source', a
 	const service = createAudioGeneratorService(fixture.dependencies);
 	const cancellation = new AbortController();
 	const generating = service.generateSignal('silence', { signal: cancellation.signal });
-	await new Promise<void>((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	cancellation.abort();
 	writing.resolve();
 	await assert.rejects(generating, (error: unknown) => error instanceof Error && error.name === 'AbortError');
@@ -190,7 +191,7 @@ test('streamed dialog cancellation stops at the durable ACK and keeps signals ou
 	const generating = createAudioGeneratorService(fixture.dependencies).generateSignal('noise', {
 		durationSeconds: 0.02, signal: cancellation.signal,
 	});
-	await new Promise<void>((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	assert.equal(blocks, 1);
 	assert.equal(fixture.state.audacityEffectProcessing, true);
 	cancellation.abort();

@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { createAudioEditorVideoFrameExtractor } from '../src/common/editor/video-media.js';
 
 test('native frame capture loads and mounts a noninteractive decoder before assigning its source', async () => {
@@ -29,7 +30,7 @@ test('capture waits for current frame data before issuing the first native seek'
 	const extractor = await fixture.open();
 	try {
 		const pending = extractor.capture(.5);
-		await new Promise<void>(resolve => { setImmediate(resolve); });
+		await waitForImmediate();
 		assert.equal(fixture.video.seeks.length, 0);
 		Object.assign(fixture.video, { readyState: 2 });
 		fixture.video.dispatchEvent(new Event('loadeddata'));
@@ -46,7 +47,7 @@ test('disposal cancels a capture waiting for its first drawable frame', async ()
 	const extractor = await fixture.open();
 	const pending = extractor.capture(.5);
 	const rejected = assert.rejects(pending, { name: 'AbortError' });
-	await new Promise<void>(resolve => { setImmediate(resolve); });
+	await waitForImmediate();
 	extractor.dispose(); await rejected;
 	assert.equal(fixture.video.seeks.length, 0);
 	assert.equal(fixture.canvasCount(), 0);
@@ -161,7 +162,7 @@ test('aborting a queued capture preserves the active decoder turn and allows a l
 		const rejected = assert.rejects(cancelled, { name: 'AbortError' });
 		controller.abort(); await rejected;
 		const healthy = extractor.capture(.7);
-		await new Promise<void>(resolve => { setImmediate(resolve); });
+		await waitForImmediate();
 		assert.equal(fixture.video.seeks.length, 1);
 		assert.equal(fixture.canvasCount(), 1);
 		fixture.finishEncoding(); await active;

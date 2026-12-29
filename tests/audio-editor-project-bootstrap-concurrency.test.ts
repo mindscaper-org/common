@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
 import { createProjectBootstrapService } from '../src/common/editor/controller/document/internal/project/project-bootstrap-service.ts';
 import { createFixture } from './helpers/audio-editor-project-bootstrap-fixture.ts';
@@ -28,7 +29,7 @@ test('bootstrap starts its independent settings reads together before awaiting s
 		},
 	});
 	const bootstrap = service.bootstrap(fixture.lifetime.capture());
-	await new Promise<void>((resolve) => { setImmediate(resolve); });
+	await waitForImmediate();
 	const pendingReads = requested.length;
 	gate.release();
 	await bootstrap;
@@ -68,7 +69,7 @@ test('disposal during parallel setting reads prevents project activation and pub
 	});
 	const bootstrap = service.bootstrap(fixture.lifetime.capture());
 	const rejected = assert.rejects(bootstrap, { code: 'DISPOSED' });
-	await new Promise<void>((resolve) => { setImmediate(resolve); });
+	await waitForImmediate();
 	fixture.lifetime.beginDisposal();
 	fixture.setDisposed(true);
 	gate.release();

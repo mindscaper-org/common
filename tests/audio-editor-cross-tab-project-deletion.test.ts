@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 
 import { createCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
 import { createVideoClip, createVideoSource, createVideoTrack } from '../src/common/editor/project-media-factory.ts';
@@ -115,7 +116,7 @@ test('locator release fences new session registration through the physical callb
 		await releaseStarted;
 		let registered = false;
 		const registering = arrivingStore.ready().then(() => { registered = true; });
-		await new Promise<void>((resolve) => { setTimeout(resolve, 10); });
+		await delay(10);
 		assert.equal(registered, false);
 		finishRelease();
 		assert.equal(await releasing, true);

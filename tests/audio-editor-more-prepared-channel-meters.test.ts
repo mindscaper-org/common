@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 import { createAudioEditorEngine } from '../src/common/editor/engine.js';
 import type { EngineMeterSnapshot } from '../src/common/editor/engine/public-api.ts';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
@@ -53,7 +54,7 @@ for (const mode of ['staffpad', 'cut-preview', 'exact-warp'] as const) test(`${m
 	if (mode === 'staffpad') await engine.playAtSpeed(1, { preservePitch: true, pitchPreserver: channels => Promise.resolve(channels) });
 	else if (mode === 'cut-preview') await engine.playCutPreview({ startFrame: 3 * sampleRate, endFrame: 4 * sampleRate, trackIds: ['track'] });
 	else await engine.play();
-	await new Promise<void>(resolve => { setTimeout(resolve, 40); });
+	await delay(40);
 	const reading = readings.at(-1);
 	assert.ok(reading);
 	assert.ok(reading.master.peak > .39, 'audible opposite-polarity stereo must not be reported as a silent mono downmix');

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
 import {
 	createClipTimePitchCacheService,
@@ -153,7 +154,7 @@ test('stale playback refreshes apply only while generation, project, and playbac
 	assert.equal(harness.state.playbackCacheAbort, null);
 	refresh.resolve(cacheEntry('fresh', { channels: [new Float32Array(4)] }));
 	await refreshes[0];
-	await new Promise<void>((resolve) => { setImmediate(resolve); });
+	await waitForImmediate();
 	assert.deepEqual(harness.appliedProjects, ['project']);
 	assert.equal(harness.state.playbackCacheRefreshAbort, null);
 	assert.equal(harness.service.hasPlaybackCachePreparation(), false);
@@ -183,7 +184,7 @@ test('editing can wait for fresh playback caches without a competing background 
 	let settled = false;
 	const preparation = harness.service.beginPlaybackCachePreparation(project, { waitForFresh: true });
 	void preparation.then(() => { settled = true; });
-	await new Promise<void>((resolve) => { setImmediate(resolve); });
+	await waitForImmediate();
 	assert.equal(settled, false);
 	assert.equal(harness.service.isPlaybackCachePreparationPending(), true);
 	assert.equal(harness.service.hasPlaybackCachePreparation(), true);

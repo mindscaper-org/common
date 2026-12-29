@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { createDeferredEditorExportService, type DeferredEditorExportModule } from '../src/common/editor/controller/export/deferred-export-service.ts';
 import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 
@@ -48,7 +49,7 @@ test('Cancel with no loaded service settles without loading delivery code', asyn
 	const f = fixture();
 	let settled = false;
 	const cancel = f.service.handleExportAction('cancel').then(() => { settled = true; });
-	await new Promise<void>(resolve => setImmediate(resolve));
+	await waitForImmediate();
 	assert.equal(settled, true);
 	assert.equal(f.loads(), 0);
 	f.release(); await cancel;

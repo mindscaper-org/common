@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 import React, { act } from 'react';
 
 import WorkspacePanelHeader from '../src/common/editor/ui/workspace/WorkspacePanelHeader.jsx';
@@ -335,14 +336,14 @@ test('a keyboard-opened menu focuses its first enabled item while a pointer-open
 		const { dom, menuButton } = mounted;
 		const ownerDocument = dom.container.ownerDocument;
 		await mounted.openMenu(1);
-		await act(async () => { await new Promise((resolve) => setTimeout(resolve, 5)); });
+		await act(async () => { await delay(5); });
 		assert.equal(ownerDocument.activeElement, menuButton, 'pointer opening keeps focus on the trigger');
 		const items = mounted.menuItems();
 		await act(async () => reactProps(items[1]!).onClick({}));
 		assert.ok(!mounted.findMenu(), 'choosing Right closes the menu');
 
 		await mounted.openMenu(0);
-		await act(async () => { await new Promise((resolve) => setTimeout(resolve, 5)); });
+		await act(async () => { await delay(5); });
 		assert.equal(mounted.menuItems()[0]?.getAttribute('aria-disabled'), 'true', 'the current Left dock is unavailable');
 		assert.equal(ownerDocument.activeElement, mounted.menuItems()[1], 'keyboard opening focuses the first enabled Right item');
 	} finally {

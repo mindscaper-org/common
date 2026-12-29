@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/editor-project-runtime-selection.ts';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
@@ -31,7 +32,7 @@ test(`MP57: Clear Data ${outcome} settles the pending ${library} library`, async
 	await started;
 	const clear = controller.actions.project.clear();
 	const completion = outcome === 'failure' ? assert.rejects(clear, /Storage reset refused/u) : clear;
-	await new Promise<void>(resolve => setImmediate(resolve));
+	await waitForImmediate();
 	assert.throws(save, { name: 'InvalidStateError' }, 'queued library writes lose admission during reset');
 	release(); await completion; await initial;
 	await Promise.all([controller.actions.macros.scripts.flush(), controller.actions.macros.library.flush()]);

@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 import React, { act } from 'react';
 
 import { FreesoundPanelContainer } from '../src/common/editor/ui/workspace/FreesoundPanelContainer.tsx';
@@ -56,7 +57,7 @@ for (const pendingOriginal of [false, true]) {
 		const render = () => <FreesoundPanelContainer controller={controller} copy={ENGLISH_COPY}
 			snapshot={{ locale: 'en', project: { id: projectId } }} freesoundTransport={transport}
 			confirmFileSizeWarning={async () => true} />;
-		const flush = async () => act(async () => { await new Promise<void>(resolve => setTimeout(resolve, 0)); });
+		const flush = async () => act(async () => { await delay(0); });
 		const button = (prefix: string) => dom.container.querySelectorAll('button')
 			.find(candidate => candidate.querySelector('.button__text')?.textContent.startsWith(prefix));
 		try {

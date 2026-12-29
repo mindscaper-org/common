@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { receiveProjectTransfer, sendProjectTransfer, type ProjectTransferPort,
 	type ProjectTransferInboundMessage } from '../src/common/transfer/project-transfer-handshake.ts';
 import { exportProjectTransferBundle, importProjectTransferBundle } from '../src/common/transfer/project-transfer-bundle.ts';
@@ -39,7 +40,7 @@ test('large transfer negotiation asks both origins before sending payload bytes'
 	const sending = sendProjectTransfer({ port: ports.sender, targetOrigin: 'https://peer.example',
 		allowedOrigins: ['https://peer.example'], entries: [entry],
 		confirmFileSizeWarning: async () => { senderPrompts += 1; return true; } });
-	await new Promise<void>((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	assert.equal(senderPrompts, 1);
 	assert.deepEqual(ports.sent, ['ready', 'size-offer']);
 	assert.equal(accepted, 0);
@@ -79,9 +80,9 @@ test('peer abort cancels a downstream archive warning before project publication
 		allowedOrigins: ['https://peer.example'], signal: senderLifetime.signal,
 		entries: [{ ...entry, byteLength: bytes.byteLength, payload: bytes }] });
 	const results = Promise.allSettled([receiving, sending]);
-	await new Promise<void>((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	senderLifetime.abort();
-	await new Promise<void>((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	approve(true);
 	const [received] = await results;
 	assert.equal(importSignal?.aborted, true); assert.equal(published, 0);

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate, setTimeout as delay } from 'node:timers/promises';
 import { createRecoveringOnlineFetch, onlineReadResponseError, recoverOnlineRead, OnlineMutationOutcomeUnknownError } from '../src/common/editor/online-request-recovery.ts';
 
 for (const status of [204, 205, 304]) for (const bufferResponses of [true, false]) {
@@ -46,7 +47,7 @@ test('stalled requests settle even if fetch ignores cancellation and late respon
 	const request = createRecoveringOnlineFetch(() => new Promise(resolve => { finish = resolve; }), { requestTimeoutMs: 5, maximumAttempts: 1 });
 	await assert.rejects(request('https://example.test'), { name: 'TimeoutError' });
 	finish(new Response(new ReadableStream({ cancel() { cancelled = true; } })));
-	await new Promise(resolve => setImmediate(resolve)); assert.equal(cancelled, true);
+	await waitForImmediate(); assert.equal(cancelled, true);
 });
 
 test('a stalled response body times out, cancels transport and leaves mutations unreplayed', async () => {
@@ -68,7 +69,7 @@ test('caller abort immediately releases offline waits and preserves its reason',
 test('offline recovery has a bounded window', async () => {
 	const request = createRecoveringOnlineFetch(async () => { throw new Error('must not send'); }, {
 		isOnline: () => false, offlineWaitMs: 2, log: () => undefined,
-		wait: async milliseconds => { assert.ok(milliseconds <= 2); await new Promise(resolve => setTimeout(resolve, milliseconds)); },
+		wait: async milliseconds => { assert.ok(milliseconds <= 2); await delay(milliseconds); },
 	});
 	await assert.rejects(request('https://example.test'), { name: 'TimeoutError' });
 });

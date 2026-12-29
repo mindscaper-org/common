@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import React, { act, useState, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import { EFFECT_MACRO_LIBRARY_SETTING_KEY } from '../src/common/editor/controller/effects/effect-macro-library-service.ts';
@@ -123,7 +124,7 @@ async function selectFile(input: ReactTestElement, name: string, content: BlobPa
 	const file = new File([content], name);
 	await act(async () => {
 		reactProps(input).onChange!({ currentTarget: { value: file.name, files: [file] } });
-		await new Promise<void>(resolve => setImmediate(resolve));
+		await waitForImmediate();
 	});
 }
 

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
 const assetLoader = `
 	export async function resolve(specifier, context, nextResolve) {
@@ -152,7 +153,7 @@ test('disposal waits for an in-flight project replacement before closing storage
 	const switching = controller.actions.project.create({ title: 'Replacement' });
 	await acquisitionStarted.promise;
 	const disposal = controller.dispose();
-	await new Promise((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	assert.equal(store.closeCalls, 0);
 
 	acquisitionGate.resolve();
@@ -308,7 +309,7 @@ test('best-effort settings report failures without unhandled rejections while re
 	store.saveSetting = async () => { throw new Error('settings unavailable'); };
 	try {
 		controller.actions.transport.toggleMetronome();
-		await new Promise((resolve) => setImmediate(resolve));
+		await waitForImmediate();
 		assert.equal(unhandled.length, 0);
 		assert.match(controller.getSnapshot().status.message, /settings unavailable/);
 

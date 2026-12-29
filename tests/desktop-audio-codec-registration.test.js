@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { createLazyDesktopAudioCodecService } from '../desktop/desktop-audio-codec-lazy-service.ts';
 
 import {
@@ -210,7 +211,7 @@ test('registration composes main-owned runtime and bounded IPC from one private 
 	assert.deepEqual(registration.receiptSnapshot(), []);
 	let disposed = false;
 	void firstDisposal.then(() => { disposed = true; });
-	await new Promise((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	assert.equal(disposed, false);
 	ipcDisposal.resolve();
 	await firstDisposal;
@@ -315,7 +316,7 @@ test('registration teardown waits the streaming helper despite an earlier IPC cl
 		}),
 	});
 	const disposal = registration.dispose(); void disposal.catch(() => { settled = true; });
-	await enteredCleanup; await new Promise((resolve) => setImmediate(resolve));
+	await enteredCleanup; await waitForImmediate();
 	try { assert.equal(settled, false); } finally { childExit.resolve(); }
 	await assert.rejects(disposal, (error) => error instanceof AggregateError && error.errors[0] === ipcError);
 });

@@ -8,6 +8,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
 import test, { type TestContext } from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
@@ -320,7 +321,7 @@ test('termination kills and quiesces the exact llama.cpp child', async (context)
 		onProgress: () => undefined,
 	});
 	for (let attempt = 0; children.length === 0 && attempt < 100; attempt += 1) {
-		await new Promise((resolve) => { setTimeout(resolve, 1); });
+		await delay(1);
 	}
 	const child = children[0];
 	assert.ok(child);
@@ -393,7 +394,7 @@ test('GPU llama.cpp termination never retries on CPU', async (context) => {
 		onProgress: () => undefined,
 	});
 	for (let attempt = 0; children.length === 0 && attempt < 100; attempt += 1) {
-		await new Promise((resolve) => { setTimeout(resolve, 1); });
+		await delay(1);
 	}
 	assert.equal(children.length, 1);
 	await worker.terminate();

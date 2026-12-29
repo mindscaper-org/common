@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 
 import { createAudioEditorController } from '../src/common/editor/app.js';
 import { createAudioEditorEngine } from '../src/common/editor/engine.js';
@@ -296,6 +297,6 @@ async function waitFor(predicate: () => boolean): Promise<void> {
 	const deadline = Date.now() + 1_000;
 	while (!predicate()) {
 		if (Date.now() >= deadline) throw new Error('Timed out waiting for controller state.');
-		await new Promise<void>((resolve) => setTimeout(resolve, 0));
+		await delay(0);
 	}
 }

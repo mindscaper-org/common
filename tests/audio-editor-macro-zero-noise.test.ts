@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { createEffectMacroApplicationMenu } from '../src/common/editor/ui/macro-application-menu.ts';
 import { createMemoryEngine } from './helpers/audio-editor-controller-harness.js';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
@@ -93,7 +94,7 @@ for (const { output, frequencyRange } of [
 		readOnly = true;
 		releaseWriteLock();
 		for (let attempt = 0; attempt < 100 && !controller.getSnapshot().readOnly; attempt++) {
-			await new Promise<void>(resolve => setImmediate(resolve));
+			await waitForImmediate();
 		}
 		assert.equal(controller.getSnapshot().readOnly, true);
 		const readOnlyDocument = clipboardProject(controller.project);

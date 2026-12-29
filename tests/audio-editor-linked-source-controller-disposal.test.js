@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { waveformPeakBlockSizes } from '../src/common/editor/waveform-peak-contract.ts';
 
 const assetLoader = `
@@ -188,7 +189,7 @@ function deferred() {
 }
 
 function nextTurn() {
-	return new Promise((resolve) => { setImmediate(resolve); });
+	return waitForImmediate();
 }
 
 class SessionStore {

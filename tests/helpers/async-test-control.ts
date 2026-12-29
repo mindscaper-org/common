@@ -17,6 +17,7 @@
  */
 
 import assert from 'node:assert/strict';
+import { setImmediate as waitForImmediate, setTimeout as delay } from 'node:timers/promises';
 
 /**
  * How many times a turn drains the microtask queue before it yields to the
@@ -51,8 +52,8 @@ export interface WaitForOptions extends SettleOptions {
  */
 async function turn(delayMs: number): Promise<void> {
 	for (let drain = 0; drain < MICROTASK_DRAINS; drain += 1) await Promise.resolve();
-	await new Promise<void>((resolve) => { setImmediate(resolve); });
-	await new Promise<void>((resolve) => { setTimeout(resolve, delayMs); });
+	await waitForImmediate();
+	await delay(delayMs);
 }
 
 /** Yield through `turns` complete scheduler turns. */

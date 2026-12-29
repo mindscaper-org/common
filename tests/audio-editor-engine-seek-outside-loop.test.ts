@@ -8,6 +8,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 
 import { createAudioEditorEngine } from '../src/common/editor/engine/runtime-class.ts';
 import type {
@@ -57,7 +58,7 @@ function startTimesAfter(context: TestAudioContext, index: number): number[] {
 }
 
 async function settle(): Promise<void> {
-	await new Promise<void>((resolve) => { setTimeout(resolve, 0); });
+	await delay(0);
 }
 
 test('seeking past the loop end while playing restarts the loop instead of stacking past iterations', async () => {

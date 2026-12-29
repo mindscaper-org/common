@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test, { type TestContext } from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
@@ -218,7 +219,7 @@ test('helper acknowledges one exact canary only after its authenticated runtime 
 		ports: { importRuntime: async () => runtime() },
 	});
 	worker.handleMessage(Object.freeze({ contractVersion: 1, type: 'canary' }));
-	await new Promise((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	assert.deepEqual(posted, [
 		{ contractVersion: 1, type: 'ready', target: 'linux-x64', codec: 'flac' },
 		{ contractVersion: 1, type: 'result', result: { contractVersion: 1, status: 'canary' } },
@@ -288,7 +289,7 @@ test('worker accepts exactly one job and fails closed on a duplicate message', a
 	worker.handleMessage(job);
 	assert.deepEqual(exits, [1]);
 	release?.();
-	await new Promise((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	assert.deepEqual(posted, [{
 		contractVersion: 1, type: 'ready', target: 'linux-x64', codec: 'flac',
 	}]);

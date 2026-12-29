@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/editor-project-runtime-selection.ts';
 import { importSoundscaperAudacityProject } from '../src/soundscaper/editor-audacity-project-import.ts';
 import { createLegacyAupDirectorySelection } from '../src/common/editor/ui/workspace/legacy-aup-directory-selection.ts';
@@ -29,7 +30,7 @@ for (const choice of ['completed', 'cancelled'] as const) test(`a ${choice} lega
 			events.push('open following project');
 		},
 	});
-	await new Promise<void>(resolve => setImmediate(resolve));
+	await waitForImmediate();
 	const beforeChoice = [...events];
 	selection.complete(choice === 'completed' ? [dataFile] : []);
 	const count = await pending;

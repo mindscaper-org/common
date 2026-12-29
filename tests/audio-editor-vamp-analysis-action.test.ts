@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
 import { createDeferredDesktopVampAnalysisAction } from '../src/common/editor/controller/analysis/internal/deferred-vamp-analysis-action.ts';
 import { createDesktopVampAnalysisAction } from '../src/common/editor/controller/analysis/internal/vamp-analysis-action.ts';
@@ -262,9 +263,9 @@ test('desktop Vamp action requests cancellation while a native PCM operation is 
 	const operation = action.analyze({
 		projectId: 'project-1', projectRevision: 5, selectedTrackId: 'track-1', request: REQUEST,
 	}, controller.signal);
-	while (!calls.some(([kind]) => kind === 'push')) await new Promise((resolve) => setImmediate(resolve));
+	while (!calls.some(([kind]) => kind === 'push')) await waitForImmediate();
 	controller.abort();
-	await new Promise((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	const cancelledWhilePushPending = calls.some(([kind]) => kind === 'cancel');
 	releasePush({ features: [] });
 	await assert.rejects(operation, { name: 'AbortError' });

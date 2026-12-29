@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate, setTimeout as delay } from 'node:timers/promises';
 import React, { act, useState } from 'react';
 
 import { useSpectrogramPcmTiles } from '../src/common/editor/ui/timeline/useSpectrogramPcmTiles.ts';
@@ -125,7 +126,7 @@ for (const failure of ['retired', 'rejected'] as const) test(`${failure} PCM rea
 	try {
 		await act(async () => root.render(<Harness />));
 		await waitFor(() => calls === 1);
-		await act(async () => { await new Promise((resolve) => setImmediate(resolve)); });
+		await act(async () => { await waitForImmediate(); });
 		assert.equal(latest.has(CLIP.id), false, 'the failed read has no completed spectral columns');
 		assert.equal(calls, 1, 'a failed read without a newer publication must not retry itself');
 		await act(async () => publish());
@@ -222,7 +223,7 @@ for (const failure of ['retired', 'rejected'] as const) test(`${failure} later P
 			}
 			pcmWindow = { startFrame, endFrame, channels: [new Float32Array(endFrame - startFrame)] };
 			publish();
-			await new Promise((resolve) => setImmediate(resolve));
+			await waitForImmediate();
 			return pcmWindow;
 		} } },
 	};
@@ -239,7 +240,7 @@ for (const failure of ['retired', 'rejected'] as const) test(`${failure} later P
 	try {
 		await act(async () => root.render(<Harness />));
 		await waitFor(() => calls >= 4);
-		await act(async () => { await new Promise((resolve) => setImmediate(resolve)); });
+		await act(async () => { await waitForImmediate(); });
 		assert.equal(calls, 4, 'the two valid FFT tiles are reused; PCM publications allow one final-tile retry');
 		assert.equal(latest.has(clip.id), false, 'unavailable final tiles cannot publish a partial spectrum');
 		unavailable = false;
@@ -351,7 +352,7 @@ test('FFT context over the PCM cap uses tiles even when a narrow window covers t
 async function waitFor(predicate: () => boolean): Promise<void> {
 	for (let attempt = 0; attempt < 100; attempt += 1) {
 		if (predicate()) return;
-		await act(async () => { await new Promise((resolve) => setTimeout(resolve, 10)); });
+		await act(async () => { await delay(10); });
 	}
 	assert.fail('Timed out waiting for spectrogram tile work.');
 }

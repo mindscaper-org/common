@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 
 import { createAssistanceEmbeddingMatrixV1 } from
 	'../src/common/editor/assistance/binary-formats-v1.ts';
@@ -134,9 +135,9 @@ test('a superseded query aborts installed embedding work and cannot publish stal
 	});
 	const opened = await source.open(AUTHORITY);
 	const first = opened.coordinator.search('first');
-	await new Promise((resolve) => setTimeout(resolve, 0));
+	await delay(0);
 	const second = opened.coordinator.search('second');
-	await new Promise((resolve) => setTimeout(resolve, 0));
+	await delay(0);
 	assert.equal(pending[0]?.signal.aborted, true);
 	for (const item of pending) item.resolve([1, 0]);
 	assert.equal((await first).disposition, 'stale');

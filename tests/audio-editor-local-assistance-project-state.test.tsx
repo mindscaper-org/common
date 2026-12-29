@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 
 import React, { act } from 'react';
 
@@ -52,7 +53,7 @@ test('local assistance replaces project-scoped inventory when the active project
 	try {
 		await act(async () => {
 			root.render(renderDialog('project-a'));
-			await new Promise((resolve) => { setTimeout(resolve, 0); });
+			await delay(0);
 		});
 		await act(async () => {
 			void reactProps(buttonWithText(dom.container, 'Advanced')).onClick({});
@@ -63,7 +64,7 @@ test('local assistance replaces project-scoped inventory when the active project
 		activeProjectId = 'project-b';
 		await act(async () => {
 			root.render(renderDialog('project-b'));
-			await new Promise((resolve) => { setTimeout(resolve, 0); });
+			await delay(0);
 		});
 		await act(async () => {
 			void reactProps(buttonWithText(dom.container, 'Advanced')).onClick({});

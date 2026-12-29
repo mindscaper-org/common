@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { createNativePluginPresetAdapter, createNativePluginPresetStatePort, subscribeNativePluginPresetRestores } from '../src/common/editor/controller/effects/native-plugin-preset-runtime.ts';
 import { createSerialProjectOperationQueue } from '../src/common/editor/controller/shared/serial-project-operation-queue.ts';
 import type { SoundscaperNativePluginHostBridgeV1 } from '../src/common/editor/native-plugin-host-contract.ts';
@@ -41,12 +42,12 @@ test('native preset capture and restore retain their project fence across asynch
 		persist: async () => { writes++; },
 	});
 	const capture = port.captureNativePluginPreset({ instanceId: 'first' });
-	await new Promise(resolve => setImmediate(resolve));
+	await waitForImmediate();
 	current = false; finish();
 	await assert.rejects(capture, /Project changed/u);
 	current = true;
 	const restore = port.restoreNativePluginPreset({ instanceId: 'first', bytes: new Uint8Array([1]) });
-	await new Promise(resolve => setImmediate(resolve));
+	await waitForImmediate();
 	current = false; finish();
 	await assert.rejects(restore, /Project changed/u);
 	assert.equal(writes, 0);

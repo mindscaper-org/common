@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { AudiocomApiError, assertAudiocomAuthorizationUrl, createAudiocomApiClient } from '../src/common/editor/controller/import/internal/audiocom-api-client.ts';
 
 const location = { origin: 'https://soundscaper.org', protocol: 'https:' };
@@ -126,7 +127,7 @@ test('cancelling one provider lookup does not cancel the next restored-session s
 	const cancelled = assert.rejects(client.search({ query: 'forest', page: 1 }, first.signal), /Cancelled lookup/u);
 	await started;
 	const next = client.search({ query: 'forest again', page: 1 });
-	await new Promise<void>(resolve => setImmediate(resolve));
+	await waitForImmediate();
 	first.abort(new Error('Cancelled lookup.'));
 	await cancelled;
 	assert.equal((await next).results[0].title, 'Forest');

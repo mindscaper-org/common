@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { createVideoAudioWorkloadReader } from '../src/common/editor/controller/import/internal/video-import-audio-workload.ts';
 import { decodeImportedVideoAudio } from '../src/common/editor/controller/import/internal/video-import-audio-decode.ts';
 import { videoAudioRouteWorkloadFixture } from './browser/fixtures/video-audio-route-workload-fixture.ts';
@@ -109,6 +110,6 @@ test('disposing during a held edit read rejects admission and fences late metada
 	await rejected;
 	const retiredReads = reads;
 	release();
-	await new Promise<void>(resolve => setImmediate(resolve));
+	await waitForImmediate();
 	assert.equal(reads, retiredReads, 'The released read must not start another metadata request.');
 });

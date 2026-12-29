@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
 import { createCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
 import { createVideoClip, createVideoSource, createVideoTrack } from '../src/common/editor/project-media-factory.ts';
@@ -113,7 +114,7 @@ test('memory locator cleanup holds admission until a new editor has registered',
 		await cleanupStarted;
 		let secondReady = false;
 		const opening = second.ready().then(() => { secondReady = true; });
-		await new Promise<void>((resolve) => { setImmediate(resolve); });
+		await waitForImmediate();
 		assert.equal(secondReady, false);
 		finishCleanup();
 		assert.deepEqual(await cleanup, { admitted: true, value: true });

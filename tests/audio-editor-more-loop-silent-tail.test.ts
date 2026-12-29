@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 import { createAudioEditorEngine } from '../src/common/editor/engine.js';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
@@ -39,7 +40,7 @@ for (const mode of ['normal', 'naive', 'staffpad', 'exact-warp'] as const) {
 		device.currentTime = 1.25 / rate;
 		assert.equal(engine.getPositionFrames(), 60_000, 'the first iteration is still in its selected silence');
 		device.currentTime = 1.8 / rate;
-		await new Promise<void>(resolve => { setTimeout(resolve, 60); });
+		await delay(60);
 		for (let turn = 0; turn < 20; turn++) await Promise.resolve();
 		if (mode === 'normal' || mode === 'naive' || mode === 'staffpad') {
 			assert.ok(device.bufferSources.some(source => Math.abs(Number(source.started?.[0]) - 2 / rate) < .000001), 'the source repeats after the complete loop, including silence');
@@ -121,7 +122,7 @@ test('Loop to selection then Play retains a menu-authored blank ending through c
 	controller.actions.timeline.setSelection(0, 96_000, { trackIds: ['track'] });
 	controller.actions.transport.loopToSelection();
 	// The next menu gesture occurs after the command's source-cache refresh.
-	await new Promise<void>(resolve => { setTimeout(resolve, 0); });
+	await delay(0);
 	await controller.actions.transport.playPause();
 	assert.deepEqual(controller.project!.loop, { enabled: true, startFrame: 0, endFrame: 96_000 });
 	assert.equal(engine.getState().state, 'playing');

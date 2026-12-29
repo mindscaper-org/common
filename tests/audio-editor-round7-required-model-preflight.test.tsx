@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
@@ -119,7 +120,7 @@ test('re-downloading a lost recognizer preserves its healthy installed speech-de
 	await mounted('transcribe-captions', [SILERO, { ...PARAKEET, availability: 'installed' }],
 		async (dom, installs, removals) => {
 			for (let attempt = 0; attempt < 100 && !dom.find('[data-assistance-model-prerequisites]'); attempt += 1) {
-				await act(async () => new Promise<void>(resolve => setTimeout(resolve, 10)));
+				await act(async () => delay(10));
 			}
 			const prerequisite = dom.one('[data-assistance-model-prerequisites]');
 			assert.match(prerequisite.textContent, /Parakeet TDT/u);
@@ -155,7 +156,7 @@ test('installing another recognizer preserves the admitted task settings', async
 test('recovery requests the sole recognizer admitted before it disappears from runtime inventory', async () => {
 	await mounted('transcribe-captions', [SILERO, WHISPER], async (dom, installs, removals) => {
 		for (let attempt = 0; attempt < 100 && !dom.find('[data-assistance-model-prerequisites]'); attempt += 1) {
-			await act(async () => new Promise<void>(resolve => setTimeout(resolve, 10)));
+			await act(async () => delay(10));
 		}
 		const prerequisite = dom.one('[data-assistance-model-prerequisites]');
 		assert.match(prerequisite.textContent, /Whisper/u);
@@ -174,14 +175,14 @@ test('a model lost while configuration is open offers re-download after typed pr
 	await mounted('transcribe-captions', [SILERO, { ...PARAKEET, availability: 'installed' }], async (dom, installs) => {
 		let analyze = dom.container.querySelectorAll('button').find(button => button.textContent === 'Analyze');
 		for (let attempt = 0; attempt < 100 && (!analyze || analyze.disabled); attempt += 1) {
-			await act(async () => new Promise<void>(resolve => setTimeout(resolve, 10)));
+			await act(async () => delay(10));
 			analyze = dom.container.querySelectorAll('button').find(button => button.textContent === 'Analyze');
 		}
 		assert.ok(analyze);
 		assert.equal(analyze.disabled, false);
 		await act(async () => { await reactProps(analyze).onClick(); });
 		for (let attempt = 0; attempt < 100 && !dom.find('[data-assistance-model-prerequisites]'); attempt += 1) {
-			await act(async () => new Promise<void>(resolve => setTimeout(resolve, 10)));
+			await act(async () => delay(10));
 		}
 		const prerequisite = dom.one('[data-assistance-model-prerequisites]');
 		assert.match(prerequisite.textContent, /A required model is missing or unavailable/u);
@@ -221,7 +222,7 @@ test('installed exact editorial model admits its default opt-in control without 
 		assert.equal(dom.find('[data-assistance-model-prerequisites]') === null, true,
 			'installed exact Qwen must admit the existing Generate text suggestions choice');
 		for (let attempt = 0; attempt < 100 && !dom.find('[data-local-assistance]'); attempt += 1) {
-			await act(async () => new Promise<void>(resolve => setTimeout(resolve, 10)));
+			await act(async () => delay(10));
 		}
 		const choice = dom.container.querySelectorAll('[role="checkbox"]')
 			.find(node => node.getAttribute('aria-label') === 'Generate text suggestions');

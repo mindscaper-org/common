@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 
 import {
 	createFreesoundUploadQueue,
@@ -228,7 +229,7 @@ test('clip provenance restricts relicensing and appends immutable attribution', 
 });
 
 async function tick(): Promise<void> {
-	await new Promise<void>((resolve) => setTimeout(resolve, 0));
+	await delay(0);
 }
 
 async function settled(queue: ReturnType<typeof createFreesoundUploadQueue>): Promise<void> {

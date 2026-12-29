@@ -12,6 +12,7 @@ import { createHash } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { validateHelperProcessMessage } from '../desktop/helper-contract.ts';
@@ -263,7 +264,7 @@ test('a cancelled job acknowledges cancellation and never also answers', async (
 	const { worker, types } = createWorker(() => job.handle);
 	worker.handleMessage(jobMessage());
 	worker.handleMessage({ contractVersion: 1, type: 'cancel', jobId: JOB_ID });
-	await new Promise((resolve) => { setTimeout(resolve, 0); });
+	await delay(0);
 	assert.deepEqual(types(), ['hello', 'cancelled']);
 });
 
@@ -277,7 +278,7 @@ test('a result that arrives after cancellation is suppressed rather than sent', 
 	});
 	worker.handleMessage(jobMessage());
 	worker.handleMessage({ contractVersion: 1, type: 'cancel', jobId: JOB_ID });
-	await new Promise((resolve) => { setTimeout(resolve, 0); });
+	await delay(0);
 	assert.deepEqual(types(), ['hello', 'cancelled']);
 });
 
@@ -286,10 +287,10 @@ test('cancelling a job the helper does not own is ignored', async () => {
 	const { worker, types } = createWorker(() => job.handle);
 	worker.handleMessage(jobMessage());
 	worker.handleMessage({ contractVersion: 1, type: 'cancel', jobId: OTHER_JOB_ID });
-	await new Promise((resolve) => { setTimeout(resolve, 0); });
+	await delay(0);
 	assert.deepEqual(types(), ['hello']);
 	job.settle.resolve({ ok: true });
-	await new Promise((resolve) => { setTimeout(resolve, 0); });
+	await delay(0);
 	assert.deepEqual(types(), ['hello', 'result']);
 });
 
@@ -337,10 +338,10 @@ test('a cancelled device session stops early and reports only what it rendered',
 		hash: () => createHash('sha256'),
 		blockFrames: 32,
 		blocks: 64,
-		yieldBetweenBlocks: () => new Promise((resolve) => { setTimeout(resolve, 0); }),
+		yieldBetweenBlocks: () => delay(0),
 	});
 	const handle = runner({ grant: GRANT, onProgress: () => { started += 1; } });
-	await new Promise((resolve) => { setTimeout(resolve, 5); });
+	await delay(5);
 	await handle.cancel();
 	const result = await handle.completion;
 	assert.ok(result.blocksRendered < 64, 'cancellation must stop the session before it completes');

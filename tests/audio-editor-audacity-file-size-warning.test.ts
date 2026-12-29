@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { createNativeProjectService } from '../src/common/editor/controller/document/native-project-service.ts';
 import type { Aup4PortableOptions, NativeAup4Client } from '../src/common/editor/controller/document/native-project-types.ts';
 import { portableLimit } from '../src/common/editor/aup4-worker-values.js';
@@ -128,7 +129,7 @@ test('late Audacity size-warning approval cannot open over a newer project', asy
 	const service = createNativeProjectService({ ...fixture.runtime, initialAup4Client: { ...base,
 		openFile: async () => { opens += 1; return { readOnly: false }; } } });
 	const opening = service.openAudacityProject(oversizedFile());
-	await new Promise<void>((resolve) => setImmediate(resolve));
+	await waitForImmediate();
 	fixture.replaceProject('new-project'); approve(true);
 	await assert.rejects(opening, { name: 'AbortError' });
 	assert.equal(opens, 0);

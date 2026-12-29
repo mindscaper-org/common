@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { createAudioAnalysisService, type AnalysisDependencies } from '../src/common/editor/controller/analysis/analysis-service.ts';
 import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 
@@ -151,7 +152,7 @@ test('computed levels are published before their cache write completes', async (
 		showAnalysis: () => { shown = true; }, saveAnalysis: async () => saved,
 	});
 	const pending = service.run();
-	await new Promise<void>(resolve => setImmediate(resolve));
+	await waitForImmediate();
 	assert.equal(shown, true);
 	release();
 	assert.deepEqual(await pending, { rmsDbfs: -12 });

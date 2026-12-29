@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AudacityToolbarFlyoutButton } from '../src/common/editor/ui/toolbar/AudioEditorMeterControls.jsx';
@@ -24,7 +25,7 @@ test('a meter trigger remains the toggle authority during its pointer press', as
 		const click = () => reactProps(trigger).onClick?.({ nativeEvent: { detail: 1 } });
 		await act(async () => { click(); });
 		assert.equal(trigger.getAttribute('aria-expanded'), 'true');
-		await act(async () => { await new Promise(resolve => setTimeout(resolve, 5)); });
+		await act(async () => { await delay(5); });
 		const press = new Event('pointerdown');
 		Object.defineProperty(press, 'target', { value: trigger });
 		await act(async () => { events.dispatchEvent(press); });

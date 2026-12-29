@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 
 import {
 	createFreesoundApiClient,
@@ -284,7 +285,7 @@ test('authentication failures retain their owned status and disconnect the activ
 	const panel = createFreesoundPanelSession(client);
 	await panel.initialize();
 	panel.enqueueFiles([new File(['x'], 'expired.wav', { type: 'audio/wav' })]);
-	await new Promise<void>((resolve) => setTimeout(resolve, 0));
+	await delay(0);
 	assert.equal(panel.getSnapshot().auth.status, 'disconnected');
 	assert.match(panel.getSnapshot().auth.errorMessage ?? '', /Reconnect Freesound/u);
 	assert.equal(panel.getSnapshot().uploadQueue.items[0]?.status, 'failed');
@@ -323,7 +324,7 @@ test('a menu-requested clip waits for authentication, reveals uploads, and enter
 	await panel.initialize();
 	await requested;
 	for (let attempt = 0; attempt < 10 && panel.getSnapshot().uploadQueue.active; attempt += 1) {
-		await new Promise<void>((resolve) => setTimeout(resolve, 0));
+		await delay(0);
 	}
 	const snapshot = panel.getSnapshot();
 	assert.equal(snapshot.uploadRevealRevision, 1);

@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
 import {
 	installNavigationCoverageCheckpoints,
@@ -31,7 +32,7 @@ test('a navigation pauses until its coverage checkpoint finishes', async () => {
 		callFrames: [{ location: { scriptId: hookScriptId } }],
 		reason: 'other',
 	});
-	await new Promise<void>((resolve) => { setImmediate(resolve); });
+	await waitForImmediate();
 	assert.equal(session.methods.includes('Debugger.resume'), false);
 
 	assert.ok(releaseCheckpoint);
@@ -119,7 +120,7 @@ test('page navigation and close operations checkpoint before the original call',
 	});
 
 	const reloading = page.reload();
-	await new Promise<void>((resolve) => { setImmediate(resolve); });
+	await waitForImmediate();
 	assert.deepEqual(calls, ['checkpoint']);
 	assert.ok(releaseCheckpoint);
 	releaseCheckpoint();

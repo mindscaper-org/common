@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
 import { createAudioEditorEngine } from '../src/common/editor/engine/runtime-class.ts';
 import { createAudioPreviewProject } from '../src/common/editor/engine/audio-preview-project.ts';
@@ -66,7 +67,7 @@ test('MIDI and recorded audio share the live transport clock, seek offsets and s
 		const firstRun = [...started()];
 		context.currentTime = 0.02;
 		assert.equal(engine.seek(1_200), 1_200);
-		await new Promise<void>(resolve => { setImmediate(resolve); });
+		await waitForImmediate();
 		const sought = started().slice(firstRun.length);
 		assert.equal(sought.length, 2);
 		assert.equal(sought[0]!.started[0], sought[1]!.started[0]);
@@ -85,10 +86,10 @@ test('loop lookahead repeats MIDI and audio together on each shared iteration bo
 	try {
 		engine.setLoop({ enabled: true, startFrame: 0, endFrame: 2_400 });
 		await engine.play();
-		await new Promise<void>(resolve => { setImmediate(resolve); });
+		await waitForImmediate();
 		context.currentTime = 0.3;
 		(engine as unknown as EngineRuntimeHost)[ENGINE_SCHEDULE_LOOP_AHEAD]();
-		await new Promise<void>(resolve => { setImmediate(resolve); });
+		await waitForImmediate();
 		const iterations = new Map<number, StartedSource[]>();
 		for (const source of started()) {
 			const when = source.started[0];
