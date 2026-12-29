@@ -176,7 +176,10 @@ test.describe('audio editor React/design-system workflows', () => {
 		const popup = editor.locator('[data-editor-search-popup]');
 
 		await page.keyboard.press('Control+k');
+		await expect(popup).toBeVisible();
+		await expect(search).toBeFocused();
 		await search.fill('Mix & Render');
+		await expect(search).toHaveValue('Mix & Render');
 		const result = popup.locator('[data-editor-search-key="command:mix-render"]');
 		await expect(result).toBeVisible();
 		await expect(result).toContainText('Mix & Render');

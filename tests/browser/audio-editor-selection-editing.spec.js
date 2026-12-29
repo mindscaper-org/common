@@ -1,8 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { createHash } from 'node:crypto';
-
-import { expect, longTone, test, toneB } from './audio-editor-test-fixtures.js';
+import { assertCursorImage, expect, longTone, test, toneB } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseCommandAction, chooseNestedCommandAction, clipByName, collectClientErrors, importFiles, showToolbarButton } from './audio-editor-test-helpers.js';
 
 function selectionField(editor, edge) {
@@ -48,21 +46,9 @@ async function drag(page, startX, endX, startY, endY = startY) {
 }
 
 async function audacitySelectionCursor(display, expectedSha256) {
-	const cursor = await display.evaluate(element => getComputedStyle(element).cursor);
+	const cursor = await assertCursorImage(display, expectedSha256);
 	expect(cursor).toContain('image-set(');
 	expect(cursor).toContain('2dppx) 16 16,');
-	const url = cursor.match(/url\("([^"]+)"\)/u)?.[1];
-	if (!url) throw new Error('The computed selection cursor has no image URL.');
-	const dataPrefix = 'data:image/png;base64,';
-	let bytes;
-	if (url.startsWith(dataPrefix)) {
-		bytes = Buffer.from(url.slice(dataPrefix.length), 'base64');
-	} else {
-		const response = await display.page().request.get(url);
-		expect(response.ok()).toBe(true);
-		bytes = await response.body();
-	}
-	expect(createHash('sha256').update(bytes).digest('hex')).toBe(expectedSha256);
 	return cursor;
 }
 

@@ -30,7 +30,7 @@ test('Packaged Electron completes concurrent Windows policy reads', { skip: proc
 	const electronPath: unknown = createRequire(import.meta.url)('electron');
 	assert.ok(typeof electronPath === 'string');
 	const root = await mkdtemp(join(tmpdir(), 'desktop-windows-policy-'));
-	context.after(() => rm(root, { recursive: true, force: true, maxRetries: 3 }));
+	context.after(() => rm(root, { recursive: true, force: true, maxRetries: 8, retryDelay: 200 }));
 	const distribution = join(root, 'runtime');
 	await cp(dirname(electronPath), distribution, { recursive: true });
 	const executable = join(distribution, 'PolicyRead.exe');
@@ -67,7 +67,7 @@ test('Packaged Electron completes concurrent Windows policy reads', { skip: proc
 	const launch = promisify(execFile);
 	const reads = await Promise.allSettled(['soundscaper', 'framescaper'].map(product => {
 		const child = launch(executable, [`--user-data-dir=${join(root, product)}`, product],
-			{ env, cwd: root, windowsHide: true, timeout: 45_000 });
+			{ env, cwd: tmpdir(), windowsHide: true, timeout: 45_000 });
 		child.child.stdin?.end();
 		return child;
 	}));

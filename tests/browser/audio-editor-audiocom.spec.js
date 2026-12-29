@@ -2,7 +2,7 @@
 import { AUDIOCOM_COPY_BY_LOCALE } from '../../src/common/i18n/audiocom-copy.ts';
 
 import { createWavFixture, expect, test } from './audio-editor-test-fixtures.js';
-import { bootEditor, chooseNestedCommandAction, importFiles, registerAudioEditorHooks } from './audio-editor-test-helpers.js';
+import { bootEditor, chooseNestedCommandAction, clipByName, importFiles, registerAudioEditorHooks } from './audio-editor-test-helpers.js';
 
 const AUDIO = {
 	id: '123', title: 'Rain in the garden', authorName: 'Field recorder', username: 'field-recorder',
@@ -89,7 +89,9 @@ test.describe('audio.com panel', () => {
 		await expect.poll(() => requests.projectUploads.length, { timeout: 30_000 }).toBe(1);
 		await expect(save).toBeEnabled();
 		await chooseNestedCommandAction(page, editor, 'Window', ['audio.com']);
-		await importFiles(editor, [createWavFixture({ name: 'New edit.wav', frequency: 880, duration: 0.25, channelCount: 1 })]);
+		await importFiles(editor, [createWavFixture({ name: 'New edit.wav', frequency: 880, duration: 0.25, channelCount: 1 })],
+			{ timeout: 30_000 });
+		await expect(clipByName(editor, 'New edit.wav')).toBeVisible();
 		await chooseNestedCommandAction(page, editor, 'Window', ['audio.com']);
 		await save.click();
 		await expect.poll(() => requests.projectUploads.length, { timeout: 30_000 }).toBe(2);

@@ -15,7 +15,6 @@ import {
 	waitForProjectActivation,
 } from './audio-editor-test-helpers.js';
 import { chooseExportFormat } from './helpers/export-format-selection.js';
-import { waitForPlayheadAdvance } from './helpers/performance-paint-readiness.js';
 import { exportSamples } from './helpers/round2-audio-export.js';
 import { chooseTrackMenuAction } from './helpers/track-menu.js';
 import { createSoundscaperProject } from '../../src/soundscaper/editor-project.ts';
@@ -107,9 +106,12 @@ test.describe('Soundscaper track automation delivery', () => {
 		await waitForProjectActivation(editor);
 		const timecode = editor.getByRole('group', { name: 'Playhead', exact: true }).locator('.timecode__display');
 		await expect(timecode).toHaveText('00h00m00.00s');
+		const playhead = editor.getByRole('slider', { name: 'Playhead', exact: true });
+		await expect(playhead).toHaveAttribute('aria-valuenow', '0');
 		await editor.getByRole('button', { name: 'Play', exact: true }).click();
 		await expect(editor.getByRole('button', { name: 'Pause', exact: true })).toBeVisible({ timeout: 15_000 });
-		await waitForPlayheadAdvance(editor);
+		await expect.poll(async () => Number(await playhead.getAttribute('aria-valuenow')),
+			{ message: 'the playback frame advances from the start of the lane' }).toBeGreaterThan(0);
 		await editor.getByRole('button', { name: 'Stop', exact: true }).click();
 		const samples = await exportSamples(page, editor);
 		const centre = TONE_AMPLITUDE * Math.SQRT1_2;
